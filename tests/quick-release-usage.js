@@ -34,14 +34,14 @@ async function settleChecks(p){
  return p.evaluate(()=>{
   const out=[],add=(m,c)=>out.push([m,!!c]);
   const disk=()=>JSON.parse(localStorage.getItem(PKEY)).find(x=>x.id===CURP.id);
-  const quick=(ids)=>{RUN.dose=25;relPick(ids,{quickLimit:25});RUN.qrAuth={runId:RUN.id};return {id:RUN.id,plan:RUN.plan.slice()};};
-  const full=pl=>({phase:'complete',acknowledged:pl.length*25,planN:pl.length,reach:pl.length});
+  const quick=(ids)=>{RUN.dose=20;relPick(ids,{quickLimit:40});RUN.qrAuth={runId:RUN.id};return {id:RUN.id,plan:RUN.plan.slice()};};
+  const full=pl=>({phase:'complete',acknowledged:pl.length*20,planN:pl.length,reach:pl.length});
   const cf=Object.values(BY).filter(x=>x&&x.cf);
   add('own record, not a worked example',!showOnly()&&CURP&&PROFILES.indexOf(CURP)>=0);
   /* a full run */
   const left0=meterBudget(CURP).left,u0=CURP.meter.unique.length,h0=CURP.history.length;
   const a=quick([cf[0].i,cf[1].i]);
-  const r=qrSettleRun(a.id,a.plan,25,full(a.plan),CURP);
+  const r=qrSettleRun(a.id,a.plan,20,full(a.plan),CURP);
   add('a settled run reports committed: '+JSON.stringify(r),r.ok&&r.status==='committed');
   add('and moves the allowance down by exactly its '+a.plan.length+' keys, '+left0+' to '+meterBudget(CURP).left,
    meterBudget(CURP).left===left0-a.plan.length&&CURP.meter.unique.length===u0+a.plan.length);
@@ -50,7 +50,7 @@ async function settleChecks(p){
   add('and the receipt is on the disk',disk().meter.qr.runs.some(x=>x.id===a.id)&&disk().meter.unique.length===CURP.meter.unique.length);
   /* the same run again */
   const snap=JSON.stringify({m:CURP.meter,h:CURP.history.length,s:S.charge});
-  const r2=qrSettleRun(a.id,a.plan,25,full(a.plan),CURP);
+  const r2=qrSettleRun(a.id,a.plan,20,full(a.plan),CURP);
   add('the same run settled again is committed once, as a repeat: '+JSON.stringify(r2),r2.ok&&r2.dup===true);
   add('and moves nothing, meter, history or field',JSON.stringify({m:CURP.meter,h:CURP.history.length,s:S.charge})===snap&&meterBudget(CURP).left===left0-a.plan.length);
   /* AND THE TIMELINE'S RECEIPT, 4 December (rcptWrite, engine/capture.js): the
@@ -61,17 +61,17 @@ async function settleChecks(p){
    tl.length===1&&tl[0].origin==='quick'&&tl[0].addr.length===2&&tl[0].dq1<=tl[0].dq0);
   /* ended early: two addresses' worth of keys said, three keys reached */
   const left1=meterBudget(CURP).left, b=quick([cf[2].i,cf[3].i]);
-  const r3=qrSettleRun(b.id,b.plan,25,{phase:'stopped',acknowledged:2*25+3,planN:b.plan.length,reach:3},CURP);
+  const r3=qrSettleRun(b.id,b.plan,20,{phase:'stopped',acknowledged:2*20+3,planN:b.plan.length,reach:3},CURP);
   add('a run ended early is charged for the 3 keys it reached, not its '+b.plan.length,r3.ok&&meterBudget(CURP).left===left1-3);
   /* nothing reached */
   const left2=meterBudget(CURP).left, c=quick([cf[4].i]);
-  const r4=qrSettleRun(c.id,c.plan,25,{phase:'stopped',acknowledged:0,planN:c.plan.length,reach:0},CURP);
+  const r4=qrSettleRun(c.id,c.plan,20,{phase:'stopped',acknowledged:0,planN:c.plan.length,reach:0},CURP);
   add('nothing reached is released, never committed: '+JSON.stringify(r4),r4.ok&&r4.status==='released'&&meterBudget(CURP).left===left2);
   /* a refused save */
   const real={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),remove:k=>localStorage.removeItem(k)};
   const before=JSON.stringify({m:CURP.meter,h:CURP.history.length,w:CURP.work}), d=quick([cf[5].i]);
   bindStore(real.get,function(){throw new Error('QuotaExceededError');},real.remove);
-  const r5=qrSettleRun(d.id,d.plan,25,full(d.plan),CURP);
+  const r5=qrSettleRun(d.id,d.plan,20,full(d.plan),CURP);
   bindStore(real.get,real.set,real.remove);
   add('a save the browser refuses is named: '+JSON.stringify(r5),!r5.ok&&r5.code==='save-refused');
   add('and leaves meter, history and work exactly as they were',JSON.stringify({m:CURP.meter,h:CURP.history.length,w:CURP.work})===before);
@@ -102,8 +102,8 @@ async function settleChecks(p){
    const left=meterBudget(CURP).left, held=CURP.meter.qr.runs.some(x=>x.id===A.id);
    /* the same run, retried after the reload: the walker's plan rebuilt for the
       same addresses, under the run's own id */
-   RUN.dose=25;relPick(A.ids,{quickLimit:25});RUN.id=A.id;RUN.qrAuth={runId:A.id};
-   const r=qrSettleRun(A.id,A.plan,25,{phase:'complete',acknowledged:A.plan.length*25,planN:A.plan.length,reach:A.plan.length},CURP);
+   RUN.dose=20;relPick(A.ids,{quickLimit:40});RUN.id=A.id;RUN.qrAuth={runId:A.id};
+   const r=qrSettleRun(A.id,A.plan,20,{phase:'complete',acknowledged:A.plan.length*20,planN:A.plan.length,reach:A.plan.length},CURP);
    const e=qrSettle(CURP,A.id,A.plan);
    relClose();
    return {left,held,r,e,leftAfter:meterBudget(CURP).left,want:A.left};},A);

@@ -209,6 +209,7 @@ function ftPress(e){
  else if(a==='skip'){ftAbandon(FTU.pid,FTU.run.k); ftGo();}
  else if(a==='pause'){FTU.run=FTU.run.p?ftResume(FTU.run):ftPause(FTU.run); FTU.at=Date.now(); ftPaint('pause');}
  else if(a==='done')ftGo();
+ else if(a==='hand'){var h=ftHand(); ftClose(); if(h)fsGo(h);}
  else ftTo(ftStep(FTU.run));}
 function ftKey(e){
  if(!FTU.open)return;
@@ -218,13 +219,18 @@ function ftKey(e){
  var L=[].slice.call(FTU.el.querySelectorAll('button,[tabindex="0"]')); if(!L.length)return;
  var i=L.indexOf(document.activeElement), n=e.shiftKey?(i<=0?L.length-1:i-1):(i<0||i===L.length-1?0:i+1);
  e.preventDefault(); e.stopPropagation(); L[n].focus();}
+var FT_HAND={signal:'story', observer:'release'};
+function ftHand(){var k=FT_HAND[FTU.run.k]; return fsMine()&&fsStep()===k?k:'';}
 function ftBtn(a,t,pri){return '<button type="button" class="ft-b'+(pri?' pri':'')+'" data-fta="'+a+'">'+esc(t)+'</button>';}
 function ftActs(s){
  var r=FTU.run;
  if(s.kind==='open')return ftBtn('begin','Begin',true) /* not 'next': focus kept on Next made a second Enter skip the first step */
   +(FTU.then||['done','passed'].indexOf(ftState(CURP,r.k))<0?ftBtn('skip','Skip'):'');
  if(s.kind==='ask')return FT_ANSWERS.map(function(x){return ftBtn('answer',x[1]);}).join('');
- if(s.kind==='end')return ftBtn('done',FTU.then?'Start the release':'Done',true);
+ /* the end hands over to the step it stands before, when that is the step this
+    person is on (fsStep, ui/firstturn.js), and Done is beside it */
+ if(s.kind==='end')return FTU.then?ftBtn('done','Start the release',true)
+  :ftHand()?ftBtn('hand',FS_SAY[ftHand()],true)+ftBtn('done','Done'):ftBtn('done','Done',true);
  return ftBtn('pause',r.p?'Resume':'Pause')+ftBtn('next',FTU.busy?'Try again':'Next');}
 /* the whole card, on a new step or a pause. Focus stays on the control it was
    on, and lands on the first one when that control is gone. */

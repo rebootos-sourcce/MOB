@@ -214,6 +214,8 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok((await rec(p)).s && !(await rec(p)).o, 'the date is on the saved record');
     ok((await said(p)).some(x => x[1] === 'ok' && /Signal test kept/.test(x[0])), 'and it was said');
     ok(!JSON.stringify(await p.evaluate(() => CURP.practice)).match(/unsure|"yes"|"no"/), 'the answer is on nothing');
+    const hb = (await card(p)).btn.map(b => b.t);
+    ok(hb.includes('Tell a story') && hb.includes('Done'), 'its end hands a new person to the next step, a story, with Done beside it: ' + hb.join());
     await press(p, 'done');
     ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.classList.contains('ftl'))), 'Done closes it, and a press by hand opens no tooltip behind it');
     const mk = await p.evaluate(() => [...document.querySelectorAll('.ftl')].map(b => { const r = b.getBoundingClientRect(), f = b.closest('.avb-fig').getBoundingClientRect(); return { k: b.dataset.ft, s: b.dataset.state, l: r.left - f.left, r: f.right - r.right, y: r.top, w: r.width, h: r.height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip }; }));
@@ -223,6 +225,8 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
     await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
     ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'done', 'after a reload it is done and does not open again');
+    await p.evaluate(() => { ftOpen('signal'); FTU.run = { k: 'signal', s: 'end', b: 0, e: 0, p: false }; ftPaint(); }); await press(p, 'hand');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => S.tab === TABREAL(TAB.STORY)), 'and Tell a story goes to the story');
     ok(!p.errs.length, 'no page error ' + p.errs.join(' | '));
     await p.cx.close();
   }
