@@ -803,8 +803,6 @@ function stRender(){
        belongs; autocapitalize because a story is sentences */
     +'<textarea id="sttext" class="st-ta" spellcheck="false" aria-label="The day" inputmode="text" enterkeyhint="enter" autocapitalize="sentences" '
     +'placeholder="What happened. Write it the way you would say it out loud.">'+esc(ST_TEXT)+'</textarea></div>':'')
-  /* CQ's answer to a request typed here, and its yes and no (hubTypedAsk, ui/hub.js) */
-  +(!STV.crisis&&(!STV.chat||STV.typed)&&typeof hubReplyHtml==='function'?hubReplyHtml():'')
   /* ONE LINE TO WRITE ON, THE JOURNAL'S OWN (round 3): type and press Enter, or speak. Only in the journal page, never beside CQ. */
   +(STV.dash&&STV.typed?'<div class="j3-in"><input id="j3line" type="text" autocomplete="off" enterkeyhint="send" placeholder="Write a line and press Enter" aria-label="Write a line and press Enter">'
     +'<button type="button" class="j3-b mic" id="j3mic" aria-label="Speak it instead" title="Speak it instead. Press again to stop."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 9v6M12 6v12M17 9v6"/></svg></button>'

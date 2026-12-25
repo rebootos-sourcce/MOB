@@ -834,6 +834,9 @@ function hubLineHtml(){
   +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
    +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
 function hubLineRestore(){
+ /* the journal's own line gets CQ's answer and its yes and no above it */
+ var j=document.getElementById('j3line');
+ if(j&&!STV.crisis&&!document.getElementById('hubcard'))j.closest('.j3-in').insertAdjacentHTML('beforebegin',hubReplyHtml());
  if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;
