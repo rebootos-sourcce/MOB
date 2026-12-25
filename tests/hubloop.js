@@ -199,7 +199,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       const l = SRC_CHAT[SRC_CHAT.length - 1]; if (!/\?/.test(l.q || '')) SRC_CHAT.push({ w: 'src', q: 'What did he say to you?', key: '' }); });
     const heard = await p.evaluate(() => thrLive(CURP.id, Date.now()).map(x => x.p)), w00 = await hub('What were we on?');
     ok(heard.join() === 'the dad thing' && /the boss thing/.test(w00.line), 'one turn writes no thread, and what we are on is still the talk in hand: ' + JSON.stringify([heard, w00.line]));
-    await turn('He said I was too slow and I was furious.'); const w0 = await hub('What were we on?');
+    await turn('He said I was too slow and I was furious.');
+    /* 25 December: nothing is kept without a yes, so this is the yes */
+    await p.evaluate(() => srcThrKeep(SRC_THR.wait)); const w0 = await hub('What were we on?');
     await hub('quick release on the boss thing, 20 lines'); const y = await hub('yes');
     const r = await p.evaluate(async early => { const id = CURP.id;
       if (early) { /* the cross, with a few lines heard */ await new Promise(z => setTimeout(z, 6000)); const x = document.getElementById('relx'); if (x) x.click(); }

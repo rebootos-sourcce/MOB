@@ -32673,9 +32673,19 @@ function pracShareField(L,days,plans){
   rituals:(plans||[]).slice(0,60).map(function(p){
    return {steps:(p.steps||[]).slice(0,12).map(String), band:String(p.band||''),
     on:p.on?p.on.slice(0,7):null, tm:p.tm?p.tm|0:null, days:p.days|0, active:!!p.active};})};}
+/* SUMMARY WITHOUT BODY NAMES NO PLACE, 25 December. The yes screen says
+   Summary is the coherence, its word and the seven points, and the Body switch
+   says "where charge sits in your body"; but Summary carried each heavy
+   address by its own name, with Body off. Each row now says only which of the
+   seven points it belongs to and its weight, which is all the ring reads. */
+function pracShareSeven(s){
+ s.loaded=s.loaded.map(function(a){return {k:a.b,b:a.b,sq:a.sq};});
+ if(s.heaviest)s.heaviest={k:s.heaviest.b,b:s.heaviest.b,sq:s.heaviest.sq};
+ return s;}
 /* the snapshot a grant covers, and nothing it does not */
 function pracShareBuild(r,sight,L,days,plans){
  var o={sum:pracShareSum(r)};
+ if(!(sight&&sight.body))pracShareSeven(o.sum);
  if(sight&&sight.body)o.body=pracShareBody();
  if(sight&&sight.field)o.field=pracShareField(L,days,plans);
  return o;}
@@ -57810,7 +57820,7 @@ function pluckStep(state,text,ctx){
   else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
   else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
   else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; if(w.hold)out.kept.hold=true; s.till=s.n+PLUCK_FOLLOW;}
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
   return out;}
  if(why==='no')s.shut=true;
  if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
@@ -57821,12 +57831,11 @@ function pluckStep(state,text,ctx){
  out.pluck=pk; return out;}
 /* A THREAD THE MODEL HEARD, 25 December: its catch named their words and its
    reply asked about them, so the next turn answers it. Paced as a pluck is.
-   hold: the answer writes nothing, the yes at the end does (ui/catchui.js).
    The new state, or null. */
 function pluckArm(state,quote){
  var s=state, q=String(quote||''), low=q.toLowerCase();
  if(!s||!q||s.wait||s.shut||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till||s.used.indexOf(low)>=0)return null;
- return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past',hold:true}});}
+ return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past'}});}
 /* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
    pluck only if it asks and carries a word of the phrase; if not, the next
    turn is not an answer to it. */
