@@ -117,12 +117,15 @@ function talkTimingSlowest(r){
 /* the one number he feels, from the last turn that was heard: from his last
    word, not the browser's end of speech, to the first sound, not the playing
    event, each falling back to the older stamp where the newer was not taken */
+function talkTimingWait(r){
+ var t=r.t.slice(), x=r.x||[null,null,null];
+ if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
+ if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
+ return t[0]!==null&&t[6]!==null&&t[6]>=t[0]?Math.round(t[6]-t[0]):null;}
 function talkTimingSummary(){
  for(var i=TALKT_ROWS.length-1;i>=0;i--){
-  var t=TALKT_ROWS[i].t.slice(), x=TALKT_ROWS[i].x||[null,null,null];
-  if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
-  if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
-  if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
+  var w=talkTimingWait(TALKT_ROWS[i]);
+  if(w!==null)return 'You finished -> heard answer: '+(w/1000).toFixed(1)+' s';
  }
  return 'You finished -> heard answer: none yet';}
 /* the cell for stage k: milliseconds since the nearest stamp before it, blank
