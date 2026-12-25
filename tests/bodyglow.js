@@ -245,7 +245,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(near[3][0]>near[4][0]+4,'BG4: '+tag+'blocked has no glow where heavy still has one, '+near[4][0]+' against '+near[3][0]);
   ok(near[4][1]>near[3][1]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4][1]+' against heavy '+near[3][1]);
   ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
-  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});}
+  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});
+  /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the
+     tighter, thicker, and faster the rings", and rings fall toward the point. Read off what is stroked, not off the table alone */
+  const well=await pg.evaluate(()=>{
+   const W=[.75,.6,.4,.2,.02].map(p=>typeof bmWellOf==='function'?bmWellOf(p):null); if(!W[0])return null;
+   const calm=window.bmCalm, now=performance.now.bind(performance), g=document.createElement('canvas').getContext('2d'), rec=[]; let t=0;
+   window.bmCalm=()=>false; performance.now=()=>t;
+   const arc=g.arc.bind(g), st=g.stroke.bind(g); let r=0; g.arc=(x,y,R,a,b)=>{r=R;arc(x,y,R,a,b);}; let L=null; g.stroke=()=>{if(L)L.push([r,g.lineWidth]);st();};
+   const at=(pass,ms)=>{t=ms;L=[];bmDrawWell(g,50,{b:'Heart',y:50,pass:pass},1);const o=L.slice(0,-1).sort((a,b)=>a[0]-b[0]);L=null;return o;};
+   const loose=at(.7,100), tight=at(.1,100), later=at(.7,400);
+   window.bmCalm=()=>true; const s1=JSON.stringify(at(.4,0)), s2=JSON.stringify(at(.4,900)); window.bmCalm=calm; delete performance.now;
+   const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
+   return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});
+  ok(!!well&&well.mono&&well.gap[1]<well.gap[0]*.7&&well.th[1]>well.th[0]*1.4,'BG14: '+tag+'the tighter the point, the closer, thicker and faster its rings: '+JSON.stringify(well));
+  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});

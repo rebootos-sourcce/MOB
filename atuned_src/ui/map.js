@@ -2959,16 +2959,17 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
     bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 /* CHANGED 25 December, owner ruling, his words: "We should make those chakra points on the body about 20% smaller if we
-   can." Every size a point is drawn at reads this one number; what a press reaches is unchanged (bmPick). */
-var BMPT=.8;
-function bmMarkR(p){return BMPT*(3.2+0.55*Math.min(p.ids.length,6));}
+   can." Every size a point is drawn at reads this one number; what a press reaches is unchanged (bmPick).
+   A phone keeps the size it had: at .8 two of its points no longer read over the glow (tests/bodyglow.js, BG13). */
+function bmPt(){return BM.phone?1:.8;}
+function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
 var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
-function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*BMPT;}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
@@ -2977,7 +2978,7 @@ function bmNodeLayout(){
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
  if(!on)return;
- BMLAY.head=3.6*BMPT*Math.min(1.05,z/8.9);
+ BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
  var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
   n.x=n.hx+x*k; n.y=n.hy+y*k;};
@@ -3084,12 +3085,12 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6)*BMPT,0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
    var full=bmRingFull(p,v,at,sel,mine);
    g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
    g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max((sm?1.6:2.2)*BMPT,r-(sm?1.4:1.9)*BMPT),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max((sm?1.6:2.2)*bmPt(),r-(sm?1.4:1.9)*bmPt()),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
     g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
     g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
     g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
