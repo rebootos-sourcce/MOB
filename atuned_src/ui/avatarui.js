@@ -2660,7 +2660,7 @@ function avRailHTML(st){
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
   var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  var off=avrOff(st);
@@ -3095,10 +3095,16 @@ function avsPanePaint(){
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
+/* IS THE AVATAR STILL TO BE SET UP, read off the saved record, 25 December.
+   The ring asked avqWaiting, which counts the questions answered since the page
+   opened (AV.ask), so an avatar that was finished rang again after a reload.
+   Set up is the two people, the way the Story's own setup reads it (hubSetLeft,
+   ui/hubsetup.js). A worked example cannot be set up, so nothing rings on it. */
+function avqUnset(){return avOwn()&&!showOnly()&&hubSetLeft().length>0;}
 var AVQ_T0=0;
 function avqBeat(e){if(e&&!e.style.getPropertyValue('--avqd'))e.style.setProperty('--avqd',-Math.min(7200,Date.now()-AVQ_T0)+'ms');}
 function avqRing(st){
- var on=ftRing(avqWaiting(st)); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
+ var on=ftRing(avqUnset()); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
  document.body.classList.toggle('avq-wait',on); AVQ_T0=on?AVQ_T0||Date.now():0;
  var b=document.getElementById('sumhello');
  if(b&&S.tab===TAB.INTAKE){

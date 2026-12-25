@@ -191,13 +191,13 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   console.log('\n=== RL1, the rail, the ring and the Hz, 1920 by 1080 ===');
   /* THE WAITING RINGS BEAT THREE TIMES, REST DRAWN, AND HOLD STILL UNDER REDUCED MOTION */
   const beat=()=>p.evaluate(()=>[document.querySelector('#avrail [data-avtile="questions"]'),document.getElementById('sumhello')].map(e=>{const c=getComputedStyle(e,'::after');return [c.animationName,c.animationIterationCount,c.opacity,c.borderTopWidth];}));
-  await p.evaluate(()=>{loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; setTab(TAB.INTAKE); renderAvatar();}); await wait(300);
+  await p.evaluate(()=>{loadP(0); window.keptAv=CURP.avatar; CURP.avatar=Object.assign(avatarBlank(),{description:'Someone calm'}); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar();}); await wait(300);
   const B1=await beat(); await wait(7800);
   const still=await p.evaluate(()=>document.getAnimations().filter(a=>a.animationName==='avqpulse'&&a.playState==='running').length), B2=await beat();
   await p.evaluate(()=>renderAvatar()); await wait(200);
   const again=await p.evaluate(()=>document.getAnimations().filter(a=>a.animationName==='avqpulse'&&a.playState==='running').length);
   ok(B1.every(x=>x[0]==='avqpulse'&&x[1]==='3')&&still===0&&again===0&&B2.every(x=>x[2]==='1'&&x[3]==='2px'),'a waiting ring beats three times, rests drawn, and a repaint does not start it again, '+JSON.stringify([B1,still,again,B2]));
-  await p.emulateMedia({reducedMotion:'reduce'}); const B3=await beat(); await p.emulateMedia({reducedMotion:null});
+  await p.emulateMedia({reducedMotion:'reduce'}); const B3=await beat(); await p.emulateMedia({reducedMotion:null}); await p.evaluate(()=>{CURP.avatar=window.keptAv;});
   ok(B3.every(x=>x[0]==='none'&&x[3]==='2px'),'and under reduced motion both hold still, still drawn, '+JSON.stringify(B3));
   const R=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
    loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0;
@@ -205,8 +205,14 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    const tl=()=>[...document.querySelectorAll('#avrail .avr-tile')], ring=e=>{const c=getComputedStyle(e,'::after');return [c.animationName,c.borderTopColor,c.borderTopWidth].join('|');};
    const q=()=>document.querySelector('#avrail [data-avtile="questions"]'), pill=()=>document.getElementById('sumhello');
    const o={who:PEOPLE[0].nm,names:tl().map(e=>e.textContent.trim()),sizes:tl().map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
-    pressed:tl().map(e=>e.getAttribute('aria-pressed')),waiting:avqWaiting(avState())};
-   o.ringT=ring(q()); o.ringP=ring(pill());
+    pressed:tl().map(e=>e.getAttribute('aria-pressed')),who1:CURP.name};
+   /* CHANGED 25 December: the ring is read off the saved record, so it is looked at on the person's own profile, half set up and then finished */
+   loadP(0); FT_ORDER.forEach(k=>ftAbandon(CURP.id,k)); const kept=CURP.avatar;
+   CURP.avatar=Object.assign(avatarBlank(),{description:'Someone calm'}); AV.sig=''; renderAvatar(); await w(250);
+   o.waiting=avqUnset(); o.ringT=ring(q()); o.ringP=ring(pill());
+   CURP.avatar.shedDescription='The one who panics'; AV.sig=''; renderAvatar(); await w(250);
+   o.goneWait=avqUnset(); o.goneT=ring(q()); o.goneP=ring(pill()); o.goneAttr=[q().dataset.avq||'',pill().dataset.avq||''];
+   CURP.avatar=kept; FT_ORDER.forEach(k=>ftPut(CURP.id,k,null)); loadP(1); AV.sig=''; renderAvatar(); await w(250);
    const hz=document.getElementById('avhz'), pr=pill().getBoundingClientRect(), rp=document.getElementById('rpanel').getBoundingClientRect();
    const a=ahsNow(); o.hzTxt=hz&&hz.textContent.trim(); o.hzReal=a&&Math.round(a.hz);
    if(hz){const r=hz.getBoundingClientRect(); o.hz={right:rp.right-r.right,top:r.top-rp.top,midY:r.top+r.height/2,pillMidY:pr.top+pr.height/2,left:r.left,pillLeft:pr.left,pillRight:pr.right,vis:r.width>0&&r.height>0};}
@@ -215,10 +221,6 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    o.seatOn={seat:AV.seat,whole:AV.whole,first:tl()[0].getAttribute('aria-pressed')};
    tl()[0].click(); await w(300);
    o.back={seat:AV.seat,whole:AV.whole,first:tl()[0].getAttribute('aria-pressed'),title:(document.querySelector('#insight .avs-nm')||{}).textContent};
-   /* every question passed, neither ring */
-   let g=0; while(avAiNow(avState())&&g++<80){avqOpen(); await w(40); const e=document.querySelector('#avpop [data-avaiskip]'); if(!e)break; e.click(); await w(40);}
-   avqClose(true); await w(250); renderAvatar(); await w(250);
-   o.goneWait=avqWaiting(avState()); o.goneT=ring(q()); o.goneP=ring(pill()); o.goneAttr=[q().dataset.avq||'',pill().dataset.avq||''];
    return o;});
   const nonePulse=x=>x.split('|')[0]!=='avqpulse';
   ok(R.names.join()==='Avatar,Boundary,Refine CQ','the rail starts Avatar, Boundary, Refine CQ, '+R.names.join());
@@ -226,9 +228,9 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(R.pressed.join()==='true,false,false','at rest on Whole the Avatar tile is the one on, '+R.pressed.join());
   ok(R.seatOn.seat==='Throat'&&R.seatOn.whole===false&&R.seatOn.first==='false','a seat pressed leaves the Avatar tile off, '+JSON.stringify(R.seatOn));
   ok(R.back.whole===true&&R.back.seat===null&&R.back.first==='true','the Avatar tile returns to Whole from a seat, '+JSON.stringify(R.back));
-  ok(R.waiting===true&&R.ringT==='avqpulse|rgb(209, 71, 67)|2px','a question waits: the Refine CQ tile carries the pulsing red ring, '+R.ringT);
+  ok(R.waiting===true&&R.ringT==='avqpulse|rgb(209, 71, 67)|2px','an avatar half set up: the Refine CQ tile carries the pulsing red ring, '+R.ringT);
   ok(R.ringP==='avqpulse|rgb(209, 71, 67)|2px','and the SeaQ pill carries it too, '+R.ringP);
-  ok(R.goneWait===false&&nonePulse(R.goneT)&&nonePulse(R.goneP)&&R.goneAttr.join()===',','none waiting: neither the tile nor the pill carries it, '+JSON.stringify([R.goneWait,R.goneT,R.goneP,R.goneAttr]));
+  ok(R.goneWait===false&&nonePulse(R.goneT)&&nonePulse(R.goneP)&&R.goneAttr.join()===',','set up: neither the tile nor the pill carries it, '+JSON.stringify([R.goneWait,R.goneT,R.goneP,R.goneAttr]));
   ok(R.hzReal>0&&R.hzTxt===R.hzReal+' Hz','the upper-right text is the real chord, Math.round of ahsNow(), '+R.who+' '+R.hzTxt+' vs '+R.hzReal);
   ok(R.hz&&R.hz.vis&&R.hz.left>=R.hz.pillLeft-400&&R.hz.top<90&&Math.abs(R.hz.midY-R.hz.pillMidY)<60&&R.hz.right<80,'it sits in the upper right of the plate, '+JSON.stringify(R.hz));
   ok(errs.length===0,'no page error, '+errs.join(' | '));

@@ -243,6 +243,15 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.evaluate(()=>kbxPick('E29')); await settle();
  const innerWidth0=1440, innerHeight0=900;
  const plateH0=await pg.evaluate(()=>Math.round(document.getElementById('kbxr').getBoundingClientRect().height));
+ /* ONLY ON A PRESS, 25 December: his ruling of 22 December took the pop-ups that came by themselves off the page, so every
+    law is opened, the film is pointed at and focused, and the page is left alone, and none of it opens anything */
+ const alone=await pg.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), up=()=>document.querySelectorAll('#kbxpop,#kbxpopw').length, ks=[...new Set([...document.querySelectorAll('[data-kbx]')].map(e=>e.getAttribute('data-kbx')))]; let n=0;
+  for(const k of ks){kbxPick(k); await w(30); n+=up();}
+  setTab(TAB.FIELD); await w(200); setTab(TAB.KNOW); await w(300); n+=up(); kbxPick('E29'); await w(100);
+  document.getElementById('kbxplay').focus(); await w(100); n+=up(); document.activeElement.blur(); return {n,ks:ks.length};});
+ await pg.hover('#kbxplay'); await pg.waitForTimeout(3000);
+ ok(alone.n===0&&alone.ks>20&&await pg.evaluate(()=>!document.getElementById('kbxpop')),'the film never opens by itself: '+alone.ks+' pages opened, the film pointed at, focused and left three seconds, '+alone.n+' pop-ups');
+ await pg.mouse.move(720,520); await settle();
  await pg.click('#kbxplay'); await settle();
  const pop=await pg.evaluate(()=>{const d=document.getElementById('kbxpop'); if(!d)return null; const b=d.getBoundingClientRect(), s=document.getElementById('kbxscrim').getBoundingClientRect(), v=d.querySelector('.kbx-vd').getBoundingClientRect();
   return {role:d.getAttribute('role'),modal:d.getAttribute('aria-modal'),title:d.querySelector('.kbx-ptt').textContent,tbd:d.querySelector('.kbx-vtbd').textContent,
