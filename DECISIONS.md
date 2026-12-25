@@ -14,6 +14,18 @@ An open item under a decision is named as open.
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
 
+## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
+
+His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
+
+What holds: the first press of the avatar button welcomes ("Welcome to setting up your avatar. You've chosen to become the very best version of yourself. Congratulations.") and never says nothing is set up. CQ asks who they want to become, then what is holding them back, again and again until they say there is no more. Nothing is kept without a yes. It closes by saying the avatar is under Play, then Avatar, and that they can keep asking. `ui/hubsetup.js`, `tests/hubsetup.js`.
+
+OVERRIDDEN in part, the 20 December removal of the who-you-are-becoming and releasing header from the Avatar page, on his words "that's going to then populate the avatar page." The old header stays off. One read only block under the figure shows both answers (`avSetHTML`, `ui/avatarui.js`).
+
+What reaches release, through existing paths only: the sentence of what holds them back orders the avatar's release queue when a known pattern is heard in it (`avatarMarks`, `engine/avatar.js`). It adds no charge and marks no body place. Nothing else exists for a sentence with no story behind it.
+
+**The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
