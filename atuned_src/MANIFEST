@@ -132,6 +132,7 @@ engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
+engine/hubsetup.js
 engine/threads.js
 engine/pluck.js
 engine/cqguide.js
@@ -181,6 +182,7 @@ ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/hubdel.js
+ui/hubsetup.js
 ui/catchui.js
 ui/accountability.js
 ui/ritstage.js
@@ -214,6 +216,7 @@ ui/plans.js
 ui/account.js
 ui/talktest.js
 ui/talktiming.js
+ui/talklog.js
 ui/paywall.js
 ui/practitioner.js
 ui/praclive.js
