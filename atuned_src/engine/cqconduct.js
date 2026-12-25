@@ -48,7 +48,7 @@ function cqcOwn(line,ctx){
  if(ctx.did===false&&srcDoneClaim(raw))['Transparency','Accountability'].forEach(function(l){add(l,'done','says a job is done with nothing saved');});
  if(srcNoDoctor(raw)!==raw.trim()&&srcNoDoctor(raw)!==raw)add('Duty','doctor','sends them to somebody else');
  /* THE RULE FOR A JOKE (CQC_LIGHT) */
- var light=CQC_LIGHT.joke.test(n)||cqgLikes(raw,said);
+ var light=CQC_LIGHT.joke.test(n);
  if(light&&cqcHurting(ctx))add('Awareness','joke','is light while they are hurting');
  else if(light&&ctx.prev&&CQC_LIGHT.joke.test(lucNorm(ctx.prev)))add('Temperance','joke','two light lines running');
  /* THE COLD ANSWERS, off the experiential review of 25 December */

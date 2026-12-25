@@ -133,7 +133,7 @@ var CQC_QUALITY=[
 var CQC_LIGHT={after:3, joke:/\b(?:ha(?:ha)+|lol|lmao|just kidding|only joking|i'm joking|pun intended|no pun)\b/,
  hurt:/\b(?:hit|hits|beat|beats|slapped|punched|choked|kicked|raped|hurt|hurts|laughed at|laughs at|laughing at|screamed at|yelled at|spat at|cheated on|walked out on|abandoned|hates) me\b|\b(?:laughed|laughing) in my face\b|\b(?:it|that|this|everything) (?:still |really |just )?hurts?\b|\bi (?:just |really |still )?(?:cried|sobbed|froze|broke down|miss (?:him|her|them|my))\b|\b(?:he|she|they|dad|mom|mum|husband|wife|father|mother|partner|boyfriend|girlfriend) (?:just )?left(?: me| us| again)?$/,
  bad:/\bi (?:just |really |fucking )?hate myself\b|\bi(?:'m| am) (?:just |such |so )?(?:(?:a|an) )?(?:really )?(?:disgusting|(?:bad|terrible|horrible|awful|rotten) (?:person|mother|mom|mum|father|dad|parent|wife|husband|son|daughter|friend|human))\b/,
- cold:/^(?:ugh|oof|wow)\b|^(?:okay|ok|got it|right|yeah|yep|sure|sure thing|all good|fair enough|noted)[.!]?$|\blaughing the hardest\b|\bwhat was the best part\b|^i hear you: /};
+ cold:/^(?:ugh|oof|wow)(?:[,. ]+(?:okay|ok))?[.!]?$|^(?:okay|ok|got it|right|yeah|yep|sure|sure thing|all good|fair enough|noted)[.!]?$|\blaughing the hardest\b|\bwhat was the best part\b|^i hear you: /};
 /* HOW LONG CQ WAITS AFTER THEIR LAST WORD, in milliseconds. The team's pick, 25
    December. The words go to the server at once: only the voice waits.
      none   a question, an ask, a yes or a no. They are done
