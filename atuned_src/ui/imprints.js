@@ -62,7 +62,7 @@ var IMP_CHAIN={charge:1,sab:1,cx:1,hy:1,sup:1};
 function impHubKey(b){return b==='3rd Eye'?'Third Eye':b;}
 function impIc(k,col,sz){
  var t=IMP_IC[k]||''; if(!t)return '';
- if(col)t=t.replace(/stroke="#[0-9A-Fa-f]{6}"/,'stroke="'+col+'"');
+ if(col)t=t.replace(/stroke="(?!none)[^"]*"/,'stroke="'+col+'"');
  if(sz)t=t.replace(/width="\d+" height="\d+"/,'width="'+sz+'" height="'+sz+'"');
  return t;}
 /* the real count behind every View by and Hub row, off the reading the page drew */
@@ -97,10 +97,28 @@ function impRailHtml(IX,live){
 function impRailPaint(IX,live){
  var e=document.getElementById('imprail'); if(!e)return;
  e.innerHTML=impRailHtml(IX,live);}
+/* A FIRST STORY REACHES THIS PAGE, 25 December. A story lands about a third of
+   what it reads (applyStory), so one story on a new record leaves every
+   address under 4, and the page answered it with "nothing reaches the line
+   yet": the person had written, been read, and found the page empty. With
+   nothing held and a story on the record, what it did put down is shown, the
+   heaviest first, the same addresses a release would take (relQueueOf). Each
+   pill wears its own small weight, and Held still counts only what is held. */
 function impLive(){
- return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
+ var a=W.filter(function(n){return n.sq>=4||n.pole>=4;});
+ if(!a.some(function(n){return n.sq>=4;})&&typeof relQueueOf==='function'&&typeof CURP!=='undefined'&&CURP&&CURP.story&&(CURP.story.entries||[]).length)
+  relQueueOf(8).forEach(function(n){if(a.indexOf(n)<0)a.push(n);});
+ return a.sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
    they draw as ghosts, so you can see where the text is about to land. */
+/* WHAT BUILDS A PATTERN, 25 December. A saboteur runs on the average of its
+   addresses, so it can run with none of them at 4, and the grouping skipped
+   every one like that: a person with saboteurs opened the tab on nothing at
+   all, not even a line saying so. The ones at 4 or over, or its four heaviest
+   when there are none. */
+function impLeaves(s){
+ var a=leaves(s).filter(function(n){return n.sq>0;}).sort(function(x,y){return y.sq-x.sq;}), h=a.filter(function(n){return n.sq>=4;});
+ return h.length?h:a.slice(0,4);}
 function impGhosts(){
  if(!ST_PARSED||!stMine())return [];
  var out={},seen={},order=[];
@@ -389,7 +407,34 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+/* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
+   person who had chosen what to release and reloaded, or pressed Back and
+   came again, found the three seeded picks in place of their own. They are
+   kept in this browser under the record they belong to, as address numbers
+   and never a word, and read back once per record. An empty list is a choice
+   too, so it stops the seed; a list naming nothing this body holds is
+   dropped. A worked example keeps nothing. A store that refuses says nothing
+   here, because nothing on the page claimed the picks were saved. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
+function impPickSync(){
+ if(!impPickOn())return;
+ if(IMP_PICK_FOR!==CURP.id){
+  IMP_PICK_FOR=CURP.id;
+  /* a pick already made for this record in this visit wins over the stored list */
+  if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
+   var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
+   if(Array.isArray(a)){
+    IMP_PICK={}; a.forEach(function(i){if(BY[i]&&BY[i].cf)IMP_PICK[i]=true;});
+    if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
+   return;}}
+ var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
+  /* nothing was ever picked and nothing is: no list, so the seed still runs */
+  if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
+  STORE.set(k0,s);}catch(e){}}
 function impRender(){
+ impPickSync();
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
@@ -433,7 +478,7 @@ function impRender(){
     rail. A number that counts a person's progress as their load is worse than
     no number. */
  var held=live.filter(function(n){return n.sq>=4;});
- var filled=live.length-held.length;
+ var filled=live.filter(function(n){return n.sq<4&&n.pole>=4;}).length;
  /* AND THE LABEL IS ONE WORD, which the new voice gate caught in this very
     string within minutes of landing. "Held, 8, filled in 13" is three counts
     wearing a label's clothes, and a comma means a second part where a name
@@ -523,10 +568,9 @@ function impRender(){
     +'</em></div>'+cloud(seg);});
  } else if(IMP_GROUP==='sab'){
   if(!lockSees('sab')) h+=lockPanelHtml('sab');
-  else if(!IX.r.sabs.length) h+='<div class="ip-none">Nothing is compounding yet.</div>';
+  else if(!IX.r.sabs.length) h+='<div class="ip-none">No saboteur is running. One shows here once the patterns that build it are heavy enough.</div>';
   IX.r.sabs.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
@@ -556,8 +600,7 @@ function impRender(){
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
   if(!rung.length) h+='<div class="ip-none">Nothing is running at this layer yet.</div>';
   rung.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+seatCol(lv[0].b)+';--bc:'+(IMP_BRIGHT[lv[0].b]||seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='mask'){

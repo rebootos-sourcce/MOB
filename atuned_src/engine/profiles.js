@@ -134,4 +134,9 @@ function profDelete(id){
  if(typeof ftForget==='function')ftForget(p.id);
  /* and the daily reading kept for it (engine/mirror.js), 24 December */
  if(typeof mirrorForget==='function')mirrorForget(p.id);
+ /* and what this browser kept for it between visits, 25 December: the
+    release picks (ui/imprints.js), the words in the Quick box
+    (ui/quickrelease.js) and a run a reload cut off (ui/release.js) */
+ ['source.picks.','source.quickdraft.','source.relrun.'].forEach(function(k){
+  try{ if(typeof STORE.remove==='function')STORE.remove(k+p.id); else STORE.set(k+p.id,''); }catch(e){}});
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}

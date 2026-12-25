@@ -216,7 +216,8 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   return out;});
  ok(r6.len===300&&/five minutes/.test(r6.words),'the rest is five minutes, and the closing says so, '+J({len:r6.len,words:r6.words}));
  ok(r6.restingOn&&r6.coolOn,'by default a finished run lands on the rest, and the closing tells them to rest');
- ok(r6.heard&&r6.heard.filter(k=>k==='done').length===1,'the end of the rest is heard once, '+J(r6.heard));
+ /* CHANGED 25 December: the rest ends on the soft swell and not on the knock */
+ ok(r6.heard&&r6.heard.filter(k=>k==='time').length===1&&r6.heard.indexOf('done')<0,'the end of the rest is heard once, '+J(r6.heard));
  ok(r6.sw&&r6.stored&&r6.kept,'the switch is on the release card, and off is kept on the record across the boundary, '+J({sw:r6.sw,stored:r6.stored,kept:r6.kept}));
  ok(r6.restingOff===false&&r6.coolOff===false&&r6.outOff==='skipped','off, the run goes to its results, says nothing about resting, and the session says the rest was skipped, '+J({resting:r6.restingOff,cool:r6.coolOff,out:r6.outOff}));
  ok(r6.back===true,'and it turns back on');
@@ -232,7 +233,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   var tipOf=function(w){var e=[].slice.call(h.querySelectorAll('[data-tip]')).filter(function(x){return x.textContent.trim()===w;})[0];
    return e?e.getAttribute('data-tip'):null;};
   var out={phase:RUN.phase, again:!!document.getElementById('relagain'), heads:heads, txt:txt,
-   expr:(typeof unpackOf==='function')?unpackOf('expression','field'):'',
+   ans:!!compute().answered, expr:(typeof unpackOf==='function')?unpackOf('expression','field'):'',
    tips:{}};
   ['Bank','Vault','Released','Recharged','Every address','Expression','Shadow weight'].forEach(function(w){out.tips[w]=tipOf(w);});
   uiSet('restoff',false); relClose();
@@ -266,7 +267,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
  c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
  /* the readings about the person stay: the congratulations and the move */
- ok(/You released \d+ lines?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card: the congratulation names its lines, its line of hope, and the move');
+ ok(/You released \d+ lines?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt)&&/Release has about/.test(rc.txt)===rc.ans,'and the readings about this run stay on the card: the congratulation names its lines, its line of hope, and the move');
 
  console.log('\nR3.6 · What changed comes first, has Heavier, and is the session\'s one answer');
  /* The 3 December handoff's R06 and R09, the plan's R3.6 and R2.9. The
@@ -332,7 +333,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   var after=!!(box&&cq&&(cq.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING));
   var txt=box?box.closest('section').innerText:'';
   /* a move under one hertz, set on the finished card's own before and
-     after: the card says the signature now with no before and no move */
+     after: the card leaves the signature out */
   RUN.ahs1={alg:RUN.ahs0.alg, m:RUN.ahs0.m, hz:RUN.ahs0.hz+0.4};
   var flat=ahsMove(RUN.ahs0,RUN.ahs1); relRender(); await wait(60);
   var still=document.getElementById('relrsahs');
@@ -349,7 +350,8 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(a39.rowHz===a39.h1,'After is the signature on the row this release wrote, '+a39.rowHz);
  ok(a39.after,'it sits beside CQ, after it on the card');
  ok(!/because|caused|led to|thanks to|as a result|due to/i.test(a39.txt),'and nothing on it says why');
- ok(a39.figs2.join()==='Signature'&&a39.flat===null,'a move under one hertz shows the signature alone, with no before and no move, '+J(a39.figs2));
+ /* CHANGED 25 December: the results say what moved, so a signature that did not is left out */
+ ok(a39.figs2.length===0&&a39.flat===null,'a move under one hertz prints no signature at all, '+J(a39.figs2));
 
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how

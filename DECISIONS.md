@@ -10,11 +10,36 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## New things open as cards in the right panel (25 December)
+
+His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
+
+On what each one says: "It'll pop up in the right hand panel, and uh, it needs to have like, what is this about? And what does this connect to?"
+
+On its size: "And can these be cards instead of taking up this entire whole right panel?" And why: "That way, the functionality remains consistent between some of our other areas."
+
+The same day he corrected how it hides and how it arrives: "No, when I say secret panel on the, I mean like fucking invisible. Like super sci-fi, like it's secret. Like a panel reveals itself that was previously invisible. Like the text that, but I didn't even know there was text there. There are shapes there because everything was white. And then when it came for me to do something, these lines started materializing and a symbol and some text started popping up, and then I had something to do. It was really cool. Like it materialized almost. Something like that."
+
+- With nothing new there is nothing to see: no line, no frame, no hint. This replaces the short stroke in the pictures and the write up.
+- A card materialises where it will stand. Its lines draw in out of the surface, then the symbol, then the words, then the two buttons. It ends as the ordinary card. With reduced motion it is simply there. He chose the speed from the clip: "That looks pretty dope. The 0.9 seconds one is the way to go." It is written down in `docs/design/reveal/MATERIALISE.md`.
+- Up to three cards sit at the foot of the right panel, under Insight and inside its frame. One is open at a time. A new one comes in under the ones already there, folded, so nothing moves under a person's eyes. On Story, which has no right panel, they stand right of the circle. On a phone they are part of the page.
+- **The team's pick, flagged for him to correct on the live site: the fuller card, called R2 in the pictures.** It says the name, the kind and the time, what it is about, why it opened now, what it connects to, then "Not now" and the press that starts it. The short card, R1, leaves out what it is about, and he asked for that. The pictures and the write up are in `docs/design/reveal/`.
+- It is the same card as "Schedule ritual" on Imprints. There is no second card style.
+- It is not a pop-up. His ruling of 22 December holds: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it." The cards take room in the panel, float over nothing and never take the keyboard.
+- What opens one today: the next step of a first session, in place of the card that floated on Story; a side quest; and a release from a story thread the person agreed to keep.
+- "Not now" loses nothing. A side quest asks Yes or No, because the quest page asks the same thing and it is answered once.
+- **Open, and nothing is faked for them.** Which ritual a finished release opens, because nothing picks one yet. Anything to wear on the avatar, because there is nothing to wear yet. Each has one empty place waiting in `atuned_src/engine/opened.js`.
 ## The close-out review, and one build order (25 December)
 
 His words: "take the team, do an analysis of the site performance, optimization, gaps, hardening points, missed opportunities. Any polish, cleanup, and a QA pass. And I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person. But I want all of our teams, the engineers, the creative, QA, production, animation, innovation, experiential... and sound, I want everyone to look at this as deeply as they can. As the next couple of days, we have to close this out. Super strong. And we're close. And so I want to make sure that our build order is being strategized as well for efficiency, so we can build this as fast as possible, and not with this weird process we've been doing."
 
 **What it settles.** Every discipline reviews the whole product before 4 January. CQ is held to the 21 laws by a check that runs on every line it says and on every publish: warm, friendly, safe, patient, humorous at the right moment, never judging, and it waits through a pause. The build order is planned for speed and lives in `BUILD-ORDER.md`: one owner for each file, fixed push windows, and a cut line.
+
+## The cut list and the freeze (25 December, the team's pick)
+
+The review of the whole product gave a cut list. The team takes it, so the date holds. What moved to the beta is listed in `BUILD-ORDER.md` and on the board's backlog, and nothing was deleted. Three changes: the cards that appear from nothing stay, because he asked for them and said "The 0.9 seconds one is the way to go"; the morning run stays as far as it is built; the dark look gets one push, today, or it goes to the beta.
+
+**The freeze.** No new page, card or look goes live after 31 December. 1 to 3 January is fixes, words and walking the path. He has not ruled on this. It stands until he says otherwise.
 
 ## Could be better means 80 percent, and nothing stalls on him (25 December)
 
@@ -37,6 +62,11 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
 - **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **Where it is.** One button, Morning, on the Ritual page. Before Begin it asks two things: how long, and Listen or Read. That choice never changes the release's own sound switches.
+- **A line not heard is never counted.** If the voice stops, the run holds, says why, and offers Read on screen. No microphone is opened, and the five minute rest is one press at the end and not part of the time.
+- **The screen may go dark.** It asks the phone for no wake lock, on his 22 December words about Listen. A phone can still stop a web page behind the lock; the run then waits.
+- **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
+- **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
 ## Nothing comes off the streak, and three achievement picks (25 December)
@@ -48,6 +78,20 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **How the Body page counts:** "All seven centres", for releasing at least once at each of the seven, root to crown. **How the Field counts:** "From the Field", for picking a point there and running its release. Looking at either page earns nothing, and neither pays a point. Both names are drafts.
 - **The two archetypes are offered back for a yes.** The Achievements page asks once, at the top, "Do these two fit you?" A no takes the two names off every page and leaves the answers and every figure alone. A tie names nobody and asks nothing. There is no award for either answer.
 - **An award is never sounded over the first card or the tutorial.** It is heard when the card that names it is drawn. A challenge's 21st, 42nd and 63rd kept day now sounds the award once, after the save.
+
+## CQ is held to the 21 laws (25 December)
+
+**His words, typed.** "I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person."
+
+- **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
+- **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
+- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+
+**The team's picks, his to change.**
+
+- **When CQ may be light:** never in a turn that names pain, shame, grief, fear or a verdict on themselves, nor for the three turns after it. Never about the person. Never twice running.
+- **How long CQ waits after the last word before it speaks:** none after a question, an ask, a yes or a no; 1.4 seconds after an ordinary sentence; 2.5 after a hurt, however short, or a long telling; 4 when they stop on "and then", "so", "he said", "um" or a comma. A sigh starts the wait again, 4 seconds at most. It is silent while it waits.
+- **"No change" is never read out as a result** after a release.
 
 ## CQ's talk has its own dial (25 December)
 

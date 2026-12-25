@@ -1,23 +1,27 @@
 # What's running
 
-## 25 December, 07:45 UTC. The newest note, and it wins over every one below
+## 25 December, 09:00 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 142 of 194 lines done, 73 percent. MVP 92, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
-- **4 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
+- **Where it stands: 181 of 241 lines done, 75 percent. MVP 85, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **11 of 19 cards at 80.** The review added its findings as lines at 08:30, which lowered the count. What is live since then has raised it.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
-- **The close-out review started** at about 07:35 UTC: seven seats looking, one building. `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in two to four copies at once, and that was the waiting.
-- **CQ as a guide is live in the app** (`1b2cc3556`, `a49e567a5`). The server half still waits for his yes. Its wider browser tests were still running when it shipped.
+- **The close-out review is done.** `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in two to four copies at once, and that was the waiting.
+- **How we build changed at 08:10 UTC.** Nobody rebuilds by hand any more: the publish run does it. Each builder runs the test for what changed and nothing wider. The full tests run at night, as he ruled on 21 December. The old way had a queue about 40 deep.
+- **All seven review seats have reported, and every finding has an owner.** Eight P0 faults are being fixed now: a typed command kept as story, Intake opening on the word Corrupt, the front page button on a phone, the red button over the release line on a phone, the sample quests, and three in what CQ says and shows.
+- **The cut list is taken, the team's pick.** What moved is in the backlog, and nothing was deleted. No new page, card or look goes live after 31 December. 1 to 3 January is fixes, words and walking the path.
+- **Put right: CQ's guide for a hard moment was marked done and is half done.** The app half is live. The server half waits for your yes, step 1 on your list. Until then CQ does not get that guide.
+- **The plan for getting CQ to an A is agreed.** Six moves with dates, at the top of the CQ part of `BUILD-ORDER.md`. What CQ does can be held to 100 percent by code: nothing kept without a yes, and never "done" when nothing was saved. What CQ says cannot, so the honest number is a count of misses in real replies, read by people.
 - **How CQ talks is measured on every publish:** 181 checks passed, 31 of 34 plain asks answered with no model, and 0 of 160 lines ask two questions.
 - **CQ listening:** seven lines hold for his words and miss some other wordings ("Shut up, dude." got a question back). They count as live and done. The wider fix publishes as an improvement.
 - **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
 - **`tests/hub.js` is green, 147 of 147.** An earlier run here failed one check and it did not come back. Nothing is saved after a no. `talkover` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
 
-**Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site.
+**Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site. The full way of working is at the top of `BUILD-ORDER.md`.
 
-**What to look at:** https://atuned.world/validate is a walk of 28 steps, about 30 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+**What to look at:** https://atuned.world/validate is a walk of 32 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
 
 **Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
 
@@ -30,17 +34,18 @@
 
 Optional, when you like:
 
-7. **Talk to CQ for ten minutes.** On your phone open https://atuned.world/atuned?talklog=1 and talk. Then press the profile button, Talk test, Talk log, and save it.
-8. **Look at the new avatar and the quest page.** Open https://atuned.world/atuned and press Avatar.
-9. **Edit the sample lines and one draft name.** Six lines in the signal and observer tests, and the award called First release. Type new words here, or leave them.
-10. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
-11. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
-12. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Something should be on the screen from the first second, and the round CQ ring on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither.
-13. **Ask for a forgotten sign in email.** Open https://atuned.world/atuned, log out, press the forgot link on the log in card, and type your email. See if a real email comes and its link works.
-14. **Read the draft alpha terms.** The team sends it in chat with one question.
-15. **Buy or commission a body scan.** Say yes here and the team brings you the choices. The alpha ships with the figure it has today.
-16. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
-17. **Send the first Wisdom school film.** Send the file in this chat.
+7. **One real run of CQ, judged by people.** Type yes to spend at most 180 short calls on your OpenAI key. We have not priced it. And say if the new character may go live without asking you again when it clearly wins.
+8. **Talk to CQ for ten minutes.** On your phone open https://atuned.world/atuned?talklog=1 and talk. Then press the profile button, Talk test, Talk log, and save it.
+9. **Look at the new avatar and the quest page.** Open https://atuned.world/atuned and press Avatar.
+10. **Edit the sample lines and one draft name.** Six lines in the signal and observer tests, and the award called First release. Type new words here, or leave them.
+11. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
+12. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
+13. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Something should be on the screen from the first second, and the round CQ ring on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither.
+14. **Ask for a forgotten sign in email.** Open https://atuned.world/atuned, log out, press the forgot link on the log in card, and type your email. See if a real email comes and its link works.
+15. **Read the draft alpha terms.** The team sends it in chat with one question.
+16. **Buy or commission a body scan.** Say yes here and the team brings you the choices. The alpha ships with the figure it has today.
+17. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
+18. **Send the first Wisdom school film.** Send the file in this chat.
 
 ## 25 December, 05:50 UTC. Older than the note above, which wins
 

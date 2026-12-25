@@ -26,6 +26,7 @@ const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const J = JSON.stringify;
 const g = t => console.log('\n=== ' + t + ' ===');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
@@ -120,6 +121,19 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     const r = await p.evaluate(() => { const w = rcptWrite; window.RW = w; rcptWrite = function () { return { ok: false, err: 'NotKept' }; }; return 1; }).then(run);
     await p.evaluate(() => { rcptWrite = window.RW; });
     ok(r.rc === 0 && r.job === false && !/it saved/.test(r.line || ''), 'a run with no receipt is not kept as done: ' + JSON.stringify(r));
+  }
+
+  g('HIS STORY, BACK · in his words, then quiet');
+  {
+    const told = 'My boss yelled at me in front of everyone. I went home and I could not eat.';
+    await p.evaluate(t => { ST_TEXT = t; render(); }, told);
+    const k = sent.length, b = await hub('read my story back to me');
+    ok(b.hit && b.line === 'You said, \u201c' + told + '\u201d', 'it is his own words and no others: ' + b.line);
+    await p.waitForTimeout(1500);
+    ok(!/\?/.test(b.line) && sent.length === k, 'it asks nothing, and nothing is sent to the model after it');
+    ok(await p.evaluate(t => ST_TEXT === t, told), 'and the asking is not added to the story');
+    await p.evaluate(() => { ST_TEXT = ''; }); const z = await hub('read my story back');
+    ok(z.hit && /not told me/.test(z.line), 'with nothing told, it says so: ' + z.line);
   }
 
   g('WHOSE');

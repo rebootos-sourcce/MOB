@@ -21,8 +21,25 @@
 
    Cache-Control stays max-age=0, must-revalidate, so the browser asks every
    time. A page marked no-store (the status board), a route that is not a
-   page (/feedback) and any answer with no ETag pass through untouched.
+   page (/feedback) and any answer with no ETag carry no date.
+
+   WHAT EVERY ANSWER SAYS ABOUT SAFETY, 25 December, his ruling: "All of our
+   servers should be secure." The site sent two of these headers and not the
+   rest. A browser may only reach it encrypted, no other site may show it in a
+   frame and take presses meant for it, and the star that let any site read
+   the pages from a visitor's browser is gone. Thirty days and not a year,
+   because a browser that has been told cannot be told otherwise sooner. A full
+   content policy is not here: every script is inside the page, so one strict
+   enough to matter needs the build to name each script first.
+
+   THE SHORT ADDRESS OPENS THE QUIZ, 25 December. Pages answers an address it
+   does not know with the front page, so /quiz looked like a page and was the
+   wrong one. It now sends the visitor to the quiz with whatever followed the
+   address kept. A 302, because a browser remembers a 301 for good.
    ============================================================ */
+export const SAFE = { 'strict-transport-security': 'max-age=2592000',
+  'content-security-policy': "frame-ancestors 'self'", 'x-frame-options': 'SAMEORIGIN' };
+const SHORT = { __proto__: null, '/quiz': '/atuned-quiz' };
 const FROM = Date.UTC(1990, 0, 1) / 1000;   /* always past: a future date is ignored by the rules of HTTP */
 const SPAN = 30 * 365 * 86400;              /* thirty years of seconds, so two builds all but never share one */
 
@@ -32,17 +49,24 @@ export function lmOf(etag) {
 }
 
 export async function onRequest({ request, next }) {
-  const res = await next();
+  const at = new URL(request.url), to = SHORT[at.pathname.toLowerCase().replace(/\/$/, '')];
+  const got = to ? new Response(null, { status: 302, headers: { location: to + at.search } }) : await next();
+  const res = new Response(got.body, got);
+  for (const k in SAFE) res.headers.set(k, SAFE[k]);
+  res.headers.delete('access-control-allow-origin');
+  return second(request, res);
+}
+
+async function second(request, res) {
   if ((request.method !== 'GET' && request.method !== 'HEAD') || res.status !== 200) return res;
   if (!/^text\/html/i.test(res.headers.get('content-type') || '')) return res;
   if (/no-store/i.test(res.headers.get('cache-control') || '')) return res;
   const lm = lmOf(res.headers.get('etag'));
   if (!lm) return res;
-  const out = new Response(res.body, res);
-  out.headers.set('last-modified', lm);
-  if (request.headers.get('if-none-match') || request.headers.get('if-modified-since') !== lm) return out;
+  res.headers.set('last-modified', lm);
+  if (request.headers.get('if-none-match') || request.headers.get('if-modified-since') !== lm) return res;
   if (res.body) await res.body.cancel();
-  const h = new Headers(out.headers);
+  const h = new Headers(res.headers);
   h.delete('content-length');
   h.delete('content-type');
   return new Response(null, { status: 304, headers: h });
