@@ -1189,8 +1189,14 @@ function everyScan(t,nm){
    var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
    found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
  found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
- var out=[];
+ var out=[], toCQ=Object.create(null);
  found.forEach(function(f){
+  /* a whole sentence that asks CQ something, "Can you tell me what to do?",
+     "What if you get it wrong?", is about the talk and lands nowhere */
+  var c=T[f.j].c;
+  if(toCQ[c]===undefined){var a=ws.filter(function(x){return x.c===c;}).map(function(x){return x.w;}).join(' '), q=/\byou\b/.test(a)&&typeof srcAct==='function'?srcAct(a):null;
+   toCQ[c]=!!(q&&q.act==='ask'&&q.cue===a);}
+  if(toCQ[c])return;
   if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
   /* a thing one other person did to another is theirs, S2 */
   if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)

@@ -25,10 +25,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  const load=(pg,nm,tab)=>pg.evaluate(([nm,tab])=>{const i=PEOPLE.findIndex(x=>x.nm===nm); if(i<0)throw new Error(nm+' is not in the roster'); loadP(i); setTab(TAB[tab]); render();},[nm,tab]);
  const part=async(n,fn)=>{if(ONLY.length&&!ONLY.includes(n))return; try{await fn();}catch(e){ok(false,n+': '+e.message);}};
 
- /* 1. "Body left menu still scrolls". At 1920 by 1080 and 1536 by 864 the left rail holds everything with no vertical
-    scroll: every overlay row and every part button stands inside the rail, on both faces, and a part keeps 24 to press. */
+ /* 1. "Body left menu still scrolls". At 1920 by 1080, 1536 by 864, 1536 by 730 and 1366 by 768 the left rail holds
+    everything with no vertical scroll: every overlay row and every part button stands inside the rail, on both faces, and a part keeps 24 to press. */
  await part('body',async()=>{
-  for(const [W,H] of [[1920,1080],[1920,960],[1536,864]]){
+  for(const [W,H] of [[1920,1080],[1920,960],[1536,864],[1536,730],[1366,768]]){
    const {pg,ctx}=await open(W,H); await load(pg,'Lance 15','ENERGY'); await pg.waitForTimeout(1800);
    for(const face of ['front','back']){
     const m=await pg.evaluate(f=>{bmSetFace(f); bmRegBar();
@@ -38,9 +38,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      const scroll=[lp,document.querySelector('#lcol'),document.querySelector('#bmlrail'),document.querySelector('#bmregs')]
        .map(e=>e.scrollHeight-e.clientHeight);
      lp.scrollTop=999; const moved=lp.scrollTop; lp.scrollTop=0;
-     return {n:els.length,scroll,moved,out:rr.filter(r=>r.bottom>L.bottom+.5||r.top<L.top-.5).length,
+     /* nothing clipped, nothing overlapping, and a mouse at the middle of each row and button lands on it */
+     const cut=[...lp.querySelectorAll('#bmov .fb-nm,#bmregs .bm-ptnm')].filter(n=>n.scrollWidth>n.clientWidth+.5||n.scrollHeight>n.clientHeight+.5).map(n=>n.textContent);
+     const over=rr.reduce((c,a,i)=>c+rr.slice(i+1).filter(b=>a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom-.5&&b.top<a.bottom-.5).length,0);
+     const miss=els.filter((e,i)=>{const r=rr[i],h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !h||!e.contains(h);}).length;
+     return {n:els.length,scroll,moved,cut,over,miss,out:rr.filter(r=>r.bottom>L.bottom+.5||r.top<L.top-.5||r.left<L.left-.5||r.right>L.right+.5).length,
       part:Math.min(...[...lp.querySelectorAll('#bmregs .bm-pt')].map(e=>e.getBoundingClientRect().height))};},face);
     ok(m.n>=34&&m.scroll.every(v=>v<=0)&&m.moved===0&&m.out===0,'1: '+W+'x'+H+' '+face+': the Body left menu does not scroll, '+JSON.stringify(m));
+    ok(m.cut.length===0&&m.over===0&&m.miss===0,'1: '+W+'x'+H+' '+face+': nothing in the Body left menu is cut or overlaps and every button takes the mouse, '+JSON.stringify([m.cut,m.over,m.miss]));
     ok(m.part>=24,'1: '+W+'x'+H+' '+face+': a part button is '+m.part+' high, 24 or more');
    }
    await ctx.close();}

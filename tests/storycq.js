@@ -89,8 +89,9 @@ const R1 = x => Math.round(x * 10) / 10;
    halo opt-out in ui/envfx.js, which must leave the Field, the Body and the Ritual as
    they were. */
 /* CHANGED 24 December, owner ruling: the Field's atmosphere sits back so its elements read
-   (envfx.js FIELD_ROOM); the Field's sha is the new ruled still, the Body's is untouched. */
-const ENV_BASE = { field: 'eb6ceb44f490b89af2c989de462dd365bacdad1e', body: '8f2be3dce7976e4ad85582bdf6eeedaa34c8c114' };
+   (envfx.js FIELD_ROOM); the Field's sha is the new ruled still. The Body's is the still since 22 December
+   (cf2abe5fe, owner approval): its one centred figure moved the light to the middle of the page. */
+const ENV_BASE = { field: 'eb6ceb44f490b89af2c989de462dd365bacdad1e', body: '6927bcfc58843cf4a2f2200457b3061a93a94ee8' };
 /* Layout reads a frame the Story page made at rest on b3cca3e (60 frames, Sofia, 1920):
    three from the cloud (resize, coreFromSrcFace twice) and what else the page reads. */
 const BASE_RECTS_PER_FRAME = 3;
@@ -411,8 +412,9 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     const T = W + 'x' + H + ': ';
     g('B14 · legibility at ' + W + 'x' + H);
     const p = await open(browser, W, H);
-    await p.evaluate(() => { SrcFace.read('My boss shouted at me in the meeting and my chest went tight and I went quiet and could not sleep.'); });
-    await p.waitForFunction(() => SrcFace.state().seats.length > 0, null, { timeout: 15000 }).catch(() => {});
+    await p.evaluate(() => { SrcFace.read('My throat closed up and my chest went tight and my head was pounding. I was so sad.'); });
+    /* a dot is labelled only with a feeling or a place they said (515fe3a54), so the words here say two */
+    await p.waitForFunction(() => SrcFace.state().seats.filter(s => s.say).length > 1, null, { timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(4500);
     const r = await p.evaluate(() => {
       const L = (r, g, b) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };

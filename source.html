@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6499 01e455e3 2026-12-25 12:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v1917 ba47b7afb 2026-12-25 13:11"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13979,6 +13979,18 @@ html body.tab-energy #bmregs.bm-parts{margin-top:clamp(10px,calc(7.3vh - 53px),2
 html body.tab-energy #bmregs .bm-pv{row-gap:clamp(2px,calc(2.2vh - 17px),5px);grid-template-rows:auto repeat(var(--bm-mr,2),minmax(24px,1fr)) auto repeat(var(--bm-sr,10),minmax(24px,1fr))}
 html body.tab-energy #bmregs .bm-seg,html body.tab-energy #bmregs .bm-seg button{height:clamp(28px,calc(11.7vh - 73px),44px)}
 }
+/* UNDER 864 HIGH one list of ten rows and the parts no longer fit even at their floors (1536 by 730 scrolled 122, 1366 by
+   768 scrolled 84), so the overlays stand two across: the body's five on the left, the cover's five on the right, the
+   order inside each unchanged. A long name breaks onto a second line rather than being cut. */
+@media (min-width:1181px) and (max-height:863px){
+html body.tab-energy{--bm-ovh:clamp(27px,calc(4.4vh - 4px),32px)}
+html body.tab-energy #bmov.bm-rail{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}
+html body.tab-energy #bmov .fb-b.bm-ovrow{gap:5px}
+html body.tab-energy #bmov .bm-ovrow .fb-orb{width:18px}
+html body.tab-energy #bmov .bm-ovrow .fb-nm{white-space:normal;text-wrap:balance;font-size:calc(12px * var(--tk));line-height:calc(13px * var(--tk));padding:0 0 1px}
+}
+/* and on a narrower rail than 1366 gives, two names, two switches and two marks do not fit across: the marks stand down */
+@media (min-width:1181px) and (max-width:1365px) and (max-height:863px){html body.tab-energy #bmov .bm-ovrow .fb-orb{display:none}}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -130058,12 +130070,14 @@ function hubLineSend(){
    arms or clears one, and takes itself down when the 90 seconds are up. */
 var HUB_CARD_T=0;
 function hubYesNo(){
- return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
-/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again. */
+ return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+hubNo();}
+function hubNo(){
+ return '<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
+/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again.
+   The cross stays, because a person who presses has to be able to press no. */
 function hubSizes(){
  return '<span class="st-hsz">'+CQ_SIZES.map(function(n){var m=qpgMin(n);
-  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+'</span>';}
+  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
@@ -130109,9 +130123,9 @@ function hubCss(){
   '.st-qrl{gap:18px}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
-  /* five in a row at 390, each its full 52, with even space */
+  /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
-  '.st-hsz{display:flex;justify-content:center;gap:12px;max-width:100%}',
+  '.st-hsz{display:flex;justify-content:center;gap:10px;max-width:100%}',
   '.st-hsz .hubsz{flex:0 0 auto;padding:0;font:inherit;font-size:16px;line-height:1}','.st-hsz .hubsz span{display:flex;flex-direction:column;align-items:center;gap:2px}','.st-hsz small{font-size:12px}',
   /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */
   '.st-hline #hubline{flex:1 1 auto;min-width:0;box-sizing:border-box;height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid var(--edge-2);background:transparent;box-shadow:none;color:var(--ink);font:inherit}',
@@ -167094,5 +167108,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013607565"></div>
+<div id="eof" hidden data-len="013608807"></div>
 </body></html>
