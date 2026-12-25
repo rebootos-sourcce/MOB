@@ -118,10 +118,19 @@ function mjBar(){
 /* THE SCHEDULE HAS ITS OWN CARD, 25 December: "even though it's a completely separate function, feels like it
    needs to have its own identity ... Like its own space." It is drawn by the release panel (impSchedHtml) and
    moved, handlers and all, into a card of its own under Release. */
+/* the card wears the rules Release gave it, taken off the sheet with this card's scope (the shape of rvSkin) */
+function mjSchedSkin(){
+ if(document.getElementById('mj-sched-css'))return;
+ var out=[];
+ [].forEach.call(document.styleSheets,function(sh){
+  var L; try{L=sh.cssRules;}catch(e){return;}
+  [].forEach.call(L||[],function(r){if(/#strel \.r11-(sch|chev|day|time)/.test(r.selectorText||''))out.push(r.cssText.replace(/#strel /g,'#mjsched '));});});
+ var st=document.createElement('style'); st.id='mj-sched-css'; st.textContent=out.join('\n'); document.head.appendChild(st);}
 function mjSchedPlace(){
  var rel=document.getElementById('strel'); if(!rel)return;
  var h=document.getElementById('mjsched');
  if(!h){h=document.createElement('div'); h.id='mjsched'; rel.parentNode.appendChild(h);}
+ mjSchedSkin();
  var sc=rel.querySelector('#strsch'); h.innerHTML=''; h.hidden=!sc||!mjOn();
  if(!sc)return;
  var hr=sc.nextElementSibling; if(hr&&hr.classList.contains('r11-hr'))hr.remove();
@@ -216,7 +225,8 @@ function mjCss(){
   'body.mj .imps-l>*{flex:none!important}',
   'body.mj #imp,body.mj #impvault{overflow:visible;height:auto;padding:20px 0 0;-webkit-mask-image:none;mask-image:none}',
   'body.mj #j3host{display:flex!important;flex-direction:column;flex:none;color:#FFFFFF;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:16px}',
-  'body.mj #j3host .j3-hd{padding:8px 0 12px;color:#FFFFFF;font-size:16px;min-height:44px}',
+  /* not #FFFFFF: the dark twin reads that as ink-on-a-fill and turns it dark on this dark panel */
+  'body.mj #j3host .j3-hd{padding:8px 0 12px;color:#F6F6F3;font-size:16px;min-height:44px}',
   'body.mj #j3host .mj-acts{display:flex;align-items:center;gap:12px;margin-left:auto}',
   'body.mj #j3host #sttype{box-sizing:border-box;height:44px;min-width:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#FFFFFF;cursor:pointer;font:600 15px/1 var(--sans)}',
   'body.mj #j3host #sttype[aria-expanded="true"]{background:#FFFFFF;color:#1B1714}',
@@ -243,7 +253,7 @@ function mjCss(){
   'body.mj.mjwrite #j3host{display:flex;flex-direction:column}',
   'body.mj.mjwrite #j3host .st-colb{flex:1 1 0!important;min-height:0;overflow-y:auto;order:1}',
   'body.mj.mjwrite #j3host .j3-hd{order:0;flex:none}',
-  'body.mj .mj-plain{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font:400 17px/1.5 var(--sans)}',
+  'body.mj .mj-plain{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#F6F6F3;font:400 17px/1.5 var(--sans)}',
   'body.mj .mj-bar{order:2;flex:none;margin-top:12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:#F4F4F2;padding:12px}',
   'body.mj .mj-bar textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;max-height:30vh;resize:none;border:0;background:transparent;color:#1B1714;font:400 18px/1.45 var(--sans);padding:4px;outline:0}',
   'body.mj .mj-bar:focus-within{box-shadow:0 0 0 2px #7FB4D0}',
