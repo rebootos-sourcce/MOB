@@ -207,6 +207,8 @@
  function rimInk(){ return RIMINK; }
  function rimInkRead(){ try{ const v=getComputedStyle(document.body).getPropertyValue('--ink').trim();
    const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
+ /* and when the lighting changes, 25 December: the rim stands on the page and not on the disc, so its ink is the
+    page's in either look. setLighting (ui/panels.js) calls this through the face's own handle */
  function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
   if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
@@ -1753,6 +1755,7 @@
  window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
+  inkRead:()=>rimInkRead(),
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },

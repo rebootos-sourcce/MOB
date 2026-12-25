@@ -1,0 +1,99 @@
+<style>
+/* ============================================================
+   THE DARK TWIN OF SNOW, 25 December. The values, and nothing else.
+
+   The body wears `snow` for the design and `snowdark` for this. Nothing here
+   may set a length, a font size, a display or a position: a twin has the same
+   geometry, and tests/darktwin.js measures every box in both looks.
+
+   LOW CHROMA AND ONE COOL TEMPERATURE, for the reason Snow has one: a surface
+   reads calm by how little colour it carries, more than by which colour. The
+   page is a slate near black and never #000, because pale ink on pure black
+   blooms for anybody with an astigmatism. Three grounds, each a real step from
+   the next: the page, the plate, the card. A raised thing is lighter here,
+   where on paper it was whiter.
+
+   THE ROOMS DO NOT MOVE. The Field, the Body, the Compass and the Avatar's
+   stage are slate in Snow already, --stage-ground #21272A, and they are the
+   same rooms here.
+
+   The --tw- tokens at the foot are written by tools/darktwin.py on every
+   build, one for each literal the sheet and the modules carry, and each keeps
+   its Snow value as the fallback in the rule that reads it.
+   ============================================================ */
+html:has(body.snowdark){background:#101416}
+body.snow.snowdark{color-scheme:dark;
+ --bg:#101416; --panel:#1A2023; --panel-2:#212A2E; --sunk:#262F34;
+ --edge:rgba(228,236,241,.13); --edge-2:rgba(228,236,241,.21);
+ --ink:#ECEEEE; --mid:#C3C9CC; --dim:#A3ABAF;
+ /* the seven, the same values as PAL_TWIN in ui/component.js */
+ --root:#D98681; --sacral:#D39C62; --solar:#CDB76E; --heart:#72BF9F;
+ --throat:#74B6CC; --eye:#93A3DB; --crown:#B297D3;
+ --av-light:#D6D1C7;
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
+ --alarm:#FF6A5C; --alarm-soft:rgba(255,106,92,.16);
+ --accent:#7EB8D4; --on-accent:#0B1418; --au:#C2A063; --sky:#7EB8D4; --um:#FFFFFF;
+ --good:#68CBA4; --bad:#E58E88;
+ --pager-rest:#5E696E; --pin-a:rgba(228,236,241,.24); --pin-b:rgba(228,236,241,.13);
+ --lb-face:#2A3438; --lb-ink:#ECEEEE; --lb-edge:#465257; --lb-edge-hi:#7C878C; --lb-edge-on:#ECEEEE;
+ --sec-discover:#D398C6; --sec-play:#9FC56E; --sec-flow:#6FBDB0; --sec-embody:#CF9684;
+ --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
+ /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
+ --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
+/*DARK_TWIN_TOKENS*/
+/* IN THE ROOMS a card is lifted one step further, because the room is a step
+   lighter than the page: what was white on slate still stands off it. */
+body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
+body.snowdark.tab-imprints .imps-l,body.snowdark .r9-cc{--tw-raise:#3D4C54; --tw-dim:#C3C9CC}
+/* the tone's pill: its own hertz colour laid into slate where Snow lays it into
+   paper, and its word lifted toward the ink where Snow's is deepened */
+html body.snow.snowdark #rpanel #insharm:not([aria-pressed=true]){
+ background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 20%,#1A2023)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 55%,#1A2023)!important;
+ color:color-mix(in srgb,var(--hzl,var(--seat,#C3C9CC)) 45%,#ECEEEE)!important}
+/* the treemaps: one colour a cell, pulled down to a dark plate so the light
+   word on it reads the way the dark word reads on Snow's pale one */
+body.snowdark .ana-tm-fill{filter:brightness(.6)}
+body.snowdark .ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
+html body.snow.snowdark.st-full #stleft h2.fr-h{color:#A3ABAF}
+
+/* THE FLOOR, BOTH LOOKS. Words that sat under 4.5 to 1 in Snow, measured by
+   tests/darktwin.js on 25 December, each moved the least that clears it. The
+   greys go a step deeper and keep their order: a row with nothing in it is
+   still the quiet one. */
+body.snow:not(.snowdark){--dim:#625B54}
+html body.snow #imprail .ir-row.mute,html body.snow #imprail .ir-row.mute .ir-n{color:var(--dim)}
+html body.snow #imprail .ir-row.mute svg{opacity:.8}
+/* two of the rail's marks were drawn in a tint of their colour, 2.0 and 1.6 to 1 */
+html body.snow:not(.snowdark) #imprail{--tw-art-66c1e7:#2E8FB8}
+html body.snow:not(.snowdark) #imprail [stroke="#CFC9C3"]{stroke:#8A827A}
+html body.snow.tab-energy #bmov .fb-b.bm-ovrow:not(.on):not(:hover){color:var(--dim)}
+html body.snow.tab-energy #bmregs .bm-pl{color:var(--tw-dim,#5A554F)}
+html body.snow .cs-n{color:var(--dim)}
+html body.snow #stvn{opacity:1}
+html body.snow #stleft .st-pl.j3t.dim{color:var(--dim)}
+html body.snow .ana-tm-v{opacity:.92}
+html body.snow:not(.snowdark) a.legal-a{color:#28607F}
+html body.snow:not(.snowdark) .chr-lead b{color:color-mix(in srgb,var(--lead) 42%,#1B1714)}
+html body.snow:not(.snowdark) .chr-lead svg{stroke:color-mix(in srgb,var(--lead) 42%,#1B1714)}
+html body.snow .top .navtog .chev{opacity:1}
+html body.snow:not(.snowdark) .ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
+html body.snow .ss-fill .ss-k{color:var(--mid)}
+/* the seat rings and the archetypes: a seat's own hue, deepened on paper and
+   lifted on slate, the way seatCol does it for a word */
+html body.snow:not(.snowdark) .chr-seat svg circle{stroke:color-mix(in srgb,var(--sc) 62%,#1B1714)}
+html body.snowdark .chr-seat svg circle{stroke:color-mix(in srgb,var(--sc) 82%,#ECEEEE)}
+html body.snow:not(.snowdark) .chr-ar{color:color-mix(in srgb,var(--ac) 40%,#57504A)}
+html body.snow:not(.snowdark) .chr-ar.on{color:color-mix(in srgb,var(--ac) 58%,#1B1714)}
+html body.snowdark .chr-ar.on{color:color-mix(in srgb,var(--ac) 78%,#ECEEEE)}
+/* the week's plus marks and the kind line over a practice */
+html body.snow:not(.snowdark) .r9-pl{color:color-mix(in srgb,var(--c) 66%,#1B1714)}
+html body.snowdark .r9-pl{color:color-mix(in srgb,var(--c) 84%,#ECEEEE)}
+html body.snow:not(.snowdark) .r9-sk>span{color:color-mix(in srgb,var(--c) 60%,#1B1714)}
+/* the week's blocks carry the tiles' own ink, not white: 2.95 to 1 before */
+html body.snow #rit .r9-bk{color:#14191B}
+html body.snow #rit .r9-bk.r9-miss{color:#FFFFFF}
+html body.snow #rit .r9-bk.r9-ahead{opacity:1;background:color-mix(in srgb,var(--c) 84%,#2B363B)}
+html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
+</style>
