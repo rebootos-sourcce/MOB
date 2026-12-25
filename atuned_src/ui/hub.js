@@ -801,16 +801,25 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
  return hubTry(HUB_TAP[k]);}
+/* ONE WHOLE LINE, ASKED. True when it was a request and CQ took it. The answer
+   is one to read, 25 December: it was said to a screen reader and drawn
+   nowhere here, so "how is my avatar" typed in the Journal emptied the box and
+   showed nothing (hubReplyHtml puts the talk and the yes card under the box). */
+function hubTypedAsk(v){
+ v=String(v==null?'':v).trim();
+ if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
+ if(hubTry(v))return true;
+ if(typeof TALKR!=='undefined')TALKR.hand=was;
+ return false;}
 /* THE TYPED DOOR FOR THE JOURNAL'S OWN BOX (forced open when there is no
    microphone). Only a whole entry that is a request is taken, and only when
    no story is being told, so a sentence about a release stays a sentence. A
    safety sentence is the door's and is never taken here. */
 function hubTypedBox(){
- var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
- if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
- var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
- if(!hubTry(v))return false;
+ if(!hubTypedAsk(typeof ST_TEXT==='string'?ST_TEXT:''))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
  return true;}
@@ -818,12 +827,17 @@ function hubTypedBox(){
    page's repaints in HUB.draft and focus is given back after one (stRender
    calls hubLineRestore), because stRender rewrites the whole column. */
 function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
-function hubLineHtml(){
+function hubReplyHtml(){
  return (typeof talkrHtml==='function'?talkrHtml():'')
-  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
+  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>';}
+function hubLineHtml(){
+ return hubReplyHtml()
   +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
    +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
 function hubLineRestore(){
+ /* the journal's own line gets CQ's answer and its yes and no above it */
+ var j=document.getElementById('j3line');
+ if(j&&!STV.crisis&&!document.getElementById('hubcard'))j.closest('.j3-in').insertAdjacentHTML('beforebegin',hubReplyHtml());
  if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;

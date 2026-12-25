@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 25 December: bodyclean 20 to 23, owner ruling \"Saboteurs and complexes and hypercomplexes all broken\", \"the masks are broken too\": the menu count of every body layer is what is drawn, inside the figure, for every example person. Read off a green run; BC11 and BC13 are red on 2e3c3a0b9.",
     "Raised 25 December: cqexam 139 to 181, CQ as a guide goes with the turn (20 rows that waited, 8 on what the judging fixes took out), 4 on asking before it keeps what he said he would do, and the measured baseline: every plain ask of tests/fixtures/cqasks.json answered by CQ or by the ask the model names, 5 rows for the ones that reached nobody, and no line that asks two questions. Red on 2198ae458.",
     "Added 25 December: cqconduct 113, a new gate, tests/cqconduct.js. The owner: make sure that CQ is operating in 100% coherence, that's validated. Every fixed line CQ can say, read off the source, and what its two line writers say over the written talks, against one row for each of the 21 laws (engine/data/cqconduct.js), shown red first on a bad line for every law. Headless, a few seconds. Read off a green run.",
     "Raised 25 December: cqguide 147 to 217, asking before keeping and two more holds, a second question and a ritual announced. hubintent 926 to 939, story lines that hold the new asks' words and start nothing. talklog 53 to 55, last word to first sound, each turn and the median, on one line at the top of the export.",
@@ -476,7 +477,7 @@
     "statuspagefit": 24,
     "avkeep": 25,
     "bodyrail": 267,
-    "bodyclean": 20,
+    "bodyclean": 23,
     "meridians": 33,
     "nervepath": 31,
     "bodyglow": 101,
@@ -615,7 +616,7 @@
     "firstrun": 141,
     "firsttests": 208,
     "golden": 156,
-    "talkread": 34,
+    "talkread": 46,
     "nostaff": 11,
     "intakequiz": 8,
     "quizsigns": 5,

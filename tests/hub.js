@@ -84,7 +84,13 @@ const afterGreeting = async p => { await p.waitForFunction(() => ST_HUSH, null, 
 const turns = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t));
 const said = p => p.evaluate(() => window.__said.slice());
 /* say a sentence into the microphone and give the page a beat */
-const say = async (p, t) => { await live(p); await p.evaluate(x => __mic.say(x), t); await p.waitForTimeout(500); };
+/* A SENTENCE THE MICROPHONE NEVER HEARD IS SAID TO BE THAT, 25 December. On a busy machine the page
+   was not listening yet, the words fell on the floor in silence, and the next check read an answer
+   from two turns back: "a no saves nothing" went red with "Go ahead. I'm listening." */
+const say = async (p, t) => { let heard = false;
+  for (let i = 0; i < 4 && !heard; i++) { await live(p); heard = await p.evaluate(x => __mic.say(x), t); }
+  if (!heard) ok(false, 'the page was listening when "' + t + '" was said');
+  await p.waitForTimeout(500); };
 const start = async browser => { const p = await open(browser); await p.evaluate(() => stMic()); await afterGreeting(p); await p.evaluate(() => { window.__said.length = 0; }); return p; };
 /* CHANGED 24 December, his ruling: a press or an ask on an avatar or a ritual
    that is not set up starts its setup (tests/hubsetup.js holds that walk), so
