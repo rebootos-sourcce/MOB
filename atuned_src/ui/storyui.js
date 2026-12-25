@@ -4592,7 +4592,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound","voiceReady","voiceFreed"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -10251,7 +10251,11 @@ function stSrcSpeak(line,o){
      crisis line is never dropped for this, the door to help is not
      optional. */
   if(talking()){if(!canHold()){drop('talkedOver');return;}
+   /* the voice is made and waits on him: the timing readout's pause stage,
+      25 December, so his pause is never read as a slow voice request */
+   if(peerTicket)srcTimingMark('voiceReady',peerTicket.timing);
    hold(function(){land(r);},function(why){drop(why);}); return;}
+  if(peerTicket)srcTimingMark('voiceFreed',peerTicket.timing);
   /* a line the device speaks lets the acknowledgement finish first (below),
      so "Yeah." is heard whole and the say-back follows it */
   /* THE NOD IS NOT CUT, 21 December: a reply that arrived while "Okay." was
