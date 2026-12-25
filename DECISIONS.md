@@ -10,21 +10,6 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
-## The Insight panel starts with the person, and peels (25 December)
-
-**His words, on a video of the panel.** "Anytime something starts with born under a Pisces sun with the Aquarius rising, what is running now is Weaver through Explorer. You basically just said 2 sentences that I have no fucking clues what you're talking about. So there's a humanness and a connectedness and kind of a peeling back the onion layers starting at level 1 through 10 or whatever. That's missing. So I need my narrative team to review the insight panel to make this really relatable, super grounded, very human. The person needs to be able to see themselves, not through the celestial lens, because they may not have that lens. They need to understand how the fundamentals operate through them. And as they unpeel, we start to show them more of the bigger picture."
-
-**What it was.** On the Avatar page, for anyone with a birth on file, the first sentence was the birth sky and the second was the root and the archetype. The Field and Body panel opened on the pattern's name and the record's own definition of it.
-
-**The six layers, in order.** In your day: their own sentence where one is linked, then a day in plain words, then one question. How it works in you: what it gives for a moment, what it costs, the feeling under it. Its name. The other side: what is there when it lets go. The bigger picture: parts, body, laws and figures. Your birth sky: last, and only on the Avatar page.
-
-- The first two layers may hold no sign, root, archetype, pattern name, term or figure. `tests/insightread.js`, IN18, holds it for every pattern and address of every example person.
-- A day is offered ("You may know this one"), never stated. A link SeaQ made to their words is called a guess until they say it fits. Nobody with no reading is given one.
-- No line says where a feeling sits in a body. The reading names the feeling and what it was read from; where it is, the person says. IN18b holds it for every pattern, feeling and address.
-- **OVERRIDDEN by this:** the 20 November register order for a pattern and an address, and the four paragraphs of 21 December on the Avatar page's first screen (his "Let's try 4 paragraphs" was a trial). Laws, points, domains and masks keep the 20 November order. Nothing left the engine: it moved to the layer that explains it.
-- **The team's picks, flagged for him to change:** six layers and not ten, the six names, and a day written for each of the nine feelings (`INS_FEEL`, `engine/insight.js`) for a person no named habit runs in.
-- **Waiting on the held rail file:** one layer a screen, the name held back until its layer, and a button that names the next layer. The patch is `docs/design/insight/insightui-layers.patch`.
-
 ## New things open as cards in the right panel (25 December)
 
 His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
@@ -131,6 +116,21 @@ His words: "Stop calling it pluck. This is story thread. You pluck story threads
 
 - The thing is a **story thread**, plural story threads. "Pluck" and "pull" are only verbs, for what CQ does to one. Neither is ever the name of the feature. This replaces the name used in the entry below.
 - The team's note: only names a person reads move. The code's own names (`engine/pluck.js`, `tests/pluck.js`, the `pl` prefix) are identity and keep their spelling, the same way Knowledge kept its code names when the bar became Wisdom school.
+
+## The Insight panel starts with the person, and peels (25 December)
+
+**His words, on a video of the panel.** "Anytime something starts with born under a Pisces sun with the Aquarius rising, what is running now is Weaver through Explorer. You basically just said 2 sentences that I have no fucking clues what you're talking about. So there's a humanness and a connectedness and kind of a peeling back the onion layers starting at level 1 through 10 or whatever. That's missing. So I need my narrative team to review the insight panel to make this really relatable, super grounded, very human. The person needs to be able to see themselves, not through the celestial lens, because they may not have that lens. They need to understand how the fundamentals operate through them. And as they unpeel, we start to show them more of the bigger picture."
+
+**What it was.** On the Avatar page, for anyone with a birth on file, the first sentence was the birth sky and the second was the root and the archetype. The Field and Body panel opened on the pattern's name and the record's own definition of it.
+
+**The six layers, in order.** In your day: their own sentence where one is linked, then a day in plain words, then one question. How it works in you: what it gives for a moment, what it costs, the feeling under it. Its name. The other side: what is there when it lets go. The bigger picture: parts, body, laws and figures. Your birth sky: last, and only on the Avatar page.
+
+- The first two layers may hold no sign, root, archetype, pattern name, term or figure. `tests/insightread.js`, IN18, holds it for every pattern and address of every example person.
+- A day is offered ("You may know this one"), never stated. A link SeaQ made to their words is called a guess until they say it fits. Nobody with no reading is given one.
+- No line says where a feeling sits in a body. The reading names the feeling and what it was read from; where it is, the person says. IN18b holds it for every pattern, feeling and address.
+- **OVERRIDDEN by this:** the 20 November register order for a pattern and an address, and the four paragraphs of 21 December on the Avatar page's first screen (his "Let's try 4 paragraphs" was a trial). Laws, points, domains and masks keep the 20 November order. Nothing left the engine: it moved to the layer that explains it.
+- **The team's picks, flagged for him to change:** six layers and not ten, the six names, and a day written for each of the nine feelings (`INS_FEEL`, `engine/insight.js`) for a person no named habit runs in.
+- **Waiting on the held rail file:** one layer a screen, the name held back until its layer, and a button that names the next layer. The patch is `docs/design/insight/insightui-layers.patch`.
 
 ## SeaQ plucks: what a thread is, and its three states (24 December)
 
