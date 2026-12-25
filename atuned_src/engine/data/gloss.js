@@ -540,6 +540,7 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
+ 'tt:coh':'Coherence reads the lines CQ said in this talk against the 21 laws, where 100 means no known bad phrase was in them and never that CQ was fair.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
  /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
  'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',

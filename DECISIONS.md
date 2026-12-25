@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## One picture of the person (25 December, the team's pick)
+
+"What do you know about me?" is answered on the device from one place (`engine/picture.js`): what they told CQ, then what was counted, then one question. A guess the app made is never in the answer, because guesses are scored silently and never said back. After a loss the story is not named. The brief, the daily reading and the lens now ask that same file whose a place or a feeling is. **Open:** the daily reading and the brief still build their own rows. Joining those is a later slice.
+
 ## What CQ remembers between talks, slices 2 and 3 of the mirror (25 December)
 
 Behind it, his words of 23 December: CQ "as a mirror, it should want to get to know me", and "The AI should know my fucking name". And of 24 December, which this must not undo: "Let's choose a new thread."
@@ -101,7 +105,8 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
 - **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
-- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+- **Asking the model early waits on his yes.** `EARS.early` in `ui/ears.js` is false. On, the question leaves before the server's better hearing is back, about 0.6 s sooner on the stand-in with a 0.9 s server, and a turn it heard differently is a second paid call.
+- **Its limit.** A pass means no known bad phrase. It never means CQ was fair: "So you're angry with her." still gets through, and no word list will read meaning. It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
 
 **The team's picks, his to change.**
 

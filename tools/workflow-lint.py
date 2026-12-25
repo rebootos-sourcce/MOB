@@ -319,6 +319,8 @@ BROWSER = {
     'cqguide': ('node tests/cqguide.js', 20),
 # what CQ remembers between talks, 25 December: headless (tests/memory.js).
     'memory': ('node tests/memory.js', 20),
+    # one picture of the person, 25 December, headless (tests/picture.js).
+    'picture': ('node tests/picture.js', 20),
 # the lens says only what is theirs, 25 December (tests/lenswords.js).
     'lenswords': ('node tests/lenswords.js', 20),
     # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).

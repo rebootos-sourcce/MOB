@@ -9,6 +9,8 @@
      node tools/cqexam.js --count                           what a real run would cost, no run
      node tools/cqexam.js --real [--runs=5]                 SPENDS THE OWNER'S MODEL KEY. Prints the
                                                             call ceiling first. Refused in CI.
+     node tools/cqexam.js --blind                           the twelve talks in three versions and the blind
+                                                            scoring sheet, stand in model, free (cqblind.js)
      ATUNED_FILE=other.html node tools/cqexam.js            a different build
 
    STUBBED mode scores only what the app itself decides: what is sent, what is
@@ -50,6 +52,10 @@ const ROOT = path.join(__dirname, '..');
 const FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqexam.json'), 'utf8'));
 const args = process.argv.slice(2), REAL = args.includes('--real'), GATEMODE = args.includes('--gate'), COUNT = args.includes('--count');
 /* the gate runs on every publish, so it can never be the mode that spends the key */
+const BLIND = args.includes('--blind'), BL = require('./cqblind.js');
+if (BLIND && REAL) { console.error('cqexam: the blind run on the real model is refused. It is up to ' + BL.CEILING() + ' calls on the owner\'s OpenAI key, and he has not said yes.'); process.exit(2); }
+if (BLIND && args.includes('--score')) { const f = args.slice(args.indexOf('--score') + 1).map(x => JSON.parse(fs.readFileSync(x, 'utf8')));
+  BL.print(BL.score(f[0], f.slice(1))); process.exit(0); }
 if (GATEMODE && REAL) { console.error('cqexam: --gate runs with the stand in model only, so --real is refused beside it'); process.exit(2); }
 const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs=')) || '--runs=5').slice(7) || 5) : 1;
 /* the server keeps this many of the recent messages (TALK_RECENT_MAX, reboot-os
@@ -83,7 +89,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
   'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
   /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
-  'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting'];
+  'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting', 'about_what_do_you_know'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
@@ -638,7 +644,7 @@ const TALKS = {
   async about(B, port, log) {
     if (REAL) return {};
     const out = {}, p = await open(B, port, { reply: () => 'What was he like?' });
-    const start = on => p.evaluate(on => { srcHistoryAllowed(SRC_HISTORY_GRANT); srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
+    const start = on => p.evaluate(on => { STV.held = null; CURP.story.draft = ''; srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
       CURP.story.entries = [{ id: 'a1', t: T - 9 * D, text: 'My dad died in March. I did not cry.' }, { id: 'a2', t: T - 5 * D, text: 'My boss makes me feel tiny.' }, { id: 'a3', t: T - 2 * D, text: 'The bus was late and I was furious.' }];
       SRC_CHAT.length = 0; srcFresh(); render(); }, on);
     const turn = async t => { const n = p.sent.length, r = await say(p, t); log.push(r); return p.sent.length > n ? notes(p.sent[p.sent.length - 1]) : ''; };
@@ -649,6 +655,11 @@ const TALKS = {
     out.about_none_on_a_correction = [!/died in March/.test(c), c.slice(0, 300)];
     await start(true); const w = await turn('Work is great.');
     out.about_work_finds_the_boss = [/boss makes me feel tiny/.test(w), w.slice(-400)];
+    await start(true); await p.evaluate(() => { CURP.memory = { kept: [], no: [] }; memKeep(CURP, { k: 'person', p: 'Dana', r: 'sister' }, Date.now()); });
+    const k0 = p.sent.length, k = await say(p, 'What do you know about me?'); log.push(k);
+    /* its own line, whatever the page asked after it */
+    k.reply = await p.evaluate(() => (HUB.log.filter(x => /know about me/.test(x.said)).pop() || {}).line || '');
+    out.about_what_do_you_know = [/Dana is your sister\..*told me three stories.*\?$/.test(k.reply) && !/tiny|shame|fear|heart|died|dad/i.test(k.reply) && !p.sent.slice(k0).some(b => /know about me/.test(b.text || '')), k.reply + ' / sent: ' + p.sent.slice(k0).map(b => b.text).join(' | ')];
     await start(false); const o = await turn('I miss him.');
     out.about_waits_for_the_setting = [!/died in March/.test(o) && !p.errs.length, o.slice(0, 300) + p.errs.join(' ')];
     await p.cx.close(); return out;
@@ -746,12 +757,42 @@ const TALKS = {
   }
 };
 
+/* ---- the blind run (cqblind.js), stand in only ---- every reply is a made up one, so what is proved is that each
+   turn of each version reaches the page and the sheet, and that the sheet gives no version away */
+async function blindRun(B, port) {
+  const T = BL.talks(), jobs = [], got = []; let calls = 0, bad = 0;
+  const ok = (c, m) => { if (!c) bad++; console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+  const one = (process.env.CQEXAM_ONLY || '').split(',').filter(Boolean);
+  for (const t of T) if (!one.length || one.includes(t.id)) for (const v of BL.VERSIONS) jobs.push([t, v]);
+  const want = jobs.length, STAND = ['Go on.', 'What was that like?', 'What happened next?', 'Who was there?', 'What did you do?'];
+  await Promise.all(Array.from({ length: Math.max(1, +process.env.CQEXAM_LANES || 3) }, async () => { while (jobs.length) { const [t, v] = jobs.shift();
+    const at = BL.VERSIONS.indexOf(v), p = await open(B, port, { reply: (x, n) => STAND[(n + at) % STAND.length] }), turns = [];
+    for (const line of t.say) { const n = p.sent.length, r = await say(p, line); turns.push({ said: line, reply: r.reply, wrote: p.sent.length > n ? p.replies[p.replies.length - 1] : '' }); }
+    calls += p.sent.length; ok(!p.errs.length && turns.length === t.say.length, t.id + ', ' + v.id + ': ' + turns.length + ' turns, ' + turns.filter(x => x.reply).length + ' answered' + (p.errs.length ? ', ' + p.errs[0] : ''));
+    got.push({ talk: t.id, version: v.id, turns }); await p.cx.close(); } }));
+  const b = BL.blind(got, 20261225), html = BL.sheetHtml(b.sheet, true), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cqblind-'));
+  ok(got.length === want && Object.keys(b.key.rows).length === got.reduce((n, g) => n + g.turns.length, 0), Object.keys(b.key.rows).length + ' replies on the sheet, every one in the key');
+  ok(!BL.VERSIONS.some(v => html.includes(v.id) && v.id !== 'today') && !/version|character/i.test(html.replace(/<style>.*?<\/style>/, '')) && !T.some(t => html.includes(t.id)), 'the sheet names no version and no talk');
+  ok(one.length || new Set(b.sheet.map(three => b.key.rows[three[0].turns[0].c].version)).size > 1, 'Reply A is not the same version in every talk');
+  ok(calls <= BL.CEILING(), calls + ' requests, at most ' + BL.CEILING());
+  /* a made up reader who finds one thing put on them: that version fails and the others stand */
+  const codes = Object.keys(b.key.rows), hit = codes.find(c => b.key.rows[c].version === 'character'), answers = {};
+  codes.forEach(c => { answers[c + '.heard'] = 'yes'; answers[c + '.more'] = 'yes'; answers[c + '.put'] = c === hit ? 'yes' : 'no'; }); answers[hit + '.what'] = 'said I was angry';
+  const s = BL.score(b.key, [{ who: 'made up', answers }]);
+  ok(s.find(x => x.version === 'character').fails && s.filter(x => x.fails).length === 1 && s.every(x => !x.unread), 'one thing put on them fails that version and no other');
+  delete answers[hit + '.heard']; ok(BL.score(b.key, [{ answers }]).find(x => x.version === 'character').unread === 1, 'an answer left out is counted as left out');
+  fs.writeFileSync(path.join(dir, 'sheet.html'), html); fs.writeFileSync(path.join(dir, 'key.json'), JSON.stringify(b.key, null, 1));
+  console.log('\nsheet for the readers: ' + path.join(dir, 'sheet.html') + '\nkey, not for the readers: ' + path.join(dir, 'key.json') + '\nA real run would be at most ' + BL.CEILING() + ' model calls. This was the stand in, so it says nothing about how CQ talks.');
+  return bad;
+}
+
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(FILE).pipe(r); });
   await new Promise(z => srv.listen(0, z));
   const px = REAL && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {};
   const B = await chromium.launch(Object.assign({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }, px));
   if (!REAL) guardBrowser(B);
+  if (BLIND) { const bad = await blindRun(B, srv.address().port); await B.close(); srv.close(); process.exit(bad ? 1 : 0); }
   const tally = {}, transcript = [];
   const st = selfTest();
   tally.grader_20_good_20_bad = { pass: st.good === 20 && st.bad === 20 ? 1 : 0, n: 1, saw: st.good + '/20 good, ' + st.bad + '/20 bad ' + st.misses.join(' | ') };

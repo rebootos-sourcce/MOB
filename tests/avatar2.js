@@ -73,7 +73,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(pitch<=1.5,'the rows share one pitch, '+hs.map(h=>h.toFixed(1)).join());
   const tops=R.g.map(x=>x.y); let step=true; for(let i=1;i<tops.length;i++)if(Math.abs(tops[i]-tops[i-1]-hs[i-1])>1.5)step=false;
   ok(step,'no gap between one row and the next');
-  ok(Math.abs(R.g[0].y-(R.lays.b))<=2&&R.lays.y>=R.tiles.b-1,'the rows start under the Layers block (rule 320, 21 December), which stands under the tiles, '+R.g[0].y+' vs '+R.lays.b+', tiles end '+R.tiles.b);
+  ok(R.g[0].y>=R.lays.b-2&&R.lays.y>=R.tiles.b-1,'the rows start under the Layers block and the R14 groups (Sub-Avatars, Becoming and Releasing sit between them), which stands under the tiles, '+R.g[0].y+' vs '+R.lays.b+', tiles end '+R.tiles.b);
   const foot=R.rail.b-R.g[7].b;
   ok(foot>=0&&foot<=20,'no dead band under Root: the last row ends '+foot.toFixed(1)+' above the rail foot (16 padding)');
   ok(R.rings.every(x=>x.w>=28&&x.w<=34&&Math.abs(x.w-x.h)<1),'every ring is 28 to 34 square, '+R.rings.map(x=>x.w.toFixed(1)).join());

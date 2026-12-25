@@ -11,7 +11,7 @@
    with the browser's echo removal, hands THAT sound to the recogniser
    (start(track)), and measures it. While a line plays the recogniser stays
    on and what it hears is held, not filed. About a quarter second of his
-   voice cuts the line and the held words go through the same door every
+   voice quiets the line, his words end it, and they go through the same door every
    result goes through (srcMicDoor, the echo filter included). A line nobody
    talks over ends the way it always did.
 
@@ -32,11 +32,14 @@
    50 to 100 ms after he makes it, so 160 here is the quarter second he hears. gap: the longest quiet
    inside it, the stop in the middle of a word. learn: how much of CQ's own
    sound is listened to before anything may cut it. min: the quietest a voice
-   may be. proof: how long a cut waits for words. deaf: how much voice the
+   may be. carry: how long a quieted line waits for words after the last loud sound,
+   and most: the longest it waits at all. back: how far back it carries on from.
+   real: how much loudness with no words is a voice nobody heard and not a cough.
+   deaf: how much voice the
    cleaned sound may carry with no words back before it is given up. */
-var OVER={step:20,voice:160,need:110,gap:120,learn:1000,min:0.012,proof:5000,deaf:3000};
+var OVER={step:20,voice:160,need:110,gap:120,learn:1000,min:0.012,carry:1200,most:4000,back:0.5,real:1200,deaf:3000};
 var ST_OVER={stream:null,track:null,ctx:null,an:null,buf:null,t:0,last:0,seq:0,opening:false,
- on:false,off:false,strikes:0,fed:null,pausing:null,held:null,heldAt:-1,cutAt:0,deaf:0,d:null};
+ on:false,off:false,strikes:0,was:0,fed:null,pausing:null,held:null,heldAt:-1,duck:null,deaf:0,d:null};
 
 /* THE DETECTOR, numbers in and a yes out, so a gate can run ten minutes of it
    without waiting ten minutes. echo is the loudest CQ has come back through
@@ -98,7 +101,7 @@ function stOverOpen(rec){
    if(ST_HUSH&&SRC_VOICE.el)stHush(true);
   });}).catch(drop);}
 function stOverClose(){
- var o=ST_OVER; o.seq++; clearInterval(o.t); o.t=0; o.opening=false; o.on=false; o.held=null; o.heldAt=-1; o.cutAt=0;
+ var o=ST_OVER; o.seq++; clearInterval(o.t); o.t=0; o.opening=false; o.on=false; o.held=null; o.heldAt=-1; stOverCarry();
  if(o.track)o.track.onended=o.track.onmute=null;
  if(o.stream)o.stream.getTracks().forEach(function(t){t.stop();});
  if(o.ctx)o.ctx.close().catch(function(){});
@@ -123,12 +126,29 @@ function stOverArm(){
  var o=ST_OVER;
  o.on=!!(!o.off&&o.track&&o.track.readyState==='live'&&SRC_VOICE.el&&!SRC_VOICE.force&&ST_REC&&ST_LISTEN&&ST_WANT_LISTEN&&!stSafe());
  if(!o.on)return false;
- o.held=null; o.heldAt=-1; o.cutAt=0;
+ o.held=null; o.heldAt=-1; o.duck=null;
  /* a recogniser on the plain microphone hears the loudspeaker: it is ended,
     and its end starts it on the cleaned sound (ST_REC.onend) */
  if(ST_REC_ON){ if(o.fed!==ST_REC)stOverPause(); }
  else try{ stMicGo(); }catch(e){ o.on=false; }
  return o.on;}
+/* A COUGH DOES NOT END CQ'S SENTENCE, 25 December, the sound review: loudness
+   alone ended the line, nothing brought it back, and two of them turned talking
+   over CQ off for the visit. So a loud sound quiets the line at once and stops
+   its clock, the way it always sounded to him, and only words end it. With none
+   it carries on from half a second back. Held by rate and volume and not by
+   pause(), because a paused line is an ended one to everything else here. */
+function stOverDuck(run){
+ var o=ST_OVER, a=SRC_VOICE.el, now=performance.now(); if(!a||o.duck)return;
+ o.duck={el:a,at:now,run:run,last:now,loud:run,vol:a.volume,rate:a.playbackRate}; a.volume=0; a.playbackRate=0;
+ if(typeof talkLog==='function')talkLog('duck');
+ /* the words may have come before the loudness did */
+ if(overWords(o.held,o.heldAt))stOverCut(run);}
+function stOverCarry(){
+ var k=ST_OVER.duck; ST_OVER.duck=null; if(!k||SRC_VOICE.el!==k.el||k.el.ended)return;
+ try{k.el.currentTime=Math.max(k.el._lead||0,k.el.currentTime-OVER.back);}catch(e){}
+ k.el.playbackRate=k.rate; k.el.volume=k.vol;
+ if(typeof talkLog==='function')talkLog('carry');}
 function stOverStrike(){ if(++ST_OVER.strikes>=2)stOverOff(); }
 function overMine(){ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me')return SRC_CHAT[i].t||''; return ''; }
 function overWords(rs,at){ var s=''; for(var i=Math.max(0,at);rs&&i<rs.length;i++)s+=' '+rs[i][0].transcript; return s.trim(); }
@@ -142,23 +162,23 @@ function stOverHeld(e){
  /* "shut up" is one short word and too little sound to cut a line by its loudness */
  if(lucHush(overWords(o.held,o.heldAt))){stOverCut(OVER.voice); return;}
  if(srcEcho(overWords(o.held,o.heldAt),SRC_VOICE.said,overMine())){
-  o.on=false; o.held=null; o.heldAt=-1; stOverPause(); stOverStrike(); }}
-/* a cut is proved by words that are not the line's own */
-function stOverProof(e){
- var o=ST_OVER; o.deaf=0; if(!o.cutAt)return;
- var w=overWords(e.results,e.resultIndex);
- if(w&&!srcEcho(w,SRC_VOICE.said,overMine())){o.cutAt=0; o.strikes=0;} }
+  o.on=false; o.held=null; o.heldAt=-1; stOverCarry(); stOverPause(); stOverStrike(); return; }
+ /* words under a quieted line, or just after it carried on, are his */
+ if(overWords(o.held,o.heldAt)&&(o.duck||performance.now()-o.was<OVER.most))stOverCut(o.duck?performance.now()-o.duck.at+o.duck.run:OVER.voice);}
+/* words in the open: the recogniser and the cleaned sound do work together */
+function stOverProof(){ST_OVER.deaf=0;}
 function stOverFile(run){
  var o=ST_OVER, rs=o.held, at=o.heldAt; o.on=false; o.held=null; o.heldAt=-1;
  SRC_SPEECH_AT=performance.now()-run; SRC_SPEECH_MS=0; ST_MIC_HEARD=true;
  if(rs&&at>=0&&ST_REC&&ST_REC.onresult)ST_REC.onresult({resultIndex:at,results:rs});}
 function stOverCut(run){
  var o=ST_OVER; if(!o.on||!ST_LISTEN||!ST_WANT_LISTEN||SRC_VOICE.force||stSafe())return;
+ o.duck=null; o.was=0; o.strikes=0;
  if(SRC_VOICE.el){if(typeof talkLog==='function')talkLog('cut'); srcVoiceCut();}
  /* the tail (SRC_TAIL_MS) waits for a room to go quiet; he is already
     talking, so nothing waits */
  clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0; ST_HUSH=false;
- o.cutAt=performance.now(); stOverFile(run);}
+ stOverFile(run);}
 /* EVERY 20 ms OF THE SOUND IS READ, HOWEVER LATE THE TIMER IS. The first cut
    read one short window each time the timer came round, and a page busy
    drawing brought it round late: his voice took 385 and 547 ms to cut a line
@@ -167,6 +187,7 @@ function stOverCut(run){
 function stOverTick(){
  var o=ST_OVER, now=performance.now();
  if(!ST_LISTEN||!o.an){stOverClose(); return;}
+ if(o.duck&&(o.duck.el!==SRC_VOICE.el||!o.on))stOverCarry();
  var line=ST_HUSH&&o.on, a=SRC_VOICE.el, step=OVER.step, hit=false, voiced=0, lvl;
  var size=Math.round(o.ctx.sampleRate*step/1000), k=Math.min(Math.floor((now-o.last)/step),Math.floor(o.buf.length/size));
  if(k<1)return;
@@ -184,13 +205,18 @@ function stOverTick(){
   var end=o.buf.length-(k-1)*size, s=0, i;
   for(i=end-size;i<end;i++)s+=o.buf[i]*o.buf[i];
   lvl=Math.sqrt(s/size);
+  if(o.duck){ if(lvl>overBar(o.d)){o.duck.last=now-(k-1)*step; o.duck.loud+=step;} continue; }
   hit=overStep(o.d,lvl,step,line,sounding);
   if(!line&&lvl>overBar(o.d))voiced+=step;
  }
- if(hit){ var run=o.d.run; o.d.run=o.d.loud=o.d.quiet=0; stOverCut(run); return; }
+ if(hit){ var run=o.d.run; o.d.run=o.d.loud=o.d.quiet=0;
+  /* and it was not CQ: left in, the rest of the line learnt his cough as its own echo and could not be talked over */
+  o.d.pend=o.d.pendMs=0; stOverDuck(run); return; }
+ if(o.duck&&(now-o.duck.last>OVER.carry||now-o.duck.at>OVER.most)){
+  /* that much voice and not one word: the recogniser is not hearing him, and
+     twice is enough. A door or a cough is short and counts for nothing */
+  var real=o.duck.loud>=OVER.real; o.was=now; stOverCarry(); if(real)stOverStrike(); return;}
  if(line)return;
- /* a cut that brought no words was not his voice: a door, a cough */
- if(o.cutAt&&now-o.cutAt>OVER.proof){o.cutAt=0; stOverStrike(); return;}
  /* the cleaned sound carries a voice and the recogniser says nothing: the two
     do not work together here, and hearing him matters more than this does */
  if(o.fed===ST_REC&&ST_REC_ON&&(o.deaf+=voiced)>OVER.deaf)stOverOff();}
