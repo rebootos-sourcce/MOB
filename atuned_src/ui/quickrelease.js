@@ -1557,6 +1557,39 @@ function qrPopZoom(){
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
 atuResize(qrPopFit);
+/* THE WALK THROUGH BETWEEN BEGIN AND THE FIRST LINE, 25 December. His words on the live Quick release: "this goes
+   from quick release immediately to releasing without the setup. And the setup is get comfortable. Let me walk you
+   through your, onboarding. And then when you're ready, begin." The regular release says four lines before its first
+   statement (relOpenAll, ui/release.js) and Quick went from Begin straight to "I am releasing", paused or running.
+   The same four lines are said here, on the pop-up itself and BEFORE qrGo, so nothing is reserved, spent or written
+   while they are said and the cross leaves with nothing to undo. go is what Begin used to do at once. Skip does it
+   now. qrGo picks the run again (relPick), so the story CQ kept and the run CQ is waiting on are carried across.
+   QR_WALK_OFF is the gates' seam (tests/net.js); tests/releasebegin.js turns it back off. */
+var QR_WALK_T=null;
+function qrWalking(rq){return !!(RUN.open&&RUN.qrReady===rq&&RUN.qrWalk&&RUN.qrWalk.rq===rq);}
+function qrWalk(rq,go){
+ if(window.QR_WALK_OFF){go();return;}
+ var w={rq:rq,i:-1,go:null};
+ w.go=function(){
+  if(!qrWalking(rq))return;
+  clearTimeout(QR_WALK_T); speakStop(); RUN.qrWalk=null;
+  var was=RUN.id, t=RUN.storyT;
+  go();
+  if(t)RUN.storyT=t;
+  if(typeof HUB!=='undefined'&&HUB.run&&HUB.run.id===was)HUB.run.id=RUN.id;};
+ RUN.qrWalk=w;
+ function next(){
+  if(!qrWalking(rq)||RUN.qrWalk!==w)return;
+  clearTimeout(QR_WALK_T);
+  if(++w.i>=relOpenAll().length){w.go();return;}
+  var st=relOpenStep(w.i), at=w.i, ms=relStepSec(st)*1000;
+  function later(n){if(RUN.qrWalk!==w||w.i!==at)return; clearTimeout(QR_WALK_T); QR_WALK_T=setTimeout(next,n);}
+  if(typeof relLvLine==='function')relLvLine(st);
+  relRender();
+  /* a voice that cannot say a line leaves it on screen for its reading time; one that never ends is not waited on */
+  if(relVoiceOn()&&relSay(st,function(){later(REL_GAP_S*1000);},function(){later(ms);}))later(ms+9000);
+  else later(ms);}
+ next();}
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -1583,8 +1616,15 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
   +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
-  +qrMarkBar(rq.marks)
+  +(qrWalking(rq)?'<style>.qpop-card .qpop-walk{position:absolute;left:64px;right:64px;top:270px;height:300px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;line-height:38px}'
+    +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}}</style>'
+    +'<p class="qpop-walk" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'+esc(relOpenStep(RUN.qrWalk.i).text)+'</p>'
+    +'<button type="button" class="qpop-go" id="relqrwalk">Skip</button>'
+   :qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b><span class="qpop-n">'+nl+(nl===1?' pattern':' patterns')+'</span></div>'
-  +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
+  /* A WORKED EXAMPLE HAS NO BEGIN, 25 December. It drew one, and pressing it did nothing a person could see: the
+     refusal went behind a red "!" beside the button and he wrote "I hit begin, nothing happens". The card says why
+     in its own words and hands him the way out (relExampleHtml, ui/release.js). */
+  +(showOnly()?relExampleHtml('qpop-go'):'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'))+'</div>';}

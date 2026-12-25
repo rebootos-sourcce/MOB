@@ -106,12 +106,13 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
       var c = document.querySelector('#rel .rel-card');
       var ring = document.querySelector('#rel .rel-wd b');
       return { open: RUN.open, phase: RUN.phase, ph: c && c.getAttribute('data-ph'), hello: (document.querySelector('#rel .rel-hello') || {}).textContent,
-        begin: !!document.getElementById('relbegin'), stop: !!document.getElementById('relstop'), endq: !!document.querySelector('#rel .rel-endq'),
+        begin: !!document.getElementById('relbegin'), mine: !!document.getElementById('relmine'), stop: !!document.getElementById('relstop'), endq: !!document.querySelector('#rel .rel-endq'),
         ring: ring && ring.textContent, expect: relMMSS(relNomSec(null)), n: RUN.plan.length * RUN.dose,
         links: [].slice.call(document.querySelectorAll('#rel button,#rel a')).map(x => x.textContent.trim()).filter(Boolean) };
     });
     ok(!w.err && !w.noBtn && w.open && w.phase === 'welcome' && w.ph === 'welcome', 'Release now on an example opens the Welcome, ' + J(w.err || [w.open, w.phase, w.ph]));
-    ok(w.hello === 'Hello, Sofia.' && w.begin, 'it says hello to the person and has Begin, ' + J([w.hello, w.begin]));
+    /* CHANGED 25 December: an example has no Begin, it did nothing when pressed; the way to the own profile stands there */
+    ok(w.hello === 'Hello, Sofia.' && !w.begin && w.mine, 'it says hello to the person and has Use my profile and no Begin, ' + J([w.hello, w.begin, w.mine]));
     ok(!w.stop && !w.endq && !(w.links || []).some(t => /End session/.test(t)), 'and there is no End session link beside Begin, ' + J(w.links));
     ok(w.ring === w.expect && /^\d+:\d\d$/.test(w.ring), 'the dial reads the real time of the run, ' + J([w.ring, w.expect, w.n + ' patterns']));
     await ev(page, () => relClose());
@@ -130,10 +131,10 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
       document.getElementById('qpg-go').click();
       var c = document.querySelector('#rel .qpop-card');
       var ring = document.querySelector('#rel .qpop-ring b');
-      return { card: !!c, ph: c && c.getAttribute('data-ph'), go: !!document.getElementById('relqrgo'), stop: !!document.getElementById('relstop'),
+      return { card: !!c, ph: c && c.getAttribute('data-ph'), go: !!document.getElementById('relqrgo'), mine: !!document.getElementById('relmine'), stop: !!document.getElementById('relstop'),
         ring: ring && ring.textContent, expect: relMMSS(relNomSec(null)), n: RUN.plan.length * RUN.dose, subj: (document.querySelector('#rel .qpop-subj') || {}).textContent };
     });
-    ok(!q.err && q.card && q.ph === 'ready' && q.go, 'the Quick page opens its own Welcome with Begin, ' + J(q.err || [q.card, q.ph, q.go]));
+    ok(!q.err && q.card && q.ph === 'ready' && !q.go && q.mine, 'the Quick page opens its own Welcome, with no Begin on an example, ' + J(q.err || [q.card, q.ph, q.go, q.mine]));
     ok(!q.stop && q.ring === q.expect && /^\d+:\d\d$/.test(q.ring), 'with no End session link and the dial on the real time, ' + J([q.ring, q.expect, q.n]));
     ok(/chest tightens/.test(q.subj || ''), 'and what the person typed is what it says they are releasing, ' + J(q.subj));
     /* 21 December, owner ruling: the pop-up is centred on the screen and never touches the bottom, it opens with a transition,
