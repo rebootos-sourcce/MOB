@@ -17,7 +17,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();
   await p.goto(APP+(hash?'#r='+hash:''),{waitUntil:'load'});
   await p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:60000}); await p.waitForTimeout(1500);
-  const o=await p.evaluate(()=>{renderIntake(); var t=document.querySelector('.iqa-hs').textContent;
+  const o=await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open)obClose(); setTab(TAB.QUESTIONS); renderIntake(); var t=document.querySelector('.iqa-hs').textContent;
    return {t:t,cq:document.querySelector('.iqa-hn b').textContent,want:fmtPct('cq',compute().CQ).replace('%',''),tier:compute().tier,seen:document.querySelector('.iqa-hero').innerText,hd:document.querySelector('.iqa-hh').textContent,left:SI.length*3-Object.keys(CURP.intake.answers||{}).length,ring:(function(r){return {k:r.dataset.tipK||'',t:r.dataset.tip||'',f:r.tabIndex,a:r.getAttribute('aria-label')||''};})(document.querySelector('.iqa-hr')),laws:SI.filter(function(l){return CURP.laws[l.nm]!=null;}).length,
     lit:document.querySelectorAll('.iqa-hr .iqa-sg').length,answered:Object.keys(CURP.intake.answers||{}).length};});
   if(hash)o.p=p; else await p.context().close(); return o;};
