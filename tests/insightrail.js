@@ -1190,7 +1190,8 @@ async function gate(browser,file,ok){
     taller, and its last row is reachable. Every pager dot is a 44 by 44 target with its drawn dot unchanged. */
  for(const [w,h] of [[1920,1080],[1440,900]]){
   const q=await open(browser,file,w,h);
-  await q.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
+  /* a complex, since 25 December: the lead is a saboteur, and a saboteur has no pages to measure */
+  await q.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);rdClose();S.pin=computeSeen().hys[0];runDrill(S.pin);render();});
   await q.waitForTimeout(1500);
   const m=await q.evaluate(()=>{
    const hd=[...document.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()==='Insight')&&e.getBoundingClientRect().x>w0())[0];
@@ -1311,9 +1312,10 @@ async function gate(browser,file,ok){
    const out={}; const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';};
    for(const k of ['FIELD','ENERGY','INTAKE']){
     setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
-    const ps=[...document.querySelectorAll('#insight .ins-p')];
+    /* 25 December: a saboteur's four beats are its reading, and the one mark in its head is the symbol he asked for that day */
+    const ps=[...document.querySelectorAll('#insight .ins-p,#insight .ins2-txt p:not(.ins2-lead):not(.ins2-own)')];
     out[k]={n:ps.length,fs:[...new Set(ps.map(e=>getComputedStyle(e).fontSize))].join(','),words:ps.map(e=>e.innerText).join(' ').trim().length,
-     icons:[...document.querySelectorAll('#insight svg,#insight img,#insight .ins-ring')].filter(seen).length,
+     icons:[...document.querySelectorAll('#insight svg,#insight img,#insight .ins-ring')].filter(e=>seen(e)&&!e.closest('.ins2-hd')).length,
      digits:(ps.map(e=>e.innerText).join(' ').match(/\d/g)||[]).length};}
    setTab(TAB.FIELD); render(); return out;});
   const bad322=Object.keys(rd).filter(k=>{const r=rd[k]; return r.n<1||r.fs!=='17px'||r.words<40||r.icons>0||(k!=='INTAKE'&&r.digits>0);});
