@@ -6709,6 +6709,8 @@ function srcTurnMore(v){
  var tk=SRC_MODEL.ticket, row=srcLatestUserTurn(), last=SRC_CHAT[SRC_CHAT.length-1]; v=String(v||'').trim();
  var quiet=!SRC_MODEL.pending&&!!(SRC_VOICE.pendingPeer||SRC_VOICE.heldPeer)&&performance.now()-SRC_VOICE.askedAt<1500&&!!last&&!last.mp&&!!(last.mv2||last.pluck);
  if(!v||!row||!last||last.w!=='src'||SRC_HEARD_NOW||row.heard||!(quiet||SRC_MODEL.pending&&tk&&last.mp&&tk.key===last.key&&tk.retry))return false;
+ /* "show me the field" half a second after a sentence is a command, and was glued to the story */
+ if(HUB.armed||HUB.story||hubIntent(v,{running:hubRunning()}))return false;
  if([row.t,v].some(function(x){var r=lucRead(x,srcCqLast()); return r.act||r.deep||srcIntent(x)||srcAct(x)||srcSafe(x);})||srcSafe(ST_TEXT+' '+v))return false;
  var stop=!/[.!?]$/.test(row.t)&&/^(?:i|i'm|i've|he|she|they|we|you|you're|my|it|then|so)\b/i.test(v.replace(/\u2019/g,"'"));
  if(stop&&ST_TEXT.length===row.b){var at=ST_TEXT; ST_TEXT+='.'; row.t+='.'; row.b=ST_TEXT.length; if(tk&&tk.text===at)tk.text=ST_TEXT;}

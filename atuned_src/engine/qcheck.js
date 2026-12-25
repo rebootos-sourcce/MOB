@@ -828,6 +828,25 @@ function srcLineFind(bare,list,said,evidenceTurns){
   if(srcLineEcho(x,said,evidenceTurns))return;
   qcFind(' '+normMap(x).s.trim()+' ',list).forEach(function(w){if(out.indexOf(w)<0)out.push(w);});});
  return out;}
+/* HIS OWN WORDS ARE NOT CQ'S ADVICE, 24 December. He said "I just don't know if
+   I could talk to her", and "You don't know if you could talk to her." was
+   thrown away as advice about her. srcLineEcho frees a whole sentence of his
+   and this one is his words inside CQ's, so the phrase is taken out before the
+   list is read, on two conditions: he said it, and CQ says it as his ("you want
+   to", "you said you'd", "you don't know if you could"). One said twice is read
+   twice, so "you want to talk to her, so talk to her" is still advice. */
+var SRC_LINE_HIS='(?:you (?:(?:just|still|really|also|both) )*(?:want|wanted|decided|tried|meant|hoped|planned|were going|were about)(?: not)? to|(?:know|knowing|sure|wondering|wondered) (?:if|whether|how) you (?:could|can|would)|you (?:couldn ?t|didn ?t)|you said (?:that )?(?:(?:you|he|she|they) ?(?:d|ll|would|will|might|could|couldn ?t|didn ?t|want to|wanted to|were going to)?)?)';
+function srcLineHis(bare,said,evidenceTurns){
+ var own=qcFind(said,SRC_LINE_OTHERS); if(!own.length)return bare;
+ return qcSentences(bare).map(function(x){
+  if(srcLineEcho(x,said,evidenceTurns))return x;
+  var n=normMap(x).s.trim();
+  own.forEach(function(w){n=n.replace(new RegExp('\\b('+SRC_LINE_HIS+') '+w+'\\b','g'),'$1');});
+  return n;}).join('. ');}
+function srcAdvYou(bare){
+ return qcSentences(bare).reduce(function(o,x){
+  var m=/^(?:maybe |so )?you (?:could|can) (.+)$/.exec(normMap(x).s.trim());
+  return m?o.concat(SRC_LINE_OTHERS.filter(function(w){return m[1].indexOf(w)===0;})):o;},[]);}
 /* the kinds, each with the rules it is read on */
 var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
 var SRC_LINE_KIND={
@@ -1039,8 +1058,11 @@ function srcVetLineAt(line,ctx){
  /* 13 on the friend door: the other-people list reads only the sentences that
     are not questions, so "What did you tell her?" is asked and "Tell her how
     you feel." is held; the advice list reads all of them. */
- var oth=srcLineFind(kind==='friend'?(bare.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x);}).join(' '):bare,SRC_LINE_OTHERS,said,evidenceTurns);
- if(kind==='friend')oth=oth.concat(srcLineFind(bare,SRC_LINE_ADVICE,said,evidenceTurns));
+ var ob=function(x){return srcLineHis(x,said,evidenceTurns);};
+ var oth=srcLineFind(kind==='friend'?ob((bare.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x);}).join(' ')):ob(bare),SRC_LINE_OTHERS,said,evidenceTurns);
+ if(kind==='friend')oth=oth.concat(srcLineFind(ob(bare),SRC_LINE_ADVICE,said,evidenceTurns));
+ /* "if I could talk to her" holds "I could talk to her", and that turned round on its own is advice */
+ oth=oth.concat(srcAdvYou(bare));
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
  var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);

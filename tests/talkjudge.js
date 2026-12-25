@@ -98,6 +98,14 @@ if (want('COMPLAINT')) {
   ok(!fr('You are carrying shame, sorry. What happened?', HIS.l14, TOLD).ok && !fr('I said shame, and that was wrong.', HIS.l10, 'What happened?').ok, 'and saying it again, or owning a word it never said, is still held');
 }
 if (want('THREAD')) {
+  g('HIS WORDS · said back, they are not CQ\u2019s advice');
+  { const f = (l, t) => E.srcVetLine(l, { kind: 'friend', text: t || HIS.l4, last: t || HIS.l4 }), r13 = v => v.fails.some(x => x.n === 13), W = 'I want to talk to her.\nI saw her and left by the back door.';
+    [['You don\u2019t know if you could talk to her. What do you picture?'], ['So the hard part is not knowing if you could talk to her.'], ['You like her, and you\u2019re not sure if you could talk to her. What stops you?'],
+      ['You want to talk to her, and today you left by the back door. What happened in between?', W], ['You said you\u2019d call him Friday. How do you feel about it?', 'I\u2019ll call him on Friday.'], ['You decided not to talk to her, and walked away.', HIS.l20 || 'I decided not to talk to her. I walked away.']]
+      .forEach(([l, t]) => { const v = f(l, t); ok(v.ok, 'his words back pass: ' + l + ' ' + J(v.fails)); });
+    [['You should talk to her.'], ['Talk to her.'], ['Maybe talk to her tomorrow.'], ['You could talk to her.'], ['You want to talk to her, so talk to her.', W], ['You want to talk to her, so call her.', W], ['You need to talk to her.', W], ['You don\u2019t know if you could call her.'], ['You want to talk to her.', 'I saw a girl at the bar.']]
+      .forEach(([l, t]) => ok(r13(f(l, t)), 'advice, or words he never said, is still held: ' + l)); }
+
   g('THREAD · a new thread, the first time');
   ["let's try a new thread", "Let's choose a new thread.", "Let's choose a new new thread.", HIS.l2, 'New thread.', 'Something else.', 'Different topic.', 'Can we talk about something else?', 'Okay, another subject please.'].forEach(t =>
     ok((E.srcIntent(t) || {}).intent === 'shift' && E.thrNewStory(t), 'put down at once, by the talk and by the ledger: "' + t + '"'));
@@ -253,6 +261,8 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
     ok(r.me.length === 3 && r.me[2] === at, 'and so does the word said back, which is also the end of CQ\u2019s own line: ' + J(r.me));
     await turn(p, [[up, .6], [at, .55]]); const t = await turn(p, 'My sister took the house.'); r = await rows(p);
     ok(r.me.length === 5 && r.me[3] === up && t.length === 1 && t[0].text === 'My sister took the house.', 'and when he goes on instead, both are kept: ' + J(r.me));
+    await say(p, 'My father called me in again and I froze.'); await p.waitForTimeout(400); await say(p, 'show me the field'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.FIELD)) && !(await rows(p)).me.some(t => /show me the field/.test(t)), 'a command half a second behind a sentence is done, and not glued to it');
     ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.cx.close(); }
 
   if (want('ASK')) {
