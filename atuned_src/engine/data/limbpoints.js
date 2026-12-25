@@ -6,8 +6,12 @@
    Eleven points in each limb, 22 written here once and mirrored. A row carries
    its name, its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
-   pattern, no charge and no reading, and nothing that counts a seat reads this
-   table: these are not addresses.
+   pattern, no charge and no reading of its own, and nothing that counts a seat
+   reads this table: these are not addresses.
+
+   CHANGED 25 December, owner ruling, his words: "Because right now they're
+   gray." The Body page now lights each one with the load of the addresses on
+   the nerve that feeds it (map.js, bmLimbLoad). Nothing is added to this table.
 
    NO COORDINATE IS TYPED. limbLandmarks reads the landmarks off BODYPATH, the
    outline the Body page clips to, and each row's at() is a proportion between
