@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ gives the daily summary, only when asked (25 December)
+
+His words: "CQ should also be able to do a daily summary." "So I'm saying when I say summary, I'm asking about the type of summary that is in the summary section." "It's like giving it full daily reading of how, like, different perspectives of how you can see yourself through your system." And when it is given: "Only when you ask." No evening offer and no notification.
+
+What holds: asking ("give me my daily summary", "what did I do today", "how was today") reads the Summary page a view at a time, score, mind, body, energy, spirit, in the page's own sentences, with next, more and stop, the three parts of the score first. It is spoken and nothing is drawn on the CQ screen, on his ruling that no text ever pops up there. What the person did today is one closing sentence, with the one next step the app already asks for. A day with nothing on it says so. `ui/hubday.js`; `tests/hubday.js` holds it.
+
+**The team's picks, his to change.** CQ points to the page and does not move the screen. "Show me my summary" still opens the page; "read my morning" is still the morning reading.
+
 ## CQ lists, reads and runs today's ritual (25 December)
 
 **His words.** "I should be able to ask CQ what my rituals are for the day, for the morning, and to provide the audiobooks for the rituals." And, from a voice call: "when I say like CQ, run today's session or run today's ritual, it should pop up with what the information is of that session for the day. And the time and how long it's going to take. And then prepare the person to just relax... Whatever the ritual is."

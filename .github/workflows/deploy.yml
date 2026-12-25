@@ -714,6 +714,8 @@ jobs:
           # then and now, 25 December: the avatar answers in the person's words and only what the record holds, two archetypes offered back, and the quiz introduces SeaQ
           - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
+          # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
+          - { gate: hubday, timeout: 20, command: node tests/hubday.js }
           # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
