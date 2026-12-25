@@ -2067,6 +2067,37 @@ addEventListener('click',function(e){
  if(k==='ages'){runAgeDrill();return;}
  if(k==='questions'){setTab(TAB.QUESTIONS);render();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
+/* AN EMPTY FIELD AND AN EMPTY BODY SAY WHAT FILLS THEM, 25 December. The
+   four doors above are in the Insight panel, which is on the first screen only
+   while the three columns stand side by side. Below 1181 they stack and the
+   doors went with the panel: measured at 390 by 844 with nothing entered,
+   "Write what happened" sat 1584px down the Field and 2095px down the Body, so
+   a person saw dim rings or empty circles and no word about either.
+
+   It goes into .mid ahead of the stage and not onto it: the Body's points run
+   the stage's whole height and the Field's controls hold its corners, so
+   anything laid over the picture covers something a finger is meant to reach.
+   Above 1180 the panel's own door is showing and a second copy is not drawn.
+   The press is the doors' own [data-start], and the door to help closes this
+   one the way it closes impTell's. */
+function stageTell(r){
+ var t=document.getElementById('stagetell');
+ var on=r.unread&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY)&&!(typeof stSafe==='function'&&stSafe());
+ if(!on){if(t)t.remove(); return;}
+ if(t)return;
+ var mid=document.querySelector('.mid'); if(!mid)return;
+ if(!document.getElementById('stagetellcss')){var c=document.createElement('style'); c.id='stagetellcss';
+  c.textContent=['#stagetell{display:none}',
+   '@media (max-width:1180px){',
+   /* order -3, ahead of the Body's own Front and Back at -2. The two tab
+      classes keep it off any page a tab change reaches without a render */
+   'body.tab-field #stagetell,body.tab-energy #stagetell{order:-3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 8px 8px 16px}',
+   '#stagetell p{margin:0;color:var(--mid)}',
+   '#stagetell .btn{min-height:44px}}'].join('');
+  document.head.appendChild(c);}
+ t=document.createElement('div'); t.id='stagetell'; t.className='glass';
+ t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
+ mid.insertBefore(t,mid.firstChild);}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes

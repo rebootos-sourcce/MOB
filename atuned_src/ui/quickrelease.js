@@ -1412,7 +1412,7 @@ function qpgGrow(){
  var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
  t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
  t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
-if(typeof window!=='undefined')window.addEventListener('resize',qpgGrow);
+if(typeof atuResize==='function')atuResize(qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -1569,7 +1569,7 @@ function qrPopHtml(rq){
  var rows=[['seat','Find a place calm and quiet.'],
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
- if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the charge continues to release on its own.']);
+ if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
  var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
  /* the lines this run will say, off the run itself: every planned lane, its dose of passes (relNomSec's own count) */
  var nl=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);

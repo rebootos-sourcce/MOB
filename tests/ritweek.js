@@ -412,13 +412,16 @@ if(require.main===module)(async()=>{
   const b=await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); CURP.practice.sched=[]; CURP.practice.chal=[];
    try{STORE.set('atuned-ritual-more','{}');}catch(e){}
    setTab(TAB.RITUAL); ritRender();
-   return {n:document.querySelectorAll('#rit .r9-tile').length,
+   return {n:document.querySelectorAll('#rit .r9-tile').length, cqn:achCqNow()||0,
+    at:[...document.querySelectorAll('#rit .r9-tile')].map(e=>compassUnlockOf(e.dataset.id.slice(5))),
     sub:[...document.querySelectorAll('#rit .r9-tsub')].map(e=>e.textContent.split(' \u00b7 ')[1]),
     on:document.querySelectorAll('#rit .r9-seg.r9-on').length, wide:[...document.querySelectorAll('#rit .r9-seg.r9-on')].map(e=>e.style.getPropertyValue('--w')),
     week:(document.querySelector('#rit .r9-empty')||{}).textContent||'', bk:document.querySelectorAll('#rit .r9-bk').length,
     sum:(document.querySelector('#flowside .r9-sume')||{}).textContent||'', kept:!!document.querySelector('#flowside .r9-kept'),
     cq:(document.querySelector('#flowleft .r9-cqv')||{}).textContent, unread:compute().unread};});
-  ok(b.n===3&&b.sub.every(x=>x==='Not started'),'RW13: '+tag+'the three challenges stand on a blank profile, each Not started: '+JSON.stringify(b.sub));
+  /* CHANGED 25 December: a station his coherence has not opened said Not started, the words of one he could start, so
+     it now names the coherence it opens at (rit9ChalSay, ui/rit9.js), checked here against the station's own number */
+  ok(b.n===3&&b.sub.every((x,i)=>b.at[i]>b.cqn&&x==='Opens at coherence '+b.at[i]),'RW13: '+tag+'the three challenges stand on a blank profile, each naming the coherence it opens at: '+JSON.stringify([b.sub,b.at,b.cqn]));
   ok(b.on===3&&b.wide.every(w=>w==='0%'),'RW13: '+tag+'each track sits on level 1 with nothing filled: '+b.wide.join());
   ok(b.bk===0&&/New ritual/.test(b.week),'RW13: '+tag+'the empty week names what puts something on it: '+b.week);
   ok(/New ritual/.test(b.sum)&&!b.kept,'RW13: '+tag+'the rail names New ritual and draws no Kept today: '+b.sum);

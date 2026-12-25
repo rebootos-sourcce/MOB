@@ -8128,7 +8128,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 .ana-tm-wide{grid-template-columns:minmax(0,1fr)}
 .ana-tm-wide .ana-tm-box{aspect-ratio:auto;height:calc((100cqi - 24px)/3 - 26px)}
 @media (max-width:560px){.ana-tm-row{grid-template-columns:minmax(0,1fr)}
- .ana-tm-wide .ana-tm-box{aspect-ratio:1/1;height:auto}}
+ .ana-tm-wide .ana-tm-box{aspect-ratio:4/9;height:auto}}
 .ana-tm-lens{border:1px solid var(--edge);border-radius:var(--r);background:var(--panel-2);
  padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .ana-tm-head{display:flex;align-items:center;gap:9px;width:100%;min-height:var(--tap);padding:0 10px;
@@ -13404,7 +13404,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
 .cp-c.cp-red,.tg button.tg-dn{--k:#8F2A24;background:#F4D7D4;border-color:#D89C96}
 .cp-c.cp-grn,.tg button.tg-up{--k:#125C40;background:#D3EBDE;border-color:#8FC2A9}
-.cp-c.cp-red.lock{background:#F4E4E2;border-color:#E2BFBB}
+.cp-c.cp-red.lock{background:#F4E3E5;border-color:#E2BFBB}
 .cp-c.cp-grn.lock{background:#E0EFE7;border-color:#B6D6C6}
 .cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
 .cp-red .cp-s,.cp-grn .cp-s{color:#4A433E}
@@ -13634,20 +13634,8 @@ html body.tab-intake .avr-f{fill:none;stroke:var(--c);stroke-width:2.2}
 html body.tab-intake .avr-gi{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px}
 html body.tab-intake .avr-gi svg{width:100%;height:100%;stroke-width:1.7}
 html body.tab-intake .avr-bd{padding-left:44px}
-@media (min-width:901px){
-html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
-html body.tab-intake #lpanel.panel.sc::after{display:none}
-html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
-html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
-html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
-html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
-html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
-html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
-html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
-/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats */
+/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats. At every width, 25 December: it was desktop only and
+   a phone drew the browser's own grey buttons. */
 html body.tab-intake .avr-grp{flex:none;border-top:1px solid #C3D0D8;padding:calc(8px*var(--tk,1)) 0}
 html body.tab-intake .avr-gh{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);color:#57504A;margin:0 0 calc(6px*var(--tk,1))}
 html body.tab-intake .avr-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--tk,1))}
@@ -13662,6 +13650,28 @@ html body.tab-intake .avr-sub:focus-visible,html body.tab-intake .avr-md:focus-v
 html body.tab-intake .avr-chip{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);font-variant-numeric:tabular-nums;min-width:calc(22px*var(--tk,1));padding:0 6px;border-radius:999px;text-align:center;background:#E8EEF2;color:#1B1714}
 html body.tab-intake .avr-g.avr-lit>.avr-r{background:#DFE8ED}
 html body.tab-intake .avr-g.avr-dim{opacity:.38}
+/* THE AVATAR'S SUMMARY ON A PHONE, 25 December, from the first session walk: the reading's paragraphs
+   stood side by side in four thin cut columns, under a 36 pixel strip of stage with nothing in it.
+   The reading is one column at its own height and the page scrolls. */
+@media (max-width:900px){
+/* shut and not display:none: the next step card finds its place by the stage */
+html body.tab-intake.avpn-sum .mid>.stage{height:0;min-height:0;border:0;overflow:hidden;visibility:hidden;margin-bottom:-10px}
+html body.tab-intake #rpanel :is(#insdisp,#insight){height:auto;max-height:none}
+html body.tab-intake #rpanel #insight .avs-rd{display:flex;flex-direction:column;gap:12px;flex:none;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+@media (min-width:901px){
+html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
+html body.tab-intake #lpanel.panel.sc::after{display:none}
+html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
+html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
+html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
+html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
 /* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
 html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid rgba(27,23,20,.10);padding:12px 2px 12px 0}
 .avr-bnd .avp-col{gap:12px}
@@ -14018,7 +14028,7 @@ body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
 .j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .j3-when{font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
 .j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:#6F675F;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F4F1EE}
+.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F2F2F2}
 .j3-ot{margin:0;font-size:15px;line-height:23px;color:#1B1714;overflow-wrap:anywhere;white-space:pre-wrap}
 .j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #E3E0DC;font-size:14px;line-height:20px;color:#1B1714}
 .j3-yn{display:flex;gap:12px;margin-top:8px}
@@ -14135,6 +14145,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
+/* the room has the dial and no text under it (rules 261 to 266). The sentence on what was set aside came back,
+   squeezed beside her, when the box was shown again for the reply and the safety line, 22 December */
+body.tab-story.st-full #stsrc>.src-aside{display:none}
+body.tab-story.st-full #stsrc:has(>.src-aside):not(:has(>:not(.src-aside))){display:none}
 /* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
    Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
    (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide

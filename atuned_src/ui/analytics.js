@@ -289,7 +289,14 @@ function anaTmIconSvg(d,size){
  if(!d)return '';
  return '<svg class="ana-tm-ic" style="width:'+size+'px;height:'+size+'px" viewBox="0 0 24 24" aria-hidden="true">'
   +(d.charAt(0)==='<'?d:'<path d="'+d+'"/>')+'</svg>';}
-function anaTmFits(nm,fs,w){return nm.length*fs*0.56<=w;}
+/* measured in the face it is drawn in, not guessed from the letter count:
+   "Anticipation" is mostly thin letters and was turned away from room it had */
+var ANA_TM_CX=null;
+function anaTmFits(nm,fs,w){
+ if(!ANA_TM_CX)ANA_TM_CX=document.createElement('canvas').getContext('2d');
+ if(!ANA_TM_CX)return nm.length*fs*0.56<=w;
+ ANA_TM_CX.font='600 '+fs+'px '+getComputedStyle(document.body).fontFamily;
+ return ANA_TM_CX.measureText(nm).width+2<=w;}
 /* symbol first, header second, body text third (16 November): the icon is
    never dropped before the name, and the figure is the last thing to go
    as the cell gets smaller */
@@ -300,6 +307,7 @@ function anaTmLabel(it,k,w,h){
  if(room>=56){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
+  else if(anaTmFits(it.nm,11,iw+6))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
   /* the share, A3, only where a fourth line truly fits: icon, name, amount
      and share stack to about 80 pixels, so a cell under that keeps three
@@ -312,7 +320,13 @@ function anaTmLabel(it,k,w,h){
      his words there, "I want percents added to the bubbles", ported to the
      squares: the name is on the cell's hover, the figure is not anywhere
      else on the face. A domain prints no figure, so it keeps its name. */
-  var fig=it.f!==undefined, nm=anaTmFits(it.nm,11,iw)&&(!fig||room>=46);
+  /* A DASH IS NOT A FIGURE, 25 December: an empty square kept its dash and
+     lost its name, so it read as a blank word. The dash goes first. And where
+     the square is wide the name sits beside its figure on the one line. */
+  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,11,iw),
+   nm=one||(anaTmFits(it.nm,11,iw+6)&&(!fig||room>=46));
+  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i></b>';
+  if(!nm&&it.f!==undefined)fig=true;
   out+=anaTmIconSvg(d,16);
   if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
