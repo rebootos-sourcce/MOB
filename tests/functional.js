@@ -2100,7 +2100,9 @@ try{const cdp=await touchCtx.newCDPSession(touchPg);
     the definition, keeps it once the finger lifts, and opens nothing else. */
  const hold=async(sel,ms)=>{
   await touchPg.evaluate(()=>{rdClose();TIP.hide();});
-  const bb=await touchPg.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});
+  /* CHANGED 25 December: since the Field's rows (round 14) the dock's first match is the wide layout's row, not drawn
+     on a phone, so the finger went to 0,0. A person presses the one they can see; none to see still throws here */
+  const bb=await touchPg.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width>0);e.scrollIntoView({block:'center'});
    const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},sel);
   await touchPg.waitForTimeout(200);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bb.x,y:bb.y,id:5}]});
