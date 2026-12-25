@@ -14265,9 +14265,25 @@ var QUEST_DEFS=[
   levels:[{n:1, time:5, how:'One sentence', practices:[
     {k:'challenge', say:'Say no once, kindly, and leave out the excuse.'}]}],
   evidence:{days:1}, after:{on:'quest'}}];
-/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code. None is written yet, so
-   the page says what the archetype does (ARCH) and shows no kit. */
-var ARCH_KITS=[];
+/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code, in ARCH's order. Written
+   25 December by the team, his to correct. Until then the page said what an
+   archetype does and stopped, so the two a person was handed gave them nothing
+   to do. belief and truth are said in the person's own voice, practice is one
+   thing to do now, challenge is one thing to do out in the day. No line says
+   where a feeling sits. */
+var ARCH_KITS=[
+ {a:'AR01', v:1, purpose:'Protects what matters to you.', gift:'You act while other people are still deciding.', shadow:'Every talk can start to feel like a fight.', belief:'If I slow down, I will lose.', truth:'I can wait one breath and still be strong.', practice:'Before you answer someone, take one slow breath out.', challenge:'Let one small thing go today that you would usually push back on.'},
+ {a:'AR02', v:1, purpose:'Finds out what is true.', gift:'You see what other people miss.', shadow:'Thinking about it can take the place of doing it.', belief:'I need to know more before I start.', truth:'I know enough to take one step.', practice:'Write down one thing you already know about a choice you keep putting off.', challenge:'Make one small choice today in under a minute.'},
+ {a:'AR03', v:1, purpose:'Breaks rules that no longer fit.', gift:'You say what other people are only thinking.', shadow:'You can push back on a thing you actually want.', belief:'If I follow a plan, I lose myself.', truth:'I can choose a rule and still be free.', practice:'Pick one rule you live by. Ask who gave it to you.', challenge:'Keep one promise to yourself today, at the time you said.'},
+ {a:'AR04', v:1, purpose:'Looks after people.', gift:'People feel safe around you.', shadow:'You can give until there is nothing left for you.', belief:'If I stop helping, nobody will need me.', truth:'What I need counts too.', practice:'Name one thing you need today. Say it out loud.', challenge:'Ask one person for help with something small.'},
+ {a:'AR05', v:1, purpose:'Makes things that were not there before.', gift:'You can make something good out of almost nothing.', shadow:'Nothing you make feels ready to show.', belief:'It has to be perfect or it does not count.', truth:'I can finish it and let it be seen.', practice:'Make something for ten minutes. Stop when the time is up.', challenge:'Show one person something you have not finished.'},
+ {a:'AR06', v:1, purpose:'Changes how a thing works.', gift:'You find the one small change that fixes the big problem.', shadow:'You can steer people without telling them.', belief:'If I say what I want, it will not happen.', truth:'I can ask for it plainly.', practice:'Move one thing in your room that keeps getting in your way.', challenge:'Tell one person exactly what you want from them.'},
+ {a:'AR07', v:1, purpose:'Puts things in order.', gift:'People know what to do when you are there.', shadow:'You can hold on so tight that nobody else gets to try.', belief:'If I let go, it will all fall apart.', truth:'Other people can carry part of this.', practice:'Write down three things you are holding. Cross out one that is not yours.', challenge:'Hand one job to somebody else, and leave it the way they do it.'},
+ {a:'AR08', v:1, purpose:'Goes to see what is out there.', gift:'A new place wakes you up.', shadow:'You can leave just before a thing gets good.', belief:'If I stay, I will be stuck.', truth:'I can stay and still be free.', practice:'Walk a way you have not walked before. Look for one new thing.', challenge:'Stay ten minutes longer with something you want to leave.'},
+ {a:'AR09', v:1, purpose:'Brings people close.', gift:'People feel seen by you.', shadow:'You can lose track of what you want.', belief:'If they pull away, I did something wrong.', truth:'I am still whole when I am on my own.', practice:'Do one thing you enjoy by yourself.', challenge:'Tell one person something true about how you feel.'},
+ {a:'AR10', v:1, purpose:'Makes hard things easier to get through.', gift:'You can make a bad day feel lighter.', shadow:'A joke can hide what hurts.', belief:'If I get serious, people will leave.', truth:'I can say the real thing out loud.', practice:'Catch one joke today. Ask what it was covering.', challenge:'Say one true thing today with no joke after it.'},
+ {a:'AR11', v:1, purpose:'Keeps people together.', gift:'Anyone can talk to you.', shadow:'You can go quiet so that you fit in.', belief:'If I stand out, I will be left out.', truth:'I can be different and still belong.', practice:'Write down one thing you think that your friends do not.', challenge:'Say what you want first, before anybody else picks.'},
+ {a:'AR12', v:1, purpose:'Trusts that things can be good.', gift:'You see the good in people.', shadow:'You can miss a warning you did not want to see.', belief:'If I look too closely, it will spoil.', truth:'I can see all of it and still hope.', practice:'Ask one question you have been putting off.', challenge:'Check one thing today before you say yes.'}];
 /* ============================================================
    THE WORDS THAT STOP A RELEASE, 17 October. A closed list, and the one
    table that turns the behaviour off.
@@ -26209,7 +26225,10 @@ function pSaveSnap(){
    Refused by the one rule (engine/showonly.js), and null is what a caller
    reads as nothing to copy. */
 function pExport(){ if(showRefuse('export'))return null;
- return JSON.stringify(CURP?saveProfile(CURP):null,null,1); }
+ var o=CURP?saveProfile(CURP):null, rc=o&&typeof rcptOf==='function'?rcptOf(CURP.id,true):[];
+ /* and its releases, which are kept beside the record (engine/capture.js) and
+    were left behind. A build older than this one passes over the key. */
+ return JSON.stringify(rc.length?Object.assign({},o,{receipts:rc}):o,null,1); }
 /* ============================================================
    THE BOUNDARY. Everything above this line trusts its input
    because the app wrote it. Everything a person can paste in
@@ -28245,6 +28264,8 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ var rc=o.receipts===undefined||o.receipts===null?[]:o.receipts;
+ if(typeof rcptCheck==='function'){var rx=rcptCheck(rc,o.id); if(rx.length){ IMPORT_ERR=rx; return null; }}
  /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
     plan:{tier:'four',status:'active'} used to open every paid sight layer.
     A JSON file, URL fragment and sync snapshot are all user-editable; even
@@ -28283,8 +28304,13 @@ function pImport(txt,keepId){
  var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
  try{ loadProfile(v.profile); }
  catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
+ /* the releases first, because they are the half that can be put back whole */
+ var took=rc.length?rcptTake(rc,v.profile.id):{ok:true};
+ if(!took.ok){ back(); IMPORT_ERR=['could not save its releases: '+took.err]; return null; }
  PROFILES.push(v.profile); CURP=v.profile;
- if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+ if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')];
+  if(took.put)try{ STORE.set(RCPT_KEY,took.was); }catch(e){}
+  return null; }
  profMark(v.profile);
  return v.profile;}
 function importError(){ return IMPORT_ERR; }
@@ -52239,6 +52265,26 @@ if(typeof module!=='undefined'&&module.exports){
    (so retaking the quiz still works), but a seed never overwrites a
    blueprint the person has since picked by hand in panels.js. */
 
+/* THE TWELVE STATEMENTS, 25 December. Only the web quiz asked them, so a person
+   who started in the app had no primary two and the page could only send them
+   back to the website. They are the quiz's own words (QARCH, funnel/quiz.html),
+   in ARCH's order, answered nought to ten as the quiz answers them, so the same
+   person gets the same two from either door. tests/quest.js holds the two
+   lists together. */
+var ARCH_ASK=[
+ "When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ "Before I act, I stop long enough to work out what's actually true.",
+ "When a rule was never mine to begin with, I push back on it openly.",
+ "I'll put my own plans down to help someone else carry theirs.",
+ "When something's missing, I build it out of whatever's actually on hand.",
+ "I'd rather change the conditions around a problem than fight the problem directly.",
+ "When there's no order yet, I'm the one who sets it so people can move together.",
+ "I keep going past the point where the path everyone else used ran out.",
+ "I move toward the person and say what I actually feel, instead of circling it.",
+ "In a heavy room, I'm usually the one who lets the pressure out.",
+ "I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ "I take what someone tells me at face value, exactly as they said it."];
+
 /* twelve self-reported strengths, 0 (not me at all) to 1 (this is
    exactly me), in ARCH's own order (canon.js:435) -- the same order the
    quiz presents them, so no second index table is needed to translate
@@ -52389,7 +52435,7 @@ function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.a
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -53157,6 +53203,31 @@ function rcptWrite(p,r){
  }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
  return {ok:true, dup:false, row:row};}
 
+/* A FILE'S RECEIPTS, PUT ON THE LEDGER FOR THE RECORD THEY CAME WITH. 25
+   December. They live beside the record (WHY, above), so a record saved to a
+   file and loaded back had its stories and not one release: a story already
+   released was offered for release again, and a day kept by a release read as
+   away. pid is the record's id here, which is a fresh one for a second copy.
+   Every row through rcptWhy, all or nothing, and one already held for that
+   record is not written twice. Answers was, the ledger's text before, so
+   pImport can put it back if the record itself then fails to save. */
+function rcptCheck(rows,pid){
+ if(!Array.isArray(rows))return ['receipts is not a list'];
+ var errs=[]; rows.forEach(function(r,i){var w=rcptWhy(r)||(r.pid!==pid?'names another profile':null); if(w)errs.push('receipts['+i+'] '+w);});
+ return errs.slice(0,5);}
+function rcptTake(rows,pid){
+ if(!STORE_BOUND)return {ok:false, err:'NoStore'};
+ var L=rcptRead(), was; if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var add=[], has={}; L.rows.forEach(function(r){if(r&&r.pid===pid)has[r.id]=1;});
+ rows.forEach(function(r){if(has[r.id])return; has[r.id]=1; add.push(Object.assign({},r,{pid:pid, addr:r.addr.slice()}));});
+ if(!add.length)return {ok:true, put:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:L.rows.concat(add)});
+ try{
+  was=STORE.get(RCPT_KEY); STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, put:add.length, was:was===undefined||was===null?JSON.stringify({v:RCPT_V, rows:[]}):was};}
+
 /* a profile's receipts, oldest first. Undone receipts only when asked. */
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
@@ -53199,7 +53270,7 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget, rcptCheck:rcptCheck, rcptTake:rcptTake});}
 /* ============================================================
    ACHIEVEMENTS, THE ENGINE HALF. Compass and Achievements, Phases 0 and 1
    of the board module of that name, 6 December.
@@ -54853,7 +54924,7 @@ function archetypeHeldBy(p,a,reading,graph){
 if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  QUEST_DEFS:QUEST_DEFS, ARCH_KITS:ARCH_KITS, QUEST_BY:QUEST_BY,
  questSamples:function(on){var was=QUEST_PLACEHOLDER_ON; if(on!==undefined)QUEST_PLACEHOLDER_ON=on; return was;},
- questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, archKit:archKit,
+ questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, questArch:questArch, archKit:archKit,
  questRuns:questRuns, questRun:questRun, questState:questState, questActive:questActive, questEvidence:questEvidence, questDays:questDays,
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
