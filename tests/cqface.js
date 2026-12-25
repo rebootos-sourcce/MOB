@@ -29,14 +29,15 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   return p;};
  const p=await open('');
  const shot=async(q,n)=>{if(SHOTS){const h=await q.evaluateHandle(()=>document.getElementById('srcface'));await h.asElement().screenshot({path:SHOTS+'/cqface-'+n+'.png'}).catch(()=>{});}};
- const peak=(a,i)=>{let m=-1,at=0;a.forEach((x,k)=>{if(x.r[i]>m+1e-6){m=x.r[i];at=k*10;}});return at;};
+ /* when a ring's light comes on: its steepest rise, so the tail of the word before is not read as this one */
+ const peak=(a,i)=>{let m=-1,at=0;a.forEach((x,k)=>{if(!k)return;const d=x.r[i]-a[k-1].r[i];if(d>m+1e-6){m=d;at=k*10;}});return at;};
  const L=await p.evaluate(()=>go(3000));
  ok(L.every(x=>x.m==='listen'),'LISTEN: the microphone open and nothing said is the slow breath');
  ok(Math.max(...L.map(x=>x.r[3]))-Math.min(...L.slice(100).map(x=>x.r[3]))>.5,'LISTEN: and it breathes');
  await p.evaluate(()=>{ST_LIVE='one';go(240);ST_LIVE='one two';go(240);ST_LIVE='one two three';});
  const H=await p.evaluate(()=>go(240));await shot(p,'hear');
  ok(H.every(x=>x.m==='hear'),'HEAR: '+J([...new Set(H.map(x=>x.m))]));
- ok(peak(H,6)<peak(H,3)&&peak(H,3)<peak(H,0),'HEAR: the light travels in, peaks at '+J([6,3,0].map(i=>peak(H,i)))+' ms from the outside');
+ ok(peak(H,6)<peak(H,3)&&peak(H,3)<peak(H,0),'HEAR: the light travels in, comes on at '+J([6,3,0].map(i=>peak(H,i)))+' ms from the outside');
  const W=await p.evaluate(()=>go(6000));await shot(p,'hold');
  const h=W[W.length-1],h1=W[120];
  ok(h.m==='hold'&&W.findIndex(x=>x.m==='hold')*10<=60,'HOLD: starts a quarter second after the last word');
@@ -56,7 +57,7 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   for(let i=0;i<400;i++){a.currentTime+=.01;const f=go(10)[0];if(out.length||SrcFace.state().voiceWord!==w){out.push(f);if(out.length>=30)break;}}return out;});
  await shot(p,'speak');
  ok(S.length===30&&S.every(x=>x.m==='speak'),'SPEAK: '+J([S.length,S[0]&&S[0].m]));
- ok(S.length&&peak(S,0)<peak(S,3)&&peak(S,3)<peak(S,6),'SPEAK: the light travels out, peaks at '+J([0,3,6].map(i=>peak(S,i))));
+ ok(S.length&&peak(S,0)<peak(S,3)&&peak(S,3)<peak(S,6),'SPEAK: the light travels out, comes on at '+J([0,3,6].map(i=>peak(S,i))));
  const E=await p.evaluate(async()=>{SrcFace.voiceEnd(window.__a);const o={},g=document.querySelector('.st-glow'),tk=document.querySelector('#strtalk,#j3talk'),wait=()=>new Promise(r=>setTimeout(r,400));
   ST_LISTEN=true;await wait();o.l=[g.getAttribute('data-voice'),getComputedStyle(g).outlineStyle,tk&&tk.getAttribute('data-voice')];
   SRC_CHAT.push({w:'src',mp:true,q:''});await wait();o.t=[g.getAttribute('data-voice'),getComputedStyle(g).outlineStyle,tk&&tk.getAttribute('data-voice')];SRC_CHAT.pop();ST_LISTEN=false;return o;});
