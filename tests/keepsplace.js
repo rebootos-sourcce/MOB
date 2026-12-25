@@ -20,6 +20,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   await p.evaluate(t=>{CURP.name='Lance'; ST_TEXT=t; ST_PARSED=parseStory(t); stCommit(); compute(); saveYou(); pSave(); setTab(TAB.IMPRINTS);},
    'I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight.');
   await p.waitForTimeout(400);
+  /* a story just written is asked about and seeds nothing, so the page is opened on the next visit */
+  await p.reload({waitUntil:'load'}); await up(); await p.evaluate(()=>setTab(TAB.IMPRINTS)); await p.waitForTimeout(300);
   /* the person's own picks: every seeded one off, two others on */
   const want=await p.evaluate(()=>{const seeded=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
    const other=W.filter(n=>n.cf&&n.sq>0&&!seeded.includes(n.i)).sort((a,b)=>b.sq-a.sq).slice(0,2).map(n=>n.i);
