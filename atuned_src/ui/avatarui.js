@@ -2947,7 +2947,7 @@ function avdyP2(r){
  var sr=seatRows().filter(function(x){return x.ig!=null;});
  if(sr.length>1){
   var wk=sr.slice().sort(function(a,b){return a.ig-b.ig;})[0], sg=sr.slice().sort(function(a,b){return b.ig-a.ig;})[0];
-  if(wk.seat!==sg.seat)slots.push({pri:4,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
+  if(wk.seat!==sg.seat)slots.push({pri:4,req:1,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
  return avdyFit(slots);}
 function avdyP3(r){
  var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];

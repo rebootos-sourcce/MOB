@@ -157,7 +157,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
     layers:avsRead(avState()).pages.map(x=>({k:x.k,t:x.paras.map(h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;}).join(' ')})),close:q('#insight .avs-close').length,
     panel:q('#insight .avs-rd').map(tx).join(' '),
     names:{sky:[root,arch].filter(Boolean),stack:[top&&top.nm,r.weakL&&r.weakL.nm].filter(Boolean),
-     body:held?[avTagNm(held.k)]:(lf?[avTagNm(lf.k)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
+     body:held?[insNoun(held.cf)]:(lf?[insNoun(lf.cf)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
      weak:sr.length>1?seatNm(sr[0].seat):null,strong:sr.length>1?seatNm(sr[sr.length-1].seat):null},
     fit:{sh:rdEl.scrollHeight,ch:rdEl.clientHeight,lastBottom:ps.length?ps[ps.length-1].getBoundingClientRect().bottom:0,
      closeBottom:q('#insight .avs-close').length?q('#insight .avs-close')[0].getBoundingClientRect().bottom:0,pagerTop:pg?pg.getBoundingClientRect().top:0,pg:!!pg}};},i);
@@ -179,7 +179,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    ok(x.names.sky.length===2&&x.names.sky.every(n=>has(L('sky'),n)),x.who+': the last layer carries the running root and archetype, '+x.names.sky.join(','));
    ok(x.names.stack.length>=1&&x.names.stack.every(n=>has(L('wide')+L('name'),n)),x.who+': the bigger picture carries the loudest pattern and the law furthest shut, '+x.names.stack.join(','));
    ok(x.names.weak&&has(L('wide'),x.names.weak)&&has(L('wide'),x.names.strong),x.who+': and names the weakest and strongest point, '+x.names.weak+' / '+x.names.strong);
-   ok(x.names.body.length===1&&has(L('wide'),x.names.body[0]),x.who+': and names the fetter the engine reads, '+x.names.body.join());
+   ok(x.names.body.length===1&&has(L('wide'),x.names.body[0])&&!/reaches the body|\b(sits|stops) at the\b/i.test(x.layers.map(l=>l.t).join(' ')),x.who+': and names the feeling the engine reads strongest, and never where it sits (CHANGED 25 December), '+x.names.body.join());
    ok(x.names.action.length===2&&has(x.paras[2],x.names.action[0]),x.who+': the first layer ends on the practice the engine calls for, '+x.names.action.join(','));
    ok(!/\d|%/.test(x.paras.join(' ')+' '+x.panel),x.who+': no figure and no percent in the reading');
    ok(x.icons===0,x.who+': no icon in the reading, '+x.icons);

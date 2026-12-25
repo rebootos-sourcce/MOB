@@ -293,7 +293,7 @@ var GUIDE={
   {q:'#kbxc', ic:'book', nm:'The text',
    say:'What the law says, its opposite and its practice, in the book\u2019s own words.'},
   {q:'#kbxr', ic:'insight', nm:'Videos',
-   say:'The film of whatever is open. Pressing it opens its place; the films are still to be made.'}]},
+   say:'The film of the law that is open. Press it to watch.'}]},
  /* INTAKE, the questions on a page of their own (#iqp, which borrows #iqbody
     from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
     blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
