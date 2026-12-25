@@ -155,6 +155,11 @@ jobs:
         run: node tests/memory.js 2>&1 | tee "$RUNNER_TEMP/gates/memory.log"
       - name: the memory's floor
         run: node tools/floors.js memory
+      # CQ held to the 21 laws it measures, 25 December: headless, a few seconds. One line that breaks a law stops the publish.
+      - name: CQ against the 21 laws
+        run: node tests/cqconduct.js 2>&1 | tee "$RUNNER_TEMP/gates/cqconduct.log"
+      - name: the laws' floor
+        run: node tools/floors.js cqconduct
       # Staged exactly as deploy.yml's "stage the site" step does; the lint holds the two equal.
       - name: stage the site
         run: |

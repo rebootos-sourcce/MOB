@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5980 3dffec56c 2026-12-25 07:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v6012 0d5a7a45 2026-12-25 08:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12460,31 +12460,59 @@ body.tab-quick .stage{background:#FFFFFF;border-color:transparent;border-radius:
 html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
 body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}
 body.tab-quick .mid .col{display:none}
-#quickpg.iq{background:#FFFFFF;align-items:center;padding:0 18px}
-#quickpg .qpg-col{width:560px;margin:var(--qpg-top,119px) auto 0;display:flex;flex-direction:column;flex:none}
-#quickpg .qpg-t{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 30px;font-size:28px;line-height:36px;font-weight:500;color:#1B1714;letter-spacing:0}
-#quickpg .qpg-box{display:block;width:560px;height:168px;resize:none;border:0;outline:0;border-radius:20px;padding:18px 20px;box-sizing:border-box;
- background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;
- font:inherit;font-size:17px;line-height:24px;color:#1B1714}
-#quickpg .qpg-box::placeholder{color:#8A827B;opacity:1}
-#quickpg .qpg-box:focus-visible{box-shadow:inset 0 0 0 1.5px #2F6E92}
-#quickpg .qpg-modes{display:flex;gap:12px;margin-top:20px}
-#quickpg .qpg-bw{flex:1;height:48px;border-radius:12px;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
- font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer}
-#quickpg .qpg-bw:hover{border-color:#8F8881}
-#quickpg .qpg-bw[aria-pressed=true]{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
+#quickpg.iq{background:#FFFFFF;align-items:center;padding:16px}
+/* DESIGN F, 24 December, owner: "Go with F. A little bit more breathing room." One frosted housing with a
+   second pin line inside it; the title and the minutes on one row; under them the field, a pill of two
+   hairlines, with the two sounds, the line and the bolt. No ticks ("I don't like that trim"). */
+#quickpg .qpg-col{position:relative;isolation:isolate;flex:none;width:100%;max-width:990px;margin:auto;box-sizing:border-box;
+ display:grid;grid-template-columns:minmax(0,1fr);row-gap:36px;padding:40px 44px;border:1px solid #C3D0D8;border-radius:40px;
+ background:linear-gradient(180deg,#E8EEF2,#DFE8ED);font-family:'Onest',var(--sans),sans-serif;color:#1B1714}
+#quickpg .qpg-col::before{content:"";position:absolute;inset:9px;border:1px solid #CBD7DE;border-radius:32px;pointer-events:none;z-index:-1}
+#quickpg .qpg-t{grid-area:1/1;justify-self:start;align-self:center;display:flex;align-items:center;gap:12px;margin:0;font-size:22px;line-height:30px;font-weight:550;color:#1B1714;letter-spacing:-.01em;white-space:nowrap}
+#quickpg .qpg-mark{width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:1px solid #AEBEC8;background:#FFFFFF;display:grid;place-items:center;flex:none}
+#quickpg .qpg-mark svg{width:20px;height:20px}
+#quickpg .qpg-mark svg path{fill:#6E5F10}
+#quickpg .qpg-pat{grid-area:1/1;justify-self:end;align-self:center;display:flex;align-items:center;gap:14px;min-width:0}
+#quickpg .qpg-lab{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:550}
+#quickpg .qpg-lab svg{width:19px;height:19px;color:#2F6F8F}
+#quickpg .qpg-stops{display:flex;gap:2px;padding:4px;border-radius:999px;background:#FFFFFF}
+#quickpg .qpg-stops button{min-width:50px;height:36px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:#3C4750;cursor:pointer;
+ font:inherit;font-size:14.5px;font-weight:550;font-variant-numeric:tabular-nums;transition:background-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-stops button:hover{background:#EEF3F6}
+#quickpg .qpg-stops button[aria-checked=true]{background:#7EB8D4;color:#0B1418}
+#quickpg .qpg-field{grid-area:2/1;min-width:0;border:1px solid #C3D0D8;border-radius:70px;padding:9px}
+#quickpg .qpg-in{display:flex;align-items:center;gap:12px;min-height:120px;box-sizing:border-box;padding:30px 100px 30px 31px;border:1px solid #93A8B4;border-radius:60px;background:#FFFFFF;transition:border-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-in:has(.qpg-box:focus){border-color:#2F6F8F}
+#quickpg .qpg-box{display:block;flex:1;min-width:0;height:30px;margin:0 0 0 28px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
+ font:inherit;font-size:20px;line-height:30px;font-weight:450;color:#1B1714}
+#quickpg .qpg-box:focus,#quickpg .qpg-box:focus-visible{outline:0;box-shadow:none}
+#quickpg .qpg-box::placeholder{color:#8B949B;opacity:1}
+#quickpg .qpg-bw{order:-1;flex:none;width:44px;height:44px;padding:0;border-radius:50%;box-sizing:border-box;border:1px solid #C3D0D8;background:#FFFFFF;color:#8B949B;display:grid;place-items:center;cursor:pointer;
+ transition:background-color var(--m-open) var(--m-ease-open),color var(--m-open) var(--m-ease-open),border-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-bw[aria-pressed=true]{background:#7EB8D4;border-color:#7EB8D4;color:#0B1418}
 #quickpg .qpg-bw.dim{opacity:.38}
-#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-sl:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
-#quickpg .qpg-lab{display:flex;align-items:center;gap:10px;height:32px;margin-top:22px;font-size:15px;line-height:20px;font-weight:500;color:#1B1714}
-#quickpg .qpg-v{margin-left:auto;min-width:52px;height:32px;border-radius:9px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums}
-#quickpg .qpg-sl{position:relative;width:560px;height:64px;cursor:pointer;touch-action:none;--qp:1;border-radius:6px}
-#quickpg .qpg-rail{position:absolute;left:8px;top:20px;width:544px;height:4px;border-radius:2px;background:rgba(27,23,20,.12)}
-#quickpg .qpg-fill{position:absolute;left:8px;top:20px;height:4px;border-radius:2px;background:#2F6E92;width:calc(544px*var(--qp))}
-#quickpg .qpg-hash{position:absolute;top:34px;width:2px;height:8px;border-radius:1px;background:rgba(27,23,20,.22)}
-#quickpg .qpg-hash.on{background:#2F6E92}
-#quickpg .qpg-thumb{position:absolute;top:11px;left:calc(8px + 544px*var(--qp) - 11px);width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2.5px #2F6E92;box-sizing:border-box}
-#quickpg .qpg-go{margin-top:12px;height:52px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
-#quickpg .qpg-go span{font-size:18px;line-height:18px}
+#quickpg .qpg-go{grid-area:2/1;justify-self:end;align-self:center;margin-right:34px;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#1B1714;display:grid;place-items:center;cursor:pointer}
+#quickpg .qpg-go svg{width:25px;height:25px}
+#quickpg .qpg-go svg path{fill:#FFFFFF}
+#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-stops button:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
+/* the phone and a short window: the title, then the field, then the minutes, in the screen's width */
+@media (max-width:720px),(max-height:760px){
+#quickpg .qpg-col{max-width:none;row-gap:28px}
+#quickpg .qpg-t{justify-self:start}
+#quickpg .qpg-pat{grid-area:3/1;justify-self:center;max-width:100%}
+}
+@media (max-width:720px){
+#quickpg .qpg-col{row-gap:24px;padding:28px 18px;border-radius:32px}
+#quickpg .qpg-col::before{border-radius:24px}
+#quickpg .qpg-pat{flex-direction:column;gap:10px;justify-self:stretch}
+#quickpg .qpg-stops{align-self:stretch}
+#quickpg .qpg-stops button{flex:1 1 0;min-width:0;height:44px;padding:0}
+#quickpg .qpg-field{border-radius:40px;padding:7px}
+#quickpg .qpg-in{flex-wrap:wrap;column-gap:10px;row-gap:14px;min-height:0;padding:20px 16px 14px;border-radius:32px}
+#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;font-size:17px;line-height:26px;height:52px}
+#quickpg .qpg-go{align-self:end;margin:0 22px 19px 0;width:52px;height:52px}
+}
+@media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}
 /* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
    is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
@@ -12524,7 +12552,8 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
-.qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.qpop-card .qpop-ring .qpop-n{position:absolute;left:0;right:0;top:69px;text-align:center;font-size:12.5px;line-height:16px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
+.qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:35px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
 /* the person's own 0 to 10, a bar in the feeling's seat colour and the number beside it (qrMarkBar, ui/quickrelease.js) */
@@ -12550,7 +12579,8 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
  .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
  .qpop-card .qpop-rows svg{margin:0}
- .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
+ /* left and top go back to nothing: the desktop place still moved a relative ring off a phone, time and count with it */
+ .qpop-card .qpop-ring{position:relative;left:0;top:0;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
 svg.gl path{stroke:none}
@@ -13799,19 +13829,13 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
    its rows' own height, each one a 44 pixel tap.
-   QA-2 Quick is a 560 column drawn for the desktop. On the phone it is the screen's width
-   less the frame's 8 pixels and the page's 18 each side, and the dose slider, which ui/quickrelease.js maps by
-   width / 560, is the same 560 drawing scaled by transform, so its pointer maths holds.
+   QA-2 Quick: its phone rules are with the page's own, above (design F, 24 December).
    QA-5 the menu's Quick door, #quickgo, sat in the section bar the phone hides, so Quick
    had no door here (rules 227 and 235 make it the menu's first item). When the menu is open
    the bar shows as one row of the menu with Quick alone in it. */
 @media (max-width:720px){
 html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
 html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
-#quickpg{--qs:min(1,tan(atan2(100vw - 52px,560px)))}
-#quickpg .qpg-col{width:100%;max-width:560px}
-#quickpg .qpg-box{width:100%}
-#quickpg .qpg-sl{transform:scale(var(--qs));transform-origin:0 0;margin:0 calc(560px * (var(--qs) - 1)) calc(64px * (var(--qs) - 1)) 0}
 html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 1 100%;height:auto;margin:0;padding:0;background:none;border-radius:0;box-sizing:border-box}
 html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
@@ -14068,16 +14092,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
-/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
-   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
-   lies over the panel's white and under everything else in it, positioned or not
-   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
-   the white is the panel's own and the atmosphere lies on it, under the column.
-   The page-wide #bgaura is off on Story at every width, so the atmosphere never
-   shows outside the panel (the 20 December ruling on the rail). */
-#stair{display:none}
-body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
-body.snow.tab-story #stage{isolation:isolate}
+/* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
+   Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
+   (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
+   #bgaura stays off on Story at every width. */
 body.snow.tab-story.st-full #stjr{background:transparent}
 html body.snow.tab-story #bgaura{display:none!important}
 /* the two greys on the writing page, a step darker because they now lie on the
@@ -15171,9 +15189,6 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
-   <!-- the person's atmosphere on Story and Journal, first so that everything
-        in the panel is painted over it (ui/wheel.js, airDraw) -->
-   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It
@@ -39916,9 +39931,6 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
- /* what CQ was told it may remember, engine/memory.js. Additive: an older record
-    has none and is filled from this blank, and no SCHEMA_V bump. */
- p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -40069,8 +40081,6 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
- /* nor anything it was asked to remember */
- if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -41842,8 +41852,6 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
- /* what CQ was told it may remember, through its own boundary (memValidate) */
- if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never
@@ -43224,8 +43232,7 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-/* memory names other people in a person's life */
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','memory'];
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
@@ -49945,7 +49952,7 @@ function marksOf(t,p){
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
   /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
-  if(h.every&&!h.lex){raw[raw.length-1].guess=true; raw[raw.length-1].gf=!!(h.charge||h.fet);}
+  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -49953,12 +49960,8 @@ function marksOf(t,p){
  var keep=[], last=-1;
  raw.forEach(function(m){
   if(m.s<last){var pv=keep[keep.length-1];
-   /* gf: the feeling on this mark is a guess (guess above), whichever hit brought it.
-      A page that shows a person their feelings leaves it out (j3Marks1, ui/journal3.js) */
-   var had=pv&&(pv.charge||pv.fet), named=m.charge||m.fet;
    if(pv&&m.charge&&!pv.charge)pv.charge=m.charge;
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
-   if(pv&&named&&!had)pv.gf=!!m.guess;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
    if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
@@ -56501,7 +56504,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -56586,11 +56589,6 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
- /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
-    what today's words name, three at the most, each kept on their own yes */
- var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
- if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
-  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -68183,8 +68181,6 @@ var JN_TREE={kids:{
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
   reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
  avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
- /* what CQ may remember: taken out in one tab is out, and a no in either is a no */
- memory:{kids:{kept:jnList({id:jnBy('id'), at:jnBy('t'), gone:true}), no:jnSet()}},
  purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
  trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
   edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
@@ -69596,7 +69592,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){
@@ -70141,6 +70137,24 @@ function hubSetAskAv(t,raw){
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
+   Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
+   full release" and "stop bringing up my girlfriend" went to a model that can do
+   none of them. Whole sentences only, as everywhere here. "I did my ritual" is
+   today and nothing older, so "I did my ritual yesterday" stays talk. None has a
+   net: a day marked or a thread dropped takes the person's own words. */
+var HUBS_ADD=/^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
+var HUBS_DID=[/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,
+ /^(?:i|i have|i've) (?:just )?(?:did|done|finished|completed) my (?:daily |morning |evening )?(?:ritual|practice)(?: today| now| already| this morning| for today)?$/];
+var HUBS_FULL=/^(?:run|do|start|begin|open|give me|make)(?: me)? (?:a|the|my) (?:full|whole|complete|long)(?: length)? release(?: now| today)?$/;
+var HUBS_QUIET=/^(?:(?:stop|quit) (?:bringing up|asking(?: me)? about|talking about|mentioning)|(?:do not|don't|never) (?:bring up|ask(?: me)? about|mention)) (?:my |the )?([a-z' ]+?)(?: (?:again|anymore|any more|now|to me))*$/;
+/* the thing itself, one to three words, and never "that", which a no answers already (thrAnswer) */
+function hubSetAskQuiet(t){
+ var m=HUBS_QUIET.exec(t); if(!m)return null;
+ return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
+cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
+cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -70294,6 +70308,8 @@ var THR_GAP_MS=6*36e5;
    list, and s the time stamp of the journal entry it was told in, which is that
    entry's identity. A release names the same stamp on its receipt, so whether a
    thread has been released is read off the receipts and never kept here.
+   took is [{p,d}]: a thing they said they would do, with its day, and only after
+   their yes to being asked how it went (thrTook).
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -70491,10 +70507,6 @@ function thrOffer(pid,now,ctx){
  var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
-/* every row, a dropped and a resting one included, and whether today's one offer
-   has been said: engine/memory.js asks both. Neither writes. */
-function thrRows(pid){return pid?thrState(thrReadAll(),pid).rows:[];}
-function thrDaySpent(pid,now,off){return !pid||thrSpent(thrState(thrReadAll(),pid),thrMs(now),off);}
 /* a small write to the profile's own state, refused on a worked example */
 function thrTouch(pid,o,f){
  o=o||{};
@@ -70503,7 +70515,7 @@ function thrTouch(pid,o,f){
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
-function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
 function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
 /* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
    answering an offer; thrDecline is a no to the offer. With no row named it is
@@ -70556,6 +70568,25 @@ function thrBack(pid,rc,now,o){
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
  return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
 function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
+/* ASK ME HOW IT WENT, 25 December (CQ-GUIDE-SPEC, step 7; engine/cqguide.js hears
+   it). Nothing is kept without a yes, and the caller writes only on one. It is
+   asked once, at the first open on or after its day, inside a week, and then it
+   is gone: asked, taken back or too late, the words leave the browser. It is the
+   day's one offer. thrTooks is what is still in its week. */
+var THR_TOOK_DAYS=7, THR_TOOK_MAX=6;
+function thrTooks(s,n){return (Array.isArray(s.took)?s.took:[]).filter(function(x){return x&&typeof x.p==='string'&&x.p&&isFinite(Date.parse(x.d))&&n-Date.parse(x.d)<(THR_TOOK_DAYS+2)*864e5;});}
+function thrTookNot(s,p,n){p=String(p||'').toLowerCase(); return thrTooks(s,n).filter(function(x){return x.p.toLowerCase()!==p;});}
+function thrTook(pid,it,now,own){
+ var n=thrMs(now), p=thrClean(it&&it.p), d=String(it&&it.d||'');
+ if(!p||!/^\d{4}-\d\d-\d\d$/.test(d)||!isFinite(Date.parse(d)))return {ok:false,err:'Nothing'};
+ return thrTouch(pid,{own:own},function(s){s.took=[{p:p,d:d}].concat(thrTookNot(s,p,n)).slice(0,THR_TOOK_MAX);});}
+/* the one to ask about now, the oldest first, or null. Asking is free, as an offer is */
+function thrDue(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), t=thrDay(n,ctx.off); if(thrSpent(s,n,ctx.off))return null;
+ return thrTooks(s,n).filter(function(x){return x.d<=t&&Date.parse(t)-Date.parse(x.d)<=THR_TOOK_DAYS*864e5;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;})[0]||null;}
+function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n);});}
+function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -70587,7 +70618,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
@@ -70878,6 +70909,9 @@ try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -70977,6 +71011,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -71005,6 +71041,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -71046,7 +71084,30 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
 
 try{window.__at&&window.__at('engine/cqguide.js');}catch(e){}
 /* ============================================================
@@ -71398,265 +71459,6 @@ if(typeof module!=='undefined'&&module.exports){
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
 
 try{window.__at&&window.__at('engine/mirror.js');}catch(e){}
-/* ============================================================
-   WHAT CQ REMEMBERS BETWEEN TALKS, 25 December. Slices 2 and 3 of the mirror
-   (engine/mirror.js is slice 1). The owner, about a live talk: CQ "as a mirror,
-   it should want to get to know me", and "The AI should know my fucking name".
-
-   Four things and no others: a person they named and who that is to them, a
-   place in their life (where they work, live or come from), something they said
-   they want, and a story thread they want to come back to. The words are theirs.
-   Never a feeling, a body place, a pattern or anything the app worked out.
-
-   NOTHING IS KEPT WITHOUT A YES. memHears finds one thing in one turn, the page
-   asks (memAsk), and memKeep is called only on the yes. A no keeps a mark so it
-   is never asked again (memNo), and the mark is a number made from the words,
-   not the words. Taking one out (memDrop) leaves the same mark, and from then
-   on the words are held back from what the page sends (memHides).
-
-   IT LIVES IN THE RECORD, p.memory, through validateProfile like everything a
-   person can paste. The threads ledger (engine/threads.js) is where a talk was
-   left, in the browser, for thirty days; this is what a person asked to have
-   kept, so it has no end date and goes with the record. A thread here names its
-   ledger row by ref, so a finished release or a "drop it" there is heeded here.
-
-   HOW IT IS USED, lightly:
-     memOffer    the hello of a new day: the last thread, as a question
-     memTouches  today's sentence beside a kept thread, as a question
-     memBrief    what the reply model may be told, and only what today's words
-                 name: never the whole list
-     memReply    holds a reply to it: the right word for who somebody is, a
-                 name not said twice running, and nothing they had taken out
-
-   PRECISION BEFORE RECALL. A wrong name kept is worse than one missed, so a
-   person needs both a name with a capital and a word for who they are. What
-   this cannot see: a name nobody gave a relation, two people with one name, and
-   a name the microphone wrote wrong, which is why the question says it back.
-   Pure. No browser. tests/memory.js holds it.
-   ============================================================ */
-var MEM_KINDS=['person','place','want','thread'], MEM_PLACE=['work','home','from'];
-var MEM_MAX=40, MEM_NO_MAX=200, MEM_P=60, MEM_REST=7*864e5;
-var MEM_ROLE='mum|mom|mother|dad|father|stepmum|stepmom|stepdad|husband|wife|fianc(?:e|\u00e9)e?|partner|boyfriend|girlfriend|ex|son|daughter|baby|brother|sister|grandmother|grandfather|grandma|grandpa|nan|gran|uncle|aunt|auntie|cousin|niece|nephew|best friend|friend|mate|roommate|flatmate|neighbour|neighbor|boss|manager|coworker|colleague|business partner|client|teacher|coach|dog|cat';
-/* capitals that are not somebody's name */
-var MEM_NOTNAME=/^(?:i|im|ive|id|ill|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter|thanksgiving|halloween|god|jesus|mum|mom|dad|he|she|it|we|they|you|this|that|these|those|what|who|here|there|and|but|so|then|because|when|if|yes|yeah|no|ok|okay|well|now|today|work|money|still|always|never|also|just|really|maybe|the|a|an|my|his|her|their|our|is|was|has|had|said|says|told|seaq|cq|atuned|whoever|everyone|nobody|someone|life|love)$/i;
-var MEM_CAP="[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+(?:-[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+)?";
-var MEM_ADJ='(?:(?:older|younger|big|little|elder|eldest|youngest|oldest|twin|new|old|other) )?';
-/* [pattern, name at, role at]. The name keeps its capital, so these are read
-   with no case folding and the role is folded by hand */
-var MEM_WHO=[
- [new RegExp('\\b[Mm]y '+MEM_ADJ+'('+MEM_ROLE+")(?:'s name is| is called| is named| named| called|,)? ("+MEM_CAP+")(?!(?:'s)? ?[A-Za-z]*(?:day|mas)\\b)"),2,1],
- [new RegExp('\\b('+MEM_CAP+")(?: is|'s|,| was) my "+MEM_ADJ+'('+MEM_ROLE+')\\b(?!\'s| [a-z]+\'s)'),1,2]];
-var MEM_WORKS='school|hospital|office|bar|cafe|restaurant|shop|store|warehouse|clinic|library|bank|hotel|factory|garage|university|college|nursery|studio|gym|bakery|farm|kitchen|theatre|theater|museum|call centre|call center|care home|law firm|start ?up';
-var MEM_WHERE=[
- [new RegExp("\\bI(?:'ve)? (?:(?:still|just|also) )?work(?:ed)? (?:at|for) ((?:"+MEM_CAP+')(?: '+MEM_CAP+'){0,2}|(?:a|an|the) (?:[a-z]+ )?(?:'+MEM_WORKS+'))\\b'),'work'],
- [new RegExp('\\bI (?:still )?live in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp("\\bI(?:'ve)? (?:just )?moved (?:back )?to ("+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp('\\bI (?:grew up|was born|was raised) in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'from']];
-/* a want that is about a life and not about lunch: a verb off a short list, and
-   words after it that say what */
-var MEM_WANTS=/\bi(?:(?:'ve)? always wanted|'ve wanted|'d love|would love|'d (?:really )?like| (?:really |just |still )?want) to ((?:be|become|learn|write|quit|start|finish|open|build|have (?:kids|children|a (?:baby|family|child))|find|move|travel|train|study|paint|sing|run (?:a|my) )(?: ?[a-z][a-z']*){0,7}?)\s*(?=$|[.,;!]|\b(?:and|but|because|so|one day|someday|some day)\b)/;
-var MEM_VAGUE=/\b(?:it|that|this|him|her|them|there|now|today|tonight|tomorrow|later|again|home|bed|alone|dead|gone|clear|honest|fair|sure|quiet|quick|there|nothing|away|out|over|done|okay|ok|fine|happy|better|enough|normal|invisible|someone else|somebody else)$|\b(?:conversation|talk|thread|subject|session|story|dinner|lunch|breakfast|coffee|meeting|call|email|tonight|today|tomorrow|this week)\b/;
-
-function memFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
-function memCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
-function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
-/* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
-   capital, so a person called Will is not every "will" in a story. */
-function memMark(k,p){
- var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
- for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
- return h.toString(36);}
-function memBlank(){return {kept:[],no:[]};}
-function memOf(p){return p&&p.memory&&Array.isArray(p.memory.kept)?p.memory:memBlank();}
-function memSaidNo(p,k,q){var no=memOf(p).no; return Array.isArray(no)&&no.indexOf(memMark(k,q))>=0;}
-
-/* THE BOUNDARY. Called by validateProfile with a memory that is there. A field
-   of the wrong type is refused by name and a key this does not name is too. */
-var MEM_KEYS=['id','k','p','r','t','ref','n'];
-function memValidate(errs,m){
- var out=memBlank(), seen={};
- if(!m||typeof m!=='object'||Array.isArray(m)){errs.push('memory is not an object'); return out;}
- Object.keys(m).forEach(function(k){if(k!=='kept'&&k!=='no')errs.push('memory may not carry '+k);});
- if(m.kept!==undefined){
-  if(!Array.isArray(m.kept)||m.kept.length>MEM_MAX)errs.push('memory.kept is not a list of '+MEM_MAX+' or fewer');
-  else m.kept.forEach(function(x,i){
-   var at='memory.kept['+i+']', bad=errs.length;
-   if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
-   Object.keys(x).forEach(function(k){if(MEM_KEYS.indexOf(k)<0)errs.push(at+' may not carry '+k);});
-   if(typeof x.id!=='string'||!/^m[a-z0-9]{1,24}$/.test(x.id)||seen[x.id])errs.push(at+'.id is not an id of its own');
-   if(MEM_KINDS.indexOf(x.k)<0)errs.push(at+'.k is not one of '+MEM_KINDS.join(', '));
-   if(typeof x.p!=='string'||!x.p.trim()||x.p.length>MEM_P||/[\r\n]|\d{3,}|@/.test(x.p))errs.push(at+'.p is not a short plain phrase');
-   if(x.k==='person'?!(typeof x.r==='string'&&new RegExp('^(?:'+MEM_ROLE+')$').test(x.r)):x.k==='place'?MEM_PLACE.indexOf(x.r)<0:x.r!==undefined)errs.push(at+'.r is not who or what it is');
-   if(typeof x.t!=='number'||!isFinite(x.t)||x.t<0)errs.push(at+'.t is not a time');
-   if(x.n!==undefined&&(typeof x.n!=='number'||!isFinite(x.n)||x.n<0))errs.push(at+'.n is not a time');
-   if(x.ref!==undefined&&(typeof x.ref!=='string'||!/^[a-zA-Z0-9]{1,24}$/.test(x.ref)))errs.push(at+'.ref is not a thread');
-   if(errs.length>bad)return;
-   seen[x.id]=1; var q={}; MEM_KEYS.forEach(function(k){if(x[k]!==undefined)q[k]=x[k];}); out.kept.push(q);});}
- if(m.no!==undefined){
-  if(!Array.isArray(m.no)||m.no.length>MEM_NO_MAX||!m.no.every(function(h){return typeof h==='string'&&/^[a-z0-9]{1,8}$/.test(h);}))errs.push('memory.no is not a list of marks');
-  else out.no=m.no.slice();}
- return out;}
-
-/* ---- what one turn offers to be kept ---- {k,p,r} or null, the first found.
-   A turn with a question in it, a safety word or a death in it offers nothing. */
-function memHears(text){
- var raw=memFold(text), i, m, nm;
- if(!raw||/\?/.test(raw)||srcSafe(raw)||PLUCK_HEAVY.test(raw.toLowerCase())||srcAngleLoss(raw,parseStory(raw).hits))return null;
- for(i=0;i<MEM_WHO.length;i++){
-  m=MEM_WHO[i][0].exec(raw); if(!m)continue;
-  nm=m[MEM_WHO[i][1]];
-  if(MEM_NOTNAME.test(nm)||new RegExp('^(?:'+MEM_ROLE+')$','i').test(nm))continue;
-  return {k:'person',p:nm,r:m[MEM_WHO[i][2]]};}
- for(i=0;i<MEM_WHERE.length;i++){
-  m=MEM_WHERE[i][0].exec(raw);
-  if(m&&!MEM_NOTNAME.test(m[1].split(' ')[0].replace(/^(?:a|an|the)$/,'')))return {k:'place',p:m[1],r:MEM_WHERE[i][1]};}
- m=MEM_WANTS.exec(raw.toLowerCase());
- if(m){var w=m[1].replace(/\s+/g,' ').trim();
-  if(!MEM_VAGUE.test(w)&&w.split(' ').length>1&&w.length<=MEM_P)return {k:'want',p:w};}
- return null;}
-/* a turn quiet enough to be asked about keeping something. One that weighs
-   anything is about what weighs, and the question waits. */
-function memCalm(text){
- var t=memFold(text);
- return !!t&&!/\?/.test(t)&&!srcSafe(t)&&!PLUCK_HEAVY.test(t.toLowerCase())&&!parseStory(t).imprints.length&&!lucNamed(t)&&!pluckFind(t,{});}
-
-/* ---- the words ---- always theirs, turned round to them */
-function memTurn(q){return pluckTurned(memFold(q));}
-function memSay(x){
- return x.k==='person'?x.p+' is your '+x.r:
-  x.k==='place'?(x.r==='work'?'You work at ':x.r==='home'?'You live in ':'You grew up in ')+x.p:
-  x.k==='want'?'You want to '+memTurn(x.p):
-  memIsThing(x.p)?'You were on '+x.p:'You said \u201c'+memFold(x.p).replace(/'/g,'\u2019')+'\u201d';}
-/* "the boss thing" is a name for a thread; "nothing I do counts" is a quote */
-function memIsThing(p){return /^the (?:[a-z ]+ thing|part where )/.test(memFold(p).toLowerCase());}
-function memQuote(p){return '\u201c'+memFold(p).replace(/'/g,'\u2019')+'.\u201d';}
-function memAsk(x){
- if(x.k==='thread')return memIsThing(x.p)?'Before you go. Do you want to come back to '+x.p+' next time?'
-  :'Before you go. You said '+memQuote(x.p)+' Do you want to come back to that next time?';
- return memSay(x)+'. Do you want me to remember that?';}
-
-/* ---- the writes ---- on the record in hand; the caller saves and puts back */
-function memKeep(p,x,now){
- if(!p||!x||MEM_KINDS.indexOf(x.k)<0)return {ok:false,err:'Nothing'};
- var m=memOf(p), n=thrMs(now), was=m.kept.filter(function(y){return memSame(y,x);})[0], row, errs=[];
- row={id:was?was.id:'m'+Math.floor(n).toString(36)+m.kept.length.toString(36),k:x.k,p:x.p};
- if(x.r)row.r=x.r; row.t=n; if(x.ref)row.ref=x.ref;
- memValidate(errs,{kept:[row]}); if(errs.length)return {ok:false,err:errs[0]};
- var h=memMark(x.k,x.p); p.memory={kept:[row].concat(m.kept.filter(function(y){return y!==was;})).slice(0,MEM_MAX),no:(m.no||[]).filter(function(z){return z!==h;})};
- return {ok:true,row:row};}
-/* one person is one row, by name; a role is one place of each kind */
-function memSame(a,b){return a.k===b.k&&(a.k==='place'?a.r===b.r:memMark(a.k,a.p)===memMark(b.k,b.p));}
-function memNo(p,x){
- if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
- p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
-function memDrop(p,id){
- var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
- p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
-/* offered or asked and not taken up: that one thing is left alone for a week */
-function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
-/* may this be asked about at all: not kept already, and never after a no */
-function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
-
-/* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
-function memTold(text,p,last){
- var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
- if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
- m=/^remember (?:that )?(.+)$/i.exec(t);
- if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
- m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
- if(!m)return null;
- var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
- if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
- var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
-  return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
- return hit.length===1?{do:'drop',id:hit[0].id}:null;}
-function memList(p){
- var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
- return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
-
-/* ---- slice 3: picking it up ---- */
-/* the ledger row of a thread, when it still has one: dropped, resting or let go
-   there is quiet here too. rows is the ledger's own (thrRows, engine/threads.js) */
-function memShut(x,rows,n){
- if(x.n&&n-x.n<MEM_REST)return true;
- var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
- return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
-/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
-   they said they want where no thread is open. One question with a way out of it
-   in the same breath, because he said "Let's choose a new thread" twice. name is
-   the first name for the greeting. Answers {row,line} or null; writes nothing. */
-function memOffer(p,now,o){
- o=o||{}; if(!p||o.said||o.spent)return null;
- var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
- var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
- if(!x)return null;
- var hi='Hey'+(o.name?', '+o.name:'')+'. ';
- return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
-  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
-/* what a person says to that. yes, no (which is also "something else"), or '' for
-   a turn that is simply the talk */
-function memAnswer(text){
- var a=thrAnswer(text), t=memFold(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- if(a)return a;
- if(/^(?:yes |yeah |sure |ok |okay )?(?:let's |let us )?(?:go back to (?:that|it)|(?:remember|keep) (?:that|it|her|him|them)|back to that|pick (?:that|it) up|same thing|it is|i do|do that|that's fine|please do|of course|definitely|absolutely|yes i do|yes it is|i think so|kind of|probably)(?: please)?$/.test(t)||/^(?:yes|yeah|yep) (?:it is|i do|please|definitely|i think so|remember (?:that|her|him|it))$/.test(t))return 'yes';
- if(/^(?:no |nah |nope )?(?:it's |today is |today's |let's do |let's try |i'd like |something |)(?:something else|a new (?:one|thread|thing)|a different (?:one|thing|thread)|new|different|else|it's not|it isn't|i don't|i'd rather not|please don't|don't|not really|don't remember that)$/.test(t)||/^(?:no|nah|nope) (?:it's not|it isn't|i don't|please don't|don't|i'd rather not|thank you|thanks)$/.test(t))return 'no';
- return '';}
-/* TODAY BESIDE A THREAD THEY KEPT, as a question and never a claim. It takes a
-   word of weight they used both times, or the same person. Not a turn that asks,
-   a loss, or a first telling (o.quiet, the caller's). */
-function memTouches(p,text,now,o){
- o=o||{}; var t=memFold(text); if(!t||o.quiet||/\?/.test(t)||srcSafe(t)||PLUCK_HEAVY.test(t.toLowerCase())||srcAngleLoss(t,parseStory(t).hits))return null;
- var n=thrMs(now), said=srcBriefWords(t).filter(function(w){return w.length>3;}).map(mirrorStem);
- var x=memOf(p).kept.filter(function(y){
-  if((y.k!=='thread'&&y.k!=='want')||(o.not||[]).indexOf(y.id)>=0||memShut(y,o.rows,n)||y.t>n-36e5)return false;
-  return srcBriefWords(y.p).filter(function(w){return w.length>2&&!/^(?:part|where)$/.test(w);}).map(mirrorStem).some(function(w){return said.indexOf(w)>=0||(w.length<4&&memWords(t).indexOf(w)>=0);});})[0];
- if(!x)return null;
- return {row:x,line:x.k==='want'?'You told me you want to '+memTurn(x.p)+'. Is this part of that?':
-  memIsThing(x.p)?'You were on '+x.p+' before. Is this part of that?':'You told me before: '+memQuote(x.p)+' Is this part of that?'};}
-
-/* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
-   who they are, the place or the word for it, the want or thread by a word of
-   it. Answers [{t,w}], three at the most, in plain sentences. */
-function memBrief(p,talk){
- var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
- return memOf(p).kept.filter(function(x){
-  if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
-  if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
-  return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
- }).slice(0,3).map(function(x){
-  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
-   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
-/* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
-   they said in this talk: what they raise themselves is theirs to raise. */
-function memHides(p,text,said){
- var no=memOf(p).no||[]; if(!no.length)return false;
- var hit=function(t){
-  var out={}, f=memFold(t).split(/[^A-Za-z\u00c0-\u024f'-]+/).filter(Boolean).map(function(w){return w.replace(/'s$/,'');}), ws=memWords(t), i, j, h;
-  for(i=0;i<f.length;i++)if(/^[A-Z\u00c0-\u00de]/.test(f[i]))for(j=1;j<=3;j++){h=memMark('person',f.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  for(i=0;i<ws.length;i++)for(j=1;j<=9&&i+j<=ws.length;j++){h=memMark('thread',ws.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  return out;};
- var a=hit(text), k=Object.keys(a); if(!k.length)return false;
- var b=hit(said||''); return k.some(function(h){return !b[h];});}
-/* A WRITTEN REPLY, HELD TO IT. prev is CQ's last line, now their turn, talk all
-   they said in this talk. Answers the reply, or '' when none of it may stand. */
-function memReply(p,line,o){
- o=o||{}; var s=String(line||''), kept=memOf(p).kept.filter(function(x){return x.k==='person';});
- var same=function(a,b){var g=[['mum','mom','mother'],['dad','father'],['neighbour','neighbor'],['coworker','colleague'],['best friend','friend','mate']]; return a===b||g.some(function(x){return x.indexOf(a)>=0&&x.indexOf(b)>=0;});};
- kept.forEach(function(x){
-  var nm=srcModelEsc(x.p), your='your '+x.r;
-  /* the wrong word for who somebody is */
-  s=s.replace(new RegExp('\\b([Yy])our ('+MEM_ROLE+'),? '+nm+'\\b','g'),function(m0,y,r){return same(r,x.r)?m0:y+'our '+x.r+' '+x.p;});
-  s=s.replace(new RegExp('\\b'+nm+'(,| is) your ('+MEM_ROLE+')\\b','g'),function(m0,j,r){return same(r,x.r)?m0:x.p+j+' '+your;});
-  /* the name again, straight after CQ said it, when they did not */
-  var has=new RegExp('\\b'+nm+'\\b');
-  if(has.test(o.prev||'')&&!has.test(memFold(o.now)))s=s.replace(new RegExp('(?:\\b[Yy]our '+srcModelEsc(x.r)+',? )?\\b'+nm+'\\b','g'),function(m0,at,all){return /(?:^|[.!?]\s*)$/.test(all.slice(0,at))?memCap(your):your;});});
- if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
- return s;}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
-  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
-
-try{window.__at&&window.__at('engine/memory.js');}catch(e){}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just
@@ -80791,9 +80593,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -81053,6 +80853,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       real size as it lands, so the sky is bright and the placed face is
       true to the reading */
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
@@ -81355,14 +81156,47 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
   ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
- function nebLay(cx,cy,t,a){
-  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+ function nebLay(t){
+  if(!NEBU.tx) return null; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
   const g=NEBU.mix, h=NEB_M/2;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  return g.canvas;
+ }
+ /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
+    Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
+    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
+    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
+    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
+    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
+    frame put them, which they have barely left. */
+ const FAR_K=.58, FAR_M=256;
+ let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
+ const FAR={x:null,hole:null};
+ function farLay(fog,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
+   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
+  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
+  x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
+  const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
+  /* from here the canvas is in the face's own units */
+  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
+  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
+  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
+  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
+  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
+  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
+     which would then differ with the cloud and without it */
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -81424,6 +81258,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
+  air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
+  stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -81538,6 +81374,12 @@ try{window.__at&&window.__at('ui/srcface.js');}catch(e){}
    unmounted by watching body.className, since nothing else in this file
    needs to be told when a tab changes.
 
+   OFF EVERYWHERE SINCE 24 DECEMBER. Owner, typed, with a screenshot of his Journal: "you'll still see that
+   there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that." The
+   cloud mounts nowhere, at rest, while he talks, or when a line lands. CLOUD_ON below is the one switch: true
+   brings back the Journal mount described above. The code is kept, and so are its gates, which force it on
+   through window.UNICLOUD_TEST_ON, a seam nothing in the product sets.
+
    REAL SIGNALS, NOT STAND-INS. uCQ/uDQ read live every frame from
    window.Uni.getCoherence()/getDQ(), both already public (ui/uni.js). The
    pulse's origin reads the real #srcface circle's own live bounding box,
@@ -81574,6 +81416,9 @@ function hostEl(){
  return document.getElementById(c.contains('st-full')?'stjr':'stage');
 }
 var canvas=null, gl=null, mounted=false, raf=0;
+/* THE ONE SWITCH, off by the owner's ruling of 24 December (see the header). */
+var CLOUD_ON=false;
+function cloudOn(){ return CLOUD_ON||window.UNICLOUD_TEST_ON===true; }
 var prog=null, posLoc=-1, uniforms={};
 var blitProg=null, blitPosLoc=-1, blitUniforms={};
 var fbo=null, fboTex=null, lowW=1, lowH=1, usingHalfRes=false, sizedW=0, sizedH=0;
@@ -82077,7 +81922,7 @@ function removeCanvas(){
 }
 
 function mount(){
- if(mounted||compileFailed)return;
+ if(!cloudOn()||mounted||compileFailed)return;
  var host=hostEl();
  if(!host)return;
  canvas=document.createElement('canvas');
@@ -83164,11 +83009,8 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-/* `at` is another canvas to paint the same wash on, with its own signature and
-   drift phase (the Story and Journal atmosphere, airDraw below). Without it
-   this is the Field and Energy wash on #bgaura, unchanged. */
-function drawAura(r,at){
- const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+function drawAura(r){
+ const cv0=bg, cx0=bgx, ph=AURA_PH;
  const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
@@ -83206,11 +83048,9 @@ function drawAura(r,at){
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- if(at){ if(sig===at.sig) return;
-  at.sig=sig; at.paints++; }
- else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
-  if(sig===AURA_SIG) return;
-  AURA_SIG=sig; }
+ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+ if(sig===AURA_SIG) return;
+ AURA_SIG=sig;
  cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
@@ -83225,56 +83065,7 @@ function drawAura(r,at){
   const c=i%2?warm:lead;
   const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
- if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
-
-/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
-   for the atmosphere of the person's CQ to be added to the background of CQ", and
-   "make sure that the atmosphere element is at the very background, not overlaid on
-   top of the other elements". It is #stair, the first child of #stage (the centre
-   panel), under everything in it: no blend mode, no filter, nothing above it is
-   tinted. The colour, density and drift are drawAura's, from the person's own
-   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
-   stretched, as #bgaura is, and only when its signature moves. ---- */
-/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
-   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
-   that same opacity and by this. In the pixels, not on the element, because an
-   element's opacity stops at 1 and most readings pass it. */
-const AIR_SNOW=4;
-/* the share of the panel, across and down, over which it fades to nothing, so
-   there is no edge where it meets the border */
-const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
-var AIR=null;
-function airStrength(x,w,h,k){
- const im=x.getImageData(0,0,w,h), d=im.data;
- for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
- x.putImageData(im,0,0);}
-function airFeather(x,w,h){
- x.save(); x.globalCompositeOperation='destination-in';
- [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
-  const g=x.createLinearGradient(0,0,d[0],d[1]);
-  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
-   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
-   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
-  x.fillStyle=g; x.fillRect(0,0,w,h); });
- x.restore();}
-function airInit(){
- const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
- const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
- new ResizeObserver(function(){
-  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
-  /* assigning a size clears the canvas, so the signature goes with it */
-  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
- }).observe(cv);
- return at;}
-function airDraw(r){
- if(!AIR) AIR=airInit();
- if(!AIR||!AIR.sized)return;
- if(!(r&&r.answered>0)){
-  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
-  return; }
- drawAura(r,AIR);}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.
@@ -97191,6 +96982,9 @@ function srcThrTurn(v){
   if(typeof thrAnswer!=='function'||typeof CURP==='undefined'||!CURP)return;
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   srcThrSettle(v);
+  /* "How did it go?" was put to them, heard or only read: it is not asked twice, whatever they say */
+  var tp=SRC_THR.pending; if(tp&&tp.took&&!tp.done&&tp.pid===CURP.id){tp.done=true; srcThrTold(thrAsked(tp.pid,tp.took,Date.now(),own,srcThrOff()));}
+  if(aw&&aw.took)return;
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
@@ -97220,8 +97014,11 @@ function srcThrOffer(){
  try{
   if(typeof avOwn==='function'&&!avOwn())return null;
   if(stSafe())return null;
-  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id&&!SRC_THR.pending.done)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
+  /* what they said yes to being asked about, on its day, comes before the rest (thrDue) */
+  var tk=thrDue(CURP.id,Date.now(),{said:said,off:srcThrOff()}), ts=tk&&cqgLine('Hey.',{back:tk.p})[0], tc=tk&&{kind:'friend',text:tk.p,last:''};
+  if(ts&&srcLineOk('Hey. '+ts,tc)){SRC_THR.pending={pid:CURP.id,took:tk.p,say:'Hey. '+ts,ctx:tc}; return SRC_THR.pending;}
   /* what was released comes before what was left open, and is the day's one look
      back (S4, hubFollow). ctx carries the names, because the receipt is what says
      them and the person has said nothing yet */
@@ -97229,10 +97026,7 @@ function srcThrOffer(){
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   /* AND WHAT WAS LEFT OPEN IS NOT OFFERED HERE, 24 December, his talk that
      night: "Let's choose a new thread", said twice. The hello is a hello. He
-     asks to pick it up and the hub answers from the same ledger (HUB_THREAD).
-     Unless he said yes to coming back to it, 25 December (ui/memoryui.js): that
-     one he asked for, and its line has the way out in it. */
-  var mh=typeof memHello==='function'?memHello():null; if(mh&&srcLineOk(mh.say,mh.ctx)){SRC_THR.pending=mh; return mh;}
+     asks to pick it up and the hub answers from the same ledger (HUB_THREAD). */
   return null;
  }catch(e){return null;}}
 /* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
@@ -97254,7 +97048,7 @@ function srcPluckCur(turn,model){
  try{
   cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
    /* where it sits, Release it? and a request to go deeper go before a pluck */
-   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
@@ -97820,7 +97614,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -98241,7 +98035,7 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- var pk=STV.chat&&turn.move!=='safe'?(typeof memCur==='function'?memCur(turn):null)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ var pk=STV.chat&&turn.move!=='safe'?srcTookCur(turn)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
  if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
@@ -98371,7 +98165,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -99878,13 +99672,9 @@ function srcPersonBriefNow(who,userText,story){
   if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
- /* what they asked CQ to remember, only where today's words name it, and nothing
-    old that names what they said no to (ui/memoryui.js) */
- T(function(){o.memory=memBriefNow(userText);});
- var shown=function(t){return typeof memShown!=='function'||memShown(t,userText);};
- T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text)&&shown(e.text);}).slice(-3).reverse().map(function(e){
+ T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p)&&shown(th.p))o.thread=th.p;});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -99925,7 +99715,8 @@ function srcModelTopic(cur,plan,text,turn,who){
    /* the answer to "How is it now?": a short one is about the release, a long
       one is a story of its own, and neither is a yes to a thread. A no was kept
       as the turn landed (srcThrTurn) */
-   if(aw.back){
+   if(aw.took){cur.hintTopic=ans==='no'||ans==='drop'||t.split(/\s+/).length>6?'':'how it went: '+srcModelStrip(aw.took,who).text; if(cur.hintTopic||ans)return cur.hintTopic;}
+   else if(aw.back){
     if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
     if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
    else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
@@ -100031,6 +99822,39 @@ function srcNoAsk(cur){
   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
   run++;}
  return run>=2;}
+/* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
+   goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
+   used already: a hold and a repeat are named once each. It holds the turn that
+   used one, so words joined to that turn (srcTurnMore) still go with it. */
+var SRC_GUIDE={};
+function srcGuideCtx(user,prev,guide){return {turns:srcMine(user),prev:prev,done:{hold:!!SRC_GUIDE.hold&&SRC_GUIDE.hold!==user,again:!!SRC_GUIDE.again&&SRC_GUIDE.again!==user},quiet:srcStopAsked(),guide:guide};}
+/* what may stand in for a reply that was held: never a question to somebody who asked for none */
+function srcGuideLine(user,gc,gh,ctx){var mum=gc.quiet||srcLineDeclined(ctx); return cqgLine(user.t,gc,gh).filter(function(l){return !(mum&&/\?/.test(l))&&srcLineOk(l,ctx);})[0]||'';}
+/* ASK ME HOW IT WENT, step 7 of the spec. "I'll talk to her Friday." is asked about
+   by the page, once a talk: does he want to be asked how it went. Nothing is
+   written before his yes (thrTook), anything else he says keeps nothing, and
+   "drop it" takes a kept one back. srcThrOffer asks it on the day. */
+var SRC_TOOK={row:null};
+function srcTookCur(turn){
+ var u=srcLatestUserTurn(), T=SRC_TOOK, C=SRC_CHAT, prev=null, now=Date.now(), q='', it, k; if(!u)return null;
+ if(T.row===u&&T.t===u.t)return /^(?:ask|listen)$/.test(turn.move)?T.cur:null;
+ for(var i=C.indexOf(u)-1;i>=0&&!prev;i--)if(C[i].w==='src')prev=C[i];
+ it=T.ask&&prev&&prev.key===T.ask.key&&prev.q===T.ask.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})?T.ask.took:null;
+ T=SRC_TOOK={row:u,t:u.t,cur:null,ask:null,kept:T.kept||''};
+ if(stSafe()||showOnly()||turn.act||u.ask||u.mis)return null;
+ try{
+  if(it){
+   /* a yes the microphone was not sure of keeps nothing */
+   if(cqgYes(u.t)&&!catchMis(u)){k=srcThrTold(thrTook(CURP.id,it,now,true)).ok; if(k)T.kept=it.p; q=k?'Okay. Kept for '+it.day+'.':'It did not save.';}
+   else if(/^(?:no|drop)$/.test(thrAnswer(u.t)))q='Okay.';}
+  else if(T.kept&&cqgUnask(u.t)){if(srcThrTold(thrUntook(CURP.id,T.kept,now,true)).ok){q='Okay. It\u2019s gone.'; T.kept='';}}
+  else if((!SRC_GUIDE.took||SRC_GUIDE.took===u)&&!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||catchMis(u)||srcShiftAsk(u.t)||stOfferNow())){
+   var conv=srcConvText(), who=srcModelWho(CURP,authSession()), ctx=srcTalkCtx({kind:'friend'}); it=cqgTake(u.t,srcGuideCtx(u,srcCqLast()),now,srcThrOff());
+   if(it&&srcModelStrip(it.p,who).text===it.p&&!srcAngleLoss(conv,parseStory(conv).hits)&&srcLineOk(it.line,ctx)){
+    SRC_GUIDE.took=u; T.cur=T.ask={w:'src',key:'took|'+u.a,q:it.line,mv:turn.move,pluck:it.p,took:{p:it.p,d:it.d,day:it.day==='Tomorrow'?'tomorrow':it.day},mCtx:ctx};}}
+ }catch(e){return null;}
+ if(q&&srcLineOk(q,srcTalkCtx()))T.cur={w:'src',key:'took|'+u.a,q:q,mv:turn.move};
+ return T.cur;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -100075,6 +99899,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.guide=cqgRead(user.t,srcGuideCtx(user,srcCqLast()));
+ if(ticket.guide.k==='hold'||ticket.guide.k==='again')SRC_GUIDE[ticket.guide.k]=user;
  ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
@@ -100112,8 +99938,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur)&&!ticket.guide.k,ticket.briefText,ticket.abilities,
+   {catching:catchWants(user),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -100197,8 +100023,8 @@ function srcModelLand(ticket,mt,r){
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
-  if(kept&&typeof memLand==='function')kept=memLand(kept,row);
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
+  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=kept?cqgHold(kept,ticket.user.t,gc):null;
+  if(kept&&!gh&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
@@ -100211,7 +100037,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx});
  srcTimingMark('lineChecked',ticket.timing);
@@ -104768,7 +104594,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
@@ -105231,128 +105057,6 @@ function stHushLift(){
   status('Recording stopped after SeaQ spoke. Press Chat to start it again.','fail'); }}
 
 try{window.__at&&window.__at('ui/storyui.js');}catch(e){}
-/* ============================================================
-   WHAT CQ REMEMBERS, ON THE PAGE. 25 December. engine/memory.js picks, words
-   and checks; this asks, once a turn, and saves on the yes. The talk calls it
-   in five guarded places and holds none of it:
-     memCur       srcPaint: the turn that is about the memory, or null
-     memHello     srcThrOffer: the first line, or null
-     memBriefNow  srcPersonBriefNow: what the reply model may be told today
-     memShown     srcPersonBriefNow: may this old entry or thread go with it
-     memLand      srcModelLand: a written reply, held to it
-   A question of the memory's own is a row like a plucked phrase's (key pluck|m),
-   so it is said by the device and that turn makes no request.
-
-   HOW LITTLE IT ASKS, the team's picks: one thing to keep a talk, and one link
-   to an old thread a talk. A name is asked about where it is said, on a calm
-   turn, never in the first two; one that came up with something heavy waits for
-   a goodbye. A thread is asked about at a goodbye only. A question they talk
-   past is dropped and nothing is kept. Page memory; a new talk empties it.
-   ============================================================ */
-var MEM={first:null,row:null,cur:null,ask:null,asked:false,fact:null,linked:false,last:'',hello:'',n:0};
-function memOwn(){return typeof CURP!=='undefined'&&!!CURP&&(typeof avOwn!=='function'||avOwn())&&!(typeof showOnly==='function'&&showOnly())&&!stSafe();}
-/* one write, saved, or put back as it was and said so */
-function memSave(fn){
- var was=CURP.memory, out=fn(CURP);
- if(out&&out.ok===false){CURP.memory=was; return false;}
- if(pSave())return true;
- CURP.memory=was; if(typeof statusSaved==='function')statusSaved(); return false;}
-/* the thread this talk is on, as the ledger holds it, when it may be asked about */
-function memThread(){
- var r=thrRows(CURP.id).filter(function(x){return SRC_THR.told.indexOf(x.id)>=0||SRC_THR.pin&&SRC_THR.pin.id===x.id;})[0];
- if(!r||r.loss||r.open===false||thrQuiet(r,Date.now()))return null;
- var x={k:'thread',p:r.p,ref:r.id}, e=[]; memValidate(e,{kept:[{id:'m0',k:x.k,p:x.p,ref:x.ref,t:0}]});
- return !e.length&&memFresh(CURP,x)?x:null;}
-/* their own name is not somebody in their life */
-function memHeard(t){
- var x=memHears(t), own=x&&x.k==='person'?srcModelStrip(x.p,srcModelWho(CURP,authSession())).text:'';
- return x&&(x.k!=='person'||own===x.p)&&memFresh(CURP,x)?x:null;}
-function memHello(){
- if(!memOwn()||SRC_CHAT.some(function(r){return r.w==='me';})||STV.typed)return null;
- var first=capName(String((CURP.who&&CURP.who.first)||'').trim().split(/\s+/)[0]);
- var o=memOffer(CURP,Date.now(),{name:first,rows:thrRows(CURP.id),spent:thrDaySpent(CURP.id,Date.now(),srcThrOff())}); if(!o)return null;
- return {pid:CURP.id,mem:o.row.id,k:o.row.k,row:{id:o.row.ref||o.row.id,p:o.row.p},say:o.line,ctx:{kind:'friend',text:o.row.p+' '+first,last:''}};}
-function memCur(turn){
- var u=srcLatestUserTurn(); if(!u||!memOwn())return null;
- var first=SRC_CHAT.filter(function(r){return r.w==='me';})[0];
- if(MEM.first!==first)MEM={first:first,row:null,cur:null,ask:null,asked:false,fact:null,linked:false,last:'',hello:SRC_THR.pending&&SRC_THR.pending.mem||'',hk:SRC_THR.pending&&SRC_THR.pending.k,hr:SRC_THR.pending&&SRC_THR.pending.row,n:MEM.n};
- if(MEM.row===u&&MEM.t===u.t)return MEM.cur;
- /* the end of a sentence that was still coming: the question about its first half goes */
- if(MEM.row===u&&MEM.cur&&MEM.ask&&MEM.ask.q===MEM.cur.q)MEM.ask=null;
- MEM.row=u; MEM.t=u.t; MEM.cur=null;
- var line=''; try{line=memStep(u,turn)||'';}catch(e){line='';}
- if(!line)return null;
- var ctx=srcTalkCtx({kind:'friend'}); ctx.text+='\n'+memOf(CURP).kept.map(function(x){return x.p;}).join('\n');
- if(!srcLineOk(line,ctx)){MEM.ask=null; return null;}
- MEM.cur={w:'src',key:'pluck|m'+(++MEM.n),q:line,mv:turn.move,mCtx:ctx};
- if(MEM.ask&&!MEM.ask.q)MEM.ask.q=line;
- SRC_THR.held=null;
- return MEM.cur;}
-function memPin(ref,p){SRC_THR.active=p; if(ref)SRC_THR.pin={id:ref,p:p,t:Date.now()}; SRC_THR.first=null;}
-function memStep(u,turn){
- var t=u.t, now=Date.now(), prev=null, me=SRC_CHAT.filter(function(r){return r.w==='me';}).length, i, x;
- for(i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
- var ans=memAnswer(t), ask=MEM.ask, hello=me===1?MEM.hello:''; MEM.ask=null;
- /* the hello's one question. It is left alone for a week whatever they said */
- if(hello){
-  x=memOf(CURP).kept.filter(function(y){return y.id===hello;})[0];
-  if(x&&ans==='drop'){memSave(function(p){memDrop(p,hello);}); return 'Okay. It\u2019s gone.';}
-  if(x)memSave(function(p){memRest(p,hello,now);});
-  if(x&&ans==='no')return 'Okay. What do you want to talk about?';
-  if(x&&ans==='yes'){memPin(x.ref,x.p); return x.k==='want'?'Okay. What\u2019s the next bit of it?':'Okay. What\u2019s happened with it since?';}}
- /* an answer counts only straight after the question */
- if(ask&&prev&&prev.q===ask.q){
-  if(ask.link){
-   if(ans==='yes'){memPin(ask.x.ref,ask.x.p); return 'Okay. What happened this time?';}
-   if(ans==='no'||ans==='drop'){memSave(function(p){ans==='drop'?memDrop(p,ask.x.id):memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
-  else{
-   if(ans==='yes')return memStore(ask.x,now);
-   if(ans){memSave(function(p){memNo(p,ask.x);}); if(ask.x.ref)thrRest(CURP.id,{id:ask.x.ref,p:ask.x.p},now,true); return 'Okay. I won\u2019t.';}}}
- /* what they say about it out loud */
- x=memTold(t,CURP,MEM.last);
- if(x&&x.do==='list')return memList(CURP);
- if(x&&x.do==='keep')return memStore(x.x,now);
- if(x&&x.do==='drop'){memSave(function(p){memDrop(p,x.id);}); return memOf(CURP).kept.some(function(y){return y.id===x.id;})?'':'Okay. It\u2019s gone.';}
- if(/\b(?:come back to|pick up|go back to|carry on with) (?:this|that|it) (?:next time|later|tomorrow|another time|another day)\b/i.test(t)&&t.split(/\s+/).length<=14&&(x=memThread()))return memStore(x,now);
- var rd=srcTurnRead(), bye=/\b(?:bye|goodbye|good ?night|see (?:you|ya)|talk (?:later|tomorrow|soon)|got to go|gotta go|have to go)\b/i.test(t)&&t.split(/\s+/).length<=9&&!/\?/.test(t);
- var fact=bye?null:memHeard(t); if(fact)MEM.fact=fact;
- if(bye){
-  if(MEM.asked||rd.act||srcSafe(srcConvText()))return '';
-  x=memThread()||(MEM.fact&&memFresh(CURP,MEM.fact)?MEM.fact:null); if(!x)return '';
-  MEM.asked=true; MEM.ask={x:x}; return memAsk(x);}
- var quiet=!!(rd.act||rd.deep||turn.act||u.ask||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||catchMis(u)||lucHush(t)||srcShiftAsk(t)||stOfferNow()||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||lucNamed(t)||ans);
- if(quiet)return '';
- /* today beside a thread they kept, once a talk and not after the hello asked */
- if(!MEM.linked&&!MEM.hello&&t.split(/\s+/).length<=16){
-  x=memTouches(CURP,t,now,{rows:thrRows(CURP.id),not:MEM.last?[MEM.last]:[]});
-  if(x){MEM.linked=true; MEM.ask={x:x.row,link:1}; return x.line;}}
- if(fact&&!MEM.asked&&me>=3&&memCalm(t)&&t.split(/\s+/).length<=16){MEM.asked=true; MEM.ask={x:fact}; return memAsk(fact);}
- return '';}
-function memStore(x,now){
- var id=''; if(!memSave(function(p){var w=memKeep(p,x,now); if(w.ok)id=w.row.id; return w;}))return '';
- MEM.last=id; MEM.asked=true; return 'Okay. Kept.';}
-/* ---- what goes, and what comes back ---- */
-function memTalk(t){return srcConvText()+'\n'+String(t||'');}
-function memBriefNow(t){return memOwn()?memBrief(CURP,memTalk(t)):[];}
-function memShown(text,t){return !CURP||!memHides(CURP,text,memTalk(t));}
-function memLand(line,row){
- if(!line||!CURP)return line;
- var u=srcLatestUserTurn(), prev='';
- for(var i=SRC_CHAT.indexOf(row)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i].q||'';
- return memReply(CURP,line,{now:u?u.t:'',prev:prev,talk:memTalk('')});}
-/* ---- Settings, Privacy: every row, and a way out of each ---- */
-function memListHtml(){
- var r=CURP?memOf(CURP).kept:[];
- return accGroup('What SeaQ remembers',r.length?r.map(function(x){return '<div class="ac-row ac-act"><span class="ac-rl">'+esc(memSay(x))
-   +'</span><button class="btn" type="button" data-memdrop="'+esc(x.id)+'" aria-label="Remove: '+esc(memSay(x))+'">Remove</button></div>';}).join(''):accRow('Nothing yet',''),
-  'Kept only after you say yes, in your record. Remove takes one out here. It stays in the stories you wrote it in.');}
-function memWire(host,again){
- host.querySelectorAll('[data-memdrop]').forEach(function(b){b.onclick=function(){
-  if(!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var id=b.getAttribute('data-memdrop');
-  if(memSave(function(p){memDrop(p,id);})){again(); if(typeof status==='function')status('Removed.');}};});}
-
-try{window.__at&&window.__at('ui/memoryui.js');}catch(e){}
 /* ============================================================
    TALKING OVER CQ, 24 December (the hub design, D6; matrix row T1).
 
@@ -106705,14 +106409,12 @@ function j3FeelLabel(ch){ for(var i=0;i<J3_FEEL.length;i++)if(J3_FEEL[i][0]===ch
 function j3FeelBand(ch){ var k=typeof PATHSEAT!=='undefined'?PATHSEAT[ch]:null; return k&&typeof K2BAND!=='undefined'?K2BAND[k]:null; }
 /* every mark of one sentence that names a feeling: the feeling, the 0 to 10 the engine read (marksOf's score,
    null when the word carried none), the words it is about (subjectOf, verbatim) and where each sits in
-   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here, and nor is
-   one whose feeling the engine guessed (gf, marksOf): "I felt small" was drawn as Sad, a word nobody had said.
-   The guess is still scored; the card shows the plus, so the feeling is theirs to put on. 25 December. */
+   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here. */
 function j3Marks1(sent,mk){
  var out=[];
  mk.forEach(function(m){
   var ch=m.charge||J3_FET2CH[m.fet]||null; if(J3_CH2F[ch])ch=J3_CH2F[ch];
-  if(!ch||m.gf||!j3FeelLabel(ch))return;
+  if(!ch||!j3FeelLabel(ch))return;
   var sj=null; try{ sj=(typeof subjectOf==='function')?subjectOf(sent,m):null; }catch(e){ sj=null; }
   out.push({charge:ch, feeling:j3FeelLabel(ch), band:m.bn||j3FeelBand(ch), word:sent.slice(m.s,m.e), s:m.s, e:m.e,
    mod:m.modw||null, ms:(m.modS!=null?m.modS:null), me:(m.modE!=null?m.modE:null),
@@ -106726,7 +106428,7 @@ function j3Read(sent){
  mk=mk.filter(function(m){return m&&m.seat&&!m.neg&&!m.other&&!m.unclear&&m.e>m.s;});
  if(mk.length){
   var top=mk.slice().sort(function(a,b){return (b.amt||0)-(a.amt||0);})[0];
-  var emo=top.gf?null:top.charge&&typeof CHG2FET!=='undefined'?CHG2FET[top.charge]:(top.fet||null);
+  var emo=top.charge&&typeof CHG2FET!=='undefined'?CHG2FET[top.charge]:(top.fet||null);
   var words=[], seen={};
   mk.slice().sort(function(a,b){return (b.amt||0)-(a.amt||0);}).forEach(function(m){
    var w=sent.slice(m.s,m.e).trim(), k=w.toLowerCase();
@@ -106839,7 +106541,7 @@ function j3CardHtml(p){
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
   var col=j3Col(m.band);
-  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score:'')+'">'
    +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
  if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
  p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
@@ -117894,7 +117596,8 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    which runs the whole walker at the full dose by shrinking these constants,
    and would otherwise sit through two hundred four second lines. */
 var REL_SPACE_W=15;
-function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
+/* a pace may be handed in: the Quick page asks what a line will hold at the pace the next run opens at */
+function relSpace(pace){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,pace||RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
@@ -123777,7 +123480,7 @@ function qrTopMark(marks){
 function qrMarkBar(marks){
  var m=qrTopMark(marks); if(!m||m.score==null)return '';
  var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
- return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
+ return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+'" data-score="'+n+'">'
   +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
 /* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
 function qrMarkClosing(){
@@ -123961,21 +123664,34 @@ function qrPanelBind(host,readProfile,readIds){
    THE QUICK PAGE, 20 December. His words: "Quick is going to the imprints
    page. If I click on the word quick, it takes me not to the quick release
    page", and "the quick release is rapid release." TAB.QUICK, host #quickpg.
-   One box, the two sounds, the patterns count and Generate, drawn from the
-   approved comp. It adds no engine: Generate is the press the Imprints box
+   One line to write in, the two sounds, the session length and Generate, in one
+   housing: design F, approved 24 December ("Go with F. A little bit more
+   breathing room"). It adds no engine: Generate is the press the Imprints box
    makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
    opens is the same qrGo. Audiobook and Binaural are the voice and the tone
    preferences the ordinary Release row writes (relAudioSet); Patterns is
-   QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   QPG.total, the most lines the session says, one of REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   24 December, his words: "2 minutes is the way to go". The pills read in minutes, each one that many lines at
+   the spacing the next run will open at (qpgPace, relSpace), never a typed table; it is a ceiling, so the
+   names say "Up to".
    ============================================================ */
 var QPG={text:'',total:100,marks:null,marksText:''};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
+/* the icons of design F: open strokes in a 24 box. Audiobook is a mouth with its sound, Binaural two
+   overlapping circles, Minutes a clock */
 var QPG_IC={
- book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
- tone:'<path d="M2.5 8.5c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 4.8 0"/><path d="M2.5 15.5c1.3-3 2.6-3 3.9 0s2.6 3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0"/>',
- pat:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>'};
-function qpgIc(k,c,w){
- return '<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+ voice:'<circle cx="7.5" cy="12" r="2.3"/><path d="M12.6 8.3a5.3 5.3 0 0 1 0 7.4M16 5.5a9.3 9.3 0 0 1 0 13"/>',
+ bin:'<circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/>',
+ min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
+function qpgIc(k){
+ return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way to go. And when I click on
+   the start, it'll show me like 2 minutes and then the number of patterns." The run's own clock, a line every
+   relSpace() seconds: minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
+   opens the next run at (ui/release.js, the same expression; tests/quickf.js F4 holds the two together) */
+function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));}
+function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
+function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */
 function qpgModeTip(which){
  var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
@@ -123989,17 +123705,30 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
- var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
- if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.setAttribute('aria-valuetext',REL_DOSES[i]+' patterns, '+qpgMin(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
- if(v)v.textContent=qpgMin(REL_DOSES[i]);
- var n=document.getElementById('qpg-pn'); if(n)n.textContent=REL_DOSES[i]+' patterns';}
-/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way
-   to go. And when I click on the start, it'll show me like 2 minutes and then the
-   number of patterns." The run's own clock, a line every relSpace() seconds at the
-   person's speed (relNomSec), so the page and the pop-up's dial are one sum. */
-function qpgMin(n){return Math.round(n*relSpace()/6)/10+' min';}
+ var g=document.getElementById('qpg-stops');
+ if(g){
+  if(REL_DOSES.indexOf(QPG.total)<0)QPG.total=REL_DOSES[REL_DOSES.length-1];
+  /* the stops are REL_DOSES, drawn again only when the list changes, so focus stays on a pill */
+  if(g.getAttribute('data-list')!==REL_DOSES.join()){
+   g.setAttribute('data-list',REL_DOSES.join());
+   g.innerHTML=REL_DOSES.map(function(d){return '<button type="button" role="radio" data-total="'+d+'"></button>';}).join('');}
+  [].forEach.call(g.children,function(b){
+   var d=+b.getAttribute('data-total'), on=d===QPG.total;
+   b.setAttribute('aria-checked',String(on)); b.tabIndex=on?0:-1;
+   b.textContent=String(qpgMin(d)); b.setAttribute('aria-label',qpgUpTo(d)); b.title=qpgUpTo(d);});
+  g.setAttribute('aria-label',qpgUpTo(QPG.total)); g.title=qpgUpTo(QPG.total);}
+ qpgGrow();}
 function qpgDose(i){
  i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
+/* one line, growing to three as the person types, then scrolling inside */
+function qpgGrow(){
+ var t=document.getElementById('qpg-text'); if(!t)return;
+ t.style.height='';
+ if(!t.scrollHeight)return;
+ var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
+ t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
+ t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
+if(typeof window!=='undefined')window.addEventListener('resize',qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -124017,6 +123746,7 @@ function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
  /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
+ /* a line break is read by qrSaidWords in qpgRun, which ends the sentence there */
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
@@ -124058,9 +123788,8 @@ function qpgCss(){
  var s=document.createElement('style'); s.id='qpg-out-css';
  s.textContent='#quickpg .qpg-x{display:none}'
   +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
-  +'#quickpg{position:relative}'
-  +'#quickpg .qpg-x{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;'
-  +'border:1px solid var(--edge);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer}'
+  +'#quickpg .qpg-x{grid-area:1/1;justify-self:end;align-self:center;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;box-sizing:border-box;'
+  +'border:1px solid #C3D0D8;border-radius:50%;background:#fff;color:#1B1714;cursor:pointer}'
   +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
   +'#quickpg .qpg-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}';
  document.head.appendChild(s);}
@@ -124072,19 +123801,24 @@ function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  qpgCss();
  if(!h.firstChild){
-  h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
-   +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
-   +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
-   +'<div class="qpg-modes">'
-   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
-   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'+qpgIc('pat','#2F6E92',1.8)+'<span id="qpg-pn"></span><b class="qpg-v" id="qpg-pv" style="padding:0 10px"></b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to '+HUB_SIZES+'." aria-valuemin="'+REL_DOSES[0]+'" aria-valuemax="'+REL_DOSES[REL_DOSES.length-1]+'" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'
-   +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
-   +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
+  h.innerHTML='<div class="qpg-col">'
+   /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
+   +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
+      stylesheet puts the sounds left of the line and the stops beside the title */
+   +'<div class="qpg-field"><div class="qpg-in">'
+   +'<textarea class="qpg-box" id="qpg-text" rows="1" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
+   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true" aria-label="Audiobook">'+qpgIc('voice')+'</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button></div></div>'
+   +'<div class="qpg-pat"><span class="qpg-lab">'+qpgIc('min')+'<span>Minutes</span></span>'
+   +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
+   +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value;};
-  box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  box.oninput=function(){QPG.text=this.value; qpgGrow();};
+  /* Enter generates, as it did on the Imprints bar: it opens the ready pop-up, where nothing starts and
+     nothing is charged until Begin. Shift and Enter is a new line. */
+  box.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();qpgGenerate();}};
   h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
@@ -124093,15 +123827,15 @@ function qpgRender(){
   h.querySelector('#qpg-bin').onclick=function(){
    if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
    relAudioSet('tone',!relToneOn()); qpgSync();};
-  var sl=h.querySelector('#qpg-sl');
-  function at(ev){var r=sl.getBoundingClientRect(),k=r.width/560;
-   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/544*(REL_DOSES.length-1)));}
-  sl.onpointerdown=function(ev){sl.setPointerCapture(ev.pointerId); sl._d=1; at(ev);};
-  sl.onpointermove=function(ev){if(sl._d)at(ev);};
-  sl.onpointerup=function(){sl._d=0;};
-  sl.onkeydown=function(ev){
-   var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
-   if(d){ev.preventDefault(); qpgDose(i+d);}};}
+  var g=h.querySelector('#qpg-stops');
+  g.onclick=function(ev){var b=ev.target.closest('[data-total]'); if(b)qpgDose(REL_DOSES.indexOf(+b.getAttribute('data-total')));};
+  g.onkeydown=function(ev){
+   var k=ev.key, d=(k==='ArrowRight'||k==='ArrowDown')?1:(k==='ArrowLeft'||k==='ArrowUp')?-1:0;
+   if(!d&&k!=='Home'&&k!=='End')return;
+   ev.preventDefault();
+   var n=REL_DOSES.length, i=Math.max(0,REL_DOSES.indexOf(QPG.total));
+   qpgDose(k==='Home'?0:k==='End'?n-1:(i+d+n)%n);
+   var on=g.querySelector('[aria-checked="true"]'); if(on)on.focus();};}
  /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page, and only if
     nobody has ever set its tone (uiSet marks ui.tonePicked on every write of it), the tone
     reads on. It is held in memory and goes to disk with the next save of anything; opening
@@ -124138,7 +123872,9 @@ function qrPopHtml(rq){
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
- var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null)), said=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
+ var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
+ /* the lines this run will say, off the run itself: every planned lane, its dose of passes (relNomSec's own count) */
+ var nl=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
@@ -124152,7 +123888,7 @@ function qrPopHtml(rq){
   +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
-  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+' style="top:35px">'+tm+'</b><span class="qpop-n" style="position:absolute;left:0;right:0;top:69px;text-align:center;font-size:12px;line-height:16px;color:#6F675F">'+said+' '+(said===1?'pattern':'patterns')+'</span></div>'
+  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b><span class="qpop-n">'+nl+(nl===1?' pattern':' patterns')+'</span></div>'
   +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
@@ -128123,6 +127859,55 @@ function hubSetCard(c){
  return true;}
 cqPlug({id:'avatar',job:{avset:{preview:hubSetStart},set:{run:hubSetRun,no:hubSetNo},open:{run:function(a){return hubShow(a.page);},no:'Okay.'}}});
 cqPlug({id:'ritual',job:{ritset:{preview:function(){return hubSetRit('');}}}});
+/* ---------------- four plain asks, 25 December ---------------- */
+/* ADD A PRACTICE is the setup with its first answer given: days and time are
+   still asked, and the whole of it is said back for a yes */
+function hubSetAdd(what){
+ if(showOnly())return hubExample();
+ hubSetTyping(); hubSetPut({});
+ return hubSetPlan(what,hubNorm(what),{k:'ritual',step:'k'})||hubSetNext({},'');}
+/* what is due today and not marked. ritLog is a toggle, so only these reach it */
+function hubSetDue(){
+ var d=ritToday0(), all=ritPlans().filter(function(p){return ritCovers(p,d);});
+ return {all:all,left:all.filter(function(p){var e=ritEntryFor(p,d); return !(e&&ritIsDone(e.x));})};}
+function hubSetDid(){
+ if(showOnly())return hubExample();
+ var D=hubSetDue(), L=D.left;
+ if(!L.length)return D.all.length?'Today is already marked done.':ritPlans().length?'Nothing is due today.':'You have no ritual yet.';
+ HUB.armed={at:Date.now(),kind:'ritdid',pid:CURP.id,ids:L.map(function(p){return p.id;})};
+ var nm=L.map(function(p){return ritName(p.steps);});
+ return (nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0])+'. Mark '+(L.length>1?'them':'it')+' done for today?';}
+function hubSetDidRun(a){
+ if(showOnly())return hubExample();
+ var mine=function(p){return a.ids.indexOf(p.id)>=0;};
+ hubSetDue().left.filter(mine).forEach(function(p){ritLog(p.id);});
+ HUB.did=!hubSetDue().left.some(mine);
+ return HUB.did?'Marked done for today.':'That didn\'t save. Today is not marked.';}
+/* A FULL RELEASE is the release page's own, opened on its ready screen. What it
+   works on is what a quick one would take, and Begin stays the person's press. */
+function hubSetFull(){
+ if(showOnly())return hubExample();
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var ids=hubJustNamed()||qpgIds(hubOpenTalk()||'release');
+ if(!ids.length)return 'Nothing on your record is open to release yet.';
+ HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
+ return 'That\'s '+hubFeels(ids)+'. Open the full release?';}
+function hubSetFullRun(a){
+ if(hubRunning())return 'A release is already open.';
+ relOpen(a.ids);
+ return RUN.open&&RUN.phase==='welcome'?'It\'s open. Begin is on the screen.':'That did not open. Nothing has changed.';}
+/* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
+   to ask about, with what was kept to ask after, and this talk opens nothing
+   earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetQuiet(what){
+ if(showOnly())return hubExample();
+ var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
+ srcThrGone(same); SRC_THR.shut=true;
+ var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
+ return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
+cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
+cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[
@@ -148157,7 +147942,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. When what you say brings one up, up to three things SeaQ remembers go too. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
    +'Once a day while you are signed in, and again after a new story or release, three times a day at most, your record, stories included, goes through our server to OpenAI, which writes your daily reading. Our server does not keep it. The switch for it is under This device. '
    +'While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
@@ -148175,7 +147960,6 @@ function accPrivacy(){
    'Both open on atuned.world in a new tab.');
  /* PAST ENTRIES, 19 December: the yes given at sign up (ui/login.js) is
     turned off, or on, here. Off until the person says yes, ruling 262. */
- if(typeof memListHtml==='function')h+=memListHtml();
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
@@ -148390,7 +148174,6 @@ function accWire(){
  var gp=$('acgoprof'); if(gp)gp.onclick=function(){ACC_OPEN='profiles'; renderAccount();};
  var pf=$('acpform'); if(pf)pf.onsubmit=function(e){e.preventDefault(); accProfSave();};
  var pn=$('acpnewf'); if(pn)pn.onsubmit=function(e){e.preventDefault(); accProfStart();};
- if(typeof memWire==='function')memWire(host,renderAccount);
  host.querySelectorAll('[data-pfo]').forEach(function(b){
   b.onclick=function(){accProfOpen(b.getAttribute('data-pfo'));};});
  host.querySelectorAll('[data-pfd]').forEach(function(b){
@@ -149195,12 +148978,15 @@ function talkTimingSlowest(r){
 /* the one number he feels, from the last turn that was heard: from his last
    word, not the browser's end of speech, to the first sound, not the playing
    event, each falling back to the older stamp where the newer was not taken */
+function talkTimingWait(r){
+ var t=r.t.slice(), x=r.x||[null,null,null];
+ if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
+ if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
+ return t[0]!==null&&t[6]!==null&&t[6]>=t[0]?Math.round(t[6]-t[0]):null;}
 function talkTimingSummary(){
  for(var i=TALKT_ROWS.length-1;i>=0;i--){
-  var t=TALKT_ROWS[i].t.slice(), x=TALKT_ROWS[i].x||[null,null,null];
-  if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
-  if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
-  if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
+  var w=talkTimingWait(TALKT_ROWS[i]);
+  if(w!==null)return 'You finished -> heard answer: '+(w/1000).toFixed(1)+' s';
  }
  return 'You finished -> heard answer: none yet';}
 /* the cell for stage k: milliseconds since the nearest stamp before it, blank
@@ -149346,7 +149132,7 @@ function tlogRowBy(row){
  var p=String(row&&row.key||'').split('|');
  if(p[0]==='place')return p.length>2?'srcPlaceTell':'srcPlaceAnswer';
  if(p[0]==='say')return p[1]==='dialogue'?'srcJournalFallback':'srcHeardLines';
- return {offer:'stPlaceTellNow',pluck:'story thread',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
+ return {offer:'stPlaceTellNow',pluck:'story thread',took:'srcTookCur',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
 function tlogAlts(r){
  var g=[]; for(var k=0;k<(r.length||1);k++)if(r[k])g.push([tlogS(r[k].transcript),typeof r[k].confidence==='number'?Math.round(r[k].confidence*100)/100:null]);
  return g;}
@@ -149423,7 +149209,7 @@ var TLOG_DO={
   var v=tlogS(d.text), r=TLOG.cur.rows, i;
   for(i=r.length-1;i>=0;i--)if(r[i].k==='cq'&&!r[i].sp&&!r[i].nod&&(r[i].said||r[i].v)===v){r[i].sp=d.played?(d.why==='played'?'played':d.why==='cut'?'cut':'played, '+d.why):'not: '+d.why; return;}},
  cut:function(d,add){add({k:'cut'});},
- time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request')p.tm=tlogTime(d.s);}};
+ time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request'){p.tm=tlogTime(d.s); p.wait=talkTimingWait({t:talktStamps(d.s),x:talktExtra(d.s)});}}};
 /* the stages talktiming.js already names, off the same sample */
 function tlogTime(s){
  var o=[], r={t:talktStamps(s),x:talktExtra(s)};
@@ -149456,6 +149242,16 @@ function tlogScore(c){return c===null||c===undefined?'no score':'score '+c;}
    owner's ruling of 25 December */
 function tlogName(s){return String(s).replace(/\b\w*pluck\w*\b/gi,'story thread');}
 function tlogSay(r){r={path:r.path,by:tlogName(r.by)}; return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
+/* LAST WORD TO FIRST SOUND, one line at the top of the file, so one export off a
+   phone answers how fast a reply is: the wait the timing panel reads (talkTimingWait),
+   kept with the turn, and a turn nobody heard an answer to says so. A typed
+   turn has no last word and is left out. */
+function tlogWaits(t){
+ var ms=t.rows.filter(function(r){return r.k==='p'&&r.how!=='typed'&&r.tm;}).map(function(r){return r.wait>=0?r.wait:null;});
+ var got=ms.filter(function(x){return x!==null;}).sort(function(a,b){return a-b;}), h=got.length>>1, mid=got.length%2?got[h]:(got[h-1]+got[h])/2;
+ var s=function(x){return x===null?'not heard':(x/1000).toFixed(1)+' s';};
+ return {ms:ms,n:got.length,median:got.length?mid:null,
+  line:'Last word to first sound: '+(got.length?'median '+s(mid)+' over '+got.length+(got.length===1?' turn':' turns')+'. Each turn: '+ms.map(s).join(', ')+'.':'no turn was timed.')};}
 function talkLogText(t){
  if(!t)return '';
  var L=[], open=[], P=null, C=null, sec=function(ms){return (Math.round(ms/100)/10)+' s';};
@@ -149486,7 +149282,7 @@ function talkLogText(t){
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
  if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
  var d=new Date(t.at), n=0, out=['CQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
-  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.'];
+  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.',tlogWaits(t).line];
  if(t.cut)out.push('The start of this talk is gone: it went past the size the log keeps.');
  L.forEach(function(x){
   out.push('');
@@ -162867,9 +162663,7 @@ function loop(ts){
  /* the Story's instrument draws on this frame and no other, so leaving the
     tab stops it without a second loop to remember to cancel. It paints only
     while something on it is moving, ui/storyui.js. */
- /* and the person's atmosphere behind the centre panel, Story and Journal
-    both (Journal is Story in Full), airDraw in ui/wheel.js */
- else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();airDraw(r);}
+ else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();}
  else auraWhole();
  requestAnimationFrame(loop);}
 
@@ -163180,5 +162974,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013104843"></div>
+<div id="eof" hidden data-len="013090472"></div>
 </body></html>

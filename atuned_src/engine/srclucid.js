@@ -404,7 +404,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){

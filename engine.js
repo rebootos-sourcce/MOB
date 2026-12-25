@@ -25224,9 +25224,6 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
- /* what CQ was told it may remember, engine/memory.js. Additive: an older record
-    has none and is filled from this blank, and no SCHEMA_V bump. */
- p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -25377,8 +25374,6 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
- /* nor anything it was asked to remember */
- if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -27150,8 +27145,6 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
- /* what CQ was told it may remember, through its own boundary (memValidate) */
- if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never
@@ -28530,8 +28523,7 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-/* memory names other people in a person's life */
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','memory'];
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
@@ -35225,7 +35217,7 @@ function marksOf(t,p){
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
   /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
-  if(h.every&&!h.lex){raw[raw.length-1].guess=true; raw[raw.length-1].gf=!!(h.charge||h.fet);}
+  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -35233,12 +35225,8 @@ function marksOf(t,p){
  var keep=[], last=-1;
  raw.forEach(function(m){
   if(m.s<last){var pv=keep[keep.length-1];
-   /* gf: the feeling on this mark is a guess (guess above), whichever hit brought it.
-      A page that shows a person their feelings leaves it out (j3Marks1, ui/journal3.js) */
-   var had=pv&&(pv.charge||pv.fet), named=m.charge||m.fet;
    if(pv&&m.charge&&!pv.charge)pv.charge=m.charge;
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
-   if(pv&&named&&!had)pv.gf=!!m.guess;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
    if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
@@ -41888,7 +41876,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -41973,11 +41961,6 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
- /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
-    what today's words name, three at the most, each kept on their own yes */
- var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
- if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
-  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -53759,8 +53742,6 @@ var JN_TREE={kids:{
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
   reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
  avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
- /* what CQ may remember: taken out in one tab is out, and a no in either is a no */
- memory:{kids:{kept:jnList({id:jnBy('id'), at:jnBy('t'), gone:true}), no:jnSet()}},
  purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
  trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
   edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
@@ -55164,7 +55145,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){
@@ -55701,6 +55682,24 @@ function hubSetAskAv(t,raw){
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
+   Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
+   full release" and "stop bringing up my girlfriend" went to a model that can do
+   none of them. Whole sentences only, as everywhere here. "I did my ritual" is
+   today and nothing older, so "I did my ritual yesterday" stays talk. None has a
+   net: a day marked or a thread dropped takes the person's own words. */
+var HUBS_ADD=/^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
+var HUBS_DID=[/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,
+ /^(?:i|i have|i've) (?:just )?(?:did|done|finished|completed) my (?:daily |morning |evening )?(?:ritual|practice)(?: today| now| already| this morning| for today)?$/];
+var HUBS_FULL=/^(?:run|do|start|begin|open|give me|make)(?: me)? (?:a|the|my) (?:full|whole|complete|long)(?: length)? release(?: now| today)?$/;
+var HUBS_QUIET=/^(?:(?:stop|quit) (?:bringing up|asking(?: me)? about|talking about|mentioning)|(?:do not|don't|never) (?:bring up|ask(?: me)? about|mention)) (?:my |the )?([a-z' ]+?)(?: (?:again|anymore|any more|now|to me))*$/;
+/* the thing itself, one to three words, and never "that", which a no answers already (thrAnswer) */
+function hubSetAskQuiet(t){
+ var m=HUBS_QUIET.exec(t); if(!m)return null;
+ return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
+cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
+cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -55852,6 +55851,8 @@ var THR_GAP_MS=6*36e5;
    list, and s the time stamp of the journal entry it was told in, which is that
    entry's identity. A release names the same stamp on its receipt, so whether a
    thread has been released is read off the receipts and never kept here.
+   took is [{p,d}]: a thing they said they would do, with its day, and only after
+   their yes to being asked how it went (thrTook).
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -56049,10 +56050,6 @@ function thrOffer(pid,now,ctx){
  var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
-/* every row, a dropped and a resting one included, and whether today's one offer
-   has been said: engine/memory.js asks both. Neither writes. */
-function thrRows(pid){return pid?thrState(thrReadAll(),pid).rows:[];}
-function thrDaySpent(pid,now,off){return !pid||thrSpent(thrState(thrReadAll(),pid),thrMs(now),off);}
 /* a small write to the profile's own state, refused on a worked example */
 function thrTouch(pid,o,f){
  o=o||{};
@@ -56061,7 +56058,7 @@ function thrTouch(pid,o,f){
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
-function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
 function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
 /* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
    answering an offer; thrDecline is a no to the offer. With no row named it is
@@ -56114,6 +56111,25 @@ function thrBack(pid,rc,now,o){
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
  return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
 function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
+/* ASK ME HOW IT WENT, 25 December (CQ-GUIDE-SPEC, step 7; engine/cqguide.js hears
+   it). Nothing is kept without a yes, and the caller writes only on one. It is
+   asked once, at the first open on or after its day, inside a week, and then it
+   is gone: asked, taken back or too late, the words leave the browser. It is the
+   day's one offer. thrTooks is what is still in its week. */
+var THR_TOOK_DAYS=7, THR_TOOK_MAX=6;
+function thrTooks(s,n){return (Array.isArray(s.took)?s.took:[]).filter(function(x){return x&&typeof x.p==='string'&&x.p&&isFinite(Date.parse(x.d))&&n-Date.parse(x.d)<(THR_TOOK_DAYS+2)*864e5;});}
+function thrTookNot(s,p,n){p=String(p||'').toLowerCase(); return thrTooks(s,n).filter(function(x){return x.p.toLowerCase()!==p;});}
+function thrTook(pid,it,now,own){
+ var n=thrMs(now), p=thrClean(it&&it.p), d=String(it&&it.d||'');
+ if(!p||!/^\d{4}-\d\d-\d\d$/.test(d)||!isFinite(Date.parse(d)))return {ok:false,err:'Nothing'};
+ return thrTouch(pid,{own:own},function(s){s.took=[{p:p,d:d}].concat(thrTookNot(s,p,n)).slice(0,THR_TOOK_MAX);});}
+/* the one to ask about now, the oldest first, or null. Asking is free, as an offer is */
+function thrDue(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), t=thrDay(n,ctx.off); if(thrSpent(s,n,ctx.off))return null;
+ return thrTooks(s,n).filter(function(x){return x.d<=t&&Date.parse(t)-Date.parse(x.d)<=THR_TOOK_DAYS*864e5;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;})[0]||null;}
+function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n);});}
+function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -56145,7 +56161,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
@@ -56432,6 +56448,9 @@ if(typeof module!=='undefined'&&module.exports){
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -56531,6 +56550,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -56559,6 +56580,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -56600,7 +56623,30 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
@@ -56948,263 +56994,6 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
-/* ============================================================
-   WHAT CQ REMEMBERS BETWEEN TALKS, 25 December. Slices 2 and 3 of the mirror
-   (engine/mirror.js is slice 1). The owner, about a live talk: CQ "as a mirror,
-   it should want to get to know me", and "The AI should know my fucking name".
-
-   Four things and no others: a person they named and who that is to them, a
-   place in their life (where they work, live or come from), something they said
-   they want, and a story thread they want to come back to. The words are theirs.
-   Never a feeling, a body place, a pattern or anything the app worked out.
-
-   NOTHING IS KEPT WITHOUT A YES. memHears finds one thing in one turn, the page
-   asks (memAsk), and memKeep is called only on the yes. A no keeps a mark so it
-   is never asked again (memNo), and the mark is a number made from the words,
-   not the words. Taking one out (memDrop) leaves the same mark, and from then
-   on the words are held back from what the page sends (memHides).
-
-   IT LIVES IN THE RECORD, p.memory, through validateProfile like everything a
-   person can paste. The threads ledger (engine/threads.js) is where a talk was
-   left, in the browser, for thirty days; this is what a person asked to have
-   kept, so it has no end date and goes with the record. A thread here names its
-   ledger row by ref, so a finished release or a "drop it" there is heeded here.
-
-   HOW IT IS USED, lightly:
-     memOffer    the hello of a new day: the last thread, as a question
-     memTouches  today's sentence beside a kept thread, as a question
-     memBrief    what the reply model may be told, and only what today's words
-                 name: never the whole list
-     memReply    holds a reply to it: the right word for who somebody is, a
-                 name not said twice running, and nothing they had taken out
-
-   PRECISION BEFORE RECALL. A wrong name kept is worse than one missed, so a
-   person needs both a name with a capital and a word for who they are. What
-   this cannot see: a name nobody gave a relation, two people with one name, and
-   a name the microphone wrote wrong, which is why the question says it back.
-   Pure. No browser. tests/memory.js holds it.
-   ============================================================ */
-var MEM_KINDS=['person','place','want','thread'], MEM_PLACE=['work','home','from'];
-var MEM_MAX=40, MEM_NO_MAX=200, MEM_P=60, MEM_REST=7*864e5;
-var MEM_ROLE='mum|mom|mother|dad|father|stepmum|stepmom|stepdad|husband|wife|fianc(?:e|\u00e9)e?|partner|boyfriend|girlfriend|ex|son|daughter|baby|brother|sister|grandmother|grandfather|grandma|grandpa|nan|gran|uncle|aunt|auntie|cousin|niece|nephew|best friend|friend|mate|roommate|flatmate|neighbour|neighbor|boss|manager|coworker|colleague|business partner|client|teacher|coach|dog|cat';
-/* capitals that are not somebody's name */
-var MEM_NOTNAME=/^(?:i|im|ive|id|ill|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter|thanksgiving|halloween|god|jesus|mum|mom|dad|he|she|it|we|they|you|this|that|these|those|what|who|here|there|and|but|so|then|because|when|if|yes|yeah|no|ok|okay|well|now|today|work|money|still|always|never|also|just|really|maybe|the|a|an|my|his|her|their|our|is|was|has|had|said|says|told|seaq|cq|atuned|whoever|everyone|nobody|someone|life|love)$/i;
-var MEM_CAP="[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+(?:-[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+)?";
-var MEM_ADJ='(?:(?:older|younger|big|little|elder|eldest|youngest|oldest|twin|new|old|other) )?';
-/* [pattern, name at, role at]. The name keeps its capital, so these are read
-   with no case folding and the role is folded by hand */
-var MEM_WHO=[
- [new RegExp('\\b[Mm]y '+MEM_ADJ+'('+MEM_ROLE+")(?:'s name is| is called| is named| named| called|,)? ("+MEM_CAP+")(?!(?:'s)? ?[A-Za-z]*(?:day|mas)\\b)"),2,1],
- [new RegExp('\\b('+MEM_CAP+")(?: is|'s|,| was) my "+MEM_ADJ+'('+MEM_ROLE+')\\b(?!\'s| [a-z]+\'s)'),1,2]];
-var MEM_WORKS='school|hospital|office|bar|cafe|restaurant|shop|store|warehouse|clinic|library|bank|hotel|factory|garage|university|college|nursery|studio|gym|bakery|farm|kitchen|theatre|theater|museum|call centre|call center|care home|law firm|start ?up';
-var MEM_WHERE=[
- [new RegExp("\\bI(?:'ve)? (?:(?:still|just|also) )?work(?:ed)? (?:at|for) ((?:"+MEM_CAP+')(?: '+MEM_CAP+'){0,2}|(?:a|an|the) (?:[a-z]+ )?(?:'+MEM_WORKS+'))\\b'),'work'],
- [new RegExp('\\bI (?:still )?live in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp("\\bI(?:'ve)? (?:just )?moved (?:back )?to ("+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp('\\bI (?:grew up|was born|was raised) in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'from']];
-/* a want that is about a life and not about lunch: a verb off a short list, and
-   words after it that say what */
-var MEM_WANTS=/\bi(?:(?:'ve)? always wanted|'ve wanted|'d love|would love|'d (?:really )?like| (?:really |just |still )?want) to ((?:be|become|learn|write|quit|start|finish|open|build|have (?:kids|children|a (?:baby|family|child))|find|move|travel|train|study|paint|sing|run (?:a|my) )(?: ?[a-z][a-z']*){0,7}?)\s*(?=$|[.,;!]|\b(?:and|but|because|so|one day|someday|some day)\b)/;
-var MEM_VAGUE=/\b(?:it|that|this|him|her|them|there|now|today|tonight|tomorrow|later|again|home|bed|alone|dead|gone|clear|honest|fair|sure|quiet|quick|there|nothing|away|out|over|done|okay|ok|fine|happy|better|enough|normal|invisible|someone else|somebody else)$|\b(?:conversation|talk|thread|subject|session|story|dinner|lunch|breakfast|coffee|meeting|call|email|tonight|today|tomorrow|this week)\b/;
-
-function memFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
-function memCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
-function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
-/* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
-   capital, so a person called Will is not every "will" in a story. */
-function memMark(k,p){
- var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
- for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
- return h.toString(36);}
-function memBlank(){return {kept:[],no:[]};}
-function memOf(p){return p&&p.memory&&Array.isArray(p.memory.kept)?p.memory:memBlank();}
-function memSaidNo(p,k,q){var no=memOf(p).no; return Array.isArray(no)&&no.indexOf(memMark(k,q))>=0;}
-
-/* THE BOUNDARY. Called by validateProfile with a memory that is there. A field
-   of the wrong type is refused by name and a key this does not name is too. */
-var MEM_KEYS=['id','k','p','r','t','ref','n'];
-function memValidate(errs,m){
- var out=memBlank(), seen={};
- if(!m||typeof m!=='object'||Array.isArray(m)){errs.push('memory is not an object'); return out;}
- Object.keys(m).forEach(function(k){if(k!=='kept'&&k!=='no')errs.push('memory may not carry '+k);});
- if(m.kept!==undefined){
-  if(!Array.isArray(m.kept)||m.kept.length>MEM_MAX)errs.push('memory.kept is not a list of '+MEM_MAX+' or fewer');
-  else m.kept.forEach(function(x,i){
-   var at='memory.kept['+i+']', bad=errs.length;
-   if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
-   Object.keys(x).forEach(function(k){if(MEM_KEYS.indexOf(k)<0)errs.push(at+' may not carry '+k);});
-   if(typeof x.id!=='string'||!/^m[a-z0-9]{1,24}$/.test(x.id)||seen[x.id])errs.push(at+'.id is not an id of its own');
-   if(MEM_KINDS.indexOf(x.k)<0)errs.push(at+'.k is not one of '+MEM_KINDS.join(', '));
-   if(typeof x.p!=='string'||!x.p.trim()||x.p.length>MEM_P||/[\r\n]|\d{3,}|@/.test(x.p))errs.push(at+'.p is not a short plain phrase');
-   if(x.k==='person'?!(typeof x.r==='string'&&new RegExp('^(?:'+MEM_ROLE+')$').test(x.r)):x.k==='place'?MEM_PLACE.indexOf(x.r)<0:x.r!==undefined)errs.push(at+'.r is not who or what it is');
-   if(typeof x.t!=='number'||!isFinite(x.t)||x.t<0)errs.push(at+'.t is not a time');
-   if(x.n!==undefined&&(typeof x.n!=='number'||!isFinite(x.n)||x.n<0))errs.push(at+'.n is not a time');
-   if(x.ref!==undefined&&(typeof x.ref!=='string'||!/^[a-zA-Z0-9]{1,24}$/.test(x.ref)))errs.push(at+'.ref is not a thread');
-   if(errs.length>bad)return;
-   seen[x.id]=1; var q={}; MEM_KEYS.forEach(function(k){if(x[k]!==undefined)q[k]=x[k];}); out.kept.push(q);});}
- if(m.no!==undefined){
-  if(!Array.isArray(m.no)||m.no.length>MEM_NO_MAX||!m.no.every(function(h){return typeof h==='string'&&/^[a-z0-9]{1,8}$/.test(h);}))errs.push('memory.no is not a list of marks');
-  else out.no=m.no.slice();}
- return out;}
-
-/* ---- what one turn offers to be kept ---- {k,p,r} or null, the first found.
-   A turn with a question in it, a safety word or a death in it offers nothing. */
-function memHears(text){
- var raw=memFold(text), i, m, nm;
- if(!raw||/\?/.test(raw)||srcSafe(raw)||PLUCK_HEAVY.test(raw.toLowerCase())||srcAngleLoss(raw,parseStory(raw).hits))return null;
- for(i=0;i<MEM_WHO.length;i++){
-  m=MEM_WHO[i][0].exec(raw); if(!m)continue;
-  nm=m[MEM_WHO[i][1]];
-  if(MEM_NOTNAME.test(nm)||new RegExp('^(?:'+MEM_ROLE+')$','i').test(nm))continue;
-  return {k:'person',p:nm,r:m[MEM_WHO[i][2]]};}
- for(i=0;i<MEM_WHERE.length;i++){
-  m=MEM_WHERE[i][0].exec(raw);
-  if(m&&!MEM_NOTNAME.test(m[1].split(' ')[0].replace(/^(?:a|an|the)$/,'')))return {k:'place',p:m[1],r:MEM_WHERE[i][1]};}
- m=MEM_WANTS.exec(raw.toLowerCase());
- if(m){var w=m[1].replace(/\s+/g,' ').trim();
-  if(!MEM_VAGUE.test(w)&&w.split(' ').length>1&&w.length<=MEM_P)return {k:'want',p:w};}
- return null;}
-/* a turn quiet enough to be asked about keeping something. One that weighs
-   anything is about what weighs, and the question waits. */
-function memCalm(text){
- var t=memFold(text);
- return !!t&&!/\?/.test(t)&&!srcSafe(t)&&!PLUCK_HEAVY.test(t.toLowerCase())&&!parseStory(t).imprints.length&&!lucNamed(t)&&!pluckFind(t,{});}
-
-/* ---- the words ---- always theirs, turned round to them */
-function memTurn(q){return pluckTurned(memFold(q));}
-function memSay(x){
- return x.k==='person'?x.p+' is your '+x.r:
-  x.k==='place'?(x.r==='work'?'You work at ':x.r==='home'?'You live in ':'You grew up in ')+x.p:
-  x.k==='want'?'You want to '+memTurn(x.p):
-  memIsThing(x.p)?'You were on '+x.p:'You said \u201c'+memFold(x.p).replace(/'/g,'\u2019')+'\u201d';}
-/* "the boss thing" is a name for a thread; "nothing I do counts" is a quote */
-function memIsThing(p){return /^the (?:[a-z ]+ thing|part where )/.test(memFold(p).toLowerCase());}
-function memQuote(p){return '\u201c'+memFold(p).replace(/'/g,'\u2019')+'.\u201d';}
-function memAsk(x){
- if(x.k==='thread')return memIsThing(x.p)?'Before you go. Do you want to come back to '+x.p+' next time?'
-  :'Before you go. You said '+memQuote(x.p)+' Do you want to come back to that next time?';
- return memSay(x)+'. Do you want me to remember that?';}
-
-/* ---- the writes ---- on the record in hand; the caller saves and puts back */
-function memKeep(p,x,now){
- if(!p||!x||MEM_KINDS.indexOf(x.k)<0)return {ok:false,err:'Nothing'};
- var m=memOf(p), n=thrMs(now), was=m.kept.filter(function(y){return memSame(y,x);})[0], row, errs=[];
- row={id:was?was.id:'m'+Math.floor(n).toString(36)+m.kept.length.toString(36),k:x.k,p:x.p};
- if(x.r)row.r=x.r; row.t=n; if(x.ref)row.ref=x.ref;
- memValidate(errs,{kept:[row]}); if(errs.length)return {ok:false,err:errs[0]};
- var h=memMark(x.k,x.p); p.memory={kept:[row].concat(m.kept.filter(function(y){return y!==was;})).slice(0,MEM_MAX),no:(m.no||[]).filter(function(z){return z!==h;})};
- return {ok:true,row:row};}
-/* one person is one row, by name; a role is one place of each kind */
-function memSame(a,b){return a.k===b.k&&(a.k==='place'?a.r===b.r:memMark(a.k,a.p)===memMark(b.k,b.p));}
-function memNo(p,x){
- if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
- p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
-function memDrop(p,id){
- var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
- p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
-/* offered or asked and not taken up: that one thing is left alone for a week */
-function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
-/* may this be asked about at all: not kept already, and never after a no */
-function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
-
-/* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
-function memTold(text,p,last){
- var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
- if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
- m=/^remember (?:that )?(.+)$/i.exec(t);
- if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
- m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
- if(!m)return null;
- var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
- if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
- var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
-  return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
- return hit.length===1?{do:'drop',id:hit[0].id}:null;}
-function memList(p){
- var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
- return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
-
-/* ---- slice 3: picking it up ---- */
-/* the ledger row of a thread, when it still has one: dropped, resting or let go
-   there is quiet here too. rows is the ledger's own (thrRows, engine/threads.js) */
-function memShut(x,rows,n){
- if(x.n&&n-x.n<MEM_REST)return true;
- var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
- return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
-/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
-   they said they want where no thread is open. One question with a way out of it
-   in the same breath, because he said "Let's choose a new thread" twice. name is
-   the first name for the greeting. Answers {row,line} or null; writes nothing. */
-function memOffer(p,now,o){
- o=o||{}; if(!p||o.said||o.spent)return null;
- var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
- var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
- if(!x)return null;
- var hi='Hey'+(o.name?', '+o.name:'')+'. ';
- return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
-  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
-/* what a person says to that. yes, no (which is also "something else"), or '' for
-   a turn that is simply the talk */
-function memAnswer(text){
- var a=thrAnswer(text), t=memFold(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- if(a)return a;
- if(/^(?:yes |yeah |sure |ok |okay )?(?:let's |let us )?(?:go back to (?:that|it)|(?:remember|keep) (?:that|it|her|him|them)|back to that|pick (?:that|it) up|same thing|it is|i do|do that|that's fine|please do|of course|definitely|absolutely|yes i do|yes it is|i think so|kind of|probably)(?: please)?$/.test(t)||/^(?:yes|yeah|yep) (?:it is|i do|please|definitely|i think so|remember (?:that|her|him|it))$/.test(t))return 'yes';
- if(/^(?:no |nah |nope )?(?:it's |today is |today's |let's do |let's try |i'd like |something |)(?:something else|a new (?:one|thread|thing)|a different (?:one|thing|thread)|new|different|else|it's not|it isn't|i don't|i'd rather not|please don't|don't|not really|don't remember that)$/.test(t)||/^(?:no|nah|nope) (?:it's not|it isn't|i don't|please don't|don't|i'd rather not|thank you|thanks)$/.test(t))return 'no';
- return '';}
-/* TODAY BESIDE A THREAD THEY KEPT, as a question and never a claim. It takes a
-   word of weight they used both times, or the same person. Not a turn that asks,
-   a loss, or a first telling (o.quiet, the caller's). */
-function memTouches(p,text,now,o){
- o=o||{}; var t=memFold(text); if(!t||o.quiet||/\?/.test(t)||srcSafe(t)||PLUCK_HEAVY.test(t.toLowerCase())||srcAngleLoss(t,parseStory(t).hits))return null;
- var n=thrMs(now), said=srcBriefWords(t).filter(function(w){return w.length>3;}).map(mirrorStem);
- var x=memOf(p).kept.filter(function(y){
-  if((y.k!=='thread'&&y.k!=='want')||(o.not||[]).indexOf(y.id)>=0||memShut(y,o.rows,n)||y.t>n-36e5)return false;
-  return srcBriefWords(y.p).filter(function(w){return w.length>2&&!/^(?:part|where)$/.test(w);}).map(mirrorStem).some(function(w){return said.indexOf(w)>=0||(w.length<4&&memWords(t).indexOf(w)>=0);});})[0];
- if(!x)return null;
- return {row:x,line:x.k==='want'?'You told me you want to '+memTurn(x.p)+'. Is this part of that?':
-  memIsThing(x.p)?'You were on '+x.p+' before. Is this part of that?':'You told me before: '+memQuote(x.p)+' Is this part of that?'};}
-
-/* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
-   who they are, the place or the word for it, the want or thread by a word of
-   it. Answers [{t,w}], three at the most, in plain sentences. */
-function memBrief(p,talk){
- var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
- return memOf(p).kept.filter(function(x){
-  if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
-  if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
-  return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
- }).slice(0,3).map(function(x){
-  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
-   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
-/* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
-   they said in this talk: what they raise themselves is theirs to raise. */
-function memHides(p,text,said){
- var no=memOf(p).no||[]; if(!no.length)return false;
- var hit=function(t){
-  var out={}, f=memFold(t).split(/[^A-Za-z\u00c0-\u024f'-]+/).filter(Boolean).map(function(w){return w.replace(/'s$/,'');}), ws=memWords(t), i, j, h;
-  for(i=0;i<f.length;i++)if(/^[A-Z\u00c0-\u00de]/.test(f[i]))for(j=1;j<=3;j++){h=memMark('person',f.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  for(i=0;i<ws.length;i++)for(j=1;j<=9&&i+j<=ws.length;j++){h=memMark('thread',ws.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  return out;};
- var a=hit(text), k=Object.keys(a); if(!k.length)return false;
- var b=hit(said||''); return k.some(function(h){return !b[h];});}
-/* A WRITTEN REPLY, HELD TO IT. prev is CQ's last line, now their turn, talk all
-   they said in this talk. Answers the reply, or '' when none of it may stand. */
-function memReply(p,line,o){
- o=o||{}; var s=String(line||''), kept=memOf(p).kept.filter(function(x){return x.k==='person';});
- var same=function(a,b){var g=[['mum','mom','mother'],['dad','father'],['neighbour','neighbor'],['coworker','colleague'],['best friend','friend','mate']]; return a===b||g.some(function(x){return x.indexOf(a)>=0&&x.indexOf(b)>=0;});};
- kept.forEach(function(x){
-  var nm=srcModelEsc(x.p), your='your '+x.r;
-  /* the wrong word for who somebody is */
-  s=s.replace(new RegExp('\\b([Yy])our ('+MEM_ROLE+'),? '+nm+'\\b','g'),function(m0,y,r){return same(r,x.r)?m0:y+'our '+x.r+' '+x.p;});
-  s=s.replace(new RegExp('\\b'+nm+'(,| is) your ('+MEM_ROLE+')\\b','g'),function(m0,j,r){return same(r,x.r)?m0:x.p+j+' '+your;});
-  /* the name again, straight after CQ said it, when they did not */
-  var has=new RegExp('\\b'+nm+'\\b');
-  if(has.test(o.prev||'')&&!has.test(memFold(o.now)))s=s.replace(new RegExp('(?:\\b[Yy]our '+srcModelEsc(x.r)+',? )?\\b'+nm+'\\b','g'),function(m0,at,all){return /(?:^|[.!?]\s*)$/.test(all.slice(0,at))?memCap(your):your;});});
- if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
- return s;}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
-  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just
