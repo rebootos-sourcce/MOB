@@ -3181,8 +3181,10 @@ function avqClose(noret){
  var r=AVS.ret; AVS.ret=null;
  if(was&&!noret&&r&&r.focus&&r.isConnected)try{r.focus();}catch(e){}
  else if(was){var b=document.getElementById('sumhello'); if(b)try{b.focus();}catch(e){}}}
+/* the first arrival on the Avatar, kept once on a device (ui/firsttests.js) */
+var AVS_ARRIVED='atuned-avatar-arrived';
 /* IT NEVER OPENS BY ITSELF, 25 December. It used to, once on a device, over the
-   first page a new person saw (AVS_ARRIVED), and the owner had ruled pop-ups
+   first page a new person saw, and the owner had ruled pop-ups
    out twice: "I don't want a pop-up... have a conversation", 21 December, and
    "I don't want any pop ups there", 22 December. The questions are kept and
    opened by a press: Answer SeaQ, in Refine CQ, where the red ring points
