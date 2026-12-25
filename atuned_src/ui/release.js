@@ -5242,12 +5242,14 @@ function relAhsHtml(){
  var a=RUN.ahs0, b=RUN.ahs1; if(!a||!b||typeof ahsMove!=='function')return '';
  var d=ahsMove(a,b), fig=function(term,lbl,v){
   return '<div class="rel-fig"><span class="tipu"'+unpAttr(term,'rel',lbl)+'>'+esc(lbl)+'</span><b>'+v+'</b></div>';};
- /* a move under one hertz is no move, so the before is left off with it:
-    a before and an after a hertz apart over a hidden move would say both */
+ /* a move under one hertz is no move, and the results say what moved, so the
+    section is left out, 25 December: it printed the figure the person came in
+    with, under its own heading, as though the release had made it */
+ if(d===null)return '';
  return relSect('Your signature','<div class="rel-clock" id="relrsahs">'
-  +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
-  +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
-  +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
+  +fig('before','Before',Math.round(a.hz)+' Hz')
+  +fig('after','After',Math.round(b.hz)+' Hz')
+  +fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz')+'</div>');}
 /* WHAT MOVED, FIRST, 25 December. The list under the heading named what was
    said and ticked it, and the one figure the release changed there, the weight
    at that address, sat eight sections down in a table. It stands on the row
@@ -5395,12 +5397,15 @@ function relResults(){
      for this one rode beside it, printed, until 5 December, when it moved
      onto the word itself as its tip: a printed meaning is the caption the
      27 November ruling strikes. The reading about this person stays. */
-  +' '+(_left<1.5
+  /* what is left to give is held down by the laws, 25 December: with none of
+     them answered the headroom reads nought, and a first release ended on
+     "about 0.0 points left to give you", which nobody had measured */
+  +(!_now.answered?'':' '+(_left<1.5
    ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
     +'hold expression down from here, and there are twenty one of them. '
     +'They move when you answer them, and when what you do changes.'
    :'Release has about '+_left.toFixed(1)+' points more in it before the laws '
-    +'are the only thing holding expression down.')
+    +'are the only thing holding expression down.'))
   +'</div></section>';
  return out;}
 /* THE ADDRESS ROW, the approved pop-up's: the seat as a disc in its own

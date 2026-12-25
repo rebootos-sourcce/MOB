@@ -332,7 +332,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   var after=!!(box&&cq&&(cq.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING));
   var txt=box?box.closest('section').innerText:'';
   /* a move under one hertz, set on the finished card's own before and
-     after: the card says the signature now with no before and no move */
+     after: the card leaves the signature out */
   RUN.ahs1={alg:RUN.ahs0.alg, m:RUN.ahs0.m, hz:RUN.ahs0.hz+0.4};
   var flat=ahsMove(RUN.ahs0,RUN.ahs1); relRender(); await wait(60);
   var still=document.getElementById('relrsahs');
@@ -349,7 +349,8 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(a39.rowHz===a39.h1,'After is the signature on the row this release wrote, '+a39.rowHz);
  ok(a39.after,'it sits beside CQ, after it on the card');
  ok(!/because|caused|led to|thanks to|as a result|due to/i.test(a39.txt),'and nothing on it says why');
- ok(a39.figs2.join()==='Signature'&&a39.flat===null,'a move under one hertz shows the signature alone, with no before and no move, '+J(a39.figs2));
+ /* CHANGED 25 December: the results say what moved, so a signature that did not is left out */
+ ok(a39.figs2.length===0&&a39.flat===null,'a move under one hertz prints no signature at all, '+J(a39.figs2));
 
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how
