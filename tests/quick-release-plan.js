@@ -8,6 +8,7 @@ const read=path=>fs.readFileSync(path,'utf8');
 const src=read('atuned_src/ui/release.js');
 const schema=read('atuned_src/engine/schema.js');
 const plan=read('atuned_src/engine/plan.js');
+const morning=read('atuned_src/ui/morning.js');
 const get=(text,name,end)=>{
  const st=text.indexOf('function '+name+'(');
  const en=st<0?-1:text.indexOf(end,st);
@@ -20,7 +21,7 @@ const native=[sizes,schema.match(/const LINES_PER_CH=\d+;/)[0],
  src.match(/var CHAN=\[[^\n]+;/)[0],
  get(schema,'meterKey','));}'),get(schema,'meterNext','return -1;}'),
  get(schema,'meterPlanWhole','return out;}'),get(schema,'meterBudget','allow:a};}'),
- get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
+ get(morning,'mornDrop','RUN.morn=null;}}'),get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
  get(src,'relDoseFor','/k)));}'),get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
  get(src,'relReviewedDispose','\n}'),get(src,'relResting','!RUN.settled;}'),
  get(src,'relJournalOn','!!STORE;}'),get(src,'relJournalClear',"pid,'');}catch(e){}}"),
