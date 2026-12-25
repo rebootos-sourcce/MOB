@@ -1,14 +1,11 @@
 {
   "about": [
-<<<<<<< HEAD
     "Added 25 December: phonepages 183 and rereadpage 20, two new gates. phonepages walks every page at 390 by 844 with a read person and with nothing entered, and red on the build before with the release list at no height, two Compass stations under a circle and rows 28 tall. rereadpage: an old story is read again when the word list moves, once, with nothing said and the first reading kept.",
-=======
     "Raised 25 December: cqexam 139 to 181, CQ as a guide goes with the turn (20 rows that waited, 8 on what the judging fixes took out), 4 on asking before it keeps what he said he would do, and the measured baseline: every plain ask of tests/fixtures/cqasks.json answered by CQ or by the ask the model names, 5 rows for the ones that reached nobody, and no line that asks two questions. Red on 2198ae458.",
     "Raised 25 December: cqguide 147 to 217, asking before keeping and two more holds, a second question and a ritual announced. hubintent 926 to 939, story lines that hold the new asks' words and start nothing. talklog 53 to 55, last word to first sound, each turn and the median, on one line at the top of the export.",
     "Raised 25 December: anatomy 54 to 63 and nervepath 25 to 31, owner ruling that the places and nerve connections be chart grade: 59, 39 and 64 moved off their chart marks to the atlas places, and the phrenic nerve, the renal plexus and the thoracic aortic plexus drawn. Read off green runs; 3 new anatomy and 6 new nervepath checks are red on f647ded6c (the other 3 new anatomy ones are known bad cases).",
     "Added 25 December: nervepath 25 (a floor it did not have; the gate read 17), owner ruling that the nerve connections be chart grade: the vagus, the sympathetic trunk and the pudendal nerve follow their courses off the plates. Read off a green run; the 8 new checks are all red on 0d19de3a9.",
     "Added 25 December: meridians 33, a new gate, tests/meridians.js, owner ruling on the meridians' accuracy (14 channels, 361 points computed from landmarks on the figure). Read off a green run; 32 of its 33 are red on 360952411.",
->>>>>>> origin/trunk
     "Added 25 December: morning 21, a new gate, tests/morning.js, headless for now: a morning is whole places off the person's own record sized to 3, 5, 10 or 20 minutes, new ones rationed and repeats free, and First morning once, dated, no point.",
     "Raised 25 December: achclose 45 to 72, the quiz's two archetypes offered back once for a yes on the Achievements page, at 1600 and 390: kept only after the save, a no names nobody, a tie or a blank asks nothing, no figure moves. Red on bb7d42533.",
     "Raised 25 December: achclose 26 to 45, All seven centres and From the Field: each once, dated the day it happened, never for looking at a page, never a point. Red on bb7d42533.",
