@@ -1601,12 +1601,10 @@ function fmPlace(){
  if(!FM.on||!m)return;
  if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
  var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
- /* IT NEVER SITS ON THE CONTROL IT MARKS, 25 December. Beside the edge of the
-    screen the corner it wants is off the page, so it was pushed back in and lay
-    on the Profile button, and Sign out was behind it. There it goes under. */
- var ox=Math.min(x+44,r.right)-Math.max(x,r.left), oy=Math.min(y+44,r.bottom)-Math.max(y,r.top);
- if(ox>0&&oy>0&&(ox>22||oy>22)&&Math.min(r.width,r.height)<=60){
-  x=Math.max(0,Math.min(innerWidth-44,r.left+r.width/2-22)); y=r.bottom+44<=innerHeight?r.bottom:Math.max(0,r.top-44);}
+ /* held inside a corner of the window it lay over the middle of the control
+    itself, which on a phone is the profile button, so the person who pressed
+    their profile got the mark. It goes to the other corner of the control. */
+ if(x<r.left+r.width/2&&y+44>r.top+r.height/2)x=Math.max(0,Math.min(x,r.left-22));
  m.style.visibility=''; m.style.left=x+'px'; m.style.top=y+'px';
  a.setAttribute('data-failed','1');
  if(c&&!c.hidden){
@@ -2031,8 +2029,11 @@ const STARTD=[
     empty the body of stories, period." */
  ['nine','Read nine sentences',
   'For anyone who cannot think of themselves as the problem.'],
- ['ages','Go year by year',
-  'Three to eighteen. For anyone who cannot think of anything they identify with.'],
+ /* THE QUESTIONS THAT MAKE CQ WERE NOT A DOOR, 25 December: somebody who
+    skipped the quiz met a dash for CQ and nothing that leads to it. They take
+    the place of "Go year by year", which still opens from the drill. */
+ ['questions','Answer the questions',
+  'Your CQ comes from them.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
 /* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
@@ -2060,6 +2061,7 @@ addEventListener('click',function(e){
   var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
+ if(k==='questions'){setTab(TAB.QUESTIONS);render();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar

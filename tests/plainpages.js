@@ -11,7 +11,7 @@ const DIR=path.resolve(process.env.PAGES_DIR||path.join(__dirname,'..','funnel',
 const SH=process.argv.indexOf('--shots')>0?process.argv[process.argv.indexOf('--shots')+1]:null;
 const at=n=>'file://'+path.join(DIR,(n==='terms'?'':'atuned-')+n+'.html');
 let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
-const E=(()=>{const c={console}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.resolve(process.env.ENGINE_JS||path.join(__dirname,'..','engine.js')),'utf8')+';globalThis.__o={rel:W.filter(n=>n.cf).length,per:4*LINES_PER_CH,max:RUN_MAX,gift:PLAN_BY.gift.grant,one:PLAN_BY.one.grant}',c); return c.__o;})();
+const E=(()=>{const c={console}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.resolve(process.env.ENGINE_JS||path.join(__dirname,'..','engine.js')),'utf8')+';globalThis.__o={rel:W.filter(n=>n.cf).length,per:4*LINES_PER_CH,max:RUN_MAX,gift:PLAN_BY.gift.grant,one:PLAN_BY.one.grant,opens:function(t){var v; try{v=JSON.parse(t);}catch(e){return false;} var r=validateProfile(v); return r===true||!!(r&&r.ok);}}',c); return c.__o;})();
 const NOTES=/honest(ly)? gap|gapped|\bSAB_PI\b|atuned_src|\.js\b|standalone draft|not implemented|this prototype|self-inferred|register\b|verbatim|NOT COMPUTED|This product does not|hostile reader|the whole table exists|already say|until that list exists|bottom-up|undefined|\bnull\b|\bNaN\b| -- |—/i;
 const CARE='Atüned is not medical care. It does not diagnose, treat or prevent any disease or condition.';
 (async()=>{
@@ -45,9 +45,9 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  for(const [k,born,ans] of [['everything given',{date:'1988-04-12',time:'09:30',place:'Chicago, IL',first:'Lance',last:'Powers'}],['a date and no time',{date:'1988-04-12'}],['nothing given',{}]]){
   const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
  const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
-  if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});
+  if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text();});
  const nm=await p.evaluate(()=>[quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:'Test Person'}).name,quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:''}).name]); ok(nm.join()==='Test,Web reading','the record the quiz hands over wears the first name typed there: '+nm);
- ok(whole===true,'where the link to the app cannot be made, the file it offers instead is one the app opens');
+ ok(typeof whole==='string'&&E.opens(whole),'where the link to the app cannot be made, the file it offers instead is one the app opens');
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667],[360,740]]){
   await p.setViewportSize({width:w,height:h});

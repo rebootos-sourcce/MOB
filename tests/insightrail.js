@@ -175,7 +175,7 @@ async function gate(browser,file,ok){
   const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins-nm');
   out.body=nb&&nb.textContent; out.bodySel=(insSelNow()||{}).nm;
   return out;});
- ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='What it is'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
+ ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='In your day'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
   'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its registers and the pager, and never says Nothing selected, '+JSON.stringify(lead));
  ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
  ok(lead.parts===0&&lead.chainAddr>=2,'LEAD: the lead reading has no separate Parts list, the address stands in the Chain as the comp draws it, '+JSON.stringify({parts:lead.parts,rows:lead.chainAddr}));
@@ -277,7 +277,9 @@ async function gate(browser,file,ok){
    idH:id?Math.round(id.getBoundingClientRect().height):0,rkW:rk?Math.round(rk.getBoundingClientRect().width):0,
    rdH:rdb?Math.round(rdb.getBoundingClientRect().height):0,
    selHead:(document.getElementById('rdrill')||{}).innerText||''};});
- ok(rd&&rd.paras===1&&rd.pages>=5&&[...new Set(rd.heads)].join('|')==='What it is|How it works|The behaviour|The mechanic|The inversion'&&rd.bold===0,
+ /* CHANGED 25 December, owner ruling ("peeling back the onion layers"): a pattern reads a day, how it works, its name,
+    the other side, then the bigger picture, so the inversion is page 3 below where it was 4. */
+ ok(rd&&rd.paras===1&&rd.pages>=5&&[...new Set(rd.heads)].join('|')==='In your day|How it works in you|Its name|The other side|The bigger picture'&&rd.bold===0,
   'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
  ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
   'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
@@ -339,7 +341,7 @@ async function gate(browser,file,ok){
   return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
    text:ins.querySelector('.ins-pg[data-on]')?ins.querySelector('.ins-pg[data-on]').innerText.replace(/\s+/g,' '):'',
    card:(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ')};});
- ok(fe.name.replace(/\s+/g,' ')==='Joy \u00b7 Apathy'&&fe.kind==='Child emotion'&&/Joy and Apathy are the two ends of one axis/.test(fe.text)&&/The record says: \u201cShoulder girdle/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
+ ok(fe.name.replace(/\s+/g,' ')==='Joy \u00b7 Apathy'&&fe.kind==='Child emotion'&&/Joy and Apathy are two ends of the same feeling/.test(fe.text)&&/The record says: \u201cShoulder girdle/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
   'BORROWED: "child emotion Joy \u00b7 Apathy" (rule 304: positive pole first), its axis and the book\'s line are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
 
  /* EVERY DOOR FILLS INSIGHT, and Insight never says nothing while Selection shows a card */
@@ -488,7 +490,7 @@ async function gate(browser,file,ok){
  ok(lat.n>=5&&lat.on===1&&lat.onIn&&lat.scrOn===1&&lat.lit===1&&lat.seen&&lat.rest&&lat.hidden,'LATERAL: the screens lie on one row, one screen wide each, one on screen with the register being read lit, and the rest off to the side and hidden from the eye and the tab key, '+JSON.stringify(lat));
  ok(lat.first>=2&&lat.scr<lat.n,'CASCADE: the first screen pours on past What it is, registers one under another, so a short register never stands alone over empty glass, '+JSON.stringify({first:lat.first,screens:lat.scr,parts:lat.n}));
  ok(lat.ov==='hidden'&&lat.ovx==='hidden'&&!lat.scrollY&&lat.secOver===0,'LATERAL: nothing in the reading can scroll, vertical or sideways, and no screen holds words past its own edge, '+JSON.stringify({ov:lat.ov,ovx:lat.ovx,scrollY:lat.scrollY,over:lat.secOver}));
- ok(lat.fs>=14&&lat.walk.map(w=>w[2]).join()==='what,how,behaviour,mechanic,inversion'&&lat.walk.every(w=>w[0]===lat.walk.indexOf(w)&&w[1]===1&&w[3]<=14),
+ ok(lat.fs>=14&&lat.walk.map(w=>w[2]).join()==='behaviour,how,what,inversion,mechanic'&&lat.walk.every(w=>w[0]===lat.walk.indexOf(w)&&w[1]===1&&w[3]<=14),
   'LATERAL: the five in his order, each brought to the front in turn, none under the 14 pixel floor, '+JSON.stringify({walk:lat.walk,fs:lat.fs}));
 
  /* NO SCROLL ANYWHERE: every pattern of every example profile, every screen */
@@ -509,8 +511,8 @@ async function gate(browser,file,ok){
  const cont=await pg.evaluate(async()=>{
   const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,200));
   const long=[]; for(let i=0;i<14;i++)long.push({t:'text',text:'Continuation clause number '+i+' keeps going with enough plain words to take a line or three of the screen at this width.',src:['model:test'],kind:'model',speak:true});
-  const before=INS_OUT.pages[4].paras[0].segs.length, want=INS_OUT.pages[4].paras[0].segs.concat(long).map(x=>x.text).join(' ').replace(/\s+/g,' ');
-  INS_OUT.pages[4].paras[0].segs=INS_OUT.pages[4].paras[0].segs.concat(long);
+  const before=INS_OUT.pages[3].paras[0].segs.length, want=INS_OUT.pages[3].paras[0].segs.concat(long).map(x=>x.text).join(' ').replace(/\s+/g,' ');
+  INS_OUT.pages[3].paras[0].segs=INS_OUT.pages[3].paras[0].segs.concat(long);
   insRefit(); await new Promise(z=>setTimeout(z,300));
   const rdb=document.getElementById('insrd'), secs=[...rdb.querySelectorAll('.ins-pg[data-reg="inversion"]')];
   const got=secs.map(x=>x.querySelector('.ins-p').textContent.trim()).join(' ').replace(/\s+/g,' ');
@@ -519,7 +521,7 @@ async function gate(browser,file,ok){
    labels:secs.map(x=>x.getAttribute('aria-label')),fs:Math.min.apply(null,secs.map(x=>parseFloat(getComputedStyle(x.querySelector('.ins-p')).fontSize))),
    scroll:rdb.scrollHeight>rdb.clientHeight+1};
   const dots=[...document.querySelectorAll('#inspgw .ins-dot')];
-  insPage(4); o.dots=dots.length; const k4=insFlatAt(4,1); o.lit=dots.map(d=>d.getAttribute('aria-current')==='true'?1:0).join(''); o.litWant=dots.map((d,i)=>i===insFlatAt(4,0)?1:0).join('');
+  insPage(3); o.dots=dots.length; const k4=insFlatAt(3,1); o.lit=dots.map(d=>d.getAttribute('aria-current')==='true'?1:0).join(''); o.litWant=dots.map((d,i)=>i===insFlatAt(3,0)?1:0).join('');
   o.tip=dots[k4]?dots[k4].getAttribute('data-tip'):''; o.lab=dots[k4]?dots[k4].getAttribute('aria-label'):'';
   /* forward from the first register walks every screen, the continuation included, by the same control */
   insPage(0); const seq=[]; rdb.focus(); const fw=()=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
@@ -528,11 +530,11 @@ async function gate(browser,file,ok){
   /* every part in reading order across the screens: a continuation always after its own register */
   o.order=[].concat(...INS_SCRS).map(x=>x.reg+'.'+x.sub).join(' ');
   const keys=[]; rdb.focus(); const k=key=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
-  insPage(4); const back4=INS_FLAT[insFlatAt(4,0)]; o.keysWant='4.1 '+back4.reg+'.'+back4.sub;
+  insPage(3); const back4=INS_FLAT[insFlatAt(3,0)]; o.keysWant='3.1 '+back4.reg+'.'+back4.sub;
   k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
   o.keys=keys.join(' ');
   insPage(0); return o;});
- ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
+ ok(cont.secs>=2&&cont.subs[3]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
   'CONT: a register whose words run past the screen continues on the next screen of the SAME register, whole, nothing cut, nothing shrunk, nothing scrolling, '+JSON.stringify({subs:cont.subs,secs:cont.secs,fits:cont.fits,whole:cont.whole,fs:cont.fs}));
  ok(new Set(cont.heads.split('|')).size===1&&cont.labels[0]&&/part 1 of \d/.test(cont.labels[0])&&/part \d of \d/.test(cont.labels[cont.labels.length-1]),'CONT: each continuation carries its own register\'s heading and says its part to a screen reader, '+JSON.stringify(cont.labels));
  /* 6 December, R03: the mechanic lists every part and path and its figure
@@ -543,7 +545,7 @@ async function gate(browser,file,ok){
     continues. */
  /* 19 December, R14: a dot a screen, so a continuation has its own dot, which
     says its part on hover and to a screen reader */
- ok(cont.dots===cont.flat&&cont.lit===cont.litWant&&/Part 2 of \d+\./.test(cont.tip)&&/The inversion, part 2 of \d+/.test(cont.lab),
+ ok(cont.dots===cont.flat&&cont.lit===cont.litWant&&/Part 2 of \d+\./.test(cont.tip)&&/The other side, part 2 of \d+/.test(cont.lab),
   'CONT: the pager shows the position honestly, a dot a screen, the one on screen lit, a continuation\'s dot saying its part on hover, '+JSON.stringify({dots:cont.dots,flat:cont.flat,lit:cont.lit,want:cont.litWant,tip:cont.tip.slice(-40),lab:cont.lab}));
  const orderWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).join(' ');
  ok(cont.seq===cont.seqWant&&cont.order===orderWant,'CONT: forward walks every screen in order, by the arrow key, and the parts stand in reading order across them, each continuation after its own register, '+JSON.stringify({seq:cont.seq,want:cont.seqWant,order:cont.order}));
@@ -552,13 +554,13 @@ async function gate(browser,file,ok){
 
  /* THE INVERSION on screen: the opposite named, as potential */
  const invp=await pg.evaluate(async()=>{
-  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(4); await new Promise(z=>setTimeout(z,300));
-  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspgw .ins-dot')[insFlatAt(4,0)];
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(3); await new Promise(z=>setTimeout(z,300));
+  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspgw .ins-dot')[insFlatAt(3,0)];
   return {reg:on&&on.dataset.reg,name:on&&on.querySelector('.ins-rn').textContent,text:on?on.querySelector('.ins-p').textContent:'',
    dotLabel:dot&&dot.getAttribute('aria-label'),dotTip:dot&&dot.getAttribute('data-tip'),gloss:unpackOf('the inversion'),
    ban:INS_INV_BAN.test(on?on.textContent:'')};});
- ok(invp.reg==='inversion'&&invp.name==='The inversion'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page \d+ of \d+, (.+, )?The inversion/.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
-  'INVERSION: the inversion\'s dot names The inversion and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
+ ok(invp.reg==='inversion'&&invp.name==='The other side'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page \d+ of \d+, (.+, )?The other side/.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
+  'INVERSION: the inversion\'s dot names The other side and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();insPage(0);});
 
  /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
@@ -1014,7 +1016,7 @@ async function gate(browser,file,ok){
   /* the behaviour register is the third page, by its key and not by where it sits */
   const p3=document.querySelector('#insight .ins-pg[data-reg="behaviour"] .ins-p');
   return {nm:o.nm,bRel:!!document.getElementById('bRel'),p3:p3?p3.textContent.replace(/\s+/g,' '):''};});
- ok(!ov.none&&!ov.bRel&&/opposite pushed past where it helps/.test(ov.p3),
+ ok(!ov.none&&!ov.bRel&&/a good thing with too much of it/.test(ov.p3),
   'OVERSHOT: no Release on an overshot pattern, and the reading says why, '+JSON.stringify(ov));
 
  /* NO RED THAT NOTHING HOLDS, 27 November. His words on the live rail: "the

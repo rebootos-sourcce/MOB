@@ -3561,7 +3561,7 @@ function relPopCss(){return [
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
  /* no rule across the rest: it ran through its own sentence */
- '.rel-card.rel-resting #relft::before{display:none}',
+ '.rel-card.rel-resting #relft::before,.rel-card #relft:empty::before{display:none}',
  /* THE REST BREATHES, 25 December: five seconds out and five back. The light
     written for it (.rel-far) was hidden with the old card's ground, and what
     was left was a clock to watch. One ring over the dial, moved and never
