@@ -166,12 +166,16 @@ function pracCss(){
      paragraph under it and the tab switcher between Summary, Body and Field
      all moved or were cut; what is running moved to the rail (pracRunPaint)
      and the figure is the one reading left here. */
-  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:10px 2px 30px}',
+  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto;padding:4px 2px 8px}',
   '.pr-centre h2{margin:0;text-align:center}',
   '.pr-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}',
   '.pr-conn{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0;border:0;'
    +'background:transparent;cursor:pointer;border-radius:999px}',
-  '.pr-fig-wrap{position:relative;width:100%;max-width:560px}',
+  /* THE BODY IS THE CENTRE, owner ruling 25 December: "that hero element should
+     take up the entire center column." As wide as the column, or as tall as
+     the window leaves under the bar and the name, whichever comes first. */
+  '.pr-fig-wrap{position:relative;width:min(100%,calc((100dvh - 210px)*var(--ar,1.2)))}',
+  '.pr-conn-r{margin:0 0 10px}',
   '.pr-fig-wrap svg.pr-outline{display:block;width:100%;height:auto}',
   '.pr-fig-wrap svg.pr-outline path{fill:none;stroke:var(--edge-2);stroke-width:.5;stroke-opacity:.6}',
   '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
@@ -507,7 +511,7 @@ function pracListHtml(){
   +offLine
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
-    :'<div class="pr-empty">Nobody yet. Press Invite to send a link.</div>')+'</div>'
+    :'<div class="pr-empty">Nobody yet.</div>')+'</div>'
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
@@ -623,6 +627,19 @@ function pracFigCells(pts,R){
     if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
    poly=nx;});
   return poly;});}
+/* THE PERSON WITH ONLY THE SEVEN POINTS, for a client whose Body is off: the
+   same figure, front, and one light per point sized and lit by its share of
+   the weight, off the same totals the list's ring reads. No place named. */
+function pracSevenFig(snap){
+ if(!BMG)bmInit();
+ var tot=pracSeatTotals(snap.loaded||[]), max=0, W0=BMCOLS*BMU, H0=BMROWS*BMU;
+ BANDS.forEach(function(b){if(tot[b]>max)max=tot[b];});
+ return '<div class="pr-fig-wrap pr-seven" style="--ar:'+(W0/H0).toFixed(4)+'"><svg class="pr-outline" viewBox="'+BMXA+' '+BMYA+' '+W0+' '+H0
+  +'" role="img" aria-label="The seven assemblage points, by weight"><path d="'+bmOutline1()+'"/>'
+  +BANDS.map(function(b){var y=PMYP[B2K[b]]; if(y==null)return '';
+   var f=max?tot[b]/max:0, c=seatCol(b);
+   return '<g><title>'+esc(b)+'</title><circle cx="50" cy="'+y+'" r="'+(1.5+2*f).toFixed(2)+'" fill="'+c+'" fill-opacity="'+(0.10+0.6*f).toFixed(2)
+    +'" stroke="'+c+'" stroke-width=".4"/></g>';}).join('')+'</svg></div>';}
 function pracFigOverlay(places,reduced){
  var marks=[];
  places.forEach(function(x){
@@ -640,8 +657,8 @@ function pracFigOverlay(places,reduced){
  var rings=[], hits=[];
  marks.forEach(function(m,j){
   var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
-  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.8" fill="none" '
-   +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>');
+  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.1" fill="none" '
+   +'stroke="'+seatCol(x.b)+'" stroke-width=".55"/>');
   /* three places, not one: two carried places 0.15 apart get cells a
      fraction of a unit wide, and rounding to tenths moved the edge between
      them past one of the places it was dividing */
@@ -663,7 +680,7 @@ function pracFig(carry,reduced){
  if(reduced&&PRAC_FACE==='back')vbX=BMXA+BMOX;
  var outline=reduced?bmOutline1():bmOutline();
  var views=reduced?[PRAC_FACE==='back'?1:0]:[0,1];
- return '<div class="pr-fig-wrap" data-prfig="1">'
+ return '<div class="pr-fig-wrap" data-prfig="1" style="--ar:'+(vbW/vbH).toFixed(4)+'">'
   +'<svg class="pr-outline" viewBox="'+vbX+' '+vbY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet">'
   +'<path d="'+outline+'"/></svg>'
   +'<canvas class="pr-fig-cv" data-prcv="1" aria-hidden="true"></canvas>'
@@ -698,11 +715,15 @@ function pracCentreHtml(d,reduced){
   +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
- if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
+ /* THE CENTRE IS THE PICTURE AND NOTHING ELSE, owner ruling 25 December: "that
+    center column is for visuals. It's the hero element. So those icons should
+    never go in the center column." What a client shares is on their row on the
+    left and at the head of the right rail. */
  /* Phase 2: proposal buttons (Add a ritual, Set a release) go here. Not
     built in this pass: CLAUDE.md names ritual and release proposals as a
     separate, later build and this file does not reach for them. */
- if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
+ if(d.seven)h+=pracSevenFig(d.seven);
+ else if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
  else h+=pracFig(d.carry,reduced);
  return h+'</div>';}
 
@@ -1122,6 +1143,10 @@ function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
  pracCss();
+ /* the live rows' own rules too: before 25 December they came in only with the
+    Invite sheet, so a practitioner coming back to a real client met the
+    share marks at full size, hundreds of pixels each, in the rail */
+ if(typeof plCss==='function')plCss();
  pracAutoOpen();
  var exOpen=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  var liveOpen=(!exOpen&&typeof pracLiveOpenGrant==='function')?pracLiveOpenGrant():null;
@@ -1137,10 +1162,11 @@ function renderPrac(){
    :(liveOpen&&typeof plRunHtml==='function'?plRunHtml(liveOpen):'<p class="pr-empty">Open a client to see what is running.</p>');
   pracRunPaint(rhost,runHtml);}
  if(nhost)nhost.innerHTML=pracNotesHtml(pracNoteKey(),exOpen?exOpen.nm:(liveOpen?plNameOf(liveOpen):''));
+ /* the information rail's Client section, 29 November (pracRail below), before
+    the wiring, because a live client's own button sits in it */
+ pracRail();
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
- /* the information rail's Client section, 29 November (pracRail below) */
- pracRail();
  pracMark();}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
    crosses the line. renderPrac reads (max-width:900px) once and draws two
@@ -1229,7 +1255,8 @@ function pracRailHtml(nm,s,L,press){
   +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
   +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
  var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
- if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(heavy&&heavy.k===heavy.b)rows+=pracRailRow(INS_PLAINGLYPH,seatCol(heavy.b),heavy.b,'heaviest',null,'');
+ else if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
  if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
   var seat=pracPatSeat(x);
   rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
@@ -1237,7 +1264,7 @@ function pracRailHtml(nm,s,L,press){
 function pracRail(){
  var host=$('prrail'); if(!host)return;
  var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
- if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ if(live){host.innerHTML=(live.conn?'<div class="pr-conn-r">'+live.conn+'</div>':'')+pracRailHtml(live.nm,live.s,live.L,false); return;}
  var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
  var snap=pracRead(p), R=snap.unread?null:pracEx(p);

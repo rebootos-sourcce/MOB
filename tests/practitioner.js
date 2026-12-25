@@ -285,6 +285,42 @@ const youAfter=await p.evaluate(()=>({who:S.who,rec:S.rec,psel:document.getEleme
 ok(youAfter.who===0,'S.who is still 0, the practitioner\'s own field, got '+youAfter.who);
 ok(youAfter.psel==='0','the header\'s own profile picker still reads the practitioner\'s own entry');
 
+console.log('\n=== a real client: the picture fills the centre, and nothing but the picture sits in it (owner, 25 December) ===');
+/* a signed in practitioner coming back, the Invite sheet never opened. The
+   server is stood in for here; tests/praclive.js walks the real one. */
+const back=await p.evaluate(async()=>{
+ var keepSel=PRAC_SEL, keepS=window.authSession, keepC=window.authCall, now=Date.now(), css=document.getElementById('pl-css'); if(css)css.remove();
+ var r=compute(), full=pracShareBuild(r,{body:true},null,[],[]), bare={sum:full.sum};
+ var a={v:PRACSHARE_V,addrs:W.slice(0,8).map(function(n){return {k:n.k,b:n.b,sq:9};})};
+ var s1={sum:JSON.parse(JSON.stringify(full.sum)),body:a}; s1.sum.unread=false; s1.sum.loaded=a.addrs;
+ var s2={sum:JSON.parse(JSON.stringify(s1.sum))};
+ var g=function(id,body){return {id:id,key:id.toUpperCase(),side:'prac',status:'active',sight:{summary:true,body:body,field:false},scope_v:1,created_at:now,accepted_at:now};};
+ window.authSession=function(){return {token:'x'};};
+ window.authCall=function(m,u){var b={}; if(/roster/.test(u))b={grants:[g('g1',true),g('g2',false)],invites:[]};
+  else if(/g1.snapshot/.test(u))b={snapshot:s1,grant:g('g1',true)}; else if(/g2.snapshot/.test(u))b={snapshot:s2,grant:g('g2',false)};
+  else if(/proposals/.test(u))b={proposals:[]}; return Promise.resolve({ok:true,status:200,body:b});};
+ var w=function(ms){return new Promise(function(f){setTimeout(f,ms);});};
+ await pracLiveRead(); renderPrac(); await w(200);
+ var svg=document.querySelector('#prlist .pl-tg svg'), out={mark:svg?svg.getBoundingClientRect().width:-1};
+ document.querySelector('[data-plo="g1"]').click(); await w(300);
+ var c=document.getElementById('prac'), f=c.querySelector('.pr-fig-wrap').getBoundingClientRect(), cr=c.getBoundingClientRect();
+ out.tags=c.querySelectorAll('.pl-tg,.pr-conn').length; out.w=f.width; out.h=f.height; out.cw=cr.width; out.vh=innerHeight;
+ out.rail=!!document.querySelector('#prrail [data-plconn]');
+ document.querySelector('#prrail [data-plconn]').click(); await w(100);
+ out.sheet=/What they share/.test(document.getElementById('sheet-card').innerText); sheetShut();
+ document.querySelector('[data-plo="g2"]').click(); await w(300);
+ out.seven=c.querySelectorAll('.pr-seven circle').length;
+ out.named=a.addrs.filter(function(x){return document.querySelector('#right,#prrun')&&(document.getElementById('prrun').innerText+document.getElementById('prrail').innerText).indexOf(x.k)>=0;}).length;
+ authForget(); out.left=document.querySelectorAll('[data-plo]').length; out.mem=PL.roster===null&&!Object.keys(PL.snap).length;
+ window.authSession=keepS; window.authCall=keepC; PRAC_SEL=keepSel; PL.sel=null; renderPrac(); return out;});
+ok(back.mark>0&&back.mark<=24,'the share marks on a client\'s row are small with Invite never opened, got '+back.mark);
+ok(back.tags===0,'no share mark and no button in the centre, got '+back.tags);
+ok(back.rail&&back.sheet,'the connection opens from the head of the right rail');
+ok(back.w>=back.cw*.9||back.h>=(back.vh-210)*.97,'the body fills the centre, by width or by height: '+JSON.stringify([back.w,back.h,back.cw,back.vh]));
+ok(back.seven===7,'Body off: the figure carries the seven points, got '+back.seven);
+ok(back.named===0,'Body off: no place on the body is named, got '+back.named);
+ok(back.left===0&&back.mem,'signing out takes the client list with it, got '+JSON.stringify([back.left,back.mem]));
+
 console.log('\n=== a private note saves to this device and survives a reload ===');
 /* Notes is a folded section by default, the right rail's last (shell/body.
    html), so its own header opens it before the form inside is reachable */
