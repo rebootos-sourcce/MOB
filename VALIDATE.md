@@ -18,7 +18,7 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 6. As a new person the first screen says "Tell your first story", and a three step welcome card shows.
 7. Type or say a short story. Say "save this story", then yes. It appears on the Journal page.
 8. CQ offers a quick release. Say yes. If it does not offer, press Release. The release starts.
-9. Let the release run to its end. It asks how it is now, and the lines are written from your own story.
+9. In the release press Escape. It asks before it ends anything. Press Keep going, and let it run to its end. It asks how it is now, and the lines are written from your own story.
 10. Go back to the Journal page. What you released has left it.
 11. Delete a saved story. It is gone, and stays gone after a reload.
 
@@ -29,14 +29,14 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 14. Say "shut up". It stops.
 15. Talk over it while it speaks. It stops and listens.
 16. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
-17. Say "open the Body page". It opens.
+17. Ask "what is my score", then say "open the Body page". It says the score and opens the page.
 18. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
 19. Say "I miss him", or another short hard thing. It says your words back and stays with it.
 
 ## 4. The pages (12 minutes)
 
-20. Avatar page: your two main archetypes show, and one main quest and one side quest. (The quests are samples until the real ones land.)
-21. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
+20. Avatar page: your two main archetypes show, and one main quest and one side quest.
+21. Insight panel, right side: read the first two sentences. They are about you, in plain words, with no star sign first.
 22. Achievements: finish a release and an award shows once, with its sound.
 23. Field and Body pages: every reading shows, and nothing overlaps.
 24. Finish your first story or release. A card draws itself in on the right, from nothing.
@@ -64,8 +64,8 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 
 ## Not ready to validate yet
 
-- "What is my score": being fixed. Typed, it is kept as part of the story.
 - Let CQ guide you: say you do not know where to start. It needs the server half, step 1 on your own list.
+- Words typed to CQ, such as "what is my score", are still kept with the story: being fixed.
 - "New thread": being fixed. A new one starts, and the old words stay with it.
 - The words of the Avatar reading: being fixed. Some are blank.
 - Plan buttons on the prices page: being built. Use Billing until then.
