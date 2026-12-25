@@ -2658,12 +2658,10 @@ stays: ['As a kid, it\'s the night before your birthday. Picturing it now, how l
 } }
 ];
 const QZ_FIXED = {
-OPEN: 'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
-OPEN_WHY: 'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
-MIC: 'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
-MIC_NO: 'Type the number instead. It works the same.',
-ASK_TWO: 'I heard two numbers. Which one?',
-ASK_RANGE: 'Zero to ten.',
+OPEN: 'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
+OPEN_TAP: 'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
+MIC: 'Your browser will ask for the mic. Only the number is kept.',
+MIC_NO: 'Tap works the same.',
 OPEN_BACK: 'Picking up where you left off.',
 PAUSE: 'Paused. Pick up when you like.',
 B_LAWS: 'First, what you do when it counts. Zero means never. Ten means always.',
@@ -2728,28 +2726,6 @@ if (QZ_ITEMS[i].id === id)
 return QZ_ITEMS[i];
 return null;
 }
-const CRISIS_LINES = [
-{ k: '988', nm: 'Suicide and Crisis Lifeline', go: [['Call 988', 'tel:988', true], ['Text 988', 'sms:988']],
-say: '988, Suicide and Crisis Lifeline. Call or text, any hour. A trained person answers.' },
-{ k: '741741', nm: 'Crisis Text Line', go: [['Text 741741', 'sms:741741?&body=HOME']],
-say: '741741, Crisis Text Line. Text the word home. A trained person writes back.' },
-{ k: '911', nm: 'police, fire or an ambulance', go: [['Call 911', 'tel:911']],
-say: '911, police, fire or an ambulance. If you are in danger now.' }
-];
-const CRISIS_SAY = {
-open: 'Is this a crisis?',
-h: 'Tell me about it.',
-q: 'Do you need to reach someone right now, or would you like to talk it through?',
-reach: 'Reach someone now',
-talk: 'Talk it through',
-close: 'Close',
-journal: 'Talk it through opens your journal. No person reads it.',
-quiz: 'Talk it through opens the story box on this page. This page sends nothing anywhere.',
-where: '988 also works in Canada. Elsewhere, call your local emergency number.',
-story: 'It is always a story. Write what is happening, or what happened.',
-entry: 'It is saved. If you want a person now, 988 answers by call or text, any hour.',
-entryNow: 'If you want a person now, 988 answers by call or text, any hour.'
-};
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -5117,64 +5093,6 @@ Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
 if (n < 21)
 return null;
 return Math.round(sum / 210 * 100);
-}
-var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
-function qzHeardNum(t) {
-var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
-.replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
-var words = s.split(/\s+/).filter(Boolean), got = [], over = false;
-for (var i = 0; i < words.length; i++) {
-var w = words[i], n = QZ_NUMW.indexOf(w);
-if (n < 0 && /^\d{1,3}$/.test(w))
-n = +w;
-if (n > 10 || /^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)) {
-over = true;
-continue;
-}
-if (n >= 0) {
-if (got.indexOf(n) < 0)
-got.push(n);
-continue;
-}
-if (w === 'or' || w === 'and' || w === 'to') {
-if (got.length && i < words.length - 1) {
-got.push(-1);
-continue;
-}
-return null;
-}
-if (QZ_FILL.indexOf(w) < 0)
-return null;
-}
-if (over)
-return { k: 'range' };
-var nums = got.filter(function (x) { return x >= 0; });
-if (got.length !== nums.length)
-return nums.length > 1 ? { k: 'two' } : null;
-if (nums.length > 1)
-return { k: 'two' };
-return nums.length ? { k: 'num', v: nums[0] } : null;
-}
-function qzHeard(text) {
-var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
-.replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
-if (!t || t === 'no one')
-return null;
-if (/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))
-return { k: 'back' };
-if (/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))
-return { k: 'again' };
-if (/^(pause|stop|hold on|wait)$/.test(t))
-return { k: 'pause' };
-if (/^(resume|continue|carry on|go on)$/.test(t))
-return { k: 'go' };
-var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
-if (fix) {
-var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
-return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
-}
-return qzHeardNum(t);
 }
 function qzSlots(reads) {
 var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
@@ -9492,5 +9410,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }

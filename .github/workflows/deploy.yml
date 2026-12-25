@@ -597,6 +597,8 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
+          - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
           - { gate: cqnotext, timeout: 25, command: node tests/cqnotext.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).

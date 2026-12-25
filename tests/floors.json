@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: cqring 25, a new gate, tests/cqring.js, owner approval of the ring animation: a law answered lights its own rim mark, nothing is drawn until asked. Read off a green run.",
     "Raised 25 December: quickf 52 to 56 and pagepop 384 to 390, bank said or tapped in a Quick run. Read off green local runs; the three new quickf checks were red on the build before.",
     "Raised 25 December: pagepop 366 to 384 and engine 9648 to 9762, for saying bank during a release (tests/relhit.js, tests/pagepop.js). Read off green local runs. Red on the build before: no card carried the line and the word marked nothing.",
     "Raised 25 December: compassboard 69 to 87 (B12, each person opens on the station where they stand) and bodyglow 102 to 110 (BL, the limb points fill with the load of the nerve that feeds them), owner rulings. Read off green local runs.",
@@ -533,6 +534,7 @@
     "cqatmosphere": 210,
     "cqnotext": 200,
     "cqpress": 294,
+    "cqring": 25,
     "compassboard": 91,
     "ringspeed": 40,
     "journal3": 84,
