@@ -308,6 +308,8 @@ var UNPACK_BASE={
  'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
  'rel:vault':'Your vault is every address you have ever released, kept on your record.',
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:quiet':'The colour behind a word is the weight it carried, and it fades by as much as this release took off.',
+ 'rel:lighter':'A line you marked heavy before, said again to the end this time and left unmarked.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
  /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
