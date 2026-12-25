@@ -185,7 +185,7 @@
     {"name": "Promised before 4 January", "status": "building", "alpha": true, "since": "2026-12-20", "next": "Try the Story page setup, then the team switches on the story re-read", "who": "team", "items": [
       {"n": "Insight order worked out, parent to child", "s": "done", "p": "683a8c584, held by the cascade test"},
       {"n": "Insight drawn parent to child", "s": "open", "p": "Built in the engine, no page uses it"},
-      {"n": "CQ asks who you are becoming and releasing", "s": "doing", "p": "Built on a side copy e2b671380, in the queue behind the talk fixes"},
+      {"n": "CQ asks who you are becoming and releasing", "s": "try", "p": "4d3af510d, live 25 December. It asks both when you press or say Avatar"},
       {"n": "Avatar and Ritual buttons walk you through setup", "s": "try", "p": "4d3af510d, live 25 December, by a green publish. Only a real talk can prove the spoken half"},
       {"n": "Five step setup for a new person", "s": "open", "p": "Only the three step welcome card is live"},
       {"n": "Old stories get read again", "s": "open", "p": "Built and tested, nothing switches it on"},

@@ -2,7 +2,7 @@
 
 ## 25 December, 01:10 UTC. The newest note, and it wins over every one below
 
-**Where the alpha stands: 51 of 192 done, 26 percent. Counting what is live and still to try, 103 of 192, 53 percent.** It was 44 of 155, 28 percent, and 55 percent. Seven more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
+**Where the alpha stands: 51 of 192 done, 26 percent. Counting what is live and still to try, 104 of 192, 54 percent.** It was 44 of 155, 28 percent, and 55 percent. Seven more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
 
 **His verdict on his talk with CQ, 24 December, in his words**
 
