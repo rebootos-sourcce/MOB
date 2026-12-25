@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6540 9caa8a70 2026-12-25 15:21"><head><meta charset="utf-8">
+<html lang="en" data-build="v6545 96b094be 2026-12-25 15:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -157345,7 +157345,16 @@ function loadP(i){
     way, not a second cause the way Ritual had one. */
  if(S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
  else if(S.tab===TAB.KNOW&&typeof kbRender==='function')kbRender();
- else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();}
+ else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();
+ /* AND THE COMPASS AND THE PROFILE PAGE, 25 December, his words: "When I
+    switch between profiles, my compass doesn't update." render() repaints the
+    station's plate (csPaint), but the board and the station list are painted
+    only by clRender, which ran on arriving, on a resize and on a press. So
+    the header picker changed the person and left the last one's road, gates,
+    figure and locks on screen, beside the new one's reading. The Profile page
+    had the same gap: the picker left the last person's name on it. */
+ else if(S.tab===TAB.COMPASS&&CONE.open&&CONE.climb)clRender();
+ else if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();}
 
 /* ---- release button ---- */
 /* THE RELEASE BUTTON MOVED INTO THE INSIGHT READING, 18 November, and it acts
@@ -167209,5 +167218,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013471194"></div>
+<div id="eof" hidden data-len="013471875"></div>
 </body></html>

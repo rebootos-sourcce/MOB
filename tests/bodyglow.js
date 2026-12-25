@@ -116,8 +116,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
       const hit=bmPick(s[0],s[1]).place;if(hit&&!bmSolidOn(hit,v))picked++;
       out.push(Array.from(BM.ctx.getImageData(Math.round((s[0]-5)*S),Math.round((s[1]-5)*S),Math.round(10*S),Math.round(10*S)).data));});});
     return {figs:V.length,out,picked};});
+   /* CHANGED 25 December, owner ruling: "The location nodes aren't connected by their wires". The faint wires draw at
+      rest again and cross these spots; they are not nodes, so they are held off while the two pictures are read */
+   await pg.evaluate(()=>{window.__np=window.bmDrawNervePaths;window.bmDrawNervePaths=function(){};BM.dirty=true;bmDraw(.016);}); await pg.waitForTimeout(300);
    const a=await grab(); await pg.evaluate(()=>bmOvToggle('addr')); await pg.waitForTimeout(700);
    const b=await grab(); await pg.evaluate(()=>bmOvToggle('addr')); await pg.waitForTimeout(700);
+   await pg.evaluate(()=>{window.bmDrawNervePaths=window.__np;BM.dirty=true;});
    const moved=a.out.filter((d,i)=>{let n=0;for(let k=0;k<d.length;k+=4){const e=b.out[i];if(Math.abs(d[k+3]-e[k+3])>25)n++;}return n>4;}).length;
    const q={figs:a.figs,ghostSpots:a.out.length,drawn:moved,picked:a.picked};
    return {ok:q.figs===2&&q.ghostSpots>10&&q.drawn===0&&q.picked===0,got:q};});
