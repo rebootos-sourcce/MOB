@@ -78,6 +78,11 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
   ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
+  /* SUMMARY opens on the person: their words first, no root, archetype or sign before the body, the blueprint last */
+  await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(900);
+  const ps = await p.evaluate(() => [...document.querySelectorAll('#sumbody .s-story .s-p')].map(e => e.innerText.replace(/\s+/g, ' ')));
+  ok(ps.length >= 5 && /My boss shouted at me/.test(ps[0]) && !/Architect|Warrior|birth data|blueprint/.test(ps.slice(0, 3).join(' ')) && /birth data/.test(ps[ps.length - 1]), 'Summary opens on the person and the birth sky closes it: ' + JSON.stringify(ps.map(x => x.slice(0, 160))));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sum.png', fullPage: true });
   await p.context().close();
 
   /* THE RELOAD */
