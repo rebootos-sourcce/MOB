@@ -16,6 +16,12 @@
      busy        while a reply is pending or playing the cloud draws at about
                  half the rate, and goes back to full when it is not
 
+   CHANGED 24 December, owner ruling: no cloud on the Journal. The first section below holds the ruled state: the
+   cloud is off, so on a real GPU string it mounts no canvas, draws no frame and reads no rect, at rest and after a
+   line lands. Every check after it is the one that was here, run with the cloud forced on through
+   window.UNICLOUD_TEST_ON (nothing in the product sets it), so the cost of the code stays held for the day the
+   switch in ui/unicloud.js is turned back.
+
    The real browser here is on SwiftShader, so the "real GPU" cases set the
    debug renderer string with an init script and keep the actual (software)
    context underneath. That is a test of the cloud's decisions, not of GPU
@@ -43,9 +49,12 @@ const COUNT_RECTS=()=>{
   if(this.id==='unicloud'||this.id==='srcface'||(this.firstChild&&this.firstChild.id==='unicloud'))window.__rects++;
   return g.call(this);};
 };
-async function open(browser,fake,w,h){
+/* CHANGED 24 December, owner ruling: no cloud on the Journal */
+const FORCE_ON=()=>{window.UNICLOUD_TEST_ON=true;};
+async function open(browser,fake,w,h,ruled){
  const cx=await browser.newContext({viewport:{width:w,height:h}});
  if(fake)await cx.addInitScript(FAKE_GPU);
+ if(!ruled)await cx.addInitScript(FORCE_ON);   /* CHANGED 24 December, owner ruling: no cloud on the Journal */
  await cx.addInitScript(COUNT_RECTS);
  await cx.addInitScript(FULL_SIGHT); await cx.addInitScript(LCOL_SEED);
  const p=await cx.newPage();
@@ -62,6 +71,25 @@ const frames=p=>p.evaluate(()=>window.UniCloud.debug().frames);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 
+ /* the ruled state, 24 December: off, so it costs nothing */
+ for(const [W,H] of [[390,844],[1920,1080]]){
+  const {cx,p}=await open(browser,true,W,H,true);
+  await p.evaluate(()=>{window.__rects=0;});
+  await p.evaluate(()=>{ j3AddLine('I am afraid and angry and I could not sleep.'); });
+  await p.waitForTimeout(2000);
+  const d=await p.evaluate(()=>window.UniCloud.debug());
+  const has=await p.evaluate(()=>!!document.getElementById('unicloud'));
+  const full=await p.evaluate(()=>document.body.classList.contains('st-full'));
+  ok(full&&!has&&d.mounted===false,W+': the Journal mounts no cloud canvas');
+  ok(d.frames===0&&d.canvasSize===null,W+': and draws no frame ('+d.frames+')');
+  const reads=await p.evaluate(()=>window.__rects);
+  const own=await p.evaluate(()=>new Promise(done=>{let n=0;const g=Element.prototype.getBoundingClientRect;
+   Element.prototype.getBoundingClientRect=function(){if(/unicloud|coreFromSrcFace|readRects/.test(new Error().stack||''))n++;return g.apply(this,arguments);};
+   setTimeout(()=>{Element.prototype.getBoundingClientRect=g;done(n);},1500);}));
+  ok(own===0,W+': and makes no layout read of its own ('+own+' from its code; the face\'s own reads over the run were '+reads+')');
+  ok(p.errs.length===0,W+': no page error: '+p.errs.join(' | '));
+  await cx.close();
+ }
  /* software: the real context here IS SwiftShader */
  {
   const {cx,p}=await open(browser,false,390,844);

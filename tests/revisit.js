@@ -54,6 +54,14 @@ async function live(base) {
     }
     got.forEach(x => ok(x[0], x[1]));
   }
+  /* the four safety headers functions/_middleware.js sets, read off the published page */
+  let h, held = false;
+  for (let i = 0; i < 6 && !held; i++) {
+    if (i) await new Promise(r => setTimeout(r, 10000));
+    h = (await get('/atuned')).headers;
+    held = /max-age=[1-9]/.test(h.get('strict-transport-security') || '') && /frame-ancestors 'self'/.test(h.get('content-security-policy') || '') && h.get('x-frame-options') === 'SAMEORIGIN' && !h.get('access-control-allow-origin');
+  }
+  ok(held, '/atuned is reached encrypted only, framed by nobody else and read by no other site, ' + JSON.stringify(['strict-transport-security', 'content-security-policy', 'x-frame-options', 'access-control-allow-origin'].map(k => h.get(k))));
   const s = await get('/status'); await s.arrayBuffer();
   ok(/no-store/.test(s.headers.get('cache-control') || '') && !s.headers.get('last-modified'), '/status is still never stored, ' + s.headers.get('cache-control'));
 }
@@ -99,6 +107,11 @@ async function local() {
   const bare = await hit({ res: { etag: null }, req: { 'if-modified-since': lm } });
   ok(bare.status === 200 && !bare.h.get('last-modified'), 'a page with no ETag passes untouched and never claims a 304');
   ok((await hit({ status: 404 })).status === 404, 'a missing page stays missing');
+  /* what every answer says about safety, 25 December: a page, its 304, the board, a refusal and the feedback route alike */
+  const safe = h => { const bad = Object.keys(F.SAFE || {}).filter(k => h.get(k) !== F.SAFE[k]); return !!F.SAFE && !bad.length && !h.get('access-control-allow-origin'); };
+  const star = { 'access-control-allow-origin': '*' };
+  for (const [what, o] of [['a page', { res: star }], ['a 304', { res: star, req: { 'if-modified-since': lm } }], ['the status board', { res: Object.assign({ 'cache-control': 'no-store' }, star) }], ['a missing page', { status: 404, res: star }], ['the feedback route', { method: 'POST', res: Object.assign({ 'content-type': 'application/json' }, star) }]])
+    ok(safe((await hit(o)).h), what + ' is reached encrypted only, framed by nobody else and read by no other site');
   const many = new Set(); for (let i = 0; i < 2000; i++) many.add(F.lmOf('"' + require('crypto').createHash('md5').update('b' + i).digest('hex') + '"'));
   ok(many.size >= 1999, 'two thousand builds, two thousand dates but for one at most, ' + many.size);
 

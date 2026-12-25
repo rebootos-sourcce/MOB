@@ -69,24 +69,26 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    var rr=s=>{var e=document.querySelector(s); return e?e.getBoundingClientRect():null;};
    var t=document.querySelector('#quickpg .qpg-t');
    return {sw:document.documentElement.scrollWidth, bsw:document.body.scrollWidth, col:rr('#quickpg .qpg-col'), box:rr('#qpg-text'),
-    sl:rr('#qpg-sl'), go:rr('#qpg-go'), bin:rr('#qpg-bin'), v:rr('#quickpg .qpg-v'), title:t?{sw:t.scrollWidth,cw:t.clientWidth,r:t.getBoundingClientRect().right}:null};});
+    sl:rr('#qpg-stops'), go:rr('#qpg-go'), bin:rr('#qpg-bin'), v:rr('#qpg-stops [aria-checked=true]'), title:t?{sw:t.scrollWidth,cw:t.clientWidth,r:t.getBoundingClientRect().right}:null};});
   ok(R.sw<=390&&R.bsw<=390,'PH2: the page is 390 wide, '+R.sw+' / '+R.bsw);
-  for(const [n,r] of [['column',R.col],['box',R.box],['slider',R.sl],['Generate',R.go],['Binaural',R.bin],['dose value',R.v]]){
+  for(const [n,r] of [['column',R.col],['box',R.box],['stops',R.sl],['Generate',R.go],['Binaural',R.bin],['chosen stop',R.v]]){
    ok(r&&r.left>=0&&r.right<=390.5,'PH2: the '+n+' is inside the screen'+(r?', '+r.left.toFixed(0)+' to '+r.right.toFixed(0):', missing'));}
   ok(R.title&&R.title.sw<=R.title.cw+1&&R.title.r<=390,'PH2: the title is whole, '+JSON.stringify(R.title));
-  const press=async f=>{const b=await pg.evaluate(()=>{var r=document.getElementById('qpg-sl').getBoundingClientRect();return {l:r.left,w:r.width,y:r.top+r.height/2};});
-   await pg.mouse.click(b.l+b.w*f,b.y); await pg.waitForTimeout(150); return pg.evaluate(()=>QPG.total);};
+  /* CHANGED 24 December, owner ruling: Quick Release design F */
+  const press=async d=>{await pg.click('#qpg-stops [data-total="'+d+'"]',{timeout:5000}); await pg.waitForTimeout(150); return pg.evaluate(()=>QPG.total);};
   const doses=await pg.evaluate(()=>REL_DOSES.slice());
-  ok(await press(0.02)===doses[0],'PH2: a press at the slider\'s left end sets the first dose');
-  ok(await press(0.98)===doses[doses.length-1],'PH2: a press at the slider\'s right end sets the last dose');
-  ok(doses.length===5&&await press(0.5)===doses[2],'PH2: a press at its middle sets the middle dose');
-  /* 24 December: the sizes, each reads in minutes, and the pop-up says the time and then the number */
+  ok(await press(doses[0])===doses[0],'PH2: a press on the first stop sets the first dose');
+  ok(await press(doses[doses.length-1])===doses[doses.length-1],'PH2: a press on the last stop sets the last dose');
+  ok(doses.length===5&&await press(doses[2])===doses[2],'PH2: a press on the middle stop sets the middle dose');
+  /* 24 December: the sizes, each reads in minutes, and the pop-up says the time and then the number.
+     CHANGED 24 December, owner: "Go with F" (the stops read the minutes under "Minutes"; the number of
+     patterns is said by the pop-up, "show me like 2 minutes and then the number of patterns") */
   const Z=await pg.evaluate(()=>{var o=[],pc=RUN.pace; RUN.pace=1;
-   REL_DOSES.forEach((d,i)=>{qpgDose(i); o.push([d,document.getElementById('qpg-pv').textContent,document.getElementById('qpg-pn').textContent].join('/'));});
+   REL_DOSES.forEach((d,i)=>{qpgDose(i); o.push([d,document.querySelector('#qpg-stops [data-total="'+d+'"]').textContent,document.querySelector('#qpg-stops [data-total="'+d+'"]').getAttribute('aria-label')].join('/'));});
    qpgDose(0); qpgRun('I am furious at my boss'); var b=document.querySelector('.qpop-ring b'),n=document.querySelector('.qpop-n'),rr=e=>e.getBoundingClientRect(),c=document.querySelector('.qpop-ring');
-   var r={o,said:RUN.plan.length*RUN.dose,t:b&&b.textContent,n:n&&n.textContent,real:relMMSS(relNomSec(null)),stop:document.querySelectorAll('.qpg-hash').length,
+   var r={o,said:RUN.plan.length*RUN.dose,t:b&&b.textContent,n:n&&n.textContent,real:relMMSS(relNomSec(null)),stop:document.querySelectorAll('#qpg-stops [role=radio]').length,
     fit:!!(n&&rr(n).top>=rr(b).bottom-1&&rr(n).bottom<=rr(c).bottom)}; relClose(); RUN.pace=pc; return r;});
-  ok(Z.o.join()==='20/2 min/20 patterns,40/4 min/40 patterns,60/6 min/60 patterns,80/8 min/80 patterns,100/10 min/100 patterns'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
+  ok(Z.o.join()==='20/2/Up to 2 minutes,40/4/Up to 4 minutes,60/6/Up to 6 minutes,80/8/Up to 8 minutes,100/10/Up to 10 minutes'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
   ok(Z.said>0&&Z.said<=20&&Z.t===Z.real&&Z.n===Z.said+' patterns'&&Z.fit,'PH2: a run of the smallest size opens on its real time and then its number, '+JSON.stringify(Z));
   ok(errs.length===0,'PH2: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
