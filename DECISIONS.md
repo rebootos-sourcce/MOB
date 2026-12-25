@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
+
 ## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
 
 His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
