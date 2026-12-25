@@ -25,7 +25,7 @@ function affYes(act,item){
  /* a ritual being read aloud has its own hand-overs and closing line */
  if(HUB.rit||now-CHEER.at<CHEER_GAP)return;
  CHEER.at=now;
- var line=CHEER.last=affPick(CHEER.last,becomingRead(CURP),Math.random), pid=CURP.id, left=20;
+ var line=CHEER.last=affPick(CHEER.last,becomingRead(CURP),Math.random,act==='ritual'&&/^r:/.test(item||'')), pid=CURP.id, left=20;
  var go=function(){
   if(!CURP||CURP.id!==pid||affHard())return;
   /* in turn: a voice already in the air is waited for and never cut */

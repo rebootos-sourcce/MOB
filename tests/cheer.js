@@ -31,9 +31,12 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
       SFX_HEAVY_UNTIL = 0; CHEER.at = 0; CHEER.done = {}; CHEER_WAIT = 30; CHEER_GAP = 250; });
     const said = async (ms) => { await p.waitForTimeout(ms || 200); return p.evaluate(() => SAID.splice(0)); };
     const act = f => p.evaluate(f);
-    const L = await p.evaluate(() => ({ all: AFF_LINES, own: AFF_OWN }));
+    const L = await p.evaluate(() => ({ all: AFF_LINES.concat(AFF_WORD), own: AFF_OWN }));
     ok(L.all.length + L.own.length >= 12 && L.all.length + L.own.length <= 15, 'twelve to fifteen lines: ' + (L.all.length + L.own.length));
     ok(await p.evaluate(() => { let last = '', seen = new Set(); for (let i = 0; i < 400; i++) { const l = affPick(last, 'Calm and honest.', Math.random); if (l === last) return false; last = l; seen.add(l); } return seen.size >= 12 && [...seen].some(l => l.indexOf('Calm and honest') >= 0); }), 'never the same twice running, and some use their words');
+    ok(await p.evaluate(() => { const kept = /kept your word|said you would/i; let off = false, on = false, last = ''; for (let i = 0; i < 600; i++) { const a = affPick(last, '', Math.random); if (kept.test(a)) off = true; if (kept.test(affPick(last, '', Math.random, true))) on = true; last = a; } return !off && on; }), 'kept your word is said only of a planned ritual kept');
+    await fresh(); await act(() => { window.QK = window.questKeep; window.questKeep = () => ({ saved: true }); window.AO = window.avOwn; window.avOwn = () => true; window.QC = window.questComplete; window.questComplete = () => ({ ok: true }); QST_DO.finish('side-one'); QST_DO.finish('side-one'); window.questKeep = QK; window.avOwn = AO; window.questComplete = QC; });
+    ok((await said(400)).length === 1, 'a side quest finished: one line, once');
     await fresh(); await act(() => ritLog('p0'));
     let s = await said(); ok(s.length === 1 && s[0].length < 140, 'a ritual kept: one line: ' + JSON.stringify(s));
     await act(() => ritLog('p0')); ok((await said(400)).length === 0, 'taken off: nothing');
