@@ -15,9 +15,13 @@
                                             check is shown red on the build before this change
 
    WHAT IT HOLDS (Story and Journal; 1920, 1280 and 390 wide; three people)
-     E1  star pixels are the same with the cloud on as off (40 stars or more)
-     E2  the centre orb is the same (20 points or more)
-     E3  the gold ring is the same (20 points or more)
+     E1  each star's core is at least as bright with the cloud on as off and within 4 of 255 (40 stars or more)
+     E2  the centre orb the same (20 points or more)
+     E3  the gold ring's line the same (20 points or more)
+     E10 no pit and no halo: the cloud's light 6 to 14 px from a star is within 6 of 255 of its light in
+         the star-free sky beside it, 16 to 24 px out. Added 25 December, after the first cut held E1 by
+         punching a dark hole round every star
+     E11 a star on the cloud keeps at least 85 per cent of the contrast it has on bare black, Sofia and Ana
      E4  the dark sky between the stars does change: the cloud is there, behind
      E5  every point outside the dial's ring is the plain page ground, rail open and shut
      E6  reduced motion holds it still
@@ -35,7 +39,7 @@ let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const SIZES = [[1920, 1080], [1280, 800], [390, 844]];
 const PAGES = [['Story', 'STORY'], ['Journal', 'REFLECT']];
-const SAME = 4;      // levels of 255 a foreground pixel may differ by
+const SAME = 4;      // levels of 255 a foreground pixel may gain from the cloud; it may lose none
 
 async function open(browser, W, H) {
   const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
@@ -75,17 +79,46 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2, Rf = m.rf;
   const at = (x, y) => (Math.round(y) * w + Math.round(x)) * 4, seen = (x, y) => x >= 0 && y >= 0 && x < w - 1 && y < h - 1;
   const diff = (x, y) => { const i = at(x, y); return Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2])); };
-  const tally = pts => { const q = pts.filter(t => seen(t[0], t[1])).map(t => diff(t[0], t[1])); q.sort((x, y) => x - y); return { n: q.length, worst: q.length ? q[q.length - 1] : 0 }; };
+  const signed = (x, y) => { const i = at(x, y); let lo = 999, hi = -999; for (let k = 0; k < 3; k++) { const v = A.data[i + k] - B.data[i + k]; lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo, hi]; };
+  const tally = pts => { let lo = 999, hi = -999, k = 0; pts.forEach(t => { if (!seen(t[0], t[1])) return; const q = signed(t[0], t[1]); k++; lo = Math.min(lo, q[0]); hi = Math.max(hi, q[1]); }); return { n: k, lo: k ? lo : 0, hi: k ? hi : 0 }; };
   const stars = SrcFace.stars ? SrcFace.stars().map(s => [r.left + s.x / dpr, r.top + s.y / dpr]) : [];
   const core = m.core, orb = [];
   for (let k = 0; k < 7; k++) { const a0 = core.rot + k * Math.PI * 2 / 7; for (const t of [-1, 0, 1]) orb.push([cx + Math.cos(a0) * core.pr + Math.cos(a0 + t) * core.pr * .98, cy + Math.sin(a0) * core.pr + Math.sin(a0 + t) * core.pr * .98]); }
-  const gold = [];
-  for (let y = Math.ceil(cy - Rf); y < cy + Rf; y++) for (let x = Math.ceil(cx - Rf); x < cx + Rf; x++) { if (!seen(x, y)) continue; const d = Math.hypot(x - cx, y - cy) / Rf; if (d < .7 || d > .99) continue; const i = at(x, y); if (B.data[i] > 200 && B.data[i + 1] > 160 && B.data[i] - B.data[i + 2] > 40) gold.push([x, y]); }
-  const ring = gold.filter((q, i) => i % Math.max(1, Math.floor(gold.length / 60)) === 0);
+  /* the gold line itself: the radius that is gold at the most angles is the arc's; at each angle, its brightest pixel there.
+     Not the law ticks inside it, which glow gold at a high CQ */
+  const isGold = i => B.data[i] > 200 && B.data[i + 1] > 160 && B.data[i] - B.data[i + 2] > 40;
+  let Ra = 0, most = 0;
+  for (let d = .7; d < .97; d += .002) { let c = 0; for (let k = 0; k < 360; k += 2) { const an = k * Math.PI / 180, x = cx + Math.cos(an) * Rf * d, y = cy + Math.sin(an) * Rf * d; if (seen(x, y) && isGold(at(x, y))) c++; } if (c > most) { most = c; Ra = d; } }
+  const ring = [];
+  for (let k = 0; k < 360; k += 2) { const an = k * Math.PI / 180; let best = null, bv = 0;
+    for (let d = Ra - .006; d <= Ra + .006; d += .002) { const x = cx + Math.cos(an) * Rf * d, y = cy + Math.sin(an) * Rf * d; if (!seen(x, y)) continue; const i = at(x, y), v = B.data[i] + B.data[i + 1];
+      if (isGold(i) && v > bv) { bv = v; best = [x, y]; } }
+    if (best) ring.push(best); }
+  /* round each star: how much light the cloud adds near it, against how much it adds a little further out */
+  const near = new Set(); stars.forEach(q => { for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (dx * dx + dy * dy <= 25) near.add(at(q[0] + dx, q[1] + dy)); });
+  const med = a => { a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+  const lit = i => (A.data[i] + A.data[i + 1] + A.data[i + 2] - B.data[i] - B.data[i + 1] - B.data[i + 2]) / 3;
+  const lum = (D, i) => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(D[i]) + .7152 * f(D[i + 1]) + .0722 * f(D[i + 2]); };
+  /* one sample, or null where it is off the face, under the orb or the gold ring, or on another star */
+  const sky1 = (q, an, d) => { const x = q[0] + Math.cos(an) * d, y = q[1] + Math.sin(an) * d, rr = Math.hypot(x - cx, y - cy); if (!seen(x, y) || rr > Rf * .76 || rr < core.pr * 2.3) return null; const i = at(x, y); return near.has(i) ? null : i; };
+  let pit = 0, pitN = 0; const each = [];
+  stars.forEach(q => { const diffs = [], sa = [], sb = [], far = [];
+    /* opposite directions are taken together, so the cloud's own slope cancels and only a pit or a halo, which is round, is left */
+    for (let k = 0; k < 16; k++) { const an = k * Math.PI / 16, I = [], O = [];
+      for (const a of [an, an + Math.PI]) { for (const d of [7, 10, 13]) I.push(sky1(q, a, d)); for (const d of [17, 20, 23]) O.push(sky1(q, a, d)); }
+      if (I.includes(null) || O.includes(null)) continue;
+      const mean = v => v.reduce((s, i) => s + lit(i), 0) / v.length;
+      diffs.push(mean(I) - mean(O)); I.forEach(i => { sa.push(lum(A.data, i)); sb.push(lum(B.data, i)); }); O.forEach(i => far.push(lit(i))); }
+    if (diffs.length < 4) return;
+    pit = Math.max(pit, Math.abs(med(diffs))); pitN++;
+    let ca = 0, cb = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const i = at(q[0] + dx, q[1] + dy); ca = Math.max(ca, lum(A.data, i)); cb = Math.max(cb, lum(B.data, i)); }
+    each.push({ cloud: med(far), ratio: ((ca + .05) / (med(sa) + .05)) / ((cb + .05) / (med(sb) + .05)) }); });
+  each.sort((x, y) => y.cloud - x.cloud);
+  const contrast = +med(each.slice(0, Math.ceil(each.length / 3)).map(e => e.ratio)).toFixed(3);
   let sky = 0, moved = 0; const sum = [0, 0, 0];
   for (let y = Math.ceil(cy - Rf); y < cy + Rf; y += 2) for (let x = Math.ceil(cx - Rf); x < cx + Rf; x += 2) { if (!seen(x, y)) continue; const d = Math.hypot(x - cx, y - cy) / Rf; if (d < .15 || d > .9) continue; const i = at(x, y);
     if (Math.max(B.data[i], B.data[i + 1], B.data[i + 2]) > 45) continue; sky++; if (diff(x, y) >= 4) moved++; for (let k = 0; k < 3; k++) sum[k] += A.data[i + k] - B.data[i + k]; }
-  return { stars: tally(stars), orb: tally(orb), ring: tally(ring), sky, moved, tint: sum.map(v => +(v / Math.max(1, sky)).toFixed(2)) };
+  return { stars: tally(stars), orb: tally(orb), ring: tally(ring), pit: +pit.toFixed(1), pitN, contrast, sky, moved, tint: sum.map(v => +(v / Math.max(1, sky)).toFixed(2)) };
 }, [on, off]);
 
 (async () => {
@@ -96,15 +129,18 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
       const T = W + ' ' + nm + ': ';
       console.log('\n=== ' + T);
       const tints = {};
-      for (const who of ['Sofia', 'Derek', 'Rosa']) {
+      for (const who of ['Sofia', 'Ana', 'Derek', 'Rosa']) {
         await show(p, who, tab);
         await air(p, false); await p.waitForTimeout(250); const off = await shot(p);
         await air(p, true); await p.waitForTimeout(250); const on = await shot(p);
         const d = await compare(p, on, off), R = T + who + ', ';
         tints[who] = d.tint;
-        ok(d.stars.n >= 40 && d.stars.worst <= SAME, 'E1: ' + R + d.stars.n + ' star pixels, the cloud changes the worst by ' + d.stars.worst);
-        ok(d.orb.n >= 20 && d.orb.worst <= SAME, 'E2: ' + R + d.orb.n + ' points on the centre orb, worst ' + d.orb.worst);
-        ok(d.ring.n >= 20 && d.ring.worst <= SAME, 'E3: ' + R + d.ring.n + ' points on the gold ring, worst ' + d.ring.worst);
+        const held = (q, k) => q.n >= k && q.lo >= 0 && q.hi <= SAME, say = q => q.n + ' points, the cloud adds ' + q.lo + ' to ' + q.hi;
+        ok(held(d.stars, 40), 'E1: ' + R + 'star cores, ' + say(d.stars));
+        ok(held(d.orb, 20), 'E2: ' + R + 'the centre orb, ' + say(d.orb));
+        ok(held(d.ring, 20), 'E3: ' + R + 'the gold ring, ' + say(d.ring));
+        ok(d.pitN >= 40 && d.pit <= 6, 'E10: ' + R + 'no pit and no halo round ' + d.pitN + ' stars, the worst differs from the sky beside it by ' + d.pit);
+        if (who === 'Sofia' || who === 'Ana') ok(d.contrast >= .85, 'E11: ' + R + 'a star on the cloud keeps ' + d.contrast + ' of its contrast on bare black');
         ok(d.sky > 500 && d.moved >= d.sky * .10, 'E4: ' + R + 'the cloud is there behind them: ' + d.moved + ' of ' + d.sky + ' sampled dark sky pixels change');
         const rail = await p.evaluate(() => document.body.classList.contains('lshut'));
         for (const shut of [rail, !rail]) {
@@ -122,7 +158,7 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
       }
       const far = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k])));
       ok(far(tints.Sofia, tints.Derek) >= 1 && tints.Sofia[2] > tints.Sofia[0], 'E7: ' + T + 'Sofia\'s sky leans blue and is not Derek\'s: ' + JSON.stringify(tints));
-      /* a fresh load: what a new person sees, and not what a switch of example leaves behind */
+      /* a fresh load: what a new person sees */
       const q = await open(browser, W, H); await show(q, '@blank', tab);
       const blank = await q.evaluate(() => SrcFace.fog().on || (SrcFace.nebula && SrcFace.nebula().on));
       ok(!blank, 'E8: ' + T + 'the blank profile has no cloud'); await q.cx.close();

@@ -1082,13 +1082,14 @@
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.clearRect(0,0,w,h);
   ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Rf,0,TAU); ctx.clip();
+  let faceFill;
   { const fg=ctx.createRadialGradient(cx,cy,0,cx,cy,Rf);
    /* this gradient is already rebuilt fresh every frame regardless, so
       the computed bgCore/bgEdge above cost nothing extra here */
-   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
+   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT)); faceFill=fg;
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -1635,7 +1636,7 @@
     const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
     for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
    x.putImageData(im,0,0); tx.push(c); }
-  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo;
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo; NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
  }
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
@@ -1662,36 +1663,42 @@
  }
  /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
     Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
-    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
-    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
-    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
-    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
-    frame put them, which they have barely left. */
- const FAR_K=.58, FAR_M=256;
+    The still fog and the moving cloud are mixed in one canvas of their own, one unbroken soft field, dim,
+    and blitted once. Nothing is cut out of it round a star: a wide cut read as a dark pit. Only under what
+    is in front, a star's own bright core, the orb and the gold line itself, is the bare face laid back over
+    it, so those are exactly as they are with no cloud. One fill and one stroke a frame. The stars are where
+    the last frame put them, which they have barely left. */
+ const FAR_K=.36, FAR_M=256;
  let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
- const FAR={x:null,hole:null};
- function farLay(fog,cx,cy,R,Rf,U,t,a){
-  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
-   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
-   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
-  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+ const FAR={x:null};
+ function farLay(fog,fg,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d'); }
+  const x=FAR.x;
   x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
   x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
   x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
   const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
-  /* from here the canvas is in the face's own units */
-  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
-  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
-  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
-  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
-  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
-  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
-  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* depth, and its own colour: the thin parts of the cloud fall away (it is laid over itself), and it is
+     deepened to the room's colour, which shows far more for the light it adds, so a star on it keeps its
+     contrast. Faded out before the gold ring, which then stands on the bare face. */
+  x.globalCompositeOperation='multiply'; x.globalAlpha=.6; x.drawImage(x.canvas,0,0); x.globalAlpha=1;
+  x.fillStyle=NEBU.tint||'#fff'; x.fillRect(0,0,FAR_M,FAR_M); x.fillRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='destination-in'; { const g=x.createRadialGradient(FAR_M/2,FAR_M/2,FAR_M*.3,FAR_M/2,FAR_M/2,FAR_M*.43);
+   g.addColorStop(0,'#000'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,FAR_M,FAR_M); }
+  x.globalAlpha=1; x.globalCompositeOperation='source-over';
   /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
      which would then differ with the cloud and without it */
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K*(1-.4*nebTop()); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
   ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
+  /* what is in front, on the bare face */
+  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=ctx.strokeStyle=fg; ctx.beginPath();
+  const dot=(px,py,r)=>{ ctx.moveTo(px+r,py); ctx.arc(px,py,r,0,TAU); };
+  for(const q of addrs){ if(q.lx!=null&&q.br!=null) dot(q.lx,q.ly,Math.max(2.3,q.br*1.15)); }
+  if(COREPR>0) dot(cx,cy,COREPR*2.09);
+  ctx.fill();
+  if(CQ!=null&&cqv>0){ ctx.beginPath(); ctx.arc(cx,cy,R*1.09,-PI/2,-PI/2+cqv/100*TAU); ctx.lineWidth=Math.max(5,3*U); ctx.lineCap='round'; ctx.stroke(); }
+  ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
