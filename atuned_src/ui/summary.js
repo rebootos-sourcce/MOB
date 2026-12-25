@@ -164,7 +164,8 @@ function sumStoryParts(r){
 
  /* TWO. the psychological into the body. */
  if(held.length){
-  p.push('That reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
+  /* its own subject, 25 December: "That" opened a paragraph and pointed at nothing in it */
+  p.push('What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
    /* the weight is the reading. "of 10" made it a mark out of ten. */
    +seatB(String(held[0].cf).toLowerCase(),held[0].b,String(held[0].cf).toLowerCase(),'feeling')
    +' '+unp('axis')+', at a weight of '
@@ -209,10 +210,15 @@ function sumStoryParts(r){
       why the avatar is short, and the ledger cannot show the chain. What the
       instrument can say is that the part is not passing and which charge sits
       under it. Round J13. */
-   ? ' Against the avatar you stated, '+blocked.map(function(x){
-       return '<b>'+esc(x.pair.be)+'</b>';}).join(' and ')
-     +(blocked.length>1?' are not passing. The charge named above sits under them.'
-                       :' is not passing. The charge named above sits under it.')
+   /* THE LINES ARE THEIR SENTENCES, SO THEY ARE QUOTED, 25 December. Each was
+      typed with its own capital and full stop, and dropped in bare it ended
+      this sentence twice before its verb: "Someone who is held. and Someone
+      who asks for help. are not passing." And "the charge named above" is
+      said only when the paragraph above named one. */
+   ? ' Against the avatar you stated, '+blocked.map(function(x,i){
+       return (!i?'':i===blocked.length-1?' and ':', ')+'\u201c<b>'+esc(String(x.pair.be).trim().replace(/[.!?]+$/,''))+'</b>\u201d';}).join('')
+     +(blocked.length>1?' are not passing.':' is not passing.')
+     +(held.length?' The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
    : ' Every point your avatar depends on is passing.';
  }else{
   gapLine=' No avatar has been stated, so there is nothing to measure this against. '
