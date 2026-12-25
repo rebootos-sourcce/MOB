@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5911 0b6ffbed5 2026-12-25 04:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v5920 2b7f5cac2 2026-12-25 04:28"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -103806,7 +103806,7 @@ function stHushSaid(){
  var k=ST_HUSH_KEPT, v; ST_HUSH_KEPT=null; if(!k||!ST_WANT_LISTEN)return;
  v=Object.keys(k).sort(function(a,b){return a-b;}).map(function(i){return k[i];}).join(' ');
  if(!srcMicDoor(v))return;
- if(!srcTurnMore(v))srcTurnCommit(v); stRenderKeep();}
+ if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
@@ -147725,7 +147725,7 @@ function tlogRowBy(row){
  var p=String(row&&row.key||'').split('|');
  if(p[0]==='place')return p.length>2?'srcPlaceTell':'srcPlaceAnswer';
  if(p[0]==='say')return p[1]==='dialogue'?'srcJournalFallback':'srcHeardLines';
- return {offer:'stPlaceTellNow',pluck:'srcPluckCur',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
+ return {offer:'stPlaceTellNow',pluck:'story thread',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
 function tlogAlts(r){
  var g=[]; for(var k=0;k<(r.length||1);k++)if(r[k])g.push([tlogS(r[k].transcript),typeof r[k].confidence==='number'?Math.round(r[k].confidence*100)/100:null]);
  return g;}
@@ -147745,7 +147745,7 @@ var TLOG_DO={
  /* what arrived while CQ was speaking: ST_OVER still holds it, or it is gone */
  hush:function(d,add){
   var g=tlogHeard(d.e,true); if(!g.length)return; var v=g.map(function(x){return x[0]?x[0][0]:'';}).join(' ');
-  if(ST_OVER.held){var l=tlogLastOf('held'); if(l&&l===TLOG.cur.rows[TLOG.cur.rows.length-1])l.v=v; else add({k:'held',v:v});}
+  if(ST_OVER.held||(ST_HUSH_KEPT&&!SRC_VOICE.tail)){var l=tlogLastOf('held'); if(l&&l===TLOG.cur.rows[TLOG.cur.rows.length-1])l.v=v; else add({k:'held',v:v});}
   else add({k:'gone',v:v,by:srcEcho(v,SRC_VOICE.said,overMine())?'srcEcho':'ST_HUSH'});},
  ears:function(d,add){add({k:'ears',v:tlogS(d.text),c:typeof d.conf==='number'?Math.round(d.conf*100)/100:null,used:d.used?1:0,why:d.why||''});},
  early:function(d,add){add({k:'early',v:tlogS(d.v)});},
@@ -147831,7 +147831,10 @@ var TLOG_EARS={slow:'it was too slow',failed:'it failed',off:'it was off',restin
  hub:'the words were a request or an answer',cut:'the clip had lost its start',"long":'the clip was too long',more:'he was still talking'};
 function tlogQ(s){return '\u201c'+s+'\u201d';}
 function tlogScore(c){return c===null||c===undefined?'no score':'score '+c;}
-function tlogSay(r){return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
+/* a code name that carries the old word is a story thread to a reader, the
+   owner's ruling of 25 December */
+function tlogName(s){return String(s).replace(/\b\w*pluck\w*\b/gi,'story thread');}
+function tlogSay(r){r={path:r.path,by:tlogName(r.by)}; return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
 function talkLogText(t){
  if(!t)return '';
  var L=[], open=[], P=null, C=null, sec=function(ms){return (Math.round(ms/100)/10)+' s';};
@@ -147848,7 +147851,7 @@ function talkLogText(t){
   else if(r.k==='mis'&&P)P.s.push('Marked as misheard, so the model is not shown it: '+tlogQ(r.v));
   else if(r.k==='sent'&&P){
    P.s.push('Sent to the model: '+tlogQ(r.v)+(r.act?' (as '+r.act+')':''));
-   if(r.hint)P.s.push('Hint sent: '+r.hint); if(r.pluck)P.s.push('Words picked to ask about: '+tlogQ(r.pluck));
+   if(r.hint)P.s.push('Hint sent: '+r.hint); if(r.pluck)P.s.push('Story thread sent: '+tlogQ(r.pluck));
    if(r.noask)P.s.push('Told not to ask a question'); if(r.deep)P.s.push('Told to go deeper'); if(r.alt)P.s.push('Told the hearing was unsure: '+(r.alt==='unsure'?'yes':'or '+tlogQ(r.alt)));
    P.s.push('Earlier lines sent: '+r.n+(r.old.length?', and these are not from this talk: '+r.old.map(function(x){return (x.me?'CQ ':'P ')+tlogQ(x.v);}).join(', '):''));
    P.s.push('Notes sent: '+(r.notes.length?r.notes.map(function(n){return n.n+(n.g?' (a guess)':'')+(n.w.length?' = '+n.w.join(', '):'');}).join('; '):'none'));}
@@ -147857,7 +147860,7 @@ function talkLogText(t){
   else if(r.k==='cq'){
    C={who:'CQ',v:r.v,tag:tlogSay(r),m:r.m,s:[]}; L.push(C);
    if(r.raw)C.s.push('The model wrote: '+tlogQ(r.raw));
-   if(r.why)C.s.push((r.path==='stand-in'?'The reply was held: ':'Why: ')+r.why);
+   if(r.why)C.s.push((r.path==='stand-in'?'The reply was held: ':'Why: ')+tlogName(r.why));
    if(r.said)C.s.push('Spoken as: '+tlogQ(r.said));
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
  if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
@@ -161556,5 +161559,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012950939"></div>
+<div id="eof" hidden data-len="012951270"></div>
 </body></html>
