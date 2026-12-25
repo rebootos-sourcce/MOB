@@ -7650,6 +7650,7 @@ return;
 put(pracDay(x && x.t));
 });
 chalRows(p).forEach(function (r) { r.did.forEach(put); });
+mornRows(p).forEach(function (f) { put(pracDay(f.t)); });
 return out.sort(function (a, b) { return b - a; });
 }
 function streakRead(p, now) {
@@ -8134,9 +8135,6 @@ return out;
 }
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
-var MORN_KEY = 'morning:';
-function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
-function mornDays(p) { return mornRows(p).length; }
 var CQ_PLUGS = {};
 function cqPlug(card) {
 if (!card || !card.id)
@@ -8735,6 +8733,11 @@ function hubWords(hint) {
 return String(hint || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/)
 .filter(function (w) { return w.length > 1 && !HUB_STOP.test(w); });
 }
+var MORN_KEY = 'morning:';
+function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
+function mornDays(p) { return mornRows(p).length; }
+cqPlug({ id: 'morning', asks: [{ name: 'mornrun', kind: 'read',
+words: [/^(?:please )?(?:start|begin|do|open|run|play) (?:me )?my morning(?: release)?(?: (?:now|please))?$/] }] });
 var HUBD_VERB = /^(?:delete|erase|remove|trash|bin)\s+(.+)$/;
 var HUBD_WISH = /\bi(?:'d| would)?\s+(?:just\s+|really\s+)?(?:want|need|like|wish)\b/;
 var HUBD_OUT = /\b(?:her story|his story|their story|your story|our story|life|head|mind|memory|memories|brain|phone|computer|laptop|instagram|insta|facebook|snapchat|whatsapp|twitter|tiktok|feed|blog|website|online|news|book|said|says|told me|asked|texted|posted|because|but|or|if|until|unless)\b/;

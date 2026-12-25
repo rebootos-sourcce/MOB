@@ -161,9 +161,10 @@ var TLOG_DO={
    if(d.row.q!==d.kept){
     o.path='stand-in'; o.by='srcFriendNeutral';
     if(!d.kept)o.why='every sentence was cut (srcFriendCut, srcGuessCut)';
-    else{var v=srcVetLine(d.kept,d.ctx); o.why=v&&!v.ok?'srcVetLine, '+v.fails.map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; '):'srcBriefGround: a number or a day that is in neither his words nor the notes';}}
+    else o.why=d.held||'the safety line was up';}
    else if(d.kept===SRC_NOT_DONE){o.path='stand-in'; o.by='SRC_NOT_DONE'; o.why='srcDoneClaim: it said a job was done and none was saved';}
    else if(o.raw)o.why='part of the reply was cut (srcStockCut, srcFriendCut, srcGuessCut)';}
+  if(d.cuts&&d.cuts.length)o.cuts=d.cuts.map(function(c){return [tlogS(c.s,300),tlogS(c.why,300)];});
   add(o);},
  /* a line of the app's own on the thread. why is the route's reason word */
  line:function(d,add){add({k:'cq',v:tlogS(d.row.q),path:'app',by:tlogRowBy(d.row),why:d.why?'not sent to the model: '+d.why:''});},
@@ -248,6 +249,7 @@ function talkLogText(t){
   else if(r.k==='cq'){
    C={who:'CQ',v:r.v,tag:tlogSay(r),m:r.m,s:[]}; L.push(C);
    if(r.raw)C.s.push('The model wrote: '+tlogQ(r.raw));
+   (r.cuts||[]).forEach(function(c){C.s.push('Cut: '+tlogQ(c[0])+', by '+tlogName(c[1]));});
    if(r.why)C.s.push((r.path==='stand-in'?'The reply was held: ':'Why: ')+tlogName(r.why));
    if(r.said)C.s.push('Spoken as: '+tlogQ(r.said));
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});

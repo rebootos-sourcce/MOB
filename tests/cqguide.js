@@ -88,8 +88,45 @@ for (const [t, k, never] of FX.pain) { const c = ctx([]), r = E.cqgRead(t, c), l
   ok(r.k === k && l.length > 0 && !l.some(x => E.cqgHold(x, t, c) || (never && new RegExp(never, 'i').test(x))) && E.srcVetLine(l[l.length - 1], { kind: 'friend', text: t, last: t, prev: '' }).ok, t, [r, l]);
   if (never) ok(!!E.cqgHold('You said ' + never + '. What was that like?', t, c), 'and the verdict is never said back: ' + never); }
 for (const t of FX.nopain) ok(E.cqgRead(t, ctx([])).k === '', 'not a hurt: ' + t, E.cqgRead(t, ctx([])));
-for (const l of ['That says a lot about you.', 'That says something about you. What happened?']) ok(!!E.cqgHold(l, 'We had lunch.', ctx([])), 'reads them, held: ' + l);
+for (const l of ['That says a lot about you.', 'That says something about you. What happened?', 'It says a whole lot about you.']) ok(!!E.cqgHold(l, 'We had lunch.', ctx([])), 'reads them, held: ' + l);
 ok(E.cqgLine('My dad died in March.', ctx([]))[0] === 'I\u2019m sorry. What was he like?' && E.cqgLine('We lost my grandmother.', ctx([]))[0] === 'I\u2019m sorry. What was she like?', 'a person who died is asked after, and not how', E.cqgLine('My dad died in March.', ctx([])));
+
+ok(!E.cqgHold('What did she say to them about you?', 'She talked to the others.', ctx([])), 'and a question about what somebody said is let through');
+for (const [t, l] of [['My best friend died last year.', 'What were they like?'], ['My best friend died. He was thirty.', 'What was he like?'], ['My partner passed away.', 'What were they like?'], ['My wife died in May.', 'What was she like?'], ['My baby died.', 'What happened?']])
+  ok(E.cqgLine(t, ctx([]))[0] === 'I\u2019m sorry. ' + l, 'he or she only from their own words: ' + t, E.cqgLine(t, ctx([])));
+for (const t of ["I can't stand myself.", "I'm a burden.", "I'm a burden to everyone."]) ok(E.cqgRead(t, ctx([])).k === 'steady', 'a verdict: ' + t);
+for (const t of ['My dad died in March.', 'He hit me.', 'I hate myself.', 'They laughed at me.']) ok(E.cqgSore(t), 'sore: ' + t);
+for (const t of ['We laughed all night.', 'The bus was late.', "I'm scared of the dog next door."]) ok(!E.cqgSore(t), 'not sore: ' + t);
+
+g('CUT, the bad sentence goes and the rest stays');
+const cut = (line, his, turns = []) => { const c = { kind: 'friend', text: [his].concat(turns).join('\n'), last: his, prev: '' }, gc = ctx(turns);
+  return E.srcReplyCut(line, t => { const h = E.cqgHold(t, his, gc); if (h) return { why: h.why, whole: ['hush', 'judged', 'many'].includes(h.id) }; const v = E.srcVetLine(t, c); return v.ok ? '' : { why: v.fails.map(f => f.why).join('; ') }; }); };
+const CALL = 'My dad died and I never called him back.', FELT = 'I feel like such a failure.', FINE = ['Work was fine.', 'Dinner was fine.'];
+for (const [line, his, want, turns] of [
+  ['Maybe she was busy, but you noticed. When did it start?', 'My sister never calls me back.', 'When did it start?'],
+  ["You're not a failure. What happened at work?", "I'm a failure.", 'What happened at work?'],
+  ['You waited all day. He was probably busy. What did you do next?', 'I waited all day for him.', 'You waited all day. What did you do next?'],
+  /* what opens on a sentence that went goes with it */
+  ['He was probably busy. And that hurt. What did you do next?', 'I waited all day for him.', 'What did you do next?'],
+  ['He was probably busy. Go on.', 'I waited all day for him.', ''],
+  /* the whole-reply rules stay whole */
+  ['Okay. What happened next?', 'Please just be quiet.', ''],
+  ['Maybe he was tired. What did he say? What did you say?', 'He hit me.', ''],
+  /* a phone call they never made is theirs. The same words as an order are not */
+  ['Maybe call him back. What did he sound like?', CALL, 'What did he sound like?'],
+  ['You could call him back tomorrow.', CALL, ''],
+  ['You never got to call him back. What do you wish you’d said?', CALL, 1],
+  ['You never called him back. What did he sound like?', CALL, 1],
+  /* their own word after "feel like" is not a comparison */
+  ['You feel like a mouse in a cathedral.', 'My dad died.', ''],
+  ['You feel like a failure. What happened?', FELT, 1],
+  ['You feel like a failure today. What happened?', 'I was late again.', 1, [FELT]],
+  /* "again" names a repeat as well as a number does */
+  ['What happened today?', 'It was fine.', '', FINE],
+  ['Fine again. What did you leave out?', 'It was fine.', 1, FINE],
+  ['That is three times you said fine. What did you leave out?', 'It was fine.', 1, FINE]]) {
+  const x = cut(line, his, turns); ok(x.line === (want === 1 ? line : want), 'cut: ' + line, x);
+  ok(want === 1 ? !x.cuts.length : want ? x.cuts.length && x.cuts.every(c => c.why) : !!x.why, 'and it says why: ' + line, x); }
 
 g('TAKE, a thing they said they will do on a day');
 /* 23 December 2026 is a Wednesday. Oakland is 480 minutes behind */

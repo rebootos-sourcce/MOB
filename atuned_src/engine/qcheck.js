@@ -835,9 +835,15 @@ function srcLineFind(bare,list,said,evidenceTurns){
    list is read, on two conditions: he said it, and CQ says it as his ("you want
    to", "you said you'd", "you don't know if you could"). One said twice is read
    twice, so "you want to talk to her, so talk to her" is still advice. */
-var SRC_LINE_HIS='(?:you (?:(?:just|still|really|also|both) )*(?:want|wanted|decided|tried|meant|hoped|planned|were going|were about)(?: not)? to|(?:know|knowing|sure|wondering|wondered) (?:if|whether|how) you (?:could|can|would)|you (?:couldn ?t|didn ?t)|you said (?:that )?(?:(?:you|he|she|they) ?(?:d|ll|would|will|might|could|couldn ?t|didn ?t|want to|wanted to|were going to)?)?)';
+var SRC_LINE_HIS='(?:you (?:never|didn ?t|did not) (?:get to|got to|(?:get|got|had|have) (?:the |a )?chance to)|you never|you (?:(?:just|still|really|also|both) )*(?:want|wanted|decided|tried|meant|hoped|planned|were going|were about)(?: not)? to|(?:know|knowing|sure|wondering|wondered) (?:if|whether|how) you (?:could|can|would)|you (?:couldn ?t|didn ?t)|you said (?:that )?(?:(?:you|he|she|they) ?(?:d|ll|would|will|might|could|couldn ?t|didn ?t|want to|wanted to|were going to)?)?)';
+/* "I never called him back" is his "call him" too, and "You never got to call him
+   back." is his own sentence turned round, 25 December */
+var SRC_LINE_PAST={tell:'told|telling',leave:'left|leaving',forgive:'forgave|forgiven|forgiving'};
+function srcLinePast(said){
+ return SRC_LINE_OTHERS.filter(function(w){var m=/^(tell|call|text|ask|talk to|leave|confront|forgive) (him|her|them)$/.exec(w); if(!m)return false;
+  var v=m[1].split(' '); return new RegExp('\\b(?:'+(SRC_LINE_PAST[v[0]]||v[0]+'(?:ed|ing)')+')'+(v[1]?' '+v[1]:'')+' '+m[2]+'\\b').test(said);});}
 function srcLineHis(bare,said,evidenceTurns){
- var own=qcFind(said,SRC_LINE_OTHERS); if(!own.length)return bare;
+ var own=qcFind(said,SRC_LINE_OTHERS); srcLinePast(said).forEach(function(w){if(own.indexOf(w)<0)own.push(w);}); if(!own.length)return bare;
  return qcSentences(bare).map(function(x){
   if(srcLineEcho(x,said,evidenceTurns))return x;
   var n=normMap(x).s.trim();
@@ -847,6 +853,27 @@ function srcAdvYou(bare){
  return qcSentences(bare).reduce(function(o,x){
   var m=/^(?:maybe |so )?you (?:could|can) (.+)$/.exec(normMap(x).s.trim());
   return m?o.concat(SRC_LINE_OTHERS.filter(function(w){return m[1].indexOf(w)===0;})):o;},[]);}
+/* THE BAD SENTENCE GOES AND THE REST STAYS, 25 December. One sentence that broke a
+   rule threw the whole reply away, and a written line stood in its place. why(text)
+   is the caller's own check, '' when the text may be said, else {why, whole}. What
+   is kept is the most sentences, in order, that pass that same check together, so
+   nothing is said that the check did not read. Whole-reply rules are not cut round
+   (whole), nor are two questions at once. What is left has to stand alone: three
+   words, and no opening that points at what went. */
+function srcSents(t){return (String(t==null?'':t).match(/[^.!?]+[.!?]*["\u201d\u2019']?/g)||[]).map(function(x){return x.trim();}).filter(Boolean);}
+var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe)\b/;
+function srcReplyCut(line,why){
+ var ss=srcSents(line), n=ss.length, r=why(line), best=null, bc=0, k, i, keep, t, a;
+ if(!r)return {line:line,cuts:[],why:''};
+ if(r.whole||n<2||n>6||(line.match(/\?/g)||[]).length>1)return {line:'',cuts:[],why:r.why};
+ for(k=(1<<n)-2;k>0;k--){
+  keep=ss.filter(function(x,j){return k>>j&1;}); if(keep.length<=bc)continue;
+  for(i=1,a=false;i<n;i++)if((k>>i&1)&&!(k>>(i-1)&1)&&SRC_CUT_LEAN.test(ss[i].toLowerCase().replace(/\u2019/g,"'")))a=true;
+  t=keep.join(' '); if(a||t.split(/\s+/).length<3||why(t))continue;
+  best=k; bc=keep.length;}
+ if(!best)return {line:'',cuts:[],why:r.why};
+ return {line:ss.filter(function(x,j){return best>>j&1;}).join(' '),why:'',
+  cuts:ss.filter(function(x,j){return !(best>>j&1);}).map(function(x){return {s:x,why:(why(x)||r).why};})};}
 /* the kinds, each with the rules it is read on */
 var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
 var SRC_LINE_KIND={

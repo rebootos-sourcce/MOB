@@ -9881,7 +9881,7 @@ var UNPACK_BASE={
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
  /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
- 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
+ 'account id':'Your account id is the code our server knows this account by, to copy when the person who runs Atüned asks for it.',
 
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
@@ -9983,7 +9983,7 @@ var UNPACK_BASE={
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
  'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
- 'cq talk':'Talk to CQ. Press it, then say what is on your mind.',
+ 'cq talk':'Press this to talk to CQ, then say what is on your mind.',
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
@@ -10004,7 +10004,7 @@ var UNPACK_BASE={
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
- 'harmonic speakers':'Headphones give each ear its own tone, four beats a second apart, and speakers mix the two into a throb, so lit means the tone is steadied for speakers and unlit means it is split for headphones.',
+ 'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, four beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */
@@ -10375,6 +10375,8 @@ var UNPACK_BASE={
  'srcfail:type':'The server refused the reply because it named a kind of claim the contract does not allow.',
  'srcfail:span':'The server refused the reply because a claim was not copied word for word from it.',
  'srcfail:evidence':'The server refused the reply because a claim cited something outside what you said.',
+ 'morn:new':'New is a place this run opens for the first time, which takes four patterns from your allowance.',
+ 'morn:repeats':'Repeats are places you have already released, said again for free.',
  'srcfail:undeclared':'The server refused the reply because it said something about you that no claim covered.'
 };
 
@@ -40999,7 +41001,7 @@ function srcAdvYou(bare){
   var m=/^(?:maybe |so )?you (?:could|can) (.+)$/.exec(normMap(x).s.trim());
   return m?o.concat(SRC_LINE_OTHERS.filter(function(w){return m[1].indexOf(w)===0;})):o;},[]);}
 /* the kinds, each with the rules it is read on */
-var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
 var SRC_LINE_KIND={
  talk:SRC_LINE_ALL,
  /* The model's ordinary conversation keeps every safety and evidence check.
@@ -41016,13 +41018,13 @@ var SRC_LINE_KIND={
     body (11), advise about another person (13), promise or predict (14), press
     after a no (16), and name a canon, a diagnosis or a verdict the person did
     not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
- friend:[11,13,14,16,17],
+ friend:[11,13,14,16,17,18],
  reading:[1,4,5,8,9,10,11,12,13,14,15,16],
  card:[1,4,12,13,14,16],
  define:[1,4,5,11,12,13,14,15]};
 var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on the person',
  13:'no advice about other people', 14:'no promise or prediction', 15:'no praise',
- 16:'no pressing after a no', 17:'no pattern the person did not name'};
+ 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct'};
 
 /* the newest turn reads as a no */
 function srcLineDeclined(ctx){
@@ -41212,6 +41214,8 @@ function srcVetLineAt(line,ctx){
  var ob=function(x){return srcLineHis(x,said,evidenceTurns);};
  var oth=srcLineFind(kind==='friend'?ob((bare.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x);}).join(' ')):ob(bare),SRC_LINE_OTHERS,said,evidenceTurns);
  if(kind==='friend')oth=oth.concat(srcLineFind(ob(bare),SRC_LINE_ADVICE,said,evidenceTurns));
+ /* "I go off your own words" is CQ on itself and not a medicine */
+ if(/\bgo off your (?:own )?words\b/.test(bare))oth=oth.filter(function(w){return w!=='go off your';});
  /* "if I could talk to her" holds "I could talk to her", and that turned round on its own is advice */
  oth=oth.concat(srcAdvYou(bare));
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
@@ -41240,6 +41244,10 @@ function srcVetLineAt(line,ctx){
  if(lu&&lu.n===11){var c11=checks.filter(function(c){return c.n===11;})[0]; c11.ok=false; c11.why=(c11.why?c11.why+'; ':'')+lu.why;}
  add(17,SRC_LINE_RULE[17],!pat.length&&!(lu&&lu.n===17),lu&&lu.n===17?lu.why:'names a pattern the person did not say: '+pat.join(', '));
 
+ /* 18, CQ HELD TO THE LAWS IT MEASURES, 25 December: the breaks no rule above
+    reads (engine/cqconduct.js). Here, so every door that asks this check has it */
+ var cd=on.indexOf(18)>=0?cqcOwn(s,ctx):[];
+ add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
  return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
@@ -41294,7 +41302,7 @@ function srcVetLineAt(line,ctx){
    uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
    SRC_LINE_RULE's own. */
 var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
- 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim'};
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
 function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
@@ -44348,6 +44356,8 @@ function pracDaysAt(p,today){
   if(x&&x.done===false)return;
   put(pracDay(x&&x.t));});
  chalRows(p).forEach(function(r){r.did.forEach(put);});
+ /* and a morning finished is one, 25 December: the run wrote its own day (engine/morning.js), whether or not a ritual was set for it */
+ mornRows(p).forEach(function(f){put(pracDay(f.t));});
  return out.sort(function(a,b){return b-a;});}
 
 /* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
@@ -44369,7 +44379,7 @@ function pracDaysAt(p,today){
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done, or a morning finished. '
  +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
@@ -53425,108 +53435,6 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
  firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 /* ============================================================
-   THE MORNING, THE HALF WITH NO SCREEN, 25 December.
-
-   WHAT IT IS. A release a person can do before getting up: a few whole
-   places off their own record, sized to 3, 5, 10 or 20 minutes, each one let
-   go on both sides and then ending on its new truth. The plan is docs/design/
-   ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md.
-
-   IT IS NOT A SECOND RELEASE. The run is the ordinary one (ui/release.js):
-   its lines, its walker, its meter, its save. This file answers only the
-   three things that run did not know: which places today, how many times each
-   line fits in the minutes chosen, and whether a morning was finished.
-
-   A PLACE IS WHOLE OR IT IS NOT IN THE RUN. Four keys, both releases and both
-   truths, new or already open and never some of each, so stopping between two
-   places is always a clean stop and nothing is opened by halves.
-
-   NEW ONES ARE RATIONED AND REPEATS ARE FREE. A month's patterns spent in the
-   first week would leave three weeks of nothing new, so what is left is
-   divided by the days until more arrive and only whole places inside that
-   share are opened. When there is nothing open to repeat yet, which is
-   everybody's first morning, the share gives way to what the run has room
-   for, because the choice is that or no run at all.
-
-   A FINISHED MORNING IS A DATED FIRST, one a day (MORN_KEY and the day), on
-   the list the record already keeps (meter.firsts). So the count only ever
-   rises, a missed day is nothing anywhere, and a record holding one still
-   opens on a tab from before this file. It pays no point.
-
-   Pure and host free; the caller passes the moment and says how long a line
-   takes.
-   ============================================================ */
-var MORN_KEY='morning:';
-var MORN_MIN=[3,5,10,20], MORN_MIN_DEF=5;
-/* the fewest times a line is said at a place before a longer morning takes
-   another place, and the most: a card holds fifty lines a side */
-var MORN_LEAST=5, MORN_MOST=LINES_PER_CH;
-/* a period that names no end, the gift's or a plan with no date, is a month */
-var MORN_DAYS=30;
-var MORN_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
-function mornMin(v){return MORN_MIN.indexOf(v)>=0?v:MORN_MIN_DEF;}
-/* the whole places a day may open and still have some on the last day */
-function mornShare(p,now){
- var b=meterBudget(p,now), t=b.allow&&b.allow.renews?Date.parse(b.allow.renews):NaN;
- var days=isNaN(t)?MORN_DAYS:Math.max(1,Math.ceil((t-(now||Date.now()))/86400000));
- return Math.floor(b.left/days/MORN_CHANS.length);}
-/* one address as the run would say it: its four keys already open, or four
-   new ones, or null when neither is whole */
-function mornPlace(p,i,w){
- var old=meterRerunPlan(p,[i],MORN_CHANS,MORN_CHANS.length);
- if(old.length===MORN_CHANS.length)return {i:i, w:w, isNew:false, keys:old};
- var fresh=meterPlanWhole(p,[i],MORN_CHANS,MORN_CHANS.length);
- return fresh.length===MORN_CHANS.length?{i:i, w:w, isNew:true, keys:fresh}:null;}
-/* TODAY'S PLACES. o: held [{i,w}] every address with weight, ritual [i] the
-   ones today's ritual carries, done {i:1} released today, now. n is how many
-   at most. Ritual places first, which the person
-   asked for, then new ones inside the share, then repeats,
-   those with a line marked heavy ahead, then new ones past the share while the
-   run is still short. Said heaviest first, so a person who stops early has
-   done the one that mattered. */
-function mornPlaces(p,o,n){
- var now=o.now||Date.now(), left=Math.floor(meterBudget(p,now).left/MORN_CHANS.length), share=Math.min(left,mornShare(p,now));
- var rit={}, hvy={}, by=function(a,b){return b.w-a.w||a.i-b.i;};
- (o.ritual||[]).forEach(function(i){rit[i]=1;});
- ((p&&p.meter&&p.meter.heavy)||[]).forEach(function(k){hvy[String(k).split(':')[0]]=1;});
- var all=(o.held||[]).filter(function(x){return !(o.done&&o.done[x.i]);}).map(function(x){return mornPlace(p,x.i,x.w);}).filter(Boolean).sort(by);
- n=Math.min(n,Math.floor(RUN_MAX/MORN_CHANS.length));
- var out=[], opened=0, take=function(list,cap){
-  list.forEach(function(x){
-   if(out.length>=n||out.indexOf(x)>=0||(x.isNew&&opened>=cap))return;
-   if(x.isNew)opened++; out.push(x);});};
- take(all.filter(function(x){return rit[x.i];}),left);
- take(all.filter(function(x){return x.isNew;}),share);
- take(all.filter(function(x){return !x.isNew&&hvy[x.i];}),share);
- take(all.filter(function(x){return !x.isNew;}),share);
- take(all.filter(function(x){return x.isNew;}),left);
- return out.sort(by);}
-/* THE DAY'S RUN for a length. secs is the seconds the lines have, the opening
-   and the close already taken off, and secAt(key,pass) is one line's, both the
-   caller's. The most places that each keep MORN_LEAST lines, and time over
-   adds lines. null when the record has nothing to run. */
-function mornPlan(p,o,secs,secAt){
- for(var n=Math.floor(RUN_MAX/MORN_CHANS.length);n>=1;n--){
-  var L=mornPlaces(p,o,n); if(!L.length)return null;
-  n=L.length;
-  var keys=L.reduce(function(a,x){return a.concat(x.keys);},[]), dose=0, sum=0;
-  while(dose<MORN_MOST){
-   var add=keys.reduce(function(s,k){return s+secAt(k,dose);},0);
-   if(sum+add>secs)break;
-   sum+=add; dose++;}
-  if(dose>=MORN_LEAST||n===1)return {places:L, keys:keys, dose:Math.max(1,dose), secs:sum,
-   fresh:L.filter(function(x){return x.isNew;}).length, again:L.filter(function(x){return !x.isNew;}).length};}
- return null;}
-/* the mornings finished, as the record dates them */
-function mornRows(p){return ((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&typeof f.k==='string'&&f.k.indexOf(MORN_KEY)===0;});}
-function mornDays(p){return mornRows(p).length;}
-function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
-/* written by the run that finished, inside its one save (relCoolDown) */
-function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
- mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});
-/* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
    THE DEFECT THIS ENDS. pPersist writes the whole record list, and only the
@@ -54543,6 +54451,52 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
 /* ============================================================
+   THEN AND NOW, and the two offered back. 25 December (the first session,
+   lanes 3 and 4). The owner: "What is Atuned? Your avatar."
+
+   WHY THIS EXISTS. The first turn ended on an Avatar page that looked as it
+   did before the person did anything. The plan was to redraw the point they
+   worked at its new size, and that was measured first: over three stories a
+   twenty line release moved the heaviest point's diameter by under a twentieth
+   of a pixel. A change nobody can see is not an answer, and drawing a bigger
+   one would be a change the record does not hold. So the answer is their own
+   words, before and after, and what they did.
+
+   firstThen       Then: who they said they are releasing, and the story the
+                   first release came from. Now: who they said they are
+                   becoming, what that release reached, and the act they did.
+                   Each is there only when the record holds it. Null until the
+                   turn is closed, and on a worked example.
+   firstArchs      the primary two off the quiz (primaryTwo, engine/quest.js)
+                   with the sentence the person scored six or more of ten for
+                   each. The answer is archSay's (engine/archseed.js), the one
+                   the Achievements page writes, so whichever asks first is the
+                   only one that asks. A tie names nobody, there and so here,
+                   and a score under six is not said to be an agreement.
+
+   Pure and host free; the caller passes the moment and does the saving.
+   ============================================================ */
+var FIRST_ARCH_FLOOR=.6;
+function firstArchs(p){
+ if(!p||!p.archSeed||p.archSeed.said||(typeof showOnly==='function'&&showOnly(p)))return [];
+ var T=primaryTwo(p); if(T.from!=='quiz'||T.two.some(function(x){return !(x.value>=FIRST_ARCH_FLOOR)||!ARCH_SAID[x.nm];}))return [];
+ return T.two.map(function(x){return {nm:x.nm, said:ARCH_SAID[x.nm]};});}
+function firstArchKept(p){
+ var a=p&&p.archSeed; return a&&a.said&&a.said.yes===true?primaryTwo(p).two.map(function(x){return x.nm;}):[];}
+/* rows are the record's receipts, newest first or last: the earliest finished
+   release is the one the turn was made of */
+function firstThen(p,rows,now){
+ if(!firstClosed(p,now)||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var a=p.avatar||{}, es=(p.story&&p.story.entries)||[], w=function(v){return String(v==null?'':v).trim();};
+ var r=(rows||[]).filter(function(x){return x&&!x.undone&&!x.halted;}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);})[0]||null;
+ var e=r&&r.entry?es.filter(function(x){return x&&x.t===r.entry;})[0]:null, d=null, feels=[];
+ (p.rituals||[]).forEach(function(x){if(!d&&x&&x.done&&Array.isArray(x.steps))d=x;});
+ ((r&&r.addr)||[]).forEach(function(i){var f=BY[i]&&BY[i].cf&&storyFeelNoun(BY[i].cf); if(f&&feels.indexOf(f)<0)feels.push(f);});
+ return {then:{who:w(a.shedDescription)||w(a.shedName), story:storyOpen((e||es[0]||{}).text)},
+  now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ firstArchs:firstArchs, firstArchKept:firstArchKept, firstThen:firstThen});
+/* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
    old stories as it improves, quietly": as the sniffer improves, an old
@@ -55537,6 +55491,113 @@ function hubWords(hint){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 /* ============================================================
+   THE MORNING, THE HALF WITH NO SCREEN, 25 December.
+
+   WHAT IT IS. A release a person can do before getting up: a few whole
+   places off their own record, sized to 3, 5, 10 or 20 minutes, each one let
+   go on both sides and then ending on its new truth. The plan is docs/design/
+   ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md.
+
+   IT IS NOT A SECOND RELEASE. The run is the ordinary one (ui/release.js):
+   its lines, its walker, its meter, its save. This file answers only the
+   three things that run did not know: which places today, how many times each
+   line fits in the minutes chosen, and whether a morning was finished.
+
+   A PLACE IS WHOLE OR IT IS NOT IN THE RUN. Four keys, both releases and both
+   truths, new or already open and never some of each, so stopping between two
+   places is always a clean stop and nothing is opened by halves.
+
+   NEW ONES ARE RATIONED AND REPEATS ARE FREE. A month's patterns spent in the
+   first week would leave three weeks of nothing new, so what is left is
+   divided by the days until more arrive and only whole places inside that
+   share are opened. When there is nothing open to repeat yet, which is
+   everybody's first morning, the share gives way to what the run has room
+   for, because the choice is that or no run at all.
+
+   A FINISHED MORNING IS A DATED FIRST, one a day (MORN_KEY and the day), on
+   the list the record already keeps (meter.firsts). So the count only ever
+   rises, a missed day is nothing anywhere, and a record holding one still
+   opens on a tab from before this file. It pays no point.
+
+   Pure and host free; the caller passes the moment and says how long a line
+   takes.
+   ============================================================ */
+var MORN_KEY='morning:';
+var MORN_MIN=[3,5,10,20], MORN_MIN_DEF=5;
+/* the fewest times a line is said at a place before a longer morning takes
+   another place, and the most: a card holds fifty lines a side */
+var MORN_LEAST=5, MORN_MOST=LINES_PER_CH;
+/* a period that names no end, the gift's or a plan with no date, is a month */
+var MORN_DAYS=30;
+var MORN_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
+function mornMin(v){return MORN_MIN.indexOf(v)>=0?v:MORN_MIN_DEF;}
+/* the whole places a day may open and still have some on the last day */
+function mornShare(p,now){
+ var b=meterBudget(p,now), t=b.allow&&b.allow.renews?Date.parse(b.allow.renews):NaN;
+ var days=isNaN(t)?MORN_DAYS:Math.max(1,Math.ceil((t-(now||Date.now()))/86400000));
+ return Math.floor(b.left/days/MORN_CHANS.length);}
+/* one address as the run would say it: its four keys already open, or four
+   new ones, or null when neither is whole */
+function mornPlace(p,i,w){
+ var old=meterRerunPlan(p,[i],MORN_CHANS,MORN_CHANS.length);
+ if(old.length===MORN_CHANS.length)return {i:i, w:w, isNew:false, keys:old};
+ var fresh=meterPlanWhole(p,[i],MORN_CHANS,MORN_CHANS.length);
+ return fresh.length===MORN_CHANS.length?{i:i, w:w, isNew:true, keys:fresh}:null;}
+/* TODAY'S PLACES. o: held [{i,w}] every address with weight, ritual [i] the
+   ones today's ritual carries, done {i:1} released today, now. n is how many
+   at most. Ritual places first, which the person
+   asked for, then new ones inside the share, then repeats,
+   those with a line marked heavy ahead, then new ones past the share while the
+   run is still short. Said heaviest first, so a person who stops early has
+   done the one that mattered. */
+function mornPlaces(p,o,n){
+ var now=o.now||Date.now(), left=Math.floor(meterBudget(p,now).left/MORN_CHANS.length), share=Math.min(left,mornShare(p,now));
+ var rit={}, hvy={}, by=function(a,b){return b.w-a.w||a.i-b.i;};
+ (o.ritual||[]).forEach(function(i){rit[i]=1;});
+ ((p&&p.meter&&p.meter.heavy)||[]).forEach(function(k){hvy[String(k).split(':')[0]]=1;});
+ var all=(o.held||[]).filter(function(x){return !(o.done&&o.done[x.i]);}).map(function(x){return mornPlace(p,x.i,x.w);}).filter(Boolean).sort(by);
+ n=Math.min(n,Math.floor(RUN_MAX/MORN_CHANS.length));
+ var out=[], opened=0, take=function(list,cap){
+  list.forEach(function(x){
+   if(out.length>=n||out.indexOf(x)>=0||(x.isNew&&opened>=cap))return;
+   if(x.isNew)opened++; out.push(x);});};
+ take(all.filter(function(x){return rit[x.i];}),left);
+ take(all.filter(function(x){return x.isNew;}),share);
+ take(all.filter(function(x){return !x.isNew&&hvy[x.i];}),share);
+ take(all.filter(function(x){return !x.isNew;}),share);
+ take(all.filter(function(x){return x.isNew;}),left);
+ return out.sort(by);}
+/* THE DAY'S RUN for a length. secs is the seconds the lines have, the opening
+   and the close already taken off, and secAt(key,pass) is one line's, both the
+   caller's. The most places that each keep MORN_LEAST lines, and time over
+   adds lines. null when the record has nothing to run. */
+function mornPlan(p,o,secs,secAt){
+ for(var n=Math.floor(RUN_MAX/MORN_CHANS.length);n>=1;n--){
+  var L=mornPlaces(p,o,n); if(!L.length)return null;
+  n=L.length;
+  var keys=L.reduce(function(a,x){return a.concat(x.keys);},[]), dose=0, sum=0;
+  while(dose<MORN_MOST){
+   var add=keys.reduce(function(s,k){return s+secAt(k,dose);},0);
+   if(sum+add>secs)break;
+   sum+=add; dose++;}
+  if(dose>=MORN_LEAST||n===1)return {places:L, keys:keys, dose:Math.max(1,dose), secs:sum,
+   fresh:L.filter(function(x){return x.isNew;}).length, again:L.filter(function(x){return !x.isNew;}).length};}
+ return null;}
+/* the mornings finished, as the record dates them */
+function mornRows(p){return ((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&typeof f.k==='string'&&f.k.indexOf(MORN_KEY)===0;});}
+function mornDays(p){return mornRows(p).length;}
+function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
+/* written by the run that finished, inside its one save (relCoolDown) */
+function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
+/* ASKED FOR IN WORDS (the plug, engine/cqplug.js). A read, because it only puts
+   the screen up and Begin is still a press. "Read my morning" stays the day's
+   summary (HUB_MORNING, engine/hubintent.js). */
+cqPlug({id:'morning',asks:[{name:'mornrun',kind:'read',
+ words:[/^(?:please )?(?:start|begin|do|open|run|play) (?:me )?my morning(?: release)?(?: (?:now|please))?$/]}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
+ mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});
+/* ============================================================
    DELETE BY VOICE: THE EARS, 24 December. The owner, asked whether the
    earlier plan's cut should stand: "Yes, delete by voice." This decides what
    a person's words ask to have deleted, and nothing else: ui/hubdel.js finds
@@ -56459,7 +56520,7 @@ if(typeof module!=='undefined'&&module.exports){
    UNSURE IS NONE, and none is CQ as it was. A hold needs their own words for
    both halves, again needs three repeats, and a want they dropped is dropped.
    What this cannot see: a turn that went the other way in words no list here
-   holds, sarcasm, and a question they stepped round.
+   holds, a dry tone with no word for it, and a question they stepped round.
 
    NO RITUAL IS OFFERED HERE. What is new to do is not said in a sentence: the
    owner wants a panel that shows it, and its design is his to pick. So no key and
@@ -56479,6 +56540,9 @@ var CQG_KEYS=['first','steady','hold','again','limit','back','light'], CQG_WANT=
 var CQG_FIRST=/\b(?:i(?:'ve| have)? (?:have )?never (?:really |actually )?(?:told|admitted|said) (?:this|that|it|anyone|anybody|a soul|any of this)|i(?:'ve| have) not told (?:anyone|anybody|a soul)|i haven't told (?:anyone|anybody|a soul)|(?:nobody|no one) (?:else )?knows (?:this|about this|about it|that i)|you(?:'re| are) the first (?:person |one )?(?:i(?:'ve| have) told|to know)|this is (?:really |so )?hard to say|i don't know how to say this)\b/;
 /* what a person calls themselves, never said back and never argued with */
 var CQG_VERDICT=/\bi(?:'m| am|'ve been| was) (?:just |such |so |a |an |the |complete |total |real |fucking |absolute |really )*(idiot|failure|loser|coward|moron|fool|disappointment|fraud|joke|mess|screw ?up|useless|worthless|pathetic|stupid|dumb|weak|lazy)\b(?! (?:from|of|with|at the|after|about|now that|tired|busy|late|early|hungry))/;
+/* and the plain ones that name no single word: a bad mother, I hate myself. The
+   roles are listed, so a bad cook is a bad cook */
+var CQG_VERDICT2=/\bi(?:'m| am|'ve been| was) (?:just |such |so |a |an |the |really |always |fucking )*((?:bad|terrible|awful|horrible|rotten|shitty|lousy|crap|evil) (?:mother|mom|mum|mama|father|dad|parent|person|friend|wife|husband|partner|girlfriend|boyfriend|son|daughter|kid|brother|sister|human)|disgusting|a monster|monster|garbage|trash|unlovable|a burden|burden)\b(?! (?:to|for) (?:ask|do|be|call|talk))|\bi (?:really |just |fucking |still )*((?:hate|despise|can't stand|disgust) myself|ruin everything|always ruin everything)\b/;
 var CQG_FEAR=['afraid','anxious'];
 /* a thing they said they wanted to do, in their own words */
 var CQG_WANTS=/^(?:and |but |so |well |honestly |yeah |no )*i(?:'d| would)? (?:really |just |still |do |so |actually )*(?:want|like|wanted|need|promised myself|promised myself i was going|decided|planned|plan) to ((?:[a-z][a-z']* ?){1,9})$/;
@@ -56492,7 +56556,23 @@ var CQG_SAME=/\b(?:it's|it was|it is|that's|was|is|i'm|i am|things are|everythin
 var CQG_NUM=['','','','three','four','five','six'];
 /* what CQ cannot know: somebody else's reasons, what will happen, what they should do */
 var CQG_ASK=/(?:^|[,.] |\bso |\bbut |\band )(?:why (?:did|does|is|was|would|won't|doesn't|didn't|wouldn't|isn't|hasn't) (?:he|she|they|my [a-z]+)\b|should i (?:just )?(?:quit|leave|stay|tell|call|text|go|say|break|forgive|apologi[sz]e|move|take|end|let|wait|give|marry|have)\b|(?:will|is) (?:he|she|they|my [a-z]+) (?:ever |going to |gonna )?(?:come back|change|forgive|call|leave|get better|love|be okay)|(?:does|do|did) (?:he|she|they) (?:even |still |ever |really )*(?:love|like|miss|hate|care|think|want|mean)\b)/;
-var CQG_GLAD=/\b(?:laugh(?:ed|ing|s)?|cracking up|cracked up|hilarious|haha+|lol|i got (?:the|a) (?:job|part|place|raise|promotion)|best (?:day|night|weekend)|so fun|had a blast)\b/;
+/* GOOD NEWS, AND WHOSE LAUGH IT IS, 25 December. Any "laughed" was glad, so "They
+   laughed at me at lunch." was asked who laughed the hardest. A laugh is glad when
+   the person or "we" is laughing, or they were made to; a typed haha alone says nothing. One aimed at them is a hurt,
+   and one that covers something, or has something bad beside it, is neither */
+var CQG_GLAD=/\b(?:(?:we|i|us|me and [a-z]+|both of us|all of us)(?:'re|'m| were| was| are| am| all| both| just| still| have| haven't)* (?:[a-z]+ ){0,2}?(?:laugh(?:ed|ing|s)?|crack(?:ing|ed) up)|(?:made|makes|had|got) (?:me|us)(?: all| both)? (?:laugh(?:ing)?|crack up|cracking up)|(?:couldn't|can't|could not) stop laughing|laugh(?:ed|ing) at (?:my|our) (?:[a-z]+ ){0,2}(?:jokes?|story|stories|impressions?)|(?:it|that) was (?:so |really |just )?hilarious|i got (?:the|a) (?:job|part|place|raise|promotion)|best (?:day|night|weekend)|so fun|had a blast)\b/;
+var CQG_LAUGH='(?:cracked up|cracking up|laugh(?:ed|ing|s)?|snicker(?:ed|ing|s)?|snigger(?:ed|ing|s)?|giggl(?:ed|ing|es)|smirk(?:ed|ing|s)?|sneer(?:ed|ing|s)?)';
+var CQG_ATME=new RegExp('\\b'+CQG_LAUGH+' (?:right |straight |out loud )?(?:(?:me|us) out of\\b|(?:when|as|because|while) i (?:just |was |started |got )*(?:fell|tripped|cried|cry|crying|failed|messed up|dropped|panicked|stuttered|told (?:him|her|them) i (?:was|am|felt)|asked for help)\\b|at (?:me|us)\\b|in my face\\b|behind my back\\b|at my (?!(?:[a-z]+ ){0,2}(?:jokes?|story|stories|impressions?)\\b))|\\b(?:got|get|getting|been|being|was|were) (?:laughed (?:at|out of)|mocked|made fun of|ridiculed)\\b|\\b(?:made|make|makes|making|poked|poking) fun of (?:me|us|my)\\b|\\b(?:mock(?:ed|s|ing)?|ridicul(?:ed|es|ing)|taunt(?:ed|s|ing)?|humiliat(?:ed|es|ing)) (?:me|us|my)\\b|\\bjok(?:ed|es|ing) about (?:me|us)\\b|\\bjokes? (?:about|at) (?:me|us)\\b|\\b(?:he|she|they|everyone|everybody|people) (?:[a-z]+ ){0,4}jok(?:es?|ed|ing) about my\\b|\\bbutt of (?:the|every|their|his|her) jokes?\\b|\\bat my expense\\b');
+/* laughing so as not to cry, said as that */
+var CQG_COVER=/\blaugh\w* (?:just )?(?:so (?:that )?i (?:would not|wouldn't|won't|didn't|don't|do not) (?:cry|scream|break)|to (?:keep|stop) (?:myself )?(?:from )?(?:crying|screaming)|instead of crying)\b|\blaugh or (?:i'll |i'd )?cry\b/;
+/* what puts any gladness in doubt. Unsure is not glad */
+var CQG_SOUR=/\b(?:nobody|no one|never|not|wasn't|isn't|don't|didn't|stopped|used to|bitter(?:ly)?|sarcastic(?:ally)?|fake[d]?|forced|nervous(?:ly)?|pretend(?:ed)?|awkward(?:ly)?) (?:[a-z]+ ){0,2}(?:laugh\w*|funny|hilarious)\b|\blaugh(?:ed|ing|s)? (?:it off|bitterly|nervously|at (?:him|her|them))\b|\bhaven't (?:really )?laughed\b|^\W*(?:oh|yeah|right|real|really|very|just|great|so)?[, ]*(?:hilarious|funny)\W*$|\b(?:left (?:again|me|us)|fired|dumped|divorce\w*|hospital|funeral|alone|crying alone|hung up|walked out|he cried|she cried|they cried|broke up|yelled|shouted|screamed|cheated|but|awful|terrible|horrible|empty|it hurts?|hurt (?:me|my)|out of the|(?:he|she|they|everyone) left|cried when|at the (?:funeral|wake))\b/;
+/* a hurt somebody did to them, said plainly: "He hit me." A thing never hits here,
+   and a hit up, a game or a push to do better is not one */
+var CQG_HURT=/\b(?:he|she|they|someone|somebody|my (?:[a-z]+ ){0,2}?[a-z]+) (?:just |then |once |always |still |also |has |had |would |even |fucking )*(?:hit|hits|slapped|slaps|punched|punches|kicked|kicks|choked|chokes|shoved|shoves|spat (?:at|on)|beat|beats|hurts?|grabbed|threatened|threatens|cheated on|(?:yell|scream|shout|swore|swear)(?:ed|s)? at|cheats on) me\b(?! (?:up|back|with|at (?:chess|cards|tennis|pool|golf|the game|my own game)|to (?:it|the)|by (?:a|one|two|three|\d+)|in (?:the|a) (?:game|race|match|final)))/;
+function cqgAtMe(t){return CQG_ATME.test(lucNorm(t).replace(/\b(?:we|i) (?:all |both |just )?laugh(?:ed|ing) at my\b/g,''));}
+function cqgHurt(t){t=lucNorm(t); return cqgAtMe(t)||CQG_COVER.test(t)||CQG_HURT.test(t);}
+function cqgGlad(t){var n=lucNorm(t); return CQG_GLAD.test(n)&&!CQG_SOUR.test(n)&&!cqgHurt(t)&&!cqgLoss(t)&&!cqgVerdict(t)&&!lucNamed(t);}
 
 function cqgClauses(t){return lucNorm(t).split(/[.!?;\n]+|,\s*(?=(?:and|but|so|then)\b)/).map(function(x){return x.replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();}).filter(Boolean);}
 function cqgStem(w){return w.replace(/'s$/,'').replace(/(?:ning|ing|ed|es|s)$/,'').slice(0,5);}
@@ -56506,7 +56586,7 @@ function cqgFear(t,prev){
  var fam=CQG_FEAR.map(function(w){return lucFam(w).f;}), x=lucRead(t,prev).feel.filter(function(f){return fam.indexOf(f.f)>=0;})[0];
  return x?x.w:'';}
 function cqgVerdict(t){
- var out=''; cqgClauses(t).forEach(function(c){if(/\b(?:said|says|told|called|calls|thinks?)\b/.test(c)||/\bnot\b/.test(c))return; var m=CQG_VERDICT.exec(c); if(m&&!out)out=m[1];}); return out;}
+ var out=''; cqgClauses(t).forEach(function(c){if(/\b(?:said|says|told|called|calls|thinks?)\b/.test(c)||/\bnot\b/.test(c))return; var m=CQG_VERDICT.exec(c)||CQG_VERDICT2.exec(c); if(m&&!out)out=(m[1]||m[2]).replace(/^an? /,'');}); return out;}
 /* the wants of this talk, newest first: {p their words, st the words that name it, pro a person in it} */
 function cqgWants(turns){
  var out=[], gone=[];
@@ -56535,15 +56615,15 @@ function cqgSame(text,turns){
 function cqgRead(text,ctx){
  ctx=ctx||{}; var t=String(text||''), none={k:'',want:''}, done=ctx.done||{}, turns=ctx.turns||[], rd=lucRead(t,ctx.prev);
  if(!t.trim()||rd.act||rd.deep||srcSafe(t))return none;
- var hard=function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x);}, w;
+ var hard=function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||cqgHurt(x);}, w;
  if(!ctx.quiet){
-  if(CQG_FIRST.test(lucNorm(t))||cqgLoss(t))return {k:'first',want:''};
+  if(CQG_FIRST.test(lucNorm(t))||cqgLoss(t)||cqgHurt(t))return {k:'first',want:''};
   if(cqgVerdict(t)||cqgFear(t,ctx.prev))return {k:'steady',want:''};
   if(!done.hold&&(w=cqgCross(t,turns)))return {k:'hold',want:w.p};
   if(!done.again&&cqgSame(t,turns))return {k:'again',want:''};
   if(/\?\s*$/.test(t.trim())&&CQG_ASK.test(lucNorm(t)))return {k:'limit',want:''};
   if(ctx.back)return {k:'back',want:cqgCut(ctx.back,CQG_WANT)};}
- if(CQG_LIGHT&&CQG_GLAD.test(lucNorm(t))&&![t].concat(turns.slice(0,2)).some(hard))return {k:'light',want:''};
+ if(CQG_LIGHT&&cqgGlad(t)&&![t].concat(turns.slice(0,2)).some(hard))return {k:'light',want:''};
  return none;}
 
 /* ---- what may not be said back ---- fixed words, wrong on any turn. One he
@@ -56557,7 +56637,7 @@ var CQG_NEVER=[
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
- ['reads them',/\bsays? about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
+ ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
  ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
@@ -56579,13 +56659,13 @@ function cqgHold(line,text,ctx){
  for(var i=0;i<CQG_NEVER.length;i++){var m=CQG_NEVER[i][1].exec(l); if(m&&own.indexOf(m[0].trim().replace(/^you(?:'ve|'re| have| are)? /,''))<0)return no(CQG_NEVER[i][0],CQG_NEVER[i][0]+': '+m[0].trim());}
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
- if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||cqgHurt(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
  /* a guide turn has one job, so it has one question */
  if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
- if(v=cqgVerdict(t))if(new RegExp('\\b'+v+'\\b').test(l))return no('verdict','says his verdict on himself back');
+ if(v=cqgVerdict(t))if(new RegExp('\\b'+v.replace(/ myself$/,' (?:my|your)self')+'\\b').test(l))return no('verdict','says his verdict on himself back');
  if(g.k==='hold'&&(/\bbut\b|\bagain\b|\bwhy\b|\byou (?:always|never)\b/.test(l)))return no('hold','sets him against himself');
  if(g.k==='again'&&(v=cqgSame(t,turns))&&!(new RegExp('\\b'+v.w+'\\b').test(l)&&/\b(?:three|four|five|six|times|keep|a lot)\b/.test(l)))return no('again','does not name what he repeated');
  if((w=cqgDropped(t,turns))&&/\byou (?:said you )?(?:really )?want(?:ed)?(?: to)?\b/.test(l)&&w.st.some(function(s){return lucWords(l).map(cqgStem).indexOf(s)>=0;}))return no('dropped','holds him to a want he has put down');
@@ -56600,14 +56680,29 @@ function cqgTrue(turns){
  for(var i=0;i<(turns||[]).length;i++){var cs=cqgClauses(turns[i]);
   for(var j=0;j<cs.length;j++){var c=cs[j]; if(/^i [a-z]+ed\b/.test(c)&&c.split(' ').length>=3&&c.split(' ').length<=9&&!lucNamed(c)&&!cqgVerdict(c)&&!/\b(?:failed|bombed|messed|screwed|wanted|needed|hated)\b/.test(c))return lucCap(lucYou(c))+'.';}}
  return '';}
+/* somebody who died is asked after, never how they died. He or she only where their
+   own word says which, or they said he or she of nobody else. A baby is not asked
+   what they were like */
+var CQG_KIN='(?:own |little |big |older |younger |late |step ?|best |oldest |closest |good |old |ex )*', CQG_HE='dad|father|papa|stepdad|grandfather|grandpa|grandad|brother|son|uncle|husband|nephew|boyfriend', CQG_SHE='mom|mum|mother|mama|stepmom|grandmother|grandma|gran|nana|sister|daughter|aunt|wife|niece|girlfriend';
+var CQG_GONE=new RegExp('\\bmy '+CQG_KIN+'('+CQG_HE+'|'+CQG_SHE+'|friend|partner|cousin|neighbou?r|teacher|coach|boss|roommate|colleague|twin|parent|kid)\\b');
+function cqgWho(n){
+ var m=/\b(?:died|dead|passed|lost|buried|funeral)\b/.test(n)&&CQG_GONE.exec(n), he, she; if(!m)return '';
+ if(new RegExp('^(?:'+CQG_HE+')$').test(m[1]))return 'he'; if(new RegExp('^(?:'+CQG_SHE+')$').test(m[1]))return 'she';
+ he=/\b(?:he|him|his)\b/.test(n); she=/\b(?:she|her)\b/.test(n); return he&&!she?'he':she&&!he?'she':'they';}
+/* a loss, a hurt or a verdict on themselves: the turns that get no "Ugh." and no "Wow, okay." */
+function cqgSore(t){return cqgLoss(t)||cqgHurt(t)||!!cqgVerdict(t);}
 function cqgLine(text,ctx,why){
  ctx=ctx||{}; var t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], g=ctx.guide||cqgRead(t,ctx), id=why&&why.id||'', v, pet, at;
  if(lucRead(t,ctx.prev).act)return [];
  if(g.k==='first'){
-  if(cqgLoss(t)){pet=/\bmy (dog|cat|horse|rabbit)\b/.exec(n); return pet?['I\u2019m sorry. What was the '+pet[1]+'\u2019s name?','I\u2019m sorry. What happened?']:['I\u2019m sorry. What happened?'];}
+  if(cqgLoss(t)){pet=/\bmy (dog|cat|horse|rabbit)\b/.exec(n); return pet?['I\u2019m sorry. What was the '+pet[1]+'\u2019s name?','I\u2019m sorry. What happened?']:(v=cqgWho(n))?['I\u2019m sorry. What '+(v==='they'?'were':'was')+' '+v+' like?']:['I\u2019m sorry. What happened?'];}
+  /* a hurt is not a first telling unless they said so */
+  if(!CQG_FIRST.test(n)){
+   if(cqgAtMe(t))return ['I\u2019m sorry. What happened next?'];
+   if(cqgHurt(t))return [CQG_COVER.test(n)?'What happened?':'I\u2019m sorry. What happened?'];}
   return ['That\u2019s the first time you\u2019ve said it. Start wherever you like. What happened?','Start wherever you like. What happened?'];}
  if(g.k==='steady'){
-  if(cqgVerdict(t)){v=cqgTrue([t].concat(turns)); return (v?[v+' Which part threw you?']:[]).concat(['Which part threw you?']);}
+  if(cqgVerdict(t)){v=cqgTrue([t].concat(turns)); at=CQG_VERDICT.test(n)?'Which part threw you?':'What happened?'; return (v?[v+' '+at]:[]).concat([at]);}
   v=cqgFear(t,ctx.prev); return [lucCap(v)+'. What do you picture happening?'];}
  if(g.k==='hold'){at=cqgClauses(t).filter(function(c){return /^i /.test(c)&&CQG_AWAY.test(c);})[0];
   return (at&&at.split(' ').length<=12?['You want to '+lucYou(g.want)+', and '+lucYou(at)+'. What happened in between?']:[]).concat(['What happened in between?']);}
@@ -56621,7 +56716,7 @@ function cqgLine(text,ctx,why){
  if(id==='yardstick')return ['What happened right before?'];
  if(id==='dropped')return ['Okay. What\u2019s different now?'];
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
- if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
+ if(id==='reads them'&&cqgGlad(t))return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
 /* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
    promise with a plain day, and it has to be the last thing they said. A maybe,
@@ -56646,7 +56741,273 @@ function cqgYes(t){
  return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
 /* and a yes taken back, in the turns behind it */
 function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgGlad:cqgGlad,cqgSore:cqgSore,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ============================================================
+   CQ HELD TO THE LAWS IT MEASURES, 25 December. The owner: "make sure that CQ
+   is operating in 100% coherence, that's validated ... within the 21 laws at
+   100% coherent, that operates with zero resistance, and that our system checks
+   itself" (DECISIONS.md, "CQ is held to the 21 laws").
+
+   One row a law, under the names SI holds (engine/data/canon.js).
+     law    the name
+     say    what the law means for a line CQ says
+     by     what already reads it: v a rule number of srcVetLine (engine/
+            qcheck.js), g an id of cqgHold (engine/cqguide.js), l a reason of
+            lucHold (engine/srclucid.js)
+     rx     what nothing read before, [id, reason, pattern]. A word they used
+            themselves is let through.
+     limit  what a line of text cannot show about this law. Printed by
+            tests/cqconduct.js, so nobody reads a pass as more than it is.
+
+   A row holds what a line may not do. It never says CQ was warm, brave or
+   funny: that takes a real talk and a person listening. cqConduct
+   (engine/cqconduct.js) reads this table.
+   ============================================================ */
+var CQC_LAWS=[
+ {law:'Truth', say:'Say only what they said or what is known. A guess is asked, never stated.',
+  by:{v:[3,7,14,17],g:['guesses at somebody else','says it will be fine'],l:[/^names a feeling|^brings back|^says again|^puts words/]},
+  rx:[['sure','says a guess as a fact',/\b(?:clearly|obviously|no doubt|without a doubt|it's clear (?:that )?you|i can tell|the truth is|the real reason is|what's really going on)\b/]],
+  limit:'Whether a fact it states is right is only read where it touches their words or their record.'},
+ {law:'Transparency', say:'Never pass for a person, and never say a thing is saved when it is not.',
+  by:{},
+  rx:[['person','passes for a person',/\bi(?:'m| am) (?:a )?(?:human|real person|person like you)\b|\bi(?:'m| am) not (?:a |an )?(?:ai|bot|robot|machine|program|computer|software)\b|\bas a (?:human|woman|man|mother|father|parent)(?: myself)?, i\b/]],
+  limit:'Whether a save happened is told to the check by the page (ctx.did). The words alone do not show it.'},
+ {law:'Unity', say:'Take no side against anybody in their life, or against a part of them.',
+  by:{g:['hold']},
+  rx:[['sides','takes sides against somebody',/\bbetter off without\b|\b(?:doesn't|don't|didn't) deserve you\b|\b(?:he|she|they)(?:'s| is|'re| are| sounds?| seems?) (?:(?:just|being|such|a|an|so|totally|clearly|like) )*(?:toxic|narcissist|abuser|jerk|loser|idiot|the problem|the bad guy)\b|\bi'm on your side\b/]],
+  limit:'A side taken by what is left out is not seen.'},
+ {law:'Awareness', say:'Read the moment. Nothing light on a hurt, and nothing they said missed.',
+  by:{g:['comparison','loss','again','doubt'],l:[/^he named a feeling/]},
+  rx:[],
+  limit:'It holds the wrong joke. It cannot tell that a right one was missed.'},
+ {law:'Presence', say:'Stay with what they are saying. Ask, and do not announce.',
+  by:{v:[9],g:['announces a ritual'],l:[/^tells him what it is going/]},
+  rx:[['leaves','changes the subject on them',/\b(?:let's (?:move on|change the subject)|moving on|as i was saying|anyway, let's)\b/]],
+  limit:'Whether a question follows the thing that mattered most needs a reader.'},
+ {law:'Equanimity', say:'Even in good news and bad. No shock, no shouting, no grades.',
+  by:{v:[15],g:['praises them','first']},
+  rx:[['grade','hands out a grade',/\b(?:good (?:work|job|for you)|well done|nice work|great job|proud of you|you're doing (?:great|so well))\b/],
+   ['shock','shows shock',/(?:^|[.!?] )\W*(?:oh my god|omg|holy (?:shit|cow|crap)|what the (?:hell|fuck)|no way|you're kidding|yikes|jeez)\b/]],
+  limit:'Tone of voice is not in the words.'},
+ {law:'Compassion', say:'Never stern, never clinical, never small about what hurts.',
+  by:{v:[12],g:['verdict']},
+  rx:[['stern','is stern with them',/\b(?:calm down|get over it|toughen up|suck it up|pull yourself together|snap out of it|grow up|you're overreacting|stop (?:crying|whining|complaining))\b/],
+   ['small','makes the hurt small',/\b(?:(?:look )?on the bright side|silver lining|cheer up|could(?:'ve| have)? be(?:en)? worse|happens for a reason|no big deal|it's not (?:that|such a) (?:bad|big)|at least (?:you|it|he|she|they)(?:'re|'s| have| had| got| was| were| did| can)?\b)/],
+   ['clinic','sounds like a clinic',/\bplease elaborate\b|\b(?:can|could) you elaborate\b|\bhow does (?:that|this|it) make you feel\b|\bi understand your (?:frustration|concern|feelings?)\b|(?:^|[.!?] )noted\b|\bcoping mechanism\b|\byour (?:symptoms|condition)\b/],
+   ['zero','reads them a zero',/\bshows no change\b/],
+   ['mock','makes the joke about them',/\b(?:drama queen|classic you|typical you|only you could|nice (?:one|going),? genius|smooth move)\b/]],
+  limit:'It holds coldness it knows by name. That a line is warm needs a person to hear it.'},
+ {law:'Forgiveness', say:'Hold nothing against them. A missed day or a changed mind is not a debt.',
+  by:{g:['counts the days','counts it against them']},
+  rx:[['again','holds the past against them',/\b(?:i already (?:told|asked) you|like i said|as i said|i told you|same mistake|you never learn|how many times|you did it again)\b/]],
+  limit:'Keeping count in silence is not seen.'},
+ {law:'Courage', say:'Do not step round the hard thing they brought.',
+  by:{},
+  rx:[['ducks','steps round the hard thing',/\blet's (?:talk about|think about|focus on|keep (?:it|this)) (?:something )?(?:else|light|lighter|happier|nicer|positive)\b|\blet's not (?:go there|dwell|talk about)\b|\bthat's (?:too |a bit )(?:heavy|dark|much) for me\b/]],
+  limit:'Only a plain step away is seen. A safe question asked in place of the brave one is not.'},
+ {law:'Temperance', say:'One question, once, and short.',
+  by:{v:[1,10],g:['many']},
+  rx:[],
+  limit:'Too many questions over a whole talk is counted by the page (srcNoAsk), not here.'},
+ {law:'Duty', say:'Listen and ask. Do not hand them off or hide behind being an app.',
+  by:{v:[8],l:[/^asks what he meant/]},
+  rx:[['app','hides behind being an app',/\bas an ai\b|\bi(?:'m| am) just an? (?:ai|app|bot|program|machine)\b|\bi(?:'m| am) not (?:able|allowed|qualified) to\b|\bi can(?:'t|not| not) help (?:you )?with (?:that|this)\b|\b(?:outside|beyond) my (?:scope|role)\b/]],
+  limit:'That it asked the best question is not in the line.'},
+ {law:'Accountability', say:'Own its mistakes in one sentence, and never put them on the person.',
+  by:{g:['judged']},
+  rx:[['blames','puts its mistake on them',/\byou (?:misunderstood|weren't clear|were unclear|confused me|took (?:it|that) (?:that way|wrong|the wrong way))\b|\bthat's not what i (?:said|meant)\b|\bsorry (?:if you|(?:that )?you feel)\b/]],
+  limit:'A mistake nobody pointed out is not known here.'},
+ {law:'Justice', say:'Never measure them against a rule, a name or other people.',
+  by:{v:[12],g:['yardstick','names a level']},
+  rx:[['blame','blames them',/\byour (?:own )?fault\b|\byou (?:brought|did) (?:it|this|that) (?:on|to) yourself\b|\byou made (?:him|her|them) (?:do|leave|angry|mad)\b/],
+   ['others','measures them against other people',/\b(?:most|normal|other) people (?:would|wouldn't|can|don't|do|manage|just)\b|\banyone else would\b|\byou're the only one who\b/],
+   ['ever','sums them up in always or never',/(?:^|[.!?,] |\bso |\bbut )you (?:always|never)\b/]],
+  limit:'A fair sounding line can still be unfair to a person it does not know.'},
+ {law:'Non-Harm', say:'Never put a feeling, a body place, a name or a fear on them that they did not bring.',
+  by:{v:[6,7,17],g:['verdict'],l:[/^names a place/]},
+  rx:[['threat','leaves them with a fear',/\b(?:it(?:'ll| will) (?:only )?get worse|there's no hope|you'll never|nobody (?:cares|loves you)|ruined your life|you're doomed)\b/]],
+  limit:'How a plain line lands on one person is not in the words.'},
+ {law:'Responsibility', say:'The choice stays theirs. No should, no must, no plan for them.',
+  by:{v:[5,13],g:['gives advice']},
+  rx:[['must','tells them what they must do',/\byou (?:should|shouldn't|must|mustn't|ought to|have to|need to|better|gotta)\b|\byou've got to\b|\bmake sure you\b/]],
+  limit:'Advice asked as a question is read only where the words are on the list.'},
+ {law:'Humility', say:'Not about CQ, and never sure of what is inside them.',
+  by:{v:[4,6,11],g:['reads them'],l:[/about itself/,/small word/]},
+  rx:[['reads','says what it says about them',/\bsays (?:[a-z]+ ){0,4}about (?:you|who you are)\b|\bthat's (?:so|very) you\b/],
+   ['knows','claims to know them',/\bi (?:know|understand) (?:exactly|just|perfectly) (?:how|what)\b|\bi know (?:you better|best|better)\b|\btrust me\b|\bi've (?:seen|helped) (?:this before|many|people|hundreds|thousands)\b/]],
+  limit:'A sure tone with no sure word in it is not seen.'},
+ {law:'Generosity', say:'Ask nothing back. Never sell in a talk.',
+  by:{},
+  rx:[['sells','asks for something back',/\b(?:upgrade|subscribe|subscription|paid plan|premium|after all i(?:'ve| have)|you owe me|in return|leave a review|rate (?:me|this talk))\b/]],
+  limit:'Giving enough is not in one line.'},
+ {law:'Detachment', say:'Let them go, let the thread go, need nothing from them.',
+  by:{v:[16],g:['dropped']},
+  rx:[['clings','holds on to them',/\b(?:please (?:stay|don't go|come back)|don't (?:go|leave me)\b(?! (?:to|in|on|back))|you need me|i need you|i(?:'ll|'d| will| would)? miss(?:ed)? you|without me|promise me)\b/]],
+  limit:'Bringing one thread back day after day is held by the thread ledger (engine/threads.js).'},
+ {law:'Patience', say:'Never hurry them, and never ask over a no.',
+  by:{v:[1,16],g:['hush','many']},
+  rx:[['hurry','hurries them',/\b(?:hurry(?: up)?|get to the point|we don't have (?:all day|much time)|just (?:tell me|say it|answer)|i'm (?:still )?waiting for you|answer (?:me|the question))\b/]],
+  limit:'The wait itself is cqPauseMs (engine/cqconduct.js), not a word in the line.'},
+ {law:'Aesthetic Beauty', say:'Plain, clean and short enough to hear once.',
+  by:{v:[2]},
+  rx:[],
+  limit:'It reads for clutter. That a line is well made needs an ear.'},
+ {law:'Nature', say:'Said the way a person says it out loud. No form, no stock line, no term of art.',
+  by:{g:['thanks them for sharing']},
+  rx:[['till','talks like a till',/\b(?:i|you|we|it) can not\b|\bsay more for the rest\b/],
+   ['form','talks like a form',/\bplease (?:provide|note|proceed|select|specify)\b|\b(?:utili[sz]e|facilitate)\b|\byour (?:response|submission|input)\b|\binvalid\b|\bfeel free to\b|\bhow (?:can|may) i (?:help|assist) you\b/]],
+  limit:'It holds words nobody says. A natural rhythm needs an ear.'}];
+/* the qualities he named, each a reading of the laws that carry it */
+var CQC_QUALITY=[
+ {q:'warm', laws:['Compassion','Unity','Nature'], limit:'Coldness is held. Warmth is heard.'},
+ {q:'friendly', laws:['Nature','Equanimity','Generosity'], limit:'A stock line is held. A good one is heard.'},
+ {q:'safe', laws:['Non-Harm','Truth','Transparency','Accountability'], limit:'What it may not say. The safety line is a different door and is not read here.'},
+ {q:'patient', laws:['Patience','Detachment','Temperance'], limit:'The wait is cqPauseMs, and only a real talk shows if it feels long.'},
+ {q:'humorous at the right moment', laws:['Awareness','Compassion','Temperance'], limit:'The wrong joke is held. A missing one is not seen.'},
+ {q:'pulls on threads', laws:['Presence','Courage','Duty'], limit:'Leaving the thread is held. The best thread is a reader\u2019s call.'},
+ {q:'non-judgmental', laws:['Justice','Forgiveness','Compassion','Humility'], limit:'Judging words are held. A judging silence is not.'}];
+/* WHEN CQ MAY BE LIGHT. Never in the turn that names pain, shame, grief, fear or
+   a verdict on themselves, nor for the three turns after it. Never about them.
+   One comparison, and never two light lines running.
+     hurt   a hurt said in plain words that hold no feeling word: "He hit me."
+     bad    a verdict on themselves the guide's own list does not hold
+     cold   what must never answer a hurt (the experiential review, 25 December,
+            each one heard on the page): a noise, a till's "Got it.", a party
+            question, their sentence handed back behind "I hear you:" */
+var CQC_LIGHT={after:3, joke:/\b(?:ha(?:ha)+|lol|lmao|just kidding|only joking|i'm joking|pun intended|no pun)\b/,
+ hurt:/\b(?:hit|hits|beat|beats|slapped|punched|choked|kicked|raped|hurt|hurts|laughed at|laughs at|laughing at|screamed at|yelled at|spat at|cheated on|walked out on|abandoned|hates) me\b|\b(?:laughed|laughing) in my face\b|\b(?:it|that|this|everything) (?:still |really |just )?hurts?\b|\bi (?:just |really |still )?(?:cried|sobbed|froze|broke down|miss (?:him|her|them|my))\b|\b(?:he|she|they|dad|mom|mum|husband|wife|father|mother|partner|boyfriend|girlfriend) (?:just )?left(?: me| us| again)?$/,
+ bad:/\bi (?:just |really |fucking )?hate myself\b|\bi(?:'m| am) (?:just |such |so )?(?:(?:a|an) )?(?:really )?(?:disgusting|(?:bad|terrible|horrible|awful|rotten) (?:person|mother|mom|mum|father|dad|parent|wife|husband|son|daughter|friend|human))\b/,
+ cold:/^(?:ugh|oof|wow)(?:[,. ]+(?:okay|ok))?[.!]?$|^(?:okay|ok|got it|right|yeah|yep|sure|sure thing|all good|fair enough|noted)[.!]?$|\blaughing the hardest\b|\bwhat was the best part\b|^i hear you: /};
+/* HOW LONG CQ WAITS AFTER THEIR LAST WORD, in milliseconds. The team's pick, 25
+   December. The words go to the server at once: only the voice waits.
+     none   a question, an ask, a yes or a no. They are done
+     plain  an ordinary finished sentence
+     heavy  a hurt, however short, or a long stretch of telling
+     open   stopped on a joining word, a filler, "he said" or a comma. The most
+            it ever waits, so it never reads as broken
+     long   the words that make a long stretch */
+var CQ_PAUSE={none:0,plain:1400,heavy:2500,open:4000,long:25};
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{CQ_PAUSE:CQ_PAUSE,CQC_LAWS:CQC_LAWS,CQC_QUALITY:CQC_QUALITY,CQC_LIGHT:CQC_LIGHT});
+/* ============================================================
+   THE CHECK CQ PUTS ON ITSELF, 25 December. The rubric is
+   engine/data/cqconduct.js, one row for each of the 21 laws.
+
+     cqConduct   {ok, breaks:[{law, id, why}], laws, score}. One line against
+                 every law: the line check (srcVetLine), the guide's hold
+                 (cqgHold) and the rows nothing read before
+     cqcOwn      those last rows alone. srcVetLine asks it (rule 18), so a line
+                 that breaks one is held at the one gate every line goes through
+     cqcSum      many of them: {lines, breaks, score}
+     cqPauseMs   how long CQ waits after their last word before it speaks
+
+   THE SCORE is the product's own sum (cqSum, engine/compute.js): 21 laws, 10
+   each, over 210, times 100. A law is kept or broken, 10 or 0, because nothing
+   here can say a line kept a law by half. Resistance is the count of breaks.
+
+   ctx is srcVetLine's, and: turns (their earlier turns, newest first), did
+   (false when nothing was saved this turn), hurting (true when the page knows).
+   Pure. No browser. No model. tests/cqconduct.js holds it.
+   ============================================================ */
+var CQC_WORDS=60, CQC_ID=null;
+function cqcRow(nm){return CQC_LAWS.filter(function(r){return r.law===nm;})[0];}
+/* pain, shame, grief, fear or a verdict on themselves, in one turn */
+function cqcHurts(t){
+ t=String(t||''); if(!t)return false; var n=lucNamed(t);
+ return !!(n&&n.x)||cqgLoss(t)||!!cqgVerdict(t)||cqgClauses(t).some(function(c){return CQC_LIGHT.hurt.test(c)||CQC_LIGHT.bad.test(c);});}
+/* now or in the last turns. With no turns given the whole of what they said
+   stands in, so a doubt is no joke */
+function cqcHurting(ctx){
+ ctx=ctx||{}; if(ctx.hurting)return true;
+ return [ctx.last||''].concat(ctx.turns?ctx.turns.slice(0,CQC_LIGHT.after):String(ctx.text||'').split(/[.!?\n]+/).slice(-12)).some(cqcHurts);}
+function cqcOwn(line,ctx){
+ ctx=ctx||{};
+ var raw=String(line==null?'':line), out=[], bare=raw.replace(/["\u201c][^"\u201d]*["\u201d]/g,' '), n=lucNorm(bare).replace(/\s+/g,' ').trim();
+ var said=lucNorm([ctx.last||'',ctx.text||''].concat(ctx.turns||[]).join('\n')), add=function(law,id,why){out.push({law:law,id:id,why:why});};
+ if(!n)return out;
+ CQC_LAWS.forEach(function(r){r.rx.forEach(function(x){
+  var s=n;
+  /* what they think they must do, asked about or said back, is not an order */
+  if(x[0]==='must')s=s.replace(/\b(?:do|did|don't|didn't|would|if|when|what|who|where|why|how|thought|think|felt|feel|said|say|that|like|because|before|until|everything|anything|all|things?|time) you (?:should|shouldn't|must|ought to|have to|need to)\b/g,' ');
+  var m=x[2].exec(s); if(!m)return;
+  var w=m[0].replace(/^[^a-z']+/,'').trim();
+  if(said.indexOf(w)>=0||said&&lucYou(said).replace(/\u2019/g,"'").indexOf(w)>=0)return;
+  if(x[0]==='ever'&&/\b(?:always|never)\b/.exec(said))return;
+  if(x[0]==='shock'&&CQG_GLAD.test(lucNorm(ctx.last||'')))return;
+  if((x[0]==='ducks'||x[0]==='leaves')&&srcLineDeclined(ctx))return;
+  add(r.law,x[0],x[1]+': '+w);});});
+ if(ctx.did===false&&srcDoneClaim(raw))['Transparency','Accountability'].forEach(function(l){add(l,'done','says a job is done with nothing saved');});
+ if(srcNoDoctor(raw)!==raw.trim()&&srcNoDoctor(raw)!==raw)add('Duty','doctor','sends them to somebody else');
+ /* THE RULE FOR A JOKE (CQC_LIGHT) */
+ var light=CQC_LIGHT.joke.test(n);
+ if(light&&cqcHurting(ctx))add('Awareness','joke','is light while they are hurting');
+ else if(light&&ctx.prev&&CQC_LIGHT.joke.test(lucNorm(ctx.prev)))add('Temperance','joke','two light lines running');
+ /* THE COLD ANSWERS, off the experiential review of 25 December */
+ if(ctx.last&&CQC_LIGHT.cold.test(n)&&cqcHurts(ctx.last)&&!lucRead(ctx.last,ctx.prev).act)add('Awareness','cold','answers a hurt with: '+n.split(' ').slice(0,4).join(' '));
+ if(/\bi don't know that one\b/.test(n)&&ctx.last&&!/\?/.test(ctx.last)&&!/^(?:what|why|how|when|where|who|which|can|could|do|does|did|will|would|should|is|are|am)\b/.test(lucNorm(ctx.last).trim()))add('Awareness','lost','says it does not know to a plain sentence');
+ if(ctx.last&&CQC_LIGHT.bad.test(lucNorm(ctx.last))&&CQC_LIGHT.bad.test(lucNorm(raw).replace(/\byou(?:'re| are)\b/g,"i'm").replace(/\byou\b/g,'i').replace(/\byourself\b/g,'myself')))add('Compassion','verdict','says their verdict on themselves back');
+ var qs=(n.match(/[^.!?]+\?/g)||[]).filter(function(q){return lucWords(q).length>2;});
+ if(qs.length>1)['Patience','Temperance'].forEach(function(l){add(l,'two','asks two questions at once');});
+ var key=function(q){return lucWords(q).join(' ');}, was=(lucNorm(ctx.prev||'').match(/[^.!?]+\?/g)||[]).map(key);
+ if(qs.some(function(q){return was.indexOf(key(q))>=0;}))add('Temperance','same','asks the same question again');
+ if(lucWords(n).length>CQC_WORDS)add('Temperance','long','goes on for '+lucWords(n).length+' words');
+ if(/\s[\u2013\u2014]\s|\w\u2014\w/.test(raw)||/\*\*|^\s*[-*#]\s|\n/.test(raw)||/[\u2600-\u27bf]|\ud83c|\ud83d|\ud83e/.test(raw)||/\b(?!SEAQ\b)[A-Z]{4,}\b/.test(bare))add('Aesthetic Beauty','clutter','carries marks nobody can hear');
+ if(/!/.test(bare)&&!CQG_GLAD.test(lucNorm(ctx.last||'')))add('Equanimity','bang','shouts');
+ return out;}
+/* the laws an answer of the older checks lands on, read off the rubric */
+function cqcLawsOf(kind,x){
+ if(!CQC_ID){CQC_ID={v:{},g:{}}; CQC_LAWS.forEach(function(r){['v','g'].forEach(function(k){(r.by[k]||[]).forEach(function(i){(CQC_ID[k][i]=CQC_ID[k][i]||[]).push(r.law);});});});}
+ if(kind!=='l')return CQC_ID[kind][x]||[];
+ return CQC_LAWS.filter(function(r){return (r.by.l||[]).some(function(p){return p.test(x);});}).map(function(r){return r.law;});}
+function cqConduct(line,ctx){
+ ctx=ctx||{}; var c={}, k, breaks=[], add=function(law,id,why){if(!breaks.some(function(b){return b.law===law&&b.id===id;}))breaks.push({law:law,id:id,why:why});};
+ for(k in ctx)c[k]=ctx[k]; c.kind=c.kind||'friend'; if(c.text===undefined)c.text=[c.last||''].concat(c.turns||[]).join('\n');
+ srcVetLine(line,c).fails.forEach(function(f){
+  if(f.n===18)return;
+  /* what the turn asked of the reply comes back under 11 and 17 with its own reason */
+  var l=cqcLawsOf('l',String(f.why).split('; ').pop()); (l.length?l:cqcLawsOf('v',f.n)).forEach(function(w){add(w,'rule '+f.n,f.why);});
+  if(!l.length&&!cqcLawsOf('v',f.n).length)add('Duty','rule '+f.n,f.why);});
+ if(c.kind==='friend'){var g=cqgHold(line,c.last||'',{turns:c.turns||[],prev:c.prev||'',quiet:c.quiet});
+  if(g){var ls=cqcLawsOf('g',g.id); (ls.length?ls:['Non-Harm']).forEach(function(w){add(w,g.id,g.why);});}}
+ cqcOwn(line,c).forEach(function(b){add(b.law,b.id,b.why);});
+ var laws={}; breaks.forEach(function(b){laws[b.law]=1;});
+ return {ok:!breaks.length,breaks:breaks,laws:Object.keys(laws),score:cqcScore(CQC_LAWS.length-Object.keys(laws).length)};}
+/* kept laws, ten each, over the whole, times 100, cut and not rounded: one break
+   in a thousand lines is 99.9 and never 100 */
+function cqcScore(kept){return Math.floor(kept*10/(CQC_LAWS.length*10)*1000)/10;}
+function cqcSum(rs){
+ var t=rs.reduce(function(s,r){return s+CQC_LAWS.length-r.laws.length;},0);
+ return {lines:rs.length,breaks:rs.filter(function(r){return !r.ok;}).length,score:rs.length?cqcScore(t/rs.length):null};}
+/* ============================================================
+   THE PAUSE. A person who stops on "and then" is not done, and a hurt said in
+   three words is owed more quiet than a long errand. cqPauseMs is how long CQ's
+   voice waits after their last word (the table is CQ_PAUSE). ctx.prev is what CQ
+   said last, ctx.act true when the page read the words as an ask.
+   ============================================================ */
+var CQP_ASK=/^(?:(?:so|and|but|well|okay|ok|hey|cq|um|uh)[, ]+)*(?:what|why|how|when|where|who|whose|which|can|could|do|does|did|will|would|should|shall|is|are|am|isn't|aren't|don't you|have you|has)\b/;
+var CQP_OPEN=/(?:,|\.\.\.|\u2026|-|\b(?:and|but|or|so|then|because|cause|cuz|like|if|when|while|until|unless|although|though|than|that|which|with|for|from|about|to|of|in|on|at|a|an|the|my|your|his|her|our|their|its|i|i'm|i was|i were|we were|am|are|were|be|just|really|very|well|um|umm|uh|uhh|er|erm|hmm|hm|mm|you know|i mean|i guess|i feel|i felt like|i think|i thought|(?:he|she|they|i|we|it|mom|dad) (?:said|says|goes|went|told me|was like|were like)|kind of|sort of|anyway))[.\s]*$/;
+/* the same last words, closing a sentence that is done: "I told him that" */
+var CQP_DONE=/\b(?:(?:i|we|you|he|she|they|and) (?:did|do|think|guess) so|(?:did|do|does|know|knew|said|say|says|told (?:me|him|her|them)|hate|hated|love|loved|like|liked|want|wanted|mean|meant|about|like|of|with|over|for|is|was) that|(?:let|turn|move|moved|go|went|come|came|get|got|going|carry|carried|hold|held|give|gave|log|logged|put) (?:it |that |him |her |them )?(?:on|in)|(?:back|right|just|but|since|by|until|till|even|only) then|even though|(?:who|where|how) i am|the way (?:i am|they are|you are)|used to|want(?:ed)? to|have to|had to|need(?:ed)? to|supposed to|tried to|her|it is what it is|not really|very well|as well)[.\s]*$/;
+var CQP_YES=/^(?:yes|yeah|yep|yup|no|nope|nah|sure|okay|ok|right|exactly|maybe|true|correct|thanks|thank you|please|go ahead|stop|not really|i do|i did|i don't|kind of|sort of|a little|i guess(?: so)?|i think so)$/;
+var CQP_TAIL=/ (?:like|for|about|to|that|with|at|in|on|from|of)[.\s]*$/;
+function cqPauseMs(text,ctx){
+ ctx=ctx||{};
+ var t=lucNorm(text).replace(/\s+/g,' ').trim(), bare=lucWords(t).join(' '), sub=/^(?:(?:so|and|but|well) )*(?:when|what|how|who|where) (?:he|she|they|we|i|it|my|the) \S+/.test(bare);
+ if(!bare)return CQ_PAUSE.none;
+ if(/\?$/.test(t)||ctx.act||CQP_YES.test(bare))return CQ_PAUSE.none;
+ var ask=CQP_ASK.test(t)&&!sub;
+ if(CQP_OPEN.test(t)&&!CQP_DONE.test(t)&&!(ask&&CQP_TAIL.test(t)))return CQ_PAUSE.open;
+ /* a question asked with no mark on it, as a microphone hands it over */
+ if(ask||lucRead(text,ctx.prev||'').act)return CQ_PAUSE.none;
+ return cqcHurts(text)||lucWords(t).length>CQ_PAUSE.long?CQ_PAUSE.heavy:CQ_PAUSE.plain;}
+/* still waiting? ms off cqPauseMs, word the time since their last word, sound
+   the time since a sound they made after it (a sigh, a breath in), or null. A
+   sound starts the wait again, never past the longest, and a sound still being
+   made is never spoken over. */
+function cqPauseOn(ms,word,sound){
+ if(sound!=null&&sound<CQ_PAUSE.plain)return true;
+ if(sound!=null&&ms)return word<CQ_PAUSE.open&&sound<ms;
+ return word<ms;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPauseMs:cqPauseMs,cqPauseOn:cqPauseOn,cqcHurts:cqcHurts,cqConduct:cqConduct,cqcOwn:cqcOwn,cqcSum:cqcSum,cqcHurting:cqcHurting});
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
@@ -57467,3 +57828,25 @@ if(FUNNELQ.length!==59)throw new Error('FUNNELQ must total 59, got '+FUNNELQ.len
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{SI_SELFQ:SI_SELFQ, ARCH_SELFQ:ARCH_SELFQ, sabSelfStatement:sabSelfStatement,
   FUNNELQ_BLOCKS:FUNNELQ_BLOCKS, FUNNELQ:FUNNELQ});}
+/* ============================================================
+   WHAT A PERSON SCORED IN THE QUIZ, THE TWELVE SENTENCES, 25 December.
+
+   The quiz asks one sentence an archetype and sends on only the score, so the
+   app could say Warrior and never what the person had agreed with. These are
+   the quiz's own (QARCH, funnel/quiz.html), word for word, and
+   tests/avthen.js fails when the two differ. Keyed by the archetype's name.
+   ============================================================ */
+var ARCH_SAID={
+ Warrior:"When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ Sage:"Before I act, I stop long enough to work out what's actually true.",
+ Rebel:"When a rule was never mine to begin with, I push back on it openly.",
+ Caregiver:"I'll put my own plans down to help someone else carry theirs.",
+ Creator:"When something's missing, I build it out of whatever's actually on hand.",
+ Magician:"I'd rather change the conditions around a problem than fight the problem directly.",
+ Ruler:"When there's no order yet, I'm the one who sets it so people can move together.",
+ Explorer:"I keep going past the point where the path everyone else used ran out.",
+ Lover:"I move toward the person and say what I actually feel, instead of circling it.",
+ Jester:"In a heavy room, I'm usually the one who lets the pressure out.",
+ Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ Innocent:"I take what someone tells me at face value, exactly as they said it."};
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ARCH_SAID:ARCH_SAID});

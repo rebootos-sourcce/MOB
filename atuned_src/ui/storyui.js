@@ -4223,6 +4223,8 @@ function srcChatCur(turn,heard,q,ask){
     after its wording pool is exhausted. Reuse appropriate language
     rather than selecting an unused but unrelated acknowledgement. */
  var replies=lines||[];
+ var sore=turn.act||/\bIt lands /.test(replies.join(' '))?'':srcSoreLead(said,quiet);
+ if(sore){replies=[sore]; hl=Object.assign({},hl,{lines:[],sp:''}); stanceLine=''; ownLead='';}
  if(quiet&&!turn.act&&!replies.some(Boolean)){
   var currentLine=srcPeerQuietCurrent();
   if(currentLine&&said.indexOf(currentLine)<0)replies=[currentLine];
@@ -4304,15 +4306,27 @@ var SRC_GOOD_SAID={};
    already said when any said line contains it, so a warm "I’m here." or "I’m here. What happened?" made the Space never
    come once the questions ran out (and srcCuriousIn read it as the Space too). Measured: forty turns about one seat
    after a warm "I’m here." never said the Space. */
-var SRC_WARM_ASK=['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m right here. What happened?','That’s a lot. Want to tell me about it?'];
-var SRC_WARM_HEARD=['Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m right here.','That’s a lot.'];
+/* SHORTER AND NO STOCK SOUND, 25 December (review25, Move 3): "Ugh.", "Oof.", "Wow." and "That's a lot." are gone. */
+var SRC_WARM_ASK=['What happened?','I’m with you. What happened next?','What was that like?','I’m right here. What happened?'];
+var SRC_WARM_HEARD=['I’m with you.','I’m right here.','I’m listening.'];
+/* A LOSS, A HURT OR A VERDICT WITH NO REPLY FROM THE SERVER, 25 December. "My dad
+   died in March." was answered "Ugh." while "I'm sorry. What was he like?" stood
+   ready in engine/cqguide.js for a held reply only. It is said here too, then
+   lucLine's. Where no question belongs, only the part before the question. */
+function srcAskedLast(){
+ var lastMe=SRC_CHAT.indexOf(srcLatestUserTurn());
+ for(var i=(lastMe<0?SRC_CHAT.length:lastMe)-1;i>=0;i--)if(SRC_CHAT[i].w==='src')return /\?/.test(SRC_CHAT[i].q||'');
+ return false;}
+function srcSoreLead(said,noAsk){
+ var u=srcLatestUserTurn(); if(!u||u.mis||!cqgSore(u.t)||stSafe())return '';
+ var prev=srcCqLast(), gc=srcGuideCtx(u,prev), ctx=srcTalkCtx({kind:'friend'}), mum=noAsk||gc.quiet||srcAskedLast()||srcLineDeclined(ctx);
+ var ls=cqgLine(u.t,gc).concat(lucLine({text:u.t,prev:prev,turns:srcMine(u),said:said||[],quiet:mum}));
+ return ls.map(function(l){return mum&&/\?/.test(l)?l.replace(/[^.!?]*\?.*$/,'').trim():l;}).filter(function(l){return l&&(said||[]).indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
 function srcWarmLead(said,noAsk){
  var u=srcLatestUserTurn(), long=!!u&&String(u.t||'').split(/\s+/).filter(Boolean).length>8;
  /* never two questions running, 22 December: a warm lead that asks gives way to one that does not when the reply
     before the person's latest turn asked (a model question or the device's own) */
- var lastMe=SRC_CHAT.indexOf(u), pq=null;
- for(var i=(lastMe<0?SRC_CHAT.length:lastMe)-1;i>=0;i--){if(SRC_CHAT[i].w==='src'){pq=SRC_CHAT[i];break;}}
- if(pq&&/\?/.test(pq.q||''))noAsk=true;
+ if(srcAskedLast())noAsk=true;
  var pool=srcLineKeep(noAsk||long?SRC_WARM_HEARD:SRC_WARM_ASK,srcTalkCtx());
  return pool.length?srcPick(pool,said||[]):'';}
 var SRC_CURIOUS_PAST=['What happened then?','What did you do next?','What happened right before that?'];
@@ -5484,14 +5498,24 @@ function srcModelLand(ticket,mt,r){
  var said0=fctx.text;
  if(ticket.briefText)fctx.text+='\n'+ticket.brief.sure;
  if(ticket.hubText)fctx.text+='\n'+ticket.hubText;
+ var cuts=[], gone=function(a,b,why){var left=srcSents(b); srcSents(a).forEach(function(x){if(left.indexOf(x)<0)cuts.push({s:x,why:why});});}, held='';
  if(line&&current){
-  var kept=srcFriendCut(srcStockCut(line),fctx.text);
-  if(ticket.briefText){kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText;}
+  var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
+  gone(was,kept,'srcFriendCut, a feeling his words do not back');
+  if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
-  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=kept?cqgHold(kept,ticket.user.t,gc):null;
-  if(kept&&!gh&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
+  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=null;
+  /* only the sentence that broke a rule goes (srcReplyCut, engine/qcheck.js) */
+  if(kept&&!stSafe()){
+   var rc=srcReplyCut(kept,function(t){
+    var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:['hush','judged','many'].indexOf(h.id)>=0,h:h};
+    if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx); return {why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
+    return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};});
+   if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
+   else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
+  if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
@@ -5506,7 +5530,7 @@ function srcModelLand(ticket,mt,r){
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
- if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx});
+ if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
  srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
