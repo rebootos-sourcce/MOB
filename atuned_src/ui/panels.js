@@ -205,6 +205,7 @@ function tabLandFirst(){
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ if(typeof hubLeave==='function')hubLeave();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
     bar and their hosts moved inside Summary and Knowledge, so an integer that
     used to be a tab is now a request for the tab that carries it. Routing

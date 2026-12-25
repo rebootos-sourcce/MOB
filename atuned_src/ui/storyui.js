@@ -409,6 +409,8 @@ function stRender(){
     this is no longer rest, it is the conversation he named, and the
     ordinary controls (Commit among them) are what belong back on
     screen for it. */
+ /* a box opened elsewhere is not carried onto this screen: the keyboard, pressed here, is the only one */
+ if(!STV.dash&&!STV.crisis)STV.typed=false;
  var heroRest=!STV.dash&&!STV.typed&&!ST_LISTEN&&!STV.crisis&&!ST_TEXT;
  /* THE FACE'S OWN FIELD CARRIES NO TEXT AT REST ON THE DASHBOARD, REVERSES
     16 November, round of 16 November (tonight), his words, on the Full
@@ -419,7 +421,7 @@ function stRender(){
     conversation view, STV.dash&&STV.chat, never the hero or a worked
     example. See the comment at #sttype below for what moves. */
  var dashTB=STV.dash&&STV.chat;
- var out='<div class="st-flow'+(STV.dash?'':' st-simple')+'" id="stflow" data-focus="'+STV.focus+'">'
+ var out='<div class="st-flow'+(STV.dash?'':' st-simple')+(cqBare()?' cq-bare':'')+'" id="stflow" data-focus="'+STV.focus+'">'
   /* ---- the write column: the journal, with Source AI inside it ---- */
   +'<div class="st-colw">'
   +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+'" id="stjr">'
@@ -1382,8 +1384,8 @@ function stHeroPlaceSoon(){
  if(ST_HERO_RAF)return;
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
- return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
+ return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+(STV.mute?' mute':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
+  +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
@@ -1398,7 +1400,7 @@ function stTalkBtn(){
    printed. Drawn only where the orb conversation is up, the gate stQrLaunch
    keeps, and not in the forced no microphone box, which has its own door. */
 function stKeyBtn(){
- if(!STV.chat||STV.dash||STV.crisis||STV.typed||STV.novoice)return '';
+ if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
  var on=typeof HUB!=='undefined'&&HUB.typing;
  return '<button type="button" class="st-rkey" id="stkey" aria-expanded="'+(on?'true':'false')+'" aria-label="Type to CQ"'
   +unpAttr('type to cq',null,'Type to CQ')+'>'
@@ -2070,7 +2072,7 @@ function stCommit(chime){
     one starts in the conversation, which is the Journal's own state; only
     the forced box stays (STV.novoice). Not on a refused save above: that
     line says the words are still in the box, so the box stays to hold them. */
- STV.crisis=false; STV.typed=false; STV.chat=!STV.novoice;
+ STV.crisis=false; STV.typed=false; STV.chat=!STV.novoice||!STV.dash;
  STV.banked=CURP?CURP.id+':'+entT:null;
  toYou();syncCh();if(typeof stRender==='function')stRender();render();
  /* A STORY KEPT WITH STARS IN IT SAYS SO, round QR. The person may choose
@@ -7999,6 +8001,17 @@ function stReframeDraft(){
    (stDraft) and Reflect's bank commits it, already true before this; the
    panel says so plainly, as a disclosure about the person's own data, not a
    caption about the screen. */
+/* THE CQ SCREEN CARRIES NO TEXT, 25 December, his words over a picture of it on arrival: his old talk,
+   CQ's last replies, "Keep it?" with a yes and a no, and the circle small and pushed up. "There should be
+   no text popping up ever on this page." This is the one test of "on that screen": the Story view of CQ,
+   not the Journal (STV.dash, where text belongs) and not the door to help. The one gate that hides
+   everything else is .cq-bare in hubCss (ui/hub.js). */
+function cqBare(){return typeof S!=='undefined'&&S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!STV.crisis;}
+/* a voice that could not be heard is a mark on Talk, never a sentence */
+function stMuteMark(on){
+ STV.mute=!!on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
+ b.classList.toggle('mute',!!on);
+ if(on)b.setAttribute('title',unpackOf('voice could not play')); else b.removeAttribute('title');}
 function stQrLaunch(){
  /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
@@ -8019,7 +8032,6 @@ function stQrLaunch(){
     is on hover and focus from gloss.js. */
  var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
-  +'<p class="st-tapline src-ai" id="sttap" role="status"'+(typeof HUB!=='undefined'&&HUB.tapline?'>'+hubTapHtml():' hidden>')+'</p>'
   +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
   +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
@@ -9079,6 +9091,9 @@ function stVoiceCant(msg){
  /* typed goes because the box is the forced one now: Type instead is not
     drawn beside it, and its Close would hand the person back to a voice
     that cannot run */
+ /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
+    button stays where it is for a person who would rather type */
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -9134,14 +9149,14 @@ function stHidSay(hidAt){
  status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
   +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
   +(hid-hidAt===1?'it':'them')+' read.','fail');}
-function stMic(){
+function stMic(asked){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  /* alert() blocks the page and is not the status region, which is the app's
     one writer for anything that can fail. */
  /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
     once the server has said they are on */
  if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(); }); return; }
+  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(asked); }); return; }
   if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
  /* named before it is attempted, because this is the common case and the
@@ -9440,7 +9455,11 @@ function stMic(){
     for the rest of the session, which is what a person who had said nothing
     saw. Measured: with the greeting kept from the face, the same press
     leaves the circle exactly as it was at rest for twenty seconds. */
- stSrcSpeak(null,{rest:true});}
+ /* opened by CQ after its own question (hubListen, ui/hub.js): nothing more is said over the answer */
+ if(asked===true)return;
+ /* and words a reload brought back are what she raises first, aloud */
+ var held=typeof hubHeldDue==='function'?hubHeldDue():'';
+ if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard}); else stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -9652,7 +9671,8 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  if(SRC_OPENED||srcSpokenTo()||(STV.held&&STV.held.asked)||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  /* a held entry is asked about when they talk (hubHeldDue), never greeted over by a first tap */
+  if(SRC_OPENED||srcSpokenTo()||STV.held||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
@@ -10136,8 +10156,9 @@ function stSrcSpeak(line,o){
      breath here, so a reply that is not spoken leaves no breath running on at
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
+  if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
   if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
- var say=function(m){ if(!quiet)status(m,'fail'); };
+ var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
     or from the model, has a one to two second wait while the voice is
