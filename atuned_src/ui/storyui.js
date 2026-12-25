@@ -10462,7 +10462,7 @@ function stHushSaid(){
  var k=ST_HUSH_KEPT, v; ST_HUSH_KEPT=null; if(!k||!ST_WANT_LISTEN)return;
  v=Object.keys(k).sort(function(a,b){return a-b;}).map(function(i){return k[i];}).join(' ');
  if(!srcMicDoor(v))return;
- if(!srcTurnMore(v))srcTurnCommit(v); stRenderKeep();}
+ if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
