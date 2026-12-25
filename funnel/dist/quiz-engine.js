@@ -3523,7 +3523,7 @@ accountability: leanChan({ ch: 'accountability', shown: 'acc', lack: 'accLack' }
 frame: { self: LEANMIX.self, other: LEANMIX.other, rawLack: LEANMIX.rawLack,
 admit: leanAdmit(LEANMIX.self + LEANMIX.acc, LEANMIX.other),
 read: known && (LEANMIX.self + LEANMIX.acc) > 0 } };
-var fieldKnown = !!r && r.malig !== null && r.malig !== undefined;
+var fieldKnown = !!r && r.malig !== null && r.malig !== undefined && r.felt !== false;
 out.read = fieldKnown;
 if (!tot)
 return out;
@@ -4403,6 +4403,8 @@ const _lr = lawRec();
 const measured = SI.filter(function (l) { return _lr && _lr.laws && _lr.laws[l.nm] != null; }).length;
 const under = W.filter(function (n) { return n.sq > 0 && n.sq < 4; }).length;
 const unread = (loaded.length === 0 && measured === 0 && under === 0);
+const felt = W.some(function (n) { return n.sq > 0; }) || !!(_lr && (((_lr.story || {}).entries || []).length
+|| ((_lr.meter || {}).lines > 0) || Object.keys(_lr.addr || {}).length));
 const benign = complete ? CQ >= 50 : null;
 const malig = complete ? (benign ? 0 : Math.round((50 - CQ) / 50 * 100)) : null;
 const open = 1 / (1 + Math.max(0, DQ) / 14);
@@ -4448,7 +4450,7 @@ const seatsRow = seatRows();
 const flow = seatsRow.reduce((a, s) => a * s.pass, 1);
 return { loaded, carrying, heaviest: carrying[0] || null,
 sabs, cxs, hys, sups, psychopathy, inferno, maskRing, DQ, lawSQ, SQ, PULL, EX, Rz, vf: _vf, SQm, poleMean, JQ, excess,
-FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
+FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, felt, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
 outward, organized, gov,
 INTENT, said: _ir.said, did: _ir.did, becoming: becomingRead(lawRec()),
 will, drag, mask, darkB, darkV, root, rootsIn, weakL, balance: balance() };
