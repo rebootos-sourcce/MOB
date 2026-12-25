@@ -830,7 +830,7 @@ const DARC=360/19;
    module exists, reading the self report rather than throwing. */
 function affinity(){
  const A=S.archSelf;
- if(A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every((v,i)=>v===S.arcs[i])){
+ if(archSelfOn()){
   const ex=typeof archExprAll==='function'?archExprAll():null;
   const adj=A.vals.map((v,i)=>ex&&ex[i]!==null?v*ex[i]:v);
   const mx=Math.max(...adj);

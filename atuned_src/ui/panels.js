@@ -908,14 +908,14 @@ function capD(){
   b.addEventListener('mouseenter',function(){$('capA').innerHTML='<b>'+a.nm+'</b>, '+a.v;});
   b.addEventListener('mouseleave',capA);
   b.addEventListener('click',function(e){if(notYours('change the archetype'))return;
-   var k=S.arcs.indexOf(i);
+   archPickFrom(); var k=S.arcs.indexOf(i);
    if(e.shiftKey){if(k>=0){if(S.arcs.length>1)S.arcs.splice(k,1);}else S.arcs.push(i);}
    else if(pair[1]==='a1'){S.arcs=[i].concat(S.arcs.filter(function(x){return x!==i;}).slice(0,3));}
-   else {S.arcs=[S.arcs[0]].concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
+   else {S.arcs=S.arcs.slice(0,1).concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
    buildSoul();S.pin=null;syncSoul();saveYou();render();
    railPick(b,'arch');});
   $(pair[0]).appendChild(b);});});
-function capA(){$('capA').innerHTML=S.arcs.map(function(i){
+function capA(){$('capA').innerHTML=archMine().map(function(i){
  return '<b>'+ARCH[i].nm+'</b>';}).join(' + ');}
 /* ============================================================
    THE RAGGED TAIL IN THE LEFT RAIL, AND WHAT IT WAS COSTING.
@@ -1012,15 +1012,16 @@ function fitGrids(){
  if(typeof requestAnimationFrame==='function')
   requestAnimationFrame(function(){requestAnimationFrame(fitGrids);});})();
 function syncSoul(){
+ var mine=archMine();
  $('doms').querySelectorAll('.ib').forEach(function(x,j){
   x.setAttribute('aria-pressed',j===S.doms[0]);
   if(S.doms.indexOf(j)>0)x.dataset.r='2';else delete x.dataset.r;});
  $('ar1').querySelectorAll('.ib').forEach(function(b,i){
-  b.setAttribute('aria-pressed',i===S.arcs[0]);
-  if(S.arcs.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
+  b.setAttribute('aria-pressed',i===mine[0]);
+  if(mine.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
  $('ar2').querySelectorAll('.ib').forEach(function(b,i){
   b.setAttribute('aria-pressed',false);
-  if(S.arcs.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
+  if(mine.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
  var lit=rootsLit(), nlit=0;
  $('roots').querySelectorAll('button').forEach(function(b){
   var on=S.roots.indexOf(b.dataset.r)>=0;
