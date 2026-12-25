@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: faultnote 38, a new gate, tests/faultnote.js, headless: the fault note is off, and switched on it is seven fixed fields with no message and no stack, only for our own code on our own site, three at most an opening, and the Privacy page says off while the switch is off. Red with the message put back in. Read off a green run.",
     "Raised 25 December: kbrail 156 to 209, the creative review: no film, so no tile, no plate and no TBD, every word inside the card from 1920 down to 360, the three terms stacked on a phone, and one film brings the tile back on its own law only. Read off a green run.",
     "Raised 25 December: anatomy 63 to 77, the 24 December limb ruling carried onto live at last (his words: if you get them placed, we can figure out what they are later on. Just get the accurate location): 58 at the lung roots, 84 on the back, the wider Neck box and the 44 limb points. 64 keeps the place 9cc026fff gave it. Read off a green run.",
     "Raised 25 December: imprints11 124 to 130, a room already drawn is kept: a second trip to the Field and the bank draws nothing, shows the same picture, and a page with no room carries none. Red on fefa07f31, which drew them again every time. Read off a green run.",
@@ -464,6 +465,7 @@
     "claims": 107,
     "discordfeedback": 79,
     "revisit": 33,
+    "faultnote": 38,
     "voice": 28,
     "landing": 20,
     "quit": 87,

@@ -88,6 +88,8 @@ The topic you pick can say something about how you feel, such as anxiety, grief 
 
 Every time your browser reaches our site or our server, it carries your IP address, which is the number that names your internet connection. Cloudflare sees it on every request. Our server uses it for three things only. It counts failed log in tries, and those counts are deleted after 15 minutes. It caps how much the voice can speak in one day: the address is scrambled together with the day's date first, so it cannot be followed from one day to the next, and that count is deleted after about two days. And it caps how many written replies SeaQ can get in one month: the address is scrambled together with the month first, and that count is deleted once the month after it ends.
 
+**If the app breaks.** The app is able to send us a short note when its own code fails, so we can fix it. This is switched off today and nothing is sent. If we turn it on, this page will say so first. The note holds the version of the app, the kind of fault, the line of our code it happened on, the number of the page you were on, and your browser's name and version. It never holds your story, your name, your answers or anything you typed. Our server would count the notes from one IP address for 15 minutes, and keep each note for 90 days.
+
 ## 5. The companies that help run Atüned
 
 - **Cloudflare** hosts atuned.world, runs our server, and holds our main database, which includes the sealed copy of your record if you turn on Keep my record on my account. It sees every request, with your IP address.

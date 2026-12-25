@@ -562,6 +562,7 @@ binds `localStorage`.
                                build from before it. FB_NO_BROWSER=1 runs the
                                engine half alone.
     node tests/revisit.js          a second visit is answered 304 with no bytes; --live asks atuned.world
+    node tests/faultnote.js        the fault note in shell/guard.html: off, and switched on it is seven fixed fields and never a word anybody typed
     node tests/discordfeedback.js  the relay, functions/feedback.js, the Pages
                                Function that reads DISCORD_FEEDBACK_WEBHOOK and
                                posts to Discord. Its key and kind lists held
