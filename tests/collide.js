@@ -316,9 +316,10 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
   var pill=document.querySelector('#imp [data-imp]'); if(pill)pill.click();});await p.waitForTimeout(400);}
  const r=await p.evaluate(()=>{
   const vw=innerWidth,vh=innerHeight,out={n:0,bad:[]};
+  /* a box ends just before its right and bottom edge, as elementFromPoint reads it: a row scrolled so its middle sits on the edge is cut off */
   const clipped=(el,x,y)=>{for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement){
    const cs=getComputedStyle(a);if(cs.overflowX==='visible'&&cs.overflowY==='visible')continue;
-   const q=a.getBoundingClientRect();if(x<q.left||x>q.right||y<q.top||y>q.bottom)return true;}return false;};
+   const q=a.getBoundingClientRect();if(x<q.left||x>=q.right||y<q.top||y>=q.bottom)return true;}return false;};
   document.querySelectorAll('button,a[href],input,select,textarea').forEach(el=>{
    const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none'||cs.display==='none')return;
    const q=el.getBoundingClientRect();if(q.width<1||q.height<1)return;
@@ -513,7 +514,7 @@ for(const w of [[1600,1000],[390,844]]){
   const vw=innerWidth,vh=innerHeight,out={n:0,bad:[]};
   const clipped=(el,x,y)=>{for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement){
    const cs=getComputedStyle(a);if(cs.overflowX==='visible'&&cs.overflowY==='visible')continue;
-   const q=a.getBoundingClientRect();if(x<q.left||x>q.right||y<q.top||y>q.bottom)return true;}return false;};
+   const q=a.getBoundingClientRect();if(x<q.left||x>=q.right||y<q.top||y>=q.bottom)return true;}return false;};
   document.querySelectorAll('button,a[href],input,select,textarea,[role=button]').forEach(el=>{
    const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none'||cs.display==='none')return;
    const q=el.getBoundingClientRect();if(q.width<1||q.height<1)return;

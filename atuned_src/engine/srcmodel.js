@@ -299,11 +299,11 @@ function srcModelBudget(month,left,at){
    this is the only line on the device that pauses it. true: a written reply
    is asked of the server's company (OpenAI today) with no question and no
    switch on any screen, the last few lines of the conversation ride with the
-   turn (the session scope), and the voice is sent a line as it stands, the
-   name and the earlier-entry sentence included (authVoiceText in ui/auth.js,
-   srcVoiceOwn in ui/storyui.js). false: the ruling holds again as #365 left
+   turn (the session scope), and the voice is sent the earlier-entry sentence
+   (srcVoiceOwn in ui/storyui.js). It is never sent the name: authVoiceText in
+   ui/auth.js takes that out whether the ruling is paused or not. false: the ruling holds again as #365 left
    it, srcModelConsent answers no for OpenAI whatever is stored, and the voice
-   strips the name and drops the earlier-entry sentence. What does not move
+   drops the earlier-entry sentence. What does not move
    either way: srcModelStrip still takes the name, email, long numbers and
    key shapes out of every turn before it leaves, a held line is never shown
    or spoken (srcVetLine), and crisis help, a bare yes and a question about
