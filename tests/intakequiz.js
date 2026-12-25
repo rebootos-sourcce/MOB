@@ -27,7 +27,12 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   ok(o.t.indexOf('21 laws measured')===0,'the header says so: "'+o.t+'" at '+w);
   ok(o.cq===o.want&&/\d/.test(o.cq),'the ring carries the CQ those laws make, '+o.cq+' at '+w);
   ok(o.tier&&o.seen.indexOf(o.tier)<0&&o.seen.indexOf('%')<0,'no band name and no percent sign is on the header, "'+o.seen.replace(/\s+/g,' ')+'" at '+w);
-  ok(o.hd===o.left+' questions left','the headline is what is left, "'+o.hd+'" at '+w);
+  /* CHANGED 25 December: "63 questions left" to a person who has just finished the
+     quiz was the fault. Their quiz is named until they answer something here, and
+     from the first answer the count of what is left is back. */
+  ok(o.hd==='Your quiz is in','the headline owes nobody who has just finished the quiz 63 questions, "'+o.hd+'" at '+w);
+  const one=await o.p.evaluate(()=>{const p=JSON.stringify(CURP); iqAnswer(CURP,0,5); renderIntake(); const t=document.querySelector('.iqa-hh').textContent; loadProfile(JSON.parse(p)); renderIntake(); return t;});
+  ok(one===(o.left-1)+' questions left','and one answer here brings back what is left, "'+one+'" at '+w);
   ok(o.ring.k===o.tier&&o.ring.t.length>20&&o.ring.f===0&&o.ring.a.indexOf(o.tier)>0,'the name and its meaning are on the ring, by hover, tap and keyboard, '+JSON.stringify(o.ring)+' at '+w);
   await o.p.keyboard.press('Tab'); await o.p.focus('.iqa-hr'); await o.p.waitForTimeout(700);
   const tip=await o.p.evaluate(()=>{const e=document.getElementById('tip');return e&&e.checkVisibility()&&getComputedStyle(e).opacity!=='0'?e.innerText.replace(/\s+/g,' '):'';});
