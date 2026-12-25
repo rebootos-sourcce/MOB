@@ -6748,8 +6748,8 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
@@ -13981,6 +13981,13 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 .j3-sent .j3-chip{padding-right:12px}
 /* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+/* BOTH JOURNAL PANELS A FIFTH WIDER, 25 December, his words: "I want that right panel to extend out about
+   20% more" and "the left panel to move in about 20% more". The column above and the rail (--f-l) are each
+   1.2 of what they were; the middle gives up the room and the dial sizes itself to what is left. Desktop
+   only: below 1181 the columns stack. */
+@media (min-width:1181px){
+ body.tab-story.st-full:not(.rshut){--rtrack:clamp(456px,35.4vw,672px)}
+ body.tab-story.st-full{--j-l:round(calc(var(--f-l) * 1.2),1px)}}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
 .j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}

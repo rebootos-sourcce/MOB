@@ -364,7 +364,8 @@ function stRender(){
  var h=document.getElementById('story'); if(!h) return;
  if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
-    left rail takes 334 pixels of the row (shell/head.html, st-full), so the
+    left rail and right column take their own tracks off the row (shell/head.html,
+    st-full: --j-l and --rtrack, and no width is typed here), so the
     chart below must be sized on the row it will actually have. Only on the
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
