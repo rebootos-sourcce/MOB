@@ -516,8 +516,11 @@ BROWSER = {
 # The core journey count, 24 December (tests/actcount.js): one word a step, once
 # a browser a day, nothing about who. Same R2 rule as voicesend.
     'actcount':      ('node tests/actcount.js', 20),
-# Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
+# The old lightings are gone and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
+# The two looks are twins, 25 December (tests/darktwin.js): every surface in Snow
+# and in its dark twin, contrast on the real pixels, no literal, the same boxes.
+    'darktwin':      ('node tests/darktwin.js', 45),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
 # gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change.
