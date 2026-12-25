@@ -7813,6 +7813,26 @@ cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', net: 'tell-a-story',
 cqPlug({ id: 'stack', asks: [{ name: 'archetype', kind: 'read', net: 'archetypes', also: true, words: HUB_ARCH },
 { name: 'sun', kind: 'read', net: 'sun-sign', words: HUB_SUN }, { name: 'stack', kind: 'read', net: 'chosen-stack', words: HUB_WHO }] });
 cqPlug({ id: 'progress', asks: [{ name: 'points', kind: 'read', net: 'points', also: true, words: HUB_POINTS }, { name: 'achieved', kind: 'read', net: 'achievements-earned', also: true, words: HUB_DID }] });
+var HUB_QUEST = [/^(?:what is|which is|tell me|tell me about|show me|read me|how is|where am i (?:on|in|with)|what day (?:am i on|is it) (?:in|on|of|for))\s+(?:my|today's|the)\s+(?:side\s+)?quest(?:\s+(?:going|today|now|right now|again))*$/,
+/^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
+var HUB_QUESTWHY = /^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
+var HUB_QUESTSHOW = /^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+var HUB_QUESTACT = /^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
+var HUB_QUESTLV = /^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
+var HUB_QUESTADD = /^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
+function hubQuestAct(w) { return function (t) { var m = HUB_QUESTACT.exec(t); return m && w.indexOf(m[1]) >= 0 ? { arg: '' } : null; }; }
+cqPlug({ id: 'quest', asks: [{ name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
+{ name: 'questshow', kind: 'read', net: 'choose-a-quest', offer: 'Want to see your quest page?', words: [HUB_QUESTSHOW] },
+{ name: 'questpause', kind: 'job', net: 'pause-quest', offer: 'Want to pause your quest?', words: hubQuestAct(['pause']) },
+{ name: 'questresume', kind: 'job', net: 'resume-quest', offer: 'Want to start your quest again?', words: hubQuestAct(['resume', 'restart', 'continue', 'unpause']) },
+{ name: 'queststop', kind: 'job', words: hubQuestAct(['stop', 'end', 'quit', 'cancel', 'drop']) },
+{ name: 'questlevel', kind: 'job', words: function (t) {
+var m = HUB_QUESTLV.exec(t);
+if (!m || (m[1] === 'quest' && !m[2] && !m[3]))
+return null;
+return { arg: ({ one: '1', two: '2', three: '3' })[m[3]] || m[3] || '' };
+} },
+{ name: 'questadd', kind: 'job', words: function (t) { var m = HUB_QUESTADD.exec(t); return m && { arg: m[1] }; } }] });
 function hubIntent(text, ctx) {
 ctx = ctx || {};
 var t = hubNorm(text);
