@@ -175,6 +175,7 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     const r = a.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true; } return false; };
   const out = { n: 0, bad: [] };
   if (!root) return out;
+  const under = [];
   /* AND [role=button], 4 December: the Story tab's one control is the
      circle itself (.st-glow, role=button, ui/storyui.js) since the keyboard,
      the Dashboard icon and Commit left it, and a probe that counted only
@@ -188,8 +189,17 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     if (x < 0 || y < 0 || x >= vw || y >= vh || clipped(el, x, y)) return;
     out.n++;
     const h = document.elementFromPoint(x, y);
-    if (h !== el && !el.contains(h)) out.bad.push(name(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 20)
-      + '" at ' + Math.round(y) + 'px under ' + name(h)); });
+    if (h === el || el.contains(h)) return;
+    const said = name(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 20) + '" at ' + Math.round(y) + 'px under ' + name(h);
+    if (h && h.closest('#avpn') && !el.closest('#avpn')) under.push([el, said]); else out.bad.push(said); });
+  /* THE AVATAR'S PANE SWITCH IS STICKY ON A PHONE (#avpn, head.html), so what
+     has scrolled past passes under it by design. Such a control is held to
+     being brought clear: put at the middle of the window it must take the
+     press, and the line standing over it there still fails. Only that bar;
+     done last, so nothing above is measured on a moved page. */
+  under.forEach(([el, said]) => { el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (h !== el && !el.contains(h)) out.bad.push(said); });
   return out; }, scope || null);
 /* nothing else on top: the message dock, a tooltip and a focused control's tip
    are their own overlays, raised by the setup and not by the line */
