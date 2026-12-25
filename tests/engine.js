@@ -11648,7 +11648,7 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  bites('a row for every source that shadows a MOB name',t=>{t.CODE_ALIAS=t.CODE_ALIAS.concat([['any','address','Entitlement','8','a test row']]);},'Entitlement');
  bites('an unmapped row a code now answers',t=>{t.CODE_UNMAPPED=t.CODE_UNMAPPED.concat([['mob','saboteur','Judge','a test row']]);},'Judge');
  bites('a retired name that is still a code',t=>{t.CODE_RETIRED=t.CODE_RETIRED.concat([['mob','saboteur','Stickler','2026-10-23','a test row']]);},'Stickler');
- bites('an inferred cluster renamed off the rule',t=>{t.ALL_SAB=t.ALL_SAB.map(s=>s.nm==='Heart Mourner'?Object.assign({},s,{nm:'Heart Weeper'}):s);},'Heart Weeper');
+ bites('an inferred cluster renamed off the rule',t=>{t.ALL_SAB=t.ALL_SAB.map(s=>s.nm==='Heartbroken'?Object.assign({},s,{nm:'Heart Weeper'}):s);},'Heart Weeper');
  bites('a library row that kept the old name of S02',t=>{t.SAB_LIB=t.SAB_LIB.map(s=>s.nm==='Micromanager'?Object.assign({},s,{nm:'Controller'}):s);},'Controller');
  bites('a child emotion renamed in CHILD and not frozen',t=>{t.CHILD=t.CHILD.map(c=>c.nm==='Sad'?Object.assign({},c,{nm:'Sorrow'}):c);},'Sorrow');
  /* the refusal the 12 December rename chain for 99 ran into three times:
@@ -13673,6 +13673,12 @@ g('the wisdom school\'s composed lines, round LY');
  const inf=ALL_SAB.filter(s=>s.unnamed).map(s=>s.nm), keys=Object.keys(INFER_SAY);
  ok(inf.every(n=>keys.indexOf(n)>=0),'every inferred saboteur has a line, missing '
   +inf.filter(n=>keys.indexOf(n)<0).join(', '));
+ /* THE SIXTEEN APPROVED NAMES, 25 December */
+ const {INFER_NM,SAB_PI,SAB33,sabFrom,codeOf}=E, nms=Object.keys(INFER_NM).map(k=>INFER_NM[k]);
+ ok(nms.slice().sort().join()===inf.slice().sort().join(),'every inferred saboteur prints its approved name, off the list: '+inf.filter(n=>nms.indexOf(n)<0).join(', '));
+ ok(!inf.some(n=>/^(Diffuse|Field Anchor|Root|Sacral|Solar|Heart|Throat|Crown) /.test(n)),'and none is a body place and a mood word');
+ ok(new Set(nms).size===16&&!nms.some(n=>SAB33.some(r=>r[0]===n)),'sixteen names, none shared with the library');
+ ok(SAB_PI.every(n=>sabFrom(n)==='Positive Intelligence')&&nms.every(n=>sabFrom(n+' overshot')==='At\u00fcned')&&sabFrom('Cynic')==='','each says whose name it is, and the rest say nothing');
  ok(keys.every(n=>inf.indexOf(n)>=0),'and every line has a saboteur, orphans '
   +keys.filter(n=>inf.indexOf(n)<0).join(', '));
  /* the child emotions the book and CHILD agree on are read, not listed */

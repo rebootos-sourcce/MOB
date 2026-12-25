@@ -2242,6 +2242,23 @@ const SAB_PI = ['Judge', 'Avoider', 'Micromanager', 'Hyper-Achiever', 'Hyper-Rat
 'Hyper-Vigilant', 'Pleaser', 'Restless', 'Stickler', 'Victim'];
 const INFER_NOUN = { Fear: 'Flincher', Anger: 'Striker', Shame: 'Hider', Disgust: 'Recoiler',
 Apathy: 'Drifter', Shock: 'Freezer', Sad: 'Mourner', Surprise: 'Startler', Anticipation: 'Bracer' };
+const INFER_NM = { 'Sacral Drifter': 'Seducer',
+'Sacral Striker': 'Rival',
+'Solar Striker': 'One-Upper',
+'Heart Mourner': 'Heartbroken',
+'Heart Recoiler': 'Indispensable',
+'Throat Recoiler': 'Spin Doctor',
+'Crown Striker': 'God Wrestler',
+'Crown Mourner': 'Lost Soul',
+'Diffuse Striker': 'Entitled',
+'Diffuse Freezer': 'Hijacked',
+'Diffuse Bracer': 'Fixated',
+'Diffuse Startler': 'Raw Nerve',
+'Diffuse Recoiler': 'Rescuer',
+'Diffuse Hider': 'Never Enough',
+'Field Anchor Above': 'Untethered',
+'Field Anchor Below': 'Uprooted' };
+function inferNm(rule) { return INFER_NM[rule] || rule; }
 const REROUTE = { Fear: 'Fear', Anger: 'Anger', Shame: 'Shame', Disgust: 'Disgust', Sadness: 'Sad',
 Shock: 'Shock', Resentment: 'Anger', Joy: 'Apathy' };
 const HEARTKEY = /LONGING|CLOSED HEART|REJECTION|RECEIV|UNWORTH|GRIEF|SORROW/i;
@@ -5996,17 +6013,17 @@ if (grp[c].length < 2)
 return;
 const fam = GRAND.test(grp[c].map(n => n.k).join(' ')) ? 'Grandiosity' : FAM_OF[c];
 grp[c].forEach(n => PLACED.add(n.i));
-UNNAMED.push({ nm: b + ' ' + (INFER_NOUN[c] || c), hcx: fam, nids: grp[c].map(n => n.i), unnamed: true });
+UNNAMED.push({ nm: inferNm(b + ' ' + (INFER_NOUN[c] || c)), hcx: fam, nids: grp[c].map(n => n.i), unnamed: true });
 });
 });
 const LEFT = {};
 W.filter(n => n.cf && !NAMED.has(n.i) && !PLACED.has(n.i)).forEach(n => { (LEFT[n.cf] = LEFT[n.cf] || []).push(n); });
 Object.keys(LEFT).forEach(c => {
 const fam = GRAND.test(LEFT[c].map(n => n.k).join(' ')) ? 'Grandiosity' : FAM_OF[c];
-UNNAMED.push({ nm: 'Diffuse ' + (INFER_NOUN[c] || c), hcx: fam, nids: LEFT[c].map(n => n.i), unnamed: true, diffuse: true });
+UNNAMED.push({ nm: inferNm('Diffuse ' + (INFER_NOUN[c] || c)), hcx: fam, nids: LEFT[c].map(n => n.i), unnamed: true, diffuse: true });
 });
 const FIELD_SEAT = { 'Field-Above': 'Crown', 'Field-Below': 'Root' };
-const FIELD_NM = { 'Field-Above': 'Field Anchor Above', 'Field-Below': 'Field Anchor Below' };
+const FIELD_NM = { 'Field-Above': inferNm('Field Anchor Above'), 'Field-Below': inferNm('Field Anchor Below') };
 FIELD.forEach(n => {
 const seat = W.filter(m => m.b === FIELD_SEAT[n.b]);
 n.ang = seat.length ? meanAng(seat.map(m => m.ang)) : -Math.PI / 2;

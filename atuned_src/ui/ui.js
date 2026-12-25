@@ -103,7 +103,7 @@ function describe(h,r,still){
  var f=leaves(o);
  var nm={sab:'saboteur',cx:'complex',hy:'hyper-complex',sup:'super-complex'}[h.k];
  if(!nm)return '';
- return '<u>'+nm+'</u> <b>'+esc(o.nm)+'</b>'+(o.unnamed?' <em>inferred</em>':(SAB_PI.indexOf(o.nm)>=0?' <em>Positive Intelligence</em>':''))+'<hr>'
+ return '<u>'+nm+'</u> <b>'+esc(o.nm)+'</b>'+(h.k==='sab'&&sabFrom(o.nm)?' <em>'+sabFrom(o.nm)+'</em>':'')+'<hr>'
   /* never o.sub: on a hyper-complex that is the clinical correspondence,
      "depression · BPD · anxiety", and the ruling at the drill below keeps it
      off the screen of the person it is about. d is the plain line. And no

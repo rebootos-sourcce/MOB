@@ -2958,14 +2958,18 @@ function bmDrawSabs(g,vs,dl,dt){
     var cc=pu.q*L,h=L*0.045,env=Math.sin(Math.PI*pu.q);if(cc>to)return;
     bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
     bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
-function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
+/* CHANGED 25 December, owner ruling, his words: "We should make those chakra points on the body about 20% smaller if we
+   can." Every size a point is drawn at reads this one number; what a press reaches is unchanged (bmPick).
+   A phone keeps the size it had: at .8 two of its points no longer read over the glow (tests/bodyglow.js, BG13). */
+function bmPt(){return BM.phone?1:.8;}
+function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
 var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
-function bmNodeR(p){return !BMLAY.on?bmMarkR(p)+1.2:p.sm?BMLAY.head:bmMarkR(p)+1.2;}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
@@ -2974,7 +2978,7 @@ function bmNodeLayout(){
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
  if(!on)return;
- BMLAY.head=3.6*Math.min(1.05,z/8.9);
+ BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
  var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
   n.x=n.hx+x*k; n.y=n.hy+y*k;};
@@ -3018,16 +3022,16 @@ function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+',
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
-/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
-   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
-   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
-   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
-   is dimmed less than the ring round a point */
-var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
 function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
+/* a point's outline in its own hue, raised toward white until it is light enough to read on the dark body. Purple, blue and
+   red are dark hues, and a thin line of them went under 3 to 1 once a light place had an empty middle */
+function bmLift(c,to){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},o=c,i;
+ for(i=0;i<12&&.2126*f(o[0])+.7152*f(o[1])+.0722*f(o[2])<to;i++)o=bmMix(c,[255,255,255],(i+1)*.05);return o;}
+/* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
+function bmFill(){return bmCalm()?1:bmEOut(clamp(((BM.ent||0)-.25)/1.4,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -3081,15 +3085,18 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
-   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   var full=bmRingFull(p,v,at,sel,mine);
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
-   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
-    g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
-    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
+   /* CHANGED 25 December, owner ruling, his words: "instead of the ring around it, could we have the circle look like it's
+      filled up? So if it's deactivated, it's just a circle like the gray ones, and if it's activated, then it starts to slowly
+      fill up. Till its max ... which would look like a full circle." One circle and no arc round it. A place holding nothing
+      is a grey outline, the limb markers' own grey. One holding charge is outlined in its colour and filled from the bottom
+      to its weight out of ten, so ten out of ten is a full circle. It rises once as the page opens (bmFill) */
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.2)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   var full=bmRingFull(p,v,at,sel,mine), edge=bmLift(viv,.36);
+   if(held&&!ghost){var lv=clamp(ch/10,0,1)*bmFill(), a0=Math.asin(clamp(1-2*lv,-1,1));
+    g.beginPath();g.arc(s[0],s[1],r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,ringA);g.fill();}
+   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);
+   g.strokeStyle=held?bmRgba(full?bmMix(edge,[255,255,255],.4):edge,(full?1:.95)*ringA):bmRgba(BMC.ink,(full?.95:.58)*ringA);
+   g.lineWidth=full?(sm?1.5:1.9):sm?1.15:1.3;g.stroke();
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
