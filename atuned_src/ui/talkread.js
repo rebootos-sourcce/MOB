@@ -78,20 +78,24 @@ function talkrText(x){
  var r=x.row, q=srcRowSay(r); if(!q)return '';
  if(x.q!==q){x.q=q; x.ok=srcLineOk(q,r.mCtx||srcTalkCtx({kind:r.mv2?'model':'talk'}));}
  return x.ok?q:'';}
-function talkrOn(){return typeof HUB!=='undefined'&&(HUB.typing||(TALKR.hand&&!ST_WANT_LISTEN));}
+/* on CQ's screen the talk is drawn only under an open typing line, and then only CQ's answer to what
+   was typed since it opened, never the talk that came before (his picture, 25 December) */
+function talkrOn(){return typeof HUB!=='undefined'&&(HUB.typing||(!(typeof cqBare==='function'&&cqBare())&&TALKR.hand&&!ST_WANT_LISTEN));}
 function talkrHtml(){return '<div class="cq-read" id="cqread" role="log" aria-live="off" aria-label="Your talk with CQ" tabindex="0" hidden></div>';}
 function talkrPaint(){
  var h=typeof document!=='undefined'&&document.getElementById('cqread'); if(!h)return;
  talkrSync();
  if(ST_WANT_LISTEN)TALKR.hand=false;
- var last=TALKR.rows.length-1, o=talkrOn()?TALKR.rows.map(function(x,i){
+ var bare=typeof cqBare==='function'&&cqBare(), from=HUB.from||0;
+ var rows=!bare?TALKR.rows:TALKR.rows.filter(function(x,i){return i>=from&&x.w!=='me';}).slice(-1);
+ var last=rows.length-1, o=talkrOn()?rows.map(function(x,i){
   var t=talkrText(x);
   if(x.w==='me')return t?'<p class="cq-me">'+esc(t)+'</p>':'';
   if(t)return '<p class="cq-cq src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t)+'</span></p>';
   return i===last&&x.row&&x.row.mp?'<p class="cq-cq"><span class="src-wait" role="img" aria-label="CQ is preparing a reply"><span></span><span></span><span></span></span></p>':'';
  }).join(''):'';
  h.hidden=!o;
- document.body.classList.toggle('cq-reading',!!o);
+ document.body.classList.toggle('cq-reading',!!o&&!bare);
  if(o===TALKR.k&&h.innerHTML)return;
  /* a person reading back is left where they are; at the foot, the new line is
     what they are waiting for */
@@ -105,9 +109,6 @@ function talkrCss(){
   '.cq-read{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:min(30vh,300px);margin:18px auto 0;padding:4px 8px;',
   ' overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5}',
   '.cq-read[hidden]{display:none}',
-  /* the circle gives the talk its room, so the newest line and the line to type
-     in are both on the screen without a scroll at 1600 and at 390 */
-  'body.cq-reading.tab-story:not(.st-full) #stflow.st-simple .st-uni{height:clamp(150px,calc((100vh - 136px)*0.32),420px)}',
   '.cq-read:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-s)}',
   '.cq-read p{margin:0;max-width:84%;overflow-wrap:anywhere;text-align:left}',
   '.cq-read p:first-child{margin-top:auto}',

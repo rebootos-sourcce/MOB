@@ -13,12 +13,16 @@
 
      PIXELS    the circle and every control on the page are where they were, sampled while CQ answers
      FIELDS    no text field appears
-     WORDS     no line is added. With sound refused, one line, in the gap the page already had, once
+     WORDS     no line is added. With sound refused, a mark on Talk and no line
      SPOKEN    each press asks the voice for CQ's answer
      ONCE      CQ's question is never on the screen twice
      AIR       the atmosphere behind CQ is lit, on a person with no reading and on one with one
      ALWAYS    the four symbols are there: at rest, with the keyboard open, with no microphone and while typing
      MASK      no "words hidden" mark on the talk page
+     LISTEN    after a press, once CQ has asked, the microphone opens where the browser has already granted
+               it, Talk shows it and one tap stops it; where it has not, nothing asks for it
+     HELD      words a reload brought back draw nothing; CQ asks about them aloud when the person next
+               talks, a yes keeps them once, a no loses nothing
    ============================================================ */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -32,6 +36,7 @@ let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const TA = fs.readFileSync(path.join(__dirname, 'talkack.js'), 'utf8');
 const wav = eval(TA.slice(TA.indexOf('const wav = ') + 12, TA.indexOf('const CORS')).replace(/;\s*$/, ''));
+const MIC = eval('(' + TA.slice(TA.indexOf('const MIC = () =>') + 12, TA.indexOf('\nasync function open')).replace(/;\s*$/, '') + ')');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const BUTTONS = [['#stcd-avatar', 'avatar'], ['#stqrlaunch', 'release'], ['#stcd-ritual', 'ritual'], ['#stcd-thread', 'thread']];
 const SIZES = [[1600, 1000], [1366, 768], [390, 844]];
@@ -42,7 +47,7 @@ const look = p => p.evaluate(() => {
   const box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 10) / 10).join(','); };
   const at = {};
   ['#stage', '#stflow', '#stuni', '#srcface'].forEach(s => { const e = document.querySelector(s); at[s] = e ? box(e) : 'gone'; });
-  [...document.querySelectorAll('button,[role=button],select,a[href]')].filter(vis).forEach((e, i) => { at['control ' + (e.id || e.getAttribute('aria-label') || i)] = box(e); });
+  [...document.querySelectorAll('button,[role=button],select,a[href]')].filter(vis).forEach((e, i) => { at['control ' + (e.id || String(e.getAttribute('aria-label') || i).replace(/^(Press to talk|Listening).*/, 'the face'))] = box(e); });
   const fields = [...document.querySelectorAll('input:not([type=hidden]),textarea,[contenteditable=true]')].filter(vis).map(e => e.id || e.tagName);
   const words = [], w = document.createTreeWalker(document.getElementById('stage'), NodeFilter.SHOW_TEXT);
   for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement, s = t.textContent.trim(); if (!s || !vis(e) || e.closest('.sr,.vh,#status,#srcsay,#micsay,title,desc,#sttap')) continue; const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 8) words.push(s); }
@@ -62,13 +67,16 @@ const airLit = p => p.evaluate(() => { const c = document.getElementById('srcfac
     if (onD[k] + onD[k + 1] + onD[k + 2] - off[k] - off[k + 1] - off[k + 2] >= 6) lit++; }
   return { lit, all }; });
 
-async function open(browser, W, H, theme, sound, who) {
+async function open(browser, W, H, theme, sound, who, perm) {
   const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
   const asked = [];
   await cx.route(/\.workers\.dev\//, r => { const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (/voice\/synthesize/.test(rq.url())) { asked.push(rq.postData() || '');
       if (sound) return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(0.4, 0.05) }); }
     return r.fulfill({ status: 404, headers: CORS, body: '{}' }); });
+  await cx.addInitScript(MIC);
+  /* what the browser already says about the microphone, stood in: nothing here may prompt */
+  await cx.addInitScript(s => { try { const P = navigator.permissions, q = P.query.bind(P); P.query = d => d && d.name === 'microphone' ? Promise.resolve({ state: s }) : q(d); } catch (e) {} }, perm || 'prompt');
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; });
   await cx.addInitScript(t => { try { localStorage.setItem('source.lighting', t); } catch (e) {} }, theme);
@@ -111,9 +119,8 @@ async function press(p, sel) {
       ok(!w.length, 'WORDS ' + R + 'no line added: ' + JSON.stringify(w.slice(0, 4)));
       ok(r.asked >= 1, 'SPOKEN ' + R + 'the voice was asked for CQ\'s answer');
       const z = r.seen[r.seen.length - 1];
-      if (sound) ok(r.seen.every(b => !b.tap), 'WORDS ' + R + 'with sound, nothing is drawn: ' + JSON.stringify(z.tap));
-      else ok(z.tap.length > 3 && z.tapBox && z.tapBox.top >= z.disc && z.tapBox.bottom <= z.row && z.tapBox.left >= 0 && z.tapBox.right <= z.vw,
-        'WORDS ' + R + 'one line in the gap between CQ and the symbols: ' + JSON.stringify([z.tap, z.tapBox, z.disc, z.row]));
+      ok(r.seen.every(b => !b.tap), 'WORDS ' + R + 'nothing is drawn: ' + JSON.stringify(z.tap));
+      if (!sound) ok(await p.evaluate(() => !!document.querySelector('#strtalk.mute')), 'WORDS ' + R + 'a voice that cannot play is a mark on Talk');
     }
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'cqpress-' + W + '-' + theme + (sound ? '' : '-silent') + '.png') });
     ok(!p.errs.length, T + 'no page errors ' + JSON.stringify(p.errs.slice(0, 3)));
@@ -128,9 +135,10 @@ async function press(p, sel) {
     const air = await airLit(p);
     ok(air.all > 500 && air.lit > air.all * .2, 'AIR ' + W + ' ' + theme + ': a reading\'s atmosphere is lit at ' + air.lit + ' of ' + air.all + ' points');
     const q = await open(browser, W, H, theme, true, '');
-    await q.evaluate(() => { ST_TEXT = 'I said I felt small and I walked away'; STV.held = { pid: CURP.id, t: ST_TEXT }; stRender(); });
+    await q.evaluate(() => { ST_TEXT = 'I said I felt small and I walked away'; const l = 'You were telling me this. Keep it?';
+      HUB.armed = { at: Date.now(), kind: 'story', pid: CURP.id, n: ST_TEXT.length, heard: ST_TEXT, held: true, nocard: true }; TALKR.hand = true; talkrHub('', l); stRender(); });
     await q.waitForTimeout(1500);
-    ok((await look(q)).words.some(x => /Keep it\?/.test(x)), T + 'the held question is on the screen first');
+    ok(!(await look(q)).words.length, T + 'a talk and its question are behind the page, none of it drawn');
     for (const [sel, nm] of BUTTONS) {
       const r = await press(q, sel), m = [...new Set([].concat(...r.seen.map(b => moved(r.a, b))))].filter(k => !/^control (hubyes|hubno)/.test(k));
       ok(!m.length, 'PIXELS ' + T + nm + ', nothing moved' + (m.length ? ': ' + m.slice(0, 4).join(' | ') : ''));
@@ -153,6 +161,50 @@ async function press(p, sel) {
     ok(await four(), 'ALWAYS ' + W + ': four while typing the entry');
     await p.evaluate(() => { STV.typed = false; ST_TEXT = 'He called me a f*** idiot'; stRender(); }); await p.waitForTimeout(500);
     ok(await p.evaluate(() => maskedRuns(ST_TEXT).length > 0 && !document.getElementById('stmask')), 'MASK ' + W + ': a word is hidden and no mark stands beside the symbols');
+    await p.cx.close();
+  }
+  const listening = p => p.evaluate(() => ({ on: !!ST_LISTEN && window.__mic.live(), btn: document.getElementById('strtalk').getAttribute('aria-pressed') === 'true' }));
+  for (const [W, H] of SIZES) {
+    console.log('\n=== ' + W + ', listening after a press');
+    const p = await open(browser, W, H, 'snow', true, '', 'granted');
+    for (const [sel, nm] of BUTTONS.slice(0, 3)) {
+      const r = await press(p, sel);
+      const asks = await p.evaluate(() => /\?$/.test(HUB.log.slice(-1)[0].line));
+      if (asks) await p.waitForFunction(() => ST_LISTEN, null, { timeout: 8000 }).catch(() => {});
+      const l = await listening(p), z = await look(p), m = moved(r.a, z);
+      ok(l.on === asks && l.btn === asks, 'LISTEN ' + W + ' ' + nm + ': ' + (asks ? 'she asked, the microphone is open and Talk shows it' : 'no question, no microphone') + ' ' + JSON.stringify(l));
+      ok(!m.length && !z.fields.length && !added(r.a, z).length, 'LISTEN ' + W + ' ' + nm + ': and still nothing moved or was written: ' + JSON.stringify([m.slice(0, 3), added(r.a, z).slice(0, 3), z.fields]));
+      if (l.on) { await p.click('#strtalk'); await p.waitForTimeout(500); const s = await listening(p); ok(!s.on && !s.btn, 'LISTEN ' + W + ' ' + nm + ': one tap stops it'); }
+    }
+    await p.cx.close();
+    const q = await open(browser, W, H, 'snow', true, '', 'prompt');
+    await press(q, '#stcd-avatar'); await q.waitForTimeout(1500);
+    const l = await listening(q), made = await q.evaluate(() => window.SpeechRecognition.made.length);
+    ok(!l.on && !l.btn && made === 0, 'LISTEN ' + W + ': not yet granted, nothing opens and nothing is asked for: ' + JSON.stringify([l, made]));
+    await q.cx.close();
+  }
+  const STORY = 'My boss shouted at me in front of everyone today';
+  for (const [W, H] of [[1600, 1000], [390, 844]]) for (const say of ['yes', 'no']) {
+    console.log('\n=== ' + W + ', held words, ' + say);
+    const p = await open(browser, W, H, 'snow', true, '', 'granted');
+    await p.evaluate(t => { CURP.story = CURP.story || { entries: [] }; CURP.story.draft = t; pPersist(); }, STORY);
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 });
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} setTab(TAB.STORY); render(); });
+    await p.waitForTimeout(2000);
+    const at = () => p.evaluate(() => ({ text: ST_TEXT, kept: ((CURP.story || {}).entries || []).map(e => e.text), armed: !!HUB.armed }));
+    let s = await at(), z = await look(p);
+    ok(s.text === STORY && !s.armed && !z.words.length && !z.fields.length, 'HELD ' + W + ' ' + say + ': after a reload the words are held and nothing is written on the screen: ' + JSON.stringify([s, z.words]));
+    const n0 = p.asked.length;
+    await p.click('#strtalk'); await p.waitForTimeout(1500);
+    s = await at(); z = await look(p);
+    ok(p.asked.slice(n0).some(x => /Keep it\?/.test(x)) && s.armed && !s.kept.length, 'HELD ' + W + ' ' + say + ': when they next talk she asks aloud, and nothing is kept yet: ' + JSON.stringify([p.asked.slice(n0), s]));
+    ok(!z.words.length, 'HELD ' + W + ' ' + say + ': no text on the screen while she asks: ' + JSON.stringify(z.words));
+    await p.waitForFunction(() => window.__mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 15000 }).catch(() => {});
+    await p.evaluate(w => window.__mic.say(w), say); await p.waitForTimeout(1500);
+    s = await at();
+    if (say === 'yes') ok(s.kept.length === 1 && s.kept[0] === STORY && !s.text, 'HELD ' + W + ': a yes keeps it, once: ' + JSON.stringify(s));
+    else ok(!s.kept.length && s.text === STORY, 'HELD ' + W + ': a no loses nothing: ' + JSON.stringify(s));
     await p.cx.close();
   }
   await browser.close();
