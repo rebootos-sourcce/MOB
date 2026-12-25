@@ -11266,19 +11266,25 @@ body.intro-over #login>.login-card{opacity:0}
  animation:introSeed 3.2s ease-in-out infinite}
 .intro-seed:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:-20px}
 @keyframes introSeed{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1.08);opacity:1}}
+/* the invitation, no words: a ring opens out of the point and closes back */
+.intro-seed::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(214,241,255,.8);
+ transform:scale(.2);opacity:0;animation:introPulse 3.2s ease-in-out infinite}
+@keyframes introPulse{0%,8%{transform:scale(.2);opacity:0}20%{opacity:.6}52%{transform:scale(1.15);opacity:.35}
+ 84%{opacity:.6}96%,100%{transform:scale(.2);opacity:0}}
 /* while the file is still arriving the point stands still, first visit and
    returning alike: it is all there is on the screen, and it costs nothing */
-html:not([data-boot="ok"]) .intro-seed{animation-play-state:paused}
+html:not([data-boot="ok"]) .intro-seed,html:not([data-boot="ok"]) .intro-seed::after{animation-play-state:paused}
 .boot:not([data-state="wait"]) .intro-seed{display:none}
 .intro-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
  min-width:var(--tap);min-height:var(--tap);padding:0 14px;border:0;background:transparent;cursor:pointer;
  font-family:var(--sans);font-size:13px;color:rgba(255,255,255,.55);border-radius:999px;display:none}
 .intro-skip:hover{color:#fff}
 .intro-skip:focus-visible{outline:1px solid rgba(255,255,255,.7);color:#fff}
-.boot[data-state="film"]:not(.intro-landed) .intro-skip{display:block;text-shadow:0 0 6px #000}
+.boot[data-state="film"]:not(.intro-landed) .intro-skip,
+[data-boot="ok"] .boot[data-state="wait"][data-mode="film"] .intro-skip{display:block;text-shadow:0 0 6px #000}
 body.booted{--boot-done:1}
 @media (prefers-reduced-motion:reduce){
- .intro-seed{animation:none}}
+ .intro-seed,.intro-seed::after{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}

@@ -3,17 +3,18 @@
    second boot sheet. ui/introfilm.js is the picture, ui/introaudio.js the
    sound, and this is when they play and how they give the screen back.
 
-     first visit   a single point of light waits. A tap, a click, Enter or
-                   Space starts the film with sound. Untouched for a second
-                   and a half, it starts silently, and a press at any moment
-                   after that brings the score in where the film is, without
-                   skipping (24 December, "Build faster intro").
+     first visit   a single point of light waits, a quiet ring opening and
+                   closing round it, Skip beside it. The film never starts by
+                   itself (25 December, the owner: "the audio doesn't play for
+                   the intro animation"): the tap, click, Enter or Space that
+                   starts it starts the score in the same gesture, which is
+                   the only way a browser lets sound begin.
      the cut       the first visit plays from INTRO_FIRST_FROM, up from
                    black, to the end: about nine seconds. play('film',0) is
                    the whole film, kept for story mode.
      returning     a second and a half: dark, a circle of light opens from
-                   SeaQ, the night closes on it, the rings rest. Silent unless
-                   sound is already allowed.
+                   SeaQ, the night closes on it, the rings rest. The last note
+                   only if sound is already allowed, and never late.
      skip          the Skip control and Escape in the film; any press in the
                    short one. The app within 200ms, the sound faded.
      hand off      25 December, the owner: "That alpha dissolve is what's
@@ -51,7 +52,7 @@
    window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
-var INTRO_IDLE_MS=1500, INTRO_END=16.33, INTRO_TUNE_FROM=13.56, INTRO_TUNE_END=15.03;
+var INTRO_END=16.33, INTRO_TUNE_FROM=13.56, INTRO_TUNE_END=15.03;
 /* the ending, all in the score's seconds. The edge sets off at INTRO_EDGE_AT
    (the short one later, after its circle of light) and is on the rim at
    INTRO_LAND; the rings rest from INTRO_REST, a chime apart */
@@ -94,7 +95,7 @@ function introStart(){
  INTRO.play=play;
  el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
- var film=null, g2=null, raf=0, idle=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
+ var film=null, g2=null, raf=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
  var beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
  var REDU=false, box=document.getElementById('intro-film'), nudged=null, pageInk=null;
  try{ REDU=rbStill()||matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
@@ -129,7 +130,7 @@ function introStart(){
  function finish(why){
   if(INTRO.state==='done')return;
   var was=INTRO.state; INTRO.state='done'; INTRO.why=why;
-  cancelAnimationFrame(raf); clearTimeout(idle); clearTimeout(watchdog); clearInterval(beat);
+  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat);
   document.removeEventListener('visibilitychange',vis);
   window.__introPress=null;
   if(why==='skip'){
@@ -168,7 +169,6 @@ function introStart(){
   ac=audioCtx(); if(!ac)return;
   var go=function(){
    if(src||(INTRO.state!=='film'&&INTRO.state!=='tune')||!buf)return;
-   if(ac.state!=='running')return;
    /* the silent film's clock is read now, not at the last frame drawn, which
       on a slow device is some way back */
    var at=Math.max(from,INTRO.t);
@@ -187,7 +187,13 @@ function introStart(){
    /* the shared context's idle nap (ui/sound.js) must not fall inside the
       film; it is set again as the film's own sound runs out */
    try{ clearTimeout(SFX_NAP); sfxNapLater((buf.duration-at+5)*1000); }catch(e){} };
-  decode().then(function(){ go(); try{ if(ac.state!=='running'){var r=ac.resume(); if(r&&r.then)r.then(go,function(){});} }catch(e){} },function(){}); }
+  /* IN THE PRESS ITSELF: the context is woken and the score is started before
+     the handler returns, which is what every browser asks for. Decoded while
+     the point waited; a press that beat the decode joins when it lands */
+  try{ if(ac.state!=='running'){ var r=ac.resume(); if(r&&r.then)r.then(function(){},function(){}); } }catch(e){}
+  if(buf)go(); else decode().then(go,function(){});
+  /* a context that never woke would let the score in at some later press */
+  setTimeout(function(){ if(src&&ac.state!=='running')stopSound(0); },700); }
 
  /* ---- the clock: the audio's when it is running, the wall's when not ---- */
  function clock(now){
@@ -394,7 +400,6 @@ function introStart(){
   if(!raf&&INTRO.state!=='done'&&!document.hidden)raf=requestAnimationFrame(frame); }
 
  function play(state,a){
-  clearTimeout(idle);
   INTRO.state=state; INTRO.mode=state; end=state==='tune'?INTRO_TUNE_END:INTRO_END; from=a; INTRO.from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
   el.setAttribute('data-state',state);
   face();
@@ -410,30 +415,44 @@ function introStart(){
 
  function vis(){
   if(document.hidden){
-   hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog); clearTimeout(idle);
+   hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog);
    if(ac&&src)try{ac.suspend();}catch(e){} }
   else{
-   if(INTRO.state==='wait')arm();
-   else if(INTRO.state==='film'||INTRO.state==='tune'){
+   if(INTRO.state==='film'||INTRO.state==='tune'){
     if(hiddenAt)prev+=performance.now()-hiddenAt;
     if(ac&&src)try{ac.resume();}catch(e){}
     lastNow=0;
     watchdog=setTimeout(function(){finish('watchdog');},(end-INTRO.t)*1000+4000);
     raf=requestAnimationFrame(frame); } } }
- function arm(){ clearTimeout(idle); idle=setTimeout(function(){ if(INTRO.state==='wait')play('film',INTRO_FIRST_FROM); },INTRO_IDLE_MS); }
-
  /* ---- the presses, handed over by the script in shell/body.html ---- */
  function press(p){
   var st=INTRO.state; INTRO.pressed=p.ts;
-  if(p.key==='Tab'){ if(st==='film')try{skipB.focus();}catch(e){} return; }
+  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} return; }
   if(p.key==='Escape'){ if(st!=='done')finish('skip'); return; }
   var go=!p.key||p.key==='Enter'||p.key===' ';
   /* a press the app already has, on the landed sheet: it only brings the
      score in */
   if(p.late){ if(st==='film'&&go)sound(); return; }
-  if(st==='wait'){ if(go){ sound(); play('film',INTRO_FIRST_FROM); } return; }
+  if(st==='wait'){ if(go){ if(p.skip)finish('skip'); else{ play('film',INTRO_FIRST_FROM); sound(); } } return; }
   if(st==='film'){ if(go){ if(p.skip)finish('skip'); else sound(); } return; }
   if(st==='tune')finish('skip'); }
+
+ /* the returning visitor's last big note: only where the browser already
+    allows sound with no press, and only if it can still land on its beat */
+ function lastNote(){
+  if(!soundOn())return;
+  try{
+   var c=(typeof BED_AC!=='undefined'&&BED_AC)||window.__introAC, mine=!c;
+   if(mine){ var A=window.AudioContext||window.webkitAudioContext; c=new A(); }
+   /* an allowed context says it is running a moment after it is made, and
+      the score has to be decoded: whichever comes second brings the note */
+   var due=function(){ return INTRO.state==='tune'&&INTRO.t<INTRO_LAND-.1; };
+   var go=function(){ if(c.state!=='running'||!buf||!due()||src)return; if(mine)window.__introAC=c; sound(); };
+   if(c.addEventListener)c.addEventListener('statechange',go);
+   decode().then(go,function(){});
+   /* never allowed: the context made for the asking is let go */
+   if(mine)setTimeout(function(){ if(!src&&window.__introAC!==c&&c.state!=='closed')try{c.close();}catch(e){} },1500);
+  }catch(e){} }
 
  /* ---- the short stills for reduced motion ---- */
  function still(){
@@ -466,14 +485,12 @@ function introStart(){
   if(REDU){ still(); return; }
   if(seen){
    if(held){ finish('skip'); return; }
-   try{ if(typeof BED_AC!=='undefined'&&BED_AC&&BED_AC.state==='running')decode().then(sound,function(){}); }catch(e){}
-   play('tune',INTRO_TUNE_FROM); return; }
+   lastNote(); play('tune',INTRO_TUNE_FROM); return; }
   decode().catch(function(){});
-  if(held){ INTRO.state='wait'; press(held); return; }
   INTRO.state='wait'; el.setAttribute('data-state','wait');
   /* one frame drawn out of sight, so the shaders are built before the press */
   paint(INTRO_FIRST_FROM);
-  if(!document.hidden)arm();
+  if(held)press(held);
  }catch(e){ bail('error',e); } }
 
 /* after the start up has finished, never before: the page the film hands to
