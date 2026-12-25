@@ -26,6 +26,7 @@ const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const J = JSON.stringify;
 const g = t => console.log('\n=== ' + t + ' ===');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
@@ -120,6 +121,35 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     const r = await p.evaluate(() => { const w = rcptWrite; window.RW = w; rcptWrite = function () { return { ok: false, err: 'NotKept' }; }; return 1; }).then(run);
     await p.evaluate(() => { rcptWrite = window.RW; });
     ok(r.rc === 0 && r.job === false && !/it saved/.test(r.line || ''), 'a run with no receipt is not kept as done: ' + JSON.stringify(r));
+  }
+
+  g('A RITUAL · done, by saying so');
+  {
+    const set = n => p.evaluate(n => { const k = PRACTICE.slice(0, 3), t = ritToday0(); CURP.rituals = [];
+      ritPlanPut([0, 1].slice(0, n).map(i => ({ id: 'v' + i, steps: [k[i].k], days: 21, from: ritDayIso(t - 3), on: null }))); pSave(); render();
+      return { nm: k.map(x => x.nm), n: ritPlans().length }; }, n);
+    const day = off => p.evaluate(off => ritEntries(ritToday0() - off).filter(e => ritIsDone(e.x)).map(e => ritName(e.x.steps)), off);
+    const none = await set(0), a = await hub('I did my ritual');
+    ok(none.n === 0 && a.hit && /no ritual/.test(a.line) && (await day(0)).length === 0, 'with no ritual it says so and marks nothing: ' + a.line);
+    const one = await set(1), b = await hub('I did my ritual'), d1 = await day(0);
+    ok(one.n === 1 && b.line.indexOf(one.nm[0]) >= 0 && d1.join() === one.nm[0], 'said once, today is marked and named: ' + J([b.line, d1]));
+    const c = await hub('mark my ritual done'), d2 = await day(0);
+    ok(/already/.test(c.line) && d2.length === 1, 'said twice, it stays marked and is not taken off: ' + J([c.line, d2]));
+    const y = await hub('I did my ritual yesterday'), dy = await day(1);
+    ok(/yesterday/.test(y.line) && dy.length === 1 && (await day(0)).length === 1, 'yesterday is yesterday: ' + J([y.line, dy]));
+    const two = await set(2), w = await hub('I did my ritual'), d3 = await day(0);
+    ok(two.nm.slice(0, 2).every(x => w.line.indexOf(x) >= 0) && /\?$/.test(w.line) && !d3.length, 'with two on today it asks which, and marks neither: ' + w.line);
+    const x = await hub(two.nm[1]), d4 = await day(0);
+    ok(x.hit && d4.join() === two.nm[1], 'and the name said is the one marked: ' + J([x.line, d4]));
+    await set(2); await hub('I did my ritual'); const q = await hub('my sister called about the house'), d5 = await day(0);
+    ok(!q.hit && !d5.length, 'something else said there is a turn of its own');
+    await hub('I did my ritual'); await hub('both of them');
+    ok((await day(0)).length === 2, 'both is both');
+    await set(1); await p.evaluate(() => { pSave = function () { return false; }; }); const f = await hub('I did my ritual');
+    await p.evaluate(() => { pSave = window.SAVE; });
+    ok(f.line === 'That didn\'t save. Nothing changed.' && (await day(0)).length === 0, 'a refused save is said, and nothing is marked: ' + f.line);
+    const e = await p.evaluate(() => { const was = CURP, so = showOnly; showOnly = () => true; const r = hubRitDone(''); showOnly = so; return r; });
+    ok(/Switch to yours/.test(e) && (await day(0)).length === 0, 'a worked example is not written to: ' + e);
   }
 
   g('WHOSE');
