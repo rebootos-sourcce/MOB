@@ -5084,6 +5084,11 @@ function srcHearLate(alts){
    which is empty on the person's own no to past entries. Words only reach the
    server through srcPersonBrief (engine/srcmodel.js), name taken out. */
 var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+/* their own older lines about who or what this turn names (srcAbout), with the day. None unless past entries are on */
+function srcAboutNow(text){
+ var u=srcLatestUserTurn();
+ return srcAbout(text,srcMine(u),srcHistoryEntries()).filter(function(r){return typeof memShown!=='function'||memShown(r.text,text);})
+  .map(function(r){var d=new Date(r.t); return {t:r.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});}
 function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
  if(Array.isArray(story)&&story.length)o.story=story;
@@ -5141,6 +5146,7 @@ function srcPersonBriefNow(who,userText,story){
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
  T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
+ T(function(){if(!o.excerpts||!o.excerpts.length)o.excerpts=srcAboutNow(userText);});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
@@ -5397,7 +5403,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
-  try{ticket.brief=rn.act||rn.deep||rn.feel.length||srcShiftAsk(sent.text)?(tale.length?srcPersonBrief({story:tale},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
+  /* AND WHEN IT NAMES A FEELING, WHAT THEY SAID BEFORE ABOUT THAT PERSON OR THING, 25 December (move 5 of getting CQ
+     to an A): two of their own dated lines at most, and nothing the app worked out. A correction or a complaint gets none */
+  var shut=rn.act||rn.deep||srcShiftAsk(sent.text)||srcPutsRight(sent.text), hurt=!shut&&srcNamesFeeling(sent.text,rn), near=hurt?srcAboutNow(sent.text):[];
+  try{ticket.brief=shut||hurt?(tale.length||near.length?srcPersonBrief({story:tale,excerpts:near},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
     one calls every note true, so it is sent the notes without them */
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
