@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/* ============================================================
+   A CQ YOU CAN READ, 24 December. node tests/talkread.js
+
+   A new person on the live site typed to CQ and saw nothing back: the reply
+   was in #srcsay and #status, which only a screen reader gets, and CQ's own
+   questions were voice only. Real Chromium at 1600 and 390, the real keyboard
+   button, the real line, a stand in model, no voice asked for.
+
+   TYPED     a turn and its reply are both on the screen, theirs and CQ's
+   ASKED     CQ's own question is on the screen, typed or pressed
+   IN ORDER  the talk reads in the order it happened, and stays after the entry
+             is kept
+   HELD      a line the check holds is not drawn
+   MARKED    CQ's lines wear the SeaQ mark with its meaning, theirs do not
+   QUIET     with Talk on and the keyboard shut the circle carries no words
+
+        NODE_PATH=<playwright> node tests/talkread.js [--shots DIR]
+   ============================================================ */
+'use strict';
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+const SHOTS = process.argv.indexOf('--shots') > 0 ? process.argv[process.argv.indexOf('--shots') + 1] : '';
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
+const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1',
+  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stand-in', brief: true };
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
+  guardBrowser(browser);
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    console.log('\n=== ' + w + ' by ' + h + ' ===');
+    const cx = await browser.newContext({ viewport: { width: w, height: h } });
+    let reply = 'What stands out to you in that?';
+    await cx.route(/\.workers\.dev\/v[12]\/voice\//, r => { return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 404, headers: CORS, body: '{}' }); });
+    await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, r => {
+      const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+      if (!/reply$/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
+      const b = JSON.parse(rq.postData());
+      return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1',
+        act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [] }) }).catch(() => {}); });
+    await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+    const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
+    await p.goto(FILE, { waitUntil: 'load' });
+    await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 });
+    await p.waitForTimeout(500);
+    await p.evaluate(() => {
+      if (typeof OB !== 'undefined' && OB.open) obClose();
+      if (typeof tutClose === 'function') { try { tutClose('used'); } catch (e) { /* not up */ } }
+      SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: true, shareHistory: true }, at: new Date().toISOString() };
+      loadP(2); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'reader'; o.name = 'Reader'; o.story = { text: '', entries: [] }; PROFILES.push(o);
+      CURP = o; loadProfile(o); S.who = 0; ST_TEXT = ''; SRC_CHAT = []; setTab(TAB.STORY); render(); srcModelProbe(); });
+    await p.waitForTimeout(2500);
+    /* what a person can see, and only that: drawn, on the page, and not clipped to a pixel */
+    const seen = () => p.evaluate(() => { const h = document.getElementById('cqread'); if (!h || h.hidden) return [];
+      return [...h.querySelectorAll('p')].filter(e => e.getBoundingClientRect().height > 8).map(e => (e.classList.contains('cq-me') ? 'me: ' : 'cq: ') + e.textContent.trim()); });
+    const type = async t => { await p.fill('#hubline', t); await p.press('#hubline', 'Enter');
+      await p.waitForTimeout(600); await p.waitForFunction(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return !SRC_MODEL.pending && !(r && (r.mp || r.mStartup)); }, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(400); };
+    const shot = async k => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'talkread-' + w + '-' + k + '.png') }); };
+
+    ok(!(await seen()).length, 'at rest the circle carries no words');
+    /* a press with no sound on */
+    await p.click('#stcd-ritual'); await p.waitForTimeout(500);
+    let s = await seen();
+    ok(s.some(x => /^me: /.test(x)) && /^cq: /.test(s[s.length - 1] || ''), 'pressing a symbol shows what was asked and what CQ said: ' + JSON.stringify(s));
+    await p.click('#stkey'); await p.waitForTimeout(400);
+    await type('My boss shouted at me in front of everyone today');
+    s = await seen();
+    ok(s.indexOf('me: My boss shouted at me in front of everyone today') >= 0, 'the typed words are on the screen');
+    ok(s[s.length - 1] === 'cq: ' + reply, 'and CQ\'s reply is under them: ' + JSON.stringify(s.slice(-2)));
+    await shot('typed');
+    await type('quick release');
+    s = await seen();
+    ok(s[s.length - 2] === 'me: quick release' && /\?$/.test(s[s.length - 1]), 'CQ\'s own question is on the screen: ' + JSON.stringify(s.slice(-2)));
+    await shot('asked');
+    await p.click('#hubno'); await p.waitForTimeout(300);
+    s = await seen();
+    ok(s[s.length - 2] === 'me: No.' && /^cq: Okay/.test(s[s.length - 1]), 'and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    reply = 'You are a coward and you will always be one.';
+    await type('I said nothing back to him');
+    s = await seen();
+    ok(!s.some(x => /coward/.test(x)) && s.indexOf('me: I said nothing back to him') > 0, 'a line the check holds is not drawn: ' + JSON.stringify(s.slice(-2)));
+    ok(s.length === 11, 'every turn is there once, in order: ' + JSON.stringify(s));
+    const g = await p.evaluate(() => { const h = document.getElementById('cqread'), r = h.getBoundingClientRect(), cq = [...h.querySelectorAll('.cq-cq')], me = [...h.querySelectorAll('.cq-me')], ln = document.getElementById('hubline').getBoundingClientRect();
+      const L = h.lastElementChild.getBoundingClientRect();
+      return { l: r.left, r: r.right, vw: innerWidth, sw: document.documentElement.scrollWidth, over: h.scrollWidth > h.clientWidth + 1, lastIn: L.bottom <= r.bottom + 1 && L.top >= r.top - 1, above: r.bottom <= ln.top, lineIn: ln.bottom <= innerHeight,
+        mk: cq.every(e => e.querySelector('.src-mk[data-tip][tabindex]')), nomk: me.every(e => !e.querySelector('.src-mk')), col: getComputedStyle(cq[0]).color !== getComputedStyle(me[0]).color, fs: parseFloat(getComputedStyle(h).fontSize), tab: h.tabIndex }; });
+    ok(g.mk && g.nomk && g.col, 'CQ\'s lines wear the mark, its meaning and its colour, and theirs do not');
+    ok(g.l >= 0 && g.r <= g.vw && g.sw <= g.vw && !g.over, 'it fits the width: ' + JSON.stringify([g.l, g.r, g.sw]));
+    ok(g.lastIn && g.above && g.lineIn, 'the newest line is in view, and the line to type in is under it and on the screen');
+    ok(g.fs >= 16 && g.tab === 0, 'it is big enough to read and a keyboard can scroll it');
+    ok(await p.evaluate(() => { const h = document.getElementById('cqread'); h.scrollTop = 0; const a = h.querySelector('p').getBoundingClientRect(), r = h.getBoundingClientRect(); const v = a.top >= r.top - 1; h.scrollTop = 9e9; return v; }), 'and the first line can still be scrolled back to');
+    await shot('talk');
+    const had = await seen();
+    const kept = await p.evaluate(() => { stCommit(); return { n: CURP.story.entries.length, t: ST_TEXT }; }); await p.waitForTimeout(300);
+    s = await seen();
+    ok(kept.n === 1 && !kept.t, 'the entry is kept: ' + JSON.stringify(kept));
+    ok(had.every((x, i) => s[i] === x), 'keeping the entry does not take the talk off the screen' + (had.every((x, i) => s[i] === x) ? '' : ': ' + JSON.stringify([had, s])));
+    /* Talk on, keyboard shut */
+    await p.evaluate(() => { HUB.typing = false; ST_WANT_LISTEN = true; stRender(); });
+    ok(!(await seen()).length, 'with Talk on and the keyboard shut the circle carries no words');
+    await p.evaluate(() => { ST_WANT_LISTEN = false; });
+    ok(!errs.length, 'no page error' + (errs.length ? ': ' + errs.join(' | ') : ''));
+    await cx.close();
+  }
+  await browser.close();
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed ====='); if (fails.length) { console.log(fails.map(f => '  ' + f).join('\n')); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });

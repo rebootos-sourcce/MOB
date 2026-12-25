@@ -324,6 +324,12 @@ BROWSER = {
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
+# the dead ends of a first visit, 24 December.
+    'talkread': ('node tests/talkread.js', 20),
+    'nostaff': ('node tests/nostaff.js', 20),
+    'intakequiz': ('node tests/intakequiz.js', 20),
+    'quizsigns': ('node tests/quizsigns.js', 20),
+    'phoneout': ('node tests/phoneout.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
