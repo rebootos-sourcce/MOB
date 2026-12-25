@@ -5159,6 +5159,8 @@ function srcPersonBriefNow(who,userText,story){
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
  T(function(){o.top=hubTopicNote();});
+ /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
+ T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
