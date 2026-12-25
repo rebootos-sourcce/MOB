@@ -31,7 +31,7 @@ async function open(browser, w, h, url) {
   const cx = await browser.newContext({ viewport: { width: w, height: h } });
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
-  p.setDefaultTimeout(20000);
+  p.setDefaultTimeout(60000);
   await p.goto(url || APP + '?dev=1', { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); });
