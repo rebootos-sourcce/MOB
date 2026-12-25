@@ -42,7 +42,7 @@ var CQC_LAWS=[
   limit:'Whether a question follows the thing that mattered most needs a reader.'},
  {law:'Equanimity', say:'Even in good news and bad. No shock, no shouting, no grades.',
   by:{v:[15],g:['praises them','first']},
-  rx:[['grade','hands out a grade',/\b(?:good (?:work|job|for you)|well done|nice work|great job|proud of you|you're doing (?:great|so well))\b/],
+  rx:[['grade','hands out a grade',/\b(?:good (?:work|job|for you)|well done|nice work|great job|(?:i'm|i am) (?:so |really |very )?proud of you)\b|^(?:so |really |very )?proud of you\b|[.!?,] (?:so |really )?proud of you\b|\byou're doing (?:great|so well)\b/],
    ['shock','shows shock',/(?:^|[.!?] )\W*(?:oh my god|omg|holy (?:shit|cow|crap)|what the (?:hell|fuck)|no way|you're kidding|yikes|jeez)\b/]],
   limit:'Tone of voice is not in the words.'},
  {law:'Compassion', say:'Never stern, never clinical, never small about what hurts.',

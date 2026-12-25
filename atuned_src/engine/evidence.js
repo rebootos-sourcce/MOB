@@ -702,6 +702,8 @@ function srcPeerReportedAfter(raw,nm,at,phrase){
  return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
 }
 function srcPeerDeclinesShift(s,at,floor){
+ /* "he always wants to change the subject" is about him and asks for nothing */
+ if(/\b(?:he|she|they)\s+(?:(?!(?:we|you|i|let|lets)\b)[a-z]+\s+){0,3}$/.test(s.slice(Math.max(0,floor+1),at+1)))return true;
  return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
 }
 /* A NEW THREAD, ASKED FOR, 24 December, his talk that night: "Let's choose a new
@@ -710,10 +712,13 @@ function srcPeerDeclinesShift(s,at,floor){
    sentence has to be the ask, so "I bought new thread" and "something else made
    me angry" are stories. One reader, for the conversation (srcIntent, below) and
    the ledger (thrNewStory, engine/threads.js). */
-var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start(?: over| again)?(?: with| on)?|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+/* and two more shapes of it, 25 December: "I want a new thread" and "let's change the subject" were not heard */
+var SRC_SHIFT_WANT=/^(?:(?:ok|okay|no|well|so|hey|please|actually|cq|i said)[, ]+)*(?:(?:i (?:just )?(?:want|need)|i'd like|give me|can i have|can we have) (?:a|another) (?:(?:new|different|fresh) )?(?:thread|topic|subject)|(?:(?:let's|let us|lets|can we|could we|can you|i want to|i'd like to|we should) )?(?:just )?change (?:the )?(?:subject|topic))(?: (?:please|now|instead|today|cq))*$/;
 function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
- return SRC_SHIFT_ASK.test((s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim());}
+ s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
+ return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;

@@ -309,7 +309,7 @@ for (const m of data.modules) if (m.who === 'owner' && ['problem', 'building', '
 const vmd = fs.readFileSync(path.join(ROOT, 'VALIDATE.md'), 'utf8'), vp = S.validatePage(vmd), nums = [...vmd.matchAll(/^(\d+)\. /gm)].map(x => +x[1]);
 ok(nums.length > 0 && nums.every((n, i) => n === i + 1), 'the steps in VALIDATE.md do not run 1, 2, 3');
 ok((vp.match(/<ol[\s\S]*?<\/ol>/g) || []).join('').split('<li>').length - 1 === nums.length, 'the page does not draw every step');
-ok(S.leaks(S.visibleText(vp), NAMES).length === 0 && !/[\u2014\u2013]/.test(vp) && !/<script/.test(vp), 'the validation page carries ' + S.leaks(S.visibleText(vp), NAMES).join(', '));
+ok(S.walkLeaks(vp, NAMES).length === 0 && !/[\u2014\u2013]/.test(vp) && !/<script/.test(vp), 'the validation page carries ' + S.walkLeaks(vp, NAMES).join(', '));
 ok(S.render(data, {steps: nums.length}).split('href="/validate"').length === 2 && S.render(data, {steps: nums.length}).includes('Validate, ' + nums.length + ' steps') && !html.includes('/validate'), 'the header does not carry one link to the list');
 /* live is done, and a tested line keeps a mark */
 ok(data.modules.every(m => m.status === 'held' || (m.items || []).every(i => i.s !== 'try')), 'a live line on the main view is held back as to try');

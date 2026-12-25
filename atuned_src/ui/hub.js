@@ -576,6 +576,11 @@ function hubAffKeep(a){
 function hubStoryOpen(){
  HUB.story={at:Date.now()};
  return 'Go ahead. I\'m listening.';}
+/* HIS OWN WORDS, IN QUOTES, AND NOTHING AFTER THEM: no question and no verdict,
+   so what comes next is his. */
+function hubStoryBack(){
+ var b=storyBack(typeof ST_TEXT==='string'?ST_TEXT:'');
+ return b?'You said, \u201c'+b+'\u201d':'You have not told me one yet.';}
 /* STOPPING asks to keep what was said, naming it by the phrase it opened with
    and the feeling said in it, and never by a judgement on it. Nothing is saved before the yes. */
 function hubStoryEnd(){
@@ -790,7 +795,7 @@ cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
-cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'},keep:{preview:hubKeep,run:hubStoryKeep}}});
+cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'},keep:{preview:hubKeep,run:hubStoryKeep}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */

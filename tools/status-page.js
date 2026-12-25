@@ -457,6 +457,8 @@ function strip(data, mark, build, when, walk) {
    list to validate." VALIDATE.md at the root, drawn as one plain page beside
    the board. Headings, numbered steps, bullets and paragraphs, nothing else. */
 const steps = md => (String(md).match(/^\d+\. /gm) || []).length;
+/* the walk may name the Billing button, because that is what the app calls it */
+const walkLeaks = (page, names) => leaks(visibleText(page).replace(/\bBilling\b/g, ''), names);
 function validatePage(md, root) {
   const font = productFont(root || ROOT), out = [];
   let list = '';
@@ -744,7 +746,7 @@ function main() {
      word the page may not say is left out, with its link */
   let walk = '';
   try { walk = fs.readFileSync(path.join(ROOT, 'VALIDATE.md'), 'utf8'); } catch (e) { /* no list, no link */ }
-  const page = walk ? validatePage(walk) : '', held = page ? leaks(visibleText(page), personNames(ROOT)) : [];
+  const page = walk ? validatePage(walk) : '', held = page ? walkLeaks(page, personNames(ROOT)) : [];
   if (held.length) process.stderr.write('status-page: VALIDATE.md carries ' + held.join(', ') + ', so its page and link are left out.\n');
   const put = page && !held.length;
   try { html = render(data, {build: o.build, when: o.when, steps: put ? steps(walk) : 0}); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
@@ -756,5 +758,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, validatePage, steps, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
+module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, validatePage, walkLeaks, steps, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
 if (require.main === module) main();

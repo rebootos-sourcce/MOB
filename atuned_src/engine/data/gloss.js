@@ -254,6 +254,10 @@ var UNPACK_BASE={
  'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
+ 'story':'A story is something that happened, told in your own words.',
+ 'ritual':'A ritual is one or more small things you do on a day, in the order you picked.',
+ 'avatar':'Your avatar is the figure that shows what you hold and what you have let go of.',
+ 'story thread':'A story thread is a few of your own words that you said yes to coming back to.',
  'side quest':'A side quest is a short extra one that turns up when you finish something, and it is yours to take or leave.',
  'quest:level':'You pick the level and you can change it any time.',
  'quest:release':'A release is a list you run once to let one thing go.',
