@@ -48,6 +48,20 @@ function storyOpen(text){
  var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
   ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
  return stnCut(one);}
+/* THE STORY, HANDED BACK, 25 December: his own sentences, whole and in the
+   order he said them. Three at most, the opening and the two with the most in
+   them, so it is heard and not recited. A question he asked is not his story. */
+var STN_BACK=3, STN_BACK_WORDS=45;
+function storyBack(text){
+ var t=String(text==null?'':text); if(srcSafe(t))return '';
+ var L=(t.match(/[^.!?\r\n]+[.!?]*/g)||[]).map(function(s){return s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();})
+  .filter(function(s){return /[a-z]/i.test(s)&&!/\?$/.test(s);});
+ var top=L.map(function(s,i){return {i:i,n:parseStory(s).hits.length*2+(srcSpot(s)?1:0)};}).slice(1)
+  .sort(function(a,b){return b.n-a.n||a.i-b.i;}).slice(0,STN_BACK-1).map(function(x){return x.i;});
+ var w=0, out=L.filter(function(s,i){return i===0||top.indexOf(i)>=0;}).filter(function(s,i){w+=s.split(' ').length; return i===0||w<=STN_BACK_WORDS;});
+ if(!out.length)return '';
+ var a=out[0].split(' '); if(a.length>STN_BACK_WORDS)out[0]=a.slice(0,STN_BACK_WORDS).join(' ');
+ return out.map(function(s){return /[.!]$/.test(s)?s:s+'.';}).join(' ');}
 /* THE FEELING THEY SAID, in their word. A word counts only when it names a
    feeling itself (it states one, or the adjective table does), never the
    feeling guessed for a place the words reached, and a word said with a no is
@@ -75,4 +89,4 @@ function storyThing(text){
 function storyReleased(entry,receipts){
  return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
+ Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyBack:storyBack,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
