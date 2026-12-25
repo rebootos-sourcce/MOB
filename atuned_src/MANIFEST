@@ -136,6 +136,7 @@ engine/hubdel.js
 engine/hubsetup.js
 engine/threads.js
 engine/pluck.js
+engine/cqguide.js
 engine/mirror.js
 engine/storyname.js
 engine/catch.js

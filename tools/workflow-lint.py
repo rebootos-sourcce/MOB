@@ -312,6 +312,8 @@ BROWSER = {
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
     'pluck': ('node tests/pluck.js', 20),
     'pluckpage': ('node tests/pluckpage.js', 20),
+# CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
+    'cqguide': ('node tests/cqguide.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -323,6 +325,7 @@ BROWSER = {
     'firstsession': ('node tests/firstsession.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+    'achclose': ('node tests/achclose.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),

@@ -147,7 +147,7 @@ function fsDraw(sy,nm,pts,go){
 function fsOpen(){
  fsClose();
  FS.act=null;
- var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
+ var won=FS.got.length>0, html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
  fsCss();
  var h=document.createElement('section');
  h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
@@ -159,6 +159,7 @@ function fsOpen(){
  if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
  if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
  addEventListener('keydown',fsKey); atuResize(fsPlace);
+ if(won&&typeof sfxOwed==='function')sfxOwed();   /* an award held back by the first run is heard with its card */
  return true;}
 function fsClose(keep){
  var h=FS.h; if(!h)return false;
@@ -194,17 +195,45 @@ function fsGo(k){
  if(k==='closed'){setTab(TAB.INTAKE); return true;}
  return false;}
 /* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
-   the keyboard and the three symbols, by the tutorial's own two readers; on
-   every other page the foot of the window, centred, above the phone's bar. */
+   the keyboard, the three symbols, the top bar, the notice under it, what has
+   been said and the typing line; on every other page the foot of the window,
+   centred, above the phone's bar.
+
+   ON A PHONE THERE IS SOMETIMES NO SUCH SPOT, 25 December. The spots were
+   checked against the tutorial's blocks alone, and the last of them was the top
+   of the window with nothing else asked: once a talk and the notice that the
+   record lives in this browser were both up, the card sat over the bar and
+   half the notice, and then over CQ's own question. A card laid over a full page
+   has to cover something. So where nothing is clear and the page scrolls, the
+   card takes a place in the page, under the typing line, with the same space on
+   every side, and is brought into sight: the last thing said, then what comes
+   next. It keeps that place while the Story page is open. */
+var FS_CLEAR=['.app>.top','#keepline','#cqread','.st-hline'];
+function fsBlocks(){
+ var b=tutBlocks();
+ FS_CLEAR.forEach(function(q){var e=document.querySelector(q); if(e&&e.offsetHeight)b.rs.push(e.getBoundingClientRect());});
+ return b;}
+function fsHost(el,flow){
+ var on=el.classList.contains('fst-flow'); if(on===flow)return;
+ var st=document.getElementById('stage'), held=document.activeElement, had=el.contains(held);
+ el.classList.toggle('fst-flow',flow);
+ if(flow){el.style.width=el.style.left=el.style.top=''; st.parentNode.insertBefore(el,st.nextSibling);
+  if(el.scrollIntoView)el.scrollIntoView({block:'nearest'});}
+ else document.body.appendChild(el);
+ if(had&&held.focus)held.focus({preventScroll:true});}
 function fsPlace(){
  var el=FS.h; if(!el)return;
+ var story=S.tab===TABREAL(TAB.STORY), app=document.querySelector('.app');
+ var pages=!!(app&&document.getElementById('stage')&&getComputedStyle(app).position==='static');
+ if(el.classList.contains('fst-flow')){if(story&&pages)return; fsHost(el,false);}
  var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
  var w=Math.min(360,vw-2*m); el.style.width=w+'px';
- var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=tutBlocks(), c=[at], pick=null;
- if(S.tab===TABREAL(TAB.STORY)&&b.disc){
+ var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=fsBlocks(), c=[at], pick=null;
+ if(story&&b.disc){
   var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
   c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
-  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});}
+  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});
+  if(!pick&&pages){fsHost(el,true); return;}}
  pick=pick||at;
  el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
 function fsCss(){
@@ -215,6 +244,8 @@ function fsCss(){
   ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);',
   ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
   '.fst.in{opacity:1}',
+  /* in the page, straight after the stage: 16 to its neighbours, the page's own gap and edge made up to it */
+  '.fst.fst-flow{position:relative;order:-1;flex:0 0 auto;margin:2px 9px;scroll-margin:16px;box-shadow:none}',
   '.fst-in{display:flex;flex-wrap:wrap;align-items:center;gap:16px}',
   /* two names do not fit beside two marks on a phone, so they take their own row */
   '.fst-two .fst-sy{flex:1 1 auto}.fst-two .fst-h{order:1;flex:1 1 100%}.fst-two .fst-go{order:2}',

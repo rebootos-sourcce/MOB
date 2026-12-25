@@ -145,6 +145,11 @@ jobs:
         run: node tests/pluck.js 2>&1 | tee "$RUNNER_TEMP/gates/pluck.log"
       - name: the pluck's floor
         run: node tools/floors.js pluck
+      # CQ as a guide, 25 December: headless, about a second.
+      - name: CQ as a guide, the twenty rows
+        run: node tests/cqguide.js 2>&1 | tee "$RUNNER_TEMP/gates/cqguide.log"
+      - name: the guide's floor
+        run: node tools/floors.js cqguide
       # Staged exactly as deploy.yml's "stage the site" step does; the lint holds the two equal.
       - name: stage the site
         run: |
