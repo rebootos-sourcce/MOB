@@ -5853,3 +5853,9 @@ six addresses at a hundred lines each ran out and Begin was refused. Two changes
 When a pattern's own triggers are spent, the lines take the other themes' triggers from the same printed table (C3_TRIG),
 and a reframe takes the other bands' frames. No new wording was written. If a run still cannot be filled without a
 repeat, it is set to the largest size that can, and the screen says how many lines that is before Begin.
+
+## 24 December: the Avatar and Ritual symbols on the Story page set those two things up
+
+His words: "There's three buttons at the bottom, which are avatar, release, and ritual. By the way, great additions. It seems like this is a good page for us to actually set up the avatar. Set up the ritual. So if I never go to the actual ritual builder, if I click on these buttons, then CQ knows that I'm asking for the avatar stuff. And if the avatar hasn't been set up, then I'm prompted to walk through basic setup. With the avatar. Same thing with the ritual."
+
+Built in `engine/hubsetup.js` and `ui/hubsetup.js`; `tests/hubsetup.js` holds it. The avatar is set up when both of his questions of 19 December are answered: "Who are you becoming and who are you releasing?" The ritual is set up when one is running. Team picks, open to his correction: the ritual setup asks the practice, the days and the time, takes a length when it is said, leaves the place empty and runs three weeks, as the New ritual pop-up does. Nothing is saved before a yes. A no asks again. The person's own words are shown on the card and never spoken back. "Not now" or "stop" keeps what was answered. Affirmations are not part of it until beta. Release is unchanged.

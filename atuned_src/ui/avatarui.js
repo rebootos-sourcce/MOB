@@ -2808,9 +2808,9 @@ function avsPsycho(r){
  var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'.';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
- s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
+ s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
  return s;}
 
@@ -2879,6 +2879,7 @@ function avdyP1(r){
   if(elRoot)run+=elRoot===rootNow?', and the blueprint agrees.':', while the blueprint says '+avdyBold(elRoot)+', so these differ.';
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
+ else if(rootNow&&archTied())slots.push({pri:1,req:1,v:['What is running now is '+avdyBold(rootNow)+'. '+ARCH_TIED]});
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
  if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
@@ -3479,25 +3480,32 @@ function avShedForm(){
   +'placeholder="Who you are releasing, in your words">'+esc(av.shedDescription||'')+'</textarea></label>'
   +'<div class="avi-act"><button type="button" class="btn pri" data-avshedsave>Save</button>'
   +'<button type="button" class="btn" data-avshedcancel>Cancel</button></div></div>';}
+/* THE TWO SAVES OF THE HEADER, out of the buttons' handlers on 24 December, so
+   CQ's setup in the talk (ui/hubsetup.js) is saved by the page's own writer
+   and refused at the page's own length. True only when it was kept. */
+function avShedPut(v){
+ /* the same refusal the boundary gives, said before anything is written */
+ var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.');}
+function avIdPut(v){
+ var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.');}
 function avIdBind(host){
  host.querySelectorAll('[data-avshededit]').forEach(function(el){el.onclick=function(){
   AV.shedEdit=true; AV.idEdit=false; renderAvatar(); var f=host.querySelector('[data-avshed="shedName"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avshedcancel]').forEach(function(el){el.onclick=function(){AV.shedEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avshedsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avshed]').forEach(function(f){v[f.dataset.avshed]=String(f.value||'').trim();});
-  /* the same refusal the boundary gives, said before anything is written */
-  var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.')){
+  if(avShedPut(v)){
    AV.shedEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avidedit]').forEach(function(el){el.onclick=function(){
   AV.idEdit=true; AV.shedEdit=false; renderAvatar(); var f=host.querySelector('[data-avid="name"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avidcancel]').forEach(function(el){el.onclick=function(){AV.idEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avidsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avid]').forEach(function(f){v[f.dataset.avid]=String(f.value||'').trim();});
-  var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
+  if(avIdPut(v)){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
   var k=el.dataset.avrev, ch=k==='changed';
@@ -4212,7 +4220,9 @@ function avCqChals(){
  if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
  if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
- return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ /* the first of one list, the same for everybody, so it is not called
+    suggested: a suggestion has a reason from this record behind it */
+ return {facts:null,say:'You have taken on no challenge yet. The first ones are '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);

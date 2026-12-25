@@ -10298,6 +10298,11 @@ var UNPACK_BASE={
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
+ /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
+ 'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',
+ 'keep talks':'Keeping means your talks are being recorded in this browser, never sent to anyone, and a press turns it on or off.',
+ 'save last talk':'Save last talk puts your last talk in a text file on this device, with your own private words in it.',
+ 'clear talks':'Clear talks removes every kept talk from this browser.',
  /* WHY A WRITTEN REPLY DID NOT ARRIVE, 18 December. The bar says the class in
     one sentence (SRC_MODEL_SAY timeout, refused, offline, engine/srcmodel.js);
     the hover on it says which rule, read off srcModelFail. The seven words
@@ -17720,7 +17725,7 @@ const DARC=360/19;
    module exists, reading the self report rather than throwing. */
 function affinity(){
  const A=S.archSelf;
- if(A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every((v,i)=>v===S.arcs[i])){
+ if(archSelfOn()){
   const ex=typeof archExprAll==='function'?archExprAll():null;
   const adj=A.vals.map((v,i)=>ex&&ex[i]!==null?v*ex[i]:v);
   const mx=Math.max(...adj);
@@ -18697,6 +18702,12 @@ function compute(){
  const af=affinity();
  let pi=0;af.forEach((v,i)=>{if(v>af[pi])pi=i;});
  let si=(pi+1)%12;af.forEach((v,i)=>{if(i!==pi&&v>af[si])si=i;});
+ /* a scan for the highest hands a tie to whoever stands first in ARCH, so a
+    self report names only what it singles out (archLead, engine/archseed.js).
+    -1 is nobody, and ARCH[-1] is what every reader already guards. The
+    blueprint's own lobes are a pick and are left as they were. */
+ if(typeof archSelfOn==='function'&&archSelfOn()){
+  const L=S.archSelf.vals.some(v=>v>0)?archLead(af):[]; pi=L.length?L[0]:-1; si=L.length>1?L[1]:-1;}
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
@@ -23769,7 +23780,7 @@ function insParasArch(sel,r,o){
  var a=ARCH[ai], ex=archExpr(ai), lead=ai===r.pi, cl1=[], cl2=[], cl3=[];
  cl1.push(insClause(insSeg(a.nm+' is an archetype, one way the soul shows itself.',['ARCH.'+a.nm+'.nm'],'model'),0));
  cl1.push(insClause(insSeg(lead?'It is your primary, how the soul expresses.'
-  :'It is not your primary'+(ARCH[r.pi]?'. '+ARCH[r.pi].nm+' is.':'.'),['r.pi'],'mine'),0));
+  :ARCH[r.pi]?'It is not your primary. '+ARCH[r.pi].nm+' is.':ARCH_TIED,['r.pi'],'mine'),0));
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],''),1));
  /* ARCH names it Rebel and the eighteen name it Outlaw, the card's own join */
@@ -25070,7 +25081,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
+  dark:r.darkB, tier:r.tier, arch:(ARCH[r.pi]||{}).nm||'', lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -25394,6 +25405,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
+ if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -25439,6 +25451,7 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
+  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -40959,11 +40972,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -41023,6 +41036,9 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
+    CQ never walks a person through a first session they have had */
+ if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -42675,7 +42691,8 @@ function converge(name,r,sp){
  else differ.push('birth element points '+e.root+', your domain runs '+rootNow);
  var archNow=(ARCH[r.pi]||{}).nm||'';
  if(LP2ARCH[e.lp]===archNow) agree.push('life path '+e.lp+' and your first archetype both read '+archNow);
- else differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else if(archNow) differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else open.push('your first archetype, because your answers do not single one out');
  var initiating=(e.sunMode==='cardinal');
  /* benign is null while CQ is still filling. A missing direction is a gap,
     for the reason given below for the design type, and scoring it as the
@@ -43704,6 +43721,11 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
+/* the earliest stamp in a list of dated rows, or null when none is dated */
+function markFirstAt(rows){
+ var t=null;
+ (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
+ return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -43745,6 +43767,20 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
+ /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
+    person did and nothing named it: the nearest marks were Ten addresses and
+    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
+    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
+    It reads the ground a release opened, the record address.first is paid off
+    (engine/progress.js), so a run stopped early counts for the lines it said:
+    the record keeps no mark of a run that was cut short, and the person was
+    told to stop whenever they like. */
+ {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
+  to:'Run one release. Stop whenever you like.',
+  d:'You ran your first release, at your own pace.',
+  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
+  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -43759,6 +43795,9 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
+  /* on is the moment it happened, when the record holds it (achMarkSource,
+     engine/achieve.js), so the receipt carries that day and never a guess */
+  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -50963,8 +51002,34 @@ function archSeedValid(a){
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
  return errs;}
 
+/* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
+   sort puts equal answers in ARCH's order, so twelve blanks came out as
+   Warrior, then Sage, and CQ said "Your first archetype is Warrior" as if the
+   person had told it. A place is held only by a strength above every one after
+   it, and the list stops at the first tie: a tie at the top names nobody, a
+   tie under a clear first leaves the first standing alone. Up to four, the
+   width the seed writes. */
+function archLead(vals){
+ var o=vals.map(function(v,i){return i;}).sort(function(a,b){return vals[b]-vals[a];}), n=0;
+ while(n<4&&vals[o[n]]>0&&vals[o[n]]-vals[o[n+1]]>1e-9)n++;
+ return o.slice(0,n);}
+/* is the pick in S still the one the self report wrote (affinity, core.js) */
+function archSelfOn(){
+ var A=S.archSelf;
+ return !!A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every(function(v,i){return v===S.arcs[i];});}
+/* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
+   was picked. A self report is what it singles out and no more, read off the
+   answers and not off the order, so a record saved before this goes quiet too. */
+function archMine(){return archSelfOn()?archLead(S.archSelf.vals):(S.arcs||[]).slice();}
+/* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
+   sort put in it, and a press beside them would have carried them in. */
+function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
+/* answered, and nothing singled out: the one case with a sentence of its own */
+function archTied(){return archSelfOn()&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+var ARCH_TIED='Your answers do not single out one archetype.';
+
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -51952,6 +52017,21 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
+   written on the save and nobody knew: First story landed in silence. The save
+   calls this after the disk has taken it and never before, so what a person is
+   shown is what the record holds. keys are the marks this save dated to
+   today; one written undated was earned some other day and is not news. It
+   answers every landed save, with no keys on most, because choosing an act moves a
+   person on and earns nothing. A host that throws never costs the save. */
+var ACH_HOST=null;
+function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
+function achTold(p,held){
+ if(!ACH_HOST||!p)return;
+ try{
+  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
+  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
+ catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -52248,6 +52328,12 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
+     person's first save has no receipts yet, so their First story, told that
+     minute, was written undated like one told last year; and First release,
+     added today, would have been dated today on a record that released months
+     ago. on answers the day it happened, and only that day is stamped. */
+  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -52315,6 +52401,88 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
  achMaintenance:achMaintenance});
+/* ============================================================
+   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
+   achievement as a full core loop experience? Or first three achievements?"
+   and "I want to make sure that all the schema, foundation, logic systems,
+   information architecture, that everything's wired and connected."
+
+   WHY THIS EXISTS. Every part of a first session was built and nothing said
+   what came next: a story was kept in silence, a finished release named no
+   achievement of its own, and a person who had done both was left standing.
+   This file answers one question, off the record and nothing else: where is
+   this person in their first turn of discover, play, flow and embody, and
+   what is the one next step.
+
+   IT STORES NOTHING. The turn is read each time from what is already there:
+   the stories, the ground released, the ritual plans, the ritual days, and
+   the receipts of the three achievements (engine/achieve.js), so a story
+   deleted later never sends a person back to the start. There is no saved
+   step to go stale and no new field to cross the boundary.
+
+   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
+   a person who marked a ritual before they told a story is read as having done
+   the one and not the other. The next step is the first quarter of the loop
+   they have not done.
+
+   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
+   and embody is doing it, one act and not two, so flow has no achievement
+   of its own. A finished turn answers no next step, for ever, which is what
+   keeps this away from a person who went round long ago.
+
+   WHO CALLS WHAT. firstNext is the one next step (the card in
+   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
+   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
+   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
+   is what the signal test and the observer test call when they end.
+
+   Pure and host free; the caller passes the moment.
+   ============================================================ */
+var FIRST_STEPS=[
+ /* q the quarter, k the step's own name, mark the achievement that closes it */
+ {q:'discover', k:'story', mark:'told'},
+ {q:'play', k:'release', mark:'released'},
+ {q:'flow', k:'act', mark:null},
+ {q:'embody', k:'do', mark:'first'}];
+/* the achievements of the turn, in loop order */
+var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
+/* the ritual a person has chosen and can do today: the newest plan on the
+   record not stopped, started, and not run out. Null when there is none. */
+function firstPlan(p,today){
+ var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
+ L.forEach(function(x){
+  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
+  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
+  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
+ return best;}
+/* the whole read: what each quarter holds, where the person is, the one next
+   step, and whether the turn is closed. A worked example is nobody's first
+   session and is answered with nothing to do. */
+function firstRead(p,now){
+ now=now||Date.now();
+ var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
+ if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
+ var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
+ try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
+ MARKS.forEach(function(m){
+  if(FIRST_MARKS.indexOf(m.k)<0)return;
+  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
+ FIRST_STEPS.forEach(function(x){
+  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
+ out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
+ if(out.closed)return out;
+ var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
+ out.at=n.q; out.next={k:n.k, q:n.q};
+ /* the act to do is named by the plan's own id, so whoever draws it marks that one */
+ if(n.k==='do'&&plan)out.next.plan=plan.id;
+ return out;}
+/* the one next step of the first turn, {k, q}, or null once it is closed */
+function firstNext(p,now){return firstRead(p,now).next;}
+/* has this person been once round the loop */
+function firstClosed(p,now){return firstRead(p,now).closed;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
+ firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 /* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
@@ -54283,6 +54451,123 @@ function hubDelNth(t){
  k=['one','two','three','four'].indexOf(m[1]); return k>=0?k:(+m[1])-1;}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubDel:hubDel,hubDelHint:hubDelHint,hubDelHas:hubDelHas,hubDelAnswer:hubDelAnswer,hubDelBack:hubDelBack,hubDelNth:hubDelNth});}
+/* ============================================================
+   SET UP IN THE TALK: THE EARS, 24 December. The owner, on the three symbols
+   under CQ: "if the avatar hasn't been set up, then I'm prompted to walk
+   through basic setup ... Same thing with the ritual." This says what a
+   person's words ask to have set up, and reads an answer into the fields the
+   ritual builder already has. ui/hubsetup.js asks, shows and saves.
+
+   NOTHING IS GUESSED INTO A FIELD. A day or a time that is not in the words
+   comes back as null, and the question is asked again. An hour with no
+   morning or evening on it takes the likelier half of the day (five to eleven
+   is morning, one to four is afternoon), and the half is said back before
+   anything is saved, so a wrong one is heard and not stored.
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+/* asking for the setup itself, by the app's own word for the thing. "Change
+   who I am" is how a story says it, so only the page's own phrase counts, and
+   never as a wish. */
+var HUBS_AV=/^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
+var HUBS_WHO=/^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+var HUBS_RIT=/^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
+function hubSetAskAv(t,raw){
+ if(HUBS_AV.test(t))return {arg:''};
+ var m=HUBS_WHO.exec(t);
+ return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
+cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
+cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* stopping, read whole, so "stop being angry" is still an answer */
+var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
+var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
+/* a question back is not an answer. It goes on to the talk, and the setup
+   waits to be picked up, rather than "why do you ask" being offered for
+   saving as who somebody is becoming */
+var HUBS_ASK=/^(?:(?:what|why|how|who|where|when|which) (?:do|does|did|is|are|am|was|were|can|could|should|would|will|if|about)|(?:can|could|do|does|did|should|would|will|are|is|have) (?:you|i|it|we|they|this|that|the))\b/;
+var HUBS_KEEP=/^(?:same|the same|keep it|keep that|leave that|no change|it is the same|still the same)$/;
+/* number words to digits, and the ways a clock is said to hh:mm */
+var HUBS_N={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,
+ fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60};
+function hubSetNorm(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\b([ap])\.\s?m\b\.?/g,'$1m')
+  .replace(/[^a-z0-9':]+/g,' ').replace(/\s+/g,' ').trim();
+ t=t.replace(/\b(twenty|thirty|forty|fifty) (one|two|three|four|five|six|seven|eight|nine)\b/g,function(m,a,b){return HUBS_N[a]+HUBS_N[b];})
+  .replace(/\b[a-z]+\b/g,function(w){return HUBS_N.hasOwnProperty(w)?HUBS_N[w]:w;});
+ return t.replace(/\b(half|quarter) (past|to) (\d{1,2})\b/g,function(m,p,d,h){
+  return d==='past'?h+(p==='half'?':30':':15'):((+h+11)%12||12)+(p==='half'?':30':':45');});}
+/* how long, in minutes, and the words with it taken out so the figure is
+   never read again as an hour of the day */
+function hubSetMins(t){
+ var n=null, out=t.replace(/\b(?:for )?(?:(?:a |an )?(half) (?:an )?hour|(?:an|1) (hour)|(\d{1,3}) ?min(?:ute)?s?)\b/,function(m,half,hour,d){
+  n=half?30:hour?60:+d; return ' ';});
+ return {n:n!==null&&n>=1&&n<=240?n:null,rest:out.replace(/\s+/g,' ').trim()};}
+var HUBS_PART=/\b(morning|afternoon|evening|night|tonight)s?\b/;
+/* {at:'HH:MM'}, {at:''} for no set time, {part:'morning'} when the hour is
+   still missing, or null. loose is the time question itself, where a bare
+   "seven" is an hour; anywhere else the words have to say it is a time. */
+function hubSetTime(t,part,loose){
+ if(loose&&/^(?:any ?time|whenever|no time|no set time|it (?:doesn't|does not) matter|(?:doesn't|does not) matter|i (?:don't|do not) (?:care|mind)|none|no)\b/.test(t))return {at:''};
+ if(/\b(?:noon|midday)\b/.test(t))return {at:'12:00'};
+ if(/\bmidnight\b/.test(t))return {at:'00:00'};
+ var pm=HUBS_PART.exec(t), p=pm?pm[1].replace('tonight','night'):(part||'');
+ var m=/\b(?:(at|around|about) )?(\d{1,2})(?:(:| )([0-5]\d))?(?: ?(am|pm|o'clock)\b)?/.exec(t);
+ if(m&&!loose&&!m[1]&&m[3]!==':'&&!m[5]&&!pm)m=null;
+ if(!m)return pm?{part:p}:null;
+ var h=+m[2], mi=m[4]||'00';
+ if(h>23)return null;
+ if(h<=12){
+  if(m[5]==='am'||(m[5]!=='pm'&&p==='morning'))h=h%12;
+  else if(m[5]==='pm'||p==='afternoon'||p==='evening')h=h%12+12;
+  else if(p==='night')h=h===12?0:h<5?h:h+12;
+  else if(h>=1&&h<=4)h+=12;}
+ return {at:('0'+h).slice(-2)+':'+mi};}
+/* the days as the builder keeps them, Monday 0: null is every day, a list is
+   those days, undefined is nothing said */
+var HUBS_DAY=['mon(?:day)?','tue(?:s|sday)?','wed(?:nesday)?','thu(?:r|rs|rsday)?','fri(?:day)?','sat(?:urday)?','sun(?:day)?'];
+var HUBS_DAYF=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+function hubSetDays(t,loose){
+ var L=loose?HUBS_DAY:HUBS_DAYF, one='(?:'+L.join('|')+')s?', on=[], i;
+ var idx=function(w){for(var k=0;k<7;k++)if(new RegExp('^(?:'+L[k]+')s?$').test(w))return k; return -1;};
+ var rg=new RegExp('\\b('+one+') (?:to|through|thru|till|until) ('+one+')\\b').exec(t);
+ if(rg)for(i=idx(rg[1]);;i=(i+1)%7){on.push(i); if(i===idx(rg[2]))break;}
+ if(/\bweekdays?\b|\bduring the week\b|\bwork ?days?\b/.test(t))on=on.concat([0,1,2,3,4]);
+ if(/\bweekends?\b/.test(t))on=on.concat([5,6]);
+ var but=/\b(?:every ?day|daily) (?:but|except)(?: for)?(?: on)? (.+)$/.exec(t);
+ (but?but[1]:t).split(' ').forEach(function(w){var k=idx(w); if(k>=0)on.push(k);});
+ on=on.filter(function(d,k){return on.indexOf(d)===k;}).sort();
+ if(but&&on.length)on=[0,1,2,3,4,5,6].filter(function(d){return on.indexOf(d)<0;});
+ if(on.length)return on.length===7?null:on;
+ return /\b(?:every ?day|daily|each day|all week|all 7|7 days|every (?:single day|morning|evening|night|afternoon))\b/.test(t)?null:undefined;}
+/* A PRACTICE BY ITS NAME. rows is the builder's own list. Every word of the
+   name is that practice; some of them is the ones that hold the most of it,
+   so "breathing" is a short list to choose from and never a pick. The words
+   come with the minutes already taken out, because "for ten minutes" was read
+   as the practice called Ten Minutes and swapped the one that was chosen;
+   that one is picked by an answer that is its name and nothing else. */
+var HUBS_PLAIN=/^(?:the|a|an|practice|technique|ritual|point|line|one|two|it|want|something|this|make|do|take|start|try|my|to|for)$/;
+function hubSetPractice(said,rest,rows,whole){
+ var best=0, hit=[], t=hubSetNorm(rest), own=rows.filter(function(p){return hubSetNorm(p.nm)===hubSetNorm(said);});
+ if(own.length)return own.slice(0,1);
+ rows.forEach(function(p){
+  var w=hubSetNorm(p.nm).split(' ').filter(function(x){return !HUBS_PLAIN.test(x);}), n=w.filter(function(x){return hubDelHas(t,x);}).length, s=n/(w.length||1);
+  if(!n||(whole&&s<1))return;
+  if(s>best){best=s; hit=[];}
+  if(s===best)hit.push(p);});
+ return hit;}
+/* "07:30" said as a person says it */
+function hubSetSayAt(at){
+ var h=+at.slice(0,2), m=at.slice(3), n=(h%12||12)+(m==='00'?'':':'+m);
+ return at==='12:00'?'noon':at==='00:00'?'midnight':n+(h<12?' in the morning':h<17?' in the afternoon':h<21?' in the evening':' at night');}
+function hubSetSayDays(on){
+ if(!on)return 'every day';
+ if(on.join()==='0,1,2,3,4')return 'weekdays';
+ if(on.join()==='5,6')return 'weekends';
+ var nm=on.map(function(d){return HUBS_DAYF[d].charAt(0).toUpperCase()+HUBS_DAYF[d].slice(1);});
+ return 'on '+(nm.length<2?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
+  hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK});}
 /* ============================================================
    THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
    person left off: "picking up the thread is good." The hub spec (docs/

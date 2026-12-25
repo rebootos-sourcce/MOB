@@ -272,7 +272,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(E.torOff.p==='false'&&!E.torOff.s.tor&&E.torOff.s.bands,'EN1: Energy off takes the torus off the stage and leaves the aura, '+JSON.stringify(E.torOff));
   ok(E.torOn.p==='true'&&E.torOn.s.tor,'EN1: Energy on brings the torus back, '+JSON.stringify(E.torOn));
   ok(E.ebOn.p==='true'&&E.ebOn.s.cloud,'EN1: the Energy body switch draws the point cloud, '+JSON.stringify(E.ebOn));
-  ok(E.body.views.join('|')==='Nerve paths'&&E.body.soon===0,'EN1: the Body\'s views row holds exactly one key, Nerve paths, '+JSON.stringify(E.body.views));
+  ok(E.body.views.length===0&&E.body.soon===0 /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row, no views row) */,'EN1: the Body has no views row, '+JSON.stringify(E.body.views));
   ok(E.body.gone.every(t=>t==='undefined'),'EN1: BMOVL has no ebody, aura or torus key, the AV_LAYERS keys are the only home, '+JSON.stringify(E.body.gone));
   ok(errs.length===0,'EN1: no page error, '+errs.join(' | '));
   await ctx.close();}

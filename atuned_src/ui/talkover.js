@@ -154,7 +154,7 @@ function stOverFile(run){
  if(rs&&at>=0&&ST_REC&&ST_REC.onresult)ST_REC.onresult({resultIndex:at,results:rs});}
 function stOverCut(run){
  var o=ST_OVER; if(!o.on||!ST_LISTEN||!ST_WANT_LISTEN||SRC_VOICE.force||stSafe())return;
- if(SRC_VOICE.el)srcVoiceCut();
+ if(SRC_VOICE.el){if(typeof talkLog==='function')talkLog('cut'); srcVoiceCut();}
  /* the tail (SRC_TAIL_MS) waits for a room to go quiet; he is already
     talking, so nothing waits */
  clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0; ST_HUSH=false;
@@ -202,6 +202,6 @@ function stOverLift(){
  var o=ST_OVER; if(!o.on)return false;
  var run=o.d?o.d.run:0;
  if(ST_REC_ON&&run>=100){stOverFile(run); return true;}
- var dirty=o.heldAt>=0; o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
+ var dirty=o.heldAt>=0; if(dirty&&typeof talkLog==='function')talkLog('gone',{v:overWords(o.held,o.heldAt),by:'stOverLift'}); o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
  if(ST_REC_ON&&dirty)stOverPause();
  return ST_REC_ON;}

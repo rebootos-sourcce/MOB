@@ -304,6 +304,8 @@ BROWSER = {
     'hub': ('node tests/hub.js', 20),
 # delete by voice, 24 December, owner ruling (tests/hubdel.js).
     'hubdel': ('node tests/hubdel.js', 20),
+# set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
+    'hubsetup': ('node tests/hubsetup.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
@@ -316,6 +318,8 @@ BROWSER = {
     'talkjudge': ('node tests/talkjudge.js', 20),
 # from talk to release, 24 December (tests/storyname.js).
     'storyname': ('node tests/storyname.js', 20),
+# the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
+    'firstsession': ('node tests/firstsession.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
@@ -409,6 +413,8 @@ BROWSER = {
     'bodyrail':      ('node tests/bodyrail.js', 20),
 # The glowing seats on the Body page, 22 December (tests/bodyglow.js).
     'bodyglow':      ('node tests/bodyglow.js', 20),
+# The Body page clean-up, 24 December (tests/bodyclean.js).
+    'bodyclean':     ('node tests/bodyclean.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
@@ -451,6 +457,9 @@ BROWSER = {
 # The Talk turn timing readout, 21 December (tests/talktiming.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talktiming':    ('node tests/talktiming.js', 20),
+# The talk log, 24 December (tests/talklog.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talktiming.
+    'talklog':       ('node tests/talklog.js', 20),
 # The first sound is local, 18 December (tests/talkack.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkack':       ('node tests/talkack.js', 20),
