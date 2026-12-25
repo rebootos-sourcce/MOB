@@ -388,7 +388,7 @@ const body = async browser => {
   {
     const p = await open(browser);
     const live = () => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 25000 }).then(() => true, () => false);
-    const say = async t => { await live(); const k = await p.evaluate(() => window.__said.length); await p.evaluate(x => __mic.say(x), t); await p.waitForFunction(q => window.__said.length > q, k, { timeout: 20000 }).catch(() => {}); return last(p); };
+    const say = async t => { /* twice with a gap: live once, before her question has started to play, is not yet listening for the answer */ await live(); await p.waitForTimeout(800); await live(); const k = await p.evaluate(() => window.__said.length); await p.evaluate(x => __mic.say(x), t); await p.waitForFunction(q => window.__said.length > q, k, { timeout: 20000 }).catch(() => {}); return last(p); };
     await p.evaluate(() => stMic()); await p.waitForFunction(() => ST_HUSH, null, { timeout: 15000 }).catch(() => {}); await live();
     let s = await press(p, 'stcd-avatar'); ok(/Ready\?$/.test(s), 'welcomed: ' + J(s));
     s = await say('yes'); ok(s === 'Who do you want to become?', 'asked: ' + J(s));
