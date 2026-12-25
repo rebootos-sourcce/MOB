@@ -135,7 +135,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(one.n === 1 && b.line.indexOf(one.nm[0]) >= 0 && d1.join() === one.nm[0], 'said once, today is marked and named: ' + J([b.line, d1]));
     const c = await hub('mark my ritual done'), d2 = await day(0);
     ok(/already/.test(c.line) && d2.length === 1, 'said twice, it stays marked and is not taken off: ' + J([c.line, d2]));
-    const y = await hub('I did my ritual yesterday'), dy = await day(1);
+    const y = await hub('mark my ritual done for yesterday'), dy = await day(1);
     ok(/yesterday/.test(y.line) && dy.length === 1 && (await day(0)).length === 1, 'yesterday is yesterday: ' + J([y.line, dy]));
     const two = await set(2), w = await hub('I did my ritual'), d3 = await day(0);
     ok(two.nm.slice(0, 2).every(x => w.line.indexOf(x) >= 0) && /\?$/.test(w.line) && !d3.length, 'with two on today it asks which, and marks neither: ' + w.line);
@@ -150,6 +150,19 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(f.line === 'That didn\'t save. Nothing changed.' && (await day(0)).length === 0, 'a refused save is said, and nothing is marked: ' + f.line);
     const e = await p.evaluate(() => { const was = CURP, so = showOnly; showOnly = () => true; const r = hubRitDone(''); showOnly = so; return r; });
     ok(/Switch to yours/.test(e) && (await day(0)).length === 0, 'a worked example is not written to: ' + e);
+  }
+
+  g('HIS STORY, BACK · in his words, then quiet');
+  {
+    const told = 'My boss yelled at me in front of everyone. I went home and I could not eat.';
+    await p.evaluate(t => { ST_TEXT = t; render(); }, told);
+    const k = sent.length, b = await hub('read my story back to me');
+    ok(b.hit && b.line === 'You said, \u201c' + told + '\u201d', 'it is his own words and no others: ' + b.line);
+    await p.waitForTimeout(1500);
+    ok(!/\?/.test(b.line) && sent.length === k, 'it asks nothing, and nothing is sent to the model after it');
+    ok(await p.evaluate(t => ST_TEXT === t, told), 'and the asking is not added to the story');
+    await p.evaluate(() => { ST_TEXT = ''; }); const z = await hub('read my story back');
+    ok(z.hit && /not told me/.test(z.line), 'with nothing told, it says so: ' + z.line);
   }
 
   g('WHOSE');
