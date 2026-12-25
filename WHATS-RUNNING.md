@@ -1,10 +1,10 @@
 # What's running
 
-## 25 December, 10:00 UTC. The newest note, and it wins over every one below
+## 25 December, 10:45 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 217 of 242 lines done, 89 percent. MVP 100, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **Where it stands: 219 of 243 lines done, 90 percent. MVP 100, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
 - **15 of 19 cards at 80.** All 18 faults a tester would hit are fixed and live. **Read the MVP figure with this beside it:** the team walked both live paths with a stand in account. Nobody has yet made a real account and run a release with the voice on, because that takes a real email and spends on the voice. Those steps are yours, and the lines carry the arrow that means so.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
@@ -21,7 +21,7 @@
 
 **Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site. The full way of working is at the top of `BUILD-ORDER.md`.
 
-**What to look at:** https://atuned.world/validate is a walk of 33 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+**What to look at:** https://atuned.world/validate is a walk of 34 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
 
 **Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
 
