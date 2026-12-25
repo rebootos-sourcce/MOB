@@ -117,11 +117,11 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   o.figMoved=avFigPts(stP)!==fig0; o.liveR=stP.r!==r0&&avState().r.seats.every((x,i)=>x.weight===r0.seats[i].weight);
   const lens=document.querySelector('#avbody .avb-fig .avf');
   o.lensPast=!!lens&&lens.classList.contains('was')&&lens.querySelector('.avf-pts').innerHTML===avFigPts(stP);
-  o.heroPast=document.querySelectorAll('#avbody .avs-stage .avmk-px.unread').length>0&&!document.querySelector('#avbody .avs-stage .avmk-px.on');
-  /* a mask's sign pressed at a past stop writes nothing and saves nothing */
+  o.masks=document.querySelectorAll('#avbody .avmk-px,#avmkin,[data-avmask]').length;
+  /* walking the past stops writes nothing and saves nothing */
   let saves=0; const ps=window.pSave; window.pSave=function(){saves++; return ps.apply(this,arguments);};
-  const mk=document.querySelector('#avmkin [data-avmask]:not([aria-pressed="true"])'); if(mk)mk.click(); await w(60);
-  window.pSave=ps; o.maskSaves=mk?saves:-1;
+  for(const k of ['ArrowRight','Home']){document.querySelector('#avbody [data-avhtl]').dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); await w(60);}
+  window.pSave=ps; o.maskSaves=saves;
   o.narrow=Object.keys(stP.r).sort().join(',');
   o.mid=L0===live();
   document.querySelector('#avbody [data-avhnow]').click(); await w(80);
@@ -139,8 +139,9 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(rw.was&&!rw.was0&&rw.dashed==='dashed','the Point wears the past look at a past stop and not now');
  ok(rw.figMoved,'the seven figure points read the same frame through the same seam');
  ok(rw.lensPast&&rw.lensNow,'the figure stands on Harmonics, its points drawn at the past frame and back at Now');
- ok(rw.heroPast,'the mask hero at a past stop draws its not-recorded grid, never today\'s stories');
- ok(rw.maskSaves===0,'a mask\'s sign pressed at a past stop saves nothing, '+rw.maskSaves);
+ /* CHANGED 25 December: the masks left the Avatar page (S1 to S4, 20 December), hero and signs both, so what is held is that none is drawn */
+ ok(!rw.masks,'and no mask is drawn on the stage or beside it, '+rw.masks);
+ ok(rw.maskSaves===0,'and walking the past stops saves nothing, '+rw.maskSaves);
  ok(rw.narrow==='past,seats,unread','the frame\'s reading is a narrow object, never a copy of today\'s: '+rw.narrow);
  ok(rw.liveR&&rw.mid,'the live reading, W, S and the record are untouched while a past frame is shown');
  ok(JSON.stringify(rw.back)===JSON.stringify(rw.now0)&&!rw.wasBack&&rw.figBack&&rw.same,'Now puts back exactly what was there, read off the page: '+rw.back.join(' '));
@@ -153,11 +154,14 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   eval(setup); AV.drill=null; await w(60);
   const ln=document.querySelector('#avbody [data-avhcite]'); if(!ln)return {none:true};
   const want=ln.textContent; ln.click(); await w(40);
-  const d=document.querySelector('#avinsp [data-avidrill="reading"]');
-  const o={line:d&&(d.querySelector('.src-ai')||{}).textContent===want, mark:!!(d&&d.querySelector('.src-mk')),
-   from:d?d.querySelectorAll('.avin-list li').length+(/Nothing on the record/.test(d.textContent)?1:0):0};
+  /* CHANGED 25 December: the Point section left with the rail, so it opens where every other drill does (rdShell).
+     This card is mounted on the Avatar page for the test alone, and that page keeps the Selection section shut, so what
+     is held is the card written and not its size */
+  const d=document.querySelector('#rpanel .avin-list,#rpanel .avai-hd'), c=d&&(d.closest('.rd-card')||d.parentElement);
+  const o={shown:!!(c&&c.getClientRects().length), line:c&&(c.querySelector('.src-ai')||{}).textContent===want, mark:!!(c&&c.querySelector('.src-mk')),
+   from:c?c.querySelectorAll('.avin-list li').length+(/Nothing on the record/.test(c.textContent)?1:0):0};
   AV.drill=null; renderAvatar(); return o;},SETUP);
- ok(!ld.none&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the Point section, the line with the mark and what it was read from: '+JSON.stringify(ld));
+ ok(!ld.none&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the right panel, the line with the mark and what it was read from: '+JSON.stringify(ld));
  ok(!a.oneStrip&&!a.oneDelta&&a.oneN,'with one frame there is no strip and no move, and a row from before the signature is not a frame');
 
  console.log('\n=== AVF-16: the glyph ===');

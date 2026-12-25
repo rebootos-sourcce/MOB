@@ -199,7 +199,13 @@ const LINES=['Find a place calm and quiet.',
   await ev(page,()=>{RUN.settleAt=Date.now()-REL_SETTLE_S*1000-1;RUN.settled=false;relSecond();});
   /* the baseline block draws only for a person with laws answered; this fixture has none, so for the one draw its geometry is read off, the answered count is held at one (a layout fixture, no figure is claimed) */
   await ev(page,()=>{var c0=window.compute; window.compute=function(){var r=c0.apply(this,arguments); if(r&&!r.answered)r.answered=1; return r;}; if(RUN.cq0==null)RUN.cq0=c0().CQ; relRender(); window.compute=c0;});
-  seen.results3=await shell();
+  /* CHANGED 25 December: the person's own words stand above the Released list (row 15, relQuietHtml). The comp has none, so its
+     places are read with the words out of the way, and with them every part below moves down by the words' height and no other amount */
+  const withW=await shell(), wr=await ev(page,()=>{var o=[].slice.call(document.querySelectorAll('#rel .rel-own')), h=0; o.forEach(function(e){h+=e.getBoundingClientRect().height+parseFloat(getComputedStyle(e).marginTop);});
+   var st=document.createElement('style'); st.id='nowords'; st.textContent='#rel .rel-own{display:none}'; document.head.appendChild(st); return {n:o.length,h:h};});
+  seen.results3=await shell(); await ev(page,()=>{document.getElementById('nowords').remove();});
+  {const mv=['.rel-relr:nth-child(2)','.rel-relr:nth-child(3)','.rel-relr:nth-child(4)','.rel-baseh','.rel-basev div:nth-child(1)','.rel-basev div:nth-child(3)'].map(k=>withW.g[k]&&seen.results3.g[k]?withW.g[k][1]-seen.results3.g[k][1]:null);
+   ok(wr.n>0&&mv.every(v=>v!=null&&Math.abs(v-wr.h)<=2.5),'their words push the list and the baseline down as one piece, by their own height '+wr.h+': '+JSON.stringify(mv));}
 
   /* the way back is named for where the person was */
   ok(seen.results.act&&seen.results.act.t==='Back to story','the one action goes back to the story: '+(seen.results.act&&seen.results.act.t));
