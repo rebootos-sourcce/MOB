@@ -2,7 +2,9 @@
 /* THE TWO SIDED INSIGHT, 22 December. Owner: "the insight panel needs to have both charges... showing the opposites on both
    sides at the same time", positive first. A saboteur ARCH18 pairs with an archetype draws both, the archetype open; a tap
    swaps to the shadow text; the lean bar weighs saboteur weight against archetype expression with no number. Unpaired
-   saboteurs and the safety check read as before. INSIGHT_HTML=file runs it against another build. */
+   saboteurs and the safety check read as before. RE-RULED 25 December, owner: "That feels like it's a lot. Right? So what if those
+   were tabs? One was an archetype tab, one was a saboteur tab", and of the words "it reads sterile. It doesn't read like it's
+   attempting to understand me". One name at a time under two tabs, and SEAQ_SAY's four beats, the last a question. INSIGHT_HTML=file runs it against another build. */
 'use strict';
 const path=require('path');
 const {chromium}=require('playwright');
@@ -27,11 +29,11 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
    const q=s=>b.querySelector(s), box=s=>{const r=q(s).getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};};
    const lean=q('.ins2-lean');
    return {pair:true,paged:!!h.querySelector('#insrd'),dots:document.querySelectorAll('#inspgw .ins-dot').length,
-    names:[...b.querySelectorAll('.ins2-nm')].map(e=>e.textContent),kinds:[...b.querySelectorAll('.ins2-kd')].map(e=>e.textContent),
+    names:[...b.querySelectorAll('.ins2-nm')].map(e=>e.textContent),kinds:[...b.querySelectorAll('.ins2-tab')].map(e=>e.textContent),beats:[...b.querySelectorAll('.ins2-txt p:not(.ins2-own)')].map(e=>e.textContent),
     pressed:[...b.querySelectorAll('button[data-side]')].map(e=>e.getAttribute('aria-pressed')).join(),
     lead:q('.ins2-lead').textContent,text:q('.ins2-txt').textContent,
     lean:lean?{mk:parseFloat(q('.ins2-mk').style.left),txt:lean.textContent,aria:lean.getAttribute('aria-label'),mk0:box('.ins2-mk'),mid:box('.ins2-mid')}:null,
-    pos:box('.ins2-pos'),neg:box('.ins2-neg'),disc:box('.ins2-disc'),nmPx:parseFloat(getComputedStyle(q('.ins2-nm')).fontSize),
+    pos:box('.ins2-pos'),neg:box('.ins2-neg'),markW:parseFloat(getComputedStyle(q('.ins2-art')).width),hue:b.style.getPropertyValue('--c').toLowerCase(),art:[...b.querySelectorAll('.ins2-art path')].map(e=>e.getAttribute('d')).join('|'),tones:[...b.querySelectorAll('.ins2-art path')].map((e,i)=>getComputedStyle(e)[i<2?'fill':'stroke']),pill:document.getElementById('rpanel').style.getPropertyValue('--hzm'),nmPx:parseFloat(getComputedStyle(q('.ins2-nm')).fontSize),
     leadPx:parseFloat(getComputedStyle(q('.ins2-lead')).fontSize),parts:document.querySelectorAll('#inspath .ich-parts .ich-r').length,
     chain:document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length,rel:!!document.getElementById('bRel'),
     under:document.getElementById('inspath').getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,
@@ -40,25 +42,28 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   const rows=ARCH18.filter(x=>x[1]===n).map(x=>x[0]==='Outlaw'?'Rebel':x[0]).map(a=>({a,i:ARCH.map(y=>y.nm).indexOf(a)})).filter(x=>x.i>=0);
   rows.forEach(x=>x.ex=archExpr(x.i));
   let best=null; rows.forEach(x=>{if(!best||x.ex>best.ex)best=x;});
-  return {w:s?s.w/10:null,arch:best&&best.a,ex:best&&best.ex,def:best&&AV_DEF[best.a],impact:AV_IMPACT[n],card:(SABCARD[KB_KEY(n)]||{}).h,n:rows.length};},n);
+  return {w:s?s.w/10:null,arch:best&&best.a,ex:best&&best.ex,pos:best&&SEAQ_SAY.arch[best.a],neg:SEAQ_SAY.sab[KB_KEY(n)],n:rows.length};},n);
  for(const [sab,arch] of [['Micromanager','Warrior'],['Victim','Magician']]){
   ok(await pg.evaluate(n=>pick(n),sab),sab+' is running on Lance 15');
   const e=await engine(sab), a=await read();
-  ok(a.pair&&a.names.join()===arch+','+sab&&a.kinds.join()==='Archetype,Saboteur',sab+': both names render, archetype left, '+JSON.stringify(a.names));
+  ok(a.pair&&a.names.join()===arch&&a.kinds.join()==='Archetype,Saboteur',sab+': two tabs, and only the open one is named, '+JSON.stringify(a.names));
   if(!a.pair)continue;
-  ok(a.pressed==='true,false'&&a.lead===e.def.slice(0,e.def.indexOf('. ')+1)&&!a.text.includes(e.impact),sab+': the archetype side is open first with its gift text, '+a.lead);
+  ok(a.pressed==='true,false'&&a.beats.join('|')===e.pos.join('|')&&!a.text.includes(e.neg[0]),sab+': the archetype is open first, all four beats, '+a.lead);
   ok(!a.paged&&a.dots===0,sab+': no paged reading and no pager under the pair');
   const lean=e.w/(e.w+e.ex);
   console.log('  PAIR  '+arch+' / '+sab+': saboteur weight '+e.w.toFixed(3)+', archetype expression '+e.ex.toFixed(3)+', lean '+lean.toFixed(3)+' toward '+(lean>0.5?sab:arch));
   ok(a.lean&&Math.abs(a.lean.mk-lean*100)<0.01,sab+': the marker is saboteur/(saboteur+archetype), '+(a.lean&&a.lean.mk)+' against '+lean*100);
   ok(a.lean&&(lean>0.5)===(a.lean.mk0.x+a.lean.mk0.w/2>a.lean.mid.x+a.lean.mid.w/2),sab+': the marker sits on the side the figures say');
   ok(a.lean&&!/\d/.test(a.lean.txt+a.lean.aria),sab+': no number on the bar, '+(a.lean&&a.lean.aria));
-  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=44&&Math.round(a.disc.w)===44&&Math.round(a.lean.mk0.w)===22&&Math.abs(a.nmPx-19*1.07)<0.01&&Math.abs(a.leadPx-19*1.07)<0.01&&!a.cut,
-   sab+': the comp measures, two columns on one line, 44 disc, 22 marker, 19 name and lead at the rail scale, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
+  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=40&&a.markW===44&&Math.round(a.lean.mk0.w)===10&&Math.abs(a.nmPx-19*1.07)<0.01&&Math.abs(a.leadPx-19*1.07)<0.01&&!a.cut,
+   sab+': the comp measures, two tabs on one line, 44 mark, 10 marker, 19 name and lead at the rail scale, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
   ok(a.parts>0&&a.chain>0&&a.rel&&a.under,sab+': Parts, Chain and Release stand underneath, '+JSON.stringify([a.parts,a.chain,a.rel,a.under]));
   await pg.click('#insight .ins2-neg'); const b=await read();
-  const card0=e.card.split('Reflection:')[0].trim();
-  ok(b.pressed==='false,true'&&b.lead===e.impact&&b.text.includes(card0),sab+': a tap on the saboteur shows the shadow text, '+b.lead);
+  /* 25 December, owner: "we want to use the symbolic icons with the monochromatic colors ... Right now these are all gold". Each side its
+     own drawing in its own seat's hue, three tones of it, and the pill in the same hue */
+  const own=await pg.evaluate(([s,a])=>{const c=insColFor({kind:'sab',nm:s},computeSeen()),d=seatCol(ARCH.find(x=>x.nm===a).b);return {neg:c.toLowerCase(),pos:d.toLowerCase(),negP:insHzFamily(c)[1],posP:insHzFamily(d)[1]};},[sab,arch]);
+  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&[a,b].every(x=>new Set(x.tones).size===3)&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, three tones of its own hue, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
+  ok(b.pressed==='false,true'&&b.names.join()===sab&&b.beats.join('|')===e.neg.join('|'),sab+': a tap on the saboteur tab names it and says its four beats, '+b.lead);
   await pg.evaluate(()=>render()); ok((await read()).pressed==='false,true',sab+': a repaint keeps the side that was opened');
   await pg.click('#insight .ins2-pos'); const c=await read();
   ok(c.pressed==='true,false'&&c.lead===a.lead,sab+': a tap on the archetype returns');
@@ -83,18 +88,31 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD); pick('Victim'); hitPress({k:'arch',j:ARCH.findIndex(a=>a.nm==='Warrior')},{shiftKey:false});});
  await pg.waitForTimeout(100);
  const w=await read();
- ok(w.pair&&w.names.join()==='Warrior,Micromanager'&&w.pressed==='true,false','a Warrior press opens the pair, the archetype open, '+JSON.stringify([w.names,w.pressed,w.name]));
- const scale=await pg.evaluate(()=>['.ins2-kd','.ins2-nm','.ins2-txt p.ins2-lead','.ins2-txt p:not(.ins2-lead)'].map(q=>{const e=document.querySelector('#insight '+q);return e?parseFloat(getComputedStyle(e).fontSize):0;}));
- ok([13,19,19,15.5].every((px,i)=>Math.abs(scale[i]-px*1.07)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
+ ok(w.pair&&w.names.join()==='Warrior'&&w.pressed==='true,false','a Warrior press opens the pair, the archetype open, '+JSON.stringify([w.names,w.pressed,w.name]));
+ const scale=await pg.evaluate(()=>['.ins2-tab','.ins2-nm','.ins2-txt p.ins2-lead','.ins2-txt p:not(.ins2-lead)'].map(q=>{const e=document.querySelector('#insight '+q);return e?parseFloat(getComputedStyle(e).fontSize):0;}));
+ ok([15,19,19,15.5].every((px,i)=>Math.abs(scale[i]-px*1.07)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
  const say=()=>pg.evaluate(()=>{const keep=[stkSaySpeak,fieldSayRead],got=[]; stkSaySpeak=c=>got.push(c.join(' ')); fieldSayRead=()=>computeSeen();
   STK_SAY.fsel=insSelNow(); STK_SAY.mode=''; fieldSayGo(0,true); stkSaySpeak=keep[0]; fieldSayRead=keep[1]; STK_SAY.fsel=null;
-  return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
+  return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
  for(const [from,go] of [['an archetype press',null],['a saboteur press','Micromanager']]){
   if(go)await pg.evaluate(n=>pick(n),go);
   for(const side of ['pos','neg']){
    if((await read()).pair)await pg.click('#insight .ins2-'+side);
    const v=await say();
    ok(v.shown&&v.said.startsWith(v.shown),from+': the voice reads the open '+side+' side, said "'+v.said.slice(0,80)+'"');}}
+ /* the words themselves, every pair: four beats, a question last, spoken to the person, and none of the record's voice */
+ const words=await pg.evaluate(()=>{const bad=[],A=SEAQ_SAY.arch,S=SEAQ_SAY.sab,REC=/this is one possible pattern|the record|\baddress|\bcharge\b|saboteur|archetype|is available|on file|--|\u2014|you (always|never)\b/i;
+  ARCH18.forEach(x=>{const a=x[0]==='Outlaw'?'Rebel':x[0]; if(ARCH.some(y=>y.nm===a)&&(!A[a]||!S[KB_KEY(x[1])]))bad.push('no words '+x[0]+'/'+x[1]);});
+  const all=Object.entries(A).concat(Object.entries(S));
+  all.forEach(([k,v])=>{const t=v.join(' '); if(v.length!==4||!/\?$/.test(v[3])||v.slice(0,3).some(z=>/\?/.test(z)))bad.push('beats '+k); if(REC.test(t)||INS_BAN.test(t))bad.push('voice '+k+' '+(REC.exec(t)||INS_BAN.exec(t))[0]); if(!/\byou/i.test(t))bad.push('you '+k);
+   if(typeof srcVetLine==='function')if(/, (and|or) (what|how|who|which|have|where|why)\b/i.test(v[3]))bad.push('two questions '+k); v.forEach(z=>{const q=srcVetLine(z,{kind:'define'});if(q&&q.ok===false)bad.push('vet '+k+': '+JSON.stringify(q).slice(0,120));});});
+  return {n:all.length,bad};});
+ ok(words.n===22&&words.bad.length===0,'the readings speak to the person, '+JSON.stringify(words));
+ const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
+  const o={p:(document.querySelector('.ins2-txt p')||{}).className,said:insPairPages(insSelNow(),computeSeen())[0].paras[0].segs[0].text};insPairOwn=keep;return o;});
+ ok(own.p==='ins2-own'&&!/redid it myself/.test(own.said),'their own entry comes first on the page and is not spoken, '+JSON.stringify(own).slice(0,160));
+ const drawn=await pg.evaluate(()=>{const v=Object.values(PAIR_ART);return {n:v.length,uniq:new Set(v.map(x=>x[2])).size,miss:Object.keys(SEAQ_SAY.arch).concat(Object.keys(SEAQ_SAY.sab)).filter(k=>!PAIR_ART[k]||PAIR_ART[k].length!==3)};});
+ ok(drawn.uniq===drawn.n&&!drawn.miss.length,'every archetype and saboteur with a reading has its own drawing, '+JSON.stringify(drawn));
  const safe=await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD);
   const real=insCtx; insCtx=function(){const c=real();c.safe=true;return c;};
   pick('Victim'); const out={pair:!!document.querySelector('#insight .ins2'),paged:!!document.querySelector('#insight #insrd .ins-pg')};

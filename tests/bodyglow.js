@@ -256,7 +256,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    window.bmCalm=()=>false; performance.now=()=>t;
    const arc=g.arc.bind(g), st=g.stroke.bind(g); let r=0; g.arc=(x,y,R,a,b)=>{r=R;arc(x,y,R,a,b);}; let L=null; g.stroke=()=>{if(L)L.push([r,g.lineWidth]);st();};
    const at=(pass,ms)=>{t=ms;L=[];bmDrawWell(g,50,{b:'Heart',y:50,pass:pass},1);const o=L.slice(0,-1).sort((a,b)=>a[0]-b[0]);L=null;return o;};
-   const loose=at(.7,100), tight=at(.1,100), later=at(.7,400);
+   const loose=at(.7,100), tight=at(.1,100), later=at(.7,1200) /* each ring takes one eased step, so it is read mid step */;
    window.bmCalm=()=>true; const s1=JSON.stringify(at(.4,0)), s2=JSON.stringify(at(.4,900)); window.bmCalm=calm; delete performance.now;
    const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
    return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});
@@ -412,6 +412,42 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const op=await range(.95), mo=await range(.5);
   if(motion==='reduce')ok(op<.5&&mo<.5,'BG6: under reduced motion nothing breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
   else ok(op>1.5&&mo<.5,'BG6: only the open seat breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
+  await ctx.close();}
+ /* THE LIMB POINTS LIGHT WITH LOAD, 25 December, his words: "Because right now they're gray." Read off the canvas at
+    each diamond: coloured where the nerve that feeds it holds a charge, grey where it holds none. */
+ {const {ctx,pg,errs}=await open(1920,1080,'reduce');
+  const read=async who=>{await pg.evaluate(w=>{if(w)loadP(PEOPLE.findIndex(x=>x.nm===w));else pNew('Empty record');setTab(TAB.ENERGY);render();},who);
+   await pg.waitForTimeout(1500); await pg.mouse.move(2,2); await pg.waitForTimeout(400);
+   return pg.evaluate(()=>{BM.dirty=true;bmDraw(.016);
+    /* the diamonds alone, by the page's own drawing function, so no line or ring of the figure is read for one */
+    const K=4, off=document.createElement('canvas'); off.width=BM.cv.width*K; off.height=BM.cv.height*K; const og=off.getContext('2d');
+    og.setTransform(BM.dpr*K,0,0,BM.dpr*K,0,0); bmDrawLimbs(og,[0,1],{addr:1});
+    const FEED={arm:[75],thigh:[1,28],inner:[10,20],lower:[14,17]};
+    const group=q=>q.limb==='arm'?'arm':q.nm==='Vitapa'?'inner':/^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?'thigh':'lower';
+    return {n:NODES.length,pts:limbPoints().map(q=>{const v=q.face==='back'?1:0, s=bmLimbAt(q,v), S=BM.dpr;
+     /* the diamond's box, four times its size: how much is painted in colour, and whether a point low and high inside it is */
+     const rr=bmLimbR(), n=Math.ceil((rr+1)*S*K), box=(c,x,y,h)=>c.getImageData(Math.round(x-h),Math.round(y-h),2*h,2*h).data;
+     const hue=(d,i)=>d[i+3]>60&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>15;
+     const b=box(og,s[0]*S*K,s[1]*S*K,n); let ink=0, col='';
+     for(let i=0;i<b.length;i+=4)if(hue(b,i)){ink+=b[i+3]/255;col=col||[b[i],b[i+1],b[i+2]].join();}
+     const px=f=>hue(box(og,s[0]*S*K,(s[1]+f*rr)*S*K,1),0);
+     const lv=box(BM.ctx,s[0]*S,s[1]*S,Math.ceil(rr*S)); let shown=false;
+     for(let i=0;i<lv.length;i+=4)if(hue(lv,i))shown=true;
+     const tip=bmLimbTip(q).b, ids=FEED[group(q)], load=Math.max(...ids.map(i=>BY[i].sq||0));
+     const top=ids.find(i=>(BY[i].sq||0)===load);
+     return {g:group(q),load:+load.toFixed(3),ink:Math.round(ink),col,low:px(.55),high:px(-.45),shown,line:/Load from /.test(tip),named:!load||tip.indexOf(BY[top].k)>0,digit:/\d/.test(tip)};})};});};
+  const by={}; for(const who of ['Gordon','Sofia','Wren','Abraham',null])by[who||'empty']=await read(who);
+  const lit=p=>p.ink>0, G=by.Gordon.pts, E=by.empty.pts, So=by.Sofia.pts;
+  ok(G.length===44&&G.every(p=>p.load>0&&lit(p)&&p.shown),'BL1: for a loaded person every diamond takes a seat colour, '+G.filter(lit).length+' of '+G.length);
+  ok(E.every(p=>p.load===0&&!lit(p)&&!p.line),'BL2: on an empty record all 44 are the grey outline with no load line, '+JSON.stringify(E.filter(p=>lit(p)||p.load||p.line)));
+  ok(['Sofia','Wren','Abraham'].every(w=>by[w].pts.every(p=>(p.load>0)===lit(p))),'BL3: each diamond is coloured exactly where its nerve holds a charge, '+JSON.stringify(['Sofia','Wren','Abraham'].map(w=>by[w].pts.filter(lit).length)));
+  /* it fills from the foot: at a load past 3 the low point is painted, and under 7 the high one is not */
+  const mid=G.filter(p=>p.load>3&&p.load<7), thin=So.filter(p=>p.load>0&&p.load<1);
+  ok(mid.length>0&&mid.every(p=>p.low&&!p.high)&&thin.length>0&&thin.every(p=>!p.low&&!p.high),'BL4: a diamond fills from the bottom to its load, '+JSON.stringify([mid.length,mid.filter(p=>p.low&&!p.high).length,thin.length,thin.filter(p=>!p.low&&!p.high).length]));
+  ok(G.map(p=>p.col+p.ink).join()!==So.map(p=>p.col+p.ink).join()&&G.every((p,i)=>p.load<=So[i].load+1||p.ink>So[i].ink),'BL7: two people do not light the same, and more load fills more');
+  ok(G.every(p=>p.line&&p.named&&!p.digit),'BL5: hover names the nerve and the pattern the load comes from, and prints no number');
+  ok(Object.values(by).every(r=>r.n===by.empty.n),'BL6: the address table is the same size with them lit');
+  ok(errs.length===0,'BL: no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  await browser.close();
  console.log('===== '+P+' passed, '+F+' failed =====');

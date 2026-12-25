@@ -369,7 +369,7 @@ async function gate(browser,file,ok){
    /* CHANGED 22 December, owner ruling: two-sided Insight, positive first, on an archetype press too. An archetype whose
       paired saboteur is running draws the pair, itself open, not a paged register */
    if(nm==='archetype'&&insPairOf({kind:'arch',nm:ARCH[0].nm},r,insCtx())){
-    const q=ins.querySelector('.ins2-pos[aria-pressed=true] .ins2-nm');
+    const q=ins.querySelector('.ins2-pos[aria-pressed=true]')&&ins.querySelector('.ins2-hd .ins2-nm');
     out.push({nm,shown,nm2:(q&&q.textContent===ARCH[0].nm)?q.textContent:'',none:false,paras:ins.querySelector('.ins2-lead')?1:0});return;}
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
     none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
@@ -1060,11 +1060,11 @@ async function gate(browser,file,ok){
     const lv=leaves(o); if(!lv.length||lv[0].b===heavy(o))return;
     rootFirst+=lv[0].b==='Root'?1:0;
     S.pin=o; runDrill(o); render();
-    /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur wears the ARCH18 pair
-       table's seat on the pair (brief call b), not a ring at its charge's seat */
+    /* CHANGED 25 December, owner: "Right now these are all gold, which is not what we're doing". The open side wears its own
+       hue: the archetype its seat, opened first, never the pair table's one colour for both */
     const pb=document.querySelector('#insight .ins2');
     if(pb){const pr=insPairOf({kind:'sab',nm:o.nm},computeSeen(),insCtx()), pg2=varOf(pb.getAttribute('style'),'--c');
-     if(!pr||pg2!==String(seatCol(pr.seat)).toLowerCase())bad.push(p.nm+' pair '+o.nm+' painted '+pg2); return;}
+     if(!pr||pg2!==String(seatCol(ARCH[pr.i].b)).toLowerCase())bad.push(p.nm+' pair '+o.nm+' painted '+pg2); return;}
     const id=document.querySelector('#insight .ins-id');
     const got=id?varOf(id.getAttribute('style'),'--c'):'';
     rings++; if(!fits(got,o))bad.push(p.nm+' ring '+o.nm+' painted '+got+' charge in '+heavy(o));});});
@@ -1217,13 +1217,16 @@ async function gate(browser,file,ok){
    const tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
    const se=computeSeen(), cq=(se&&!se.unread&&se.measured>0&&isFinite(se.CQ))?Math.max(0,Math.min(100,+se.CQ)):null;
    const arc=b.querySelector('.cqi-arc'), co=b.querySelector('.cqi-co');
-   const hzx=parseFloat(rp.style.getPropertyValue('--hzx'));
+   /* THE WAVES ARE THE HEADSET'S, 25 December, owner: "instead of the circles that look like sound waves in the background" */
+   const wv=[...document.querySelectorAll('#insharm .ihz-w')], an=()=>wv.map(e=>getComputedStyle(e).animationName).join(), live=an();
+   document.body.classList.add('rm'); const calm=an(); document.body.classList.remove('rm');
+   const hb=getComputedStyle(document.getElementById('insharm')), ring=getComputedStyle(rp).backgroundImage.includes('radial-gradient')||getComputedStyle(document.querySelector('#rpanel>.lsec[data-sec=you]>.lsec-hd')).backgroundImage.includes('radial-gradient');
    const pressed=(on,rm)=>{b.setAttribute('aria-pressed',on?'true':'false'); document.body.classList.toggle('rm',!!rm); const n=getComputedStyle(co).animationName; document.body.classList.remove('rm'); b.removeAttribute('aria-pressed'); return n;};
    return {box:[Math.round(r.width*10)/10,Math.round(r.height*10)/10], bw, drawn:[disc.r-disc.l,disc.b-disc.t], rad:cs.borderTopLeftRadius, bg:cs.backgroundColor,
     word:!!b.querySelector('.seaq,.seaq-g'), text:b.innerText.trim(), name:b.getAttribute('aria-label'), tipk:b.getAttribute('data-tip-k'),
     icon:!!ic&&ics.display!=='none', iw:ir&&ir.width, tk, cx:ir&&Math.abs((ir.left+ir.right)/2-(disc.l+disc.r)/2), cy:ir&&Math.abs((ir.top+ir.bottom)/2-(disc.t+disc.b)/2),
     cq, dataCq:ic&&ic.getAttribute('data-cq'), dash:arc&&arc.getAttribute('stroke-dasharray'),
-    gap:disc.l-hm.right, edge:rr.right-disc.r, ringX:rr.right-1.5-hzx, hmX:(hm.left+hm.right)/2,
+    gap:disc.l-hm.right, edge:rr.right-disc.r, ring, live, calm, ends:hb.borderTopLeftRadius,
     breathe:pressed(true,false), breatheRm:pressed(true,true)};});
   ok(sq.box[0]===44&&sq.box[1]===44&&sq.bw.every(x=>x===7)&&Math.abs(sq.drawn[0]-30)<.5&&Math.abs(sq.drawn[1]-30)<.5&&sq.rad==='50%'&&sq.bg==='rgb(27, 23, 20)',
    w+': SQ1 the door is a 44 round target, a 7 clear edge all round, a 30 near-black disc, '+JSON.stringify({b:sq.box,bw:sq.bw,d:sq.drawn,r:sq.rad,bg:sq.bg}));
@@ -1231,7 +1234,7 @@ async function gate(browser,file,ok){
   ok(sq.icon&&Math.abs(sq.iw-22*sq.tk)<=.5&&sq.cx<=.5&&sq.cy<=.5,w+': SQ3 the lens icon is shown, 22 times --tk wide and centred on the disc, '+JSON.stringify({w:sq.iw,tk:sq.tk,cx:sq.cx,cy:sq.cy}));
   ok(sq.cq!==null&&sq.dataCq===sq.cq.toFixed(2)&&!!sq.dash&&sq.dash.split(' ')[0]===sq.cq.toFixed(2),w+': SQ4 the arc is the lens\'s own figure, her real coherence, under the lens\'s own gate, '+JSON.stringify({cq:sq.cq,d:sq.dataCq,dash:sq.dash}));
   ok(sq.gap>=6&&sq.gap<=8&&Math.abs(sq.edge-23.5)<=1,w+': SQ5 7 right of the tone pill, its drawn right edge 23.5 inside the rail, '+JSON.stringify({gap:sq.gap,edge:sq.edge}));
-  ok(Math.abs(sq.ringX-sq.hmX)<=1,w+': SQ6 the tone pill\'s rings are still centred on the tone pill, '+JSON.stringify({ring:sq.ringX,pill:sq.hmX}));
+  ok(!sq.ring&&sq.live==='ihzCall,ihzCall'&&sq.calm==='none,none'&&sq.ends==='15px 22px',w+': SQ6 no rings behind the panel, the headset carries the waves and is still for a calm body, the pill\'s ends are half circles, '+JSON.stringify({ring:sq.ring,live:sq.live,calm:sq.calm,ends:sq.ends}));
   ok(sq.breathe==='cqibreathe'&&sq.breatheRm==='none',w+': SQ7 the core breathes while SeaQ is live and holds still under reduced motion, '+JSON.stringify({live:sq.breathe,rm:sq.breatheRm}));
   const sq8=await q.evaluate(async()=>{
    const out={field:document.querySelector('#sumhello svg.cqi').getAttribute('data-cq')}, wait=ms=>new Promise(r=>setTimeout(r,ms));
