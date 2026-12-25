@@ -633,15 +633,11 @@ function hubAnswer(intent,armed){
  else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
   line=jb&&(typeof jb.no==='function'?jb.no(armed):jb.no)||'Okay. Nothing has started.';
-  /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
-     who named what they wanted to release ("the boss thing") and then said no
-     has told CQ where they are. The phrase is theirs, with "my" turned to
-     "your" so the offer reads as CQ speaking to them, and a worked example
-     writes nothing. */
-  if((k==='qr'||k==='audio'||k==='count')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
-   try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
-    try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
-    thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
+  /* A NO KEEPS NOTHING, 25 December, his rule: nothing is kept without a yes.
+     The no here used to write the phrase they had named ("the boss thing") to
+     the threads ledger, so a release somebody turned down came back as an
+     offer on another day. A story still keeps its own thread when it is told. */
+ }
  if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
