@@ -775,11 +775,11 @@ try{
     "energy body connections", stands as a row of one under the square,
     centred on the middle column, so the three columns and one top per row
     below still hold exactly */
- ok(bar.groups.join('|')==='The body:addr+flow+nadi+mer|The cover:sab+cx+hy+sup+masks', /* CHANGED 22 December, owner ruling */
+ ok(bar.groups.join('|')==='The body:addr+npath+flow+nadi+mer|The cover:sab+cx+hy+sup+masks', /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row under Nodes) */
   '22 December, owner-approved glow mock: the body (Nodes, Flow, Channels, Meridians), then what covers it; Nodes and Charge are one key, '+bar.groups.join(' | '));
- ok(bar.orbs===bar.want&&bar.want===9&& /* CHANGED 22 December, owner ruling */bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is in the views row since round 5), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
+ ok(bar.orbs===bar.want&&bar.want===10&& /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row) */bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is a row under Nodes), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
- ok(bar.cols===1&&bar.rows.join()==='4,5' /* CHANGED 22 December, owner ruling */&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: one column (a vertical list of rows, bodymenu3 After), four then five rows each on its own top, every name one line, '
+ ok(bar.cols===1&&bar.rows.join()==='5,5' /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row) */&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: one column (a vertical list of rows, bodymenu3 After), five and five rows each on its own top, every name one line, '
   +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
  ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');
  ok(bar.on==='addr,flow','22 December: it opens on Nodes and Flow, got '+bar.on);

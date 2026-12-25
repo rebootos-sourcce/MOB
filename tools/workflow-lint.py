@@ -305,6 +305,8 @@ BROWSER = {
     'hub': ('node tests/hub.js', 20),
 # delete by voice, 24 December, owner ruling (tests/hubdel.js).
     'hubdel': ('node tests/hubdel.js', 20),
+# set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
+    'hubsetup': ('node tests/hubsetup.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
@@ -409,6 +411,8 @@ BROWSER = {
     'bodyrail':      ('node tests/bodyrail.js', 20),
 # The glowing seats on the Body page, 22 December (tests/bodyglow.js).
     'bodyglow':      ('node tests/bodyglow.js', 20),
+# The Body page clean-up, 24 December (tests/bodyclean.js).
+    'bodyclean':     ('node tests/bodyclean.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
