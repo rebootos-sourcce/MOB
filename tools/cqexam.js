@@ -422,7 +422,9 @@ const TALKS = {
     const a = await say(p, A), b = await say(p, C2), mid = await recs(p); log.push(a, b);
     const held = await p.evaluate(() => CATCH.held.map(x => x.quote)), n = p.sent.length;
     const end = await say(p, "That's it really."); log.push(end);
-    const card = await p.evaluate(() => { const c = document.getElementById('hubcard'); return c && !c.hidden ? c.textContent : ''; });
+    /* no card on CQ's screen since 25 December: what is asked is what she says, and what a yes would be
+       about is read off the question waiting, never off the page */
+    const card = await p.evaluate(() => HUB.armed && HUB.armed.heard || '');
     out.heard_asked_once_at_the_end = [p.sent[0].catchRevision === 'talk-catch-1' && !/keep this/i.test(a.reply + b.reply) && /Keep this\?$/.test(end.reply) && p.sent.length === n && card.includes(S.quote) && !/shame|anger/i.test(end.reply + card),
       JSON.stringify([a.reply, b.reply, end.reply, card, p.sent.length - n])];
     const store = await p.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).join(' '));
