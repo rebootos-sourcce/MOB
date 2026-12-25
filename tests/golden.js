@@ -851,7 +851,7 @@ async function door(browser, SITE, cut, giftAt) {
   ok(doneQ, 'the release runs to its end, phase ' + runQ.phase, 'a release that never finishes');
   /* the results are drawn when the two minutes end, or are skipped */
   await page.evaluate(() => { if (RUN.settleAt) { RUN.settleAt -= REL_SETTLE_S * 1000; relSecond(); } });
-  ok(await page.evaluate(() => RUN.phase === 'done' && !!document.getElementById('relrscq') && RUN.cq0 != null), 'the rest runs out and opens the results, with the baseline before and after on them (the approved pop-up has Done and no Skip)');
+  ok(await page.evaluate(() => RUN.phase === 'done' && !!document.getElementById('relrscq') && RUN.cq0 != null), 'the rest runs out and opens the results, with the baseline before and after on them (Skip the rest opens them sooner, tests/relends.js)');
   await page.waitForSelector('#relrscq', { timeout: 5000 }).catch(() => {});
   const relCQ = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b')[1]; return b ? b.textContent : null; });
   const relBefore = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b')[0]; return b ? b.textContent : null; });
