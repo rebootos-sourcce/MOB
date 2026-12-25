@@ -242,7 +242,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   {
     const p = await start(browser); await setUp(p); await p.evaluate(() => { window.__said.length = 0; });
     const cases = [
-      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/],
+      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/],
       ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
       ['what changed this week', /\S/],
       ['start my ritual', /^Today is Box Breathing\. Want to open it\?$/]];
@@ -597,18 +597,19 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.cx.close();
   }
 
-  g('CAN DO · three symbols, the same intent as the sentence');
+  g('CAN DO · four symbols, the same intent as the sentence');
   {
     const p = await open(browser);
-    const b = await p.evaluate(() => ['stcd-avatar', 'stqrlaunch', 'stcd-ritual'].map(id => { const e = document.getElementById(id); if (!e) return null;
+    const b = await p.evaluate(() => ['stcd-avatar', 'stqrlaunch', 'stcd-ritual', 'stcd-thread'].map(id => { const e = document.getElementById(id); if (!e) return null;
       const r = e.getBoundingClientRect(); return { id, vis: !!e.offsetParent, text: e.textContent.trim(), tip: (e.getAttribute('data-tip') || '').length, fill: getComputedStyle(e.querySelector('svg')).fill, x: r.left + r.width / 2, y: r.top }; }));
-    ok(b.every(x => x && x.vis && x.text === '' && x.tip > 10 && x.fill === 'none'), 'avatar, release and ritual are ring symbols with a meaning on hover and no caption: ' + JSON.stringify(b));
+    ok(b.every(x => x && x.vis && x.text === '' && x.tip > 10 && x.fill === 'none'), 'avatar, release, ritual and thread are ring symbols with a meaning on hover and no caption: ' + JSON.stringify(b));
     const sph = await p.evaluate(() => { const r = document.getElementById('stjr').getBoundingClientRect(); return r.left + r.width / 2; });
-    ok(b.every(x => x) && Math.abs(b[1].x - sph) < 3 && Math.abs((b[1].x - b[0].x) - (b[2].x - b[1].x)) < 2 && Math.abs(b[0].y - b[2].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
+    ok(b.every(x => x) && /* CHANGED 25 December, owner: four symbols. The middle is between the second and the third */
+      Math.abs((b[1].x + b[2].x) / 2 - sph) < 3 && Math.abs((b[1].x - b[0].x) - (b[2].x - b[1].x)) < 2 && Math.abs((b[2].x - b[1].x) - (b[3].x - b[2].x)) < 2 && Math.abs(b[0].y - b[3].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
     await setUp(p); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);
     const sa = await said(p);
-    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
+    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stcd-ritual'); await p.waitForTimeout(400);
     const sr = await said(p);

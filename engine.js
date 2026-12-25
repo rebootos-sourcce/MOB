@@ -17946,8 +17946,7 @@ const TABDEF=[
     time and TABHOME, every stored tab and every setTab(TAB.STORY) caller
     keep meaning what they meant. The Imprints page is a real tab and not a
     fold, so nothing goes in TABFOLD; TABREAL answers 15 with itself. */
- /* AND ONE PAGE AGAIN, 25 December: "Build merged page". The Imprints entry
-    left this list and TAB.IMPRINTS is folded onto the Journal (TABFOLD). */
+ {k:TAB.IMPRINTS,id:'imps',  nm:'Imprints',  cls:'tab-imprints', sec:'discover'},
  /* "I want to move all the tools to play. And then get rid of the tools
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
@@ -18190,10 +18189,6 @@ TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
    st-full and tab-story among them, still reads true on it. */
 TABFOLD[TAB.REFLECT]=TAB.STORY;
-/* AND IMPRINTS, 25 December: the bank and the release are on the Journal's
-   page (ui/discovermerge.js), so an old link, a stored 15 and every
-   setTab(TAB.IMPRINTS) land there. */
-TABFOLD[TAB.IMPRINTS]=TAB.STORY;
 const TABREAL=function(k){
  if(TABFOLD[k]!==undefined)return TABFOLD[k];
  for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)return k;

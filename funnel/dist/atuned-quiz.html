@@ -6027,6 +6027,7 @@ QUICK: 19 };
 const TABDEF = [
 { k: TAB.STORY, id: 'story', nm: 'Story', cls: 'tab-story', sec: 'discover' },
 { k: TAB.REFLECT, id: 'story', nm: 'Journal', cls: 'tab-story', sec: 'discover' },
+{ k: TAB.IMPRINTS, id: 'imps', nm: 'Imprints', cls: 'tab-imprints', sec: 'discover' },
 { k: TAB.INTAKE, id: 'iq', nm: 'Avatar', cls: 'tab-intake', sec: 'play' },
 { k: TAB.FIELD, id: 'cv', nm: 'Field', cls: 'tab-field', sec: 'play', home: true },
 { k: TAB.ENERGY, id: 'emap', nm: 'Body', cls: 'tab-energy', sec: 'play' },
@@ -6048,7 +6049,6 @@ TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cl
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
-TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;
 const S = { dom: 0, doms: [0], arcs: [0, 1], roots: [], a1: 0, a2: 1, charge: {}, law: {},
 theme: 'snow', hover: null, pin: null, t: 0, replace: {},
