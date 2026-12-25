@@ -2,7 +2,7 @@
   "updated": "2026-12-25",
   "alpha": "2027-01-04",
   "you": [
-    {"n": "Say yes to merging the server talk fixes", "why": "CQ answers the feeling you name and never says its plan. Built on the server side and not live until you say so."},
+    {"n": "Say yes to merging the CQ guide on the server", "why": "One short instruction for each reply, so CQ acts as a guide. Built, and not live until you say so."},
     {"n": "Switch payments to live, then pay 50 cents", "why": "The server check on 24 December still ran in test mode, so a real card cannot work yet. Put the live key in first, then pay once."},
     {"n": "Do the account safety steps", "why": "The design thread gave you the list. Only your own logins can do it."},
     {"n": "Tap only quiz as the main quiz, yes or no", "why": "It is built and only opens from a special link. A yes makes it what testers meet on 4 January."},
@@ -29,12 +29,12 @@
       {"n": "A named feeling is answered one step deeper", "s": "doing", "p": "be7b2d448 is live. Rejected and hesitant pass the exam, I felt small can still be lost"},
       {"n": "Hears a complaint, and can take a word back", "s": "doing", "p": "It missed all of yours. Fix on a side copy"},
       {"n": "New thread works the first time", "s": "doing", "p": "The app does not know the words yet. Fix on a side copy"},
-      {"n": "Never says its plan, just asks", "s": "doing", "p": "App half on a side copy. The server half goes live on your yes"},
+      {"n": "Never says its plan, just asks", "s": "doing", "p": "Server half live, fce5e191. App half on a side copy"},
       {"n": "Shut up stops CQ", "s": "doing", "p": "Today it asks if you said shut or set. Fix on a side copy"},
       {"n": "Only feelings you named go to the AI", "s": "doing", "p": "Guessed places are out. A guessed feeling is still sent. Fix on a side copy"},
-      {"n": "A talk log you can save", "s": "doing", "p": "On a side copy. It stays on your device"},
+      {"n": "A talk log you can save", "s": "try", "p": "360952411, live. It stays on your device. 50 of its 51 checks pass, one about notes does not"},
       {"n": "Every mark from your talk passes", "s": "open", "p": "13 of 18 do not pass yet"},
-      {"n": "Server instructions for the reply model", "s": "open", "p": "Built. It goes live on your yes"}
+      {"n": "Server instructions for the reply model", "s": "try", "p": "Server fce5e191, live 25 December on your yes"}
     ]},
     {"name": "CQ ring is slow to show", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Open the site on the same Mac and say if the ring is there", "who": "team", "items": [
       {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
@@ -42,7 +42,7 @@
       {"n": "Checked in Safari, Firefox and on a real Mac", "s": "open", "p": "Safari, Firefox and a real Mac are not measured yet"}
     ]},
     {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
-      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on e11f71206, 25 December"},
+      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 360952411, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed, 76 failed. 70 test controls you retired, 6 ran out of time on a busy machine"},
       {"n": "Seven tests that no run picks up", "s": "open"},
@@ -182,7 +182,7 @@
       {"n": "A faster intro film", "s": "try", "p": "74f7e007b and 1ea4006b9, you said put it live 24 December"},
       {"n": "The harmonizer holds one steady tone", "s": "try", "p": "54dbfa56c and 5c24dcd10, with a setting for speakers"}
     ]},
-    {"name": "Promised before 4 January", "status": "building", "alpha": true, "since": "2026-12-20", "next": "Try the Story page setup, then the team switches on the story re-read", "who": "team", "items": [
+    {"name": "Promised before 4 January", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Try the Story page setup, then the team switches on the story re-read", "who": "team", "items": [
       {"n": "Insight order worked out, parent to child", "s": "done", "p": "683a8c584, held by the cascade test"},
       {"n": "Insight drawn parent to child", "s": "open", "p": "Built in the engine, no page uses it"},
       {"n": "CQ asks who you are becoming and releasing", "s": "try", "p": "4d3af510d, live 25 December. It asks both when you press or say Avatar"},
@@ -193,8 +193,8 @@
       {"n": "Tap only quiz is the main quiz", "s": "open", "p": "A yes or no from you decides it"},
       {"n": "Quiz answers join a new account", "s": "open"},
       {"n": "Every page checked on a phone", "s": "open"},
-      {"n": "The plan for CQ as a guide", "s": "doing", "p": "The team is writing it now. The build is counted only once the plan sizes it"},
-      {"n": "The plan for the morning audio ritual", "s": "doing", "p": "The team is writing it now. The build is counted only once the plan sizes it"}
+      {"n": "The plan for CQ as a guide", "s": "done", "p": "Written 25 December. The build is not counted toward 4 January yet"},
+      {"n": "The plan for the morning audio ritual", "s": "done", "p": "Written 25 December. The build is not counted toward 4 January yet"}
     ]},
     {"name": "Code and server lock down", "status": "partial", "alpha": true, "since": "2026-12-18", "next": "You do the account steps, the team closes the server list", "who": "owner", "items": [
       {"n": "Your account steps", "s": "open", "p": "The design thread gave you the list"},
@@ -240,15 +240,15 @@
       {"n": "Imprints is not empty after a release", "s": "open", "p": "Found in the walk"},
       {"n": "The Avatar reading has no blank words", "s": "open", "p": "Found in the walk"}
     ]},
-    {"name": "CQ as a guide", "status": "building", "since": "2026-12-25", "next": "Finish the spec, then put the voice changes to you", "who": "team", "items": [
-      {"n": "The spec written", "s": "doing", "p": "The team is writing it now"},
-      {"n": "The voice changes put to you", "s": "open", "p": "Precise stays. Some wit, a clean analogy, a little play and warmth"},
-      {"n": "The guide in what CQ is told to do", "s": "open", "p": "Makes you feel safe, holds you to account gently, walks beside you"},
+    {"name": "CQ as a guide", "status": "building", "since": "2026-12-25", "next": "Your yes on the server half, then the voice rule goes in", "who": "team", "items": [
+      {"n": "The spec written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
+      {"n": "The new voice rule written into the rules", "s": "open", "p": "You said yes, 25 December. It is not in the published rules yet"},
+      {"n": "The guide in what CQ is told to do", "s": "doing", "p": "Built on the server side. It goes live on your yes"},
       {"n": "Exam lines for the guide", "s": "open"},
       {"n": "Tried in a real talk", "s": "open"}
     ]},
-    {"name": "Morning audio ritual and achievements", "status": "building", "since": "2026-12-25", "next": "Finish the spec and the game plan, then size the build", "who": "team", "items": [
-      {"n": "The spec and game plan written", "s": "doing", "p": "The team is writing it now"},
+    {"name": "Morning audio ritual and achievements", "status": "partial", "since": "2026-12-25", "next": "Pick what is built first from the game plan", "who": "team", "items": [
+      {"n": "The spec and game plan written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
       {"n": "Achievements mapped across the whole app", "s": "open", "p": "First session, morning run, kept days, quests and releases"},
       {"n": "The timed run, built from the ritual of the day", "s": "open", "p": "You set the length"},
       {"n": "Started by a button or by asking CQ", "s": "open", "p": "Always your choice"},
