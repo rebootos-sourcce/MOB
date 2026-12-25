@@ -405,7 +405,9 @@ async function soundGate(browser,FILE,ok,booted){
   +JSON.stringify(fw));
  ok(fw.biteStay===true,'and with the arrival rule taken out the same resting move does spark, so the silence above is a reading, '+fw.biteStay);
  await pg.mouse.move(2,2);
- await pg.evaluate(()=>{ setTab(TAB.ENERGY); render(); });
+ /* the Saboteurs layer starts switched off since its lines became one, and a
+    layer that is off has nothing to touch, so it is on for this check */
+ const sabWas=await pg.evaluate(()=>{ setTab(TAB.ENERGY); const was=BM.ov.on.sab; BM.ov.on.sab=1; render(); return was; });
  await pg.waitForFunction(()=>BM.sabs&&BM.sabs.length>0&&!BM.pan.some(p=>p.camT),null,{timeout:15000}).catch(()=>{});
  await pg.waitForTimeout(600);
  /* each figure is its own panel with its own camera now, so "close" is a
@@ -440,6 +442,7 @@ async function soundGate(browser,FILE,ok,booted){
   'on the Body, arriving on a tension line is silent at the whole body and sparks once zoomed in close, '+JSON.stringify(bw));
  ok(bw.fitBite===true,'and with the close rule taken out the same arrival at the whole body sparks, so that silence is a reading, '+bw.fitBite);
  await pg.mouse.move(2,2);
+ await pg.evaluate(w=>{BM.ov.on.sab=w;},sabWas);
  await pg.evaluate(w=>{ SIGHT_PLAN=w==='__none'?null:w; if(BM.cv){BM.pan.forEach((p,i)=>{p.cam=bmFitCam(i);p.camT=null;});} setTab(TAB.FIELD); render(); },sightWas);
  await pg.waitForTimeout(1400);
 

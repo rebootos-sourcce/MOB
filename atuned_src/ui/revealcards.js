@@ -157,9 +157,10 @@ function rvMount(P){
    the finished one. On a phone the place can be off the screen, so it waits to
    be seen: a reveal nobody saw is a card that was always there. */
 function rvReveal(n,whole){
- /* an award the first run held back is heard as the ink lands on the card that
-    names it, and not over its empty outline */
- var heard=function(){if(n.id!=='fst'||!FS.owed)return; FS.owed=false; if(rbStill())sfxOwed(); else setTimeout(sfxOwed,RVM_T.text[0]);};
+ /* an award is heard once: as the ink lands on the card that names it, and
+    not over its empty outline, unless the press that earned it already
+    sounded it (sfxCard) */
+ var heard=function(){if(n.id!=='fst'||!FS.owed)return; var k=FS.owed; FS.owed=null; setTimeout(function(){sfxCard(k);},rbStill()?0:RVM_T.text[0]);};
  var P=RV.el.classList, seen=function(held){
   heard();
   RV.run='in'; RV.runId=n.dataset.rv; RV.tab=S.tab;
