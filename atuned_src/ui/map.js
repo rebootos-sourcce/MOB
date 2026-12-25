@@ -3026,6 +3026,10 @@ function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
+/* a point's outline in its own hue, raised toward white until it is light enough to read on the dark body. Purple, blue and
+   red are dark hues, and a thin line of them went under 3 to 1 once a light place had an empty middle */
+function bmLift(c,to){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},o=c,i;
+ for(i=0;i<12&&.2126*f(o[0])+.7152*f(o[1])+.0722*f(o[2])<to;i++)o=bmMix(c,[255,255,255],(i+1)*.05);return o;}
 /* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
 function bmFill(){return bmCalm()?1:bmEOut(clamp(((BM.ent||0)-.25)/1.4,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
@@ -3087,12 +3091,12 @@ function bmDrawAddr(g,vs,dl,dt){
       is a grey outline, the limb markers' own grey. One holding charge is outlined in its colour and filled from the bottom
       to its weight out of ten, so ten out of ten is a full circle. It rises once as the page opens (bmFill) */
    if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.2)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
-   var full=bmRingFull(p,v,at,sel,mine), edge=sm?bmMix(viv,[255,255,255],.12):viv;
+   var full=bmRingFull(p,v,at,sel,mine), edge=bmLift(viv,.36);
    if(held&&!ghost){var lv=clamp(ch/10,0,1)*bmFill(), a0=Math.asin(clamp(1-2*lv,-1,1));
-    g.beginPath();g.arc(s[0],s[1],r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(edge,ringA);g.fill();}
+    g.beginPath();g.arc(s[0],s[1],r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);
-   g.strokeStyle=held?bmRgba(full?bmMix(edge,[255,255,255],.4):edge,(full?1:.9)*ringA):bmRgba(BMC.ink,(full?.95:.5)*ringA);
-   g.lineWidth=full?(sm?1.4:1.8):sm?.9:1.1;g.stroke();
+   g.strokeStyle=held?bmRgba(full?bmMix(edge,[255,255,255],.4):edge,(full?1:.95)*ringA):bmRgba(BMC.ink,(full?.95:.58)*ringA);
+   g.lineWidth=full?(sm?1.5:1.9):sm?1.15:1.3;g.stroke();
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);

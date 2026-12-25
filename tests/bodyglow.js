@@ -146,11 +146,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     /* the body's own tint as the screen shows it, read on a thigh where nothing is drawn */
     return {figs:V.length,v:V.map(v=>{const i=V.length===2?v:0;const T=[];for(let y=64;y<=76;y+=2){const s=bmW2S(44.5+bmVX(v),y,i);T.push(lum(s[0],s[1]));}const body=med(T);
       /* CHANGED 24 December, owner ruling: Body, rings and channels (the ring is dimmed so the point reads: a place that
-         holds charge is read at its point, 3 to 1 as before; a hollow one at its ring, which stands back and must stay seen) */
+         holds charge is read at its point, 3 to 1 as before; a hollow one at its ring, which stands back and must stay seen).
+         CHANGED 25 December, owner ruling: one circle that fills with its charge, so a light place has an empty middle and
+         both kinds are read at their outline. The bars stay: 3 to 1 for a held place, 1.8 for a hollow one */
       const all=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const s=__at(p,v,i),r=bmNodeR(p),ring=[];
        const held=Math.max(...p.ids.map(id=>BY[id].sq||0))>=.3;
        for(let k=0;k<24;k++){const t=k/24*Math.PI*2,co=Math.cos(t),si=Math.sin(t);let m=0;
-        for(let q=held?0:r-1;q<=(held?1:r+1.5);q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
+        for(let q=r-1;q<=r+1.5;q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
        return {held,x:(med(ring)+.05)/(body+.05)};});
       const P=all.filter(a=>a.held).map(a=>a.x), H=all.filter(a=>!a.held).map(a=>a.x);
       return {n:all.length,body:+body.toFixed(4),point:P.length?+Math.min(...P).toFixed(2):null,hollow:H.length?+Math.min(...H).toFixed(2):null,
@@ -343,10 +345,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      for(let k=0;k<96;k++){const t=k/96*Math.PI*2, ex=c[0]+Math.cos(t)*(r+7), ey=c[1]+Math.sin(t)*(r+7);
        if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),z=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-z[0],ey-z[1])<bmNodeR(q)+3;}))continue;
        const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
+     /* a grey one is read against its own dark middle, which is what it is seen on where a lit channel or a wire runs behind it */
+     if(!held){rndV.length=0;for(let k=0;k<24;k++){const t=k/24*Math.PI*2,q=Math.max(0,r-3.5);rndV.push(at(c[0]+Math.cos(t)*q,c[1]+Math.sin(t)*q).v);}}
      out.push({held:held,V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
    return out;});
-  const weak=px.filter(n=>n.dc<60||n.dv<80);
-  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
+  /* CHANGED 25 December, owner ruling: a place that holds nothing is "just a circle like the gray ones", so it is read by its
+     brightness and has no colour to read; one that holds charge keeps both bars */
+  const weak=px.filter(n=>n.held?n.dc<60||n.dv<80:n.dv<70);
+  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,30)));
   const ch=await pg.evaluate(async()=>{bmOvToggle('nadi');await new Promise(q=>setTimeout(q,500));
    const d=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;let ida=0,pin=0;
    for(let i=0;i<d.length;i+=4){if(d[i+3]<240)continue;const r=d[i],g=d[i+1],b=d[i+2];

@@ -186,35 +186,34 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  /* BC7 to BC10, 24 December: "The node rings, they create a lot of visual noise ... dim it a bit so the point is more
     visible", "how do we show where it's impaired along that chain ... crown down to the root", "that shape goes all the way
     up to the crown" */
- await t('BC7: at rest a ring is dimmer than it was and than its point, a fuller place is stronger, a pointed one is full',async()=>{
+ /* CHANGED 25 December, owner ruling, his words: "instead of the ring around it, could we have the circle look like it's filled
+    up? So if it's deactivated, it's just a circle like the gray ones, and if it's activated, then it starts to slowly fill up.
+    Till its max ... which would look like a full circle." BC7 held the dimmed ring; it now holds the circle that fills */
+ await t('BC7: a point is one circle: a grey outline when it holds nothing, else filled from the bottom to its charge out of ten',async()=>{
   const q=await pg.evaluate(()=>{
-   const g=BM.ctx, keep={arc:g.arc,fill:g.fill,stroke:g.stroke}, was=window.bmDrawAddr; let inA=false, last=null, log=[];
-   const alpha=s=>{const m=/^rgba\([^)]*,\s*([\d.]+)\)$/.exec(String(s));return (m?+m[1]:1)*g.globalAlpha;};
+   const g=BM.ctx, keep={arc:g.arc,fill:g.fill,stroke:g.stroke}, was=window.bmDrawAddr, wf=window.bmFill; let inA=false, last=null, log=[];
+   const col=s=>{const m=/^rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)(?:, ?([\d.]+))?\)$/.exec(String(s));
+    if(m)return [+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]; const h=/^#(..)(..)(..)$/.exec(String(s));return h?[1,2,3].map(i=>parseInt(h[i],16)).concat(1):[0,0,0,0];};
    window.bmDrawAddr=function(){inA=true;try{return was.apply(this,arguments);}finally{inA=false;}};
-   g.arc=function(x,y,r,a,b){last={x,y,r,part:b-a<BMTAU-.001};return keep.arc.apply(g,arguments);};
-   g.fill=function(){if(inA&&last&&!/^rgba\(6, 8, 12/.test(g.fillStyle))log.push(Object.assign({k:'f',al:alpha(g.fillStyle)},last));return keep.fill.apply(g,arguments);};
-   g.stroke=function(){if(inA&&last)log.push(Object.assign({k:'s',al:alpha(g.strokeStyle)},last));return keep.stroke.apply(g,arguments);};
-   const nodes=()=>{const by={};log.forEach(o=>{const k=o.x.toFixed(1)+','+o.y.toFixed(1);(by[k]=by[k]||[]).push(o);});return by;};
-   /* Sofia holds almost nothing, so hers are the hollow rings; Ana, after her, holds something at every place */
-   const who=n=>{loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.ENERGY);log=[];__set(['addr','flow']);return nodes();};
-   const empty=Object.values(who('Sofia')).filter(a=>!a.some(o=>o.k==='f')).map(a=>Math.max(...a.filter(o=>o.k==='s').map(o=>o.al)));
-   const rest=who('Ana'); const held=[];
-   Object.keys(rest).forEach(k=>{const a=rest[k], pt=a.filter(o=>o.k==='f'), ring=a.filter(o=>o.k==='s');
-    if(!pt.length)return;
-    const arc=ring.filter(o=>o.part)[0];
-    held.push({k,pt:pt[0].al,ring:Math.max(...ring.map(o=>o.al)),arc:arc?arc.al:null,ch:0});});
-   /* each held place's own weight, off the same node the figure draws */
-   const v0=BMG.places; [0,1].forEach(v=>{v0.filter(p=>bmSolidOn(p,v)).forEach(p=>{const at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1],v),
-     h=held.filter(o=>o.k===s[0].toFixed(1)+','+s[1].toFixed(1))[0]; if(h){h.ch=Math.max(...p.ids.map(id=>BY[id].sq||0));h.p=p;h.v=v;}});});
-   const top=held.filter(h=>h.p).sort((a,b)=>b.ch-a.ch)[0], low=held.filter(h=>h.p).sort((a,b)=>a.ch-b.ch)[0];
-   BM.hoverPlace=top.p;BM.hoverView=top.v;log=[];bmDraw(.016);
-   /* its own two rings; the third stroke is the pointer's white one */
-   const hot=(nodes()[top.k]||[]).filter(o=>o.k==='s').slice(0,2).map(o=>o.al); BM.hoverPlace=null;
+   g.arc=function(x,y,r,a,b){last={x,y,r,a,part:b-a<BMTAU-.001};return keep.arc.apply(g,arguments);};
+   const put=(k,s)=>{if(inA&&last)log.push(Object.assign({k,c:col(s),al:col(s)[3]*g.globalAlpha},last));};
+   g.fill=function(){if(!/^rgba\(6, 8, 12/.test(g.fillStyle))put('f',g.fillStyle);return keep.fill.apply(g,arguments);};
+   g.stroke=function(){put('s',g.strokeStyle);return keep.stroke.apply(g,arguments);};
+   const at=(p,v)=>{const a=bmAt(p,v),s=bmW2S(a[0]+bmVX(v),a[1],v);return log.filter(o=>Math.abs(o.x-s[0])<.06&&Math.abs(o.y-s[1])<.06);};
+   const out={n:0,empty:0,rings:0,off:0,grey:0,colour:0,lv:[]};
+   const read=(who,f)=>{loadP(PEOPLE.findIndex(x=>x.nm===who));setTab(TAB.ENERGY);__set(['addr','flow']);window.bmFill=f||wf;log=[];BM.dirty=true;bmDraw(.016);window.bmFill=wf;};
+   /* Sofia holds almost nothing and Ana holds something everywhere */
+   ['Sofia','Ana'].forEach(who=>{read(who,()=>1);
+    [0,1].forEach(v=>BMG.places.filter(p=>bmSolidOn(p,v)).forEach(p=>{const L=at(p,v),ch=Math.max(...p.ids.map(id=>BY[id].sq||0)),
+      F=L.filter(o=>o.k==='f'),S=L.filter(o=>o.k==='s'); if(!S.length)return;
+     if(S.length!==1||S[0].part)out.rings++;
+     const sat=Math.max(...S[0].c.slice(0,3))-Math.min(...S[0].c.slice(0,3));
+     if(!F.length){out.empty++;if(sat>24||S[0].al>.6)out.grey++;return;}
+     out.n++; const lv=(1-Math.sin(F[0].a))/2; out.lv.push(+lv.toFixed(3)); if(Math.abs(lv-Math.min(1,ch/10))>.005)out.off++; if(sat<40)out.colour++;}));});
+   read('Ana',()=>0); const start=log.filter(o=>o.k==='f'&&(1-Math.sin(o.a))/2>.001).length;
    g.arc=keep.arc;g.fill=keep.fill;g.stroke=keep.stroke;window.bmDrawAddr=was;BM.dirty=true;
-   return {n:held.length,empty:empty.length,maxEmpty:Math.max(...empty),maxRing:Math.max(...held.map(h=>h.ring)),minPt:Math.min(...held.map(h=>h.pt)),
-    lo:[low.ch,low.arc],hi:[top.ch,top.arc],hot};});
-  return {ok:q.n>=5&&q.empty>=5&&q.maxEmpty<=.8&&q.maxRing<=.75&&q.maxRing<q.minPt&&q.hi[0]>q.lo[0]&&q.hi[1]>q.lo[1]+.03
-    &&q.hot.length>=2&&q.hot.every(a=>a>=.99),got:q};});
+   out.lv=[Math.min(...out.lv),Math.max(...out.lv)]; out.start=start; return out;});
+  return {ok:q.n>=40&&q.empty>=5&&!q.rings&&!q.off&&!q.grey&&!q.colour&&!q.start&&q.lv[1]>q.lv[0]+.3,got:q};});
 
  /* the channels, read off the Back figure's own pixels. Every hue is made white for the reading, so brightness is strength
     and width and nothing else */
