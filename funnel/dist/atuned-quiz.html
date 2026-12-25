@@ -10553,7 +10553,7 @@ var HUB_RITUAL = [
 /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/
 ];
 var HUB_RITDONE = [
-/^(?:i|i've|i have)\s+(?:just\s+|already\s+)?(?:did|done|finished|completed)\s+(?:all\s+)?(?:of\s+)?(?:my|the|today's)\s+(?:rituals?|practices?)(?:\s+(?:for\s+)?(?:now|just now|already|today|tonight|this morning|this evening|yesterday))?$/,
+/^(?:i|i've|i have)\s+(?:just\s+|already\s+)?(?:did|done|finished|completed)\s+(?:all\s+)?(?:of\s+)?(?:my|the|today's)\s+(?:rituals?|practices?)(?:\s+(?:for\s+)?(?:now|just now|already|today|tonight|this morning|this evening))?$/,
 /^(?:mark|log|tick off|check off)\s+(?:my|the|today's)\s+(?:rituals?|practices?)(?:\s+(?:as\s+)?(?:done|complete|completed|finished))?(?:\s+(?:for\s+)?(?:now|today|yesterday))?$/,
 /^(?:(?:my|the|today's)\s+)?(?:ritual|practice)(?:\s+is)?\s+(?:done|complete|completed|finished)(?:\s+(?:for\s+)?(?:now|today|yesterday))?$/
 ];
@@ -10593,16 +10593,22 @@ var HUB_STORY = [
 /^(?:story time|here is a story|here is something)$/
 ];
 var HUB_STORYEND = /^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
-var HUB_KEEP = /^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation))?)(?: (?:now|for now|for today|for me|please))?$/;
+var HUB_KEEP = /^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation|one))?|(?:save|keep) my (?:story|talk))(?: (?:now|for now|for today|for me|please))?$/;
 function hubAskKeep(t, raw, ctx) {
 return !ctx.running && HUB_KEEP.test(t) && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: /^i/.test(t) ? 'done' : '' } : null;
 }
+var HUB_STORYBACK = [
+/^(?:read|say|play|tell|give|repeat)\s+(?:me\s+)?(?:my story|the story|that|this|it|what i(?: just)? (?:said|told you))\s+back(?:\s+to me)?(?:\s+(?:now|again|please))?$/,
+/^(?:read|say|play)(?:\s+me)?\s+back\s+(?:to me\s+)?(?:my story|the story|that|what i(?: just)? (?:said|told you))(?:\s+(?:to me|now|again|please))*$/,
+/^what\s+(?:did i|have i)\s+(?:just\s+)?(?:say|said|tell you|told you)(?:\s+(?:so far|today|just now|again))?$/
+];
 var HUB_THREAD = [
 /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
 /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
 /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
 /^where\s+(?:were|are)\s+we$/,
-/^(?:pick up|take me back to|go back to)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/
+/^(?:pick up|take me back to|go back to|remind me)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/,
+/^(?:go back to|take me back to|remind me)\s+what\s+we\s+were\s+(?:on|talking about|saying|discussing)$/
 ];
 var HUB_HELP = /^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 var HUB_TOUR = [
@@ -10624,9 +10630,9 @@ var HUB_CQ = [HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
 var HUB_DQ = [HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS = [HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
 /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
-var HUB_ARCH = [HUB_FIG('archetypes?'), /^(?:which|what) archetypes? am i$/];
+var HUB_ARCH = [HUB_FIG('archetypes?'), /^(?:which|what) archetypes? am i$/, /^who (?:is|are) my archetypes?$/];
 var HUB_POINTS = [HUB_FIG('points'), /^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
-var HUB_DID = [/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/, /^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DID = [/^(?:what have i|what did i) (?:achieved?|earned?|unlock(?:ed)?)(?: (?:so far|lately|today|this week))*$/, /^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING = /^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
 var HUB_SUN = [HUB_FIG('(?:sun|star|zodiac) sign'), /^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
 var HUB_WHO = [/^who am i$/, HUB_FIG('stack')];
@@ -10743,6 +10749,7 @@ return m && { arg: String(m[1] || '').replace(/^(?:the |my |a |an )/, '').trim()
 } }] });
 cqPlug({ id: 'affirmation', asks: [{ name: 'aff', kind: 'job', net: 'new-affirmation', offer: 'Want a new affirmation?', words: hubAskAff }] });
 cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', net: 'tell-a-story', offer: 'Want to tell me a story?', words: HUB_STORY },
+{ name: 'storyback', kind: 'read', words: HUB_STORYBACK },
 { name: 'keep', kind: 'job', net: 'keep-this-talk', offer: 'Want to keep this talk?', words: hubAskKeep }] });
 cqPlug({ id: 'stack', asks: [{ name: 'archetype', kind: 'read', net: 'archetypes', also: true, words: HUB_ARCH },
 { name: 'sun', kind: 'read', net: 'sun-sign', words: HUB_SUN }, { name: 'stack', kind: 'read', net: 'chosen-stack', words: HUB_WHO }] });
@@ -10840,6 +10847,8 @@ return out;
 function hubDel(t, raw) {
 var m = HUBD_VERB.exec(t), wish = HUBD_WISH.test(String(raw || '').toLowerCase().replace(/[\u2018\u2019]/g, "'"));
 var mk = function (kind, hint, soft) { return { intent: 'del', arg: { kind: kind, hint: hint || hubDelHint(''), soft: !!soft } }; };
+if (!m)
+m = /^(?:get rid of|throw (?:away|out))\s+((?:.*\s)?(?:story|entry|ritual|practice)\b.*)$/.exec(t) || /^throw\s+(.*\b(?:story|entry|ritual|practice))\s+(?:away|out)$/.exec(t);
 if (!m) {
 m = /^take\s+(.+?)\s+(?:off|out of)\s+my\s+(?:rituals?|practices?)$/.exec(t);
 return m && !wish && !HUBD_OUT.test(m[1]) ? mk('ritual', hubDelHint(m[1])) : null;
