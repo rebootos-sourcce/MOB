@@ -4,10 +4,12 @@
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 131 of 194 lines done, 67 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
+- **Where it stands: 127 of 194 lines done, 65 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
 - **3 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
+- **Four CQ lines went back to not done:** Shut up stops CQ, New thread, Hears a complaint, and Never says its plan. They hold for his exact words and miss other wordings ("Shut up, dude." got a question back). The fix is written and not live yet.
+- **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
 - **Still red here:** `tests/hub.js`, "a no saves nothing" (CQ answered "Go ahead. I'm listening."), so the lines that lean on it are not counted. `talkover`, `ringspeed` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
 
 **One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
@@ -32,7 +34,7 @@ Optional, when you like:
 9. **Rename First release, or keep it.** Type the name in this chat.
 10. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
 11. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
-12. **Open the site on your Mac** and see if the ring shows while it loads.
+12. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Watch two things: something is on the screen from the first second, and the round CQ ring is on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither, so no number was taken.
 13. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
 14. **Send the first Wisdom school film** in this chat.
 
