@@ -27,6 +27,9 @@ ok(sumOnly.sum.loaded.every(a=>a.sq>=4),'Summary carries the addresses at or abo
 ok(sumOnly.sum.loaded.length===W.filter(n=>n.sq>=4).length,'and every one of them');
 const withBody=E.pracShareBuild(r,{body:true,field:false},null,[],[]);
 ok(withBody.body&&withBody.body.addrs.length===Math.min(112,W.filter(n=>n.sq>0).length),'Body is every carrying address');
+ok(sumOnly.sum.loaded.length>0&&sumOnly.sum.loaded.every(a=>a.k===a.b&&a.n===undefined),'with Body off, Summary names no place on the body, only which of the seven');
+ok(!sumOnly.sum.heaviest||sumOnly.sum.heaviest.k===sumOnly.sum.heaviest.b,'nor the heaviest place by name');
+ok(withBody.sum.loaded.some(a=>a.k!==a.b),'with Body on, the places keep their names');
 ok(!withBody.field,'Field stays out while its switch is off');
 ok(E.pracShareCheck(withBody).length===0,'Body passes the boundary: '+E.pracShareCheck(withBody).join('; '));
 

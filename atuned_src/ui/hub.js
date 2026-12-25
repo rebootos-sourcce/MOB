@@ -289,7 +289,8 @@ function hubRunEnd(o){
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
-  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
+  srcThrUnwait(function(x){return x.id===run.thr.id;});}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -642,7 +643,7 @@ function hubStoryEnd(){
     itself (srcEcho, engine/evidence.js) then read the person as CQ: whoever
     said that sentence again right after it was dropped without a word. */
  var nm=storyThing(t), f=storyFelt(t);
- HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n};
+ HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n,wait:(SRC_THR.wait||[]).slice()};
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
  return 'Okay. That\'s your story'+(nm?', about '+nm:'')+(f?', and you said \u201c'+f+'\u201d':'')+'. Keep this?';}
@@ -815,7 +816,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+function hubThread(){var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 /* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
 function hubKnowMe(){
  if(showOnly())return hubExample();

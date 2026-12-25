@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6719 a51877c2 2026-12-25 20:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v2137 f2604a001 2026-12-25 20:41"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -47701,9 +47701,19 @@ function pracShareField(L,days,plans){
   rituals:(plans||[]).slice(0,60).map(function(p){
    return {steps:(p.steps||[]).slice(0,12).map(String), band:String(p.band||''),
     on:p.on?p.on.slice(0,7):null, tm:p.tm?p.tm|0:null, days:p.days|0, active:!!p.active};})};}
+/* SUMMARY WITHOUT BODY NAMES NO PLACE, 25 December. The yes screen says
+   Summary is the coherence, its word and the seven points, and the Body switch
+   says "where charge sits in your body"; but Summary carried each heavy
+   address by its own name, with Body off. Each row now says only which of the
+   seven points it belongs to and its weight, which is all the ring reads. */
+function pracShareSeven(s){
+ s.loaded=s.loaded.map(function(a){return {k:a.b,b:a.b,sq:a.sq};});
+ if(s.heaviest)s.heaviest={k:s.heaviest.b,b:s.heaviest.b,sq:s.heaviest.sq};
+ return s;}
 /* the snapshot a grant covers, and nothing it does not */
 function pracShareBuild(r,sight,L,days,plans){
  var o={sum:pracShareSum(r)};
+ if(!(sight&&sight.body))pracShareSeven(o.sum);
  if(sight&&sight.body)o.body=pracShareBody();
  if(sight&&sight.field)o.field=pracShareField(L,days,plans);
  return o;}
@@ -106136,6 +106146,12 @@ function stRelPanel(){
     return;
    }
   }
+  /* ONE PAGE FEEDS A STORY'S OWN ADDRESSES INTO THE PICKS (mjFeed), so M.bank is true for a release
+     that is wholly about the story just committed. It is that story's release when every address
+     picked is one it reached, and nothing has been typed since. A pick from elsewhere in the bank
+     makes it a bank release, on the card's words, as before. */
+  if(M.bank&&STV.lastOpen===true&&stFound()===STV.lastFound&&ids.every(function(i){
+   return STV.lastFound.some(function(n){return n.i===i;});}))storyT=STV.lastT;
   RUN.speed=2.2/(RUN.pace||1);
   /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
      server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
@@ -106150,7 +106166,7 @@ function stRelPanel(){
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
    else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
    var begin=document.getElementById('relgo'); if(begin)begin.click();};
-  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
+  var wrote=(storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
   if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }
 
@@ -150383,7 +150399,9 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
- return authKeep(null); }
+ var gone=authKeep(null);
+ if(typeof pracLiveForget==='function')pracLiveForget();
+ return gone; }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */
@@ -155686,12 +155704,16 @@ function pracCss(){
      paragraph under it and the tab switcher between Summary, Body and Field
      all moved or were cut; what is running moved to the rail (pracRunPaint)
      and the figure is the one reading left here. */
-  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:10px 2px 30px}',
+  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto;padding:4px 2px 8px}',
   '.pr-centre h2{margin:0;text-align:center}',
   '.pr-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}',
   '.pr-conn{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0;border:0;'
    +'background:transparent;cursor:pointer;border-radius:999px}',
-  '.pr-fig-wrap{position:relative;width:100%;max-width:560px}',
+  /* THE BODY IS THE CENTRE, owner ruling 25 December: "that hero element should
+     take up the entire center column." As wide as the column, or as tall as
+     the window leaves under the bar and the name, whichever comes first. */
+  '.pr-fig-wrap{position:relative;width:min(100%,calc((100dvh - 210px)*var(--ar,1.2)))}',
+  '.pr-conn-r{margin:0 0 10px}',
   '.pr-fig-wrap svg.pr-outline{display:block;width:100%;height:auto}',
   '.pr-fig-wrap svg.pr-outline path{fill:none;stroke:var(--edge-2);stroke-width:.5;stroke-opacity:.6}',
   '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
@@ -156027,7 +156049,7 @@ function pracListHtml(){
   +offLine
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
-    :'<div class="pr-empty">Nobody yet. Press Invite to send a link.</div>')+'</div>'
+    :'<div class="pr-empty">Nobody yet.</div>')+'</div>'
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
@@ -156143,6 +156165,19 @@ function pracFigCells(pts,R){
     if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
    poly=nx;});
   return poly;});}
+/* THE PERSON WITH ONLY THE SEVEN POINTS, for a client whose Body is off: the
+   same figure, front, and one light per point sized and lit by its share of
+   the weight, off the same totals the list's ring reads. No place named. */
+function pracSevenFig(snap){
+ if(!BMG)bmInit();
+ var tot=pracSeatTotals(snap.loaded||[]), max=0, W0=BMCOLS*BMU, H0=BMROWS*BMU;
+ BANDS.forEach(function(b){if(tot[b]>max)max=tot[b];});
+ return '<div class="pr-fig-wrap pr-seven" style="--ar:'+(W0/H0).toFixed(4)+'"><svg class="pr-outline" viewBox="'+BMXA+' '+BMYA+' '+W0+' '+H0
+  +'" role="img" aria-label="The seven assemblage points, by weight"><path d="'+bmOutline1()+'"/>'
+  +BANDS.map(function(b){var y=PMYP[B2K[b]]; if(y==null)return '';
+   var f=max?tot[b]/max:0, c=seatCol(b);
+   return '<g><title>'+esc(b)+'</title><circle cx="50" cy="'+y+'" r="'+(1.5+2*f).toFixed(2)+'" fill="'+c+'" fill-opacity="'+(0.10+0.6*f).toFixed(2)
+    +'" stroke="'+c+'" stroke-width=".4"/></g>';}).join('')+'</svg></div>';}
 function pracFigOverlay(places,reduced){
  var marks=[];
  places.forEach(function(x){
@@ -156160,8 +156195,8 @@ function pracFigOverlay(places,reduced){
  var rings=[], hits=[];
  marks.forEach(function(m,j){
   var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
-  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.8" fill="none" '
-   +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>');
+  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.1" fill="none" '
+   +'stroke="'+seatCol(x.b)+'" stroke-width=".55"/>');
   /* three places, not one: two carried places 0.15 apart get cells a
      fraction of a unit wide, and rounding to tenths moved the edge between
      them past one of the places it was dividing */
@@ -156183,7 +156218,7 @@ function pracFig(carry,reduced){
  if(reduced&&PRAC_FACE==='back')vbX=BMXA+BMOX;
  var outline=reduced?bmOutline1():bmOutline();
  var views=reduced?[PRAC_FACE==='back'?1:0]:[0,1];
- return '<div class="pr-fig-wrap" data-prfig="1">'
+ return '<div class="pr-fig-wrap" data-prfig="1" style="--ar:'+(vbW/vbH).toFixed(4)+'">'
   +'<svg class="pr-outline" viewBox="'+vbX+' '+vbY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet">'
   +'<path d="'+outline+'"/></svg>'
   +'<canvas class="pr-fig-cv" data-prcv="1" aria-hidden="true"></canvas>'
@@ -156218,11 +156253,15 @@ function pracCentreHtml(d,reduced){
   +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
- if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
+ /* THE CENTRE IS THE PICTURE AND NOTHING ELSE, owner ruling 25 December: "that
+    center column is for visuals. It's the hero element. So those icons should
+    never go in the center column." What a client shares is on their row on the
+    left and at the head of the right rail. */
  /* Phase 2: proposal buttons (Add a ritual, Set a release) go here. Not
     built in this pass: CLAUDE.md names ritual and release proposals as a
     separate, later build and this file does not reach for them. */
- if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
+ if(d.seven)h+=pracSevenFig(d.seven);
+ else if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
  else h+=pracFig(d.carry,reduced);
  return h+'</div>';}
 
@@ -156642,6 +156681,10 @@ function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
  pracCss();
+ /* the live rows' own rules too: before 25 December they came in only with the
+    Invite sheet, so a practitioner coming back to a real client met the
+    share marks at full size, hundreds of pixels each, in the rail */
+ if(typeof plCss==='function')plCss();
  pracAutoOpen();
  var exOpen=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  var liveOpen=(!exOpen&&typeof pracLiveOpenGrant==='function')?pracLiveOpenGrant():null;
@@ -156657,10 +156700,11 @@ function renderPrac(){
    :(liveOpen&&typeof plRunHtml==='function'?plRunHtml(liveOpen):'<p class="pr-empty">Open a client to see what is running.</p>');
   pracRunPaint(rhost,runHtml);}
  if(nhost)nhost.innerHTML=pracNotesHtml(pracNoteKey(),exOpen?exOpen.nm:(liveOpen?plNameOf(liveOpen):''));
+ /* the information rail's Client section, 29 November (pracRail below), before
+    the wiring, because a live client's own button sits in it */
+ pracRail();
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
- /* the information rail's Client section, 29 November (pracRail below) */
- pracRail();
  pracMark();}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
    crosses the line. renderPrac reads (max-width:900px) once and draws two
@@ -156749,7 +156793,8 @@ function pracRailHtml(nm,s,L,press){
   +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
   +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
  var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
- if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(heavy&&heavy.k===heavy.b)rows+=pracRailRow(INS_PLAINGLYPH,seatCol(heavy.b),heavy.b,'heaviest',null,'');
+ else if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
  if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
   var seat=pracPatSeat(x);
   rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
@@ -156757,7 +156802,7 @@ function pracRailHtml(nm,s,L,press){
 function pracRail(){
  var host=$('prrail'); if(!host)return;
  var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
- if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ if(live){host.innerHTML=(live.conn?'<div class="pr-conn-r">'+live.conn+'</div>':'')+pracRailHtml(live.nm,live.s,live.L,false); return;}
  var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
  var snap=pracRead(p), R=snap.unread?null:pracEx(p);
@@ -156826,7 +156871,7 @@ function plNameSet(gid,nm){
    page is Throat; Body is the Body tab's; Field is the Field tab's. */
 function plNavIc(tab){var b=document.querySelector('[data-tabk="'+tab+'"] svg'); return b?b.innerHTML:'';}
 function plLay(){return {
- sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven assemblage points ring. Every connection shares this. It never carries a story.'},
+ sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The coherence number, its word and the seven assemblage points. Every connection shares this. It never carries a story.'},
  body:{nm:'Body',b:'Sacral',ic:plNavIc(3),say:'Where charge sits: each address, at which nerve and plexus, and how much.'},
  field:{nm:'Field',b:'3rd Eye',ic:plNavIc(2),say:'The patterns and the practice over time: what was said yes to, which days were kept, and the rituals running.'}};}
 function plTip(k,s){return ' tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(s)+'"';}
@@ -156912,6 +156957,9 @@ function plOpen(gid,keep){
    if(!r.ok||!r.body){PL.snap[gid]={err:plWhy(r)}; return;}
    var s=r.body.snapshot;
    if(s){var e=pracShareCheck(s); if(e.length){PL.snap[gid]={err:'The snapshot did not read: '+e.join('; ')+'.'}; return;}}
+   /* a reading sent before 25 December still names its places; with Body off
+      they are not this practitioner's to read, so they are dropped here too */
+   if(s&&s.sum&&!(r.body.grant&&r.body.grant.sight&&r.body.grant.sight.body))pracShareSeven(s.sum);
    PL.snap[gid]={snap:s, grant:r.body.grant};}),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
    PL.props[gid]=(r.ok&&r.body)?r.body.proposals:{err:plWhy(r)};})
@@ -157001,11 +157049,14 @@ function plConnOpen(g){
    if(r.ok)sheetShut();
    return plThen(end,r,'Ended. They are told it ended, and nothing of the record is visible.',function(){return pracLiveRead().then(renderPrac);});});};}
 function plCentreData(g){
- var o=plSnapOf(g.id), tags=plConnBtn(g);
+ var o=plSnapOf(g.id), tags='';
  if(!o)return {nm:plNameOf(g), unread:true, sub2:'Reading.', carry:[], tags:tags};
  if(o.err)return {nm:plNameOf(g), unread:true, sub2:esc(o.err), carry:[], tags:tags};
  if(!o.snap)return {nm:plNameOf(g), unread:true,
   sub2:esc(plNameOf(g))+'’s device has not published a reading yet. It does the next time they open the app.', carry:[], tags:tags};
+ /* Body off: the seven points, which every connection shares, as the picture */
+ if(!g.sight.body&&o.snap.sum&&!o.snap.sum.unread)return {nm:plNameOf(g), unread:false, seven:o.snap.sum,
+  sub:'Body is not shared. '+plNameOf(g)+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!g.sight.body)return {nm:plNameOf(g), unread:true,
   sub2:'Body is not shared. '+esc(plNameOf(g))+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!o.snap.body)return {nm:plNameOf(g), unread:true, sub2:'Shared, and not published yet at the new setting.', carry:[], tags:tags};
@@ -157041,7 +157092,8 @@ function plRunHtml(g){
  else if(g.sight.field)out='<div class="pr-run-sub">Field</div><p class="pr-empty">Shared, and not published yet at the new setting.</p>';
  else{
   out='<div class="pr-run-sub">Field</div><p class="pr-empty">Field, not shared</p>';
-  var loaded=(s.sum&&s.sum.loaded)||[];
+  /* a nameless row is one of the seven points, shared with Body off */
+  var loaded=((s.sum&&s.sum.loaded)||[]).filter(function(a){return a.k!==a.b;});
   if(loaded.length)out+='<div class="pr-run-sub">Heaviest</div><div class="pr-pats">'+loaded.slice(0,4).map(function(a){
    var i=plAddrIdxOf(a); return pracRowBtn(i!=null?'addr:'+i:'addr:-1',a.k,a.b);}).join('')+'</div>';}
  out+=plRitBody(g,nm,s);
@@ -157164,7 +157216,7 @@ function pracLiveRail(){
  if(!PL.sel)return null;
  var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
  var o=plSnapOf(g.id), s=o&&o.snap;
- return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
+ return {nm:plNameOf(g), conn:plConnBtn(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
@@ -157188,8 +157240,8 @@ function pracLiveWire(){
  var lhost=$('prlist');
  if(lhost)lhost.querySelectorAll('[data-plo]').forEach(function(b){
   b.onclick=function(){if(typeof pracDrillClear==='function')pracDrillClear(); PRAC_SEL=null; plOpen(b.getAttribute('data-plo'));};});
- var chost=$('prac');
- if(chost)chost.querySelectorAll('[data-plconn]').forEach(function(b){
+ var conn=$('prrail');
+ if(conn)conn.querySelectorAll('[data-plconn]').forEach(function(b){
   b.onclick=function(){var g=pracLiveGrants().filter(function(x){return x.id===b.getAttribute('data-plconn');})[0]; if(g)plConnOpen(g);};});
  var rhost=$('prrun');
  if(rhost){
@@ -157249,7 +157301,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -157407,6 +157459,12 @@ function pracPublish(force){
    return r.ok;});})).then(function(oks){
   if(oks.every(Boolean)){PL.pubSig=sig; PL.pubAt=Date.now();}
   return oks.filter(Boolean).length;});}
+/* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
+   stayed in the page for whoever used this browser next, until a reload. */
+function pracLiveForget(){
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
+ plRepaint();}
 function plRepaint(){
  if(typeof S!=='undefined'&&S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();
  if(typeof S!=='undefined'&&typeof TAB.RITUAL!=='undefined'&&S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
@@ -169656,5 +169714,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013643614"></div>
+<div id="eof" hidden data-len="013647938"></div>
 </body></html>

@@ -137,6 +137,13 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const arcs=await p.evaluate(()=>{const e=document.querySelector('#ach .ach-ic[data-kind="station"]');
   return [...e.querySelectorAll('.ach-seg')].reduce((a,x)=>a+x.getTotalLength(),0)/(2*Math.PI*ACH_R);});
  ok(arcs>0.85&&arcs<=1,'the segments go all the way round: '+arcs.toFixed(2)+' of the circle');
+ /* A DRAWING EACH, 25 December: thirty three saboteurs wore one triangle and
+    two teachers one sun. A seal is its centre's own mark and is not asked */
+ const same=await p.evaluate(()=>{const by={};
+  document.querySelectorAll('#ach .ach-ic:not([data-kind="seal"]):not([data-kind="found"]):not([data-kind="whole"])').forEach(x=>{
+   const d=[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
+  return Object.entries(by).filter(([d,v])=>!d||v.length>1).map(([d,v])=>v.length+' '+v.slice(0,3).join(' '));});
+ ok(!same.length,'every badge has a drawing of its own: '+JSON.stringify(same));
  /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
  await p.evaluate(()=>{const d0=pracDay(Date.now()), R=CHAL_RULES[CHAL_RULE];
   const run=n=>Array.from({length:n},(_,i)=>d0-n+1+i);
