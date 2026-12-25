@@ -893,6 +893,13 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 64 moved off its chart point, 25 December, his ruling that the places be
+    chart grade: the chart mark stood low in the neck by the midline. Rohen 7e
+    p.183 (items 17 and 26) draws the cervical plexus beside the third and
+    fourth cervical spinal nerves, and p.184 (item 21) under the
+    sternocleidomastoid at that height. C3; the offset is the one 70 carries,
+    just outside the sympathetic chain. */
+ {s:'Cervical plexus, beside the third cervical vertebra', ids:[64], v:[[3,-2.4],[3,2.4]]},
  /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
     gives the root's way into the skull as the foramen magnum, on the midline,
     and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
@@ -947,6 +954,18 @@ var ANAT=[
     promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
     19.5 to 24.5, and 22, L3, is the middle. */
  {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 59 and 39 moved off their chart points, 25 December, the same ruling.
+    59 shared 50's mark beside the midline. The thoracic chain runs beside the
+    whole chest (p.279 item 24, p.280 items 2 and 3) and p.334's schematic
+    forms the greater splanchnic nerve from about its fifth to ninth ganglia,
+    counted on the drawing, so the one place for it is their middle, T7, at
+    the distance 72's chain already carries.
+    39 shared the kidney's mark. The aorticorenal ganglion is where the renal
+    artery leaves the aorta (p.335 items 24 and 37), and p.328 shows that
+    below the body of the first lumbar vertebra: L1 to L2, one unit either
+    side, the aorta offset 40 carries. */
+ {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
@@ -1085,18 +1104,16 @@ var ANAT=[
   ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
- {s:'Under the sternocleidomastoid: the cervical plexus',
-  ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
- {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
-  ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
+ {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
+  ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -1157,7 +1174,9 @@ var ANAT=[
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -1170,8 +1189,12 @@ var ANAT=[
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -1184,18 +1207,23 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. The two guides hold it there at
+    the stellate ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
-  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.327 items 4, 5, 7 '
+  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.334 (the schematic forms it '
+   +'from about the fifth to the ninth ganglia, whose middle is 59), p.327 items 4, 5, 7 '
    +'(through the lumbar part of the diaphragm into the celiac ganglion), p.335 items 6, 9'},
- {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,37,39],
-  src:'p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
+ {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,{lv:17.5,at:59},37,39],
+  src:'p.334 (the schematic takes it off about the tenth and eleventh thoracic ganglia, counted on the drawing), '
+   +'p.328 (the renal artery, where 39 stands), p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
    +'plexus on the renal artery, where 39 stands)'},
  /* one plexus down the front of the aorta, ganglion to ganglion. 40 and 35
     are placed one unit to the person's left, on the aorta (figure.js), so
@@ -1206,6 +1234,20 @@ var NERVEPATH=[
  {nm:'Splenic plexus, along the splenic artery',k:'auto',w:[33,42,41],
   src:'p.279 items 20, 21, 22 (the splenic plexus on the splenic artery, from the celiac trunk, along the pancreas), '
    +'p.335 item 23'},
+ /* the plexus on the renal artery, out to the kidney */
+ {nm:'Renal plexus, along the renal artery',k:'auto',w:[33,39,38],
+  src:'p.335 items 9, 24, 37 (from the celiac ganglion to the aorticorenal plexus and out on the left renal artery '
+   +'and its plexus), p.328 items 9, 23 (the renal artery to the hilum of the kidney), p.334 item 37'},
+ /* the atlas draws the aorta and not the plexus on it, so this is the
+    vessel's course, which a plexus round a vessel follows */
+ {nm:'Thoracic aortic plexus, through the diaphragm',k:'auto',w:[52,{lv:19,at:52},33],
+  src:'p.278 items 25, 34 (the descending aorta, then through the diaphragm in front of the column), p.325 (the '
+   +'aorta at the level of the twelfth thoracic vertebra), p.334 items 9, 19 (the thoracic aorta and the celiac ganglion)'},
+ /* Down the neck on scalenus anterior, into the chest over the first rib, and
+    down the side of the pericardium. */
+ {nm:'Phrenic nerve, cervical plexus to the pericardium',k:'som',w:[64,{lv:8,at:64},57],
+  src:'p.183 items 17, 26 and p.184 items 10, 21 (the cervical plexus and the phrenic nerve on scalenus anterior), '
+   +'p.413 items 11, 14, 26, p.274 item 31 and p.276 items 16, 35 (the phrenic nerves down the sides of the chest)'},
  {nm:'Brachial plexus, first rib to the armpit',k:'som',w:[74,60,75],
   src:'p.413 items 13, 4, 5, 17, 18, 29 (roots over the first rib, behind the clavicle and pectoralis minor, the '
    +'cords round the axillary artery); p.207 items 15, 17 and p.214 item 13 (the pectoral nerves off the cords '
@@ -1229,8 +1271,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '
@@ -1243,10 +1289,6 @@ var NERVEPATH=[
    page read gives a guide for (a straight line would be a guess), and two
    addresses already standing on one point, where there is no path to draw. */
 var NERVEGAP=[
- {nm:'Phrenic nerve, cervical plexus to the pericardium',ids:[64,57],
-  why:'64 stands on a chart point low in the neck near the midline, while the plexus is C1 to C4 (p.413 item 11), '
-   +'and the phrenic runs downward and inward across scalenus anterior (items 14, 26). A curve from 64 would draw '
-   +'its first leg the wrong way. Waits on 64\'s place'},
  {nm:'Phrenic nerve to its pericardial branch',ids:[57,53],
   why:'53 is on the midline of the pericardium and no page read labels the branch, so there is no third point'},
  {nm:'Hepatic plexus, along the common hepatic artery',ids:[33,48],
@@ -54501,52 +54543,6 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
 /* ============================================================
-   THEN AND NOW, and the two offered back. 25 December (the first session,
-   lanes 3 and 4). The owner: "What is Atuned? Your avatar."
-
-   WHY THIS EXISTS. The first turn ended on an Avatar page that looked as it
-   did before the person did anything. The plan was to redraw the point they
-   worked at its new size, and that was measured first: over three stories a
-   twenty line release moved the heaviest point's diameter by under a twentieth
-   of a pixel. A change nobody can see is not an answer, and drawing a bigger
-   one would be a change the record does not hold. So the answer is their own
-   words, before and after, and what they did.
-
-   firstThen       Then: who they said they are releasing, and the story the
-                   first release came from. Now: who they said they are
-                   becoming, what that release reached, and the act they did.
-                   Each is there only when the record holds it. Null until the
-                   turn is closed, and on a worked example.
-   firstArchs      the primary two off the quiz (primaryTwo, engine/quest.js)
-                   with the sentence the person scored six or more of ten for
-                   each. The answer is archSay's (engine/archseed.js), the one
-                   the Achievements page writes, so whichever asks first is the
-                   only one that asks. A tie names nobody, there and so here,
-                   and a score under six is not said to be an agreement.
-
-   Pure and host free; the caller passes the moment and does the saving.
-   ============================================================ */
-var FIRST_ARCH_FLOOR=.6;
-function firstArchs(p){
- if(!p||!p.archSeed||p.archSeed.said||(typeof showOnly==='function'&&showOnly(p)))return [];
- var T=primaryTwo(p); if(T.from!=='quiz'||T.two.some(function(x){return !(x.value>=FIRST_ARCH_FLOOR)||!ARCH_SAID[x.nm];}))return [];
- return T.two.map(function(x){return {nm:x.nm, said:ARCH_SAID[x.nm]};});}
-function firstArchKept(p){
- var a=p&&p.archSeed; return a&&a.said&&a.said.yes===true?primaryTwo(p).two.map(function(x){return x.nm;}):[];}
-/* rows are the record's receipts, newest first or last: the earliest finished
-   release is the one the turn was made of */
-function firstThen(p,rows,now){
- if(!firstClosed(p,now)||(typeof showOnly==='function'&&showOnly(p)))return null;
- var a=p.avatar||{}, es=(p.story&&p.story.entries)||[], w=function(v){return String(v==null?'':v).trim();};
- var r=(rows||[]).filter(function(x){return x&&!x.undone&&!x.halted;}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);})[0]||null;
- var e=r&&r.entry?es.filter(function(x){return x&&x.t===r.entry;})[0]:null, d=null, feels=[];
- (p.rituals||[]).forEach(function(x){if(!d&&x&&x.done&&Array.isArray(x.steps))d=x;});
- ((r&&r.addr)||[]).forEach(function(i){var f=BY[i]&&BY[i].cf&&storyFeelNoun(BY[i].cf); if(f&&feels.indexOf(f)<0)feels.push(f);});
- return {then:{who:w(a.shedDescription)||w(a.shedName), story:storyOpen((e||es[0]||{}).text)},
-  now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- firstArchs:firstArchs, firstArchKept:firstArchKept, firstThen:firstThen});
-/* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
    old stories as it improves, quietly": as the sniffer improves, an old
@@ -55149,7 +55145,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){
@@ -55686,6 +55682,24 @@ function hubSetAskAv(t,raw){
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
+   Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
+   full release" and "stop bringing up my girlfriend" went to a model that can do
+   none of them. Whole sentences only, as everywhere here. "I did my ritual" is
+   today and nothing older, so "I did my ritual yesterday" stays talk. None has a
+   net: a day marked or a thread dropped takes the person's own words. */
+var HUBS_ADD=/^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
+var HUBS_DID=[/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,
+ /^(?:i|i have|i've) (?:just )?(?:did|done|finished|completed) my (?:daily |morning |evening )?(?:ritual|practice)(?: today| now| already| this morning| for today)?$/];
+var HUBS_FULL=/^(?:run|do|start|begin|open|give me|make)(?: me)? (?:a|the|my) (?:full|whole|complete|long)(?: length)? release(?: now| today)?$/;
+var HUBS_QUIET=/^(?:(?:stop|quit) (?:bringing up|asking(?: me)? about|talking about|mentioning)|(?:do not|don't|never) (?:bring up|ask(?: me)? about|mention)) (?:my |the )?([a-z' ]+?)(?: (?:again|anymore|any more|now|to me))*$/;
+/* the thing itself, one to three words, and never "that", which a no answers already (thrAnswer) */
+function hubSetAskQuiet(t){
+ var m=HUBS_QUIET.exec(t); if(!m)return null;
+ return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
+cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
+cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -55837,6 +55851,8 @@ var THR_GAP_MS=6*36e5;
    list, and s the time stamp of the journal entry it was told in, which is that
    entry's identity. A release names the same stamp on its receipt, so whether a
    thread has been released is read off the receipts and never kept here.
+   took is [{p,d}]: a thing they said they would do, with its day, and only after
+   their yes to being asked how it went (thrTook).
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -56042,7 +56058,7 @@ function thrTouch(pid,o,f){
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
-function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
 function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
 /* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
    answering an offer; thrDecline is a no to the offer. With no row named it is
@@ -56095,6 +56111,25 @@ function thrBack(pid,rc,now,o){
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
  return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
 function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
+/* ASK ME HOW IT WENT, 25 December (CQ-GUIDE-SPEC, step 7; engine/cqguide.js hears
+   it). Nothing is kept without a yes, and the caller writes only on one. It is
+   asked once, at the first open on or after its day, inside a week, and then it
+   is gone: asked, taken back or too late, the words leave the browser. It is the
+   day's one offer. thrTooks is what is still in its week. */
+var THR_TOOK_DAYS=7, THR_TOOK_MAX=6;
+function thrTooks(s,n){return (Array.isArray(s.took)?s.took:[]).filter(function(x){return x&&typeof x.p==='string'&&x.p&&isFinite(Date.parse(x.d))&&n-Date.parse(x.d)<(THR_TOOK_DAYS+2)*864e5;});}
+function thrTookNot(s,p,n){p=String(p||'').toLowerCase(); return thrTooks(s,n).filter(function(x){return x.p.toLowerCase()!==p;});}
+function thrTook(pid,it,now,own){
+ var n=thrMs(now), p=thrClean(it&&it.p), d=String(it&&it.d||'');
+ if(!p||!/^\d{4}-\d\d-\d\d$/.test(d)||!isFinite(Date.parse(d)))return {ok:false,err:'Nothing'};
+ return thrTouch(pid,{own:own},function(s){s.took=[{p:p,d:d}].concat(thrTookNot(s,p,n)).slice(0,THR_TOOK_MAX);});}
+/* the one to ask about now, the oldest first, or null. Asking is free, as an offer is */
+function thrDue(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), t=thrDay(n,ctx.off); if(thrSpent(s,n,ctx.off))return null;
+ return thrTooks(s,n).filter(function(x){return x.d<=t&&Date.parse(t)-Date.parse(x.d)<=THR_TOOK_DAYS*864e5;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;})[0]||null;}
+function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n);});}
+function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -56126,7 +56161,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
@@ -56413,6 +56448,9 @@ if(typeof module!=='undefined'&&module.exports){
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -56512,6 +56550,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -56540,6 +56580,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -56581,7 +56623,30 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
@@ -57402,25 +57467,3 @@ if(FUNNELQ.length!==59)throw new Error('FUNNELQ must total 59, got '+FUNNELQ.len
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{SI_SELFQ:SI_SELFQ, ARCH_SELFQ:ARCH_SELFQ, sabSelfStatement:sabSelfStatement,
   FUNNELQ_BLOCKS:FUNNELQ_BLOCKS, FUNNELQ:FUNNELQ});}
-/* ============================================================
-   WHAT A PERSON SCORED IN THE QUIZ, THE TWELVE SENTENCES, 25 December.
-
-   The quiz asks one sentence an archetype and sends on only the score, so the
-   app could say Warrior and never what the person had agreed with. These are
-   the quiz's own (QARCH, funnel/quiz.html), word for word, and
-   tests/avthen.js fails when the two differ. Keyed by the archetype's name.
-   ============================================================ */
-var ARCH_SAID={
- Warrior:"When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
- Sage:"Before I act, I stop long enough to work out what's actually true.",
- Rebel:"When a rule was never mine to begin with, I push back on it openly.",
- Caregiver:"I'll put my own plans down to help someone else carry theirs.",
- Creator:"When something's missing, I build it out of whatever's actually on hand.",
- Magician:"I'd rather change the conditions around a problem than fight the problem directly.",
- Ruler:"When there's no order yet, I'm the one who sets it so people can move together.",
- Explorer:"I keep going past the point where the path everyone else used ran out.",
- Lover:"I move toward the person and say what I actually feel, instead of circling it.",
- Jester:"In a heavy room, I'm usually the one who lets the pressure out.",
- Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
- Innocent:"I take what someone tells me at face value, exactly as they said it."};
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ARCH_SAID:ARCH_SAID});
