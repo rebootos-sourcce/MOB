@@ -1111,20 +1111,17 @@ var ATM_SEAT={
     November, ff83e74) takes Sacral, the same seat the fieldbar's own
     fetHi/fetMean reading colours its ring from. */
  fb:{addresses:'Root', laws:'Crown', gates:'Heart',
-  /* Masks, 24 December: the pitch the Body's own Masks circle has */
-  masks:'Throat',
   fetters:'Sacral', saboteurs:'Solar', complexes:'Heart', hyper:'3rd Eye', character:'Crown', archetypes:'Throat', domains:'3rd Eye'},
- /* heat, the Charge circle, left with the circle on 22 December */
- bm:{addr:'Root', masks:'Throat', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
+ /* heat, the Body map's Charge circle (52e45537), takes Solar, the seat the
+    Compass's own heat circle already sounds on, so one reading is one tone. */
+ bm:{addr:'Root', masks:'Throat', heat:'Solar', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
   sup:'Crown',
   /* Nerve paths, 18 December, the tenth key: no one seat, because the paths
      run head to pelvis, so it takes ATM_NOSEAT's Heart, the pitch a layer
      with no seat of its own already falls back to */
-  npath:'Heart',
-  /* Channels and Meridians, 22 December, run the whole length as well */
-  nadi:'Heart', mer:'Heart'},
+  npath:'Heart'},
  /* the Compass's overlays, 30 November: Flat, Regulation, Gravity well and
     Radiance drew on the figure, which was deleted, so their pitches went
     with them and tests/sound.js's completeness check holds the rest to
