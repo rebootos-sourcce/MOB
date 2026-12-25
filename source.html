@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2137 f2604a001 2026-12-25 20:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v6735 43cf2faa 2026-12-25 20:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -72590,7 +72590,7 @@ function pluckStep(state,text,ctx){
   else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
   else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
   else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; if(w.hold)out.kept.hold=true; s.till=s.n+PLUCK_FOLLOW;}
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
   return out;}
  if(why==='no')s.shut=true;
  if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
@@ -72601,12 +72601,11 @@ function pluckStep(state,text,ctx){
  out.pluck=pk; return out;}
 /* A THREAD THE MODEL HEARD, 25 December: its catch named their words and its
    reply asked about them, so the next turn answers it. Paced as a pluck is.
-   hold: the answer writes nothing, the yes at the end does (ui/catchui.js).
    The new state, or null. */
 function pluckArm(state,quote){
  var s=state, q=String(quote||''), low=q.toLowerCase();
  if(!s||!q||s.wait||s.shut||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till||s.used.indexOf(low)>=0)return null;
- return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past',hold:true}});}
+ return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past'}});}
 /* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
    pluck only if it asks and carries a word of the phrase; if not, the next
    turn is not an answer to it. */
@@ -100107,7 +100106,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[]};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[],wait:[]};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
@@ -100117,7 +100116,23 @@ function srcThrTold(w){
  if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
   status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
-/* A THREAD EXISTS ONCE THE PERSON ANSWERS, 24 December. The ledger was written
+/* NOTHING IS KEPT WITHOUT A YES, 25 December, his rule. A thread the words
+   found and one the model heard wait here, in page memory, one row each; the
+   yes to "Keep this?" writes them (catchDone) and a no empties it. A talk left
+   without the ask writes nothing, and rows already on the record are not
+   touched. */
+function srcThrWait(pid,item){
+ var w=SRC_THR.wait||[], old=w.filter(function(x){return x.pid===pid&&x.item.id===item.id;})[0];
+ if(old){item=Object.assign({},old.item,item,{loss:!!(old.item.loss||item.loss),k:old.item.k||item.k,w:old.item.w||item.w});}
+ SRC_THR.wait=w.filter(function(x){return x!==old;}).concat({pid:pid,item:item});
+ if(SRC_THR.told.indexOf(item.id)<0)SRC_THR.told.push(item.id);}
+/* the yes. iso is the entry the story was just saved as, so each row names it */
+function srcThrKeep(list,iso){
+ (list||[]).forEach(function(h){
+  srcThrTold(thrRecord(h.pid,[Object.assign({},h.item,iso?{s:iso}:{})],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));});
+ SRC_THR.wait=[];}
+function srcThrUnwait(test){SRC_THR.wait=(SRC_THR.wait||[]).filter(function(x){return !test(x.item);});}
+/* A THREAD IS HEARD ONCE THE PERSON ANSWERS, 24 December. The ledger was written
    on the turn a phrase was heard, before CQ had asked and before they had said
    a word about it. What is heard is held here, in page memory, and it is
    written on the turn that answers CQ's question. A refusal, a complaint, a
@@ -100137,9 +100152,7 @@ function srcThrSettle(v){
  SRC_THR.held=null; if(gone)return;
  /* the answer may be where the loss is said, so it is read with it */
  var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
- srcThrTold(thrRecord(h.pid,[h.item],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));
- /* the rows this talk wrote, so the entry it becomes can be named on them */
- if(SRC_THR.told.indexOf(h.item.id)<0)SRC_THR.told.push(h.item.id);}
+ if(typeof avOwn!=='function'||avOwn())srcThrWait(h.pid,h.item);}
 /* A NO AND A DROP IT, READ ON THE TURN ITSELF, 24 December. They were read only
    where the model's request is built, so with the model away a no was never
    kept, and an offer left unread there could be answered by a yes to some later
@@ -100163,7 +100176,8 @@ function srcThrTurn(v){
   /* a drop it said to a plucked phrase is about that phrase, which was never kept */
   else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
-   srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
+   var gone=aw?aw.row:SRC_THR.pin; srcThrUnwait(function(x){return x.id===gone.id||x.p===gone.p;});
+   if(aw||thrRows(CURP.id).some(function(r){return r.id===gone.id;}))srcThrTold(thrDrop(aw?aw.pid:CURP.id,gone,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
  }catch(e){}}
 /* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
@@ -100224,10 +100238,8 @@ function srcPluckCur(turn,model){
    quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
- P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active,open:P.open||''};
- /* a thread the model heard is followed now and written only on the yes (catchDone) */
- if(out.kept&&out.kept.hold){P.open=out.kept.p; P.more='more about '+srcModelStrip(out.kept.p,srcModelWho(CURP,authSession())).text;}
- else if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
  var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
  if(!pk.sure&&model){P.note=pk.quote; return null;}
  var ctx=srcTalkCtx({kind:'friend'});
@@ -100235,16 +100247,16 @@ function srcPluckCur(turn,model){
  P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
  /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
  P.asked=P.cur; SRC_THR.held=null; return P.cur;}
-/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+/* ANSWERED, SO IT WAITS FOR THE YES, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
-function srcPluckKeep(p,from,kind,talk){
+function srcPluckKeep(p,from,kind){
  try{
   p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
-  var now=Date.now(), id='pl'+thrId(now), conv=talk||srcConvText(), loss=false;
+  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  srcThrWait(CURP.id,{id:id,p:p,a:'pluck',loss:loss,k:kind}); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;
   return 'more about '+p;
  }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
@@ -100794,7 +100806,7 @@ function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];SRC_THR.wait=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -102734,7 +102746,8 @@ function srcThrGone(test){
  var own=!(typeof avOwn==='function'&&!avOwn()), pin=SRC_THR.pin;
  try{lucForget(CURP.id,test,own);}catch(e){}
  if(SRC_THR.active&&test(SRC_THR.active))SRC_THR.active='';
- if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}}
+ if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ srcThrUnwait(function(x){return test(x.p);});}
 function srcMisMark(row){
  if(!row||row.mis)return; row.mis=1; if(typeof talkLog==='function')talkLog('mis',{v:row.t});
  if(CATCH.held)CATCH.held=CATCH.held.filter(function(h){return h.row!==row;});
@@ -104368,7 +104381,7 @@ function srcTurnCommit(v,timing){
  if(it&&it.intent==='shift'){SRC_FROM=a;
   /* the story it was on goes with it, or the next turn picks that story up
      again; so do the sides of it already asked about */
-  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null;
+  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null; SRC_THR.wait=[];
   if(SRC_PLUCK.st)SRC_PLUCK.st=Object.assign({},SRC_PLUCK.st,{wait:null}); SRC_PLUCK.asked=null;
   SRC_DK=SRC_DK.filter(function(x){return String(x).indexOf('a:')!==0;});}
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
@@ -130862,7 +130875,8 @@ function hubRunEnd(o){
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
-  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
+  srcThrUnwait(function(x){return x.id===run.thr.id;});}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -131215,7 +131229,7 @@ function hubStoryEnd(){
     itself (srcEcho, engine/evidence.js) then read the person as CQ: whoever
     said that sentence again right after it was dropped without a word. */
  var nm=storyThing(t), f=storyFelt(t);
- HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n};
+ HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n,wait:(SRC_THR.wait||[]).slice()};
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
  return 'Okay. That\'s your story'+(nm?', about '+nm:'')+(f?', and you said \u201c'+f+'\u201d':'')+'. Keep this?';}
@@ -131388,7 +131402,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+function hubThread(){var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 /* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
 function hubKnowMe(){
  if(showOnly())return hubExample();
@@ -132989,20 +133003,17 @@ function catchLand(row,sent,raw){
 function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
- if(!C.held.length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
+ if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
  var line=hubStoryEnd(); if(!HUB.armed||HUB.armed.kind!=='story')return '';
  C.off[SRC_FROM]=1;
  var h=C.held.filter(function(x){return x.both;}); h=h[h.length-1]||C.held[C.held.length-1];
- HUB.armed.heard=h.quote;
- /* the thread they followed goes on the yes card too: saving starts a new talk, which would forget it */
- var open=SRC_PLUCK.open;
- if(open&&C.held.some(function(x){return x.quote===open;}))HUB.armed.open={p:open,conv:srcConvText()};
+ if(h)HUB.armed.heard=h.quote;
  return typeof hubStoryNm==='function'?line:'Okay. That\'s your story. Keep this?';}
 function catchDone(kept,armed){
  var C=catchSync(); if(!kept)C.held.forEach(function(h){C.no[catchLow(h.quote)]=1;});
- /* the thread they followed is kept with the story, on this yes and no other */
- var open=armed&&armed.open; SRC_PLUCK.open='';
- if(kept&&open)srcPluckKeep(open.p,null,'past',open.conv);
+ /* the threads of this story are written on this yes and no other */
+ if(!kept)SRC_THR.wait=[];
+ else if(armed&&armed.wait){var es=CURP.story&&CURP.story.entries||[]; srcThrKeep(armed.wait,es.length?es[es.length-1].t:'');}
  C.held=[];}
 /* their words, for the notes: a caught line the recent turns no longer carry,
    two at most, before the rest of the story so far */
@@ -142110,6 +142121,45 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+/* a drawing each, 25 December: thirty three of them wore one triangle. Stroke
+   only, the ring style. The triangle stays as the group's mark and the
+   fallback for a name the table does not carry */
+var ACH_SAB_GL={
+ 'negotiator':'M4 8h13l-3-3 M20 16H7l3 3',
+ 'micromanager':'M4 4h16v16H4z M4 9.3h16 M4 14.6h16 M9.3 4v16 M14.6 4v16',
+ 'victim':'M7 15a4 4 0 010-8 5 5 0 019-1 4.5 4.5 0 011 9z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',
+ 'perfectionist':'M12 3l8 6-8 12-8-12z M4 9h16 M9 9l3 12 3-12',
+ 'pleaser':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 14q4 4 8 0 M9 9h.01 M15 9h.01',
+ 'hyper achiever':'M3 20h5v-5h5v-5h5V4 M15 6l3-3 3 3',
+ 'hyper rational':'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
+ 'hyper vigilant':'M2 12q10-9 20 0-10 9-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M12 2v3 M5 4l2 3 M19 4l-2 3',
+ 'restless':'M3 12l3-6 4 12 4-12 4 12 3-6',
+ 'stickler':'M3 8h18v8H3z M7 8v3 M11 8v4 M15 8v3 M19 8v4',
+ 'judge':'M13 4l6 6 M9 8l6 6 M15 6l-4 4 M12 12l-8 8 M13 20h8',
+ 'deflector':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M20 3l-6 6 5 1',
+ 'dramatizer':'M4 4h16v8a8 8 0 01-16 0z M8 9h.01 M16 9h.01 M9 16q3-3 6 0',
+ 'worrywart':'M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 8',
+ 'loner':'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M7 20v-3a5 5 0 0110 0v3 M2 12h1 M21 12h1',
+ 'people pleaser':'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M16 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M3 19a5 5 0 0110 0 M11 19a5 5 0 0110 0',
+ 'skeptic':'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0 -12 M14.5 14.5L20 20 M8.5 8.5a1.8 1.8 0 113 1.3q-1 .7-1 1.7 M10.5 13.8h.01',
+ 'dreamer':'M17 15a8 8 0 01-9-11 8.5 8.5 0 1011 11z M17 4v4 M15 6h4',
+ 'procrastinator':'M6 3h12 M6 21h12 M7 3c0 5 5 6 5 9s-5 4-5 9 M17 3c0 5-5 6-5 9s5 4 5 9',
+ 'imposter':'M3 8q4-3 9 0 5-3 9 0v4q-1 5-5 5-3 0-4-3-1 3-4 3-4 0-5-5z M7 11h2 M15 11h2',
+ 'aggressor':'M12 2l2.5 6 6.5-2-3.5 6 3.5 6-6.5-2-2.5 6-2.5-6L3 18l3.5-6L3 6l6.5 2z',
+ 'martyr':'M12 9v12 M7 13h10 M12 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0 -5',
+ 'cynic':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 15q4-1 8-3 M7.5 8.5l3 1.5 M16.5 8l-3 1',
+ 'manipulator':'M6 3h12 M8 3v9 M16 3v9 M8 12l4 3 4-3 M12 15v2 M12 17.5a2 2 0 1 0 0 4 2 2 0 1 0 0 -4',
+ 'overthinker':'M9 4a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M15 5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0 -10',
+ 'escapist':'M4 3h9v18H4z M10 12h11 M17 8l4 4-4 4',
+ 'avoider':'M20 5c-9 0-9 7-9 14 M7 15l4 4 4-4 M4 4l5 5 M9 4L4 9',
+ 'nihilist':'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0 -16 M5 19L19 5',
+ 'innocent':'M12 20v-8 M12 12c-5 0-7-3-7-7 5 0 7 3 7 7z M12 14c4 0 7-2 7-6-5 0-7 2-7 6z M7 20h10',
+ 'pessimist':'M3 6l6 7 4-4 8 9 M15 18h6v-6',
+ 'catastrophizer':'M13 2L4 14h6l-1 8 11-13h-7z M3 4l2 2 M21 19l-2-2',
+ 'enabler':'M3 15h4l4 2h5a2 2 0 000-4h-4 M11 21l10-5 M3 20h5l3 1 M13 3a3 3 0 1 0 0 6 3 3 0 1 0 0 -6',
+ 'control freak':'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 017 0V11 M12 15v3'};
+function achSabIc(nm){return ACH_SAB_GL[String(nm||'').toLowerCase().replace(/-/g,' ')]||ACH_SAB_IC;}
+var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
@@ -142137,11 +142187,17 @@ function achBandOf(t){
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
    seat's ring for a seal, the saboteur glyph for a saboteur */
 function achIcon(t){
+ /* the Compass gives Jesus one radiant at both seats, one figure one drawing.
+    These are two badges, so the Crown's wears its own, here only */
+ if(t.id==='ch:st:RE')return 'M5 12a7 7 0 0112-5 M17 3v4h-4 M19 12a7 7 0 01-12 5 M7 21v-4h4';
  if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
- if(t.kind==='saboteur')return ACH_SAB_IC;
- if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
+ if(t.kind==='saboteur')return achSabIc(t.nm);
+ /* a pattern's two awards: its own drawing, and Integrated is that drawing
+    closed inside a second circle */
+ if(t.label==='pattern'){var g=t.fam==='sab'?achSabIc(t.nm):(ACH_PAT_IC[t.fam]||'');
+  return t.kind==='whole'?g+' '+ACH_WHOLE:g;}
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where
@@ -169714,5 +169770,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013647938"></div>
+<div id="eof" hidden data-len="013652147"></div>
 </body></html>
