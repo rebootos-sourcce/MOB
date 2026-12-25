@@ -133,8 +133,10 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
- /* a press is answered aloud and draws nothing, hubTap below */
- if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ /* a press is answered aloud and draws nothing, hubTap below. The day's summary is spoken and never drawn
+    (ui/hubday.js sets unseen), his ruling: no text ever pops up on the CQ screen */
+ var unseen=HUB.unseen; HUB.unseen=false;
+ if(!unseen&&!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  /* never a toast over CQ's screen: the line is said */

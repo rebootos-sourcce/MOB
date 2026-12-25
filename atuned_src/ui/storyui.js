@@ -8486,6 +8486,12 @@ function stRelPanel(){
     return;
    }
   }
+  /* ONE PAGE FEEDS A STORY'S OWN ADDRESSES INTO THE PICKS (mjFeed), so M.bank is true for a release
+     that is wholly about the story just committed. It is that story's release when every address
+     picked is one it reached, and nothing has been typed since. A pick from elsewhere in the bank
+     makes it a bank release, on the card's words, as before. */
+  if(M.bank&&STV.lastOpen===true&&stFound()===STV.lastFound&&ids.every(function(i){
+   return STV.lastFound.some(function(n){return n.i===i;});}))storyT=STV.lastT;
   RUN.speed=2.2/(RUN.pace||1);
   /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
      server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
@@ -8500,7 +8506,7 @@ function stRelPanel(){
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
    else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
    var begin=document.getElementById('relgo'); if(begin)begin.click();};
-  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
+  var wrote=(storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
   if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }
 
