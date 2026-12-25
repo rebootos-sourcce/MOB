@@ -811,6 +811,19 @@ function sfxMarkNew(){
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
  return fresh.length>0;}
+/* NO AWARD IS SOUNDED OVER THE FIRST RUN, 25 December. The card that says an
+   achievement was earned waits for the first card and the tutorial (fsBusy,
+   ui/firstturn.js) and the sound did not, so a new person could hear a thing
+   being won with nothing on the screen to say what. While either is up the
+   press sounds as the plain press it is, and the award is owed: it sounds as
+   its card is drawn (fsOpen). Owed to one person, so a switch of profile
+   never plays it for another. */
+var SFX_OWED=null;
+function sfxFirstRun(){
+ return (typeof OB!=='undefined'&&!!OB.open)||(typeof tutOpenNow==='function'&&tutOpenNow());}
+function sfxOwed(){
+ var to=SFX_OWED; SFX_OWED=null;
+ return !!to&&!!CURP&&CURP.id===to&&!sfxFirstRun()?sfx('mark'):false;}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -860,7 +873,7 @@ function sfx(name,room,reading){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
- if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else x=SFX_BY.mark;}
  var neutral=x;
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own

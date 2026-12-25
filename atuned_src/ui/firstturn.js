@@ -146,7 +146,7 @@ function fsDraw(sy,nm,pts,go){
 function fsOpen(){
  fsClose();
  FS.act=null;
- var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
+ var won=FS.got.length>0, html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
  fsCss();
  var h=document.createElement('section');
  h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
@@ -158,6 +158,7 @@ function fsOpen(){
  if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
  if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
  addEventListener('keydown',fsKey); atuResize(fsPlace);
+ if(won&&typeof sfxOwed==='function')sfxOwed();   /* an award held back by the first run is heard with its card */
  return true;}
 function fsClose(keep){
  var h=FS.h; if(!h)return false;

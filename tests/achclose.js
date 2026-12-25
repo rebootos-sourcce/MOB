@@ -6,6 +6,8 @@
    MILESTONE  the 21st, 42nd and 63rd kept day of a challenge sounds the award
               once, after its save, and never on a refused save, with sound
               off, on Quiet, or when a day is taken off and marked again
+   FIRST RUN  nothing is sounded as won while the first card or the tutorial
+              is up, and it is heard when the card that names it is drawn
 
    Real Chromium against the built page; ATUNED_FILE names another build.
    ============================================================ */
@@ -51,6 +53,23 @@ const J = JSON.stringify;
     a = await day(20, { off: true }); ok(a.r && !a.heard.length && a.lv.length === 1, 'with sound off it is reached in silence: ' + J(a));
     a = await day(20, { quiet: true }); ok(a.r && !a.heard.length && a.lv.length === 1, 'and on Quiet: ' + J(a));
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close(); }
+
+  g('FIRST RUN');
+  for (const how of ['tutorial', 'first card']) { const p = await open();
+    await quiet(p);
+    const tell = () => p.evaluate(() => { HEARD.length = 0; ST_TEXT = 'My boss shouted at me and I was furious.'; ST_PARSED = parseStory(ST_TEXT); const r = stCommit(); return { ok: r.ok && r.saved, heard: HEARD.slice(), won: CURP.achieve.marks.some(x => x.k === 'mark:told' && x.at) }; });
+    await p.evaluate(h => { setTab(TAB.STORY); sfxSwitch(true); sfxMarksTake(); if (h === 'tutorial') TUT.open = true; else OB.open = true; }, how);
+    const a = await tell(); ok(a.ok && a.won && J(a.heard) === '["kept"]', 'over the ' + how + ' a first story is won and sounds only as kept: ' + J(a));
+    await p.waitForTimeout(1800); ok(!await p.$('#fst.in') && await p.evaluate(() => HEARD.indexOf('mark') < 0), 'nothing is sounded and no card is drawn while it is up');
+    await p.evaluate(h => { if (h === 'tutorial') TUT.open = false; else OB.open = false; }, how);
+    await p.waitForSelector('#fst.in', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(200);
+    const c = await p.evaluate(() => ({ head: (document.querySelector('#fst .fst-h') || {}).textContent, heard: HEARD.slice() }));
+    ok(c.head === 'First story' && J(c.heard) === '["kept","mark"]', 'then the card names it and the award is heard with it, once: ' + J(c));
+    await p.evaluate(() => { fsClose(); fsOpen(); }); ok(await p.evaluate(() => HEARD.filter(k => k === 'mark').length === 1), 'and never again');
+    ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close(); }
+  { const p = await open(); await quiet(p);
+    const a = await p.evaluate(() => { setTab(TAB.STORY); sfxSwitch(true); sfxMarksTake(); HEARD.length = 0; TUT.open = true; ST_TEXT = 'My boss shouted at me and I was furious.'; ST_PARSED = parseStory(ST_TEXT); stCommit(); const owed = SFX_OWED; pNew('Other'); TUT.open = false; const r = sfxOwed(); return { owed: !!owed, r, heard: HEARD.slice() }; }).catch(e => String(e).slice(0, 120));
+    ok(a.owed && a.r === false && a.heard.indexOf('mark') < 0, 'an award owed to one person is never played for another: ' + J(a)); await p.cx.close(); }
 
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
