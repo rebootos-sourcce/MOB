@@ -202,7 +202,7 @@ require('./net.js').guardBrowser(browser);
   await page.waitForTimeout(450);
   const swipe=async(sel,dx,idx)=>{const b=await page.evaluate(a=>{var r=document.querySelectorAll(a[0])[a[1]||0]; if(!r)return null;
     var q=r.getBoundingClientRect();
-    /* the row below the live line is pressed 14px under its top edge: once a line is banked the Submit and Recycle bar sits over the foot of the list (.rel-cr .rel-bk, bottom:4px), and on a phone it covers that row's middle */
+    /* the row below the live line is pressed 14px under its top edge: on a wide screen the Submit and Recycle bar sits over the foot of the list once a line is banked; a phone has them beside the dial since 25 December */
     return {k:r.getAttribute('data-relh'),x:q.left+q.width/2,y:a[1]===1?q.top+14:q.top+q.height/2};},[sel,idx]);
    if(!b)return null;
    await page.mouse.move(b.x,b.y); await page.mouse.down();
@@ -219,6 +219,16 @@ require('./net.js').guardBrowser(browser);
   const lowOk=await ev(page,()=>{var r=document.querySelectorAll('#relcarl .rel-cr-i[data-d="1"]')[1]; if(!r)return false;
    var q=r.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+14); return !!e&&r.contains(e);});
   ok(lowOk,'the row below the live line is in reach of a finger, at '+W+' by '+H);
+  /* 25 December: on a phone Submit and Recycle lay over the next line, and on
+     one shorter than about 780 Pause lay under End session. Read as presses:
+     the middle of each must be the thing itself, with a pick standing. */
+  if(W<600){for(const [w,h] of [[390,844],[390,700],[360,640]]){
+    await page.setViewportSize({width:w,height:h}); await page.waitForTimeout(250);
+    const hit=await ev(page,()=>{var on=function(e){if(!e)return false; var q=e.getBoundingClientRect(), t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return !!t&&(e===t||e.contains(t));};
+     var bar=document.getElementById('relbk').getBoundingClientRect(), list=document.getElementById('relcarl').getBoundingClientRect();
+     return {pause:on(document.getElementById('relpause')),submit:on(document.getElementById('relbksub')),recycle:on(document.getElementById('relbkrec')),clear:bar.height>0&&bar.top>=list.bottom};});
+    ok(hit.pause&&hit.submit&&hit.recycle&&hit.clear,'Pause, Submit and Recycle are each pressable and off the list, at '+w+' by '+h+': '+JSON.stringify(hit));}
+   await page.setViewportSize({width:W,height:H}); await page.waitForTimeout(250);}
   const kL=await swipe('#relcarl .rel-cr-i[data-d="1"]',-110,1);
   const kS=await swipe('#relcarl .rel-cr-i[data-d="0"]',30);
   const h5=await ev(page,()=>Object.assign({},RUN.heavy));
