@@ -162,6 +162,8 @@ function mirrorChanged(a,b){
 function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
 function mirrorView(rows){
  var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
+ /* a row the safety reader fires on never leaves, whichever kind it is */
+ rows=(rows||[]).filter(function(x){return !(typeof srcSafe==='function'&&srcSafe(String(x.t||'')));});
  var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
  facts.forEach(function(x){used+=len(x);});
  (rows||[]).forEach(function(x){
