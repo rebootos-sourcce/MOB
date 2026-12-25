@@ -1133,6 +1133,8 @@ function render(){
  if(typeof impRoomPaint==='function')impRoomPaint(r);
  /* the screen guide's circle follows the screen on show, ui/guide.js */
  if(typeof guidePaint==='function')guidePaint();
+ /* after the page has drawn its own rail, so its door is there to mark */
+ if(typeof thrMarkSoon==='function')thrMarkSoon();
  /* benign against malignant, as percentages of one field */
  (function(){
   var mal=Math.max(0,Math.min(100,r.malig||0)), ben=100-mal;
