@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Nothing is kept without a yes, threads too (25 December)
+
+The standing rule is "nothing kept without a yes". A thread the words found was still written once the person answered. It now waits, in page memory only, with the ones the model hears, and both are written by the same yes to "Keep this?". A no, no answer, or leaving the talk writes nothing. Saving the journal by its button is not that yes. Threads already on a record are not touched. Held by `tests/pluckpage.js`, `tests/threadpin.js` and `tests/hubloop.js`.
+
 ## CQ gives the daily summary, only when asked (25 December)
 
 His words: "CQ should also be able to do a daily summary." "So I'm saying when I say summary, I'm asking about the type of summary that is in the summary section." "It's like giving it full daily reading of how, like, different perspectives of how you can see yourself through your system." And when it is given: "Only when you ask." No evening offer and no notification.

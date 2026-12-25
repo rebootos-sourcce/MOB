@@ -144,9 +144,9 @@ g('A THREAD THE MODEL HEARD · armed by its catch, 25 December');
 {
   let s = run(['hey', 'hi there', 'we ate'])[2].state;
   const a = E.pluckArm(s, 'I just go quiet');
-  ok(a && a.wait && a.wait.hold === true && a.wait.quote === 'I just go quiet', 'the reply asked about what it heard, so the next turn answers it');
+  ok(a && a.wait && a.wait.quote === 'I just go quiet', 'the reply asked about what it heard, so the next turn answers it');
   const o = E.pluckStep(a, 'she talks over me and I stop', {});
-  ok(o.kept && o.kept.p === 'I just go quiet' && o.kept.hold === true, 'an answer follows it, and says it is held for a yes: ' + JSON.stringify(o.kept));
+  ok(o.kept && o.kept.p === 'I just go quiet', 'an answer follows it: ' + JSON.stringify(o.kept));
   ok(E.pluckStep(a, 'not now', {}).state.shut && !E.pluckArm(E.pluckStep(a, 'not now', {}).state, 'a new one'), 'a no ends it for the talk');
   ok(!E.pluckArm(run(['hey', 'hi'])[1].state, 'x y') && !E.pluckArm(o.state, 'another line') && !E.pluckArm(null, 'x y'), 'never the first two turns, never two close together');
 }

@@ -9,8 +9,9 @@
                 turn sends nothing; a shrug goes to the model with the phrase
                 beside it, and the device says nothing of its own
    THE LINE     printed with the SeaQ mark, through the one line check
-   A THREAD     nothing is kept when it is asked; the answer keeps it in their
-                words; a no, a correction or a worked example keeps nothing
+   A THREAD     nothing is kept when it is asked or answered; "Keep this?" and
+                a yes keep it in their words; a no, no answer, a correction or
+                a worked example keeps nothing, and a saved row is not touched
    NEW TALK     clears it
    CATCH        what the model heard opens a thread when its reply asks about
                 it, and it is written only on the yes
@@ -64,6 +65,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await p.waitForTimeout(500); await p.waitForFunction(() => !SRC_MODEL.pending, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(150);
     return Object.assign({ sent: sent.length - k, body: sent.length > k ? sent[sent.length - 1] : null },
       await p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return { q: r && r.w === 'src' ? r.q : '', key: r && r.key || '', said: SAID.slice(), rows: ROWS(), pl: r && r.pluck || '' }; })); };
+  /* a goodbye and the answer to it go through the hub's door, as speech does */
+  const hub = t => p.evaluate(t => { hubTry(t); return HUB.log.length && HUB.log[HUB.log.length - 1].line; }, t);
+  const yes = async () => { const q = await hub('thanks'); await hub('yes'); await p.waitForTimeout(300); return { q: q, rows: await p.evaluate(() => ROWS()) }; };
   const open = async id => { const keep = reply; reply = 'Oh, okay.'; await talk(id); const a = await turn('hey it was a long week at work'), b = await turn('there was a big meeting on tuesday'); reply = keep; return [a, b]; };
 
   g('ONE VOICE · a phrase the rules are sure of');
@@ -80,12 +84,16 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(again.same, 'a repaint does not ask twice'); ok(again.mark, 'the line prints with the SeaQ mark');
     reply = 'He goes quiet, okay. What did you do then?';
     const a = await turn('he goes quiet and then he takes the credit for it');
-    ok(a.rows.some(x => x.p === 'his usual thing' && /^pl/.test(x.id)), 'the answer keeps it as a thread, in their words: ' + JSON.stringify(a.rows));
+    ok(!a.rows.some(x => x.p === 'his usual thing'), 'the answer alone keeps nothing: ' + JSON.stringify(a.rows));
     ok(a.sent === 1 && a.body.hint === 'more about his usual thing' && a.body.pluck === undefined, 'and the model is told to stay on it: ' + (a.body && a.body.hint));
     ok(JSON.stringify(a.body.recent).includes('His usual thing. What is that?'), 'and is shown what was asked');
     ok(a.said.length <= 1, 'still one voice: ' + JSON.stringify(a.said));
     const more = []; for (const t of ['nobody listens to me in there', 'it is what it is', 'I never finish anything']) more.push(await turn(t));
     ok(more.every(x => !x.pl), 'nothing else is plucked while that one is followed');
+    const y = await yes();
+    ok(/Keep this\?$/.test(y.q), 'at the goodbye CQ asks: ' + y.q);
+    ok(y.rows.some(x => x.p === 'his usual thing' && /^pl/.test(x.id)), 'a yes keeps it as a thread, in their words: ' + JSON.stringify(y.rows));
+    ok(await p.evaluate(() => { const r = thrLive(CURP.id, Date.now()).find(x => x.p === 'his usual thing'), e = CURP.story.entries[CURP.story.entries.length - 1]; return !!r && !!e && r.s === e.t; }), 'and it names the story it was told in');
     const off = await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); const t = srcThrOffer(); return t && t.say; });
     ok(off === null || /^Hey\. Last time you said \u201chis usual thing\u201d\. Want to pick that up\?$/.test(off), 'at the next hello it is said as their sentence: ' + off);
   }
@@ -96,11 +104,29 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(r.sent === 1 && r.body.pluck === 'I\'m just tired' && r.body.hint === 'I\'m just tired', 'the phrase rides beside the turn: ' + JSON.stringify(r.body && [r.body.pluck, r.body.hint]));
     ok(!r.pl && r.said.length === 1 && r.said[0] === reply, 'and the model\'s is the only line said: ' + JSON.stringify(r.said));
     const a = await turn('like I could lie down on the floor');
-    ok(a.rows.some(x => x.p === 'I\'m just tired'), 'it asked about the phrase, so the answer keeps it: ' + JSON.stringify(a.rows));
+    ok(!a.rows.some(x => x.p === 'I\'m just tired'), 'it asked about the phrase and they answered, and that keeps nothing: ' + JSON.stringify(a.rows));
+    const y = await yes();
+    ok(y.rows.some(x => x.p === 'I\'m just tired'), 'the yes keeps it: ' + JSON.stringify(y));
     reply = 'What did she say next?'; await open('pc');
     await turn('she asked about work and I said good. I\'m just tired.');
     const b = await turn('she said she was glad and we ate');
     ok(!b.rows.some(x => x.p === 'I\'m just tired'), 'a reply that asked something else keeps nothing: ' + JSON.stringify(b.rows));
+  }
+  g('A THREAD THE WORDS FOUND · a no, or no answer, keeps nothing');
+  {
+    const pick = async id => { await open(id); reply = 'Oh, okay.'; await turn('my dad did his usual thing'); await turn('he goes quiet and leaves the room'); };
+    await pick('pm'); await hub('thanks'); await hub('no'); await p.waitForTimeout(300);
+    let y = await yes();
+    ok(!y.rows.some(x => x.p === 'his usual thing'), 'a no keeps nothing, then or later: ' + JSON.stringify(y));
+    await pick('pn'); await hub('thanks'); await turn('and then we had lunch outside');
+    ok(!(await p.evaluate(() => ROWS().some(x => x.p === 'his usual thing'))), 'asked and not answered keeps nothing');
+    await pick('po'); await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); });
+    ok(!(await p.evaluate(() => ROWS().some(x => x.p === 'his usual thing'))), 'a talk left without the ask keeps nothing');
+    /* a row already on the record is not moved by a talk that is not kept */
+    await talk('pq'); const was = await p.evaluate(() => { thrRecord(CURP.id, [{ id: 'old2', p: 'the boss thing' }], { now: Date.now() - 864e5, own: true }); SRC_THR.pin = { id: 'old2', p: 'the boss thing', t: Date.now() }; return JSON.stringify(thrLive(CURP.id, Date.now())); });
+    reply = 'What did he say?'; await turn('my boss was in the room for all of it'); await turn('my boss sat at the end of the table'); await turn('my boss left before it was over');
+    await hub('thanks'); await hub('no'); await p.waitForTimeout(300);
+    ok(was === await p.evaluate(() => JSON.stringify(thrLive(CURP.id, Date.now()))), 'a saved thread stays as it was');
   }
   g('A THREAD · only on an answer');
   reply = 'Okay.';
@@ -119,7 +145,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await talk('pj'); reply = 'Oh, okay.'; await turn('my boss was in the room for all of it'); await turn('my boss sat at the end of the table');
     const h0 = await p.evaluate(() => SRC_THR.held && SRC_THR.held.item.p), hp = await turn('my dad did his usual thing'), h1 = await turn('he goes quiet and leaves the room');
     ok(!!h0 && hp.pl === 'his usual thing' && h1.rows.filter(x => x.p === h0).length === 0, 'a phrase held from before (' + h0 + ') is not saved by the answer to a pluck: ' + JSON.stringify(h1.rows));
-    ok(h1.rows.some(x => x.p === 'his usual thing' && x.k === 'past'), 'and the row says how it was said: ' + JSON.stringify(h1.rows));
+    const hy = await yes();
+    ok(hy.rows.some(x => x.p === 'his usual thing' && x.k === 'past'), 'and on the yes the row says how it was said: ' + JSON.stringify(hy.rows));
     await open('ph'); await turn('my dad did his usual thing');
     await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); });
     ok(await p.evaluate(() => SRC_PLUCK.row === null && !SRC_PLUCK.st), 'a new talk starts with nothing plucked');
@@ -131,8 +158,6 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       return turn('that the plan was never going to work'); };
     let a = await talkTo('pk');
     ok(a.body && !a.rows.some(x => x.p === 'I nodded along'), 'the answer alone keeps nothing: ' + JSON.stringify(a.rows));
-    /* a goodbye and the answer to it go through the hub's door, as speech does */
-    const hub = t => p.evaluate(t => { hubTry(t); return HUB.log.length && HUB.log[HUB.log.length - 1].line; }, t);
     await hub('thanks');
     ok(!(await p.evaluate(() => ROWS().some(x => x.p === 'I nodded along'))), 'nor does being asked');
     await hub('yes'); await p.waitForTimeout(300);

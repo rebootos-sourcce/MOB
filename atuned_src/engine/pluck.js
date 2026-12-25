@@ -282,7 +282,7 @@ function pluckStep(state,text,ctx){
   else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
   else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
   else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; if(w.hold)out.kept.hold=true; s.till=s.n+PLUCK_FOLLOW;}
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
   return out;}
  if(why==='no')s.shut=true;
  if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
@@ -293,12 +293,11 @@ function pluckStep(state,text,ctx){
  out.pluck=pk; return out;}
 /* A THREAD THE MODEL HEARD, 25 December: its catch named their words and its
    reply asked about them, so the next turn answers it. Paced as a pluck is.
-   hold: the answer writes nothing, the yes at the end does (ui/catchui.js).
    The new state, or null. */
 function pluckArm(state,quote){
  var s=state, q=String(quote||''), low=q.toLowerCase();
  if(!s||!q||s.wait||s.shut||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till||s.used.indexOf(low)>=0)return null;
- return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past',hold:true}});}
+ return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past'}});}
 /* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
    pluck only if it asks and carries a word of the phrase; if not, the next
    turn is not an answer to it. */
