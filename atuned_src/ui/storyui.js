@@ -9107,7 +9107,9 @@ function stMic(){
      and nothing else, which on a quiet room never came for seconds. The
      first look waits ST_EARLY_OPEN_MS more for the words to carry on (any
      new word clears ST_EARLY_AGAIN and starts over); the second takes it. */
-  if(ST_EARLY_OPEN.test(v)&&ST_EARLY_AGAIN!==v){ST_EARLY_AGAIN=v; ST_EARLY_T=setTimeout(early,ST_EARLY_OPEN_MS); return;}
+  /* "stop" as well, 24 December: it has cut her line already, and taken here it was a turn of its own in front
+     of the rest of his sentence, "stop, you're repeating me" */
+  if((ST_EARLY_OPEN.test(v)||lucHush(v))&&ST_EARLY_AGAIN!==v){ST_EARLY_AGAIN=v; ST_EARLY_T=setTimeout(early,ST_EARLY_OPEN_MS); return;}
   ST_EARLY_AGAIN='';
   /* WORDS AFTER A TAKE ARE NOT A SECOND TURN, 21 December: this fired again
      for the two words a person said after the take ("boss today" after "my

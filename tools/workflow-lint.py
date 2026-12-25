@@ -312,6 +312,8 @@ BROWSER = {
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
     'pluck': ('node tests/pluck.js', 20),
     'pluckpage': ('node tests/pluckpage.js', 20),
+# CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
+    'cqguide': ('node tests/cqguide.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -429,6 +431,8 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
     # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
+    # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
+    'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),
