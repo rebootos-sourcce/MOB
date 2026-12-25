@@ -11,6 +11,8 @@
    PLACES     All seven centres and From the Field: each once, dated the day it
               happened, never for opening or looking at a page, never a point
    STREAK     a missed day takes nothing off, however many there were
+   THE TWO    the quiz's two archetypes offered back once for a yes: kept only
+              after the save, a no names nobody, a tie or a blank asks nothing
 
    Real Chromium against the built page; ATUNED_FILE names another build.
    ============================================================ */
@@ -63,9 +65,26 @@ function streak() {
   ok(/missed day takes nothing off/.test(E.STREAK_MEANS) && !/halves|forgiven/.test(E.STREAK_MEANS), 'and it says so: ' + E.STREAK_MEANS);
 }
 
+function two() {
+  const E = require(path.resolve(process.env.ATUNED_ENGINE || path.join(ROOT, 'engine.js')));
+  const at = '2026-12-25T10:00:00.000Z';
+  const mk = said => { const p = E.blankProfile('T'); p.archSeed = { at, vals: VALS, order: [2, 5, 0, 1] }; if (said !== undefined) p.archSeed.said = said; return p; };
+  g('THE TWO, the record');
+  const mem = {}; E.bindStore(k => mem[k] === undefined ? null : mem[k], (k, v) => { mem[k] = String(v); }, k => { delete mem[k]; });
+  const nm = p => E.primaryTwo(p).two.map(x => x.nm).join();
+  ok(nm(mk()) && nm(mk()) === nm(mk({ yes: true, at })), 'unasked or a yes, the two are named: ' + nm(mk()));
+  ok(nm(mk({ yes: false, at })) === '' && E.primaryTwo(mk({ yes: false, at }), true).two.length === 2, 'a no names nobody, and the page that asks can still read them');
+  const v = E.validateProfile(JSON.parse(J(mk({ yes: true, at })))); ok(v.ok && J(v.profile.archSeed.said) === J({ yes: true, at }), 'the answer crosses the boundary: ' + J(v.errors || v.ok));
+  const bad = [{ yes: 'yes', at }, { yes: true }, 1].map(s => E.validateProfile(JSON.parse(J(mk(s)))).ok); ok(bad.every(x => x === false), 'a malformed one is refused by name: ' + J(bad));
+  const p = mk(), c0 = J([E.pointsRead(p, Date.now()), E.read(p).reading.CQ, E.read(p).reading.DQ]); E.archSay && E.archSay(p, false);
+  ok(!!p.archSeed.said && J([E.pointsRead(p, Date.now()), E.read(p).reading.CQ, E.read(p).reading.DQ]) === c0 && J(p.archSeed.vals) === J(VALS), 'either answer leaves the twelve strengths, the points, CQ and DQ as they were');
+}
+const VALS = [.2, .2, .9, .1, .1, .7, .1, .1, .1, .1, .1, .1];
+
 (async () => {
   places();
   streak();
+  two();
   const { chromium } = require('playwright');
   const { guardBrowser } = require('./net.js');
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
@@ -138,6 +157,29 @@ function streak() {
     a = await read(); ok(a.open, 'and Release there opens the run: ' + J(a));
     await end(); a = await read(); ok(a.f === 1 && a.m === 1, 'and run, it is From the Field, once: ' + J(a));
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close(); }
+
+  g('THE TWO, on the page');
+  for (const [w, h] of [[1600, 1000], [390, 844]]) { const t = w + ': ', p = await open(w, h);
+    const seed = vals => p.evaluate(vals => { CURP.archSeed = null; CURP.soul.arcs = [0, 1]; const r = vals ? archSeedApply(CURP, vals) : null; loadProfile(CURP); pSave(); setTab(TAB.STORY); setTab(TAB.ACHIEVE); render(); return !!r; }, vals);
+    const read = () => p.evaluate(() => { const e = document.querySelector('#ach .ach-two'); if (!e) return null; const q = e.getBoundingClientRect(), bt = [...e.querySelectorAll('[data-fit]')].map(b => b.getBoundingClientRect());
+      return { t: e.innerText.replace(/\s+/g, ' ').trim(), n: e.querySelectorAll('.ach-tw1 svg').length, small: bt.some(r => r.width < 44 || r.height < 44), gap: bt.length === 2 ? Math.round(Math.max(bt[1].left - bt[0].right, bt[1].top - bt[0].bottom)) : null, wide: q.right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1, on: [...e.querySelectorAll('[data-fit]')].map(b => b.getAttribute('aria-pressed')).join(), digits: /\d|%/.test(e.innerText) }; });
+    ok(await seed(null) === false && await read() === null, t + 'no answers, nothing asked');
+    ok(await seed(VALS.map(() => .5)) && await read() === null, t + 'every answer level, nobody named and nothing asked');
+    await seed(VALS); let a = await read(); const nm = await p.evaluate(() => archMine().slice(0, 2).map(i => ARCH[i].nm));
+    ok(a && a.n === 2 && nm.every(n => a.t.indexOf(n) >= 0) && /Do these two fit you\? Yes No$/.test(a.t), t + 'the two, their marks and one question: ' + J(a));
+    ok(a && !a.small && a.gap >= 8 && !a.wide && !a.digits, t + 'both presses are full size with space between, nothing runs off, no figure');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + 'two-' + w + '.png' });
+    a = await p.evaluate(() => { const set = STORE.set, m0 = JSON.stringify(CURP.achieve), n0 = pointsRead(CURP, Date.now()).n; STORE.set = () => { throw new Error('full'); }; const r = typeof achFit === 'function' ? achFit(true) : 'none'; STORE.set = set; return { r, said: CURP.archSeed.said, same: JSON.stringify(CURP.achieve) === m0 && pointsRead(CURP, Date.now()).n === n0, say: (document.querySelector('#status,.status,[role=status]') || {}).textContent }; });
+    ok(a.r === false && a.said === undefined, t + 'a refused save keeps no answer: ' + J(a));
+    const press = async k => { await p.click('#ach [data-fit="' + k + '"]', { timeout: 4000 }).catch(e => console.log(String(e).slice(0, 120))); await p.waitForTimeout(250); };
+    const rec = () => p.evaluate(() => ({ said: (JSON.parse(localStorage.getItem('source.profiles')).find(x => x.id === CURP.id).archSeed.said || {}).yes, mine: archMine().length, two: primaryTwo(CURP).two.length }));
+    await press('no'); a = await read(); let r = await rec(); ok(r.said === false && r.mine === 0 && r.two === 0 && a && a.on === 'false,true', t + 'No is kept, no page names them, and the press can still be put right: ' + J([r, a && a.on]));
+    await press('yes'); a = await read(); r = await rec(); ok(r.said === true && r.mine > 1 && r.two === 2 && a.on === 'true,false', t + 'and Yes puts them back: ' + J([r, a && a.on]));
+    await p.evaluate(() => { setTab(TAB.STORY); setTab(TAB.ACHIEVE); render(); }); a = await read(); ok(a && a.n === 2 && !/fit you/.test(a.t), t + 'after a yes the two stand and nothing is asked again: ' + J(a && a.t));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + 'two-yes-' + w + '.png' });
+    await p.evaluate(() => { if (typeof archSay === 'function') archSay(CURP, false); loadProfile(CURP); setTab(TAB.STORY); setTab(TAB.ACHIEVE); render(); }); ok(await read() === null, t + 'after a no the band is gone');
+    await seed(VALS); a = await read(); ok(a && /fit you/.test(a.t), t + 'and new answers are asked about again');
+    ok(!p.errs.length, t + 'no page error: ' + J(p.errs)); await p.cx.close(); }
 
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');

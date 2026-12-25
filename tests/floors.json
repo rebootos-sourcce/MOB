@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 25 December: achclose 45 to 72, the quiz's two archetypes offered back once for a yes on the Achievements page, at 1600 and 390: kept only after the save, a no names nobody, a tie or a blank asks nothing, no figure moves. Red on bb7d42533.",
     "Raised 25 December: achclose 26 to 45, All seven centres and From the Field: each once, dated the day it happened, never for looking at a page, never a point. Red on bb7d42533.",
     "Raised 25 December: achclose 21 to 26, a missed day takes nothing off the streak, over 300 records walked a day at a time. Red on bb7d42533 (4 fail). engine keeps its count: its halving checks ask for the whole count now, one for one.",
     "Added 25 December: achclose, a new gate, tests/achclose.js, real Chromium, the last lines of the Achievements card: a milestone sounds the award once, after its save, and never on a refused save, with sound off or on Quiet; no award sounds over the first card or the tutorial, and it is heard with the card that names it. Red on bb7d42533.",
@@ -500,7 +501,7 @@
     "hubloop": 68,
     "talkjudge": 143,
     "storyname": 77,
-    "achclose": 45,
+    "achclose": 72,
     "firstsession": 184,
     "hubwants": 31,
     "questpage": 60,
