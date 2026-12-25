@@ -155,6 +155,10 @@ function rvReveal(n,whole){
  if(rbStill()){rvSoon(); return;}
  if(P.contains('rvc-rail')||P.contains('rvc-solo')||typeof IntersectionObserver!=='function'){seen(); return;}
  var b=n.getBoundingClientRect(); if(b.top<innerHeight-b.height*.35&&b.bottom>b.height*.35){seen(); return;}
+ /* a first session's ending is brought into sight, as it was before it was a
+    card here: they have just finished, and what comes next is the only thing
+    left to read. Nothing else ever scrolls the page for a person. */
+ if(n.id==='fst'&&!FS.hello){n.scrollIntoView({block:'nearest', behavior:'instant'}); seen(true); return;}
  var pan=RV.el; P.add('rvc-hold'); RV.run='wait'; RV.runId=n.dataset.rv; RV.tab=S.tab;
  var io=new IntersectionObserver(function(L){if(L.some(function(x){return x.isIntersecting;}))go();},{threshold:.35});
  /* a Tab into it is as good as seeing it */
@@ -198,7 +202,10 @@ function rvPaint(){
  if(news)RV.fresh=news;
  clearTimeout(RV.t); if(hold)RV.t=setTimeout(rvSoon,500);
  RV.cards=L;
- var inside=!!(RV.foc||(RV.el&&RV.el.contains(document.activeElement))), fold=rvPhone()&&S.tab===TABREAL(TAB.STORY);
+ var inside=!!(RV.foc||(RV.el&&RV.el.contains(document.activeElement))), 
+  /* on a phone's Story page a card arrives folded, so it fits under the circle.
+     A first session's ending is the step they are on, and it comes open. */
+  fold=rvPhone()&&S.tab===TABREAL(TAB.STORY)&&(FS.hello||!L.some(function(c){return c.k==='first';}));
  RV.foc=false;
  /* a new one opens itself only where none is open. One that opened over a card
     being read would take the words, and the press, from under them. */
@@ -313,7 +320,7 @@ function rvCss(){
   '.rvc-frame{position:absolute;inset:0;border-radius:16px;border:1px solid rgb(176,200,214);background:linear-gradient(180deg,#EEF1F2,#E3EAEE);transform-origin:50% 0}.rvc-solo>.rvc-frame{border-radius:20px}',
   '.rvp.rvc-solo{position:absolute;z-index:6;width:'+RV_SOLO+'px;padding:20px}.rvp.rvc-page,.rvp.rvc-under{padding:16px}',
   /* or the browser holds its place by the page below and the card opens out of sight */
-  'body:has(.rvp.framed){overflow-anchor:none}',
+  'body:has(.rvp.framed .rvm),body:has(.rvc-hold){overflow-anchor:none}',
   /* only while it draws: the real boxes are bare and the drawing behind them carries the paint */
   '.rvm{position:absolute;inset:0;pointer-events:none;z-index:0}.rvm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--rvm-line,#2F6E92);stroke-width:1}.rvm b{position:absolute;box-sizing:border-box;overflow:hidden}.rvm b>i{position:absolute;inset:-1px}',
   '.rvm-on,.rvm-on .rvc-ti,.rvm-on .rvc-to button,.rvm-on .rvc-b button{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:none!important}',

@@ -98,6 +98,7 @@ function fsBusy(){
   if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
   if(typeof OB!=='undefined'&&OB.open)return true;
   if(typeof RUN!=='undefined'&&RUN.open)return true;
+  if(FTU.open)return true; /* the signal or the observer test is up (ui/firsttests.js) */
   if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
   if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
   if(typeof stSafe==='function'&&stSafe())return true;
@@ -159,8 +160,10 @@ function fsCard(){
   v:k==='release'?qpgMin(CQ_SIZES[0]):''});}
 function fsOpen(){
  fsClose(true);
+ var won=FS.got.length>0;
  FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
  if(!fsCard()){FS.up=false; return false;}
+ if(won&&typeof sfxOwed==='function')sfxOwed();   /* an award held back by the first run is heard with its card */
  rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
  if(!FS.up)return false;

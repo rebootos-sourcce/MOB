@@ -29,6 +29,53 @@ The same day he corrected how it hides and how it arrives: "No, when I say secre
 - What opens one today: the next step of a first session, in place of the card that floated on Story; a side quest; and a release from a story thread the person agreed to keep.
 - "Not now" loses nothing. A side quest asks Yes or No, because the quest page asks the same thing and it is answered once.
 - **Open, and nothing is faked for them.** Which ritual a finished release opens, because nothing picks one yet. Anything to wear on the avatar, because there is nothing to wear yet. Each has one empty place waiting in `atuned_src/engine/opened.js`.
+## Could be better means 80 percent, and nothing stalls on him (25 December)
+
+**CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is proven.
+
+**Nothing waits for him.** "It means that we're going to ship with it. But if it's waiting on me to finish it, I'm only going to fix P zeros right now because I'm too overwhelmed." "So I need your team's help finishing as much of this shit as possible. Showing the board empty so I can clear my mental load and then you can leave me a list of things I can do on one day so I can just get that shit done. But don't have it stalling all of production." And: "I'm the last line of defense. I'm the executive producer who has to check everything, at the very end. Your job is to get everything up. MVP 100%, KPI 100%. That's your job. The areas where I stall shouldn't stop production. They should have you adjust and keep moving forward while you wait for me. Until I can get to the stuff." So a line that waits only on him ships on the team's pick and counts as done, marked. His steps live on one list, P0 first. P0 means the alpha cannot open without it.
+
+**A new idea goes to the backlog.** "I know I add stuff to the plate, but that's meant to be like put in the fucking backlog, not to derail constantly." It is sized and slotted there. It pulls nobody off a card that is close to done unless he says it is a P0.
+
+**Off on purpose is complete for the alpha.** On the record that follows a person to a second device: "But that doesn't mean that it's not complete. It means for the alpha, it's doing what it's supposed to do, and as a backlog, we get to revisit it for beta." It counts as done for the alpha and is written into the beta backlog.
+
+**The board is the truth, and it moves in small steps.** "This what's running board, the status board, is truth. So as I see these numbers move, then I know that we're in alignment with truth. If I don't see the numbers move, then there's no truth."
+
+## The morning: the team's picks (25 December)
+
+The plan is `docs/design/ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md`. The idea came from a voice call written down
+by a speech recognizer, so nothing here is his typed ruling. Every line is the team's pick, his to change.
+
+- **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
+- **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
+## Nothing comes off the streak, and three achievement picks (25 December)
+
+**The streak no longer halves.** His rulings: "Points never go down. You just don't get points for the day, or for that particular thing that you didn't do", and rituals count "with no points and no penalty for a miss". The streak did the opposite: one skipped day was free and a longer gap took half of it (Bible 1133), so ten kept days read 5 after three days away. That halving is OVERRIDDEN. The streak now counts every day kept, it only rises, and a record that had been halved reads its whole count again. "Best" is still the longest row with no gap. No award or point ever read the streak, so none moves. Held by `tests/engine.js`, `tests/record.js` and `tests/achclose.js`, STREAK.
+
+**The team's picks, flagged for him to change.**
+
+- **How the Body page counts:** "All seven centres", for releasing at least once at each of the seven, root to crown. **How the Field counts:** "From the Field", for picking a point there and running its release. Looking at either page earns nothing, and neither pays a point. Both names are drafts.
+- **The two archetypes are offered back for a yes.** The Achievements page asks once, at the top, "Do these two fit you?" A no takes the two names off every page and leaves the answers and every figure alone. A tie names nobody and asks nothing. There is no award for either answer.
+- **An award is never sounded over the first card or the tutorial.** It is heard when the card that names it is drawn. A challenge's 21st, 42nd and 63rd kept day now sounds the award once, after the save.
+
+## CQ's talk has its own dial (25 December)
+
+Asked "May I write the 'CQ's talk has its own dial' rule into the project's voice rules?" the owner typed: "It's fine. Go with it."
+
+**What it settles.** In a talk, CQ is precise first and always. On top of that it may be warm, a little witty and a little playful, and may use one plain physical comparison. Never a joke or a comparison on a first telling, a loss, a hard feeling just named, a complaint or a no. "Mechanical and precise" still governs every other string on a screen: labels, tooltips, errors, empty states. Nothing was removed from the house voice.
+
+- Written in `CLAUDE.md`, the Voice section, and as rule V25 in the `atuned-voice` skill.
+- The spec behind it, CQ as a guide, is `docs/design/cq/CQ-GUIDE-SPEC-20261225.md`. It rests on a voice call written down by a speech recognizer. Nothing in it marked (call) is a typed ruling.
+
+**The team's picks, open to his correction.** He was not asked these three one by one. The spec put them, and the team reads his yes as letting them stand.
+
+1. **Holding you to something.** Inside one talk, CQ may set two things you said side by side, once. On a later day it asks only if you said yes to being asked.
+2. **CQ only.** The dial is for what CQ says in a talk, spoken or written. The words on the screens do not change.
+3. **Playful second.** CQ is playful only after the person is light first.
+
+**What this does not approve.** A run on the real model, which spends his key. It has not been made, so nobody has yet read how the real model talks with these instructions.
 
 ## It is called a story thread (25 December)
 

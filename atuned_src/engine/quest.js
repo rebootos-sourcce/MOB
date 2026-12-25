@@ -560,12 +560,15 @@ function questUnder(g,key){
    is an answer and never a quest's level. A name is given only when it stands
    clear of the next one down, so a tie names nobody at that place or below it
    and a blank names nobody at all. All twelve stay present; this says which
-   two to sharpen, not which two a person is. */
-function primaryTwo(p){
+   two to sharpen, not which two a person is.
+   A PERSON WHO SAID THEY DO NOT FIT IS NAMED NOBODY (archSay, archseed.js).
+   asked is the one caller that puts the question, and reads them anyway. */
+function primaryTwo(p,asked){
  var seed=p&&p.archSeed&&Array.isArray(p.archSeed.vals)?p.archSeed.vals:null, own=(p&&p.avatar&&p.avatar.arch)||{};
  var rows=ARCH.map(function(a,i){return {id:questArch(a.nm), nm:a.nm, value:seed?seed[i]:own[a.nm]};})
   .filter(function(x){return typeof x.value==='number'&&x.value>0;}).sort(function(a,b){return b.value-a.value;});
  var from=!rows.length?null:seed?'quiz':'ratings', two=[], tied=[];
+ if(from==='quiz'&&!asked&&archRefused(p))return {from:from, two:two, tied:tied};
  for(var i=0;i<2&&i<rows.length;i++){
   var next=rows[i+1]; if(next&&next.value===rows[i].value){
    tied=rows.filter(function(x){return x.value===rows[i].value;}).map(function(x){return x.id;}); break;}

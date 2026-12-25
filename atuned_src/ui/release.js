@@ -236,6 +236,8 @@ function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
  /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
  if(showRefuse('release'))return;
+ /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
+ if(ftBefore(relStart))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -696,6 +698,26 @@ function relDayRead(){
  return out;}
 /* the addresses of a list not yet released today, in the order given */
 function relDayFresh(nodes){var done=relDayRead(); return (nodes||[]).filter(function(n){return n&&!done[n.i];});}
+/* WHERE A RELEASE STARTED, WHEN IT STARTED ON THE FIELD, 25 December. The
+   Field's own Release opens Imprints with its places picked and runs nothing
+   itself (insRelOpen, ui/insightui.js), so by the time the run is picked the
+   page is Imprints and the Field is forgotten. The press is noted here as it is
+   made, with the places it hands over, and relPick reads it once: a run that
+   carries at least one of those places was started on the Field. Page memory
+   only, and one person's: another profile, or a pick with none of them in it,
+   leaves it out. */
+var REL_FIELD=null;
+function relFieldNote(e){
+ var b=e.target&&e.target.closest?e.target.closest('#bRel'):null; if(!b)return;
+ REL_FIELD=null;
+ if(S.tab!==TAB.FIELD||!CURP)return;
+ try{var x=insReleasePlan(insSelNow(),computeSeen()); if(x&&x.ok)REL_FIELD={pid:CURP.id, ids:x.ids.slice()};}catch(err){}}
+if(typeof addEventListener==='function')addEventListener('click',relFieldNote,true);
+function relOnField(ids){
+ if(RUN.from===TAB.FIELD)return true;
+ var d=REL_FIELD;
+ if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
@@ -716,6 +738,7 @@ function relPick(nodeIds,from){
  if(!(from&&Object.prototype.hasOwnProperty.call(from,'quickLimit'))&&RUN.qrDoseHeld!=null&&!mini){RUN.dose=RUN.qrDoseHeld; RUN.qrDoseHeld=null;}
  RUN.id=relRunId();
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
+ RUN.field=relOnField(nodeIds);
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
  relHush();
  RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
@@ -2514,7 +2537,12 @@ function relCoolDown(){
   var seats={}; RUN.queue.forEach(function(n){seats[n.b]=1;});
   Object.keys(seats).forEach(function(b){
    var f=meterFirst(CURP,'seat:'+b,'first release at the '+String(b).toLowerCase());
-   if(f)RUN.firsts.push(f);});}
+   if(f)RUN.firsts.push(f);});
+  /* AND WHERE IT STARTED, once, for the Field's own achievement (MARKS field,
+     engine/ladder.js; relOnField, above). A run put back at boot was picked by
+     the boot, on whatever page that opened, so it says nothing about where the
+     person was. Not one of RUN.firsts: that list is the ground this run opened. */
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -5572,11 +5600,14 @@ function relRender(){
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
-  /* a release CQ set up on the open talk is begun as its spoken yes begins
-     it, so the story is kept either way (hubBeginPress, ui/hub.js) */
-  if(typeof hubBeginPress==='function'&&hubBeginPress())return;
-  if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+  var go=function(){
+   if(RUN.qrReady!==r||r.going)return;
+   /* a release CQ set up on the open talk is begun as its spoken yes begins
+      it, so the story is kept either way (hubBeginPress, ui/hub.js) */
+   if(typeof hubBeginPress==='function'&&hubBeginPress())return;
+   if(typeof sfx==='function')sfx('begin',true);
+   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+  if(!ftBefore(go))go();};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

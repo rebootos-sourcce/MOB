@@ -145,12 +145,16 @@ async function page() {
     if (await p.evaluate(() => document.getElementById('fst').dataset.open !== '1')) { await p.click('#fst .r11-schb'); await p.waitForTimeout(400); }
     const c = await p.evaluate(() => { const e = document.getElementById('fst'); if (!e) return null; const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
       const b = tutBlocks(), box = document.querySelector('.rvp'), r = R(box), T = q => [...e.querySelectorAll(q)].map(x => x.textContent); const fixed = getComputedStyle(box).position === 'fixed' || !box.parentElement.closest('.stage,#rcol,.mid');
-      return { n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, no: e.querySelector('.fst-x').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
+      /* how far the card stands off everything on the page a person is reading or pressing: under 8 is pressed flush, 0 is on top of it */
+      const gap = o => { const q = o.getBoundingClientRect(); return Math.round(Math.hypot(Math.max(0, q.left - r.x - r.w, r.x - q.right), Math.max(0, q.top - r.y - r.h, r.y - q.bottom))); };
+      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl']].map(([k, q]) => [k, document.querySelector(q)]).filter(x => x[1] && x[1].offsetHeight).map(x => [x[0], gap(x[1])]);
+      return { near, n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, no: e.querySelector('.fst-x').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
         answers: e.querySelectorAll('.rvc-b button').length, got: T('.fst-sym').join(), sym: [...e.querySelectorAll('[data-rvact="to"],[data-rvact="fold"]')].map(s => ({ tip: s.getAttribute('data-tip'), nm: s.getAttribute('aria-label') || s.textContent, tab: s.tabIndex, r: R(s), fill: s.querySelector('svg').getAttribute('fill') })),
         text: T('.rvc-h,small,.rvc-l,.rvc-to button,.rvc-b button').join(' '), all: e.innerText.replace(/\s+/g, ' ').trim(), why: e.querySelector('.rvc-why').textContent, hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
         fixed, vw: document.documentElement.clientWidth, vh: innerHeight, up: box.parentElement.closest('.mid').getBoundingClientRect().top, side: document.documentElement.scrollWidth, anim: getComputedStyle(box).animationName, tr: getComputedStyle(e.querySelector('.r11-chev')).transitionDuration }; });
     if (c) c.foc = foc; return c; };
   const none = async (p, why) => { await p.waitForTimeout(1500); ok(!await p.$('#fst'), why); };
+  const stand = (c, w) => ok(c.near.length > 0 && c.near.every(x => x[1] >= 8), w + ': clear of the bar, the notice, the talk and the typing line, with space: ' + J(c.near));
   const form = (c, w, mine) => {
     ok(c.n === 1 && c.answers === 2 && c.no === 'Not now', w + ': one card, one press and its Not now');
     ok(c.goR.h >= 44 && c.xR.h >= 44 && c.xR.w >= 44 && c.sym.every(s => s.r.h >= 44), w + ': every press is 44 or more');
@@ -159,7 +163,7 @@ async function page() {
     ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && !c.fixed && c.side <= c.vw && (c.vw < 901 ? c.r.y >= c.up : c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12), w + ': in the page and floating over nothing ' + J([c.r, c.fixed]));
     /* the keyboard is on it only when the person's own last press was on it */
     ok(c.foc === !!mine, w + ': it did not take the focus');
-    ok(!c.hits, w + ': over nothing the Story page is asking for'); };
+    ok(!c.hits, w + ': over nothing the Story page is asking for'); stand(c, w); };
   const T = 'My boss shouted at me in front of everyone and I was furious and ashamed.';
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
@@ -226,6 +230,9 @@ async function page() {
     await p.evaluate(() => relClose()); const c = await card(p, 3000);
     ok(c && c.got === 'First story,First release' && c.why === 'You told your first story and finished your first release.' && c.go === 'Pick one' && c.sym.length === 4 && c.r.h < 420, 'an ending that shows both and the next step: ' + J(c && c.text));
     const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
+    /* the notice that the record lives in this browser arrives after the card, and took the card up over the bar on a phone */
+    await p.waitForFunction(() => { const k = document.getElementById('keepline'); return k && k.offsetHeight; }, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900);
+    const e2 = await card(p); ok(e2 && e2.near.some(x => x[0] === 'notice') && e2.r.y >= 12 && e2.r.y + e2.r.h <= e2.vh - 12, 'the ending stays in sight once the notice is up: ' + J(e2 && e2.r)); if (e2) stand(e2, 'the ending at ' + w);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '7-ending-' + w + '.png') });
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }

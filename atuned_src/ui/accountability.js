@@ -116,8 +116,8 @@ function acctStreakHtml(st){
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg>'
    +'<b>'+(n?n+'<small> '+u+'</small>':'\u2013')+'</b></span>';};
  /* Best and Kept ride in the streak's tooltip: Best is the longest run with
-    no gap, which can be shorter than the streak (streakRead's grace day, the
-    mismatch recorded at ritTodayHtml's old home), and the sentence says so */
+    no gap, which can be shorter than the streak (streakRead counts every day
+    kept), and the sentence says so */
  return '<div class="acs-row" role="group" aria-label="Streak">'
   +fig('streak',run,run===1?'day':'days','Streak',STREAK_MEANS+' Best is your longest run with no gap. Kept is the days you marked a ritual done.',
     'Best|'+(best?acctDays(best):'\u2013')+';Kept|'+(kept?acctDays(kept):'\u2013'))
