@@ -70,7 +70,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await p.click('#stcd-ritual'); await p.waitForTimeout(500);
     let s = await seen();
     ok(s.some(x => /^me: /.test(x)) && /^cq: /.test(s[s.length - 1] || ''), 'pressing a symbol shows what was asked and what CQ said: ' + JSON.stringify(s));
-    await p.click('#stkey'); await p.waitForTimeout(400);
+    /* a question that sets a practice up opens the keyboard by itself (hubSetupKeys,
+       ui/hubsetup.js), and the press would shut it */
+    if (!(await p.$('#hubline'))) await p.click('#stkey'); await p.waitForTimeout(400);
     await type('My boss shouted at me in front of everyone today');
     s = await seen();
     ok(s.indexOf('me: My boss shouted at me in front of everyone today') >= 0, 'the typed words are on the screen');
