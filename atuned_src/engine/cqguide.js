@@ -12,6 +12,9 @@
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -111,6 +114,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -139,6 +144,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -180,4 +187,27 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});

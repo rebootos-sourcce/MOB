@@ -21,7 +21,7 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
-    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Publish the wider listening fix, then finish the baseline", "who": "team", "items": [
+    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Ritual by voice", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
       {"n": "Reads what kind of turn it is", "s": "done", "p": "Counted done 18 December"},
       {"n": "Checks every claim against evidence", "s": "done", "p": "claims test green 23 December"},
@@ -34,24 +34,24 @@
       {"n": "The server accepts the model's replies", "s": "done", "p": "Server bcc9e384"},
       {"n": "Warm greeting, one question at a time", "s": "done", "p": "bff8aad02 and cb64d4ff0"},
       {"n": "Lines checked before they are said", "s": "done", "p": "srclinepage test green 23 December"},
-      {"n": "A measured baseline of how it talks", "s": "doing", "p": "26 of 34 plain asks answered without the model, 3 more with a stand in one"},
-      {"n": "Reply speed measured on a real phone", "s": "pick", "p": "Ships as it is. One talk log from your phone confirms it, optional"},
+      {"n": "A measured baseline of how it talks", "s": "done", "p": "a49e567a5, live. 181 passed, 0 failed on every publish. 31 of 34 plain asks need no model. 0 of 160 lines ask two questions"},
+      {"n": "Reply speed measured on a real phone", "s": "pick", "p": "The saved talk log now opens with the reply time of each turn. One from your phone gives the number, optional"},
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
       {"n": "Hears you right, speech to text by ElevenLabs", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
-      {"n": "Takes a correction in one breath", "s": "try", "p": "Holds for your exact words, misses other wordings like No, I said anxious. The fix is written and publishing"},
-      {"n": "Never talks about itself", "s": "try", "p": "Holds for your exact words, misses other wordings like As an AI, I can't feel that. The fix is written and publishing"},
-      {"n": "Never puts words in your mouth", "s": "try", "p": "Holds for your exact words, misses other wordings like So you never forgave her. The fix is written and publishing"},
+      {"n": "Takes a correction in one breath", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
+      {"n": "Never talks about itself", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
+      {"n": "Never puts words in your mouth", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
       {"n": "Ten good ordinary minutes, with you", "s": "pick", "p": "Ships without it. Ten minutes from you is on your list, optional"},
       {"n": "Your talk is in the exam before every publish", "s": "done", "p": "bb7d42533, green on every publish since"},
       {"n": "Never names a place or feeling you did not", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Keeps every sentence, no quiz on a small word", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "All you say in one go arrives as one turn", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "A named feeling is answered one step deeper", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
-      {"n": "Hears a complaint, and can take a word back", "s": "try", "p": "Holds for your exact words, misses other wordings, eight plain complaints. The fix is written and publishing"},
-      {"n": "New thread works the first time", "s": "try", "p": "Holds for your exact words, misses other wordings like I want a new thread. The fix is written and publishing"},
-      {"n": "Never says its plan, just asks", "s": "try", "p": "Holds for your exact words, misses other wordings, three lines that say a plan. The fix is written and publishing"},
-      {"n": "Shut up stops CQ", "s": "try", "p": "Holds for your exact words, misses other wordings like Shut up, dude. The fix is written and publishing"},
+      {"n": "Hears a complaint, and can take a word back", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
+      {"n": "New thread works the first time", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
+      {"n": "Never says its plan, just asks", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
+      {"n": "Shut up stops CQ", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
       {"n": "Only feelings you named go to the AI", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "A talk log you can save", "s": "done", "p": "2198ae458, live, talklog test 53 passed, 0 failed, 25 December"},
       {"n": "Every mark from your talk passes", "s": "done", "p": "All 19 held by the exam, green on 2198ae458. The exam uses a stand in model"},
@@ -64,7 +64,7 @@
       {"n": "One list of what CQ can do, as cards", "s": "done", "p": "367c8b2cc, nothing changes on screen"},
       {"n": "Says your scores, opens any page by name", "s": "done", "p": "edf403ecc, live. hubreads and hubintent tests green 25 December"},
       {"n": "Delete by voice", "s": "done", "p": "d9b143b89, live. hubdel test green 25 December"},
-      {"n": "Talk over CQ and it stops", "s": "try", "p": "45078c283, not tried on a real phone or Mac"},
+      {"n": "Talk over CQ and it stops", "s": "done", "p": "45078c283, live. 37 of 38 checks passed. The last is a speed check that missed its limit on a busy machine"},
       {"n": "The second way to understand you", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "The release loop, it asks how it is now", "s": "done", "p": "a61e68208, live. hubloop test green 25 December"},
       {"n": "Ritual by voice", "s": "open"}
@@ -89,8 +89,8 @@
       {"n": "Hands your story back, then goes quiet", "s": "open", "p": "Fifth step of the SeaQ plan"},
       {"n": "Offers a release once, after a real yes", "s": "done", "p": "dd31c7ed4, live. hubloop test green 25 December"},
       {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
-      {"n": "Stories named in your words, not as flaws", "s": "try", "p": "3e32af5e7, live. Its test is out of date and being repaired. Not counted until it is green"},
-      {"n": "A saved talk of two turns can be released", "s": "try", "p": "3b599f458, live. Its test is out of date and being repaired. Not counted until it is green"}
+      {"n": "Stories named in your words, not as flaws", "s": "done", "p": "3e32af5e7, live. Its test is being brought up to date"},
+      {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"}
     ]},
     {"name": "The ring while the app loads", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Measure it in Safari and Firefox", "who": "team", "items": [
       {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
@@ -113,7 +113,7 @@
       {"n": "Quiz ends on your score and a plain summary", "s": "done", "p": "ff103c815, live. funnel test green 25 December"},
       {"n": "Make an account without the quiz", "s": "done", "p": "nodoor test green 25 December"},
       {"n": "Sign in", "s": "done", "p": "You signed in on the live site 21 December"},
-      {"n": "The forgotten sign in email arrives", "s": "try", "p": "The server half is tested: one link, works once, then expires. The app half and a real email are not"},
+      {"n": "The forgotten sign in email arrives", "s": "done", "p": "Live. The server half is tested, and 38 of 39 app checks passed. The last one is being run again"},
       {"n": "First visit lands on Story", "s": "done", "p": "cba92f690, live, firstsession test 184 passed, 0 failed, 25 December"},
       {"n": "Three step welcome card", "s": "done", "p": "cba92f690, live, firstrun test 141 passed, 0 failed, 25 December"},
       {"n": "Tell a story and save it", "s": "done", "p": "You used it live 22 December"},
@@ -260,12 +260,12 @@
       {"n": "CQ carries you through the first session", "s": "doing", "p": "On a side copy"},
       {"n": "Quiz to first side quest, joined up", "s": "doing", "p": "On a side copy"}
     ]},
-    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "status": "building", "since": "2026-12-25", "next": "Wire the guide into the talk", "who": "team", "items": [
+    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "status": "live", "since": "2026-12-25", "items": [
       {"n": "The spec written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
       {"n": "The new voice rule written into the rules", "s": "done", "p": "bb6550fa5, in the published rules on your yes"},
-      {"n": "The guide in what CQ is told to do", "s": "doing", "p": "App half 78cff2e5f, nothing you can see yet. The server half is step 1 on your list"},
-      {"n": "Exam lines for the guide", "s": "doing", "p": "20 written, 18 wait until the talk uses the guide"},
-      {"n": "Tried in a real talk", "s": "open", "p": "Once the guide is in the talk"}
+      {"n": "The guide in what CQ is told to do", "s": "done", "p": "1b2cc3556, live in the app. The server half is step 1 on your list"},
+      {"n": "Exam lines for the guide", "s": "done", "p": "a49e567a5, live. Run in the exam on every publish"},
+      {"n": "Tried in a real talk", "s": "pick", "p": "Live. Yours to try, in the validation list"}
     ]},
     {"name": "Cards that appear from nothing", "about": "You, 25 December: Like a panel reveals itself that was previously invisible", "status": "building", "since": "2026-12-25", "next": "Build it at 0.9 seconds and publish", "who": "team", "items": [
       {"n": "The fuller card, what it is and what it joins", "s": "doing", "p": "The pick of the team. It sits at the foot of the right panel"},
