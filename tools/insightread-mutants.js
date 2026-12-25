@@ -17,8 +17,8 @@ const ROOT=path.resolve(__dirname,'..'), E=fs.readFileSync(ROOT+'/engine.js','ut
 const M=[
  ['segment-with-no-src',"src:(src instanceof Array)?src:[src],kind:kind||'model'","src:[],kind:kind||'model'",'IN1'],
  ['src-that-does-not-resolve',"MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,","MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,",'IN1'],
- ['climb-read-off-another-record',"if(g&&rec&&typeof insightTraceScope==='function'){","if(g&&typeof insightTraceScope==='function'){rec=rec||(g.nodes||[]).filter(function(n){return n.type==='character';}).map(function(n){return n.id;})[0]||'x';",'IN18'],
- ['climb-cut-at-the-mask',"var INS_UPPER=['mask','arch','dom','character'];","var INS_UPPER=['mask'];",'IN18'],
+ ['climb-read-off-another-record',"if(g&&rec&&typeof insightTraceScope==='function'){","if(g&&typeof insightTraceScope==='function'){rec=rec||(g.nodes||[]).filter(function(n){return n.type==='character';}).map(function(n){return n.id;})[0]||'x';",'IN17'],
+ ['climb-cut-at-the-mask',"var INS_UPPER=['mask','arch','dom','character'];","var INS_UPPER=['mask'];",'IN17'],
  ['decimal-in-a-figure',"return x.nm+' '+fmtPct(x.kind,x.v);}).join(', ')+'.',","return x.nm+' '+(+x.v).toFixed(1)+'%';}).join(', ')+'.',",'IN1'],
  ['banned-word-in-an-offer',"'offer'),1));\n else if(rel.why!=='over')","'offer'),1),insClause(insSeg('You should start now.',['model:x'],'offer'),0));\n else if(rel.why!=='over')",'IN1'],
  ['safety-line-behind-an-offer',"function insP3Pattern(o,r,rel,safe,ev){\n if(safe)return insSafeP3(o);","function insP3Pattern(o,r,rel,safe,ev){\n",'IN3'],
