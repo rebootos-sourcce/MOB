@@ -6,15 +6,16 @@
     {"n": "Switch payments to live", "why": "Payments still run in test mode. The steps are written out for you", "p0": true},
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
     {"n": "Do the account safety steps", "why": "Only your own logins can do it", "p0": true},
+    {"n": "Two settings on github.com for code privacy", "why": "The steps are sent to you in chat", "p0": true},
     {"n": "Put ElevenLabs on its paid plan", "why": "CQ speaks and hears with it, and both share one monthly limit", "p0": true},
     {"n": "Talk to CQ for ten minutes", "why": "On your phone, with the talk log on, then save the log"},
     {"n": "Look at the new avatar and the quest page", "why": "Open the Avatar page. Say what you would change"},
-    {"n": "Edit the six sample lines", "why": "The signal and observer tests carry them. Send new words, or leave them"},
-    {"n": "Rename First release, or keep it", "why": "It is a draft name on the achievements"},
+    {"n": "Edit the sample lines and one draft name", "why": "Six lines in the signal and observer tests, and the award called First release. Or leave them"},
     {"n": "Look at the Body page and the intro film", "why": "Front and Back sit side by side now"},
     {"n": "Press Core journey, 28 days", "why": "On the support page. It shows the first counts"},
     {"n": "Open the site on your Mac", "why": "In Safari, then Firefox: a new private window, atuned.world/atuned. Is something always on screen, and the CQ ring there at once"},
     {"n": "Ask for a forgotten sign in email", "why": "Log out, press the forgot link, and see if a real email comes and its link works"},
+    {"n": "Read the draft alpha terms", "why": "And answer one question"},
     {"n": "Buy or commission a body scan", "why": "The alpha ships with the figure it has today. A real, fit person, relaxed"},
     {"n": "Tap only quiz as the main quiz, yes or no", "why": "The team keeps the current one unless you say yes"},
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
@@ -213,10 +214,10 @@
       {"n": "The plan for CQ as a guide", "s": "done", "p": "Written 25 December. The build is not counted toward 4 January yet"},
       {"n": "The plan for the morning audio ritual", "s": "done", "p": "Written 25 December. The build is not counted toward 4 January yet"}
     ]},
-    {"name": "Lock on code and server", "about": "Closes the server list and checks the keys before testers come in", "status": "partial", "alpha": true, "since": "2026-12-18", "next": "Close the server list, then check the keys", "who": "team", "items": [
-      {"n": "The server list closed", "s": "open", "p": "The list is kept with the team"},
-      {"n": "Keys and the build line checked", "s": "open"},
-      {"n": "Alpha terms, no copying or sharing", "s": "open"}
+    {"name": "Lock on code and server", "about": "Closes the server list and checks the keys before testers come in", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Publish the part that is built", "who": "team", "items": [
+      {"n": "The server list closed", "s": "open", "p": "Part built, part open"},
+      {"n": "Keys and the build line checked", "s": "doing", "p": "Work done, publishing"},
+      {"n": "Alpha terms, no copying or sharing", "s": "open", "p": "Not done. A draft exists for you to read"}
     ]},
     {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "status": "partial", "since": "2026-12-25", "next": "Join the last 7 connections, then hide the sample text", "who": "team", "items": [
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
