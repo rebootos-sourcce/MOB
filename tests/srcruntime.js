@@ -258,7 +258,8 @@ async function consent(p) {
   return !!yes;
 }
 
-const MODEL_LINE = 'That sounds like a lot to carry.';
+/* not a stock opening: "That sounds like" is cut before it is shown since 22 December (srcStockCut) */
+const MODEL_LINE = 'That was a long day.';
 const filed = p => p.evaluate(() => SRC_TIMING.samples.length);
 /* whether the reply the person is now reading is the stand-in model's line,
    read off the turn's own row the moment the turn is filed */

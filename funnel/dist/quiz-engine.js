@@ -5957,8 +5957,15 @@ found.push({ r: r, a: T[j].i, b: T[e - 1].i, n: e - j, j: j, e: e });
 });
 }
 found.sort(function (x, y) { return y.n - x.n || y.r.tk.length - x.r.tk.length || x.a - y.a || (String(x.r.a) < String(y.r.a) ? -1 : 1); });
-var out = [];
+var out = [], toCQ = Object.create(null);
 found.forEach(function (f) {
+var c = T[f.j].c;
+if (toCQ[c] === undefined) {
+var a = ws.filter(function (x) { return x.c === c; }).map(function (x) { return x.w; }).join(' '), q = /\byou\b/.test(a) && typeof srcAct === 'function' ? srcAct(a) : null;
+toCQ[c] = !!(q && q.act === 'ask' && q.cue === a);
+}
+if (toCQ[c])
+return;
 if (out.some(function (o) { return f.a <= o.b && o.a <= f.b; }))
 return;
 if (f.r.they && !f.r.me) {
@@ -6959,6 +6966,116 @@ meaning: ['means', 'meant', 'mean that', 'says about me', 'proves', 'which means
 goal: ['i want', 'i wanted', 'i wish', 'i need', 'i needed', 'i hope', 'i would like', 'id like',
 'trying to']
 };
+var SRC_INTENT_SHORT = 12;
+var SRC_REPORT = ['told', 'tells', 'asked', 'asks', 'said', 'says', 'yelled', 'shouted', 'screamed', 'begged', 'ordered'];
+function srcPeerReportedAfter(raw, nm, at, phrase) {
+var end = nm.map[at + phrase.length];
+if (typeof end !== 'number')
+return false;
+var tail = raw.slice(end + 1);
+if (phrase === 'can you hear')
+tail = tail.replace(/^\s+me\b/i, '');
+var m = /^[\s"'”’]*([,?!])([\s"'”’]*)((?:(?:i|he|she|they|we|you)|(?:my|his|her|their|our)\s+[a-z]+))\s+(?:said|asked|told|says|asks|tells|shouted|yelled)\b/i.exec(tail);
+return !!m && (m[1] === ',' || /[\"'”’]/.test(m[2]) || m[3] === m[3].toLowerCase());
+}
+var SRC_ACT = {
+check: ['can you hear me', 'do you hear me', 'can you hear', 'are you there', 'are you listening',
+'is this working', 'is it working', 'is this on', 'is this thing on', 'anyone there', 'anybody there',
+'can you understand me', 'hello hello', 'testing'],
+ask: ['what is this', 'whats this', 'what is source', 'who are you', 'what are you', 'how does this work',
+'how does it work', 'how do i use this', 'how do i do this', 'what do you do', 'what can you do',
+'what do i do', 'what should i say', 'what do i say', 'what should i talk about', 'what do i talk about',
+'are you real', 'are you a person', 'are you human', 'are you a robot', 'are you a bot', 'are you ai',
+'are you an ai', 'is this ai', 'is this a person', 'what am i supposed to do'],
+greet: ['hi', 'hello', 'hey', 'hiya', 'good morning', 'good afternoon', 'good evening', 'how are you'],
+brief: ['yeah', 'yes', 'yep', 'yup', 'yea', 'ya', 'ok', 'okay', 'sure', 'mm', 'mhm', 'hmm', 'uh', 'huh', 'um',
+'right', 'true', 'maybe', 'no', 'nope', 'nah', 'not', 'really', 'i', 'guess', 'suppose', 'think', 'so',
+'kind', 'sort', 'of', 'dont', 'know', 'dunno', 'fine', 'alright', 'cool'],
+complain: ['you keep repeating', 'you keep saying', 'you keep asking', 'you already asked', 'you already said',
+'you said that already', 'you asked that already', 'you asked me that', 'you just said that',
+'you just asked', 'you said the same', 'you asked the same',
+'repeating yourself', 'repeat yourself', 'stop repeating'],
+thanks: ['thanks', 'thank you', 'thankyou', 'thx', 'cheers', 'much appreciated'],
+bye: ['bye', 'goodbye', 'good bye', 'goodnight', 'good night', 'see you', 'see ya', 'talk later',
+'talk to you later', 'thats all', 'that is all', 'gotta go', 'got to go', 'have to go', 'need to go'],
+sorry: ['sorry', 'im sorry', 'i am sorry', 'so sorry', 'my bad', 'apologies', 'i apologise', 'i apologize', 'pardon me']
+};
+var SRC_ACT_ORDER = ['check', 'complain', 'ask', 'thanks', 'bye', 'sorry', 'greet', 'brief'];
+var SRC_ACT_MAXW = { 'you keep saying': 6, 'you keep asking': 6 };
+var SRC_ACT_SHORT = { check: 8, complain: SRC_INTENT_SHORT, ask: SRC_INTENT_SHORT, thanks: 5, bye: 5, sorry: 6, greet: 6, brief: 5 };
+var SRC_ACT_LEAD = ['okay', 'ok', 'alright', 'well', 'anyway', 'anyways', 'right', 'so', 'oh', 'um', 'uh', 'hey', 'but'];
+var SRC_ACT_OPENS = ['thanks', 'bye', 'sorry'];
+var SRC_ACT_SORRY_NOT = ['he', 'she', 'they', 'him', 'her', 'them', 'his', 'their', 'my', 'your', 'you', 'we', 'us', 'hurt', 'died',
+'loss', 'lost', 'did', 'said', 'told', 'about'];
+var SRC_ACT_GRADE_W = '(?:weird|strange|normal|crazy|odd|bad|stupid|silly|wrong|dumb|okay|ok|abnormal|messed up|too much)';
+var SRC_ACT_GRADE_RX = new RegExp('^(?:(?:do you think|would you say|would you call) (?:that|this|it|i|im|i am|thats|that s)(?: (?:is|was|am|s))? (?:(?:a bit|kind of|kinda|really|so|too) )?' + SRC_ACT_GRADE_W +
+'|(?:is|isnt) (?:that|this|it) (?:(?:a bit|kind of|kinda|really|so|too) )?' + SRC_ACT_GRADE_W + '|am i (?:(?:a bit|kind of|kinda|really|so|too) )?' + SRC_ACT_GRADE_W + ')$');
+var SRC_ACT_WHY_RX = /^why (?:do|did|does|am|cant|can t|cannot|wont|is it that) i (?:(?:keep|always|never|still) )?[a-z]+(?: [a-z]+){0,4}$/;
+function srcAct(turn) {
+var raw = String(turn || ''), nm = normMap(raw), s = nm.s, ws = s.trim() ? s.trim().split(' ') : [];
+if (!ws.length)
+return null;
+var direct = raw.trim().replace(/[.!?]+$/, '').trim();
+if (!/^["“'‘]|["”'’]$/.test(direct)) {
+var role = s.trim();
+if (/^(?:are you a (?:therapist|clinician)|can you diagnose me|do you diagnose people|why (?:do you ask|are you asking) questions|do i have to answer(?: your questions)?|can i (?:stop talking|leave that unanswered)|(?:can|will) you tell me what to do|can you read my mind|do you know what i am thinking|can i (?:correct you|disagree with you|change my mind|skip this question|choose not to answer|just be quiet|ask you to stop)|what if you (?:get it wrong|misunderstand me)|do i need to explain|are you (?:a doctor|a real person)|do you have feelings|can you (?:feel what i feel|make decisions for me))$/.test(role))
+return { act: 'ask', cue: role };
+if (SRC_ACT_GRADE_RX.test(role))
+return { act: 'ask', cue: role, kind: 'grade' };
+if (SRC_ACT_WHY_RX.test(role))
+return { act: 'ask', cue: role, kind: 'why' };
+}
+var lead = 0;
+while (lead < ws.length - 1 && SRC_ACT_LEAD.indexOf(ws[lead]) >= 0)
+lead++;
+var offAt = function (k) { return k ? ws.slice(0, k).join(' ').length + 1 : 0; };
+var opens = [offAt(lead)].concat(ws[lead] === 'i' ? [offAt(lead + 1)] : []);
+for (var i = 0; i < SRC_ACT_ORDER.length; i++) {
+var k = SRC_ACT_ORDER[i], list = SRC_ACT[k];
+var opener = SRC_ACT_OPENS.indexOf(k) >= 0;
+if ((opener ? ws.length - lead : ws.length) > SRC_ACT_SHORT[k])
+continue;
+if (k === 'sorry' && (' ' + ws.join(' ') + ' ').replace(' my bad ', ' ').trim().split(' ').some(function (w) { return SRC_ACT_SORRY_NOT.indexOf(w) >= 0; }))
+continue;
+if (k === 'brief') {
+if (ws.every(function (w) { return list.indexOf(w) >= 0; }))
+return { act: k, cue: ws.join(' ') };
+continue;
+}
+for (var j = 0; j < list.length; j++) {
+var at = s.indexOf(' ' + list[j] + ' ');
+if (at < 0)
+continue;
+if (k === 'ask' || k === 'check' || k === 'complain' || k === 'greet') {
+while (at >= 0) {
+var before = raw.slice(0, nm.map[at + 1]), clause = before.split(/[.!?;\n]/).pop();
+var prefix = normMap(clause).s.trim().split(' '), last = prefix.pop();
+if (k === 'complain' && last === 'keep' && prefix[prefix.length - 1] === 'you') {
+prefix.pop();
+last = prefix.pop();
+}
+if (/^(me|him|her|us|them|you)$/.test(last))
+last = prefix.pop();
+if (SRC_REPORT.indexOf(last) < 0 && !srcPeerReportedAfter(raw, nm, at, list[j]))
+break;
+at = s.indexOf(' ' + list[j] + ' ', at + 1);
+}
+if (at < 0)
+continue;
+}
+if (k === 'greet' && at !== 0 && list[j] !== 'how are you')
+continue;
+if (opener && opens.indexOf(at) < 0)
+continue;
+if (opener && ws.some(function (w) { return SRC_REPORT.indexOf(w) >= 0; }))
+continue;
+if (SRC_ACT_MAXW[list[j]] && ws.length > SRC_ACT_MAXW[list[j]])
+continue;
+return { act: k, cue: list[j] };
+}
+}
+return null;
+}
 function safeOf(text) {
 var t = String(text || ''), nm = normMap(t), src = nm.s, hits = [];
 SAFE_WORDS.forEach(function (row) {

@@ -445,6 +445,8 @@ g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversatio
     line. The friend kind reads rules 11, 13, 14, 16 and 17 only; srcFriendCut cuts a "You felt X" his words do not back. */
  const fr=(l,t,o)=>srcVetLine(l,ctxOf(t,Object.assign({kind:'friend'},o||{})));
  const cut=E.srcFriendCut;
+ ok(cut('You said \u201chumiliated\u201d.','I was furious last week.')===''&&cut('You said \u201chumiliated.\u201d What happened?','I was furious last week.')==='What happened?','a word they never said is not quoted as theirs, and the rest stays: '+JSON.stringify(cut('You said \u201chumiliated.\u201d What happened?','I was furious last week.')));
+ ok(cut('You said \u201cfurious\u201d.','I was Furious, last week.')==='You said \u201cfurious\u201d.'&&cut('You said \u201clast week.\u201d What changed?','I was furious last week.')==='You said \u201clast week.\u201d What changed?'&&cut('He said \u201cgrow up\u201d. Ouch.','My boss shouted.')==='He said \u201cgrow up\u201d. Ouch.','a word they said, however long ago, is, and what somebody else said is not read by this rule');
  ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17,18]','the friend kind reads exactly rules 11, 13, 14, 16, 17 and 18, the laws CQ measures');
  const SAD='I am angry at my sister. My boss yelled at me and I am so tired.';
  [['That sounds frustrating.'],['Oh no, I’m sorry.'],['That sounds really hard. What happened?'],['You’re angry at your sister.'],

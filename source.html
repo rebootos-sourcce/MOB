@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6499 01e455e3 2026-12-25 12:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v6513 bfbaffef 2026-12-25 13:18"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13979,6 +13979,18 @@ html body.tab-energy #bmregs.bm-parts{margin-top:clamp(10px,calc(7.3vh - 53px),2
 html body.tab-energy #bmregs .bm-pv{row-gap:clamp(2px,calc(2.2vh - 17px),5px);grid-template-rows:auto repeat(var(--bm-mr,2),minmax(24px,1fr)) auto repeat(var(--bm-sr,10),minmax(24px,1fr))}
 html body.tab-energy #bmregs .bm-seg,html body.tab-energy #bmregs .bm-seg button{height:clamp(28px,calc(11.7vh - 73px),44px)}
 }
+/* UNDER 864 HIGH one list of ten rows and the parts no longer fit even at their floors (1536 by 730 scrolled 122, 1366 by
+   768 scrolled 84), so the overlays stand two across: the body's five on the left, the cover's five on the right, the
+   order inside each unchanged. A long name breaks onto a second line rather than being cut. */
+@media (min-width:1181px) and (max-height:863px){
+html body.tab-energy{--bm-ovh:clamp(27px,calc(4.4vh - 4px),32px)}
+html body.tab-energy #bmov.bm-rail{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}
+html body.tab-energy #bmov .fb-b.bm-ovrow{gap:5px}
+html body.tab-energy #bmov .bm-ovrow .fb-orb{width:18px}
+html body.tab-energy #bmov .bm-ovrow .fb-nm{white-space:normal;text-wrap:balance;font-size:calc(12px * var(--tk));line-height:calc(13px * var(--tk));padding:0 0 1px}
+}
+/* and on a narrower rail than 1366 gives, two names, two switches and two marks do not fit across: the marks stand down */
+@media (min-width:1181px) and (max-width:1365px) and (max-height:863px){html body.tab-energy #bmov .bm-ovrow .fb-orb{display:none}}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -14182,6 +14194,10 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{background:var(--tw-ink-fill
 body.tab-story.st-full #stjr.j3-page{justify-content:flex-start;align-items:stretch;padding:84px 96px 24px}
 .j3-q{margin:0 0 14px;font-size:15px;line-height:22px;color:var(--tw-dim,#8A827A)}
 body.tab-story.st-full #stjr.j3-page .st-ed,body.tab-story.st-full #stjr.j3-page .st-ed.dash,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{position:relative;flex:1 1 0;min-height:0;height:auto;background:none;border:0;box-shadow:none}
+/* three lines of the page always stay to write on: the panel over it and the talk under it give way first,
+   where a long talk squeezed the page to nothing at 1600 by 1000 */
+body.tab-story.st-full #stjr.j3-page .st-ed.open,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{min-height:93px;flex-shrink:0}
+body.tab-story.st-full #stjr.j3-page .st-pe{min-height:0}
 body.tab-story.st-full #stjr.j3-page .st-ta,body.tab-story.st-full #stjr.j3-page .st-hl,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-ta,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-hl{
  min-height:0;height:100%;padding:0;border:0;background:transparent;font:var(--w-text) 18px/31px 'Onest',var(--sans),sans-serif;letter-spacing:0;scrollbar-width:none}
 body.tab-story.st-full #stjr.j3-page .st-hl{color:var(--tw-ink,#1B1714)}
@@ -49530,8 +49546,14 @@ function everyScan(t,nm){
    var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
    found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
  found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
- var out=[];
+ var out=[], toCQ=Object.create(null);
  found.forEach(function(f){
+  /* a whole sentence that asks CQ something, "Can you tell me what to do?",
+     "What if you get it wrong?", is about the talk and lands nowhere */
+  var c=T[f.j].c;
+  if(toCQ[c]===undefined){var a=ws.filter(function(x){return x.c===c;}).map(function(x){return x.w;}).join(' '), q=/\byou\b/.test(a)&&typeof srcAct==='function'?srcAct(a):null;
+   toCQ[c]=!!(q&&q.act==='ask'&&q.cue===a);}
+  if(toCQ[c])return;
   if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
   /* a thing one other person did to another is theirs, S2 */
   if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)
@@ -56321,10 +56343,15 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
  /* what they are doing in the conversation is not a feeling put on them: the
     answer to "what's our topic" is "You were talking about your boss" */
  'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+/* AND A WORD PUT IN THEIR MOUTH, 25 December. "You said \u201chumiliated\u201d." went out to
+   somebody who never said it: words in quotation marks as theirs have to be theirs,
+   in their order, anywhere in what they have told it. */
+var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
 function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
+ var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
+ line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
+  var w=normMap(q||r||'').s.trim(); return !w||his.indexOf(' '+w+' ')>=0?m:'';}).trim();
+ srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
   out.push(t);});
@@ -71971,7 +71998,8 @@ var CQG_NEVER=[
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
  ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
- ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
+ /* its own pride, never somebody else's: "He sounds proud of you" says who is proud */
+ ['praises them',/\b(?:i'm|i am|i feel|we're|we are|makes me) (?:[a-z]+ ){0,2}proud of you\b|(?:^|[.!?,] *)(?:(?:so|really|very|truly|just) )*proud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
    "would you like a", "what was it like", or one they made themselves. */
@@ -83005,8 +83033,10 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
-     heard or a hand is on it; nothing at rest changes. */
-  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'||VX.m==='taken'?33:50):0):(RM?167:45);
+     heard or a hand is on it; nothing at rest changes. Hearing them runs at 30:
+     nothing else is being made while they talk. A turn just taken is the busiest
+     moment there is, so it keeps the 20. */
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -122078,7 +122108,10 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+ /* the yes and no under a question about this release go with it: closed, they answered nothing */
+ if(typeof hubCardPaint==='function')hubCardPaint();
+ if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -130058,12 +130091,14 @@ function hubLineSend(){
    arms or clears one, and takes itself down when the 90 seconds are up. */
 var HUB_CARD_T=0;
 function hubYesNo(){
- return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
-/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again. */
+ return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+hubNo();}
+function hubNo(){
+ return '<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
+/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again.
+   The cross stays, because a person who presses has to be able to press no. */
 function hubSizes(){
  return '<span class="st-hsz">'+CQ_SIZES.map(function(n){var m=qpgMin(n);
-  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+'</span>';}
+  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
@@ -130109,9 +130144,9 @@ function hubCss(){
   '.st-qrl{gap:18px}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
-  /* five in a row at 390, each its full 52, with even space */
+  /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
-  '.st-hsz{display:flex;justify-content:center;gap:12px;max-width:100%}',
+  '.st-hsz{display:flex;justify-content:center;gap:10px;max-width:100%}',
   '.st-hsz .hubsz{flex:0 0 auto;padding:0;font:inherit;font-size:16px;line-height:1}','.st-hsz .hubsz span{display:flex;flex-direction:column;align-items:center;gap:2px}','.st-hsz small{font-size:12px}',
   /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */
   '.st-hline #hubline{flex:1 1 auto;min-width:0;box-sizing:border-box;height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid var(--edge-2);background:transparent;box-shadow:none;color:var(--ink);font:inherit}',
@@ -167094,5 +167129,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013607565"></div>
+<div id="eof" hidden data-len="013610702"></div>
 </body></html>

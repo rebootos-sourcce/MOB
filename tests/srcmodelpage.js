@@ -355,7 +355,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const heldBefore = await p.evaluate(() => SRC_LINE_TALLY.held);
     await turn(p, 'My shoulders ache when he calls.', 900);
     const h = await lastSrc(p);
-    ok(h && h.q && /shoulders ache when he calls|^What (?:happened next|was that like)\?$/.test(h.q) && !/^Tell me/.test(h.q) && h.mq === h.q, 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
+    ok(h && h.q && /shoulders ache when he calls|^What (?:happened|happened next|was that like)\?$/.test(h.q) && !/^Tell me/.test(h.q) && h.mq === h.q, 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
     const hs = await reply(p);
     ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
     ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
@@ -1488,9 +1488,11 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
       },before);
       const sent=posts(st).slice(sentBefore);
       /* 21 December, owner ruling (the friend door): the echo check is bypassed for a model reply, so a model line
-         that repeats the complaint or the last device line is the model's own reply and plays, once, no retry. */
-      checks.push({previous,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
-        result.q===(previous?prior.q:complaint)&&
+         that repeats the complaint or the last device line is the model's own reply and plays, once, no retry.
+         25 December: a question CQ has just asked is not asked again (rule 18), so of a repeated line only the
+         sentence before its question stands. */
+      checks.push({previous,prior:prior.q,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
+        result.q===(previous?prior.q.replace(/\s[^.!?]*\?$/,''):complaint)&&
         sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
       await p.cx.close();
     }
@@ -1648,7 +1650,8 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await turn(p,text);
     const event=await p.evaluate(()=>{
       const u=srcLatestUserTurn(),s=SRC_JOURNAL_PLANS.get(u),before=SRC_CHAT.length;
-      const priorNext=srcSaidBefore().some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
+      const shownNow=SRC_CHAT.filter(r=>r.w==='src').slice(-1).map(r=>r.q||'');
+      const priorNext=srcSaidBefore().concat(shownNow).some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
       srcPaint();
       return {known:s&&s.plan.eventKnown,declined:s&&s.plan.bodyDeclined,
         reason:s&&s.plan.reason,stable:SRC_CHAT.length===before&&SRC_JOURNAL_PLANS.get(u)===s,priorNext};
@@ -1663,7 +1666,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     });
     ok(repair.known&&repair.declined&&!repair.body&&repair.valid&&repair.line===
       (event.priorNext?'I missed your request.':'I missed your request. What happened next?')&&
-      posts(st).length===0&&p.errs.length===0,'useful local repair retains refusal without provider traffic: '+text);
+      posts(st).length===0&&p.errs.length===0,'useful local repair retains refusal without provider traffic: '+text+JSON.stringify([repair,event.priorNext]));
     await p.cx.close();
   }
 
