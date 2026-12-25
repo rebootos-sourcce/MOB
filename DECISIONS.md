@@ -25,7 +25,7 @@ His words, after the mockup: "Build merged page". One frame: CQ, the bank and va
 
 Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
 
-What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. Each history row records whether one was set. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
 
 ## The safety check reads more phrasings (25 December)
 

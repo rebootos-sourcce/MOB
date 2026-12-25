@@ -464,10 +464,18 @@ function saveProfile(p){
    person with every law at 10 was drawn at nothing, and one with every law
    at 2 who overshot their opposites was drawn at 44%. jq stays on the row
    under its own name; ig is the second key beside it, not a rename. */
+/* ex AND pull BESIDE cq, 25 December, the formula. A row keeps the total and
+   not the 112 values, so what got through on a day can never be worked out
+   afterwards. said and did are kept word, the rituals of the week ending at
+   the row's own moment; a percentage is theirs to derive and no intention
+   figure is stored. becomingSet is only whether the person had said who they
+   want to become, never the words. One moment stamps the row and computes it. */
 function snapshot(p){
- var r=compute();
- return {t:new Date().toISOString(), m:CQ_MODEL, cq:Math.round(r.CQ*10)/10,
+ var now=Date.now(), r=compute(now);
+ return {t:new Date(now).toISOString(), m:CQ_MODEL, cq:Math.round(r.CQ*10)/10,
   dq:Math.round(r.DQ*100)/100,
+  ex:Math.round(r.EX*10)/10, pull:Math.round(r.PULL*10000)/10000,
+  said:r.said, did:r.did, becomingSet:r.becoming!==null,
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
@@ -2024,6 +2032,23 @@ function validateProfile(o,ctx){
   if(x.ig!==undefined&&x.ig!==null){
    var igv=vRange(errs,'history['+i+'].ig',x.ig,0,10);
    if(igv!==null)q.ig=igv;}
+  /* WHAT GOT THROUGH AND KEPT WORD (snapshot), in the same posture: absent
+     or null is a row from before and stays absent. said is a whole count and
+     did is never more than it. */
+  [['ex',100],['pull',1]].forEach(function(f){
+   if(x[f[0]]===undefined||x[f[0]]===null)return;
+   var v=vRange(errs,'history['+i+'].'+f[0],x[f[0]],0,f[1]);
+   if(v!==null)q[f[0]]=v;});
+  [['said',1e4],['did',null]].forEach(function(f){
+   if(x[f[0]]===undefined||x[f[0]]===null)return;
+   var at='history['+i+'].'+f[0], hi=f[1]===null?(q.said||0):f[1];
+   var v=vRange(errs,at,x[f[0]],0,hi);
+   if(v===null)return;
+   if(v!==Math.floor(v))errs.push(at+' is '+v+', not a whole number');
+   else q[f[0]]=v;});
+  if(x.becomingSet!==undefined&&x.becomingSet!==null){
+   if(typeof x.becomingSet==='boolean')q.becomingSet=x.becomingSet;
+   else errs.push('history['+i+'].becomingSet is not true or false');}
   /* THE TWENTY ONE ON THE ROW (snapLaws). This whitelist is why the field
      needed a line here and not only in snapshot(): every row is rebuilt from
      it, so a key snapshot() writes and this does not name survives until the
