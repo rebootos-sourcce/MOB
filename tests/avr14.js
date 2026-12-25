@@ -189,6 +189,16 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
   await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
   console.log('\n=== RL1, the rail, the ring and the Hz, 1920 by 1080 ===');
+  /* THE WAITING RINGS BEAT THREE TIMES, REST DRAWN, AND HOLD STILL UNDER REDUCED MOTION */
+  const beat=()=>p.evaluate(()=>[document.querySelector('#avrail [data-avtile="questions"]'),document.getElementById('sumhello')].map(e=>{const c=getComputedStyle(e,'::after');return [c.animationName,c.animationIterationCount,c.opacity,c.borderTopWidth];}));
+  await p.evaluate(()=>{loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; setTab(TAB.INTAKE); renderAvatar();}); await wait(300);
+  const B1=await beat(); await wait(7800);
+  const still=await p.evaluate(()=>document.getAnimations().filter(a=>a.animationName==='avqpulse'&&a.playState==='running').length), B2=await beat();
+  await p.evaluate(()=>renderAvatar()); await wait(200);
+  const again=await p.evaluate(()=>document.getAnimations().filter(a=>a.animationName==='avqpulse'&&a.playState==='running').length);
+  ok(B1.every(x=>x[0]==='avqpulse'&&x[1]==='3')&&still===0&&again===0&&B2.every(x=>x[2]==='1'&&x[3]==='2px'),'a waiting ring beats three times, rests drawn, and a repaint does not start it again, '+JSON.stringify([B1,still,again,B2]));
+  await p.emulateMedia({reducedMotion:'reduce'}); const B3=await beat(); await p.emulateMedia({reducedMotion:null});
+  ok(B3.every(x=>x[0]==='none'&&x[3]==='2px'),'and under reduced motion both hold still, still drawn, '+JSON.stringify(B3));
   const R=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
    loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0;
    setTab(TAB.INTAKE); renderAvatar(); await w(500);

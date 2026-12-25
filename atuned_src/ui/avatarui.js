@@ -1818,6 +1818,13 @@ function avDoors(){
    so at 1600 by 1000 all seven rings and the core sit in the first screen
    without a scroll. Under 980 wide the menu drops beneath the ring. */
 var AV_CSS=[
+ /* THE WAITING RING BEATS THREE TIMES AND RESTS, 25 December. It beat for ever
+    while a question waited, and under reduced motion too: the rule that stops
+    it, in head.html, is weaker than the rule that starts it. Resting, the ring
+    stays drawn. --avqd carries the beat on across a repaint (avqRing). */
+ 'html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after,html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{animation-iteration-count:3;animation-delay:var(--avqd,0ms)}',
+ 'html body.tab-intake.avq-wait:is(.quiet,.rm) .avr-tile[data-avq=wait]::after,html body.tab-intake.avq-wait:is(.quiet,.rm) #rpanel #sumhello[data-avq=wait]::after{animation:none}',
+ '@media (prefers-reduced-motion:reduce){html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after,html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{animation:none}}',
  '#avbody .av{border-bottom:0;margin-bottom:0;padding-bottom:8px}',
  '#avbody .av-hero{grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:24px}',
  '#avbody .avh-row{align-items:start}',
@@ -3088,9 +3095,11 @@ function avsPanePaint(){
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
+var AVQ_T0=0;
+function avqBeat(e){if(e&&!e.style.getPropertyValue('--avqd'))e.style.setProperty('--avqd',-Math.min(7200,Date.now()-AVQ_T0)+'ms');}
 function avqRing(st){
  var on=ftRing(avqWaiting(st)); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
- document.body.classList.toggle('avq-wait',on);
+ document.body.classList.toggle('avq-wait',on); AVQ_T0=on?AVQ_T0||Date.now():0;
  var b=document.getElementById('sumhello');
  if(b&&S.tab===TAB.INTAKE){
   b.setAttribute('data-avq',on?'wait':'');
@@ -3098,7 +3107,9 @@ function avqRing(st){
   b.setAttribute('data-tip-k','SeaQ');
   b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}
  var q=document.querySelector('#avrail [data-avtile="questions"]');
- if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}}
+ if(!on){[b,q].forEach(function(e){if(e)e.style.removeProperty('--avqd');});}
+ if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}
+ if(on){avqBeat(b); avqBeat(q);}}
 function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 var AVQ_REC=null;
 function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}
