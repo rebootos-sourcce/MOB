@@ -309,15 +309,15 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     ok(!!(await page.evaluate(() => state.completed)), '@' + w + ': results reached but state.completed is false');
 
     /* the results screen itself: a real coherence number, a real
-       celestial/numerology tile (an honest gap, since the intake was
-       skipped -- "Intake was skipped... an honest gap, not a guess", read
+       celestial/numerology tile (not read, since the intake was
+       skipped, and the tile says so, read
        off the page's own words, never typed here), the CTA */
     await page.waitForTimeout(650);                 /* the CQ count-up animation */
     const res = await page.evaluate(() => {
       const cq = (document.getElementById('cqCount') || {}).textContent || '';
       return {
         cq: cq, cqIsNumber: /^\d+$/.test(cq),
-        celestialGap: /honest gap/.test((document.querySelector('.tile h3') || {}).parentElement.textContent || ''),
+        celestialGap: /not read/i.test((document.querySelector('.tile h3') || {}).parentElement.textContent || ''),
         toapp: !!document.getElementById('toapp-record'),
         toappReady: document.getElementById('toapp-record') && document.getElementById('toapp-record').getAttribute('aria-disabled'),
         text: document.body.innerText.trim().length
