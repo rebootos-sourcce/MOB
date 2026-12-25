@@ -287,6 +287,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(!a.open&&a.waits&&a.home,'a first arrival with questions waiting opens no pop-up, '+JSON.stringify(a));
   await p.evaluate(()=>avqClose()); await toAvatar(p); await wait(200);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'and not the second time');
+  /* the sign in sheet stands over a page opened with no account, so it is closed before a press is asked of the page */
+  await p.evaluate(()=>loginClose()); await wait(200);
   await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
   await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
   ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
@@ -300,10 +302,11 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const m=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,rows:document.querySelectorAll('#avrail .avr-g').length,
    vis:[...document.querySelectorAll('#avrail .avr-r')].every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>=40;}),
    ring:[...document.querySelectorAll('#avrail .avr-i')].every(e=>e.getBoundingClientRect().width>=28),
-   ins:document.querySelectorAll('#insight .avs-p').length,pill:!!document.getElementById('sumhello')}));
+   ins:document.querySelectorAll('#insight .avs-rd>.avs-p').length,want:avsDaily(computeSeen()).length,pill:!!document.getElementById('sumhello')}));
   ok(m.sw<=m.iw+1,'no horizontal scroll, '+m.sw+' of '+m.iw);
   ok(m.rows===8&&m.vis&&m.ring,'eight rows, each a real target with its ring, '+JSON.stringify([m.rows,m.vis,m.ring]));
-  ok(m.ins>=4,'the reading is there, '+m.ins);
+  /* CHANGED 25 December: the first page is one layer now (bbbac1c2a), so its length is the engine's own and not a typed four */
+  ok(m.ins>=3&&m.ins===m.want,'the reading is there, every paragraph of it, '+m.ins+' of '+m.want);
   ok(errs.length===0,'no page error, '+errs.join(' | '));
   await ctx.close();}
 
