@@ -109,6 +109,10 @@ SCRIPTS = {'quiz.html':  [('<script src="../engine.js"></script>', qeng, 'engine
 # at the bottom like every other page.
 PASSTHROUGH = {'product.html'}
 
+# her circle on the question screen (?quiz=3), beside the page and set by script:
+# inlined it would push the quiz page over its ceiling (tests/quizsize.js)
+(here/'dist'/'cq-still.webp').write_bytes((here/'cq-still.webp').read_bytes())
+
 built = {}
 for src in SRC:
     h = (here/src).read_text(encoding='utf-8')

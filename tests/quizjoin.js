@@ -15,6 +15,7 @@
    ============================================================ */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const { walkV3 } = require('./lib/quizdrive.js');
 const ROOT = path.resolve(__dirname, '..'), APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html')), QUIZ = path.resolve(process.env.QUIZ_FILE || path.join(ROOT, 'funnel', 'dist', 'atuned-quiz.html'));
 const KEY = 'atuned_quiz_waiting_v1';
 let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
@@ -59,9 +60,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
      held and a domain picked are read and said as before. */
   for (const w of [1600, 390]) {
     const p = await ctx(w), t = 'the 42 question quiz at ' + w + ': ';
-    await p.goto(base + 'atuned-quiz.html?quiz=3'); await p.click('#qz3-ready');
-    for (let i = 0; i < 42; i++) { await p.waitForFunction(i => QZ3.state.at === i && !document.getElementById('qz3-stops').hidden && document.getElementById('qz3-line').textContent, i);
-      await p.click('#qz3-stops .qz3-stop[data-v="' + ((i * 7 + 3) % 11) + '"]'); }
+    await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p);
     await p.waitForSelector('#qz3-account[data-ready="1"]');
     const href = await p.getAttribute('#qz3-account', 'href');
     await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p); await join(p);
