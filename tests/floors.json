@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 25 December: imprints11 124 to 130, a room already drawn is kept: a second trip to the Field and the bank draws nothing, shows the same picture, and a page with no room carries none. Red on fefa07f31, which drew them again every time. Read off a green run.",
+    "Raised 25 December: revisit 26 to 33, the short address: /quiz opens the quiz and keeps what followed it, and the pages beside it are answered as themselves. Red on fefa07f31. Read off a green run.",
     "Added 25 December: lenswords, a new gate, tests/lenswords.js, real Chromium at 1600 and 390: the lens draws a place or a feeling only when the person said it or said yes to it, and the light still lands. Red on 5cdd71c5a.",
     "Raised 25 December, the board's last lines: hub 145 to 156 (a no to a release leaves every saved byte as it was, red on the old build three ways), hubsetup 121 to 127 (the setup ring is read off the saved record and stays off after a reload, red three ways), kbrail 155 to 156 (the film opens on a press and never by itself), revisit 21 to 26 (the safety headers on every answer) and discordfeedback 71 to 79 (twenty posts in fifteen minutes from one address). Read off green runs.",
     "Raised 25 December: cqguide 217 to 313 and cqexam 181 to 183, whose laugh it is: They laughed at me at lunch was answered Who was laughing the hardest. Laughed at, made fun of, joked about and a laugh that covers something are hurts, a sour one is never good news, and I hate myself, a bad mother and He hit me are heard. Red on 96b15e198.",
@@ -449,7 +451,7 @@
     "valuefelt": 7,
     "claims": 107,
     "discordfeedback": 79,
-    "revisit": 26,
+    "revisit": 33,
     "voice": 28,
     "landing": 20,
     "quit": 87,
@@ -571,7 +573,7 @@
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 156,
-    "imprints11": 124,
+    "imprints11": 130,
     "relflush": 25,
     "release2": 254,
     "pracshare": 22,
