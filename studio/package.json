@@ -1,0 +1,12 @@
+{
+  "name": "mob-studio",
+  "private": true,
+  "version": "0.2.0",
+  "description": "MOB Recorder in the browser. One page, no install. Virgil guides a piece from intention to review.",
+  "type": "module",
+  "scripts": {
+    "build:intel": "node scripts/build-intel.mjs",
+    "test": "node --test test/*.test.js",
+    "serve": "node scripts/serve.mjs"
+  }
+}
