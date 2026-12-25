@@ -696,6 +696,22 @@ the splanchnic nerves leave from T5 to T11), 39 stands out at the kidney
 (p.335 puts the aorticorenal ganglion at the renal artery by the aorta), 64
 stands low (the cervical plexus is C1 to C4, p.413).
 
+**Used, 25 December, second pass: 59, 39 and 64 moved off their chart marks.**
+59 to T7 beside the column (p.334 forms the greater splanchnic from about the
+fifth to ninth thoracic ganglia, counted on the schematic), 39 to L1 to L2 by
+the aorta (p.328, p.335), 64 to C3 (p.183, p.184). No seat or canon change.
+Drawn since: the phrenic nerve, the renal plexus (p.335, p.328) and the
+thoracic aortic plexus (the aorta's course, p.278, p.325: the plexus itself is
+drawn on no page). Still not drawn: the genitofemoral (deep inguinal ring,
+p.218, has no relation the figure can use), obturator (pelvic brim), sciatic
+and inferior gluteal (greater sciatic foramen: p.482 gives it between the
+posterior superior iliac spine and the ischial tuberosity, neither on the
+figure), recurrent laryngeal (no distance from the midline), hepatic,
+pericardial branch and sacral splanchnics (no third point), the accessory
+nerve 73 to 69, pharyngeal branches to 68 and lumbar splanchnics 15 to 44.
+Offsets for 34 and 37 are BMPROP's old ones and put both splanchnic nerves
+level with or outside the trunk they should run inside.
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed

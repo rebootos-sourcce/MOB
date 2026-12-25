@@ -142,6 +142,18 @@ ok(curves(PUD).length===2&&curves(PUD).every(d=>{const i=d.sd.pts.findIndex(q=>M
  'and it bows out there, wider than the point before and the point after');
 ok(cites(PUD,'p.482'),'the pudendal cites the foramina plate, p.482');
 
+/* the three places moved, and what that let draw */
+const first=(nm)=>curves(nm).map(d=>d.sd.pts[0]);
+const between=(p,a,b)=>p.y>=E.anatSpineY(a)-1e-9&&p.y<=E.anatSpineY(b)+1e-9;
+ok(keeps('Phrenic nerve, cervical plexus to the pericardium',8,64)&&own('Phrenic nerve, cervical plexus to the pericardium')
+ &&first('Phrenic nerve, cervical plexus to the pericardium').every(p=>between(p,1,4)),'the phrenic nerve draws on both sides from the cervical plexus, C1 to C4, past the first rib');
+ok(first('Greater splanchnic nerve, to the celiac plexus').length===2&&first('Greater splanchnic nerve, to the celiac plexus').every(p=>between(p,12,16)),'the greater splanchnic starts between T5 and T9');
+ok(curves('Lesser splanchnic nerve, to the aorticorenal ganglion').length===2&&curves('Lesser splanchnic nerve, to the aorticorenal ganglion').every(d=>d.sd.pts.some(p=>p.id===59&&between(p,17,18))),'the lesser splanchnic leaves the trunk between T10 and T11');
+ok(curves('Sympathetic trunk').length===2&&curves('Sympathetic trunk').every(d=>d.sd.pts.filter(p=>between(p,8,19)).every(p=>Math.abs(p.x-50)>=offOf(72)-1e-9)),'no point of the trunk in the chest is drawn in toward the midline');
+ok(curves('Renal plexus, along the renal artery').length===2&&curves('Renal plexus, along the renal artery').every(d=>d.sd.pts.length===3&&Math.abs(d.sd.pts[1].x-50)<Math.abs(d.sd.pts[2].x-50)),'the renal plexus runs out from the aorta to the kidney on both sides');
+const TA=curves('Thoracic aortic plexus, through the diaphragm');
+ok(TA.length===1&&TA[0].sd.pts.some(p=>Math.abs(p.y-E.anatSpineY(19))<1e-9&&p.x>50),'the thoracic aortic plexus passes the diaphragm at T12, left of the midline');
+
 /* ---------- 3. known bad cases: each check must name what was damaged ---------- */
 g('3  known bad cases');
 const clone=o=>JSON.parse(JSON.stringify(o));
