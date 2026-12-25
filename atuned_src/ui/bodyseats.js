@@ -117,8 +117,8 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
-   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
+   25 px clear of its head and foot; since the Body clean-up a pin line (bmDrawBar).
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
@@ -133,11 +133,13 @@ function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,M
 function bmDrawBar(g){
  var d=BM.dpr, cx=BM.W/2;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
- page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
- if(!BM.r||BM.r.unread)return;
+ /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
+    pixel, on the device grid, so it never blurs across two */
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
- if(bmAimZoomed()){BM.pills={};return;}
- var L=bmSeatCol(); if(!L)return;
+ if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
+ var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
@@ -146,6 +148,8 @@ function bmDrawBar(g){
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
+ /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
+ bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   var a=(.44+.54*own)*bmDim(m.k);
@@ -188,28 +192,74 @@ function bmDrawPoints(g,v){
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* the centre channel of the Back figure: the path the flow climbs, root to crown, each stretch in its seat's colour.
-   How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
-function bmDrawSpine(g,L,ox,px){
- var top=PMYP.crown-1.2, bot=PMYP.root+3, G=g.createLinearGradient(0,bot,0,top);
- L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
- g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
+/* CHANGED 24 December, owner ruling, his words: "how do we show where it's impaired along that chain? ... that's going to
+   be representative of the crown down to the root". Each stretch of the three channels shows the centre it passes through,
+   off the one number that centre's chip prints (bmSeatLoad: what its addresses hold, percent of the most they could).
+     load 5 or under     whole: full strength, full width
+     over 5, under 50    fades evenly to .55 strength and six tenths width
+     50 and over         choked: .32 strength falling to .24 at 100, .4 width, and a gate mark at the crossing
+     no reading          one even look, .6 strength and .8 width, no gate
+   Between two centres the look runs from one to the other. There is no reading per side, so ida and pingala read the same
+   number. How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+var BMCHOKE=50;
+function bmChanLook(load){
+ if(load==null)return {a:.6,w:.8,gate:false};
+ if(load>=BMCHOKE)return {a:.32-.08*clamp((load-BMCHOKE)/(100-BMCHOKE),0,1),w:.4,gate:true};
+ var u=clamp((load-5)/(BMCHOKE-5),0,1);
+ return {a:1-.45*u,w:1-.4*u,gate:false};}
+/* the seven looks, crown first (L is sorted down the figure) */
+function bmChan(L){return L.map(function(m){var q=bmChanLook(bmSeatLoad(m.b));return {y:m.y,b:m.b,a:q.a,w:q.w,gate:q.gate};});}
+/* the look at one height: a centre holds its own for a little way either side of it */
+function bmChanAt(C,y){
+ var i=1; while(i<C.length-1&&C[i].y<y)i++;
+ var p=C[i-1], q=C[i], t=clamp(((y-p.y)/(q.y-p.y)-.15)/.7,0,1); t=t*t*(3-2*t);
+ return {a:p.a+(q.a-p.a)*t,w:p.w+(q.w-p.w)*t};}
+/* one line of the chain, filled as a ribbon so that it can thin: width is screen px where whole */
+function bmRibbon(g,P,C,width,col,alpha){
+ var px=1/BM.pa.cam.z, n=P.length, L=[], R=[], lo=1e9, hi=-1e9, i;
+ for(i=0;i<n;i++){var a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
+   h=width*px*bmChanAt(C,P[i][1]).w/2;
+  L.push([P[i][0]-dy/d*h,P[i][1]+dx/d*h]);R.push([P[i][0]+dy/d*h,P[i][1]-dx/d*h]);
+  lo=Math.min(lo,P[i][1]);hi=Math.max(hi,P[i][1]);}
+ if(hi-lo<.01)return;
+ var G=g.createLinearGradient(0,lo,0,hi);
+ for(i=0;i<=40;i++){var y=lo+(hi-lo)*i/40; G.addColorStop(i/40,bmRgba(typeof col==='function'?col(y):col,alpha*bmChanAt(C,y).a));}
+ g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
+/* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
+function bmDrawSpine(g,L,ox){
+ var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
+ for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
+ var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
+  var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
+ bmRibbon(g,P,C,6.4,[6,8,12],.9);
+ bmRibbon(g,P,C,10,hue,.22);
+ bmRibbon(g,P,C,3.4,hue,1);}
+/* the gate: where a centre is choked, two marks close in on the channel from each side. No words and no number: the chip
+   on the same height carries it */
+function bmDrawGates(g,L,ox){
+ var px=1/BM.pa.cam.z;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ bmChan(L).forEach(function(m){if(!m.gate)return;
+  [-1,1].forEach(function(s){
+   g.beginPath();g.moveTo(ox+s*14*px,m.y-6*px);g.lineTo(ox+s*8*px,m.y);g.lineTo(ox+s*14*px,m.y+6*px);
+   g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
  g.restore();}
-/* the lines under the nodes: the meridians, the channel up the spine and the nadis */
+/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
  bmTf(g);
- if(BM.ov.on.mer)bmDrawMer(g,v);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(twin){
   /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
   if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
-   if(v)bmDrawSpine(g,L,ox,px);
+   if(v)bmDrawSpine(g,L,ox);
    else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
-  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);
+  if(v&&L&&(BM.ov.on.flow||BM.ov.on.nadi))bmDrawGates(g,L,ox);}
  else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
-  if(BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(BM.ov.on.nadi){bmDrawNadi(g,v);if(L)bmDrawGates(g,L,ox);}}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -260,18 +310,15 @@ function bmDrawNadi(g,v){
   for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
   return P;};
  var A=strand(sgn), B=strand(-sgn);
- var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
- g.lineCap='round';g.lineJoin='round';
  /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
- if(!BM.ov.on.flow&&!bmTwin()){
-  var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
-  sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
-  g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();}
+ if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
+ var C=bmChan(L);
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){
-  path(P,a,b);g.strokeStyle=bmRgba([6,8,12],.9);g.lineWidth=(BM.phone?5:6.4)*px;g.lineCap='butt';g.stroke();
-  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.28);g.lineWidth=7*px;g.stroke();
-  path(P,a,b);g.strokeStyle=bmRgba(c,1);g.lineWidth=(BM.phone?2.2:3)*px;g.stroke();};
+  var S=P.slice(a,b+1), k=BM.phone;
+  bmRibbon(g,S,C,k?5:6.4,[6,8,12],.9);
+  bmRibbon(g,S,C,7,c,.28);
+  bmRibbon(g,S,C,k?2.2:3,c,1);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
@@ -324,12 +371,20 @@ function bmSmooth(g,P){
  g.beginPath();g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
+   they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
+   drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.lineCap='round';
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';
  bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
   var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(142,190,168,.10)';g.lineWidth=5*px;g.stroke();
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.72)';g.lineWidth=1.1*px;g.stroke();
-  [P[0],P[P.length-1]].forEach(function(e){g.beginPath();g.arc(e[0],e[1],.36,0,BMTAU);g.fillStyle='#262322';g.fill();
-   g.strokeStyle='rgba(170,212,192,.95)';g.lineWidth=1.1*px;g.stroke();});});});}
+  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.restore();}
+function bmDrawMers(g){
+ if(!BM.bar||!BM.ov.on.mer)return;
+ var twin=bmTwin();
+ for(var i=0,n=bmPanN();i<n;i++){var P=bmAct(i);
+  g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,P);bmTf(g);g.globalAlpha=bmRest();
+  bmDrawMer(g,twin?bmPanViews(i)[0]:(BM.face==='back'?1:0));
+  g.restore();}}
