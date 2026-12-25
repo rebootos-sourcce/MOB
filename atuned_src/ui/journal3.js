@@ -310,7 +310,7 @@ function j3Delete(i){
  JR3.ask=null;
  JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
  if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
-  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText=''; if(typeof qpgDraft==='function')qpgDraft('');}}
  if(STV.unsaved===e.t)STV.unsaved=null;
  j3StoriesMoved();
  status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');

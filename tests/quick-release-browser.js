@@ -508,7 +508,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       document.getElementById('relqrstop').click();await settle();
       const stopped=j.state();
       check(stopped.phase==='stopped'&&stopped.acknowledged===1&&j.settlement().reach===1&&document.querySelector('#rel .rel-qrend').textContent==='Quick Release ended. Nothing was saved and nothing was charged.','end session');
-      document.getElementById('relqrdone').click();j.cancel();
+      document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();j.cancel();
 
       // Context drift revokes, and the card says why.
       fresh();j=journeyFor();await j.start('c-revoke','Synthetic concern');await settle();
@@ -529,7 +529,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       const real=j.state().acknowledged;
       document.getElementById('relqrstop').click();await settle();
       check(real===1&&j.state().phase==='stopped','real clock did not advance one line ('+real+')');
-      document.getElementById('relqrdone').click();j.cancel();
+      document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();j.cancel();
       check(JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,'record changed');
       return {ok:why.length===0,why};
      }finally{owner.cancel();REL_REVIEWED_CLOCK=realClock;relReviewedDispose();RUN.dose=priorDose;RUN.books={};relClose();}
@@ -762,6 +762,9 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(end.left===before.left-end.plan&&end.u===before.u+end.plan&&end.runs===before.runs+1&&end.mine===1&&end.disk===1,
      tag+'one Go settles exactly once: '+end.plan+' keys, the allowance '+before.left+' to '+end.left+', one receipt on the record and the disk');
     await p.click('#relqrdone');
+    /* CHANGED 25 December: Done ends the rest on the results, and the way back on them closes the card (tests/relends.js) */
+    ok(await p.evaluate(()=>RUN.open&&!!document.querySelector('#rel .rel-hero')),tag+'Done shows what the run did');
+    await p.click('#relclose');
     const closed=await p.evaluate(()=>({open:RUN.open,auth:RUN.qrAuth,left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length,j:QR_JOURNEY}));
     ok(!closed.open&&closed.auth===null&&closed.j===null&&closed.left===end.left&&closed.runs===end.runs,tag+'Done closes it and nothing moves again '+JSON.stringify(closed));
     /* A SECOND AND A THIRD GO ON THE SAME ADDRESSES, 4 December. Found that
@@ -787,7 +790,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      document.getElementById('relqrstop').click();
      for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
      const card2=(document.querySelector('.rel-qrend')||{}).textContent||'', added=CURP.meter.unique.length-u0;
-     document.getElementById('relqrdone').click();
+     document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();
      /* which reframes the next plan carries without their release */
      relPick(ids,{quickLimit:40});const plan=RUN.plan.slice();relClose();
      const lone=plan.filter(k=>/truth:/.test(k)&&!plan.includes(k.replace(/truth:(\d+)$/,'limit:$1')));
@@ -796,7 +799,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const mounted=!!document.querySelector('#relqr [data-relh]'), say=(document.getElementById('status')||{}).textContent||'';
      if(document.getElementById('relqrstop')){document.getElementById('relqrstop').click();
       for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
-      document.getElementById('relqrdone').click();}
+      document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();}
      return {g2:g2.ok,card2:card2.slice(0,60),added,lone:lone.length,g3:g3.ok,code:g3.code||null,mounted,bare:/could not start/.test(say)};});
     /* REVERSED, 13 December. This line used to require lone>0, which pinned
        the defect the owner then reported from a live Quick Release: the next
@@ -938,7 +941,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const end=await p.evaluate(b=>({card:document.querySelector('.rel-qrend').textContent,spent:b.left-meterBudget(CURP).left,runs:CURP.meter.qr.runs.length-b.runs,
      playing:!!STUDIO.el}),before);
     ok(/Saved to your record\./.test(end.card)&&end.runs===1&&end.spent>=1&&!end.playing,tag+'End session settles once for what was reached and leaves nothing playing '+JSON.stringify(end));
-    await p.click('#relqrdone');
+    await p.click('#relqrdone'); await p.click('#relclose');
     /* AUDIOBOOK: a line the voice could not say pauses the session, never counted */
     const book=await p.evaluate(async()=>{
      /* the cache would answer a line already heard, so the voice is not asked */
@@ -952,7 +955,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      __qs.fail=0;relAudioSet('releaseMode','guided');
      document.getElementById('relqrstop').click();
      for(let i=0;i<50&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,100));
-     out.card=document.querySelector('.rel-qrend').textContent;document.getElementById('relqrdone').click();return out;});
+     out.card=document.querySelector('.rel-qrend').textContent;document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();return out;});
     ok(book.play==='Play'&&book.ack===0&&book.phase==='paused'&&/Nothing was saved and nothing was charged|No line was reached/.test(book.card),
      tag+'Audiobook pauses on a line the voice could not say and charges nothing for it '+JSON.stringify(book));
     /* VOICE OFF: a Text run, nothing to the voice, the tone still plays */
@@ -964,7 +967,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       ack:QR_JOURNEY&&QR_JOURNEY.state().phase};
      document.getElementById('relqrstop').click();
      for(let i=0;i<50&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,100));
-     document.getElementById('relqrdone').click();return out;});
+     document.getElementById('relqrdone').click();if(document.getElementById('relclose'))document.getElementById('relclose').click();return out;});
     ok(text.modes.length===1&&text.modes[0]==='text'&&text.voice===0&&text.bed&&text.live==='polite'&&text.ack==='run',
      tag+'Voice off: a Text run, nothing sent to the voice, the tone still plays '+JSON.stringify(text));
     /* KNOWN BAD: the safety check refuses, so nothing is spoken or charged */

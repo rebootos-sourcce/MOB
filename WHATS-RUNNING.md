@@ -1,11 +1,11 @@
 # What's running
 
-## 25 December, 08:30 UTC. The newest note, and it wins over every one below
+## 25 December, 09:00 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 162 of 239 lines done, 67 percent. MVP 85, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
-- **6 of 19 cards at 80.** Percentages fell on purpose since 08:00. The review is finished, and what it found is on the board as lines to fix.
+- **Where it stands: 181 of 241 lines done, 75 percent. MVP 85, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **11 of 19 cards at 80.** The review added its findings as lines at 08:30, which lowered the count. What is live since then has raised it.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
 - **The close-out review is done.** `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in two to four copies at once, and that was the waiting.
@@ -21,7 +21,7 @@
 
 **Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site. The full way of working is at the top of `BUILD-ORDER.md`.
 
-**What to look at:** https://atuned.world/validate is a walk of 27 steps, about 30 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+**What to look at:** https://atuned.world/validate is a walk of 32 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
 
 **Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
 

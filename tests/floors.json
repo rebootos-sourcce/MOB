@@ -403,7 +403,8 @@
   "Raised 24 December: quickf 51 to 52: on a phone the ready card shows the time and the number of patterns. Red on the build before (the ring sat off the screen, as on trunk).",
     "Added 22 December, intro M (owner: \"Build intro M.\"): tests/introfilm.js, floor 56, read off a green local run (56 passed, 0 failed).",
     "Raised 24 December, faster intro (owner: \"Build faster intro\"): introfilm 56 to 78, read off a green local run (78 passed, 0 failed). It starts by itself after 1.5 seconds, a tap brings the music in mid-film, and the first visit is a nine second cut.",
-    "Raised 24 December, the intro ending (owner: \"fade out and then pop login\"): introfilm 78 to 128, read off a green local run (128 passed, 0 failed). At the login card the film fades out completely and only then the card pops; 26 checks red on 1ea4006b9."
+    "Raised 24 December, the intro ending (owner: \"fade out and then pop login\"): introfilm 78 to 128, read off a green local run (128 passed, 0 failed). At the login card the film fades out completely and only then the card pops; 26 checks red on 1ea4006b9.",
+    "Added 25 December, the alpha must fixes, real Chromium, each red on 2198ae458: keepsplace (the picks for a release and a Quick release survive a reload), relends (Escape asks, the rest can be skipped, one count of lines, what moved first), openpages (a first story and saboteurs on Imprints, a challenge opens or says why not, the Summary in whole sentences) and plainpages (the quiz result and the public pages: no builder notes, one health sentence, true counts, nothing overlapping on a phone). Read off green runs."
   ],
   "expected_red_max": {
     "golden": 156,
@@ -577,6 +578,10 @@
     "relflush": 25,
     "release2": 254,
     "pracshare": 22,
+    "keepsplace": 22,
+    "relends": 48,
+    "openpages": 38,
+    "plainpages": 20,
     "nocaption": 42,
     "cqunified": 296,
     "grapheditor": 81,
