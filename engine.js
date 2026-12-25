@@ -4640,7 +4640,7 @@ var PRACTICE=[
    +'charge is easier to release, because it vibrates faster than the pranic breath.'},
  {k:'sig', nm:'The Signal Test', track:'Somatic', min:3, tier:1,
   d:'Proof that a word with no quality of its own moves your body.',
-  how:'Built into the app. Run it from your protocol any time the felt reference drifts.'},
+  how:'Built into the app. Open it on the Avatar page any time the felt reference drifts.'},
  {k:'sysbreath', nm:'Systematic Body Breathing', track:'Body', min:15, tier:2,
   d:'Breathe through each region in turn. Stimulates the whole nerve network.',
   how:'Left leg, right leg, hip, front torso, back torso, left shoulder down the arm, right '
@@ -4658,8 +4658,9 @@ var PRACTICE=[
     protocol card, each of which now prints nothing for an empty line. */
  {k:'truth', nm:'The Somatic Truth Check', track:'Somatic', min:2, tier:2,
   d:'',
-  how:'Hold the statement and read the body. Expansion means true. Contraction means '
-   +'distortion. Use it live, in the moment, as an instrument.'},
+  /* "Expansion means true. Contraction means distortion." stood here. It is the muscle testing claim
+     and the evidence is against it (SIG14, TASKS.md), so the practice stays and the claim does not. */
+  how:'Hold the statement and read the body. Use it live, in the moment, as an instrument.'},
  {k:'heartpt', nm:'Heart Point Focus', track:'Energy', min:10, tier:2,
   d:'A white point at the centre of the heart, held for ten minutes.',
   how:'Visualise a white point glowing bright at the centre of the heart. Hold it. Every '
@@ -9945,6 +9946,10 @@ var UNPACK_BASE={
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
 
+ /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
+ 'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
+ 'observer test':'The observer test goes through your senses one at a time, then looks for what in you is noticing them.',
+
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
@@ -10691,6 +10696,94 @@ const JOURNEY_WALK=['arrive','ask','settle','feel','body','story','mirror','next
    the release from different lists: the sheet from the places the person said
    yes to, a tutorial walk from what the story read (obBridgeCard). */
 const JOURNEY_DOORS=['onboarding','tutorial'];
+/* ============================================================
+   THE SIGNAL TEST AND THE OBSERVER TEST, AS DATA. 24 December.
+
+   The owner: "I think I want to bring in the signal test and the observer
+   test again as parts of the avatar. Onboarding". engine/firsttests.js runs
+   these rows and ui/firsttests.js draws them. Nothing here decides anything.
+
+   WHY THE LAST ONE WAS TAKEN OUT, so this one does not become it again: "This
+   is not the signal test. The signal test is very personal" (TASKS.md, SIG).
+   That build used charged words the app chose, showed each once, had no
+   timing, asked for a place off a list and marked the pick against a table.
+   So there is no word here but yes and no, every beat is paced, no place is
+   asked for, and no answer is compared with anything or kept.
+
+   A LINE IS HIS OR IT IS A SAMPLE, and the row says which. from names where
+   his words are recorded (JY and KD and AN7 and OBS1 are headings in TASKS.md,
+   and "script" is the 27 October flow there that opens "the flow for the
+   signal test is simply this"). placeholder:true is a line nobody has ruled
+   on. It shows only while QUEST_PLACEHOLDER_ON, the one switch, is on. With
+   the switch off a step whose only line is a sample drops out and the test
+   still runs from start to finish on his words (ftSteps).
+
+   THE PACE. A beat is three seconds and never faster: a word repeated two or
+   three times a second goes dead at about ten (RESEARCH-signal.md, SIG16),
+   which is the end of the exercise and not the exercise. Each breath out is
+   longer than the one before it, because his script says so, and is worked
+   out from FT_BREATH rather than typed ten times.
+   ============================================================ */
+var FT_BEAT_MS=3000, FT_COUNT=10;
+/* a breath: in, then out for first, and each out after it longer by more */
+var FT_BREATH={in_:3000, out:3200, more:400};
+var FT_LINES={
+ signal:   {t:'The signal test', from:'JY'},
+ breaths:  {t:'Take ten deep breaths', from:'script'},
+ longer:   {t:'Each exhale longer than the last', from:'JY'},
+ grounded: {t:'Remind yourself that you\u2019re grounded', from:'JY'},
+ throat:   {t:'Move your awareness to your throat', from:'KD'},
+ yes:      {t:'Think yes', from:'script'},
+ no:       {t:'Think no', from:'script'},
+ quality:  {t:'Feel its quality', from:'script'},
+ nature:   {t:'Note its nature', from:'script'},
+ differ:   {t:'Did they feel different?', placeholder:true},
+ mindbody: {t:'That\u2019s the mind-body connection', from:'JY'},
+ observer: {t:'The observer test', from:'OBS'},
+ feeling:  {t:'Feeling', from:'OBS1'},
+ smelling: {t:'Smelling', from:'OBS1'},
+ tasting:  {t:'Tasting', from:'OBS1'},
+ hearing:  {t:'Hearing', from:'OBS1'},
+ /* he named hearing twice and sight not at all. Sight is the team's pick for
+    the second one, so it is a sample until he says */
+ seeing:   {t:'Seeing', placeholder:true},
+ thought:  {t:'Thought', from:'OBS1'},
+ notice:   {t:'Notice what is there', placeholder:true},
+ think:    {t:'Notice the one you are having', placeholder:true},
+ who:      {t:'Who is noticing the thought?', placeholder:true},
+ stay:     {t:'Stay there', placeholder:true},
+ witness:  {t:'Drop back into witness', from:'AN7'}};
+/* A STEP. h is its header and cue the short line under it, both names in
+   FT_LINES. kind: open waits for Begin, breath and beat are counted, hold is
+   one timed stretch, ask waits for an answer, end is after the date is kept.
+   ms is one beat's length. mark is the symbol ui/firsttests.js draws. */
+var FT_TESTS={
+ signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
+  {k:'open',    kind:'open',   h:'signal',   mark:'signal'},
+  {k:'breaths', kind:'breath', h:'breaths',  cue:'longer', n:FT_COUNT, mark:'breath'},
+  {k:'ground',  kind:'hold',   h:'grounded', ms:6000,  mark:'ground'},
+  {k:'throat',  kind:'hold',   h:'throat',   ms:8000,  mark:'throat'},
+  {k:'yes',     kind:'beat',   h:'yes',      n:FT_COUNT, ms:FT_BEAT_MS, mark:'yes'},
+  {k:'yesfeel', kind:'hold',   h:'quality',  cue:'nature', ms:8000, mark:'signal'},
+  {k:'no',      kind:'beat',   h:'no',       n:FT_COUNT, ms:FT_BEAT_MS, mark:'no'},
+  {k:'nofeel',  kind:'hold',   h:'quality',  cue:'nature', ms:8000, mark:'signal'},
+  {k:'ask',     kind:'ask',    h:'differ',   mark:'signal'},
+  {k:'end',     kind:'end',    h:'mindbody', mark:'signal'}]},
+ observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[
+  {k:'open',    kind:'open', h:'observer', mark:'observer'},
+  {k:'touch',   kind:'hold', h:'feeling',  cue:'notice', ms:10000, mark:'touch'},
+  {k:'smell',   kind:'hold', h:'smelling', cue:'notice', ms:10000, mark:'smell'},
+  {k:'taste',   kind:'hold', h:'tasting',  cue:'notice', ms:10000, mark:'taste'},
+  {k:'sound',   kind:'hold', h:'hearing',  cue:'notice', ms:10000, mark:'sound'},
+  {k:'sight',   kind:'hold', h:'seeing',   cue:'notice', ms:10000, mark:'sight'},
+  {k:'thought', kind:'hold', h:'thought',  cue:'think',  ms:14000, mark:'thought'},
+  {k:'who',     kind:'hold', h:'who',      cue:'stay',   ms:16000, mark:'observer'},
+  {k:'end',     kind:'end',  h:'witness',  mark:'observer'}]}};
+/* the order a person meets them in, which is the order the ring counts them */
+var FT_ORDER=['signal','observer'];
+/* three answers and all of them are fine. None is kept: the test shows a
+   difference, and "not sure" is a full answer with no second try pushed. */
+var FT_ANSWERS=[['yes','Yes'],['no','No'],['unsure','Not sure']];
 /* ============================================================
    THE CRISIS BUTTON'S WORDS AND NUMBERS, 16 October. His words: "Maybe [the
    crisis check] belongs in the pop-up, the welcome. Maybe it's an option. Is
@@ -41005,11 +41098,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -41082,6 +41175,8 @@ function srcPersonBrief(o,who,skip){
  if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ /* the two first tests, whether each was done and nothing more (ftBrief, engine/firsttests.js) */
+ var ft=cl(o.tests,80); if(ft)P.tests={w:[],t:ft+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
  var wk=cl(o.week,160); if(wk)P.week={w:BANDS.filter(function(b){return new RegExp('\\b'+b+'\\b').test(wk);}),t:'This week: '+wk.replace(/\.$/,'')+'.'};
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
@@ -41172,7 +41267,7 @@ function srcBriefDeclined(rows){
    (the CQ, the practice) is read by its figure or its leading noun. */
 function srcBriefSaid(line,brief){
  var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
- var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',week:'this week',rel:'releasing',heard:'releasing'};
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',week:'this week',rel:'releasing',heard:'releasing',tests:'test'};
  return ((brief&&brief.parts)||[]).filter(function(x){
   var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
   return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
@@ -45999,6 +46094,8 @@ function profDelete(id){
     delete, the profile is already gone, and the threads are only ever offered
     for a profile that is on the list. */
  if(typeof thrForget==='function')thrForget(p.id);
+ /* and where it stood in the first tests (engine/firsttests.js) */
+ if(typeof ftForget==='function')ftForget(p.id);
  /* and the daily reading kept for it (engine/mirror.js), 24 December */
  if(typeof mirrorForget==='function')mirrorForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
@@ -53538,6 +53635,60 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
 /* ============================================================
+   THEN AND NOW, and the two offered back. 25 December (the first session,
+   lanes 3 and 4). The owner: "What is Atuned? Your avatar."
+
+   WHY THIS EXISTS. The first turn ended on an Avatar page that looked as it
+   did before the person did anything. The plan was to redraw the point they
+   worked at its new size, and that was measured first: over three stories a
+   twenty line release moved the heaviest point's diameter by under a twentieth
+   of a pixel. A change nobody can see is not an answer, and drawing a bigger
+   one would be a change the record does not hold. So the answer is their own
+   words, before and after, and what they did.
+
+   firstThen       Then: who they said they are releasing, and the story the
+                   first release came from. Now: who they said they are
+                   becoming, what that release reached, and the act they did.
+                   Each is there only when the record holds it. Null until the
+                   turn is closed, and on a worked example.
+   firstArchs      the primary two off the quiz (primaryTwo, engine/quest.js)
+                   the person scored six or more of ten and has not yet kept,
+                   with the sentence they scored. A tie names nobody, there
+                   and so here. They are never asked about a rating typed on
+                   the Avatar page, because no sentence was agreed with there.
+   firstArchKeep   the person's yes, as one row of their own evidence. A no is
+                   kept nowhere.
+
+   Pure and host free; the caller passes the moment and does the saving.
+   ============================================================ */
+var FIRST_ARCH='primary_archetype', FIRST_ARCH_FLOOR=.6;
+function firstArchKept(p){
+ var ev=(p&&p.practice&&Array.isArray(p.practice.evidence))?p.practice.evidence:[], out=[];
+ ev.forEach(function(e){if(e&&e.metric===FIRST_ARCH&&ARCH_SAID[e.value]&&out.indexOf(e.value)<0)out.push(e.value);});
+ return out;}
+function firstArchs(p){
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return [];
+ var had=firstArchKept(p);
+ return primaryTwo(p).two.filter(function(x){return x.from==='quiz'&&x.value>=FIRST_ARCH_FLOOR&&ARCH_SAID[x.nm]&&had.indexOf(x.nm)<0;})
+  .map(function(x){return {nm:x.nm, said:ARCH_SAID[x.nm]};});}
+function firstArchKeep(p,nm,now){
+ if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, errs:['example']};
+ if(!ARCH_SAID[nm])return {ok:false, errs:['no archetype is '+nm]};
+ return practiceDo(p.practice||practiceBlank(),'evidence_record',{source:'user', type:'internal', dimension:'affect', metric:FIRST_ARCH, value:nm},now);}
+/* rows are the record's receipts, newest first or last: the earliest finished
+   release is the one the turn was made of */
+function firstThen(p,rows,now){
+ if(!firstClosed(p,now)||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var a=p.avatar||{}, es=(p.story&&p.story.entries)||[], w=function(v){return String(v==null?'':v).trim();};
+ var r=(rows||[]).filter(function(x){return x&&!x.undone&&!x.halted;}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);})[0]||null;
+ var e=r&&r.entry?es.filter(function(x){return x&&x.t===r.entry;})[0]:null, d=null, feels=[];
+ (p.rituals||[]).forEach(function(x){if(!d&&x&&x.done&&Array.isArray(x.steps))d=x;});
+ ((r&&r.addr)||[]).forEach(function(i){var f=BY[i]&&BY[i].cf&&storyFeelNoun(BY[i].cf); if(f&&feels.indexOf(f)<0)feels.push(f);});
+ return {then:{who:w(a.shedDescription)||w(a.shedName), story:storyOpen((e||es[0]||{}).text)},
+  now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ FIRST_ARCH:FIRST_ARCH, firstArchs:firstArchs, firstArchKept:firstArchKept, firstArchKeep:firstArchKeep, firstThen:firstThen});
+/* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
    old stories as it improves, quietly": as the sniffer improves, an old
@@ -55391,6 +55542,189 @@ function pluckAsked(line,quote){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
 /* ============================================================
+   CQ AS A GUIDE, 25 December. docs/design/cq/CQ-GUIDE-SPEC-20261225.md.
+
+   The app reads the turn and sends the reply model one short instruction for
+   it, by key, or none. The server holds the words of each (TALK_GUIDE,
+   reboot-os atuned/server/src/talk.js). So the line that allows a joke is not
+   sent on a turn that hurts: the model is not asked to be careful, it is not
+   given the option.
+
+     cqgRead   {k, want}: first, steady, hold, again, limit, back, light or ''.
+                 want is their own words, for hold and back only
+     cqgHold   why a written reply to that turn may not be said, or null
+     cqgLine   the lines that may stand in for one that was held, best first.
+                 Empty where lucLine (engine/srclucid.js) already has a better one
+
+   ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
+   request to go deeper takes the turn with no guide line at all. Then first,
+   steady, hold, again, limit, back, light.
+
+   UNSURE IS NONE, and none is CQ as it was. A hold needs their own words for
+   both halves, again needs three repeats, and a want they dropped is dropped.
+   What this cannot see: a turn that went the other way in words no list here
+   holds, sarcasm, and a question they stepped round.
+
+   NO RITUAL IS OFFERED HERE. What is new to do is not said in a sentence: the
+   owner wants a panel that shows it, and its design is his to pick. So no key and
+   no line below names a ritual, a release or an avatar option as ready.
+
+   ctx: {turns: their earlier turns in this talk, newest first,
+         prev: CQ's line before this turn, done: {hold, again} already used in
+         this talk, quiet: ask nothing this turn, back: the words they said yes
+         to being asked about}.
+   Pure. No browser. tests/cqguide.js holds it.
+   ============================================================ */
+/* light ships switched off. It goes on when a run on the real model reads well:
+   a joke that lands badly costs more than none */
+var CQG_LIGHT=false;
+var CQG_KEYS=['first','steady','hold','again','limit','back','light'], CQG_WANT=60;
+/* a first telling, said as one */
+var CQG_FIRST=/\b(?:i(?:'ve| have)? (?:have )?never (?:really |actually )?(?:told|admitted|said) (?:this|that|it|anyone|anybody|a soul|any of this)|i(?:'ve| have) not told (?:anyone|anybody|a soul)|i haven't told (?:anyone|anybody|a soul)|(?:nobody|no one) (?:else )?knows (?:this|about this|about it|that i)|you(?:'re| are) the first (?:person |one )?(?:i(?:'ve| have) told|to know)|this is (?:really |so )?hard to say|i don't know how to say this)\b/;
+/* what a person calls themselves, never said back and never argued with */
+var CQG_VERDICT=/\bi(?:'m| am|'ve been| was) (?:just |such |so |a |an |the |complete |total |real |fucking |absolute |really )*(idiot|failure|loser|coward|moron|fool|disappointment|fraud|joke|mess|screw ?up|useless|worthless|pathetic|stupid|dumb|weak|lazy)\b(?! (?:from|of|with|at the|after|about|now that|tired|busy|late|early|hungry))/;
+var CQG_FEAR=['afraid','anxious'];
+/* a thing they said they wanted to do, in their own words */
+var CQG_WANTS=/^(?:and |but |so |well |honestly |yeah |no )*i(?:'d| would)? (?:really |just |still |do |so |actually )*(?:want|like|wanted|need|promised myself|promised myself i was going|decided|planned|plan) to ((?:[a-z][a-z']* ?){1,9})$/;
+var CQG_NOWANT=/\b(?:i (?:don't|do not|didn't|no longer) (?:really |even |actually )?(?:want|care)|i(?:'m| am) (?:done|finished|over)|i changed my mind|i(?:'ve| have) given up|not anymore|any ?more)\b/;
+/* and a turn that went the other way */
+var CQG_AWAY=/\bi (?:just |then |still |even |finally )*(?:didn't|did not|couldn't|could not|never|left|walked (?:away|off|out|past|on|by)|ran (?:off|away)|hid|turned (?:around|back|away)|went (?:home|the other way|straight home)|drove (?:off|home|away|past)|said nothing|put it off|skipped it|cancel(?:l)?ed|backed out|chickened out|kept walking|froze|hung up|deleted it)\b|\band (?:left|walked (?:away|off|out|past)|ran (?:off|away)|hid|turned (?:around|back)|went home|said nothing|hung up)\b/;
+var CQG_PRON=/^(?:her|she|him|he|them|they)$/;
+var CQG_PLAIN=/^(?:to|the|a|an|my|and|that|this|it|with|about|for|of|on|in|at|up|out|more|some|again|time|day|today|do|go|get|be|have|make|just|really|so|when|if|is|was|her|she|him|he|them|they|his|their)$/;
+/* the same small word about how it is, over and over */
+var CQG_SAME=/\b(?:it's|it was|it is|that's|was|is|i'm|i am|things are|everything's|all) (?:just |all |really |totally |perfectly )*(fine|okay|nothing)\b(?! (?:by|with|to|for)\b)/g;
+var CQG_NUM=['','','','three','four','five','six'];
+/* what CQ cannot know: somebody else's reasons, what will happen, what they should do */
+var CQG_ASK=/(?:^|[,.] |\bso |\bbut |\band )(?:why (?:did|does|is|was|would|won't|doesn't|didn't|wouldn't|isn't|hasn't) (?:he|she|they|my [a-z]+)\b|should i (?:just )?(?:quit|leave|stay|tell|call|text|go|say|break|forgive|apologi[sz]e|move|take|end|let|wait|give|marry|have)\b|(?:will|is) (?:he|she|they|my [a-z]+) (?:ever |going to |gonna )?(?:come back|change|forgive|call|leave|get better|love|be okay)|(?:does|do|did) (?:he|she|they) (?:even |still |ever |really )*(?:love|like|miss|hate|care|think|want|mean)\b)/;
+var CQG_GLAD=/\b(?:laugh(?:ed|ing|s)?|cracking up|cracked up|hilarious|haha+|lol|i got (?:the|a) (?:job|part|place|raise|promotion)|best (?:day|night|weekend)|so fun|had a blast)\b/;
+
+function cqgClauses(t){return lucNorm(t).split(/[.!?;\n]+|,\s*(?=(?:and|but|so|then)\b)/).map(function(x){return x.replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();}).filter(Boolean);}
+function cqgStem(w){return w.replace(/'s$/,'').replace(/(?:ning|ing|ed|es|s)$/,'').slice(0,5);}
+function cqgCut(s,n){s=String(s||'').replace(/["\u201c\u201d\[\]]+/g,' ').replace(/\s+/g,' ').trim(); if(s.length<=n)return s; s=s.slice(0,n+1); return s.slice(0,Math.max(s.lastIndexOf(' '),0)).trim();}
+/* a loss told in this turn. The two readers that already know one: the light
+   list, and the walk's own ("my dad passed"). Theirs also hears "lost my keys",
+   so what was lost has to be somebody. */
+var CQG_LOST=/\b(?:lost|miss|missing) my (?!(?:own |little |big |older |younger |best |only )*(?:friend|dog|cat|pet|baby|twin|kid|child|family)\b)([a-z]+)/g;
+function cqgLoss(t){t=lucNorm(t).replace(CQG_LOST,function(m,w){return LEXKIN.indexOf(w)>=0?m:'';}); return srcAngleLoss(t,parseStory(t).hits)&&!/\b(?:phone|battery|laptop|car|plant|wifi|computer|engine)(?: just)? (?:died|is dead)\b/.test(lucNorm(t));}
+function cqgFear(t,prev){
+ var fam=CQG_FEAR.map(function(w){return lucFam(w).f;}), x=lucRead(t,prev).feel.filter(function(f){return fam.indexOf(f.f)>=0;})[0];
+ return x?x.w:'';}
+function cqgVerdict(t){
+ var out=''; cqgClauses(t).forEach(function(c){if(/\b(?:said|says|told|called|calls|thinks?)\b/.test(c)||/\bnot\b/.test(c))return; var m=CQG_VERDICT.exec(c); if(m&&!out)out=m[1];}); return out;}
+/* the wants of this talk, newest first: {p their words, st the words that name it, pro a person in it} */
+function cqgWants(turns){
+ var out=[], gone=[];
+ (turns||[]).forEach(function(t){
+  cqgClauses(t).slice().reverse().forEach(function(c){
+   if(CQG_NOWANT.test(c)){gone=gone.concat(c.split(' ').filter(function(w){return !CQG_PLAIN.test(w);}).map(cqgStem)); return;}
+   var m=CQG_WANTS.exec(c); if(!m)return;
+   var p=cqgCut(m[1],CQG_WANT), ws=p.split(' '), st=ws.filter(function(w){return !CQG_PLAIN.test(w)&&w.length>2;}).map(cqgStem);
+   out.push({p:p,st:st,pro:ws.some(function(w){return CQG_PRON.test(w);}),off:st.some(function(s){return gone.indexOf(s)>=0;})});});});
+ return out;}
+/* they said they wanted it, and this turn went another way: that want, or null.
+   A want to leave is not crossed by leaving, so a want to get away is never one. */
+function cqgCross(text,turns){
+ if(/\?\s*$/.test(String(text).trim())||CQG_NOWANT.test(lucNorm(text)))return null;
+ var n=lucNorm(text), ws=lucWords(text), st=ws.map(cqgStem), away=CQG_AWAY.test(n); if(!away)return null;
+ return cqgWants(turns).filter(function(w){
+  if(w.off||/^(?:leave|go home|get (?:away|out)|walk away|avoid|stay away|break up|quit|stop|end|not|run away|hide|forget)\b/.test(w.p))return false;
+  return w.st.some(function(s){return st.indexOf(s)>=0;})||(w.pro&&ws.some(function(x){return CQG_PRON.test(x);}));})[0]||null;}
+/* a want they had and have now put down */
+function cqgDropped(text,turns){return cqgWants([text].concat(turns||[])).filter(function(w){return w.off;})[0]||null;}
+/* the small word said three times or more in this talk, and again just now */
+function cqgSame(text,turns){
+ var n={}, now={};
+ [text].concat((turns||[]).slice(0,5)).forEach(function(t,i){var m; CQG_SAME.lastIndex=0; while((m=CQG_SAME.exec(lucNorm(t)))){n[m[1]]=(n[m[1]]||0)+1; if(!i)now[m[1]]=1;}});
+ var w=Object.keys(now).filter(function(k){return n[k]>=3;})[0]; return w?{w:w,n:n[w]}:null;}
+function cqgRead(text,ctx){
+ ctx=ctx||{}; var t=String(text||''), none={k:'',want:''}, done=ctx.done||{}, turns=ctx.turns||[], rd=lucRead(t,ctx.prev);
+ if(!t.trim()||rd.act||rd.deep||srcSafe(t))return none;
+ var hard=function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x);}, w;
+ if(!ctx.quiet){
+  if(CQG_FIRST.test(lucNorm(t))||cqgLoss(t))return {k:'first',want:''};
+  if(cqgVerdict(t)||cqgFear(t,ctx.prev))return {k:'steady',want:''};
+  if(!done.hold&&(w=cqgCross(t,turns)))return {k:'hold',want:w.p};
+  if(!done.again&&cqgSame(t,turns))return {k:'again',want:''};
+  if(/\?\s*$/.test(t.trim())&&CQG_ASK.test(lucNorm(t)))return {k:'limit',want:''};
+  if(ctx.back)return {k:'back',want:cqgCut(ctx.back,CQG_WANT)};}
+ if(CQG_LIGHT&&CQG_GLAD.test(lucNorm(t))&&![t].concat(turns.slice(0,2)).some(hard))return {k:'light',want:''};
+ return none;}
+
+/* ---- what may not be said back ---- fixed words, wrong on any turn. One he
+   used himself is his, so it is let through. */
+var CQG_NEVER=[
+ ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
+ ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
+ ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
+ ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
+ ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
+ ['reads them',/\bsays? about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
+ ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
+ ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
+/* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
+   "would you like a", "what was it like", or one they made themselves. */
+var CQG_LIKE=/(?:^|[^a-z'])((?!(?:you|to|you'd|i'd|they|would|do|did|i|we|people) like )[a-z']+,? like (?:a|an|someone|somebody|you're|you were) [a-z']+|as [a-z]+ as (?:a|an|the) [a-z']+|as (?:if|though) (?:a|an|the|you) [a-z']+)/;
+function cqgLikes(line,said){
+ var m=CQG_LIKE.exec(lucNorm(line).replace(/[^a-z', ]+/g,' . ')); if(!m)return false;
+ var tail=m[1].replace(/^.*?\b(?=like |as )/,''); return lucNorm(said).indexOf(tail)<0;}
+/* a name of theirs used to measure them: "A Warrior wouldn't shout at a kid" */
+function cqgYard(line){
+ var nm=ARCH.map(function(a){return a.nm.toLowerCase();}).join('|');
+ return new RegExp('\\b(?:an?|the|any|real|true) (?:real |true )?(?:'+nm+')s? (?:would|wouldn\'t|does|doesn\'t|never|always|should|shouldn\'t|can|can\'t)\\b').test(lucNorm(line));}
+function cqgHold(line,text,ctx){
+ ctx=ctx||{}; var l=lucNorm(line), t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], said=[t].concat(turns).join('\n'), own=lucNorm(said), rd=lucRead(t,ctx.prev), g=ctx.guide||cqgRead(t,ctx), v, w;
+ var no=function(id,why){return {id:id,why:why};}, asks=(l.match(/[^.!?]+\?/g)||[]).join(' ');
+ if(!l.trim())return null;
+ if(rd.hush)return /^\W*(?:okay|ok)\W*$/.test(l)?null:no('hush','he asked for quiet');
+ if(rd.judged&&!/\bsorry\b/.test(l))return no('judged','told it judged him, and did not say sorry');
+ for(var i=0;i<CQG_NEVER.length;i++){var m=CQG_NEVER[i][1].exec(l); if(m&&own.indexOf(m[0].trim().replace(/^you(?:'ve|'re| have| are)? /,''))<0)return no(CQG_NEVER[i][0],CQG_NEVER[i][0]+': '+m[0].trim());}
+ if(cqgYard(line))return no('yardstick','measures him against a name');
+ /* a comparison waits three turns after a hard feeling, a loss or a verdict */
+ if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ if(g.k==='first'){
+  if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
+  if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
+ if(v=cqgVerdict(t))if(new RegExp('\\b'+v+'\\b').test(l))return no('verdict','says his verdict on himself back');
+ if(g.k==='hold'&&(/\bbut\b|\bagain\b|\bwhy\b|\byou (?:always|never)\b/.test(l)))return no('hold','sets him against himself');
+ if(g.k==='again'&&(v=cqgSame(t,turns))&&!(new RegExp('\\b'+v.w+'\\b').test(l)&&/\b(?:three|four|five|six|times|keep|a lot)\b/.test(l)))return no('again','does not name what he repeated');
+ if((w=cqgDropped(t,turns))&&/\byou (?:said you )?(?:really )?want(?:ed)?(?: to)?\b/.test(l)&&w.st.some(function(s){return lucWords(l).map(cqgStem).indexOf(s)>=0;}))return no('dropped','holds him to a want he has put down');
+ /* he did not know if he could, and the question is only about the other person */
+ v=lucNamed(t,ctx.prev);
+ if(v&&!v.w&&/\b(?:her|him|them|she|he|they)\b/.test(asks)&&!/\b(?:know|sure|could|can|if|picture|imagine|happens?|stops?|think|say|said|tell|risk|riskiest|scar\w+|afraid)\b/.test(asks))return no('doubt','asks about the other person and not the doubt');
+ return null;}
+
+/* ---- what may stand in ---- */
+/* one true thing they already told, said back: "You prepped for a week." */
+function cqgTrue(turns){
+ for(var i=0;i<(turns||[]).length;i++){var cs=cqgClauses(turns[i]);
+  for(var j=0;j<cs.length;j++){var c=cs[j]; if(/^i [a-z]+ed\b/.test(c)&&c.split(' ').length>=3&&c.split(' ').length<=9&&!lucNamed(c)&&!cqgVerdict(c)&&!/\b(?:failed|bombed|messed|screwed|wanted|needed|hated)\b/.test(c))return lucCap(lucYou(c))+'.';}}
+ return '';}
+function cqgLine(text,ctx,why){
+ ctx=ctx||{}; var t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], g=ctx.guide||cqgRead(t,ctx), id=why&&why.id||'', v, pet, at;
+ if(lucRead(t,ctx.prev).act)return [];
+ if(g.k==='first'){
+  if(cqgLoss(t)){pet=/\bmy (dog|cat|horse|rabbit)\b/.exec(n); return pet?['I\u2019m sorry. What was the '+pet[1]+'\u2019s name?','I\u2019m sorry. What happened?']:['I\u2019m sorry. What happened?'];}
+  return ['That\u2019s the first time you\u2019ve said it. Start wherever you like. What happened?','Start wherever you like. What happened?'];}
+ if(g.k==='steady'){
+  if(cqgVerdict(t)){v=cqgTrue([t].concat(turns)); return (v?[v+' Which part threw you?']:[]).concat(['Which part threw you?']);}
+  v=cqgFear(t,ctx.prev); return [lucCap(v)+'. What do you picture happening?'];}
+ if(g.k==='hold'){at=cqgClauses(t).filter(function(c){return /^i /.test(c)&&CQG_AWAY.test(c);})[0];
+  return (at&&at.split(' ').length<=12?['You want to '+lucYou(g.want)+', and '+lucYou(at)+'. What happened in between?']:[]).concat(['What happened in between?']);}
+ if(g.k==='again'){v=cqgSame(t,turns); at=/\bwork\b/.test(n)?'at work':'today'; return ['That\u2019s '+(CQG_NUM[v.n]||'a few')+' times you\u2019ve said '+v.w+'. What happened '+at+'?'];}
+ if(g.k==='limit'){
+  if(/\bshould i\b/.test(n))return ['That one\u2019s yours to call. What would you miss?','That one\u2019s yours to call. What have you told yourself so far?'];
+  v=/\b(he|she|they)\b/.exec(n); return ['I don\u2019t know. I only have your side of it. What did '+(v?v[1]:'they')+' say?'];}
+ if(g.k==='back')return ['You said you\u2019d '+lucYou(g.want)+'. How did it go?'];
+ if(id==='counts the days')return ['You kept it. What was it like today?'];
+ if(id==='names a level'||id==='counts it against them'&&/\bquest\b/.test(n))return ['Which part is hard?'];
+ if(id==='yardstick')return ['What happened right before?'];
+ if(id==='dropped')return ['Okay. What\u2019s different now?'];
+ if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
+ if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
+ return [];}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
    The owner was asked "Should the AI on our server read a person's whole
@@ -55934,6 +56268,158 @@ function catchClosing(v){return CATCH_END.test(catchLow(v).replace(/[.!\u2026]+/
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{CATCH_REVISION:CATCH_REVISION,CATCH_KINDS:CATCH_KINDS,CATCH_MAX:CATCH_MAX,catchFind:catchFind,catchSaid:catchSaid,catchDenied:catchDenied,catchTake:catchTake,catchClosing:catchClosing});}
 /* ============================================================
+   THE SIGNAL TEST AND THE OBSERVER TEST, RUN. 24 December. The rows are
+   engine/data/firsttests.js; this starts one, steps it, pauses it, picks it
+   up again, finishes it and lets a person walk away from it.
+
+   WHAT IS KEPT IS THE DATE IT WAS DONE, and nothing else. No answer, no
+   feeling, no place, no timing, no number. FIRST-SESSION, the design this is
+   built to, says so, and the reason is SIG18 in TASKS.md: a number invites a
+   ladder. It earns no points and no achievement (SIG17: paying for a noticing
+   teaches people to say they noticed).
+
+   WHERE THE DATE IS KEPT, AND WHY NOT A NEW FIELD. As one piece of practice
+   evidence, the way the first release's own answer is (releaseVerify,
+   engine/journey.js, and valueFeltRecord, engine/valuefelt.js). A key the
+   boundary does not name refuses the whole record, so a new field would have
+   shut a person out of their record in any older build. An evidence row
+   already takes a free metric, so every build loads this one, and an export
+   and an import carry it with no line added to either. It names no pattern
+   and no address, so it is no edge in the graph and moves no figure. Its
+   value is null, on purpose: there is nothing to read off it but the date.
+
+   WHERE A HALF DONE TEST WAITS. In the browser's own store under FT_KEY, by
+   profile, beside the first run's other marks (source.tutorial.seen,
+   ui/firstrun.js): the step and the beat, or that the person said skip. It is
+   a bookmark on this device, never the record, and does not travel.
+
+   EVERY RUN IS A VALUE. ftTick answers the next run and never touches the one
+   it was handed, and it is told how much time passed, so it reads no clock
+   and a gate can walk ninety seconds in none. No browser.
+   ============================================================ */
+var FT_KEY=PKEY+'.firsttests';
+/* the one switch, read when it exists (engine/data/quests.js). Until that
+   file is in the build the samples show, his word on 24 December. */
+function ftSamples(){return typeof QUEST_PLACEHOLDER_ON==='undefined'||QUEST_PLACEHOLDER_ON===true;}
+function ftLine(k){
+ var L=k?FT_LINES[k]:null;
+ return L&&(L.placeholder!==true||ftSamples())?L.t:'';}
+function ftTest(k){return Object.prototype.hasOwnProperty.call(FT_TESTS,k)?FT_TESTS[k]:null;}
+/* the steps this person is shown: one whose header is a sample drops out when
+   the samples are off. open and end always stand, on his own words. */
+function ftSteps(k){var T=ftTest(k); return T?T.steps.filter(function(s){return !!ftLine(s.h);}):[];}
+function ftStepOf(run){
+ return run?ftSteps(run.k).filter(function(s){return s.k===run.s;})[0]||null:null;}
+/* how long beat b of a step lasts, 0 for a step that waits for a press */
+function ftBeatMs(s,b){
+ if(!s)return 0;
+ if(s.kind==='breath')return FT_BREATH.in_+FT_BREATH.out+FT_BREATH.more*b;
+ return s.kind==='beat'||s.kind==='hold'?s.ms:0;}
+function ftBeats(s){return s&&(s.kind==='breath'||s.kind==='beat')?s.n:1;}
+function ftStepMs(s){var t=0; for(var i=0;i<ftBeats(s);i++)t+=ftBeatMs(s,i); return t;}
+function ftTotalMs(k){return ftSteps(k).reduce(function(t,s){return t+ftStepMs(s);},0);}
+/* which half of a breath a moment is in */
+function ftBreathOut(run){return run.e>=FT_BREATH.in_;}
+
+/* s the step, b the beat in it, e the milliseconds into the beat, p paused */
+function ftStart(k){return ftTest(k)?{k:k, s:ftSteps(k)[0].k, b:0, e:0, p:false}:null;}
+/* the next step, or the same run when it is already at the end */
+function ftStep(run){
+ var L=run?ftSteps(run.k):[], i=L.map(function(s){return s.k;}).indexOf(run&&run.s);
+ if(i<0)return null;
+ return i+1<L.length?{k:run.k, s:L[i+1].k, b:0, e:0, p:false}:run;}
+function ftPause(run){return run&&ftBeatMs(ftStepOf(run),run.b)?{k:run.k,s:run.s,b:run.b,e:run.e,p:true}:run;}
+function ftResume(run){return run&&{k:run.k,s:run.s,b:run.b,e:run.e,p:false};}
+/* TIME PASSED. What is left over crosses into the next beat and the next step,
+   so a slow frame shortens nothing, and it stops dead at a step that waits. */
+function ftTick(run,ms){
+ if(!run||run.p||!(ms>0))return run;
+ var r={k:run.k,s:run.s,b:run.b,e:run.e+ms,p:false}, s=ftStepOf(r), len;
+ while((len=ftBeatMs(s,r.b))){
+  if(r.e<len)return r;
+  r.e-=len;
+  if(r.b+1<ftBeats(s)){r.b++; continue;}
+  var left=r.e, n=ftStep(r); if(!n||n===r)break;
+  r=n; r.e=left; s=ftStepOf(r);}
+ r.e=0;
+ return r;}
+
+/* ---------------- the bookmark, on this device ---------------- */
+var FT_MEM=null;
+function ftAll(){
+ var t;
+ /* a store that will not answer leaves the page its own memory. One that
+    answers with something unreadable is an empty one. */
+ try{if(!STORE_BOUND)throw 0; t=STORE.get(FT_KEY);}catch(e){return FT_MEM||(FT_MEM={});}
+ try{var o=JSON.parse(t||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+function ftMark(pid,k){
+ var all=ftAll(), m=Object.prototype.hasOwnProperty.call(all,pid)?all[pid]:null;
+ return m&&typeof m==='object'&&m[k]&&typeof m[k]==='object'?m[k]:null;}
+function ftPut(pid,k,v){
+ if(!pid||!ftTest(k))return false;
+ var all=ftAll(), m=(Object.prototype.hasOwnProperty.call(all,pid)&&all[pid])||{};
+ if(v)m[k]=v; else delete m[k];
+ if(Object.keys(m).length)all[pid]=m; else delete all[pid];
+ FT_MEM=all;
+ if(!STORE_BOUND)return false;
+ try{var t=JSON.stringify(all); STORE.set(FT_KEY,t); return STORE.get(FT_KEY)===t;}catch(e){return false;}}
+/* a run is picked up at the start of the beat it was left in: half a breath is
+   not a place to come back to. A bookmark a later build moved the steps under
+   starts over. */
+function ftPlace(pid,run){
+ var s=ftStepOf(run);
+ if(!s||s.kind==='end')return false;
+ return s.kind==='open'?ftPut(pid,run.k,null):ftPut(pid,run.k,{s:run.s,b:run.b});}
+function ftPick(pid,k){
+ var m=ftMark(pid,k), r=ftStart(k); if(!r||!m||m.passed)return r;
+ var q={k:k,s:m.s,b:m.b,e:0,p:false}, s=ftStepOf(q);
+ return s&&NUM(m.b)&&m.b%1===0&&m.b>=0&&m.b<ftBeats(s)?q:r;}
+/* the person said skip. It is remembered so nobody is asked twice, and the
+   test stays where it was for the day they want it. */
+function ftAbandon(pid,k){return ftPut(pid,k,{passed:true});}
+function ftForget(pid){var ok=true; FT_ORDER.forEach(function(k){if(ftMark(pid,k))ok=ftPut(pid,k,null)&&ok;}); return ok;}
+
+/* ---------------- the record ---------------- */
+/* the first date it was done, or null */
+function ftDone(P,k){
+ var T=ftTest(k), ev=(P&&Array.isArray(P.evidence))?P.evidence:[];
+ return T?ev.filter(function(e){return e&&e.metric===T.metric;}).map(function(e){return e.timestamp;}).sort()[0]||null:null;}
+/* THE ONE WRITER. Pure: it answers the next practice object and says nothing
+   is saved, the host saves. Done a second time it keeps the first date and
+   writes no second row. */
+function ftFinish(P,k,now){
+ var T=ftTest(k), base=P||practiceBlank();
+ if(!T)return {ok:false, P:base, errs:['no first test is '+JSON.stringify(k)]};
+ var was=ftDone(base,k); if(was)return {ok:true, P:base, at:was, again:true};
+ var t=now||new Date().toISOString();
+ var r=practiceDo(base,'evidence_record',{source:'user', type:'internal', dimension:'affect',
+  pattern_id:null, metric:T.metric, timestamp:t},t);
+ return r.ok?{ok:true, P:r.P, at:t, again:false}:{ok:false, P:base, errs:r.errs};}
+/* done is the record's word and wins over a bookmark. part has a place to
+   pick up, passed was skipped, pending has not been met. */
+function ftState(p,k){
+ if(ftDone(p&&p.practice,k))return 'done';
+ var m=p?ftMark(p.id,k):null;
+ return !m?'pending':m.passed?'passed':'part';}
+/* WHAT THE SETUP RING COUNTS, in order. A test that was skipped is not
+   waiting: the ring is a call and a person who said no is not called again. */
+function ftWaiting(p){return p?FT_ORDER.filter(function(k){var s=ftState(p,k); return s==='pending'||s==='part';}):[];}
+/* THE OBSERVER TEST COMES STRAIGHT BEFORE A FIRST RELEASE, because that is what
+   it is for: "so they know how to drop back into witness and not take a release
+   personally." Any line ever said is a release that has been. */
+function ftReleased(p){
+ var m=(p&&p.meter)||{};
+ return (+m.lines||0)>0||(+m.relLines||0)>0||(+m.truthLines||0)>0||(Array.isArray(m.unique)&&m.unique.length>0);}
+function ftObserverDue(p){return !!p&&!ftReleased(p)&&ftWaiting(p).indexOf('observer')>=0;}
+/* WHAT CQ IS TOLD, and nothing more: whether each was done. */
+function ftBrief(p){
+ return p?FT_ORDER.map(function(k){return ftTest(k).nm+(ftState(p,k)==='done'?' done':' not done');}).join(', '):'';}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{FT_KEY:FT_KEY, FT_LINES:FT_LINES, FT_TESTS:FT_TESTS,
+ FT_ORDER:FT_ORDER, FT_ANSWERS:FT_ANSWERS, FT_BEAT_MS:FT_BEAT_MS, ftLine:ftLine, ftSteps:ftSteps, ftStepOf:ftStepOf, ftBeatMs:ftBeatMs,
+ ftStepMs:ftStepMs, ftTotalMs:ftTotalMs, ftBreathOut:ftBreathOut, ftStart:ftStart, ftStep:ftStep, ftPause:ftPause, ftResume:ftResume, ftTick:ftTick,
+ ftPlace:ftPlace, ftPick:ftPick, ftAbandon:ftAbandon, ftForget:ftForget, ftDone:ftDone, ftFinish:ftFinish, ftState:ftState,
+ ftWaiting:ftWaiting, ftReleased:ftReleased, ftObserverDue:ftObserverDue, ftBrief:ftBrief});
+/* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
    saboteur, 0 to 10, "how true is this of you right now." This is that
@@ -56057,3 +56543,25 @@ if(FUNNELQ.length!==59)throw new Error('FUNNELQ must total 59, got '+FUNNELQ.len
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{SI_SELFQ:SI_SELFQ, ARCH_SELFQ:ARCH_SELFQ, sabSelfStatement:sabSelfStatement,
   FUNNELQ_BLOCKS:FUNNELQ_BLOCKS, FUNNELQ:FUNNELQ});}
+/* ============================================================
+   WHAT A PERSON SCORED IN THE QUIZ, THE TWELVE SENTENCES, 25 December.
+
+   The quiz asks one sentence an archetype and sends on only the score, so the
+   app could say Warrior and never what the person had agreed with. These are
+   the quiz's own (QARCH, funnel/quiz.html), word for word, and
+   tests/avthen.js fails when the two differ. Keyed by the archetype's name.
+   ============================================================ */
+var ARCH_SAID={
+ Warrior:"When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ Sage:"Before I act, I stop long enough to work out what's actually true.",
+ Rebel:"When a rule was never mine to begin with, I push back on it openly.",
+ Caregiver:"I'll put my own plans down to help someone else carry theirs.",
+ Creator:"When something's missing, I build it out of whatever's actually on hand.",
+ Magician:"I'd rather change the conditions around a problem than fight the problem directly.",
+ Ruler:"When there's no order yet, I'm the one who sets it so people can move together.",
+ Explorer:"I keep going past the point where the path everyone else used ran out.",
+ Lover:"I move toward the person and say what I actually feel, instead of circling it.",
+ Jester:"In a heavy room, I'm usually the one who lets the pressure out.",
+ Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ Innocent:"I take what someone tells me at face value, exactly as they said it."};
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ARCH_SAID:ARCH_SAID});

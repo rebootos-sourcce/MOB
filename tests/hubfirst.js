@@ -28,7 +28,7 @@ const SAY = { release: 'Your story is kept. Want to release it?', act: 'Want to 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   guardBrowser(browser);
-  const load = async p => { await p.goto(FILE, { waitUntil: 'load' });
+  const load = async (p, q) => { await p.goto(FILE + (q || ''), { waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }); await p.waitForTimeout(500);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); window.SAID = []; stSrcSpeak = function (l) { if (l) SAID.push(String(l)); return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); setTab(TAB.STORY); render(); }); await p.waitForTimeout(300); };
   const open = async (w, h) => { const cx = await browser.newContext({ viewport: { width: w, height: h } }); const p = await cx.newPage(); p.errs = []; p.cx = cx; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); await load(p); return p; };
@@ -79,6 +79,8 @@ const SAY = { release: 'Your story is kept. Want to release it?', act: 'Want to 
     await p.evaluate(() => { HUB.armed = FH.arm = null; }); const l = await hub(p, 'later'); ok(!/when you want it/.test(l.line), 'later with nothing asked is not taken: ' + J(l)); await p.cx.close(); }
 
   { const p = await open(1600, 1000); await tell(p, T); await said(p, SAY.release); await p.click('#fstx'); ok(await p.evaluate(() => !HUB.armed && !FH.arm), 'closing the card by hand takes the question with it'); await p.cx.close(); }
+  { const p = await open(1600, 1000); await load(p, '&firsttests=1'); await tell(p, T); await said(p, SAY.release); await hub(p, 'yes'); await hub(p, 'yes'); await p.waitForTimeout(600);
+    const s = await p.evaluate(() => ({ test: FTU.open && FTU.run.k, n: rcptOf(CURP.id, false).length })); ok(s.test === 'observer' && s.n === 0, 'a first release started by CQ waits for the observer test, as one begun by hand does: ' + J(s)); await p.cx.close(); }
   g('NOTHING SAID'); { const p = await open(1600, 1000); await p.evaluate(() => { loadP(2); render(); }); const r = await hub(p, 'what now'); ok(!/Want to|true story/.test(r.line), 'a worked example has no next step: ' + J(r)); ok(await p.evaluate(() => fhCard() === false && fhAfter() === ''), 'and CQ offers none'); await p.cx.close(); }
   { const p = await open(1600, 1000); await p.evaluate(() => { HUB.armed = { at: Date.now(), kind: 'changed', pid: CURP.id }; }); await tell(p, T); await p.waitForSelector('#fst', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(500);
     ok(!(await all(p)).some(x => x.indexOf(SAY.release) >= 0) && await p.evaluate(() => HUB.armed && HUB.armed.kind === 'changed'), 'a question already waiting is not spoken over'); await p.cx.close(); }

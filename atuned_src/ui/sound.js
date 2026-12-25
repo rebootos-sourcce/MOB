@@ -480,7 +480,7 @@ var SFX=[
     practice done that makes seven days. It replaces kept or done for that
     press, one sound per press, the heavier one. Not a coin: no square wave,
     no leap, no bright top, and 0.4 of a second. */
- {k:'mark', at:'a mark on the record earned for the first time', max:480, ceil:0.14, gap:1500, buzz:[8,47,8,30,30],
+ {k:'mark', at:'a mark or a milestone on the record earned for the first time', max:480, ceil:0.14, gap:1500, buzz:[8,47,8,30,30],
   parts:[{w:'noise',bp:2600,q:1.6,at:0,a:1,r:12,pk:0.05},
    {w:'noise',bp:2900,q:1.6,at:55,a:1,r:12,pk:0.05},
    {w:'sine',f:554,f1:587,gl:40,p2:2,g2:0.08,at:80,a:6,h:30,r:330,pk:0.1,lp:2000}]},
@@ -787,11 +787,20 @@ function sfxCtx(){
    refilled from the record at every press, so a mark earned with no sound of
    its own (the intake finished, a release run) is taken in quietly rather
    than sounded later on a press that did not earn it. A mark that was
-   earned once is not new again. */
+   earned once is not new again.
+
+   AND A MILESTONE IS ONE OF THEM, 25 December. A challenge's 21st, 42nd and
+   63rd kept day wrote its receipt on the save and the press sounded like any
+   other day, because this read the ladder's marks and a milestone is not one.
+   It reads the milestone's receipt and nothing live, so a save that was refused
+   sounds nothing and a day taken off and marked again does not sound it twice.
+   An undated receipt was reached some other day and is not news. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];
-  return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;}); }catch(e){ return []; }}
+  return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;})
+   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^lv:/.test(x.k);}).map(function(x){return x.k;}));
+ }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};
@@ -802,6 +811,19 @@ function sfxMarkNew(){
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
  return fresh.length>0;}
+/* NO AWARD IS SOUNDED OVER THE FIRST RUN, 25 December. The card that says an
+   achievement was earned waits for the first card and the tutorial (fsBusy,
+   ui/firstturn.js) and the sound did not, so a new person could hear a thing
+   being won with nothing on the screen to say what. While either is up the
+   press sounds as the plain press it is, and the award is owed: it sounds as
+   its card is drawn (fsOpen). Owed to one person, so a switch of profile
+   never plays it for another. */
+var SFX_OWED=null;
+function sfxFirstRun(){
+ return (typeof OB!=='undefined'&&!!OB.open)||(typeof tutOpenNow==='function'&&tutOpenNow());}
+function sfxOwed(){
+ var to=SFX_OWED; SFX_OWED=null;
+ return !!to&&!!CURP&&CURP.id===to&&!sfxFirstRun()?sfx('mark'):false;}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -851,7 +873,7 @@ function sfx(name,room,reading){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
- if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
+ if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else x=SFX_BY.mark;}
  var neutral=x;
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own

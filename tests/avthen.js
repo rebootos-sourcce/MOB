@@ -52,7 +52,7 @@ async function page() {
   const { chromium } = require('playwright'); const { guardBrowser } = require('./net.js');
   const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html')) + '?dev=1&turn=1';
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); guardBrowser(browser);
-  const load = async p => { await p.goto(FILE, { waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }); await p.waitForTimeout(500);
+  const load = async (p, q) => { await p.goto(FILE + (q || ''), { waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }); await p.waitForTimeout(500);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); window.SAID = []; stSrcSpeak = function (l) { if (l) SAID.push(String(l)); return false; }; setTab(TAB.STORY); render(); }); };
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('PAGE at ' + w); const cx = await browser.newContext({ viewport: { width: w, height: h } }), p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); await load(p);
@@ -81,6 +81,10 @@ async function page() {
     ok(J(k.k) === '["Warrior"]' && k.d === 1 && /That\u2019s the Warrior\. You agreed with this/.test(l2), 'yes keeps it on the disk and asks the second: ' + J([l2, k]));
     const l3 = await hub('no'); ok(/Not that one/.test(l3) && await p.evaluate(() => firstArchKept(CURP).length === 1 && fhArch() === ''), 'no keeps nothing and is not asked again: ' + l3);
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await cx.close(); }
+  { g('THE SIGNAL TEST WAITS'); const p = await (await browser.newContext({ viewport: { width: 1600, height: 1000 } })).newPage(); await load(p, '&firsttests=1');
+    const due = await p.evaluate(() => { const now = new Date().toISOString(); CURP.story.entries.push({ t: now, text: 'My sister rang and I felt guilty.', imprints: 1, bands: {} }); CURP.achieve = { v: 1, marks: ['told', 'released', 'first'].map(k => ({ k: 'mark:' + k, at: null, v: 1, ev: ['state:' + k] })) }; fsHush(); const d = ftFirstDue(); fsGo('closed'); return d; });
+    await p.waitForTimeout(2500); const s = await p.evaluate(() => ({ then: !!document.getElementById('avthen'), test: !!document.getElementById('ft'), due: ftFirstDue() }));
+    ok(due && s.then && !s.test && s.due, 'a person told they can stop is not handed a test: it is still due next visit: ' + J(s)); }
   g('THE QUIZ INTRODUCES SEAQ');
   for (const [w, h] of [[1600, 1000], [390, 844]]) { const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage(); await p.goto('file://' + path.resolve(process.env.QUIZ_HTML || path.join(ROOT, 'funnel', 'quiz.html'))); await p.click('#introStart');
     const r = await p.evaluate(() => { for (let i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 11; state.intakeSkipped = true; goToResults(); const e = document.querySelectorAll('.seaq-hi'), b = document.getElementById('toapp-record'); if (!e.length) return null; e[0].scrollIntoView({ block: 'center' }); const a = e[0].getBoundingClientRect(), c = b.getBoundingClientRect(); return { n: e.length, t: e[0].textContent.trim(), above: a.bottom <= c.top, same: e[0].closest('.tile') === b.closest('.tile'), in: a.left >= 0 && a.right <= innerWidth, btn: e[0].querySelectorAll('button,a').length }; });

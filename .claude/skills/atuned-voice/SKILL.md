@@ -39,6 +39,7 @@ were added, which is the defect the repository has been bitten by twelve times:
     a reassurance to a fear not raised  see V12, which is held and not banned
     two buckets in one string           an instruction that is also a reading
     all caps in copy                    sentence case in body, title in headers
+    a joke or a comparison on a hurt    CQ's talk, V25
 
 Then run the gate:
 
@@ -917,6 +918,26 @@ is allowed once the job is already right. It also does not license cutting the
 meaning a term needs under V23; a symbol's unpacked sentence is not secondary
 text, it is the only place the meaning lives, and stays whole. V23's meaning
 lives in the tooltip and is never secondary text on the screen.
+
+### V25. CQ's Dial. Precise Is The Spine
+
+CQ's talk only. Direct: twelve words or fewer before the question, no
+comparison, no joke. Looser: only after the person was light first. One
+comparison, physical, about the situation and never the person, and it goes if
+the point is as clear without it. A joke is never first, never about them,
+never while they are hurting. Warmth is their own word and no hurry.
+
+    FAIL  You felt small, like a mouse in a cathedral.
+    FIX   You walked away and felt small. What did you tell yourself on the way?
+
+    FAIL  You said it is fine. Is it?
+    FIX   Fine is holding up a lot of ceiling there. What did your sister say?
+
+Ruled 25 December 2026 (`DECISIONS.md`, "CQ's talk has its own dial"). The
+mechanical half is `cqgHold` in `engine/cqguide.js`: it stops a comparison or a
+joke on a hurt, and `tests/cqguide.js` runs the first pair above. The second pair
+is flat and not wrong, and no pattern reads flat. Whether a comparison earns
+its place is a reader's call.
 
 ---
 

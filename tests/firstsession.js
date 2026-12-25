@@ -135,18 +135,22 @@ async function page() {
   const card = async (p, ms) => { try { await p.waitForSelector('#fst.in', { timeout: ms || 6000 }); await p.waitForTimeout(350); } catch (e) { return null; }
     return p.evaluate(() => { const e = document.getElementById('fst'); if (!e) return null; const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
       const b = tutBlocks(), r = R(e);
+      /* how far the card stands off everything on the page a person is reading or pressing: under 8 is pressed flush, 0 is on top of it */
+      const gap = o => { const q = o.getBoundingClientRect(); return Math.round(Math.hypot(Math.max(0, q.left - r.x - r.w, r.x - q.right), Math.max(0, q.top - r.y - r.h, r.y - q.bottom))); };
+      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl']].map(([k, q]) => [k, document.querySelector(q)]).filter(x => x[1] && x[1].offsetHeight).map(x => [x[0], gap(x[1])]);
       return { n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
         btns: e.querySelectorAll('button').length, sym: [...e.querySelectorAll('.fst-sym')].map(s => ({ tip: s.getAttribute('data-tip'), nm: s.getAttribute('aria-label'), tab: s.tabIndex, r: R(s), fill: getComputedStyle(s.querySelector('svg')).fill })),
-        text: e.innerText.replace(/\s+/g, ' ').trim(), foc: e.contains(document.activeElement), hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
+        text: e.innerText.replace(/\s+/g, ' ').trim(), foc: e.contains(document.activeElement), near, hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
         vw: document.documentElement.clientWidth, vh: innerHeight, side: document.documentElement.scrollWidth, tr: getComputedStyle(e).transitionDuration }; }); };
   const none = async (p, why) => { await p.waitForTimeout(1500); ok(!await p.$('#fst'), why); };
+  const stand = (c, w) => ok(c.near.length > 0 && c.near.every(x => x[1] >= 8), w + ': clear of the bar, the notice, the talk and the typing line, with space: ' + J(c.near));
   const form = (c, w) => {
     ok(c.n === 1 && c.btns === 2 && c.sym.length === 1, w + ': one card, one mark, one press and its cross');
     ok(c.goR.h >= 44 && c.xR.h >= 44 && c.xR.w >= 44 && c.sym.every(s => s.r.h >= 44), w + ': every press is 44 or more');
     ok(c.sym.every(s => s.tip && s.tip.length > 10 && s.tip !== s.nm && s.tab === 0 && s.fill === 'none'), w + ': the mark is a ring with its meaning on hover and focus: ' + J(c.sym.map(s => s.tip)));
     ok(c.text.replace(/ \d+ points?(?= )/, '') === c.head + ' ' + c.go, w + ': a name, its points and a press and no other words: ' + c.text);
     ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12 && c.side <= c.vw, w + ': inside the window ' + J(c.r));
-    ok(!c.hits, w + ': over nothing the Story page is asking for'); };
+    ok(!c.hits, w + ': over nothing the Story page is asking for'); stand(c, w); };
   const T = 'My boss shouted at me in front of everyone and I was furious and ashamed.';
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
@@ -214,6 +218,9 @@ async function page() {
     await p.evaluate(() => relClose()); const c = await card(p, 3000);
     ok(c && c.head === 'First story, First release' && c.go === 'Pick one small act' && c.sym.length === 2 && c.r.h < 260, 'an ending that shows both and the next step: ' + J(c && c.text));
     const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
+    /* the notice that the record lives in this browser arrives after the card, and took the card up over the bar on a phone */
+    await p.waitForFunction(() => { const k = document.getElementById('keepline'); return k && k.offsetHeight; }, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900);
+    const e2 = await card(p); ok(e2 && e2.near.some(x => x[0] === 'notice') && e2.r.y >= 12 && e2.r.y + e2.r.h <= e2.vh - 12, 'the ending stays in sight once the notice is up: ' + J(e2 && e2.r)); if (e2) stand(e2, 'the ending at ' + w);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '7-ending-' + w + '.png') });
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }

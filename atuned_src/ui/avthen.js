@@ -11,7 +11,7 @@
    IN THE PERSON'S OWN WORDS, quoted, with the mark each thing earned. No line
    explains it, no figure moves, and nothing is claimed that is not a row.
    ============================================================ */
-var AVT={h:null, from:null};
+var AVT={h:null, from:null, seen:false};
 function avThenOpen(){
  avThenClose();
  if(!CURP||(typeof stSafe==='function'&&stSafe()))return false;
@@ -29,7 +29,7 @@ function avThenOpen(){
  var h=document.createElement('section'); h.id='avthen'; h.className='atn'; h.setAttribute('role','region'); h.setAttribute('aria-label','Then and now');
  h.innerHTML='<button type="button" class="atn-x" id="avthenx" aria-label="Close">'+FS_X+'</button><div class="atn-g">'
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
- AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h;
+ AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
  document.getElementById('avthenx').focus({preventScroll:true});
  addEventListener('keydown',avThenKey);
