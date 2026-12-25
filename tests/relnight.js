@@ -279,6 +279,9 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     await say('end session'); let f = await ack();
     ok(f.end, 'end session ends it where it stands, ' + J(f));
     await say('done');
+    /* CHANGED 25 December: a Quick release ends on the results, and the next done closes them */
+    ok(await ev(page, () => !!document.querySelector('#rel .rel-hero')), 'done after the end shows the results');
+    await say('done');
     const g = await ev(page, () => ({ open: RUN.open, trusted: window.__trusted }));
     ok(g.open === false && g.trusted === 0, 'done closes the card, and no touch was needed, ' + J(g));
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));

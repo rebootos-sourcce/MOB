@@ -1,0 +1,77 @@
+/* HOW A RELEASE ENDS, 25 December. Four of the alpha must fixes, read off the
+   page: Escape in the middle of the list ended the session with no question;
+   the rest had no way on but closing, so its results were never seen; the
+   results counted lines two and three ways; and what the run changed sat under
+   eight sections. Run: node tests/relends.js (ATUNED_FILE names the build; red
+   on 2198ae458). */
+const path=require('path'); const {chromium}=require('playwright');
+const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+const SH=process.argv.indexOf('--shots')>0?process.argv[process.argv.indexOf('--shots')+1]:null;
+let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()}); require('./net.js').guardBrowser(b);
+ for(const [w,h] of [[1600,1000],[390,844]]){
+  const cx=await b.newContext({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600}), p=await cx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  const at=w+': ', shot=n=>SH?p.screenshot({path:path.join(SH,'end-'+n+'-'+w+'.png')}):null;
+  try{
+  await p.goto(FILE,{waitUntil:'load'}); await p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:60000}); await p.waitForTimeout(500);
+  await p.evaluate(t=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();
+   CURP.name='Lance'; ST_TEXT=t; ST_PARSED=parseStory(t); stCommit(); compute(); saveYou(); pSave(); setTab(TAB.IMPRINTS);},
+   'I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight.');
+  const start=async(n,idx,pass)=>{await p.evaluate(n=>{if(RUN.open)relClose(); relOpen(W.filter(x=>x.cf&&x.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,n).map(x=>x.i)); relStart();},n); await p.waitForTimeout(200);
+   await p.evaluate(a=>{clearTimeout(RUN.timer); RUN.phase='run'; RUN.idx=a[0]; RUN.pass=a[1]; relStep();},[idx,pass]); await p.waitForTimeout(200);};
+  const st=()=>p.evaluate(()=>{const q=document.getElementById('relendq'); return {ph:RUN.phase,open:RUN.open,paused:!!RUN.paused,u:CURP.meter.unique.length,q:q?q.textContent:null,
+   fit:q?[].every.call(q.querySelectorAll('button'),e=>{const r=e.getBoundingClientRect(),c=e.closest('.rel-card').getBoundingClientRect();return r.height>=44&&r.left>=c.left&&r.right<=c.right&&r.bottom<=c.bottom-8;}):null,
+   pill:(()=>{const e=document.getElementById('relstop')||document.getElementById('relqrstop');return e?e.getBoundingClientRect().height>0:null;})(),foc:document.activeElement&&document.activeElement.id};});
+  /* 1. Escape asks */
+  await start(2,3,1); const u0=(await st()).u;
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150); const a1=await st(); await shot('ask');
+  ok(a1.ph==='run'&&a1.open&&a1.paused&&a1.u===u0,at+'Escape in the middle of the list ends nothing and charges nothing, the line is paused '+JSON.stringify(a1));
+  ok(a1.q==='End this release?Keep goingEnd session'&&a1.fit&&a1.pill===false&&a1.foc==='relendno',at+'the card asks, both answers a finger\'s size and whole, Keep going holding the focus '+JSON.stringify([a1.q,a1.fit,a1.pill,a1.foc]));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150); const a2=await st();
+  ok(a2.ph==='run'&&!a2.paused&&a2.q===null&&a2.pill===true,at+'Escape again carries on '+JSON.stringify(a2));
+  await p.evaluate(()=>{const e=document.getElementById('relpause'); if(e&&!RUN.paused)e.click();}); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  await p.evaluate(()=>{const e=document.getElementById('relendno'); if(e)e.click();}); await p.waitForTimeout(100); const a3=await st();
+  ok(a3.ph==='run'&&a3.paused&&a3.q===null,at+'a run the person had paused stays paused after Keep going');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100); await p.evaluate(()=>{const e=document.getElementById('relendyes'); if(e)e.click();}); await p.waitForTimeout(400); const a4=await st();
+  ok(a4.ph==='done'&&a4.u>u0,at+'End session ends it and keeps what was reached');
+  /* 2. the rest, and 3. one count */
+  const r1=await p.evaluate(()=>{const e=document.getElementById('relrest'); const r=e&&e.getBoundingClientRect(); return {rest:relResting(),t:e&&e.textContent,h:r&&r.height,cl:RUN.tally.said+RUN.tally.put,all:RUN.tally.of+RUN.tally.putOf,say:COOLING[0]};});
+  await shot('rest');
+  ok(r1.rest&&r1.t==='Skip the rest'&&r1.h>=44,at+'the rest offers Skip '+JSON.stringify(r1));
+  if(r1.t)await p.click('#relrest'); await p.waitForTimeout(300); await shot('results-early');
+  const r2=await p.evaluate(()=>{const q=s=>{const e=document.querySelector('#rel '+s);return e?e.textContent:'';}; return {ph:document.querySelector('#rel .rel-card')&&document.querySelector('#rel .rel-card').getAttribute('data-ph'),
+   hero:q('.rel-hero'),note:q('#relendnote'),open:RUN.open,co:(CURP.relhit&&JSON.stringify(CURP.relhit).match(/"cooldown":"(\w+)"/)||[])[1]};});
+  ok(r2.open&&r2.ph==='done'&&/^You released \d+ lines?\.$/.test(r2.hero),at+'and Skip shows the results, not the page behind '+JSON.stringify(r2));
+  ok(r2.co==='skipped',at+'the session says its rest was skipped: '+r2.co);
+  const N=r1.cl;
+  ok(new RegExp('released '+N+' line').test(r2.hero)&&new RegExp('early\\. '+N+' of '+r1.all+' lines were said').test(r2.note)&&new RegExp('The other '+(r1.all-N)+' line').test(r2.note)&&new RegExp('released '+N+' line').test(r1.say||''),
+   at+'the closing, the heading and the note under it say one number, '+N+' of '+r1.all+': '+JSON.stringify([r1.say,r2.hero,r2.note]));
+  /* 4. what moved, first */
+  const mv=()=>p.evaluate(()=>{const c=document.getElementById('relsc').getBoundingClientRect(); return [].map.call(document.querySelectorAll('#rel .rel-relr'),(e,i)=>{const m=e.querySelector('.rel-relmv'),r=e.getBoundingClientRect(),x=RUN.log[i];
+   return {t:m&&m.textContent,want:fmtPct('weight',x.sq0)+' \u2192 '+fmtPct('weight',x.sq1),moved:fmtPct('weight',x.sq0)!==fmtPct('weight',x.sq1),seen:r.top>=c.top&&r.bottom<=c.bottom+1,fits:e.scrollWidth<=e.clientWidth+1&&r.left>=c.left&&r.right<=c.right&&![].some.call(document.querySelectorAll('#rel .rel-rl'),l=>{const q=l.getBoundingClientRect();return q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top;})};});});
+  await start(2,0,0); await p.evaluate(()=>{clearTimeout(RUN.timer); RUN.idx=RUN.plan.length-1; RUN.pass=RUN.dose-1; relAdvance();}); await p.waitForTimeout(400);
+  const full=await p.evaluate(()=>({say:COOLING[0],n:RUN.tally.said+RUN.tally.put})); if(await p.$('#relrest'))await p.click('#relrest'); await p.waitForTimeout(300); await shot('results');
+  const m=await mv();
+  ok(m.length>0&&m.some(x=>x.moved)&&m.every(x=>x.moved?x.t===x.want:!x.t),at+'each address released says what it weighed before and now, off the record '+JSON.stringify(m.map(x=>x.t)));
+  ok(m.length>0&&m[0].seen&&m.every(x=>x.fits),at+'on the first screen of the results, before any scrolling, whole and clear of the bars');
+  ok(new RegExp('release: '+full.n+' lines').test(full.say),at+'a finished run\'s closing counts the same lines as its results: '+full.say);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok((await st()).open===false,at+'on the results Escape leaves, as it did');
+  /* 5. a Quick release ends on the same results */
+  await p.evaluate(()=>{setTab(TAB.QUICK); REL_REVIEWED_CLOCK={set:fn=>setTimeout(fn,30),clear:t=>clearTimeout(t)};}); await p.fill('#qpg-text','I keep bracing for the worst when my boss calls'); await p.click('#qpg-go');
+  await p.waitForSelector('#relqrgo',{timeout:30000}); await p.click('#relqrgo');
+  await p.waitForFunction(()=>{const r=document.querySelector('#relqr [aria-current="true"]'); return r&&+(r.getAttribute('data-relh')||'0:0').split(':')[0]>=1;},null,{timeout:60000});
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); const q1=await st(); await shot('quick-ask');
+  ok(q1.open&&q1.q&&q1.fit&&await p.evaluate(()=>!!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)),at+'Escape asks in a Quick release too '+JSON.stringify(q1));
+  await p.evaluate(()=>{const e=document.getElementById('relendno'); if(e)e.click();});
+  await p.waitForFunction(()=>!!document.getElementById('relqrdone'),null,{timeout:90000}); await p.waitForTimeout(500);
+  const before=await p.evaluate(()=>({n:CURP.meter.qr.runs.length,u:CURP.meter.unique.length})); await p.click('#relqrdone'); await p.waitForTimeout(400); await shot('quick-results');
+  const q2=await p.evaluate(()=>({ph:(document.querySelector('#rel .rel-card')||{getAttribute(){}}).getAttribute('data-ph'),hero:(document.querySelector('#rel .rel-hero')||{}).textContent,n:RUN.tally&&RUN.tally.said+RUN.tally.put,rows:document.querySelectorAll('#rel .rel-relmv').length,ask:!!document.querySelector('#relask .seg'),runs:CURP.meter.qr.runs.length,u:CURP.meter.unique.length}));
+  ok(q2.ph==='done'&&q2.hero==='Congratulations! You released '+q2.n+' lines.'&&q2.rows>0&&q2.ask,at+'a finished Quick release shows the same results '+JSON.stringify(q2));
+  ok(q2.runs===before.n&&q2.u===before.u,at+'and nothing is charged by looking');
+  if(await p.$('#relclose'))await p.click('#relclose'); ok((await st()).open===false,at+'and the way back closes it');
+  ok(errs.length===0,at+'no page errors '+errs.join(' | '));
+  }catch(e){ok(false,at+String(e.message).split('\n')[0]);}
+  await cx.close();}
+ await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
+})();
