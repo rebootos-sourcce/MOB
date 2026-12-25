@@ -42,7 +42,7 @@ function hubSetAskQuiet(t){
  return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
 cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
 cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
-cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'job',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;

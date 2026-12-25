@@ -687,7 +687,10 @@ function hubWant(name,sent){
  if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
  var w=hubNets().filter(function(x){return x.name===name;})[0], r;
  if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
- if(w.offer){
+ /* ACT OR ASK, 25 December: a read (a page, the tour, a story to start) is
+    done at once; a job saves or deletes and is asked first */
+ var as=cqAsk(w.intent);
+ if(w.offer&&!(as&&as.ask.kind==='read')){
   if(!srcLineOk(w.offer,{kind:'reading'}))return null;
   var u=srcLatestUserTurn();
   HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
