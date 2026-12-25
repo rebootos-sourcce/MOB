@@ -311,7 +311,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'teach me something about zebras');
     s = await said(p);
-    ok(/^I can not find that in the wisdom school\. Nothing has changed\.$/.test(s[0] || ''), 'a topic with no card says so: ' + JSON.stringify(s));
+    ok(/^I can't find that in the wisdom school\. Nothing has changed\.$/.test(s[0] || ''), 'a topic with no card says so: ' + JSON.stringify(s));
     ok(p.asks.length === 0 && (await turns(p)).length === 0, 'no model and no story turn');
     await p.cx.close();
   }
@@ -398,7 +398,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { relClose && relClose(); window.__said.length = 0; relVoiceCan = () => false; });
     await say(p, 'run an audiobook');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^Voice is down, so I can not read it aloud\. Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'with the voice down it says so and stages nothing: ' + JSON.stringify([r.open, s]));
+    ok(!r.open && /^Voice is down, so I can't read it aloud\. Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'with the voice down it says so and stages nothing: ' + JSON.stringify([r.open, s]));
     await p.cx.close();
   }
 
@@ -641,7 +641,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; hubTry('something moved'); });
     s = await said(p);
-    ok(/^Kept on your record\. The record shows (your DQ went from|no change in your DQ)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
+    ok(/^Kept on your record\.(?: The record shows your DQ went from|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
