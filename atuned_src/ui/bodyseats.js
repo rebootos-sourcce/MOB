@@ -274,11 +274,13 @@ function bmDrawVessel(g,v,L){
    then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
    The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the
    rings." A centre that lets less than .8 through draws rings that fall in to its point and gather speed as they fall.
+   FINER AND CLOSER the same night: "make those kind of like those telemetry lines tighter ... just use clean, ease, and out". Every
+   ring takes one step in, on one ease in and out, and rests before the next.
    One number drives all of it, s: how far the centre is closed (1 less flSeats' pass). gap is the space between rings,
    w a ring's thickness, hz the rings that reach the point in a second. A still body (bmCalm) keeps the rings and stops them */
-function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:12-7*s, w:.8+1.5*s, hz:.3+1.9*s, r:52-6*s, core:4.5+2.5*s};}
+function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*s, w:.45+.55*s, hz:.28+.72*s, r:36-6*s, core:3.6+1.6*s};}
 function bmDrawWell(g,ox,m,u){
- var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), run=bmCalm()?.5:bmFrac(performance.now()/1000*W.hz), i;
+ var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), run=bmCalm()?.5:bmEIO(bmFrac(performance.now()/1000*W.hz)), i;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();

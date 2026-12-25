@@ -3064,7 +3064,7 @@ function bmRingFull(p,v,at,sel,mine){
 function bmLift(c,to){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},o=c,i;
  for(i=0;i<12&&.2126*f(o[0])+.7152*f(o[1])+.0722*f(o[2])<to;i++)o=bmMix(c,[255,255,255],(i+1)*.05);return o;}
 /* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
-function bmFill(){return bmCalm()?1:bmEOut(clamp(((BM.ent||0)-.25)/1.4,0,1));}
+function bmFill(){return bmCalm()?1:bmEIO(clamp(((BM.ent||0)-.2)/1.6,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};

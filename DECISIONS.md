@@ -95,7 +95,7 @@ What reaches release, through existing paths only: the sentence of what holds th
 
 ## No text on CQ's screen. Permanent (25 December)
 
-His words, over a picture of Discover > Story as it arrived, his old talk and "Keep it?" with a yes and a no drawn under the circle: "There should be no text popping up ever on this page." No conversation, transcript, card, question or yes and no row on landing, reload, return, profile switch, a press or a talk. The circle keeps its full size. Two exceptions: the keyboard, pressed in this visit, opens the typing line and shows CQ's answer to what was typed, and closing or leaving clears it; the safety line draws as it did. A voice that cannot play, or no microphone, is a mark on Talk. Unsaved words are held in the Journal, and CQ asks about them aloud at the next talk or press. One gate hides everything on the screen that is not named (hubCss, ui/hub.js); tests/cqnotext.js holds it. This overrides the yes card, the drawn talk and the one tap line on that page.
+His words, over a picture of Discover > Story as it arrived, his old talk and "Keep it?" with a yes and a no drawn under the circle: "There should be no text popping up ever on this page." No conversation, transcript, card, question or yes and no row on landing, reload, return, profile switch, a press or a talk. The circle keeps its full size. Two exceptions: the keyboard, pressed in this visit, opens the typing line and shows CQ's answer to what was typed, and closing or leaving clears it; the safety line draws as it did. A voice that cannot play, or no microphone, is a mark on Talk. Unsaved words are held in the Journal, and CQ asks about them aloud at the next talk or press. No hover or focus label opens on that page either (ui/tip.js), and controls keep their names for a screen reader. One gate hides everything on the screen that is not named (hubCss, ui/hub.js); tests/cqnotext.js holds it. This overrides the yes card, the drawn talk and the one tap line on that page.
 
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
@@ -6140,3 +6140,12 @@ What ships, team picks marked: a ritual kept, a practice or challenge day, a sid
 His words: "You should embody the universal laws. Right? She should understand it. Intuitively, because those are the tools in which she utilizes to kind of see the person as a whole person." And: "I don't want it to be like a heavy-handed. This isn't a spiritual app per se."
 
 `engine/lawsee.js` is keyed on the 13 laws of nature already in the knowledge base: what to notice, one question, a plain answer if the law is asked for by name. She never names a law unasked. Her guesses are never said back: an observation is spoken only when the person's own words said it. After harm or loss no law is brought, and when the repeat is how others treat them the questions that would put it on the person stay shut (team pick of the four rows).
+
+## A heavier story is never Integrated (25 December)
+
+Quest design, slice 1. A pattern stops forming when a feeling climbs past its range as well as when it is let go, so a release followed by a hard story awarded Integrated to a pattern that had grown.
+
+- Found keeps the weight it was found at. Integrated wants the pattern lighter than that.
+- A Found made before today has no weight. It is refused while any of its feelings sits above its own range. A hyper complex has no weight and keeps the older rule.
+- A badge already given wrongly stays on the record. The only window is from 18:04 UTC on 25 December, when pattern badges went live, to this publish: a record needs a full release through the pattern and then a heavier story inside those hours. The records are on people's own devices, so they cannot be counted from here.
+- Quick Release now writes the run line, so a pattern finished from Quick can be Integrated. Its card still draws no Hit or Hold.

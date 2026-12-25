@@ -585,11 +585,10 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.click('#stkey'); await typeSend(p, STORY); await typeSend(p, 'save this story'); await typeSend(p, 'yes');
     ok((await ents(p)) === n0 + 1, 'a story typed on CQ\'s screen is saved on the yes: ' + (await ents(p)));
     await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(800);
-    if (!(await p.locator('#sttext').isVisible())) { await p.click('#sttype').catch(() => {}); await p.waitForTimeout(500); }
-    await p.fill('#sttext', 'My sister hung up on me and I sat in the car shaking'); await p.waitForTimeout(300);
+    await p.fill('#j3line', 'My sister hung up on me and I sat in the car shaking'); await p.click('#j3go'); await p.waitForTimeout(500);
     await p.evaluate(() => { const a = document.getElementById('stapply'); a.disabled = false; a.click(); });
     await p.waitForFunction(k => (CURP.story.entries || []).length > k, n0 + 1, { timeout: 8000 }).catch(() => {});
-    ok((await ents(p)) === n0 + 2, 'and one typed in the Journal box is saved at Commit: ' + (await ents(p)));
+    ok((await ents(p)) === n0 + 2, 'and one typed in the Journal box is saved by its own button: ' + (await ents(p)));
     await p.cx.close();
   }
 

@@ -1398,8 +1398,12 @@ function nervePathBez(P){
    Eleven points in each limb, 22 written here once and mirrored. A row carries
    its name, its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
-   pattern, no charge and no reading, and nothing that counts a seat reads this
-   table: these are not addresses.
+   pattern, no charge and no reading of its own, and nothing that counts a seat
+   reads this table: these are not addresses.
+
+   CHANGED 25 December, owner ruling, his words: "Because right now they're
+   gray." The Body page now lights each one with the load of the addresses on
+   the nerve that feeds it (map.js, bmLimbLoad). Nothing is added to this table.
 
    NO COORDINATE IS TYPED. limbLandmarks reads the landmarks off BODYPATH, the
    outline the Body page clips to, and each row's at() is a proportion between
@@ -8223,6 +8227,103 @@ function addrSay(n){
  if(!n)return '';
  for(var j=0;j<ADDR_SAY.length;j++)if(ADDR_SAY[j].i===n.i)return ADDR_SAY[j].m;
  return '';}
+
+/* WHAT SEAQ SAYS WHEN YOU OPEN AN ARCHETYPE OR ITS SABOTEUR, 25 December. Owner: "it doesn't read human ... it reads sterile.
+   It doesn't read like it's attempting to understand me. Or communicate in a way I would expect SeaQ to operate." The lines
+   before these described a pattern in the record's voice. These speak to the person, four beats, in this order and no others:
+     1 the moment, small enough to be recognised     2 why it makes sense, before anything is asked of it
+     3 what it costs, said straight                  4 one question, theirs to answer
+   No name of the pattern, no term, no "this is one possible pattern". A past is only ever an if. Ours, not the book's. */
+const SEAQ_SAY={arch:{
+ "Warrior":["When something goes wrong, you're already moving.",
+  "Other people are still talking about it, and you've picked up the first piece. That gets everyone through the bad day, you included.",
+  "The feeling waits until the work is done. It turns up later, when it's quiet and there's nothing left to fix.",
+  "What have you pushed through lately that hasn't caught up with you yet?"],
+ "Sage":["You want to know what's true before you do anything about it.",
+  "When everyone else is reacting, that gives you somewhere solid to stand. You can wait out a question that makes other people squirm.",
+  "There's also a point where you already know, and you keep looking anyway.",
+  "What do you already know that you're still checking?"],
+ "Rebel":["Someone says that's just how it's done, and something in you stands up.",
+  "You can feel the difference between a rule that protects people and a rule that protects itself. It's how you know where you end and other people begin.",
+  "Some days the pushing starts before you've asked yourself whether you disagree.",
+  "What do you want instead of the thing you're pushing against?"],
+ "Caregiver":["You notice who needs something before they've worked out how to ask.",
+  "You aren't doing it for credit. You see it, so you move, and your own plans wait.",
+  "The person who gets missed is you. Nobody is watching for it in you the way you watch for it in them.",
+  "Who does for you what you do for everyone else?"],
+ "Creator":["You can see the thing that isn't there yet, and it bothers you until you make it.",
+  "So it gets out of your head and into somebody's hands. Most ideas don't make it that far.",
+  "The one in your head is still better than the one on the table, and that gap stings.",
+  "What are you holding back because it isn't right yet?"],
+ "Magician":["You don't push on the problem. You look for what's holding it in place.",
+  "You move one thing and the rest starts moving on its own. From the outside it can look like luck.",
+  "It's easier to spot that one thing in somebody else's life. Your own is hard to see from the inside.",
+  "If a friend had this problem, what would you move first?"],
+ "Ruler":["When nobody is steering, you feel it, and your hands go to the wheel.",
+  "People hand you things because you don't drop them. That trust is real, and you've earned it.",
+  "While you're holding it all up, nobody gets a chance to look after you.",
+  "What could you hand to somebody else for one day?"],
+ "Explorer":["You get to the end of what you know and want to see what's past it.",
+  "You come back with things nobody at home has seen. That's how the world gets bigger for them too.",
+  "Staying can feel like shrinking, even when the place is good.",
+  "What are you hoping to find out there?"],
+ "Lover":["You move toward people. You say the thing most people only think.",
+  "When it gets hard, you stay in the room. That's rarer than it sounds.",
+  "And when somebody goes quiet, you feel the distance before they've moved an inch.",
+  "Who do you want to be closer to right now?"],
+ "Jester":["When the room gets tight, you let the air back in.",
+  "That isn't goofing off. You read everybody at once and land it at the right second.",
+  "Sometimes the joke gets there first, and the true thing under it doesn't get said.",
+  "What did you joke about this week that you actually meant?"],
+ "Everyman":["You walk in and read the room before you say a word.",
+  "You make a place feel normal for whoever is in it. Groups stay in one piece because somebody does that.",
+  "Fit in well enough, though, and people stop asking what you think.",
+  "What have you kept quiet this week so you'd fit in?"],
+ "Innocent":["You take people at their word, and you give tomorrow a fair chance.",
+  "After a bad day you can still start clean. Plenty of people lose that and don't get it back.",
+  "It also means it hurts more when somebody didn't mean what they said.",
+  "Who has really earned that trust from you?"]},
+sab:{
+ "micromanager":["You checked it. Then you checked it again.",
+  "That makes sense. If it's in your hands, it can't surprise you. And if dropped things tend to land on you, holding on is just good sense.",
+  "But your hands are full now, and the people around you have stopped reaching for anything.",
+  "What would it take to let somebody else carry one thing today?"],
+ "pleaser":["You said yes, and then you found out what you'd agreed to.",
+  "Keeping people happy keeps them close. If a no ever cost you somebody, a quick yes makes sure it doesn't happen again.",
+  "So they're happy, and they don't know what you wanted. That's the kind of tired sleep doesn't touch.",
+  "What did you say yes to this week that was really a no?"],
+ "stickler":["Somebody did it their way, and you felt it before you'd decided to care.",
+  "When things are in their place, you can breathe. That's worth a lot, especially if there wasn't much order to go around.",
+  "People feel the correction coming, so they stop helping. Then it's you, doing it right, on your own.",
+  "What actually matters here, once the itch settles?"],
+ "hyper rational":["Somebody brings you a feeling, and you hand them back a plan.",
+  "You aren't cold. Thinking is where you know your footing, and feelings don't come with instructions.",
+  "So the answer arrives and you don't. And whatever you felt goes by without a name.",
+  "Leave the problem alone for a second. What did you feel?"],
+ "avoider":["There's a thing you keep walking past. You know which one.",
+  "Not looking works. For today, nothing has gone wrong and nobody is upset.",
+  "It hasn't gone anywhere, though, and you pay a little every time you walk around it.",
+  "What's the smallest piece of it you could look at for two minutes?"],
+ "hyper vigilant":["You know where the door is. You clocked it when you sat down.",
+  "If you've been caught off guard before, keeping watch is how you made sure it didn't happen twice. You got good at it.",
+  "Nobody told that part of you the shift is over. So you're tired, in a room that's safe.",
+  "Look around right now. What in here is an actual danger?"],
+ "victim":["It happened again, and you can already hear yourself telling the story.",
+  "Some of it really was done to you. Telling it is how you make sure somebody finally sees that.",
+  "But the story ends in the same spot each time, with you standing where they left you.",
+  "What's one part of this that's yours to move, even a small one?"],
+ "restless":["It was good. Then it was normal. Then you started looking around.",
+  "New things wake you up. When it goes quiet, everything you outran gets a chance to catch up.",
+  "So you get a lot of good beginnings, and you don't find out what comes after them.",
+  "What were you starting to feel right before you wanted to leave?"],
+ "judge":["You saw what was wrong with it straight away. You saw it in yourself too.",
+  "If you find the fault first, nobody else can surprise you with it.",
+  "It doesn't stay on one thing. By tonight it's been through everyone, and then it comes home with you.",
+  "What went wrong, said the way you'd say it to somebody you love?"],
+ "hyper achiever":["You finished it. You felt good for about an hour.",
+  "Doing things well is how you know where you stand. It's worked, too. Look what you've built.",
+  "But the bill comes back tomorrow, and rest starts to feel like losing ground.",
+  "If nobody was counting, what would you do with this afternoon?"]}};
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
