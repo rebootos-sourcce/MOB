@@ -396,7 +396,9 @@ console.log('\n=== 8 \u00b7 the tap floor. 44 by 44, every interactive element. 
      if(r.width<1||r.height<1)return false;            /* not on screen */
      if(getComputedStyle(x.e).visibility==='hidden')return false;
      /* CHANGED 21 December, owner ruling: Body menu bodymenu3. The Body's overlay rows are 34 high on a desk, as approved. */
-     return r.width<44||r.height<(x.e.matches('#bmov .bm-ovrow')?34:44);})
+     /* CHANGED 25 December, owner ruling: "Body left menu still scrolls". On a desk the part buttons and the side switch
+        give up height so the rail never scrolls; 24 is their floor there. Touch widths keep 44. */
+     return r.width<44||r.height<(x.e.matches('#bmov .bm-ovrow')?34:x.e.matches('#bmregs .bm-pt,#bmregs [data-bmface]')?24:44);})
     .map(x=>{const e=x.e, r=x.r;
      return ((e.textContent||'').trim()||e.getAttribute('aria-label')||e.title||e.id||'?')
       .slice(0,26)+' '+Math.round(r.width)+'x'+Math.round(r.height);});
@@ -452,7 +454,7 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
  await page3b.close();
 }
 
-console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
+console.log('\n=== 9 \u00b7 Snow and its dark twin are the two lightings (rule 282, widened 25 December) ===');
 /* RULE 282, the owner: "The other light models are going to come out. We're
    going to keep snow... There is no more cream." Section 9 held seven
    lightings apart from each other (declared in the bar, distinct grounds,
@@ -474,7 +476,7 @@ console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
    bg:cs.getPropertyValue('--bg').trim(), ink:cs.getPropertyValue('--ink').trim(),
    panel:cs.getPropertyValue('--panel').trim(), edge:cs.getPropertyValue('--edge').trim(),
    accent:cs.getPropertyValue('--accent').trim()};});
- ok(JSON.stringify(lit.declared)==='["Snow"]','1 lighting declared and it is Snow: '+lit.declared.join(', '));
+ ok(JSON.stringify(lit.declared)==='["Snow","Dark"]','two lightings declared, Snow and Dark, and no other: '+lit.declared.join(', '));
  ok(!!lit.panel&&!!lit.edge&&!!lit.ink&&!!lit.accent,'Snow: resolves its own tokens');
  ok(lit.ink!==lit.bg,'Snow: ink and ground are not the same colour');
  console.log('  Snow   ['+(lit.cls||'default')+'] --bg '+lit.bg.slice(0,34));
@@ -1378,10 +1380,10 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
    +'  name '+r.name.toFixed(2)
    +'  '+(r.lk<r.lp?'darker':'lighter'));});
  /* RE-POINTED, rule 282: this held that the run covered both a paper and a dark
-    ground. Snow is the one lighting and it is paper, so the run now holds that it
-    is on paper and that it ran. */
- ok(paper.length>0&&paper.length===lit.length,
-  'the run covers the paper ground Snow stands on, '+paper.length+' paper of '+lit.length);
+    ground. Snow is paper and Dark, its twin since 25 December, is not, so the run
+    holds that both were read and that each stands on its own kind of ground. */
+ ok(lit.length===2&&paper.join()==='snow',
+  'the run covers both grounds, paper under Snow and dark under Dark, '+paper.length+' paper of '+lit.length);
  await kd.close();
 }
 

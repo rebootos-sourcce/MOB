@@ -2837,6 +2837,8 @@ function relFlushPicks(queue,share){
   var s=share&&share[n.i];
   if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
   if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
+ /* a list the run emptied is not a person choosing nothing (impPickSync) */
+ if(gone&&!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))IMP_PICK_RAN=true;
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
@@ -3437,6 +3439,15 @@ function relPopCss(){return [
  '.rel-relh{font-weight:600;color:var(--dim);text-align:center}',
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
+ /* their own words on the results: the colour is one layer behind each word, so only its opacity moves */
+ '.rel-own{margin:28px auto 0;max-width:560px;text-align:center}',
+ '.rel-ownp{margin:0 0 12px;font-size:17px;line-height:28px;color:var(--ink);overflow-wrap:anywhere}',
+ '.rel-ownp em{display:block;font-style:normal;font-size:13px;line-height:20px;color:var(--dim)}',
+ '.rel-goodi{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink)}',
+ '.rel-qm{position:relative;isolation:isolate;display:inline-block;max-width:100%;padding:0 4px;background:none;color:inherit;font-weight:600}',
+ '.rel-qm::before{content:"";position:absolute;inset:2px 0;z-index:-1;border-radius:6px;opacity:var(--k,1);background:color-mix(in srgb,var(--c) 34%,transparent);box-shadow:inset 0 -3px 0 var(--c)}',
+ '.rel-qm.mv::before{animation:relQuiet .9s var(--ease-move) var(--d,700ms) both}',
+ '@keyframes relQuiet{from{opacity:1}to{opacity:var(--k,1)}}',
  '.rel-relnm{flex:1;color:var(--ink)}',
  '.rel-relmv{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}','.rel-relmv i{font-style:normal}','.rel-relmv b{color:var(--ink);font-weight:500}',
  '.rel-ok{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
@@ -3600,12 +3611,34 @@ function relPopCss(){return [
  +'.rel-cr .rel-cr-f{width:44px;height:44px}'
  +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
  +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}'
+ /* SUBMIT AND RECYCLE STAND BESIDE THE DIAL ON A PHONE, 25 December. They sat
+    over the foot of the list, which on a phone is the next line: once one line
+    was marked, seven to ten pixels of the next were left to press, and at 360
+    wide the two stacked over the repeat mark itself. While a pick stands they
+    take the two clocks' places, so they cost the list no height. The middle
+    runs down to the rule, which is what holds them level with the dial. */
+ +'.rel-card[data-ph="run"] .rel-mid{height:auto!important;bottom:214px}'
+ +'.rel-card[data-ph="run"] .rel-cr{position:static}'
+ +'.rel-card[data-ph="run"] .rel-cr .rel-bk{left:0;right:0;bottom:-100px;translate:none;flex-wrap:nowrap;justify-content:space-between;padding:0 16px;pointer-events:none}'
+ +'.rel-card[data-ph="run"] .rel-cr .rel-bk .rel-b{pointer-events:auto;min-width:96px}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) .rel-dq{visibility:hidden}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) :is(#relft,.rel-dr){pointer-events:none}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) .rel-pd{pointer-events:auto}'
  /* the rest and the results take the card's width, 25 December: with the rails
     beside them the list ran under the green bars and the weights off the edge,
     and nothing on a rail moves once the lines are said */
  +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-rl{display:none!important}'
  +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-scroll{padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}'
- +'.rel-rel{width:100%}.rel-card .rel-res{width:100%}.rel-card .rel-res .rel-hero,.rel-hero{margin-top:28px}.rel-sd{margin-top:72px}}'
+ +'.rel-rel{width:100%}.rel-card .rel-res{width:100%}.rel-card .rel-res .rel-hero,.rel-hero{margin-top:28px}.rel-sd{margin-top:72px}}',
+ /* A SHORT PHONE, 25 December. The run's stage was 764 tall whatever the card
+    was, so under about 780 the dial slid beneath End session, and at 640 no
+    Pause could be seen at all. The stage is the card's height, and the list
+    gives up what is missing. */
+ '@media(max-width:620px) and (max-height:819px){'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"]) #relsc{height:100%!important}'
+ +'.rel-fs .rel-cr{--ch:clamp(136px,calc(100dvh - 499px - 2*var(--keep-h,0px)),258px);height:var(--ch)}}',
+ /* the dial was squeezed off its own ring where the two clocks do not fit beside it */
+ '@media(max-width:380px){.rel-dr{gap:4px}.rel-pd{flex:none}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -5295,6 +5328,101 @@ function relMoved(x){
  var a=fmtPct('weight',x.sq0), b=fmtPct('weight',x.sq1); if(a===b)return '';
  return '<span class="rel-relmv tipu"'+unpAttr('weight','rel','Weight')+' aria-label="Weight, '+a+' before, '+(b===PCT_DASH?'nothing':b)+' now">'
   +a+' <i aria-hidden="true">\u2192</i> <b>'+b+'</b></span>';}
+/* ============================================================
+   THEIR OWN WORDS, ON THE RESULTS, 25 December. The results named the
+   patterns released, to a person who had written about their boss. Three
+   things the record already held are shown now, all of them the person's own
+   letters and none of them composed:
+
+     THE LINE THAT STOPPED BEING HEAVY (relLighterHtml). A line they marked
+     heavy, said again to its end in this rerun and not marked. The record took
+     the mark off and nothing told them. Said only with the exact words kept
+     with the mark. Never "cleared": not marking a line is not proof it went.
+
+     THE STORY GOES QUIET (relQuietHtml). Up to three sentences of the entry
+     this release came from. A word belongs to a released address when the point
+     and the feeling are the same, and it keeps as much colour as that address
+     kept weight. It drains once, 0.9 seconds, the time he picked for the
+     reveal cards. A word nothing released keeps its colour; a run that moved
+     nothing here draws nothing. The point is never named, only coloured.
+
+     SOMETHING GOOD THEY SAID (relGoodHtml), from the same entry, uncoloured.
+     relGoodSaid is the guard and it comes first: the light reader finds a good
+     word and does not ask whose it is, so "my boss was so proud of himself"
+     counts as one. Handing that back would undo the whole card. A sentence is
+     shown only when I or we opens it and governs the good word, nothing in it
+     turns, refuses, wishes or names someone else as the one who did it, and
+     nothing in it was read as weight. Silence is the right failure.
+
+   An entry the safety check holds shows none of it, and neither does a run
+   whose save was refused. ============================================================ */
+function relEntry(){
+ var es=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[], t=RUN.storyT, e=null;
+ if(!RUN.saved)return null;
+ if(!t){var G=relGroups('story'); if(G.length===1&&G[0].t)t=G[0].t;}
+ if(t)e=es.filter(function(x){return x&&x.t===t;})[0]||null;
+ return e&&e.text&&!srcSafe(e.text)?e:null;}
+/* how much of its weight a word's point and feeling kept, or null when this
+   release never went there */
+function relKept(m){
+ var f=m.fet||(typeof CHG2FET!=='undefined'?CHG2FET[m.charge]:null), a=0, b=0;
+ if(!f||!m.band)return null;
+ (RUN.log||[]).forEach(function(x){
+  if(x.band!==m.band||x.fetter!==f||typeof x.sq0!=='number'||typeof x.sq1!=='number')return;
+  a+=x.sq0; b+=x.sq1;});
+ return a>0?Math.max(0,Math.min(1,b/a)):null;}
+function relQuietHtml(e){
+ if(!e||typeof impEntrySay!=='function')return '';
+ var rows=impEntrySay(e).filter(function(r){return r.marks.some(function(m){var k=relKept(m); return k!==null&&k<.995;});}).slice(0,3);
+ if(!rows.length)return '';
+ /* once: a press that redraws the results finds the colour where it had got to */
+ if(RUN.quietId!==RUN.id){RUN.quietId=RUN.id; RUN.quietAt=Date.now();}
+ var gone=Date.now()-RUN.quietAt, mv=gone<1600&&!(typeof rbStill==='function'&&rbStill());
+ return '<div class="rel-own" id="relquiet"><div class="rel-relh">'+unp('quiet','Your words','rel')+'</div>'+rows.map(function(r){
+  var t=r.text, out='', pos=0;
+  r.marks.forEach(function(m){
+   var a=m.s-r.s, z=m.e-r.s, k=relKept(m); if(a<pos||z>t.length)return;
+   var k1=k===null?1:k>0?Math.max(.08,k):0;
+   out+=esc(t.slice(pos,a))+'<mark class="rel-qm'+(mv&&k1<1?' mv':'')+'" style="--c:'+esc(m.band?seatCol(m.band):'var(--dim)')+';--k:'+k1.toFixed(3)+(mv?';--d:'+(700-gone)+'ms':'')+'">'+esc(t.slice(a,z))+'</mark>';
+   pos=z;});
+  return '<p class="rel-ownp" data-say="reading">'+out+esc(t.slice(pos))+'</p>';}).join('')+'</div>';}
+var REL_GOOD_NOT=(' but until that while though although if unless except however yet still instead because since when whenever never not no none nobody nothing without hardly barely almost nearly '
+ +'wish wished hope hoped want wanted need needed try tried trying pretend pretended pretending supposed should would could might may used before once anymore only than '
+ +'he she they him her them his hers their you your everyone everybody someone anyone who how being getting lie lied lying hide hid hiding hurt hurting hit drunk drinking drugs revenge off outside together then back ago ').split(' ');
+function relGoodSaid(text){
+ text=String(text||''); if(!text||srcSafe(text))return null;
+ var L=storyLight(text); if(!L.length)return null;
+ var heavy=marksOf(text,parseStory(text)), i;
+ for(i=0;i<L.length;i++){
+  var l=L[i], q=storyLightSentence(text,l.s), a=q[0], z=q[1], raw;
+  while(a<z&&/\s/.test(text.charAt(a)))a++;
+  while(z>a&&/\s/.test(text.charAt(z-1)))z--;
+  if(l.over||text.charAt(z)==='?'||/["\u201c\u201d]/.test(text.slice(a,z)))continue;
+  raw=text.slice(a,z).toLowerCase().replace(/\u2019/g,"'");
+  if(/n't\b|\bcannot\b/.test(raw))continue;
+  var ws=raw.replace(/'(m|ve|re|d|ll)\b/g,' $1').replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+  if(ws.length<3||ws.length>24||ws.some(function(w){return REL_GOOD_NOT.indexOf(w)>=0;}))continue;
+  /* I or we, first, and nothing between them and the good word but what carries it */
+  if(!/^(?:(?:and|so|today|yesterday|tonight|honestly|(?:this|last|that) (?:morning|night|evening|afternoon|week|weekend)),? )?(?:i|we)(?:'(?:m|ve|re))?(?: (?:am|was|are|were|been|have|had|do|did|felt|feel|got|get|so|really|very|quite|pretty|actually|finally|both|all|a|an|bit|little|lot|much|more|just|truly|genuinely|properly))*[ ]*$/
+    .test(raw.slice(0,l.s-a)))continue;
+  /* a new clause straight after the good word is about somebody or something else: "so happy my boss got fired" */
+  if(/\b(am|was|are|were|been|felt|feel|'m|'re)\b/.test(raw.slice(0,l.s-a))&&/^ (?:my|our|the|this|these|those|to|i|we|it|its)\b/.test(raw.slice(l.e-a)))continue;
+  if(heavy.some(function(m){return m.amt>0&&m.s<z&&m.e>a;}))continue;
+  return text.slice(a,z)+(/[.!]/.test(text.charAt(z))?text.charAt(z):'');}
+ return null;}
+function relGoodHtml(e){
+ var g=e?relGoodSaid(e.text):null; if(!g)return '';
+ return '<div class="rel-own rel-good" id="relgood"><span class="rel-goodi"'+unpAttr('light:bead')+'><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg></span>'
+  +'<div class="rel-relh">You also said</div><p class="rel-ownp" data-say="reading">'+esc(g)+'</p></div>';}
+function relLighterHtml(){
+ var w=RUN.saved&&RUN.rerun&&RUN.withdrawn&&RUN.withdrawn.withdrawn||[], seen={}, L=[];
+ if(!CURP||typeof meterHeavyText!=='function')return '';
+ w.forEach(function(k){
+  var h=meterHeavyText(CURP,k); if(!h||!h.exact||h.active||L.length>2)return;
+  var sp=relSplit(h.x), x=relClip((sp?sp.tail:h.x).replace(/^that /,''),180); if(!x||seen[x])return; seen[x]=1;
+  var m=CURP.meter.heavyOf&&CURP.meter.heavyOf[k], d=m&&m.t?relDay(m.t):'';
+  L.push('<p class="rel-ownp" data-say="reading">'+esc(x)+(d?'<em>Marked '+esc(d)+'</em>':'')+'</p>');});
+ return L.length?'<div class="rel-own" id="rellighter"><div class="rel-relh">'+unp('lighter','No longer heavy','rel')+'</div>'+L.join('')+'</div>':'';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -5310,6 +5438,8 @@ function relResults(){
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
   +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
+ var said=relEntry();
+ out+=relLighterHtml()+relQuietHtml(said)+relGoodHtml(said);
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
