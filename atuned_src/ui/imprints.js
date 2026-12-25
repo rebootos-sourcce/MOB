@@ -62,7 +62,7 @@ var IMP_CHAIN={charge:1,sab:1,cx:1,hy:1,sup:1};
 function impHubKey(b){return b==='3rd Eye'?'Third Eye':b;}
 function impIc(k,col,sz){
  var t=IMP_IC[k]||''; if(!t)return '';
- if(col)t=t.replace(/stroke="#[0-9A-Fa-f]{6}"/,'stroke="'+col+'"');
+ if(col)t=t.replace(/stroke="(?!none)[^"]*"/,'stroke="'+col+'"');
  if(sz)t=t.replace(/width="\d+" height="\d+"/,'width="'+sz+'" height="'+sz+'"');
  return t;}
 /* the real count behind every View by and Hub row, off the reading the page drew */
