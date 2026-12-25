@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The safety check reads more phrasings (25 December)
+
+Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
+
 ## A thread goes off meaning, and the words only add (25 December)
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
