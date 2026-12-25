@@ -10,11 +10,22 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The Journal and Imprints are one page. "Build merged page" (25 December)
+
+His words, after the mockup: "Build merged page". One frame: CQ, the bank and vault and the views on the left, today's lines over the bank in the middle, the release on the right. Story stays its own page. `tests/discovermerge.js` holds it.
+
+- OVERRIDDEN: the 27 November split of Discover into Journal and Imprints. `TAB.IMPRINTS` keeps its integer and folds onto the Journal.
+- OVERRIDDEN on this page only: asked, not picked (5 December). What was said today is already chosen in Release, so Release now then Begin is two presses. Each can be taken out.
+- Nothing is kept without a yes. "Add to bank" keeps today's story, says so only once the browser has it, and plays a small coin sound.
+- Talk is in the left column's upper right corner. CQ's four symbols sit under CQ.
+- The keyboard button turns the middle into the day's lines over a box that says "Type here", with the mic and Done. Enter sends, Shift and Enter is a new line, speech fills the box to be read first.
+- Hidden, not removed: the Journal's left rail of counts, the Generate and Imprints buttons, Complex to Supercomplex (under Saboteur), the run's settings (behind Settings).
+
 ## Intention is who you want to become, not rituals kept (25 December)
 
 Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
 
-What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. Each history row records whether one was set. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
 
 ## The safety check reads more phrasings (25 December)
 
@@ -35,6 +46,7 @@ OVERRIDDEN in part, the 20 December removal of the who-you-are-becoming and rele
 What reaches release, through existing paths only: the sentence of what holds them back orders the avatar's release queue when a known pattern is heard in it (`avatarMarks`, `engine/avatar.js`). It adds no charge and marks no body place. Nothing else exists for a sentence with no story behind it.
 
 **The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
+
 
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
