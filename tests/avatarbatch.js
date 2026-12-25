@@ -85,7 +85,9 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
      same nodes, checked below as kept), so their boxes leave this comparison and are asserted hidden in the MODES block. */
   const SEL=['#lpanel','#rpanel','#lcol','#rcol','.top','#avrail','#stage','.mid'];
   const snap=()=>({rects:SEL.map(R), tpl:getComputedStyle(document.querySelector('.mid')).gridTemplateColumns,
-   nav:document.querySelector('.top')?document.querySelector('.top').innerHTML.length:0, rpanel:document.getElementById('rpanel').innerHTML,
+   /* the guide's circle is per screen: the Avatar has help rows and Boundary none, so its own hidden flag is read apart */
+   nav:document.querySelector('.top')?document.querySelector('.top').innerHTML.replace(/<button[^>]*id="guidebtn"[^>]*>/,t=>t.replace(' hidden=""','')).length:0,
+   guide:!!(document.getElementById('guidebtn')&&!document.getElementById('guidebtn').hidden), rpanel:document.getElementById('rpanel').innerHTML,
    rail:railHTML(), vis:['lcol','rcol'].map(i=>{const e=document.getElementById(i);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';}),
    avbody:document.getElementById('avbody').innerHTML.length});
   const a=snap();
@@ -111,6 +113,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(B.a.rects.join('|')===B.c.rects.join('|'),'BOUNDARY: the left menu, right rail, top nav and stage have the same boxes (no reflow), '+B.a.rects.join(' | ')+'  VS  '+B.c.rects.join(' | '));
  ok(B.a.tpl===B.c.tpl&&B.c.vis[0]&&B.c.vis[1],'BOUNDARY: the page grid is the same and both columns are drawn, '+B.a.tpl+' / '+B.c.tpl+' '+B.c.vis);
  ok(B.a.nav===B.c.nav,'BOUNDARY: the top nav is untouched');
+ ok(B.a.guide&&!B.c.guide,'BOUNDARY: the guide circle shows on the Avatar and not on Boundary, which has no rows, '+B.a.guide+' '+B.c.guide);
  ok(B.back.sub==='becoming'&&!B.back.avp&&B.back.fig&&B.back.kept&&B.back.tile==='false','BOUNDARY: the same tile again is the way back and the rail is still the same node, '+JSON.stringify(B.back));
  ok(B.mAn&&B.mAn.n==='avsIn'&&B.mAn.d==='0.22s'&&B.mAn.t==='cubic-bezier(0.22, 1, 0.36, 1)','MOTION: the centre swap fades in on --m-panel and the house out curve, '+JSON.stringify(B.mAn));
 
