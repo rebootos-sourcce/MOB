@@ -114,7 +114,24 @@ var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','Th
    negative... describe what it is, what lives at that address, and how both poles work." Same keys, so the
    pager, the voice and the conversation need nothing new; a fet names two of them its own way. */
 var INS_FET_NAME={what:'What it is',how:'What lives at this address',inversion:'How both poles work'};
-function insRegNameFor(sel,j){var k=INS_REG[j];return sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
+/* THE LAYERS, 25 December, OVERRIDING the 20 November order for a pattern and an address. His words: "you basically just
+   said 2 sentences that I have no fucking clues what you're talking about... a humanness and a connectedness and kind of a
+   peeling back the onion layers... The person needs to be able to see themselves, not through the celestial lens... They
+   need to understand how the fundamentals operate through them. And as they unpeel, we start to show them more of the
+   bigger picture." Five layers here and a sixth, the birth sky, on the Avatar page, most human first:
+
+     behaviour  In your day              what they wrote, then what the habit does in a day, no name and no term
+     how        How it works in you      what it gives for a moment, what it costs, the feeling under it
+     what       Its name                 the name, for something they have just seen
+     inversion  The other side           what is there when it lets go
+     mechanic   The bigger picture       every part and every path, the terms and the figures
+
+   The register keys did not move, so the pager, the voice and the conversation still find each by its key. A law, a point,
+   a domain and the rest are the wide lens themselves and keep what, how, behaviour, mechanic, inversion. */
+var INS_LAYER=[2,1,0,4,3];
+var INS_LAYER_NAME=['Its name','How it works in you','In your day','The bigger picture','The other side'];
+function insLayered(sel){return !!sel&&(!!INS_LIST[sel.kind]||sel.kind==='addr');}
+function insRegNameFor(sel,j){var k=INS_REG[j];return insLayered(sel)?INS_LAYER_NAME[j]:sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
 function insHeadFor(sel,j){return insRegNameFor(sel,j)+'.';}
 var INS_BODYWORD=/\b(plexus|nerves?|ganglion|branches)\b/i;
 /* the register ceilings. A page holds one register now, so 210 is no longer a
@@ -256,6 +273,7 @@ function insSeg(text,src,kind,x){
   speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
  if(x.q)g.q=x.q;
+ if(x.plain)g.plain=true;
  if(x.tech)g.tech=true;
  return g;}
 /* a book line, quoted, with the exact quoted words kept apart for the check */
@@ -263,6 +281,71 @@ function insBook(lead,q,src,tail,place){
  /* a line that already ends on a stop takes no second one */
  if(tail==='.'&&/[.!?]$/.test(q))tail='';
  return insSeg(lead+'“'+q+'”'+(tail||''),src,'book',{q:q,place:!!place});}
+/* a record line said straight, with no quotation marks and no "the record says": the card's own words are already written to
+   the person. q keeps them exact for the check and plain says the marks are left off on purpose. */
+function insPlain(lead,q,src,x){return insSeg(lead+q,src,'book',Object.assign({q:q,plain:true},x||{}));}
+/* A CARD'S DAY IN THREE: what happens, what it gives for a moment, what it costs, and the question it ends on. Every card is
+   written in that order (engine/data/sabcard.js), so each is a cut of the card's own words and nothing is added. The two
+   cards with no "For a moment" give what happens and what it costs. */
+function insScene(key){
+ var c=key?SABCARD[key]:null; if(!c||typeof c.h!=='string'||!c.h)return null;
+ var at=c.h.indexOf('Reflection:'), t=(at<0?c.h:c.h.slice(0,at)).trim(), ask=at<0?'':c.h.slice(at+11).trim();
+ /* one question at a time: the cards that ask two are cut at the join */
+ ask=ask.replace(/,? (?:and|or) (?:what|how|when|where|which|do|does|are|is)\b[\s\S]*$/,'').replace(/\?$/,'');
+ var g=t.indexOf('For a moment'), k=g<0?t.length:t.indexOf(' Then ',g);
+ if(g>0)return {day:t.slice(0,g).trim(),gives:t.slice(g,k<0?t.length:k).trim(),costs:k<0?'':t.slice(k).trim(),ask:ask};
+ var m=/^([\s\S]*[.!?])\s+([^.!?]*[.!?])$/.exec(t);
+ return {day:m?m[1]:t,gives:'',costs:m?m[2]:'',ask:ask};}
+/* A DAY FOR EACH OF THE NINE FEELINGS, 25 December, for a person no named habit runs in, and for a good thing that has run
+   past the point where it helps. day is what holding it can look like, costs is what it takes, ask is a question left with
+   the person, and side is a day with the opposite there, and long is the opposite with too much of it. Always offered, never said as a fact about them, and
+   never a place in the body: a person says where, SeaQ asks. */
+var INS_FEEL={
+ Fear:{day:'You check the door, the message, the plan, and then you check it again. You are ready for trouble on a quiet afternoon.',
+  costs:'Being ready all the time is tiring, and a quiet day never gets to feel quiet.',
+  ask:'What would you do with the next hour if nothing was about to go wrong?',
+  side:'You check once, and then you sit down. The quiet afternoon gets to be quiet.',
+  long:'You keep things safe, and the new thing waits one more week.'},
+ Anger:{day:'Something is not right and you feel it before you say it. The words come out harder than you meant, or they stay in and go round all evening.',
+  costs:'The thing you wanted changed is still there, and now you are tired too.',
+  ask:'What did you want that you have not said plainly?',
+  side:'You say the thing plainly the first time, and the evening is yours again.',
+  long:'A thing that needed a firm word gets a quiet one.'},
+ Shame:{day:'You go back over a thing you said and hear it worse each time. You go quiet, or you apologise before anybody asks.',
+  costs:'People see less of you, and the part you hid never gets to be liked.',
+  ask:'Who already knows this about you and stayed?',
+  side:'You get a thing wrong, you put it right, and you stay at the table.',
+  long:'You know what you are worth, and it gets harder to hear where you were wrong.'},
+ Disgust:{day:'A thing is off and you cannot get past it. You clean it, correct it or step back from it.',
+  costs:'The list of things you can be near gets shorter.',
+  ask:'What could stay exactly as it is today?',
+  side:'The thing stays a little off, and you stay near it anyway.',
+  long:'You let a thing be, and then you let too much be.'},
+ Apathy:{day:'The day is full and none of it interests you. You say later, and you go through the steps.',
+  costs:'Things you used to like go by, and you do not reach for them.',
+  ask:'What small thing could still catch your interest?',
+  side:'One small thing catches your interest, and you follow it for ten minutes.',
+  long:'You look for the next bright thing, and the dull job stays undone.'},
+ Shock:{day:'Something landed before you were ready. You carry on, and part of you is still back there.',
+  costs:'Small surprises land like big ones.',
+  ask:'What happened that never got to be over?',
+  side:'What happened is behind you, and you can feel the floor under your feet.',
+  long:'Nothing seems to move you, and people stop bringing you their news.'},
+ Sad:{day:'You miss something, and ordinary things bring it back. A song, an empty chair, a certain time of day.',
+  costs:'You get through the day, and there is less of you left for what is in it.',
+  ask:'Who could sit with you for ten minutes without fixing it?',
+  side:'The song comes on, you miss them, and you sing it anyway.',
+  long:'You find the bright side before anybody has finished telling you the sad one.'},
+ Surprise:{day:'The phone rings and you jump. When a plan changes, you need a moment longer than other people do.',
+  costs:'You keep a little back, in case there is more coming.',
+  ask:'What change would you want to be told about early?',
+  side:'The phone rings, and you pick it up.',
+  long:'You are ready for everything, and nothing gets to delight you.'},
+ Anticipation:{day:'You are already in next week. You run the talk before it happens, and then you run it again.',
+  costs:'The meal in front of you goes by without you.',
+  ask:'What is in front of you right now that needs nothing from you?',
+  side:'Next week stays in next week, and you taste the meal.',
+  long:'You are fully here today, and nobody has planned next month.'}};
 /* a paragraph, packed to its ceiling. Each clause carries a priority, 0 is
    always kept, and clauses join in priority order until the ceiling is
    reached, then print in the order they were written. Nothing is cut in the
@@ -414,10 +497,10 @@ function insightResolve(path,r,o){
   var ev=o&&o.evidence;
   if(!ev||!ev.by||!r||!insRecOf(r,o)||ev.rec!==insRecOf(r,o))return undefined;
   var row=(ev.by[sm[2]]||[]).filter(function(x){return x&&x.id===sm[1];})[0];
-  return row&&row.words&&row.words.length?row.words.join(' '):undefined;}
+  return row&&row.words&&row.words.length?(row.line?row.line+' ':'')+row.words.join(' '):undefined;}
  var tok=t.split('.'), root=tok.shift(), cur;
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
-  FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,
+  FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
   DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
@@ -513,7 +596,8 @@ function insEvFor(o,r,ids){
  var by={}, out=[];
  (ids||[]).forEach(function(i){(ev.by[i]||[]).forEach(function(x){
   if(!x||typeof x.id!=='string')return;
-  var s=by[x.id]; if(!s){s=by[x.id]={id:x.id,t:x.t||null,words:[],status:'inferred',addrs:[]}; out.push(s);}
+  var s=by[x.id]; if(!s){s=by[x.id]={id:x.id,t:x.t||null,words:[],status:'inferred',addrs:[],line:'',at:+i}; out.push(s);}
+  if(!s.line&&typeof x.line==='string'&&x.line){s.line=x.line; s.at=+i;}
   if(x.status==='confirmed')s.status='confirmed';
   if(s.addrs.indexOf(+i)<0)s.addrs.push(+i);
   (x.words||[]).forEach(function(w){if(typeof w==='string'&&insOk(w)&&s.words.indexOf(w)<0)s.words.push(w);});});});
@@ -544,6 +628,16 @@ function insEvFor(o,r,ids){
    person's claim about themselves and is not used. The index is plain data
    and never leaves the device from here: no caller sends it anywhere, and
    the reading marks every segment holding it as never spoken. */
+/* THEIR OWN SENTENCE, 25 December: the first layer opens on what the person said, so the sentence holding the marked word is
+   kept beside it, whole, or not at all. Only plain writing (letters, figures and ordinary stops), three to twenty six words,
+   and never one the safety check holds. It is drawn on this device and never spoken or sent, as the word already was. */
+function insOwnLine(text,s,e){
+ var t=String(text), a=s, b=e;
+ while(a>0&&!/[.!?\n]/.test(t.charAt(a-1)))a--;
+ while(b<t.length&&!/[.!?\n]/.test(t.charAt(b)))b++;
+ var q=t.slice(a,Math.min(t.length,b+1)).trim(), n=insWords(q);
+ if(n<3||n>26||!/^[A-Za-z0-9 ,.!?'\u2019;:()-]+$/.test(q)||/--/.test(q)||(typeof srcSafe==='function'&&srcSafe(q)))return '';
+ return q;}
 function insightEvidence(p){
  var out={rec:(p&&typeof p.id==='string')?p.id:'',by:{}};
  var ents=(p&&p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
@@ -561,32 +655,32 @@ function insightEvidence(p){
    if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
    (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
   Object.keys(at).forEach(function(i){
-   var x=at[i], words=[];
+   var x=at[i], words=[], line='';
    marks.forEach(function(m){
     if(!m||m.neg||m.other||m.coh||m.question||m.guess||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;
     var w=String(e.text.slice(m.s,m.e)).trim().toLowerCase();
-    if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);});
+    if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);
+    if(!line)line=insOwnLine(e.text,m.s,m.e);});
    if(!words.length&&!x.yes)return;
-   (out.by[i]=out.by[i]||[]).push({id:ids[k]||('entry#'+k),t:(typeof e.t==='string')?e.t:null,words:words,status:x.yes?'confirmed':'inferred'});});});
+   (out.by[i]=out.by[i]||[]).push({id:ids[k]||('entry#'+k),t:(typeof e.t==='string')?e.t:null,words:words,line:line,status:x.yes?'confirmed':'inferred'});});});
  return out;}
 /* one entry, quoted, then whose link it is. The quote resolves through
    insightResolve's story: path to the words it came from. */
 function insEvQuote(s){
- var w=s.words[0], day=insDay(s.t);
- return insSeg((day?'On '+day+' you wrote “':'You wrote “')+w+'”.',['story:'+s.id+'@'+s.addrs[0]],'quote',{q:w,hush:true});}
+ var w=s.line||s.words[0], day=insDay(s.t);
+ return insSeg((day?'On '+day+' you wrote: “':'You wrote: “')+w+'”'+(/[.!?]$/.test(w)?'':'.'),['story:'+s.id+'@'+(s.line?s.at:s.addrs[0])],'quote',{q:w,hush:true});}
 function insEvWhose(s){
  return s.status==='confirmed'
   ?insSeg('You said yes to this place for that entry.',['model:confirmed'],'model',{hush:true})
-  :insSeg('The reading made that link from your words, and you have not confirmed it.',['model:inferred'],'model',{hush:true});}
+  :insSeg('Linking it to this is a guess, until you say it fits.',['model:inferred'],'model',{hush:true});}
 function insEvClauses(ev,p){
  if(!ev||!ev.length)return [];
  return [insClause(insEvQuote(ev[0]),p),insClause(insEvWhose(ev[0]),p+1)];}
 /* EACH PAGE USES THE EVIDENCE FOR ITS OWN QUESTION. The first cut quoted
    the same entry, in the same words, on what, how and behaviour, which read
-   as one line said three times. What it is quotes it and says whose link it
-   is. How it works says where the word landed, by the address's name, using
-   a second entry where there is one. The behaviour page leaves the question
-   of whether that day looked like this with the person, quoting nothing.
+   as one line said three times. In your day quotes it and says whose link it
+   is. The bigger picture says where the word landed, by the address's name, using
+   a second entry where there is one.
    Every one of these is silent, the line about whose link it is included:
    said aloud without the quote beside it, it pointed at words the voice
    never said, and an entry's date is the person's too. */
@@ -596,13 +690,9 @@ function insEvHow(ev,self){
  if(!n)return [];
  return [insClause(insSeg('The word you wrote'+(day?' on '+day:'')+', “'+w+'”, landed '+(self?'here':'at '+n.k+', one of the places it holds')+'.',
   ['story:'+s.id+'@'+s.addrs[0],'NODES.'+n.i+'.k'],'quote',{q:w,hush:true}),1),insClause(insEvWhose(s),2)];}
-function insEvAsk(ev){
- if(!ev||!ev.length)return [];
- var day=insDay(ev[0].t);
- return [insClause(insSeg('Whether '+(day?'your '+day+' entry':'that entry')+' looked like this is yours to say.',['model:evidence'],'model',{hush:true}),1)];}
 /* the model's own picture, said once on the behaviour page when nothing of
    the person's is linked here, so a model line is never read as a memory */
-function insModelOnly(){return insSeg('This is the model’s picture, not a reading of your own days.',['gap:evidence'],'gap');}
+function insModelOnly(){return insSeg('This is a picture, not your own days yet.',['gap:evidence'],'gap');}
 
 /* the figures of a register, one technical segment, the figure beside each
    name exactly as fmtPct gives it, and nothing that rounds to the dash */
@@ -666,31 +756,36 @@ function insChainTech(list,r){
 function insPartsOf(o){return insByW((o.parts||[]).filter(function(p){return p&&INS_LIST[p.kind];}));}
 
 function insP1Pattern(o,r,ev){
- var base=insBase(o), over=!!o.over, cl=[], key=KB_KEY(base);
+ var base=insBase(o), over=!!o.over, cl=[], key=KB_KEY(base), sel={kind:o.kind};
  var path='r.'+INS_LIST[o.kind]+':'+o.nm, fam=patFam(o);
+ /* THE NAME COMES THIRD, for something the person has just seen */
+ cl.push(insClause(insSeg('The name for this is '+base+'.',[path],'mine'),0));
  if(o.kind==='sab'&&o.unnamed)
   cl.push(insClause(insSeg('The library has no name for this cluster, so it is named for its point and its feeling.',
    [path+'.unnamed'],'mine'),1));
  if(over){
-  cl.push(insClause(insSeg(base+' is the opposite pushed past where it helps.',['FAM_POLE'],'model'),0));
+  cl.push(insClause(insSeg('It is a good thing pushed past where it helps.',['FAM_POLE'],'model'),0));
   if(fam&&insOk(fam.d))cl.push(insClause(insSeg('Its family line: '+fam.d+'.',['FAM_POLE'],'model'),1));}
  else if(o.kind==='sab'){
-  /* ITS DEFINITION, the record's first sentence, and then its line */
+  /* its line, what it says inside; then the record's first sentence and the moment it starts in */
   var def=SABDEF[key];
-  if(def&&def.d&&insOk(insLead(def.d,1)))cl.push(insClause(insBook(base+', in the record’s words: ',insLead(def.d,1),['SABDEF.'+key+'.d'],''),0));
-  if(def&&def.q&&insOk(def.q))cl.push(insClause(insBook('Its line: ',def.q,['SABDEF.'+key+'.q'],'.'),1));
+  if(def&&def.q&&insOk(def.q))cl.push(insClause(insBook('Inside, it sounds like this: ',def.q,['SABDEF.'+key+'.q'],'.'),0));
+  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It starts here: ',def.t,['SABDEF.'+key+'.t'],''),1));
   if(!def&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),0));}
  else{
   var parts=insPartsOf(o);
   if(o.kind==='hy'&&fam&&insOk(fam.d))cl.push(insClause(insBook('Its line: ',fam.d,['HCX_LIB.'+fam.nm+'.d'],'.'),0));
-  if(parts.length)cl.push(insClause(insSeg('Here '+insAnd(parts.map(insBase))+' run together'
+  if(parts.length)cl.push(insClause(insSeg('It is '+insAnd(parts.map(insBase))+' running together'
    +(o.kind==='sup'?', the widest pattern the reading builds.':'.'),
    parts.map(function(p){return 'r.'+INS_LIST[p.kind]+':'+p.nm;}),'mine'),o.kind==='hy'?2:0));
-  if(o.kind==='cx'&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),1));
+  /* each part in its own words, the line its heaviest saboteur runs */
+  parts.forEach(function(p,j){
+   var hs=insHeavySab(p), d=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
+   if(d&&d.q&&insOk(d.q))cl.push(insClause(insBook('Inside, '+insBase(p)+' sounds like this: ',d.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),j?3:1));});
+  if(o.kind==='cx'&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),2));
   if(o.kind==='sup')parts.forEach(function(p,j){var f=patFam(p);
    if(f&&insOk(f.d))cl.push(insClause(insSeg(insBase(p)+': '+f.d+'.',['HCX_LIB.'+f.nm+'.d'],'book'),j?2:1));});}
- insEvClauses(ev,1).forEach(function(c){cl.push(c);});
- return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
+ return insPack(insHeadFor(sel,0),cl,INS_MAX[0]);}
 
 /* THE MECHANIC OF A PATTERN: every part it is built from and every
    registered path above it, from the shared scope, never the top three and
@@ -700,7 +795,7 @@ function insP1Pattern(o,r,ev){
    climb above it, the masks worn over points that hold its addresses
    (engine/trace.js, traceAboveRead), so that one step is read off the graph
    when there is one, and never guessed without. */
-function insP4Pattern(o,r,g,sc){
+function insP4Pattern(o,r,g,sc,ev){
  var cl=[], tech=[{nm:insBase(o),kind:'chain',v:o.w,src:'r.'+INS_LIST[o.kind]+':'+o.nm+'.w'}], built=false;
  if(o.kind==='sab'){
   var lv=insBySq(leaves(o));
@@ -753,12 +848,16 @@ function insP4Pattern(o,r,g,sc){
  if(built)cl.push(insClause(insSeg(o.kind==='sab'
   ?'Its weight is read from the charge held at those addresses'+(chainUp.length?', and each pattern above it counts that charge again.':'.')
   :'Its weight is read from its parts'+(chainUp.length?', and each pattern above it counts it again.':'.'),['model:weigh'],'model'),0));
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
+ cl.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),0));
  /* THE ENTRIES THAT LAND UNDER IT, a count, and so technical: what the
     person wrote is quoted on the first three pages, not counted there */
  insStoriesSeg(g,leaves(o).map(function(n){return n.i;}),' at addresses under it.').forEach(function(c){cl.push(c);});
+ /* the record's own definition, in the record's terms, stands with the terms */
+ var df=o.kind==='sab'&&!o.over?SABDEF[KB_KEY(insBase(o))]:null;
+ if(df&&df.d&&insOk(insLead(df.d,1)))cl.push(insClause(insBook('The record defines it: ',insLead(df.d,1),['SABDEF.'+KB_KEY(insBase(o))+'.d'],''),1));
+ insEvHow(ev).forEach(function(c){cl.push(c);});
  var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
- return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
+ return insPack(insHeadFor({kind:o.kind},3),cl,INS_MAX[3]);}
 /* THE ENTRIES THAT LAND, counted off the trace graph: a count is provenance,
    so it is a technical segment on the mechanic page, kept whole, never
    spoken, and never a stand in for what the person wrote. The words are the
@@ -791,59 +890,73 @@ function insHeavySab(o){
 /* HOW A PATTERN WORKS: the moment it starts in, the feelings it runs on,
    each part in its own words, and the patterns it sits directly inside. The
    charge figures that stood here are on the mechanic page. */
+/* a feeling inside a sentence takes its noun: sadness and happiness, where the record's names are Sad and Happy */
+function insNoun(nm){return nm==='Sad'?'sadness':nm==='Happy'?'happiness':insLow1(nm);}
+/* the feelings a pattern runs on, said as what the person told it */
+function insUnderMost(o){
+ var c=insFets(o).filter(function(x){return (S.charge[x.nm]||0)>0&&INS_FEEL[x.nm];}).sort(function(a,b){return S.charge[b.nm]-S.charge[a.nm];})[0];
+ return c?c.nm:'';}
+function insUnder(o){
+ var fets=insFets(o).filter(function(c){return (S.charge[c.nm]||0)>0;}).slice(0,3);
+ return fets.length?insSeg('Underneath, it runs on '+insAnd(fets.map(function(c){return insNoun(c.nm);}))+', read off what you have told SeaQ.',
+  fets.map(function(c){return 'S.charge.'+c.nm;}),'mine')
+  :insSeg('Nothing you have told SeaQ puts a feeling under it yet.',['gap:charge'],'gap');}
 function insP2Pattern(o,r,g,sc,ev){
- var cl=[], key=KB_KEY(insBase(o)), fets=insFets(o).filter(function(c){return (S.charge[c.nm]||0)>0;});
- if(o.kind==='sab'&&!o.over){
-  var def=SABDEF[key];
-  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It starts in this moment: ',def.t,['SABDEF.'+key+'.t'],''),0));}
- if(fets.length)cl.push(insClause(insSeg('It runs on the '+insAnd(fets.map(function(c){return c.nm;}))+' you hold.',
-  fets.map(function(c){return 'S.charge.'+c.nm;}),'mine'),0));
- else cl.push(insClause(insSeg('No child emotion under it holds charge yet.',['gap:charge'],'gap'),0));
- /* EACH PART IN ITS OWN WORDS, the line its heaviest saboteur runs */
- if(o.kind!=='sab'){
-  var parts=insPartsOf(o);
-  parts.forEach(function(p,j){
-   var hs=insHeavySab(p), d=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
-   if(d&&d.q&&insOk(d.q))cl.push(insClause(insBook((p.kind==='sab'?insBase(p)+' runs: ':insBase(p)+', through '+insBase(hs)+', runs: '),
-    d.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),j?2:1));});
-  if(parts.length>1)cl.push(insClause(insSeg('Each part brings its own line, and here they run at the same time.',['model:parts'],'model'),2));}
- /* THE PATTERNS IT SITS DIRECTLY INSIDE, every one */
- var next=insUpNext(sc);
- if(next.length)cl.push(insClause(insSeg('It works inside '+insGroupSay(next)+', as one of '+(next.length===1?'its':'their')+' parts.',
-  next.map(insightNodeSource),'mine'),1));
- insEvHow(ev).forEach(function(c){cl.push(c);});
- return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
+ var cl=[], hs=insHeavySab(o), key=hs&&!hs.over?KB_KEY(insBase(hs)):'', sn=o.over?null:insScene(key);
+ if(o.over)cl.push(insClause(insSeg('It started as something that helps, and it kept going past the point where it did.',['FAM_POLE'],'model'),0));
+ if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
+ if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
+ if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
+ cl.push(insClause(insUnder(o),0));
+ if(o.kind!=='sab'&&insPartsOf(o).length>1)
+  cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
+ return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
 
-/* WHAT A PATTERN CAN LOOK LIKE IN A DAY. The card's lived behaviour line,
-   its first two sentences, from the saboteur that carries it: a possibility
-   the record describes, said with may. Then the person's own words where the
-   reading links an entry here, or one line saying this is the model's
-   picture. The release offer follows, one short line with no figure; the
-   procedure and the step from the card are not behaviour and left this page. */
+/* IN YOUR DAY, THE FIRST LAYER. What the person wrote, whole, and whose link it is. Then the day the card describes, in the
+   card's own words, offered as something they may know and never as a fact about them. No name, no term, no place and no
+   figure stands on it: those wait for the layer that carries them. */
+var INS_KNOW='You may know this one. ';
+/* a good thing run long: what there is a lot of, off the person's own figures, and the day it can make */
+function insLongClauses(c){
+ var F=c&&INS_FEEL[c.nm]; if(!F)return [];
+ return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
+  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+function insFetMost(){
+ return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
+  .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
+function insAskSeg(key,q){return insSeg(q+'?',['SABCARD.'+key+'.h'],'book',{q:q,plain:true});}
+/* cf is the feeling to fall back on where the habit has no card, so a person still sees a day and not a gap */
+function insDayClauses(key,ev,cf){
+ var cl=[], sn=insScene(key), F=!sn&&cf?INS_FEEL[cf]:null;
+ if(F)sn={day:F.day,ask:F.ask,src:'INS_FEEL.'+cf};
+ /* their sentence and whose link it is always stand, and the card's day gives up its last sentences to make the room */
+ var room=INS_MAX[2]-8, day=sn&&sn.day||'';
+ insEvClauses(ev,0).forEach(function(c){cl.push(insClause(c.s,0)); room-=insWords(c.s.text);});
+ if(cl.length)for(var n=9;n>0;n--){day=insLead(sn&&sn.day||'',n); if(insWords(day)<=room-5)break;}
+ if(day&&insOk(day))cl.push(insClause(insPlain(INS_KNOW,day,[F?sn.src+'.day':'SABCARD.'+key+'.h']),0));
+ else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));
+ /* the question closes the paragraph, so the caller puts it last */
+ if(sn&&sn.ask&&insOk(sn.ask))cl.ask=insClause(F?insPlain('',sn.ask,[sn.src+'.ask']):insAskSeg(key,sn.ask),3);
+ return cl;}
 function insP3Pattern(o,r,rel,safe,ev){
- if(safe)return insSafeP3();
+ if(safe)return insSafeP3(o);
  var cl=[];
  if(o.over||rel.why==='over')
-  cl.push(insClause(insSeg('This is the opposite pushed past where it helps, so a release has nothing to work on it.',['model:over'],'model'),0));
+  {insLongClauses(insFets(o).filter(function(c){return (S.replace[c.nm]||0)>0;})[0]).forEach(function(c){cl.push(c);});
+   cl.push(insClause(insSeg('There is nothing to release here, because it is a good thing with too much of it.',['model:over'],'model'),0));}
  else{
-  var hs=insHeavySab(o), key=hs&&!hs.over?KB_KEY(insBase(hs)):'', card=key?SABCARD[key]:null;
-  var h=card&&card.h?insLead(card.h,2):''; if(h&&insWords(h)>30)h=insLead(card.h,1);
-  if(h&&insOk(h))cl.push(insClause(insBook(o.kind==='sab'?'It may look like this: ':'Through its heaviest part, '+insBase(hs)+', it may look like this: ',
-   h,['SABCARD.'+key+'.h'],''),0));
-  else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));
-  if(ev&&ev.length)insEvAsk(ev).forEach(function(c){cl.push(c);});
-  else cl.push(insClause(insModelOnly(),1));}
- if(rel.ok){
-  var f=rel.first;
-  cl.push(insClause(insSeg(o.kind==='sup'?'If you want, one run works its heaviest places first, starting at '+f.k+'.'
-   :'A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
+  var hs=insHeavySab(o);
+  cl=insDayClauses(hs&&!hs.over?KB_KEY(insBase(hs)):'',ev,insUnderMost(o));
+  if(!ev||!ev.length)cl.push(insClause(insModelOnly(),1));}
+ if(rel.ok)cl.push(insClause(insSeg('A release is available for it.',['NODES.'+rel.first.i+'.k'],'offer'),1));
  else if(rel.why!=='over')
   cl.push(insClause(insSeg('Nothing under it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
- return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
+ cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),1));
+ if(cl.ask)cl.push(cl.ask);
+ return insPack(insHeadFor({kind:o.kind},2),cl,INS_MAX[2]);}
 
-function insSafeP3(){
- return {h:INS_HEAD[2],segs:[insSeg(CRISIS_SAY.q,['CRISIS_SAY.q'],'model')]};}
+function insSafeP3(sel){
+ return {h:insHeadFor(sel,2),segs:[insSeg(CRISIS_SAY.q,['CRISIS_SAY.q'],'model')]};}
 
 /* ---------- a child emotion ---------- */
 function insFetSabs(r,nm){
@@ -858,12 +971,14 @@ function insFetBook(c,room){
  for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
  return null;}
 function insP1Fet(c,r,ev){
- var cl=[], ax=c.opp+' and '+c.nm+' are the two ends of one axis.';
- var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+ax+' The record says:'));
+ var cl=[], ax=c.opp+' and '+c.nm+' are two ends of the same feeling.';
+ /* the day it makes first, then the pair, then the record's own entry (25 December: a person before a term) */
+ var dy=insPlain('It can look like this. ',INS_FEEL[c.nm].day,['INS_FEEL.'+c.nm+'.day']); cl.push(insClause(dy,0));
+ var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+dy.text+' '+ax+' The record says:'));
  var axis=insClause(insSeg(ax,['CHILD.'+c.nm+'.opp'],'model'),0);
  if(bk){cl.push(axis); /* silent always: every entry of the book's names a body place (a plexus, a nerve, the shoulder girdle), and a place is read, never said */
   cl.push(insClause(insBook('The record says: ',bk.d,['HARM.'+bk.t+'.d'],'.',true),0));}
- else{cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
+ else{cl.push(insClause(insSeg(c.nm+' is one of the '+CHILD.length+' first feelings your habits run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
  insEvClauses(ev,1).forEach(function(x){cl.push(x);});
  return insPack(insHeadFor({kind:'fet'},0),cl,INS_MAX[0]);}
 /* WHAT LIVES AT A CHILD EMOTION'S ADDRESS: where the map points it, where it is held, and every pattern that
@@ -886,18 +1001,15 @@ function insSabsAt(r,i){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.i===i;});}));}
 function insP1Addr(n,r,ev){
  var cl=[];
- cl.push(insClause(insSeg(n.k+' is an address, '+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
+ cl.push(insClause(insSeg('The name for this is '+n.k+'. '+(n.n?'It is one exact place in the body, ':'It is an anchor outside the body, ')+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
   +(insHeld('weight',n.sq)?'.':'. It has nothing left after the opposite.'),
   ['NODES.'+n.i+'.k','NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'mine',{place:true}),0));
- if(n.a&&n.d&&insOk(n.a)&&insOk(n.d))
-  cl.push(insClause(insSeg('Held clear, it reads '+insLow1(n.a)+'. Distorted, it reads '+insLow1(n.d)+'.',['NODES.'+n.i+'.a','NODES.'+n.i+'.d'],'book'),1));
- insEvClauses(ev,1).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
+ return insPack(insHeadFor({kind:'addr'},0),cl,INS_MAX[0]);}
 /* THE MECHANIC OF AN ADDRESS: what it belongs to, every registered path
    above it, the point it feeds, and its figures in the technical segment;
    the point's pass is seatRows' own (engine/compute.js), the figure the
    Analytics point card prints off flSeats' same arithmetic. */
-function insP4Addr(n,r,g,sc){
+function insP4Addr(n,r,g,sc,ev){
  var cl=[], tech=[{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}];
  if(n.cf){
   var same=W.filter(function(x){return x.cf===n.cf;}).length;
@@ -913,34 +1025,34 @@ function insP4Addr(n,r,g,sc){
   insChainTech(up,r).forEach(function(x){tech.push(x);});}
  if(sabs.length)cl.push(insClause(insSeg('Charge held here is counted in each pattern that runs on it.',['model:weigh'],'model'),1));
  cl.push(insClause(insSeg('It feeds the '+insSeat(n.b)+' point.',['NODES.'+n.i+'.b'],'model',{place:true}),2));
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
+ cl.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),0));
  var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
+ insEvHow(ev,true).forEach(function(x){cl.push(x);});
  insStoriesSeg(g,[n.i],' here.').forEach(function(x){cl.push(x);});
  var row=insSeatRow(r,n.b);
  if(row)cl.push(insClause(insSeg('The '+insSeat(n.b)+' point passes '+fmtPct('pass',row.pass)+' of what reaches it.',
   ['NODES.'+n.i+'.b','r.seats'],'mine',{fig:[insFig('pass',row.pass)],tech:true}),0));
- return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
+ return insPack(insHeadFor({kind:'addr'},3),cl,INS_MAX[3]);}
 function insP2Addr(n,r,g,ev){
  var cl=[];
- if(n.cf){
-  cl.push(insClause(insSeg('It carries '+n.cf+'.',['NODES.'+n.i+'.cf'],'mine'),0));
-  var sabs=insSabsAt(r,n.i);
-  if(sabs.length)cl.push(insClause(insSeg(insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}))+(sabs.length>2?' and others run':(sabs.length===1?' runs':' run'))
-   +' on it, so what is held here is part of '+(sabs.length===1?'that pattern.':'those patterns.'),sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),1));}
- else cl.push(insClause(insSeg('No child emotion is mapped to it yet, so nothing is held or installed here.',['gap:fetter'],'gap'),0));
- insEvHow(ev,true).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
+ if(n.cf)cl.push(insClause(insSeg('The feeling under it is '+insNoun(n.cf)+'.',['NODES.'+n.i+'.cf'],'mine'),0));
+ else cl.push(insClause(insSeg('No feeling is mapped to it yet, so nothing is held or installed here.',['gap:fetter'],'gap'),0));
+ if(n.a&&n.d&&insOk(n.a)&&insOk(n.d))
+  cl.push(insClause(insSeg('When it is clear, it works as '+insLow1(n.a)+'. When it is held tight, it turns into '+insLow1(n.d)+'.',['NODES.'+n.i+'.a','NODES.'+n.i+'.d'],'book'),0));
+ return insPack(insHeadFor({kind:'addr'},1),cl,INS_MAX[1]);}
 function insP3Addr(n,r,rel,safe,ev){
- if(safe)return insSafeP3();
- var cl=[];
- if(n.d&&insOk(n.d))cl.push(insClause(insSeg('When it is held, it can show up as '+insLow1(n.d)+'.',['NODES.'+n.i+'.d'],'book'),0));
- if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
- else if(n.d)cl.push(insClause(insModelOnly(),1));
- if(rel.ok)cl.push(insClause(insSeg('A release here is available.',['NODES.'+rel.first.i+'.k'],'offer'),1));
- else if(!n.cf)cl.push(insClause(insSeg('No child emotion is mapped to this address yet, so a release cannot run here.',['gap:fetter'],'gap'),0));
- else cl.push(insClause(insSeg('This address holds too little to open a release.',['gap:release'],'gap'),0));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
- return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
+ if(safe)return insSafeP3({kind:'addr'});
+ var cl=[], hs=insSabsAt(r,n.i).filter(function(x){return !x.over&&insScene(KB_KEY(insBase(x)));})[0];
+ /* the day of the heaviest habit that runs on this place, or of the feeling under it where none does */
+ if(hs||n.cf)cl=insDayClauses(hs?KB_KEY(insBase(hs)):'',ev,n.cf);
+ else if(n.d&&insOk(n.d))cl.push(insClause(insSeg('In a day it can show up as '+insLow1(n.d)+'.',['NODES.'+n.i+'.d'],'book'),0));
+ if((!ev||!ev.length)&&(hs||n.d))cl.push(insClause(insModelOnly(),1));
+ if(rel.ok)cl.push(insClause(insSeg('A release is available for it.',['NODES.'+rel.first.i+'.k'],'offer'),1));
+ else if(!n.cf)cl.push(insClause(insSeg('No feeling is mapped here yet, so a release cannot run here.',['gap:fetter'],'gap'),0));
+ else cl.push(insClause(insSeg('It holds too little to open a release.',['gap:release'],'gap'),0));
+ cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),1));
+ if(cl.ask)cl.push(cl.ask);
+ return insPack(insHeadFor({kind:'addr'},2),cl,INS_MAX[2]);}
 /* ---------- a blueprint domain ---------- */
 function insParasDom(d,o,g){
  /* four domains are a different key in DOMDEF, the book's own name for them */
@@ -1296,7 +1408,7 @@ function insParasAtom(sel,r,o){
   insClause(insSeg('It feeds the weight at '+n.k+(n.cf?' and the charge on '+n.cf:'')+'.',['NODES.'+n.i+'.k'],'model',{place:true}),0)];
  if(sabs.length)cl4.push(insClause(insSeg('Running on that address: '+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
   sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine'),1));
- cl4.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
+ cl4.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),3));
  var tat=insTech([{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}].concat(n.cf?[{nm:n.cf,kind:'charge',v:S.charge[n.cf]||0,src:'S.charge.'+n.cf}]:[])
   .concat(sabs.map(function(s){return {nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'};})));
  if(tat)cl4.push(insClause(tat,0));
@@ -1401,7 +1513,7 @@ function insPolesFet(c,rel,safe){
  return cl;}
 function insInvFet(c,rel,safe){
  var cl=[insInvFetSeg(c,true)];
- if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
+ if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are two ends of the same feeling.',['CHILD.'+c.nm+'.opp'],'model'),1));
  insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 function insInvAddr(n,rel,safe){
@@ -1422,12 +1534,12 @@ function insInvPattern(o,r,rel,safe){
  else{
   var hs=insHeavySab(o), sb=hs&&!hs.over?hs:null, sk=sb?KB_KEY(insBase(sb)):'';
   card=sk?SABCARD[sk]:null;
-  var lead=o.kind==='sab'?'':'Its heaviest part, '+(sb?insBase(sb):'')+', ';
+  var lead=o.kind==='sab'?'':'Its loudest part, '+(sb?insBase(sb):'')+', ';
   if(card&&card.op&&insOk(card.op)){
    words=String(card.op).split(/,\s*/).map(insLow1);
    cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
   if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
-   cl.push(insClause(insBook('The record says: ',card.a,['SABCARD.'+sk+'.a'],''),1));}
+   cl.unshift(insClause(insPlain('',card.a,['SABCARD.'+sk+'.a']),0));}
  /* the opposites of the child emotions it runs on, the heaviest held first */
  insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
@@ -1495,13 +1607,13 @@ function insParas4(sel,r,g,o,k){
  var safe=!!o.safe, rel=insightRelease(sel,r,o), ps, ev=k.ev, sc=k.sc;
  if(INS_LIST[sel.kind]){
   var p=insFind(r,sel.kind,sel.nm); if(!p)return null;
-  return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc)];}
+  return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc,ev)];}
  if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; if(!c)return null;
-  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(),null];}
+  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(sel),null];}
  if(sel.kind==='addr'){
   var n=BY[sel.i]; if(!n)return null;
-  return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc)];}
+  return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc,ev)];}
  if(sel.kind==='dom'){
   var d=DOMAINS.filter(function(x){return x.nm===sel.nm;})[0]; if(!d)return null;
   ps=insParasDom(d,o,g);}
@@ -1510,7 +1622,7 @@ function insParas4(sel,r,g,o,k){
   ps=K[sel.kind]?K[sel.kind](sel,r,o)
    :sel.kind==='core'?insParasCore(r):sel.kind==='path'?insParasPath(r):sel.kind==='bal'?insParasBal(r)
    :sel.kind==='pole'?insParasPole(sel,r):insParasOther(sel,o);}
- if(safe)ps[2]=insSafeP3();
+ if(safe)ps[2]=insSafeP3(sel);
  return ps;}
 /* THE ONE ENTRY. sel is {kind, nm} or {kind:'addr', i}. Returns
    {ok, id, pages, rel, safe}, or {ok:false, why} when nothing can be read:
@@ -1553,7 +1665,7 @@ function insightRead(sel,r,g,o){
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
  var c0=sel.kind==='fet'?CHILD.filter(function(x){return x.nm===sel.nm;})[0]:null;
- var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
+ var order=insLayered(sel)?INS_LAYER.slice():o.safe?[2,0,1,3,4]:[0,1,2,3,4];
  if(sel.kind==='fet')order=o.safe?[2,0,1,4]:[0,1,4];
  var pages=order.map(function(j,i){
   return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],name:insRegNameFor(sel,j),paras:[paras[j]],
@@ -1569,6 +1681,33 @@ function insightRead(sel,r,g,o){
  var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
  return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
   over:!!(obj&&obj.over),pair:c0?[c0.opp,c0.nm]:null},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
+/* THE WHOLE PERSON, FOR THE AVATAR PAGE'S FIRST TWO LAYERS, 25 December. The page opened on "Born under a Pisces sun with
+   Aquarius rising. What is running now is Weaver through Explorer", and his answer was "you basically just said 2 sentences
+   that I have no fucking clues what you're talking about". It opens on this now: what the person wrote, the day of their
+   loudest habit, what it gives and costs, and a question. No name stands here. sel is the pattern the words are about, for
+   the layer that names it. Three ways in, the first that has something: a habit with a card, a feeling held, a good thing
+   run long. {ok:false} when there is none of them, and nothing is made up. Pure, and never spoken where it quotes. */
+function insightWhole(r,o){
+ if(!r||r.unread)return {ok:false,why:'unread'};
+ if(o&&o.safe)return {ok:false,why:'safe'};
+ var hs=insByW((r.sabs||[]).filter(function(x){return !x.over&&insScene(KB_KEY(insBase(x)));}))[0]||null;
+ var segs=function(a){return a.filter(Boolean).map(function(c){return c.s||c;});};
+ if(hs){
+  var key=KB_KEY(insBase(hs)), sn=insScene(key), src=['SABCARD.'+key+'.h'], sel={kind:'sab',nm:hs.nm};
+  return {ok:true,from:'habit',sel:sel,name:insBase(hs),
+   you:segs(insDayClauses(key,insEvFor(o||{},r,insOwnIds(sel,r)))),
+   works:segs([sn.gives&&insPlain('',sn.gives,src),sn.costs&&insPlain('',sn.costs,src),insUnder(hs)]),
+   ask:segs([sn.ask&&insAskSeg(key,sn.ask)]), side:segs([SABCARD[key].a&&insPlain('',SABCARD[key].a,['SABCARD.'+key+'.a'])])};}
+ var h=insFetMost(), L=CHILD.filter(function(c){return (S.replace[c.nm]||0)>0;})
+  .sort(function(a,b){return (S.replace[b.nm]||0)-(S.replace[a.nm]||0);})[0]||null;
+ if(!h&&!L)return {ok:false,why:'nothing'};
+ var long=!!L&&(!h||(S.replace[L.nm]||0)>(S.charge[h.nm]||0)), c=long?L:h, F=INS_FEEL[c.nm], at='INS_FEEL.'+c.nm+'.', fs={kind:'fet',nm:c.nm};
+ return {ok:true,from:long?'long':'feeling',sel:fs,name:long?c.opp:c.nm,
+  you:segs((h?insEvClauses(insEvFor(o||{},r,insOwnIds(fs,r)),0):[]).concat(long?insLongClauses(L):[insPlain(INS_KNOW,F.day,[at+'day'])])),
+  works:segs(long&&h?[insSeg('There is still some '+insNoun(h.nm)+' as well.',['S.charge.'+h.nm],'mine'),insPlain('It can look like this. ',INS_FEEL[h.nm].day,['INS_FEEL.'+h.nm+'.day']),insPlain('',INS_FEEL[h.nm].costs,['INS_FEEL.'+h.nm+'.costs'])]
+   :[insPlain('',F.costs,[at+'costs'])]),
+  ask:segs([insPlain('',INS_FEEL[(h||c).nm].ask,['INS_FEEL.'+(h||c).nm+'.ask'])]),
+  side:segs([insSeg('The other end of '+insNoun(c.nm)+' is '+insNoun(c.opp)+'.',['CHILD.'+c.nm+'.opp'],'mine'),insPlain('It can look like this. ',F.side,[at+'side'])])};}
 /* the words of one paragraph or page, plain, for the voice and for the tests.
    speakOnly keeps the segments the voice may say. */
 function insightText(paras,speakOnly){

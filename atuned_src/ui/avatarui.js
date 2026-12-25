@@ -2756,13 +2756,17 @@ function avRailClick(e){
    pop-up opens by itself once on a first arrival.
    ============================================================ */
 var AVS={pg:0, popen:false, ret:null};
-var AVS_PAGES=[['running','Running','What is running through you today.'],
- ['celestial','Celestial','The sky you were born under, and what it claims.'],
- ['psycho','Psychospiritual','What is running now, and the root you were born on.'],
- ['stack','Stack','The heaviest pattern, parent to child.'],
- ['body','Body','Where the charge reaches the body.'],
- ['energy','Energy','Which way the field leans.'],
- ['blueprint','Blueprint','The blueprint you were born on, in full.']];
+/* THE LAYERS, 25 December, his words: "I have no fucking clues what you're talking about... a humanness and a
+   connectedness and kind of a peeling back the onion layers... not through the celestial lens, because they may not have
+   that lens... as they unpeel, we start to show them more of the bigger picture." The seven pages were Running,
+   Celestial, Psychospiritual, Stack, Body, Energy and Blueprint, and Running opened on the birth sky. Six now, the person
+   first and the sky last, and everything the seven said is still here. The names are the Field's own (INS_LAYER_NAME). */
+var AVS_PAGES=[['running','In your day','What this looks like in a day.'],
+ ['works','How it works in you','What it gives you for a moment, and what it costs.'],
+ ['name','Its name','The name for what you just read, and where it starts.'],
+ ['side','The other side','What is there when it lets go.'],
+ ['wide','The bigger picture','The patterns, the body and the laws it sits in.'],
+ ['sky','Your birth sky','What old systems claim about the day you were born. Nothing in your body was measured for it.']];
 var AVS_ARRIVED='atuned-avatar-arrived';
 function avsPlain(h){
  /* a reading's own markup with the meaning sentences set aside (they stay on
@@ -2815,6 +2819,8 @@ function avsPsycho(r){
  return s;}
 
 /* ============================================================
+   OVERRIDDEN in part, 25 December: the first page is the person (avsDaily below), and the four paragraphs this block writes
+   stand on the layers that explain them, the sky last.
    THE DAILY READING (DR1), owner rules 317, 318 and 326, 21 December. Whole
    opens on today's reading: a date for its title and four paragraphs, top
    down, tighter than a horoscope in a newspaper:
@@ -2871,8 +2877,8 @@ function avdyP1(r){
  try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
  var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
  if(sp&&sp.sun){
-  var sky='Born under a '+avdyBold(sp.sun)+' sun'+(sp.moon?', with the moon in '+avdyBold(sp.moon):'')+(sp.rising?' and '+avdyBold(sp.rising)+' rising':'')+'.';
-  var sky2='Born under a '+avdyBold(sp.sun)+' sun'+(sp.rising?' with '+avdyBold(sp.rising)+' rising':'')+'.';
+  var sky='Born under '+(/^[AEIOU]/.test(sp.sun)?'an ':'a ')+avdyBold(sp.sun)+' sun'+(sp.moon?', with the moon in '+avdyBold(sp.moon):'')+(sp.rising?' and '+avdyBold(sp.rising)+' rising':'')+'.';
+  var sky2='Born under '+(/^[AEIOU]/.test(sp.sun)?'an ':'a ')+avdyBold(sp.sun)+' sun'+(sp.rising?' with '+avdyBold(sp.rising)+' rising':'')+'.';
   slots.push({pri:3,v:[sky,sky2]});}
  if(rootNow&&arch){
   var run='What is running now is '+avdyBold(rootNow)+' through '+avdyBold(arch);
@@ -2904,8 +2910,8 @@ function avdyP2(r){
 function avdyP3(r){
  var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];
  var lf=top?leaves(top).filter(function(n){return n&&n.i!=null&&n.cf;}).sort(function(a,b){return Math.max(b.sq||0,b.jq||0)-Math.max(a.sq||0,a.jq||0);})[0]:null;
- if(held.length)slots.push({pri:1,req:1,v:['The charge reaches the body at '+avdyBold(avTagNm(held[0].k))+', in the '+esc(avdySeat(held[0].b))+', on the '+esc(String(held[0].cf).toLowerCase())+' axis.']});
- else if(lf)slots.push({pri:1,req:1,v:['Nothing is held above the line, so no load reaches the body. The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+', on the '+esc(String(lf.cf).toLowerCase())+' axis.',
+ if(held.length)slots.push({pri:1,req:1,v:['The charge reaches the body at '+avdyBold(avTagNm(held[0].k))+', in the '+esc(avdySeat(held[0].b))+', and the feeling there is '+esc(insNoun(held[0].cf))+'.']});
+ else if(lf)slots.push({pri:1,req:1,v:['The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+', and the feeling there is '+esc(insNoun(lf.cf))+'.',
   'The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+'.']});
  var stop=null; flSeats().slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
  if(stop)slots.push({pri:2,v:['Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+', where the charge is dense enough to close the point.','Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+'.']});
@@ -2919,6 +2925,7 @@ function avdyP3(r){
   if(op)slots.push({pri:5,v:['New addresses opened for the first time this month.']});
  }catch(e){}
  return avdyFit(slots);}
+var AVDY_FOR={partner:'For your partner',family:'For your family',friends:'For your friends',community:'For your community',coworkers:'For work',alone:'For time alone'};
 function avdyP4(r){
  var slots=[], dayNow=(typeof ritToday0==='function')?ritToday0():null, ch=null;
  var rowsC=(typeof chalRows==='function'&&CURP)?chalRows(CURP):[];
@@ -2932,22 +2939,40 @@ function avdyP4(r){
  var sides=(CURP.purpose&&CURP.purpose.sides)||{}, sk=['partner','family','friends','community','coworkers','alone'], sd=null, act='', sd2=null, act2='';
  sk.forEach(function(k){if(sides[k]&&sides[k].length){if(!sd){sd=k; act=sides[k][0];}else if(!sd2){sd2=k; act2=sides[k][0];}}});
  if(ch)slots.push({pri:1,v:['Keep '+avdyBold(ch.nm)+' today. '+esc(String(ch.act||'').replace(/\s+/g,' ').trim()),'Keep '+avdyBold(ch.nm)+' today.']});
- if(seat)slots.push({pri:1,req:1,v:['Today, the '+avdyBold(avdySeat(seat))+'.','Today, the '+avdyBold(avdySeat(seat))+' point.']});
- if(line)slots.push({pri:2,v:['Your avatar\u2019s line for it is \u201c'+esc(String(line.be).replace(/\.$/,''))+'.\u201d']});
- if(act)slots.push({pri:3,v:['Under '+esc(sd)+' you wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d','You wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d']});
- if(act2)slots.push({pri:5,v:['Under '+esc(sd2)+' you wrote \u201c'+esc(act2.replace(/\.$/,''))+'.\u201d']});
+ 
+ if(line)slots.push({pri:2,v:['You set out to be this: \u201c'+esc(String(line.be).replace(/\.$/,''))+'.\u201d']});
+ if(act)slots.push({pri:3,v:[AVDY_FOR[sd]+' you wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d','You wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d']});
+ if(act2)slots.push({pri:5,v:[AVDY_FOR[sd2]+' you wrote \u201c'+esc(act2.replace(/\.$/,''))+'.\u201d']});
  var rc=null; try{rc=(r.darkB&&typeof ritFor==='function')?ritFor({darkB:r.darkB,DQ:r.DQ}):null;}catch(e){}
  if(rc&&rc.called){
   var hs=String(rc.called.how||'').split(/(?<=\.)\s/);
-  slots.push({pri:4,v:['Then practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Then practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Then practise '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Then practise '+avdyBold(rc.called.nm)+'.']});}
+  slots.push({pri:4,req:!ch,v:['Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Today, practise '+avdyBold(rc.called.nm)+'.']});}
  return avdyFit(slots);}
 function avdySeat(b){var A=AV_OF[b]; return A?A.nm:String(b||'');}
-var AVDY_SRC=[['sky','sumBirth, converge, S.doms, ARCH, P.purpose'],['stack','avsLoud, r.weakL, seatRows, avRows'],
- ['body','W, flSeats, leaves(avsLoud), dlyCompose'],['action','chalRows, P.avatar, P.purpose.sides, ritFor']];
+/* THE FIRST LAYER, 25 December. insightWhole (engine/insight.js) finds the person in the record: their own sentence, the day
+   of their loudest habit or feeling, what it gives and costs, one question. Each paragraph passes the check on a SeaQ line
+   or is left off. No name, sign, root or term stands on the first two pages. */
+function avsWhole(r){try{return insightWhole(r,typeof insCtx==='function'?insCtx():{});}catch(e){return {ok:false,why:'read'};}}
+function avsPara(segs){
+ var t=(segs||[]).map(function(s){return s.text;}).join(' ');
+ return t&&(typeof srcLineOk!=='function'||srcLineOk(t,{kind:'reading'}))?esc(t):'';}
 function avsDaily(r){
- var fn=[avdyP1,avdyP2,avdyP3,avdyP4], out=[];
- fn.forEach(function(f,i){var h=''; try{h=f(r);}catch(e){h='';} if(h)out.push({k:AVDY_SRC[i][0],src:AVDY_SRC[i][1],h:h});});
+ var w=avsWhole(r), out=[], add=function(k,src,h){if(h)out.push({k:k,src:src,h:h});}, act='';
+ if(w.ok){add('you','insightWhole, P.story, SABCARD, INS_FEEL',avsPara(w.you)); add('ask','insightWhole, SABCARD, INS_FEEL',avsPara(w.ask));}
+ try{act=avdyP4(r);}catch(e){}
+ add('action','chalRows, P.avatar, P.purpose.sides, ritFor',act);
  return out;}
+/* the name, for something they have just read: the habit's own name page, or the feeling's plain sentence */
+function avsNamed(r,w){
+ if(!w.ok)return '';
+ if(w.from==='habit'){var o=avsSegs(w.sel,r); return o?avsClean(avsReg(o,'what')):'';}
+ var nm=w.name.toLowerCase();
+ return esc(w.from==='long'?'The name for this is '+nm+', with too much of it.':'The name for this is '+nm+'. It is one of the first feelings your habits run on.');}
+/* the page the model wrote stays plain on the first layer: a line that leans on a sign, a root, an archetype or a term of the
+   map waits on the layer that explains it */
+function avsLens(t){
+ var W2=DOMAINS.map(function(d){return d.r;}).concat(ARCH.map(function(a){return a.nm;}),['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces']);
+ return new RegExp('\\b('+W2.join('|')+')\\b').test(t)||/\b(saboteur|complex|archetype|domain|fetter|axis|plexus|born under|rising sign|blueprint)\b/i.test(t);}
 /* the Summary's pages for one selection, as HTML strings, and the one line
    SeaQ marks. A point narrows Running to its own four registers. */
 function avsRead(st){
@@ -2959,19 +2984,24 @@ function avsRead(st){
   if(!o)return {pages:[], close:''};
   /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
   var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
-  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
- /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), and where there is none, the one
-    this file writes itself: signed out, server off, slow, or a reply that failed its check */
- var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, day=ai||avsDaily(r);
- /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
- P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
- P.push({k:'celestial',paras:[avsCelestial()]});
- P.push({k:'psycho',paras:[avsPsycho(r)]});
- P.push({k:'stack',paras:[avsStack(r)].filter(Boolean)});
- P.push({k:'body',paras:[parts[1]]});
- P.push({k:'energy',paras:[parts[2]]});
- P.push({k:'blueprint',paras:[parts[0]]});
- P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
+  return {pages:[{k:'running',nm:'Running',tip:'What is running at this point.',paras:four}], close:''};}
+ var w=avsWhole(r), own=avsDaily(r), T=function(f){try{return f(r)||'';}catch(e){return '';}};
+ /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), where there is one: its line
+    and its one thing to do open the first page, its body and energy parts stand in the bigger picture and its sky part on
+    the last page. Where there is none, or its line leans on the wide lens, this file's own first layer stands. */
+ var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, txt=function(d){var e=document.createElement('div'); e.innerHTML=d.h; return e.textContent;};
+ var part=function(k){return (ai||[]).filter(function(d){return d.k==='part-'+k;});};
+ var line=(ai||[]).filter(function(d){return d.k==='line';})[0], plain=!!line&&!avsLens(txt(line));
+ var day=plain?[line].concat(part('pattern').filter(function(d){return !avsLens(txt(d));}),own.filter(function(d){return d.k!=='action'||!line.act;})):own;
+ var add=function(k,ds,title){ds=ds.map(function(d){return typeof d==='string'?{h:d}:d;}).filter(function(d){return d&&d.h;});
+  if(!ds.length)return; var m=AVS_PAGES.filter(function(x){return x[0]===k;})[0];
+  P.push({k:k,nm:m[1],tip:m[2],paras:ds.map(function(d){return d.h;}),day:ds,title:title||''});};
+ add('running',day,avdyTitle());
+ add('works',w.ok?[avsPara(w.works)]:[]);
+ add('name',[avsNamed(r,w),r.weakL?'Of the laws, the one you live least right now is '+avdyBold(r.weakL.nm)+'.':'']);
+ add('side',w.ok?[avsPara(w.side)]:[]);
+ add('wide',[T(avdyP2),T(avdyP3),avsStack(r),parts[2]].concat(line&&!plain?[line]:[],part('body'),part('energy')));
+ add('sky',part('sky').concat([T(avdyP1),avsCelestial(),avsPsycho(r),parts[0]]));
  return {pages:P, close:close};}
 /* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals
    (the lines of the avatar the person stated, whose seat the engine resolves),
@@ -3045,8 +3075,11 @@ function avsSumHTML(st){
   +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
-  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
+  return '<p class="ins-p avs-p"'+(d&&d.k?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
  if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
+ /* THE NEXT LAYER, 25 December: one press opens one layer, named for what it holds. The dots still reach any of them. */
+ var nx=whole?rd.pages[AVS.pg+1]:null;
+ if(nx)body+='<div class="avs-nx"><button type="button" class="btn" data-avspg="'+(AVS.pg+1)+'">'+esc(nx.nm)+'</button></div>';
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}

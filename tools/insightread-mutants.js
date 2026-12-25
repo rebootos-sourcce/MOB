@@ -17,11 +17,11 @@ const ROOT=path.resolve(__dirname,'..'), E=fs.readFileSync(ROOT+'/engine.js','ut
 const M=[
  ['segment-with-no-src',"src:(src instanceof Array)?src:[src],kind:kind||'model'","src:[],kind:kind||'model'",'IN1'],
  ['src-that-does-not-resolve',"MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,","MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,",'IN1'],
- ['climb-read-off-another-record',"if(g&&rec&&typeof insightTraceScope==='function'){","if(g&&typeof insightTraceScope==='function'){rec=rec||(g.nodes||[]).filter(function(n){return n.type==='character';}).map(function(n){return n.id;})[0]||'x';",'IN17'],
- ['climb-cut-at-the-mask',"var INS_UPPER=['mask','arch','dom','character'];","var INS_UPPER=['mask'];",'IN17'],
+ ['climb-read-off-another-record',"if(g&&rec&&typeof insightTraceScope==='function'){","if(g&&typeof insightTraceScope==='function'){rec=rec||(g.nodes||[]).filter(function(n){return n.type==='character';}).map(function(n){return n.id;})[0]||'x';",'IN18'],
+ ['climb-cut-at-the-mask',"var INS_UPPER=['mask','arch','dom','character'];","var INS_UPPER=['mask'];",'IN18'],
  ['decimal-in-a-figure',"return x.nm+' '+fmtPct(x.kind,x.v);}).join(', ')+'.',","return x.nm+' '+(+x.v).toFixed(1)+'%';}).join(', ')+'.',",'IN1'],
- ['banned-word-in-an-offer',":'A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer'",":'A release at '+f.k+' is available. You should start now.',['NODES.'+f.i+'.k'],'offer'",'IN1'],
- ['safety-line-behind-an-offer',"function insP3Pattern(o,r,rel,safe,ev){\n if(safe)return insSafeP3();","function insP3Pattern(o,r,rel,safe,ev){\n",'IN3'],
+ ['banned-word-in-an-offer',"'offer'),1));\n else if(rel.why!=='over')","'offer'),1),insClause(insSeg('You should start now.',['model:x'],'offer'),0));\n else if(rel.why!=='over')",'IN1'],
+ ['safety-line-behind-an-offer',"function insP3Pattern(o,r,rel,safe,ev){\n if(safe)return insSafeP3(o);","function insP3Pattern(o,r,rel,safe,ev){\n",'IN3'],
  ['overshot-offered-a-release',"if(p.over){base.why='over';return base;}","",'IN4'],
  /* named IN11 since 6 December: address 8 carries Anger from 29 November, so
     IN4's Entitlement fixture reads the same with or without the feeling
@@ -38,8 +38,8 @@ const M=[
  ['quote-not-in-its-sentence',"return insSeg(lead+'“'+q+'”'+(tail||''),src,'book',{q:q,place:!!place});","return insSeg(lead+'“'+q+'x”'+(tail||''),src,'book',{q:q,place:!!place});",'IN1'],
  ['address-listed-twice',"else if(!sn[x.i]){sn[x.i]=1;a.push(x);}})(o);return a;}","else {sn[x.i]=1;a.push(x);}})(o);return a;}",'IN0'],
  ['blank-record-reads',"if(r.unread)return {ok:false,why:'unread'};","",'IN2'],
- ['registers-out-of-order',"var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];","var order=o.safe?[2,0,1,3,4]:[1,0,2,3,4];",'IN5'],
- ['safety-line-behind-a-dot',"var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];","var order=o.safe?[0,1,2,3,4]:[0,1,2,3,4];",'IN3'],
+ ['registers-out-of-order',"var order=insLayered(sel)?INS_LAYER.slice():o.safe?[2,0,1,3,4]:[0,1,2,3,4];","var order=insLayered(sel)?[0,1,2,4,3]:o.safe?[2,0,1,3,4]:[0,1,2,3,4];",'IN5'],
+ ['safety-line-behind-a-dot',"var order=insLayered(sel)?INS_LAYER.slice():o.safe?[2,0,1,3,4]:[0,1,2,3,4];","var order=insLayered(sel)&&!o.safe?INS_LAYER.slice():[0,1,2,3,4];",'IN3'],
  ['law-back-to-the-filler',"var K={arch:insParasArch,mask:insParasMask,law:insParasLaw,","var K={arch:insParasArch,mask:insParasMask,law:insParasOther,",'IN8'],
  ['seat-back-to-the-filler',"seat:insParasSeat,gates:insParasGates,","seat:insParasOther,gates:insParasGates,",'IN8'],
  ['gates-said-as-a-plural',"var INS_ONE={gates:'Law of Action',","var INS_ONE={",'IN8'],
@@ -58,7 +58,8 @@ const M=[
  ['a-word-from-another-point',"if(!m||m.neg||m.other||m.coh||m.question||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;","if(!m||m.neg||m.other||m.coh||m.question)return;",'IN13'],
  ['a-yes-kept-after-not-me',"if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;\n   (at[a]","if(typeof a!=='number'||!BY[a])return;\n   (at[a]",'IN13'],
  ['the-lead-says-no-why',"if(built)cl.push(insClause(insSeg(o.kind==='sab'","if(false)cl.push(insClause(insSeg(o.kind==='sab'",'IN14'],
- ['a-missing-card-invented',"else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));","else cl.push(insClause(insSeg('It may look like this: it holds on.',['gap:behaviour'],'gap'),0));",'IN15'],
+ ['a-missing-card-left-blank',"F=!sn&&cf?INS_FEEL[cf]:null;","F=null;",'IN15'],
+ ['a-root-on-the-first-layer',"var INS_KNOW='You may know this one. ';","var INS_KNOW='You may know this one. What is running now is Weaver through Explorer. ';",'IN18'],
 ];
 const tmp=require('os').tmpdir(); let missed=0;
 for(const [id,a,b,grp] of M){

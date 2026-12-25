@@ -40,10 +40,14 @@
    ============================================================ */
 const E=require(require('path').resolve(process.env.ENGINE||'engine.js'));
 const {S,CHARGES,PEOPLE,SINAMES,LAWSET,compute,buildSoul,fmtPct,PCT_DASH,CHILD,W,BY,NODES,HARM,
- insightRead,insightRelease,insightResolve,insightText,INS_HEAD,INS_MAX,INS_LIST,INS_REG,CRISIS_SAY,insHeadFor,INS_FET_NAME}=E;
+ insightRead,insightRelease,insightResolve,insightText,INS_HEAD,INS_MAX,INS_LIST,INS_REG,CRISIS_SAY,insHeadFor,INS_FET_NAME,INS_LAYER,INS_LAYER_NAME,INS_FEEL,insLayered,insScene,insightWhole}=E;
 /* the register a page holds, by its key, so a header and a ceiling are read
    for the register and never for where the page happens to sit */
 const REG=pg=>INS_REG.indexOf(pg.reg);
+/* CHANGED 25 December, owner ruling ("kind of a peeling back the onion layers... not through the celestial lens"): a
+   pattern and an address read a day, how it works, the name, the other side, then the bigger picture. The registers and
+   their keys are the five they were; a law, a point and the wide lens keep his 20 November order. */
+const LAYERS='behaviour|how|what|inversion|mechanic';
 const pageOf=(out,reg)=>out.pages.find(pg=>pg.reg===reg);
 let P=0,F=0,GRP='';
 const g=n=>{GRP=n;console.log('\n'+n);};
@@ -134,7 +138,7 @@ PEOPLE.forEach(p=>{
    const got=mech.some(s=>(s.fig||[]).some(f=>f[0]===want[0]&&f[1]===want[1])&&s.text.indexOf(fmtPct(want[0],want[1]))>=0);
    techSeen[sel.kind]=(techSeen[sel.kind]||0)+(got?1:0);
    if(!got)bad.tech.push(tag+' mechanic does not print '+fmtPct(want[0],want[1])+' from its '+want[0]+' field');}
-  if(a.pages.map(x=>x.reg).join('|')!==(sel.kind==='fet'?'what|how|inversion':INS_REG.join('|')))bad.pages.push(tag+' pages '+a.pages.map(x=>x.reg).join(','));
+  if(a.pages.map(x=>x.reg).join('|')!==(sel.kind==='fet'?'what|how|inversion':insLayered(sel)?LAYERS:INS_REG.join('|')))bad.pages.push(tag+' pages '+a.pages.map(x=>x.reg).join(','));
   const keys=a.pages.map(x=>x.key); if(keys.length!==new Set(keys).size)bad.pages.push(tag+' repeats a page');
   a.pages.forEach((pg,pi)=>{
    pagesSeen++;
@@ -164,7 +168,7 @@ PEOPLE.forEach(p=>{
      if(/\d\.\d|NaN|undefined|null/.test(sg.text))bad.dec.push(tag+' '+sg.text.slice(0,60));
      if((/%/.test(sg.text)||/\b(plexus|nerve|ganglion|branches)\b|\b(in|at) the [\w -]+ seat\b/i.test(sg.text))&&sg.speak)bad.pct.push(tag+' says a percent or a body place aloud: '+sg.text.slice(0,40));
      if(sg.q){const v=insightResolve(sg.src[0],r); if(typeof v!=='string'||v.indexOf(sg.q)<0)bad.quote.push(tag+' '+sg.q.slice(0,50));
-      if(sg.text.indexOf('“'+sg.q+'”')<0)bad.quote.push(tag+' quote not marked in its own sentence');}
+      if(sg.plain?sg.kind!=='book'||sg.text.indexOf(sg.q)<0||/“/.test(sg.text):sg.text.indexOf('“'+sg.q+'”')<0)bad.quote.push(tag+' quote not marked in its own sentence');}
      /* an address is called Need To Be Needed, so a fact read off the record or the map is not held to the banned list; what the composer offers, quotes and says is missing is */
      if(['offer','gap','book'].indexOf(sg.kind)>=0&&BAN.test(NODES.reduce((x,n)=>x.split(n.k).join(' '),sg.text)))bad.ban.push(tag+' '+sg.text.slice(0,60));
      if(/\u2014|--/.test(sg.text))bad.dash.push(tag+' '+sg.text.slice(0,60));
@@ -202,7 +206,7 @@ g('IN2 · what a reading says when the data is thin');
   const rr=PEOPLE.map(p=>load(p)).find(x=>(x.sabs||[]).some(s=>s.unnamed&&s.nm===un.nm))||r;
   const o=insightRead({kind:'sab',nm:un.nm},rr,null,{});
   const t=o.ok?textOf(o):'';
-  ok(o.ok&&/no name for this cluster/.test(o.pages[0].paras[0].segs.map(s=>s.text).join(' ')),'an unnamed saboteur says the library has no name for it');
+  ok(o.ok&&/no name for this cluster/.test(o.pages.find(pg=>pg.reg==='what').paras[0].segs.map(s=>s.text).join(' ')),'an unnamed saboteur says the library has no name for it');
   ok(o.ok&&!o.pages[0].paras[0].segs.some(s=>s.q&&/^SABDEF/.test(s.src[0])),'and quotes no saboteur record that is not its own');}
 }
 
@@ -278,7 +282,7 @@ g('IN5 · the pages, and what they page through');
  const r=load(PEOPLE.find(p=>p.nm==='Lance 15'));
  const txt=(out,reg)=>pageOf(out,reg).paras[0].segs.map(s=>s.text).join(' ');
  const sup=r.sups[0], hy=insightRead({kind:'hy',nm:r.hys[0].nm},r,null,{});
- ok(hy.pages.map(pg=>pg.reg).join(',')==='what,how,behaviour,mechanic,inversion','the pages are the five registers, in his order: what it is, how it works, the behaviour, the mechanic, the inversion');
+ ok(hy.pages.map(pg=>pg.reg).join('|')===LAYERS&&LAYERS===INS_LAYER.map(j=>INS_REG[j]).join('|'),'the pages are the five registers as layers: a day, how it works, the name, the other side, the bigger picture');
  ok(hy.pages.every(pg=>pg.sel===hy.pages[0].sel&&pg.title===hy.id.title),'and paging never changes the selection: every page reads the one thing picked');
  const sp=insightRead({kind:'sup',nm:sup.nm},r,null,{});
  ok(/Nothing sits above it/.test(txt(sp,'mechanic'))&&!/Nothing sits above it/.test(['what','how','behaviour'].map(k=>txt(sp,k)).join(' ')),
@@ -294,7 +298,7 @@ g('IN5 · the pages, and what they page through');
  const ad=W.slice().sort((a,b)=>b.sq-a.sq)[0], adr=insightRead({kind:'addr',i:ad.i},r,null,{});
  ok(/Running on it: |No saboteur runs on it yet/.test(txt(adr,'mechanic'))&&/passes \d+% of what reaches it/.test(txt(adr,'mechanic')),'an address\'s mechanic names what runs on it and the point it feeds');
  ok(fet.pages.every((pg,i)=>pg.aria==='Page '+(i+1)+' of 3, '+['What it is','What lives at this address','How both poles work'][i]+', '+pg.title),'every dot has the name the rail gives it: its place, its register and the selection');
- ok(hy.pages.every((pg,i)=>pg.tip==='Page '+(i+1)+': '+['What it is','How it works','The behaviour','The mechanic','The inversion'][i]+' of '+hy.id.title),'and a short sentence for hover and tap');
+ ok(hy.pages.every((pg,i)=>pg.tip==='Page '+(i+1)+': '+['In your day','How it works in you','Its name','The other side','The bigger picture'][i]+' of '+hy.id.title),'and a short sentence for hover and tap');
  const rd=insightRead({kind:'hy',nm:r.hys[0].nm},r,null,{});
  ok(JSON.stringify(rd)===JSON.stringify(hy),'a second read gives the same pages');
  ok(hy.id.title===r.hys[0].nm&&hy.id.kindWord==='Hyper complex'&&/^\d+%$/.test(hy.id.fig),'the identity line is the name, the kind in words and a percent');
@@ -575,10 +579,11 @@ g('IN-POLES · a child emotion reads its two poles, positive first, in three sec
     const W1=a.pages.find(pg=>pg.reg==='what'), H1=a.pages.find(pg=>pg.reg==='how'), I1=a.pages.find(pg=>pg.reg==='inversion');
     if(!W1||!H1||!I1){bad.names.push(tag+' lacks a register'); return;}
     /* (c) the axis sentence, said with the positive first */
-    if(txtOf(W1).indexOf(c.opp+' and '+c.nm+' are the two ends of one axis.')<0)bad.axis.push(tag);
+    if(txtOf(W1).indexOf(c.opp+' and '+c.nm+' are two ends of the same feeling.')<0)bad.axis.push(tag);
     /* (d) the book quote, only where the book's entry is titled with this same pair */
     const h=HARM.find(x=>x.a==='emotion'&&x.t===c.nm+' \u00b7 '+c.opp), want=!!(h&&h.d&&!BAN.test(h.d));
-    const bk=W1.paras[0].segs.filter(sg=>sg.kind==='book');
+    const bk=W1.paras[0].segs.filter(sg=>sg.kind==='book'&&!sg.plain);
+    if(W1.paras[0].segs[0].text.indexOf(INS_FEEL[c.nm].day)<0)bad.axis.push(tag+' does not open on a day');
     if(want){
      bookSeen++;
      if(bk.length!==1)bad.book.push(tag+' '+bk.length+' book segments');
@@ -795,8 +800,9 @@ g('IN13 · the person\'s words: only theirs, only here, never spoken, and correc
     marked in that entry at the address's own point */
  const ents=Object.fromEntries(rec.story.entries.map(e=>[e.t,e.text]));
  const atPoint=x=>{const m=/^story:(.+)@(\d+)$/.exec(x.src[0]); if(!m||!ents[m[1]])return false; const tx=ents[m[1]];
-  return E.marksOf(tx,E.parseStory(tx,[])).some(k=>tx.slice(k.s,k.e).toLowerCase()===x.q&&k.bn===BY[+m[2]].b&&!k.neg&&!k.other);};
- ok(qs.length&&qs.every(atPoint),'and every quoted word was marked in that entry at the same point as the address it is quoted for');
+  return E.marksOf(tx,E.parseStory(tx,[])).some(k=>tx.indexOf(x.q)>=0&&x.q.toLowerCase().indexOf(tx.slice(k.s,k.e).toLowerCase())>=0&&k.bn===BY[+m[2]].b&&!k.neg&&!k.other);};
+ ok(qs.length&&qs.every(atPoint),'and every quoted sentence holds a word marked in that entry at the same point as the address it is quoted for');
+ ok(a.pages[0].paras[0].segs[0].kind==='quote'&&/^On .+ you wrote: “When plans change|^On .+ you wrote: “/.test(a.pages[0].paras[0].segs[0].text)&&a.pages[0].paras[0].segs[0].q.split(' ').length>=3,'the first thing said is the person\'s own sentence, whole: '+a.pages[0].paras[0].segs[0].text);
  const all=JSON.stringify(ev);
  ok(!/<|script|ignore|instructions/i.test(all)&&!segs(a).some(x=>/<|script|ignore/i.test(x.text)),'markup and an instruction in an entry become nothing: only a marked feeling word is ever taken');
  const held=E.srcSafe(crisis);
@@ -807,7 +813,7 @@ g('IN13 · the person\'s words: only theirs, only here, never spoken, and correc
  ok(other.mode!=='personal-and-energetic'&&!segs(other).some(x=>x.kind==='quote')&&insightResolve(qs[0].src[0],rn,{evidence:ev,rec:'someone-else'})===undefined,
   'an index read from another record gives nothing and resolves nothing, '+other.mode);
  const blank=insightRead({kind:'sab',nm:sab.nm},r,null,{});
- ok(blank.mode==='energetic-only'&&segs(blank).some(x=>/model’s picture/.test(x.text)),'with nothing of the person\'s linked, the behaviour page says it is the model\'s picture');
+ ok(blank.mode==='energetic-only'&&segs(blank).some(x=>/This is a picture, not your own days yet/.test(x.text)),'with nothing of the person\'s linked, the day says it is a picture and not theirs');
  /* a correction holds, and a Yes is said as a Yes */
  const rec2=JSON.parse(JSON.stringify(rec)); rec2.story.entries[0].verdicts=[{seat:'root',v:'no'}]; rec2.story.entries[2].verdicts=[{seat:'root',v:'fix'}]; rec2.story.entries[4].verdicts=[{seat:'root',v:'no'}];
  const fixed=insightRead({kind:'sab',nm:sab.nm},r,null,{evidence:insightEvidence(rec2),rec:rec.id});
@@ -823,6 +829,42 @@ g('IN13 · the person\'s words: only theirs, only here, never spoken, and correc
  ok(pageOf(sf,'behaviour').paras[0].segs.length===1&&!segs(pageOf(sf,'inversion')?sf:sf).filter(x=>x.kind==='quote').some(x=>/the other side/.test(x.text)),'with the safety check on the behaviour page is the safety line alone, and the inversion sets no word of theirs against an opposite');
  const cv=insightConversationContext({kind:'sab',nm:sab.nm},r,null,{safe:false,addresses:W,evidence:ev,rec:rec.id});
  ok(cv&&!/afraid|ashamed/.test(JSON.stringify(cv.pages)),'the conversation context carries none of the person\'s words');
+}
+
+/* ---------------------------------------------------------------------------
+   THE LAYERS, 25 December. His words: "Anytime something starts with born under a Pisces sun with the Aquarius rising,
+   what is running now is Weaver through Explorer. You basically just said 2 sentences that I have no fucking clues what
+   you're talking about... The person needs to be able to see themselves, not through the celestial lens." The first two
+   layers may not hold a sign, a root, an archetype, a pattern's name or a term of the map; the name arrives on the third.
+   --------------------------------------------------------------------------- */
+g('IN18 · the first two layers are the person: no name, no sky, no term');
+{
+ const {SABDEF,SABCARD,KB_KEY,srcVetLine,ARCH,DOMAINS}=E;
+ const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+ const LENS=new RegExp('\\b('+SIGNS.concat([...new Set(DOMAINS.map(d=>d.r))],ARCH.map(x=>x.nm)).join('|')+')\\b');
+ const TERM=/\b(saboteur|complex|archetype|domain|fetter|axis|address|node|plexus|registration|installed|charge|born under|rising|blueprint|coherence|CQ)\b|\d|%/i;
+ const bad=[], vet=[], long=[]; let n=0, w=0;
+ PEOPLE.forEach(p=>{const r=load(p); if(r.unread)return;
+  selections(r).filter(s=>insLayered(s)).forEach(sel=>{
+   const a=insightRead(sel,r,null,{}); if(!a.ok)return; n++;
+   ['behaviour','how'].forEach(reg=>{const sg=pageOf(a,reg).paras[0].segs.filter(s=>s.kind!=='offer'&&s.kind!=='gap'&&!(s.kind==='model'&&/release/.test(s.text)));
+    const t=sg.map(s=>s.text).join(' '), nm=(a.id.title||'').replace(/ overshot/g,'');
+    if(LENS.test(t)||TERM.test(t)||(sel.kind!=='addr'&&nm&&t.indexOf(nm)>=0))bad.push(p.nm+' '+sel.kind+' '+(sel.nm||sel.i)+' '+reg+': '+t.slice(0,90));});
+   a.pages.forEach(pg=>{const t=insightText(pg.paras), v=srcVetLine(t,{kind:'reading'}); if(!v.ok)vet.push(sel.kind+' '+pg.reg+' '+v.fails.map(f=>f.why).join());});});
+  const x=insightWhole(r,{}); w++;
+  if(!x.ok)long.push(p.nm+' '+x.why);
+  else{const t=x.you.concat(x.works,x.ask).map(s=>s.text).join(' '); if(LENS.test(t)||TERM.test(t)||(x.from==='habit'&&t.indexOf(x.name)>=0))bad.push(p.nm+' whole: '+t.slice(0,90));
+   [x.you,x.works,x.ask,x.side].forEach(b=>{const v=srcVetLine(b.map(s=>s.text).join(' '),{kind:'reading'}); if(!v.ok)vet.push(p.nm+' whole '+v.fails.map(f=>f.why).join());});}});
+ ok(n>100&&bad.length===0,'over '+n+' patterns and addresses, a day and how it works name no sign, root, archetype, pattern or term: '+bad.slice(0,2).join(' | '));
+ ok(vet.length===0,'and every line of them passes the check on a SeaQ line, so none is held back: '+vet.slice(0,3).join(' | '));
+ ok(w>10&&long.length===0,'the Avatar page has a first layer for every person with a reading: '+long.join());
+ const cards=Object.keys(SABCARD).filter(k=>{const s=insScene(k); return !s||!s.day||!s.costs||!s.ask||[s.day,s.gives,s.costs].some(x=>SABCARD[k].h.indexOf(x)<0);});
+ ok(cards.length===0,'every card gives a day, a cost and one question, each cut from its own words: '+cards.join());
+ const cv=[]; Object.keys(SABCARD).forEach(k=>{const s=insScene(k); [s.day,s.gives,s.costs,s.ask+'?',SABCARD[k].a].filter(Boolean).forEach(t=>{const v=srcVetLine(t,{kind:'reading'}); if(!v.ok)cv.push(k+' '+v.fails.map(f=>f.why).join()+': '+t.slice(0,50));});});
+ Object.keys(INS_FEEL).forEach(k=>['day','costs','ask','side','long'].forEach(f=>{const v=srcVetLine(INS_FEEL[k][f],{kind:'reading'}); if(!v.ok)cv.push(k+'.'+f);}));
+ ok(cv.length===0,'and every line a card or a feeling can put on the panel passes the same check: '+cv.slice(0,3).join(' | '));
+ ok(insightWhole({unread:true},{}).ok===false,'a person with no reading gets none made up');
+ const s0=insightWhole(load(PEOPLE.find(p=>p.nm==='Lance 15')),{safe:true}); ok(!s0.ok&&s0.why==='safe','and none is composed with the safety check on');
 }
 
 g('IN14 · the spoken lead says why, from the same reading');
@@ -854,9 +896,9 @@ g('IN15 · a missing record is a gap, never an invention');
  const d=SABDEF[k], c=SABCARD[k]; delete SABDEF[k]; delete SABCARD[k];
  let a; try{a=insightRead({kind:'sab',nm:sab.nm},r,null,{});}finally{SABDEF[k]=d; SABCARD[k]=c;}
  const t=reg=>pageOf(a,reg).paras[0].segs.map(x=>x.text).join(' ');
- ok(!/in the record’s words|Its line|It starts in this moment/.test(t('what')+t('how'))&&!/“/.test(t('what')),'with no definition on file, what it is and how it works quote nothing: '+t('what').slice(0,80));
- ok(/no picture yet/.test(t('behaviour'))&&!/may look like this/.test(t('behaviour')),'with no card, the behaviour page says the record has no picture yet');
- ok(!/opens toward|The record says/.test(t('inversion'))&&/is the opposite of/.test(t('inversion')),'and the inversion keeps only the child emotions\' own opposites, inventing none: '+t('inversion').slice(0,80));
+ ok(!/sounds like this|It starts here|The record defines it/.test(t('what')+t('how'))&&!/“/.test(t('what')),'with no definition on file, what it is and how it works quote nothing: '+t('what').slice(0,80));
+ ok(Object.values(INS_FEEL).some(F=>t('behaviour').indexOf(F.day)>=0)&&t('behaviour').indexOf(insScene(k).day)<0,'with no card, the day is the one its heaviest feeling makes, and never the missing card\'s');
+ ok(!/opens toward/.test(t('inversion'))&&t('inversion').indexOf(c.a)<0&&/is the opposite of/.test(t('inversion')),'and the inversion keeps only the child emotions\' own opposites, inventing none: '+t('inversion').slice(0,80));
 }
 
 g('IN16 · a read with the person\'s words changes nothing it reads');
