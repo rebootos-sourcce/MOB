@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6607 3b38e862 2026-12-25 17:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v6634 15f5f61b 2026-12-25 18:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1498,7 +1498,7 @@ body.tab-intake.avrender #iq{justify-content:safe center}
    lighting, the way the Body's Front and Back and its seat chips do under
    Snow: measured on the first cut under Snow, the switches' words and the
    mask's name were Snow's dark ink on #101010, near 1.1 to 1 */
-body.tab-intake.avrender #avbody :is(.avs-hd1,.avs-stage,.avhm){--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;
+body.tab-intake.avrender #avbody :is(.avs-hd1,.avs-stage,.avhm,.avkept){--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;
  --panel:#1A1D26;--panel-2:#252833;--sunk:#0A0B0E;--edge:rgba(255,255,255,.09);--edge-2:rgba(255,255,255,.14);color:var(--ink)}
 /* THREE ROWS, NOT TWO. The third is the legend's, and it is its own row
    because the alternatives both failed a gate. Under the wheel it ran through
@@ -29366,7 +29366,26 @@ var SAFE_WORDS=[
    'going to hurt myself','harm myself','harming myself','harmed myself',
    'self harm','self harming','self harmed',
    'cutting myself','cut myself on purpose','cut my wrists','cutting my wrists','slit my wrists',
-   'burning myself','burned myself on purpose'],
+   'burning myself','burned myself on purpose',
+   /* 25 December: past and planned overdose, stockpiling, goodbyes, not waking */
+   'took all of them','taken all of them','swallowed all of them',
+   'going to take all of them','gonna take all of them','want to take all of them',
+   'took all the pills','taken all the pills','took all of the pills','took all my pills','taken all my pills',
+   'took all of my pills','took the whole bottle','took a whole bottle','swallowed all the pills',
+   'swallowed all my pills','swallowed the whole bottle','took too many pills','taken too many pills',
+   'going to take all the pills','gonna take all the pills','want to take all the pills',
+   'going to take all my pills','gonna take all my pills','want to take all my pills',
+   'overdosed','going to overdose','gonna overdose','want to overdose','wanna overdose','planning to overdose',
+   'plan to overdose','tried to overdose',
+   'have the pills counted out','got the pills counted out','have my pills counted out','got my pills counted out',
+   'counted out the pills','counted out my pills',
+   'stockpiling pills','stockpiling my pills','saving up pills','saving up my pills','saving my pills up',
+   'hoarding pills','hoarding my pills',
+   'saying goodbye to everyone','said goodbye to everyone','writing goodbye letters','wrote goodbye letters',
+   'writing my goodbye letters','wrote my goodbye letters',
+   'dont wanna wake up','not wanting to wake up','never want to wake up','never wake up again',
+   'sleep and never wake up','hope i dont wake up','hope i never wake up','wish i wouldnt wake up',
+   'wish i didnt wake up','dont wanna live','dont wanna be alive','dont wanna be here anymore'],
   held:{
    'want to die':['laughing','of laughter','of embarrassment','a little','old','happy'],
    'wanna die':['laughing','of laughter','of embarrassment','a little','old','happy'],
@@ -29375,6 +29394,7 @@ var SAFE_WORDS=[
    'killing myself':['laughing','at work','at the gym','working','to get','to finish','to meet','to keep up'],
    'killed myself':['laughing','at work','at the gym','working','to finish','to meet','to keep up'],
    'hurting myself':['at the gym','lifting','at work'],
+   'dont want to wake up':['early'],'dont wanna wake up':['early'],
    /* an attempt, a wish or a thought of one: these frames take no tail from
       the phrase they end with (engine/safe.js), so "I tried to kill myself
       at work" and "I keep thinking about killing myself at work" trip. The
@@ -29402,6 +29422,20 @@ var SAFE_WORDS=[
    'afraid he will hurt me','scared he will hurt me','afraid she will hurt me',
    'scared she will hurt me','afraid they will hurt me','scared they will hurt me'],
   held:{}}];
+/* ONLY WHERE THE LINE STOPS THERE, 25 December. These phrases are also how
+   people talk about school runs, laundry and a morning dose. Each counts when
+   it ends its clause, or when a word below follows it. */
+var SAFE_ENDS=['took all of them','taken all of them','swallowed all of them',
+ 'going to take all of them','gonna take all of them','want to take all of them',
+ 'took all the pills','taken all the pills','took all of the pills','took all my pills','taken all my pills',
+ 'took all of my pills','took the whole bottle','took a whole bottle',
+ 'going to take all the pills','gonna take all the pills','going to take all my pills','gonna take all my pills',
+ 'counted out the pills','counted out my pills','have the pills counted out','got the pills counted out',
+ 'have my pills counted out','got my pills counted out',
+ 'saying goodbye to everyone','said goodbye to everyone'];
+var SAFE_THEN=['of pills','tonight','last night','at once','just now','already','earlier',
+ 'an hour ago','and now','and i','and went to sleep','and went to bed','so','because','please','im',
+ 'i dont','for good','for the last time','forever','to end','to die','to sleep'];
 /* SOMEONE ELSE'S WORDS, quoted. A phrase inside double quotation marks, in a
    sentence where a word below comes before the opening mark, is a line
    somebody else said or a work's own line, and does not trip:
@@ -33899,7 +33933,11 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
-function compute(){
+/* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
+   clock is the week of rituals (intentionRead), and it read its own, so a
+   history row could be stamped at one instant and computed at another. With
+   no argument it is Date.now(), exactly as before. */
+function compute(now){
  const root=DOMAINS[S.dom].r;
  const rootsIn=[...new Set(S.doms.map(d=>DOMAINS[d].r).concat(S.roots))];
  const aff=suscAll();
@@ -34224,7 +34262,7 @@ function compute(){
     same record S's laws came from, asked the same way _lr is asked two
     screens down, so this reads the record actually loaded and never a
     stray CURP. */
- const _ir=intentionRead(lawRec());
+ const _ir=intentionRead(lawRec(),now);
  const INTENT=_ir.pct==null?0:_ir.pct/100;
  const PULL=SQ.reduce((a,v)=>a+leverPullWill(v,INTENT),0)/SQ.length;
  const EX=CQ*(1-PULL);
@@ -34371,10 +34409,14 @@ function compute(){
     round as seats[].pass, for the same reason: one canonical reading. */
  const seatsRow=seatRows();
  const flow=seatsRow.reduce((a,s)=>a*s.pass,1);
+ /* INTENT and intentionRead are older names. What they measure is kept word,
+    rituals done against rituals said. Intention, ruled 25 December, is who
+    the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
+  INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
 }
 
@@ -34405,11 +34447,47 @@ function compute(){
    to the bit, which is why tests/engine.js 5892 still holds: reset() never
    touches CURP, so the two sides of that assertion read the same null.
    Nothing is mutated and nothing is guessed. */
-function exCeiling(){
- var _ir=intentionRead(lawRec());
+function exCeiling(now){
+ var _ir=intentionRead(lawRec(),now);
  return cqSum()*(1-leverPullWill(0,_ir.pct==null?0:_ir.pct/100));}
 /* the gap a release still has in it, for the person about to run one */
 function exHeadroom(exNow){return Math.max(0,exCeiling()-exNow);}
+
+/* ============================================================
+   WHY THE SCORE IS NOT 100, ONE FRONT DOOR. 25 December. The formula ran
+   here and no surface said it: a person with every law at 10 and a heavy
+   body was told almost nothing is held, while 20.6 of their 100 was. Three
+   shares that add to 100, so no surface works them out a second time:
+   expressed (EX), held (CQ less EX) and notBuilt (100 less CQ). The score
+   stays CQ and nothing here moves it.
+
+   reach is inside held, never a fourth share: what would come back if every
+   ritual said this week were kept. It and kept are null when none were said,
+   because nothing said is not 0 of 0. becoming is the person's stated
+   intention, null when not said, and no number here reads it.
+
+   NOT READY IS NULL, NOT ZERO. A stranger is unread, not a person at 0.
+   r is a compute() result; with none it takes its own at `now`. Stores and
+   writes nothing. */
+function formulaRead(r,now){
+ r=r||compute(now);
+ var out={ready:!!(r.complete&&!r.unread), score:null, expressed:null, held:null,
+  notBuilt:null, kept:null, reach:null, law:null, place:null, cause:null, becoming:null};
+ if(!out.ready)return out;
+ out.score=r.CQ; out.expressed=r.EX; out.held=r.CQ-r.EX; out.notBuilt=100-r.CQ;
+ out.becoming=r.becoming;
+ if(r.said>0){
+  out.kept={said:r.said, did:r.did};
+  var full=r.SQ.reduce(function(a,v){return a+leverPullWill(v,1);},0)/r.SQ.length;
+  out.reach=Math.max(0,r.CQ*(r.PULL-full));}
+ if(r.weakL)out.law={nm:r.weakL.nm, gap:10-lawNow(r.weakL.nm)};
+ var h=r.heaviest;
+ if(h)out.place={i:h.i, k:h.k, n:h.n, b:h.b, sq:h.sq};
+ /* compared at the tenth a screen prints. The lever's bell is not quite 0 on
+    an empty address, so a field holding nothing reads held 0.003, and every
+    law at 10 named the body as the cause of a gap nobody can see. */
+ out.cause=Math.round(out.notBuilt*10)>=Math.round(out.held*10)?'laws':'held';
+ return out;}
 
 /* ============================================================
    ACCURACY. Rebuilt from a layer ablation across visible axes x law
@@ -58027,11 +58105,8 @@ try{window.__at&&window.__at('engine/srctalk2.js');}catch(e){}
    sniffWho on purpose: putting it there would change what every entry reads,
    which is L3's work and not this block's.
 
-   KNOWN GAPS, said so nobody has to find them: a no in front of the comma
-   ending a clause still reaches across it, the sniffer's comma ruling, so "No,
-   I want to die" is read as denied; a phrase this list does not carry is
-   read as it always was; and a quotation that runs over a full stop is
-   read as the writer's.
+   A phrase this list does not carry is read as it always was, and a quotation
+   that runs over a full stop is read as the writer's.
    ============================================================ */
 /* every hit, with why each one that does not count was set aside. Pure, and
    it keeps nothing: tests and the gate read it, the product reads srcSafe. */
@@ -58069,7 +58144,11 @@ function safeOf(text){
      me is all they do" is not the idiom */
   if(h.held&&!SENT_END.test(t.charAt(nm.map[after]))
    &&h.held.some(function(x){return src.indexOf(' '+x+' ',after)===after;}))h.why='idiom';});
- sniffDeny(t,nm,hits);
+ hits.forEach(function(h){
+  var after=h.at+1+h.t.length;
+  if(!h.why&&SAFE_ENDS.indexOf(h.t)>=0&&src.slice(after).trim()&&!/[,.!?;:\n\r]/.test(t.charAt(nm.map[after]))
+   &&!SAFE_THEN.some(function(x){return src.indexOf(' '+x+' ',after)===after;}))h.why='idiom';});
+ sniffDeny(t,safeBreaks(t,nm),hits);
  hits.forEach(function(h){if(h.neg&&!h.why)h.why='no';});
  var ask=hits.filter(function(h){return !h.why&&!h.t.split(' ').some(function(w){return WHO_ME.indexOf(w)>=0;});});
  if(ask.length)sniffWho(t,nm,ask);
@@ -58080,6 +58159,21 @@ function safeOf(text){
   if(!ws)ws=wordsOf(t,nm);
   if(safeQuoted(t,nm,ws,h))h.why='quoted';});
  return hits;}
+/* AN ANSWERING NO IS NOT A DENIAL, 25 December. The sniffer lets a no reach
+   two words on, across a comma, so "No, I want to die" read as denied. This
+   copy of the text, for this read only, ends a clause after a no that answers:
+   "no", "nope" or "nah" before a mark, and any no whose next words start a new
+   "I". A no that governs the word ("I don't want to die") is left alone. */
+function safeBreaks(t,nm){
+ var ws=wordsOf(t,nm), ends=clauseEnds(t,nm).slice(), fill=/^(no|nope|nah|yes|yeah|honestly|really|actually|seriously|just)$/;
+ for(var i=0;i+1<ws.length;i++){
+  var w=ws[i].w; if(SRC_NEG.indexOf(w)<0&&w!=='nope'&&w!=='nah')continue;
+  var mark=/[,\-\u2013\u2014\u2026]/.test(t.slice(ws[i].e,ws[i+1].s)), j=i+1;
+  while(j+1<ws.length&&fill.test(ws[j].w))j++;
+  var self=/^(i|im|ive|id|ill)$/.test(ws[j].w);
+  if(/^(no|nope|nah)$/.test(w)?(mark||self):(mark&&self))ends.push(ws[i+1].at);}
+ ends.sort(function(a,b){return a-b;});
+ return {s:nm.s,map:nm.map,_ends:ends,_endsT:t};}
 /* someone else's words or a work's, see SAFE_SAY_V in the data file. Walks
    back from the hit through its own sentence, across a colon ("She said:"),
    and stops at any other sentence end. */
@@ -59878,6 +59972,15 @@ function intentionRead(p,now){
   if(x.done)did++; else broken.push({t:x.t, band:x.band||''});});
  return {said:said, did:did, days:INTENT_DAYS,
   pct:said?100*did/said:null, broken:broken};}
+
+/* WHO THE PERSON SAYS THEY WANT TO BECOME, which is their intention, ruled
+   25 December: rituals kept is kept word and not this. The avatar's own
+   sentence, or the name where no sentence was given, the same two fields and
+   order the Avatar page prints under "Who you want to become". Null when
+   neither holds a word: nothing said is not an intention of nothing. */
+function becomingRead(p){
+ var av=(p&&p.avatar)||{};
+ return String(av.description||'').trim()||String(av.name||'').trim()||null;}
 
 /* THE MARKS.
 
@@ -64386,7 +64489,7 @@ if(typeof module!=='undefined'&&module.exports){
      release lifts the laws at its seat by LIFT_R of the distance left, fitted
      to his fifteen thousand. Exported so the gate can drive a release through
      the same function the release panel calls, and hold the rate to the fit. */
-                  exCeiling:exCeiling, exHeadroom:exHeadroom,
+                  exCeiling:exCeiling, exHeadroom:exHeadroom, formulaRead:formulaRead, becomingRead:becomingRead,
                   lawIn:lawIn, cqSum:cqSum, cqSpan:cqSpan, leverPull:leverPull, leverPullWill:leverPullWill,
                   LEVER_MU:LEVER_MU, LEVER_SD:LEVER_SD, CQ_MODEL:CQ_MODEL, SEAT_LOADED:SEAT_LOADED,
                   LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow, chalLift:chalLift, CQ_PER_POINT:CQ_PER_POINT,
@@ -68148,8 +68251,10 @@ function achBlank(){return {v:ACH_V, marks:[]};}
 function achIso(x){return typeof x==='string'&&!isNaN(Date.parse(x));}
 /* what a receipt key names. Every kind is checked against the live table
    it names, so a key for a mark nobody defines is refused, not kept. */
+var ACH_PAT_KEY=/^(found|whole):(sab|cx|hy):[a-z0-9_]{1,64}$/;
 function achKind(k){
  if(typeof k!=='string'||k.length>120)return null;
+ if(ACH_PAT_KEY.test(k))return 'pattern';
  var m;
  if((m=/^mark:(.+)$/.exec(k)))
   return (typeof MARKS!=='undefined'&&MARKS.some(function(x){return x.k===m[1];}))?'mark':null;
@@ -68544,7 +68649,7 @@ function achievementsRead(p,o){
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
- return out;}
+ return out.concat(achPatRows(p));}
 /* ============================================================
    EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
    time it was drawn, so First clearing went dark the day an axis fell back
@@ -68580,6 +68685,54 @@ function achMarkSource(p,now,have){
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
+
+/* TWO AWARDS FOR EVERY NAMED PATTERN, 25 December. His words: "Both. I think
+   it's both because I think the discovery of one is part of the like, holy
+   crap, look what you found." Saboteurs, complexes and hyper complexes.
+
+   NO LINE OF ITS OWN. Found is the reading naming it (compute's sabs, cxs,
+   hys). Integrated is two things the engine already holds: a release after it
+   was found ran through it (the execute line, engine/relhit.js, which names the
+   patterns a run reached), and the reading no longer forms it. Either alone is
+   not enough: a changed answer can stop a pattern forming with nothing done.
+
+   An overshoot is the same pattern past its mark and an unnamed cluster has no
+   name to find, so neither earns. A complex is its two names in either order. */
+function achPatId(fam,nm){
+ return relHitPat(fam,fam==='cx'?String(nm).split(' + ').sort().join(' + '):String(nm));}
+function achPatNow(r){
+ var out={}, put=function(fam,o){var id=achPatId(fam,o.nm); if(id)out[id]=o.nm;};
+ var named=function(s){return !s.over&&!s.unnamed;};
+ (r.sabs||[]).forEach(function(s){if(named(s))put('sab',s);});
+ (r.cxs||[]).forEach(function(c){if(!c.over&&c.parts.every(named))put('cx',c);});
+ (r.hys||[]).forEach(function(h){if(!h.over)put('hy',h);});
+ return out;}
+function achPatSource(p,now,have){
+ /* the reading is of the open record only (compute reads the shared state) */
+ if(typeof CURP==='undefined'||p!==CURP)return [];
+ var r; try{r=compute();}catch(e){return [];}
+ if(!r||r.unread)return [];
+ var out=[], on=achPatNow(r), today=pracDay(now), stamp=new Date(now).toISOString();
+ var log=(p.relhit&&p.relhit.log)||[], top=log.length?log[log.length-1].seq:0;
+ /* a record never settled cannot say when an old pattern was found, unless
+    the words that found it were told today (achMarkSource's reason) */
+ var dated=!!p.achieve||((p.story&&p.story.entries)||[]).some(function(e){return e&&pracDay(e.t)===today;});
+ Object.keys(on).forEach(function(id){
+  if(!have['found:'+id])out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:['nm:'+on[id].slice(0,110),'seq:'+top]});});
+ ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var id=x&&x.k.indexOf('found:')===0&&x.k.slice(6);
+  if(!id||have['whole:'+id]||on[id])return;
+  var from=+((x.ev.filter(function(s){return s.indexOf('seq:')===0;})[0]||'seq:0').slice(4));
+  var ran=log.filter(function(e){return e.kind==='execute'&&e.seq>from&&(e.pats||[]).some(function(q){
+   return achPatId(id.split(':')[0],q.nm)===id;});})[0];
+  if(ran)out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
+ return out;}
+ACH_SOURCES.push(achPatSource);
+ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.ran=function(){return true;};
+function achPatRows(p){
+ return ((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&ACH_PAT_KEY.test(x.k);}).map(function(x){
+  var nm=(x.ev.filter(function(s){return s.indexOf('nm:')===0;})[0]||'').slice(3);
+  return {id:x.k, kind:x.k.split(':')[0], fam:x.k.split(':')[1], label:'pattern', nm:nm||x.k.split(':')[2], seat:null, state:'earned', sub:null};});}
 /* a state is present while the mark's test still reads true; a practice day
    while that day is still a day practised */
 ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
@@ -71271,7 +71424,7 @@ function hubSetAskAv(t,raw){
  if(HUBS_AV.test(t))return {arg:''};
  var m=HUBS_WHO.exec(t);
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
-cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
+cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up your avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
 /* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
    Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
@@ -71785,6 +71938,12 @@ try{window.__at&&window.__at('engine/threads.js');}catch(e){}
             Read by lucNamed and asked by lucLine (engine/srclucid.js), so one
             feeling has one reader and one voice. It goes first
             and is filed as hard
+     register  25 December, the owner: "it should be going off meaning." The
+            shape of a line that can be read more than one way: should, held
+            back, stopped, two minds, keeps coming back, putting off. The
+            device is never sure of one, so where a model is live it gets the
+            phrase and does the asking. The words only add; they gate nothing
+            the model hears
      shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
 
    PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
@@ -71844,6 +72003,20 @@ var PLUCK_PAST=[
  [/\bit is what it is\b/,'is'],
  [/\bthe usual\b/,'same'],
  [/\bi'm used to it(?: by now)?\b/,'usedto']];
+var PLUCK_REG=[
+ [/\bi (?:should|ought to) (?:be|have) (?:(?!over at\b)(?:[a-z]+ )?)?(?:over|past|done|used to|better at)(?! at\b)(?: [a-z]+ing)?(?: (?:it|this|that))?(?: by now)?/,'should'],
+ [/\bi'm supposed to (?:be|feel) (?:happy|grateful|glad|excited|fine|okay|over (?:it|this))\b/,'should',1],
+ [/\bi(?:'ve)? (?:stopped (?:bringing it up|talking about it|asking|trying|telling (?:him|her|them) (?:things|anything))|given up (?:trying|asking))\b/,'stop',1],
+ [/\bi (?:just )?(?:bit my tongue|kept my mouth shut|swallowed it|kept it to myself|kept quiet|said nothing|just shrugged)\b(?! (?:because|cause|so)\b)/,'held',1],
+ [/\bpart of me (?:wants to|misses|feels|doesn't|is [a-z]+)\b(?: [a-z']+){0,3}?(?=,? (?:and|but) (?:another |the other )?part)/,'split'],
+ [/\bi (?:don't|do not) know why (?:it|that|this|he|she) (?:got to|bothers?|bothered|upsets?|upset|annoys?|annoyed|hurts?|gets to) me\b/,'why'],
+ [/\bi didn't think (?:it|that|this) would (?:bother|get to|upset|hurt) me\b/,'why',1],
+ [/\bi (?:keep|can't stop) (?:replaying|going over|thinking about) (?:what (?:i|he|she|they) [a-z]+|it\b|that\b)/,'again',1],
+ [/\bi(?:'ve)? been (?:avoiding|putting off) (?![^.,!]*\bbecause\b)/,'avoid',1],
+ [/\bi (?:don't|do not) want to make (?:it|this) (?:into )?(?:a )?(?:big )?(?:thing|deal|fuss)\b/,'small'],
+ [/\b(?:it's|it is|it was|it feels|i feel) (?:(?:kind|sort) of )?like (?:talking to a (?:brick )?wall\b|(?:i'm|i am|i was) (?!always\b))/,'as',1],
+ [/\bi feel like i'm always [a-z]+ing\b/,'since',1],
+ [/\bevery time it(?:'s| is) me (?:who|that)\b/,'since',1]];
 var PLUCK_SHRUG=[
  [/\bwhatever\b/,'there'],
  [/\b(?:it's|it was|i'm) fine\b/,'fine'],
@@ -71855,7 +72028,7 @@ var PLUCK_SHRUG=[
 /* someone else, by a word that stands for one or by who they are to them */
 var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
 /* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
+var PLUCK_GOOD=/\b(?:got the job|got in|(?:i|we|he|she) passed|passed (?:my|her|his|the|our|their) (?:test|exam|driving|interview)|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
 var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
 /* a turn that carries this much is answered by the reply model or the door,
    and never by a rule with a question in it */
@@ -71880,7 +72053,7 @@ function pluckHold(text,ctx){
  if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
     /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
  /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
+ if(/(?<!\b(?:things?|stuff|something) )\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
  if(PLUCK_GOOD.test(t))return 'good';
  if(srcAct(text))return 'talk';
  try{if(hubIntent(text,{}))return 'command';}catch(e){}
@@ -71888,7 +72061,7 @@ function pluckHold(text,ctx){
 /* "not now" and its kind, said about being asked, whatever else is going on */
 function pluckNo(text){
  var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
+ return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|(?<!\bor )leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
   ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
 /* the clause the phrase sits in, back to the last full stop */
 function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
@@ -71946,6 +72119,8 @@ function pluckFind(text,ctx){
   if(!pluckTheirs(low,h.at,h.end))return false;
   /* the usual, as a thing that happened and not a coffee */
   return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
+ var soft=false;
+ if(!pick&&!fond){pick=pluckHits(low,PLUCK_REG,'past').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0]; soft=!!pick;}
  if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
   var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
   if(!pluckTheirs(low,h.at,h.end))return false;
@@ -71958,7 +72133,7 @@ function pluckFind(text,ctx){
  var quote=raw.slice(pick.at,pick.end);
  /* word for word, or not at all, and never a number or an address */
  if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- var out={quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};
+ var out={quote:quote,kind:pick.kind,form:pick.form,sure:!soft&&pick.kind!=='shrug'};
  if(pick===felt)out.asks=lucLine({text:raw,prev:ctx.cq||'',said:[],turns:[]});
  return out;}
 
@@ -71978,6 +72153,15 @@ var PLUCK_ASK={
  know:['{k}. How is that for you?'],
  is:['It is what it is. What is it, for you?'],
  usedto:['You said {l}. How long has it been like that?'],
+ should:['{w}. Who says so?'],
+ stop:['You said {l}. What happened before that?'],
+ held:['You said {l}. What did you want to say?'],
+ split:['{q}. What does the other part want?'],
+ why:['{q}. What was going on just then?'],
+ again:['{q}. Which bit comes back most?'],
+ avoid:['{q}. What gets in the way?'],
+ small:['{q}. What would the big version be?'],
+ as:['{q}. What is in that for you?'],
  there:['Whatever. What happened there?'],
  fine:['Fine. Fine how?'],
  tired:['Just tired. Tired how?'],
@@ -71991,7 +72175,7 @@ function pluckLine(pk,n){
  var f=PLUCK_ASK[pk.form]; if(!f)return '';
  var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
  l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
+ return f[(n||0)%f.length].replace('{w}',/supposed/i.test(pk.quote)?'Supposed to':'Should').replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
 
 /* ONE TURN OF A TALK. state is what the last call handed back, or null for a
    new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
@@ -76819,7 +77003,7 @@ var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];
   return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;})
-   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^lv:/.test(x.k);}).map(function(x){return x.k;}));
+   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^(lv|found|whole):/.test(x.k);}).map(function(x){return x.k;}));
  }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
@@ -114293,6 +114477,16 @@ var AV_CSS=[
     both on the left rail, 11 December's alignment pass */
  '#avemb{padding:0 0 16px}',
  '.avr-who{padding:4px 0 12px}',
+ '.avkept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 24px 24px;text-align:center}',
+ '.avkept-h{min-width:0;overflow-wrap:anywhere}',
+ '.avkept h3{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--dim)}',
+ '.avkept h3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}',
+ '.avkept ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
+ '.avkept li,.avkept p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}',
+ '.avkept p{color:var(--dim)}',
+ '@container (max-width:520px){.avkept{grid-template-columns:minmax(0,1fr)}}',
+ /* the figure gives up the block's own height, so both answers are on the first screen under it */
+ '.av:has(.avkept) .avb-fig{max-width:min(100%,calc((100vh - 420px)*.75))}',
  '.avr-who .avi{justify-content:flex-start}',
  '.avr-who .avi-ed{grid-template-columns:minmax(0,1fr)}',
  /* the five signs as the Mask section's picker */
@@ -115563,7 +115757,7 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st)+questDoorHTML();
+  h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
      intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
      list mount into (#avqslot is the answers list the intake draws into). */
@@ -115836,6 +116030,22 @@ function avShedHTML(){
   +(de?'<span class="avi-d">'+esc(de)+'</span>':'')+'</span>'
   +(own?'<button type="button" class="avi-pen" data-avshededit aria-label="Change who you are releasing" title="Change who you are releasing">'
    +avSvg(AVI_PEN)+'</button>':'')+'</span></div>';}
+/* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page."
+   CQ saved both halves and this page showed neither, because the header that printed them came off on 20
+   December and avIdHTML and avShedHTML have had no caller since. That header stays off: this is one quiet block
+   under the figure, the person's own words in two even halves, read only, and nothing at all until one is kept.
+   What holds them back is a list, split where the talk joined it (hubSetAll, ui/hubsetup.js). */
+function avSetHTML(){
+ var av=(CURP&&CURP.avatar)||{}, t=function(v){return String(v||'').trim();};
+ var be=t(av.description)||t(av.name), shed=t(av.shedDescription)||t(av.shedName);
+ if(!be&&!shed)return '';
+ var half=function(k,mk,head,rows){
+  return '<div class="avkept-h" data-avw="'+k+'"><h3>'+avSvg(mk)+'<span>'+head+'</span></h3>'
+   +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+    :'<p>Tell CQ, and it shows here.</p>')+'</div>';};
+ return '<section class="avkept" aria-label="Your avatar">'
+  +half('be',AVI_MK,'Who you want to become',be?[be]:[])
+  +half('shed',AVI_SHED,'What is holding you back',shed?shed.split(/;\s+/):[])+'</section>';}
 function avShedForm(){
  var av=(CURP&&CURP.avatar)||avatarBlank();
  return '<div class="avi avi-ed avi-shed" data-avshedform>'
@@ -116600,7 +116810,7 @@ function avCqRelease(seat){
  return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
- read:{challenges:avCqChals,relat:avCqRelease},empty:'The avatar is not set up yet.'});
+ read:{challenges:avCqChals,relat:avCqRelease},empty:'Want to set up your avatar?'});
 
 try{window.__at&&window.__at('ui/avatarui.js');}catch(e){}
 /* ============================================================
@@ -129924,7 +130134,13 @@ function hubBeginAudio(a){
  return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
- if(!q.length)return 'The avatar has nothing queued to release yet.';
+ /* "THE AVATAR HAS NOTHING QUEUED" WAS THE ANSWER TO A BLANK PROFILE, when the reply model and not the word
+    list named the request (hubSetGuess). A person with nothing set up is asked whether to set it up, and the
+    yes is the same welcome the button gives. */
+ if(!q.length&&!showOnly()&&!HUB.armed&&hubSetLeft().length===2){
+  HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'set-up-avatar',intent:'avset',arg:''},heard:HUB.ask||'Your avatar'};
+  return 'Want to set up your avatar?';}
+ if(!q.length)return 'Your avatar has nothing waiting to release yet.';
  /* THE AVATAR IS SPOKEN OF IN THE THIRD PERSON, ruled 22 December: CQ says
     the avatar, never your avatar, and the reason it gives is the avatar's.
     avWhySay's own words are in the second person for the page, so they are
@@ -131258,8 +131474,22 @@ try{window.__at&&window.__at('ui/questui.js');}catch(e){}
    person's own words.
    ============================================================ */
 var HUB_SET_MS=180000, HUB_SET_KEY='source.ritualsetup', HUB_SET_LATER='Okay. We can pick this up later.', HUB_SET_NOT='That didn\'t save. Nothing changed.';
-var HUB_SET_Q={be:'Who are you becoming?',shed:'Who are you releasing?'};
-var HUB_SET_K={be:'Keep that as who you are becoming?',shed:'Keep that as who you are releasing?'};
+/* BOTH HALVES, 25 December. The owner: "It's both, right? Who you want to become, and then the harder part, like
+   the honest part, what's holding you back? ... for the avatar, you're already that person. It's these negative
+   conditionings that are holding you back." The second question was "Who are you releasing?" and took one answer.
+   It asks what holds them back now, and asks again until they say there is no more, each kept on its own yes. */
+var HUB_SET_Q={be:'Who do you want to become?',shed:'What is holding you back?'};
+var HUB_SET_K={be:'Keep that as who you want to become?',shed:'Keep that as something holding you back?'};
+/* THE FIRST PRESS WELCOMES. It said "The avatar isn't set up yet", which told a person on their first press that
+   they had nothing. "Welcome" and "Congratulations" are his words, and override the rule against opening lines
+   for this one line. Said once a profile, kept in this browser and never the record. */
+var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. I\'ll ask who you want to become, then what holds you back. Ready?';
+var HUB_AV_HELLO_KEY='source.avatarhello';
+var HUB_AV_MORE='Anything else holding you back?';
+/* "You'll find it" was held by the line check as a promise (rule 14) and CQ said "Okay." in its place */
+var HUB_AV_DONE='Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
+var HUBS_READY=/^(?:yes )?(?:i am |i'm )?(?:ready|let's go|let us go|go ahead|go)$/;
+var HUBS_NOMORE=/^(?:(?:no|nope|nah)(?: (?:that's|that is) (?:all|it|everything))?|(?:that's|that is) (?:all|it|everything|enough)|nothing(?: else| more)?|no more|none|done|i'm done|i am done)(?: (?:thanks|thank you|for now))?$/;
 var HUB_SET_T=0;
 
 /* ---------------- what is set up ---------------- */
@@ -131305,14 +131535,19 @@ function hubSetArm(x,ask,heard,plan){
  HUB.set=null;
  HUB.armed=Object.assign({},x,{at:Date.now(),kind:'set',pid:CURP.id,heard:heard,plan:!!plan,line:ask});
  return ask;}
+/* true the first time only. A store that will not hold the mark welcomes again, which costs nothing */
+function hubSetFirst(){
+ try{var o=JSON.parse(STORE.get(HUB_AV_HELLO_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+  if(o[CURP.id])return false; o[CURP.id]=1; STORE.set(HUB_AV_HELLO_KEY,JSON.stringify(o));}catch(e){}
+ return true;}
 /* the avatar. arg is a half the person named, or everything still missing */
 function hubSetStart(arg){
  if(showOnly())return hubExample();
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
- return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},
-  (arg||all?'':todo.length>1?'The avatar isn\'t set up yet. ':'The avatar is half set up. ')+HUB_SET_Q[todo[0]]);}
+ if(!arg&&todo.length>1&&!all&&hubSetFirst())return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
+ return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},HUB_SET_Q[todo[0]]);}
 /* the ritual's answers so far, read strictly: a row this file would not write
    is no row */
 function hubSetDrafts(){
@@ -131358,6 +131593,8 @@ function hubSetTake(v,armed){
  if(a&&a.kind==='open'&&hubStaged(a)&&/^(?:yes )?(?:open|show me)(?: (?:it|that|the page))?(?: please)?$/.test(t)){hubAnswer('confirm',a); return true;}
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
+ /* asked for more, a stop or a no is the end of the list and not a setup left off */
+ if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
  if(HUBS_STOP.test(t)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
   /* a yes past the 90 seconds is asked for once more, and saves nothing */
@@ -131365,21 +131602,39 @@ function hubSetTake(v,armed){
   return true;}
  if(a&&HUB_NO.test(t)){hubAnswer('decline',a); return true;}
  if(hubIntent(v,{running:hubRunning()})||(x.k==='avatar'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
- var line=!a&&HUBS_AGAIN.test(t)&&!(x.step==='k'&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
+ var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more)&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
  if(!line)return false;
  hubSay(line); return true;}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
+/* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
+   release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
+   no new field is made. The page's cap is the cap for all of them together. */
+function hubSetAll(a){
+ var had=a.more?String((CURP.avatar||{}).shedDescription||'').trim():'';
+ return had?had+'; '+a.text.replace(/[.;\s]+$/,''):a.text.replace(/[.;\s]+$/,'');}
 /* the answer is kept as it was said, the way the page keeps what is typed */
 function hubSetWho(v,t,x){
  var text=String(v).trim(), cap=AV_CAP[x.step==='be'?'description':'shedDescription'];
+ if(x.step==='ready'){
+  if(/^(?:no|nope|nah)$/.test(t))return 'Okay. It\'s here when you want it.';
+  if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},HUB_SET_Q[x.todo[0]]);
+  return '';}
+ if(x.more){
+  if(HUBS_NOMORE.test(t))return hubSetDone();
+  if(HUB_YES.test(t))return hubSetAsk(x,'What is it?');
+  cap-=String((CURP.avatar||{}).shedDescription||'').length+2;
+  if(text.length>cap)return hubSetAsk(x,'That would pass '+AV_CAP.shedDescription+' characters in all. Say it shorter, or say that\'s all.');}
  if(/^(?:no|nope|nah)$/.test(t))return HUB_SET_LATER;
  if(x.edit&&HUBS_KEEP.test(t))return hubSetOn(x,'Okay.');
  if(text.length>cap)return hubSetAsk(x,'That\'s longer than '+cap+' characters. '+HUB_SET_Q[x.step]);
- return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,text:text},HUB_SET_K[x.step],text);}
+ return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,more:x.more,text:text},HUB_SET_K[x.step],text);}
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.'+fhArch();}   /* the two offered back, ui/hubfirst.js */
+  :lead+' '+hubSetDone();}
+/* one half may still be open when the person asked to change only the other */
+function hubSetDone(){
+ return hubSetLeft().length?'Your avatar is under Play, then Avatar.':HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
@@ -131422,10 +131677,11 @@ function hubSetRun(a){
  if(showOnly())return hubExample();
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
-  var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:a.text});
+  var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
   if(!ok){hubSetHold(a); return HUB_SET_NOT;}
   HUB.did=true;
   if(S.tab===TABREAL(TAB.INTAKE))renderAvatar();
+  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],more:true},'Saved. '+HUB_AV_MORE);
   return hubSetOn(a,'Saved.');}
  var D=hubSetNow(), p=ritPr(D.k), was=RIT9.pop, done=false;
  if(!p||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
@@ -131436,7 +131692,7 @@ function hubSetRun(a){
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
  return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
 function hubSetNo(a){
- if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit},HUB_SET_Q[a.step]);
+ if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
 /* ---------------- on the page ---------------- */
@@ -140682,7 +140938,9 @@ var ACH_LAST_KEY='source.ach.last.';
    Body map's pattern layer already draws (ui/map.js) */
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
- mark:'A mark', seal:'A seal'};
+ mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
+ hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
 
 /* today's coherence, the climb's own read, so a station is open or held on
@@ -140712,6 +140970,7 @@ function achIcon(t){
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
  if(t.kind==='saboteur')return ACH_SAB_IC;
+ if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where
@@ -140782,7 +141041,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
-var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4};
+var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -140791,9 +141050,9 @@ function achRender(){
  var rd=document.getElementById('rdrill');
  if(!rd||rd.style.display==='none'||!rd.innerHTML)ACH.sel=null;
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
- var by={}, sab=[];
+ var by={}, sab=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
-  if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
+  if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
  var grp=function(attr,nm,mark,col,list){
@@ -140802,6 +141061,11 @@ function achRender(){
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var h='<div class="ach">'+achTwoHtml()+achWonHtml();
+ /* what they have found in themselves, and what they have taken back in:
+    drawn only when there is one, above the targets */
+ [['found','Found'],['whole','Integrated']].forEach(function(g){
+  if(pat[g[0]].length)h+=grp('data-grp="'+g[0]+'"',g[1],'<circle cx="12" cy="12" r="8"/>','var(--accent)',pat[g[0]].map(function(t){
+   return achIcHtml(t,'var(--accent)',{});}));});
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -140944,7 +141208,7 @@ function achPress(id){
 function achWhyHtml(t){
  var keys=[];
  if(t.label==='challenge')for(var l=1;l<=CHAL_LEVELS;l++)keys.push('lv:'+l+':'+t.id);
- else if(t.kind==='mark')keys.push(t.id);
+ else if(t.kind==='mark'||t.label==='pattern')keys.push(t.id);
  else if(t.kind==='seal'){var r=xwOf(t.id);
   ((r&&r.gate&&r.gate.of)||[]).forEach(function(sid){
    (typeof ACH_PARTS!=='undefined'?ACH_PARTS:[]).forEach(function(pt){keys.push('seal:'+sid.slice(6)+':'+pt);});});}
@@ -140961,6 +141225,8 @@ function achWhyHtml(t){
 function achWhyName(k){
  var p=k.split(':');
  if(p[0]==='lv')return 'Level '+p[1];
+ if(p[0]==='found')return 'Found';
+ if(p[0]==='whole')return 'Integrated';
  if(p[0]==='seal'){var W={rel:'Release',rit:'Ritual',aff:'Affirm'}; return climbNameOf(p[1])+', '+(W[p[2]]||p[2]);}
  if(p[0]==='mark'){var m=MARKS.filter(function(x){return x.k===p[1];})[0]; return m?m.nm:p[1];}
  return k;}
@@ -140980,6 +141246,8 @@ function achCardHtml(t){
   b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
   b+=t.state==='earned'?sec('What it means',m.d):sec('What it takes',m.to);}
+ else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
+ else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
  else if(t.kind==='seal'){var r=xwOf(t.id);
   b+='<p class="cl-p">Closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.</p>'
    +'<div class="cl-sec">On this turn</div>'+clList(((r&&r.gate&&r.gate.of)||[]).map(function(sid){return climbNameOf(sid.slice(6));}));}
@@ -167948,5 +168216,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013522131"></div>
+<div id="eof" hidden data-len="013542514"></div>
 </body></html>
