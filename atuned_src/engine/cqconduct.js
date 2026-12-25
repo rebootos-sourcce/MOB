@@ -8,6 +8,7 @@
      cqcOwn      those last rows alone. srcVetLine asks it (rule 18), so a line
                  that breaks one is held at the one gate every line goes through
      cqcSum      many of them: {lines, breaks, score}
+     cqcTalk     the same over a talk, for the Talk test panel
      cqPauseMs   how long CQ waits after their last word before it speaks
 
    THE SCORE is the product's own sum (cqSum, engine/compute.js): 21 laws, 10
@@ -87,6 +88,17 @@ function cqcScore(kept){return Math.floor(kept*10/(CQC_LAWS.length*10)*1000)/10;
 function cqcSum(rs){
  var t=rs.reduce(function(s,r){return s+CQC_LAWS.length-r.laws.length;},0);
  return {lines:rs.length,breaks:rs.filter(function(r){return !r.ok;}).length,score:rs.length?cqcScore(t/rs.length):null};}
+/* a talk, as the page holds it ({w:'src',q} CQ, {w:'me',t} them), read back: every
+   line CQ said against what it answered. A line the page answers for safety is
+   not this check's to read. null when it has said nothing yet */
+function cqcTalk(rows){
+ var turns=[], prev='', out=[];
+ (rows||[]).forEach(function(r){
+  if(r.w==='me'){if(r.t)turns.unshift(r.t); return;}
+  if(!r.q||r.mp)return;
+  if(!turns.some(function(t){return srcSafe(t);}))out.push(cqConduct(r.q,{last:turns[0]||'',turns:turns.slice(1,9),prev:prev}));
+  prev=r.q;});
+ return out.length?cqcSum(out):null;}
 /* ============================================================
    THE PAUSE. A person who stops on "and then" is not done, and a hurt said in
    three words is owed more quiet than a long errand. cqPauseMs is how long CQ's
@@ -117,4 +129,4 @@ function cqPauseOn(ms,word,sound){
  if(sound!=null&&sound<CQ_PAUSE.plain)return true;
  if(sound!=null&&ms)return word<CQ_PAUSE.open&&sound<ms;
  return word<ms;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPauseMs:cqPauseMs,cqPauseOn:cqPauseOn,cqcHurts:cqcHurts,cqConduct:cqConduct,cqcOwn:cqcOwn,cqcSum:cqcSum,cqcHurting:cqcHurting});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPauseMs:cqPauseMs,cqPauseOn:cqPauseOn,cqcHurts:cqcHurts,cqcTalk:cqcTalk,cqConduct:cqConduct,cqcOwn:cqcOwn,cqcSum:cqcSum,cqcHurting:cqcHurting});
