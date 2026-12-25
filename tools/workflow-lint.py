@@ -328,6 +328,9 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# the cards that open, 25 December: what may open one (tests/revealcards.js) and the card on the page (tests/revealcardspage.js).
+    'revealcards': ('node tests/revealcards.js', 5),
+    'revealcardspage': ('node tests/revealcardspage.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
@@ -2558,28 +2561,37 @@ class Lint:
             self.ok(set(on) == {'push'} and as_list(push.get('branches')) == ['trunk'] and 'paths' not in push and 'paths-ignore' not in push,
                     w + 'must trigger on a push to trunk and nothing else (no pull_request, no paths filter); found %r.' % (sorted(on),))
             jobs = t.get('jobs') or {}
-            fast, ship = jobs.get('fast') or {}, jobs.get('ship') or {}
-            self.ok(set(jobs) == {'fast', 'ship'}, w + 'must have exactly the jobs fast and ship; found %r.' % (sorted(jobs),))
-            fc, sc = fast.get('concurrency') or {}, ship.get('concurrency') or {}
+            fast, exam, ship = jobs.get('fast') or {}, jobs.get('exam') or {}, jobs.get('ship') or {}
+            self.ok(set(jobs) == {'fast', 'exam', 'ship'}, w + 'must have exactly the jobs fast, exam and ship; found %r.' % (sorted(jobs),))
+            fc, ec, sc = fast.get('concurrency') or {}, exam.get('concurrency') or {}, ship.get('concurrency') or {}
+            self.ok(ec.get('group') == 'trunk-ship-exam' and ec.get('cancel-in-progress') is True,
+                    w + 'the exam job must be in its own group trunk-ship-exam with cancel-in-progress: true. In fast\'s group the two would cancel each other.')
             self.ok(fc.get('group') == 'trunk-ship' and fc.get('cancel-in-progress') is True,
                     w + 'the fast job must be in group trunk-ship with cancel-in-progress: true, which is the batch: ten pushes make one build.')
             self.ok(sc.get('group') == 'pages-prod' and sc.get('cancel-in-progress') is False,
                     w + 'the ship job must be in group pages-prod with cancel-in-progress: false. A deploy that has started is never cancelled.')
-            self.ok(needs_of(ship) == ['fast'], w + 'ship must need exactly fast.')
-            self.ok('secrets.' not in json.dumps(fast) and 'secrets.' in json.dumps(ship),
+            self.ok(sorted(needs_of(ship)) == ['exam', 'fast'] and "needs.fast.result == 'success' && needs.exam.result == 'success'" in str(ship.get('if')),
+                    w + 'ship must need exactly fast and exam, and run only when both succeeded.')
+            self.ok('secrets.' not in json.dumps(fast) + json.dumps(exam) and 'secrets.' in json.dumps(ship),
                     w + 'secrets belong to the ship job only.')
             self.ok('continue-on-error' not in json.dumps(t), w + 'continue-on-error is refused, as in deploy.yml.')
             # 25 December: ship holds the Cloudflare key and may write to this repository, so R7's rule on actions is held here too.
-            loose = [str(x['uses']) for job in (fast, ship) for x in steps_of(job) if 'uses' in x and not re.match(r'actions/[\w-]+@[0-9a-f]{40}$', str(x['uses']))]
+            loose = [str(x['uses']) for job in (fast, exam, ship) for x in steps_of(job) if 'uses' in x and not re.match(r'actions/[\w-]+@[0-9a-f]{40}$', str(x['uses']))]
             self.ok(not loose, w + 'every action must be GitHub\'s own and named by its full commit id, which nobody can move: %s.' % ', '.join(loose))
             runs = lambda job: [str(x.get('run', '')) for x in steps_of(job)]
             self.ok(any('node tests/trunksmoke.js' in r for r in runs(fast)) and any('tools/floors.js trunksmoke' in r for r in runs(fast)),
                     w + 'the fast job must run tests/trunksmoke.js and its floor.')
             # 24 December, CQ design D8: a push to trunk is what publishes, and deploy.yml's exam never ran on one.
-            exam = [x for x in steps_of(fast) if 'node tools/cqexam.js --gate' in str(x.get('run', ''))]
-            self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
-                    and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
-                    w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            # 25 December: it has its own job beside fast, which ship needs, on the same app by fingerprint.
+            sits = [x for x in steps_of(exam) if 'node tools/cqexam.js --gate' in str(x.get('run', ''))]
+            self.ok(len(sits) == 1 and 'if' not in sits[0] and '--real' not in str(sits[0].get('run'))
+                    and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(exam)),
+                    w + 'the exam job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            prints = lambda job: any('node tools/appprint.js source.html' in r for r in runs(job)) and (job.get('outputs') or {}).get('app') == '${{ steps.app.outputs.app }}'
+            first = (steps_of(ship) or [{}])[0]
+            self.ok(prints(fast) and prints(exam) and 'if' not in first and '"$BUILT" != "$EXAMINED"' in str(first.get('run')) and '-z "$BUILT"' in str(first.get('run'))
+                    and (first.get('env') or {}) == {'BUILT': '${{ needs.fast.outputs.app }}', 'EXAMINED': '${{ needs.exam.outputs.app }}'},
+                    w + 'fast and exam must each print the app they built, and ship\'s first step must refuse when the two differ.')
             self.ok(any('node tests/pluck.js' in r for r in runs(fast)) and any('tools/floors.js pluck' in r for r in runs(fast)),
                     w + 'the fast job must run node tests/pluck.js and its floor.')
             # 24 December: every open downloaded the app whole again, and nothing watched the live headers.

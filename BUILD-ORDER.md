@@ -1,6 +1,6 @@
 # Build order to 4 January
 
-Version 5, 25 December, 08:30 UTC. Written from `boards/status.json`, the files each builder had open, and all seven review seats, and the plan for CQ: **the felt experience and CQ, missed opportunities, sound, the whole with its cut list, motion, flows with a QA walk, and speed.** Every finding has an owner.
+Version 6, 25 December, 09:00 UTC. Written from `boards/status.json`, the files each builder had open, and all seven review seats, and the plan for CQ: **the felt experience and CQ, missed opportunities, sound, the whole with its cut list, motion, flows with a QA walk, and speed.** Every finding has an owner.
 
 ## How we build, from 08:10 UTC, 25 December
 
@@ -69,16 +69,18 @@ Three source files were open in three or more builders' copies at once on 25 Dec
 
 ## The order
 
+**Tonight, on his word:** "get that MVP as close to 100% as possible." The two phone P0s go first, then the two walks of the live path. Everything that does not move MVP waits behind them.
+
 P0 first. Then the card nearest 80 first, because one line can carry it over. Size: small is under an hour, medium is half a day, large is a day or more.
 
 | # | What | Who | Size | Depends on | Moves grade |
 |---|---|---|---|---|---|
-| 0 | Publishing gets minutes faster: the slow squeeze of a download the site does not serve goes to the night run. First, because it speeds up every other row | Speed | Small | None | Fixes from the review |
+| 0 | **Live.** Publishing gets minutes faster: the slow squeeze of a download the site does not serve goes to the night run. First, because it speeds up every other row | Speed | Small | None | Fixes from the review |
 | P0a | The front page button works on a phone. Out first, alone | Release | Small | None | MVP 88 to 92 |
 | P0g | The red repeat button moves off the line being said, on a phone. With it, the rest breathes | Release | Small | None | MVP, 1 line |
-| P0b | CQ is kind when you name a loss | CQ words | Small | None | CQ talks, 1 of 3 |
-| P0c | Being laughed at is never read as good news | CQ guide | Small | None | CQ talks, 2 of 3 |
-| P0d | The lens shows only words the person used | CQ memory | Small | None | CQ talks, 3 of 3 |
+| P0b | **Live.** CQ is kind when you name a loss | CQ words | Small | None | CQ talks, 1 of 3 |
+| P0c | **Live.** Being laughed at is never read as good news | CQ guide | Small | None | CQ talks, 2 of 3 |
+| P0d | **Live.** The lens shows only words the person used | CQ memory | Small | None | CQ talks, 3 of 3 |
 | P0e | Real quests: one main at three sizes, two side. If the words are not ready by 2 January, the button is hidden | Avatar | Medium | The words | Quests 84 to 92 |
 | P0f | The iPhone microphone after the first press. P0 only if a real iPhone confirms it | Sound | Small | One try on an iPhone | None, it guards the MVP |
 | P0h | A typed command, or a plea to stop, never joins the story. "What is my score" is understood when typed | First talk | Small | None | CQ talks, 1 line |
@@ -86,8 +88,8 @@ P0 first. Then the card nearest 80 first, because one line can carry it over. Si
 | 1 | Close the server list, publish the key check, settle the alpha terms | Tests and server | Large | His two settings and one answer | Lock 0 to 100 |
 | 2 | Quiz answers join a new account | First visit | Medium | None. Top line of this lane | Asked for by 4 January 77 to 88 |
 | 3 | The 15 faults in one batch, two more on Results, a softer end to the rest, and the two health lines on the front page | Release | Medium | P0a | 18 faults 16 to 100 |
-| 4 | The dark look. One push, live today or it goes to the beta | Look | Large | It touches six files from other lanes | Two looks 75 to 100 |
-| 5 | A no to a release keeps nothing, and the setup ring reads the saved record | Avatar | Small | None | Avatar page fixes 71 to 100 |
+| 4 | **Live.** The dark look. One push, live today or it goes to the beta | Look | Large | It touches six files from other lanes | Two looks 75 to 100 |
+| 5 | **Live.** A no to a release keeps nothing, and the setup ring reads the saved record | Avatar | Small | None | Avatar page fixes 71 to 100 |
 | 6 | The avatar shows what each step changed, the end of the first release, then the faults from the walk | First visit | Large | 3, for the empty Imprints | First session 73 to 100 |
 | | **CQ to an A: six moves, in this order.** If they land together nobody can tell which one helped | | | | |
 | CQ 1 | The guide for a hard moment reaches the model. The app half is live, the server half waits | Tests and server | Small | **The owner's yes** | CQ as a guide |
@@ -106,9 +108,9 @@ P0 first. Then the card nearest 80 first, because one line can carry it over. Si
 | 9a | The Body page opens in about a quarter of the time, and pages open faster on a return visit | Speed | Small | None | Fixes from the review |
 | 9b | atuned.world/quiz opens the quiz. The film music becomes its own file on the site | Speed | Small, medium | 0 | Fixes from the review |
 | 10 | The Insight sentences in plain words, then the whole panel on a phone | Avatar | Large | 5 | Insight 66 to 100 |
-| 11 | The card that appears, at 0.9 seconds | First visit | Medium | None | 25 to 100 |
+| 11 | **Live.** The card that appears, at 0.9 seconds | First visit | Medium | None | 25 to 100 |
 | 11a | The results arrive in three beats, and a number that did not move does not animate | First visit | Small | 11 | Fixes from the review |
-| 12 | The morning run as built, started by a button | Morning | Medium | 3 | Morning 25 to 100, and the First morning award |
+| 12 | **Live.** The morning run as built, started by a button | Morning | Medium | 3 | Morning 25 to 100, and the First morning award |
 | 12a | The first talk: no second hello in the middle, five round sizes in minutes instead of a tick and a cross, a story still on the screen after a reload | First talk | Medium | P0h | First session |
 | 12b | The front page: a quiet quiz button on every scene. The prices page: a button on each plan. The mechanism page in the same type as the rest. The rest screen: no word about the allowance, and room on a phone | Release | Medium | 3 | 18 faults, MVP |
 | 12c | After the avatar, one last card: what changed, and the time for tomorrow | Avatar | Small | 6 | First session |

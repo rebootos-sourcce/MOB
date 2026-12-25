@@ -161,6 +161,16 @@ var EnvFX=(function(){
    the person's own CQ and DQ, and a record nobody has read draws at 50, the
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
+/* THE LAST EIGHT STILLS ARE KEPT, 25 December. Every return to a page drew the same picture again and
+   encoded it again, and leaving threw it away. The picture is a pure function of o at time 0, so the
+   whole of o is its name. Eight, because each is held as text and a window being dragged makes many. */
+var ENVSTILL=[];
+function envStill(o){
+ var k=JSON.stringify(o), i=ENVSTILL.findIndex(function(x){return x.k===k;}), x;
+ if(i>=0)x=ENVSTILL.splice(i,1)[0];
+ else{var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0); x={k:k,u:'url('+cv.toDataURL('image/png')+')'};}
+ ENVSTILL.unshift(x); ENVSTILL.length=Math.min(8,ENVSTILL.length);
+ return x.u;}
 var ENVBG={w:0,h:0,key:''};
 /* the Field's room at .45 of itself, the rest the flat #21272A window (owner, 24 December: the
    atmosphere sits back so the field reads). The Body's and the Avatar's rooms are untouched. */
@@ -178,8 +188,7 @@ function envStagePaint(r){
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
   var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
-  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
-  st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
+  st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
    764, centre 399,382, at CQ 72.86). The same renderer and the same still as the Field's window, drawn at the
@@ -197,8 +206,7 @@ function impRoomPaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===IMPBG.key)return; IMPBG.key=key;
   var o={w:w,h:h,cx:w/2,cy:h/2,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
-  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
-  st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
+  st.style.setProperty('--impenv',envStill(o)+' 0 0/100% 100% no-repeat');
  }catch(e){IMPBG.key='';}}
 (function(){
  /* one gate, ui/resizegate.js. The two rooms shared one pending flag here, so
