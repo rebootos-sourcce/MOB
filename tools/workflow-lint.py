@@ -371,6 +371,7 @@ BROWSER = {
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),
     'relends': ('node tests/relends.js', 20),
+    'releasebegin': ('node tests/releasebegin.js', 20),
     'openpages': ('node tests/openpages.js', 20),
     'plainpages': ('node tests/plainpages.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
