@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6597 2f33ad68 2026-12-25 17:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v6607 3b38e862 2026-12-25 17:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -91428,6 +91428,7 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
+ if(BM.q)return;
  /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
     draw at rest, with Flow on too. */
  var L=BMG.npath;if(!L||!L.length)return;
@@ -91482,7 +91483,7 @@ function bmDrawNervePaths(g,vs){
    EIGHT PER TIER AT REST, the heaviest, the ruling this page already carries
    for lines ("beyond eight the arcs stop being a structure"). One held is
    drawn whatever its rank, and whether or not its circle is on. */
-var BMHUBR=11, BMHUBP=null;
+var BMHUBR=8, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
  /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
@@ -91498,7 +91499,7 @@ function bmHubRefresh(r){
   want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
    if(!pl.length)return;
-   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?7:-7), hy=y0;
+   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?11:-11), hy=y0;
    /* A HUB IS A FIXED 22 PIXELS AND A UNIT IS NOT. The first cut stepped a
       clashing hub down three units, which at 390 is 13 pixels, so Gordon's
       eight complexes sat half on top of each other down the torso. The step
@@ -91507,37 +91508,136 @@ function bmHubRefresh(r){
    var d=(2*BMHUBR+4)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), free=function(y){
     return !out.some(function(h){return Math.hypot(h.x-hx,h.y-y)<d;});};
    for(var s=1;s<24&&!free(hy);s++)hy=clamp(y0+Math.ceil(s/2)*d*((s%2)?1:-1),4,92);
-   out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
+   out.push({k:k,o:o,x:hx,y:hy,pl:pl,face:bmFaceOf(o),at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
  BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
  return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
+/* ---------- one pattern, as rope ----------
+   25 December, owner: "how do I make that also visually interesting like the saboteurs? And right now it's not", and
+   of the page, "it becomes overly busy". The four directors' pick. With a level on, the figure goes quiet and the
+   heaviest of that level is drawn whole, each level made of the one below: a complex is its saboteurs' threads twisted
+   into one braid through its own places, a hyper complex is its complex braids twisted into one rope, a super complex
+   is its hyper ropes. One thread for every saboteur the engine holds under it and never one more. The rest of the
+   level are small marks to press. */
+var BMQK={cx:'cxs',hy:'hys',sup:'sups'};
+/* what the figure is quiet for, or null: a pattern held, else the heaviest of the level that is on */
+function bmQuiet(){
+ if(!BM.r||BM.r.unread)return null;
+ var ho=bmHeldObj(), held=ho&&BMQK[ho.kind], k=held?ho.kind:BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
+ if(!k)return null;
+ var list=BM.r[BMQK[k]]||[], o=held?list.filter(function(x){return x.nm===ho.nm;})[0]:null;
+ if(!o)list.forEach(function(x){if(!o||x.w>o.w)o=x;});
+ if(!o)return null;
+ var ids={};leaves(o).forEach(function(n){ids[n.i]=1;});
+ return {k:k,o:o,ids:ids};}
+/* every thread of a pattern, one per saboteur, each as the turns it makes: [radius px, length of one turn px, phase] */
+var BMROPE={cx:{R:4.5,L:26},hy:{R:8,L:74},sup:{R:12,L:170}}, BMTHREAD={cx:2.8,hy:2.6,sup:2.3};
+function bmThreads(o){
+ if(o.kind==='sab')return [[]];
+ var parts=o.parts||[], n=parts.length, out=[], T=BMROPE[o.kind];
+ parts.forEach(function(q,j){bmThreads(q).forEach(function(t){
+  out.push(n>1?t.concat([[T.R,T.L,j/n*BMTAU]]):t);});});
+ return out;}
+/* the braid's own line on one figure: through the pattern's places, top to bottom, a pair read at its middle, places
+   at one height taken together */
+function bmSpineOf(q,v){
+ var pts=[], all=[], prev=null, one=q.k==='cx';
+ Object.keys(q.ids).map(function(id){
+  var P=(BMG.byId[id]||[]), on=P.filter(function(p){return bmSolidOn(p,v);});
+  return (on.length?on:P).map(function(p){return on.length?bmAt(p,v):[bmPlaceX(p,v),p.y];});})
+ .filter(function(a){return a.length;}).sort(function(a,b){return a[0][1]-b[0][1];}).forEach(function(use){
+  /* a complex is few enough places to run through them, taking the side of a pair nearest the last one, as its cables
+     do. The ropes above it stand on dozens, so each pair is read at its middle */
+  if(one){var pick=use[0];use.forEach(function(a){var r=prev||[50,a[1]];
+    if(Math.hypot(a[0]-r[0],a[1]-r[1])<Math.hypot(pick[0]-r[0],pick[1]-r[1]))pick=a;});
+   all.push(prev=pick);}
+  else{var x=0,y=0;use.forEach(function(a){x+=a[0];y+=a[1];});all.push([x/use.length,y/use.length]);}});
+ var gap=one?1.2:4.5;
+ all.forEach(function(a){var l=pts[pts.length-1];
+  if(l&&a[1]-l.y0<gap&&(!one||Math.abs(a[0]-l.x/l.n)<2)){l.x+=a[0];l.y+=a[1];l.n++;}else pts.push({x:a[0],y:a[1],y0:a[1],n:1});});
+ pts=pts.map(function(p){return [p.x/p.n,p.y/p.n];});
+ if(!pts.length)return [];
+ /* a pattern standing on one spot still has a length to twist along */
+ if(pts.length<2||(pts[pts.length-1][1]-pts[0][1]<7&&pts.length<3)){var m=pts[0];pts=[[m[0],m[1]-4.5],m,[m[0],m[1]+4.5]];}
+ return pts;}
+/* that line, smoothed and cut into even steps: [x, y, length so far], world units */
+function bmSpineSample(P,step){
+ var out=[],L=0,prev=null;
+ for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];
+  var n=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step));
+  for(var j=i?1:0;j<=n;j++){var t=j/n,t2=t*t,t3=t2*t,
+    f=function(k){return .5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3);},
+    x=f(0),y=f(1); if(prev)L+=Math.hypot(x-prev[0],y-prev[1]); prev=[x,y]; out.push([x,y,L]);}}
+ return out;}
+/* the heaviest place's seat colour, lifted toward white. The Root's own is the alarm red, so it is lifted further */
+function bmRopeC(q){var top=null;leaves(q.o).forEach(function(n){if(!top||n.sq>top.sq)top=n;});
+ var b=top?(FIELD_SEAT[top.b]||top.b):'Heart';
+ return bmMix(bmSeatC(b),[255,255,255],b==='Root'?.55:.32);}
+/* how far along its arrival the pattern is, 0 to 1. Slower the first time it is met, and already there under reduced
+   motion, where the twist is simply shown */
+function bmArrive(q){
+ var key=q.k+':'+q.o.nm, now=performance.now();
+ if(BM.ropeKey!==key){BM.ropeKey=key;BM.ropeT0=now;BM.ropeMs=(BM.met=BM.met||{})[key]?700:1500;BM.met[key]=1;}
+ return bmCalm()?1:clamp((now-BM.ropeT0)/BM.ropeMs,0,1);}
+function bmDrawRope(g,q,v){
+ var z=BM.pa.cam.z, px=1/z, P=bmSpineOf(q,v); if(P.length<2)return;
+ var S=bmSpineSample(P,3*px), len=S[S.length-1][2]||1, T=bmThreads(q.o), col=bmRopeC(q), p=bmArrive(q), ox=bmVX(v);
+ /* the strands come in from wide and take their twist */
+ var u=bmEOut(clamp((p-.15)/.6,0,1)), wide=1+(1-u)*3.2;
+ var lines=T.map(function(t){
+  var turns=t.length?t:[[0,1,0]];
+  return S.map(function(s,i){
+   var a=S[Math.max(0,i-1)], b=S[Math.min(S.length-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
+     off=0, depth=0, end=Math.min(1,s[2]/(10*px),(len-s[2])/(10*px)), e=.25+.75*Math.max(0,end);
+   turns.forEach(function(k){var ph=BMTAU*s[2]/(k[1]*px)*u+k[2]; off+=k[0]*px*Math.sin(ph); depth+=k[0]*Math.cos(ph);});
+   off*=wide*e;
+   return [s[0]+ox-dy/d*off, s[1]+dx/d*off, depth];});});
+ var w=BMTHREAD[q.k]*(q.o.parts.length<2?1.35:1)*px;
+ g.save();bmTf(g);g.lineCap='round';g.lineJoin='round';g.globalAlpha=clamp(p/.2,0,1);
+ /* the back half of every turn first and the front half over it, so the threads cross over and under */
+ [-1,1].forEach(function(layer){
+  lines.forEach(function(L,i){
+   g.beginPath();var pen=false;
+   for(var j=0;j<L.length-1;j++){var front=(L[j][2]+L[j+1][2])>=0;
+    if(front!==(layer>0)){pen=false;continue;}
+    if(!pen){g.moveTo(L[j][0],L[j][1]);pen=true;} g.lineTo(L[j+1][0],L[j+1][1]);}
+   g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=w+2.4*px;g.stroke();
+   var tone=bmMix(col,[255,255,255],i%2?.34:0); if(layer<0)tone=bmMix(tone,[20,24,32],.28);
+   g.strokeStyle=bmRgba(tone,1);g.lineWidth=w;g.stroke();});});
+ /* one slow pulse travels a hyper complex, a slower one a super complex */
+ var per=q.k==='hy'?4:q.k==='sup'?6.5:0;
+ if(per&&!bmCalm()&&p>=1){var at=bmFrac(BM.t/per)*len, h=len*.07, sum=T.length;
+  bmStroke(g,S.map(function(s){return [s[0]+ox,s[1],s[2]];}),at-h,at+h,(q.k==='hy'?11:16)*2*px,bmRgba(col,.16*Math.sin(Math.PI*at/len)));}
+ /* the knot, and one beat as it ties */
+ var m=S[Math.floor(S.length/2)], kx=m[0]+ox, ky=m[1], kr=(q.k==='cx'?6:q.k==='hy'?8.5:11)*px;
+ if(p>.75){g.beginPath();g.arc(kx,ky,kr,0,BMTAU);g.fillStyle='rgba(6,8,12,.95)';g.fill();g.strokeStyle=bmRgba(col,1);g.lineWidth=2.2*px;g.stroke();
+  g.beginPath();g.arc(kx,ky,kr*.45,0,BMTAU);g.strokeStyle=bmRgba(col,1);g.lineWidth=1.8*px;g.stroke();
+  var beat=clamp((p-.75)/.25,0,1);
+  if(beat<1){g.beginPath();g.arc(kx,ky,kr+beat*22*px,0,BMTAU);g.strokeStyle=bmRgba(col,.8*(1-beat));g.lineWidth=2*px;g.stroke();}}
+ g.restore();
+ bmMark(q.k,q.o.nm,v,S.map(function(s){return [s[0],s[1]];}));
+ if(BM.marks&&BM.marks[q.k].length){var mk=BM.marks[q.k][BM.marks[q.k].length-1];mk.whole=true;mk.threads=T.length;}
+ /* its name, just past the rope's lower end, so it covers none of it */
+ if(p>.85){g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.save();
+  g.font='600 12.5px Onest,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  var Pn=BM.pa, tw=g.measureText(q.o.nm).width+22, end=S[S.length-1], sk=bmW2S(end[0]+ox,end[1]),
+    nx=clamp(sk[0],Pn.x0+tw/2+4,Pn.x0+Pn.w-tw/2-4), ny=clamp(sk[1]+34,20,BM.H-16);
+  g.globalAlpha=clamp((p-.85)/.15,0,1);bmPill(g,nx-tw/2,ny,tw);g.fillStyle='rgba(6,8,12,.92)';g.fill();
+  g.strokeStyle=bmRgba(col,.8);g.lineWidth=1;g.stroke();g.fillStyle='#fff';g.fillText(q.o.nm,nx,ny+.5);g.restore();}}
+/* the level on the figure: the small marks of the rest, then the one drawn whole */
 function bmDrawHubs(g,vs){
- if(!BM.hubs||!BM.hubs.length)return;
+ var Q=BM.q; if(!Q)return;
  if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
- var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
- vs.forEach(function(v){BM.hubs.forEach(function(h){
-  var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
-  /* a held pattern of any tier puts every other hub back, as it does lines */
-  /* each tier in the seat the Field's own ring for it is coloured by
-     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
-  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
-  var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
-  bmTf(g);g.lineCap='round';
-  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
-   if(ghost&&BM.bar)return;
-   var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
-   g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
-   if(ghost)g.setLineDash([3*px,3.5*px]);
-   g.strokeStyle=bmRgba(col,(ghost?.22:(lit?.85:.4))*a);g.lineWidth=(lit?1.8:1.1)*px;g.stroke();g.setLineDash([]);});
-  /* the mark, a fixed size on the screen at any zoom, glass under a ring,
-     the house rule for a mark: ring, not fill */
-  var s=bmW2S(hx,hy);g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
-  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle=bmRgba([22,24,32],.62+.26*a);g.fill();
-  g.strokeStyle=bmRgba(col,(lit?1:.8)*a);g.lineWidth=held?2.2:1.5;g.stroke();
-  if(held){g.beginPath();g.arc(s[0],s[1],BMHUBR+4,0,BMTAU);g.strokeStyle=bmRgba(col,.5);g.lineWidth=1;g.stroke();}
-  var gs=15/24;g.save();g.translate(s[0]-7.5,s[1]-7.5);g.scale(gs,gs);
-  g.strokeStyle=bmRgba(BMC.ink,.95*Math.max(a,.4));g.lineWidth=1.5/gs;g.lineJoin='round';g.lineCap='round';
-  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[hx-bmVX(v),hy]]);});});
+ var col=[200,208,220], twin=bmTwin();
+ vs.forEach(function(v){(BM.hubs||[]).forEach(function(h){
+  if(h.k!==Q.k||h.o.nm===Q.o.nm||(twin&&h.face!==v))return;
+  var s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y), hov=BM.hoverHub===h;g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle='rgba(14,16,22,.9)';g.fill();
+  g.strokeStyle=bmRgba(col,hov?1:.55);g.lineWidth=hov?1.8:1.2;g.stroke();
+  var gs=11/24;g.save();g.translate(s[0]-5.5,s[1]-5.5);g.scale(gs,gs);
+  g.strokeStyle=bmRgba(BMC.ink,hov?1:.75);g.lineWidth=1.4/gs;g.lineJoin='round';g.lineCap='round';
+  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[h.at[v].x,h.at[v].y]]);});
+  if(!twin||v===bmFaceOf(Q.o))bmDrawRope(g,Q,v);});
  bmTf(g);}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
@@ -91834,9 +91934,14 @@ function bmDraw(dt){
  /* Nodes and Charge are one key now: the charge's heat is the Nodes key while Flow is off, because Flow's glow is
     brightest where a point is open and the heat where it is full, and two glows would say opposite things */
  if(BM.bar)BM.ov.on.heat=(BM.ov.on.addr&&!BM.ov.on.flow)?1:0;
- var dl=BMBASE,G=BMG;bmStill(dl);
+ /* a level on, or one of its patterns held: the figure goes quiet round it. The layers are put down for the frame only,
+    so putting the level down brings every one back */
+ var Q=BM.q=bmQuiet(), kept=null, dl=BMBASE, G=BMG;
+ if(Q){kept={};['flow','nadi','mer','npath','heat'].forEach(function(k){kept[k]=BM.ov.on[k];BM.ov.on[k]=0;});
+  dl=Object.assign({},BMBASE,{nerve:0,sab:0});}
+ bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
- BM.conn=bmConnNow();
+ BM.conn=Q?{on:true,sab:{},ids:Q.ids}:bmConnNow();
  BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[],npath:[]};
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
@@ -91886,18 +91991,20 @@ function bmDraw(dt){
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
   /* RESTORED 25 December: the places stay at full strength whatever layer is on */
   bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
-  /* the hubs next, so a complex's mark is never under the lines it joins */
+  /* the seven seats over the lines, so no line crosses a mark (one figure; side by side they are in the bar); with a
+     level on they step right back and the rope is drawn over them */
+  g.globalAlpha=Q?.15:1;bmDrawSeats(g);g.globalAlpha=1;
   g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
-  /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
-  bmDrawSeats(g);
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
-  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
-  g.restore();}}
+  g.globalAlpha=1;if(!Q||BM.ov.on.sab)bmDrawSabs(g,vs,dl,dt);
+  g.restore();}
+ if(kept){Object.keys(kept).forEach(function(k){BM.ov.on[k]=kept[k];});if(bmArrive(Q)<1)BM.dirty=true;}
+ else BM.ropeKey=null;}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
@@ -91997,7 +92104,7 @@ function bmLimbAt(q,v){
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
 function bmDrawLimbs(g,vs,dl){
- if(!BM.ov.on.addr)return;
+ if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
  limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
   if(vs.indexOf(v)<0)return;
@@ -92052,7 +92159,7 @@ function bmDrawAddr(g,vs,dl,dt){
    var A=(ghost?.45:1)*dl.addr*(ln||!BM.ov.on.sab||!BM.sabs.length?1:.6), held=ch>=0.3;
    /* a held pattern's own addresses at full, and every other one back, so
       what it stands on is read off the figure and not hunted for */
-   if(C.on)A=mine?(ghost?.45:1):A*.3;
+   if(C.on)A=mine?(ghost?.45:1):BM.q?.2*dl.addr:A*.3;
    if(BM.focA&&!p.ids.some(function(id){return BY[id].b===K2B[BM.focK];}))A*=bmRest();
    var r=bmNodeR(p)*(1+0.18*p.kick)*(BM.amode==='A1'?.6:1), viv=bmVivid(col), sm=p.sm&&BMLAY.on;
    /* A3, the patch. 4 cm, a placeholder until sizes are sourced */
@@ -92218,7 +92325,7 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;
+ (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v))return;
   var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
@@ -93115,6 +93222,9 @@ function bmOvBuild(bar){
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
  BM.ov.on[k]=!BM.ov.on[k];
+ /* one level of rope at a time: putting one on puts the other two down, and a pattern held at another level */
+ if(BM.ov.on[k]&&BMQK[k]){Object.keys(BMQK).forEach(function(j){if(j!==k)BM.ov.on[j]=0;});
+  var hk=bmHeldObj(); if(hk&&hk.kind!==k&&BMQK[hk.kind])rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
  if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);}
@@ -93582,7 +93692,7 @@ function bmDrawBar(g){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   /* CHANGED 25 December, owner ruling: "drop those about 40%". At rest .44 of before is six tenths of it; the one pointed
      at still comes up to full */
-  var a=(.264+.716*own)*bmDim(m.k);
+  var a=BM.q?.15:(.264+.716*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
@@ -151634,6 +151744,13 @@ function accDisplay(){
        'on: the notes of an address, a stack level or a pattern are short pulses. Off: each note swells slowly, the notes of a pattern arrive one after another and ring together, and the sound fades long and soft')
     : ''),
    'Quiet turns them off too. A release has its own sound switches.');
+ /* PAGE TIPS, 25 December, his words: "they can opt to turn that page off. Or
+    turn it back on in their profile settings." Every page its own switch,
+    over the one switch for all of them (ui/pagepop.js, ui/guide.js) */
+ if(typeof PP_PAGES!=='undefined')
+  h+=accGroup('Page tips',accTog('All tips and screen guides','acguides',guideOn())
+   +Object.keys(PP_PAGES).map(function(g){
+     return accTog(PP_PAGES[g].nm,'acpp-'+g,pagePopOn(g)); }).join(''));
  return h;}
 
 /* ---------- 4.3 security ---------- */
@@ -152026,6 +152143,11 @@ function accWire(){
   sfxSwitch(want); if(want&&typeof sfx==='function')sfx('kept'); renderAccount();};
  var pu=$('acpulse');
  if(pu)pu.onclick=function(){sfxPulseSwitch(!sfxPulseOn()); renderAccount();};
+ var gs=$('acguides');
+ if(gs)gs.onclick=function(){guideSwitch(!guideOn()); renderAccount();};
+ if(typeof PP_PAGES!=='undefined')Object.keys(PP_PAGES).forEach(function(g){
+  var t=$('acpp-'+g);
+  if(t)t.onclick=function(){pagePopSwitch(g,!pagePopOn(g)); renderAccount(); var n=$('acpp-'+g); if(n)n.focus();};});
  var pr=$('acprac');
  /* a device setting and not a profile write: see pracOn in ui/practitioner.js */
  if(pr)pr.onclick=function(){pracSwitch(!pracOn()); renderAccount();};
@@ -156387,69 +156509,135 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
 /* ============================================================
    ONE CARD A PAGE, 25 December. His words: "Each of these pages is supposed
    to have a pop-up that explains what you're supposed to do on each page."
+   Then, choosing how it works: "No, as a pop up. For that page. And they can
+   opt to turn that page off. Or turn it back on in their profile settings.
+   But when they come to that page, it gives them the like the three steps of
+   as a visual." And on the first cut, a title and two sentences: "why am I
+   looking at this crazy nonsense? What is this thing actually supposed to
+   do?" So each card opens on why a person would look at the page, then three
+   numbered steps, each with a small picture.
 
-   NOT THE SCREEN GUIDE AND NOT THE FIRST TUTORIAL. The guide (ui/guide.js)
-   rings every control and is asked for; the tutorial (ui/firstrun.js) is three
-   steps said once on the first landing. This is one instruction, on the first
-   visit to each page, and nothing else. Show me hands over to the guide where
-   that page has one.
+   THE PICTURE IS THE SCREEN, NOT A DRAWING OF IT. ppPic reads the boxes of the
+   columns and of the control the step names off the page at the moment the
+   card opens, so it cannot show a layout the product has moved on from. A step
+   whose control is not on screen (a phone, an unread record) gets the columns
+   and no mark.
 
-   ONCE PER DEVICE, under the guides' own store (devSet 'pagepop'), and under
-   the guides' own switch: "Screen guides" off means no card and no circle.
+   TEAM'S PICK, FLAGGED: it shows on the first visit to a page each time the
+   app is opened, until turned off for that page. "Turn off for this page" is
+   kept on the device (devSet 'pagepopoff') and turned back on under Settings,
+   Display, Page tips. "Screen guides" off still means no card at all.
 
    IT WAITS, IT NEVER QUEUES. A visit that finds a release, safety text, SeaQ
-   speaking or listening, or any other card gets nothing, and the next visit
-   asks again. The sign in door and the arrive sheet are not visits at all: the
-   page behind them is counted once they are gone, or the first page a person
-   ever saw would be the one page never explained.
+   speaking or listening, or any other card gets nothing. The sign in door and
+   the arrive sheet are not visits: the page behind them is counted once they
+   are gone, or the first page a person saw would be the one never explained.
 
    NOTHING BEHIND IT MOVES. A fixed layer on the body, a fade and no transform,
-   so the page does not reflow and CQ's circle stays where it is.
+   so the page does not reflow and SeaQ's circle stays where it is.
 
-   THE GATES' WAY ROUND IT. Under ?dev=1, the door every browser gate comes in
-   by, nothing opens by itself unless the address carries pops=1, the
-   tutorial's own posture (tour=1). pagePopSeenAll() marks every page seen for
-   a gate that comes in any other way.
+   NOT THE SCREEN GUIDE (ui/guide.js, every control, asked for, reached from
+   here by Show me) AND NOT THE FIRST TUTORIAL (ui/firstrun.js).
+
+   THE GATES' WAY ROUND IT. Under ?dev=1 nothing opens by itself unless the
+   address carries pops=1, the tutorial's own posture (tour=1).
+   pagePopSeenAll() turns every page off for a gate that comes in another way.
    ============================================================ */
-/* keyed by guideKey() (ui/guide.js): header, one instruction. A key with no
-   row here has no card: Settings and the pages held off the bar. */
-var PP_WORDS={
- discover:['Tell your story','Press the circle and say what happened, or type it. SeaQ listens and asks you about it.'],
- dashboard:['See what you said','Write or speak about your day. Tiles light up as your words touch them.'],
- imps:['Let one go','An imprint is a belief your words left behind. Pick one, then press Run release.'],
- avatar:['Work on yourself','Pick one of the seven points on your body. Write what you want to drop and what you want to grow.'],
- 'avatar.purpose':['Mark your limits','Press a part of the picture. Read what you have written about what is yours to protect.'],
- 'avatar.quest':['Take a quest','Pick a quest and how hard you want it. Do its steps one at a time.'],
- field:['Explore your wheel','Each dot is a place in your body, and brighter dots hold more. Pick one and see what is stuck there.'],
- emap:['Find the spot','Bright places on the body hold the most. Pick a body part and look at what sits there.'],
- cone:['Climb one step','Start at the bottom of the road and work up. Pick a circle and learn what it asks of you.'],
- rit:['Plan your week','A ritual is something you do again and again. Add one, then mark it done when you do it.'],
- know:['Look up a law','The laws are rules for keeping your word and your actions matched. Pick one and learn how to practise it.'],
- sum:['Read about you','This page tells you what your birth details and your words show. Open any row for more.'],
- iqp:['Answer the questions','Pick one of the seven points, then answer honestly about what you do. Your answers make the picture of you clearer.'],
- ana:['See what\u2019s biggest','A bigger box means more of that thing. Open a box for more.'],
- ach:['See your marks','Lit icons are ones you earned. Open any icon to learn what it takes.'],
- prac:['Check your people','Pick a name and check on that person. You only see people who said yes.'],
- quickpg:['Release right now','A release is saying short lines to let something go. Get somewhere quiet, then start.'],
- games:['Play a game','Pick the card game or the matching game. Turn a card and say its line out loud.']};
-/* Story and Journal are one page, and the Avatar's faces are one page: one
-   mark each, the words still those of the view on show */
-function ppPage(k){ return (k==='discover'||k==='dashboard')?'story':String(k).split('.')[0]; }
-var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}};
+/* one entry a page: its name, why a person is here, and three steps of a
+   selector and a sentence. Selectors are read against the live screen. Where a
+   step names a button that only appears after an earlier one, the picture
+   marks where it will appear */
+var PP_PAGES={
+ story:{nm:'Story',why:'Say what happened. That is where the old junk starts, so this is where you get it out.',steps:[
+  ['#strtalk','Press the sound wave button and talk, like you would to a friend.'],
+  ['#stkey','Rather type? Press the keyboard button.'],
+  ['#srcface,#stuni','Answer what SeaQ asks you.']]},
+ journal:{nm:'Journal',why:'See the beliefs your words left in you, so you can let them go.',steps:[
+  ['#j3talk,#sttype,#impsw','Say or type one thing that happened.'],
+  ['#stjr,#imp','Read what your words showed.'],
+  ['#strel,#impsr,#stuni','Pick a belief and release it: short lines you say to let it go.']]},
+ avatar:{nm:'Avatar',why:'This is you: body, mind and spirit. See what you are growing and what you are dropping.',steps:[
+  ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
+  ['#rpanel','Read about that point on the right.'],
+  ['.qst-door','Press Quest to pick something to practise.']]},
+ field:{nm:'Field',why:'Everything that is running you, on one wheel. Find the loudest thing first.',steps:[
+  ['#cv','Press a dot. Each dot is a place in your body. Bright ones hold the most.'],
+  ['#rpanel','Read on the right how it shows up in your day.'],
+  ['#frows','Check the bars. CQ is how well what you mean and what you do line up.']]},
+ emap:{nm:'Body',why:'Stress sits in places. Find yours and let that spot go. This is not a doctor\u2019s check.',steps:[
+  ['#bmregs','Press a body part, like Head.'],
+  ['#rpanel','Read what often shows up there, and the habit under it.'],
+  ['#rpanel','Press Write about it, or Run the protocol here.']]},
+ cone:{nm:'Compass',why:'Grow one good quality at a time, and become a steadier you.',steps:[
+  ['.cb-hit','Press station 1, Non-Harm.'],
+  ['#rpanel','Read what to drop and what to try for 21 days.'],
+  ['#clrail','A lock means that station is not open yet.']]},
+ rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
+  ['#ritnew','Press New ritual.'],
+  ['.r9-grid','Pick the days and a time, then press Add to my week.'],
+  ['.r9-kept,#flowside','Done it? Press Kept today.']]},
+ know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',steps:[
+  ['#kbxl','Pick a law from the list.'],
+  ['#kbxc','Read what it says, and its opposite, so you can spot it.'],
+  ['#kbxc','Read the practice and try it today.']]},
+ sum:{nm:'Summary',why:'Your big picture: who you are on one page, in plain words.',steps:[
+  ['#sum','Read the top lines, then scroll for the rest.'],
+  ['#sumstack','Your birth details are here. Signs and numbers come from old systems.'],
+  ['#sumtalkb','Press Talk to SeaQ to ask about it.']]},
+ iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',steps:[
+  ['.iqp-stn,#iqp','Pick one of the seven points.'],
+  ['.iq-qc,.iqp-card','Answer for what you do, not what you wish. 0 is never, 10 is every time.'],
+  ['.iqp-next,#iqp','Press See your reading.']]},
+ ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',steps:[
+  ['.ana-tm-cell','Press a box. A bigger box means more of it.'],
+  ['#rpanel','Read what it is and how it works.'],
+  ['.ana-tm-head','Try another group, like Masks: a face you put on to get through.']]},
+ ach:{nm:'Achievements',why:'Proof of your work. See how far you have come.',steps:[
+  ['.ach-ic','Find a lit circle and press it.'],
+  ['#rpanel','Read what it means and what earned it.'],
+  ['#ach','Press a grey one to see what it takes.']]},
+ prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
+  ['#prlist','Send a person your invite link.'],
+  ['.pr-client','Pick a name.'],
+  ['#prac','Read what is running and what they practised.']]},
+ quickpg:{nm:'Quick',why:'Something is bothering you right now. Loosen its grip.',steps:[
+  ['#qpg-text','Type what is bothering you.'],
+  ['#qpg-stops','Pick how many minutes.'],
+  ['#qpg-go','Press the bolt, then say or think each line.']]},
+ games:{nm:'Games',why:'A lighter way to practise letting go.',steps:[
+  ['.kb-t,#games','Pick The letting go run or The match.'],
+  ['#lggo,#games','Press the deal button.'],
+  ['#games','Play, and say each line out loud.']]}};
+/* guideKey() to entry. Story and the Journal are two entries now; the Journal
+   and Imprints are one page to the owner and take one. The Avatar's faces are
+   one page */
+function ppPage(k){
+ if(k==='discover')return 'story';
+ if(k==='dashboard'||k==='imps')return 'journal';
+ return String(k).split('.')[0]; }
+/* mem is what has been shown since the app opened; off is only what the store
+   would not keep */
+var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}, off:{}};
 function pagePopKey(){
- if(!PP_WORDS||typeof guideKey!=='function')return '';
- var k=guideKey(); return PP_WORDS[k]?k:''; }
-function ppSeen(){
- var d=(typeof devGet==='function')?devGet('pagepop'):null;
- return (d&&typeof d==='object')?d:{}; }
-/* a browser that will not keep the mark still does not show the card twice in
-   this visit, and says so */
-function ppMark(pages){
- var d=ppSeen(); pages.forEach(function(g){ d[g]=1; PP.mem[g]=1; });
- var r=(typeof devSet==='function')?devSet('pagepop',d):{ok:false};
- if(!r.ok&&typeof status==='function')status('This card will come back next time. This browser would not keep it.','fail');
+ if(!PP_PAGES||typeof guideKey!=='function')return '';
+ var k=guideKey(); return PP_PAGES[ppPage(k)]?k:''; }
+/* the pages turned off on this device */
+function ppOff(){
+ var d=(typeof devGet==='function')?devGet('pagepopoff'):null;
+ return Object.assign({},(d&&typeof d==='object')?d:{},PP.off); }
+function pagePopOn(g){ return !ppOff()[g]; }
+/* a browser that will not keep it still holds to it for this visit, and says so */
+function ppKeep(d){
+ PP.off=d;
+ var r=(typeof devSet==='function')?devSet('pagepopoff',d):{ok:false};
+ if(r.ok)PP.off={};
+ else if(typeof status==='function')status('That is set for this visit only. This browser would not keep it.','fail');
  return r.ok; }
-function pagePopSeenAll(){ return ppMark(Object.keys(PP_WORDS).map(ppPage)); }
+function pagePopSwitch(g,on){
+ var d=ppOff(); if(on){ delete d[g]; delete PP.mem[g]; } else d[g]=1;
+ return ppKeep(d); }
+function pagePopSeenAll(){
+ var d={}; Object.keys(PP_PAGES).forEach(function(g){ d[g]=1; }); return ppKeep(d); }
 function ppUp(e){
  return !!(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'); }
 /* the door: not yet the person's page */
@@ -156479,6 +156667,39 @@ function ppIcon(k){
  var s=document.querySelector('.tabtop[data-tabk="'+t+'"] svg');
  if(s)return s.outerHTML;
  return k==='quickpg'&&typeof QPG_BOLT!=='undefined'?QPG_BOLT:gdSvg(k==='games'?'cards':'guide'); }
+/* the step's small picture: the page's columns as they stand, the named
+   control marked and numbered, all in window pixels scaled by the viewBox */
+var PP_FRAME=['.top','#lcol','#stage','#rcol','#imprl','#impsl','#impsr','#flownew','#rit','#flowside','#kbxl','#kbxc','#quickpg','#story'];
+var PP_ROUND=['#srcface','#cv','#strtalk','#stkey'];
+function ppBox(e){
+ if(!ppUp(e))return null;
+ var r=e.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+ var x=Math.max(0,r.left), y=Math.max(0,r.top), w=Math.min(W,r.right)-x, h=Math.min(H,r.bottom)-y;
+ return (w>4&&h>4)?{x:x,y:y,w:w,h:h}:null; }
+function ppFind(q){
+ var list=q.split(',');
+ for(var i=0;i<list.length;i++){
+  var es=document.querySelectorAll(list[i]);
+  for(var j=0;j<es.length;j++){ var b=ppBox(es[j]); if(b)return b; }}
+ return null; }
+function ppRect(b,cls){
+ return '<rect class="'+cls+'" x="'+Math.round(b.x)+'" y="'+Math.round(b.y)+'" width="'+Math.round(b.w)+'" height="'+Math.round(b.h)+'" rx="'+Math.round(innerWidth/130)+'"/>'; }
+function ppPic(q,n){
+ var W=innerWidth, H=innerHeight, out='';
+ PP_FRAME.forEach(function(f){ var b=ppBox(document.querySelector(f)); if(b)out+=ppRect(b,'pp-fr'); });
+ var t=ppFind(q);
+ /* the round things a person knows the page by */
+ PP_ROUND.forEach(function(f){ var b=ppBox(document.querySelector(f)); if(b)out+='<circle class="pp-fr" cx="'+Math.round(b.x+b.w/2)+'" cy="'+Math.round(b.y+b.h/2)+'" r="'+Math.round(Math.min(b.w,b.h)/2)+'"/>'; });
+ if(t){
+  /* a 44 px button is a speck at this scale, so the mark has a floor */
+  var min=W*.11, cx=t.x+t.w/2, cy=t.y+t.h/2;
+  var m={w:Math.max(t.w,min),h:Math.max(t.h,min)};
+  m.x=Math.max(0,Math.min(W-m.w,cx-m.w/2)); m.y=Math.max(0,Math.min(H-m.h,cy-m.h/2));
+  var rad=W*.036;
+  cx=Math.max(rad,Math.min(W-rad,m.x+m.w/2)); cy=Math.max(rad,Math.min(H-rad,m.y+m.h/2));
+  out+=ppRect(m,'pp-hl')+'<circle class="pp-dot" cx="'+Math.round(cx)+'" cy="'+Math.round(cy)+'" r="'+Math.round(rad)+'"/>'
+   +'<text class="pp-n" x="'+Math.round(cx)+'" y="'+Math.round(cy)+'" dy=".36em" font-size="'+Math.round(rad*1.3)+'">'+n+'</text>'; }
+ return '<svg class="pp-pic" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+out+'</svg>'; }
 function ppCss(){
  if(document.getElementById('pp-css'))return;
  var st=document.createElement('style'); st.id='pp-css';
@@ -156486,17 +156707,31 @@ function ppCss(){
   '.pp{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;',
   ' background:rgba(6,8,11,.42);opacity:0;transition:opacity var(--t-element,.2s) var(--ease-out,ease)}',
   '.pp.in{opacity:1}',
-  '.pp-card{position:relative;box-sizing:border-box;width:100%;max-width:360px;max-height:100%;overflow:auto;padding:24px;border-radius:22px;',
-  ' display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:var(--panel);color:var(--ink);',
+  '.pp-card{position:relative;box-sizing:border-box;width:100%;max-width:760px;max-height:100%;overflow:auto;padding:24px;border-radius:22px;',
+  ' display:flex;flex-direction:column;gap:16px;background:var(--panel);color:var(--ink);',
   ' border:1px solid var(--edge-2);box-shadow:0 18px 48px rgba(0,0,0,.45);font-family:var(--sans)}',
+  '.pp-hd{display:flex;align-items:center;gap:16px;padding-right:40px}',
   '.pp-ring{box-sizing:border-box;flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);',
   ' display:flex;align-items:center;justify-content:center}',
   '.pp-ring svg{width:32px;height:32px}',
-  '.pp-card h2{margin:0;outline:none;font:600 18px/1.3 var(--sans);color:var(--ink)}',
-  '.pp-say{margin:0;font-size:15px;line-height:1.45;color:var(--mid)}',
-  '.pp-b{align-self:stretch;min-height:44px;margin:0;border-radius:999px;font:600 15px/1 var(--sans);cursor:pointer}',
-  '.pp-ok{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}',
-  '.pp-show{margin-top:-8px;border:0;background:transparent;color:var(--accent)}',
+  '.pp-card h2{margin:0 0 4px;outline:none;font:600 18px/1.3 var(--sans);color:var(--ink)}',
+  '.pp-why{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}',
+  '.pp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}',
+  '.pp-steps li{display:flex;flex-direction:column;gap:8px}',
+  '.pp-pic{display:block;width:100%;height:auto;max-height:200px;background:var(--bg);border:1px solid var(--edge-2);border-radius:10px}',
+  '.pp-fr{fill:var(--panel);stroke:var(--mid);stroke-opacity:.45;stroke-width:1;vector-effect:non-scaling-stroke}',
+  '.pp-hl{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}',
+  '.pp-dot{fill:var(--accent)}',
+  '.pp-n{fill:var(--on-accent);font-family:var(--sans);font-weight:700;text-anchor:middle}',
+  '.pp-say{display:flex;gap:8px;font-size:15px;line-height:1.45;color:var(--mid)}',
+  '.pp-say b{flex:0 0 auto;color:var(--accent)}',
+  '.pp-ft{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}',
+  '.pp-b{min-height:44px;margin:0;padding:0 20px;border-radius:999px;font:600 15px/1 var(--sans);cursor:pointer}',
+  '.pp-ok{min-width:160px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}',
+  '.pp-show,.pp-off{border:0;background:transparent;color:var(--accent)}',
+  '.pp-off{margin-right:auto;border:1px solid var(--edge-2);color:var(--mid)}',
+  '@media (max-width:719px){.pp-steps{grid-template-columns:1fr}.pp-steps li{flex-direction:row;align-items:center}',
+  ' .pp-pic{width:auto;height:96px;flex:0 0 auto}.pp-ft>.pp-b{flex:1 1 100%}.pp-ok{order:-1}}',
   '.pp-x{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;',
   ' color:var(--mid);display:flex;align-items:center;justify-content:center;cursor:pointer}',
   '.pp-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}',
@@ -156510,21 +156745,26 @@ function ppCss(){
 function pagePopOpen(asked){
  var k=pagePopKey(); if(!k||PP.open)return PP.open;
  ppCss();
- var w=PP_WORDS[k], h=document.createElement('div');
+ var w=PP_PAGES[ppPage(k)], h=document.createElement('div');
  var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
  h.id='pgpop'; h.className='pp';
  h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
  h.innerHTML='<div class="pp-card">'
-  +'<button type="button" class="pp-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-  +'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
-  +'<h2 id="pp-h" tabindex="-1">'+esc(w[0])+'</h2>'
-  +'<p class="pp-say">'+esc(w[1])+'</p>'
-  +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button>'
+  +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
+  +'<div class="pp-hd"><span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
+  +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
+  +'<ol class="pp-steps">'+w.steps.map(function(x,i){
+    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
+  +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
+ h.querySelector('[data-ppoff]').onclick=function(){
+  var g=ppPage(PP.key); pagePopClose(true);
+  if(pagePopSwitch(g,false)&&typeof status==='function')status('Tips for this page are off. Turn them back on in Settings, Display.'); };
  var show=h.querySelector('[data-ppshow]');
  if(show)show.onclick=function(){ pagePopClose(true); guideOpen(); };
  /* the name takes the focus, not a button, so no held definition opens over it */
@@ -156539,7 +156779,7 @@ function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
- if(seen)ppMark([ppPage(PP.key)]);
+ if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
  if(back&&back.focus&&document.contains(back))back.focus({preventScroll:true});}
 function ppAuto(){
@@ -156548,7 +156788,7 @@ function ppAuto(){
    A visit is the page changing; the card is asked for once a visit, a moment
    after, so the page has drawn and anything else arriving with it is up */
 function pagePopVisit(){
- if(!PP_WORDS||!ppAuto())return;
+ if(!PP_PAGES||!ppAuto())return;
  var k=pagePopKey(), g=k?ppPage(k):'';
  if(PP.open&&k!==PP.key)pagePopClose(false);
  if(g===PP.at)return;
@@ -156558,7 +156798,8 @@ function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
  if(ppDoor()){ PP.t=setTimeout(ppTry,600); return; }
- if(!guideOn()||PP.mem[PP.at]||ppSeen()[PP.at]||ppBusy())return;
+ if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy())return;
+ /* a visit is spent once the card is up, however it comes down */
  pagePopOpen(false);}
 if(typeof addEventListener==='function'&&typeof document!=='undefined')addEventListener('keydown',function(e){
  if(!PP.open)return;
@@ -167707,5 +167948,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013506059"></div>
+<div id="eof" hidden data-len="013522131"></div>
 </body></html>
