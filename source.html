@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6568 5e352c96 2026-12-25 16:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v6588 70d7ebb4 2026-12-25 16:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26489,6 +26489,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
+'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
@@ -90537,7 +90538,9 @@ var BMBASE={nerve:1,nsat:1,seat:1,ssat:1,grid:.8,addr:1,sab:1};
 var BMNW=2.9;   /* the widest a nerve is drawn, screen pixels: the comp's lit nerves, 2.2 before */
 var BMFITH=.785, BMFITUP=.026;
 var BMRIM='#8598AC', BMRIMW='1.5';
-var BMEDGE='#4B5A69', BMEDGEA='.9', BMEDGEW='3.1', BMMAN='rgba(0,0,0,.12)', BMMANB='rgba(0,0,0,.85)';
+/* CHANGED 25 December, owner ruling: "that outline around the body silhouette. It's competing with everything. Can you
+   drop its opacity". Six tenths of the .9 it was, on every width, both outlines */
+var BMEDGE='#4B5A69', BMEDGEA='.54', BMEDGEW='3.1', BMMAN='rgba(0,0,0,.12)', BMMANB='rgba(0,0,0,.85)';
 var BMC={stage:[15,16,19],man:[22,24,30],edge:[239,237,232],grid:[40,43,52],ink:[230,231,234],
  dim:[154,156,164],acc:[126,184,212],cns:[239,237,232],auto:[126,184,212],som:[194,160,99],
  prop:[180,176,168],lit:[255,238,222],casing:[12,13,16],
@@ -92914,7 +92917,7 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the centre channel. A stretch runs smooth where its centre is open, turns ragged where it is impaired and stops where it is blocked. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
   tip:'The 14 channels of Chinese medicine: 12 run down each side and 2 down the middle. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
@@ -93451,7 +93454,9 @@ function bmDrawBar(g){
  bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
-  var a=(.44+.54*own)*bmDim(m.k);
+  /* CHANGED 25 December, owner ruling: "drop those about 40%". At rest .44 of before is six tenths of it; the one pointed
+     at still comes up to full */
+  var a=(.264+.716*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
@@ -93491,58 +93496,72 @@ function bmDrawPoints(g,v){
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* CHANGED 24 December, owner ruling, his words: "how do we show where it's impaired along that chain? ... that's going to
-   be representative of the crown down to the root". Each stretch of the three channels shows the centre it passes through,
-   off the one number that centre's chip prints (bmSeatLoad: what its addresses hold, percent of the most they could).
-     load 5 or under     whole: full strength, full width
-     over 5, under 50    fades evenly to .55 strength and six tenths width
-     50 and over         choked: .32 strength falling to .24 at 100, .4 width, and a gate mark at the crossing
-     no reading          one even look, .6 strength and .8 width, no gate
-   Between two centres the look runs from one to the other. There is no reading per side, so ida and pingala read the same
-   number. How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
-var BMCHOKE=50;
-function bmChanLook(load){
- if(load==null)return {a:.6,w:.8,gate:false};
- if(load>=BMCHOKE)return {a:.32-.08*clamp((load-BMCHOKE)/(100-BMCHOKE),0,1),w:.4,gate:true};
- var u=clamp((load-5)/(BMCHOKE-5),0,1);
- return {a:1-.45*u,w:1-.4*u,gate:false};}
-/* the seven looks, crown first (L is sorted down the figure) */
-function bmChan(L){return L.map(function(m){var q=bmChanLook(bmSeatLoad(m.b));return {y:m.y,b:m.b,a:q.a,w:q.w,gate:q.gate};});}
-/* the look at one height: a centre holds its own for a little way either side of it */
-function bmChanAt(C,y){
- var i=1; while(i<C.length-1&&C[i].y<y)i++;
- var p=C[i-1], q=C[i], t=clamp(((y-p.y)/(q.y-p.y)-.15)/.7,0,1); t=t*t*(3-2*t);
- return {a:p.a+(q.a-p.a)*t,w:p.w+(q.w-p.w)*t};}
-/* one line of the chain, filled as a ribbon so that it can thin: width is screen px where whole */
-function bmRibbon(g,P,C,width,col,alpha){
- var px=1/BM.pa.cam.z, n=P.length, L=[], R=[], lo=1e9, hi=-1e9, i;
- for(i=0;i<n;i++){var a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
-   h=width*px*bmChanAt(C,P[i][1]).w/2;
-  L.push([P[i][0]-dy/d*h,P[i][1]+dx/d*h]);R.push([P[i][0]+dy/d*h,P[i][1]-dx/d*h]);
-  lo=Math.min(lo,P[i][1]);hi=Math.max(hi,P[i][1]);}
- if(hi-lo<.01)return;
- var G=g.createLinearGradient(0,lo,0,hi);
- for(i=0;i<=40;i++){var y=lo+(hi-lo)*i/40; G.addColorStop(i/40,bmRgba(typeof col==='function'?col(y):col,alpha*bmChanAt(C,y).a));}
- g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
+/* CHANGED 25 December, owner ruling, his words: "Do we have a better way of representing the Ida, Pingala, and
+   Shishuma? Right now they're just lines, but what about if they're impaired?" Each stretch of the three channels shows
+   the centre it passes through, at the same five steps the page names in words (BMFLOW, off what the centre lets
+   through), so picture and words agree:
+     open                  smooth and whole
+     mildly impaired       ragged, in the centre's colour
+     moderately impaired   more ragged
+     heavily impaired      ragged and broken into pieces
+     blocked               the line stops, with a gate across the break
+   There is no reading per side, so ida and pingala read the same step. How far the Kundalini has risen is not lit here:
+   the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+var BMCHAN={open:{rag:0},impaired:{rag:1.8},moderate:{rag:2.8},heavy:{rag:3.8,dash:[9,5]},blocked:{rag:3.8,cut:true}};
+var BMGAP=12;   /* screen px either side of a blocked centre that carry no line */
+/* the seven looks, crown first (L is sorted down the figure). An end centre breaks just inside its end, so there is
+   line on both sides of the break to see */
+function bmChan(L){var px=1/BM.pa.cam.z;
+ return L.map(function(m,i){var k=bmGlowKey(m.pass), q=BMCHAN[k], in_=i===0?1:i===L.length-1?-1:0;
+  return {y:m.y,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
+/* the centre whose stretch a height is in: half way to each neighbour */
+function bmChanOf(C,y){var i=0; while(i<C.length-1&&y>(C[i].y+C[i+1].y)/2)i++; return i;}
+function bmLine(g,P,width,style){g.beginPath();P.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});
+ g.lineWidth=width;g.strokeStyle=style;g.stroke();}
+/* a path cut into teeth six screen px long, its two ends left where they were so it still joins its neighbours */
+function bmRagged(P,amp,px,seed){
+ var out=[P[0]], step=6*px, next=step, L=0, n=0, i;
+ for(i=1;i<P.length;i++){var a=P[i-1], b=P[i], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy);
+  while(d>0&&next<=L+d){var t=(next-L)/d, o=(n%2?-1:1)*amp*px*(.6+.4*bmHash(seed+n*7));
+   out.push([a[0]+dx*t-dy/d*o,a[1]+dy*t+dx/d*o]); n++; next+=step;}
+  L+=d;}
+ out.push(P[P.length-1]); return out;}
+/* one line of the chain. width is screen px where whole; col is the line's own colour, used only where open */
+function bmStrand(g,P,C,width,col,seed){
+ var px=1/BM.pa.cam.z, runs=[], run=null, i;
+ var put=function(q){var k=bmChanOf(C,q[1]), c=C[k], gone=c.gate&&Math.abs(q[1]-c.cut)<BMGAP*px;
+  if(gone){run=null;return;}
+  if(!run||run.k!==k){var last=run?run.p[run.p.length-1]:null; run={k:k,p:last?[last]:[]}; runs.push(run);}
+  run.p.push(q);};
+ for(i=1;i<P.length;i++){var a=P[i-1], b=P[i], n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(1.5*px)));
+  for(var j=(i===1?0:1);j<=n;j++)put([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}
+ g.save();g.lineJoin='miter';g.lineCap='butt';
+ runs.forEach(function(r){
+  if(r.p.length<2)return;
+  var c=C[r.k], whole=!c.rag, Q=whole?r.p:bmRagged(r.p,c.rag,px,seed+r.k*31);
+  var ink=whole?(typeof col==='function'?col(c.y):col):bmMix(bmSeatC(c.b),[255,255,255],.12);
+  if(c.dash)g.setLineDash([c.dash[0]*px,c.dash[1]*px]);
+  bmLine(g,Q,(width+2)*px,'rgba(6,8,12,.9)');
+  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26));
+  bmLine(g,Q,(whole?width:width*.75)*px,bmRgba(ink,1));
+  g.setLineDash([]);});
+ g.restore();}
 /* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
 function bmDrawSpine(g,L,ox){
  var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
  for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
- var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
-  var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
- bmRibbon(g,P,C,6.4,[6,8,12],.9);
- bmRibbon(g,P,C,10,hue,.22);
- bmRibbon(g,P,C,3.4,hue,1);}
-/* the gate: where a centre is choked, two marks close in on the channel from each side. No words and no number: the chip
+ var hue=function(y){return bmMix(bmSeatC(C[bmChanOf(C,y)].b),[255,255,255],.3);};
+ bmStrand(g,P,C,3.6,hue,3);}
+/* the gate: where a centre is blocked, two marks close in on the break from each side. No words and no number: the chip
    on the same height carries it */
 function bmDrawGates(g,L,ox){
  var px=1/BM.pa.cam.z;
  g.save();g.lineCap='round';g.lineJoin='round';
  bmChan(L).forEach(function(m){if(!m.gate)return;
   [-1,1].forEach(function(s){
-   g.beginPath();g.moveTo(ox+s*14*px,m.y-6*px);g.lineTo(ox+s*8*px,m.y);g.lineTo(ox+s*14*px,m.y+6*px);
+   g.beginPath();g.moveTo(ox+s*15*px,m.cut-7*px);g.lineTo(ox+s*8*px,m.cut);g.lineTo(ox+s*15*px,m.cut+7*px);
    g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
-   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.4*px;g.stroke();});});
  g.restore();}
 /* CHANGED 25 December, owner ruling: Flow "looks like a combination of multiple systems like partial meridians, partial
    nodes, partial nerves. It's not fully expressed." One thing only now: how open each of the seven centres is, as one
@@ -93639,11 +93658,7 @@ function bmDrawNadi(g,v){
  if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */
- var n=21, draw=function(P,c,a,b){
-  var S=P.slice(a,b+1), k=BM.phone;
-  bmRibbon(g,S,C,k?5:6.4,[6,8,12],.9);
-  bmRibbon(g,S,C,7,c,.28);
-  bmRibbon(g,S,C,k?2.2:3,c,1);};
+ var n=21, draw=function(P,c,a,b){bmStrand(g,P.slice(a,b+1),C,BM.phone?2.4:3.2,c,c===BMIDA?11:47);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
@@ -97637,7 +97652,8 @@ function stRender(){
   /* THE MARK ALONE ON EVERY VIEW, 18 November: the Dashboard still printed
      the count and the word ("1 word hidden") beside it, the paragraph sized
      habit he struck on the mini view. Symbol first, the sentence behind it. */
-  +((STV.typed||dashTB)?'':stMaskHtml(true))
+  /* and not beside CQ's symbols on the talk page: he did not like "3 words hidden" standing there, 25 December */
+  +((STV.typed||dashTB||STV.chat)?'':stMaskHtml(true))
   /* WHAT WAS READ AND NOT COUNTED, said under the box it is in, S5 of the 9
      October sniffer audit. A word said with a no and a word about someone
      else are drawn set aside in the sentence, and an exclusion nobody can
@@ -101398,7 +101414,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound","voiceReady","voiceFreed"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -104776,10 +104792,11 @@ function stReframeDraft(){
    panel says so plainly, as a disclosure about the person's own data, not a
    caption about the screen. */
 function stQrLaunch(){
- /* Only where the orb conversation is actually up: STV.chat is the orb view,
-    and the box doors (crisis, novoice forced box, the type door) all set
-    STV.chat false or STV.typed true, where there is no orb to sit under. */
- if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
+ /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
+    not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
+    that would not open is one of those (STV.novoice sets STV.chat false), so on a phone without one the
+    row never came. Only the dashboard and the door to help are without it. */
+ if(STV.dash||STV.crisis)return '';
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -104803,6 +104820,10 @@ function stQrLaunch(){
   +ring+'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask CQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
   +ring+'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></button>'
+  /* and the fourth, his list: "Avatar, release, ritual, thread. That would work." One line that doubles
+     back, with the open end ringed: where the talk was left */
+  +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask CQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
+  +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
@@ -107052,7 +107073,11 @@ function stSrcSpeak(line,o){
      crisis line is never dropped for this, the door to help is not
      optional. */
   if(talking()){if(!canHold()){drop('talkedOver');return;}
+   /* the voice is made and waits on him: the timing readout's pause stage,
+      25 December, so his pause is never read as a slow voice request */
+   if(peerTicket)srcTimingMark('voiceReady',peerTicket.timing);
    hold(function(){land(r);},function(why){drop(why);}); return;}
+  if(peerTicket)srcTimingMark('voiceFreed',peerTicket.timing);
   /* a line the device speaks lets the acknowledgement finish first (below),
      so "Yeah." is heard whole and the say-back follows it */
   /* THE NOD IS NOT CUT, 21 December: a reply that arrived while "Okay." was
@@ -130125,7 +130150,7 @@ cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
-var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual'};
+var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual',thread:'where were we'};
 /* A PRESS PROMPTS CQ AND CHANGES NOTHING ON THE PAGE, 25 December, his words: "when I press these buttons at
    the bottom, I don't want my screen morphing. I don't want CQ moving. ... Why if I press these buttons, a text
    field shows up? They should prompt CQ. That's it." A press used to open the typing line, echo "how is my
@@ -130279,14 +130304,14 @@ function hubCss(){
 if(typeof document!=='undefined'){
  hubCss();
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#hubyes,#hubno,.hubsz'):null; if(!b)return;
+  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,.hubsz'):null; if(!b)return;
   e.preventDefault();
   if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
-  hubTap(b.id==='stcd-avatar'?'avatar':'ritual');});
+  hubTap(b.id.slice(5));});
  addEventListener('input',function(e){if(e.target&&e.target.id==='hubline')HUB.draft=e.target.value;});
  addEventListener('focusin',function(e){if(e.target&&e.target.id==='hubline')HUB.focus=true;});
  addEventListener('keydown',function(e){
@@ -152616,9 +152641,13 @@ function talktSoundAt(playedAt,lead,cur,now){
  if(!talktNum(playedAt)||!talktNum(lead)||!talktNum(now))return null;
  var c=talktNum(cur)?cur:0;
  return Math.max(playedAt,now+(lead-c)*1000);}
+/* how long a made voice was held on him (the breath, a sound he was making),
+   ms, or null where nothing was held. Kept beside x, so an older row reads */
+function talktHeld(s){
+ return talktNum(s.voiceReady)&&talktNum(s.voiceFreed)&&s.voiceFreed>=s.voiceReady?Math.round(s.voiceFreed-s.voiceReady):null;}
 function talkTimingFiled(sample){
  if(!sample)return;
- TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),typed:sample.typed?1:0});
+ TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),p:talktHeld(sample),typed:sample.typed?1:0});
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
@@ -152636,16 +152665,21 @@ function talkTimingOn(){
    one of them. sentence end is his last word to the browser calling it done,
    reply is the request out to the reply read, checks is the reply to the
    voice being asked for, voice request is the asking to the clip playing, and
-   play gap is the clip playing to a sound being heard. */
+   play gap is the clip playing to a sound being heard. pause is the made voice
+   held on him, and it is taken out of voice request. */
 function talkTimingStages(r){
  var t=r.t, x=r.x||[null,null,null];
  function d(a,b){return a!==null&&b!==null&&b>=a?Math.round(b-a):null;}
- return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',d(x[1],t[6])],['play gap',d(t[6],x[2])]];}
+ var held=talktNum(r.p)?r.p:null, voice=d(x[1],t[6]);
+ if(held!==null&&voice!==null)voice=Math.max(0,voice-held);
+ return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',voice]]
+  .concat(held===null?[]:[['pause',held]],[['play gap',d(t[6],x[2])]]);}
 /* the stage that held the most of his wait, by name, or '' when none of them
-   was measured */
+   was measured. The pause is never it: it is CQ waiting on him by design,
+   and it is printed beside the others */
 function talkTimingSlowest(r){
  var best='',ms=-1;
- talkTimingStages(r).forEach(function(s){if(s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
+ talkTimingStages(r).forEach(function(s){if(s[0]!=='pause'&&s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
  return best;}
 /* the one number he feels, from the last turn that was heard: from his last
    word, not the browser's end of speech, to the first sound, not the playing
@@ -167558,5 +167592,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013496590"></div>
+<div id="eof" hidden data-len="013499508"></div>
 </body></html>
