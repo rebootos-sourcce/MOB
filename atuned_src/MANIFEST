@@ -137,6 +137,7 @@ engine/cqplug.js
 engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
+engine/ritsay.js
 engine/morning.js
 engine/hubdel.js
 engine/hubsetup.js
@@ -198,6 +199,7 @@ ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
+ui/ritsay.js
 ui/talkread.js
 ui/hubdel.js
 ui/questui.js

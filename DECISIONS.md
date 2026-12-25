@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ lists, reads and runs today's ritual (25 December)
+
+**His words.** "I should be able to ask CQ what my rituals are for the day, for the morning, and to provide the audiobooks for the rituals." And, from a voice call: "when I say like CQ, run today's session or run today's ritual, it should pop up with what the information is of that session for the day. And the time and how long it's going to take. And then prepare the person to just relax... Whatever the ritual is."
+
+- **The list** is the plans due today and the affirmation and challenge rows on today's week. "Morning" is a clock time before 12, or "when" words that say so. A ritual with no time is named as having none.
+- **There is no recorded ritual audiobook.** "Play" is the studio voice reading each practice's own written instructions, and kept affirmation lines, one after another. The only recording in the repository is `audio/atuned-opening.wav`, his opening voice for the release screen, not used here.
+- **Run** puts a card over the page (steps, time of day, minutes), says the release's own settling lines and starts on a yes. Pause, resume, skip and stop by voice. A plan tied to a place opens the ordinary release, on its own yes.
+- **Team picks, his to change.** A practice step waits its own minutes, or until "next". "Start my ritual" answers as before; "run" is the word that walks it. Nothing is marked done by hearing or running a ritual. No affirmation or gratitude step is added where the ritual holds none.
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."

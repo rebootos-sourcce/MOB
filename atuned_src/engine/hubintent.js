@@ -243,6 +243,8 @@ function hubAskAudio(t){
  var m=hubFirst(HUB_AB,t); if(!m)return null;
  var ab=String(m[1]||'').trim();
  if(HUB_QR_NOT.test(ab))return false;
+ /* a ritual's audiobook is the ritual read aloud, not a release (engine/ritsay.js) */
+ if(/\b(?:rituals?|practices?)\b/.test(ab))return null;
  var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
  return ao;}
 /* RELEASE IT, 25 December, the walk as a new tester: said straight after a story
@@ -344,6 +346,9 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* a ritual being walked through ends on a stop, a release question waiting
+    inside it or not (engine/ritsay.js); a no still answers only the question */
+ if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}

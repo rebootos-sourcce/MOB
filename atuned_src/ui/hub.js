@@ -216,7 +216,7 @@ function hubQuick(hint,audio,n,pick,asked){
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
- var open=!hint&&!pick?hubOpenTalk():'', text=pick?ST_TEXT:hint?hubStoryText(hint):open||'release';
+ var open=!hint&&!pick?hubOpenTalk():'', text=pick?ST_TEXT||(asked?'release':''):hint?hubStoryText(hint):open||'release';
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -724,7 +724,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr')});
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
@@ -848,7 +848,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
