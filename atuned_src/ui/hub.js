@@ -879,7 +879,7 @@ function hubCardPaint(){
  clearTimeout(HUB_CARD_T);
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
- c.innerHTML='<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>'
+ c.innerHTML=(a.kind==='count'?'':'<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>')
   +(a.kind==='count'?hubSizes():hubYesNo());
  c.classList.toggle('st-hsize',a.kind==='count');
  c.hidden=false;
@@ -902,7 +902,7 @@ function hubHeldAsk(){
   ||(typeof tutOpenNow==='function'&&tutOpenNow())||!srcLineOk(HUB_HELD,{kind:'reading'}))return;
  h.asked=true;
  HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true};
- TALKR.hand=true; talkrHub(ST_TEXT,HUB_HELD); hubNote(HUB_HELD); status(HUB_HELD);}
+ TALKR.hand=true; talkrSync(); talkrHub(TALKR.rows.some(function(x){return x.w==='me';})?'':ST_TEXT,HUB_HELD); hubNote(HUB_HELD); status(HUB_HELD);}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 function hubCss(){
@@ -918,7 +918,7 @@ function hubCss(){
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* five in a row at 390, each its full 52, with even space */
-  '.st-hcard.st-hsize{flex-direction:column}','.st-hsize .st-hheard{flex:0 0 auto;max-width:100%}',
+  '.st-hcard .st-qrl-btn{flex:0 0 auto}',
   '.st-hsz{display:flex;justify-content:center;gap:12px;max-width:100%}',
   '.st-hsz .hubsz{flex:0 0 auto;padding:0;font:inherit;font-size:16px;line-height:1}','.st-hsz .hubsz span{display:flex;flex-direction:column;align-items:center;gap:2px}','.st-hsz small{font-size:12px}',
   /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */

@@ -330,6 +330,8 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
+    'firsttalk': ('node tests/firsttalk.js', 20),
 # the cards that open, 25 December: what may open one (tests/revealcards.js) and the card on the page (tests/revealcardspage.js).
     'revealcards': ('node tests/revealcards.js', 5),
     'revealcardspage': ('node tests/revealcardspage.js', 20),
