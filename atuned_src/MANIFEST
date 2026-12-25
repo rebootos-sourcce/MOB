@@ -146,6 +146,7 @@ engine/cqguide.js
 engine/data/cqconduct.js
 engine/cqconduct.js
 engine/mirror.js
+engine/memory.js
 engine/storyname.js
 engine/opened.js
 engine/catch.js
@@ -175,6 +176,7 @@ ui/character.js
 ui/imprints.js
 ui/lightui.js
 ui/storyui.js
+ui/memoryui.js
 ui/talkover.js
 ui/ears.js
 ui/srcnod.js

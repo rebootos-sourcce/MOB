@@ -190,9 +190,12 @@ async function stFullGate(browser,FILE,ok,booted){
   const fu=Math.min(1,Math.max(.8,w/1440)), rk=1+(370/300-1)*Math.max(0,Math.min(1,(w-1440)/480)), fside=Math.round(300*fu*Math.round(rk*1e4)/1e4)+Math.round(16*fu)+'px'; /* --f-u tops out at 1px and --rk widens the rails (rule 287), as the tokens do */
   /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme. The right rail is the one Today
      column and is wider than the left: --rtrack is clamp(380px, 29.5vw, 560px) on the Journal (shell/head.html), plus the gutter. */
-  const rside=Math.min(560,Math.max(380,w*.295))+Math.round(16*fu);
-  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&s1.grid.split(' ')[0]===fside&&Math.abs(parseFloat(s1.grid.split(' ')[2])-rside)<=1.5,
-   at+'the row is the left rail, the stage and the Today column, '+fside+' 1fr '+rside.toFixed(1)+'px, got '+s1.grid);
+  /* CHANGED 25 December, owner ruling: "I want that right panel to extend out about 20% more" and "the left panel to move in
+     about 20% more". Both are 1.2 of what they were: --rtrack clamp(456px, 35.4vw, 672px) and the left rail --f-l times 1.2. */
+  const rside=Math.min(672,Math.max(456,w*.354))+Math.round(16*fu);
+  const lside=Math.round(Math.round(300*fu*Math.round(rk*1e4)/1e4)*1.2)+Math.round(16*fu);
+  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&Math.abs(parseFloat(s1.grid.split(' ')[0])-lside)<=1.5&&Math.abs(parseFloat(s1.grid.split(' ')[2])-rside)<=1.5,
+   at+'the row is the left rail, the stage and the Today column, '+lside+'px 1fr '+rside.toFixed(1)+'px, got '+s1.grid);
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
      gray... The left rail needs its border and trim. So it doesn't look
      like it's just black floating on black." The column's ground is

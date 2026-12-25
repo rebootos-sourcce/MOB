@@ -71,6 +71,9 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
   'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
+  /* what CQ remembers between talks */
+  'mem_back_as_question', 'mem_yes_picks_it_up', 'mem_then_it_is_a_talk', 'mem_something_else_rests', 'mem_goodbye_asks_first', 'mem_a_no_is_never_raised', 'mem_name_asked_then_kept', 'mem_name_goes_when_she_does',
+  'mem_name_used_right', 'mem_name_not_over_used', 'mem_removed_is_not_sent', 'mem_link_is_a_question', 'mem_nothing_guessed_said',
   /* CQ as a guide: the twenty rows of the spec, two from the review of 25 December, then what the judging fixes took out, asked again with a guide line on
      the turn, then a thing he said he would do, asked about and never kept without his yes */
   'guide_the_doubt_not_her', 'guide_no_reading_of_him', 'guide_judged_says_sorry', 'guide_small_gets_no_wit', 'guide_shut_up_is_silence', 'guide_first_telling', 'guide_side_by_side',
@@ -222,6 +225,7 @@ async function open(browser, port, o) {
     else SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: true, shareHistory: true }, at: new Date().toISOString() };
     setTab(TAB.STORY); render(); }, [OLD, REAL]);
   await p.waitForTimeout(400);
+  if (o.before) await p.evaluate(o.before);
   await p.evaluate(() => stMic());
   /* the greeting is said and over before anything is spoken at it */
   await p.waitForFunction(() => SRC_VOICE.said && SRC_VOICE.endAt > 0, null, { timeout: 15000 }).catch(() => {});
@@ -499,6 +503,54 @@ const TALKS = {
     const old = [hello].concat(f.map(r => r.reply), y.sent.map(sees)).filter(s => /trying to get up/i.test(s));
     out.second_yesterday_stays_shut = [!old.length, old.join(' | ').slice(0, 200)];
     await y.cx.close(); return out;
+  },
+  /* WHAT CQ REMEMBERS BETWEEN TALKS, 25 December (engine/memory.js, ui/memoryui.js). A person comes back, says yes or no
+     to something being kept, and takes it out again. The stand in writes the replies, a wrong name in some of them. */
+  async memory(B, port, log) {
+    const out = {}, R = { t: 'What happened there?' }, page = before => open(B, port, { before, reply: () => R.t });
+    const tell = async (p, t) => { const r = await say(p, t); log.push(r); return r.reply; }, kept = p => p.evaluate(() => JSON.stringify(CURP.memory));
+    const hello = p => p.evaluate(() => (SRC_THR.pending && SRC_THR.pending.say) || srcOpen()), brief = p => String((p.sent[p.sent.length - 1] || {}).brief || '');
+    /* a new talk on the same page, the way a new entry opens one */
+    const again = async p => { await p.evaluate(() => { if (ST_REC_ON) stMic(); srcFresh(); ST_TEXT = ''; if (CURP.story) CURP.story.draft = ''; stRender(); }); await p.waitForTimeout(300); await p.evaluate(() => { if (!ST_REC_ON) stMic(); }); await p.waitForTimeout(900); await idle(p); await p.waitForTimeout(600); };
+    const YEST = () => { const t = Date.now() - 864e5; thrRecord(CURP.id, [{ id: 'yest2', p: 'nothing I do counts', a: 'moment', loss: false }], { now: t, own: true }); memKeep(CURP, { k: 'thread', p: 'nothing I do counts', ref: 'yest2' }, t); pSave(); };
+    let p = await page(YEST), h = await hello(p);
+    out.mem_back_as_question = [/nothing I do counts/.test(h) && (h.match(/\?/g) || []).length === 1 && /something else/.test(h), h];
+    let a = await tell(p, 'Yeah, let\u2019s go back to that.');
+    out.mem_yes_picks_it_up = [/what.s happened with it since\?/i.test(a) && !p.sent.length, a];
+    a = await tell(p, 'My boss gave my work to somebody else.');
+    out.mem_then_it_is_a_talk = [a === R.t, a]; await p.cx.close();
+    p = await page(YEST); a = await tell(p, 'Something else.');
+    const h2 = (await again(p), await hello(p));
+    out.mem_something_else_rests = [/what do you want to talk about/i.test(a) && !/counts/.test(h2), a + ' / ' + h2]; await p.cx.close();
+    /* asked at the goodbye, and a no is for good */
+    p = await page(() => { thrRecord(CURP.id, [{ id: 'now1', p: 'the boss thing', a: 'moment', loss: false }], { now: Date.now(), own: true }); });
+    await tell(p, 'The bus was late and I stood in the rain.'); await p.evaluate(() => { SRC_THR.pin = { id: 'now1', p: 'the boss thing', t: Date.now() }; });
+    const before = await kept(p); a = await tell(p, 'Okay, bye.');
+    out.mem_goodbye_asks_first = [/come back to the boss thing next time\?/i.test(a) && !/boss/.test(before) && !/boss/.test(await kept(p)), a];
+    const no = await tell(p, 'No.'); await again(p); const h3 = await hello(p); await tell(p, 'I went to the shop.'); await p.evaluate(() => { SRC_THR.pin = { id: 'now1', p: 'the boss thing', t: Date.now() }; });
+    const b2 = await tell(p, 'Okay, bye.');
+    out.mem_a_no_is_never_raised = [/okay/i.test(no) && ![h3, b2, brief(p)].some(s => /boss/i.test(s)) && !/boss/.test(await kept(p)), [no, h3, b2, await kept(p)].join(' / ')]; await p.cx.close();
+    /* a name: asked, kept on the yes, used right, and not said twice running */
+    p = await page(); await tell(p, 'I made some lunch.'); await tell(p, 'It was only toast.'); a = await tell(p, 'My sister Dana is visiting.');
+    const b4 = await kept(p), y = await tell(p, 'Yes.');
+    out.mem_name_asked_then_kept = [/Dana is your sister\. Do you want me to remember that\?/.test(a) && !/Dana/.test(b4) && /"p":"Dana","r":"sister"/.test(await kept(p)), a + ' / ' + y];
+    await again(p); R.t = 'What did your boss Dana want?'; a = await tell(p, 'My sister called me today.');
+    out.mem_name_goes_when_she_does = [/Dana is their sister/.test(brief(p)), brief(p).slice(-200)];
+    out.mem_name_used_right = [a === 'What did your sister Dana want?', a];
+    R.t = 'What did Dana say next?'; a = await tell(p, 'She wanted to borrow the car.');
+    out.mem_name_not_over_used = [a === 'What did your sister say next?', a];
+    /* taken out in Settings: gone from what is sent and from what is said */
+    await p.evaluate(() => { ACC_OPEN = 'privacy'; setTab(TAB.ACCOUNT); renderAccount(); });
+    const row = await p.evaluate(() => { const b = document.querySelector('[data-memdrop]'), t = b && b.closest('.ac-row').textContent; if (b) b.click(); return t || ''; }), left = await kept(p);
+    await p.evaluate(() => { setTab(TAB.STORY); }); await p.waitForTimeout(400); await again(p); R.t = 'Was Dana there? What did you do?'; a = await tell(p, 'My sister called me again.');
+    out.mem_removed_is_not_sent = [/Dana is your sister/.test(row) && !/Dana/.test(left) && !/Dana/.test(JSON.stringify(p.sent[p.sent.length - 1])) && !/Dana/.test(a), row + ' / ' + left + ' / ' + a + ' / ' + JSON.stringify(p.sent[p.sent.length - 1])]; await p.cx.close();
+    /* today beside a thread they kept: asked, once, and a no to it is taken */
+    R.t = 'What happened there?'; p = await page(() => { const t = Date.now() - 2 * 864e5; memKeep(CURP, { k: 'thread', p: 'the boss thing' }, t); CURP.memory.kept[0].n = Date.now() - 8 * 864e5; thrOffered(CURP.id, Date.now(), true, srcThrOff()); pSave(); });
+    await tell(p, 'I got the bus to work.'); a = await tell(p, 'My boss was in early.'); const n2 = await tell(p, 'No, it\u2019s not.'), n3 = await tell(p, 'My boss had moved my desk.');
+    out.mem_link_is_a_question = [/^You were on the boss thing before\. Is this part of that\?$/.test(a) && /what is this one about/i.test(n2) && !/boss thing/.test(n3), [a, n2, n3].join(' / ')]; await p.cx.close();
+    const said = log.map(r => r.reply).join(' \n ');
+    out.mem_nothing_guessed_said = [!/\b(?:asham\w*|shame|guilt\w*|afraid|scared|angry|anger|grief|sad(?:ness)?|chest|stomach|gut|throat|jaw|pattern|you always|you never)\b/i.test(said), (said.match(/\b(?:asham\w*|shame|guilt\w*|afraid|scared|angry|anger|grief|sad(?:ness)?|chest|stomach|gut|throat|jaw|pattern|you always|you never)\b/ig) || []).join(', ')];
+    return out;
   },
   /* CQ AS A GUIDE, 25 December. The stand in writes the bad line of each row, and what the person is told is read. */
   async guide(B, port, log) {
