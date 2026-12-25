@@ -535,7 +535,7 @@ function insIdHtml(sel,r,out,srcAttr){
  var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
  var say='';
  try{say=unpackOf(kw.split(',')[0].toLowerCase())||''; if(/overshot/i.test(kw)){var o2=unpackOf('overshot'); if(o2)say+=' '+o2;}}catch(e){}
- return (kw?'<div class="ins-kl" style="--c:'+col+'"'+(say?' tabindex="0" data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
+ return (kw?'<div class="ins-kl" style="--c:'+col+'"'+(say?' tabindex="0" data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span>'+(out.id.from?'<b class="ins-from'+(out.id.from.charAt(0)==='P'?' pi':'')+'">'+esc(out.id.from)+'</b>':'')+'</div>':'')
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
@@ -593,7 +593,7 @@ function insPairHtml(p){
  INS_PAIR=p;
  var btn=function(side,kind,nm,ic){
   return '<button type="button" class="ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'
-   +'<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+ic+'"/>')+'</span><span class="ins2-kd">'+kind+'</span><span class="ins2-nm">'+esc(nm)+'</span></button>';};
+   +'<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+ic+'"/>')+'</span><span class="ins2-kd">'+kind+'</span><span class="ins2-nm">'+esc(nm)+'</span>'+(side==='neg'&&sabFrom(nm)?'<b class="ins-from'+(sabFrom(nm).charAt(0)==='P'?' pi':'')+'">'+esc(sabFrom(nm))+'</b>':'')+'</button>';};
  var bar='';
  if(p.lean!==null){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';

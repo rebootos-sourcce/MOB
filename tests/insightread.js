@@ -166,7 +166,9 @@ PEOPLE.forEach(p=>{
      (sg.fig||[]).forEach((f,k)=>{if(sg.text.indexOf(allowed[k])<0)bad.fig.push(tag+' '+sg.text.slice(0,50)+' wants '+allowed[k]);});
      pcts.forEach(x=>{if(allowed.indexOf(x)<0)bad.pct.push(tag+' prints '+x+' with no field behind it: '+sg.text.slice(0,60));});
      if(/\d\.\d|NaN|undefined|null/.test(sg.text))bad.dec.push(tag+' '+sg.text.slice(0,60));
-     if((/%/.test(sg.text)||/\b(plexus|nerve|ganglion|branches)\b|\b(in|at) the [\w -]+ seat\b/i.test(sg.text))&&sg.speak)bad.pct.push(tag+' says a percent or a body place aloud: '+sg.text.slice(0,40));
+     /* CHANGED 25 December: "Raw Nerve" is a saboteur's approved name (INFER_NM), not a body place, so that exact name is
+        lifted out before the look; the word anywhere else still fails */
+     if((/%/.test(sg.text)||/\b(plexus|nerve|ganglion|branches)\b|\b(in|at) the [\w -]+ seat\b/i.test(sg.text.replace(/\bRaw Nerve\b/g,'')))&&sg.speak)bad.pct.push(tag+' says a percent or a body place aloud: '+sg.text.slice(0,40));
      if(sg.q){const v=insightResolve(sg.src[0],r); if(typeof v!=='string'||v.indexOf(sg.q)<0)bad.quote.push(tag+' '+sg.q.slice(0,50));
       if(sg.plain?sg.kind!=='book'||sg.text.indexOf(sg.q)<0||/“/.test(sg.text):sg.text.indexOf('“'+sg.q+'”')<0)bad.quote.push(tag+' quote not marked in its own sentence');}
      /* an address is called Need To Be Needed, so a fact read off the record or the map is not held to the banned list; what the composer offers, quotes and says is missing is */
@@ -200,13 +202,13 @@ g('IN2 · what a reading says when the data is thin');
  if(!ra.unread){
   const c=insightRead({kind:'fet',nm:CHILD.find(x=>(S.charge[x.nm]||0)>0)?CHILD.find(x=>(S.charge[x.nm]||0)>0).nm:CHILD[0].nm},ra,null,{});
   ok(c.ok&&c.pages.length===3&&c.pages.every(pg=>pg.paras.length===1&&pg.paras[0].segs.length>0),'a child emotion reads on a record with no patterns, all three registers');}
- /* an unnamed saboteur is named by its seat and its feeling, and borrows no card */
+ /* an inferred saboteur carries our name (INFER_NM), and borrows no card */
  const un=(r.sabs||[]).concat(...PEOPLE.map(p=>{const x=load(p);return x.sabs||[];})).find(s=>s.unnamed);
  if(un){
   const rr=PEOPLE.map(p=>load(p)).find(x=>(x.sabs||[]).some(s=>s.unnamed&&s.nm===un.nm))||r;
   const o=insightRead({kind:'sab',nm:un.nm},rr,null,{});
   const t=o.ok?textOf(o):'';
-  ok(o.ok&&/no name for this cluster/.test(o.pages.find(pg=>pg.reg==='what').paras[0].segs.map(s=>s.text).join(' ')),'an unnamed saboteur says the library has no name for it');
+  ok(o.ok&&/This name is ours/.test(o.pages.find(pg=>pg.reg==='what').paras[0].segs.map(s=>s.text).join(' ')),'an inferred saboteur says the name is ours');
   ok(o.ok&&!o.pages[0].paras[0].segs.some(s=>s.q&&/^SABDEF/.test(s.src[0])),'and quotes no saboteur record that is not its own');}
 }
 

@@ -211,7 +211,7 @@ function runDrillRail(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(traceSummaryBase(o.nm))+'</div>'
   +'<div class="ad-sub">'+esc(fmtPct('chain',o.w))+(o.auth?'. '+esc(o.auth):'')+'</div>'
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>':'')
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">One of ours. The name is taken from what these patterns do together.</div>':'')
   +'<div class="pm-eye">Addresses</div><div class="ad-rows">'
   +lv.slice(0,8).map(addrRow).join('')
   +(lv.length>8?'<div class="pm-more">and '+(lv.length-8)+' more</div>':'')+'</div>';
@@ -253,7 +253,7 @@ function runDrill(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(o.nm)+'</div>'
   +(o.auth?'<div class="ad-sub">'+esc(o.auth)+'</div>':'')
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>'
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">One of ours. The name is taken from what these patterns do together.</div>'
    :(o.kind==='sab'&&SAB_PI.indexOf(o.nm)>=0?'<div class="ad-sub">One of the ten Positive Intelligence saboteurs, after Shirzad Chamine'
      +(SAB_PI_AS[o.nm]?', who calls it the '+esc(SAB_PI_AS[o.nm]):'')+'.</div>':''))
   /* HOW IT RUNS THROUGH YOU, FROM THE RECORD. 4 November, his live reaction
@@ -453,7 +453,6 @@ function lawDrillHtml(l,o){
    so a caller can branch on it. */
 /* a field cluster (core.js, THE FOUR FIELD ANCHORS ENTER THE CHAIN) carries no
    child emotion, so its inferred line names only its point. 11 December. */
-function infFieldNm(nm){return Object.keys(FIELD_NM).some(function(k){return FIELD_NM[k]===nm;});}
 function anchorSeat(n){return !n?null:n.b==='Field-Above'?'Crown':n.b==='Field-Below'?'Root':null;}
 function anchorSays(n){var s=anchorSeat(n); if(!s)return null;
  var p=Math.max(0,Math.min(100,Math.round((n.sq||0)*10)));
@@ -1123,7 +1122,7 @@ function runSabDrill(s){
  var pi=SAB_PI.indexOf(s.nm)>=0;
  var nodes=(s.nids||[]).map(function(i){return BY[i];}).filter(Boolean);
  var h='<div class="pm-eye">Saboteur, not running</div><div class="ad-nm">'+esc(s.nm)+'</div>'
-  +'<div class="ad-sub">'+(s.unnamed?'Inferred from the connection types'
+  +'<div class="ad-sub">'+(s.unnamed?'One of ours'
     :(pi?'One of the ten Positive Intelligence saboteurs, after Shirzad Chamine'
       +(SAB_PI_AS[s.nm]?', who calls it the '+esc(SAB_PI_AS[s.nm]):''):'Source library'))+'</div>'
   +'<div class="pm-eye">What it would take</div><p class="ad-p">It fires when its addresses carry at '

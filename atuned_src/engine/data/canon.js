@@ -416,6 +416,36 @@ const SAB_PI_AS={Micromanager:'Controller'};
    the inferred flag everywhere they show. */
 const INFER_NOUN={Fear:'Flincher',Anger:'Striker',Shame:'Hider',Disgust:'Recoiler',
  Apathy:'Drifter',Shock:'Freezer',Sad:'Mourner',Surprise:'Startler',Anticipation:'Bracer'};
+/* THE SIXTEEN NAMES, 25 December, approved by the owner: "The names are kind of
+   lame... we do a little bit more abstraction, and I think we want to get a bit
+   more specific", then of this list, "those are good names. Let's go with those."
+   The rule above still finds a cluster and its code. This table says what a
+   person reads, and each name is taken from the patterns inside it. A cluster
+   with no row keeps the rule's name, and tests/engine.js fails on one. */
+const INFER_NM={'Sacral Drifter':'Seducer',
+ 'Sacral Striker':'Rival',
+ 'Solar Striker':'One-Upper',
+ 'Heart Mourner':'Heartbroken',
+ 'Heart Recoiler':'Indispensable',
+ 'Throat Recoiler':'Spin Doctor',
+ 'Crown Striker':'God Wrestler',
+ 'Crown Mourner':'Lost Soul',
+ 'Diffuse Striker':'Entitled',
+ 'Diffuse Freezer':'Hijacked',
+ 'Diffuse Bracer':'Fixated',
+ 'Diffuse Startler':'Raw Nerve',
+ 'Diffuse Recoiler':'Rescuer',
+ 'Diffuse Hider':'Never Enough',
+ 'Field Anchor Above':'Untethered',
+ 'Field Anchor Below':'Uprooted'};
+function inferNm(rule){return INFER_NM[rule]||rule;}
+/* WHOSE NAME IT IS, shown beside the name: Positive Intelligence for
+   Chamine's ten, Atuned for the sixteen above, nothing for the rest */
+function sabFrom(nm){
+ var b=String(nm||'').replace(/\s+overshot$/i,'');
+ if(SAB_PI.indexOf(b)>=0)return 'Positive Intelligence';
+ for(var k in INFER_NM)if(INFER_NM[k]===b)return 'At\u00fcned';
+ return '';}
 /* routing from the node map's eight charge labels onto the nine child fetters */
 const REROUTE={Fear:'Fear',Anger:'Anger',Shame:'Shame',Disgust:'Disgust',Sadness:'Sad',
  Shock:'Shock',Resentment:'Anger',Joy:'Apathy'};
