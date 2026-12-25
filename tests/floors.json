@@ -1,6 +1,7 @@
 {
   "about": [
     "Added 25 December, the alpha must fixes, real Chromium, each red on 2198ae458: keepsplace (the picks for a release and a Quick release survive a reload), relends (Escape asks, the rest can be skipped, one count of lines, what moved first), openpages (a first story and saboteurs on Imprints, a challenge opens or says why not, the Summary in whole sentences) and plainpages (the quiz result and the public pages: no builder notes, one health sentence, true counts, nothing overlapping on a phone). Read off green runs.",
+    "Raised 25 December: cqguide 217 to 313 and cqexam 181 to 183, whose laugh it is: They laughed at me at lunch was answered Who was laughing the hardest. Laughed at, made fun of, joked about and a laugh that covers something are hurts, a sour one is never good news, and I hate myself, a bad mother and He hit me are heard. Red on 96b15e198.",
     "Raised 25 December: bodyclean 20 to 23, owner ruling \"Saboteurs and complexes and hypercomplexes all broken\", \"the masks are broken too\": the menu count of every body layer is what is drawn, inside the figure, for every example person. Read off a green run; BC11 and BC13 are red on 2e3c3a0b9.",
     "Raised 25 December: cqexam 139 to 181, CQ as a guide goes with the turn (20 rows that waited, 8 on what the judging fixes took out), 4 on asking before it keeps what he said he would do, and the measured baseline: every plain ask of tests/fixtures/cqasks.json answered by CQ or by the ask the model names, 5 rows for the ones that reached nobody, and no line that asks two questions. Red on 2198ae458.",
     "Added 25 December: cqconduct 113, a new gate, tests/cqconduct.js. The owner: make sure that CQ is operating in 100% coherence, that's validated. Every fixed line CQ can say, read off the source, and what its two line writers say over the written talks, against one row for each of the 21 laws (engine/data/cqconduct.js), shown red first on a bad line for every law. Headless, a few seconds. Read off a green run.",
@@ -516,12 +517,12 @@
     "sniffrecall": 97,
     "sniffbody": 46,
     "personbrief": 90,
-    "cqexam": 181,
+    "cqexam": 183,
     "hubreads": 56,
     "hubtalk": 16,
     "pluck": 59,
     "pluckpage": 26,
-    "cqguide": 217,
+    "cqguide": 313,
     "cqconduct": 113,
     "hubloop": 68,
     "talkjudge": 143,
