@@ -85,14 +85,11 @@
                     mirror of right, none carrying a pattern or a charge, none
                     counted by seatRows()
 
-   AND ONE FINDING HELD OPEN, NAMED. The two spine rulers on the Body page,
-   ANATSPINE (which places addresses) and BMSPINE (which the pain lines enter
-   the spine by), give different heights for the same vertebra. It is not a
-   mis-typed number, it is two rulers built two ways, and which one is right
-   is not this file's call. It is listed as an expected red below, the way
-   tests/engine.js lists its own, so the gate is green and honest and the day
-   the two agree it says so and the item comes off. The ceiling is in
-   tests/floors.json (expected_red_max).
+   ONE VERTEBRA, ONE HEIGHT. CHANGED 25 December: the two spine rulers on the
+   Body page, ANATSPINE (which places addresses) and BMSPINE (which the pain
+   lines enter the spine by), disagreed and were held as an expected red. They
+   are one ruler now and a gap is a failure. tests/nodeplaces.js holds each
+   address to its own landmark.
 
    EVERY CHECK IS HELD AGAINST A KNOWN BAD CASE, on every run. The last group
    below damages a copy of the real tables one way at a time (an address moved
@@ -576,7 +573,9 @@ function audit(D){
  const cr=y=>crossings(ol.us.poly,y).filter(x=>x<50);
  const narrow=(a,b,pick)=>{let m=1e9,at_=a;for(let y=a;y<=b;y+=0.05){if(y<55&&cr(y).length>=4)break;const r=pick(cr(y)),w=r[1]-r[0];if(w<m){m=w;at_=y;}}return at_;};
  const yWr=narrow(yElbow,yElbow+16,x=>[x[0],x[1]]), pair=x=>[x[x.length-2],x[x.length-1]];
- const yKn=narrow(ol.us.C+10,ol.us.C+20,pair), yAn=narrow(yKn+10,ol.us.F-4,pair), T=1.5;
+ /* CHANGED 25 December: the knee was the narrowest row under the thigh, which on this outline is 6 cm below the knee cap.
+    It is 0.285 of stature, from the same table as the shoulder and the elbow */
+ const yKn=ol.us.F-0.285*H, yAn=narrow(yKn+10,ol.us.F-4,pair), T=1.5;
  const RANGE={arm:{root:[ySho,yElbow-6],upper:[ySho,yElbow-1],elbow:[yElbow-T,yElbow+T],forearm:[yElbow+T,yWr-T],
    wrist:[yWr-T,yWr+T],hand:[yWr-1,yWr+8]},
   leg:{groin:[ol.us.C-6,ol.us.C+1],thigh:[ol.us.C+1,yKn-T],knee:[yKn-T,yKn+T],shank:[yKn+T,yAn-T],ankle:[yAn-T,yAn+T],foot:[yAn+T,ol.us.F]}};
@@ -676,24 +675,23 @@ const moved=(d,id)=>{const r=d.ANAT.find(t=>Array.isArray(t.ids)&&t.ids.indexOf(
  if(!r||!r.v||r.v.length!==2)return false; const lv=r.v[0][0], off=Math.abs(r.v[0][1]);
  if(id===64)return lv>=1&&lv<=4&&off>=1;                 /* the cervical plexus, C1 to C4, beside the column */
  if(id===59)return lv>=12&&lv<=16&&off>=1.5;             /* the ganglia the greater splanchnic leaves, T5 to T9 */
- return lv>=20&&lv<=21&&off<=1.5&&!!(k&&k.f)&&off<Math.abs(k.f[0][0]-50);};  /* at the aorta, not out at the kidney */
+ /* CHANGED 25 December: the kidney's row left its chart mark, so the distance to stay inside is its own offset */
+ return lv>=20&&lv<=21&&off<=1.5&&!!(k&&k.v)&&off<Math.abs(k.v[0][1]);};  /* at the aorta, not out at the kidney */
 [[64,'at C1 to C4'],[59,'at T5 to T9, beside the column'],[39,'at L1 to L2 by the aorta, not at the kidney']].forEach(t=>{
  say(t[0]+' '+JSON.stringify((vRow(t[0])||{}).v||(vRow(t[0])||{}).f));
  ok(moved(D,t[0]),'address '+t[0]+' stands '+t[1]);
  const bad=JSON.parse(JSON.stringify(D)); bad.ANAT.find(r=>r.ids&&r.ids.indexOf(t[0])>=0).v=[[11.5,-4],[11.5,4]];
  ok(!moved(bad,t[0]),'known bad: '+t[0]+' pushed out to the old kind of place is named');});
 
-g('9 · held open, named: the two spine rulers disagree');
+g('9 · one vertebra, one height: the two spine rulers');
 say('same vertebra, two heights, figure units (a unit is '+D.CMUNIT.toFixed(2)+' cm). BMSPINE is what the pain lines enter the spine by, ANATSPINE what places addresses:');
 I.rulerGaps.forEach(r=>say('  '+r.lv.padEnd(3)+' BMSPINE '+String(r.bm).padStart(5)+'   ANATSPINE '+String(r.anat).padStart(6)+'   apart '+r.gap));
-/* EXPECTED RED, counted. Not a mis-typed number: ANATSPINE is built through the
-   four seats whose own text names a level, BMSPINE through the labels on the
-   back figure, and they place T4 at 29.9 and at 24.2 (C1 and C7 agree since 21
-   November, when ANATSPINE took its neck knots off BMSPINE). Which is right is the
-   owner's and the anatomy's to say, and moving either moves the cardiac,
-   celiac, lumbar and coccygeal rows on screen. The gate holds the gap open and
-   turns green-to-red the day the two agree, so the item comes off by hand. */
-xf(O.rulerGap.length===0,'ANATSPINE and BMSPINE give a different height for the same vertebra at '+O.rulerGap.length+' of '+D.BMSPINE.length+' levels: '+O.rulerGap.join('; '));
+/* CHANGED 25 December, owner ruling: "I just need all the node locations put in
+   the right place". This was an expected red from the first day of the gate:
+   ANATSPINE ran through four seat heights and put every address below the neck
+   3 to 11 cm under its own vertebra. ANATSPINE is now the back figure's own
+   labels, so the two must agree and a gap is a failure. */
+ok(O.rulerGap.length===0,'ANATSPINE and BMSPINE give a different height for the same vertebra at '+O.rulerGap.length+' of '+D.BMSPINE.length+' levels: '+O.rulerGap.join('; '));
 
 g('11 · moved on 24 December: 58 at the lung roots, 64 in the side of the neck, 84 on the back of the head');
 ok(O.moved.length===0,'moved: '+O.moved.join('; '));
@@ -771,6 +769,7 @@ const BAD=[
  /* above C1 since the ruler took its neck knots, 21 November: C3 is measured now */
  ['an address above the ruler asking it to extrapolate','ruler',d=>{d.ANAT.push({s:'a skull row',ids:[D.NODES[0].i],v:[[0.5,0]]});},[D.NODES[0].i]],
  ['a head ruler that left the research','ruler',d=>{d.ANATHEAD.topZ+=1;},[]],
+ ['a spine ruler back on the seat heights','rulerGap',d=>{d.ANATSPINE[2]=[11.5,30.51];},[]],
  ['a chart row moved half a unit','chart',d=>{d.ANAT[anRowF].f[0][0]+=0.5;},D.ANAT[anRowF].ids],
  /* 11 December: the duplicates and the seat text */
  ['a duplicate name put back (51 named the vagus nerve again)','dup',d=>{d.NODES.find(t=>t.i===51).n=d.NODES.find(t=>t.i===65).n;},[51]],

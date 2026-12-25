@@ -78,7 +78,7 @@ var NERVEPATH=[
    +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
- {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
+ {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},49,62],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],

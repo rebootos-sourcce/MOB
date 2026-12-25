@@ -229,8 +229,9 @@ const HEAD=[
    labels (map.js BMSPINE), so the neck addresses have a level to stand on.
    figure.js ANATSPINE says why the Throat seat could not be the knot. */
 const RULER=[[1,13,'C1','the back figure\'s C1 label'],[7,19,'C7','the back figure\'s C7 label'],
- [11.5,30.51,'T4 to T5','Heart'],[19.5,40.21,'T12 to L1','Solar'],
- [24,47.02,'L5','Sacral'],[30,53.55,'the tailbone','Root']];
+ [11,24.2,'T4','the back figure\'s T4 label'],[19,37,'T12','the back figure\'s T12 label'],
+ [20,38.6,'L1','the back figure\'s L1 label'],[23,43.4,'L4','the back figure\'s L4 label'],
+ [25,46.6,'S1','the back figure\'s S1 label'],[30,52,'the tailbone','the back figure\'s Co label']];
 const TORSO=[
  {ids:[49,55],s:'Cardiac plexus',lv:[11.5,11.5],side:0,
   what:'One spot on the midline, at the Heart marker: the 4th and 5th chest vertebrae, at the aortic arch',

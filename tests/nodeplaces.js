@@ -1,0 +1,247 @@
+/* ============================================================
+   EVERY NODE WHERE ITS OWN NAME SAYS IT IS, 25 December. node tests/nodeplaces.js
+   (after ./atuned_src/BUILD-engine.sh). Node only, under a second.
+
+   His words: "keep the node locations ... I just need all the node locations
+   put in the right place", and before that "dead accurate chart grade".
+
+   Every marker the Body page draws on its 2D figure is held to a landmark
+   region of that figure: the 108 addresses, the 44 limb points, the 361
+   meridian points, the seven seats, the named ganglion dots of the nerve art,
+   and the five mask patches. A region is a height band, a distance from the
+   midline, a side of the person and a figure (front or back). The bands come
+   from what each node's own name or definition says, read against the
+   landmarks below, never from the table that placed it.
+
+   Side is the person's. On the front their right is x under 50 (the viewer's
+   left). The back figure is mirrored by the renderer, so x here is always the
+   front figure's own.
+
+   TWO HAVE NO SITE AND ARE NOT HELD: 99 and 108 (n is null, no real
+   structure). They are listed, never placed by guess.
+
+   ENGINE, ANATOMY_MAP and MERIDIANS override the three paths, which is how
+   the gate is run against an older build to see it go red.
+   ============================================================ */
+'use strict';
+const fs=require('fs'), path=require('path'), vm=require('vm');
+const ROOT=path.resolve(__dirname,'..');
+const ENGINE=path.resolve(process.env.ENGINE||path.join(ROOT,'engine.js'));
+const MAPJS=path.resolve(process.env.ANATOMY_MAP||path.join(ROOT,'atuned_src','ui','map.js'));
+const MERJS=path.resolve(process.env.MERIDIANS||path.join(ROOT,'atuned_src','ui','meridians.js'));
+const DER=require(path.join(ROOT,'proto','anatomy-ref','derive.js'));
+
+let P=0,F=0;
+const g=n=>console.log('\n'+n);
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
+const say=m=>console.log('  '+m);
+const f2=v=>(+v).toFixed(2);
+
+/* ---------- the figure's landmarks, height in figure units (one unit is 1.87 cm) ----------
+   vertex, crotch and sole are the outline's own. brow, eyes, nose, mouth,
+   larynx, notch, clavicle, nipple, xiphoid, navel and pubis are where the
+   drawn face and trunk carry them. The vertebrae are the back figure's own
+   labels (map.js BMSPINE): C1 13, C7 19, T4 24.2, T12 37, L1 38.6, L4 43.4,
+   S1 46.6, the tailbone 52. */
+const LM={vertex:4.45, brow:10.1, eyes:10.8, nose:12.6, mouth:13.9, chin:15.5, larynx:17, C7:19, notch:21.4,
+ clavicle:22.2, T4:24.2, nipple:29.5, xiphoid:32.5, T12:37, L1:38.6, navel:42.3, L4:43.4, asis:45.8, S1:46.6,
+ pubis:50.5, coccyx:52, glutealFold:55.8, crotch:56.7, knee:71.2, ankle:91, sole:97.9};
+
+/* ---------- reading the product ---------- */
+const ctx={module:{exports:{}}}; vm.createContext(ctx);
+const E=JSON.parse(vm.runInContext(fs.readFileSync(ENGINE,'utf8')+'\n;JSON.stringify({ANAT:ANAT,ANATHEAD:ANATHEAD,'
+ +'ANATSPINE:ANATSPINE,BODYPATH:BODYPATH,PMS:PMS,PMTX:PMTX,PMTY:PMTY,NODES:NODES,PMBANDS:PMBANDS,MASKS:MASKS_READ,'
+ +'LIMB:limbPoints()})',ctx,{filename:path.basename(ENGINE)}));
+const map=fs.readFileSync(MAPJS,'utf8');
+const BY={}; E.NODES.forEach(n=>{BY[n.i]=n;});
+const back=/^var BMBACK=[^;]*;/m.exec(map), view=/^function bmView\(id\)\{[\s\S]*?return BMBOTH[^\n]*\}/m.exec(map);
+if(!back||!view)throw new Error('tests/nodeplaces.js cannot find BMBACK or bmView in map.js. It must not go blind.');
+const vctx={BY}; vm.createContext(vctx); vm.runInContext(back[0]+'\n'+view[0],vctx);
+const viewOf=id=>vm.runInContext('bmView('+id+')',vctx);
+const art=/var BMNERVE=(\[\[[\s\S]*?\]\]\]);/.exec(map);
+if(!art)throw new Error('tests/nodeplaces.js cannot find BMNERVE in map.js. It must not go blind.');
+const BMNERVE=vm.runInNewContext('('+art[1]+')');
+const mctx={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))}; vm.createContext(mctx);
+vm.runInContext(fs.readFileSync(MERJS,'utf8'),mctx);
+const MER=JSON.parse(vm.runInContext('JSON.stringify(bmMerData())',mctx));
+const MERMID=vm.runInContext('BMLM.mid',mctx);
+
+const us=DER.ourFigure({BODYPATH:E.BODYPATH,PMS:E.PMS,PMTX:E.PMTX,PMTY:E.PMTY,V:E.ANATHEAD.ytop,E:E.ANATHEAD.year});
+const inBody=DER.inBodyOf(us);
+/* on or just inside the outline: a point of a limb's edge sits on the line */
+const onBody=(x,y)=>[[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25],[.2,.2],[-.2,-.2],[.2,-.2],[-.2,.2]].some(o=>inBody(x+o[0],y+o[1]));
+
+/* the address places, the arithmetic bmPlaces (ui/map.js) uses */
+const H=E.ANATHEAD, mm=(H.topZ-H.earZ)/(H.year-H.ytop), seatY={};
+E.PMBANDS.forEach(b=>{seatY[b.k]=b.yp;});
+const spine=lv=>{const R=E.ANATSPINE;let i=0;while(i<R.length-2&&lv>R[i+1][0])i++;
+ const a=R[i],b=R[i+1];return a[1]+(lv-a[0])*(b[1]-a[1])/(b[0]-a[0]);};
+const AT={};
+E.ANAT.forEach(r=>{const pts=r.h?r.h.map(p=>[50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm])
+  :r.v?r.v.map(p=>[50+p[1],spine(p[0])]):r.f?r.f:[[50,seatY[r.at]]];
+ r.ids.forEach(id=>{(AT[id]=AT[id]||[]).push(...pts);});});
+
+/* ---------- the 108 addresses ----------
+   [view, top, bottom, nearest and furthest from the midline, side, ids, why]
+   side: m on the midline, p a pair (one each side), r or l the person's own
+   one side, e either (an atlas point measured where it falls). */
+const ADDR=[
+ /* head, under the skull */
+ ['head',LM.vertex,6.5,  0,.8,'m',[107],'the top of the brain on the midline'],
+ ['head',LM.vertex,8.5,  0,3,'p',[91],'the parietal lobe, the upper back of the brain'],
+ ['head',6.5,9.5,        0,.8,'m',[95,97,88],'cingulate and corpus callosum, deep over the thalamus'],
+ ['head',5,11,           0,3,'p',[94,106,93,89],'the cortex and the regions inside it'],
+ ['head',8,10,           0,1.2,'p',[87],'the thalamus'],
+ ['head',8,10.5,         0,2,'p',[85],'the optic radiation'],
+ ['head',8,10.5,         0,.8,'m',[80,105,101,90],'the pineal region'],
+ ['head',9,11,           0,2,'p',[83],'the lateral geniculate'],
+ ['head',9,11,           0,.8,'m',[103,86,100],'the hypothalamus'],
+ ['head',9.5,LM.eyes+.7, 0,.8,'m',[79,76,92,77],'the optic chiasm and the midbrain, at eye height'],
+ ['head',9.5,11.5,       .8,2.5,'p',[104],'the hippocampus'],
+ ['head',9.5,11.5,       .5,2.5,'l',[98],'the left amygdala'],
+ ['head',9.5,12,         1.5,3,'p',[102],'the temporal lobe, beside the ear'],
+ ['head',10.5,LM.nose,   0,.8,'m',[96,81,78],'the brainstem, between eye and nose height'],
+ ['back',7,11,           0,1.5,'p',[82],'the visual cortex, at the back of the head'],
+ ['back',9,13,           0,.8,'m',[84],'the greater occipital nerve, at the bump at the back of the skull'],
+ /* neck and shoulder */
+ ['both',12,14,          0,.8,'m',[73],'the accessory root at C1'],
+ ['front',13.5,16,       1.5,3.5,'p',[70],'glossopharyngeal, below the angle of the jaw'],
+ ['front',13.5,16,       .5,2,'p',[68],'the pharyngeal plexus, C2 to C3'],
+ ['front',13.5,16.5,     2,3.5,'p',[64],'the cervical plexus beside C3'],
+ ['front',14,LM.C7,      1,3,'p',[72],'the cervical sympathetic chain, C2 to C7'],
+ ['front',LM.larynx-1.2,LM.larynx+1.4, .5,2.5,'p',[65,66,67,71],'the vocal cords, at the larynx'],
+ ['both',20,23.5,        5,9,'p',[69],'the top of the shoulder on the trapezius'],
+ /* chest */
+ ['front',LM.clavicle+.3,25, 4,8,'p',[74,60],'under the collarbone'],
+ ['front',23.4,26.5,     0,.8,'m',[49,55],'the cardiac plexus, T4 to T5, where the windpipe divides'],
+ ['front',23.4,27,       1.5,4,'p',[61,58],'the roots of the lungs, T4 to T5'],
+ ['front',23.4,27,       3,6,'p',[57],'the phrenic nerves beside the pericardium, T4 to T5'],
+ ['front',25,31,         0,.8,'m',[53,63],'the heart\'s own nerves'],
+ ['front',20,31,         0,.8,'m',[62],'the middle cervical cardiac nerve, between neck and heart'],
+ ['front',25,31,         7,10,'p',[75],'the front of the armpit'],
+ ['front',30,33.5,       3,7,'p',[54],'between the ribs under the breast'],
+ ['front',27,33,         6.5,9,'p',[56],'the side of the chest'],
+ ['front',25,LM.xiphoid, .5,2,'p',[51],'round the oesophagus, aortic arch to diaphragm'],
+ ['front',27,36,         .5,2,'l',[52],'the descending aorta, left of the spine'],
+ ['back',24,31,          0,2,'p',[50],'beside the spine between the shoulder blades'],
+ ['back',27,31,          1,3,'p',[59],'the chain beside the seventh thoracic vertebra'],
+ /* upper abdomen */
+ ['front',29.5,35.5,     1,3,'p',[34],'the greater splanchnic, through the diaphragm'],
+ ['front',LM.xiphoid+.5,36, 1,3,'p',[46],'under the tip of the breastbone'],
+ ['front',32,36,         3,6,'r',[47],'the hepatic branches, at the diaphragm on the liver\'s side'],
+ ['front',35,39,         1.5,4,'p',[37],'the lesser splanchnic at T12'],
+ ['front',36.5,39,       0,.8,'m',[33,36],'the celiac plexus, T12 to L1'],
+ ['front',36,39,         2,5,'r',[48],'the hepatic plexus'],
+ ['front',36,40,         1,4,'l',[42],'over the pancreas at T12'],
+ ['front',35,39,         4,9,'l',[41],'along the splenic artery to the spleen'],
+ ['front',37,40,         .5,2,'l',[40],'on the aorta at L1'],
+ ['front',39,42,         .5,2,'l',[35],'on the aorta at L2'],
+ ['front',40,LM.L4,      .8,3,'p',[15],'beside the lumbar bodies at L3'],
+ ['front',40.8,43.5,     0,.8,'m',[44],'at the navel'],
+ ['back',34,38,          2,5,'p',[43,45],'above the kidneys: the adrenal at T12'],
+ ['back',37,41.5,        2,5,'p',[38],'at the kidneys, L1 to L2'],
+ ['back',37.5,41,        .5,1.8,'p',[39],'where the renal arteries leave the aorta'],
+ ['back',37,40,          0,.8,'m',[16],'the end of the cord at L1'],
+ ['back',LM.T12,LM.L4,   1.5,4,'p',[1],'the lumbar plexus, L1 to L4'],
+ /* pelvis */
+ ['back',40,47,          0,.8,'m',[8],'the cauda equina'],
+ ['front',44.5,47,       4.5,7,'p',[7],'inside the front hip point'],
+ ['front',44,47,         0,.8,'m',[22],'the superior hypogastric plexus, in front of L5 and S1'],
+ ['front',LM.asis,LM.pubis+.5, 0,.8,'m',[3,26,5,24,21,30,29,25],'above the pubic bone'],
+ ['front',LM.S1,51.5,    1,3,'p',[23],'the pudendal plexus, S2 to S4'],
+ ['front',49.5,52,       2,4.5,'p',[10,20],'the obturator canal under the pubic bone'],
+ ['front',49,54,         .5,4,'p',[18,31],'the groin'],
+ ['front',50.5,54.5,     0,.8,'m',[12],'the pelvic floor'],
+ ['front',51,LM.glutealFold, 0,.8,'m',[2,19,11,32],'the perineum and the genitals'],
+ ['back',LM.S1,LM.coccyx,.8,2.5,'p',[27],'in front of the sacrum'],
+ ['back',45,51,          1.5,4,'p',[17,28,4,13],'over the sacroiliac joints'],
+ ['back',50.5,LM.coccyx+2, 0,.8,'m',[6],'the tailbone'],
+ ['back',49,53,          3.5,8,'p',[14,9],'the middle of the buttock, above the fold']];
+const UNSOURCED=[99,108];
+
+g('1  the 108 addresses');
+const held=new Set();
+ADDR.forEach(([v,y0,y1,o0,o1,side,ids,why])=>ids.forEach(id=>{
+ held.add(id);
+ const pts=AT[id]||[], tag='address '+id+' ('+(BY[id]&&BY[id].n)+'), '+why;
+ ok(pts.length===(side==='p'?2:1),tag+': '+pts.length+' points');
+ ok(viewOf(id)===v,tag+': drawn on '+viewOf(id)+', belongs on '+v);
+ pts.forEach(p=>{const off=Math.abs(p[0]-50);
+  ok(p[1]>=y0-.01&&p[1]<=y1+.01,tag+': at height '+f2(p[1])+', belongs '+f2(y0)+' to '+f2(y1));
+  ok(off>=o0-.01&&off<=o1+.01,tag+': '+f2(off)+' from the midline, belongs '+o0+' to '+o1);
+  ok(inBody(p[0],p[1]),tag+': outside the body');});
+ if(side==='p'&&pts.length===2)ok((pts[0][0]-50)*(pts[1][0]-50)<0,tag+': both points on one side of the body');
+ if(side==='r')pts.forEach(p=>ok(p[0]<50,tag+': on the person\'s left, belongs on their right'));
+ if(side==='l')pts.forEach(p=>ok(p[0]>50,tag+': on the person\'s right, belongs on their left'));}));
+E.NODES.filter(n=>n.i<=108).forEach(n=>ok(held.has(n.i)!==(UNSOURCED.indexOf(n.i)>=0),'address '+n.i+' is neither held nor listed unsourced'));
+UNSOURCED.forEach(id=>ok(BY[id].n===null,'address '+id+' is listed unsourced and now has a name; give it a region'));
+say(held.size+' held, '+UNSOURCED.length+' unsourced ('+UNSOURCED.join(', ')+')');
+
+/* ---------- the limb points: [figure, top, bottom] by their own words ---------- */
+g('2  the 44 limb points');
+const LIMB={'arm Kakshadhara':['front',25,31],'arm Lohitaksha':['front',26.5,32],'arm Urvi':['front',28,32],
+ 'arm Ani':['front',34,37],'arm Kurpara':['front',37.5,40],'arm Indrabasti':['front',42,47],'arm Manibandha':['front',49,52],
+ 'arm Kurchashira':['front',49.5,52],'arm Kurcha':['front',51.5,54],'arm Kshipra':['front',52.5,55.5],
+ 'arm Talahridaya':['front',52,56],
+ 'leg Vitapa':['front',LM.pubis,54],'leg Lohitaksha':['front',53,57.5],'leg Urvi':['front',58,64],
+ 'leg Ani':['front',66.5,69.2],'leg Janu':['front',LM.knee-1.2,LM.knee+1.2],'leg Indrabasti':['back',73.5,82],
+ 'leg Gulpha':['back',88,92],'leg Kurchashira':['front',90,93.5],'leg Kurcha':['front',92,95.5],
+ 'leg Talahridaya':['front',93,96.5],'leg Kshipra':['front',95,LM.sole]};
+E.LIMB.forEach(q=>{const r=LIMB[q.limb+' '+q.nm], tag=q.side+' '+q.limb+' '+q.nm+' ('+q.say+')';
+ if(!r){ok(false,tag+': no region');return;}
+ ok(q.face===r[0],tag+': on the '+q.face+', belongs on the '+r[0]);
+ ok(q.y>=r[1]&&q.y<=r[2],tag+': at height '+f2(q.y)+', belongs '+f2(r[1])+' to '+f2(r[2]));
+ ok(q.side===(q.x<50?'r':'l'),tag+': on the wrong side');
+ ok(onBody(q.x,q.y),tag+': outside the body');});
+say(E.LIMB.length+' held');
+
+/* ---------- the meridian points: each in the body part its standard name puts it ---------- */
+g('3  the meridian points');
+const PART={head:[LM.vertex-.3,LM.chin+.6],neck:[13,LM.notch+.5],clav:[20,23],chest:[22,36],
+ abdomen:[32.5,51.5],groin:[47,54],perineum:[50.5,56],nape:[12,19],back:[18.5,38],lowback:[37,46.8],sacrum:[45,55.5],
+ buttock:[45,56.5],shoulder:[20,27],axilla:[27,32],upperarm:[24,39.5],elbow:[37.5,41],forearm:[39,51],wrist:[48.5,52.5],
+ hand:[50.5,61],hip:[43,54],thigh:[50.5,69.5],knee:[68,74.5],leg:[72,90],ankle:[88,94.5],foot:[90,LM.sole+.3]};
+const MP={LU:'chest1-2 upperarm3-4 elbow5 forearm6-8 wrist9 hand10-11',
+ LI:'hand1-4 wrist5 forearm6-10 elbow11 upperarm12-14 shoulder15-16 neck17-18 head19-20',
+ ST:'head1-8 neck9-11 clav12 chest13-18 abdomen19-29 groin30 thigh31-34 knee35 leg36-40 ankle41 foot42-45',
+ SP:'foot1-4 ankle5 leg6-8 knee9 thigh10-11 groin12 abdomen13-16 chest17-21',
+ HT:'axilla1 upperarm2 elbow3 forearm4-6 wrist7 hand8-9',
+ SI:'hand1-4 wrist5 forearm6-7 elbow8 axilla9 shoulder10-13 back14-15 neck16-17 head18-19',
+ BL:'head1-9 nape10 back11-21 lowback22-26 sacrum27-35 buttock36 thigh37 knee38-40 back41-50 lowback51-52 sacrum53-54 leg55-59 ankle60 ankle61-62 foot63-67',
+ KI:'foot1-2 ankle3-6 leg7-9 knee10 abdomen11-21 chest22-27',
+ PC:'chest1 upperarm2 elbow3 forearm4-6 wrist7 hand8-9',
+ TE:'hand1-3 wrist4 forearm5-9 elbow10 upperarm11-13 shoulder14-15 neck16-17 head18-23',
+ GB:'head1-20 shoulder21 chest22-24 lowback25 abdomen26-28 hip29 buttock30 thigh31-33 leg34-39 ankle40 foot41-44',
+ LR:'foot1-3 ankle4 leg5-7 knee8 thigh9-10 groin11-12 abdomen13 chest14',
+ CV:'perineum1 groin2 abdomen3-15 chest16-21 clav22 neck23 head24',
+ GV:'perineum1 sacrum2 lowback3-5 back6-14 nape15-16 head17-28'};
+let mn=0;
+MER.forEach(c=>{const want={}; (MP[c.code]||'').split(' ').forEach(t=>{const m=/^([a-z]+)(\d+)(?:-(\d+))?$/.exec(t);
+  if(m)for(let i=+m[2];i<=+(m[3]||m[2]);i++)want[i]=m[1];});
+ c.pts.forEach((q,i)=>{const nm=want[i+1], r=PART[nm]; mn++;
+  if(!r){ok(false,q.id+': no region');return;}
+  ok(q.y>=r[0]-.01&&q.y<=r[1]+.01,q.id+': at height '+f2(q.y)+', belongs in the '+nm+', '+f2(r[0])+' to '+f2(r[1]));
+  if(q.v){ok(onBody(q.x,q.y)&&onBody(2*MERMID-q.x,q.y),q.id+': outside the body');}});});
+say(mn+' held');
+
+/* ---------- the seven seats, the named ganglion dots, the five masks ---------- */
+g('4  seats, ganglion dots, masks');
+const SEAT={crown:[LM.vertex,6.5],eye:[9.5,11],throat:[15,LM.notch],heart:[LM.T4,LM.xiphoid],
+ solar:[LM.xiphoid,LM.navel],sacral:[LM.navel,LM.pubis],root:[LM.pubis,55]};
+E.PMBANDS.forEach(b=>ok(b.yp>=SEAT[b.k][0]&&b.yp<=SEAT[b.k][1],'the '+b.nm+' seat at '+b.yp+', belongs '+SEAT[b.k].join(' to ')));
+const DOT={'Cardiac plexus':[23.4,26.5],'Pulmonary plexuses':[23.4,27.5],'Celiac plexus':[36.5,39],'Renal plexuses':[37,41],
+ 'Superior mesenteric plexus':[37,40],'Inferior mesenteric plexus':[40,43.5],'Superior hypogastric plexus':[44,47],
+ 'Inferior hypogastric plexuses':[46,51],'Superior cervical ganglion':[13.5,16],'Pharyngeal plexus':[13.5,16],
+ 'Stellate ganglion':[18,21],'Ganglion impar':[50.5,54]};
+let dots=0;
+BMNERVE.forEach((list,v)=>list.forEach(e=>{if(e.length!==5)return; const k=Object.keys(DOT).find(n=>e[1].indexOf(n)===0);
+ if(!k)return; dots++; ok(e[3]>=DOT[k][0]&&e[3]<=DOT[k][1],'the drawn dot "'+e[1]+'" at '+e[3]+', belongs '+DOT[k].join(' to '));}));
+ok(dots>=12,'the named ganglion dots were read, '+dots);
+const MASK={Ideological:[LM.vertex,LM.chin],Teen:[15,24],Preteen:[24,37],Adult:[37,47],Child:[46,55]};
+const bandY={}; E.PMBANDS.forEach(b=>{bandY[b.b]=b.yp;});
+E.MASKS.forEach(m=>{const y=m.b.reduce((a,b)=>a+bandY[b],0)/m.b.length, r=MASK[m.nm];
+ ok(!!r&&y>=r[0]&&y<=r[1],'the '+m.nm+' mask patch at '+f2(y)+', belongs '+(r&&r.join(' to ')));});
+say(E.PMBANDS.length+' seats, '+dots+' dots, '+E.MASKS.length+' masks');
+
+console.log('\n'+P+' passed, '+F+' failed');
+process.exit(F?1:0);

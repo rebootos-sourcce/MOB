@@ -25,7 +25,7 @@
    marker is drawn on. Heights of the shoulder (0.818 of stature) and the elbow
    (0.630) are Drillis and Contini's body segment figures (1966, as tabled in
    Winter, Biomechanics and Motor Control of Human Movement), because a
-   silhouette shows neither. Three finger breadths (3 angula) is taken as 6 cm
+   silhouette shows neither, and the knee (0.285) from the same table. Three finger breadths (3 angula) is taken as 6 cm
    on a 175 cm person.
    ============================================================ */
 var LIMBPTS=[
@@ -75,7 +75,7 @@ var LIMBPTS=[
   rule:'3 angula above the knee',
   at:function(L){var y=L.knee-L.angula3; return [L.leg(y), y];}},
  {nm:'Janu', limb:'leg', face:'front', src:'chart', say:'the knee joint',
-  rule:'the narrowing of the outline at the knee',
+  rule:'the knee joint, 0.285 of stature above the sole',
   at:function(L){return [L.leg(L.knee), L.knee];}},
  {nm:'Indrabasti', limb:'leg', face:'back', src:'text', say:'the calf',
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
@@ -123,7 +123,10 @@ function limbLandmarks(){
  var armpit=null,y;for(y=shoulder;y<60&&armpit===null;y+=0.05)if(cross(y).length>=3)armpit=y;
  var crotch=null;for(y=50;y<62&&crotch===null;y+=0.01)if(cross(y).some(function(x){return x>49;}))crotch=y;
  var wrist=narrowest(elbow,elbow+16,'arm');
- var knee=narrowest(crotch+10,crotch+20,'leg'), ankle=narrowest(knee+10,sole-4,'leg');
+ /* CHANGED 25 December: the knee was the outline's narrowest row under the
+    thigh, which on this figure is below the knee cap, 6 cm too low. It is a
+    share of stature, as the shoulder and elbow are. */
+ var knee=sole-0.285*H, ankle=narrowest(knee+10,sole-4,'leg');
  /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
  var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
  var wx=row(wrist,'arm')[1], webs=[], toes=[];

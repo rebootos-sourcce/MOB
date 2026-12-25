@@ -90,28 +90,25 @@ var BODYPATH='M282 16C283.5 15.8 287.5 15.2 290 16C292.5 16.8 295.5 18.5 297 21C
    figure height 12.0, is the Colin27 ear points. One scale serves both axes,
    so a millimetre across is a millimetre down. */
 var ANATHEAD={ytop:4.2, year:12.0, topZ:100.2, earZ:-48.0};
-/* The spine ruler: vertebral level to figure height, through the four seats
-   whose own text names a level. Heart T4 to T5, Solar T12 to L1, Sacral L5,
-   Root the tailbone.
+/* The spine ruler: vertebral level to figure height, level counted C1 as 1.
 
-   AND TWO KNOTS IN THE NECK, 21 November, off the back figure's own vertebral
-   labels (map.js BMSPINE, C1 at 13 and C7 at 19). The four seat knots stop at
-   T4, so every address above the upper chest had nothing to stand on: a
-   level there was extrapolated down the Heart to Solar slope, which put C1 at
-   17.78, below the chin, and that is why five neck addresses sat in BMPROP
-   with no derived place. The fifth seat with a level in its text, Throat, is
-   no help: FLOWSEAT gives it C1 to C4 and seats it at the suprasternal notch,
-   which is the Throat seat's own contradiction (TASKS.md BI3a) and would have
-   put the pharynx on the collarbone. The back figure's labels are the one
-   neck calibration this codebase already draws by: C1 level with the ear and
-   C7 at the base of the neck, which is where the atlas has them (Rohen 7e
-   p.237, the suboccipital triangle at C1 under the occiput, and p.226 to 242,
-   the vertebra prominens at the base of the nuchal region). Ruled by the
-   owner the same day: place the nerves where they are, words after. Nothing
-   at T4 or below moves, because every existing level is 11.5 or more and
-   reads the same segment it always did; the gap the anatomy gate holds open
-   between the two rulers closes at C1 and C7 and stays open below. */
-var ANATSPINE=[[1,13],[7,19],[11.5,30.51],[19.5,40.21],[24,47.02],[30,53.55]];
+   CHANGED 25 December, owner ruling: "I just need all the node locations put
+   in the right place". Every knot is now one of the back figure's own
+   vertebral labels (map.js BMSPINE): C1, C7, T4, T12, L1, L4, S1 and the
+   tailbone. The old knots below the neck were the heights of four seats whose
+   text names a level. A seat is drawn where its chakra is drawn, not where
+   that vertebra is (the Heart seat is at the nipple line, T4 to T5 is at the
+   sternal angle), so every address placed by level below the neck stood 1.5
+   to 6 units, 3 to 11 cm, too low: the cardiac plexus on the nipple line, the
+   celiac plexus below the ribs, the adrenals at the hips. The approved nerve
+   art already draws those plexuses at these heights (cardiac 25.1, celiac
+   37.8, superior hypogastric 45.6), so the figure and its addresses now
+   agree. tests/nodeplaces.js holds each address to its own landmark.
+
+   A front wall structure named by a surface landmark takes the level that
+   landmark is level with on this ruler, because the ribs slope: each such row
+   says which. */
+var ANATSPINE=[[1,13],[7,19],[11,24.2],[19,37],[20,38.6],[23,43.4],[25,46.6],[30,52]];
 var ANAT=[
  /* 3rd Eye. The chiasm is the brow line, which is where the seat's own text
     puts it: between the eyebrows. */
@@ -266,12 +263,14 @@ var ANAT=[
     the midline, so no offset is typed. It sat on 69's shoulder point while
     it carried 69's own nerve under its other name. */
  {s:'Spinal root of the accessory nerve, at C1 just below the foramen magnum it rises through', ids:[73], v:[[1,0]]},
- /* 74 at T1, the first rib, which is where the subclavius rises to the
-    clavicle and the nerve to it, off the upper trunk of the brachial plexus,
-    meets it (p.413, the plexus dissected behind the clavicle). The nerve
-    itself is not labelled on any page read, so the landmark is the muscle's
-    and the plexus's, not the nerve's. */
- {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[8,-5.6],[8,5.6]]},
+ /* 74 at the first rib, which is where the subclavius rises to the clavicle
+    and the nerve to it, off the upper trunk of the brachial plexus, meets it
+    (p.413, the plexus dissected behind the clavicle). The nerve itself is not
+    labelled on any page read, so the landmark is the muscle's and the
+    plexus's, not the nerve's. CHANGED 25 December: the rib's front end, under
+    the clavicle, is level with T3 (level 10) and not with T1, where its back
+    end is, so the mark no longer sits on the collarbone's own line. */
+ {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[10,-5.6],[10,5.6]]},
  /* 57, the phrenic nerves, C3 to C5 by root but drawn where they run, down
     each side of the pericardium, so at the cardiac level, T4 to T5, the
     Heart seat's own knot. */
@@ -282,9 +281,10 @@ var ANAT=[
  {s:'Pudendal plexus, S2 to S4, low in the pelvis', ids:[23], v:[[27,-1.8],[27,1.8]]},
  /* 46, the anterior cutaneous branches of the thoraco-abdominal nerves, T7 to
     T9 (p.214 and p.216 label them, p.217 the epigastric region they supply).
-    They come through under the xiphoid, and the xiphisternal joint is level
-    with T9, 16 on this count. Offset BMPROP's. */
- {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the xiphoid at T9', ids:[46], v:[[16,-2],[16,2]]},
+    They come through under the xiphoid. CHANGED 25 December: the
+    xiphisternal joint is level with T9 and the drawn breastbone ends there,
+    so under it is the xiphoid's tip, T10, 17 on this count. Offset BMPROP's. */
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-2],[17,2]]},
  /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
     method as the eight above: a level read off a structure or a landmark a
     page of Rohen 7e labels, and the offset from the midline carried over
@@ -391,8 +391,11 @@ var ANAT=[
  /* 60, the pectoral nerves. p.207 labels the lateral pectoral nerves with
     pectoralis major (15) over the second rib (8) below the clavicle (6),
     and p.214 the medial ones at pectoralis minor (13). The second rib read
-    at T2, 9, the way 74 reads the first rib at T1. */
- {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[9,-6.5],[9,6.5]]},
+    CHANGED 25 December: the second rib's front end meets the breastbone at
+    the sternal angle, level with T4 behind, and below the clavicle it is a
+    little above that, 10.5 on this count. T2, where the rib starts at the
+    back, would draw this above the collarbone. */
+ {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[10.5,-6.5],[10.5,6.5]]},
  /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
     labels its anterior cutaneous branch (23) on the lower abdominal wall,
     and p.472's photograph labels the anterior superior iliac spine (5) at
@@ -404,7 +407,10 @@ var ANAT=[
     trunk, in front of the sacrum, to the inferior hypogastric plexus (35),
     and the trunks end at the ganglion impar (38) on the coccyx. From the
     promontory, 24.5, to the tailbone, 30, the middle is 27.25. */
- {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[27.25,-1.6],[27.25,1.6]]},
+ /* CHANGED 25 December: drawn lower on the sacrum, at S4 to S5 (28.5), still on
+    that run and where it stood before the ruler moved; at the middle it lay
+    under the sacroiliac points and could hardly be seen or pressed. */
+ {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[28.5,-1.6],[28.5,1.6]]},
  /* 10 and 20, the obturator nerve, out of BMPROP on 30 November: the last
     rows there. The 29 November cut left them because the canal is below the
     tailbone knot and nothing sourced reached the thigh. Both halves of that
@@ -426,8 +432,8 @@ var ANAT=[
     the ruler. One scale for both directions, as the head ruler uses one.
     What that leaves open: the plate is a photograph of a tilted pelvis, so
     its depth is foreshortened and the canal reads high, and the place lands
-    about a unit above the groin's chart point, where the canal is usually
-    a little below the pubic tubercle. The drawn obturator nerve (BMNERVE,
+    above the groin's chart point, at the height of the pubic bone's upper
+    edge, where the canal is. The drawn obturator nerve (BMNERVE,
     map.js) passes within a unit of it. A team pick, open to correction, and
     the canal and not the thigh because the canal is the one landmark the
     figure can be held to. 10 and 20 were one name on one nerve until 11
@@ -448,8 +454,12 @@ var ANAT=[
   ids:[53,62,63], c:['m.hridaya','112.sternal'], f:[[50,27.9]]},
  {s:'Kakshadhara, the front of the armpit: the brachial plexus',
   ids:[75], c:['m.kaksha','112.axilla'], f:[[41.39,26.54],[58.61,26.54]]},
+ /* CHANGED 25 December: off the 112 chart's neck mark, which stood at the
+    root of the neck, below the whole larynx. The larynx runs from C3 to C6 and
+    the vocal folds sit in its lower half, C5 to C6 (5.75 on this count, under
+    the Adam's apple); the offset from the midline is the chart's own, 1.4. */
  {s:'Manya, the vocal cords: the vagus in the neck and the larynx\'s own nerves',
-  ids:[65,66,67,71], c:['112.manya'], f:[[48.6,19.41],[51.4,19.41]]},
+  ids:[65,66,67,71], v:[[5.75,-1.4],[5.75,1.4]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.98,31.03],[55.02,31.03]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
@@ -472,8 +482,14 @@ var ANAT=[
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
  {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
   ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
- {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+ /* CHANGED 25 December: off the two charts' flank mark, which stood at the
+    top of the hip bone, below both kidneys. The renal plexus lies along the
+    renal artery into the kidney, L1 to L2 (p.328, as 39 reads it). The
+    suprarenal plexus and the adrenal medulla sit on the kidney's upper pole,
+    at T12, standard and not printed. Out from the midline 3.4, the distance
+    the approved nerve art draws its renal plexuses at. */
+ {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
+ {s:'The adrenal and its suprarenal plexus, on the upper pole of the kidney at T12', ids:[43,45], v:[[19,-3.4],[19,3.4]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -484,13 +500,21 @@ var ANAT=[
     where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
     research.js INSIDE carries the relation. */
  {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
-  ids:[3,26,22,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+  ids:[3,26,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ /* CHANGED 25 December: 22 stood with Basti above the pubic bone. The superior
+    hypogastric plexus lies in front of the fifth lumbar vertebra and the
+    sacral promontory, below where the aorta splits (p.335 item 13, p.472 item
+    13), 24.5 on this count, where the nerve art draws it. */
+ {s:'Superior hypogastric plexus, in front of L5 and the sacral promontory', ids:[22], v:[[24.5,0]]},
  {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
   ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
  {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
  {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
   ids:[17,28,4,13], c:['m.kukundara','112.sacral'], f:[[47.49,49.33],[52.51,49.33]]},
- /* the two charts put Katikataruna 12 percent of a height apart, one beside
-    the sacrum and one mid buttock; the classical chart is kept */
+ /* CHANGED 25 December: the chart's mark stood on the fold under the buttock.
+    The sciatic nerve and the inferior gluteal nerve come out below piriformis
+    at the middle of the buttock (p.482, the triangle between the posterior
+    iliac spine, the greater trochanter and the ischial tuberosity), about
+    half way from the sacroiliac dimple to the fold. */
  {s:'Katikataruna, the middle of the buttock: the sciatic and gluteal nerves',
-  ids:[14,9], c:['m.katika'], f:[[43.68,55.56],[56.32,55.56]]}];
+  ids:[14,9], v:[[29.4,-5.5],[29.4,5.5]]}];

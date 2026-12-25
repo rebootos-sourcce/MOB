@@ -253,11 +253,15 @@ jobs:
       # THE BODY PAGE'S TABLE, held headless, 18 November. Nothing read ANAT,
       # BMPROP or a nerve name before, and proto/anatomy-ref/measure.js, which
       # figure.js says re-derives the chart rows, was run by no job. Node only,
-      # no browser, a second or less, against the engine just built. It carries
-      # one named expected red (the two spine rulers disagree), counted against
-      # a ceiling in tests/floors.json, so it is green and says what is open.
+      # no browser, a second or less, against the engine just built. The spine
+      # rulers it held as an expected red are one ruler since 25 December.
       - name: anatomy gate, the Body page's table
         run: node tests/anatomy.js 2>&1 | tee "$RUNNER_TEMP/gates/anatomy.log"
+      # EVERY NODE WHERE ITS OWN NAME SAYS IT IS, 25 December. Addresses, limb
+      # points, meridian points, seats, nerve dots and mask patches, each held
+      # to a landmark region of the 2D figure. Node only, under a second.
+      - name: node places gate, every mark on the figure in its own region
+        run: node tests/nodeplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/nodeplaces.log"
       # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
       # through ANAT's places and atlas levels; without this a waypoint that
       # stops being placed, a curve that leaves the body or a two point
