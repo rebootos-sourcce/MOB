@@ -48,7 +48,7 @@ let LS=null;
  const dimK=t=>seg(t,15.55,16.3,bz(.5,0,.5,1));                             /* colour eases down only after the app has arrived */
  const inhK=t=>seg(t,12.75,14.3,bz(.5,0,.7,.7));                            /* SeaQ inhales the sky */
  const charge=t=>seg(t,12.9,14.33,bz(.6,0,.9,.6))*(1-seg(t,14.4,15.1,OUT));
- const barK=t=>138*(1-seg(t,13.75,14.45,bz(.65,0,.35,1)));
+ const barK=t=>138*(1-seg(t,13.52,13.98,bz(.65,0,.35,1)));
  const hazeT=t=>t-clamp(t-9.07,0,.263);                                     /* the held breath: the air stops */
  /* the thread head is the protagonist: it arrives at these seats on these beats; each arrival swells that ring */
  const ARRIVE=[[10,0],[11,1],[12.5,3],[13,5],[13.25,6],[13.5,0]];
@@ -243,18 +243,8 @@ let LS=null;
    if(d>280.)G+=vec3(255,188,150)/255.*.10*ga(rr,bR+.45*bS,bS*.2)+vec3(120,232,255)/255.*.11*ga(rr,bR+.72*bS,bS*.2)+vec3(172,140,255)/255.*.09*ga(rr,bR+bS,bS*.2);s+=G*glow;}
   if(core>0.)s+=vec3(215,238,255)/255.*core*(.28*ga(d,0.,80.)+.16*ga(d,0.,340.));
   if(gl_FragCoord.y<bar.x||gl_FragCoord.y>res.y-bar.y)s=vec3(0.);
-  /* the hand off: the film thins and the live page under the canvas is what shows.
-     Outside the disc the app is found inside the brightness; inside it each
-     seat's note rests its own ring, centre outward, and the ticks come last. */
-  float al=1.;
-  if(t_>=16.3)al=0.;
-  else if(d<257.8){
-   if(isDial>0.&&rk[0]>0.){float R0[9];R0[0]=0.;R0[1]=42.;R0[2]=66.;R0[3]=93.;R0[4]=119.;R0[5]=145.5;R0[6]=169.;R0[7]=191.;R0[8]=212.;float A[9];A[0]=rk[0];for(int i=0;i<7;i++)A[i+1]=rk[i];A[8]=tail;
-    float v=tail;for(int i=0;i<8;i++)if(d>=R0[i]&&d<R0[i+1]){v=mix(A[i],A[i+1],(d-R0[i])/(R0[i+1]-R0[i]));break;}al=1.-v;}
-   else if(isDial<.5)al=1.-tail;}
-  else al=1.-open_*(1.-sm((rr-bR+bS)/(2.*bS)));
-  al*=fade;
-  o=vec4(clamp(s,0.,1.)*al,al);}`;
+  /* solid, every pixel: how the film gives the screen back is a hard edge, ui/intro.js (25 December) */
+  o=vec4(clamp(s,0.,1.),1.);}`;
  function prog(fs){const p=gl.createProgram();for(const[ty,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const U={};return{p,u:n=>n in U?U[n]:(U[n]=gl.getUniformLocation(p,n))}}
  const PS=prog(SCENE),PM=prog(MERGE),PD=prog(DOWN),PU=prog(UP),PSH=prog(SHAFT),PF=prog(FIN);
  function target(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
@@ -572,14 +562,13 @@ let LS=null;
   gl.uniform1fv(f('rk[0]'),[0,1,2,3,4,5,6].map(i=>restK(t,i)));gl.uniform1f(f('tail'),H_.dial?seg(t,15.66,16.28,IO):seg(t,15.05,16.28,IO));
   gl.uniform1f(f('farK'),Math.min(1,1150/far));
   gl.uniform1f(f('bR'),mix(230,1620,seg(t,14.12,15.2,bz(.5,0,.3,1))));gl.uniform1f(f('bS'),mix(90,460,seg(t,14.12,14.7,OUT)));
-  gl.uniform1f(f('open_'),seg(t,14.12,14.55,IO));gl.uniform1f(f('glow'),seg(t,14.02,14.36,IO)*(1-seg(t,14.7,15.2,IO)));
+  gl.uniform1f(f('open_'),seg(t,14.12,14.55,IO));gl.uniform1f(f('glow'),0);
   gl.uniform1f(f('core'),seg(t,14.0,14.33,IO)*(1-seg(t,14.36,14.8,OUT)));gl.uniform1f(f('pool_'),seg(t,13.7,14.35,IO)*(1-seg(t,14.45,14.9,IO)));
   pass(null);gl.flush()}
  /* the umlaut dots going home, the seed circles and the seven glints, drawn over the film in film space */
  function overlay(g2,t,V,H_){g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,g2.canvas.width,g2.canvas.height);if(t<12.36||t>=16.3)return;
   const k=g2.canvas.width/V.w;g2.setTransform(k,0,0,k,-V.ox*k,-V.oy*k);g2.globalAlpha=H_.fade;
   homeDots(g2,t);
-  if(H_.dial&&t>LAND){glints(g2,t,k);seed(g2,t,k)}
   g2.globalAlpha=1;g2.shadowBlur=0}
  function homeDots(o2,t){if(t<12.36||t>14.3||!LS)return;const k=NAMEW/655.5,nx=960-NAMEW/2+2*k,ny=NAMEY-66*k,tx=LS.C.hx,ty=LS.C.hy;
   o2.save();o2.globalCompositeOperation='lighter';
@@ -594,19 +583,6 @@ let LS=null;
   o2.restore()}
  /* each seat's note rests its own ring, centre outward; the ticks come last */
  function restK(t,i){return i===0?seg(t,14.72,15.18,IO):seg(t,15.03+.09*(i-1),15.45+.09*(i-1),IO)}
- function seed(o2,t,k){const al=seg(t,14.42,14.52,IO)*(1-seg(t,15.25,15.85,IO));if(al<=0)return;o2.save();o2.lineCap='round';
-  o2.fillStyle=`rgba(22,32,60,${.55*al*seg(t,14.6,14.9,IO)*(1-restK(t,0))})`;o2.beginPath();o2.arc(960,561,43,0,TAU);o2.fill();
-  const arc=(x,y,r,u,a0,col)=>{if(u<=0)return;o2.strokeStyle=col;o2.shadowColor=col;o2.shadowBlur=8*k;o2.globalAlpha=al*.9;o2.lineWidth=1.3;o2.beginPath();o2.arc(x,y,r,a0,a0+TAU*u);o2.stroke();
-   if(u<1){o2.fillStyle='#fff';o2.beginPath();o2.arc(x+Math.cos(a0+TAU*u)*r,y+Math.sin(a0+TAU*u)*r,1.8,0,TAU);o2.fill()}};
-  ['#8ccbe0','#a9a0e0','#bd92d2','#e29a94','#e0c682','#93d6b4'].forEach((col,j)=>{const a=(-85+60*j)*Math.PI/180;arc(960+Math.cos(a)*20.75,561+Math.sin(a)*20.75,20.75,seg(t,14.44+.045*j,14.84+.045*j,bz(.5,0,.2,1)),a+Math.PI,col)});
-  arc(960,561,41.5,seg(t,14.62,15.08,bz(.5,0,.2,1)),-Math.PI/2,'#e8e4f0');o2.restore()}
- function glints(g2,t,k){g2.save();g2.globalCompositeOperation='lighter';g2.lineCap='round';
-  [42,66,93,119,145.5,169,191].forEach((r,i)=>{const d=t-(14.95+.09*i);if(d<0||d>.45)return;const env=Math.sin(Math.PI*Math.pow(d/.45,.6)),a=-Math.PI*.95+2.3*OUT(d/.45),h=COL[i],c=[1,3,5].map(j=>Math.round(mix(parseInt(h.slice(j,j+2),16),255,.3)));
-   g2.shadowColor=`rgb(${c})`;g2.shadowBlur=12*k;
-   for(let n=0;n<12;n++){g2.strokeStyle=`rgba(${c},${.9*env*Math.pow((n+1)/12,1.6)})`;g2.lineWidth=1.4+1.6*(n/11);g2.beginPath();g2.arc(960,561,r,a+n*.13,a+(n+1)*.13);g2.stroke()}
-   g2.strokeStyle=`rgba(${c},${.22*env})`;g2.lineWidth=1.2;g2.beginPath();g2.arc(960,561,r,0,TAU);g2.stroke()});
-  g2.restore()}
-
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
  return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,

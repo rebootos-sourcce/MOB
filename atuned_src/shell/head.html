@@ -11231,9 +11231,9 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* REDUCED MOTION GETS THE END STATE, not a faster animation. Somebody who
    has asked the machine to stop moving has not asked it to move less. */
 /* ============================================================
-   THE INTRO SHEET, ui/intro.js. Near black until the film draws, then clear,
-   so the film's own canvas decides what of the app shows. It takes the
-   pointer: it is what a person taps to begin. With no script at all it
+   THE INTRO SHEET, ui/intro.js. Near black until the film's edge starts to
+   close, 25 December: the film is solid, and the page shows only outside its
+   hard round edge. It takes the pointer: it is what a person taps to begin. With no script at all it
    clears itself, late enough that a slow start up is never uncovered.
    ============================================================ */
 .boot{position:fixed;inset:0;z-index:9999;background:#010207;overflow:hidden;
@@ -11242,14 +11242,16 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 @keyframes bootOut{to{opacity:0;visibility:hidden}}
 .boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
 [data-boot="ok"] .boot{animation:none}
+#intro-film{position:absolute;inset:0;pointer-events:none}
 .boot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
 .boot.intro-live{background:transparent}
 /* the wave has passed: the app is in view and takes the press */
 .boot.intro-landed{pointer-events:none;cursor:default}
 .boot.intro-live canvas{opacity:1}
+/* the edge is closing and the page is white under Skip */
+.boot.intro-closing .intro-skip{color:#5c5650;text-shadow:none}
 .boot.intro-still canvas{transition:opacity .35s ease}
 .boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
-.boot.intro-still.intro-gone{transition-duration:.34s}
 /* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
    the login card is not painted at all; a skip fades what the sheet holds to
    its ground (INTRO_SKIP_OUT_MS); then the card pops on the app's open. */
