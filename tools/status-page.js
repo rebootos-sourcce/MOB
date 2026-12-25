@@ -154,7 +154,7 @@ const KEYS_MOD = ['name', 'status', 'alpha', 'since', 'next', 'who', 'done', 'to
 const KEYS_ITEM = ['n', 's', 'p'];
 /* His one day list. p0 is a step the alpha cannot open without. */
 const KEYS_YOU = ['n', 'why', 'p0'];
-const YOU_MAX = 16;
+const YOU_MAX = 18;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const PRODUCT_URL = 'https://atuned.world/';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
