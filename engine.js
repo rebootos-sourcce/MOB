@@ -17980,7 +17980,8 @@ const TABDEF=[
     time and TABHOME, every stored tab and every setTab(TAB.STORY) caller
     keep meaning what they meant. The Imprints page is a real tab and not a
     fold, so nothing goes in TABFOLD; TABREAL answers 15 with itself. */
- {k:TAB.IMPRINTS,id:'imps',  nm:'Imprints',  cls:'tab-imprints', sec:'discover'},
+ /* AND ONE PAGE AGAIN, 25 December: "Build merged page". The Imprints entry
+    left this list and TAB.IMPRINTS is folded onto the Journal (TABFOLD). */
  /* "I want to move all the tools to play. And then get rid of the tools
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
@@ -18223,6 +18224,10 @@ TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
    st-full and tab-story among them, still reads true on it. */
 TABFOLD[TAB.REFLECT]=TAB.STORY;
+/* AND IMPRINTS, 25 December: the bank and the release are on the Journal's
+   page (ui/discovermerge.js), so an old link, a stored 15 and every
+   setTab(TAB.IMPRINTS) land there. */
+TABFOLD[TAB.IMPRINTS]=TAB.STORY;
 const TABREAL=function(k){
  if(TABFOLD[k]!==undefined)return TABFOLD[k];
  for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)return k;
@@ -25944,10 +25949,18 @@ function saveProfile(p){
    person with every law at 10 was drawn at nothing, and one with every law
    at 2 who overshot their opposites was drawn at 44%. jq stays on the row
    under its own name; ig is the second key beside it, not a rename. */
+/* ex AND pull BESIDE cq, 25 December, the formula. A row keeps the total and
+   not the 112 values, so what got through on a day can never be worked out
+   afterwards. said and did are kept word, the rituals of the week ending at
+   the row's own moment; a percentage is theirs to derive and no intention
+   figure is stored. becomingSet is only whether the person had said who they
+   want to become, never the words. One moment stamps the row and computes it. */
 function snapshot(p){
- var r=compute();
- return {t:new Date().toISOString(), m:CQ_MODEL, cq:Math.round(r.CQ*10)/10,
+ var now=Date.now(), r=compute(now);
+ return {t:new Date(now).toISOString(), m:CQ_MODEL, cq:Math.round(r.CQ*10)/10,
   dq:Math.round(r.DQ*100)/100,
+  ex:Math.round(r.EX*10)/10, pull:Math.round(r.PULL*10000)/10000,
+  said:r.said, did:r.did, becomingSet:r.becoming!==null,
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
@@ -27504,6 +27517,23 @@ function validateProfile(o,ctx){
   if(x.ig!==undefined&&x.ig!==null){
    var igv=vRange(errs,'history['+i+'].ig',x.ig,0,10);
    if(igv!==null)q.ig=igv;}
+  /* WHAT GOT THROUGH AND KEPT WORD (snapshot), in the same posture: absent
+     or null is a row from before and stays absent. said is a whole count and
+     did is never more than it. */
+  [['ex',100],['pull',1]].forEach(function(f){
+   if(x[f[0]]===undefined||x[f[0]]===null)return;
+   var v=vRange(errs,'history['+i+'].'+f[0],x[f[0]],0,f[1]);
+   if(v!==null)q[f[0]]=v;});
+  [['said',1e4],['did',null]].forEach(function(f){
+   if(x[f[0]]===undefined||x[f[0]]===null)return;
+   var at='history['+i+'].'+f[0], hi=f[1]===null?(q.said||0):f[1];
+   var v=vRange(errs,at,x[f[0]],0,hi);
+   if(v===null)return;
+   if(v!==Math.floor(v))errs.push(at+' is '+v+', not a whole number');
+   else q[f[0]]=v;});
+  if(x.becomingSet!==undefined&&x.becomingSet!==null){
+   if(typeof x.becomingSet==='boolean')q.becomingSet=x.becomingSet;
+   else errs.push('history['+i+'].becomingSet is not true or false');}
   /* THE TWENTY ONE ON THE ROW (snapLaws). This whitelist is why the field
      needed a line here and not only in snapshot(): every row is rebuilt from
      it, so a key snapshot() writes and this does not name survives until the
@@ -42378,11 +42408,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','top','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change','tests'];
+var SRC_BRIEF_REC=['top','cq','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -42488,6 +42518,7 @@ function srcPersonBrief(o,who,skip){
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ var tp0=o.top&&cl(o.top.t,320); if(tp0)P.top={w:[cl(o.top.nm,40)],t:tp0};
  if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
  if(feel.length||places.length)P.feel={w:feel.concat(places),
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
@@ -56149,7 +56180,8 @@ var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|
 var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
- /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/,
+ /^what are\s+(?:my\s+)?(?:rituals|practices)(?:\s+(?:today|now|for today|for now))?$/];
 
 /* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
 var HUB_REL=[
@@ -56399,7 +56431,7 @@ function hubAside(text){
  if(it.intent==='shift')return !/[.!?;\n]\s*\S/.test(String(text).trim())&&!/\b(?:about|on|with)\s+\S/.test(t);
  if(/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return true;
  return t.split(' ').length-String(it.cue).split(' ').length<=2;}
-/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered, topic}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -56435,6 +56467,28 @@ var HUB_STOP=/^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stu
 function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
+/* THE FOLLOW UP, 25 December (ui/hubmore.js): "what do you mean" and "tell me
+   more" are read only while CQ has just named an address (ctx.topic). Naming
+   the address or what it is about is read at any time, and only when the words
+   named are one of the two, so "what is new" stays what it was. */
+var HUB_WHYNOT=/^why (?:can't|cant|cannot|won't|wont|don't|dont) you (?:tell me|explain)(?:(?: more)?(?: about)? (.+))?$/;
+var HUB_NAMED=/^(?:what do you mean(?: by)?|what does|what is|whats|tell me (?:more )?about|tell me what|explain|define) (.+?)(?: (?:mean|means|is|about))?$/;
+var HUB_MEAN=/^(?:what|what do you mean(?: by that)?|what does (?:that|this|it) mean|what is (?:that|that about|that supposed to mean)|meaning what|explain(?: (?:that|this|it))?(?: to me)?|i (?:don't|do not|dont) (?:understand|get it)(?: that)?)$/;
+var HUB_FURTHER=/^(?:tell me more|more|go on|what else|say more|keep going|why)(?: (?:about|on) (?:that|this|it))?$/;
+function hubAddrNamed(s){
+ s=String(s||'').replace(/^(?:the |my |a |an )+/,'').replace(/ (?:please|now)$/,'').replace(/s$/,'');
+ if(!s)return null;
+ var bare=function(x){return String(x||'').toLowerCase().replace(/\s*\([^)]*\)/,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().replace(/s$/,'');};
+ var k=NODES.filter(function(n){return bare(n.k)===s;})[0]; if(k)return {i:k.i,how:'mean'};
+ var a=NODES.filter(function(n){return bare(n.a)===s;})[0]; return a?{i:a.i,how:'theme'}:null;}
+function hubAskExplain(t,raw,ctx){
+ var m=HUB_WHYNOT.exec(t), a;
+ if(m){a=hubAddrNamed(m[1]); return a?{arg:a.i,how:'why'}:ctx.topic&&!m[1]?{arg:'',how:'why'}:null;}
+ if(ctx.topic&&HUB_MEAN.test(t))return {arg:'',how:'mean'};
+ if(ctx.topic&&HUB_FURTHER.test(t))return {arg:'',how:'more'};
+ m=HUB_NAMED.exec(t); a=m&&hubAddrNamed(m[1]);
+ return a?{arg:a.i,how:a.how}:null;}
+cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 /* ============================================================
