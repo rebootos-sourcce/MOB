@@ -77,7 +77,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      tip:!!r.getAttribute('data-tip')};};
    return {n:rows.length,rows:rows.map(row),groups:groups,
     st:T.map(s=>({nm:s.nm,seat:s.seat,open:s.open,at:s.at,k:s.k})),hi:V.hi,cq:V.cq,
-    pills:[...document.querySelectorAll('#clrail .cs-r.open .cs-p')].map(e=>e.textContent.trim()),
+    pills:[...document.querySelectorAll('#clrail .cs-r.open .tg-w')].map(e=>e.textContent.trim()), /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */
     pole:(()=>{var p=compassPoleOf(T[0].k);return [p.up,p.dn];})()};});
   /* CP1 */
   ok(D.n===21&&D.rows.every((r,i)=>r.nm===WANT[i]&&r.n===String(i+1)),'CP1: '+tag+'the rail is the 21 stations numbered 1 to 21 in the comp\'s order, '+D.rows.map(r=>r.n+' '+r.nm).join(', '));
@@ -93,10 +93,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(D.st.filter(s=>!s.open).length>0&&D.st.filter(s=>s.open).length>0,'CP2: '+tag+'Sofia has stations open and stations shut, '+sofiaOpen);
   /* CP3 */
   ok(D.rows[0].open&&D.pills.length===2&&D.pills[0]===D.pole[0]&&D.pills[1]===D.pole[1],'CP3: '+tag+'the unfurled row is its teacher\'s virtue against its opposite, '+D.pills.join(' | ')+' want '+D.pole.join(' | '));
-  const fl=await pg.evaluate(()=>{const u=document.querySelector('#clrail .cs-up'),d=document.querySelector('#clrail .cs-dn');
-   return u&&d?{up:getComputedStyle(u).backgroundColor,dn:getComputedStyle(d).backgroundColor,upc:getComputedStyle(u).color,dnc:getComputedStyle(d).color,
-    svgs:u.querySelectorAll('svg path').length+d.querySelectorAll('svg path').length}:null;});
-  ok(fl&&fl.up==='rgb(82, 215, 164)'&&fl.dn==='rgb(223, 71, 67)'&&fl.dnc==='rgb(255, 255, 255)'&&fl.svgs>=2,'CP3: '+tag+'the two tags are the comp\'s flat green and red with a mark each, '+JSON.stringify(fl));
+  /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */
+  const fl=await pg.evaluate(()=>{const u=document.querySelector('#clrail .tg-up'),d=document.querySelector('#clrail .tg-dn');
+   if(!u||!d)return null; const un=getComputedStyle(u.querySelector('.tg-n')), dn=getComputedStyle(d.querySelector('.tg-n'));
+   return {up:un.borderTopColor,upS:un.borderTopStyle,dn:dn.borderTopColor,dnS:dn.borderTopStyle,held:d.classList.contains('held'),pin:!!document.querySelector('#clrail .tg-pin'),
+    round:un.borderRadius==='50%'&&dn.borderRadius==='50%',svgs:u.querySelectorAll('svg path').length+d.querySelectorAll('svg path').length};});
+  ok(fl&&fl.up==='rgb(31, 122, 85)'&&fl.upS==='solid'&&(fl.held?fl.dn==='rgb(168, 65, 60)'&&fl.dnS==='solid':fl.dnS==='dashed')&&fl.pin&&fl.round&&fl.svgs>=2,
+   'CP3: '+tag+'the two tags are round marks joined by the pin line, the virtue ringed green, its opposite red only when held and dashed when not, '+JSON.stringify(fl));
   /* CP4 */
   const PL=await pg.evaluate(()=>{
    const q=s=>document.querySelector(s), tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():null;
@@ -135,7 +138,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const S5=await pg.evaluate(()=>{const q=s=>document.querySelector(s),tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():null;
    return {ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),hz:tx(q('#inshz')),hzWant:Math.round(seatHz('Heart'))+' Hz',open:[...document.querySelectorAll('#clrail .cs-r.open')].map(e=>e.getAttribute('data-cs')).join(),
     sel:CONE.clSel,key:csKeyOf(csStations()[8]),board:!!q('#cnclimb .cl-st.sel'),seat:INSH.latest&&INSH.latest.sel?INSH.latest.sel.nm:null,
-    pills:[...document.querySelectorAll('#clrail .cs-r.open .cs-p')].map(e=>e.textContent.trim()).join(' | '),want:(()=>{var p=compassPoleOf(csStations()[8].k);return p.up+' | '+p.dn;})()};});
+    pills:[...document.querySelectorAll('#clrail .cs-r.open .tg-w')].map(e=>e.textContent.trim()).join(' | '),/* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */want:(()=>{var p=compassPoleOf(csStations()[8].k);return p.up+' | '+p.dn;})()};});
   ok(S5.ey==='Station 9, Heart'&&S5.nm==='Compassion'&&S5.hz===S5.hzWant&&S5.hz==='639 Hz','CP5: '+tag+'a press on row 9 gives its plate and its seat\'s tone, '+JSON.stringify(S5));
   ok(S5.open==='8'&&S5.sel===S5.key&&S5.seat==='Heart'&&S5.pills===S5.want,'CP5: '+tag+'only that row is unfurled, the board holds its key and the hum its seat, '+JSON.stringify({open:S5.open,sel:S5.sel,key:S5.key,seat:S5.seat,pills:S5.pills}));
   await pg.click('#clrail .cs-r[data-cs="9"]'); await pg.waitForTimeout(350);
@@ -189,10 +192,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(G.gap>=0&&G.gap<=8,'CP9: '+tag+'the rows fill the column to its foot with no gap, '+G.gap+' under the last row');
   /* CP10 */
   const FS=await pg.evaluate(()=>{const f=(s,p)=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e)[p||'fontSize']):null;};
-   return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.cs-p'),ic:f('.cs-h svg.gl','width'),
+   return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
-    hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.cs-p .cs-ic','width')};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,pic:18};
+    hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,pic:16};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));

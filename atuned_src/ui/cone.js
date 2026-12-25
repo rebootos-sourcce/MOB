@@ -2115,16 +2115,36 @@ function csLockSvg(c){return '<svg width="12" height="12" viewBox="0 0 24 24" ar
 function csMark(ic,px){return '<svg class="cs-ic" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg>';}
 function csMarkOf(s,px){return (typeof kbxMark==='function'&&s.code?kbxMark(s.code,px):'')||'';}
 function csPole(s){var p=null; try{p=compassPoleOf(s.k);}catch(e){} return p&&p.up&&p.dn?p:null;}
+/* THE TWO TAGS, 24 December, the owner's approved design (pick C): two round
+   marks joined by the site's pin line, the teacher's virtue against its
+   opposite. The opposite reads red only when the person still holds a circle
+   it is tied to and the plan lets them see that (csHeld), and then carries
+   the circle's number. Pressing it lights the tied circles on the board. */
+function csTags(p){
+ if(!p)return '<div class="cs-pp"><span class="cs-p cs-no">No mirror pair yet</span></div>';
+ var h=csHeld(), hc=csTies(p.dn).filter(function(n){return h[n];});
+ var tip=function(k,t){return ' data-tip-k="'+esc(k)+'" data-tip="'+t+'"';};
+ return '<div class="tg">'
+  +'<button type="button" class="tg-up" data-tg="up"'+tip(p.up,'The virtue the teacher holds.')+'><span class="tg-n">'+csMark(p.ic,16)+'</span><span class="tg-w">'+esc(p.up)+'</span></button>'
+  +'<span class="tg-pin" aria-hidden="true"></span>'
+  +'<button type="button" class="tg-dn'+(hc.length?' held':'')+'" data-tg="dn"'+tip(p.dn,'Its opposite.')+'>'
+  +'<span class="tg-w">'+esc(p.dn)+'</span><span class="tg-n">'+csMark(p.dic,15)+(hc.length?'<span class="tg-bd">'+hc.join(' ')+'</span>':'')+'</span></button></div>';}
+/* a tag keeps today's tip; the opposite also asks the board which circles it
+   answers. Five stations are tied to none, and there the tip is all. */
+function csTag(b){
+ var row=b.closest('[data-cs]'), s=row&&csStations()[+row.getAttribute('data-cs')], p=s&&csPole(s); if(!p)return;
+ var dn=b.getAttribute('data-tg')==='dn', t=dn?csTies(p.dn):[];
+ [].forEach.call(row.querySelectorAll('[data-tg]'),function(x){x.classList.toggle('on',x===b&&t.length>0);});
+ CBOARD.answer(s.i,t);}
 function csRow(s,on){
  var p=csPole(s), col=seatCol(s.seat);
  var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
   :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
   :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('#A39B93')+'</span>';
  var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('#6F675F')+'<span>Opens at CQ '+s.at+'</span></span>';
- var body='<div class="cs-dv"></div><div class="cs-pp">'
-  +(p?'<span class="cs-p cs-up" data-tip-k="'+esc(p.up)+'" data-tip="The virtue the teacher holds.">'+csMark(p.ic,18)+'<span>'+esc(p.up)+'</span></span>'
-   +'<span class="cs-p cs-dn" data-tip-k="'+esc(p.dn)+'" data-tip="Its opposite.">'+csMark(p.dic,18)+'<span>'+esc(p.dn)+'</span></span>'
-   :'<span class="cs-p cs-no">No mirror pair yet</span>')+'</div>';
+ /* only the unfurled row carries its two tags: a button in a shut row would
+    still be reached by the keyboard with nothing to see */
+ var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
  return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
   +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
   +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
@@ -2230,8 +2250,11 @@ function csPaint(r){
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
-  rail.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
+  rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
+   var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   rail.addEventListener('keydown',function(e){
+   /* a tag is its own button: its Enter and Space are its click */
+   if(e.target.closest&&e.target.closest('[data-tg]'))return;
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(!g)return;
    var i=+g.getAttribute('data-cs');
    if(e.key==='Enter'||e.key===' '){e.preventDefault(); csSelect(i);}

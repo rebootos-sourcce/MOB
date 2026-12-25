@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1084 27fe46b02 2026-12-24 23:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v1085 5096e8862 2026-12-24 23:54"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13299,7 +13299,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-b{display:grid;grid-template-rows:0fr}
 .cs-bi{overflow:hidden;min-height:0}
 .cs-r.open{background:var(--panel)}
-.cs-r.open .cs-bi{height:calc(50px * var(--tk))}
+.cs-r.open .cs-bi{height:54px}
 .cs-r.open .cs-b{grid-template-rows:1fr}
 .cs-r.open .cs-nm{font-weight:600}
 .cs-r.open .cs-lk{display:flex}
@@ -13308,11 +13308,22 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-lk svg{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
 .cs-dv{height:1px;background:rgba(27,23,20,.10);margin:4px 10px 0 10px}
 .cs-pp{display:flex;align-items:center;gap:6px;padding:8px 10px 0 10px}
-.cs-p{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border:1px solid #D3CFCA;border-radius:999px;box-sizing:border-box;font-size:calc(13px * var(--tk));line-height:18px;font-weight:600;white-space:nowrap}
-.cs-p .cs-ic{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
-.cs-up{background:#52D7A4;color:#1B1714}
-.cs-dn{background:#DF4743;color:#FFFFFF}
-.cs-no{background:var(--panel);color:#6F675F;padding:0 10px;font-weight:500}
+.cs-p{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;box-sizing:border-box;font-size:calc(13px * var(--tk));line-height:18px;font-weight:600;white-space:nowrap}
+.cs-no{background:var(--panel);color:#6F675F;font-weight:500}
+.tg{display:flex;align-items:center;gap:8px;padding:5px 8px 0;min-width:0}
+.tg button{display:flex;align-items:center;gap:7px;height:44px;min-width:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap;font:600 calc(13px * var(--tk))/18px var(--sans);color:#1B1714}
+.tg button:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px;border-radius:999px}
+.tg-n{position:relative;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;box-sizing:border-box;background:#fff}
+.tg-n .cs-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+.tg-up .tg-n{border:1.5px solid #1F7A55;color:#1F7A55;box-shadow:0 0 0 3px rgba(31,122,85,.10)}
+.tg button.tg-dn{color:#57504A}
+.tg-dn .tg-n{border:1.5px dashed #A39B93;background:transparent;color:#57504A}
+.tg button.tg-dn.held{color:#1B1714}
+.tg-dn.held .tg-n{border:1.5px solid #A8413C;color:#A8413C;background:#fff;box-shadow:0 0 0 3px rgba(168,65,60,.12)}
+.tg-bd{position:absolute;right:-7px;top:-6px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:#A8413C;color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--panel)}
+.tg button.on .tg-n{outline:2px solid #1B1714;outline-offset:1px}
+.tg-w{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tg-pin{flex:1 1 12px;min-width:10px;height:4px;border-top:1px solid rgba(27,23,20,.24);border-bottom:1px solid rgba(27,23,20,.13);box-sizing:border-box}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714}
 .cp-sc{flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:18px 0 8px;display:flex;flex-direction:column;gap:20px}
 .cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
@@ -130841,16 +130852,36 @@ function csLockSvg(c){return '<svg width="12" height="12" viewBox="0 0 24 24" ar
 function csMark(ic,px){return '<svg class="cs-ic" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg>';}
 function csMarkOf(s,px){return (typeof kbxMark==='function'&&s.code?kbxMark(s.code,px):'')||'';}
 function csPole(s){var p=null; try{p=compassPoleOf(s.k);}catch(e){} return p&&p.up&&p.dn?p:null;}
+/* THE TWO TAGS, 24 December, the owner's approved design (pick C): two round
+   marks joined by the site's pin line, the teacher's virtue against its
+   opposite. The opposite reads red only when the person still holds a circle
+   it is tied to and the plan lets them see that (csHeld), and then carries
+   the circle's number. Pressing it lights the tied circles on the board. */
+function csTags(p){
+ if(!p)return '<div class="cs-pp"><span class="cs-p cs-no">No mirror pair yet</span></div>';
+ var h=csHeld(), hc=csTies(p.dn).filter(function(n){return h[n];});
+ var tip=function(k,t){return ' data-tip-k="'+esc(k)+'" data-tip="'+t+'"';};
+ return '<div class="tg">'
+  +'<button type="button" class="tg-up" data-tg="up"'+tip(p.up,'The virtue the teacher holds.')+'><span class="tg-n">'+csMark(p.ic,16)+'</span><span class="tg-w">'+esc(p.up)+'</span></button>'
+  +'<span class="tg-pin" aria-hidden="true"></span>'
+  +'<button type="button" class="tg-dn'+(hc.length?' held':'')+'" data-tg="dn"'+tip(p.dn,'Its opposite.')+'>'
+  +'<span class="tg-w">'+esc(p.dn)+'</span><span class="tg-n">'+csMark(p.dic,15)+(hc.length?'<span class="tg-bd">'+hc.join(' ')+'</span>':'')+'</span></button></div>';}
+/* a tag keeps today's tip; the opposite also asks the board which circles it
+   answers. Five stations are tied to none, and there the tip is all. */
+function csTag(b){
+ var row=b.closest('[data-cs]'), s=row&&csStations()[+row.getAttribute('data-cs')], p=s&&csPole(s); if(!p)return;
+ var dn=b.getAttribute('data-tg')==='dn', t=dn?csTies(p.dn):[];
+ [].forEach.call(row.querySelectorAll('[data-tg]'),function(x){x.classList.toggle('on',x===b&&t.length>0);});
+ CBOARD.answer(s.i,t);}
 function csRow(s,on){
  var p=csPole(s), col=seatCol(s.seat);
  var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
   :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
   :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('#A39B93')+'</span>';
  var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('#6F675F')+'<span>Opens at CQ '+s.at+'</span></span>';
- var body='<div class="cs-dv"></div><div class="cs-pp">'
-  +(p?'<span class="cs-p cs-up" data-tip-k="'+esc(p.up)+'" data-tip="The virtue the teacher holds.">'+csMark(p.ic,18)+'<span>'+esc(p.up)+'</span></span>'
-   +'<span class="cs-p cs-dn" data-tip-k="'+esc(p.dn)+'" data-tip="Its opposite.">'+csMark(p.dic,18)+'<span>'+esc(p.dn)+'</span></span>'
-   :'<span class="cs-p cs-no">No mirror pair yet</span>')+'</div>';
+ /* only the unfurled row carries its two tags: a button in a shut row would
+    still be reached by the keyboard with nothing to see */
+ var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
  return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
   +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
   +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
@@ -130956,8 +130987,11 @@ function csPaint(r){
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
-  rail.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
+  rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
+   var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   rail.addEventListener('keydown',function(e){
+   /* a tag is its own button: its Enter and Space are its click */
+   if(e.target.closest&&e.target.closest('[data-tg]'))return;
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(!g)return;
    var i=+g.getAttribute('data-cs');
    if(e.key==='Enter'||e.key===' '){e.preventDefault(); csSelect(i);}
@@ -156948,5 +156982,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012607828"></div>
+<div id="eof" hidden data-len="012610820"></div>
 </body></html>
