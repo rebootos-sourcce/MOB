@@ -146,6 +146,16 @@ function lucRead(text,prev){
    out.act='correct'; out.said=lucTrim(m[1]); out.denied=out.denied.concat(lucCore(m[2])); return;}
   if(c.split(' ').length<=12&&(m=/^not (.+?), i (?:said|meant) (.+)$/.exec(c))){
    out.act='correct'; out.said=lucTrim(m[2]); out.denied=out.denied.concat(lucCore(m[1])); return;}
+  /* the same said shorter, 25 December: "Not apathy, anxious", "no, my sister,
+     not my mother". What he denies has to be in CQ's own last line, so "it was
+     Tuesday, not Monday" stays a story. */
+  if(prev!=null&&c.split(' ').length<=9){
+   var pw=lucWords(prev), k=c.replace(/^that's (?:wrong|not (?:it|right))[, ]+/,'').replace(LUC_LEAD,''), be="(?:it's |it was |i'm |i was |i (?:said|meant) )?";
+   var a=new RegExp('^'+be+'([^,]+),? not ([^,]+)$').exec(k), b=a?null:new RegExp('^not ([^,]+), '+be+'([^,]+)$').exec(k), no=lucCore(a?a[2]:b?b[1]:'');
+   if(no.length&&no.every(function(w){return pw.indexOf(w)>=0;})){out.act='correct'; out.said=lucYou(lucTrim(a?a[1]:b[2])); out.denied=out.denied.concat(no); return;}
+   var one=/^(?:it's|it was|i'm|i was|i said|i meant) ([a-z']+)$/.exec(k), fam=one&&lucFam(one[1]);
+   var other=fam?pw.filter(function(w){var g=lucFam(w); return g&&g.f!==fam.f;}):[];
+   if(other.length){out.act='correct'; out.said=one[1]; out.denied=out.denied.concat(other); return;}}
   if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
   if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
   if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
@@ -169,6 +179,11 @@ var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread
 var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
 var LUC_PLAN=/\b(?:i'll|i will|i'm going to|i'm gonna|i want to|i'd like to|let me|let's|we can|we'll|we could) (?:just )?(?:(?:stay|stick|sit|follow) (?:right )?(?:with|there|here|on|that|this|it)\b|ask you about\b)|\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
 function lucPlan(line){return LUC_PLAN.test(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')));}
+/* WHAT IT IS, WHEN HE DID NOT ASK, 25 December: "As an AI, I can't feel that."
+   When his turn is to CQ or about it, the answer may be plain about it. */
+var LUC_ITSELF=/\bas an? (?:ai|assistant|program|bot|language model)\b|\bi(?:'m| am) (?:just |only )?(?:an? )?(?:ai|assistant|program|machine|computer|bot|chatbot|language model)\b|\bi(?:'m| am| was) (?:just )?(?:designed|built|trained|programmed|made|learning|trying) (?:to|how)\b|\bi (?:don't|do not|can't|cannot) (?:have|feel|experience) (?:any |real )?(?:feelings|emotions|a body)\b|\bmy (?:job|role|purpose|programming|training) (?:is|was)\b/;
+var LUC_TO_CQ=/\b(?:you|your|you're|yourself|cq|seaq|ai|robot|bot)\b/;
+function lucItself(line,last){return LUC_ITSELF.test(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')))&&!LUC_TO_CQ.test(lucNorm(last||''));}
 function lucQuiz(line){
  return (lucNorm(line).match(/[^.!?]+\?/g)||[]).some(function(q){var w=lucWords(q);
   return w.length<=3&&(w[1]==='what'&&w.length===2&&LUC_LITTLE.test(w[0])||w.length===3&&w[1]==='or'&&(LUC_LITTLE.test(w[0])||LUC_LITTLE.test(w[2])));});}
@@ -180,9 +195,19 @@ function lucSelf(line,fix){
    a sentence that tells him what he said is held when under half of what it
    puts in his mouth is anywhere in his own words. Stems of four letters, so
    "worked" stands on "working". */
+/* A WANT, A THOUGHT OR AN ALWAYS PUT ON HIM, 25 December: "So you never forgave
+   her." Read like the said ones below: most of it has to be his own words. A
+   question asks and puts nothing, but "didn't you?" on the end is not one. */
+var LUC_PUT=/^(?:(?:so|and|but|then|it sounds like|it seems like)[, ]+)*you (?:(?:just|really|still|also) )*((?:always|never|wanted|want|hated|hate|loved|love|thought|think|believed|believe|wished|wish|hoped|hope|missed|miss|blamed|blame|needed|need|(?:feel|felt) (?:like|as if|that))\b.*)$/;
+function lucPutMind(x,own){
+ var tag=/, (?:did|do|have|are|were|would|could)(?:n't| not)? you\?\s*$/.test(x); if(/\?\s*$/.test(x)&&!tag)return false;
+ var m=LUC_PUT.exec(x.replace(/, [a-z' ]+\?\s*$/,'').replace(/[.!?]+\s*$/,'').trim()); if(!m)return false;
+ var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:want|wanted|need|needed|then|there|because|what|when|again|too|feel|felt)$/.test(w);});
+ return ws.length>0&&ws.filter(function(w){return own[w.slice(0,4)];}).length*2<ws.length;}
 function lucPut(line,text){
  var own={}; lucWords(text).forEach(function(w){own[w.slice(0,4)]=1;});
  return (lucNorm(line).match(/[^.!?]+[.!?]*/g)||[]).some(function(x){
+  if(lucPutMind(x.trim(),own))return true;
   if(/\?\s*$/.test(x))return false;
   var m=/\byou (?:were (?:just )?(?:talking|telling me|saying|speaking)|(?:just )?(?:said|mentioned|told me|brought up))\b(?: about| that)?(.*)$/.exec(x); if(!m)return false;
   var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:about|something|earlier|before|here|there|when|what|then|get|getting|got|going)$/.test(w);});
@@ -220,6 +245,7 @@ function lucHold(line,ctx){
  /* "I'll stay with that, not jump to a different thread" (his line 11) and
     "Any what?" (his line 17): its plan, and a quiz on a small word of his */
  if(lucPlan(line))return {n:11,why:'tells him what it is going to do'};
+ if(lucItself(line,ctx.last))return {n:11,why:'talks about what it is and he did not ask'};
  if(lucQuiz(line))return {n:11,why:'asks him about a small word'};
  if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
  if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};

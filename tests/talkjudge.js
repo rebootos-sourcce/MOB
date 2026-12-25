@@ -14,6 +14,7 @@
    NOTES     a feeling he never named is not in what the model is told of him
    COMPLAINT his eight complaints are read as complaints, and stories are not
    THREAD    "a new thread" the first time he says it
+   MORE      a correction, CQ on itself, and words he never said, the same way
    OTHER     the same asks in words nobody tuned for: stop, a complaint, a new
              thread, and a reply that says its plan
    ASK       a turn that hands CQ something is never sent with "ask nothing"
@@ -132,6 +133,22 @@ if (want('OTHER')) {
   ["I'll stay with this.", "Let's follow that thread.", "I'm going to stay with that.", 'I want to stay with this for a second.', 'Let me sit with that.', 'We can stay right there.', "I'll follow that.", "Let's stay with being rejected.", "I'm going to ask you about being rejected."].forEach(l =>
     ok(!vt(l, 'friend').ok, 'its plan is held: "' + l + '"'));
   ['Rejected. What happened?', 'Did you want to stay with her?', 'What did she say?', 'Did he follow you out?', 'Who did you sit with?'].forEach(l => ok(vt(l, 'friend').ok, 'and a question about him is not: "' + l + '" ' + J(vt(l, 'friend').fails)));
+}
+
+if (want('MORE')) {
+  g('MORE · a correction, itself, and words he never said, in wordings nobody tuned for');
+  const pr = 'Apathy. Your mother was there. What happened?', act = (t, p) => E.srcRecoveryAct({ text: t, prev: p == null ? pr : p });
+  const say = t => E.lucLine({ text: t, prev: pr, said: [pr], turns: ['I felt anxious'] })[0] || '';
+  ['No, I said anxious.', 'Not apathy, anxious.', 'No no, anxious, not apathy.', "That's wrong, I said anxious.", "No, it's anxious.", 'Wait, no, my sister, not my mother.', 'Actually it was my sister, not my mother.'].forEach(t =>
+    ok(act(t) === 'correct' && !/apathy|mother/i.test(say(t)), 'taken as a correction, and the wrong word is not said again: "' + t + '" ' + act(t) + ' ' + say(t)));
+  ['No, I said goodbye.', 'It was Tuesday, not Monday.', 'No, it was raining.', 'I was angry, not at her though.', 'No, I felt fine.', 'I said I was leaving.', 'Not really, no.', 'I was sad, not surprised she left.'].forEach(t => ok(act(t, 'What happened next?') !== 'correct', 'an answer: "' + t + '" ' + act(t, 'What happened next?')));
+  const L = 'My sister took the house.', f = (l, last) => E.srcVetLine(l, { kind: 'friend', text: last || L, last: last || L });
+  ["As an AI, I can't feel that. What happened?", "I'm just a program.", "I'm designed to listen to you.", "I don't have feelings, but I hear you. What happened?", 'I was trying to follow what you meant and I got it mixed up. What happened?', 'My job is to listen.', "I'm learning how to do this."].forEach(l =>
+    ok(!f(l).ok, 'about itself, and he did not ask: "' + l + '"'));
+  ok(f("I'm an AI. What were you telling me about the house?", 'Are you a real person?').ok, 'asked what it is, it may say so: ' + J(f("I'm an AI. What were you telling me about the house?", 'Are you a real person?').fails));
+  ['So you never forgave her.', "You always wanted her approval, didn't you?", "You feel like she doesn't respect you.", 'You think it was your fault.', 'You hate her for it.', 'You wanted to scream at her. What stopped you?'].forEach(l => ok(!f(l).ok, 'words he never said: "' + l + '"'));
+  ['Your sister took the house. What happened then?', 'What did she say when she took it?', 'Do you think she knew?', 'Did you want to keep it?', 'You think she knew?', 'She took the house. What did you want instead?'].forEach(l => ok(f(l).ok, 'his words, or a question: "' + l + '" ' + J(f(l).fails)));
+  [['You want to talk to her. What stops you?', 'I want to talk to her.'], ['You always end up looking after her. Who looks after you?', 'I always end up looking after her.'], ['You thought she would stay. What did she say?', 'I thought she would stay.']].forEach(([l, t]) => ok(f(l, t).ok, 'said back in his words: "' + l + '" ' + J(f(l, t).fails)));
 }
 
 /* ---------------------------------------------------------------- the page */
