@@ -352,6 +352,8 @@ BROWSER = {
     'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
+    'hubday': ('node tests/hubday.js', 20),
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
     'earcon': ('node tests/earcon.js', 20),
@@ -479,6 +481,8 @@ BROWSER = {
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
     # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
     'cqpress':       ('node tests/cqpress.js', 20),
+    # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
+    'cqnotext':      ('node tests/cqnotext.js', 25),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December

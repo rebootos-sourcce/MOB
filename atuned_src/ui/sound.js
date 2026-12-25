@@ -1009,6 +1009,8 @@ function sfxVary(x,o){
  return Object.assign({},x,{parts:parts});}
 var SFX_YES_STATE=null;
 function sfxYes(act,item,room){
+ /* said whether or not the sound may play: the switch and the day's caps are the chime's */
+ if(typeof affYes==='function')affYes(act,item);
  var a=SFX_YES.acts[act]; if(!a||sfxWhy(room)||sfxYesHeld())return false;
  var st=SFX_YES_STATE||(typeof devGet==='function'&&devGet('yes'))||{};
  var r=sfxPick(st,act,item||null,new Date().toDateString(),Math.random);

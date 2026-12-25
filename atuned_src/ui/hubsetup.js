@@ -322,15 +322,22 @@ function hubSetFullRun(a){
 /* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
    to ask about, with what was kept to ask after, and this talk opens nothing
    earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetSame(what){var w=hubWords(what); return function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};}
+/* quiet at once, and nothing is deleted without a yes */
 function hubSetQuiet(what){
  if(showOnly())return hubExample();
- var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
- srcThrGone(same); SRC_THR.shut=true;
- var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
- return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+ var same=hubSetSame(what); SRC_THR.shut=true;
+ if(SRC_THR.active&&same(SRC_THR.active))SRC_THR.active='';
+ if(SRC_THR.pin&&same(SRC_THR.pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ if(!thrRows(CURP.id).some(function(r){return same(r.p);}))return 'Okay. I won\u2019t bring that up.';
+ HUB.armed={at:Date.now(),kind:'quiet',pid:CURP.id,what:what};
+ return 'Okay, not now. Do you want me to forget it for good?';}
+function hubSetForget(a){
+ var same=hubSetSame(a.what); srcThrGone(same);
+ return thrRows(CURP.id).some(function(r){return same(r.p);})?'That didn\u2019t save. It is still there.':'Okay. It\u2019s forgotten.';}
 cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
 cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
-cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
+cqPlug({id:'cq',job:{quiet:{preview:hubSetQuiet,run:hubSetForget,staged:function(){return true;},no:'Okay. I kept it.'}}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[

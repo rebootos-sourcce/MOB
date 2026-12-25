@@ -289,14 +289,14 @@ const MASKS_READ = MASKS.filter(m => m.nm !== 'Professional');
 const TIERDEF = [
 { at: 91, nm: 'Mastery',
 state: 'Sovereign',
-soma: 'Everything in you is clear and standing straight. Nothing from the past is left to work through.',
-def: 'Your energy builds far more than it costs. Almost nothing is held.',
+soma: 'What you say and what you do line up, and you stand straight in it.',
+def: 'Your energy builds far more than it costs. Nearly all your laws are kept.',
 energy: 'Intention and action arrive together. There is no gap left to manage.',
 toward: 'Hold it. The work here is maintenance, and what you can now carry for other people.' },
 { at: 81, nm: 'Embodied',
 state: 'Coherent',
 soma: 'What happens around you and what happens in you move together, with nothing rubbing. Always moving.',
-def: 'Your energy builds more than it costs, with real load still in it.',
+def: 'Your energy builds more than it costs. Most laws are kept, with room in a few.',
 energy: 'You recover fast. A charge lands and clears instead of staying.',
 toward: 'Mastery. Close the laws still shut, and clear what is still holding a week later.' },
 { at: 71, nm: 'Compounding',
@@ -327,19 +327,19 @@ toward: 'Even. Consistency rather than intensity. The swing narrows before the n
 { at: 31, nm: 'Incoherent',
 state: 'Frustrated',
 soma: 'Caught between the weight in your body and the odd moment of seeing clearly.',
-def: 'Your energy costs more than it builds. Charge is held at more addresses than are clearing.',
+def: 'Your energy costs more than it builds. Most laws are only partly kept.',
 energy: 'Effort goes in and less comes out. You are working, and the work is going into holding.',
 toward: 'Oscillating, which starts at 41%. Take the heaviest point first. One address cleared where the load actually sits moves this further than ten cleared anywhere else.' },
 { at: 21, nm: 'Corrupt',
 state: 'Defensive',
 soma: 'Tied to fixed beliefs. Patching over the signs of trouble to protect where you stand.',
-def: 'The held charge is shaping decisions now, not only mood.',
+def: 'The laws you are not keeping are shaping decisions now, not only mood.',
 energy: 'The pattern chooses before you do. You can see it afterwards and not while it runs.',
 toward: 'Incoherent, then the middle of the line. The move is interruption: name the address while it is running, ahead of the behaviour.' },
 { at: 11, nm: 'Severe',
 state: 'Numb',
 soma: 'Numbing or distracting yourself to get through. The body is starting to shut down.',
-def: 'Most of your energy is carrying. Very little is clear.',
+def: 'Most of your energy goes to getting by. Few laws are being kept.',
 energy: 'Ordinary demands read as threats. Capacity is spent before the day starts.',
 toward: 'Corrupt, and it is reached one address at a time. One point, one address, one line. Not a programme.' },
 { at: 0, nm: 'Contracted',
@@ -8725,6 +8725,24 @@ var HUB_HEAVY = [
 /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/
 ];
+var HUB_SURGE = '(?: (?:the most|most|right now|now|today|at|it|in my body|in me|on me|on|down|back|onto|on to|charge|weight|energy|please))*$';
+var HUB_HEAVYX = [
+new RegExp('^(?=.*\\b(?:my|me|i)\\b)(?:where|what part of (?:me|my body)|which part of (?:me|my body))(?: [a-z\']+){0,6}? (?:resistance|resisting|sq|weighed down|weighed|stuck|blocked|holding|carrying|heaviest)' + HUB_SURGE),
+new RegExp('^(?:what is|show me|tell me|tell me about|read me|name)(?: me)? my (?:resistance|sq)' + HUB_SURGE),
+new RegExp('^what am i (?:resisting|carrying|holding)' + HUB_SURGE),
+new RegExp('^what is (?:weighing|holding|blocking|dragging|pulling)(?: me)?(?: down| back| on me)' + HUB_SURGE),
+new RegExp('^(?:what|which) (?:of my )?chakras? (?:is|are) (?:the )?(?:weighed down|weighed|blocked|stuck|heaviest|heavy)' + HUB_SURGE)
+];
+var HUB_SABS = [
+/^(?:what|which|who) (?:is|are) (?:my |the )?saboteurs?(?: (?:right now|now|today|running|doing|active))*$/,
+/^(?:what|which)(?: of my)? saboteurs? (?:do i have|am i running|are (?:running|active|on|loud)(?: (?:in|on) me)?)(?: (?:right now|now|today))*$/,
+/^(?:show|tell|name|list|read|give)(?: me)? (?:about )?(?:what )?my saboteurs?(?: (?:are|please|now))*$/,
+/^(?:do i have (?:a |any )?saboteurs?|my saboteurs?)$/
+];
+var HUB_DEEP = /^(?:(?:(?:can you |let us )?(?:go|dig|take me) )?(?:deeper|further)(?: (?:please|on that|into (?:that|it)|then|now))*|go on|keep going|next|next layer|more|more please|tell me more(?: (?:about (?:that|it)))?|what else(?: (?:is there|is on it|is under that))?|(?:what is )?(?:under|underneath|behind) (?:that|it)|what is next)$/;
+var HUB_TONE = /^(?:(?:what is|tell me|give me)(?: the| my)? (?:tone|frequency|hertz)|what (?:tone|hertz|frequency) is (?:that|it))(?: (?:for|of|on) (?:that|it|this))?(?: (?:please|now))?$/;
+var HUB_FITS = /^(?:(?:yes|yeah|yep|yes it does|it does|that does)|(?:(?:yes|yeah) )?(?:that|it) (?:does )?(?:fits?|sounds? (?:right|like me)|is right|is me|tracks|lands|matches)(?: me)?)$/;
+var HUB_NOFIT = /^(?:no|nope|not really|(?:(?:no|not really) )?(?:that|it) (?:does not|doesn't) (?:fit|sound right|sound like me|match)(?: me)?|that is not (?:me|right))$/;
 var HUB_CHANGED = [
 /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
 /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
@@ -8817,7 +8835,13 @@ var HUB_DID = [/^(?:what have i|what did i) (?:achieved?|earned?|unlock(?:ed)?)(
 var HUB_DOING = /^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
 var HUB_SUN = [HUB_FIG('(?:sun|star|zodiac) sign'), /^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
 var HUB_WHO = [/^who am i$/, HUB_FIG('stack')];
-var HUB_MORNING = [/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/, /^what is my (?:morning|daily) summary$/];
+var HUB_MORNING = [/^(?:read|give|tell|show)(?: me)? my (?:morning|morning summary)(?: (?:now|today|please))?$/, /^what is my morning summary$/];
+var HUB_TODAY = [/^(?:(?:read|give|tell)(?: me)?|show me) (?:(?:my|a|the) )?(?:daily (?:summary|reading)|today's summary|summary (?:for|of) (?:today|my day))(?: (?:now|today|please))?$/,
+/^(?:(?:read|give|tell)(?: me)?) (?:my|the) summary(?: (?:now|today|please))?$/,
+/^(?:(?:what is )?(?:my )?daily (?:summary|reading)|what is (?:my |today's )summary)(?: (?:today|please))?$/,
+/^what (?:did i|have i) (?:do|done) today(?: so far)?$/,
+/^how (?:was|is) (?:today|my day)(?: looking| going)?$/, /^how did (?:today|my day) go$/,
+/^(?:tell me about|sum up|summarise|summarize) (?:today|my day)$/];
 var HUB_SETNUM = /^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
 var HUB_REMIND = /^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
 var HUB_PAGE_TOO = { 'wisdom school': 'knowledge base', knowledge: 'knowledge base', questions: 'intake', badges: 'achievements' };
@@ -8862,6 +8886,8 @@ return null;
 var ab = String(m[1] || '').trim();
 if (HUB_QR_NOT.test(ab))
 return false;
+if (/\b(?:rituals?|practices?)\b/.test(ab))
+return null;
 var ac = cqSplitCount(hubTheme(ab)), ao = { arg: ac.rest };
 if (ac.n !== null)
 ao.n = ac.n;
@@ -8909,10 +8935,17 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', net: 'avatar-status', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
-cqPlug({ id: 'record', asks: [{ name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
+cqPlug({ id: 'record', asks: [
+{ name: 'surgdeep', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && (HUB_DEEP.test(t) || lucRead(raw).deep) ? { arg: '' } : null; } },
+{ name: 'surgfit', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_FITS.test(t) ? { arg: 'yes' } : ctx.surg && HUB_NOFIT.test(t) ? { arg: 'no' } : null; } },
+{ name: 'surgtone', kind: 'read', words: [HUB_TONE] },
+{ name: 'sabs', kind: 'read', also: true, words: HUB_SABS },
+{ name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY.concat(HUB_HEAVYX) }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
 { name: 'cq', kind: 'read', net: 'cq-score', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', net: 'dq-score', also: true, words: HUB_DQ },
 { name: 'laws', kind: 'read', net: 'lowest-laws', also: true, words: HUB_LAWS }, { name: 'doing', kind: 'read', net: 'progress-so-far', also: true, words: [HUB_DOING] },
-{ name: 'morning', kind: 'read', net: 'daily-summary', words: HUB_MORNING }] });
+{ name: 'today', kind: 'read', words: HUB_TODAY },
+{ name: 'morning', kind: 'read', net: 'morning-summary', words: HUB_MORNING }
+] });
 cqPlug({ id: 'pages', asks: [
 { name: 'show', kind: 'read', net: hubPageNets, words: hubAskPage },
 { name: 'back', kind: 'read', words: [HUB_BACK] }
@@ -8966,6 +8999,8 @@ if (t.split(' ').length > HUB_MAX_WORDS)
 return null;
 if (ctx.story)
 return HUB_STORYEND.test(t) ? { intent: 'storyend', arg: '' } : null;
+if (ctx.ritOn && HUB_RITCTL[0][1].test(t))
+return { intent: 'ritctl', arg: 'stop' };
 if (ctx.deleting) {
 var da = hubDelAnswer(t);
 if (da)
@@ -9032,6 +9067,49 @@ a = m && hubAddrNamed(m[1]);
 return a ? { arg: a.i, how: a.how } : null;
 }
 cqPlug({ id: 'explain', asks: [{ name: 'explain', kind: 'read', words: hubAskExplain }] });
+var RITSAY_PART = '(morning|evening|night|nightly)';
+var RITSAY_WHEN = '(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|morning|tonight|this evening|the evening|please|now))*';
+var HUB_RITLIST = [
+new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' |daily )?(?:rituals|practices)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )' + RITSAY_PART + ' (?:ritual|practice)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')
+];
+var HUB_RITPLAY = [
+new RegExp('^(?:play|read)(?: me)?\\s+(?:all )?(?:of )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?(?:rituals?|practices?)' + RITSAY_WHEN + '(?:\\s+(?:aloud|out loud|to me))?$'),
+new RegExp('^(?:play|read|give me|get me|provide|provide me with)(?: me)?\\s+(?:the |my )?(?:audiobooks?|audio books?|audio)\\s+(?:for|of|to)\\s+(?:all )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?(?:rituals?|practices?)' + RITSAY_WHEN + '$')
+];
+var HUB_RITRUN = [
+new RegExp('^run(?: me)?(?: through)?\\s+(?:my |the |today\'s |this )?(?:' + RITSAY_PART + ' )?(?:ritual|session)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:start|begin|do)(?: me)?\\s+(?:(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?session|today\'s ritual|my ' + RITSAY_PART + ' ritual)' + RITSAY_WHEN + '$')
+];
+var HUB_RITIT = /^(?:play|read)(?: me)? (?:it|them|that|those|these)(?: (?:to me|aloud|out loud|now|please))*$/;
+var HUB_RITCTL = [
+['stop', /^(?:stop|stop it|stop playing|stop reading|stop the ritual|stop the session|end the session|end the ritual|enough|that is enough|cancel)(?: (?:now|please|there))?$/],
+['pause', /^(?:pause|pause it|hold on|wait|one moment|give me a minute)(?: (?:now|please))?$/],
+['resume', /^(?:resume|continue|carry on|go on|keep going|play|unpause)(?: (?:it|now|please))*$/],
+['skip', /^(?:skip|skip it|skip this|skip this one|skip that|next|next one|move on)(?: (?:now|please|step))*$/]
+];
+function ritsayAsked(t) {
+return /\bmorning\b/.test(t) && !/\bfor the day\b/.test(t) ? 'morning' : /\b(?:tonight|evening|night|nightly)\b/.test(t) ? 'evening' : '';
+}
+function ritsayFits(list, t) { return list.some(function (r) { return r.test(t); }); }
+cqPlug({ id: 'ritual', asks: [
+{ name: 'ritctl', kind: 'read', words: function (t, raw, ctx) {
+if (!ctx.ritOn)
+return null;
+for (var i = 0; i < HUB_RITCTL.length; i++)
+if (HUB_RITCTL[i][1].test(t))
+return { arg: HUB_RITCTL[i][0] };
+return null;
+} },
+{ name: 'ritplay', kind: 'read', words: function (t, raw, ctx) {
+if (ctx.ritSaid && HUB_RITIT.test(t))
+return { arg: 'it' };
+return ritsayFits(HUB_RITPLAY, t) ? { arg: ritsayAsked(t) } : null;
+} },
+{ name: 'ritlist', kind: 'read', words: function (t) { return ritsayFits(HUB_RITLIST, t) ? { arg: ritsayAsked(t) } : null; } },
+{ name: 'ritual', kind: 'read', words: HUB_RITRUN }
+] });
 var MORN_KEY = 'morning:';
 function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
 function mornDays(p) { return mornRows(p).length; }
@@ -9168,7 +9246,7 @@ return m[1].split(' ').length > 3 || /\b(?:that|this|it|he|she|they|him|her|them
 }
 cqPlug({ id: 'ritual', asks: [{ name: 'ritadd', kind: 'job', words: function (t) { var m = HUBS_ADD.exec(t); return m && { arg: m[1] }; } }, { name: 'ritdid', kind: 'job', words: HUBS_DID }] });
 cqPlug({ id: 'release', asks: [{ name: 'fullrel', kind: 'job', words: [HUBS_FULL] }] });
-cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'read', words: hubSetAskQuiet }] });
+cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'job', words: hubSetAskQuiet }] });
 function memBlank() { return { kept: [], no: [] }; }
 var HUB_KNOWME = [
 /^(?:so\s+)?(?:what|how much)\s+(?:do|did)\s+you\s+(?:actually\s+|really\s+|already\s+)?(?:know|remember|learn(?:ed)?)\s+(?:about|of)\s+me(?:\s+(?:so far|now|already|today))?$/,

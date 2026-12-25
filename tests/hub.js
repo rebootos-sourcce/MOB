@@ -243,7 +243,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser); await setUp(p); await p.evaluate(() => { window.__said.length = 0; });
     const cases = [
       ['how is my avatar', /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/],
-      ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
+      ['what is heaviest', /^(.*The map puts your heaviest weight .+, at the .+ chakra\. The pattern there is .+ Does that fit\?|Nothing .+)$/],
       ['what changed this week', /\S/],
       ['start my ritual', /^Today is Box Breathing\. Want to open it\?$/]];
     for (const [phrase, rx] of cases) {
@@ -519,19 +519,18 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await typeSend(p, 'my father called me in again and I froze');
     await typeSend(p, 'that is all');
     const n0 = await ents(p);
-    const card = await p.evaluate(() => { const c = document.getElementById('hubcard'); return c && !c.hidden ? { text: c.textContent, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno') } : null; });
-    ok(card && /that is all/.test(card.text) && card.yes && card.no, 'the yes card shows what CQ heard, with a ring yes and no: ' + JSON.stringify(card));
-    await p.click('#hubno'); await p.waitForTimeout(300);
-    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing saved.' && (await ents(p)) === n0 && (await p.evaluate(() => document.getElementById('hubcard').hidden)), 'the no on the card is a no, saves nothing and the card goes: ' + JSON.stringify((await said(p)).slice(-1)));
+    /* OVERRIDDEN 25 December: no card and no yes or no row on CQ's screen, the yes is said or typed */
+    ok(await p.evaluate(() => !document.getElementById('hubcard') && !document.getElementById('hubyes')), 'no card and no row on the Story page');
+    await typeSend(p, 'no');
+    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing saved.' && (await ents(p)) === n0, 'a typed no is a no, saves nothing');
     await typeSend(p, 'let me tell you a story');
     await typeSend(p, 'my father called me in again and I froze');
     await typeSend(p, 'that is all');
-    await p.click('#hubyes'); await p.waitForTimeout(500);
-    ok((await said(p)).slice(-1)[0] === 'Saved.' && (await ents(p)) === n0 + 1, 'the yes on the card is the spoken yes: ' + JSON.stringify((await said(p)).slice(-1)));
-    await typeSend(p, 'new affirmation about courage');
-    ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !c.hidden && /new affirmation about courage/.test(c.textContent); }), 'a line CQ offers to keep shows the words it was asked with');
     await typeSend(p, 'yes');
-    ok(/ritual/.test((await said(p)).slice(-1)[0] || '') && (await p.evaluate(() => document.getElementById('hubcard').hidden)), 'a typed yes keeps it, the same yes, and the card goes: ' + JSON.stringify((await said(p)).slice(-1)));
+    ok((await said(p)).slice(-1)[0] === 'Saved.' && (await ents(p)) === n0 + 1, 'a typed yes keeps it: ' + JSON.stringify((await said(p)).slice(-1)));
+    await typeSend(p, 'new affirmation about courage');
+    await typeSend(p, 'yes');
+    ok(/ritual/.test((await said(p)).slice(-1)[0] || ''), 'a typed yes keeps the line too: ' + JSON.stringify((await said(p)).slice(-1)));
     await p.cx.close();
   }
   {
@@ -553,7 +552,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'typed "show my avatar" opens the avatar');
     ok((await ents(p)) === n0 && (await turns(p)).length === 0, 'and files no entry and no turn');
     await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => { const l = document.getElementById('hubline'); return !!l; }), 'the line is still open on return');
+    ok(await p.evaluate(() => !document.getElementById('hubline')), 'leaving the page shut the line, and it stays shut on return');
+    await p.click('#stkey');
     await p.fill('#hubline', 'my father called me in again and I froze'); await p.press('#hubline', 'Enter'); await p.waitForTimeout(500);
     ok((await turns(p)).length === 1 && (await ents(p)) === n0, 'a sentence that matches nothing takes the ordinary talk path as a turn and saves nothing: ' + JSON.stringify([await turns(p), await ents(p)]));
     await p.cx.close();

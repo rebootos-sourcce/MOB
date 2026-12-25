@@ -39,7 +39,7 @@ function mirrorDayRows(r,prev){
 /* WHAT THE APP CAN OFFER TODAY, each a real place it opens. The model picks one
    by id and writes none of it, so the words on the button are always these. */
 function mirrorDayActs(r){
- var A=[], add=function(t,go){A.push({id:'do'+(A.length+1), t:t, go:go});};
+  var A=[], add=function(t,go){if(!srcSafe(t))A.push({id:'do'+(A.length+1), t:t, go:go});};
  try{var day=ritToday0(), cl=ritChallenge({});
   chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
    var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}

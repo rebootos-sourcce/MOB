@@ -99,7 +99,9 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
- return authKeep(null); }
+ var gone=authKeep(null);
+ if(typeof pracLiveForget==='function')pracLiveForget();
+ return gone; }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */
@@ -1676,7 +1678,7 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   briefGroups:b.briefRevision===srcBriefRevision(),
    /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
       this revision is ever sent a record */
    dayReady:b.dayRevision===MIRROR_REVISION,
@@ -1730,26 +1732,28 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
+ /* every other piece of the person's words passes the safety screen too */
+ var held=function(t){return typeof srcSafe==='function'&&srcSafe(String(t));};
  /* the sniffer's target, 21 December: what the person's story points at this
     turn, so the model's one open question is aimed at it. A hint, never a
     script: the server tells the model to use it only where it fits. */
- if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ if(typeof hint==='string'&&hint.trim()&&!held(hint))b.hint=hint.trim().slice(0,160);
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
  /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
     An older server ignores it and reads the same words from the hint. */
- if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
+ if(more&&more.pluck&&!held(more.pluck))b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  /* 24 December: he asked to go deeper; and the microphone was unsure of these
     words, with the other hearing when it gave one. Older servers ignore both. */
  if(more&&more.deeper)b.deeper=true;
- if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ if(more&&more.heard)b.heard={alt:held(more.heard.alt||'')?'':String(more.heard.alt||'').slice(0,300)};
  /* 25 December: the guide's one line for this turn, by key, and for two of them
     a few of their own words (engine/cqguide.js). An older server ignores both. */
- if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want)b.want=String(more.want).slice(0,CQG_WANT);}
+ if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want&&!held(more.want))b.want=String(more.want).slice(0,CQG_WANT);}
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;

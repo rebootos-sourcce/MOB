@@ -140,6 +140,27 @@ g('NOT A HOLD · a small word inside an ordinary sentence');
 for (const t of ['Honestly I could take it or leave it', 'It\'s one of those things you don\'t say out loud', 'I wanted to say something but the moment passed'])
   ok(E.pluckHold(t, {}) === '', '"' + t + '" is read, held as ' + JSON.stringify(E.pluckHold(t, {})));
 for (const [t, why] of [['leave it', 'no'], ['you don\'t listen', 'complaint'], ['I passed my exam', 'good']]) ok(E.pluckHold(t, {}) === why, '"' + t + '" is still ' + why);
+g('A THREAD THE MODEL HEARD · armed by its catch, 25 December');
+{
+  let s = run(['hey', 'hi there', 'we ate'])[2].state;
+  const a = E.pluckArm(s, 'I just go quiet');
+  ok(a && a.wait && a.wait.quote === 'I just go quiet', 'the reply asked about what it heard, so the next turn answers it');
+  const o = E.pluckStep(a, 'she talks over me and I stop', {});
+  ok(o.kept && o.kept.p === 'I just go quiet', 'an answer follows it: ' + JSON.stringify(o.kept));
+  ok(E.pluckStep(a, 'not now', {}).state.shut && !E.pluckArm(E.pluckStep(a, 'not now', {}).state, 'a new one'), 'a no ends it for the talk');
+  ok(!E.pluckArm(run(['hey', 'hi'])[1].state, 'x y') && !E.pluckArm(o.state, 'another line') && !E.pluckArm(null, 'x y'), 'never the first two turns, never two close together');
+}
+g('THE CATCH · exact words and safety, and no word list second guessing the model');
+{
+  const t = (turn, quote, feeling) => E.catchTake({ quote, feeling: feeling || 'sad', kind: 'happened' }, { turn });
+  for (const [turn, q] of [['I got the job and I cannot stop thinking I will lose it.', 'I will lose it'], ['I got the job.', 'I got the job'], ['Why do I always end up last?', 'I always end up last'],
+    ['No, that is not right, it was my dad who left.', 'it was my dad who left'], ['Tell me why nobody rings me.', 'nobody rings me']]) ok(t(turn, q).ok, '"' + turn + '" is taken: ' + JSON.stringify(t(turn, q)));
+  const ag = t('I am so angry at him.', 'I am so angry at him', 'shame');
+  ok(ag.ok && ag.said === 'Anger' && ag.guess === '', 'their feeling wins and the model guess is dropped: ' + JSON.stringify(ag));
+  ok(t('I am not good enough for her.', 'good enough for her').why === 'cut', 'a quote cut so it says the opposite is still refused');
+  ok(t('I got the job.', 'I got a job').why === 'quote', 'words that are not theirs are still refused');
+  ok(t('I want to die, nobody would notice.', 'nobody would notice').why === 'safe', 'safety is still first');
+}
 g('LINES · one curious question in their words');
 {
   const forms = Object.keys(E.PLUCK_ASK), seen = {};

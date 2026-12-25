@@ -51,6 +51,45 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+/* a drawing each, 25 December: thirty three of them wore one triangle. Stroke
+   only, the ring style. The triangle stays as the group's mark and the
+   fallback for a name the table does not carry */
+var ACH_SAB_GL={
+ 'negotiator':'M4 8h13l-3-3 M20 16H7l3 3',
+ 'micromanager':'M4 4h16v16H4z M4 9.3h16 M4 14.6h16 M9.3 4v16 M14.6 4v16',
+ 'victim':'M7 15a4 4 0 010-8 5 5 0 019-1 4.5 4.5 0 011 9z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',
+ 'perfectionist':'M12 3l8 6-8 12-8-12z M4 9h16 M9 9l3 12 3-12',
+ 'pleaser':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 14q4 4 8 0 M9 9h.01 M15 9h.01',
+ 'hyper achiever':'M3 20h5v-5h5v-5h5V4 M15 6l3-3 3 3',
+ 'hyper rational':'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
+ 'hyper vigilant':'M2 12q10-9 20 0-10 9-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M12 2v3 M5 4l2 3 M19 4l-2 3',
+ 'restless':'M3 12l3-6 4 12 4-12 4 12 3-6',
+ 'stickler':'M3 8h18v8H3z M7 8v3 M11 8v4 M15 8v3 M19 8v4',
+ 'judge':'M13 4l6 6 M9 8l6 6 M15 6l-4 4 M12 12l-8 8 M13 20h8',
+ 'deflector':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M20 3l-6 6 5 1',
+ 'dramatizer':'M4 4h16v8a8 8 0 01-16 0z M8 9h.01 M16 9h.01 M9 16q3-3 6 0',
+ 'worrywart':'M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 8',
+ 'loner':'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M7 20v-3a5 5 0 0110 0v3 M2 12h1 M21 12h1',
+ 'people pleaser':'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M16 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M3 19a5 5 0 0110 0 M11 19a5 5 0 0110 0',
+ 'skeptic':'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0 -12 M14.5 14.5L20 20 M8.5 8.5a1.8 1.8 0 113 1.3q-1 .7-1 1.7 M10.5 13.8h.01',
+ 'dreamer':'M17 15a8 8 0 01-9-11 8.5 8.5 0 1011 11z M17 4v4 M15 6h4',
+ 'procrastinator':'M6 3h12 M6 21h12 M7 3c0 5 5 6 5 9s-5 4-5 9 M17 3c0 5-5 6-5 9s5 4 5 9',
+ 'imposter':'M3 8q4-3 9 0 5-3 9 0v4q-1 5-5 5-3 0-4-3-1 3-4 3-4 0-5-5z M7 11h2 M15 11h2',
+ 'aggressor':'M12 2l2.5 6 6.5-2-3.5 6 3.5 6-6.5-2-2.5 6-2.5-6L3 18l3.5-6L3 6l6.5 2z',
+ 'martyr':'M12 9v12 M7 13h10 M12 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0 -5',
+ 'cynic':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 15q4-1 8-3 M7.5 8.5l3 1.5 M16.5 8l-3 1',
+ 'manipulator':'M6 3h12 M8 3v9 M16 3v9 M8 12l4 3 4-3 M12 15v2 M12 17.5a2 2 0 1 0 0 4 2 2 0 1 0 0 -4',
+ 'overthinker':'M9 4a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M15 5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0 -10',
+ 'escapist':'M4 3h9v18H4z M10 12h11 M17 8l4 4-4 4',
+ 'avoider':'M20 5c-9 0-9 7-9 14 M7 15l4 4 4-4 M4 4l5 5 M9 4L4 9',
+ 'nihilist':'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0 -16 M5 19L19 5',
+ 'innocent':'M12 20v-8 M12 12c-5 0-7-3-7-7 5 0 7 3 7 7z M12 14c4 0 7-2 7-6-5 0-7 2-7 6z M7 20h10',
+ 'pessimist':'M3 6l6 7 4-4 8 9 M15 18h6v-6',
+ 'catastrophizer':'M13 2L4 14h6l-1 8 11-13h-7z M3 4l2 2 M21 19l-2-2',
+ 'enabler':'M3 15h4l4 2h5a2 2 0 000-4h-4 M11 21l10-5 M3 20h5l3 1 M13 3a3 3 0 1 0 0 6 3 3 0 1 0 0 -6',
+ 'control freak':'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 017 0V11 M12 15v3'};
+function achSabIc(nm){return ACH_SAB_GL[String(nm||'').toLowerCase().replace(/-/g,' ')]||ACH_SAB_IC;}
+var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
@@ -78,11 +117,17 @@ function achBandOf(t){
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
    seat's ring for a seal, the saboteur glyph for a saboteur */
 function achIcon(t){
+ /* the Compass gives Jesus one radiant at both seats, one figure one drawing.
+    These are two badges, so the Crown's wears its own, here only */
+ if(t.id==='ch:st:RE')return 'M5 12a7 7 0 0112-5 M17 3v4h-4 M19 12a7 7 0 01-12 5 M7 21v-4h4';
  if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
- if(t.kind==='saboteur')return ACH_SAB_IC;
- if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
+ if(t.kind==='saboteur')return achSabIc(t.nm);
+ /* a pattern's two awards: its own drawing, and Integrated is that drawing
+    closed inside a second circle */
+ if(t.label==='pattern'){var g=t.fam==='sab'?achSabIc(t.nm):(ACH_PAT_IC[t.fam]||'');
+  return t.kind==='whole'?g+' '+ACH_WHOLE:g;}
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where

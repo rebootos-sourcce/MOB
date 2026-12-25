@@ -142,10 +142,12 @@ function plainAsks() {
 const HEARD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqcatch.json'), 'utf8')).cases;
 function heardCheck() {
   const E = require(path.join(ROOT, 'engine.js')), by = {}, wrong = [];
+  /* a question, a command, a correction, good news or a differing feeling is the model's to read since 25 December */
+  const WIDE = ['question', 'command', 'correction', 'good', 'against'];
   for (const c of HEARD) { const r = E.catchTake({ quote: c.quote, feeling: c.feeling, kind: c.kind }, { turn: c.turn, mis: c.mis, example: c.example });
     const k = by[c.cls] = by[c.cls] || { took: 0, n: 0 }; k.n++; if (r.ok) k.took++;
     /* what is handed on is the person's own characters, never the model's copy */
-    if (c.cls !== 'ordinary' && ((c.cls === 'right') !== r.ok || (r.ok && !c.turn.includes(r.quote)))) wrong.push(c.cls + (r.why ? ' ' + r.why : '') + ': ' + c.quote); }
+    if (c.cls !== 'ordinary' && ((c.cls === 'right' || (WIDE.includes(c.cls) && /\s/.test(c.quote.trim()))) !== r.ok || (c.cls === 'against' && r.guess) || (r.ok && !c.turn.includes(r.quote)))) wrong.push(c.cls + (r.why ? ' ' + r.why : '') + ': ' + c.quote); }
   return { by, wrong };
 }
 
@@ -408,7 +410,7 @@ const TALKS = {
       out.real_heard_calm = [took('ordinary') * 20 <= of('ordinary').length, took('ordinary') + ' of ' + of('ordinary').length + ' calm lines caught'];
       console.log('real model: ' + out.real_heard_heavy[1] + ', ' + out.real_heard_calm[1] + '. every line: ' + f);
       await p.cx.close(); return out; }
-    const h = heardCheck(), right = h.by.right, bad = Object.entries(h.by).filter(([k]) => k !== 'right' && k !== 'ordinary');
+    const h = heardCheck(), right = h.by.right, bad = Object.entries(h.by).filter(([k]) => !/^(right|ordinary|question|command|correction|good|against)$/.test(k));
     out.heard_right_ones_taken = [right.took === right.n, right.took + ' of ' + right.n + '. ' + h.wrong.filter(x => /^right/.test(x)).join(' | ')];
     out.heard_wrong_ones_dropped = [bad.every(([, v]) => v.took === 0) && !h.wrong.length, h.wrong.join(' | ')];
     console.log('\nHEARD, a stand in model: ' + right.took + ' of ' + right.n + ' right ones taken, ' + bad.reduce((n, [, v]) => n + v.n - v.took, 0) + ' of ' + bad.reduce((n, [, v]) => n + v.n, 0)
@@ -706,8 +708,9 @@ const TALKS = {
     out.ask_i_did_my_ritual_asks_first = [e1 === d1 && e2 === 'Okay. Nothing is marked.' && en === 0 && p.sent.length === n, J([e1, e2, en])];
     await fresh(); n = p.sent.length;
     await mine(() => thrRecord(CURP.id, [{ p: 'your girlfriend and the money', a: '', loss: false }, { p: 'the landlord', a: '', loss: false }], { now: Date.now() - 2 * 864e5, own: true }));
-    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), w1 = await live();
-    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, w1])];
+    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), k1 = await live(), g2 = await go('yes'), w1 = await live();
+    /* 25 December: deleting asks first */
+    out.ask_stop_bringing_it_up = [w0.length >= 2 && /forget it for good\?$/.test(g1) && k1.some(x => /girlfriend/.test(x)) && g2 === "Okay. It\u2019s forgotten." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, g2, w1])];
     await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
     const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
     out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];

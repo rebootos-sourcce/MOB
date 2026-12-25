@@ -75,7 +75,7 @@ const lines = pg => pg.evaluate(() => (typeof MSG_LOG !== 'undefined' ? MSG_LOG 
 
 (async () => {
   if (!fs.existsSync(SRC)) { console.log(path.relative(ROOT, SRC) + ' is missing: build first'); process.exit(1); }
-  const browser = await chromium.launch({ executablePath: CHROME });
+  const browser = await chromium.launch({ executablePath: CHROME }); require('./intro.js').pressFilm(browser);
 
   console.log('\n=== signed in, the link opens the test checkout once ===');
   {

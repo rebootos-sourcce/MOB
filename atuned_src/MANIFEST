@@ -119,6 +119,7 @@ engine/rise.js
 engine/ritex.js
 engine/archexpr.js
 engine/archdom.js
+engine/surgery.js
 engine/letgo.js
 engine/qrgen.js
 engine/showonly.js
@@ -137,6 +138,8 @@ engine/cqplug.js
 engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
+engine/ritsay.js
+engine/affirm.js
 engine/morning.js
 engine/hubdel.js
 engine/hubsetup.js
@@ -199,6 +202,8 @@ ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
+ui/ritsay.js
+ui/affirm.js
 ui/talkread.js
 ui/hubdel.js
 ui/questui.js
@@ -262,6 +267,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js

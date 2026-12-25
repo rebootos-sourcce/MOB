@@ -409,6 +409,8 @@ function stRender(){
     this is no longer rest, it is the conversation he named, and the
     ordinary controls (Commit among them) are what belong back on
     screen for it. */
+ /* a box opened elsewhere is not carried onto this screen: the keyboard, pressed here, is the only one */
+ if(!STV.dash&&!STV.crisis)STV.typed=false;
  var heroRest=!STV.dash&&!STV.typed&&!ST_LISTEN&&!STV.crisis&&!ST_TEXT;
  /* THE FACE'S OWN FIELD CARRIES NO TEXT AT REST ON THE DASHBOARD, REVERSES
     16 November, round of 16 November (tonight), his words, on the Full
@@ -419,7 +421,7 @@ function stRender(){
     conversation view, STV.dash&&STV.chat, never the hero or a worked
     example. See the comment at #sttype below for what moves. */
  var dashTB=STV.dash&&STV.chat;
- var out='<div class="st-flow'+(STV.dash?'':' st-simple')+'" id="stflow" data-focus="'+STV.focus+'">'
+ var out='<div class="st-flow'+(STV.dash?'':' st-simple')+(cqBare()?' cq-bare':'')+'" id="stflow" data-focus="'+STV.focus+'">'
   /* ---- the write column: the journal, with Source AI inside it ---- */
   +'<div class="st-colw">'
   +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+'" id="stjr">'
@@ -1382,8 +1384,8 @@ function stHeroPlaceSoon(){
  if(ST_HERO_RAF)return;
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
- return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
+ return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+(STV.mute?' mute':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
+  +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
@@ -1398,7 +1400,7 @@ function stTalkBtn(){
    printed. Drawn only where the orb conversation is up, the gate stQrLaunch
    keeps, and not in the forced no microphone box, which has its own door. */
 function stKeyBtn(){
- if(!STV.chat||STV.dash||STV.crisis||STV.typed||STV.novoice)return '';
+ if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
  var on=typeof HUB!=='undefined'&&HUB.typing;
  return '<button type="button" class="st-rkey" id="stkey" aria-expanded="'+(on?'true':'false')+'" aria-label="Type to CQ"'
   +unpAttr('type to cq',null,'Type to CQ')+'>'
@@ -2070,7 +2072,7 @@ function stCommit(chime){
     one starts in the conversation, which is the Journal's own state; only
     the forced box stays (STV.novoice). Not on a refused save above: that
     line says the words are still in the box, so the box stays to hold them. */
- STV.crisis=false; STV.typed=false; STV.chat=!STV.novoice;
+ STV.crisis=false; STV.typed=false; STV.chat=!STV.novoice||!STV.dash;
  STV.banked=CURP?CURP.id+':'+entT:null;
  toYou();syncCh();if(typeof stRender==='function')stRender();render();
  /* A STORY KEPT WITH STARS IN IT SAYS SO, round QR. The person may choose
@@ -2435,7 +2437,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[]};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[],wait:[]};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
@@ -2445,7 +2447,23 @@ function srcThrTold(w){
  if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
   status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
-/* A THREAD EXISTS ONCE THE PERSON ANSWERS, 24 December. The ledger was written
+/* NOTHING IS KEPT WITHOUT A YES, 25 December, his rule. A thread the words
+   found and one the model heard wait here, in page memory, one row each; the
+   yes to "Keep this?" writes them (catchDone) and a no empties it. A talk left
+   without the ask writes nothing, and rows already on the record are not
+   touched. */
+function srcThrWait(pid,item){
+ var w=SRC_THR.wait||[], old=w.filter(function(x){return x.pid===pid&&x.item.id===item.id;})[0];
+ if(old){item=Object.assign({},old.item,item,{loss:!!(old.item.loss||item.loss),k:old.item.k||item.k,w:old.item.w||item.w});}
+ SRC_THR.wait=w.filter(function(x){return x!==old;}).concat({pid:pid,item:item});
+ if(SRC_THR.told.indexOf(item.id)<0)SRC_THR.told.push(item.id);}
+/* the yes. iso is the entry the story was just saved as, so each row names it */
+function srcThrKeep(list,iso){
+ (list||[]).forEach(function(h){
+  srcThrTold(thrRecord(h.pid,[Object.assign({},h.item,iso?{s:iso}:{})],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));});
+ SRC_THR.wait=[];}
+function srcThrUnwait(test){SRC_THR.wait=(SRC_THR.wait||[]).filter(function(x){return !test(x.item);});}
+/* A THREAD IS HEARD ONCE THE PERSON ANSWERS, 24 December. The ledger was written
    on the turn a phrase was heard, before CQ had asked and before they had said
    a word about it. What is heard is held here, in page memory, and it is
    written on the turn that answers CQ's question. A refusal, a complaint, a
@@ -2465,9 +2483,7 @@ function srcThrSettle(v){
  SRC_THR.held=null; if(gone)return;
  /* the answer may be where the loss is said, so it is read with it */
  var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
- srcThrTold(thrRecord(h.pid,[h.item],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));
- /* the rows this talk wrote, so the entry it becomes can be named on them */
- if(SRC_THR.told.indexOf(h.item.id)<0)SRC_THR.told.push(h.item.id);}
+ if(typeof avOwn!=='function'||avOwn())srcThrWait(h.pid,h.item);}
 /* A NO AND A DROP IT, READ ON THE TURN ITSELF, 24 December. They were read only
    where the model's request is built, so with the model away a no was never
    kept, and an offer left unread there could be answered by a yes to some later
@@ -2491,7 +2507,8 @@ function srcThrTurn(v){
   /* a drop it said to a plucked phrase is about that phrase, which was never kept */
   else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
-   srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
+   var gone=aw?aw.row:SRC_THR.pin; srcThrUnwait(function(x){return x.id===gone.id||x.p===gone.p;});
+   if(aw||thrRows(CURP.id).some(function(r){return r.id===gone.id;}))srcThrTold(thrDrop(aw?aw.pid:CURP.id,gone,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
  }catch(e){}}
 /* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
@@ -2561,7 +2578,7 @@ function srcPluckCur(turn,model){
  P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
  /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
  P.asked=P.cur; SRC_THR.held=null; return P.cur;}
-/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+/* ANSWERED, SO IT WAITS FOR THE YES, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
 function srcPluckKeep(p,from,kind){
@@ -2570,7 +2587,7 @@ function srcPluckKeep(p,from,kind){
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
   var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  srcThrWait(CURP.id,{id:id,p:p,a:'pluck',loss:loss,k:kind}); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;
   return 'more about '+p;
  }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
@@ -3120,7 +3137,7 @@ function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];SRC_THR.wait=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -5060,7 +5077,8 @@ function srcThrGone(test){
  var own=!(typeof avOwn==='function'&&!avOwn()), pin=SRC_THR.pin;
  try{lucForget(CURP.id,test,own);}catch(e){}
  if(SRC_THR.active&&test(SRC_THR.active))SRC_THR.active='';
- if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}}
+ if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ srcThrUnwait(function(x){return test(x.p);});}
 function srcMisMark(row){
  if(!row||row.mis)return; row.mis=1; if(typeof talkLog==='function')talkLog('mis',{v:row.t});
  if(CATCH.held)CATCH.held=CATCH.held.filter(function(h){return h.row!==row;});
@@ -5157,6 +5175,8 @@ function srcPersonBriefNow(who,userText,story){
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
  T(function(){o.top=hubTopicNote();});
+ /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
+ T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
@@ -5520,7 +5540,7 @@ function srcModelLand(ticket,mt,r){
  var want=r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
- if(r.ok&&!want)catchLand(ticket.user,ticket.sent,r.raw);
+ var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
@@ -5565,6 +5585,10 @@ function srcModelLand(ticket,mt,r){
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
+   /* IT ASKED ABOUT WHAT IT HEARD, so that is a thread now (pluckArm) */
+   if(got&&!ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,got.quote)){
+    var armed=pluckArm(SRC_PLUCK.st,got.quote);
+    if(armed){SRC_PLUCK.st=armed; SRC_PLUCK.asked={key:row.key,q:kept}; SRC_PLUCK.from=ticket.user; SRC_THR.held=null;}}
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -6688,7 +6712,7 @@ function srcTurnCommit(v,timing){
  if(it&&it.intent==='shift'){SRC_FROM=a;
   /* the story it was on goes with it, or the next turn picks that story up
      again; so do the sides of it already asked about */
-  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null;
+  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null; SRC_THR.wait=[];
   if(SRC_PLUCK.st)SRC_PLUCK.st=Object.assign({},SRC_PLUCK.st,{wait:null}); SRC_PLUCK.asked=null;
   SRC_DK=SRC_DK.filter(function(x){return String(x).indexOf('a:')!==0;});}
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
@@ -7977,6 +8001,17 @@ function stReframeDraft(){
    (stDraft) and Reflect's bank commits it, already true before this; the
    panel says so plainly, as a disclosure about the person's own data, not a
    caption about the screen. */
+/* THE CQ SCREEN CARRIES NO TEXT, 25 December, his words over a picture of it on arrival: his old talk,
+   CQ's last replies, "Keep it?" with a yes and a no, and the circle small and pushed up. "There should be
+   no text popping up ever on this page." This is the one test of "on that screen": the Story view of CQ,
+   not the Journal (STV.dash, where text belongs) and not the door to help. The one gate that hides
+   everything else is .cq-bare in hubCss (ui/hub.js). */
+function cqBare(){return typeof S!=='undefined'&&S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!STV.crisis;}
+/* a voice that could not be heard is a mark on Talk, never a sentence */
+function stMuteMark(on){
+ STV.mute=!!on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
+ b.classList.toggle('mute',!!on);
+ if(on)b.setAttribute('title',unpackOf('voice could not play')); else b.removeAttribute('title');}
 function stQrLaunch(){
  /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
@@ -7997,7 +8032,6 @@ function stQrLaunch(){
     is on hover and focus from gloss.js. */
  var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
-  +'<p class="st-tapline src-ai" id="sttap" role="status"'+(typeof HUB!=='undefined'&&HUB.tapline?'>'+hubTapHtml():' hidden>')+'</p>'
   +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
   +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
@@ -8466,6 +8500,12 @@ function stRelPanel(){
     return;
    }
   }
+  /* ONE PAGE FEEDS A STORY'S OWN ADDRESSES INTO THE PICKS (mjFeed), so M.bank is true for a release
+     that is wholly about the story just committed. It is that story's release when every address
+     picked is one it reached, and nothing has been typed since. A pick from elsewhere in the bank
+     makes it a bank release, on the card's words, as before. */
+  if(M.bank&&STV.lastOpen===true&&stFound()===STV.lastFound&&ids.every(function(i){
+   return STV.lastFound.some(function(n){return n.i===i;});}))storyT=STV.lastT;
   RUN.speed=2.2/(RUN.pace||1);
   /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
      server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
@@ -8480,7 +8520,7 @@ function stRelPanel(){
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
    else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
    var begin=document.getElementById('relgo'); if(begin)begin.click();};
-  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
+  var wrote=(storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
   if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }
 
@@ -9051,6 +9091,9 @@ function stVoiceCant(msg){
  /* typed goes because the box is the forced one now: Type instead is not
     drawn beside it, and its Close would hand the person back to a voice
     that cannot run */
+ /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
+    button stays where it is for a person who would rather type */
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -9106,14 +9149,14 @@ function stHidSay(hidAt){
  status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
   +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
   +(hid-hidAt===1?'it':'them')+' read.','fail');}
-function stMic(){
+function stMic(asked){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  /* alert() blocks the page and is not the status region, which is the app's
     one writer for anything that can fail. */
  /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
     once the server has said they are on */
  if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(); }); return; }
+  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(asked); }); return; }
   if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
  /* named before it is attempted, because this is the common case and the
@@ -9412,7 +9455,11 @@ function stMic(){
     for the rest of the session, which is what a person who had said nothing
     saw. Measured: with the greeting kept from the face, the same press
     leaves the circle exactly as it was at rest for twenty seconds. */
- stSrcSpeak(null,{rest:true});}
+ /* opened by CQ after its own question (hubListen, ui/hub.js): nothing more is said over the answer */
+ if(asked===true)return;
+ /* and words a reload brought back are what she raises first, aloud */
+ var held=typeof hubHeldDue==='function'?hubHeldDue():'';
+ if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard}); else stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -9624,7 +9671,8 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  if(SRC_OPENED||srcSpokenTo()||(STV.held&&STV.held.asked)||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  /* a held entry is asked about when they talk (hubHeldDue), never greeted over by a first tap */
+  if(SRC_OPENED||srcSpokenTo()||STV.held||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
@@ -10108,8 +10156,9 @@ function stSrcSpeak(line,o){
      breath here, so a reply that is not spoken leaves no breath running on at
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
+  if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
   if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
- var say=function(m){ if(!quiet)status(m,'fail'); };
+ var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
     or from the model, has a one to two second wait while the voice is
@@ -10130,7 +10179,7 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!o.own&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6672 4cf969f0 2026-12-25 18:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v6735 43cf2faa 2026-12-25 20:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8532,6 +8532,22 @@ body.snow .rel{background:var(--tw-veil-eef1f2-82,rgba(238,241,242,.82))}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
 .rel-note{font-size:13.5px;color:var(--dim);line-height:1.7;margin:13px 0 19px;text-align:left;font-weight:var(--w-light)}
+/* the formula's three parts (formulaBarHtml, ui/component.js): one track with
+   true widths, three equal keys under it, the same space above and below */
+.fmla{width:100%;max-width:440px;margin:20px auto}
+.fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
+.fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
+.fmla-n{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.fmla-m{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-m.fmla-through,.fmla-m.fmla-held{box-shadow:none}
+.fmla-m.fmla-unbuilt{box-shadow:inset 0 0 0 1.5px var(--dim)}
+.fmla-p b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:var(--w-text);font-size:18px;color:var(--ink)}
+.fmla-p:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.rm .fmla-s,body.quiet .fmla-s{transition:none}
+@media (prefers-reduced-motion:reduce){.fmla-s{transition:none}}
 .rel-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* PAUSE AND END, LOWER RIGHT, AND STUCK THERE, round LY: "pause and end need
    to go on the lower right." The first cut moved them later in the card's
@@ -18697,14 +18713,14 @@ const TIERCOL={
 const TIERDEF=[
  {at:91, nm:'Mastery',
   state:'Sovereign',
-  soma:'Everything in you is clear and standing straight. Nothing from the past is left to work through.',
-  def:'Your energy builds far more than it costs. Almost nothing is held.',
+  soma:'What you say and what you do line up, and you stand straight in it.',
+  def:'Your energy builds far more than it costs. Nearly all your laws are kept.',
   energy:'Intention and action arrive together. There is no gap left to manage.',
   toward:'Hold it. The work here is maintenance, and what you can now carry for other people.'},
  {at:81, nm:'Embodied',
   state:'Coherent',
   soma:'What happens around you and what happens in you move together, with nothing rubbing. Always moving.',
-  def:'Your energy builds more than it costs, with real load still in it.',
+  def:'Your energy builds more than it costs. Most laws are kept, with room in a few.',
   energy:'You recover fast. A charge lands and clears instead of staying.',
   toward:'Mastery. Close the laws still shut, and clear what is still holding a week later.'},
  {at:71, nm:'Compounding',
@@ -18739,19 +18755,19 @@ const TIERDEF=[
  {at:31, nm:'Incoherent',
   state:'Frustrated',
   soma:'Caught between the weight in your body and the odd moment of seeing clearly.',
-  def:'Your energy costs more than it builds. Charge is held at more addresses than are clearing.',
+  def:'Your energy costs more than it builds. Most laws are only partly kept.',
   energy:'Effort goes in and less comes out. You are working, and the work is going into holding.',
   toward:'Oscillating, which starts at 41%. Take the heaviest point first. One address cleared where the load actually sits moves this further than ten cleared anywhere else.'},
  {at:21, nm:'Corrupt',
   state:'Defensive',
   soma:'Tied to fixed beliefs. Patching over the signs of trouble to protect where you stand.',
-  def:'The held charge is shaping decisions now, not only mood.',
+  def:'The laws you are not keeping are shaping decisions now, not only mood.',
   energy:'The pattern chooses before you do. You can see it afterwards and not while it runs.',
   toward:'Incoherent, then the middle of the line. The move is interruption: name the address while it is running, ahead of the behaviour.'},
  {at:11, nm:'Severe',
   state:'Numb',
   soma:'Numbing or distracting yourself to get through. The body is starting to shut down.',
-  def:'Most of your energy is carrying. Very little is clear.',
+  def:'Most of your energy goes to getting by. Few laws are being kept.',
   energy:'Ordinary demands read as threats. Capacity is spent before the day starts.',
   /* "OFF THE FLOOR" COMES OUT. Ruled. Every other tier's direction names the
      next band and what to do to reach it. This one named where the person was
@@ -26773,6 +26789,11 @@ var UNPACK_BASE={
  /* Expression the reading, as against expression the numerology number,
     which keeps the bare key above. Two meanings sat on one Summary page. */
  'field:expression':'Expression is the part of your coherence that gets past the charge you carry.',
+ /* The three parts of the formula bar (formulaBarHtml, ui/component.js),
+    keyed to it: the bare key 'held' counts addresses, another thing. */
+ 'part:through':'Through is the share of 100 that gets past the charge your body holds.',
+ 'part:held':'Held is the share of your coherence that the charge in your body sits on.',
+ 'part:unbuilt':'Unbuilt is the share of 100 your laws have not reached yet.',
  /* THE FOUR READINGS THAT HAD NO SENTENCE HERE, 18 November. Pull, Overshoot,
     Installed and Self-read shadow had their meanings typed into ANA_MET in
     ui/analytics.js and nowhere else, so the Analytics tile was the only place
@@ -47680,9 +47701,19 @@ function pracShareField(L,days,plans){
   rituals:(plans||[]).slice(0,60).map(function(p){
    return {steps:(p.steps||[]).slice(0,12).map(String), band:String(p.band||''),
     on:p.on?p.on.slice(0,7):null, tm:p.tm?p.tm|0:null, days:p.days|0, active:!!p.active};})};}
+/* SUMMARY WITHOUT BODY NAMES NO PLACE, 25 December. The yes screen says
+   Summary is the coherence, its word and the seven points, and the Body switch
+   says "where charge sits in your body"; but Summary carried each heavy
+   address by its own name, with Body off. Each row now says only which of the
+   seven points it belongs to and its weight, which is all the ring reads. */
+function pracShareSeven(s){
+ s.loaded=s.loaded.map(function(a){return {k:a.b,b:a.b,sq:a.sq};});
+ if(s.heaviest)s.heaviest={k:s.heaviest.b,b:s.heaviest.b,sq:s.heaviest.sq};
+ return s;}
 /* the snapshot a grant covers, and nothing it does not */
 function pracShareBuild(r,sight,L,days,plans){
  var o={sum:pracShareSum(r)};
+ if(!(sight&&sight.body))pracShareSeven(o.sum);
  if(sight&&sight.body)o.body=pracShareBody();
  if(sight&&sight.field)o.field=pracShareField(L,days,plans);
  return o;}
@@ -56569,6 +56600,16 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
    somebody who never said it: words in quotation marks as theirs have to be theirs,
    in their order, anywhere in what they have told it. */
 var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
+/* AND A FEELING GUESSED ONTO THEIR OWN WORDS, 25 December, measured on the real
+   model: "you sound resigned", "\u201cOnly joking\u201d can sting". "That sounds hard."
+   is a friend's sympathy and stays (21 December). Cut is a "you sound X"
+   anywhere, or a feeling pinned on what they said, unless the word is theirs. */
+var SRC_GUESS_W='(resigned|lonely|isolated|isolating|exhausted|exhausting|drained|draining|frustrated|frustrating|overwhelmed|overwhelming|stuck|pressure|sting|stings|hurt|hurtful|sad|angry|anxious|ashamed|guilty|scared|afraid|defeated|hopeless|rejected)\\b';
+var SRC_GUESS_YOU=new RegExp("\\byou(?:'re| are)? (?:sound|seem|look|must be|must feel)\\w* (?:(?!like\\b)[a-z']+ ){0,3}?"+SRC_GUESS_W,'i');
+var SRC_GUESS_ON=new RegExp("^(?!\\W*(?:(?:oh|oof|mm|yeah|ah|well|sorry)\\W+)*(?:that|sounds|seems)\\b)[^?]*?(?:\\b(?:sounds?|seems?|can)|that's an?)(?: [a-z']+){0,5}? "+SRC_GUESS_W+"[^?]*$",'i');
+function srcGuessed(t,said){
+ var u=t.replace(/\u2019/g,"'"), m=SRC_GUESS_YOU.exec(u)||SRC_GUESS_ON.exec(u);
+ return !!m&&!qcHas(said,qcNorm([m[1].toLowerCase()])[0]);}
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
  line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
@@ -56576,6 +56617,7 @@ function srcFriendCut(line,text){
  srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
+  if(srcGuessed(t,said))return;
   out.push(t);});
  return out.join(' ');}
 function srcVetLineAt(line,ctx){
@@ -57322,12 +57364,34 @@ function srcModelFit(t,max){
    talk.js), so the two are changed together or not at all. */
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
+/* THE FORMULA'S FACTS, 25 December, shipped dark. Off, the brief and its
+   revision are what they were, byte for byte. On, one record line is added and
+   the revision is 3: the server has to know it first, so the two are turned
+   together or not at all. */
+var SRC_BRIEF_FORMULA={on:false};
+function srcBriefRevision(){return SRC_BRIEF_FORMULA.on?'person-brief-3':SRC_BRIEF_REVISION;}
+/* words and no figures, off formulaRead (engine/compute.js). Intention is who
+   they want to become, so the rituals are their kept word and never that. */
+function srcBriefFormula(f){
+ if(!f||!f.ready)return null;
+ var s=[], w=[], h=f.place, k=f.kept;
+ if(f.notBuilt>=0.5||f.held>=0.5)s.push(f.cause==='laws'?'more of the gap in their CQ is laws not yet kept than charge in the body'
+  :'more of the gap in their CQ is charge in the body than laws not yet kept');
+ if(f.law){s.push('the lowest law is '+f.law.nm); w.push(f.law.nm);}
+ if(h&&SURG_PLACE[h.b]){
+  var pat=h.k?surgName(h.k).toLowerCase():'';
+  s.push('the heaviest place is '+SURG_PLACE[h.b].replace(/\byour\b/,'their')+', at the '+SURG_CHAKRA[h.b]+' chakra'+(pat?', where the pattern is '+pat:''));
+  if(pat)w.push(pat);}
+ if(k&&k.said>0)s.push('their kept word this week is '+(k.did>=k.said?'every ritual':k.did>0?'some of the rituals':'none of the rituals')+' they said they would do');
+ var t=s.join('; '); if(!t)return null;
+ t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
+ return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','top','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['top','cq','laws','last','practice','ritual','quest','turn','change','tests'];
+var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -57417,7 +57481,9 @@ function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
- var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ /* EVERY NOTE PASSES THE SAME SCREEN THE CURRENT TURN DOES, 25 December: a
+    field the safety reader fires on is left out, whole, before it is cut */
+ var cl=function(t,max){var s=String(t==null?'':t); return typeof srcSafe==='function'&&srcSafe(s)?'':srcModelFit(srcModelStrip(s,who).text,max||200);};
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
@@ -57434,6 +57500,7 @@ function srcPersonBrief(o,who,skip){
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
  var tp0=o.top&&cl(o.top.t,320); if(tp0)P.top={w:[cl(o.top.nm,40)],t:tp0};
+ var fm=SRC_BRIEF_FORMULA.on&&srcBriefFormula(o.formula); if(fm)P.formula=fm;
  if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
  if(feel.length||places.length)P.feel={w:feel.concat(places),
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
@@ -57782,6 +57849,8 @@ function srcTalkTurn(row,who){
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
+ /* an earlier turn passes the same screen the current one does */
+ if(typeof srcSafe==='function'&&srcSafe(raw))return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
  var o={speaker:speaker, text:s.text};
@@ -64277,13 +64346,14 @@ var RELW_MAX_LINE=600;
 function relwBody(title,story,nodes){
  var s=String(story==null?'':story).trim();
  if(!s)return {ok:false,why:'empty'};
+ if(typeof srcSafe==='function'&&srcSafe(s))return {ok:false,why:'held'};
  if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
  var seats=[], fetters=[];
  (nodes||[]).forEach(function(n){
   if(!n)return;
   if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
   if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
+ return {ok:true,body:{title:typeof srcSafe==='function'&&srcSafe(String(title||''))?'':String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
 
 /* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
    evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
@@ -64392,7 +64462,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, SRC_BRIEF_FORMULA:SRC_BRIEF_FORMULA, srcBriefRevision:srcBriefRevision, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -66349,6 +66419,139 @@ if(typeof module!=='undefined'&&module.exports){
   archDomainAll:archDomainAll, archDomFaults:archDomFaults, ARCHDOM_SNAPSHOT:ARCHDOM_SNAPSHOT});}
 
 try{window.__at&&window.__at('engine/archdom.js');}catch(e){}
+/* ============================================================
+   THE SURGERY, 25 December. His words: the formula is "triangulating where
+   in your body the SQ is weighted down, which chakra, what the address is,
+   the harmonic tone using the hertz ... super detailed surgery, and I don't
+   feel the software is representing that right now."
+
+   surgeryRead is one read for one address, the heaviest carrying one unless
+   another is named. surgeryLayers is what CQ says of it, one layer at a time.
+   Both take the record and a reading of it (the host hands the plan's view,
+   computeSeen), store nothing and change nothing.
+
+   NO LINK IS MADE HERE. Every row is one the engine already holds: the
+   address table (nerve, seat), seatHz, nerveStateOf, the chain compute()
+   built, maskRing's seats, ARCH's seat for an archetype already theirs,
+   ARCHDOM, rootOverlap for the birth date, and their own two avatar answers.
+   A thing the record has no row for is null, and nothing is said of it.
+   psychopathy is its own list in compute() and is never read here: it is a
+   clinical word.
+
+   TRUE INTENTION IS WHO THEY WANT TO BECOME, ruled by the owner 25 December.
+   Where they said it, the read opens from their words and what is held is
+   what stands between them and it. Where they did not, nothing is said.
+
+   src says where a row comes from: 'story' the charge there was put by
+   their own words, 'answers' by what they answered, 'app' worked out from
+   the tables. No browser. hostfree.py holds it.
+   ============================================================ */
+var SURG_PLACE={'Root':'in your pelvis','Sacral':'in your lower belly','Solar':'in your upper belly','Heart':'in your chest',
+ 'Throat':'in your throat','3rd Eye':'in your forehead','Crown':'at the top of your head',
+ 'Field-Above':'just above your head','Field-Below':'just under your feet'};
+var SURG_CHAKRA={'Root':'root','Sacral':'sacral','Solar':'solar plexus','Heart':'heart','Throat':'throat','3rd Eye':'third eye','Crown':'crown'};
+var SURG_FEEL={Sad:'sadness'};
+var SURG_QUOTE_MAX=140;
+function surgRow(v,src){return v===null||v===undefined||v===''?null:{v:v,src:src};}
+function surgName(nm){return String(nm==null?'':nm).replace(/\s*\([^)]*\)/g,'').replace(/^the\s+/i,'').trim();}
+function surgList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* their own sentence, on one line, with no quote marks of its own */
+function surgQuote(t){
+ var s=String(t==null?'':t).replace(/["\u201c\u201d]/g,'').replace(/\s+/g,' ').trim().replace(/[.!?;,: ]+$/,'');
+ if(s.length<=SURG_QUOTE_MAX)return s;
+ s=s.slice(0,SURG_QUOTE_MAX+1); return s.slice(0,Math.max(s.lastIndexOf(' '),0));}
+/* did their own words put charge at this address? An entry that kept what it
+   moved is read off that, an older one is parsed again (parseStory is pure) */
+function surgSaid(p,n){
+ var es=(p&&p.story&&p.story.entries)||[];
+ return es.some(function(e){
+  var m=e&&e.moved;
+  if(m)return !!((m.c&&m.c[n.cf]>0)||(m.a&&m.a[n.i]>0));
+  return !!(e&&e.text)&&parseStory(e.text).imprints.some(function(x){return x.fetter===n.cf;});});}
+function surgeryRead(p,r,at){
+ if(!r||r.unread)return null;
+ var L=(r.carrying||[]).filter(function(n){return n.cf;});
+ var n=at===undefined||at===null?L[0]:L.filter(function(x){return x.i===at;})[0];
+ if(!n)return null;
+ var src=surgSaid(p,n)?'story':'answers', seat=FIELD_SEAT[n.b]||n.b;
+ var has=function(x,part){return (x.parts||[]).indexOf(part)>=0;};
+ var sab=(r.sabs||[]).filter(function(s){return !s.over&&!s.unnamed&&has(s,n);})[0]||null;
+ var cx=sab?(r.cxs||[]).filter(function(c){return !c.over&&has(c,sab);})[0]||null:null;
+ var hy=cx?(r.hys||[]).filter(function(h){return !h.over&&has(h,cx);})[0]||null:null;
+ var sup=hy?(r.sups||[]).filter(function(s){return has(s,hy);})[0]||null:null;
+ var mask=(r.maskRing||[]).filter(function(m){return m.w>0&&m.bands.indexOf(seat)>=0;})
+  .sort(function(a,b){return b.w-a.w;})[0]||null;
+ /* an archetype is theirs when they answered for it or picked it: the pair
+    every record is born with is not (sumStackRead, ui/sumtalk.js) */
+ var theirs=archSelfOn()||!!(p&&p.archSeed)||String(S.arcs||[])!=='0,1';
+ var arc=theirs?archMine().map(function(i){return ARCH[i];}).filter(function(a){return a&&a.b===seat;})[0]||null:null;
+ var dom=arc?archDomainOf(arc.nm):null;
+ var birth=null, bn=bornAsBirth(p), sp=bn?spiritualOf(bn):null;
+ if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
+  if(a)birth=String(a.t).toLowerCase();}
+ var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ return {i:n.i, src:src,
+  becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
+  holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
+  pattern:surgRow(surgName(n.k).toLowerCase(),src),
+  feeling:surgRow((SURG_FEEL[n.cf]||String(n.cf)).toLowerCase(),src),
+  place:surgRow(SURG_PLACE[n.b],src),
+  chakra:surgRow(SURG_CHAKRA[seat],'app'),
+  nerve:surgRow(n.n,'app'),
+  state:surgRow(nerveStateOf(n.sq).nm,src),
+  toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
+  saboteur:surgRow(sab&&surgName(sab.nm),src),
+  complex:surgRow(cx&&surgList(cx.parts.map(function(s){return surgName(s.nm);})),'app'),
+  hyper:surgRow(hy&&hy.nm,'app'),
+  supercomplex:surgRow(sup&&surgList(sup.parts.map(function(h){return h.nm;})),'app'),
+  mask:surgRow(mask&&mask.nm,'app'),
+  archetype:surgRow(arc&&arc.nm,'answers'),
+  domain:surgRow(dom&&dom.nm,'app'),
+  birth:surgRow(birth,'app')};}
+/* where their own part of it came from, said with it */
+function surgFrom(src){return src==='story'?'This comes from your own words.':'This comes from your answers, not from a story yet.';}
+/* a line carrying their words is used only if the line check passes it;
+   otherwise the same line goes without them, never a held one */
+function surgKeep(lead,line){
+ return lead&&srcVetLine(lead+line,{kind:'reading'}).ok?lead+line:line;}
+function surgFirst(x){
+ return surgKeep(x.becoming?'You want to become: \u201c'+x.becoming.v+'\u201d. Here is what stands in the way, as the map has it. ':'',
+  'The map puts your heaviest weight '+x.place.v+(x.chakra?', at the '+x.chakra.v+' chakra':'')+
+  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. '+surgFrom(x.src)+' Does that fit?');}
+function surgTone(x){return x&&x.toneHz?'The tone the app ties to the '+x.chakra.v+' chakra is '+x.toneHz.v+' hertz.':'';}
+/* one layer to a "go deeper", nothing for a row the record does not have */
+function surgeryLayers(x){
+ if(!x)return [];
+ var out=[];
+ out.push({k:'nerve',say:(x.nerve?'On the map that spot sits on the '+x.nerve.v+'. It shows as '+x.state.v+'.':'On the map that spot shows as '+x.state.v+'.')+' Does that match what you notice?'});
+ if(x.toneHz)out.push({k:'tone',say:surgTone(x)});
+ if(x.saboteur)out.push({k:'saboteur',say:'The map shows a saboteur there, the '+x.saboteur.v+'. A saboteur is a habit that steps in and reacts for you. Does that sound like you?'});
+ if(x.complex)out.push({k:'complex',say:'It shows two saboteurs working together there: '+x.complex.v+'. Do you notice that?'});
+ if(x.hyper)out.push({k:'hyper',say:'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
+ if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
+ if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
+ if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
+ if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
+  if(s!==q)out.push({k:'holding',say:s});}
+ out.push({k:'end',say:'That is all the map holds on that spot. Which parts of it fit you?'});
+ return out;}
+/* WHAT ARE MY SABOTEURS. The loudest few, and the address under the loudest,
+   so that "go deeper" goes down there. */
+function surgerySabs(p,r){
+ if(!r||r.unread)return {say:'Nothing has been entered yet, so the map shows no saboteur.',at:null,names:[]};
+ if((r.locked||[]).indexOf('sab')>=0)return {say:'Saboteurs are not open on your plan, so none is read out.',at:null,names:[]};
+ var L=(r.sabs||[]).filter(function(s){return !s.over&&!s.unnamed;}), top=L.slice(0,3), names=top.map(function(s){return surgName(s.nm);});
+ if(!top.length)return {say:'The map shows no named saboteur running on your record right now.',at:null,names:[]};
+ var n=(top[0].parts||[]).filter(function(x){return x.cf;}).slice().sort(function(a,b){return b.sq-a.sq;})[0]||null;
+ var x=n?surgeryRead(p,r,n.i):null;
+ return {say:'The map shows '+(names.length>1?'these saboteurs: '+surgList(names):'one saboteur, the '+names[0])+'.'+
+   (x?' The loudest one sits '+x.place.v+(x.chakra?', at the '+x.chakra.v+' chakra':'')+'. '+surgFrom(x.src):'')+
+   ' A saboteur is a habit that steps in and reacts for you. '+(names.length>1?'Do any of those sound':'Does that sound')+' like you?',
+  at:n?n.i:null, names:names};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{surgeryRead:surgeryRead,surgeryLayers:surgeryLayers,surgerySabs:surgerySabs,surgFirst:surgFirst,surgTone:surgTone});
+
+try{window.__at&&window.__at('engine/surgery.js');}catch(e){}
 /* ============================================================
    THE LET GO LIST'S PHRASES, FOUND IN WHAT A PERSON WRITES. 21 November.
 
@@ -70911,6 +71114,26 @@ var HUB_HEAVY=[
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
+/* THE SURGERY'S ASKS, 25 December (engine/surgery.js). Matched loosely and
+   still whole: each has to be a question about the person themselves and end
+   where the question ends, so "what is weighing on me is my mom" and "where
+   did we get stuck" stay the talk's. */
+var HUB_SURGE='(?: (?:the most|most|right now|now|today|at|it|in my body|in me|on me|on|down|back|onto|on to|charge|weight|energy|please))*$';
+var HUB_HEAVYX=[
+ new RegExp('^(?=.*\\b(?:my|me|i)\\b)(?:where|what part of (?:me|my body)|which part of (?:me|my body))(?: [a-z\']+){0,6}? (?:resistance|resisting|sq|weighed down|weighed|stuck|blocked|holding|carrying|heaviest)'+HUB_SURGE),
+ new RegExp('^(?:what is|show me|tell me|tell me about|read me|name)(?: me)? my (?:resistance|sq)'+HUB_SURGE),
+ new RegExp('^what am i (?:resisting|carrying|holding)'+HUB_SURGE),
+ new RegExp('^what is (?:weighing|holding|blocking|dragging|pulling)(?: me)?(?: down| back| on me)'+HUB_SURGE),
+ new RegExp('^(?:what|which) (?:of my )?chakras? (?:is|are) (?:the )?(?:weighed down|weighed|blocked|stuck|heaviest|heavy)'+HUB_SURGE)];
+var HUB_SABS=[
+ /^(?:what|which|who) (?:is|are) (?:my |the )?saboteurs?(?: (?:right now|now|today|running|doing|active))*$/,
+ /^(?:what|which)(?: of my)? saboteurs? (?:do i have|am i running|are (?:running|active|on|loud)(?: (?:in|on) me)?)(?: (?:right now|now|today))*$/,
+ /^(?:show|tell|name|list|read|give)(?: me)? (?:about )?(?:what )?my saboteurs?(?: (?:are|please|now))*$/,
+ /^(?:do i have (?:a |any )?saboteurs?|my saboteurs?)$/];
+var HUB_DEEP=/^(?:(?:(?:can you |let us )?(?:go|dig|take me) )?(?:deeper|further)(?: (?:please|on that|into (?:that|it)|then|now))*|go on|keep going|next|next layer|more|more please|tell me more(?: (?:about (?:that|it)))?|what else(?: (?:is there|is on it|is under that))?|(?:what is )?(?:under|underneath|behind) (?:that|it)|what is next)$/;
+var HUB_TONE=/^(?:(?:what is|tell me|give me)(?: the| my)? (?:tone|frequency|hertz)|what (?:tone|hertz|frequency) is (?:that|it))(?: (?:for|of|on) (?:that|it|this))?(?: (?:please|now))?$/;
+var HUB_FITS=/^(?:(?:yes|yeah|yep|yes it does|it does|that does)|(?:(?:yes|yeah) )?(?:that|it) (?:does )?(?:fits?|sounds? (?:right|like me)|is right|is me|tracks|lands|matches)(?: me)?)$/;
+var HUB_NOFIT=/^(?:no|nope|not really|(?:(?:no|not really) )?(?:that|it) (?:does not|doesn't) (?:fit|sound right|sound like me|match)(?: me)?|that is not (?:me|right))$/;
 var HUB_CHANGED=[
  /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
  /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
@@ -71040,7 +71263,15 @@ var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so
    it did. Anchored whole, as every one above is. */
 var HUB_SUN=[HUB_FIG('(?:sun|star|zodiac) sign'),/^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
 var HUB_WHO=[/^who am i$/,HUB_FIG('stack')];
-var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/,/^what is my (?:morning|daily) summary$/];
+var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|morning summary)(?: (?:now|today|please))?$/,/^what is my morning summary$/];
+/* THE DAY'S SUMMARY, 25 December (ui/hubday.js). "Show me my summary" stays the
+   page (HUB_SHOW): these ask to be told. */
+var HUB_TODAY=[/^(?:(?:read|give|tell)(?: me)?|show me) (?:(?:my|a|the) )?(?:daily (?:summary|reading)|today's summary|summary (?:for|of) (?:today|my day))(?: (?:now|today|please))?$/,
+ /^(?:(?:read|give|tell)(?: me)?) (?:my|the) summary(?: (?:now|today|please))?$/,
+ /^(?:(?:what is )?(?:my )?daily (?:summary|reading)|what is (?:my |today's )summary)(?: (?:today|please))?$/,
+ /^what (?:did i|have i) (?:do|done) today(?: so far)?$/,
+ /^how (?:was|is) (?:today|my day)(?: looking| going)?$/,/^how did (?:today|my day) go$/,
+ /^(?:tell me about|sum up|summarise|summarize) (?:today|my day)$/];
 /* only the app's own numbers: "put my kids to bed at 8" is an evening */
 var HUB_SETNUM=/^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
 var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
@@ -71080,6 +71311,8 @@ function hubAskAudio(t){
  var m=hubFirst(HUB_AB,t); if(!m)return null;
  var ab=String(m[1]||'').trim();
  if(HUB_QR_NOT.test(ab))return false;
+ /* a ritual's audiobook is the ritual read aloud, not a release (engine/ritsay.js) */
+ if(/\b(?:rituals?|practices?)\b/.test(ab))return null;
  var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
  return ao;}
 /* RELEASE IT, 25 December, the walk as a new tester: said straight after a story
@@ -71110,10 +71343,17 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
+cqPlug({id:'record',asks:[
+ /* only while the surgery is open: these are ordinary words any other time */
+ {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
+ {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
+ {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ {name:'sabs',kind:'read',also:true,words:HUB_SABS},
+ {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
  {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
- {name:'morning',kind:'read',net:'daily-summary',words:HUB_MORNING}]});
+ {name:'today',kind:'read',words:HUB_TODAY},
+ {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
@@ -71171,7 +71411,7 @@ function hubAside(text){
  if(it.intent==='shift')return !/[.!?;\n]\s*\S/.test(String(text).trim())&&!/\b(?:about|on|with)\s+\S/.test(t);
  if(/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return true;
  return t.split(' ').length-String(it.cue).split(' ').length<=2;}
-/* ctx is {staged, story, helped, counting, deleting, gone, running, offered, topic}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered, surg, topic}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -71181,6 +71421,9 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* a ritual being walked through ends on a stop, a release question waiting
+    inside it or not (engine/ritsay.js); a no still answers only the question */
+ if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
@@ -71233,6 +71476,87 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
+/* ============================================================
+   THE RITUALS, ASKED FOR, THE HALF WITH NO SCREEN, 25 December. His words:
+   "I should be able to ask CQ what my rituals are for the day, for the
+   morning, and to provide the audiobooks for the rituals." And: "when I say
+   like CQ, run today's session or run today's ritual, it should pop up with
+   what the information is of that session for the day. And the time and how
+   long it's going to take."
+
+   There are no recorded ritual audiobooks. "Audiobook" here is the studio
+   voice reading each practice's own instructions, one after another.
+
+   Before this, "what is my ritual today" named ONE step of ONE plan, and
+   "this morning" matched nothing and was filed as a line of the story.
+   ui/ritsay.js has the list, the card and the voice. Host free.
+   ============================================================ */
+var RITSAY_PART='(morning|evening|night|nightly)';
+var RITSAY_WHEN='(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|morning|tonight|this evening|the evening|please|now))*';
+/* the plural, or one ritual named with a part of the day. "What is my ritual
+   today" is left to the ask that already answered it (HUB_RITUAL) */
+var HUB_RITLIST=[
+ new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )'+RITSAY_PART+' (?:ritual|practice)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')];
+var HUB_RITPLAY=[
+ new RegExp('^(?:play|read)(?: me)?\\s+(?:all )?(?:of )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?(?:rituals?|practices?)'+RITSAY_WHEN+'(?:\\s+(?:aloud|out loud|to me))?$'),
+ new RegExp('^(?:play|read|give me|get me|provide|provide me with)(?: me)?\\s+(?:the |my )?(?:audiobooks?|audio books?|audio)\\s+(?:for|of|to)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?(?:rituals?|practices?)'+RITSAY_WHEN+'$')];
+/* "Run" is the word for doing it with CQ. "Start my ritual" stays what the
+   ritual symbol has always said (HUB_TAP, ui/hub.js): read it, offer the page */
+var HUB_RITRUN=[
+ new RegExp('^run(?: me)?(?: through)?\\s+(?:my |the |today\'s |this )?(?:'+RITSAY_PART+' )?(?:ritual|session)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:start|begin|do)(?: me)?\\s+(?:(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?session|today\'s ritual|my '+RITSAY_PART+' ritual)'+RITSAY_WHEN+'$')];
+/* said only after CQ has just listed them */
+var HUB_RITIT=/^(?:play|read)(?: me)? (?:it|them|that|those|these)(?: (?:to me|aloud|out loud|now|please))*$/;
+/* read only while a ritual is being read or run */
+var HUB_RITCTL=[
+ ['stop',/^(?:stop|stop it|stop playing|stop reading|stop the ritual|stop the session|end the session|end the ritual|enough|that is enough|cancel)(?: (?:now|please|there))?$/],
+ ['pause',/^(?:pause|pause it|hold on|wait|one moment|give me a minute)(?: (?:now|please))?$/],
+ ['resume',/^(?:resume|continue|carry on|go on|keep going|play|unpause)(?: (?:it|now|please))*$/],
+ ['skip',/^(?:skip|skip it|skip this|skip this one|skip that|next|next one|move on)(?: (?:now|please|step))*$/]];
+/* which part of the day a sentence names, '' for the whole day */
+function ritsayAsked(t){
+ return /\bmorning\b/.test(t)&&!/\bfor the day\b/.test(t)?'morning':/\b(?:tonight|evening|night|nightly)\b/.test(t)?'evening':'';}
+/* which part of the day a ritual is kept at: its clock time, else its own
+   "when" words, else none, and none is never guessed */
+function ritsayPart(at,when){
+ if(at){var h=parseInt(at,10); return h<12?'morning':h<17?'afternoon':'evening';}
+ var w=String(when||'').toLowerCase();
+ return /morning|wak|breakfast|sunrise|get up/.test(w)?'morning':/night|evening|bed|sleep|dinner|sunset/.test(w)?'evening':'';}
+function ritsayClock(at){return at?String(at).replace(/^0/,''):'';}
+function ritsayName(x){return x.nm+(x.at?' at '+ritsayClock(x.at):'')+(x.done?', done':'');}
+function ritsayList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* the items for a part: that part's, then the ones with no time set */
+function ritsayPick(items,part){
+ if(!part)return items.slice();
+ return items.filter(function(x){return x.part===part;}).concat(items.filter(function(x){return !x.part;}));}
+/* the answer, spoken and written */
+function ritsayLine(items,part){
+ var head=part==='morning'?'This morning':part==='evening'?'Tonight':'Today';
+ if(!part)return head+': '+ritsayList(items.map(ritsayName))+'.';
+ var own=items.filter(function(x){return x.part===part;}), free=items.filter(function(x){return !x.part;});
+ var say=own.length?head+': '+ritsayList(own.map(ritsayName))+'.'
+  :'Nothing is set for '+(part==='morning'?'this morning':'tonight')+'.';
+ return say+(free.length?' No time set: '+ritsayList(free.map(ritsayName))+'.':'');}
+/* one line a sentence, so a pause or a stop lands between sentences */
+function ritsaySentences(t){
+ return (String(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)||[]).map(function(s){return s.trim();}).filter(Boolean);}
+function ritsayFits(list,t){return list.some(function(r){return r.test(t);});}
+cqPlug({id:'ritual',asks:[
+ {name:'ritctl',kind:'read',words:function(t,raw,ctx){
+  if(!ctx.ritOn)return null;
+  for(var i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t))return {arg:HUB_RITCTL[i][0]};
+  return null;}},
+ {name:'ritplay',kind:'read',words:function(t,raw,ctx){
+  if(ctx.ritSaid&&HUB_RITIT.test(t))return {arg:'it'};
+  return ritsayFits(HUB_RITPLAY,t)?{arg:ritsayAsked(t)}:null;}},
+ {name:'ritlist',kind:'read',words:function(t){return ritsayFits(HUB_RITLIST,t)?{arg:ritsayAsked(t)}:null;}},
+ {name:'ritual',kind:'read',words:HUB_RITRUN}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ HUB_RITRUN:HUB_RITRUN, HUB_RITLIST:HUB_RITLIST, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});
+
+try{window.__at&&window.__at('engine/ritsay.js');}catch(e){}
 /* ============================================================
    THE MORNING, THE HALF WITH NO SCREEN, 25 December.
 
@@ -71510,7 +71834,7 @@ function hubSetAskQuiet(t){
  return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
 cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
 cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
-cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'job',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -72275,6 +72599,13 @@ function pluckStep(state,text,ctx){
  pk.line=pluckLine(pk,s.count);
  s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
  out.pluck=pk; return out;}
+/* A THREAD THE MODEL HEARD, 25 December: its catch named their words and its
+   reply asked about them, so the next turn answers it. Paced as a pluck is.
+   The new state, or null. */
+function pluckArm(state,quote){
+ var s=state, q=String(quote||''), low=q.toLowerCase();
+ if(!s||!q||s.wait||s.shut||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till||s.used.indexOf(low)>=0)return null;
+ return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past'}});}
 /* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
    pluck only if it asks and carries a word of the phrase; if not, the next
    turn is not an answer to it. */
@@ -72283,7 +72614,7 @@ function pluckAsked(line,quote){
  var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
  return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+ Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckArm:pluckArm,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
 
 try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
 /* ============================================================
@@ -72989,6 +73320,8 @@ function mirrorChanged(a,b){
 function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
 function mirrorView(rows){
  var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
+ /* a row the safety reader fires on never leaves, whichever kind it is */
+ rows=(rows||[]).filter(function(x){return !(typeof srcSafe==='function'&&srcSafe(String(x.t||'')));});
  var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
  facts.forEach(function(x){used+=len(x);});
  (rows||[]).forEach(function(x){
@@ -73703,12 +74036,13 @@ try{window.__at&&window.__at('engine/opened.js');}catch(e){}
    one heavy thing in them. {quote, feeling, kind}.
 
    THE MODEL IS NEVER TAKEN AT ITS WORD. A catch stands only when the quote is
-   in the turn letter for letter, the turn was heard well, the safety reading
-   did not fire on it, the feeling is one of the nine or none, and it does not
-   go against a feeling the person named in the same turn. Then a few plain
-   holds, because a turn that is a question, a request, a correction or good
-   news is not a story whatever the model says. Every refusal has a name, so a
-   caller can count them and say nothing.
+   in the turn letter for letter and not cut to say the opposite, the turn was
+   heard well, the safety reading did not fire on it, and the feeling is one of
+   the nine or none. What a turn means is the model's to read: the word lists
+   that second guessed it (a question, a request, a correction, good news, a
+   feeling that differs from the one named) went on 25 December, the owner:
+   "It should be going off meaning and intention, not explicit words." Every
+   refusal has a name, so a caller can count them and say nothing.
 
    WHOSE FEELING IT IS. said is the feeling the person named, and is theirs.
    guess is the model's alone, and is never told to them as a fact, never put
@@ -73761,28 +74095,6 @@ function catchDenied(turn){
  var out=[], re=new RegExp("\\b"+CATCH_NOT+"\\s+(?:(?:even|really|that|so|at all|feeling|feel|been|being|a bit)\\s+)*([a-z]+)",'g'), low=catchLow(turn), m;
  while((m=re.exec(low)))catchSaid("I'm "+m[1]).forEach(function(f){if(out.indexOf(f)<0)out.push(f);});
  return out;}
-/* the sentence the quote sits in, with its own mark */
-function catchSentence(turn,at,end){
- var a=0,i; for(i=at-1;i>=0;i--)if(/[.!?;\n]/.test(turn[i])){a=i+1;break;}
- var b=turn.length; for(i=end;i<turn.length;i++)if(/[.!?;\n]/.test(turn[i])){b=i+1;break;}
- return turn.slice(a,b).trim();}
-var CATCH_ASK=/^(?:(?:so|and|but|ok|okay|hey|well|cq|seaq)[, ]+)*(?:what(?:'s| is| are| time| day| does| do you| did you| can)|which|where(?:'s| is)|when (?:is|does|do)|how (?:do|does|much|many|long|old|far)|can (?:you|i)|could you|will you|would you|do you|did you|are you|have you|is (?:it|there|this))\b/;
-var CATCH_TELL=/^(?:(?:so|and|ok|okay|hey|please|just|cq|seaq)[, ]+)*(?:tell me|show me|give me|play|open|run|save|delete|read me|take me|remind me|go to|go back)\b/;
-var CATCH_FIX=/^(?:no|nope|wait|actually)?[, ]*(?:that's not (?:it|right|true|what)|not what i (?:said|meant)|i (?:said|meant) [^.]*\bnot\b|i didn't (?:say|mean) that)\b/;
-/* good news, read only where nothing in the sentence turns it over */
-var CATCH_GOOD=/\b(?:proud of|feel(?:ing)? (?:great|good|calm|happy|fine|better|amazing)|i(?:'m| am) (?:happy|calm|excited|thrilled|glad|grateful)|got the job|got in|i (?:passed|got promoted)|passed (?:her|his|my|the|their) (?:test|exam|driving)|can't wait|(?:we|i) won(?!')|best (?:day|night|time|thing)|love (?:it|this|that)|(?:we|i) laughed|laughing|laughter|a laugh|[a-z]+ laugh$|good news|over the moon|all good|nice (?:chat|walk|day|time))\b/;
-var CATCH_TURN=new RegExp("\\b(?:"+CATCH_NOT+"|but|until|except|used to|if|at me|over me|on my own|alone|yeah right|sure)\\b");
-/* why a turn is not a story, or '' */
-function catchHold(turn,hit){
- var s=catchLow(catchSentence(turn,hit.at,hit.end)), u=s.trim();
- if(CATCH_ASK.test(u)&&!/\bwhat if\b|^what's the point$|^what's wrong with me/.test(u.replace(/[.?!]+$/,''))||/\?$/.test(u)&&/\b(?:you|cq|seaq)\b/.test(u))return 'question';
- if(CATCH_TELL.test(u))return 'command';
- try{if(typeof hubIntent==='function'&&hubIntent(turn,{}))return 'command';}catch(e){}
- var it=null,ac=null; try{it=srcIntent(turn); ac=srcAct(turn);}catch(e){}
- if(CATCH_FIX.test(u)||it&&it.intent==='reject'||ac&&/^(?:correct|complain)$/.test(ac.act))return 'correction';
- if(ac&&ac.act!=='brief'&&ac.act!=='sorry'&&!/\bfor nothing\b/.test(u))return 'talk';
- if(CATCH_GOOD.test(u)&&!CATCH_TURN.test(u.replace(CATCH_GOOD,' ')))return 'good';
- return '';}
 /* ONE CATCH. raw is the server's field, o is {turn, sent, mis, safe, example}.
    {ok:true, quote, kind, said, guess, both} or {ok:false, why}. */
 function catchTake(raw,o){
@@ -73796,13 +74108,11 @@ function catchTake(raw,o){
  var hit=catchFind(turn,raw.quote); if(!hit)return no('quote');
  /* cut so that it says the opposite: "good enough for her" out of "not good enough for her" */
  if(new RegExp("\\b"+CATCH_NOT+"(?:\\s+[a-z']+){0,1}\\s*$").test(catchLow(turn).slice(0,hit.at).split(/[.!?;,\n]/).pop()))return no('cut');
- var hold=catchHold(turn,hit); if(hold)return no(hold);
- var said=catchSaid(turn), deny=catchDenied(turn), word='';
- if(key&&said.length){
-  word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:'';
-  if(!word)return no('against');}
+ /* their word for the feeling beats the model's, and one they said no to is dropped */
+ var said=catchSaid(turn), word='';
+ if(key&&said.length)word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:said[0];
  else if(said.length===1)word=said[0];
- if(key&&deny.indexOf(key)>=0&&!word)return no('against');
+ if(key&&!word&&catchDenied(turn).indexOf(key)>=0)key='';
  var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
  return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
 /* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only
@@ -74321,6 +74631,48 @@ function unpAttr(term,ctx,label){
 function unp(term,label,ctx){
  var t=label==null?term:label, a=unpAttr(term,ctx,t);
  return a?'<span class="tipu"'+a+'>'+esc(t)+'</span>':esc(t);}
+/* WHY THE SCORE IS NOT 100, AS ONE BAR, 25 December. The formula ran and a
+   release ended on one line of text about Expression. f is a formulaRead
+   (engine/compute.js); from, when given, is the reading before, and the bar is
+   drawn at those widths and moved once to f's (formulaBarGo).
+
+   The widths are the figures, with no minimum: a held part of 2 is drawn as 2.
+   So the words cannot sit inside the track, and each part is a key under it.
+   The three whole numbers are cut from the rounded ends and not rounded one at
+   a time, so they add to 100 and the first two to the score. A part that is
+   there and rounds to nothing says so; a part that is not there is a dash.
+   Not ready draws nothing, because a stranger is not a person at 0. */
+var FBAR_PARTS=[['through','Through','expressed'],['held','Held','held'],['unbuilt','Unbuilt','notBuilt']];
+function formulaBarHtml(f,from,still){
+ if(!f||!f.ready)return '';
+ var s=Math.round(f.score), t=Math.round(f.expressed), whole=[t,s-t,100-s];
+ var was=(from&&from.ready)?from:null;
+ /* still: it has moved once already, and a redraw must not move it again */
+ var moves=!still&&!!was&&FBAR_PARTS.some(function(p){return Math.abs(f[p[2]]-was[p[2]])>=0.05;});
+ var w=function(x){return Math.max(0,x).toFixed(2);};
+ var track='', keys='';
+ FBAR_PARTS.forEach(function(p,i){
+  var now=w(f[p[2]]), at=moves?w(was[p[2]]):now;
+  var fig=whole[i]>0?whole[i]+'%':(+now>0?'under 1%':PCT_DASH);
+  track+='<i class="fmla-s fmla-'+p[0]+'" style="width:'+at+'%" data-to="'+now+'"'
+    +' data-tip-k="'+p[1]+'" data-tip="'+esc(unpackOf(p[0],'part'))+'"></i>';
+  keys+='<span class="fmla-p" data-k="'+p[0]+'" data-v="'+now+'"'+(was?' data-v0="'+w(was[p[2]])+'"':'')
+    +unpAttr(p[0],'part',p[1])+'><span class="fmla-n"><i class="fmla-m fmla-'+p[0]+'" aria-hidden="true"></i>'+p[1]+'</span>'
+    +'<b>'+fig+'</b></span>';});
+ return '<div class="fmla" role="group" aria-label="Your 100, in three parts"'+(moves?' data-move':'')+'>'
+  +'<div class="fmla-t" aria-hidden="true">'+track+'</div><div class="fmla-k">'+keys+'</div></div>';}
+/* THE ONE MOVE, when the bar is first on screen: it sits under a long list, so
+   a move on paint would be over before anybody scrolled to it. A CSS
+   transition does the moving. */
+function formulaBarGo(host,done){
+ var el=host&&host.querySelector('.fmla[data-move]'); if(!el)return;
+ var go=function(){el.removeAttribute('data-move'); if(done)done();
+  Array.prototype.forEach.call(el.querySelectorAll('.fmla-s'),function(s){s.style.width=s.getAttribute('data-to')+'%';});};
+ if(typeof IntersectionObserver!=='function'){go();return;}
+ var io=new IntersectionObserver(function(es){
+  if(!es.some(function(e){return e.isIntersecting;}))return;
+  io.disconnect(); setTimeout(go,350);},{threshold:1});
+ io.observe(el);}
 /* THE COLOUR A SEAT WEARS DEPENDS ON WHAT IT IS SITTING ON, and this knew
    about one light ground out of two. Lumen arrived with paper rails and the
    dark palette went onto them unchanged, so Weaver, Solar and half the
@@ -99754,7 +100106,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[]};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[],wait:[]};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
@@ -99764,7 +100116,23 @@ function srcThrTold(w){
  if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
   status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
-/* A THREAD EXISTS ONCE THE PERSON ANSWERS, 24 December. The ledger was written
+/* NOTHING IS KEPT WITHOUT A YES, 25 December, his rule. A thread the words
+   found and one the model heard wait here, in page memory, one row each; the
+   yes to "Keep this?" writes them (catchDone) and a no empties it. A talk left
+   without the ask writes nothing, and rows already on the record are not
+   touched. */
+function srcThrWait(pid,item){
+ var w=SRC_THR.wait||[], old=w.filter(function(x){return x.pid===pid&&x.item.id===item.id;})[0];
+ if(old){item=Object.assign({},old.item,item,{loss:!!(old.item.loss||item.loss),k:old.item.k||item.k,w:old.item.w||item.w});}
+ SRC_THR.wait=w.filter(function(x){return x!==old;}).concat({pid:pid,item:item});
+ if(SRC_THR.told.indexOf(item.id)<0)SRC_THR.told.push(item.id);}
+/* the yes. iso is the entry the story was just saved as, so each row names it */
+function srcThrKeep(list,iso){
+ (list||[]).forEach(function(h){
+  srcThrTold(thrRecord(h.pid,[Object.assign({},h.item,iso?{s:iso}:{})],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));});
+ SRC_THR.wait=[];}
+function srcThrUnwait(test){SRC_THR.wait=(SRC_THR.wait||[]).filter(function(x){return !test(x.item);});}
+/* A THREAD IS HEARD ONCE THE PERSON ANSWERS, 24 December. The ledger was written
    on the turn a phrase was heard, before CQ had asked and before they had said
    a word about it. What is heard is held here, in page memory, and it is
    written on the turn that answers CQ's question. A refusal, a complaint, a
@@ -99784,9 +100152,7 @@ function srcThrSettle(v){
  SRC_THR.held=null; if(gone)return;
  /* the answer may be where the loss is said, so it is read with it */
  var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
- srcThrTold(thrRecord(h.pid,[h.item],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));
- /* the rows this talk wrote, so the entry it becomes can be named on them */
- if(SRC_THR.told.indexOf(h.item.id)<0)SRC_THR.told.push(h.item.id);}
+ if(typeof avOwn!=='function'||avOwn())srcThrWait(h.pid,h.item);}
 /* A NO AND A DROP IT, READ ON THE TURN ITSELF, 24 December. They were read only
    where the model's request is built, so with the model away a no was never
    kept, and an offer left unread there could be answered by a yes to some later
@@ -99810,7 +100176,8 @@ function srcThrTurn(v){
   /* a drop it said to a plucked phrase is about that phrase, which was never kept */
   else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
-   srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
+   var gone=aw?aw.row:SRC_THR.pin; srcThrUnwait(function(x){return x.id===gone.id||x.p===gone.p;});
+   if(aw||thrRows(CURP.id).some(function(r){return r.id===gone.id;}))srcThrTold(thrDrop(aw?aw.pid:CURP.id,gone,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
  }catch(e){}}
 /* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
@@ -99880,7 +100247,7 @@ function srcPluckCur(turn,model){
  P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
  /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
  P.asked=P.cur; SRC_THR.held=null; return P.cur;}
-/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+/* ANSWERED, SO IT WAITS FOR THE YES, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
 function srcPluckKeep(p,from,kind){
@@ -99889,7 +100256,7 @@ function srcPluckKeep(p,from,kind){
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
   var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  srcThrWait(CURP.id,{id:id,p:p,a:'pluck',loss:loss,k:kind}); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;
   return 'more about '+p;
  }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
@@ -100439,7 +100806,7 @@ function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];SRC_THR.wait=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -102379,7 +102746,8 @@ function srcThrGone(test){
  var own=!(typeof avOwn==='function'&&!avOwn()), pin=SRC_THR.pin;
  try{lucForget(CURP.id,test,own);}catch(e){}
  if(SRC_THR.active&&test(SRC_THR.active))SRC_THR.active='';
- if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}}
+ if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ srcThrUnwait(function(x){return test(x.p);});}
 function srcMisMark(row){
  if(!row||row.mis)return; row.mis=1; if(typeof talkLog==='function')talkLog('mis',{v:row.t});
  if(CATCH.held)CATCH.held=CATCH.held.filter(function(h){return h.row!==row;});
@@ -102476,6 +102844,8 @@ function srcPersonBriefNow(who,userText,story){
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
  T(function(){o.top=hubTopicNote();});
+ /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
+ T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
@@ -102839,7 +103209,7 @@ function srcModelLand(ticket,mt,r){
  var want=r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
- if(r.ok&&!want)catchLand(ticket.user,ticket.sent,r.raw);
+ var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
@@ -102884,6 +103254,10 @@ function srcModelLand(ticket,mt,r){
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
+   /* IT ASKED ABOUT WHAT IT HEARD, so that is a thread now (pluckArm) */
+   if(got&&!ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,got.quote)){
+    var armed=pluckArm(SRC_PLUCK.st,got.quote);
+    if(armed){SRC_PLUCK.st=armed; SRC_PLUCK.asked={key:row.key,q:kept}; SRC_PLUCK.from=ticket.user; SRC_THR.held=null;}}
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -104007,7 +104381,7 @@ function srcTurnCommit(v,timing){
  if(it&&it.intent==='shift'){SRC_FROM=a;
   /* the story it was on goes with it, or the next turn picks that story up
      again; so do the sides of it already asked about */
-  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null;
+  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null; SRC_THR.wait=[];
   if(SRC_PLUCK.st)SRC_PLUCK.st=Object.assign({},SRC_PLUCK.st,{wait:null}); SRC_PLUCK.asked=null;
   SRC_DK=SRC_DK.filter(function(x){return String(x).indexOf('a:')!==0;});}
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
@@ -105785,6 +106159,12 @@ function stRelPanel(){
     return;
    }
   }
+  /* ONE PAGE FEEDS A STORY'S OWN ADDRESSES INTO THE PICKS (mjFeed), so M.bank is true for a release
+     that is wholly about the story just committed. It is that story's release when every address
+     picked is one it reached, and nothing has been typed since. A pick from elsewhere in the bank
+     makes it a bank release, on the card's words, as before. */
+  if(M.bank&&STV.lastOpen===true&&stFound()===STV.lastFound&&ids.every(function(i){
+   return STV.lastFound.some(function(n){return n.i===i;});}))storyT=STV.lastT;
   RUN.speed=2.2/(RUN.pace||1);
   /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
      server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
@@ -105799,7 +106179,7 @@ function stRelPanel(){
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
    else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
    var begin=document.getElementById('relgo'); if(begin)begin.click();};
-  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
+  var wrote=(storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
   if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }
 
@@ -107449,7 +107829,7 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!o.own&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
@@ -107998,15 +108378,19 @@ function memStep(u,turn){
  /* the hello's one question. It is left alone for a week whatever they said */
  if(hello){
   x=memOf(CURP).kept.filter(function(y){return y.id===hello;})[0];
-  if(x&&ans==='drop'){memSave(function(p){memDrop(p,hello);}); return 'Okay. It\u2019s gone.';}
+  if(x&&ans==='drop')return memForgetAsk(x.id);
   if(x)memSave(function(p){memRest(p,hello,now);});
   if(x&&ans==='no')return 'Okay. What do you want to talk about?';
   if(x&&ans==='yes'){memPin(x.ref,x.p); return x.k==='want'?'Okay. What\u2019s the next bit of it?':'Okay. What\u2019s happened with it since?';}}
  /* an answer counts only straight after the question */
  if(ask&&prev&&prev.q===ask.q){
-  if(ask.link){
+  if(ask.del){
+   if(ans==='yes'||ans==='drop'){memSave(function(p){memDrop(p,ask.del);}); return memOf(CURP).kept.some(function(y){return y.id===ask.del;})?'':'Okay. It\u2019s gone.';}
+   if(ans)return 'Okay. I kept it.';}
+  else if(ask.link){
    if(ans==='yes'){memPin(ask.x.ref,ask.x.p); return 'Okay. What happened this time?';}
-   if(ans==='no'||ans==='drop'){memSave(function(p){ans==='drop'?memDrop(p,ask.x.id):memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
+   if(ans==='drop')return memForgetAsk(ask.x.id);
+   if(ans==='no'){memSave(function(p){memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
   else{
    if(ans==='yes')return memStore(ask.x,now);
    if(ans){memSave(function(p){memNo(p,ask.x);}); if(ask.x.ref)thrRest(CURP.id,{id:ask.x.ref,p:ask.x.p},now,true); return 'Okay. I won\u2019t.';}}}
@@ -108014,7 +108398,7 @@ function memStep(u,turn){
  x=memTold(t,CURP,MEM.last);
  if(x&&x.do==='list')return memList(CURP);
  if(x&&x.do==='keep')return memStore(x.x,now);
- if(x&&x.do==='drop'){memSave(function(p){memDrop(p,x.id);}); return memOf(CURP).kept.some(function(y){return y.id===x.id;})?'':'Okay. It\u2019s gone.';}
+ if(x&&x.do==='drop')return memForgetAsk(x.id);
  if(/\b(?:come back to|pick up|go back to|carry on with) (?:this|that|it) (?:next time|later|tomorrow|another time|another day)\b/i.test(t)&&t.split(/\s+/).length<=14&&(x=memThread()))return memStore(x,now);
  var rd=srcTurnRead(), bye=/\b(?:bye|goodbye|good ?night|see (?:you|ya)|talk (?:later|tomorrow|soon)|got to go|gotta go|have to go)\b/i.test(t)&&t.split(/\s+/).length<=9&&!/\?/.test(t);
  var fact=bye?null:memHeard(t); if(fact)MEM.fact=fact;
@@ -108030,6 +108414,8 @@ function memStep(u,turn){
   if(x){MEM.linked=true; MEM.ask={x:x.row,link:1}; return x.line;}}
  if(fact&&!MEM.asked&&me>=3&&memCalm(t)&&t.split(/\s+/).length<=16){MEM.asked=true; MEM.ask={x:fact}; return memAsk(fact);}
  return '';}
+/* DELETING ASKS FIRST, 25 December */
+function memForgetAsk(id){var q='Do you want me to forget that for good?'; MEM.ask={del:id,q:q}; return q;}
 function memStore(x,now){
  var id=''; if(!memSave(function(p){var w=memKeep(p,x,now); if(w.ok)id=w.row.id; return w;}))return '';
  MEM.last=id; MEM.asked=true; return 'Okay. Kept.';}
@@ -111023,7 +111409,10 @@ function sumFull(r){
     the masks. The conversation sits above the Reading and not below it,
     because under a long Reading an answer would land off screen from the
     button that asked for it. */
+ /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
+    Nothing draws for a reading that is not complete. */
  return sumWho(r,B,true)
+  +formulaBarHtml(formulaRead(r))
   +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
  /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every
@@ -112801,7 +113190,7 @@ function mirrorDayRows(r,prev){
 /* WHAT THE APP CAN OFFER TODAY, each a real place it opens. The model picks one
    by id and writes none of it, so the words on the button are always these. */
 function mirrorDayActs(r){
- var A=[], add=function(t,go){A.push({id:'do'+(A.length+1), t:t, go:go});};
+  var A=[], add=function(t,go){if(!srcSafe(t))A.push({id:'do'+(A.length+1), t:t, go:go});};
  try{var day=ritToday0(), cl=ritChallenge({});
   chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
    var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
@@ -122624,6 +123013,8 @@ function relCoolDown(){
     the panel reads the move a person can see, and expression carries the lift
     inside it, since expression is CQ times what the pull leaves. */
  var _pre=compute(); RUN.ex0=_pre.EX; RUN.ceil0=exCeiling();
+ /* and the three parts before, for the bar at the end */
+ RUN.f0=formulaRead(_pre); RUN.barMoved=false;
  /* THE RESULTS SCREEN'S BEFORE, round QM, read here for the same reason the
     expression is: a figure that says what moved needs the figure before the
     write. The bank is what Imprints counts as Held, the vault what the Story's
@@ -125769,24 +126160,10 @@ function relResults(){
    +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
- var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
- out+='</div><div class="rel-note">'+unp('expression','Expression','field')+' '
-  +(Math.abs(_mv)<0.05?'did not move.':(_mv>0?'up ':'down ')+Math.abs(_mv).toFixed(1)+', now '+_now.EX.toFixed(1)+'.')
-  /* ROUND RG. Expression was printed here with a figure and no meaning, and
-     on Summary the same word is a numerology number. The table's sentence
-     for this one rode beside it, printed, until 5 December, when it moved
-     onto the word itself as its tip: a printed meaning is the caption the
-     27 November ruling strikes. The reading about this person stays. */
-  /* what is left to give is held down by the laws, 25 December: with none of
-     them answered the headroom reads nought, and a first release ended on
-     "about 0.0 points left to give you", which nobody had measured */
-  +(!_now.answered?'':' '+(_left<1.5
-   ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
-    +'hold expression down from here, and there are twenty one of them. '
-    +'They move when you answer them, and when what you do changes.'
-   :'Release has about '+_left.toFixed(1)+' points more in it before the laws '
-    +'are the only thing holding expression down.'))
-  +'</div></section>';
+ /* THE BAR IS THE WHOLE OF IT, 25 December. One line of text stood here,
+    Expression up or down and two sentences on what release had left, and no
+    figure in it said how much was held or how much the laws had not built. */
+ out+='</div>'+formulaBarHtml(formulaRead(compute()),RUN.f0,RUN.barMoved)+'</section>';
  return out;}
 /* THE ADDRESS ROW, the approved pop-up's: the seat as a disc in its own
    colour, the pattern's name, a ? that names the nerve on hover, then the
@@ -126095,6 +126472,7 @@ function relRender(){
   &&sc0.closest('[data-ph]').getAttribute('data-ph')==='done'&&RUN.phase==='done')?sc0.scrollTop:0;
  if(!kept)h.innerHTML=out;
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
+ if(RUN.phase==='done')formulaBarGo(h,function(){RUN.barMoved=true;});
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
  relGcBind(); mornBind(h);
@@ -130341,17 +130719,20 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
- /* a press is answered aloud and draws nothing, hubTap below */
- if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ /* a press is answered aloud and draws nothing, hubTap below. The day's summary is spoken and never drawn
+    (ui/hubday.js sets unseen), his ruling: no text ever pops up on the CQ screen */
+ var unseen=HUB.unseen; HUB.unseen=false;
+ if(!unseen&&!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
  var said={kind:kind,quiet:true}, n=++HUB.sayN;
- if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
+ if(unseen)said.onEnd=undefined;
+ else if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
   if(!played&&n===HUB.sayN&&!/^(?:stale|cut|talkedOver)$/.test(why||''))hubTapShow(line);};}
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush)hubTapShow(line);
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush&&!unseen)hubTapShow(line);
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){
@@ -130494,7 +130875,8 @@ function hubRunEnd(o){
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
-  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
+  srcThrUnwait(function(x){return x.id===run.thr.id;});}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -130597,13 +130979,43 @@ function hubAvatar(){
 function hubTop(){
  var r=computeSeen();
  return r&&!r.unread?(r.carrying||[]).filter(function(n){return n.cf;}):null;}
+/* THE SURGERY IS OPEN from the answer that started it until the person says
+   something that is not about it (engine/surgery.js). HUB.surg holds the
+   address and how far down they have gone, in memory only. */
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
+function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+/* their own words are read to them and are not sent on in the talk (hubHush) */
+function hubSurgSaid(x){
+ if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
+ if(x&&x.holding)HUB_SAID[x.holding.v]='what holds you back';}
 function hubHeaviest(){
  var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
- var top=L[0], feel=[];
- if(!top)return {say:'Nothing on this record is carrying charge right now.',facts:null};
+ var top=L[0], feel=[], x=top&&hubSurgRead(top.i);
+ if(!x)return {say:'Nothing on this record is carrying charge right now.',facts:null};
  L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
- var a=hubJoin(String(top.a||'').split(/,\s*/)).replace(/,/g,'');
- return {say:'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.'),facts:{i:top.i,k:top.k,feelings:feel}};}
+ hubSurgOpen(x); hubSurgSaid(x);
+ return {say:surgFirst(x),facts:{i:top.i,k:top.k,feelings:feel}};}
+function hubSabs(){
+ var o=surgerySabs(CURP,computeSeen()), x=o.at===null?null:hubSurgRead(o.at);
+ hubSurgOpen(x);
+ return {say:o.say,facts:o.names.length?{saboteurs:o.names}:null};}
+function hubSurgDeep(){
+ var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
+ if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
+ var one=L[Math.min(s.step,L.length-1)];
+ s.step++; s.at=Date.now(); hubSurgSaid(x);
+ if(one.k==='end')HUB.surg=null;
+ return one.say;}
+function hubSurgTone(){
+ var x=hubSurgOn()?hubSurgRead(HUB.surg.i):null;
+ if(!x){x=hubSurgRead(); hubSurgOpen(x);} else HUB.surg.at=Date.now();
+ return surgTone(x)||'Nothing is carrying charge, so there is no tone to name.';}
+function hubSurgFit(a){
+ if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
+ HUB.surg=null;
+ return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -130817,7 +131229,7 @@ function hubStoryEnd(){
     itself (srcEcho, engine/evidence.js) then read the person as CQ: whoever
     said that sentence again right after it was dropped without a word. */
  var nm=storyThing(t), f=storyFelt(t);
- HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n};
+ HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:n,wait:(SRC_THR.wait||[]).slice()};
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
  return 'Okay. That\'s your story'+(nm?', about '+nm:'')+(f?', and you said \u201c'+f+'\u201d':'')+'. Keep this?';}
@@ -130867,7 +131279,7 @@ function hubAnswer(intent,armed){
      the threads ledger, so a release somebody turned down came back as an
      offer on another day. A story still keeps its own thread when it is told. */
  }
- if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
+ if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm',armed);
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
@@ -130895,7 +131307,10 @@ function hubWant(name,sent){
  if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
  var w=hubNets().filter(function(x){return x.name===name;})[0], r;
  if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
- if(w.offer){
+ /* ACT OR ASK, 25 December: a read (a page, the tour, a story to start) is
+    done at once; a job saves or deletes and is asked first */
+ var as=cqAsk(w.intent);
+ if(w.offer&&!(as&&as.ask.kind==='read')){
   if(!srcLineOk(w.offer,{kind:'reading'}))return null;
   var u=srcLatestUserTurn();
   HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
@@ -130941,8 +131356,9 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),
-  offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic});
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
+  if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
@@ -130986,7 +131402,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+function hubThread(){var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 /* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
 function hubKnowMe(){
  if(showOnly())return hubExample();
@@ -131016,7 +131432,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
@@ -131067,7 +131483,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -131204,6 +131620,206 @@ if(typeof document!=='undefined'){
   else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
+/* ============================================================
+   THE RITUALS, ASKED FOR, ON SCREEN, 25 December. engine/ritsay.js has the
+   words. This file has today's real list, the voice that reads it, the card
+   "run today's ritual" puts up, and the walk through its steps.
+
+   ONLY WHAT THE RITUAL HOLDS. The steps are the plans due today and the
+   affirmation and challenge rows on today's week, the list the Ritual page
+   draws. No step is added: a person with no affirmations on the week hears
+   none. No gratitude step exists in a ritual at all.
+
+   IT WRITES NOTHING. Hearing a practice is not doing it, and ritLog toggles,
+   so a guess here could take a kept day off. A plan tied to a place opens the
+   ordinary release, on its own yes, and that run marks the plan itself
+   (ritRelDone).
+
+   Nothing here starts on its own. NOTHING IS DRAWN ON THE CQ SCREEN, his
+   ruling: no text ever pops up there, so rituals are spoken on it and the
+   card is drawn on the Ritual page only.
+   ============================================================ */
+var RITSAY_GAP=1400, RITSAY_FRESH=600000;
+/* today's rituals, timed first by the clock, then the rest in the saved order */
+function ritsayItems(){
+ var today=ritToday0(), out=[];
+ ritPlans().forEach(function(p){
+  if(!ritCovers(p,today))return;
+  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean);
+  out.push({nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
+   done:!!(e&&ritIsDone(e.x)), min:ritTm(p), rel:p.rel, kind:ritKindOf(p),
+   steps:steps.map(function(s){return {nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
+ ritSched().forEach(function(r){
+  if(!ritSchedCovers(r,today))return;
+  var nm, say=[], done, M=ritMore();
+  if(r.kind==='aff'){nm='Affirmations'; say=((typeof affKeptLines==='function'&&affKeptLines())||[]).map(function(a){return a.line;});
+   done=M.said.some(function(x){return x[0]===today;});}
+  else{var c=ritSchedChal(r,{}); if(!c)return; nm=c.nm; say=ritsaySentences(c.nm+'. '+c.act); done=ritDayOn(M.did,today,c.id);}
+  if(!say.length)return;
+  out.push({nm:nm, at:r.at||'', when:'', part:ritsayPart(r.at,''), done:done, min:0, rel:null, kind:r.kind==='aff'?'aff':'act',
+   steps:[{nm:nm, min:0, say:say}]});});
+ return out.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){
+  var A=a.x.at||'99', B=b.x.at||'99'; return A<B?-1:A>B?1:a.i-b.i;}).map(function(o){return o.x;});}
+function ritsayNone(){return ritPlans().length||ritSched().length?'Nothing is due today.':'You have no ritual yet.';}
+/* WHAT ARE MY RITUALS */
+function hubRitList(part){
+ var items=ritsayItems(); if(!items.length)return ritsayNone();
+ HUB.ritList={at:Date.now(), pid:CURP.id, part:part||''};
+ return ritsayLine(items,part||'');}
+function ritsaySaid(){var L=HUB.ritList; return !!(L&&CURP&&L.pid===CURP.id&&Date.now()-L.at<RITSAY_FRESH);}
+function ritsayOn(){var P=HUB.rit; return !!(P&&CURP&&P.pid===CURP.id);}
+/* a running release has the words to itself; its ready screen does not */
+function ritsayHears(){return ritsayOn()&&!(typeof RUN!=='undefined'&&RUN.open&&!(RUN.qrReady&&!RUN.qrReady.going));}
+function ritsayCant(){
+ var why=typeof srcVoiceWhyNot==='function'?srcVoiceWhyNot():'';
+ return why||(typeof stSrcSpeak!=='function'?'This device cannot play the voice.':'');}
+/* PLAY THEM: every step of the part asked for, read one after another */
+function hubRitPlay(arg){
+ var part=arg==='it'?HUB.ritList.part:arg, items=ritsayPick(ritsayItems(),part||'');
+ if(!items.length)return ritsayNone();
+ var why=ritsayCant(); if(why)return why;
+ var q=[]; items.forEach(function(x){x.steps.forEach(function(s){q.push({say:s.say, hold:0, rel:null});});});
+ ritsayStart(q,false);
+ return 'Playing '+ritsayList(items.map(function(x){return x.nm;}))+'.';}
+/* RUN TODAY'S: the card, what is coming, and a yes before anything starts */
+function ritsaySession(part){
+ if(showOnly())return hubExample();
+ var all=ritsayPick(ritsayItems(),part||''), items=all.filter(function(x){return !x.done;});
+ if(!all.length)return ritsayNone();
+ if(!items.length)return 'Today\'s ritual is done.';
+ var why=ritsayCant(); if(why)return why;
+ var mins=items.reduce(function(a,x){return a+x.min;},0);
+ HUB.rit=null;
+ HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:items, nocard:true};
+ ritsayCard(items,mins);
+ var nm=relFirstName();
+ return 'Coming up: '+ritsayList(items.map(function(x){return x.rel!=null?'the release':x.nm;}))+(mins?', about '+mins+' minutes':'')
+  +'. '+REL_WELCOME[0]+' '+relGuided()[0]+' Say yes to begin.';}
+function ritsayGo(a){
+ var q=[];
+ a.items.forEach(function(x,n){
+  var lead=n?'Next, ':'First, ';
+  if(x.rel!=null){q.push({say:[lead+'the release.','Say yes to open it.'], hold:0, rel:x.rel}); return;}
+  x.steps.forEach(function(s,k){
+   q.push({say:[(n||k?'Next, ':'First, ')+s.nm+(s.min?', '+s.min+(s.min===1?' minute.':' minutes.'):'.')].concat(s.say.slice(x.kind==='aff'?0:1)),
+    hold:s.min*60000, rel:null});});});
+ q.push({say:['That is today\'s ritual.','Go on with your day.'], hold:0, rel:null});
+ ritsayStart(q,true);
+ return 'Starting.';}
+function ritsayStart(q,session){
+ if(HUB.rit)clearTimeout(HUB.rit.t);
+ HUB.rit={pid:CURP.id, q:q, i:0, j:0, left:null, at:0, seq:0, air:false, paused:false, session:session, rel:false,
+  talk:typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN, t:0};
+ ritsayNext(0);}
+function ritsayNext(ms){var P=HUB.rit; if(!P)return; clearTimeout(P.t); P.t=setTimeout(ritsayTick,ms);}
+function ritsayEnd(){
+ var P=HUB.rit; if(P){clearTimeout(P.t); P.seq++;} HUB.rit=null;
+ if(typeof document!=='undefined'){RITSAY_CARD=null; ritsayShow();}}
+/* one look: whose turn it is to make a sound, and what comes next */
+function ritsayTick(){
+ var P=HUB.rit; if(!P)return;
+ if(!ritsayOn()||(typeof stSafe==='function'&&stSafe())){ritsayEnd(); return;}
+ if(P.paused||P.air)return;
+ /* Talk turned off is a person who wants quiet */
+ if(P.talk&&!ST_LISTEN){P.paused=true; return;}
+ /* a release on the screen has the voice; the walk goes on when it closes */
+ if(typeof RUN!=='undefined'&&RUN.open){if(P.rel==='asked')P.rel='open'; ritsayNext(1000); return;}
+ if(P.rel==='open'){P.rel=false; P.i++; P.j=0;}
+ if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ritsayNext(400); return;}
+ var s=P.q[P.i];
+ if(!s){ritsayEnd(); return;}
+ if(P.j<s.say.length){ritsaySpeak(s.say[P.j]); return;}
+ if(s.rel!=null){
+  /* the yes to this opens the ordinary release on that place; no says skip */
+  if(!P.rel){P.rel='asked'; var r=hubQuick('',true,undefined,[s.rel],true); hubSay(typeof r==='string'?r:r&&r.say); hubCardPaint();}
+  ritsayNext(1000); return;}
+ if(s.hold){
+  if(P.left===null){P.left=s.hold; P.at=Date.now();}
+  var now=Date.now(); P.left-=now-P.at; P.at=now;
+  if(P.left>0){ritsayNext(Math.min(1000,P.left)); return;}}
+ P.i++; P.j=0; P.left=null; ritsayNext(RITSAY_GAP);}
+function ritsaySpeak(line){
+ var P=HUB.rit, seq=++P.seq; P.air=true;
+ var done=function(played,why){
+  if(HUB.rit!==P||seq!==P.seq)return;
+  P.air=false;
+   if(played){P.j++; ritsayNext(RITSAY_GAP); return;}
+  P.paused=true;
+  if(!/^(?:cut|stale|talkedOver)$/.test(why||''))status('The voice stopped. Say resume to carry on.','fail');};
+ /* own: these are the app's written practice words, the ones the Ritual page
+    prints, and not a sentence CQ composed. The line check held six of the 204
+    for telling a person what to do, which left holes in the middle of a
+    practice (tests/ritplay.js) */
+ stSrcSpeak(line,{own:true,quiet:true,onEnd:done});}
+function ritsayHush(){
+ var P=HUB.rit; if(!P)return; P.seq++; P.air=false; clearTimeout(P.t);
+ if(typeof srcVoiceCut==='function')srcVoiceCut();}
+/* STOP, PAUSE, RESUME, SKIP, by voice */
+function hubRitCtl(k){
+ var P=HUB.rit;
+ if(k==='stop'){ritsayHush(); ritsayEnd(); HUB.armed=null;
+  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
+  return 'Stopped.';}
+ if(k==='pause'){ritsayHush(); if(P.left!==null)P.left-=Date.now()-P.at; P.paused=true; return 'Paused.';}
+ if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
+ P.paused=false; P.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; P.at=Date.now(); ritsayNext(RITSAY_GAP);
+ return 'Carrying on.';}
+/* THE CARD: each step, its time of day, its minutes, and the total. A step
+   with no length of its own says so and is not counted */
+function ritsayCard(items,mins){
+ if(typeof document==='undefined')return;
+ RITSAY_CARD={items:items, mins:mins, pid:CURP.id, shut:false};
+ clearInterval(RITSAY_T); RITSAY_T=setInterval(ritsayShow,500); ritsayShow();}
+/* up while the person is on the Ritual page and the session still stands, down
+   everywhere else */
+var RITSAY_CARD=null, RITSAY_T=0;
+function ritsayShow(){
+ var K=RITSAY_CARD, c=document.getElementById('ritsess');
+ var live=!!(K&&CURP&&K.pid===CURP.id&&(HUB.rit||HUB.armed&&HUB.armed.kind==='ritrun'&&hubStaged(HUB.armed)));
+ if(!live){clearInterval(RITSAY_T); RITSAY_CARD=null;}
+ if(!live||S.tab!==TABREAL(TAB.RITUAL)){if(c)c.remove(); return;}
+ if(c)return;
+ var rail=document.getElementById('flowrail'); if(!rail)return;
+ var items=K.items, mins=K.mins;
+ ritsayCss();
+ c=document.createElement('section'); c.id='ritsess'; c.setAttribute('aria-label','Today\'s ritual');
+ c.innerHTML='<header><h2>Today\'s ritual</h2><span class="rs-tot">'+(mins?mins+' min':'No set length')+'</span>'
+  +'<button type="button" id="ritsessx" aria-label="Close and stop">'+ritIc('x')+'</button></header><ol>'
+  +items.map(function(x){return '<li style="--c:'+ritKindCol(x.kind)+'">'+ritKindIc(x.kind,'rs-ic')+'<span>'+esc(x.nm)+'<small>'
+    +esc((x.at?ritsayClock(x.at):x.when||'No time set')+' · '+(x.min?x.min+' min':'no set length'))+'</small></span></li>';}).join('')+'</ol>';
+ /* seated at the top of the right panel, never over it: the panel's own card
+    moves down and comes back when this closes. It floated and hid half of
+    it */
+ rail.insertBefore(c,rail.firstChild);
+ /* on a phone the panel is under the page, so bring the card up */
+ var b=c.getBoundingClientRect(); if(b.top>innerHeight-120||b.bottom<0)c.scrollIntoView({block:'start'});
+ c.querySelector('#ritsessx').onclick=function(){ritsayHush(); ritsayEnd(); HUB.armed=null;};}
+function ritsayCss(){
+ if(typeof document==='undefined'||document.getElementById('ritsess-css'))return;
+ var st=document.createElement('style'); st.id='ritsess-css';
+ st.textContent=[
+  /* the ground, edge and ink of the Accountability card under it (rit9Css), in both looks */
+  '#ritsess{flex:0 0 auto;box-sizing:border-box;width:100%;margin:0 0 18px;padding:20px 24px;border-radius:20px;background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2),var(--tw-plate-dde6ea,#DDE6EA));box-shadow:inset 0 0 0 1.5px var(--tw-line-b0c8d6,#B0C8D6);color:var(--tw-ink,#1B1714)}',
+  '#ritsess header{display:flex;align-items:center;gap:12px}','#ritsess h2{flex:1;margin:0;font-size:16px}',
+  '#ritsessx{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--tw-line-d3cfca,#D3CFCA);background:transparent;color:inherit;cursor:pointer}',
+  '#ritsessx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}',
+  '#ritsess ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}','#ritsess li{display:flex;gap:12px;align-items:center}',
+  '#ritsess small{display:block;font-size:12px;color:var(--tw-mid,#5C554E)}','#ritsess .rs-ic{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:var(--c,var(--tw-dim,#6F675F));stroke-width:1.5}',
+ ].join('\n');
+ document.head.appendChild(st);}
+cqPlug({id:'ritual',read:{ritlist:hubRitList, ritplay:hubRitPlay, ritctl:hubRitCtl,
+ /* "run" puts the session up; every other way of asking is answered as before,
+    and a press of the ritual symbol always is */
+ ritual:function(arg,it){
+  var t=hubNorm(HUB.ask), some=ritPlans().length+ritSched().length;
+  /* "what are my rituals today" is all of them, by name. With none at all the
+     older answer stands, because it offers one */
+  if(some&&ritsayFits(HUB_RITLIST,t))return hubRitList(ritsayAsked(t));
+  if(!HUB.pressing&&ritsayFits(HUB_RITRUN,t)&&some)return ritsaySession(ritsayAsked(t));
+  return hubSetRitual(arg,it);}},
+ job:{ritrun:{run:ritsayGo, staged:function(){return true;}, no:function(){ritsayEnd(); return 'Okay. Nothing has started.';}}}});
+
+try{window.__at&&window.__at('ui/ritsay.js');}catch(e){}
 /* ============================================================
    A CQ YOU CAN READ, 24 December. The walk of the live site as a new person
    (build v5640) typed a story and saw nothing: CQ's answer went to #srcsay and
@@ -132205,15 +132821,22 @@ function hubSetFullRun(a){
 /* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
    to ask about, with what was kept to ask after, and this talk opens nothing
    earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetSame(what){var w=hubWords(what); return function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};}
+/* quiet at once, and nothing is deleted without a yes */
 function hubSetQuiet(what){
  if(showOnly())return hubExample();
- var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
- srcThrGone(same); SRC_THR.shut=true;
- var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
- return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+ var same=hubSetSame(what); SRC_THR.shut=true;
+ if(SRC_THR.active&&same(SRC_THR.active))SRC_THR.active='';
+ if(SRC_THR.pin&&same(SRC_THR.pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ if(!thrRows(CURP.id).some(function(r){return same(r.p);}))return 'Okay. I won\u2019t bring that up.';
+ HUB.armed={at:Date.now(),kind:'quiet',pid:CURP.id,what:what};
+ return 'Okay, not now. Do you want me to forget it for good?';}
+function hubSetForget(a){
+ var same=hubSetSame(a.what); srcThrGone(same);
+ return thrRows(CURP.id).some(function(r){return same(r.p);})?'That didn\u2019t save. It is still there.':'Okay. It\u2019s forgotten.';}
 cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
 cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
-cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
+cqPlug({id:'cq',job:{quiet:{preview:hubSetQuiet,run:hubSetForget,staged:function(){return true;},no:'Okay. I kept it.'}}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[
@@ -132380,14 +133003,17 @@ function catchLand(row,sent,raw){
 function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
- if(!C.held.length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
+ if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
  var line=hubStoryEnd(); if(!HUB.armed||HUB.armed.kind!=='story')return '';
  C.off[SRC_FROM]=1;
  var h=C.held.filter(function(x){return x.both;}); h=h[h.length-1]||C.held[C.held.length-1];
- HUB.armed.heard=h.quote;
+ if(h)HUB.armed.heard=h.quote;
  return typeof hubStoryNm==='function'?line:'Okay. That\'s your story. Keep this?';}
-function catchDone(kept){
+function catchDone(kept,armed){
  var C=catchSync(); if(!kept)C.held.forEach(function(h){C.no[catchLow(h.quote)]=1;});
+ /* the threads of this story are written on this yes and no other */
+ if(!kept)SRC_THR.wait=[];
+ else if(armed&&armed.wait){var es=CURP.story&&CURP.story.entries||[]; srcThrKeep(armed.wait,es.length?es[es.length-1].t:'');}
  C.held=[];}
 /* their words, for the notes: a caught line the recent turns no longer carry,
    two at most, before the rest of the story so far */
@@ -141495,6 +142121,45 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+/* a drawing each, 25 December: thirty three of them wore one triangle. Stroke
+   only, the ring style. The triangle stays as the group's mark and the
+   fallback for a name the table does not carry */
+var ACH_SAB_GL={
+ 'negotiator':'M4 8h13l-3-3 M20 16H7l3 3',
+ 'micromanager':'M4 4h16v16H4z M4 9.3h16 M4 14.6h16 M9.3 4v16 M14.6 4v16',
+ 'victim':'M7 15a4 4 0 010-8 5 5 0 019-1 4.5 4.5 0 011 9z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',
+ 'perfectionist':'M12 3l8 6-8 12-8-12z M4 9h16 M9 9l3 12 3-12',
+ 'pleaser':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 14q4 4 8 0 M9 9h.01 M15 9h.01',
+ 'hyper achiever':'M3 20h5v-5h5v-5h5V4 M15 6l3-3 3 3',
+ 'hyper rational':'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
+ 'hyper vigilant':'M2 12q10-9 20 0-10 9-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M12 2v3 M5 4l2 3 M19 4l-2 3',
+ 'restless':'M3 12l3-6 4 12 4-12 4 12 3-6',
+ 'stickler':'M3 8h18v8H3z M7 8v3 M11 8v4 M15 8v3 M19 8v4',
+ 'judge':'M13 4l6 6 M9 8l6 6 M15 6l-4 4 M12 12l-8 8 M13 20h8',
+ 'deflector':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M20 3l-6 6 5 1',
+ 'dramatizer':'M4 4h16v8a8 8 0 01-16 0z M8 9h.01 M16 9h.01 M9 16q3-3 6 0',
+ 'worrywart':'M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 8',
+ 'loner':'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M7 20v-3a5 5 0 0110 0v3 M2 12h1 M21 12h1',
+ 'people pleaser':'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M16 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M3 19a5 5 0 0110 0 M11 19a5 5 0 0110 0',
+ 'skeptic':'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0 -12 M14.5 14.5L20 20 M8.5 8.5a1.8 1.8 0 113 1.3q-1 .7-1 1.7 M10.5 13.8h.01',
+ 'dreamer':'M17 15a8 8 0 01-9-11 8.5 8.5 0 1011 11z M17 4v4 M15 6h4',
+ 'procrastinator':'M6 3h12 M6 21h12 M7 3c0 5 5 6 5 9s-5 4-5 9 M17 3c0 5-5 6-5 9s5 4 5 9',
+ 'imposter':'M3 8q4-3 9 0 5-3 9 0v4q-1 5-5 5-3 0-4-3-1 3-4 3-4 0-5-5z M7 11h2 M15 11h2',
+ 'aggressor':'M12 2l2.5 6 6.5-2-3.5 6 3.5 6-6.5-2-2.5 6-2.5-6L3 18l3.5-6L3 6l6.5 2z',
+ 'martyr':'M12 9v12 M7 13h10 M12 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0 -5',
+ 'cynic':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 15q4-1 8-3 M7.5 8.5l3 1.5 M16.5 8l-3 1',
+ 'manipulator':'M6 3h12 M8 3v9 M16 3v9 M8 12l4 3 4-3 M12 15v2 M12 17.5a2 2 0 1 0 0 4 2 2 0 1 0 0 -4',
+ 'overthinker':'M9 4a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M15 5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0 -10',
+ 'escapist':'M4 3h9v18H4z M10 12h11 M17 8l4 4-4 4',
+ 'avoider':'M20 5c-9 0-9 7-9 14 M7 15l4 4 4-4 M4 4l5 5 M9 4L4 9',
+ 'nihilist':'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0 -16 M5 19L19 5',
+ 'innocent':'M12 20v-8 M12 12c-5 0-7-3-7-7 5 0 7 3 7 7z M12 14c4 0 7-2 7-6-5 0-7 2-7 6z M7 20h10',
+ 'pessimist':'M3 6l6 7 4-4 8 9 M15 18h6v-6',
+ 'catastrophizer':'M13 2L4 14h6l-1 8 11-13h-7z M3 4l2 2 M21 19l-2-2',
+ 'enabler':'M3 15h4l4 2h5a2 2 0 000-4h-4 M11 21l10-5 M3 20h5l3 1 M13 3a3 3 0 1 0 0 6 3 3 0 1 0 0 -6',
+ 'control freak':'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 017 0V11 M12 15v3'};
+function achSabIc(nm){return ACH_SAB_GL[String(nm||'').toLowerCase().replace(/-/g,' ')]||ACH_SAB_IC;}
+var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
@@ -141522,11 +142187,17 @@ function achBandOf(t){
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
    seat's ring for a seal, the saboteur glyph for a saboteur */
 function achIcon(t){
+ /* the Compass gives Jesus one radiant at both seats, one figure one drawing.
+    These are two badges, so the Crown's wears its own, here only */
+ if(t.id==='ch:st:RE')return 'M5 12a7 7 0 0112-5 M17 3v4h-4 M19 12a7 7 0 01-12 5 M7 21v-4h4';
  if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
- if(t.kind==='saboteur')return ACH_SAB_IC;
- if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
+ if(t.kind==='saboteur')return achSabIc(t.nm);
+ /* a pattern's two awards: its own drawing, and Integrated is that drawing
+    closed inside a second circle */
+ if(t.label==='pattern'){var g=t.fam==='sab'?achSabIc(t.nm):(ACH_PAT_IC[t.fam]||'');
+  return t.kind==='whole'?g+' '+ACH_WHOLE:g;}
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where
@@ -145377,7 +146048,7 @@ function kbxRow(e){
    it (engine/compute.js cqSum, DECISIONS.md). The drawing stays and says whose
    it is; the sentence says what is computed. One string, so the button and the
    pop-up cannot disagree. */
-var KBX_BOOKSAY='The book draws coherence as intention times integrity, over resistance. This product reads it as your 21 laws of integrity added up, each scored 0 to 10, against the most they could total.';
+var KBX_BOOKSAY='Your CQ is your '+SI.length+' laws added up. The whole fraction runs as what gets through to what you do.';
 function kbxFormulaBtn(){
  return '<div class="kbx-f'+(KBX.sel==='cq'?' on':'')+'" data-kbx="cq" role="button" tabindex="0"'
   +' aria-pressed="'+(KBX.sel==='cq')+'" data-tip-side="right" data-tip-k="The coherence formula"'
@@ -145409,20 +146080,19 @@ function kbxLawPage(e){
   +'<p class="kbx-ld">'+esc(e.d||'')+'</p>'
   +blk('Opposite',r&&r.opp)+blk('Practice',r&&r.co)+'</div>';}
 /* the formula's page: the lead, the picture, the three terms, the closing line */
+function kbxTerm(nm,col,say){
+ return '<div tabindex="0" data-tip-k="'+nm+'" data-tip="'+esc(say)+'"><div class="kbx-nm"><b style="background:'+col+'"></b>'+nm+'</div></div>';}
 function kbxFormulaPage(){
  var nL=SI.length, nA=(typeof NODES!=='undefined')?NODES.length:112;
  return '<div class="kbx-fp">'
   +'<h1>The coherence formula</h1>'
   +'<p class="kbx-df"><b>Coherence</b> is the body, mind, spirit and soul moving as one field of energy, human nature in step with nature. When intention, integrity and action align without resistance, the system self-organizes into flow.</p>'
   +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, as the book sets it: intention times integrity, over resistance">'+KBX_HERO+'</div>'
+  /* the sums and what each term means are one press away, never printed (ruled 27 November) */
   +'<div class="kbx-tm">'
-  +'<div><div class="kbx-nm"><b style="background:#00885C"></b>Intention</div><div class="kbx-mx"><em>done</em> \u2215 <em>said</em></div>'
-  +'<p>What you meant to do, and how much of it you still do when a strong feeling rises: the rituals you did against the ones you said you would, over seven days.</p></div>'
-  +'<div><div class="kbx-nm"><b style="background:#0281A4"></b>Integrity</div><div class="kbx-mx">\u03a3 <em>L</em><small>1\u2026'+nL+'</small> \u2215 '+(nL*10)+' <small>\u00d7 100</small></div>'
-  +'<p>How well you keep the universal laws. Integrity is what aligns your compass and lifts the whole system. Like a ship\u2019s hull, it has to be whole.</p>'
-  +'<div class="kbx-sub"><em>L</em> = 10 \u2212 (10 \u2212 <em>a</em>)(1 \u2212 '+LIFT_R+')<sup><em>n</em></sup></div></div>'
-  +'<div><div class="kbx-nm"><b style="background:#D14743"></b>Resistance</div><div class="kbx-mx">\u03a3 <em>pull</em>(<em>s</em>) \u2215 '+nA+'</div>'
-  +'<p>All the drag added together: the charge held at the '+nA+' addresses of the body, pushing back against the signal. Release brings it down.</p></div>'
+  +kbxTerm('Intention','#00885C','Who you want to become, in your own words. The app also counts your kept word, rituals done \u2215 rituals said over seven days.')
+  +kbxTerm('Integrity','#0281A4','How well you keep the universal laws. \u03a3 L, 1\u2026'+nL+', \u2215 '+(nL*10)+' \u00d7 100. Each release lifts a law, L = 10 \u2212 (10 \u2212 a)(1 \u2212 '+LIFT_R+') to the power n.')
+  +kbxTerm('Resistance','#D14743','The charge held at the addresses of the body, pushing back against the signal. \u03a3 pull(s) \u2215 '+nA+'. Release brings it down.')
   +'</div>'
   +'<div class="kbx-cl"><b>The universal laws</b> are what integrity is measured against: each law is one thing integrity asks of you. Keep them and integrity rises, and coherence with it.</div>'
   +'</div>';}
@@ -148631,11 +149301,13 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
                    page on every frame, so it lands at any window size. A page
                    with no dial (onboarding, another tab) has the edge close on
                    SeaQ at the centre and then shut.
-     the door      24 December, the owner: "fade out and then pop login".
+     the door      24 December, the owner: "fade out and then pop login";
+                   25 December, over it: "Use the circle there too".
                    With the login card waiting underneath (LOGIN.open, which
                    loginOpen and loginNewOpen set and a held session never
                    does), there is no landing. The card is held unpainted,
-                   the film fades to the plain ground, the sheet goes, and
+                   the edge closes onto SeaQ over the plain ground and
+                   shuts to a point, the sheet goes, and
                    only then the card pops. Skip and Escape fade in 200ms
                    first. Reduced motion: the card is simply there.
      never blocks  no WebGL, a throw, a lost context or frames too slow to
@@ -148684,10 +149356,12 @@ var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
 /* the score's level into the shared stage: mastered at a peak of -1.6 dBFS,
    this puts it near -10.7, over the loudest press and no longer a jolt */
 var INTRO_LEVEL=.35;
-/* the door's ending: from the score's own second INTRO_OUT_AT, where SeaQ
-   seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
-   press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
-var INTRO_OUT_AT=14.33, INTRO_OUT_S=.35, INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
+/* the door's ending, 25 December, the owner: "Use the circle there too". The
+   same edge closes onto SeaQ over the plain ground, rests, then shuts to a
+   point from INTRO_DOOR[0] to INTRO_DOOR[1], and the card pops. Nothing fades
+   and the score is not touched. A press that skips still goes out in
+   INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
+var INTRO_DOOR=[14.5,14.85], INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
 /* cubic bezier, and a ring of the bell: the curves of the approved ending */
 function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
@@ -148861,13 +149535,13 @@ function introStart(){
     edge starts to close; only then is the page allowed to show, outside it */
  function rise(t){
   var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
-  /* at the door the same canvases, and Skip, go out again at the end, over
-     the ground: nothing of the app shows through the film */
-  var d=door(), out=d?Math.max(0,Math.min(1,(INTRO_OUT_AT+INTRO_OUT_S-t)/INTRO_OUT_S)):1;
-  cv.style.opacity=fx.style.opacity=k*out<1?String(k*out):'';
-  skipB.style.opacity=out<1?String(out):'';
-  el.classList.toggle('intro-closing',!!INTRO.edge);
-  el.style.background=INTRO.edge?'transparent':d?INTRO_GROUND:INTRO_DARK; }
+  /* at the door the edge closes over the ground: nothing of the app shows
+     outside it, and Skip goes as the edge sets off */
+  var d=door();
+  cv.style.opacity=fx.style.opacity=k<1?String(k):'';
+  skipB.style.visibility=d&&INTRO.edge?'hidden':'';
+  el.classList.toggle('intro-closing',!!INTRO.edge&&!d);
+  el.style.background=d?INTRO_GROUND:INTRO.edge?'transparent':INTRO_DARK; }
 
  /* ---- the ending: what of the film is left on the screen at time t ----
     edge the outer circle (null: the whole window), hole the radius the live
@@ -148875,13 +149549,14 @@ function introStart(){
  function shape(t,L,w,h){
   var S_={clip:null,hole:0,sq:1,u:L.r/INTRO_R,gone:false};
   var T0=INTRO.mode==='tune'?INTRO_TUNE_EDGE_AT:INTRO_EDGE_AT;
-  if(door()||t<T0)return S_;
+  if(t<T0)return S_;
   if(t<INTRO_LAND){
    var far=1.034*Math.hypot(Math.max(L.x,w-L.x),Math.max(L.y,h-L.y));
    var e=INTRO_IN(introSeg(t,T0,INTRO_LAND));
    S_.clip=far+(L.r-far)*e; return S_; }
   if(!L.dial){
-   S_.clip=L.r*(1-introSeg(t,14.95,15.3,INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
+   var D=door()?INTRO_DOOR:[14.95,15.3];
+   S_.clip=L.r*(1-introSeg(t,D[0],D[1],INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
   S_.sq=1-introRing(t-INTRO_LAND,.05,24,.085);
   S_.clip=L.r*S_.sq;
   var u=restR(t); S_.hole=u*S_.u; S_.gone=u>=INTRO_R+2;
@@ -149019,9 +149694,9 @@ function introStart(){
    var now=performance.now(), t=clock(now);
    /* hold: a gate or a still frame pins the film at one moment */
    if(INTRO.hold!==null){t=INTRO.hold; clearTimeout(watchdog);}
-   /* at the door the end waits for a frame drawn fully out, so a slow device
+   /* at the door the end waits for a frame drawn fully shut, so a slow device
       cannot take the sheet down with the picture still on it */
-   else if(door()?t>=INTRO_OUT_AT+INTRO_OUT_S&&cv.style.opacity==='0':t>=end){finish('end');return;}
+   else if(door()?t>=INTRO_DOOR[1]&&INTRO.edge&&INTRO.edge.r<=0:t>=end){finish('end');return;}
    INTRO.t=t;
    /* SeaQ is painted once as it goes to rest, and the page outside the edge
       is still, so nothing needs to wake until the first ring is about to
@@ -149780,7 +150455,9 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
- return authKeep(null); }
+ var gone=authKeep(null);
+ if(typeof pracLiveForget==='function')pracLiveForget();
+ return gone; }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */
@@ -151357,7 +152034,7 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   briefGroups:b.briefRevision===srcBriefRevision(),
    /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
       this revision is ever sent a record */
    dayReady:b.dayRevision===MIRROR_REVISION,
@@ -151411,26 +152088,28 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
+ /* every other piece of the person's words passes the safety screen too */
+ var held=function(t){return typeof srcSafe==='function'&&srcSafe(String(t));};
  /* the sniffer's target, 21 December: what the person's story points at this
     turn, so the model's one open question is aimed at it. A hint, never a
     script: the server tells the model to use it only where it fits. */
- if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ if(typeof hint==='string'&&hint.trim()&&!held(hint))b.hint=hint.trim().slice(0,160);
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
  /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
     An older server ignores it and reads the same words from the hint. */
- if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
+ if(more&&more.pluck&&!held(more.pluck))b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  /* 24 December: he asked to go deeper; and the microphone was unsure of these
     words, with the other hearing when it gave one. Older servers ignore both. */
  if(more&&more.deeper)b.deeper=true;
- if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ if(more&&more.heard)b.heard={alt:held(more.heard.alt||'')?'':String(more.heard.alt||'').slice(0,300)};
  /* 25 December: the guide's one line for this turn, by key, and for two of them
     a few of their own words (engine/cqguide.js). An older server ignores both. */
- if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want)b.want=String(more.want).slice(0,CQG_WANT);}
+ if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want&&!held(more.want))b.want=String(more.want).slice(0,CQG_WANT);}
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
@@ -155081,12 +155760,16 @@ function pracCss(){
      paragraph under it and the tab switcher between Summary, Body and Field
      all moved or were cut; what is running moved to the rail (pracRunPaint)
      and the figure is the one reading left here. */
-  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:10px 2px 30px}',
+  '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto;padding:4px 2px 8px}',
   '.pr-centre h2{margin:0;text-align:center}',
   '.pr-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}',
   '.pr-conn{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0;border:0;'
    +'background:transparent;cursor:pointer;border-radius:999px}',
-  '.pr-fig-wrap{position:relative;width:100%;max-width:560px}',
+  /* THE BODY IS THE CENTRE, owner ruling 25 December: "that hero element should
+     take up the entire center column." As wide as the column, or as tall as
+     the window leaves under the bar and the name, whichever comes first. */
+  '.pr-fig-wrap{position:relative;width:min(100%,calc((100dvh - 210px)*var(--ar,1.2)))}',
+  '.pr-conn-r{margin:0 0 10px}',
   '.pr-fig-wrap svg.pr-outline{display:block;width:100%;height:auto}',
   '.pr-fig-wrap svg.pr-outline path{fill:none;stroke:var(--edge-2);stroke-width:.5;stroke-opacity:.6}',
   '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
@@ -155422,7 +156105,7 @@ function pracListHtml(){
   +offLine
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
-    :'<div class="pr-empty">Nobody yet. Press Invite to send a link.</div>')+'</div>'
+    :'<div class="pr-empty">Nobody yet.</div>')+'</div>'
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
@@ -155538,6 +156221,19 @@ function pracFigCells(pts,R){
     if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
    poly=nx;});
   return poly;});}
+/* THE PERSON WITH ONLY THE SEVEN POINTS, for a client whose Body is off: the
+   same figure, front, and one light per point sized and lit by its share of
+   the weight, off the same totals the list's ring reads. No place named. */
+function pracSevenFig(snap){
+ if(!BMG)bmInit();
+ var tot=pracSeatTotals(snap.loaded||[]), max=0, W0=BMCOLS*BMU, H0=BMROWS*BMU;
+ BANDS.forEach(function(b){if(tot[b]>max)max=tot[b];});
+ return '<div class="pr-fig-wrap pr-seven" style="--ar:'+(W0/H0).toFixed(4)+'"><svg class="pr-outline" viewBox="'+BMXA+' '+BMYA+' '+W0+' '+H0
+  +'" role="img" aria-label="The seven assemblage points, by weight"><path d="'+bmOutline1()+'"/>'
+  +BANDS.map(function(b){var y=PMYP[B2K[b]]; if(y==null)return '';
+   var f=max?tot[b]/max:0, c=seatCol(b);
+   return '<g><title>'+esc(b)+'</title><circle cx="50" cy="'+y+'" r="'+(1.5+2*f).toFixed(2)+'" fill="'+c+'" fill-opacity="'+(0.10+0.6*f).toFixed(2)
+    +'" stroke="'+c+'" stroke-width=".4"/></g>';}).join('')+'</svg></div>';}
 function pracFigOverlay(places,reduced){
  var marks=[];
  places.forEach(function(x){
@@ -155555,8 +156251,8 @@ function pracFigOverlay(places,reduced){
  var rings=[], hits=[];
  marks.forEach(function(m,j){
   var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
-  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.8" fill="none" '
-   +'stroke="'+seatCol(x.b)+'" stroke-width="1.1"/>');
+  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.1" fill="none" '
+   +'stroke="'+seatCol(x.b)+'" stroke-width=".55"/>');
   /* three places, not one: two carried places 0.15 apart get cells a
      fraction of a unit wide, and rounding to tenths moved the edge between
      them past one of the places it was dividing */
@@ -155578,7 +156274,7 @@ function pracFig(carry,reduced){
  if(reduced&&PRAC_FACE==='back')vbX=BMXA+BMOX;
  var outline=reduced?bmOutline1():bmOutline();
  var views=reduced?[PRAC_FACE==='back'?1:0]:[0,1];
- return '<div class="pr-fig-wrap" data-prfig="1">'
+ return '<div class="pr-fig-wrap" data-prfig="1" style="--ar:'+(vbW/vbH).toFixed(4)+'">'
   +'<svg class="pr-outline" viewBox="'+vbX+' '+vbY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet">'
   +'<path d="'+outline+'"/></svg>'
   +'<canvas class="pr-fig-cv" data-prcv="1" aria-hidden="true"></canvas>'
@@ -155613,11 +156309,15 @@ function pracCentreHtml(d,reduced){
   +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
- if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
+ /* THE CENTRE IS THE PICTURE AND NOTHING ELSE, owner ruling 25 December: "that
+    center column is for visuals. It's the hero element. So those icons should
+    never go in the center column." What a client shares is on their row on the
+    left and at the head of the right rail. */
  /* Phase 2: proposal buttons (Add a ritual, Set a release) go here. Not
     built in this pass: CLAUDE.md names ritual and release proposals as a
     separate, later build and this file does not reach for them. */
- if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
+ if(d.seven)h+=pracSevenFig(d.seven);
+ else if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
  else h+=pracFig(d.carry,reduced);
  return h+'</div>';}
 
@@ -156037,6 +156737,10 @@ function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
  pracCss();
+ /* the live rows' own rules too: before 25 December they came in only with the
+    Invite sheet, so a practitioner coming back to a real client met the
+    share marks at full size, hundreds of pixels each, in the rail */
+ if(typeof plCss==='function')plCss();
  pracAutoOpen();
  var exOpen=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  var liveOpen=(!exOpen&&typeof pracLiveOpenGrant==='function')?pracLiveOpenGrant():null;
@@ -156052,10 +156756,11 @@ function renderPrac(){
    :(liveOpen&&typeof plRunHtml==='function'?plRunHtml(liveOpen):'<p class="pr-empty">Open a client to see what is running.</p>');
   pracRunPaint(rhost,runHtml);}
  if(nhost)nhost.innerHTML=pracNotesHtml(pracNoteKey(),exOpen?exOpen.nm:(liveOpen?plNameOf(liveOpen):''));
+ /* the information rail's Client section, 29 November (pracRail below), before
+    the wiring, because a live client's own button sits in it */
+ pracRail();
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
- /* the information rail's Client section, 29 November (pracRail below) */
- pracRail();
  pracMark();}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
    crosses the line. renderPrac reads (max-width:900px) once and draws two
@@ -156144,7 +156849,8 @@ function pracRailHtml(nm,s,L,press){
   +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
   +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
  var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
- if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
+ if(heavy&&heavy.k===heavy.b)rows+=pracRailRow(INS_PLAINGLYPH,seatCol(heavy.b),heavy.b,'heaviest',null,'');
+ else if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
  if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
   var seat=pracPatSeat(x);
   rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
@@ -156152,7 +156858,7 @@ function pracRailHtml(nm,s,L,press){
 function pracRail(){
  var host=$('prrail'); if(!host)return;
  var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
- if(live){host.innerHTML=pracRailHtml(live.nm,live.s,live.L,false); return;}
+ if(live){host.innerHTML=(live.conn?'<div class="pr-conn-r">'+live.conn+'</div>':'')+pracRailHtml(live.nm,live.s,live.L,false); return;}
  var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
  var snap=pracRead(p), R=snap.unread?null:pracEx(p);
@@ -156221,7 +156927,7 @@ function plNameSet(gid,nm){
    page is Throat; Body is the Body tab's; Field is the Field tab's. */
 function plNavIc(tab){var b=document.querySelector('[data-tabk="'+tab+'"] svg'); return b?b.innerHTML:'';}
 function plLay(){return {
- sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven assemblage points ring. Every connection shares this. It never carries a story.'},
+ sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The coherence number, its word and the seven assemblage points. Every connection shares this. It never carries a story.'},
  body:{nm:'Body',b:'Sacral',ic:plNavIc(3),say:'Where charge sits: each address, at which nerve and plexus, and how much.'},
  field:{nm:'Field',b:'3rd Eye',ic:plNavIc(2),say:'The patterns and the practice over time: what was said yes to, which days were kept, and the rituals running.'}};}
 function plTip(k,s){return ' tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(s)+'"';}
@@ -156307,6 +157013,9 @@ function plOpen(gid,keep){
    if(!r.ok||!r.body){PL.snap[gid]={err:plWhy(r)}; return;}
    var s=r.body.snapshot;
    if(s){var e=pracShareCheck(s); if(e.length){PL.snap[gid]={err:'The snapshot did not read: '+e.join('; ')+'.'}; return;}}
+   /* a reading sent before 25 December still names its places; with Body off
+      they are not this practitioner's to read, so they are dropped here too */
+   if(s&&s.sum&&!(r.body.grant&&r.body.grant.sight&&r.body.grant.sight.body))pracShareSeven(s.sum);
    PL.snap[gid]={snap:s, grant:r.body.grant};}),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
    PL.props[gid]=(r.ok&&r.body)?r.body.proposals:{err:plWhy(r)};})
@@ -156396,11 +157105,14 @@ function plConnOpen(g){
    if(r.ok)sheetShut();
    return plThen(end,r,'Ended. They are told it ended, and nothing of the record is visible.',function(){return pracLiveRead().then(renderPrac);});});};}
 function plCentreData(g){
- var o=plSnapOf(g.id), tags=plConnBtn(g);
+ var o=plSnapOf(g.id), tags='';
  if(!o)return {nm:plNameOf(g), unread:true, sub2:'Reading.', carry:[], tags:tags};
  if(o.err)return {nm:plNameOf(g), unread:true, sub2:esc(o.err), carry:[], tags:tags};
  if(!o.snap)return {nm:plNameOf(g), unread:true,
   sub2:esc(plNameOf(g))+'’s device has not published a reading yet. It does the next time they open the app.', carry:[], tags:tags};
+ /* Body off: the seven points, which every connection shares, as the picture */
+ if(!g.sight.body&&o.snap.sum&&!o.snap.sum.unread)return {nm:plNameOf(g), unread:false, seven:o.snap.sum,
+  sub:'Body is not shared. '+plNameOf(g)+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!g.sight.body)return {nm:plNameOf(g), unread:true,
   sub2:'Body is not shared. '+esc(plNameOf(g))+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!o.snap.body)return {nm:plNameOf(g), unread:true, sub2:'Shared, and not published yet at the new setting.', carry:[], tags:tags};
@@ -156436,7 +157148,8 @@ function plRunHtml(g){
  else if(g.sight.field)out='<div class="pr-run-sub">Field</div><p class="pr-empty">Shared, and not published yet at the new setting.</p>';
  else{
   out='<div class="pr-run-sub">Field</div><p class="pr-empty">Field, not shared</p>';
-  var loaded=(s.sum&&s.sum.loaded)||[];
+  /* a nameless row is one of the seven points, shared with Body off */
+  var loaded=((s.sum&&s.sum.loaded)||[]).filter(function(a){return a.k!==a.b;});
   if(loaded.length)out+='<div class="pr-run-sub">Heaviest</div><div class="pr-pats">'+loaded.slice(0,4).map(function(a){
    var i=plAddrIdxOf(a); return pracRowBtn(i!=null?'addr:'+i:'addr:-1',a.k,a.b);}).join('')+'</div>';}
  out+=plRitBody(g,nm,s);
@@ -156559,7 +157272,7 @@ function pracLiveRail(){
  if(!PL.sel)return null;
  var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
  var o=plSnapOf(g.id), s=o&&o.snap;
- return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
+ return {nm:plNameOf(g), conn:plConnBtn(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
@@ -156583,8 +157296,8 @@ function pracLiveWire(){
  var lhost=$('prlist');
  if(lhost)lhost.querySelectorAll('[data-plo]').forEach(function(b){
   b.onclick=function(){if(typeof pracDrillClear==='function')pracDrillClear(); PRAC_SEL=null; plOpen(b.getAttribute('data-plo'));};});
- var chost=$('prac');
- if(chost)chost.querySelectorAll('[data-plconn]').forEach(function(b){
+ var conn=$('prrail');
+ if(conn)conn.querySelectorAll('[data-plconn]').forEach(function(b){
   b.onclick=function(){var g=pracLiveGrants().filter(function(x){return x.id===b.getAttribute('data-plconn');})[0]; if(g)plConnOpen(g);};});
  var rhost=$('prrun');
  if(rhost){
@@ -156644,7 +157357,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -156802,6 +157515,12 @@ function pracPublish(force){
    return r.ok;});})).then(function(oks){
   if(oks.every(Boolean)){PL.pubSig=sig; PL.pubAt=Date.now();}
   return oks.filter(Boolean).length;});}
+/* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
+   stayed in the page for whoever used this browser next, until a reload. */
+function pracLiveForget(){
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
+ plRepaint();}
 function plRepaint(){
  if(typeof S!=='undefined'&&S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();
  if(typeof S!=='undefined'&&typeof TAB.RITUAL!=='undefined'&&S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
@@ -163957,6 +164676,137 @@ function fhNo(){FH.arm=null; if(FS.up)fsClose(); return 'Okay. It\u2019s here wh
 
 try{window.__at&&window.__at('ui/hubfirst.js');}catch(e){}
 /* ============================================================
+   CQ READS THE DAY, 25 December. The owner: "CQ should also be able to do a
+   daily summary." Then: "when I say summary, I'm asking about the type of
+   summary that is in the summary section", "different perspectives of how you
+   can see yourself through your system", and "Only when you ask."
+
+   WHY THIS EXISTS. "Daily summary" reached the first two lines of a day
+   summary the Summary page stopped drawing on 27 November, so CQ read a page
+   nobody can open. It reads the Summary as it stands now, a view at a time:
+   mind, body, energy, spirit, in the page's own order.
+
+   IT COMPOSES NOTHING ABOUT A PERSON. Every view is a sentence off sumLead,
+   sumStoryParts or the Energetics bars, so CQ and the page cannot disagree.
+   A view the record does not hold is not said. What they did today is one
+   closing sentence, and the next step is the one the app already names.
+
+   ONLY WHEN ASKED. Nothing here runs on a clock, a page or a release.
+
+   SPOKEN, NEVER DRAWN, and the page does not move. His ruling the same day:
+   no text ever pops up on the CQ screen. Each view says where to look.
+
+   NEXT, MORE AND STOP ARE HEARD ONLY WHILE CQ'S LAST LINE WAS A VIEW. Any
+   other line or any talk in between ends it, so a "yes" said to something
+   else is never taken as "read me the next one".
+   ============================================================ */
+var HDAY=null, HDAY_MS=5*60*1000;
+var HDAY_ASK=' Next, more, or stop?';
+/* the views the record holds, each {k, nm, say, more, look} */
+function hdayViews(r){
+ var P=sumTalkParas(r), lead=sumLead(r).map(function(x){return sumTalkTidy(sumPlain(String(x).replace(/<span class="s-un">[^<]*<\/span>/g,'')));});
+ var out=[], k=sumStackRead(true), stack=(k.roots.length||k.doms.length||k.arcs.length)?sumTalkStack(true):'';
+ /* the three parts under the name on that page, read off the bar it draws */
+ var bar=formulaBarHtml(formulaRead(r)), parts=[], rx=/data-k="(\w+)"[\s\S]*?<b>([^<]*)<\/b>/g, m;
+ while((m=rx.exec(bar)))parts.push(m[1]+' '+m[2]);
+ if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is at the top of your Summary page.'});
+ var put=function(key,nm,para,n,look){
+  var all=sumTalkSentences(para).map(function(s){return s.trim();}).filter(Boolean); if(!all.length)return;
+  out.push({k:key, nm:nm, say:all.slice(0,n).join(' '), more:all.slice(n).join(' '), look:look});};
+ var top='It\u2019s on your Summary page.';
+ /* two sentences of the page's opening, without its "You may know this one" */
+ if(lead.length){var a=sumTalkSentences(lead[0].replace(INS_KNOW,'')).map(function(s){return s.trim();}).filter(Boolean);
+  out.push({k:'mind', nm:'Your mind', say:a.slice(0,2).join(' '), more:a.slice(2).concat(lead.slice(1),stack||[]).join(' '), look:top});}
+ else if(stack)out.push({k:'mind', nm:'Your mind', say:stack, more:'', look:'It\u2019s on your Summary page, under Energetics.'});
+ put('body','Your body',P[1],1,'Your Body page shows where.');
+ put('energy','Your energy',P[2],2,top);
+ put('spirit','Your spirit',P[0],1,top);
+ return out;}
+/* shadow weight before today's first finished release and after its last,
+   said only when the after is the figure the page prints now */
+function hdayChange(r,done){
+ if(!done.length)return '';
+ var a=done[0].dq0, b=done[done.length-1].dq1; if(typeof a!=='number'||typeof b!=='number')return '';
+ var was=fmtPct('dq',a), is=fmtPct('dq',b);
+ return was!==is&&is===fmtPct('dq',r.DQ)&&was!==PCT_DASH?'Today your shadow weight went from '+was+' to '+is+'.':'';}
+/* what they did today, off the record and nothing else */
+function hdayDid(now){
+ var today=pracDay(now), on=function(t){return !!t&&pracDay(t)===today;}, said=[];
+ var es=((CURP.story&&CURP.story.entries)||[]).filter(function(e){return e&&on(e.t);});
+ var rel=rcptOf(CURP.id,false).filter(function(x){return x&&on(x.t)&&!x.halted;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);});
+ if(es.length){
+  /* a story of a loss or a safety entry is counted and never quoted */
+  var e=es[es.length-1], nm=srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)?'':hubStoryNm(e.text);
+  said.push(es.length===1?(nm?'told '+nm:'kept a story'):'kept '+es.length+' stories'+(nm?', the last one '+nm:''));}
+ var th=thrRows(CURP.id).filter(function(x){return on(x.t)&&!x.loss&&!thrQuiet(x,now);})[0];
+ if(th)said.push('spoke about '+th.p);
+ if(rel.length)said.push('finished '+(rel.length===1?'a release':rel.length+' releases'));
+ var rit=[]; ritEntries(today).forEach(function(x){
+  if(!ritIsDone(x.x)||!x.x.steps)return; var n=ritName(x.x.steps); if(n&&rit.indexOf(n)<0)rit.push(n);});
+ if(rit.length)said.push('did '+stkSayList(rit));
+ var won=((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(m){return m&&on(m.at);}).map(function(m){
+  var x=MARKS.filter(function(q){return 'mark:'+q.k===m.k;})[0]; return x?x.nm:'';}).filter(Boolean);
+ var pts=((CURP.progress&&CURP.progress.credits)||[]).concat(progressSettle(CURP,now).credits)
+  .reduce(function(n,c){return n+(c&&on(c.at)?c.n:0);},0);
+ if(pts)won.push(pts+(pts===1?' point':' points'));
+ if(won.length)said.push('earned '+stkSayList(won));
+ return {line:said.length?'Today you '+stkSayList(said)+'.':'', rel:rel};}
+/* one step, the first the app already asks for: the first turn's, then a
+   ritual due, then what is still held, then a story */
+var HDAY_FIRST={story:'tell me one true story',release:'release the story you kept',
+ act:'pick one small thing to do',do:'do the thing you picked'};
+function hdayNext(r,now){
+ if(showOnly())return '';
+ var f=firstNext(CURP,now), today=ritToday0(), step='';
+ if(f)step=HDAY_FIRST[f.k];
+ else{
+  var due=ritPlans().filter(function(p){var e=ritEntryFor(p,today); return ritActive(p,today)&&ritCovers(p,today)&&!(e&&ritIsDone(e.x));})[0];
+  if(due)step='your ritual, '+ritName(due.steps);
+  else if(!r.unread&&mornLeft().length)step='release what you still hold';
+  else if(!((CURP.story&&CURP.story.entries)||[]).some(function(e){return e&&pracDay(e.t)===today;}))step='tell me one thing that happened';}
+ return step?'One thing to do next: '+step+'.':'Nothing else is due today.';}
+/* the line for view i, and the place kept for next and more */
+function hdayTell(i,head){
+ var v=HDAY.views[i], last=i===HDAY.views.length-1;
+ var line=[head, v.nm+'.', v.say, v.look, last?HDAY.tail:'', last?(v.more?'Say more, or stop.':''):HDAY_ASK.trim()].filter(Boolean).join(' ');
+ HDAY.i=i; HDAY.line=line; HDAY.at=Date.now(); HUB.unseen=true;
+ return {say:line,facts:null};}
+/* CQ's last line was this reading and nothing has been said since */
+function hdayLive(){
+ var x=HUB.log[HUB.log.length-1];
+ return !!(HDAY&&CURP&&HDAY.pid===CURP.id&&Date.now()-HDAY.at<HDAY_MS&&x&&x.line===hubHush(HDAY.line)
+  &&x.after===(SRC_CHAT[SRC_CHAT.length-1]||null));}
+function hdayRead(){
+ HUB.unseen=true;
+ var now=Date.now(), r=computeSeen(), own=showOnly()?'That\u2019s '+hubExName()+'\u2019s record.':'';
+ HDAY=null;
+ var did=hdayDid(now), next=hdayNext(r,now);
+ /* a record with nothing read yet still says what they did today */
+ if(!r||r.unread)return {say:[own,'Your Summary has no reading yet.',did.line,next||'Make your own record and tell me one thing that happened.'].filter(Boolean).join(' '),facts:null};
+ var views=hdayViews(r), empty=!did.line;
+ if(!views.length)return {say:[own,'Your Summary has nothing to read yet.',next].filter(Boolean).join(' '),facts:null};
+ HDAY={pid:CURP.id, views:views, tail:[did.line, empty?'':next].filter(Boolean).join(' ')};
+ return hdayTell(0,[own,'Your daily summary, one view at a time.',empty?'Nothing new from you today.':'',empty?next:'',hdayChange(r,did.rel)].filter(Boolean).join(' '));}
+function hdayMore(k){
+ var i=HDAY.i;
+ HDAY.views.forEach(function(v,n){if(v.k===(k==='blueprint'?'spirit':k))i=n;});
+ var v=HDAY.views[i], last=i===HDAY.views.length-1;
+ var line=(v.more||'That\u2019s all your Summary holds there.')+(last?'':' Next, or stop?');
+ HDAY.i=i; HDAY.line=line; HDAY.at=Date.now(); HUB.unseen=true;
+ return {say:line,facts:null};}
+var HDAY_NEXT=/^(?:next(?: one| view| please)?|yes(?: please| next)?|go on|keep going|continue|carry on)$/;
+var HDAY_MORE=/^(?:(?:tell me )?more(?: (?:on|about) (?:that|this|it|(?:my |the )?(score|mind|body|energy|spirit|blueprint)))?|(?:say|read) more)$/;
+cqPlug({id:'record',
+ asks:[{name:'daynext',kind:'read',words:function(t){return HDAY_NEXT.test(t)&&hdayLive()&&HDAY.i<HDAY.views.length-1?{arg:''}:null;}},
+  {name:'daymore',kind:'read',words:function(t){var m=HDAY_MORE.exec(t); return m&&hdayLive()?{arg:m[1]||''}:null;}},
+  {name:'daystop',kind:'read',words:function(t){return (HUB_NO.test(t)||HUBS_STOP.test(t))&&hdayLive()?{arg:''}:null;}}],
+ read:{today:hdayRead,
+  daynext:function(){return hdayTell(HDAY.i+1,'');},
+  daymore:hdayMore,
+  daystop:function(){HDAY=null; HUB.unseen=true; return 'Okay. It\u2019s all on your Summary page.';}}});
+
+try{window.__at&&window.__at('ui/hubday.js');}catch(e){}
+/* ============================================================
    THEN AND NOW, ON THE AVATAR. 25 December (the first session, lane 3).
 
    What it says is firstThen (engine/firstthen.js), which holds the reason it
@@ -168920,5 +169770,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013591758"></div>
+<div id="eof" hidden data-len="013652147"></div>
 </body></html>
