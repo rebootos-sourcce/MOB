@@ -893,6 +893,13 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 64 moved off its chart point, 25 December, his ruling that the places be
+    chart grade: the chart mark stood low in the neck by the midline. Rohen 7e
+    p.183 (items 17 and 26) draws the cervical plexus beside the third and
+    fourth cervical spinal nerves, and p.184 (item 21) under the
+    sternocleidomastoid at that height. C3; the offset is the one 70 carries,
+    just outside the sympathetic chain. */
+ {s:'Cervical plexus, beside the third cervical vertebra', ids:[64], v:[[3,-2.4],[3,2.4]]},
  /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
     gives the root's way into the skull as the foramen magnum, on the midline,
     and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
@@ -947,6 +954,18 @@ var ANAT=[
     promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
     19.5 to 24.5, and 22, L3, is the middle. */
  {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 59 and 39 moved off their chart points, 25 December, the same ruling.
+    59 shared 50's mark beside the midline. The thoracic chain runs beside the
+    whole chest (p.279 item 24, p.280 items 2 and 3) and p.334's schematic
+    forms the greater splanchnic nerve from about its fifth to ninth ganglia,
+    counted on the drawing, so the one place for it is their middle, T7, at
+    the distance 72's chain already carries.
+    39 shared the kidney's mark. The aorticorenal ganglion is where the renal
+    artery leaves the aorta (p.335 items 24 and 37), and p.328 shows that
+    below the body of the first lumbar vertebra: L1 to L2, one unit either
+    side, the aorta offset 40 carries. */
+ {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
@@ -1085,18 +1104,16 @@ var ANAT=[
   ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
- {s:'Under the sternocleidomastoid: the cervical plexus',
-  ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
- {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
-  ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
+ {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
+  ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -1157,7 +1174,9 @@ var ANAT=[
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -1170,8 +1189,12 @@ var ANAT=[
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -1184,18 +1207,23 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. The two guides hold it there at
+    the stellate ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
-  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.327 items 4, 5, 7 '
+  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.334 (the schematic forms it '
+   +'from about the fifth to the ninth ganglia, whose middle is 59), p.327 items 4, 5, 7 '
    +'(through the lumbar part of the diaphragm into the celiac ganglion), p.335 items 6, 9'},
- {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,37,39],
-  src:'p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
+ {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,{lv:17.5,at:59},37,39],
+  src:'p.334 (the schematic takes it off about the tenth and eleventh thoracic ganglia, counted on the drawing), '
+   +'p.328 (the renal artery, where 39 stands), p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
    +'plexus on the renal artery, where 39 stands)'},
  /* one plexus down the front of the aorta, ganglion to ganglion. 40 and 35
     are placed one unit to the person's left, on the aorta (figure.js), so
@@ -1206,6 +1234,20 @@ var NERVEPATH=[
  {nm:'Splenic plexus, along the splenic artery',k:'auto',w:[33,42,41],
   src:'p.279 items 20, 21, 22 (the splenic plexus on the splenic artery, from the celiac trunk, along the pancreas), '
    +'p.335 item 23'},
+ /* the plexus on the renal artery, out to the kidney */
+ {nm:'Renal plexus, along the renal artery',k:'auto',w:[33,39,38],
+  src:'p.335 items 9, 24, 37 (from the celiac ganglion to the aorticorenal plexus and out on the left renal artery '
+   +'and its plexus), p.328 items 9, 23 (the renal artery to the hilum of the kidney), p.334 item 37'},
+ /* the atlas draws the aorta and not the plexus on it, so this is the
+    vessel's course, which a plexus round a vessel follows */
+ {nm:'Thoracic aortic plexus, through the diaphragm',k:'auto',w:[52,{lv:19,at:52},33],
+  src:'p.278 items 25, 34 (the descending aorta, then through the diaphragm in front of the column), p.325 (the '
+   +'aorta at the level of the twelfth thoracic vertebra), p.334 items 9, 19 (the thoracic aorta and the celiac ganglion)'},
+ /* Down the neck on scalenus anterior, into the chest over the first rib, and
+    down the side of the pericardium. */
+ {nm:'Phrenic nerve, cervical plexus to the pericardium',k:'som',w:[64,{lv:8,at:64},57],
+  src:'p.183 items 17, 26 and p.184 items 10, 21 (the cervical plexus and the phrenic nerve on scalenus anterior), '
+   +'p.413 items 11, 14, 26, p.274 item 31 and p.276 items 16, 35 (the phrenic nerves down the sides of the chest)'},
  {nm:'Brachial plexus, first rib to the armpit',k:'som',w:[74,60,75],
   src:'p.413 items 13, 4, 5, 17, 18, 29 (roots over the first rib, behind the clavicle and pectoralis minor, the '
    +'cords round the axillary artery); p.207 items 15, 17 and p.214 item 13 (the pectoral nerves off the cords '
@@ -1229,8 +1271,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '
@@ -1243,10 +1289,6 @@ var NERVEPATH=[
    page read gives a guide for (a straight line would be a guess), and two
    addresses already standing on one point, where there is no path to draw. */
 var NERVEGAP=[
- {nm:'Phrenic nerve, cervical plexus to the pericardium',ids:[64,57],
-  why:'64 stands on a chart point low in the neck near the midline, while the plexus is C1 to C4 (p.413 item 11), '
-   +'and the phrenic runs downward and inward across scalenus anterior (items 14, 26). A curve from 64 would draw '
-   +'its first leg the wrong way. Waits on 64\'s place'},
  {nm:'Phrenic nerve to its pericardial branch',ids:[57,53],
   why:'53 is on the midline of the pericardium and no page read labels the branch, so there is no third point'},
  {nm:'Hepatic plexus, along the common hepatic artery',ids:[33,48],
@@ -38682,8 +38724,6 @@ function srcPeerReportedAfter(raw,nm,at,phrase){
  return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
 }
 function srcPeerDeclinesShift(s,at,floor){
- /* "he always wants to change the subject" is about him and asks for nothing */
- if(/\b(?:he|she|they)\s+(?:(?!(?:we|you|i|let|lets)\b)[a-z]+\s+){0,3}$/.test(s.slice(Math.max(0,floor+1),at+1)))return true;
  return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
 }
 /* A NEW THREAD, ASKED FOR, 24 December, his talk that night: "Let's choose a new
@@ -38692,13 +38732,10 @@ function srcPeerDeclinesShift(s,at,floor){
    sentence has to be the ask, so "I bought new thread" and "something else made
    me angry" are stories. One reader, for the conversation (srcIntent, below) and
    the ledger (thrNewStory, engine/threads.js). */
-var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start(?: over| again)?(?: with| on)?|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
-/* and two more shapes of it, 25 December: "I want a new thread" and "let's change the subject" were not heard */
-var SRC_SHIFT_WANT=/^(?:(?:ok|okay|no|well|so|hey|please|actually|cq|i said)[, ]+)*(?:(?:i (?:just )?(?:want|need)|i'd like|give me|can i have|can we have) (?:a|another) (?:(?:new|different|fresh) )?(?:thread|topic|subject)|(?:(?:let's|let us|lets|can we|could we|can you|i want to|i'd like to|we should) )?(?:just )?change (?:the )?(?:subject|topic))(?: (?:please|now|instead|today|cq))*$/;
+var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
 function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
- s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
- return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
+ return SRC_SHIFT_ASK.test((s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim());}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
@@ -54818,13 +54855,13 @@ var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|g
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
 function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
 var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
-var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|^you(?:'re not| are not| aren't) (?:getting|understanding) (?:it|me|this|that)$|^you (?:don't|do not) (?:get|understand) me$|^you (?:just |completely |totally )?missed (?:the|my) point$|^you keep asking (?:me )?(?:the )?same (?:thing|question)s?(?: again| over and over)?$|^stop repeating (?:yourself|that|it)$|^i (?:just|already) told you(?: that| this)?$|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
 /* HE IS UNHAPPY WITH CQ, 24 December, his talk that night: eight turns said so
    and all eight were read as ordinary talk, so the model was never told that
    the turn was about them. Each is about CQ and to CQ, read on a clause of its
    own, so a boss who judged him and "you should know I was adopted" are stories. */
-var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you just called me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
-var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?(?:listening|hearing me)|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
+var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
+var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?listening|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
 /* "I said I felt small": he is telling it again because it was missed. His word
    is what goes back to him. */
 var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
@@ -54871,7 +54908,7 @@ function lucDenied(line,denied){
 var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
 var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
 var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
-var LUC_PLAN=/\b(?:i'll|i will|i'm going to|i'm gonna|i want to|i'd like to|let me|let's|we can|we'll|we could) (?:just )?(?:(?:stay|stick|sit|follow) (?:right )?(?:with|there|here|on|that|this|it)\b|ask you about\b)|\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
+var LUC_PLAN=/\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
 function lucPlan(line){return LUC_PLAN.test(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')));}
 function lucQuiz(line){
  return (lucNorm(line).match(/[^.!?]+\?/g)||[]).some(function(q){var w=lucWords(q);
@@ -55064,8 +55101,7 @@ function lucDiff(a,b){
    something. LUC_THIN are the words that hold nothing up by themselves. */
 var LUC_LITTLE=/^(?:i|i'm|i've|i'd|i'll|im|me|my|mine|you|you're|your|he|he's|him|his|she|she's|her|hers|it|it's|its|we|we're|us|our|they|they're|them|their|a|an|the|any|some|this|that|that's|these|those|and|or|so|but|is|was|are|were|am|be|been|to|of|um|uh|oh|well|just|like)$/;
 var LUC_THIN=/^(?:what|when|where|who|how|why|which|try|trying|tried|get|getting|got|go|going|goes|went|gone|say|saying|said|do|does|doing|did|done|know|think|want|mean|make|makes|made|making|put|take|took|come|came|thing|things|can|can't|could|couldn't|would|wouldn't|will|won't|don't|didn't|not|no|yes|up|at|out|off|down|back|if|then|about|there|here|again|always|never|because)$/;
-/* 25 December: "Shut up, dude." was answered "You said shut up, dude. What happened next?" */
-var LUC_HUSH=/^(?:(?:please|just|oh|god|cq|dude|man|bro|will you|can you|would you) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|shush|stop|stop it|stop talking|enough)(?: (?:now|please|cq|dude|man|bro|already|for a (?:second|sec|minute|moment)))*$/;
+var LUC_HUSH=/^(?:(?:please|just|oh|god|cq) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|stop|stop it|stop talking|enough)(?: (?:now|please|cq))*$/;
 function lucHush(t){return LUC_HUSH.test(lucWords(t).join(' '));}
 function lucStands(t,ws){
  if(lucFeel(t).some(function(f){return ws.indexOf(f.w)<0;}))return true;

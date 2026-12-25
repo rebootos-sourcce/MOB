@@ -1,5 +1,8 @@
 {
   "about": [
+    "Raised 25 December: anatomy 54 to 63 and nervepath 25 to 31, owner ruling that the places and nerve connections be chart grade: 59, 39 and 64 moved off their chart marks to the atlas places, and the phrenic nerve, the renal plexus and the thoracic aortic plexus drawn. Read off green runs; 3 new anatomy and 6 new nervepath checks are red on f647ded6c (the other 3 new anatomy ones are known bad cases).",
+    "Added 25 December: nervepath 25 (a floor it did not have; the gate read 17), owner ruling that the nerve connections be chart grade: the vagus, the sympathetic trunk and the pudendal nerve follow their courses off the plates. Read off a green run; the 8 new checks are all red on 0d19de3a9.",
+    "Added 25 December: meridians 33, a new gate, tests/meridians.js, owner ruling on the meridians' accuracy (14 channels, 361 points computed from landmarks on the figure). Read off a green run; 32 of its 33 are red on 360952411.",
     "Added 25 December: morning 21, a new gate, tests/morning.js, headless for now: a morning is whole places off the person's own record sized to 3, 5, 10 or 20 minutes, new ones rationed and repeats free, and First morning once, dated, no point.",
     "Raised 25 December: achclose 45 to 72, the quiz's two archetypes offered back once for a yes on the Achievements page, at 1600 and 390: kept only after the save, a no names nobody, a tie or a blank asks nothing, no figure moves. Red on bb7d42533.",
     "Raised 25 December: achclose 26 to 45, All seven centres and From the Field: each once, dated the day it happened, never for looking at a page, never a point. Red on bb7d42533.",
@@ -467,6 +470,8 @@
     "avkeep": 25,
     "bodyrail": 267,
     "bodyclean": 20,
+    "meridians": 33,
+    "nervepath": 31,
     "bodyglow": 101,
     "storycq": 119,
     "cqatmosphere": 171,
@@ -492,7 +497,7 @@
     "releasechain": 126,
     "pct": 486,
     "srcintro": 122,
-    "anatomy": 54,
+    "anatomy": 63,
     "avatarpurpose": 57,
     "ownbirth": 24,
     "insightread": 457,
