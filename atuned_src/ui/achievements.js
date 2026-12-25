@@ -119,6 +119,9 @@ function achBandOf(t){
 function achIcon(t){
  /* the Compass gives Jesus one radiant at both seats, one figure one drawing.
     These are two badges, so the Crown's wears its own, here only */
+ /* three badges drew one heart: two cups for Temperance, a drop for Sad */
+ if(t.id==='ch:st:DE')return 'M4 5h8v3a4 4 0 01-8 0z M12 15h8v3a4 4 0 01-8 0z M14 6q4 1 3 6';
+ if(t.id==='ch:cf:Sad')return 'M12 3s6 7 6 11.5a6 6 0 01-12 0C6 10 12 3 12 3z';
  if(t.id==='ch:st:RE')return 'M5 12a7 7 0 0112-5 M17 3v4h-4 M19 12a7 7 0 01-12 5 M7 21v-4h4';
  if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
