@@ -92,7 +92,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  const w=await read();
  ok(w.pair&&w.names.join()==='Warrior'&&w.pressed==='true,false','a Warrior press opens the pair, the archetype open, '+JSON.stringify([w.names,w.pressed,w.name]));
  const scale=await pg.evaluate(()=>['.ins2-tab','.ins2-nm','.ins2-txt p.ins2-lead','.ins2-txt p:not(.ins2-lead)'].map(q=>{const e=document.querySelector('#insight '+q);return e?parseFloat(getComputedStyle(e).fontSize):0;}));
- ok([15,19,19,15.5].every((px,i)=>Math.abs(scale[i]-px*1.07)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
+ /* the reading itself is 17 flat, rule 322 */
+ ok([15*1.07,19*1.07,19*1.07,17].every((px,i)=>Math.abs(scale[i]-px)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
  const say=()=>pg.evaluate(()=>{const keep=[stkSaySpeak,fieldSayRead],got=[]; stkSaySpeak=c=>got.push(c.join(' ')); fieldSayRead=()=>computeSeen();
   STK_SAY.fsel=insSelNow(); STK_SAY.mode=''; fieldSayGo(0,true); stkSaySpeak=keep[0]; fieldSayRead=keep[1]; STK_SAY.fsel=null;
   return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
