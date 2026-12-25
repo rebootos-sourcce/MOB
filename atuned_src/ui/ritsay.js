@@ -157,6 +157,7 @@ function ritsayShow(){
  if(!live){clearInterval(RITSAY_T); RITSAY_CARD=null;}
  if(!live||S.tab!==TABREAL(TAB.RITUAL)){if(c)c.remove(); return;}
  if(c)return;
+ var rail=document.getElementById('flowrail'); if(!rail)return;
  var items=K.items, mins=K.mins;
  ritsayCss();
  c=document.createElement('section'); c.id='ritsess'; c.setAttribute('aria-label','Today\'s ritual');
@@ -164,19 +165,24 @@ function ritsayShow(){
   +'<button type="button" id="ritsessx" aria-label="Close and stop">'+ritIc('x')+'</button></header><ol>'
   +items.map(function(x){return '<li style="--c:'+ritKindCol(x.kind)+'">'+ritKindIc(x.kind,'rs-ic')+'<span>'+esc(x.nm)+'<small>'
     +esc((x.at?ritsayClock(x.at):x.when||'No time set')+' · '+(x.min?x.min+' min':'no set length'))+'</small></span></li>';}).join('')+'</ol>';
- document.body.appendChild(c);
+ /* seated at the top of the right panel, never over it: the panel's own card
+    moves down and comes back when this closes. It floated and hid half of
+    it */
+ rail.insertBefore(c,rail.firstChild);
+ /* on a phone the panel is under the page, so bring the card up */
+ var b=c.getBoundingClientRect(); if(b.top>innerHeight-120||b.bottom<0)c.scrollIntoView({block:'start'});
  c.querySelector('#ritsessx').onclick=function(){ritsayHush(); ritsayEnd(); HUB.armed=null;};}
 function ritsayCss(){
  if(typeof document==='undefined'||document.getElementById('ritsess-css'))return;
  var st=document.createElement('style'); st.id='ritsess-css';
  st.textContent=[
-  '#ritsess{position:fixed;right:24px;top:96px;z-index:40;box-sizing:border-box;width:300px;max-height:60vh;overflow:auto;padding:18px;border-radius:18px;background:#fff;color:var(--ink);border:1px solid #D3CFCA}',
+  /* the ground, edge and ink of the Accountability card under it (rit9Css), in both looks */
+  '#ritsess{flex:0 0 auto;box-sizing:border-box;width:100%;margin:0 0 18px;padding:20px 24px;border-radius:20px;background:linear-gradient(180deg,#EEF1F2,#DDE6EA);box-shadow:inset 0 0 0 1.5px #B0C8D6;color:#1B1714}',
   '#ritsess header{display:flex;align-items:center;gap:12px}','#ritsess h2{flex:1;margin:0;font-size:16px}',
   '#ritsessx{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #D3CFCA;background:transparent;color:inherit;cursor:pointer}',
   '#ritsessx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}',
   '#ritsess ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}','#ritsess li{display:flex;gap:12px;align-items:center}',
-  '#ritsess small{display:block;font-size:12px;color:#6F675F}','#ritsess .rs-ic{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:var(--c,#6F675F);stroke-width:1.5}',
-  '@media (max-width:700px){#ritsess{left:12px;right:12px;width:auto;top:64px;max-height:44vh}}'
+  '#ritsess small{display:block;font-size:12px;color:#5C554E}','#ritsess .rs-ic{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:var(--c,#6F675F);stroke-width:1.5}',
  ].join('\n');
  document.head.appendChild(st);}
 cqPlug({id:'ritual',read:{ritlist:hubRitList, ritplay:hubRitPlay, ritctl:hubRitCtl,

@@ -133,17 +133,20 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
- /* a press is answered aloud and draws nothing, hubTap below */
- if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ /* a press is answered aloud and draws nothing, hubTap below. The day's summary is spoken and never drawn
+    (ui/hubday.js sets unseen), his ruling: no text ever pops up on the CQ screen */
+ var unseen=HUB.unseen; HUB.unseen=false;
+ if(!unseen&&!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
  var said={kind:kind,quiet:true}, n=++HUB.sayN;
- if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
+ if(unseen)said.onEnd=undefined;
+ else if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
   if(!played&&n===HUB.sayN&&!/^(?:stale|cut|talkedOver)$/.test(why||''))hubTapShow(line);};}
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush)hubTapShow(line);
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush&&!unseen)hubTapShow(line);
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){

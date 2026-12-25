@@ -352,6 +352,8 @@ BROWSER = {
     'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
+    'hubday': ('node tests/hubday.js', 20),
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
     'earcon': ('node tests/earcon.js', 20),
