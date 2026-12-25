@@ -4043,7 +4043,7 @@ console.log('\n27 · the ladder');
   ok(MARKS.every(m=>!m.to||!/^You /.test(m.to)),'and no to line is written as a thing already done');
   /* Came back asks for two weeks away, so it is never the goal. Every other
      practice mark held leaves it as the family's only one left. */
-  const all=[];for(let i=0;i<95;i++)all.push(i);
+  const all=[];for(let i=0;i<100;i++)all.push(i);
   const p=mk(all), tracks=[...new Set(E.PRACTICE.map(x=>x.track).filter(Boolean))];
   tracks.forEach((t,i)=>{p.rituals[i].steps=[E.PRACTICE.find(x=>x.track===t).k];});
   const LP=ladderRead(p,NOW), pr=MARKS.filter(m=>m.fam==='Practice'&&m.k!=='back');

@@ -380,7 +380,7 @@ function ritDayMark(kind,id){
   if(on)m[kind]=m[kind].filter(function(x){return !(x[0]===today&&x[1]===id);});
   else m[kind].push([today,id]);},
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
- if(ok&&!on&&typeof sfx==='function')sfx('done');
+ if(ok&&!on&&typeof sfxYes==='function')sfxYes('ritual',kind+':'+id);
  return ok;}
 /* what the writer says for each refusal chalMarkRefusal can give. A station
    that is shut names the coherence it opens at, the Compass card's own words
@@ -431,7 +431,8 @@ function ritChalMark(id){
  var lv=chalLevel(rowOf()), cq1=(typeof achCqNow==='function')?achCqNow():null;
  var up=(cq0!==null&&cq1!==null)?Math.round(cq1)-Math.round(cq0):0;
  status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'.'+(up>0?' Coherence up '+up+' point'+(up>1?'s':'')+'.':''):'Done. Marked for today.');
- if(!on&&typeof sfx==='function')sfx('done');
+ /* the fifth level closing is the challenge finished, the richer hit */
+ if(!on&&typeof sfxYes==='function')sfxYes(lv>lv0&&lv===CHAL_LEVELS?'challenge':'ritual',rid);
  if(!on)questNamed('challenge',rid+'@'+today);
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,

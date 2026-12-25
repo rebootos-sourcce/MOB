@@ -2079,7 +2079,7 @@ addEventListener('click',function(e){
    anything laid over the picture covers something a finger is meant to reach.
    Above 1180 the panel's own door is showing and a second copy is not drawn.
    The press is the doors' own [data-start], and the door to help closes this
-   one the way it closes impTell's. */
+   one for the same reason. */
 function stageTell(r){
  var t=document.getElementById('stagetell');
  var on=r.unread&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY)&&!(typeof stSafe==='function'&&stSafe());
