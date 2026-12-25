@@ -712,6 +712,11 @@ jobs:
           - { gate: intakequiz, timeout: 20, command: node tests/intakequiz.js }
           - { gate: quizsigns, timeout: 20, command: node tests/quizsigns.js }
           - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
+          # ADDED 25 December, the alpha must fixes.
+          - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
+          - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: openpages, timeout: 20, command: node tests/openpages.js }
+          - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -1002,6 +1007,11 @@ jobs:
           # drawn in order, what to do today inside the plate, an answer changed
           # after the quiz still changed after a reload, a refused save said.
           - { gate: avkeep, timeout: 20, command: node tests/avkeep.js }
+          # every page at 390 by 844, 25 December: drawn, nothing off an edge or cut,
+          # every control reached and pressed (tests/phonepages.js)
+          - { gate: phonepages, timeout: 20, command: node tests/phonepages.js }
+          # old stories read again when the word list moves, quietly, 25 December
+          - { gate: rereadpage, timeout: 20, command: node tests/rereadpage.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }

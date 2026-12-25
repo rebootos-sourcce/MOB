@@ -962,7 +962,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  /* CQ and DQ before the write, for the receipt below, read where relCoolDown
     reads its own: before the first relWrite moves anything */
  var pre=compute();
- queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
+ var at0=Math.floor(obs.acknowledged/dose), ps0=obs.acknowledged%dose;
+ /* what the results card says of this run, read where relCoolDown reads its
+    own: the counts where the walk stopped, and each address before the write */
+ var res={tally:relQrAt(function(){return relCounts();},at0,ps0), bank0:relBankN(), vault0:relVaultN(), marks0:relMarksNow(),
+  ex0:pre.EX, dq0:pre.DQ, cq0:pre.CQ, ahs0:relAhsOf(pre), hits:relHits(pre), log:[], freed:0};
+ queue.forEach(function(n){
+  var sq0=n.sq, m=relWrite(queue,n,sq0*10);
+  res.freed+=Math.abs(m.d);
+  res.log.push({node:n.i,name:n.k,band:n.b,fetter:n.cf,sq0:sq0,
+   opp:(CHILD.filter(function(c){return c.nm===n.cf;})[0]||{}).opp||'',
+   w0:Math.round(sq0*10),d:m.d,w1:m.w1,cleared:(m.w1<=6),heavy:[],felt:false});});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
  if(ok){
   var said=qrSaidSplit(plan,dose,obs.acknowledged);
@@ -1004,6 +1014,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
+ if(obs.phase==='complete')qpgDraft('');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
@@ -1012,9 +1023,25 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
+ qrResultsKeep(res,post,queue,plan,st,obs,r);
  /* AND THE DAY'S RITUAL IS KEPT, 25 December: relCoolDown's own rule (ritRelDone), which this copy of it never had, so a ritual's release run from Quick left the ritual unmarked */
  if(obs.phase==='complete')ritRelDone(queue.map(function(n){return n.i;}));
  return {ok:true,status:'committed',added:r.added};}
+/* the figures relResults reads, on RUN, after the save and never before it.
+   What changed is asked on the card unless CQ is running this one, who asks it
+   aloud (hubRestDone), so it is never asked twice. The patterns reached are
+   named and carry no Hit or Hold: those need the hit log's session, which this
+   writer does not open. */
+function qrResultsKeep(res,post,queue,plan,st,obs,r){
+ Object.keys(res).forEach(function(k){RUN[k]=res[k];});
+ RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
+ RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
+ var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
+ RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
+ RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
+ RUN.ask=!(typeof hubRunMine==='function'&&hubRunMine()); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
    A refusal is a named code the journey already knows, never a throw, so a
@@ -1454,9 +1481,23 @@ function qpgClose(){
  var k=QPG_FROM; QPG_FROM=null;
  setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
  var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
+/* THE WORDS IN THE BOX OUTLIVE THE PAGE, 25 December: a reload or Back before
+   Begin emptied it. Kept in this browser only, under the record on screen,
+   until a session on them has run to its end or the box is emptied. A worked
+   example keeps nothing. */
+var QPG_DRAFT='source.quickdraft.';
+function qpgDraft(v){
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id||showOnly(CURP))return '';
+ var k=QPG_DRAFT+CURP.id;
+ try{
+  if(v===undefined)return String(STORE.get(k)||'').slice(0,1200);
+  if(v)STORE.set(k,String(v).slice(0,1200)); else if(typeof STORE.remove==='function')STORE.remove(k); else STORE.set(k,'');
+ }catch(e){}
+ return '';}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  qpgCss();
+ if(!QPG.text){QPG.text=qpgDraft(); var b0=document.getElementById('qpg-text'); if(b0&&!b0.value)b0.value=QPG.text;}
  if(!h.firstChild){
   h.innerHTML='<div class="qpg-col">'
    /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
@@ -1472,7 +1513,7 @@ function qpgRender(){
    +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
    +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value; qpgGrow();};
+  box.oninput=function(){QPG.text=this.value; qpgDraft(QPG.text); qpgGrow();};
   /* Enter generates, as it did on the Imprints bar: it opens the ready pop-up, where nothing starts and
      nothing is charged until Begin. Shift and Enter is a new line. */
   box.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();qpgGenerate();}};

@@ -1,6 +1,5 @@
 
-/* ============================================================
-   STORY. Type or speak. Every keystroke runs the sniffer. Imprints
+/* =====================================================   STORY. Type or speak. Every keystroke runs the sniffer. Imprints
    gather as they are found and nothing touches the field until you
    commit.
    ============================================================ */
@@ -34,8 +33,7 @@ function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
 var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
-/* ===========================================================================
-   IMPRINTS, ROUND 11, approved and locked (owner rule 197, 18 December). The
+/* ====================================================================   IMPRINTS, ROUND 11, approved and locked (owner rule 197, 18 December). The
    left rail reads View by and Hubs with a real count on every row (rule 179),
    Story, Hub, Mask and Expression wear the Field's coloured tonal brush glyphs
    and the chain, Fetter to Supercomplex, sits in the Insight panel's white
@@ -72,7 +70,10 @@ function impViewN(IX,live){
  return {story:ents.length, band:Object.keys(hubs).length, charge:Object.keys(fet).length,
   sab:(r.sabs||[]).length, cx:(r.cxs||[]).length, hy:(r.hys||[]).length, sup:(r.sups||[]).length,
   mask:(r.maskRing||[]).filter(function(m){return m.w>0;}).length,
-  expression:exprRead().length, hubs:hubs, all:live.length};}
+  expression:r.unread?0:exprRead().length, /* the list has a length on a blank record too, and that is ours and not theirs */ hubs:hubs, all:live.length};}
+/* the way in, on an empty page, and never while the door to help is open. The
+   press is the start doors' own ([data-start], ui/component.js) */
+function impTell(t){return typeof stSafe==='function'&&stSafe()?'':'<button type="button" class="btn pri ip-tell" data-start="story" style="min-height:44px">'+t+'</button>';}
 function impRailHtml(IX,live){
  var N=impViewN(IX,live), rows=[];
  function num(n){return n?String(n):'\u2013';}
@@ -97,10 +98,28 @@ function impRailHtml(IX,live){
 function impRailPaint(IX,live){
  var e=document.getElementById('imprail'); if(!e)return;
  e.innerHTML=impRailHtml(IX,live);}
+/* A FIRST STORY REACHES THIS PAGE, 25 December. A story lands about a third of
+   what it reads (applyStory), so one story on a new record leaves every
+   address under 4, and the page answered it with "nothing reaches the line
+   yet": the person had written, been read, and found the page empty. With
+   nothing held and a story on the record, what it did put down is shown, the
+   heaviest first, the same addresses a release would take (relQueueOf). Each
+   pill wears its own small weight, and Held still counts only what is held. */
 function impLive(){
- return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
+ var a=W.filter(function(n){return n.sq>=4||n.pole>=4;});
+ if(!a.some(function(n){return n.sq>=4;})&&typeof relQueueOf==='function'&&typeof CURP!=='undefined'&&CURP&&CURP.story&&(CURP.story.entries||[]).length)
+  relQueueOf(8).forEach(function(n){if(a.indexOf(n)<0)a.push(n);});
+ return a.sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
    they draw as ghosts, so you can see where the text is about to land. */
+/* WHAT BUILDS A PATTERN, 25 December. A saboteur runs on the average of its
+   addresses, so it can run with none of them at 4, and the grouping skipped
+   every one like that: a person with saboteurs opened the tab on nothing at
+   all, not even a line saying so. The ones at 4 or over, or its four heaviest
+   when there are none. */
+function impLeaves(s){
+ var a=leaves(s).filter(function(n){return n.sq>0;}).sort(function(x,y){return y.sq-x.sq;}), h=a.filter(function(n){return n.sq>=4;});
+ return h.length?h:a.slice(0,4);}
 function impGhosts(){
  if(!ST_PARSED||!stMine())return [];
  var out={},seen={},order=[];
@@ -389,8 +408,47 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+/* THE RELEASE CARD IS AS TALL AS WHAT IT HOLDS ON A PHONE, 25 December. It was
+   held at 400, and with the ritual schedule above it the patterns had no height
+   at all and Release was cut to a sliver at the foot. The page scrolls. */
+function impPhoneCss(){
+ if(document.getElementById('imp-phone-css'))return;
+ var s=document.createElement('style'); s.id='imp-phone-css';
+ s.textContent='@media(max-width:1180px){body.tab-imprints #imps #strel.st-rl{height:auto;min-height:400px}'
+  +'body.tab-imprints #imps #strel .st-rlmid{flex:0 0 auto;overflow:visible}'
+  /* and a slider is a finger tall, its line where it was */
+  +'body.tab-imprints #strel .r11-sl input[type=range]{height:44px;top:-11px}}';
+ document.head.appendChild(s);}
+/* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
+   person who had chosen what to release and reloaded, or pressed Back and
+   came again, found the three seeded picks in place of their own. They are
+   kept in this browser under the record they belong to, as address numbers
+   and never a word, and read back once per record. An empty list is a choice
+   too, so it stops the seed; a list naming nothing this body holds is
+   dropped. A worked example keeps nothing. A store that refuses says nothing
+   here, because nothing on the page claimed the picks were saved. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
+function impPickSync(){
+ if(!impPickOn())return;
+ if(IMP_PICK_FOR!==CURP.id){
+  IMP_PICK_FOR=CURP.id;
+  /* a pick already made for this record in this visit wins over the stored list */
+  if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
+   var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
+   if(Array.isArray(a)){
+    IMP_PICK={}; a.forEach(function(i){if(BY[i]&&BY[i].cf)IMP_PICK[i]=true;});
+    if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
+   return;}}
+ var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
+  /* nothing was ever picked and nothing is: no list, so the seed still runs */
+  if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
+  STORE.set(k0,s);}catch(e){}}
 function impRender(){
+ impPickSync();
  var host=document.getElementById('imp'); if(!host)return;
+ impPhoneCss();
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
     it drew the whole record behind a page nobody could see. Emptied rather
@@ -433,7 +491,7 @@ function impRender(){
     rail. A number that counts a person's progress as their load is worse than
     no number. */
  var held=live.filter(function(n){return n.sq>=4;});
- var filled=live.length-held.length;
+ var filled=live.filter(function(n){return n.sq<4&&n.pole>=4;}).length;
  /* AND THE LABEL IS ONE WORD, which the new voice gate caught in this very
     string within minutes of landing. "Held, 8, filled in 13" is three counts
     wearing a label's clothes, and a comma means a second part where a name
@@ -479,10 +537,9 @@ function impRender(){
      false after an undo, and "nothing reaches the line" is true either way. */
   var wrote=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
   h+=wrote
-   ? '<div class="ip-none">You have committed '+wrote+(wrote===1?' story':' stories')
-     +' and nothing reaches the line yet. An address shows here once it does.</div>'
-   : '<div class="ip-none">You have not written anything yet. '
-     +'Whatever you write gets pulled apart and collected here.</div>';
+   ? '<div class="ip-none">You told '+wrote+(wrote===1?' story':' stories')
+     +'. Nothing in '+(wrote===1?'it':'them')+' is strong enough to show here yet.</div>'+impTell('Tell another story')
+   : '<div class="ip-none">Tell a story and it is collected here.</div>'+impTell('Tell a story');
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -523,10 +580,9 @@ function impRender(){
     +'</em></div>'+cloud(seg);});
  } else if(IMP_GROUP==='sab'){
   if(!lockSees('sab')) h+=lockPanelHtml('sab');
-  else if(!IX.r.sabs.length) h+='<div class="ip-none">Nothing is compounding yet.</div>';
+  else if(!IX.r.sabs.length) h+='<div class="ip-none">No saboteur is running. One shows here once the patterns that build it are heavy enough.</div>';
   IX.r.sabs.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
@@ -539,7 +595,7 @@ function impRender(){
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
   var plan=impStoryPlan(ents), tn=0;
   plan.forEach(function(g){
    nG++;
@@ -556,8 +612,7 @@ function impRender(){
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
   if(!rung.length) h+='<div class="ip-none">Nothing is running at this layer yet.</div>';
   rung.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+seatCol(lv[0].b)+';--bc:'+(IMP_BRIGHT[lv[0].b]||seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='mask'){

@@ -74,7 +74,7 @@
 | What a side quest gives | Not decided. No field for it, and a row that carries one is refused |
 | An archetype mark in achievements | No receipt kind for it. A build older than it would refuse the record, so the reader ships first |
 | The avatar's art changing with a quest | Not designed |
-| Real quest text and real starter kits | All sample rows. Every one says so |
+| Real quest text and real starter kits | Real quests since 25 December; the twelve kits are not written |
 
 ## For the next builder
 
