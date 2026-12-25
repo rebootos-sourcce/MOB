@@ -45,8 +45,8 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  for(const [k,born,ans] of [['everything given',{date:'1988-04-12',time:'09:30',place:'Chicago, IL',first:'Lance',last:'Powers'}],['a date and no time',{date:'1988-04-12'}],['nothing given',{}],['every later question does not apply',{},'NA']]){
   const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
  const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
-  RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});
- ok(whole,'where the link to the app cannot be made, the file it offers instead is one the app opens');
+  if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});
+ ok(whole===true,'where the link to the app cannot be made, the file it offers instead is one the app opens');
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667]]){
   await p.setViewportSize({width:w,height:h});
