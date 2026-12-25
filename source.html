@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1383 05f0c36c0 2026-12-25 06:15"><head><meta charset="utf-8">
+<html lang="en" data-build="v5980 0f484ee48 2026-12-25 06:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26403,6 +26403,8 @@ var UNPACK_BASE={
  'srcfail:type':'The server refused the reply because it named a kind of claim the contract does not allow.',
  'srcfail:span':'The server refused the reply because a claim was not copied word for word from it.',
  'srcfail:evidence':'The server refused the reply because a claim cited something outside what you said.',
+ 'morn:new':'New is a place this run opens for the first time, which takes four patterns from your allowance.',
+ 'morn:repeats':'Repeats are places you have already released, said again for free.',
  'srcfail:undeclared':'The server refused the reply because it said something about you that no claim covered.'
 };
 
@@ -76485,6 +76487,7 @@ function kaWake(){
    was on, because its own tick (insHarmTick) wakes a sleeping context and
    would undo a bare suspend, which the first cut of this did. */
 function kaHold(stop){
+ mornLock(false); /* a morning's lines wait with the sound (ui/morning.js) */
  KA.paused=true; KA.since=Date.now();
  if(stop){
   try{ if(typeof insHarmTurn==='function'&&typeof INSH!=='undefined'&&INSH.on)insHarmTurn(false); }catch(e){}
@@ -76494,7 +76497,7 @@ function kaHold(stop){
  try{ if(KA.el)KA.el.pause(); }catch(e){}
  try{ var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
 function kaPlay(){
- KA.paused=false;
+ KA.paused=false; mornLock(true);
  try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
  KA.back=false; kaCheck();}
 function kaMedia(on){
@@ -116739,6 +116742,7 @@ function relStart(){
  /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
  if(showRefuse('release'))return;
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
+ if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
@@ -116763,7 +116767,7 @@ function relRestSync(id){
    the switch keeps the rest. Off, the run lands on its results after the
    write, the closing does not tell them to rest, and the session's outcome
    says the rest was skipped, because it was, by their own setting. */
-function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
+function relRestOn(){if(RUN.morn)return RUN.morn.rest; return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -117226,7 +117230,7 @@ function relPick(nodeIds,from){
  if(relResting())relOutcome({cooldown:'left'},true);
  /* a new pick is a deliberate act, so a run left journalled is not settled */
  relJournalClear(RUN.jpid); RUN.jpid=null;
- relReviewedDispose();
+ relReviewedDispose(); mornDrop();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
@@ -117493,10 +117497,12 @@ function relSec(st){
 /* how long a step holds the card: its reading time, and on the list never
    less than the spacing */
 function relList(st){return !!st&&(st.kind==='head'||st.kind==='pass');}
+function relSpaced(){return !relListenMode()&&!RUN.morn;}
 function relStepSec(st){
  var s=relSec(st);
  // Listen follows the actual end of each spoken line; Guided preserves its four-second spacing.
- return relList(st)&&!relListenMode()?Math.max(s,relSpace()):s;
+ /* a morning read on screen keeps its own beat: its minutes are a promise (engine/morning.js) */
+ return relList(st)&&relSpaced()?Math.max(s,relSpace()):s;
 }
 /* seconds of script from a point to the end, cooldown included. from is
    {phase,line,idx,pass}; with no from it is the whole run. */
@@ -117527,6 +117533,8 @@ function relSecFrom(from,reviewedStep){
    walker (a reviewed Quick run is priced off it); this is what a person is
    shown. from is {phase,idx,pass}, nothing for the whole run. */
 function relNomSec(from){
+ /* a morning is priced line by line, because it was planned to a number of minutes */
+ if(RUN.morn)return from&&from.phase==='done'?0:relSecFrom(from);
  var n=(RUN.plan||[]).length, dose=Math.max(1,RUN.dose|0), all=n*dose, f=from||{phase:'welcome'}, left=all;
  if(f.phase==='run')left=Math.max(0,(n-f.idx)*dose-f.pass);
  else if(f.phase==='idle'&&REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.at&&!REL_REVIEWED_VIEW.ended)left=Math.max(0,(n-REL_REVIEWED_VIEW.at.i)*dose-REL_REVIEWED_VIEW.at.p);
@@ -117565,7 +117573,7 @@ function relMMSS(sec){
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
 function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
-function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
+function relVoiceWanted(){if(RUN.morn)return !mornRead(); var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
 function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
 /* HARMONIC ONLY, 13 December. His words: "Get rid of linear, keep harmonic."
    The Frequency model select is gone and this no longer reads ui.harmonic,
@@ -117585,6 +117593,7 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
+ if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
  var name=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
@@ -117610,9 +117619,9 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return speakStudio(st.text,RUN.pace,style,onend,function(why){
+ return (RUN.morn?mornVoice:speakStudio)(st.text,RUN.pace,style,onend,function(why){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true;
+  RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
   status(relStudioLostSay(why),'fail');
@@ -117625,6 +117634,8 @@ function relHush(){
 /* Audiobook must never silently count lines that were not narrated. Pausing
    holds the current Release step; Play retries it from its beginning. */
 function relListenPause(reason){
+ /* a morning says its own reason and offers the screen (mornFoot). Once the run is saved a closing line not heard costs nothing, so nothing pauses */
+ if(RUN.morn){if(RUN.phase==='done'){relHush();return;} RUN.morn.lost=true; reason=mornLost();}
  RUN.paused=true; RUN.pauseAt=Date.now();
  relHush();
  if(typeof status==='function')status(reason,'fail');
@@ -117672,7 +117683,7 @@ function relStep(){
     read one does. Judging the voice against est would have called every short
     pass unspoken and thrown its measurement away. */
  var raw=relSec(st)*1000, est=relStepSec(st)*1000,
-      gap=relList(st)&&!relListenMode()?relSpace()*1000:0, moved=false;
+      gap=relList(st)&&relSpaced()?relSpace()*1000:0, moved=false;
  function next(){
   if(moved||tok!==RUN.tok)return; moved=true; clearTimeout(RUN.timer);
   if(!RUN.paused)relAdvance();}
@@ -118738,7 +118749,7 @@ function relNavDo(cmd){
    on by touch. Never for a worked example, which runs nothing. Closed again by
    relClose, End and a new pick, as marking by voice always was. */
 function relListenOpen(){
- if(!RUN.open||RUN.lv||REL_LV.rec)return;
+ if(!RUN.open||RUN.lv||REL_LV.rec||RUN.morn)return;
  if(!(typeof relVoiceOn==='function'&&relVoiceOn())||!relLvCan())return;
  RUN.lv=true; relLvStart();}
 /* PAUSE, the one door the button and a spoken pause share, so a word can do
@@ -119044,7 +119055,9 @@ function relCoolDown(){
      engine/ladder.js; relOnField, above). A run put back at boot was picked by
      the boot, on whatever page that opened, so it says nothing about where the
      person was. Not one of RUN.firsts: that list is the ground this run opened. */
-  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');
+  /* a morning run to its end is dated in this same save, one a day; one ended early keeps its lines and is not a morning */
+  if(RUN.morn&&!RUN.halted&&!RUN.resumed)mornMark(CURP);}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -119285,7 +119298,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -119816,6 +119829,10 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
+ /* the morning's screen (ui/morning.js): one column on the centre line, one gap between its parts */
+ '.morn.rel-stage{gap:24px}.morn .rel-hello,.morn .rel-line{margin:0}',
+ '.morn-sun{width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round}',
+ '.morn-n{font-size:15px;line-height:22px;color:var(--mid)}.morn .seg button{min-width:64px;min-height:44px}',
  '.rel-youre{color:var(--mid);font-weight:var(--w-text)}',
  '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
@@ -121887,13 +121904,15 @@ function relRender(){
  /* ONE ACTION, CENTRED, IN THE SAME PLACE ON EVERY SCREEN: Begin, End
     session, End session, Done, Back. The cross at the top is the way out. */
  var endBtn='<button class="btn rel-b rel-act1" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>';
+ /* a morning whose voice stopped has one next press, reading on; the cross still ends it where it stands */
+ endBtn=mornFoot()||endBtn;
  var cts0=relCounts();
  if(RUN.phase==='welcome'){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
    foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
-   body:relReadyHtml(relWelcome()[0],relNomSec(null))});
+   body:RUN.morn?mornReadyHtml():relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
      to the list. The address and the prompt stand above it already, so the
@@ -121966,7 +121985,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -122092,7 +122111,7 @@ function relRender(){
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
- relGcBind();
+ relGcBind(); mornBind(h);
  h.querySelectorAll('[data-relgrp]').forEach(function(el){el.onclick=function(){
   var g=this.getAttribute('data-relgrp'); if(RUN.grp===g)return;
   RUN.grp=g; RUN.gfocus=0; relRender();};});
@@ -122161,6 +122180,7 @@ function relRender(){
     because half a statement is not one. */
  if((b=document.getElementById('relpause')))b.onclick=function(){
   RUN.paused=!RUN.paused;
+  if(RUN.morn&&!RUN.paused)RUN.morn.lost=false;
   /* the elapsed clock stops with the run and does not count the pause */
   if(RUN.paused)relPauseNow();
   else {if(RUN.pauseAt)RUN.pausedMs+=Date.now()-RUN.pauseAt; RUN.pauseAt=0;
@@ -122226,6 +122246,121 @@ function relRender(){
   relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
+/* ============================================================
+   MORNING, ON SCREEN, 25 December. engine/morning.js picks the places and
+   ui/release.js runs them. This file is what stands between: the screen before
+   Begin, the voice for the run, and what a run finished in the morning writes.
+
+   ONE RELEASE, NOT A SECOND ONE. RUN.morn is set and nothing else about the
+   card is this file's: Pause, Play, End, the marks, the save and the results
+   are the release's own. What a morning changes there is short. It is read
+   aloud or on screen by its own choice (mornRead), whatever the release's
+   switches say, and never writes them. It keeps one beat between lines and not
+   the six second list, because its minutes are a promise. It opens no
+   microphone, because the person is lying down and has not asked for one. And
+   it ends without the five minute rest, which is one press on the results.
+
+   THE LISTENING RUN GOES ON WITH THE SCREEN DARK as far as a web page can:
+   ui/keepalive.js holds the sound for it, and the lock screen's Pause and Play
+   reach the run (mornLock). It asks for no wake lock, on that file's reason:
+   the screen going dark is the point. A phone may still stop a page's timers
+   or its network behind the lock, and then the run holds its line and says
+   why when the person looks, and nothing said so far is lost.
+   ============================================================ */
+/* EVERY LINE A MORNING SAYS GOES THROUGH HERE. Today each is the live voice.
+   When card lines are recorded once for each voice, a recording for
+   (text, relVoiceName()) is played here and the live voice is the answer for a
+   line with none. Same contract as speakStudio: false when nothing will sound,
+   onend(ms, played), onfail(why) once. */
+function mornVoice(text,pace,style,onend,onfail){return speakStudio(text,pace,style,onend,onfail);}
+function mornRead(){return !!(RUN.morn&&RUN.morn.read);}
+/* what holds weight now, what today's rituals carry, what today has done */
+function mornField(){
+ var today=ritToday0();
+ return {now:Date.now(), done:relDayRead(),
+  held:compute().carrying.filter(function(n){return n&&n.cf&&n.sq>0;}).map(function(n){return {i:n.i, w:n.sq};}),
+  ritual:ritPlans().filter(function(p){return p.rel!=null&&ritActive(p,today)&&ritCovers(p,today);}).map(function(p){return p.rel;})};}
+/* the run for a length, laid on the card. The seconds a line takes are the
+   release's own clock, so the plan and the time left cannot disagree */
+function mornLay(min){
+ var M=RUN.morn, F=mornField(), memo={};
+ RUN.plan=[]; COOLING=relClosing({said:0,put:0},false);
+ var frame=relSecFrom(null);
+ var P=mornPlan(CURP,F,min*60-frame,function(k,p){
+  var id=k+'|'+p; if(memo[id]!=null)return memo[id];
+  RUN.plan=[k]; return memo[id]=relSec(relStepAt(relAt(0),p));});
+ if(!P){RUN.plan=[]; return false;}
+ M.min=min; M.fresh=P.fresh; M.again=P.again;
+ RUN.plan=P.keys; RUN.dose=P.dose; RUN.queue=P.places.map(function(x){return BY[x.i];}); RUN.pick=RUN.queue.slice(); RUN.planN=0;
+ return true;}
+/* THE ONE DOOR. Opens on the length last used. A record with nothing to run
+   says so and opens the Story, which is what puts something in it. */
+function mornOpen(min){
+ if(showRefuse('release'))return false;
+ var F=mornField(), left=F.held.filter(function(x){return !F.done[x.i];});
+ if(!left.length){
+  if(F.held.length)status('You released every place you hold today.');
+  else {setTab(TAB.STORY); status('Tell a story first.','warn');}
+  return false;}
+ relPick(left.slice(0,1).map(function(x){return x.i;}));
+ RUN.morn={min:MORN_MIN_DEF, dose:RUN.dose, read:!relVoiceCan()||relAudioPrefs().voice===false, rest:false, why:null, fresh:0, again:0};
+ if(!mornLay(mornMin(min||+devGet('morning.min')))){relClose(); status('No patterns left, and nothing released yet to repeat.','warn'); return false;}
+ relBegin(); return true;}
+/* a morning is over for the card: the lines a side go back to what they were
+   (relPick and relClose, the two ways out of a run) */
+function mornDrop(){if(RUN.morn){RUN.dose=RUN.morn.dose; RUN.morn=null;}}
+/* THE SCREEN BEFORE BEGIN. The symbol, the word, what will be released, and two
+   choices: how long, and heard or read. */
+function mornReadyHtml(){
+ var M=RUN.morn, n=[];
+ if(M.fresh)n.push(M.fresh+' '+unp('new','new','morn'));
+ if(M.again)n.push(M.again+' '+unp('repeats',M.again===1?'repeat':'repeats','morn'));
+ var say='AI narration by OpenAI over the network. The requested lines include your pattern words. The next line may be sent before you hear it.';
+ var can=relVoiceCan();
+ return '<div class="rel-stage rel-ready morn">'+ritIc('sun','morn-sun')
+  +'<h2 class="rel-hello" id="relreadyh">Morning</h2>'
+  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
+  +'<div class="morn-n" data-say="value">'+n.join(', ')+'</div>'
+  +'<div class="seg" role="group" aria-label="Minutes">'+MORN_MIN.map(function(m){
+    return '<button type="button" data-mornmin="'+m+'" aria-pressed="'+(M.min===m)+'" aria-label="'+m+' minutes">'+m+' min</button>';}).join('')+'</div>'
+  +'<div class="seg" role="group" aria-label="Hear it or read it">'
+   +'<button type="button" data-mornread="0" aria-pressed="'+(!M.read)+'"'+(can?rvTip('Listen',say):' disabled'+rvTip('Listen','This browser cannot play the voice.'))+'>Listen</button>'
+   +'<button type="button" data-mornread="1" aria-pressed="'+M.read+'"'+rvTip('Read','Each line stays on the screen as long as it takes to read.')+'>Read</button></div>'
+  +'</div>';}
+/* the presses this file owns on the release's card (relRender) */
+function mornBind(h){
+ if(!RUN.morn)return;
+ h.querySelectorAll('[data-mornmin]').forEach(function(b){b.onclick=function(){
+  var m=+this.getAttribute('data-mornmin'); mornLay(m); devSet('morning.min',m); relRender(); mornFocus('data-mornmin',m);};});
+ h.querySelectorAll('[data-mornread]').forEach(function(b){b.onclick=function(){
+  RUN.morn.read=this.getAttribute('data-mornread')==='1'; relRender(); mornFocus('data-mornread',+RUN.morn.read);};});
+ var b=document.getElementById('mornread'); if(b)b.onclick=mornToRead;
+ b=document.getElementById('mornrest'); if(b)b.onclick=mornRest;}
+/* the redraw takes the pressed button with it, so a keyboard keeps its place */
+function mornFocus(a,v){var b=document.querySelector('#rel ['+a+'="'+v+'"]'); if(b)b.focus();}
+/* offline is known before Begin, and is said there and not at the first line */
+function mornGo(){
+ if(mornRead()||navigator.onLine!==false)return true;
+ RUN.morn.read=true; status('No connection, so I can\'t read this aloud. Begin again to read it on screen.','fail'); relRender(); return false;}
+/* A LINE THAT WAS NOT HEARD IS NEVER COUNTED. The run stands on it, says why,
+   and offers the screen (relListenPause holds the line; Play says it again). */
+function mornLost(){
+ return navigator.onLine===false?'No connection, so I can\'t read this aloud.'
+  :RUN.morn.why===429?'Today\'s voice is used up.':'The voice stopped. Press Play to try this line again.';}
+function mornFoot(){return RUN.morn&&RUN.paused&&RUN.morn.lost?'<button type="button" class="btn pri rel-act1" id="mornread">Read on screen</button>':'';}
+function mornToRead(){RUN.morn.read=true; RUN.morn.lost=false; status(''); var p=document.getElementById('relpause'); if(p)p.click();}
+/* the lock screen's Pause and Play. Stop there is Pause too: ending a run is
+   chosen on the card and not by a thumb in the dark */
+function mornLock(play){
+ if(!RUN.morn||!RUN.open||(RUN.phase!=='opening'&&RUN.phase!=='run')||RUN.paused!==play)return;
+ var p=document.getElementById('relpause'); if(p)p.click();}
+/* the five minutes, for somebody who has them: the release's own rest screen */
+function mornRest(){
+ RUN.morn.rest=true; relHush(); COOLING=[REL_REST]; RUN.cool=0; RUN.paused=false;
+ RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true); relStep();}
+function mornRestBtn(){return RUN.morn&&RUN.saved&&!RUN.halted&&!RUN.morn.rest?'<button type="button" class="btn rel-act1" id="mornrest">Rest five minutes</button>':'';}
+
+try{window.__at&&window.__at('ui/morning.js');}catch(e){}
 /* Quick Release generation boundary. No network. No persistence or meter
    write anywhere above THE USAGE AUTHORITY at the foot of this file, which
    is the one place this file spends and saves, through qrSettle and
@@ -124815,6 +124950,7 @@ function ritDaySegs(day,plans,today){
   segs.push({col:ritCol(p), st:day<today?'miss':(day===today?'plan':'ahead'), p:p, nm:ritName(p.steps)});});
  return segs;}
 var RIT_IC={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/>',
  body:'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v7 M8 11h8 M9 21l3-6 3 6"/>',
  ring:'<circle cx="12" cy="12" r="8"/><path d="M12 4v3"/>',
@@ -132298,6 +132434,9 @@ function rit9LeftHtml(st){
   +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
+ /* the morning release's one door (ui/morning.js) */
+ nu+='<button type="button" class="r9-new" id="ritmorn" data-act="r9-morn"'+rvTip('Morning','A release from your own record, read to you or by you, in 3 to 20 minutes.')+'>'
+  +'<span class="r9-newc" aria-hidden="true">'+ritIc('sun')+'</span><span>Morning</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +
     and name the practices the old Called for cards named (Active Listening
     for Sofia is her heaviest seat's call), so the section is both: a ritual
@@ -132772,6 +132911,7 @@ function rit9Click(ev){
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
+  case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
@@ -162764,5 +162904,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013071390"></div>
+<div id="eof" hidden data-len="013081940"></div>
 </body></html>
