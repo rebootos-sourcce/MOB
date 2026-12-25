@@ -207,7 +207,7 @@ function j3CardHtml(p){
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
   var col=j3Col(m.band);
-  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score:'')+'">'
    +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
  if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
  p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
