@@ -888,6 +888,8 @@ jobs:
           # 15817657). Landed run by no job, so tools/orphans.js failed
           # gates-fast. New, so report only first.
           - { gate: guide, timeout: 20, command: node tests/guide.js }
+          # 25 December: one card a page (tests/pagepop.js, ui/pagepop.js). New, so report only first.
+          - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js

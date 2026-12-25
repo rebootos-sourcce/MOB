@@ -403,6 +403,9 @@ BROWSER = {
 # the screen guides, 21 November (tests/guide.js). Report only until three
 # green runs.
     'guide':         ('node tests/guide.js', 20),
+# one card a page, 25 December (tests/pagepop.js, ui/pagepop.js). Report only
+# until three green runs.
+    'pagepop':       ('node tests/pagepop.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs
