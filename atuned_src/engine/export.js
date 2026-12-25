@@ -196,7 +196,7 @@ if(typeof module!=='undefined'&&module.exports){
      release lifts the laws at its seat by LIFT_R of the distance left, fitted
      to his fifteen thousand. Exported so the gate can drive a release through
      the same function the release panel calls, and hold the rate to the fit. */
-                  exCeiling:exCeiling, exHeadroom:exHeadroom,
+                  exCeiling:exCeiling, exHeadroom:exHeadroom, formulaRead:formulaRead, becomingRead:becomingRead,
                   lawIn:lawIn, cqSum:cqSum, cqSpan:cqSpan, leverPull:leverPull, leverPullWill:leverPullWill,
                   LEVER_MU:LEVER_MU, LEVER_SD:LEVER_SD, CQ_MODEL:CQ_MODEL, SEAT_LOADED:SEAT_LOADED,
                   LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow, chalLift:chalLift, CQ_PER_POINT:CQ_PER_POINT,
