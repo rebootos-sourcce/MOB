@@ -134,12 +134,12 @@ function earsHold(v,o){
  else if(R.bad||now-R.at<EARS.peek)no='cut';
  else if(now-R.at>EARS.max)no='long';
  else if(o.more||(!o.early&&R.loudAt&&now-R.loudAt<200))no='more';
- if(no){earsWhy(no); earsCut(); return false;}
+ if(no){earsWhy(no); if(typeof talkLog==='function')talkLog('ears',{why:no}); earsCut(); return false;}
  var timing=srcTimingStart(o.endpoint); if(timing&&o.early)timing.early=1;
  /* the acknowledgement is the first sound and never waits for the server */
  var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0,alts:o.alts||[]};
  SRC_SPEECH_AT=0;
- p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow');
+ p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow'); p.why='slow';
   if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;}
   earsLand('');},EARS.wait);
  p.sent.got.then(function(r){ if(ST_EARS.pend!==p)return;
@@ -176,14 +176,14 @@ function earsLand(text,conf){
  SRC_SPEECH_AT=p.sp;
  var ears=!!text&&!srcSafe(both)&&(n(p.v)<4||n(text)*2>n(p.v))&&srcMicHeard(text);
  var v=ears?(text+' '+(p.tail?earsMore(text,p.tail):'')).trim():both;
- ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser');
+ ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser'); if(typeof talkLog==='function')talkLog('ears',{text:text,conf:conf,used:ears,why:p.why||'failed'});
  SRC_MIC_CONF=ears&&typeof conf==='number'?conf:null;
  var turn; try{turn=srcMicDoor(v);}finally{SRC_MIC_CONF=null; SRC_SPEECH_AT=sp;}
  /* the browser's words after all: is it sure of them (srcHearFix, storyui.js) */
  if(turn&&!ears)v=srcHearFix(v,p.alts);
  if(!turn||!v){ if(SRC_TIMING.active===p.timing)SRC_TIMING.active=null; return;}
  var hid=maskedRuns(ST_TEXT).length;
- srcTimingMark('transcriptFinal',p.timing); srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
+ srcTimingMark('transcriptFinal',p.timing); if(!srcTurnMore(v))srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
 
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */

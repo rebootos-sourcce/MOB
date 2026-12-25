@@ -22,7 +22,7 @@ function qrExactObject(value,keys){
 }
 function qrCurrentPlan(run,profile){
  if(!run||!profile||!run.open||run.phase!=='idle'||run.rerun||
-    [25,50,100].indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
+    REL_DOSES.indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
     !Array.isArray(run.plan)||!run.plan.length)return null;
  var budget=meterBudget(profile), cap=Math.min(budget.cap,run.quickLimit);
  if(!Number.isFinite(cap)||cap<=0)return null;
@@ -1003,6 +1003,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+ if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
@@ -1094,9 +1095,9 @@ function qrOpen(text,ids,limit,going,total,marks){
  var t=qrSaidWords(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return {code:'input'};}
  if(QR_JOURNEY)qrJourneyClose();
- /* the story these words are, so its receipt can name it and it leaves the
+ /* the size is the ceiling as well, no more lanes than lines, and the story these words are, so its receipt can name it and it leaves the
     list of what is ready (storyReleased, engine/storyname.js) */
- var from={quickLimit:qrPanelLimit(limit)}, ent=qrStoryOf(t); if(ent)from.story_t=ent.t;
+ var from={quickLimit:qrPanelLimit(limit==null?total:limit)}, ent=qrStoryOf(t); if(ent)from.story_t=ent.t;
  relPick(ids,from);
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
@@ -1174,7 +1175,7 @@ function qrGo(text,ids,limit,total,marks){
    status(qrStartSay(tr.refused()?'generation-failed':out.code),'fail');}
   return out;});}
 function qrPanelLimit(v){
- return [25,50,100].indexOf(v)>=0?v:25;
+ return REL_DOSES.indexOf(v)>=0?v:REL_DOSES[0];
 }
 /* what is left and which period it is left in, or null where the meter
    cannot say. One reading for the chip's figure and its sentence, so the two
@@ -1246,9 +1247,9 @@ const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
    the same values and goes without anything to unify. The dose a quick run
    reads is RUN.dose, which only the ordinary row's Patterns field sets, and
    always did. The one setting that was this panel's alone was its Patterns
-   select, the run's ceiling on allowance (RUN.quickLimit, 25, 50 or 100).
-   With the row gone it holds at qrPanelLimit's own floor, 25, the value it
-   opened on, which is the cautious ceiling: a ceiling only ever plans fewer.
+   select, the run's ceiling on allowance (RUN.quickLimit, one of REL_DOSES).
+   With the row gone it is the run's own size, or qrPanelLimit's floor where
+   none is given, which is the cautious ceiling: a ceiling only ever plans fewer.
 
    So the panel is one bar: the release mark leading (its identity, and the
    allowance on tap), the words, and Go as a ring at the end, which Enter in
@@ -1347,8 +1348,14 @@ function qpgSync(){
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
  var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
- if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
- if(v)v.textContent=String(REL_DOSES[i]);}
+ if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.setAttribute('aria-valuetext',REL_DOSES[i]+' patterns, '+qpgMin(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
+ if(v)v.textContent=qpgMin(REL_DOSES[i]);
+ var n=document.getElementById('qpg-pn'); if(n)n.textContent=REL_DOSES[i]+' patterns';}
+/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way
+   to go. And when I click on the start, it'll show me like 2 minutes and then the
+   number of patterns." The run's own clock, a line every relSpace() seconds at the
+   person's speed (relNomSec), so the page and the pop-up's dial are one sum. */
+function qpgMin(n){return Math.round(n*relSpace()/6)/10+' min';}
 function qpgDose(i){
  i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
 /* the addresses a press releases: the ones the words reach, and where the
@@ -1387,7 +1394,7 @@ function qpgRun(raw,mkUse,box,total,pick){
      ruling): the ready screen is drawn for it, and Begin asks qrGoReady
      again, which refuses in words. */
   if(QR_JOURNEY)qrJourneyClose();
-  relPick(ids,{quickLimit:qrPanelLimit()});
+  relPick(ids,{quickLimit:qrPanelLimit(tot)});
   if(!RUN.open)return;
   if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,tot);
   var qmk=qrMarksClean(mkUse); RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:tot,marks:qmk}); RUN.qrMarks=qmk.length?Object.freeze({text:t,marks:qmk}):null;
@@ -1397,22 +1404,46 @@ function qpgRun(raw,mkUse,box,total,pick){
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
+/* THE WAY OUT ON A PHONE, 24 December. The bar's second tier is taken off this
+   page, which on the computer leaves the sections above it. On a phone that tier
+   is the whole menu, so opening the menu on Quick showed Quick and nothing else
+   and only the logo left. The menu opens in full here now, and the page has a
+   Close, which goes back to the page before it. The rules are here because the
+   page is this file's. */
+var QPG_FROM=null;
+function qpgCss(){
+ if(document.getElementById('qpg-out-css'))return;
+ var s=document.createElement('style'); s.id='qpg-out-css';
+ s.textContent='#quickpg .qpg-x{display:none}'
+  +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
+  +'#quickpg{position:relative}'
+  +'#quickpg .qpg-x{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;'
+  +'border:1px solid var(--edge);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer}'
+  +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+  +'#quickpg .qpg-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}';
+ document.head.appendChild(s);}
+function qpgClose(){
+ var k=QPG_FROM; QPG_FROM=null;
+ setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
+ var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
+ qpgCss();
  if(!h.firstChild){
-  h.innerHTML='<div class="qpg-col">'
+  h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
    +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
    +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
    +'<div class="qpg-modes">'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
    +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'
-   +'<i class="qpg-rail"></i><i class="qpg-fill"></i><i class="qpg-hash" style="left:7px"></i><i class="qpg-hash" style="left:279px"></i><i class="qpg-hash on" style="left:551px"></i><i class="qpg-thumb"></i></div>'
+   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'+qpgIc('pat','#2F6E92',1.8)+'<span id="qpg-pn"></span><b class="qpg-v" id="qpg-pv" style="padding:0 10px"></b></div>'
+   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to '+HUB_SIZES+'." aria-valuemin="'+REL_DOSES[0]+'" aria-valuemax="'+REL_DOSES[REL_DOSES.length-1]+'" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'
+   +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
   box.oninput=function(){QPG.text=this.value;};
   box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
    if(!stVoiceCan()){status('This device cannot play the audiobook voice.','fail');return;}
@@ -1422,7 +1453,7 @@ function qpgRender(){
    relAudioSet('tone',!relToneOn()); qpgSync();};
   var sl=h.querySelector('#qpg-sl');
   function at(ev){var r=sl.getBoundingClientRect(),k=r.width/560;
-   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/272));}
+   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/544*(REL_DOSES.length-1)));}
   sl.onpointerdown=function(ev){sl.setPointerCapture(ev.pointerId); sl._d=1; at(ev);};
   sl.onpointermove=function(ev){if(sl._d)at(ev);};
   sl.onpointerup=function(){sl._d=0;};
@@ -1465,7 +1496,7 @@ function qrPopHtml(rq){
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
- var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
+ var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null)), said=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
@@ -1479,5 +1510,5 @@ function qrPopHtml(rq){
   +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
-  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
+  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+' style="top:35px">'+tm+'</b><span class="qpop-n" style="position:absolute;left:0;right:0;top:69px;text-align:center;font-size:12px;line-height:16px;color:#6F675F">'+said+' '+(said===1?'pattern':'patterns')+'</span></div>'
   +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}

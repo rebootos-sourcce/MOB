@@ -1225,7 +1225,7 @@ function runDomDrill(d){insDoor('dom',d&&d.nm);rdShell(domReadHtml(d));}
 function runArchDrill(a){
  if(!a)return;
  insDoor('arch',a.nm);
- var j=ARCH.indexOf(a), r=compute(), at=(S.arcs||[]).indexOf(j);
+ var j=ARCH.indexOf(a), r=compute(), at=archMine().indexOf(j);
  /* THE SENTENCE WAS ON FILE AND NOT PRINTED. ARCH carries two lines for each
     of the twelve, v, the four words the Knowledge row shows under the name,
     and d, the sentence that says what the archetype does. This printed v
@@ -2165,8 +2165,8 @@ function runSpDrill(kind,val){
   means=[unpackOf('life path'),unpackOf('path:'+val),(+val===11||+val===22||+val===33)?unpackOf('master number'):''];
   var archNow=(ARCH[r.pi]||{}).nm||'';
   extra='This path points to <b>'+(LP2ARCH[+val]?unp(LP2ARCH[+val].toLowerCase(),LP2ARCH[+val],'archetype'):'unmapped')
-   +'</b>. Your first '+unp('archetype')+' is <b>'+(archNow?unp(archNow.toLowerCase(),archNow,'archetype'):'')
-   +'</b>. '+(LP2ARCH[+val]===archNow?'Those agree.':'Those do not agree.');
+   +'</b>. '+(!archNow?ARCH_TIED:'Your first '+unp('archetype')+' is <b>'+unp(archNow.toLowerCase(),archNow,'archetype')
+   +'</b>. '+(LP2ARCH[+val]===archNow?'Those agree.':'Those do not agree.'));
  } else if(kind==='hd'){
   t='Design type'; runs=HD_RUNS[val]||''; sub='type';
   means=[unpackOf('design'),/^\d\/\d$/.test(String(val))?unpackOf('profile'):''];
@@ -2232,9 +2232,9 @@ function runNumDrill(k){
  if(k==='expression'&&N.debt)
   h+='<p class="ad-p">Karmic debt '+N.debt+'. '+esc(NUM_DEBT_SAYS[N.debt])+'</p>';
  if(k==='lifePath'&&typeof LP2ARCH!=='undefined')
-  h+='<p class="ad-p">This path reads <b>'+esc(LP2ARCH[v]||'unmapped')+'</b>. Your first '
-   +'archetype is <b>'+esc(archNow)+'</b>. '
-   +(LP2ARCH[v]===archNow?'They agree.':'They do not.')+'</p>';
+  h+='<p class="ad-p">This path reads <b>'+esc(LP2ARCH[v]||'unmapped')+'</b>. '
+   +(archNow?'Your first archetype is <b>'+esc(archNow)+'</b>. '
+   +(LP2ARCH[v]===archNow?'They agree.':'They do not.'):ARCH_TIED)+'</p>';
  h+='<div class="pm-eye">Every name</div><div class="ad-rows">'
   +N.each.map(function(x){
    return '<div class="ad-r static"><span class="ad-k">'+esc(x.nm)+'</span>'

@@ -55,10 +55,10 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
   {
     ok((await fresh(TALK))[0] && await p.evaluate(() => /\n/.test(CURP.story.entries[0].text)), 'the saved talk has its line breaks');
     let l = await hear('quick release of the boss thing');
-    ok(/How many lines: 25, 50 or 100\?$/.test(l), 'found by its name: ' + l);
+    ok(/How many lines: 20, 40, 60, 80 or 100\?$/.test(l), 'found by its name: ' + l);
     l = await hear('quick release on the car thing');
-    ok(/How many lines: 25, 50 or 100\?$/.test(l), 'found by a word in its second turn: ' + l);
-    l = await hear('25');
+    ok(/How many lines: 20, 40, 60, 80 or 100\?$/.test(l), 'found by a word in its second turn: ' + l);
+    l = await hear('20');
     const r = await p.evaluate(() => ({ open: RUN.open, q: RUN.qrReady && RUN.qrReady.text, t: RUN.storyT, e: CURP.story.entries[0].t }));
     ok(r.open && /everyone\. I was so ashamed/.test(r.q || ''), 'its ready screen stands on their words, each turn its own sentence: ' + JSON.stringify(r.q));
     ok(r.t && r.t === r.e, 'and the run names the story');
@@ -68,7 +68,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     const filler = 'We drove home and the road was long and it was raining that night. '.repeat(30);
     await fresh('My boss humiliated me in front of everyone. ' + filler + '\nI was so ashamed.');
     l = await hear('quick release of the boss thing'); ok(/How many lines/.test(l), 'a talk longer than the box is read too: ' + l);
-    await hear('25');
+    await hear('20');
     const lq = await p.evaluate(() => (RUN.qrReady || {}).text || ''), lt = await p.evaluate(() => RUN.storyT === CURP.story.entries[0].t);
     ok(lq.length > 0 && lq.length <= 1200 && /humiliated/.test(lq) && /ashamed/.test(lq) && lt, 'by the sentences that carry weight, as they said them: ' + lq.slice(0, 90));
     await fresh('My wife left me and I was furious.', 'My boss shouted at my wife.');
@@ -94,7 +94,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     await fresh(t);
     const lines = {};
     lines.offer = await hear('quick release of the ' + hint + ' thing');
-    lines.staged = await hear('25');
+    lines.staged = await hear('20');
     lines.del = await hear('delete my story about ' + hint); await hear('no');
     lines.avatar = await hear('how is my avatar');
     await p.evaluate(t => { FRESH(); ST_TEXT = t; ST_PARSED = parseStory(t); }, t);
@@ -121,8 +121,9 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     await p.evaluate(() => { FRESH(); });
     const f = await p.evaluate(() => { const q = qpgIds, i = Object.keys(BY).map(k => BY[k]).filter(n => /^(Pride|Arrogance)$/.test(n.k)).map(n => n.i); qpgIds = () => i; const l = HEAR('quick release'); qpgIds = q; return [i.length, l]; });
     ok(f[0] === 2 && /That's anger\. How many/.test(f[1]), 'a release with no story named is said by its feeling: ' + f[1]);
-    const tell = await p.evaluate(() => srcPlaceTell('I am furious at my brother. He lied to me. I am so angry about it. I shouted.', 4, 3));
-    ok(tell && /You are carrying anger there\. Does that fit\?$/.test(tell.line) && !/pattern/i.test(tell.line), 'the line that offers a place names the feeling and no pattern: ' + (tell && tell.line));
+    /* REPLACED 24 December, owner: "did you just judge me?" The line that told him a place and a feeling is gone; the offer says his own word */
+    const tell = await p.evaluate(() => srcReleaseOffer(['I am furious at my brother.', 'He lied to me.', 'I shouted.'], 2));
+    ok(tell && tell.line === 'You said \u201cfurious.\u201d Release it?', 'the line that offers a release says the word he used and no pattern: ' + (tell && tell.line));
   }
   {
     await fresh(TALK); await hear('quick release of the boss thing'); await hear('no');
@@ -149,7 +150,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
 
     const run = (hint, full) => p.evaluate(async ([hint, full]) => {
       REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, full ? 10 : 100); const beat = ms => new Promise(z => setTimeout(z, ms || 600));
-      HEAR('quick release of the ' + hint + ' thing'); await beat(); HEAR('25'); await beat(); HEAR('yes'); const id = RUN.id;
+      HEAR('quick release of the ' + hint + ' thing'); await beat(); HEAR('20'); await beat(); HEAR('yes'); const id = RUN.id;
       if (!full) { let h = null; for (let i = 0; i < 200 && !(h = document.getElementById('relqrstop')); i++) await beat(20); await beat(250); h = document.getElementById('relqrstop'); if (h) h.click(); }
       let r = null; for (let i = 0; i < 300 && !r; i++) { await beat(100); r = rcptOf(CURP.id, false).filter(x => x.id === id)[0]; }
       if (RUN.open) relClose(); HUB.armed = null; HUB.run = null; return r; }, [hint, full]);

@@ -10,6 +10,32 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## It is called a story thread (25 December)
+
+His words: "Stop calling it pluck. This is story thread. You pluck story threads. And you pull on them."
+
+- The thing is a **story thread**, plural story threads. "Pluck" and "pull" are only verbs, for what CQ does to one. Neither is ever the name of the feature. This replaces the name used in the entry below.
+- The team's note: only names a person reads move. The code's own names (`engine/pluck.js`, `tests/pluck.js`, the `pl` prefix) are identity and keep their spelling, the same way Knowledge kept its code names when the bar became Wisdom school.
+
+## SeaQ plucks: what a thread is, and its three states (24 December)
+
+His words: "CQ is called SEAQ. It's a sea, an ocean of questions. So the threads is really about plucking on something that it hears in someone's register, negative register, and going, 'Hey, well, what is that? Let's follow this.' In an inquisitive way." And: "it needs to be sniffing for all the negative impressions ... Without judgment." With 19 December: "We don't hammer a person with threads."
+
+**The team's pick, flagged for him to change.** A thread is something you said and stepped past, kept in your own words, that SeaQ asked about and you chose to answer.
+
+- **Open.** SeaQ may bring it up.
+- **Resting.** You released it, or said "not now". SeaQ stays quiet for seven days unless you raise it. (As built the same day, a finished release goes further: it closes the thread until you talk about it again.)
+- **Dropped.** You said drop it. Only you can pick it up again.
+
+Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
+
+- SeaQ listens first for hard lines ("nothing I do counts"), then what was stepped past ("his usual thing"), then a shrug beside a person ("whatever"). It quotes the words exactly or says nothing.
+- At most one pluck in four turns, none in the first two, none while a thread is being followed, none for the rest of the talk after a "no" or "not now".
+- Asking saves nothing. An answer saves the phrase. A correction throws it away.
+- One voice a turn: SeaQ asks the sure ones itself and sends nothing; a shrug goes to the reply model with the phrase beside it.
+- Also the team's pick: a line you say against yourself is handed back as "You said ...", so SeaQ never sounds as if it agrees.
+
+
 ## The AI on our server reads a person's whole record to write about them, for the alpha (24 December)
 
 Asked "Should the AI on our server read a person's whole record, stories included, to write about them?" the owner typed: "Yeah, do it for now. I'm unsettled with the privacy stuff, seeing as how things get sent to like OpenAI and 11 Labs and everywhere else. And so I don't want to lean too heavily into the privacy thing and get hamstrung while I'm still fleshing out the technology. So I want to flesh out the technology, get it stood up, and then see where the holes are and figure out what I want to do to patch that up."
@@ -90,6 +116,16 @@ A dated note, not a new ruling. Three levels has been the live rule since 19 Dec
 - It replaces the five levels of 3 December and the Stage 3c build of 5 December, both below. The one CQ point a level is unchanged in the code.
 - **Answered 24 December: both.** See "Avatar and quests: five answers from the owner", above. A level is chosen, a milestone is earned by days. What stood here: the Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1.
 
+## Release sizes are 20, 40, 60, 80 and 100, and each reads in minutes (24 December)
+
+His words: "I want to change the patterns for release to ... 10, 20, 40, 60, 80, 100. 10 is for free, 20 is the minimum, 100 is the maximum." Then, on the 10: "there are 10 will be unique patterns. The number that they'll generate a hundred, but what's unique in that will only be 10. So every week they'll only be getting 10 new ones. That's tier zero." And on how a size reads: "I think 2 minutes is the way to go. And when I click on the start, it'll show me like 2 minutes and then the number of patterns."
+
+- Supersedes 25, 50 and 100, and rule 180's fluid slider from 25 to 100 on Imprints.
+- One list, `CQ_SIZES` in `engine/cqflow.js`. The Quick page, the Imprints column, the release card and CQ's question all read it.
+- The 10 is not a size. It is the ten new patterns a week the free tier already has. Every plan has all five sizes.
+- A size is the most lines a run says, so a run also opens no more lines than its size.
+- The team's picks, open to a ruling: Imprints snaps to the same five sizes and keeps the count, CQ says lines and not minutes, and the most new patterns one run opens stays 25.
+- Held by `tests/quick-release-plan.js` and `tests/phone390.js`.
 ## The model may read each line said to CQ for a painful story (24 December)
 
 Asked "Can the AI model read each line you say to CQ to spot a painful story, with you agreeing before anything is kept?" the owner said: "Let the model read".
@@ -135,6 +171,7 @@ His words: "The very bottom of the screen, you have these pop-up messages like k
 - A routine note shows nothing. Every message is still in the log, opened from the profile menu.
 - A failure or refusal puts a small mark on its control; the words open on tap.
 - The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
+
 ## The Body is one figure and seven glowing seats (22 December)
 
 His words, on the glow mock: "All right, the open close. This is good. Let's
@@ -5771,6 +5808,19 @@ The fixed lines in `cards.js` that named a body part for everyone are reworded; 
 "at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
 writer (Reboot-OS) reads the story only, so it follows the story's places.
 
+**OVERRIDDEN, 24 December: CQ never tells a person where a feeling sits or what they carry.** This replaces, in one
+clause, the paragraph under it. CQ said to him that night: "I think it sits in your solar plexus. You are carrying
+shame there. Does that fit?" He had named neither. His words: "Yikes, did you just judge me?" and, on the talk:
+"It's judging me." The team's reading, for his correction:
+
+- The line is gone, and so is the free pass that let it skip the check every other line goes through.
+- CQ may ask where he feels it. It says a place only after he has said that place, asked or told.
+- "Release it?" no longer follows a yes to a place. It follows a feeling he named in his own words, once a talk.
+- The notes the model is given hold only feelings he has named himself. A guessed one no longer goes.
+- Also from that talk: no sentence of his is thrown away or quizzed over a small word, sentences a breath apart are one
+  turn, a complaint about CQ is answered as one, "a new thread" works the first time, and CQ no longer opens on
+  yesterday. It picks yesterday up when he asks. Held by `tests/talkjudge.js`, which replays his talk.
+
 And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
 right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
 got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
@@ -5810,3 +5860,9 @@ six addresses at a hundred lines each ran out and Begin was refused. Two changes
 When a pattern's own triggers are spent, the lines take the other themes' triggers from the same printed table (C3_TRIG),
 and a reframe takes the other bands' frames. No new wording was written. If a run still cannot be filled without a
 repeat, it is set to the largest size that can, and the screen says how many lines that is before Begin.
+
+## 24 December: the Avatar and Ritual symbols on the Story page set those two things up
+
+His words: "There's three buttons at the bottom, which are avatar, release, and ritual. By the way, great additions. It seems like this is a good page for us to actually set up the avatar. Set up the ritual. So if I never go to the actual ritual builder, if I click on these buttons, then CQ knows that I'm asking for the avatar stuff. And if the avatar hasn't been set up, then I'm prompted to walk through basic setup. With the avatar. Same thing with the ritual."
+
+Built in `engine/hubsetup.js` and `ui/hubsetup.js`; `tests/hubsetup.js` holds it. The avatar is set up when both of his questions of 19 December are answered: "Who are you becoming and who are you releasing?" The ritual is set up when one is running. Team picks, open to his correction: the ritual setup asks the practice, the days and the time, takes a length when it is said, leaves the place empty and runs three weeks, as the New ritual pop-up does. Nothing is saved before a yes. A no asks again. The person's own words are shown on the card and never spoken back. "Not now" or "stop" keeps what was answered. Affirmations are not part of it until beta. Release is unchanged.

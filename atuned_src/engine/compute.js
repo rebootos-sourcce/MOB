@@ -905,6 +905,12 @@ function compute(){
  const af=affinity();
  let pi=0;af.forEach((v,i)=>{if(v>af[pi])pi=i;});
  let si=(pi+1)%12;af.forEach((v,i)=>{if(i!==pi&&v>af[si])si=i;});
+ /* a scan for the highest hands a tie to whoever stands first in ARCH, so a
+    self report names only what it singles out (archLead, engine/archseed.js).
+    -1 is nobody, and ARCH[-1] is what every reader already guards. The
+    blueprint's own lobes are a pick and are left as they were. */
+ if(typeof archSelfOn==='function'&&archSelfOn()){
+  const L=S.archSelf.vals.some(v=>v>0)?archLead(af):[]; pi=L.length?L[0]:-1; si=L.length>1?L[1]:-1;}
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';

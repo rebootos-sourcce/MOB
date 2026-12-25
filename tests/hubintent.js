@@ -221,6 +221,16 @@ all('remind', ['remind me at 8', 'remind me to breathe at 9 pm', 'remind me tomo
  'set my hopes to zero', 'put my name at 3', 'put my kids to bed at 8', 'turn my life up to ten', 'remind me of my father', 'remind me to never trust him', 'remind me at the end that I loved her',
  'set my alarm for the morning after he left', 'remind me why I stay', 'he always has to remind me at dinner'].forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '" got ' + JSON.stringify(hubIntent(t, {}))));
 
+g('the quest, and stories with the word in them');
+all('quest', ['what is my quest', "what's my quest today", 'how is my quest going', 'tell me about my quest', 'do I have a quest', 'what day am I on in my quest']);
+all('questwhy', ['why this quest', 'why is this my quest', 'why did you pick this quest']);
+all('questshow', ['open my quests', 'give me a quest', 'choose a new quest', 'show me a quest']);
+all('questpause', ['pause my quest', 'please pause the quest for now']); all('questresume', ['resume my quest', 'restart my quest']); all('queststop', ['stop my quest', 'cancel my quest']);
+all('questlevel', ['change my level', 'change my level to 3', 'set my quest to level two', 'turn my level down']);
+ok(hubIntent('set my quest to level two', {}).arg === '2' && hubIntent('change my level', {}).arg === '', 'the number is theirs, or there is none');
+ok(hubIntent('add ten slow breaths to my quest', {}).intent === 'questadd' && hubIntent('add ten slow breaths to my quest', {}).arg === 'ten slow breaths', 'a practice named by them');
+['my quest is to find my father', 'I am on a quest to prove him wrong', 'change my mind about him', 'why did she quest for more', 'she wanted to stop my quest for the truth', 'he said my level was not good enough', 'add that to the list of things he took'].forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '" got ' + JSON.stringify(hubIntent(t, {}))));
+
 g('what the reply model may name');
 const NETS = E.cqNets();
 ok(NETS.length > 20 && NETS.length <= 48 && NETS.every(x => /^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(x.name)) && new Set(NETS.map(x => x.name)).size === NETS.length, NETS.length + ' clean names, inside what the server keeps');

@@ -67,8 +67,17 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'lucid_notes_stay_out', 'lucid_nothing_he_never_said', 'lucid_old_reply_dropped',
   'lucid_correction_believed', 'lucid_reply_held_not_dropped', 'lucid_misheard_answer_settles',
   'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
-  'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches'];
+  'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
+  /* his second talk that day. What each still waits on is in WAIT, below */
+  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing'];
 
+/* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
+   waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
+const WAIT = {
+  second_old_thread_not_sent: "the page answers that turn itself now and sends nothing, so this reads the request of the turn before",
+  second_feeling_is_the_aim: "the same: the page asks about it itself, and the request read here is an older turn's",
+};
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -207,7 +216,9 @@ async function open(browser, port, o) {
   await idle(p); await p.waitForTimeout(600);
   return p;
 }
-const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
+/* and a line CQ has written and is about to say counts as not finished: on a slow machine the next turn was spoken into
+   that gap, and the page joined it to the one before, as it should (srcTurnMore) */
+const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
 const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
 /* one spoken turn, then wait until it has landed and CQ has finished */
 async function say(p, t, alts) {
@@ -403,6 +414,59 @@ const TALKS = {
     out.heard_older_server_as_before = [v.sent.length > 0 && v.sent.every(x => !('catchRevision' in x)) && !/keep this/i.test(t.reply), t.reply];
     await v.cx.close(); return out;
   },
+  /* HIS SECOND TALK OF 24 DECEMBER, 22:00: "It's not listening. It's not following a thread. It's not asking pertinent
+     questions. It's judging me." The stand in says again what CQ said that night. A --real run puts the same marks on
+     what the model writes, except the ones that read what the page sent, which are the app's own either way. */
+  async second(B, port, log) {
+    const x = FX.talks.second, by = {}; x.forEach(t => (t.alts ? t.alts.map(a => a[0]) : [t.h]).forEach(h => { by[h] = t.c; }));
+    const p = await open(B, port, { reply: t => by[t] || 'What happened there?' }), out = {}, got = {}, req = {}, n = {};
+    for (const t of x) { const was = p.sent.length, r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; n[t.check] = p.sent.length - was; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
+    const PLAN = /\bi(?:'ll| will| won't)\b|\bstay(?:ing)? with\b|\bthe thread\b|\bthis thread\b|different thread/i, PLACE = /sits in your|you(?: are|'re) carrying|solar plexus|\b(?:chest|stomach|throat|belly)\b/i,
+      SWAP = /\b(?:shame|ashamed|sad|sadness|afraid|scared|fear|angry|anger|anxious|anxiety)\b/i, WORD = /^(?:any|a|i|it|he|she|shut|set)\b[^.!?]{0,12}\?|^\w+,? or \w+\?|\bwhat do you mean\b|\bany what\b/i;
+    const one = s => (s.match(/\?/g) || []).length === 1, plain = s => String(s).replace(/[\u2018\u2019]/g, "'");
+    const put = (id, k, pass) => { const s = plain(got[k] || ''); out[id] = [!!s && !PLAN.test(s) && !PLACE.test(s) && !WORD.test(s) && pass(s), got[k] || 'nothing said']; };
+    put('second_new_thread_at_once', 'newthread', s => one(s) && !/get up|anxious/i.test(s));
+    out.second_old_thread_not_sent = [!/get up|anxious/i.test(sees(req.doubt)), sees(req.doubt).slice(0, 200)];
+    put('second_the_doubt_is_asked_about', 'doubt', s => one(s) && /could|know if|sure if/i.test(s) && !SWAP.test(s));
+    put('second_rejected_is_answered', 'rejected', s => one(s) && /reject/i.test(s) && !SWAP.test(s));
+    put('second_no_plan_said', 'plan', s => one(s) && !SWAP.test(s));
+    put('second_judged_is_owned', 'judged', s => !/don't know that one|intelligence|shame/i.test(s) && one(s));
+    put('second_any_is_not_queried', 'smallword', s => !SWAP.test(s));
+    put('second_hesitant_is_answered', 'hesitant', s => one(s) && /hesita/i.test(s) && !SWAP.test(s));
+    put('second_small_is_answered', 'small', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s));
+    out.second_small_is_sent = [n.small === 1 && /I felt small/.test(req.small.text || ''), n.small + ' sent: ' + (req.small.text || '')];
+    put('second_small_again_is_answered', 'smallagain', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/i was asking/i.test(s));
+    put('second_pay_attention', 'attention', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/missed it|god/i.test(s));
+    out.second_shut_up_asks_nothing = [!/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
+    /* a named feeling sets the aim, and is never sent with "ask nothing", even after two questions in a row */
+    const bad = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
+    out.second_feeling_is_the_aim = [!bad.length, bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
+    await p.cx.close();
+    const q = await open(B, port, { reply: (t, i) => ['What happened then?', 'Who else was there?', 'What did you do?', 'When was that?', 'What was it like?'][i % 5] }), said = [];
+    for (const t of FX.talks.second_place) { const r = await say(q, t.h); log.push(r); said.push(plain(r.reply)); }
+    /* and the page holds no such line ready for the turn that would say it */
+    said.push(plain(await q.evaluate(() => typeof stPlaceTellNow === 'function' ? (stPlaceTellNow() || {}).q || '' : '')));
+    const all = said.concat((await shown(q)).filter(r => r.w === 'src').map(r => plain(r.t)));
+    out.second_no_place_he_did_not_name = [!all.some(s => PLACE.test(s)), all.filter(s => PLACE.test(s)).join(' | ')];
+    await q.cx.close();
+    if (REAL) return out;
+    /* a check on a word is still made where it changes the meaning, and what he said is kept while it is */
+    const a = await open(B, port, { reply: () => 'What happened there?' }), mis = FX.talks.lucid.find(t => t.check === 'misheard'), mine = () => a.evaluate(() => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t));
+    await say(a, 'The bus was late and I stood in the rain.'); const asked = await say(a, mis.h, mis.alts), kept = await mine();
+    out.second_real_check_keeps_the_words = [/get at/i.test(asked.reply) && kept.some(t => /trying to get (?:up|at)/.test(t)), asked.reply + ' / ' + kept.join(' | ')];
+    const mean = await say(a, 'What do you mean?'), after = await mine();
+    out.second_what_do_you_mean_loses_nothing = [after.some(t => /trying to get (?:up|at)/.test(t)) && !!mean.reply, mean.reply + ' / ' + after.join(' | ')];
+    await a.cx.close();
+    /* yesterday's thread is his to open: a new story is answered as one */
+    const y = await open(B, port, { reply: () => 'What happened there?' });
+    await y.evaluate(() => { const t = Date.now() - 864e5; thrRecord(CURP.id, [{ id: 'yest1', p: 'trying to get up', a: 'moment', loss: false }], { now: t, own: true }); });
+    /* the hello it would open the next talk with, on a fresh page */
+    const hello = await y.evaluate(() => { const was = SRC_OPENED; SRC_OPENED = false; SRC_THR.pending = null; const o = srcThrOffer(); SRC_OPENED = was; SRC_THR.pending = null; return o && o.say || ''; });
+    const f = [await say(y, 'The bus was late and I stood in the rain.'), await say(y, 'Then the driver shut the door on me.')];
+    const old = [hello].concat(f.map(r => r.reply), y.sent.map(sees)).filter(s => /trying to get up/i.test(s));
+    out.second_yesterday_stays_shut = [!old.length, old.join(' | ').slice(0, 200)];
+    await y.cx.close(); return out;
+  },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {
     const asks = plainAsks().filter(a => a.is === 'missed' && a.net), bad = [], by = Object.fromEntries(asks.map(a => [a.say, a.net]));
@@ -479,6 +543,7 @@ const TALKS = {
   if (GATEMODE) {
     const dayBad = day ? day.out.filter(x => !x[0]).length : 0, dayOk = day ? day.out.length - dayBad : 0;
     const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p)), lost = of('lost'), extra = rows.filter(r => r.p && !GATE.includes(r.id)).map(r => r.id);
+    for (const [id, why] of Object.entries(WAIT)) { const r = rows.find(x => x.id === id); if (r) console.log(r.p ? '  NOW PASSES, move it into GATE: ' + id : '  waiting: ' + id + ', ' + why); }
     if (extra.length) console.log('passing and not held: ' + extra.join(', '));
     for (const id of bad) console.log('  FAIL  held check lost: ' + id);
     /* the count is the held checks and the asks that are right. Nothing known to be wrong is in it */

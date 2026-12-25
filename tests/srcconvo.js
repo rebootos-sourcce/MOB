@@ -321,8 +321,13 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
      Want to pick that up?", said once; the presses after it say the short
      lines, the opener is not said at all, and the offer is spent for the
      day. A yes opens the next turn with the thread as the topic, a no closes
-     the offer for seven days. */
-  if (sel('5b')) console.log('\n=== 5b. a thread offer is the one first line ===');
+     the offer for seven days.
+
+     REPLACED 24 December, the owner's talk that night: CQ opened on the last
+     thread and he had to say "a new thread" twice. The first line is the
+     opener. The thread stays in the ledger until he asks for it, and what a
+     yes and a no do to a row that was offered is unchanged. */
+  if (sel('5b')) console.log('\n=== 5b. the last thread is not the first line, and is there when asked for ===');
   if (!sel('5b')) {} else {
     const seed = p => p.evaluate(() => thrRecord(CURP.id, [{ p: 'the boss thing', a: 'person' }], { now: Date.now(), own: true }).ok);
     const p = await open(browser, 1600, 1000); await fast(p);
@@ -331,16 +336,16 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await talk(p);
     for (let i = 0; i < 3; i++) { await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p); }
     const a = await p.evaluate(() => __said.slice());
-    ok(a.length === 4 && a.filter(x => x.indexOf('Last time you were on the boss thing. Want to pick that up?') >= 0).length === 1 && a[0].indexOf('Last time') >= 0, 'four presses of Talk, the offer once and first: ' + JSON.stringify(a));
-    ok(a.every(x => x.indexOf(opener) < 0), 'and the opener not at all, so the first line is one line: ' + JSON.stringify(a));
+    ok(a.length === 4 && a.every(x => !/last time|pick that up|boss thing/i.test(x)), 'four presses of Talk, and the last thread in none of them: ' + JSON.stringify(a));
+    ok(a[0].indexOf(opener) >= 0 && a.slice(1).every(x => x.indexOf(opener) < 0), 'the opener first and once: ' + JSON.stringify(a));
     ok(a.filter(x => x.indexOf('?') >= 0).length === 1, 'and one question in the four: ' + JSON.stringify(a));
-    ok(await p.evaluate(() => thrOffer(CURP.id, Date.now(), {}) === null), 'the offer is spent for the day once it was heard');
+    ok(await p.evaluate(() => { const r = thrOffer(CURP.id, Date.now(), {}); if (!r) return false; hubTry("let's pick up from where we left off"); const l = HUB.log[HUB.log.length - 1]; SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: r.row, say: 'x' }; return !!l && /boss thing/.test(l.line); }), 'nothing is spent, and asking to pick up is answered with it');
     const yes = await p.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'yes', null, srcModelWho(CURP, authSession())));
     ok(yes === 'the boss thing', 'a yes opens the turn with the thread as the topic: ' + JSON.stringify(yes));
     ok(await p.evaluate(() => thrOffer(CURP.id, Date.now() + 864e5 * 2, {}) !== null), 'and a yes does not close the offer');
     await p.cx.close();
     const q = await open(browser, 1600, 1000); await fast(q);
-    await seed(q); await talk(q);
+    await seed(q); await talk(q); await q.evaluate(() => { SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: thrOffer(CURP.id, Date.now(), {}).row, say: 'x' }; });
     const no = await q.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'not now', null, srcModelWho(CURP, authSession())));
     ok(no === '', 'a no is an ordinary turn with no hint: ' + JSON.stringify(no));
     ok(await q.evaluate(() => thrOffer(CURP.id, Date.now() + 864e5 * 3, {}) === null && thrOffer(CURP.id, Date.now() + 864e5 * 8, {}) !== null), 'and closes the offer for seven days, not more');

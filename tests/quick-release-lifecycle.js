@@ -10,7 +10,7 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_M
  get(schema,'meterNext','return -1;}'),get(schema,'meterPlanWhole','return out;}'),
  get(schema,'meterBudget','allow:a};}')].join('\n');
 const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/* ---- the escalation curve')),
- release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
+ fs.readFileSync('atuned_src/engine/cqflow.js','utf8').match(/var CQ_SIZES=\[[^\n]+;/)[0]+release.match(/var REL_DOSES=[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],
@@ -20,7 +20,7 @@ const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/
 const settlementNative=release.slice(release.indexOf('function relSettlementPrefix('),release.indexOf('/* WHAT END DID'));
 const a=new Function(native+'\n'+scriptNative+'\n'+settlementNative+'\n'+qr+'\n'+[
  "var BY={1:{i:1,cf:'fixture',sq:1}}, profile={meter:{unique:[]}}, left=100;",
- "var run={id:'run',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick:[BY[1]]};",
+ "var run={id:'run',open:true,phase:'idle',quickLimit:40,dose:1,rerun:false,pick:[BY[1]]};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){return t.includes('safety-fixture');} function relOpp(){return 'fixture opposite';}",
  "run.plan=meterPlanWhole(profile,[1],CHAN.map(c=>c[0]+c[2]),25,[1]);",
@@ -54,7 +54,7 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  out=await p;ok('transport error is generic',out.code==='generation-failed'&&!JSON.stringify(out).includes('fixture secret'));
  ok('error clears pending',!owner.pending());
  const before=calls.length;
- for(const dose of [25,50,100]){
+ for(const dose of [20,40,60,80,100]){
   a.run.dose=dose;
   ok('v1 multi-pass dose '+dose+' never crosses transport',(await owner.start('dose','synthetic concern')).code==='native-dose'&&calls.length===before);
  }
@@ -183,7 +183,7 @@ const owner=a.owner(()=>ctx,transport,fakeAbort);
  let received,reviewedPayload;
  const passResponse=req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'fixture concern '+i}))});
  const passOwner=a.owner(()=>ctx,async req=>{received=req;return passResponse(req);},fakeAbort,async payload=>{reviewedPayload=payload;return true;},2);
- for(const dose of [25,50,100]){
+ for(const dose of [20,40,60,80,100]){
   a.run.dose=dose;
   const x=await passOwner.start('pass-fixture','synthetic concern');
   ok('v2 exact schedule '+dose,x.ok&&x.lines.length===a.run.plan.length*dose&&received.steps.length===x.lines.length&&Object.keys(received).sort().join(',')==='dose,requestId,steps,text,version');

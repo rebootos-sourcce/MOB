@@ -1723,7 +1723,7 @@ function avDilHTML(){
 /* AVATAR S3, 19 December: Harmonics is a Body lens now, "It seems like that
    belongs on the body page as another lens." A saved 'harm' falls back to
    'becoming' through avSubsShown in renderAvatar. */
-var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['arch','Archetypes']];
+var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['quest','Quest'],['arch','Archetypes']];
 var AV_SUBIC={
  becoming:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="8.6" r="2.2"/><path d="M8.4 17c.7-2.6 2-3.9 3.6-3.9s2.9 1.3 3.6 3.9"/>',
  harm:'<circle cx="12" cy="12" r="9.2"/><path d="M5.6 12c1.1-3.4 2.1-3.4 3.2 0s2.1 3.4 3.2 0 2.1-3.4 3.2 0 2.1 3.4 3.2 0"/>',
@@ -2808,9 +2808,9 @@ function avsPsycho(r){
  var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'.';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
- s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
+ s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
  return s;}
 
@@ -2879,6 +2879,7 @@ function avdyP1(r){
   if(elRoot)run+=elRoot===rootNow?', and the blueprint agrees.':', while the blueprint says '+avdyBold(elRoot)+', so these differ.';
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
+ else if(rootNow&&archTied())slots.push({pri:1,req:1,v:['What is running now is '+avdyBold(rootNow)+'. '+ARCH_TIED]});
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
  if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
@@ -3056,7 +3057,7 @@ function avsMore(){
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
 function avsPanePaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
  /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
@@ -3127,7 +3128,35 @@ function avqHTML(st){
    +'<button type="button" class="btn" data-avqclose>Later</button></div>'
    :'<p class="avq-q src-ai">'+esc(AV_AI_DONE)+'</p>')
   +'</div>';}
+/* THE CARD BELOW 901, 24 December. Its rules sit inside the shell's computer only
+   block, so on a phone it fell into the page raw: a black house as wide as the
+   screen, loose buttons and dark type on the dark Field, on every page until
+   Later. The same rules at a phone's sizes, and fixed to the screen because the
+   stage behind it is taller than the screen there. */
+function avqCss(){
+ if(document.getElementById('avq-phone-css'))return;
+ var s=document.createElement('style'); s.id='avq-phone-css';
+ s.textContent='@media(max-width:900px){'
+ +'.avq-scrim{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55)}'
+ +'.avq-card{position:relative;box-sizing:border-box;width:calc(100% - 32px);max-width:540px;max-height:calc(100% - 32px);overflow:auto;background:#FFFFFF;color:#1B1714;border-radius:20px;padding:22px 20px 20px;box-shadow:0 18px 60px rgba(0,0,0,.35)}'
+ +'.avq-x{position:absolute;top:10px;right:10px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#57504A;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+ +'.avq-hd{display:flex;align-items:center;gap:8px;padding-right:44px;font:600 13px/18px var(--sans,inherit)}'
+ +'.avq-half{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:#57504A}'
+ +'.avq-half svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-q{margin:18px 0 16px;font:var(--w-text) 20px/28px var(--sans,inherit);color:#1B1714}'
+ +'.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:var(--w-text) 16px/24px var(--sans,inherit);resize:none}'
+ +'.avq-act{display:flex;align-items:center;gap:8px;margin-top:16px}'
+ +'.avq-act .btn{height:44px;margin:0;padding:0 16px;border-radius:999px;font:500 15px/20px var(--sans,inherit);background:#FFFFFF;border:1px solid #D3CFCA;color:#1B1714;box-shadow:none}'
+ +'.avq-act .btn.pri{background:#1B1714;border-color:#1B1714;color:#FFFFFF}'
+ +'.avq-mic{width:44px;height:44px;margin:0 auto 0 0;padding:0;border-radius:50%;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-mic[aria-pressed=true]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}'
+ +'.avq-mic[aria-disabled=true]{opacity:.4;cursor:default}'
+ +'}';
+ document.head.appendChild(s);}
 function avqOpen(){
+ avqCss();
  var stg=document.getElementById('stage'); if(!stg||AVS.popen)return;
  AVS.popen=true; var a0=document.activeElement; AVS.ret=(a0&&a0!==document.body)?a0:document.getElementById('sumhello');
  var d=document.createElement('div'); d.id='avpop'; d.className='avq-scrim'; d.setAttribute('role','dialog');
@@ -3198,7 +3227,7 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st);
+  h+=avHero(st)+questDoorHTML();
   /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
      intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
      list mount into (#avqslot is the answers list the intake draws into). */
@@ -3220,6 +3249,7 @@ function renderAvatar(only){
      rail on 11 December (avRailPaint, avSumPaint); the stage is the stage */}
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
+ else if(AV.sub==='quest')h+=questHTML();   /* ui/questui.js */
  else if(AV.sub==='harm'){
   /* HARMONICS IS A SWITCH OVER THE AVATAR, 11 December, his words: "That
      needs a button that can be toggled on and off." On, the Avatar's own
@@ -3244,7 +3274,7 @@ function renderAvatar(only){
  if(centre){avTilesSync(); var kid=host.firstChild; if(kid&&kid.classList)kid.classList.add('avs-cin');}
  else avSeatsPaint(st);
  AV.sig=avSig();
- avBind(host,st);
+ avBind(host,st); questBind(host);
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -3479,25 +3509,32 @@ function avShedForm(){
   +'placeholder="Who you are releasing, in your words">'+esc(av.shedDescription||'')+'</textarea></label>'
   +'<div class="avi-act"><button type="button" class="btn pri" data-avshedsave>Save</button>'
   +'<button type="button" class="btn" data-avshedcancel>Cancel</button></div></div>';}
+/* THE TWO SAVES OF THE HEADER, out of the buttons' handlers on 24 December, so
+   CQ's setup in the talk (ui/hubsetup.js) is saved by the page's own writer
+   and refused at the page's own length. True only when it was kept. */
+function avShedPut(v){
+ /* the same refusal the boundary gives, said before anything is written */
+ var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.');}
+function avIdPut(v){
+ var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.');}
 function avIdBind(host){
  host.querySelectorAll('[data-avshededit]').forEach(function(el){el.onclick=function(){
   AV.shedEdit=true; AV.idEdit=false; renderAvatar(); var f=host.querySelector('[data-avshed="shedName"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avshedcancel]').forEach(function(el){el.onclick=function(){AV.shedEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avshedsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avshed]').forEach(function(f){v[f.dataset.avshed]=String(f.value||'').trim();});
-  /* the same refusal the boundary gives, said before anything is written */
-  var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.')){
+  if(avShedPut(v)){
    AV.shedEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avidedit]').forEach(function(el){el.onclick=function(){
   AV.idEdit=true; AV.shedEdit=false; renderAvatar(); var f=host.querySelector('[data-avid="name"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avidcancel]').forEach(function(el){el.onclick=function(){AV.idEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avidsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avid]').forEach(function(f){v[f.dataset.avid]=String(f.value||'').trim();});
-  var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
+  if(avIdPut(v)){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
   var k=el.dataset.avrev, ch=k==='changed';
@@ -3641,10 +3678,10 @@ function avBndMount(){
  old.innerHTML=avPurColHTML(); avPurBind(old);}
 /* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
    the Boundary's, and Refine CQ shows the tiles alone */
-function avMode(){return AV.sub==='purpose'?'purpose':(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
+function avMode(){return AV.sub==='purpose'||AV.sub==='quest'?AV.sub:(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
 function avRailMode(){
  var el=document.getElementById('avrail'); if(!el)return;
- el.setAttribute('data-avmode',avMode()); avBndMount();}
+ el.setAttribute('data-avmode',avMode()); avBndMount(); questRail();}
 /* a press on any of the fourteen parts, or on a side's tab: the drawing takes the stroke in place, the fields turn to
    that side when it is one, and the right rail reads the part */
 function avBndPick(part){
@@ -4005,7 +4042,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
@@ -4212,7 +4249,9 @@ function avCqChals(){
  if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
  if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
- return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ /* the first of one list, the same for everybody, so it is not called
+    suggested: a suggestion has a reason from this record behind it */
+ return {facts:null,say:'You have taken on no challenge yet. The first ones are '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);

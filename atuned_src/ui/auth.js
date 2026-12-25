@@ -488,14 +488,17 @@ function authProfileSync(){
      it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
-  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
+  /* off the record as it is now and not as it was when the request left: a day
+     marked while the answer was on its way was replaced by the pull */
+  var here=local; try{ if(CURP&&CURP.id===local.id)here=JSON.parse(JSON.stringify(CURP)); }catch(e){}
+  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(here,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
   /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
      holds under the same id is replaced by a pull, so what it has that the
      incoming copy lacks is counted first (syncAtRisk) and the pull is held
      while anything would go. A copy under another id replaces nothing. */
   var same=remote&&remote.id===local.id;
-  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(here,remote):null;
   var held=function(){
    return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
   var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};
@@ -1701,6 +1704,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -1730,6 +1734,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
+    An older server ignores it and reads the same words from the hint. */
+ if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
@@ -1743,6 +1750,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
