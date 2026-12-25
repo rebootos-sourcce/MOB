@@ -129,9 +129,15 @@ var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i
    asked Keep this?; in ordinary talk "save this" fell through and was filed as
    one more line of the story. Read whole and never as a wish ("I want to keep
    this"), and never while a release is open, where "I'm done" is the release's. */
-var HUB_KEEP=/^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation))?)(?: (?:now|for now|for today|for me|please))?$/;
+var HUB_KEEP=/^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation|one))?|(?:save|keep) my (?:story|talk))(?: (?:now|for now|for today|for me|please))?$/;
 function hubAskKeep(t,raw,ctx){
  return !ctx.running&&HUB_KEEP.test(t)&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:/^i/.test(t)?'done':''}:null;}
+/* HIS STORY, HANDED BACK, 25 December (storyBack, engine/storyname.js): the
+   app reads out his own sentences, so no model has to remember them. */
+var HUB_STORYBACK=[
+ /^(?:read|say|play|tell|give|repeat)\s+(?:me\s+)?(?:my story|the story|that|this|it|what i(?: just)? (?:said|told you))\s+back(?:\s+to me)?(?:\s+(?:now|again|please))?$/,
+ /^(?:read|say|play)(?:\s+me)?\s+back\s+(?:to me\s+)?(?:my story|the story|that|what i(?: just)? (?:said|told you))(?:\s+(?:to me|now|again|please))*$/,
+ /^what\s+(?:did i|have i)\s+(?:just\s+)?(?:say|said|tell you|told you)(?:\s+(?:so far|today|just now|again))?$/];
 /* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
    left off, and CQ answers from the ledger of open threads. Anchored and short
    like every other request here, and the words are the ones tests/threads.js
@@ -145,7 +151,8 @@ var HUB_THREAD=[
  /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
  /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
  /^where\s+(?:were|are)\s+we$/,
- /^(?:pick up|take me back to|go back to)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/];
+ /^(?:pick up|take me back to|go back to|remind me)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/,
+ /^(?:go back to|take me back to|remind me)\s+what\s+we\s+were\s+(?:on|talking about|saying|discussing)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -186,9 +193,9 @@ var HUB_CQ=[HUB_FIG('(?:current )?(?:(?:c ?q|coherence)(?: score| number)?|score
 var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
  /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
-var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
+var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/,/^who (?:is|are) my archetypes?$/];
 var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
-var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?|unlock(?:ed)?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
 /* WHAT THE EXAM STILL MISSED, 24 December. The sun sign, the chosen stack and
    the daily summary's own lines, each read off the page that draws it, and two
@@ -289,6 +296,7 @@ cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:funct
 cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
 /* the first ask only opens the listening; the job is keeping it once they stop */
 cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
+ {name:'storyback',kind:'read',words:HUB_STORYBACK},
  {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
  {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});

@@ -59,6 +59,18 @@ function mirrorPlaces(rows){
  Object.keys(last).forEach(function(k){if(last[k]==='yes'&&!out[k])out[k]='agreed';});
  Object.keys(no).forEach(function(k){delete out[k];});
  return out;}
+/* THE WORDS THE LENS MAY DRAW FOR ONE SEAT, 25 December. "He walked past me at
+   work today and said nothing" drew "Heart, Sad": a place and a feeling nobody
+   had said. rows are the entry in hand, {text, placed, verdicts}; k is the seat
+   key; fets are the feelings read there, heaviest first. A place comes from
+   mirrorPlaces above, a feeling only when they put it on themselves
+   (lucOwnFeels). Neither is '', and the light stands on its own. */
+function mirrorSeatWords(rows,k,fets){
+ var said=lucOwnFeels((rows||[]).map(function(e){return e&&e.text||'';})), out=[];
+ if(mirrorPlaces(rows)[k])out.push(K2BAND[k]);
+ var f=(fets||[]).filter(function(x){var m=lucFam(String(x||'').toLowerCase()); return !!m&&!!said[m.f];})[0];
+ if(f)out.push(f);
+ return out.join(', ');}
 /* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
    past false is the person's own no to using their entries: no story, no
    thread and no reading of one is in the picture. */
@@ -342,6 +354,6 @@ function mirrorDue(k,day,print,now){
  if(k.read&&k.print===print)return false;
  return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
+ Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}

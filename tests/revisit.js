@@ -54,6 +54,9 @@ async function live(base) {
     }
     got.forEach(x => ok(x[0], x[1]));
   }
+  /* the short address, followed the way a browser follows it */
+  let q, qb = ''; for (let i = 0; i < 6; i++) { if (i) await new Promise(r => setTimeout(r, 10000)); q = await fetch(base + '/quiz?from=check'); qb = await q.text(); if (/\/atuned-quiz\?from=check$/.test(q.url)) break; }
+  ok(q.status === 200 && /\/atuned-quiz\?from=check$/.test(q.url) && qb.length > 1000, '/quiz opens the quiz and keeps what followed the address, ' + q.status + ' ' + q.url);
   /* the four safety headers functions/_middleware.js sets, read off the published page */
   let h, held = false;
   for (let i = 0; i < 6 && !held; i++) {
@@ -80,7 +83,7 @@ async function local() {
     Object.keys(h).forEach(k => h[k] === null && delete h[k]);
     let cancelled = false;
     const body = o.status === 304 ? null : new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('the app')); c.close(); }, cancel() { cancelled = true; } });
-    const r = await F.onRequest({ request: new Request('https://atuned.world/atuned', { method: o.method || 'GET', headers: o.req || {} }),
+    const r = await F.onRequest({ request: new Request('https://atuned.world' + (o.at || '/atuned'), { method: o.method || 'GET', headers: o.req || {} }),
       next: async () => new Response(body, { status: o.status || 200, headers: h }) });
     return { status: r.status, text: await r.text(), h: r.headers, cancelled };
   }
@@ -107,6 +110,11 @@ async function local() {
   const bare = await hit({ res: { etag: null }, req: { 'if-modified-since': lm } });
   ok(bare.status === 200 && !bare.h.get('last-modified'), 'a page with no ETag passes untouched and never claims a 304');
   ok((await hit({ status: 404 })).status === 404, 'a missing page stays missing');
+  for (const [from, want] of [['/quiz', '/atuned-quiz'], ['/quiz/', '/atuned-quiz'], ['/Quiz?a=1&b=2', '/atuned-quiz?a=1&b=2']]) {
+    const r = await hit({ at: from });
+    ok(r.status === 302 && r.h.get('location') === want && Object.keys(F.SAFE).every(k => r.h.get(k) === F.SAFE[k]), from + ' goes to ' + want + ', ' + r.status + ' ' + r.h.get('location'));
+  }
+  for (const p of ['/atuned-quiz', '/', '/quizzes', '/toString']) { const r = await hit({ at: p }); ok(r.status === 200 && r.text === 'the app', p + ' is answered as itself, ' + r.status); }
   /* what every answer says about safety, 25 December: a page, its 304, the board, a refusal and the feedback route alike */
   const safe = h => { const bad = Object.keys(F.SAFE || {}).filter(k => h.get(k) !== F.SAFE[k]); return !!F.SAFE && !bad.length && !h.get('access-control-allow-origin'); };
   const star = { 'access-control-allow-origin': '*' };

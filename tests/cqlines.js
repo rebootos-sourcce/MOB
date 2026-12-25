@@ -16,7 +16,7 @@ const SAYS = {
   'engine/qcheck.js': /^(?:SRC_FAMILY|SRC_RESTATE|srcFamilyCands|srcRestate|srcClarify)$/, 'engine/cqplug.js': /./, 'engine/srcthread.js': /./,
   'engine/data/quizcq.js': /^$/ };
 /* names whose strings a person reads and CQ never says */
-const OUT = /^(?:SRC_MARK_TIP|srcMark|srcLineTallySay|CRISIS_SAY|SRC_MODEL_SAY|srcConsent\w*|src\w*(?:Css|Html|Paint|Wire)|hub\w*(?:Css|Paint)|SRC_LINE_RULE|SRC_VOICE_SAY|srcStatus\w*)$/;
+const OUT = /^(?:SRC_MARK_TIP|srcMark|srcLineTallySay|CRISIS_SAY|SRC_MODEL_SAY|srcConsent\w*|src\w*(?:Css|Html|Paint|Wire)|hub\w*(?:Css|Paint)|SRC_LINE_RULE|SRC_VOICE_SAY|morn\w*Html|srcStatus\w*)$/;
 function strings(code) {
   const out = []; let i = 0, name = '', prev = '', line = 1, last = null;
   const word = () => { let j = i - 1; while (j >= 0 && /\s/.test(code[j])) j--; let k = j; while (k >= 0 && /[\w$]/.test(code[k])) k--; return code.slice(k + 1, j + 1); };
