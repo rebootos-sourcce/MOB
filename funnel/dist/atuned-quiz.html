@@ -10242,7 +10242,8 @@ var LUC_HURT = [
 ['b', 'invisible'], ['b', 'ignored'], ['b', 'unseen'], ['b', 'unheard'], ['b', 'dismissed'], ['b', 'excluded'], ['b', 'left out'], ['b', 'overlooked'], ['b', 'brushed off'], ['b', 'pushed away'],
 ['b', 'let down'], ['b', 'unloved'], ['b', 'abandoned'], ['b', 'betrayed'], ['b', 'judged'], ['b', 'criticized|criticised'], ['b', 'mocked'], ['b', 'belittled'], ['b', 'disrespected'], ['b', 'unappreciated'],
 ['b', 'intimidated'], ['b', 'insecure'], ['f', 'awkward'], ['b', 'out of place'], ['f', 'uncomfortable'], ['f', 'exposed'], ['f', 'used'], ['f', 'lost'], ['f', 'stuck'], ['f', 'trapped'], ['f', 'empty'],
-['f', 'broken'], ['f', 'alone'], ['b', 'disappointed'], ['b', 'discouraged'], ['b', 'defeated'], ['b', 'upset'], ['b', 'unsure']
+['f', 'broken'], ['f', 'alone'], ['b', 'disappointed'], ['b', 'discouraged'], ['b', 'defeated'], ['b', 'upset'], ['b', 'unsure'],
+['b', 'mortified'], ['b', 'devastated'], ['b', 'gutted'], ['b', 'crushed'], ['bv', 'like nothing'], ['bv', 'like dirt|like garbage|like trash']
 ], LUC_HURTN = 100, LUC_HURTI = null;
 var LUC_ADV = /^(?:so|really|very|just|pretty|kind|sort|of|a|bit|little|quite|too|still|all|completely|totally|always|honestly|even|more|like|extremely|super|kinda|suddenly|again|being)$/;
 var LUC_FELT = /^(?:feel|felt|feeling|feels)$/, LUC_BE = /^(?:am|i'm|im|was|be|being|been|got|get|getting|were|are|you're|is|he's|she's|they're)$/;
@@ -10259,6 +10260,8 @@ if (h.k.some(function (x, n) { return ws[i + n] !== x; }))
 return;
 var w = h.k.join(' '), n = h.k.length, aft = ws[i + n] || '', j = i - 1, x = { w: w, f: h.f, noun: /ion$/.test(w), no: false, other: false, self: false, v: h.how.length > 1, vb: '', bare: false, at: i, n: n };
 if (w === 'hurt' && /^(?:my|his|her|their|the|in|on|at|playing|myself|him|them|you)$/.test(aft) && !(aft === 'my' && ws[i + 2] === 'feelings'))
+return;
+if (w === 'like nothing' && aft && !/^(?:to|and|again|when|because|in)$/.test(aft))
 return;
 if (w === 'used' && aft === 'to' || /^(?:stupid|dumb)$/.test(w) && /^(?:tired|busy|drunk|late|early|hungry|hot|cold|expensive|long)$/.test(aft))
 return;
@@ -10431,6 +10434,24 @@ out.said = lucTrim(m[2]);
 out.denied = out.denied.concat(lucCore(m[1]));
 return;
 }
+if (prev != null && c.split(' ').length <= 9) {
+var pw = lucWords(prev), k = c.replace(/^that's (?:wrong|not (?:it|right))[, ]+/, '').replace(LUC_LEAD, ''), be = "(?:it's |it was |i'm |i was |i (?:said|meant) )?";
+var a = new RegExp('^' + be + '([^,]+),? not ([^,]+)$').exec(k), b = a ? null : new RegExp('^not ([^,]+), ' + be + '([^,]+)$').exec(k), no = lucCore(a ? a[2] : b ? b[1] : '');
+if (no.length && no.every(function (w) { return pw.indexOf(w) >= 0; })) {
+out.act = 'correct';
+out.said = lucYou(lucTrim(a ? a[1] : b[2]));
+out.denied = out.denied.concat(no);
+return;
+}
+var one = /^(?:it's|it was|i'm|i was|i said|i meant) ([a-z']+)$/.exec(k), fam = one && lucFam(one[1]);
+var other = fam ? pw.filter(function (w) { var g = lucFam(w); return g && g.f !== fam.f; }) : [];
+if (other.length) {
+out.act = 'correct';
+out.said = one[1];
+out.denied = out.denied.concat(other);
+return;
+}
+}
 if (/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)) {
 out.act = 'correct';
 return;
@@ -10458,6 +10479,8 @@ out.all = fs;
 return out;
 }
 function lucTrim(s) { return String(s || '').replace(/[,.!? ]+$/, '').trim(); }
+var LUC_YOU = { i: 'you', me: 'you', my: 'your', myself: 'yourself', am: 'are', "i'm": "you're", "i've": "you've", "i'd": "you'd", was: 'were' };
+function lucYou(q) { return String(q).split(' ').map(function (w, i, a) { return w === 'was' && a[i - 1] !== 'i' ? w : LUC_YOU[w] || w; }).join(' ').replace(/'/g, '\u2019'); }
 var LUC_HUSH = /^(?:(?:please|just|oh|god|cq|dude|man|bro|will you|can you|would you) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|shush|stop|stop it|stop talking|enough)(?: (?:now|please|cq|dude|man|bro|already|for a (?:second|sec|minute|moment)))*$/;
 function lucHush(t) { return LUC_HUSH.test(lucWords(t).join(' ')); }
 var CQ_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
