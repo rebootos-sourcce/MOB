@@ -75,6 +75,8 @@ export function newPiece(campId, beat, desc) {
     cuts: null, captions: null, chapters: null, dial: { b: 50, c: 50, w: 50 }, capsOn: true,
     clips: null, titleA: '', titleB: '', titlePick: 0, descr: '', tags: [], variants: null,
     thumbs: [], thumb: 0,
+    sound: null, bal: null, dialByHand: false,
+    outs: {},       // deliverable name -> the rendered file made for it, with what it was made from
     plan: {},       // deliverable name -> 'YYYY-MM-DD'
     inPlan: false,  // placed in a strategy session's plan
     hold: false, watched: false, approved: false, approvedBy: null, learned: false

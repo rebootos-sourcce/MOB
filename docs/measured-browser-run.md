@@ -38,6 +38,26 @@ This is the browser's engine, not a person's Chrome with a real camera. A real c
 
 The transcript in this run is typed text spread evenly over 10 minutes, so the caption count is one line per word. That is an artifact of the test input, not of the routine.
 
+## Quality, balancing and rendering
+
+A second run on the same evening, 8 second take, same fake camera. Read off the run.
+
+| Measure | Result |
+| --- | --- |
+| Asked for | High: 1080p at 30 frames |
+| The device gave | 1920 by 1080 at 20 frames. The fake camera's own rate |
+| Bitrate set from that picture | 6.6 megabits a second |
+| Sound measured | -16.8 dB average, peaks at -3.8. Lowered 3.2 dB and evened out at render |
+| Picture balanced | From 6 frames. Brightness, contrast and warmth dials set automatically |
+| Cut rendered | 1920 by 1080. Source 8.019 s, cuts removed 0.673 s, the file plays for 7.34 s |
+| Time to render the cut | 7.6 s for a 7.3 s file |
+| Short rendered | 608 by 1080, upright, captions drawn on. Plays for 4.36 s against 4.32 s planned |
+| Library saved as one file and read back | 3 files inside, state identical |
+
+A 1080p source gives a 608 by 1080 short, because the picture is never enlarged. A 4K source gives 1080 by 1920.
+
+The fake camera's picture is a flat green test card and its sound is a beep. The balancing numbers show the tools run. They say nothing yet about how his face and voice come out.
+
 ## Not measured
 
 - **MP4 export.** The browser recorded WebM here. Chrome on a Mac and Safari can record MP4 directly, and the page asks for MP4 first. Not confirmed on a real machine.
@@ -45,3 +65,5 @@ The transcript in this run is typed text spread evenly over 10 minutes, so the c
 - **Screen capture.** The share picker needs a person.
 - **The microphone, push to talk and spoken lines.** Need a real device.
 - **A take longer than 10 minutes,** and how much memory a long take holds before Stop.
+- **Balancing on real footage.** A person's skin, a dim room, a quiet voice. Only his own take can show whether the automatic settings land.
+- **Rendering a long cut.** It runs at the speed of playback, and the tab has to stay open.

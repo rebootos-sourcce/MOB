@@ -5,6 +5,7 @@
 import * as G from './core/graph.js';
 import * as M from './media.js';
 import * as DB from './store.js';
+import { pack, unpack } from './portable.js';
 
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19,7 +20,7 @@ const HOOKS = ['Most people get this wrong on day one.', 'Here is where we end u
 
 let S = null;
 // T is what is happening right now. It is never saved.
-const T = { rules: false, run: null, working: null, heard: '', confirm: null, cap: null, capErr: '', url: {}, pending: null, spoke: '', listening: false, room: null, step: '' };
+const T = { rules: false, run: null, working: null, heard: '', confirm: null, cap: null, capErr: '', url: {}, pending: null, spoke: '', listening: false, room: null, step: '', render: null, outUrl: {} };
 
 const C = () => S.camps.find(c => c.id === S.cur.camp) || S.camps[0] || null;
 const P = () => (S.cur.piece && S.pieces[S.cur.piece]) || null;
@@ -27,6 +28,11 @@ const laneName = v => { const l = G.lane(v); return l ? l.name : 'the Library'; 
 const pname = p => { const c = S.camps.find(x => x.id === p.camp); const i = c ? c.pieces.indexOf(p.id) : -1; return (i + 1) + '. ' + p.beat; };
 const recKey = p => p.id + ':rec';
 const durMs = p => (p.rec ? p.rec.ms : 0);
+const outKey = (p, n) => p.id + ':out:' + n;
+const clipOf = (p, n) => (p.clips || []).find(x => x.name === n) || null;
+// A rendered file is current only while what it was made from has not changed.
+const sig = (p, k) => JSON.stringify([p.cuts && p.cuts.list.length, p.cuts && p.cuts.savedMs, p.dial, p.capsOn, p.sound && p.sound.gainDb, k ? [k.from, k.to, k.x == null ? 50 : k.x] : 0]);
+const outState = (p, n) => { const o = p.outs[n]; return !o ? 'none' : o.sig === sig(p, clipOf(p, n)) ? 'ready' : 'old'; };
 
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.put('kv', 'state', JSON.parse(JSON.stringify(S))).catch(() => {}), 150); }
@@ -46,6 +52,12 @@ const DO = {
     if (!p.rec) need(p, 'There is no recording yet.');
     if (!p.words || !p.words.length) need(p, 'I need the transcript before I can edit. Give me one on this screen.');
     Object.assign(p, M.buildEdit(p.words, durMs(p)));
+    const b = await DB.get('blobs', recKey(p));
+    if (b) {
+      try { p.sound = await M.analyzeSound(b); } catch (e) { p.sound = null; }
+      // Balance the picture for him unless he has set the dials by hand.
+      if (!p.dialByHand) { try { const a = await M.autoBalance(b, durMs(p)); p.dial = a.dial; p.bal = a.measured; } catch (e) { p.bal = null; } }
+    }
     G.complete(S, p, 'edit');
   },
   async clips(p) {
@@ -68,6 +80,24 @@ const DO = {
   },
   async schedule(p) { G.proposePlan(p, G.addDays(today(), 1)); G.complete(S, p, 'schedule'); }
 };
+async function renderOut(p, name) {
+  const k = clipOf(p, name), b = await DB.get('blobs', recKey(p));
+  if (!b) throw new Error('There is no recording to render from.');
+  const o = {
+    keep: M.keepRanges(p.cuts ? p.cuts.list : [], durMs(p), k ? k.from : 0, k ? k.to : durMs(p)),
+    shape: k && k.type === 'short' ? 'vertical' : 'full', x: k && k.x != null ? k.x : 50,
+    filter: M.lookFilter(p.dial), captions: p.capsOn ? p.captions : null,
+    gainDb: p.sound ? p.sound.gainDb : 0, level: !(p.sound && p.sound.silent)
+  };
+  if (!o.keep.length) throw new Error('Nothing is left of ' + name + ' after the cuts.');
+  T.render = { name, pct: 0 }; render();
+  try {
+    const r = await M.renderVideo(b, o, f => { if (T.render) T.render.pct = f; const e = document.getElementById('rprog'); if (e) e.textContent = Math.round(f * 100) + '%'; });
+    await DB.put('blobs', outKey(p, name), r.blob);
+    p.outs[name] = { bytes: r.blob.size, ms: r.ms, w: r.w, h: r.h, mime: r.mime, tookMs: r.tookMs, sig: sig(p, k), at: new Date().toISOString() };
+  } finally { T.render = null; }
+  T.room = await DB.room();
+}
 function restAuto(p) { return G.LANES.filter(l => l.auto && G.on(p, l) && !G.isDone(p, l.id)); }
 
 function go(v) { T.run = null; T.working = null; T.heard = ''; T.confirm = null; T.capErr = ''; S.cur.view = v; render(); const m = document.getElementById('main'); if (m) m.focus(); }
@@ -101,7 +131,7 @@ async function runAuto() {
 async function startRec(mode) {
   T.capErr = '';
   try {
-    const cap = await M.startCapture(mode);
+    const cap = await M.startCapture(mode, S.quality || 'high');
     T.cap = cap; cap.onended = () => stopRec(true);
     render();
     T.capTimer = setInterval(() => { const e = document.getElementById('clock'); if (e && T.cap) e.textContent = mmss(Date.now() - T.cap.started); }, 500);
@@ -117,7 +147,8 @@ async function stopRec(keep) {
   await DB.put('blobs', recKey(p), r.blob);
   dropUrl(p);
   const again = !!p.rec;
-  p.rec = { name: 'Recording, ' + p.beat, ms: r.ms, mime: r.mime, bytes: r.blob.size, at: new Date().toISOString() };
+  p.rec = { name: 'Recording, ' + p.beat, ms: r.ms, mime: r.mime, bytes: r.blob.size, w: r.w, h: r.h, fps: r.fps, vbps: r.vbps, mode: r.mode, at: new Date().toISOString() };
+  p.outs = {}; p.sound = null; p.bal = null;
   p.words = null; p.wordsFrom = null; p.thumbs = [];
   if (again && G.isDone(p, 'capture')) G.complete(S, p, 'capture', 'owner'); // a new take puts later work out of date
   T.room = await DB.room();
@@ -181,12 +212,19 @@ const ACT = {
   up(a) { const c = C(), i = c.pieces.indexOf(a); if (i > 0) { c.pieces.splice(i, 1); c.pieces.splice(i - 1, 0, a); } render(); },
   down(a) { const c = C(), i = c.pieces.indexOf(a); if (i < c.pieces.length - 1) { c.pieces.splice(i, 1); c.pieces.splice(i + 1, 0, a); } render(); },
   ask(a) { T.confirm = a; render(); }, cancel() { T.confirm = null; T.pending = null; render(); },
-  async remove(a) { const c = C(), i = c.pieces.indexOf(a); if (i >= 0) c.pieces.splice(i, 1); const p = S.pieces[a]; if (p) { dropUrl(p); await DB.del('blobs', recKey(p)); } delete S.pieces[a]; if (S.cur.piece === a) S.cur.piece = null; T.confirm = null; render(); },
+  async remove(a) { const c = C(), i = c.pieces.indexOf(a); if (i >= 0) c.pieces.splice(i, 1); const p = S.pieces[a]; if (p) { dropUrl(p); for (const k of await DB.keys('blobs')) if (String(k).indexOf(p.id + ':') === 0) await DB.del('blobs', k); } delete S.pieces[a]; if (S.cur.piece === a) S.cur.piece = null; T.confirm = null; render(); },
   add() { const c = C(), p = G.newPiece(c.id, 'New piece', 'Say what this piece is for'); S.pieces[p.id] = p; c.pieces.push(p.id); render(); },
   kind(a) { const p = P(); p.kind = +a; p.lanes = Object.assign({}, G.KINDS[p.kind][1]); p.clips = null; render(); },
   angle(a) { const p = P(); if (!p.hook || HOOKS.includes(p.hook)) p.hook = HOOKS[+a]; p.angle = +a; render(); },
   mode(a) { S.mode = a; render(); },
   rec: a => startRec(a), stop: () => stopRec(true),
+  quality(a) { S.quality = a; render(); },
+  async render(a) { const p = P(); try { await renderOut(p, a); T.heard = a + ' is rendered: cuts applied, sound levelled, look and captions baked in.'; } catch (e) { T.heard = 'Rendering did not finish: ' + e.message; } render(); },
+  async renderall() { const p = P(); try { for (const n of G.items(p)) if (outState(p, n) !== 'ready') await renderOut(p, n); T.heard = 'Everything this piece sends out is rendered.'; } catch (e) { T.heard = 'Rendering stopped: ' + e.message; } render(); },
+  async dlout(a) { const p = P(), b = await DB.get('blobs', outKey(p, a)); if (b) dl(b, p.beat + ' ' + a + '.' + (/mp4/.test(b.type) ? 'mp4' : 'webm')); },
+  async autobal() { const p = P(), b = await DB.get('blobs', recKey(p)); if (!b) return; p.dialByHand = false; try { const a = await M.autoBalance(b, durMs(p)); p.dial = a.dial; p.bal = a.measured; T.heard = 'Picture balanced from your frames.'; } catch (e) { T.heard = 'Could not read the frames: ' + e.message; } render(); },
+  async exportlib() { const files = []; for (const k of await DB.keys('blobs')) files.push({ key: k, blob: await DB.get('blobs', k) }); dl(pack(JSON.parse(JSON.stringify(S)), files), 'MOB Recorder library ' + today() + '.mobrec'); T.heard = 'Library saved as one file: ' + files.length + ' recordings and renders inside.'; render(); },
+  importlib() { document.getElementById('libfile').click(); },
   async again() { const p = P(); dropUrl(p); await DB.del('blobs', recKey(p)); p.rec = null; p.words = null; p.thumbs = []; render(); },
   bring() { document.getElementById('bringfile').click(); },
   async words(a) {
@@ -215,7 +253,8 @@ const ACT = {
     const out = { campaign: c.name, intention: c.intent, piece: pname(p), idea: p.idea, title: p.titlePick ? p.titleB : p.titleA, description: p.descr, hashtags: p.tags, chapters: p.chapters, variants: p.variants, schedule: p.plan, platforms: Object.keys(p.plats).filter(k => p.plats[k]), cut_list: p.cuts && p.cuts.list, clips: (p.clips || []).filter(k => k.on) };
     dl(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), p.beat + ' package.json');
     if (p.captions && p.captions.length) dl(new Blob([M.toVtt(p.captions)], { type: 'text/vtt' }), p.beat + ' captions.vtt');
-    const b = await DB.get('blobs', recKey(p)); if (b) dl(b, p.beat + ' recording.' + (/mp4/.test(b.type) ? 'mp4' : 'webm'));
+    let sent = 0; for (const n of G.items(p)) if (p.outs[n]) { await ACT.dlout(n); sent++; }
+    if (!sent) { const b = await DB.get('blobs', recKey(p)); if (b) dl(b, p.beat + ' recording.' + (/mp4/.test(b.type) ? 'mp4' : 'webm')); }
   },
   grant(a) { T.pending = { scope: a, words: 'pressed the button' }; T.heard = confirmLine(a); render(); },
   yesgrant() { const g = T.pending; T.pending = null; if (g) { G.grant(S, g.scope, g.words, 'owner'); T.heard = g.scope === 'all' ? 'Done. I go on my own in every lane, from the plan only. Say take it back any time.' : 'Done. I go on my own in ' + laneName(g.scope) + '. Say take it back any time.'; } render(); },
@@ -284,7 +323,9 @@ const needRec = () => empty('There is no recording for this piece yet.', btn('Go
 const staleNote = (p, id) => G.laneState(p, id) === 'stale' ? '<p class="note warn">Out of date. The piece was sent back, so this was made from the old version. It is kept until it is redone.</p>' : '';
 const working = (id, text) => T.working === id ? card('', '<div class="step"><span class="box run" aria-hidden="true"></span><span>' + text + '</span></div>') : '';
 const player = (p, withCaps) => '<video id="player" class="player" controls playsinline data-rec="' + p.id + '" style="filter:' + look(p) + '">' + (withCaps && p.capsOn && p.captions ? '<track id="captrack" kind="captions" srclang="en" label="Captions" default>' : '') + '</video>';
-const look = p => 'brightness(' + (0.5 + p.dial.b / 100) + ') contrast(' + (0.5 + p.dial.c / 100) + ') sepia(' + Math.max(0, (p.dial.w - 50) / 100).toFixed(2) + ') hue-rotate(' + Math.min(0, (p.dial.w - 50) * 0.3).toFixed(0) + 'deg)';
+const look = p => M.lookFilter(p.dial);
+const outTag = (p, n) => { const st = outState(p, n); return T.render && T.render.name === n ? tag('Rendering ' + Math.round(T.render.pct * 100) + '%', 'solid') : st === 'ready' ? tag('Rendered, ' + size(p.outs[n].bytes), 'solid') : st === 'old' ? tag('Render is out of date', 'dash') : tag('Not rendered', 'dash'); };
+const outBtn = (p, n) => btn(outState(p, n) === 'ready' ? 'Render again' : 'Render', 'render:' + n, 'sm', T.render ? ' disabled' : '') + (p.outs[n] ? btn('Save file', 'dlout:' + n, 'sm') : '');
 
 const VIEW = {
   vision(c) {
@@ -330,6 +371,7 @@ const VIEW = {
     return '<h1>Get set up</h1>' +
       card('Setup checklist', '<div class="chips">' + ['Camera is on and framed', 'Microphone is picking you up', 'Light is on your face', 'Outline is where you can see it'].map((t, i) => chk('su' + i, 'p.setup.' + i, p.setup[i], t)).join('') + '</div>' +
         '<p class="small mute">' + (M.canCapture() ? 'This browser can record.' : 'This browser cannot record. Open the page in Chrome, Edge or Safari over https.') + '</p>') +
+      card('Recording quality', '<div class="row">' + Object.keys(M.QUALITY).map(k => btn(M.QUALITY[k].label, 'quality:' + k, (S.quality || 'high') === k ? 'on' : '')).join('') + '</div><p class="small mute">' + esc(M.QUALITY[S.quality || 'high'].hint) + '. The camera or screen gives what it can, and what it really gave is shown after the take. Screens are captured at full size with sharp text first. Your voice is recorded without automatic gain, so levelling happens after and can be redone.</p>') +
       card('How do you want to work', '<div class="row">' + btn('Guide me, then run it', 'mode:run', S.mode === 'run' ? 'on' : '') + btn('Guide me only', 'mode:guide', S.mode === 'guide' ? 'on' : '') + '</div>' +
         '<p class="small mute">' + (S.mode === 'run' ? 'After you record, Virgil runs every lane that is on and stops at Review.' : 'Virgil walks you through each lane and waits for you at every step.') + '</p>') +
       '<div class="row">' + btn('This is set up, now go', 'primary', 'pri') + '</div>';
@@ -337,9 +379,9 @@ const VIEW = {
   capture(c, p) {
     let b;
     if (T.cap) b = card('Recording', '<video id="live" class="player" autoplay muted playsinline></video><p class="clock" id="clock" aria-live="off">0:00</p><div class="row">' + btn('Stop', 'stop', 'pri') + '</div>');
-    else if (p.rec) b = card('Recording kept', player(p) + '<p><strong>' + esc(p.rec.name) + '</strong>, ' + mmss(p.rec.ms) + ' long, ' + size(p.rec.bytes) + '</p><div class="row">' + btn(S.mode === 'run' && restAuto(p).length ? 'Go. Run the rest for me' : 'Next', 'primary', 'pri') + (T.confirm === 'again' ? btn('Yes, throw this take away', 'again') + btn('Keep it', 'cancel') : btn('Record again', 'ask:again')) + '</div>');
+    else if (p.rec) b = card('Recording kept', player(p) + '<p><strong>' + esc(p.rec.name) + '</strong>, ' + mmss(p.rec.ms) + ' long, ' + size(p.rec.bytes) + (p.rec.w ? '. ' + p.rec.w + ' by ' + p.rec.h + (p.rec.fps ? ', ' + p.rec.fps + ' frames a second, ' + (p.rec.vbps / 1e6).toFixed(1) + ' megabits' : '') : '') + '</p><div class="row">' + btn(S.mode === 'run' && restAuto(p).length ? 'Go. Run the rest for me' : 'Next', 'primary', 'pri') + (T.confirm === 'again' ? btn('Yes, throw this take away', 'again') + btn('Keep it', 'cancel') : btn('Record again', 'ask:again')) + '</div>');
     else b = card('Ready', (M.canCapture() ? '<div class="row">' + btn('Record camera', 'rec:camera', 'pri') + btn('Record screen', 'rec:screen') + btn('Bring in a recording', 'bring') + '</div>' : '<p class="mute">This browser cannot record here.</p><div class="row">' + btn('Bring in a recording', 'bring', 'pri') + '</div>') +
-      (T.capErr ? '<p class="note warn">' + esc(T.capErr) + '</p>' : '') + '<p class="small mute">The recording stays in this browser on this machine. Nothing is uploaded.</p><input type="file" id="bringfile" accept="video/*,audio/*" hidden>');
+      (T.capErr ? '<p class="note warn">' + esc(T.capErr) + '</p>' : '') + '<p class="small mute">Quality: ' + esc(M.QUALITY[S.quality || 'high'].label) + ', ' + esc(M.QUALITY[S.quality || 'high'].hint) + '. Change it in Setup. The recording stays in this browser on this machine. Nothing is uploaded.</p><input type="file" id="bringfile" accept="video/*,audio/*" hidden>');
     return '<h1>' + esc(p.idea || p.desc) + '</h1>' + staleNote(p, 'capture') + b + (p.outline.join('') ? card('Your outline', '<ul>' + p.outline.filter(Boolean).map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>') : '');
   },
   edit(c, p) {
@@ -351,12 +393,15 @@ const VIEW = {
         '<div class="row">' + btn('Use these words', 'words:paste', 'pri') + btn('Transcribe on this machine', 'words:device') + '</div>' +
         '<p class="small mute">Transcribing on this machine downloads a model of about 150MB the first time. That path is written and has not been run yet.</p>'));
     const res = d || G.laneState(p, 'edit') === 'stale' ? card('What the edit found', '<div class="steps">' +
-      [[p.cuts.fillers + ' filler word' + (p.cuts.fillers === 1 ? '' : 's') + ' marked to cut', 1], [p.cuts.silences + ' long pause' + (p.cuts.silences === 1 ? '' : 's') + ' marked to cut', 1], [mmss(p.cuts.savedMs) + ' shorter after the cuts', 1], [p.captions.length + ' caption lines, up to ten words each', 1], [p.chapters.length + ' chapter' + (p.chapters.length === 1 ? '' : 's'), 1]]
+      [[p.cuts.fillers + ' filler word' + (p.cuts.fillers === 1 ? '' : 's') + ' marked to cut', 1], [p.cuts.silences + ' long pause' + (p.cuts.silences === 1 ? '' : 's') + ' marked to cut', 1], [mmss(p.cuts.savedMs) + ' shorter after the cuts', 1], [p.captions.length + ' caption lines, up to ten words each', 1], [p.chapters.length + ' chapter' + (p.chapters.length === 1 ? '' : 's'), 1],
+        [p.sound ? (p.sound.silent ? 'Sound: no sound found in this take' : 'Sound measured at ' + p.sound.rmsDb + ' dB, peaks at ' + p.sound.peakDb + '. It will be ' + (p.sound.gainDb >= 0 ? 'raised ' : 'lowered ') + Math.abs(p.sound.gainDb) + ' dB and evened out') : 'Sound: could not be measured', 1],
+        [p.dialByHand ? 'Picture: set by your hand' : p.bal ? 'Picture balanced automatically from ' + 6 + ' frames' : 'Picture: not balanced', 1]]
         .map(x => '<div class="step"><span class="box yes" aria-hidden="true"></span><span>' + x[0] + '</span></div>').join('') + '</div>' +
-      '<p class="small mute">The cuts are a list. This build does not yet render the cut video or even out the sound. Both exist in the desktop recorder and are on the salvage map.</p>') : '';
+      '<p class="small mute">Nothing above has changed your recording. Rendering makes a new file with all of it applied.</p>') +
+      (G.mainName(p) ? card('The finished cut', '<div class="row">' + outTag(p, G.mainName(p)) + outBtn(p, G.mainName(p)) + (T.render ? '<span id="rprog" class="small mute"></span>' : '') + '</div>' + (p.outs[G.mainName(p)] ? '<video class="player" controls playsinline data-out="' + esc(G.mainName(p)) + '"></video><p class="small mute">' + p.outs[G.mainName(p)].w + ' by ' + p.outs[G.mainName(p)].h + ', ' + mmss(p.outs[G.mainName(p)].ms) + ' long. Took ' + mmss(p.outs[G.mainName(p)].tookMs) + ' to render.</p>' : '') + '<p class="small mute">Rendering plays the kept stretches into a new file, so it takes about as long as the cut runs. Cuts, levelled sound, the look and captions are baked in.</p>') : '') : '';
     return '<h1>Edit</h1>' + staleNote(p, 'edit') + tx + working('edit', 'Finding filler and pauses, building captions.') + res +
       '<div class="grid2">' + card('Playback', player(p, true) + chk('caps1', 'p.capsOn', p.capsOn, 'Show captions on the video')) +
-      card('Look, by hand', '<div class="col">' + [['b', 'Brightness'], ['c', 'Contrast'], ['w', 'Warmth']].map(x => '<label class="f"><span>' + x[1] + '</span><input type="range" id="dial-' + x[0] + '" min="0" max="100" value="' + p.dial[x[0]] + '" data-bind="p.dial.' + x[0] + '" data-live="look"></label>').join('') + '</div><p class="small mute">A preview on playback only. Named looks chosen by voice are not built yet.</p>') + '</div>' +
+      card('Look, by hand', '<div class="col">' + [['b', 'Brightness'], ['c', 'Contrast'], ['w', 'Warmth']].map(x => '<label class="f"><span>' + x[1] + '</span><input type="range" id="dial-' + x[0] + '" min="0" max="100" value="' + p.dial[x[0]] + '" data-bind="p.dial.' + x[0] + '" data-live="look"></label>').join('') + '</div><div class="row">' + btn('Balance it for me', 'autobal', 'sm' + (p.dialByHand ? '' : ' on')) + '</div><p class="small mute">' + (p.dialByHand ? 'Set by hand. Press the button to hand it back to me.' : 'Balanced automatically. Move a dial and it stays where you put it.') + ' The look is baked in when you render. Named looks chosen by voice are not built yet.</p>') + '</div>' +
       '<div class="row">' + btn(d ? 'Next' : 'Run the edit', 'primary', 'pri', T.working ? ' disabled' : '') + '</div>';
   },
   clips(c, p) {
@@ -365,8 +410,8 @@ const VIEW = {
     const d = durMs(p) || 1;
     return '<h1>Clips and shorts</h1>' + staleNote(p, 'clips') +
       card('Your recording, ' + mmss(d) + ' long', player(p, true) + '<div class="timeline" aria-hidden="true">' + p.clips.map(k => '<i class="' + (k.type === 'short' ? 'sh' : 'seg') + (k.on ? '' : ' gone') + '" style="left:' + (k.from / d * 100).toFixed(1) + '%;width:' + Math.max(1.5, (k.to - k.from) / d * 100).toFixed(1) + '%"></i>').join('') + '</div><p class="small mute">Outlined blocks are segments. Filled blocks are shorts.</p>') +
-      card('Suggested. Untick any you do not want', (p.clips.length ? '<div class="list">' + p.clips.map((k, i) => '<div class="item"><div class="grow">' + chk('cl' + i, 'p.clips.' + i + '.on', k.on, esc(k.name) + ', ' + mmss(k.from) + ' to ' + mmss(k.to)) + '</div>' + tag('score ' + k.score.toFixed(2), 'dash') + btn('Play', 'play:' + i, 'sm') + '</div>').join('') + '</div>' : '<p class="mute">The recording is too short to suggest clips from.</p>') +
-        '<p class="small mute">Suggested by pace and word mix, the desktop recorder\'s own score. It does not understand meaning. Suggestions that serve your intention need the AI model.</p>') +
+      card('Suggested. Untick any you do not want', (p.clips.length ? '<div class="list">' + p.clips.map((k, i) => '<div class="item"><div class="grow">' + chk('cl' + i, 'p.clips.' + i + '.on', k.on, esc(k.name) + ', ' + mmss(k.from) + ' to ' + mmss(k.to)) + '</div>' + (k.type === 'short' ? '<label class="f frame"><span>Frame, left to right</span><input type="range" id="fx' + i + '" min="0" max="100" value="' + (k.x == null ? 50 : k.x) + '" data-bind="p.clips.' + i + '.x"></label>' : '') + btn('Play', 'play:' + i, 'sm') + outTag(p, k.name) + outBtn(p, k.name) + '</div>').join('') + '</div>' : '<p class="mute">The recording is too short to suggest clips from.</p>') +
+        '<p class="small mute">Suggested by pace and word mix, the desktop recorder\'s own score. It does not understand meaning. Suggestions that serve your intention need the AI model. A short renders upright, 9 by 16, cut from the middle of the picture unless you move its frame.</p>') +
       '<div class="row">' + btn(G.isDone(p, 'clips') ? 'Keep these' : 'Find them again', 'primary', 'pri') + '</div>';
   },
   package(c, p) {
@@ -413,6 +458,7 @@ const VIEW = {
     const it = G.items(p), pl = G.PLATFORMS.filter(x => p.plats[x]), t = today();
     return '<h1>Publish</h1><p class="note">This build posts nothing anywhere. Posting needs the small server and your sign-in to each platform. Until then, download the package and post it by hand.</p>' +
       card('Approved' + (p.hold ? '. On hold' : ''), '<div class="list">' + it.map(n => { const d = p.plan[n], isDue = d <= t && !p.hold; return '<div class="item"><div class="grow"><strong>' + esc(n) + '</strong><div class="small mute">' + esc(pl.join(', ') || 'No platforms on') + '</div></div>' + tag(p.hold ? 'Held' : isDue ? 'Due ' + d : 'Set for ' + d, isDue ? 'solid' : 'dash') + '</div>'; }).join('') + '</div>') +
+      card('Files to post', '<div class="list">' + it.map(n => '<div class="item"><div class="grow"><strong>' + esc(n) + '</strong>' + (p.outs[n] ? '<div class="small mute">' + p.outs[n].w + ' by ' + p.outs[n].h + ', ' + mmss(p.outs[n].ms) + '</div>' : '') + '</div>' + outTag(p, n) + outBtn(p, n) + '</div>').join('') + '</div><div class="row">' + btn('Render everything missing', 'renderall', 'sm', T.render ? ' disabled' : '') + (T.render ? '<span id="rprog" class="small mute"></span>' : '') + '</div>') +
       '<div class="row">' + btn('Download the package', 'pack', 'pri') + btn(p.hold ? 'Release the hold' : 'Hold everything', 'hold', p.hold ? 'on' : '') + btn('Next', 'primary') + '</div>';
   },
   reply(c, p) {
@@ -451,7 +497,7 @@ const VIEW = {
     }
     return '<h1>Library</h1><div class="row">' + [['campaigns', 'Campaigns'], ['pieces', 'Pieces'], ['assets', 'Assets'], ['rules', 'Rules and release']].map(t => btn(t[1], 'lib:' + t[0], tab === t[0] ? 'on' : '')).join('') + '</div>' +
       '<label class="f"><span>Find anything</span><input type="text" id="find" data-find="1" value="' + esc(S.q || '') + '" placeholder="A piece, a clip, a rule"></label><div id="libbody" class="col">' + body + '</div>' +
-      card('This build', '<p class="small mute">Everything is kept in this browser on this machine' + (DB.durable ? '' : ', and this browser is refusing storage, so it will be lost when the page closes') + '.' + (T.room ? ' Using ' + size(T.room.used) + ' of about ' + size(T.room.quota) + '.' : '') + '</p><div class="row">' + (T.confirm === 'clean' ? btn('Yes, clear everything, recordings too', 'clean', 'sm') + btn('Keep it', 'cancel', 'sm') : btn('Start clean', 'ask:clean', 'sm')) + '</div>');
+      card('This build', '<p class="small mute">Everything is kept in this browser on this machine' + (DB.durable ? '' : ', and this browser is refusing storage, so it will be lost when the page closes') + '.' + (T.room ? ' Using ' + size(T.room.used) + ' of about ' + size(T.room.quota) + '.' : '') + '</p><div class="row">' + btn('Save the whole library as one file', 'exportlib', 'sm') + (T.confirm === 'import' ? btn('Yes, replace what is here', 'importlib', 'sm') + btn('Keep mine', 'cancel', 'sm') : btn('Bring a library back', 'ask:import', 'sm')) + '<input type="file" id="libfile" accept=".mobrec" hidden></div><div class="row">' + (T.confirm === 'clean' ? btn('Yes, clear everything, recordings too', 'clean', 'sm') + btn('Keep it', 'cancel', 'sm') : btn('Start clean', 'ask:clean', 'sm')) + '</div>');
   }
 };
 
@@ -471,7 +517,7 @@ function virgil(v, c, p) {
     case 'idea': return ['Three ways in. Pick one, or write your own hook.', [], 'An angle and a hook.'];
     case 'setup': return [run ? 'Tick these off and say go. After you record, I run the rest and stop at the review queue.' : 'Tick these off. I walk you through each lane and wait for you.', [], 'Say go when you are set.'];
     case 'capture': return [T.cap ? 'Recording. Talk it through. I am not listening for commands until you press Stop.' : p.rec ? (run && restAuto(p).length ? 'Got it, ' + mmss(p.rec.ms) + '. Say go and I take it from here.' : 'Got it. The recording is kept.') : 'Ready when you are. Camera or screen.', T.cap ? ['Recording'] : [], T.cap ? 'Nothing. Just talk.' : p.rec ? 'Say go.' : 'Start when you are ready.'];
-    case 'edit': return [w ? 'Working on the edit.' : T.working === 'transcribe' ? 'Transcribing on your machine.' : st === 'done' ? 'I marked ' + p.cuts.fillers + ' filler words and ' + p.cuts.silences + ' long pauses, and built ' + p.captions.length + ' caption lines.' : p.words ? 'I have the words. Say go and I run the edit.' : 'I need the transcript first. Paste it, or let me transcribe on this machine.', w ? ['Finding filler and pauses', 'Building captions'] : [], st === 'done' ? 'Nothing. Send it back if the cut is wrong.' : p.words ? 'Say go.' : 'The words.'];
+    case 'edit': return [w ? 'Working on the edit.' : T.working === 'transcribe' ? 'Transcribing on your machine.' : st === 'done' ? 'I marked ' + p.cuts.fillers + ' filler words and ' + p.cuts.silences + ' long pauses, built ' + p.captions.length + ' caption lines, measured the sound and balanced the picture. ' + (outState(p, 'Main video') === 'ready' ? 'The cut is rendered.' : 'Render it when you want the finished file.') : p.words ? 'I have the words. Say go and I run the edit.' : 'I need the transcript first. Paste it, or let me transcribe on this machine.', w ? ['Finding filler and pauses', 'Building captions'] : [], st === 'done' ? 'Nothing. Send it back if the cut is wrong.' : p.words ? 'Say go.' : 'The words.'];
     case 'clips': { const cl = (p.clips || []).filter(x => x.on); return [w ? 'Scoring every stretch of talk.' : p.clips ? 'I found ' + cl.filter(x => x.type === 'segment').length + ' segments and ' + cl.filter(x => x.type === 'short').length + ' shorts by pace. Play each one. You know which serve the main piece.' : 'I can find the clips in this recording. Say go.', w ? ['Scoring the recording'] : [], 'Untick any you do not want.']; }
     case 'package': return [w ? 'Writing the package.' : p.variants ? 'Title A is your idea. Title B is the strongest line you said. Change any word and I keep the change.' : 'I can write the package. Say go.', w ? ['Writing titles', 'Pulling tags from your words'] : [], 'Nothing, unless you want different words.'];
     case 'images': return [w ? 'Pulling frames.' : p.thumbs.length ? 'Four real frames from your recording. Pick one.' : 'I can pull frames from your recording. Say go.', w ? ['Pulling frames'] : [], 'Pick a frame.'];
@@ -516,7 +562,7 @@ function render() {
     strip += '<button type="button" data-act="go:' + l.id + '" class="' + (l.id === v ? 'cur ' : '') + st + '"' + (l.id === v ? ' aria-current="step"' : '') + (st === 'off' ? ' title="Off for this piece. You can still open it"' : st === 'stale' ? ' title="Out of date. Needs redoing"' : '') + '>' + l.name + (st === 'stale' ? ' <span class="redo">redo</span>' : '') + '</button>';
   });
   app.innerHTML = '<header class="top"><span class="brand">MOB Recorder</span><span class="where">' + esc(c.name || 'New campaign') + (p ? ' <span aria-hidden="true">/</span> <strong>' + esc(pname(p)) + '</strong>' : '') + '</span>' + btn('Queue (' + G.reviewQueue(S).length + ')', 'go:review', 'sm' + (v === 'review' ? ' on' : '')) + btn('Library', 'go:library', 'sm' + (v === 'library' ? ' on' : '')) + '</header>' +
-    '<p class="note">Build 2. Recording, transcript work, clips, captions, frames, the review queue and sending a piece back are real. Posting, comments, results and the AI model are not connected, and nothing is faked in their place.</p>' +
+    '<p class="note">Build 2. Recording, transcript work, automatic sound and picture balancing, rendering, clips, vertical shorts, captions, frames, the review queue and sending a piece back are real. Posting, comments, results and the AI model are not connected, and nothing is faked in their place.</p>' +
     '<nav class="strip" aria-label="Lanes">' + strip + '</nav><div class="wrap"><main id="main" tabindex="-1">' + body + '</main>' + panel(v, c, p) + '</div>';
   if (aid) { const e = document.getElementById(aid); if (e) { e.focus(); if (pos != null) { try { e.setSelectionRange(pos, pos); } catch (x) { /* not a text field */ } } } }
   const live = document.getElementById('live'); if (live && T.cap) live.srcObject = T.cap.stream;
@@ -526,6 +572,12 @@ function render() {
     pl.src = u; if (keep != null) { pl.currentTime = keep; pl.play().catch(() => {}); }
     pl.addEventListener('ended', () => { if (!p.watched) { p.watched = true; save(); if (S.cur.view === 'review') render(); } }, { once: true });
     const tr = document.getElementById('captrack'); if (tr && p.captions) tr.src = URL.createObjectURL(new Blob([M.toVtt(p.captions)], { type: 'text/vtt' }));
+  });
+  if (p) app.querySelectorAll('video[data-out]').forEach(async el => {
+    const n = el.getAttribute('data-out'), o = p.outs[n]; if (!o) return;
+    const key = p.id + n + o.at;
+    if (!T.outUrl[key]) { const b = await DB.get('blobs', outKey(p, n)); if (!b) return; T.outUrl[key] = URL.createObjectURL(b); }
+    if (el.isConnected) el.src = T.outUrl[key];
   });
   const cur = app.querySelector('.strip .cur'); if (cur) { try { const s = cur.parentNode; s.scrollLeft = Math.max(0, cur.offsetLeft - s.clientWidth / 2 + cur.clientWidth / 2); } catch (x) { /* layout not ready */ } }
   save();
@@ -541,7 +593,7 @@ app.addEventListener('input', e => {
   if (t.getAttribute('data-find')) { S.q = t.value; return render(); }
   const b = t.getAttribute('data-bind'); if (!b) return;
   setPath(b, t.type === 'range' ? +t.value : t.value);
-  if (t.getAttribute('data-live') === 'look') { const v = document.getElementById('player'); if (v) v.style.filter = look(P()); }
+  if (t.getAttribute('data-live') === 'look') { P().dialByHand = true; const v = document.getElementById('player'); if (v) v.style.filter = look(P()); }
   save();
 });
 app.addEventListener('change', e => {
@@ -551,6 +603,8 @@ app.addEventListener('change', e => {
   const lg = t.getAttribute('data-log'), b = t.getAttribute('data-bind');
   if (lg && b && p) { G.logChange(S, p.id, lg, b.split('.').pop(), before[b] || '', t.value); before[b] = t.value; if (p.variants) p.variants = M.buildVariants(p); return save(); }
   if (t.id === 'bringfile' && t.files[0] && p) return bringIn(t.files[0]);
+  if (t.id === 'libfile' && t.files[0]) return bringLibrary(t.files[0]);
+  if (t.type === 'range' && b && b.indexOf('p.clips.') === 0) return render();
   const s = t.getAttribute('data-set'); if (!s) return;
   setPath(s, t.checked);
   if (p && (s.indexOf('p.lanes.') === 0 || s.indexOf('p.clips.') === 0) && G.isDone(p, 'schedule')) G.proposePlan(p, G.addDays(today(), 1));
@@ -559,12 +613,24 @@ app.addEventListener('change', e => {
 app.addEventListener('toggle', e => { if (e.target.id === 'rulesbox') T.rules = e.target.open; }, true);
 app.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'cmdf') { const i = document.getElementById('cmd'); const v = i.value; i.value = ''; command(v); } });
 
+async function bringLibrary(file) {
+  try {
+    const lib = await unpack(file), st = G.migrate(lib.state);
+    if (!st) throw new Error('The library file holds no campaigns.');
+    for (const k of await DB.keys('blobs')) await DB.del('blobs', k);
+    for (const f of lib.files) await DB.put('blobs', f.key, new Blob([await f.blob.arrayBuffer()], { type: f.blob.type }));
+    Object.keys(T.url).forEach(k => URL.revokeObjectURL(T.url[k])); T.url = {}; T.outUrl = {};
+    S = st; T.confirm = null; T.room = await DB.room();
+    T.heard = 'Library brought back: ' + Object.keys(S.pieces).length + ' pieces and ' + lib.files.length + ' files, saved ' + String(lib.made).slice(0, 10) + '.';
+  } catch (e) { T.confirm = null; T.heard = 'That library could not be brought back: ' + e.message; }
+  render();
+}
 async function bringIn(file) {
   const p = P();
   try {
     const v = await M.loadVideo(file); const ms = Math.round((Number.isFinite(v.duration) ? v.duration : 0) * 1000); URL.revokeObjectURL(v.src);
     await DB.put('blobs', recKey(p), file); dropUrl(p);
-    p.rec = { name: file.name, ms, mime: file.type, bytes: file.size, at: new Date().toISOString() }; p.words = null; p.thumbs = [];
+    p.rec = { name: file.name, ms, mime: file.type, bytes: file.size, w: v.videoWidth, h: v.videoHeight, at: new Date().toISOString() }; p.words = null; p.thumbs = []; p.outs = {}; p.sound = null; p.bal = null;
     T.room = await DB.room();
   } catch (e) { T.capErr = e.message; }
   render();
@@ -579,6 +645,6 @@ async function boot() {
   if (!C()) { const c = G.newCamp(); S.camps.push(c); S.cur.camp = c.id; }
   DB.keep(); T.room = await DB.room();
   render();
-  window.__mob = { S: () => S, G, M, T, ACT, command, DB }; // for the smoke run and for looking under the hood
+  window.__mob = { S: () => S, G, M, T, ACT, command, DB, pack, unpack }; // for the smoke run and for looking under the hood
 }
 boot();

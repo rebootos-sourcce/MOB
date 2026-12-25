@@ -15,7 +15,7 @@ Updated 24 December 2026, Pacific.
 | R6 | The small server | Not started | Design. Then an account action that needs his go |
 | R7 | Voice first | Level 1. Push to talk and spoken lines are built | One real spoken walk on a hosted page |
 | R8 | Art and creative direction briefs | Not started | Briefs and pictures to him before any screen gets a look |
-| R9 | Real lanes | Capture, edit list, captions, clips, package and frames are real at level 2 | Rendering the cut, sound levelling, vertical reframing, looks, ideas and images from the model |
+| R9 | Real lanes | Capture at three quality settings, edit, automatic sound and picture balancing, rendering, captions drawn on, clips, vertical shorts, package and frames are real at level 2 | Faster-than-playback rendering, named looks by voice, ideas and images from the model, a check on real footage |
 | R10 | Review queue, scheduler, publishing | The queue and per-item dates are real at level 2 | A scheduler that fires, and posting. Both need R6 and a ruled platform list |
 | R11 | Reply and learn | Honest empty screens. The change log and send-back history are real | Reading comments and results. Needs R6 |
 | R12 | Checks before anything goes out | Six real checks in the queue | A check on what is visible in the picture. A gate that can block |
@@ -23,6 +23,6 @@ Updated 24 December 2026, Pacific.
 ## Carried from the seat review, still open
 
 - Cloudflare token stored as plain text and used as the signing secret (`recorder/`, `workers/`). Untouched. Belongs to R6.
-- Export and import drops markers and some clip-linked rows (`recorder/src/main/db/portability.js`). Untouched.
+- Export and import drops markers and some clip-linked rows (`recorder/src/main/db/portability.js`). Untouched in `recorder/`. The browser build has its own whole-library file with a round-trip test.
 - Desktop voice control can stop a take on a spoken "stop". Untouched in `recorder/`. The browser build does not listen during a take.
 - The 28 changed files from the MOB RECORDER thread are not on the remote.

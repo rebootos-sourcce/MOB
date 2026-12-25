@@ -16,12 +16,11 @@ See `docs/measured-browser-run.md`. The numbers there are read off a run.
 
 ## Known limits
 
-- The data lives in one browser on one machine. Clearing site data deletes it. There is no backup or export of the whole library yet.
+- The data lives in one browser on one machine. Clearing site data deletes it. The Library screen saves everything as one file and brings it back. That file is the only backup.
 - A browser's storage allowance depends on free disk space. The Library screen shows what is used.
 - A recording is held in memory while it is being made. Very long takes need writing to disk as they go. Not built.
 
 ## Next, not built
 
 - Move the relational schema across with sql.js, with the new tables ADR-010 lists, so the tested desktop queries can cross with it.
-- A full export and import, with a test, replacing `portability.js`.
 - Sync to his own storage through the small server, once it holds keys properly.
