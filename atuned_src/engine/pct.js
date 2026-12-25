@@ -389,6 +389,14 @@ function fmtPct(kind,value,opts){
    every one holds 4.69 to 1 on the darkest panel; the light tone holds 4.59
    to 1 on white.
 
+   RAISED TO THE FLOOR ON THE GROUND IT IS PRINTED ON, 25 December. The figures
+   above were held against white; the rail they sit on is a plate, and there
+   the light tone fell to 3.78 to 1 and the dark tone, on the twin's panel, to
+   4.20. The dark tone is lightness 68 now, 4.62 at its worst. The light tone is
+   lightness 26 at saturation 62, 4.55 at its worst: the same spread between
+   the strongest and the weakest channel as before (32 of 100 against 31), so
+   no louder, only deeper, and still 101 colours. tests/darktwin.js measures it.
+
    THE 101 ARE A PALETTE, WRITTEN ONCE, the way a VGA program loaded its DAC.
    On the light tone 64 of them land on a neighbour's colour after the
    quantise, so a percent that does steps its hue forward half a degree at a
@@ -410,14 +418,14 @@ function pctDac(deg,s,l){
  return '#'+[ch(h+1/3),ch(h),ch(h-1/3)].map(function(v){
   var c=Math.round(Math.round(v*PCT_DAC)*255/PCT_DAC);
   return ('0'+c.toString(16)).slice(-2);}).join('');}
-function pctPalette(l){
+function pctPalette(l,s){
  var out=[], seen={};
  for(var p=0;p<=100;p++){
-  var h=PCT_HUE0+p*PCT_HUE_STEP, c=pctDac(h,0.48,l);
-  for(var k=1;seen[c]&&k*0.5<PCT_HUE_STEP;k++)c=pctDac(h+k*0.5,0.48,l);
+  var h=PCT_HUE0+p*PCT_HUE_STEP, c=pctDac(h,s,l);
+  for(var k=1;seen[c]&&k*0.5<PCT_HUE_STEP;k++)c=pctDac(h+k*0.5,s,l);
   seen[c]=1; out.push(c);}
  return out;}
-const PCT_VGA={dark:pctPalette(0.66), light:pctPalette(0.32)};
+const PCT_VGA={dark:pctPalette(0.68,0.48), light:pctPalette(0.26,0.62)};
 function pctHue(p,light){
  if(p===null||p===undefined||p===''||typeof p==='boolean'||!isFinite(+p))return null;
  p=Math.round(+p); p=p<0?0:(p>100?100:p);

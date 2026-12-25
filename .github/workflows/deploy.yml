@@ -723,8 +723,8 @@ jobs:
           # list, once a browser a day, and carries nothing about the person;
           # a save lands with the server down. Real Chromium, about a minute.
           - { gate: actcount, timeout: 20, command: node tests/actcount.js }
-          # 21 December, rule 282: Snow is the only lighting and there is no cream.
-          # No lighting other than Snow can be selected or stored, and no cream
+          # 21 December, rule 282: the old lightings are gone and there is no cream.
+          # None of them can be selected or stored, and no cream
           # hex or warm off-white background is in the shipped CSS (tests/snowonly.js).
           - { gate: snowonly, timeout: 20, command: node tests/snowonly.js }
           # 21 December: no way past the door on an origin a stranger can
@@ -865,6 +865,11 @@ jobs:
           # only on its own self checks. Not in tests/floors.json yet, on
           # purpose, so it holds nothing until the other builds' sweeps land.
           - { gate: nocaption, timeout: 20, command: node tests/nocaption.js }
+          # 25 December: Snow and its dark twin. Every surface at both widths in
+          # both looks: contrast on the real pixels, no colour written for one
+          # look, the same boxes, and the choice kept (tests/darktwin.js). Every
+          # surface twice is minutes, so it is here and not in the day smoke set.
+          - { gate: darktwin, timeout: 45, command: node tests/darktwin.js }
           # 29 November: the graph editor, graph-no-editor (tests/grapheditor.js,
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.

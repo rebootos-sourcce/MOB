@@ -1134,7 +1134,7 @@ function qrTopMark(marks){
    draws no bar. */
 function qrMarkBar(marks){
  var m=qrTopMark(marks); if(!m||m.score==null)return '';
- var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
+ var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'var(--tw-acc,#2F6E92)', n=Math.round(m.score*10)/10;
  return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
   +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
 /* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
@@ -1436,7 +1436,7 @@ function qpgRender(){
    +'<div class="qpg-modes">'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
    +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'+qpgIc('pat','#2F6E92',1.8)+'<span id="qpg-pn"></span><b class="qpg-v" id="qpg-pv" style="padding:0 10px"></b></div>'
+   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'+qpgIc('pat','var(--tw-acc,#2F6E92)',1.8)+'<span id="qpg-pn"></span><b class="qpg-v" id="qpg-pv" style="padding:0 10px"></b></div>'
    +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to '+HUB_SIZES+'." aria-valuemin="'+REL_DOSES[0]+'" aria-valuemax="'+REL_DOSES[REL_DOSES.length-1]+'" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'
    +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
@@ -1491,7 +1491,7 @@ function qrPopHtml(rq){
  d+='<line x1="'+pad+'" y1="14" x2="'+(w-pad)+'" y2="14" stroke="#6F675F" stroke-opacity=".18"/>';
  REL_STEPS.forEach(function(s,i){var x=pad+sp*i;
   d+=i===k?'<circle cx="'+x+'" cy="14" r="5.6" fill="#2F6E92"><title>'+esc(s)+'</title></circle>'
-   :'<circle cx="'+x+'" cy="14" r="3.4" fill="#FFFFFF" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
+   :'<circle cx="'+x+'" cy="14" r="3.4" fill="var(--tw-raise,#FFFFFF)" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
  var rows=[['seat','Find a place calm and quiet.'],
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
