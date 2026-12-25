@@ -1,6 +1,5 @@
 
-/* ============================================================
-   STORY. Type or speak. Every keystroke runs the sniffer. Imprints
+/* =====================================================   STORY. Type or speak. Every keystroke runs the sniffer. Imprints
    gather as they are found and nothing touches the field until you
    commit.
    ============================================================ */
@@ -34,8 +33,7 @@ function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
 var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
-/* ===========================================================================
-   IMPRINTS, ROUND 11, approved and locked (owner rule 197, 18 December). The
+/* ====================================================================   IMPRINTS, ROUND 11, approved and locked (owner rule 197, 18 December). The
    left rail reads View by and Hubs with a real count on every row (rule 179),
    Story, Hub, Mask and Expression wear the Field's coloured tonal brush glyphs
    and the chain, Fetter to Supercomplex, sits in the Insight panel's white
@@ -72,7 +70,10 @@ function impViewN(IX,live){
  return {story:ents.length, band:Object.keys(hubs).length, charge:Object.keys(fet).length,
   sab:(r.sabs||[]).length, cx:(r.cxs||[]).length, hy:(r.hys||[]).length, sup:(r.sups||[]).length,
   mask:(r.maskRing||[]).filter(function(m){return m.w>0;}).length,
-  expression:exprRead().length, hubs:hubs, all:live.length};}
+  expression:r.unread?0:exprRead().length, /* the list has a length on a blank record too, and that is ours and not theirs */ hubs:hubs, all:live.length};}
+/* the way in, on an empty page, and never while the door to help is open. The
+   press is the start doors' own ([data-start], ui/component.js) */
+function impTell(t){return typeof stSafe==='function'&&stSafe()?'':'<button type="button" class="btn pri ip-tell" data-start="story" style="min-height:44px">'+t+'</button>';}
 function impRailHtml(IX,live){
  var N=impViewN(IX,live), rows=[];
  function num(n){return n?String(n):'\u2013';}
@@ -407,6 +408,17 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+/* THE RELEASE CARD IS AS TALL AS WHAT IT HOLDS ON A PHONE, 25 December. It was
+   held at 400, and with the ritual schedule above it the patterns had no height
+   at all and Release was cut to a sliver at the foot. The page scrolls. */
+function impPhoneCss(){
+ if(document.getElementById('imp-phone-css'))return;
+ var s=document.createElement('style'); s.id='imp-phone-css';
+ s.textContent='@media(max-width:1180px){body.tab-imprints #imps #strel.st-rl{height:auto;min-height:400px}'
+  +'body.tab-imprints #imps #strel .st-rlmid{flex:0 0 auto;overflow:visible}'
+  /* and a slider is a finger tall, its line where it was */
+  +'body.tab-imprints #strel .r11-sl input[type=range]{height:44px;top:-11px}}';
+ document.head.appendChild(s);}
 /* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
    person who had chosen what to release and reloaded, or pressed Back and
    came again, found the three seeded picks in place of their own. They are
@@ -436,6 +448,7 @@ function impPickSync(){
 function impRender(){
  impPickSync();
  var host=document.getElementById('imp'); if(!host)return;
+ impPhoneCss();
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
     it drew the whole record behind a page nobody could see. Emptied rather
@@ -524,10 +537,9 @@ function impRender(){
      false after an undo, and "nothing reaches the line" is true either way. */
   var wrote=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
   h+=wrote
-   ? '<div class="ip-none">You have committed '+wrote+(wrote===1?' story':' stories')
-     +' and nothing reaches the line yet. An address shows here once it does.</div>'
-   : '<div class="ip-none">You have not written anything yet. '
-     +'Whatever you write gets pulled apart and collected here.</div>';
+   ? '<div class="ip-none">You told '+wrote+(wrote===1?' story':' stories')
+     +'. Nothing in '+(wrote===1?'it':'them')+' is strong enough to show here yet.</div>'+impTell('Tell another story')
+   : '<div class="ip-none">Tell a story and it is collected here.</div>'+impTell('Tell a story');
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -583,7 +595,7 @@ function impRender(){
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
   var plan=impStoryPlan(ents), tn=0;
   plan.forEach(function(g){
    nG++;

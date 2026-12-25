@@ -4,9 +4,8 @@
    The engine half is engine/quest.js, and every fact and every write here is
    asked of it: this file draws what it answers and presses what it offers.
    The owner, the same day: "Just get the logic and the system set up, and
-   we'll figure out what the content is later on." The rows shown are samples
-   while QUEST_PLACEHOLDER_ON is on (engine/data/quests.js) and say so in
-   their own words, and with it off nothing here draws one.
+   we'll figure out what the content is later on." The rows are real
+   since 25 December (engine/data/quests.js) and no sample is drawn here.
 
    A VIEW OF THE AVATAR, LIKE BOUNDARY. One button on the figure's stage opens
    it, the Avatar tile is the way back. The centre holds the main quest and
@@ -224,6 +223,7 @@ function questArchBody(nm,t){
  var h=[], K=archKit(nm), H=avOwn()?archetypeHeldBy(CURP,nm,questRdNow()).held:[];
  if(t)h.push('<p>'+esc(questTwoSay(t))+'</p>');
  if(H.length)h.push('<p><b>Held back by</b>'+esc(H.map(function(x){return x.nm;}).join(', '))+'</p>');
+ var A=ARCH.filter(function(x){return x.nm===nm;})[0]; if(A&&A.d)h.push('<p>The '+esc(nm)+' '+esc(A.d.charAt(0).toLowerCase()+A.d.slice(1))+'</p>');
  if(K)[['purpose','Purpose'],['gift','Gift'],['shadow','Shadow'],['belief','Belief'],['truth','Truth'],['practice','Practice'],['challenge','Challenge']].forEach(function(f){
   if(K[f[0]])h.push('<p><b>'+f[1]+'</b>'+esc(K[f[0]])+'</p>');});
  return '<div class="qst-ab" data-say="reading">'+(h.join('')||'<p>Nothing here yet.</p>')+'</div>';}
@@ -268,7 +268,9 @@ var QST_DO={
  finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.');},
  plan:function(id,yes){questSave(function(p){return questAnswer(p,id,yes==='1',QST_ME);},yes==='1'?'Changed.':'Left as it was.');},
  landed:function(id,yes){var on=yes==='1';
-  if(questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':'')&&!on)status('Not yet.');},
+  if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
+  if(!on)status('Not yet.');
+  else if(typeof sfx==='function')sfx('done');},
  notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
