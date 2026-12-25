@@ -223,6 +223,7 @@ BROWSER = {
     'valuefelt':     ('node tests/valuefelt.js', 20),
     'claims':        ('node tests/claims.js', 20),
     'discordfeedback': ('node tests/discordfeedback.js', 20),
+    'faultnote': ('node tests/faultnote.js', 20),
 # A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
     'revisit':       ('node tests/revisit.js', 20),
     'hosts':         ('node tests/hosts.js', 20),
@@ -370,6 +371,7 @@ BROWSER = {
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),
     'relends': ('node tests/relends.js', 20),
+    'releasebegin': ('node tests/releasebegin.js', 20),
     'openpages': ('node tests/openpages.js', 20),
     'plainpages': ('node tests/plainpages.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
@@ -402,6 +404,9 @@ BROWSER = {
 # the screen guides, 21 November (tests/guide.js). Report only until three
 # green runs.
     'guide':         ('node tests/guide.js', 20),
+# one card a page, 25 December (tests/pagepop.js, ui/pagepop.js). Report only
+# until three green runs.
+    'pagepop':       ('node tests/pagepop.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs
@@ -468,6 +473,8 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
     # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
+    # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
+    'cqpress':       ('node tests/cqpress.js', 20),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December

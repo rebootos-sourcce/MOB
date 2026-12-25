@@ -178,6 +178,19 @@ var REL_READY=[['seat','Find a place calm and quiet.'],
  ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
  ['say','Say each line lightly or think it through, but follow along.']];
 var REL_READY_REST='Then rest for 5 minutes as the tension continues to release on its own.';
+/* what stands where Begin would on a worked example, on both ready screens: why, and the way to their own profile.
+   On the Quick pop-up the note sits above the button (.qpop-go is pinned to the foot of the card). */
+function relExampleHtml(cls){
+ var pin=cls==='qpop-go'?'<style>.qpop-card .relex{position:absolute;left:40px;right:40px;bottom:80px;margin:0 auto;max-width:none;text-align:center}'
+  +'@media(max-width:999px){.qpop-card .relex{position:static;margin:0 0 12px}}</style>':'';
+ return pin+'<p class="show-note rel-show relex" role="note">'
+  +'This is an example profile, so nothing runs here. Pick your own profile to release.</p>'
+  +'<button type="button" class="'+(cls||'btn pri rel-act1')+'" id="relmine">Use my profile</button>';}
+/* the profile picker's own change, so it is the one route to their record; the words on a Quick card go with them */
+function relMine(){
+ var q=RUN.qrReady, s=document.getElementById('psel'); if(!s)return;
+ relClose(); s.value='0'; s.dispatchEvent(new Event('change'));
+ if(q&&!showOnly())qpgRun(q.text,q.marks&&q.marks.length?q.marks:null,null,q.total);}
 function relReadyRows(){
  var rows=REL_READY.slice();
  if(relRestOn())rows.push(['rest',REL_READY_REST]);
@@ -5683,7 +5696,7 @@ function relRender(){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
+   foot:showOnly()?relExampleHtml():'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
    body:RUN.morn?mornReadyHtml():relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
@@ -5894,6 +5907,8 @@ function relRender(){
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
+ if((b=document.getElementById('relmine')))b.onclick=relMine;
+ if((b=document.getElementById('relqrwalk')))b.onclick=function(){if(RUN.qrWalk)RUN.qrWalk.go();};
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   var go=function(){
@@ -5902,7 +5917,7 @@ function relRender(){
       it, so the story is kept either way (hubBeginPress, ui/hub.js) */
    if(typeof hubBeginPress==='function'&&hubBeginPress())return;
    if(typeof sfx==='function')sfx('begin',true);
-   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+   qrWalk(r,function(){qrGo(r.text,r.ids,r.limit,r.total,r.marks);});};
   if(!ftBefore(go))go();};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked

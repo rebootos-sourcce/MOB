@@ -1,6 +1,40 @@
 # What's running
 
-## 25 December, 11:45 UTC. The newest note, and it wins over every one below
+## 25 December, 15:45 UTC. The newest note, and it wins over every one below
+
+You asked for a check against the older boards and against the app itself. **Where it stands now: 248 of 278 lines done, 89 percent. MVP 93, KPI 100.** It was 94 and 100. The older work did not get undone: lines that were missing are now counted.
+
+**Broken, seen in a test today**
+
+- **Compass does not follow the profile you pick.** It kept showing the last person.
+- **Body page: saboteurs and complexes cannot be read.** They start switched off. Switched on, they pile up down the middle with no names. The wires between points also start off.
+- **The atmosphere behind CQ is gone** on the Story page. The page behind the ring is plain white.
+- **Page pop-ups** open only when pressed, and none opens by itself.
+
+**You reported, and a test has not repeated yet**
+
+- The CQ screen moving and a text box opening when you press the buttons.
+- Quick release skipping the setup. A written ready screen does show in a test. A walk-through does not.
+- Begin doing nothing until a profile is picked.
+
+**Also**
+
+- **Your 2D body picture is back**, live. The 3D figure is off.
+- **The body map is back on the front of the board**, 11 of 17 lines done. It had slid into the Backlog line at the foot.
+- **14 lines from the older boards had dropped off.** They are back, in Backlog, under Left off the older boards. The long task file was not checked line by line.
+- **Crash reports do not work yet.** The app half is live and switched off. The server half is not merged.
+
+## 25 December, 15:10 UTC. Older than the note above, which wins
+
+- **Where it stands: 229 of 242 lines done, 94 percent. MVP 100, KPI 100.** Was 224 of 243, 92 percent, at 11:45. MVP means what a tester needs. KPI means counting how the app is used.
+- **17 of 19 cards at 80.** The two below are Lock on code and server (1 of 3) and CQ as a guide (3 of 5).
+- **Newly live:** a small drawn line on the CQ ring when a story thread is waiting. A mark for each finished quest, on the Achievements page. An empty Field page and an empty Body page say what fills them. CQ waits longer through your pause. Sound goes to sleep when nothing is playing.
+- **The full test run at 15:02 UTC: 198 of 214 green, 16 red.** It was 67 red at 10:00. The 16 are being fixed now.
+- **Put right:** "CQ starts its answer sooner" is built and switched off, because each second ask costs money. It moved to the beta list.
+- **Still open on the cards:** CQ's new character, the real run judged by people, the longer memory, a faster Body page, Insight on a phone, the last quest connections, blank words on the Avatar page, the server half of CQ's guide and a real talk to try it, the server list and the alpha terms, and the test reds.
+- **Your list has not changed.** It is in the 11:45 note, just below.
+
+## 25 December, 11:45 UTC. Older than the note above, which wins
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 

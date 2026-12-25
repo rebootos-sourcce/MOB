@@ -280,6 +280,29 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(f.dq>1&&f.shut===0&&f.n>8&&f.off<0.01,'B10: with every station open, charge alone bends no station, '+JSON.stringify(f));
   await c.context().close();});
 
+ /* A SWITCH FROM THE HEADER PICKER REPAINTS THE COMPASS, 25 December, his words: "When I switch between profiles, my
+    compass doesn't update." Pressed on the page itself (#psel), never through render or setTab, which would repaint it
+    for the test and hide the defect. */
+ await section('B11',async()=>{
+  for(const [W,H] of [[1600,1000],[390,844]]){
+   const c=await open(W,H);
+   const pick=async nm=>{await c.evaluate(nm=>{const s=document.getElementById('psel');
+     s.value=String(PEOPLE.findIndex(x=>x.nm===nm)); s.dispatchEvent(new Event('change'));},nm); await c.waitForTimeout(900);};
+   const look=()=>c.evaluate(()=>({who:CBOARD.state().key.split('|')[0]===String(S.who),
+     cq:CBOARD.state().cqt===fmtPct('cq',compute().CQ),
+     list:document.getElementById('clrail').textContent===(()=>{const d=document.createElement('div');d.innerHTML=csRailIn();return d.textContent;})()}));
+   await c.evaluate(()=>{try{obClose();}catch(e){}}); await pick('Sofia');
+   await c.evaluate(()=>setTab(TAB.COMPASS)); await c.waitForTimeout(900);
+   await pick('Marcus'); const on=await look();
+   ok(on.who&&on.cq&&on.list,'B11: switched while on Compass, board and list are the new person, at '+W+' '+JSON.stringify(on));
+   await c.evaluate(()=>setTab(TAB.STORY)); await pick('Sofia'); await c.evaluate(()=>setTab(TAB.COMPASS)); await c.waitForTimeout(900);
+   const away=await look();
+   ok(away.who&&away.cq&&away.list,'B11: switched elsewhere then opened, at '+W+' '+JSON.stringify(away));
+   await c.evaluate(()=>setTab(TAB.SETTINGS)); await pick('Marcus');
+   const acc=await c.evaluate(()=>{const h=document.getElementById('settings').innerHTML; renderAccount(); return h===document.getElementById('settings').innerHTML;});
+   ok(acc,'B11: and the profile page repaints on a switch too, at '+W);
+   await c.context().close();}});
+
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();
  console.log('\n===== compassboard: '+P+' passed, '+F+' failed =====');

@@ -587,6 +587,8 @@ jobs:
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
           # the person's atmosphere behind CQ, owner ruling 24 December (tests/cqatmosphere.js).
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
+          # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
+          - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
@@ -727,6 +729,7 @@ jobs:
           # ADDED 25 December, the alpha must fixes.
           - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
           - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: releasebegin, timeout: 20, command: node tests/releasebegin.js }
           - { gate: openpages, timeout: 20, command: node tests/openpages.js }
           - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
@@ -861,6 +864,8 @@ jobs:
           - { gate: valuefelt, timeout: 20, command: node tests/valuefelt.js }
           - { gate: claims, timeout: 20, command: node tests/claims.js }
           - { gate: discordfeedback, timeout: 20, command: node tests/discordfeedback.js }
+          # the fault note, 25 December: off, and when on it carries seven fixed fields and never a word anybody typed
+          - { gate: faultnote, timeout: 20, command: node tests/faultnote.js }
           - { gate: revisit, timeout: 20, command: node tests/revisit.js }
           - { gate: hosts, timeout: 20, command: node tests/hosts.js }
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
@@ -886,6 +891,8 @@ jobs:
           # 15817657). Landed run by no job, so tools/orphans.js failed
           # gates-fast. New, so report only first.
           - { gate: guide, timeout: 20, command: node tests/guide.js }
+          # 25 December: one card a page (tests/pagepop.js, ui/pagepop.js). New, so report only first.
+          - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js
