@@ -5511,10 +5511,16 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()){
    /* a turn that corrects or complains, or asks to go deeper, is answered as a whole or not at all */
    var lr=lucRead(ticket.user.t,fctx.prev), one=!!(lr.act||lr.deep);
-   var rc=srcReplyCut(kept,function(t){
-    var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:one||['hush','judged','many'].indexOf(h.id)>=0};
+   var may=function(t){
+    var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:one||h.whole};
     if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx); return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
-    return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{whole:one,why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};});
+    return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{whole:one,why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};};
+   var rc=srcReplyCut(kept,may);
+   /* a hurt that is left with a bare question keeps the few words that meet it, from the line that would have stood in */
+   if(rc.cuts.length&&srcSents(rc.line).length===1&&/\?$/.test(rc.line)&&((ticket.guide&&ticket.guide.k)||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev))){
+    var led=srcSents(srcGuideLine(ticket.user,gc,null,fctx)||srcFriendNeutral(ticket,fctx)).filter(function(x){return !/\?/.test(x);}).join(' ');
+    /* his word once: "Scared. What are you scared of?" says it twice */
+    if(led&&!lucWords(led).some(function(w){return w.length>4&&lucWords(rc.line).indexOf(w)>=0;})&&!may(led+' '+rc.line))rc.line=led+' '+rc.line;}
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
   if(kept&&!held&&!stSafe()){

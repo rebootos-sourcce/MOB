@@ -865,7 +865,7 @@ var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|th
 function srcReplyCut(line,why){
  var ss=srcSents(line), n=ss.length, r=why(line), best=null, bc=0, k, i, keep, t, a;
  if(!r)return {line:line,cuts:[],why:''};
- if(r.whole||n<2||n>6||(line.match(/\?/g)||[]).length>1)return {line:'',cuts:[],why:r.why};
+ if(r.whole||n<2||n>6||ss.some(function(x){return why(x).whole;})||(line.match(/\?/g)||[]).length>1)return {line:'',cuts:[],why:r.why};
  for(k=(1<<n)-2;k>0;k--){
   keep=ss.filter(function(x,j){return k>>j&1;}); if(keep.length<=bc)continue;
   for(i=1,a=false;i<n;i++)if((k>>i&1)&&!(k>>(i-1)&1)&&SRC_CUT_LEAN.test(ss[i].toLowerCase().replace(/\u2019/g,"'")))a=true;

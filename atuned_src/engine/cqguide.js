@@ -156,9 +156,12 @@ function cqgLikes(line,said){
 function cqgYard(line){
  var nm=ARCH.map(function(a){return a.nm.toLowerCase();}).join('|');
  return new RegExp('\\b(?:an?|the|any|real|true) (?:real |true )?(?:'+nm+')s? (?:would|wouldn\'t|does|doesn\'t|never|always|should|shouldn\'t|can|can\'t)\\b').test(lucNorm(line));}
+/* and what cannot be cut out of a reply: the rest of it leans on it ("You missed
+   three days before that. What got in the way?"), or the reply as a whole missed */
+var CQG_WHOLE=['hush','judged','many','doubt','counts the days','announces a ritual','names a level','counts it against them'];
 function cqgHold(line,text,ctx){
  ctx=ctx||{}; var l=lucNorm(line), t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], said=[t].concat(turns).join('\n'), own=lucNorm(said), rd=lucRead(t,ctx.prev), g=ctx.guide||cqgRead(t,ctx), v, w;
- var no=function(id,why){return {id:id,why:why};}, asks=(l.match(/[^.!?]+\?/g)||[]).join(' ');
+ var no=function(id,why){return {id:id,why:why,whole:CQG_WHOLE.indexOf(id)>=0};}, asks=(l.match(/[^.!?]+\?/g)||[]).join(' ');
  if(!l.trim())return null;
  if(rd.hush)return /^\W*(?:okay|ok)\W*$/.test(l)?null:no('hush','he asked for quiet');
  if(rd.judged&&!/\bsorry\b/.test(l))return no('judged','told it judged him, and did not say sorry');

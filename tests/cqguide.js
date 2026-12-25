@@ -100,7 +100,7 @@ for (const t of ['We laughed all night.', 'The bus was late.', "I'm scared of th
 
 g('CUT, the bad sentence goes and the rest stays');
 const cut = (line, his, turns = []) => { const c = { kind: 'friend', text: [his].concat(turns).join('\n'), last: his, prev: '' }, gc = ctx(turns);
-  return E.srcReplyCut(line, t => { const h = E.cqgHold(t, his, gc); if (h) return { why: h.why, whole: ['hush', 'judged', 'many'].includes(h.id) }; const v = E.srcVetLine(t, c); return v.ok ? '' : { why: v.fails.map(f => f.why).join('; ') }; }); };
+  return E.srcReplyCut(line, t => { const h = E.cqgHold(t, his, gc); if (h) return { why: h.why, whole: h.whole }; const v = E.srcVetLine(t, c); return v.ok ? '' : { why: v.fails.map(f => f.why).join('; ') }; }); };
 const CALL = 'My dad died and I never called him back.', FELT = 'I feel like such a failure.', FINE = ['Work was fine.', 'Dinner was fine.'];
 for (const [line, his, want, turns] of [
   ['Maybe she was busy, but you noticed. When did it start?', 'My sister never calls me back.', 'When did it start?'],
@@ -112,6 +112,9 @@ for (const [line, his, want, turns] of [
   /* the whole-reply rules stay whole */
   ['Okay. What happened next?', 'Please just be quiet.', ''],
   ['Maybe he was tired. What did he say? What did you say?', 'He hit me.', ''],
+  ['She sounds great. What do you like most about her?', "I like her, but I don't know if I could talk to her.", ''],
+  ['You missed three days before that. What got in the way?', 'I kept my ritual today.', ''],
+  ['Maybe level 1 is a better fit for you. Want to drop down?', 'This quest is hard.', ''],
   /* a phone call they never made is theirs. The same words as an order are not */
   ['Maybe call him back. What did he sound like?', CALL, 'What did he sound like?'],
   ['You could call him back tomorrow.', CALL, ''],
