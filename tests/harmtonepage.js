@@ -124,12 +124,12 @@ const g=n=>console.log('\n'+n);
  g('NP  energy body connections: the Nerve paths key');
  const key=await pg.evaluate(()=>{const b=document.querySelector('#bmlrail [data-bmov="npath"]'); if(!b)return null;
   const grp=b.closest('.fb-grp'), keys=[...grp.children].filter(x=>x.matches('[data-bmov],[data-bmsoon]')), r=b.getBoundingClientRect(), f=keys[0].getBoundingClientRect();
-  return {pressed:b.getAttribute('aria-pressed'), on:!!BM.ov.on.npath, alone:keys.length, last:keys[keys.length-1]===b,
+  return {pressed:b.getAttribute('aria-pressed'), on:!!BM.ov.on.npath, alone:keys.length, second:keys[1]===b,
    mid:Math.round(r.top), sqMid:Math.round(f.top), w:Math.round(r.width), h:Math.round(r.height),
    tip:b.getAttribute('data-tip')||'', mean:unpackOf('nerve path')};});
  ok(!!key&&key.pressed==='false'&&!key.on,'the key is there and starts off, '+JSON.stringify(key&&{pressed:key.pressed,on:key.on}));
- ok(!!key&&key.alone===1&&key.last&&Math.abs(key.mid-key.sqMid)<=1&&key.w>=44&&key.h>=44,'rule 320, 21 December: the only key of the views row above Overlays, by itself at the top, at least 44 by 44 (it was the fourth of four), '
-  +JSON.stringify(key&&{keys:key.alone,last:key.last,top:key.mid,firstTop:key.sqMid,w:key.w,h:key.h}));
+ ok(!!key&&key.alone===5&&key.second&&key.w>=44&&key.h===34 /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row under Nodes) */,'a row of the body group, directly under Nodes, '
+  +JSON.stringify(key&&{keys:key.alone,second:key.second,w:key.w,h:key.h}));
  ok(!!key&&key.tip.indexOf(key.mean)===0,'its hover says what a nerve path is, from the meaning table');
  /* drawn where they were not: the Addresses layer off, so the faint lines it
     carries are gone, and two frames with the key off measure the figure's

@@ -174,8 +174,10 @@ g('A09 · the level is the person\'s, any time, and nothing else can move it');
  /* no writer in the file moves a level for anyone but the person: every one is driven as cq and as rule */
  const calls={questOffer:['QU002'],questAccept:['QU001.1'],questStart:['QU001.1'],questDecline:['QU001.1'],questSetLevel:['QU001.1',3],questPause:['QU001.1'],
   questResume:['QU001.1'],questAdapt:['QU001.1',{practices:[{k:'practice',say:'x'}]}],questAnswer:['QU001.1',true],questDid:['QU001.1',{kind:'ritual',id:p.rituals[0].t}],
-  questComplete:['QU001.1'],questCancel:['QU001.1'],questCorrect:['QU001.1','AR03'],questReportLived:['QU001.1'],confirmEmbodiment:['QU001.1',true]};
- const writers=Object.keys(E).filter(k=>/^quest|^confirmEmb/.test(k)&&typeof E[k]==='function'&&/questAct\(|questOffer\(/.test(E[k].toString())).sort();
+  questComplete:['QU001.1'],questCancel:['QU001.1'],questCorrect:['QU001.1','AR03'],questReportLived:['QU001.1'],confirmEmbodiment:['QU001.1',true],
+  /* one press that is more than one act, 24 December */
+  questTake:['QU001',3],questTurnDown:['QU001'],questPress:['QU001.1','qs:QU001.1:1:2'],questAgree:['QU001.1',{practices:[{k:'practice',say:'x'}]}]};
+ const writers=Object.keys(E).filter(k=>/^quest|^confirmEmb/.test(k)&&typeof E[k]==='function'&&/questAct\(|questOffer\(|questDid\(|questAdapt\(/.test(E[k].toString())).sort();
  ok(J(writers)===J(Object.keys(calls).sort()),'every writer the file has is driven here: '+J(writers));
  Object.keys(calls).forEach(k=>['cq','rule'].forEach(by=>{const r=E[k].apply(null,[p].concat(calls[k],[{by,level:3,now:day(3)}]));
   const q=copy(p); if(r.ok)q.practice=r.practice; ok(st(q).level===1,k+' by '+by+' leaves the level where the person put it');}));

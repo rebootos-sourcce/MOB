@@ -261,7 +261,7 @@ async function open(browser, caps, bodies) {
       /* a reading of the engine's that is in the notes today: a story that lands where the notes say the charge is */
       const text = 'I am so ashamed of what I did, my chest is tight. I am ashamed again.', im = parseStory(text).imprints[0], seat = B2K[im.band];
       const put = () => { CHARGES.forEach(c => { S.charge[c] = 0; }); S.charge[im.fetter] = 9; saveProfile(CURP); };
-      put(); __use('downb'); put(); __use('downa'); setTab(TAB.STORY); render();
+      put(); __use('downb'); put(); /* Ben has said it himself, on another day: a feeling is sent only when he named it, 24 December */ CURP.story.entries.push({ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed.' }); __use('downa'); setTab(TAB.STORY); render();
       ST_TEXT = text; ST_PARSED = parseStory(text); ST_OWN = CURP;
       /* a place is sent only when the person named it or agreed to it, 24 December, so they agree to the heaviest two first */
       const top = []; W.filter(n => n.sq > 0).sort((x, y) => y.sq - x.sq).forEach(n => { if (AV_THE[n.b] && top.indexOf(n.b) < 0) top.push(n.b); });
@@ -318,7 +318,7 @@ async function open(browser, caps, bodies) {
   for (const rev of ['', 'person-brief-2']) {
     const bodies = [], p = await open(browser, Object.assign({ brief: true }, CAPS, rev ? { briefRevision: rev } : {}), bodies);
     await p.evaluate(async () => {
-      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; o.story = { entries: [] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; /* she named them herself, on another day: only a feeling in her own words is sent, 24 December */ o.story = { entries: [{ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed. I feel guilty. I am angry. I feel afraid. I am sad. I feel numb. I am grieving.' }] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
       setTab(TAB.STORY); render();
       SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
       await srcModelProbe(true); SRC_MODEL.page = SRC_MODEL.page || { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };

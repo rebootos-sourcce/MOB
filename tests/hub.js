@@ -86,6 +86,12 @@ const said = p => p.evaluate(() => window.__said.slice());
 /* say a sentence into the microphone and give the page a beat */
 const say = async (p, t) => { await live(p); await p.evaluate(x => __mic.say(x), t); await p.waitForTimeout(500); };
 const start = async browser => { const p = await open(browser); await p.evaluate(() => stMic()); await afterGreeting(p); await p.evaluate(() => { window.__said.length = 0; }); return p; };
+/* CHANGED 24 December, his ruling: a press or an ask on an avatar or a ritual
+   that is not set up starts its setup (tests/hubsetup.js holds that walk), so
+   what these two asks READ is held on a profile that has both, and the read
+   ends on the offer to open the page. */
+const setUp = p => p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone calm', shedDescription: 'The one who panics' });
+  RIT9.pop = { kind: rit9KindOfStep('box'), nm: 'Box Breathing', on: [0, 1, 2, 3, 4, 5, 6], at: '', tm: '', where: '', from: null, rel: null, edit: null }; rit9Add(); RIT9.pop = null; });
 const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady && !RUN.qrReady.going), going: !!(RUN.qrReady && RUN.qrReady.going), ids: RUN.qrReady ? RUN.qrReady.ids.slice() : [], phase: RUN.phase, tab: S.tab }));
 
 (async () => {
@@ -202,12 +208,12 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.cx.close();
   }
   {
-    const p = await start(browser);
+    const p = await start(browser); await setUp(p); await p.evaluate(() => { window.__said.length = 0; });
     const cases = [
-      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/],
+      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/],
       ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
       ['what changed this week', /\S/],
-      ['start my ritual', /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.)$/]];
+      ['start my ritual', /^Today is Box Breathing\. Want to open it\?$/]];
     for (const [phrase, rx] of cases) {
       await p.evaluate(() => { window.__said.length = 0; setTab(TAB.STORY); });
       await say(p, phrase);
@@ -567,14 +573,14 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(b.every(x => x && x.vis && x.text === '' && x.tip > 10 && x.fill === 'none'), 'avatar, release and ritual are ring symbols with a meaning on hover and no caption: ' + JSON.stringify(b));
     const sph = await p.evaluate(() => { const r = document.getElementById('stjr').getBoundingClientRect(); return r.left + r.width / 2; });
     ok(b.every(x => x) && Math.abs(b[1].x - sph) < 3 && Math.abs((b[1].x - b[0].x) - (b[2].x - b[1].x)) < 2 && Math.abs(b[0].y - b[2].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
-    await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
+    await setUp(p); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);
     const sa = await said(p);
-    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
+    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stcd-ritual'); await p.waitForTimeout(400);
     const sr = await said(p);
-    ok(sr.length === 1 && /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.|Something is due today\.)$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
+    ok(sr.length === 1 && /^Today is Box Breathing\. Want to open it\?$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
@@ -644,12 +650,32 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'what challenges are on my avatar');
     await say(p, 'what release protocol do I have for my avatar root');
     const s = await said(p);
-    ok(/^You have taken on no challenge yet\. Suggested: /.test(s[0] || ''), 'challenges not taken are suggested: ' + JSON.stringify(s));
+    ok(/^You have taken on no challenge yet\. The first ones are .+, .+ and .+\.$/.test(s[0] || ''), 'challenges not taken are named: ' + JSON.stringify(s));
+    ok(!/suggest/i.test(s[0] || ''), 'and not called suggested, because nothing on this record is a reason for them: ' + JSON.stringify(s[0]));
     ok(/the root/.test(s[1] || ''), 'the root release is answered: ' + JSON.stringify(s));
     await p.evaluate(() => { window.__said.length = 0; const c = ritChallenge({})[0]; avSeatChals = b => b === c.b ? [{ nm: c.nm, N: 1, full: 0 }] : []; });
     await say(p, 'what are my challenges for my avatar');
     ok(/^Taken on: .+\. None done today\.$/.test((await said(p))[0] || ''), 'a taken one is said as taken on: ' + JSON.stringify(await said(p)));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
+  g('ARCHETYPE · a tie is said as a tie, never as the first of a list');
+  {
+    const p = await start(browser);
+    const set = v => p.evaluate(v => { window.__said.length = 0; CURP.archSeed = null; CURP.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' }; archSeedApply(CURP, ARCH.map((a, i) => v[i] === undefined ? v.d : v[i])); loadProfile(CURP); setTab(TAB.STORY); }, v);
+    const all = () => p.evaluate(() => { const r = compute(); syncSoul(); capA(); return { stack: sumTalkStack(true), notes: sumStackRead(true).arcs, bars: sumStackHtml(r), cap: document.getElementById('capA').textContent, lit: document.querySelectorAll('#ar1 .ib[aria-pressed="true"]').length }; });
+    const name = await p.evaluate(() => [ARCH[0].nm, ARCH[1].nm, ARCH[5].nm]);
+    await set({ d: 0.5 }); await say(p, 'what is my archetype');
+    let s = await said(p), r = await all();
+    ok(s[0] === 'Your answers do not single out one archetype.', 'CQ says the answers do not single one out: ' + JSON.stringify(s));
+    ok(r.notes.length === 0 && r.stack.indexOf(name[0]) < 0 && /do not single out/.test(r.stack), 'the notes the model is given name nobody: ' + r.stack);
+    ok(r.bars.indexOf(name[0]) < 0 && r.bars.indexOf(name[1]) < 0 && r.cap === '' && r.lit === 0, 'the Summary bars and the picker light nobody: ' + JSON.stringify([r.cap, r.lit]));
+    await set({ d: 0 }); await say(p, 'what is my archetype');
+    s = await said(p); ok(s[0] === 'Your archetype is not set yet.', 'twelve blanks are not set: ' + JSON.stringify(s));
+    await set({ d: 0.2, 5: 0.9 }); await say(p, 'what is my archetype');
+    s = await said(p); ok(s[0] === 'Your first archetype is ' + name[2] + '.', 'a clear first over a tie is named alone: ' + JSON.stringify(s));
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
 

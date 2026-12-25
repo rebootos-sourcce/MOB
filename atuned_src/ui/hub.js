@@ -132,6 +132,8 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
@@ -145,11 +147,14 @@ function hubStaged(a){
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* and the item CQ named must still be there; a safety sentence ends it */
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
+ if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
  if(a.kind==='ask')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
- if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
+ /* a card's own job says for itself whether its question still stands */
+ var j=cqJob(a.kind); if(j&&j.staged)return !!CURP&&CURP.id===a.pid&&!showOnly()&&j.staged(a);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
 var HUB_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
@@ -416,7 +421,7 @@ function hubMorning(){
 /* a pick nobody made is not theirs (sumTalkStack says why) */
 function hubArchetype(){
  var a=sumStackRead(true).arcs;
- return {say:a.length?sumArcSay(a):'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
+ return {say:a.length?sumArcSay(a):archTied()?ARCH_TIED:'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -438,12 +443,13 @@ function hubShow(name){
    ritLog toggles, so a second ask would erase the first. */
 function hubRitual(){
  var plans=typeof ritPlans==='function'?ritPlans():[], today=pracDay(Date.now());
- var due=plans.filter(function(p){return ritDue(p,today);});
+ var due=plans.filter(function(p){return ritCovers(p,today);});
  if(!plans.length)return 'You have no ritual yet.';
  if(!due.length)return 'Nothing is due today.';
  var s=due[0].steps&&due[0].steps[0], k=s&&typeof s==='object'?s.k:s;
  var p=PRACTICE.filter(function(x){return x.k===k;})[0];
- return p?'Today is '+p.nm+'.':'Something is due today.';}
+ var e=ritEntryFor(due[0],today);
+ return p?'Today is '+p.nm+'.'+(e&&ritIsDone(e.x)?' It\'s done.':''):'Something is due today.';}
 /* THE NAME OF A WORKED EXAMPLE, for the line that says whose record it is */
 function hubExName(){return (CURP&&CURP.name)||'this example';}
 function hubExample(){return 'That\'s '+hubExName()+'\'s record. Switch to yours first.';}
@@ -624,7 +630,7 @@ function hubAnswer(intent,armed){
  else if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
  else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
-  line=jb&&jb.no||'Okay. Nothing has started.';
+  line=jb&&(typeof jb.no==='function'?jb.no(armed):jb.no)||'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
      who named what they wanted to release ("the boss thing") and then said no
      has told CQ where they are. The phrase is theirs, with "my" turned to
@@ -675,7 +681,7 @@ function hubWant(name,sent){
 function hubTry(v){
  HUB.ask=String(v==null?'':v);
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -693,10 +699,12 @@ function hubTake(v){
     this took a real request spoken within three seconds of an answer ("no", then "run an audiobook") and
     dropped it without a word. */
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
- if(dh&&(dh.intent==='confirm'||dh.intent==='decline')){HUB.done=null; return true;}
+ if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);
+ /* a setup question is waiting (ui/hubsetup.js) */
+ if(hubSetTake(v,armed)){hubCardPaint(); return true;}
  if(live&&kind0==='which'&&!hubIntent(v,{})){
   var pk=hubDelPick(v,armed);
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
@@ -769,7 +777,7 @@ cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n,it.pick,it.asked);},run:hubBegin},
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
-cqPlug({id:'avatar',read:{avatar:hubAvatar}});
+cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
 cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
@@ -777,7 +785,7 @@ cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
  setnum:function(){return 'I can not set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
  remind:function(){return 'I can not set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
-cqPlug({id:'ritual',read:{ritual:hubRitual}});
+cqPlug({id:'ritual',read:{ritual:hubSetRitual}});
 /* it says nothing: the words go on to the model as his turn, with the aim set */
 cqPlug({id:'deeper',read:{deeper:function(){SRC_DEEP=srcDeepAim(); return '';}}});
 cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
@@ -800,7 +808,7 @@ function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -810,10 +818,12 @@ function hubTypedBox(){
    calls hubLineRestore), because stRender rewrites the whole column. */
 function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function hubLineHtml(){
- return '<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
+ return (typeof talkrHtml==='function'?talkrHtml():'')
+  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
   +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
    +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
 function hubLineRestore(){
+ if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;
  var el=document.getElementById('hubline'); if(!el)return;
@@ -831,15 +841,18 @@ function hubLineSend(){
    while a question is waiting (hubStaged), is repainted by every step that
    arms or clears one, and takes itself down when the 90 seconds are up. */
 var HUB_CARD_T=0;
+function hubYesNo(){
+ return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
+  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
+ if(hubSetCard(c))return;
  clearTimeout(HUB_CARD_T);
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
  c.innerHTML='<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>'
-  +'<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  +hubYesNo();
  c.hidden=false;
  HUB_CARD_T=setTimeout(hubCardPaint,Math.max(0,HUB_ARM_MS-(Date.now()-a.at))+50);}
 function hubCardPress(intent){

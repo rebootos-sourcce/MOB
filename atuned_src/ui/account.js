@@ -484,6 +484,7 @@ function accProfDelete(id){
     profile it was filled from is the one that went */
  accToOwn();
  var d=profDelete(id);
+ if(d&&typeof talkLogForget==='function')talkLogForget(id);
  if(!d){status('Nothing was deleted. '+accWhy(),'fail'); renderAccount(); return false;}
  var side=accForget(d.id);
  if(d.moved||PROFILES.indexOf(PROF_BY[PEOPLE[0].nm])<0)accSwitched(); else renderAccount();

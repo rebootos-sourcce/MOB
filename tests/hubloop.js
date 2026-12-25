@@ -9,7 +9,7 @@
 
    KEEP      T4: "I'm done", "save this", "remember that", "keep that" ask
              Keep this?; a yes saves one entry, a no none, twice is still one
-   OFFER     S1: after the yes to "Does that fit?" CQ asks Release it? once; a
+   OFFER     S1: once he has named a feeling himself CQ asks Release it? once; a
              yes, a size and a yes start the release of that pattern, any no
              starts nothing and it is not asked again in that talk
    RECEIPT   S2: the talk is kept first and the receipt holds that story's time;
@@ -127,22 +127,23 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       const x = await hub(t); ok(!x.hit && !await armed(), 'a story line starts nothing: "' + t + '"'); }
   }
 
-  /* a talk CQ has asked two questions in, as far as "Does that fit?" */
+  /* a talk CQ has asked two questions in, as far as Release it?. REPLACED 24 December, owner: "did you just judge
+     me?" It came after a yes to a place CQ named for him; it comes now after a feeling he named himself. */
   const rowNow = () => p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return r && r.w === 'src' ? { key: r.key, q: r.q, ids: r.ids } : null; });
   const line = async t => { await p.evaluate(t => { SRC_CDRAFT = t; srcChatSend(); }, t); await p.waitForTimeout(700); return rowNow(); };
-  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'I am still angry and I keep replaying it.', 'I am angry every time he walks past.', 'I stay angry all night.'];
-  /* CQ names a place only after two answered questions and a line that was not one */
-  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^place\|/.test(r.key)) break; } return r; };
+  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'I am still angry and I keep replaying it.', 'He walks past my desk every day.', 'He did it again on Friday.'];
+  /* offered only after two answered questions, on a line that names no new feeling */
+  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^offer\|/.test(r.key)) break; } return r; };
   const clip = () => p.evaluate(() => { stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); });
   await clip();
 
   g('OFFER · Release it?, once, for the pattern CQ named');
   {
-    const f = await fit('mine'); ok(f && /Does that fit\?$/.test(f.q) && f.ids.length > 0, 'CQ names the pattern and asks: ' + JSON.stringify(f));
-    const k = sent.length, o = await line('yes');
-    ok(o && o.q === 'Release it?' && await armed() === 'offer' && sent.length === k, 'the yes is answered with Release it? and no model: ' + JSON.stringify([o, await armed()]));
-    ok(await p.evaluate(() => /yes$/.test(ST_TEXT) && stPlacedNow().length > 0), 'and the place he agreed to is still kept');
-    await p.evaluate(() => { stRender(); render(); }); ok((await rowNow()).q === 'Release it?' && await p.evaluate(() => SRC_CHAT.filter(r => r.q === 'Release it?').length) === 1, 'a repaint does not ask it again');
+    const f = await fit('mine'); ok(f && f.q === 'You said \u201cangry.\u201d Release it?' && f.ids.length > 0, 'CQ says his own word back and asks: ' + JSON.stringify(f));
+    const k = sent.length, o = await rowNow();
+    ok(o && /Release it\?$/.test(o.q) && await armed() === 'offer' && !/walks past/.test(sent[k - 1].text), 'and it is the answer to that turn, with no model: ' + JSON.stringify([o, await armed()]));
+    ok(await p.evaluate(() => /every day\.$/.test(ST_TEXT) && stPlacedNow().length === 0), 'and no place is kept, because he named none');
+    await p.evaluate(() => { stRender(); render(); }); ok(/Release it\?$/.test((await rowNow()).q) && await p.evaluate(() => SRC_CHAT.filter(r => /Release it\?$/.test(r.q)).length) === 1, 'a repaint does not ask it again');
     const a = await hub('yes'), names = await p.evaluate(ids => ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')).filter(k => k !== BY[ids[0]].cf.toLowerCase()), f.ids);
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
        arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
@@ -167,16 +168,16 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(r.e === '2026-12-20T09:00:00.000Z' && r.n === 1, 'a release of a saved story names that one and writes no other: ' + JSON.stringify([r, l1.line, l2.line]));
   }
   for (const [no, id] of [['no', 'offer2'], ['not now', 'offer3']]) {
-    await fit(id); await line('yes'); const r = await hub(no);
+    await fit(id); const r = await hub(no);
     ok(r.line === 'Okay. Nothing has started.' && await p.evaluate(() => !RUN.open && !CURP.story.entries.length), '"' + no + '" starts nothing and saves nothing: ' + JSON.stringify(r));
     await hub('yes'); await line('He walked past me again today and I was angry.'); await line('I am angry at him.');
-    ok(await p.evaluate(() => !RUN.open && SRC_CHAT.filter(x => x.q === 'Release it?').length === 1) && await armed() === null, 'and it is not asked again in that talk');
+    ok(await p.evaluate(() => !RUN.open && SRC_CHAT.filter(x => /Release it\?$/.test(x.q)).length === 1) && await armed() === null, 'and it is not asked again in that talk');
   }
   {
-    await fit('offer4'); const r = await line('not really'); ok(!r || r.q !== 'Release it?', 'a no to the fit is offered nothing: ' + JSON.stringify(r));
-    await fit('offer5'); await line('yes'); await hub('yes'); await hub('20'); const n = await hub('no');
+    await own('offer4'); reply = 'What stands out to you in that?'; let r = null; for (const t of ['My boss shouted at me today.', 'He said I was too slow.', 'I went back to my desk.', 'He walks past my desk every day.']) { await turn(t); r = await rowNow(); } ok(r && !/Release it\?$/.test(r.q) && await armed() === null, 'a talk where he named no feeling is offered nothing: ' + JSON.stringify(r));
+    await fit('offer5'); await hub('yes'); await hub('20'); const n = await hub('no');
     ok(n.line === 'Okay. Nothing has started.' && await p.evaluate(() => !(RUN.qrReady && RUN.qrReady.going) && !CURP.story.entries.length), 'a no at Start starts nothing and keeps nothing: ' + JSON.stringify(n));
-    await fit('offer6'); await line('yes'); await hub('release it'); await hub('20'); await p.evaluate(() => { window.SAVE = pSave; pSave = function () { return false; }; });
+    await fit('offer6'); await hub('release it'); await hub('20'); await p.evaluate(() => { window.SAVE = pSave; pSave = function () { return false; }; });
     const x = await hub('yes'); const s = await p.evaluate(() => { pSave = window.SAVE; return { going: !!(RUN.qrReady && RUN.qrReady.going), said: /My boss/.test(ST_TEXT) }; });
     ok(/didn't save/.test(x.line) && !s.going && s.said, 'a story the browser would not keep starts no run and keeps his words: ' + JSON.stringify([x.line, s]));
   }

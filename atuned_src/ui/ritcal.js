@@ -432,6 +432,7 @@ function ritChalMark(id){
  var up=(cq0!==null&&cq1!==null)?Math.round(cq1)-Math.round(cq0):0;
  status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'.'+(up>0?' Coherence up '+up+' point'+(up>1?'s':'')+'.':''):'Done. Marked for today.');
  if(!on&&typeof sfx==='function')sfx('done');
+ if(!on)questNamed('challenge',rid+'@'+today);
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
    in the challenge's own colour, with the level named for a screen reader

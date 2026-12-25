@@ -845,10 +845,11 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
  ok(!fr("What's been going on with the apathy?","I'm anxious, and I want you to help me.").ok,'anxious is not answered with apathy');
  ok(!fr('What made you so sad?',"I'm anxious.").ok&&fr('What is the anxiety about?',"I'm anxious.").ok&&fr('What happened next?',"I'm anxious.").ok,'another feeling is held, his own in another form is not');
  ok(fr('He sounds proud of you.','It makes me feel small and angry.').ok&&fr('Was your boss scared too?',"I'm anxious.").ok&&!fr('Your sadness is loud today.',"I'm anxious.").ok,'a feeling CQ gives somebody else is not a claim about him, one it gives him is');
- { const all='My boss is such a perfectionist and my dad used to do the same thing to me. It makes me feel small and angry, I am so tired of it. He said it was fine but not good enough and I just froze.', tl=l=>(E.srcPlaceTell(all,4,2,l)||{}).line||'', his='It makes me feel small and angry, I am so tired of it.';
-   ok(/You are carrying apathy there\./.test(tl('')),'the reading of that talk is apathy: '+tl(''));
-   ok(!/apathy|carrying/i.test(tl(his))&&/^I think it sits in your [a-z ]+\. Does that fit\?$/.test(tl(his)),'he said angry, so the place line does not say apathy, still offers the place, and lists no pattern: '+tl(his));
-   ok(/You are carrying anger there/.test((E.srcPlaceTell('My boss shouted at me today. I was furious with him. I am still angry and I keep replaying it. I am angry every time he walks past.',4,2,'I am angry every time he walks past.')||{}).line),'and it says the feeling when it is the one he named'); }
+ { const all='My boss is such a perfectionist and my dad used to do the same thing to me. It makes me feel small and angry, I am so tired of it. He said it was fine but not good enough and I just froze.', his='It makes me feel small and angry, I am so tired of it.', R=(...t)=>(E.srcReleaseOffer(t,2)||{}).line||'';
+   /* REPLACED 24 December, owner: "did you just judge me?" No line tells him what he carries. The offer is his own word or nothing. */
+   ok(R('My boss is such a perfectionist.','He said it was fine but not good enough and I just froze.','I went home.')==='','a talk where he named nothing is offered nothing');
+   ok(/^You said \u201c[a-z ]+\.\u201d Release it\?$/.test(R('My boss is such a perfectionist.',his,'I went home.'))&&!/apathy|carrying/i.test(R('My boss is such a perfectionist.',his,'I went home.')),'he said angry, so it is not apathy: '+R('My boss is such a perfectionist.',his,'I went home.'));
+   ok(!fr('You are carrying apathy there.',his).ok&&typeof E.srcPlaceTell==='undefined','and nothing says what he carries'); }
  ok(fr('Was he scared?','My boss was angry.').ok,'a feeling of somebody else is not his');
  ok(!fr('What is the apathy like?','I said anxious, not apathy.').ok&&!fr('What makes it hard to get up?',"I didn't say it's hard to get up.").ok,'what he took back is not said again');
  ok(!fr('And the apathy?','The bus was late.',{gone:[['apathy']]}).ok&&fr('Where did the apathy come from?','Maybe it is apathy.',{gone:[['apathy']]}).ok,'nor later in the talk, unless he says it himself');
@@ -872,7 +873,7 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
   ok(L({text:t,quiet:true}).every(q=>!/\?/.test(q)),'and with questions off it asks none: '+L({text:t,quiet:true}));});
  /* two hearings */
  const D=(a,ask)=>lucDoubt(a.map(x=>({t:x[0],c:x[1]})),ask||''), at='What are you trying to get at?', up='What are you trying to get up?';
- let d=D([[up,0.6],[at,0.55]]); ok(d&&d.ask==='Get up, or get at?'&&d.ask.split(' ').length<=5,'a close other hearing is asked about, five words: '+JSON.stringify(d&&d.ask));
+ let d=D([[up,0.6],[at,0.55]]); ok(d&&d.ask==='Did you say get at?'&&d.ask.split(' ').length<=5,'a close other hearing is asked about, five words: '+JSON.stringify(d&&d.ask));
  ok(lucDoubtAnswer('get at',d)===at&&lucDoubtAnswer('at',d)===at&&lucDoubtAnswer('I said get up',d)===up&&lucDoubtAnswer('the second one',d)===at&&lucDoubtAnswer("I'm anxious",d)==='','his answer settles the sentence, and another sentence is its own turn');
  d=D([['the beavers made me mad',0.6],['the bugs made me mad',0.55]],'Which bugs?'); ok(d&&d.pick==='the bugs made me mad'&&!d.ask,'the hearing that answers what CQ asked is taken: '+JSON.stringify(d));
  ok(D([[at,0.93],[up,0.4]])===null&&D([[at,0],[up,0]])===null&&D([['I walked home',0.9],['I walk home',0.88]])===null&&D([['the bus was late',0.9],['a bus was late',0.89]])===null,'a clear one, one with no score, an ending and an article ask nothing');

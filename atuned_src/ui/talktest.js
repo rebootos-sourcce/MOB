@@ -80,6 +80,7 @@ function ttHtml(){
     +'<svg viewBox="0 0 24 24" aria-hidden="true">'+t.ic+'</svg><span>'+esc(t.nm)+'</span></button>';}).join('')
   +'</div>'
   +TT_TESTS.map(ttResHtml).join('')
+  +(typeof talkLogHtml==='function'?talkLogHtml():'')
   +'<div class="sh-sec"><button class="btn" type="button" id="ttclose">Close</button></div>';}
 /* drawn again in place when a result lands, and only while the sheet is
    still this panel: a person who closed it or opened another sheet is not
@@ -96,6 +97,7 @@ function ttWire(){
  var c=$('sheet-card'); if(!c)return;
  c.querySelectorAll('[data-tt]').forEach(function(b){
   b.onclick=function(){ttRun(b.getAttribute('data-tt'));};});
+ if(typeof talkLogWire==='function')talkLogWire(c);
  var x=$('ttclose'); if(x)x.onclick=function(){if(typeof sheetShut==='function')sheetShut();};}
 /* the two bare tests: the route's own status when it refused, and the
    model's status when the route ran the test, because a 200 from the route
