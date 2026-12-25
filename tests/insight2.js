@@ -62,7 +62,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   /* 25 December, owner: "we want to use the symbolic icons with the monochromatic colors ... Right now these are all gold". Each side its
      own drawing in its own seat's hue, three tones of it, and the pill in the same hue */
   const own=await pg.evaluate(([s,a])=>{const c=insColFor({kind:'sab',nm:s},computeSeen()),d=seatCol(ARCH.find(x=>x.nm===a).b);return {neg:c.toLowerCase(),pos:d.toLowerCase(),negP:insHzFamily(c)[1],posP:insHzFamily(d)[1]};},[sab,arch]);
-  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&[a,b].every(x=>new Set(x.tones).size===3)&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, three tones of its own hue, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
+  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&new Set(a.tones).size===3&&b.tones.filter(t=>t&&t!=='none').length<=1&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, the archetype in three tones, the saboteur one plain line, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
   ok(b.pressed==='false,true'&&b.names.join()===sab&&b.beats.join('|')===e.neg.join('|'),sab+': a tap on the saboteur tab names it and says its four beats, '+b.lead);
   await pg.evaluate(()=>render()); ok((await read()).pressed==='false,true',sab+': a repaint keeps the side that was opened');
   await pg.click('#insight .ins2-pos'); const c=await read();
@@ -115,8 +115,19 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
   const o={p:(document.querySelector('.ins2-txt p')||{}).className,said:insPairPages(insSelNow(),computeSeen())[0].paras[0].segs[0].text};insPairOwn=keep;return o;});
  ok(own.p==='ins2-own'&&!/redid it myself/.test(own.said),'their own entry comes first on the page and is not spoken, '+JSON.stringify(own).slice(0,160));
- const drawn=await pg.evaluate(()=>{const v=Object.values(PAIR_ART);return {n:v.length,uniq:new Set(v.map(x=>x[2])).size,miss:Object.keys(SEAQ_SAY.arch).concat(Object.keys(SEAQ_SAY.sab)).filter(k=>!PAIR_ART[k]||PAIR_ART[k].length!==3)};});
- ok(drawn.uniq===drawn.n&&!drawn.miss.length,'every archetype and saboteur with a reading has its own drawing, '+JSON.stringify(drawn));
+ const drawn=await pg.evaluate(()=>{const v=Object.values(PAIR_ART);return {n:v.length,uniq:new Set(v.map(x=>x[2])).size,miss:Object.keys(SEAQ_SAY.arch).filter(k=>!PAIR_ART[k]||PAIR_ART[k].length!==3)};});
+ ok(drawn.uniq===drawn.n&&!drawn.miss.length,'every archetype with a reading has its own drawing, '+JSON.stringify(drawn));
+ /* THE SABOTEUR SIGNS, 25 December: one table in the Engine, every saboteur in it, no two alike, and Insight and
+    Achievements draw the very same line. His words: "They're not symbolically meaningful." */
+ const sign=await pg.evaluate(()=>{const has=typeof SAB_SIGN!=='undefined'; if(!has)return {has};
+  const v=Object.values(SAB_SIGN), nm=ALL_SAB.map(s=>s.nm).concat(Object.keys(SEAQ_SAY.sab));
+  const two=nm.filter(n=>{const d=document.createElement('div');d.innerHTML=insPairMark({key:KB_KEY(n)},'neg');const q=d.querySelectorAll('path');
+   return q.length!==1||q[0].getAttribute('d')!==achSabIc(n);});
+  return {has,n:v.length,uniq:new Set(v).size,miss:nm.filter(n=>!sabSign(n)),two};});
+ ok(sign.has&&sign.n>=49&&sign.uniq===sign.n&&!sign.miss.length&&!sign.two.length,'every saboteur has one sign, its own, the same on Insight and Achievements, '+JSON.stringify(sign));
+ const ink=await pg.evaluate(()=>{const d=document.createElement('div');d.innerHTML=insPairMark({key:'victim'},'neg');const h=document.querySelector('#insight .ins2')||document.querySelector('#insight');d.style.setProperty('--cd','#234');h.appendChild(d);
+  const c=getComputedStyle(d.querySelector('path'));const o={fill:c.fill,w:c.strokeWidth,s:c.stroke};d.remove();return o;});
+ ok(ink.fill==='none'&&parseFloat(ink.w)>1&&ink.s!=='none','a sign is one line and never a fill, '+JSON.stringify(ink));
  const safe=await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD);
   const real=insCtx; insCtx=function(){const c=real();c.safe=true;return c;};
   pick('Victim'); const out={pair:!!document.querySelector('#insight .ins2'),paged:!!document.querySelector('#insight #insrd .ins-pg')};
