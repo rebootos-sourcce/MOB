@@ -12,6 +12,8 @@
    A THREAD     nothing is kept when it is asked; the answer keeps it in their
                 words; a no, a correction or a worked example keeps nothing
    NEW TALK     clears it
+   CATCH        what the model heard opens a thread when its reply asks about
+                it, and it is written only on the yes
 
         NODE_PATH=<playwright> node tests/pluckpage.js
    ============================================================ */
@@ -33,14 +35,14 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   guardBrowser(browser);
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const sent = []; let reply = 'Oh, okay.';
+  const sent = []; let reply = 'Oh, okay.', heard = null;
   await cx.route(/\.workers\.dev\/v[12]\/voice\//, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 404, headers: CORS, body: '{}' }));
   await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, r => {
     const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    if (!/reply$/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
+    if (!/reply$/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(Object.assign({ catchRevision: 'talk-catch-1' }, CAPS)) });
     const b = JSON.parse(rq.postData()); sent.push(b);
     return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1',
-      act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [] }) }).catch(() => {}); });
+      act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [], catch: b.catchRevision && heard ? heard(b) : undefined }) }).catch(() => {}); });
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
   await p.goto(FILE, { waitUntil: 'load' });
@@ -121,6 +123,23 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await open('ph'); await turn('my dad did his usual thing');
     await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); });
     ok(await p.evaluate(() => SRC_PLUCK.row === null && !SRC_PLUCK.st), 'a new talk starts with nothing plucked');
+  }
+  g('A THREAD THE MODEL HEARD · kept only on a yes');
+  {
+    heard = b => /nod/.test(b.text) ? { quote: 'I nodded along', feeling: 'none', kind: 'happened' } : null;
+    const talkTo = async id => { await open(id); reply = 'You nodded along. What did you want to say?'; await turn('I nodded along even though I disagreed'); reply = 'Okay.';
+      return turn('that the plan was never going to work'); };
+    let a = await talkTo('pk');
+    ok(a.body && !a.rows.some(x => x.p === 'I nodded along'), 'the answer alone keeps nothing: ' + JSON.stringify(a.rows));
+    /* a goodbye and the answer to it go through the hub's door, as speech does */
+    const hub = t => p.evaluate(t => { hubTry(t); return HUB.log.length && HUB.log[HUB.log.length - 1].line; }, t);
+    await hub('thanks');
+    ok(!(await p.evaluate(() => ROWS().some(x => x.p === 'I nodded along'))), 'nor does being asked');
+    await hub('yes'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => ROWS().some(x => x.p === 'I nodded along')), 'a yes keeps the thread: ' + JSON.stringify(await p.evaluate(() => [ROWS(), SRC_CHAT.slice(-4).map(r => r.t || r.q), HUB.log && HUB.log.slice(-2).map(x => x.line)])));
+    await talkTo('pl'); await hub('thanks'); await hub('no'); await p.waitForTimeout(300);
+    ok(!(await p.evaluate(() => ROWS().some(x => x.p === 'I nodded along'))), 'and a no keeps nothing');
+    heard = null;
   }
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
   await browser.close();

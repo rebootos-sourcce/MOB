@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Threads by meaning go live in the app (25 December)
+
+Asked "Can I put threads by meaning live in the app once it's built and passes its tests?" the owner typed: "Put threads live". This covers the app only. The server change (a wider catch, never a guess said back) stays an unmerged pull request and needs its own yes.
+
+- A catch the reply asks about is now a thread: the next turn answers it. It is written only when the person says yes to "Keep this?", and a no writes nothing.
+- The app no longer throws away the model's catch for a question, a request, a correction, good news or a feeling that differs from the named one. Exact words, a cut quote, a half heard turn and safety still do. This replaces that part of the 24 December catch entry.
+- A feeling guessed onto a person's words ("you sound resigned", "that sounds lonely" pinned on their line) is cut from a written reply. "That sounds hard." stays, the 21 December ruling.
+- Held by `tests/pluck.js`, `tests/pluckpage.js`, `tests/srcline.js` and `tools/cqexam.js --gate`.
+
 ## A thread goes off meaning, and the words only add (25 December)
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.

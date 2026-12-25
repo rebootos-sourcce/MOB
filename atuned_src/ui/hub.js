@@ -659,7 +659,7 @@ function hubAnswer(intent,armed){
      the threads ledger, so a release somebody turned down came back as an
      offer on another day. A story still keeps its own thread when it is told. */
  }
- if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
+ if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm',armed);
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
