@@ -265,6 +265,19 @@ const booted=async p=>{try{await p.waitForFunction(
    const c=getComputedStyle(b), o={out:c.outlineStyle,sh:c.boxShadow}; b.remove(); return o;});
   ok(cn.out==='none'&&!/255, 255, 255, 0\.55/.test(cn.sh),T+'a connected pill wears no outline or light, as the comp has none: '+JSON.stringify(cn));
   }catch(e){FAIL++;console.log('  FAIL '+T+'a round 11b check threw: '+String(e.message).split('\n')[0]);}
+  /* ---- 25 December: a room already drawn is kept, not drawn again on every return ---- */
+  try{
+  const k=await pg.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), v=(id,n)=>document.getElementById(id).style.getPropertyValue(n);
+   let draws=0; const d0=EnvFX.draw; EnvFX.draw=function(){draws++; return d0.apply(this,arguments);};
+   const trip=async()=>{setTab(TAB.FIELD); await w(700); const f=v('stage','--envimg'); setTab(TAB.COMPASS); await w(300); const off=v('stage','--envimg')+v('impsl','--impenv');
+    setTab(TAB.IMPRINTS); await w(700); return {f,off,b:v('impsl','--impenv')};};
+   await trip(); draws=0; const two=await trip(), again=draws;
+   ENVSTILL.length=0; draws=0; const three=await trip(); EnvFX.draw=d0;
+   return {again,fresh:draws,off:two.off.length,same:two.f===three.f&&two.b===three.b,len:[two.f.length,two.b.length],kept:ENVSTILL.length};});
+  ok(k.again===0&&k.fresh>=2,T+'a second trip to the Field and the bank draws no room again: '+k.again+', and '+k.fresh+' when nothing is kept');
+  ok(k.same&&k.len.every(n=>n>1000),T+'and the kept rooms are the ones a fresh drawing makes: '+k.len);
+  ok(k.off===0&&k.kept<=8,T+'a page with no room carries none, and at most eight are kept: '+k.off+' and '+k.kept);
+  }catch(e){FAIL++;console.log('  FAIL '+T+'a kept room check threw: '+String(e.message).split('\n')[0]);}
  await pg.close();
  }
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
