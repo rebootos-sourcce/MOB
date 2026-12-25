@@ -53,6 +53,9 @@ var INTRO_FIRST_FROM=7.333;
 /* seconds: the cut's picture and score coming up, and the score joining a
    film already playing */
 var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
+/* the score's level into the shared stage: mastered at a peak of -1.6 dBFS,
+   this puts it near -10.7, over the loudest press and no longer a jolt */
+var INTRO_LEVEL=.35;
 /* the door's ending: from the score's own second INTRO_OUT_AT, where SeaQ
    seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
    press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
@@ -146,7 +149,13 @@ function introStart(){
    var at=Math.max(from,INTRO.t);
    if(INTRO.hold===null&&!hiddenNow())at=Math.max(at,from+(performance.now()-prev)/1000);
    if(at>=buf.duration)return;
-   src=ac.createBufferSource(); gain=ac.createGain(); src.buffer=buf; src.connect(gain); gain.connect(ac.destination);
+   /* THE FILM TAKES THE SAME DOOR AS EVERY OTHER SOUND, 25 December: it went
+      straight to the speakers at the level it was mastered at, about 15 dB
+      over the loudest press in the app, and was the first thing a person
+      heard. gain is the fade and lv the level, so the fade still ends at one. */
+   src=ac.createBufferSource(); gain=ac.createGain(); src.buffer=buf; src.connect(gain);
+   var lv=ac.createGain(); lv.gain.value=INTRO_LEVEL; gain.connect(lv);
+   lv.connect(typeof sndOut==='function'?sndOut(ac):ac.destination);
    var f=INTRO.state!=='film'?0:at-from>.1?INTRO_TAP_FADE:from>0?INTRO_FADE:0;
    if(f){ gain.gain.setValueAtTime(0,ac.currentTime); gain.gain.linearRampToValueAtTime(1,ac.currentTime+f); }
    src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true; INTRO.joined={at:at,t0:t0,fade:f};

@@ -69,6 +69,12 @@ async function page() {
     if (c) { ok(Math.abs(c.c[0].y - c.c[1].y) < 1 && c.c[0].x + c.c[0].w <= c.c[1].x && Math.abs(c.c[0].w - c.c[1].w) < 26, 'side by side and even: ' + J(c.c));
       ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12 && c.side <= c.vw, 'inside the window ' + J(c.r)); ok(c.m.length === 3 && c.m.every(m => m.r.h >= 44 && m.r.w >= 44 && m.tip.length > 10 && m.fill === 'none') && c.x.h >= 44, 'three ring marks with their meaning, and a cross, 44 each'); ok(c.foc, 'the keyboard is on it'); }
     if (process.env.AT_SHOTS) await p.screenshot({ path: path.join(process.env.AT_SHOTS, 'then-' + w + '.png') });
+    const go = await p.evaluate(() => { const b = document.getElementById('avthengo'); return b && { t: b.textContent, h: b.getBoundingClientRect().height, want: ritFor(compute()).called.nm }; });
+    ok(go && go.t === 'Tomorrow: ' + go.want && go.h >= 44, 'and it names tomorrow, one press: ' + J(go));
+    await p.click('#avthengo'); await p.waitForTimeout(400);
+    const pop = await p.evaluate(() => ({ tab: S.tab === TAB.RITUAL, nm: (document.getElementById('ritname') || {}).value, on: RIT9.pop && RIT9.pop.on, want: ritWd(ritToday0() + 1), time: !!document.getElementById('rittm'), then: !!document.getElementById('avthen') }));
+    ok(pop.tab && pop.nm === go.want && pop.on && pop.on[0] === pop.want && pop.on.length === 1 && pop.time && !pop.then, 'the press opens it on tomorrow with the time to set: ' + J(pop));
+    await p.evaluate(() => { rit9PopShut(); setTab(TAB.INTAKE); fsGo('closed'); }); await p.waitForTimeout(400);
     await p.keyboard.press('Escape'); ok(!await p.$('#avthen'), 'Escape closes it'); await p.evaluate(() => { fsGo('closed'); setTab(TAB.RITUAL); }); await p.waitForTimeout(900); ok(!await p.$('#avthen'), 'and leaving the page takes it down');
     await load(p); await p.evaluate(() => setTab(TAB.INTAKE)); await p.waitForTimeout(900); ok(!await p.$('#avthen'), 'a reload does not bring it back');
 

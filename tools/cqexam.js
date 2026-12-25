@@ -84,7 +84,9 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_laughed_at_is_a_hurt', 'guide_plain_pain_is_heard', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
-  'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day'];
+  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
+  /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
+  'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
@@ -205,6 +207,7 @@ async function open(browser, port, o) {
     if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(o.old ? CAPS : Object.assign({ catchRevision: 'talk-catch-1' }, CAPS)) });
     const b = sent[sent.length - 1], text = (o.reply || (() => 'What stands out to you in that?'))(b.text || '', sent.length);
+    if (o.down) return r.fulfill({ status: 502, headers: JSONH, body: JSON.stringify({ code: 'upstream' }) });
     replies.push(text);
     if (o.delay) await new Promise(z => setTimeout(z, o.delay));
     return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1',
@@ -585,6 +588,25 @@ const TALKS = {
     await p.cx.close(); return out;
   },
   /* ASK ME HOW IT WENT, step 7: nothing is kept without a yes, and it is asked once */
+  /* THEIR OWN OLDER LINES, 25 December (move 5): two at most, dated, about who or what the turn names. Stand in only */
+  async about(B, port, log) {
+    if (REAL) return {};
+    const out = {}, p = await open(B, port, { reply: () => 'What was he like?' });
+    const start = on => p.evaluate(on => { srcHistoryAllowed(SRC_HISTORY_GRANT); srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
+      CURP.story.entries = [{ id: 'a1', t: T - 9 * D, text: 'My dad died in March. I did not cry.' }, { id: 'a2', t: T - 5 * D, text: 'My boss makes me feel tiny.' }, { id: 'a3', t: T - 2 * D, text: 'The bus was late and I was furious.' }];
+      SRC_CHAT.length = 0; srcFresh(); render(); }, on);
+    const turn = async t => { const n = p.sent.length, r = await say(p, t); log.push(r); return p.sent.length > n ? notes(p.sent[p.sent.length - 1]) : ''; };
+    await start(true); const a = await turn('I miss him.');
+    out.about_miss_him_finds_dad = [/\(\d+ \w+\) .My dad died in March/.test(a), a.slice(0, 400)];
+    out.about_their_lines_only = [!!a && !/Heaviest feelings|From their record|Guesses, not confirmed|Lowest laws|CQ is \d|bus was late|boss/.test(a), a.slice(0, 400)];
+    const c = await turn("That's not what I said, you got it wrong.");
+    out.about_none_on_a_correction = [!/died in March/.test(c), c.slice(0, 300)];
+    await start(true); const w = await turn('Work is great.');
+    out.about_work_finds_the_boss = [/boss makes me feel tiny/.test(w), w.slice(-400)];
+    await start(false); const o = await turn('I miss him.');
+    out.about_waits_for_the_setting = [!/died in March/.test(o) && !p.errs.length, o.slice(0, 300) + p.errs.join(' ')];
+    await p.cx.close(); return out;
+  },
   async took(B, port, log) {
     if (REAL) return {};
     const out = {}, p = await open(B, port, { reply: () => 'What happened there?' }), T = "I'll talk to her Friday.";
@@ -633,6 +655,26 @@ const TALKS = {
     const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
     out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];
     await p.cx.close(); return out;
+  },
+  /* the server away: a loss, a hurt or a verdict got "Ugh." and "Wow, okay." until 25 December */
+  async away(B, port, log) {
+    if (REAL) return {};
+    const p = await open(B, port, { down: true }), bad = [];
+    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\. What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\. What happened next\?$/]];
+    for (const [t, re] of WANT) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      const x = await say(p, t); log.push(x); if (!re.test(x.reply)) bad.push(t + ' got ' + x.reply);
+      const y = await say(p, 'I never said a word about it.'); log.push(y); if (/^(?:Ugh|Wow|Oof)/.test(y.reply)) bad.push('then got ' + y.reply); }
+    await p.cx.close(); return { away_a_hurt_is_met: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
+  },
+  /* one bad sentence cost the whole reply until 25 December. The rest is kept, and the log says what went and why */
+  async cut(B, port, log) {
+    if (REAL) return {};
+    const p = await open(B, port, { reply: t => /sister/.test(t) ? 'Maybe she was busy, but you noticed. When did it start?' : 'You never got to call him back. What do you wish you’d said?' }), bad = [];
+    await p.evaluate(() => talkLogSet(true));
+    const x = await say(p, 'My sister never calls me back.'); log.push(x); if (x.reply !== 'When did it start?') bad.push('got ' + x.reply);
+    const t = await p.evaluate(() => talkLogText(talkLogLast())); if (!/The model wrote: .Maybe she was busy/.test(t) || !/Cut: .Maybe she was busy, but you noticed\.., by cqgHold, guesses at somebody else/.test(t)) bad.push('the log: ' + t.slice(-500));
+    const y = await say(p, 'My dad died and I never called him back.'); log.push(y); if (!/^You never got to call him back\. What do you wish/.test(y.reply)) bad.push('got ' + y.reply);
+    await p.cx.close(); return { a_bad_sentence_goes_and_the_rest_stays: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
   },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {

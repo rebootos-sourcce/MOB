@@ -8,6 +8,7 @@
      ENGINE=other.js node tests/questwire.js */
 const path=require('path');
 const E=require(path.resolve(process.cwd(),process.env.ENGINE||'engine.js'));
+require('./questsamples.js').into(E);
 let P=0,F=0;
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
 const g=n=>console.log('\n'+n);
