@@ -1554,7 +1554,8 @@ function validateProfile(o,ctx){
   var ase=archSeedValid(o.archSeed);
   if(ase.length)ase.forEach(function(e){errs.push(e);});
   else p.archSeed={at:typeof o.archSeed.at==='string'?o.archSeed.at:new Date().toISOString(),
-   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};}
+   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};
+  if(!ase.length&&o.archSeed.said)p.archSeed.said={yes:o.archSeed.said.yes, at:o.archSeed.said.at};}
  /* THE SABOTEUR SELF REPORT, the same gap TASKS.md's TA9 work found on
     its own fork, archSeed: not named here, so the quiz's twenty
     self-reported saboteurs wrote real charge onto the nine axes above
