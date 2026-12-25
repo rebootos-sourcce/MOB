@@ -324,62 +324,25 @@ function bmDrawNadi(g,v){
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
 
 /* ---------- the meridians ---------- */
-/* Drawn by hand: the trunk lines at the standard's own widths (nipple to
-   midline is four body inches) and the limb lines as shares of the limb the
-   outline gives. An old map of Chinese medicine, not anatomy. */
-var BMCUN=1.42, BMRUNS={}, BMMERP={};
-function bmRuns(v,y){
- var key=v+':'+y.toFixed(1); if(BMRUNS[key])return BMRUNS[key];
- var R=[], s=null;
- for(var x=24;x<=50.01;x+=.2){var i=bmIn(BMG,v,x,y); if(i&&s==null)s=x; if(!i&&s!=null){R.push([s,x]);s=null;}}
- if(s!=null)R.push([s,50]);
- return (BMRUNS[key]=R);}
-function bmArmX(v,y,t){
- var R=bmRuns(v,y); if(!R.length)return null;
- var a=R[0][0], b=R[0][1];
- if(y>=48){var h=R.filter(function(r){return r[1]<41&&r[0]<39;}); if(!h.length)return null; a=h[0][0];b=h[h.length-1][1];}
- else if(b>44||y<30)b=Math.min(b,a+6.3);
- return a+(b-a)*t;}
-function bmLegX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(Math.min(r[1],50)-r[0])*t:null;}
-function bmSideX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(50-r[0])*t:null;}
-/* each: trunk points [units from the midline in cun, y], then limb runs
-   {l:'arm'|'leg'|'side', t:[[y,share]..]} */
-var BMMER=[[
- [{p:[[6,24.4],[6.6,24.2]]},{l:'arm',t:[[27,.42],[36,.34],[48,.26],[54,.12]]}],
- [{p:[[5,29.6],[6.2,27.6],[7.6,27.2]]},{l:'arm',t:[[29,.62],[36,.54],[48,.50],[58.5,.56]]}],
- [{l:'arm',t:[[28.6,.92],[36,.76],[48,.76],[57,.90]]}],
- [{p:[[1.15,8.8],[1.5,12.2],[2.0,13.8],[1.5,16.6],[1.2,18.6],[4,20.6],[4,31.5],[2,34.2],[2,49.4],[3.2,52.4]]},{l:'leg',t:[[57,.42],[66,.36],[71,.30],[79,.36],[88,.44],[95.5,.40]]}],
- [{p:[[6,24.6],[6,32.8],[4,37.6],[4,46.6],[3.4,50.4]]},{l:'leg',t:[[57,.72],[66,.78],[71,.80],[79,.76],[88,.74],[94.6,.70]]}],
- [{p:[[4,32.4],[5.2,38.4],[2.6,45.6],[1.0,51.6]]},{l:'leg',t:[[57,.86],[66,.88],[71,.90],[79,.88],[88,.84],[94.8,.60]]}],
- [{p:[[2,21.6],[2,32.4],[.5,35.2],[.5,50.6],[.6,53.0]]},{l:'leg',t:[[57.6,.96],[66,.96],[71,.97],[79,.97],[87,.94]]}]
-],[
- [{p:[[3,18.2],[6,20.6]]},{l:'arm',t:[[23.6,.22],[30,.16],[36,.14],[48,.22],[54,.20]]}],
- [{p:[[2.6,11.4],[2.6,15.4],[4,20.4],[7,22.0]]},{l:'arm',t:[[25,.42],[36,.46],[48,.50],[58,.54]]}],
- [{p:[[2.2,17.4],[3.4,22.4],[6.4,25.0],[5.2,28.6]]},{l:'arm',t:[[28.8,.90],[36,.80],[48,.80],[57,.90]]}],
- [{p:[[1.1,4.4],[1.3,14.2],[1.5,18.8],[1.5,48.6],[2.4,54.6]]},{l:'leg',t:[[58,.52],[71,.50],[79,.52],[88,.22],[96,.16]]}],
- [{p:[[1.5,18.8],[3,22.4],[3,48.4],[3.4,54.4]]},{l:'leg',t:[[58,.50],[71,.50]]}],
- [{p:[[2.6,9.2],[2.4,15.2],[4.6,20.2]]},{l:'side',t:[[31,.05],[39,.07],[46,.05],[53,.08]]},{l:'leg',t:[[57,.10],[71,.10],[79,.12],[88,.14],[95,.24]]}]
-]];
-function bmMerPts(v){
- if(BMMERP[v])return BMMERP[v];
- return (BMMERP[v]=BMMER[v].map(function(M){var P=[];
-  M.forEach(function(s){
-   if(s.p)s.p.forEach(function(q){P.push([50-q[0]*BMCUN,q[1]]);});
-   else s.t.forEach(function(q){var x=(s.l==='arm'?bmArmX:s.l==='leg'?bmLegX:bmSideX)(v,q[0],q[1]);if(x!=null)P.push([x,q[0]]);});});
-  return P;}));}
+/* The points are in ui/meridians.js: computed from named landmarks on this figure, by the standard's definitions */
 function bmSmooth(g,P){
- g.beginPath();g.moveTo(P[0][0],P[0][1]);
+ g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* one channel on one figure: one stroke, both sides of the body, or the midline once */
+function bmDrawMerChan(g,v,c){
+ var S=bmMerSegs(c,v); if(!S.length)return;
+ g.beginPath();
+ S.forEach(function(seg){(c.mid?[0]:[0,1]).forEach(function(s){
+  bmSmooth(g,seg.map(function(q){return [(s?2*BMLM.mid-q[0]:q[0])+bmVX(v),q[1]];}));});});
+ g.stroke();}
 /* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
    they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
    drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.save();g.clip(BMG.body[v]);g.lineCap='round';
- bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
-  var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;
+ bmMerData().forEach(function(c){bmDrawMerChan(g,v,c);});
  g.restore();}
 function bmDrawMers(g){
  if(!BM.bar||!BM.ov.on.mer)return;
