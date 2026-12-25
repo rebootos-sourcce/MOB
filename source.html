@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1383 05f0c36c0 2026-12-25 06:15"><head><meta charset="utf-8">
+<html lang="en" data-build="v5990 31bd2202d 2026-12-25 07:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -111954,7 +111954,7 @@ function avRailHTML(st){
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
   var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  var off=avrOff(st);
@@ -112390,8 +112390,14 @@ function avsPanePaint(){
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
+/* IS THE AVATAR STILL TO BE SET UP, read off the saved record, 25 December.
+   The ring asked avqWaiting, which counts the questions answered since the page
+   opened (AV.ask), so an avatar that was finished rang again after a reload.
+   Set up is the two people, the way the Story's own setup reads it (hubSetLeft,
+   ui/hubsetup.js). A worked example cannot be set up, so nothing rings on it. */
+function avqUnset(){return avOwn()&&!showOnly()&&hubSetLeft().length>0;}
 function avqRing(st){
- var on=ftRing(avqWaiting(st)); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
+ var on=ftRing(avqUnset()); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
  document.body.classList.toggle('avq-wait',on);
  var b=document.getElementById('sumhello');
  if(b&&S.tab===TAB.INTAKE){
@@ -126578,15 +126584,11 @@ function hubAnswer(intent,armed){
  else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
   line=jb&&(typeof jb.no==='function'?jb.no(armed):jb.no)||'Okay. Nothing has started.';
-  /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
-     who named what they wanted to release ("the boss thing") and then said no
-     has told CQ where they are. The phrase is theirs, with "my" turned to
-     "your" so the offer reads as CQ speaking to them, and a worked example
-     writes nothing. */
-  if((k==='qr'||k==='audio'||k==='count')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
-   try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
-    try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
-    thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
+  /* A NO KEEPS NOTHING, 25 December, his rule: nothing is kept without a yes.
+     The no here used to write the phrase they had named ("the boss thing") to
+     the threads ledger, so a release somebody turned down came back as an
+     offer on another day. A story still keeps its own thread when it is told. */
+ }
  if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
@@ -162764,5 +162766,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013071390"></div>
+<div id="eof" hidden data-len="013071496"></div>
 </body></html>
