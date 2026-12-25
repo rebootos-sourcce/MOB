@@ -53,6 +53,12 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
    ps.forEach((t,k)=>{const why=/[.!?]\u201d? [a-z]/.test(t)?'a stop inside the sentence':/^(That|This|It) /.test(t)?'opens on nothing':/named above/.test(t)&&!ps.slice(0,k).some(q=>/at a weight of/.test(q))?'points at a charge nobody named':!/[.\u201d]$/.test(t)?'does not end':''; if(why)out.push(x.nm+': '+why+': '+t.slice(-120));});
    out.n=(out.n||0)+ps.length;}); return {n:out.n,out:out};});
   ok(sm.n>20&&!sm.out.length,at+'the Summary reads as whole sentences on every example, '+sm.n+' paragraphs '+JSON.stringify(sm.out.slice(0,3)));
+  const hi=await p.evaluate(()=>{const n=CURP.name,w=CURP.who.first,o=[]; [['Web reading',''],['Web reading','Test'],['You',''],['Ana Cruz','']].forEach(x=>{CURP.name=x[0]; CURP.who.first=x[1]; o.push(relFirstName());}); CURP.name=n; CURP.who.first=w; return o;});
+  ok(hi.join('|')==='|Test||Ana',at+'a release greets the person by their own name or by none '+JSON.stringify(hi));
+  /* 5. a row on the prices page opens Billing, and leaves nothing on the address */
+  await p.goto(FILE+'&billing=open',{waitUntil:'load'}); await up(); await p.waitForTimeout(600);
+  const bl=await p.evaluate(()=>({tab:S.tab===TAB.SETTINGS,open:ACC_OPEN,tiers:!!document.querySelector('#plantiers')&&document.querySelector('#plantiers').getClientRects().length>0,at:location.search}));
+  ok(bl.tab&&bl.open==='billing'&&bl.tiers&&bl.at==='?dev=1',at+'the way in from the prices page opens Billing on the plans '+JSON.stringify(bl));
   ok(errs.length===0,at+'no page errors '+errs.join(' | '));
   }catch(e){ok(false,at+String(e.message).split('\n')[0]);}
   await cx.close();}

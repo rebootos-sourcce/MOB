@@ -1036,7 +1036,7 @@ function qrResultsKeep(res,post,queue,plan,st,obs,r){
  Object.keys(res).forEach(function(k){RUN[k]=res[k];});
  RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
  RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
- RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
  RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
  var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
  RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
@@ -1071,9 +1071,9 @@ function qrUsage(transport,runId,profile){
 function qrEndSay(out,usage){
  var r=usage&&usage.last&&usage.last();
  if(out&&out.ok&&out.status==='committed'){
-  var n=(r&&r.added)||0;
   if(r&&r.dup)return 'Already saved to your record. Nothing was charged twice.';
-  return 'Saved to your record. '+n+' new '+(n===1?'line':'lines')+' charged to your allowance.';}
+  /* what it charged is on the results and not here, 25 December: it was the first thing said in the quietest minute there is */
+  return 'Saved to your record.';}
  if(out&&out.ok)return 'No line was reached. Nothing was saved and nothing was charged.';
  if(out&&out.code==='save-refused')return 'This browser would not save. Nothing was charged and your record is as it was.';
  return 'It could not be saved. Nothing was charged.';}

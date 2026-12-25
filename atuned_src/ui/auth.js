@@ -1165,6 +1165,9 @@ function authCheck(){
  /* the return from Stripe is read and taken off the address first, whatever
     else happens, so a reload never replays it */
  var back=authBillingBack();
+ /* ?billing=open is the prices page's own rows, 25 December: it opens Billing,
+    signed in or not, and is not a return from a payment */
+ if(back==='open'){ back=null; if(typeof planTiersOpen==='function')planTiersOpen(); }
  var s=authSession();
  /* a held session names the chip before the server answers, so an offline
     open and a slow answer both read the person and not the word Profile */
@@ -2036,7 +2039,7 @@ function authBillingBack(){
   if(v!==null){ q.delete('billing'); var rest=q.toString();
    history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash); } }
  catch(e){}
- return (v==='done'||v==='managed'||v==='cancelled')?v:null;}
+ return (v==='done'||v==='managed'||v==='cancelled'||v==='open')?v:null;}
 /* THE WELCOME AFTER PAYING, round OX, his words: "after a person's done paying,
    there should be a pop-up screen welcoming them to the software. It should
    tell them to do the loop, go to the journal, input stories, and get used to
