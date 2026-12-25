@@ -9,8 +9,8 @@
             Pressing a section unfurls its laws, chained by one line, and
             folds the one that was open.
      centre the white card: the selected item's own text.
-     right  Videos, three placeholders marked TBD until the films exist, and
-            a press opens the film's pop-up in the Release pop-up's design.
+     right  Videos, and only beside a law whose film exists (KBX_FILM below).
+            A press opens the film's pop-up in the Release pop-up's design.
 
    WHAT IS NOT HERE, ON PURPOSE. The person's percent and "In you" are left
    off (rule 7: he did not ask for them on a reference page), and so is the
@@ -33,6 +33,14 @@ var KBX_FAM=[['nature','#8C63C2'],['human','#AA6821'],['spirit','#0281A4'],
    is unfurled, or null. The page opens on the formula with Nature open, as
    the comp does. */
 var KBX={sel:'cq', open:'nature'};
+/* THE FILMS THE PAGE CAN PLAY, by what is selected: a law's code, or 'cq'. Empty until the
+   first one is made ready, and that is the whole switch: one row here and the tile, the plate
+   and the player are back for that law. Until 25 December the tile was drawn for every law and
+   opened a large empty player marked VIDEO TBD, which told a tester the page was unfinished.
+   HARM_FILM (engine/data/kb.js) is not this list: those are files in his Drive folder, which
+   a browser cannot play on this page. */
+var KBX_FILM={};
+function kbxFilm(){return Object.prototype.hasOwnProperty.call(KBX_FILM,KBX.sel)?KBX_FILM[KBX.sel]:'';}
 /* the frame's own blue, the comp's hover and focus colour */
 var KBX_BLUE='#2F6E92';
 function kbxFamName(a){return String(HARM_AX[a]||a).replace(/^Laws of /,'');}
@@ -137,8 +145,10 @@ function kbxFormulaPage(){
   +'</div>'
   +'<div class="kbx-cl"><b>The universal laws</b> are what integrity is measured against: each law is one thing integrity asks of you. Keep them and integrity rises, and coherence with it.</div>'
   +'</div>';}
+/* with no film there is no plate, so the two controls it carried, SeaQ and Next, stand on the card */
 function kbxCentre(){
- return KBX.sel==='cq'?kbxFormulaPage():kbxLawPage(kbxLaw(KBX.sel));}
+ var pg=KBX.sel==='cq'?kbxFormulaPage():kbxLawPage(kbxLaw(KBX.sel));
+ return kbxFilm()?pg:kbxSeaQ()+pg+kbxNext();}
 
 /* ---------- the right plate: Videos ---------- */
 function kbxSeaQ(){
@@ -150,15 +160,19 @@ function kbxSeaQ(){
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
+function kbxNext(){
+ var nx=kbxNextName(KBX.sel);
+ return '<div class="kbx-nx" role="button" tabindex="0" data-kbxnext="'+kbxNextOf(KBX.sel)+'"'
+  +' data-tip-k="Next" data-tip="Opens '+esc(KBX.sel!=='cq'&&kbxNextOf(KBX.sel)==='cq'?'the coherence formula':nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
 function kbxRight(){
- var nm=kbxName2(), nx=kbxNextName(KBX.sel);
+ if(!kbxFilm())return '';
+ var nm=kbxName2();
  return '<div class="kbx-vh"><span class="kbx-vt">Videos</span>'+kbxSeaQ()+'</div>'
   +'<div class="kbx-vc" role="button" tabindex="0" id="kbxplay" data-tip-k="Play the film"'
-  +' data-tip="The film of '+esc(nm)+' is to be made. Press to open its place.">'
-  +'<div class="kbx-vtile"><div class="kbx-pl">'+kbxPlayGlyph(22)+'</div><span class="kbx-tbd">TBD</span></div>'
+  +' data-tip="Opens the film of '+esc(nm)+'.">'
+  +'<div class="kbx-vtile"><div class="kbx-pl">'+kbxPlayGlyph(22)+'</div></div>'
   +'<div class="kbx-vn">'+esc(nm)+'</div><div class="kbx-vs">'+(KBX.sel==='cq'?'The film':'The film of this law')+'</div></div>'
-  +'<div class="kbx-nx" role="button" tabindex="0" data-kbxnext="'+kbxNextOf(KBX.sel)+'"'
-  +' data-tip-k="Next" data-tip="Opens '+esc(KBX.sel!=='cq'&&kbxNextOf(KBX.sel)==='cq'?'the coherence formula':nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
+  +kbxNext();}
 
 /* ---------- the pop-up: the film's place, in the Release pop-up's design ---------- */
 function kbxPopHtml(){
@@ -169,8 +183,7 @@ function kbxPopHtml(){
   +'<div class="kbx-ptt">'+esc(nm)+'</div>'
   +'<div class="kbx-x" id="kbxclose" role="button" tabindex="0" aria-label="Close" data-tip-k="Close" data-tip="Close. The page waits where it is.">'
   +'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>'
-  +'<div class="kbx-vd" role="img" aria-label="The film of '+esc(nm)+'. To be made."><div class="kbx-pl big">'+kbxPlayGlyph(30)+'</div><div class="kbx-vtbd">VIDEO TBD</div></div>'
-  +'<div class="kbx-vb"><div class="kbx-x kbx-pb" role="button" tabindex="0" aria-label="Play" data-tip-k="Play" data-tip="Plays the film once it exists.">'+kbxPlayGlyph(22)+'</div><div class="kbx-tr"></div></div>'
+  +'<video class="kbx-vd" controls playsinline preload="none" src="'+esc(kbxFilm())+'" aria-label="The film of '+esc(nm)+'"></video>'
   +'<p class="kbx-pp">'+esc(say)+'</p></div>';}
 /* the pop-up lives on the body, not in the page: #know carries a transform, which would
    make "fixed" mean "inside the stage" and leave the header undimmed. It is placed from
@@ -181,13 +194,15 @@ function kbxPopPlace(){
  var pop=document.getElementById('kbxpop'), c=document.getElementById('kbxc'), r=document.getElementById('kbxr');
  if(!pop||!c)return;
  var cb=c.getBoundingClientRect(), rb=r?r.getBoundingClientRect():null;
+ /* a phone has no plate to stay clear of: the pop-up takes the window, 12 in on each side */
+ if(innerWidth<=900){var g=12; pop.style.left=g+'px'; pop.style.top=g+'px'; pop.style.width=(innerWidth-2*g)+'px'; pop.style.height=(innerHeight-2*g)+'px'; return;}
  var w=KBX_POPW, left=cb.left+(cb.width-w)/2;
  if(cb.width<w)left=cb.right-w;
  if(rb&&left+w>rb.left-16)left=rb.left-16-w;
  pop.style.left=Math.round(left)+'px'; pop.style.top=Math.round(cb.top)+'px';
  pop.style.width=w+'px'; pop.style.height=Math.round(cb.height)+'px';}
 function kbxPopOpen(){
- var host=document.getElementById('kbx'); if(!host)return;
+ var host=document.getElementById('kbx'); if(!host||!kbxFilm())return;
  kbxPopClose();
  var d=document.createElement('div'); d.id='kbxpopw'; d.innerHTML=kbxPopHtml(); document.body.appendChild(d);
  kbxPopPlace();
@@ -215,9 +230,10 @@ function kbxPopClose(quiet){
 
 /* ---------- paint and wire ---------- */
 function kbtHtml(){
- return '<div class="kbx" id="kbx"><nav class="kbx-l" id="kbxl" aria-label="Knowledge base">'+kbxRail()+'</nav>'
+ var f=!!kbxFilm();
+ return '<div class="kbx'+(f?'':' nofilm')+'" id="kbx"><nav class="kbx-l" id="kbxl" aria-label="Knowledge base">'+kbxRail()+'</nav>'
   +'<section class="kbx-card" id="kbxc">'+kbxCentre()+'</section>'
-  +'<aside class="kbx-pl2" id="kbxr" aria-label="Videos">'+kbxRight()+'</aside></div>';}
+  +'<aside class="kbx-pl2" id="kbxr" aria-label="Videos"'+(f?'':' hidden')+'>'+kbxRight()+'</aside></div>';}
 /* a press: select it, open its family and fold the others, repaint the three
    parts. The rail is repainted in place so the fold animates from where it
    was and not from nothing. */
@@ -240,7 +256,7 @@ function kbxPaint(){
   h.setAttribute('data-tip',n+' laws. '+(on?'Press to fold them.':'Press to open them.'));});
  l.scrollTop=was; kbxFade();
  var c=document.getElementById('kbxc'); if(c){c.innerHTML=kbxCentre(); c.scrollTop=0;}
- var r=document.getElementById('kbxr'); if(r)r.innerHTML=kbxRight();
+ var r=document.getElementById('kbxr'); if(r){r.innerHTML=kbxRight(); r.hidden=!kbxFilm(); document.getElementById('kbx').classList.toggle('nofilm',r.hidden);}
  var sel=l.querySelector('.kbx-r1.on,.kbx-f.on');
  /* bring the lit row into view once, and again when the unfurl has finished: while the
     section is still opening its rows have no height to scroll to */
@@ -408,6 +424,28 @@ function kbtCss(){
  '.kbx-card .kbx-sub{font-size:calc(17px*var(--tk,1));line-height:calc(22px*var(--tk,1))}',
  /* the narrow page: one column in the card's own flow */
  '@media (max-width:900px){.kbx-p,.kbx-fp{padding-top:24px}}',
+ /* A NARROW CARD STACKS THE THREE TERMS. Three columns stood side by side at every width, and on a
+    390 phone the third, Resistance, ran to 566 and could not be read: the sums are nowrap, so the
+    columns could not shrink to the card. The card's own width decides, not the window's. */
+ '@container (max-width:640px){',
+ ' .kbx-card .kbx-tm{grid-template-columns:minmax(0,1fr)}',
+ ' .kbx-card .kbx-tm>div{padding:16px 0;border-left:none;border-top:1px solid #E2DDD7}',
+ ' .kbx-card .kbx-tm>div:first-child{padding-top:0;border-top:none}',
+ '}',
+ /* no film, no plate: the reading takes its width. SeaQ keeps the card's top right corner and the
+    page's own head stops short of it; Next stands in the flow at the foot, never over the words. */
+ '.kbx-pl2[hidden]{display:none}',
+ '@media (min-width:901px){.kbx.nofilm{grid-template-columns:var(--f-l) minmax(0,1fr)}}',
+ '.kbx-card>.kbx-seaq{position:absolute;right:24px;top:24px;z-index:1}',
+ '.kbx.nofilm .kbx-hd,.kbx.nofilm .kbx-fp h1{padding-right:48px}',
+ '.kbx.nofilm .kbx-card{display:flex;flex-direction:column}',
+ '.kbx.nofilm .kbx-card>.kbx-p,.kbx.nofilm .kbx-card>.kbx-fp{flex:none}',
+ '.kbx-card>.kbx-nx{position:static;flex:none;align-self:flex-end;margin:auto 24px 24px}',
+ /* the picture is drawn 664 by 248 on its own dark ground: on the wide card the ground runs across and
+    the drawing keeps its height, so the three terms still open above the fold */
+ '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:248px}.kbx-card>.kbx-nx{margin-right:48px}}',
+ /* the closing line stops at its measure, so on the wide card Next stands beside it and the page still fits */
+ '@container (min-width:1060px){.kbx-card>.kbx-fp+.kbx-nx{margin-top:-52px;position:relative}}',
  /* the right plate: the Insight plate, the Field's own values */
  '.kbx-pl2{position:relative;border-radius:20px;padding:20px;min-height:0;',
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}',
@@ -418,7 +456,6 @@ function kbtCss(){
  '.kbx-vc{display:block}',
  '.kbx-vtile{position:relative;width:260px;height:146px;border-radius:14px;background:#1B1714;overflow:hidden}',
  '.kbx-pl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}',
- '.kbx-tbd{position:absolute;right:10px;top:10px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.7);padding:3px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}',
  '.kbx-vn{margin-top:12px;font-size:15px;line-height:20px;font-weight:600;color:#1B1714}',
  '.kbx-vs{font-size:13px;line-height:18px;color:#57504A}',
  '.kbx-vc:focus-visible,.kbx-nx:focus-visible,.kbx-x:focus-visible{outline:2px solid '+KBX_BLUE+';outline-offset:2px}',
@@ -434,11 +471,7 @@ function kbtCss(){
  '.kbx-ptt{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}',
  '.kbx-x{position:absolute;width:44px;height:44px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(27,23,20,.10);display:flex;align-items:center;justify-content:center;color:#1B1714;right:24px;top:24px}',
  '.kbx-vd{position:absolute;left:28px;top:96px;width:742px;height:417px;border-radius:16px;background:#1B1714;overflow:hidden}',
- '.kbx-pl.big{width:76px;height:76px;margin:-38px 0 0 -38px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}',
- '.kbx-vtbd{position:absolute;left:0;right:0;top:calc(50% + 56px);text-align:center;font-size:15px;line-height:20px;font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.72)}',
- '.kbx-vb{position:absolute;left:28px;top:535px;width:742px;display:flex;align-items:center;gap:14px}',
- '.kbx-vb .kbx-x{position:static;background:#1B1714;border:none}',
- '.kbx-tr{flex:1;height:4px;border-radius:2px;background:rgba(27,23,20,.14)}',
- '.kbx-pp{position:absolute;left:28px;top:605px;width:742px;margin:0;font-size:17px;line-height:26px;color:#1B1714;text-wrap:pretty}'
+ '.kbx-pp{position:absolute;left:28px;top:541px;width:742px;margin:0;font-size:17px;line-height:26px;color:#1B1714;text-wrap:pretty}',
+ '@media (max-width:900px){.kbx-pop{overflow-y:auto}.kbx-ptt{right:80px}.kbx-vd{position:relative;display:block;left:0;top:0;width:calc(100% - 40px);height:auto;aspect-ratio:16/9;margin:96px 20px 0}.kbx-pp{position:static;width:auto;margin:20px}.kbx-pl2 .kbx-nx{position:static;width:max-content;margin:20px 0 0 auto}}'
  ].join('\n');
  document.head.appendChild(st);}
