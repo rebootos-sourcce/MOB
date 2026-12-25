@@ -96,11 +96,11 @@ const ev=async(pg,fn,arg)=>{try{return await pg.evaluate(fn,arg);}catch(e){retur
    'and the Goal card names the mark alone, nothing in the past tense, got '+JSON.stringify(r.g0&&r.g0.slice(-120)));
   ok(/data-tip="Mark one ritual done\./.test(r.t0||''),
    'and the Compass line it used to print inline is still there, one press away, got '+JSON.stringify((r.t0||'').match(/data-tip="[^"]*"/)));
-  ok(/^Seven days Practise on seven days\./.test(r.c1||'')&&!/on the record/.test(r.c1||''),
-   'after one day the next is Seven days and says what it takes, got '+JSON.stringify(r.c1));
-  ok(/Next mark ?Seven days\b/.test(r.g1||'')&&!/Practise on seven days\./.test(r.g1||''),
+  ok(/^Three days Practise on three days\./.test(r.c1||'')&&!/on the record/.test(r.c1||''),
+   'after one day the next is Three days and says what it takes, got '+JSON.stringify(r.c1));
+  ok(/Next mark ?Three days\b/.test(r.g1||'')&&!/Practise on three days\./.test(r.g1||''),
    'on the Ritual page too, the mark alone, no inline sentence');
-  ok(/data-tip="Practise on seven days\./.test(r.t1||''),'and the tooltip still carries it');}
+  ok(/data-tip="Practise on three days\./.test(r.t1||''),'and the tooltip still carries it');}
 
  console.log('\n=== L1. Opened is addresses everywhere, and the marker distance says patterns ===');
  {const r=await ev(pg,()=>{
