@@ -1012,6 +1012,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
+ /* AND THE DAY'S RITUAL IS KEPT, 25 December: relCoolDown's own rule (ritRelDone), which this copy of it never had, so a ritual's release run from Quick left the ritual unmarked */
+ if(obs.phase==='complete')ritRelDone(queue.map(function(n){return n.i;}));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
@@ -1134,7 +1136,7 @@ function qrTopMark(marks){
    draws no bar. */
 function qrMarkBar(marks){
  var m=qrTopMark(marks); if(!m||m.score==null)return '';
- var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
+ var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'var(--tw-acc,#2F6E92)', n=Math.round(m.score*10)/10;
  return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+'" data-score="'+n+'">'
   +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
 /* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
@@ -1522,7 +1524,7 @@ function qrPopHtml(rq){
  d+='<line x1="'+pad+'" y1="14" x2="'+(w-pad)+'" y2="14" stroke="#6F675F" stroke-opacity=".18"/>';
  REL_STEPS.forEach(function(s,i){var x=pad+sp*i;
   d+=i===k?'<circle cx="'+x+'" cy="14" r="5.6" fill="#2F6E92"><title>'+esc(s)+'</title></circle>'
-   :'<circle cx="'+x+'" cy="14" r="3.4" fill="#FFFFFF" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
+   :'<circle cx="'+x+'" cy="14" r="3.4" fill="var(--tw-raise,#FFFFFF)" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
  var rows=[['seat','Find a place calm and quiet.'],
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];

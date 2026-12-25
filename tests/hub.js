@@ -199,6 +199,26 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.cx.close();
   }
 
+  /* A NO KEEPS NOTHING, 25 December. The no used to write the phrase the person
+     named to the threads ledger ("the boss thing"), unasked, and CQ could offer
+     it another day. Everything the browser holds is read before the ask and
+     after the no, the live record with it, and the two are the same bytes. */
+  g('A NO TO A RELEASE KEEPS NOTHING');
+  for (const [kind, phrase, w] of [['qr', 'quick release on the boss thing, 20 lines'], ['audio', 'run an audiobook on the boss thing, 20 lines'], ['count', 'quick release on the boss thing', 'yes']]) {
+    const p = await start(browser);
+    await p.evaluate(() => { relVoiceCan = () => true; pSave(); });
+    const held = () => p.evaluate(() => { const o = {}; Object.keys(localStorage).sort().forEach(k => { o[k] = localStorage.getItem(k); }); o['the live record'] = JSON.stringify(CURP); return o; });
+    const was = await held();
+    await say(p, phrase); if (w) await say(p, w);
+    const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
+    ok(armed && armed.kind === kind && /boss/.test(armed.hint || ''), kind + ': the tool first, it is waiting on their own words: ' + JSON.stringify(armed));
+    await say(p, 'no');
+    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k]);
+    ok(moved.length === 0 && was['source.profiles'], kind + ': a no leaves every saved byte as it was: ' + JSON.stringify(moved.map(k => [k, String(is[k]).slice(0, 160)])));
+    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing has started.', kind + ': and it is answered: ' + JSON.stringify((await said(p)).slice(-1)));
+    await p.cx.close();
+  }
+
   g('EACH INTENT · the phrase, the surface, the line, and no model');
   {
     const p = await start(browser);

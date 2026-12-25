@@ -1,4 +1,5 @@
 shell/head.html
+shell/dark.html
 shell/body.html
 shell/guard.html
 engine/data/nodes.js
@@ -126,7 +127,6 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/firstturn.js
-engine/morning.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
@@ -136,6 +136,7 @@ engine/cqplug.js
 engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
+engine/morning.js
 engine/hubdel.js
 engine/hubsetup.js
 engine/threads.js
@@ -187,6 +188,7 @@ ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
 ui/release.js
+ui/morning.js
 ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js

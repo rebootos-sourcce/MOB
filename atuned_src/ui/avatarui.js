@@ -2619,7 +2619,7 @@ function avRailRow(st,k,sel,off){
   :(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'');
  var body=open?avRailBody(st,k):'';
  /* a point is coloured only while something held there is not passing */
- var col=(!whole&&off&&off[k])?seatCol(k):'#1B1714';
+ var col=(!whole&&off&&off[k])?seatCol(k):'var(--tw-ink,#1B1714)';
  return '<div class="avr-g'+(open?' avr-open':'')+'">'
   +'<button type="button" class="avr-r'+(sel===k?' avr-on':'')+'" data-avrow="'+esc(k)+'"'+(whole?'':' data-avsat="'+A.k+'"')
   +' aria-expanded="'+open+'"'+(sel===k?' aria-current="true"':'')+' style="--c:'+col+'"'
@@ -2653,7 +2653,7 @@ function avRailHTML(st){
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
   var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  var off=avrOff(st);
@@ -3030,7 +3030,7 @@ function avHzHTML(){var a=null;try{a=ahsNow()}catch(e){}return a&&isFinite(a.hz)
 function avsSumHTML(st){
  var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
  if(AVS.pg>=rd.pages.length)AVS.pg=0;
- var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
+ var pg=rd.pages[AVS.pg], col=whole?'var(--tw-ink,#1B1714)':seatCol(st.seat);
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
@@ -3088,8 +3088,14 @@ function avsPanePaint(){
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
+/* IS THE AVATAR STILL TO BE SET UP, read off the saved record, 25 December.
+   The ring asked avqWaiting, which counts the questions answered since the page
+   opened (AV.ask), so an avatar that was finished rang again after a reload.
+   Set up is the two people, the way the Story's own setup reads it (hubSetLeft,
+   ui/hubsetup.js). A worked example cannot be set up, so nothing rings on it. */
+function avqUnset(){return avOwn()&&!showOnly()&&hubSetLeft().length>0;}
 function avqRing(st){
- var on=ftRing(avqWaiting(st)); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
+ var on=ftRing(avqUnset()); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
  document.body.classList.toggle('avq-wait',on);
  var b=document.getElementById('sumhello');
  if(b&&S.tab===TAB.INTAKE){
@@ -3118,7 +3124,7 @@ var AVQ_X_IC='<path d="M6 6l12 12M18 6L6 18"/>';
 function avqHTML(st){
  var a=avAiNow(st), A=a?AV_OF[a.b]:null;
  var mk=srcMark('SeaQ asks this. It is a question, never a reading.');
- return '<div class="avq-card" role="document" style="--c:'+(A?seatCol(a.b):'#1B1714')+'">'
+ return '<div class="avq-card" role="document" style="--c:'+(A?seatCol(a.b):'var(--tw-ink,#1B1714)')+'">'
   +'<button type="button" class="avq-x" data-avqclose aria-label="Close">'+avSvg(AVQ_X_IC)+'</button>'
   +'<div class="avq-hd">'+mk+'<b>SeaQ</b>'+(A?'<span class="avq-half">'+avSvg(AV_IC[A.k])+esc(AV_AI_HALF[a.i]||'')+', at '+esc(A.nm)+'</span>':'')+'</div>'
   +(a?'<p class="avq-q src-ai" data-avaiq="'+a.b+'|'+a.i+'">'+esc(a.q)+'</p>'
@@ -3701,7 +3707,7 @@ function avBndPick(part){
 function avBndRead(part){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), rd=purposeRead(pu), P=function(t){return '<p class="ins-p avs-p">'+esc(t)+'</p>';};
  var none='Nothing written here yet.', w=function(a){return (a||[]).filter(function(x){return x&&String(x).trim();});};
- var nm, kl, col='#1B1714', body='';
+ var nm, kl, col='var(--tw-ink,#1B1714)', body='';
  var mm=/^s:(.+)$/.exec(part);
  if(part==='up'||part==='dn'){var up=part==='up', v=w(up?pu.soul:pu.ego);
   nm=kl=up?'Spirit':'Body'; col=seatCol(up?'Crown':'Root');
