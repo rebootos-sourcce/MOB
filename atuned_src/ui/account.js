@@ -519,6 +519,13 @@ function accDisplay(){
        'on: the notes of an address, a stack level or a pattern are short pulses. Off: each note swells slowly, the notes of a pattern arrive one after another and ring together, and the sound fades long and soft')
     : ''),
    'Quiet turns them off too. A release has its own sound switches.');
+ /* PAGE TIPS, 25 December, his words: "they can opt to turn that page off. Or
+    turn it back on in their profile settings." Every page its own switch,
+    over the one switch for all of them (ui/pagepop.js, ui/guide.js) */
+ if(typeof PP_PAGES!=='undefined')
+  h+=accGroup('Page tips',accTog('All tips and screen guides','acguides',guideOn())
+   +Object.keys(PP_PAGES).map(function(g){
+     return accTog(PP_PAGES[g].nm,'acpp-'+g,pagePopOn(g)); }).join(''));
  return h;}
 
 /* ---------- 4.3 security ---------- */
@@ -911,6 +918,11 @@ function accWire(){
   sfxSwitch(want); if(want&&typeof sfx==='function')sfx('kept'); renderAccount();};
  var pu=$('acpulse');
  if(pu)pu.onclick=function(){sfxPulseSwitch(!sfxPulseOn()); renderAccount();};
+ var gs=$('acguides');
+ if(gs)gs.onclick=function(){guideSwitch(!guideOn()); renderAccount();};
+ if(typeof PP_PAGES!=='undefined')Object.keys(PP_PAGES).forEach(function(g){
+  var t=$('acpp-'+g);
+  if(t)t.onclick=function(){pagePopSwitch(g,!pagePopOn(g)); renderAccount(); var n=$('acpp-'+g); if(n)n.focus();};});
  var pr=$('acprac');
  /* a device setting and not a profile write: see pracOn in ui/practitioner.js */
  if(pr)pr.onclick=function(){pracSwitch(!pracOn()); renderAccount();};
