@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A finished quest is a mark beside its archetype (25 December)
+
+**The team's pick, his to change.** A finished main quest puts a ring beside each archetype it names, at the top of the Achievements page under "Quests finished". The ring fills when the person says it showed up in their life. A press shows the quest, the date and the days kept. Nothing is drawn until one is finished, and it pays no points. It is read off the quest on the record, so no new kind of saved data was added (`questArchWon`, `engine/quest.js`). Still open: what a side quest gives, art that changes, and Summary moving into Avatar.
+
 ## One picture of the person (25 December, the team's pick)
 
 "What do you know about me?" is answered on the device from one place (`engine/picture.js`): what they told CQ, then what was counted, then one question. A guess the app made is never in the answer, because guesses are scored silently and never said back. After a loss the story is not named. The brief, the daily reading and the lens now ask that same file whose a place or a feeling is. **Open:** the daily reading and the brief still build their own rows. Joining those is a later slice.
