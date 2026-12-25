@@ -129,11 +129,22 @@ g('HOLD · turns that are left alone');
 for (const [t, why, ctx] of [['do I always mess it up?', 'question'], ['I said anxious, not apathy', 'correction'], ['you always do this, nobody listens to me', 'complaint'], ['run a quick release, nothing I do counts', 'asks'],
   ['I passed! my dad did his usual thing', 'good'], ['he died on sunday, it is what it is', 'safe'], ['my dad did his usual thing', 'misheard', { mis: true }], ['my dad did his usual thing', 'safe', { safe: true }]])
   ok(E.pluckHold(t, ctx || {}) === why && !E.pluckFind(t, ctx || {}), '"' + t + '" is left alone as ' + E.pluckHold(t, ctx || {}));
+g('REGISTER · a line with more than one reading goes to the model, 25 December');
+for (const t of ['I should be done grieving this by now', 'I\'ve stopped bringing it up', 'I just bit my tongue', 'Part of me wants to stay and part of me wants to run', 'I don\'t know why that upset me', 'I keep replaying what I told him',
+  'I\'ve been avoiding her calls', 'I don\'t want to make it a thing', 'It\'s like I\'m a spare chair', 'I feel like I\'m always saying sorry', 'Every time it\'s me who phones']) {
+  const p = E.pluckFind(t, {}), l = p && E.pluckLine(p, 0); if (p) lines.push({ pk: p, text: t, last: t, reg: true });
+  ok(p && p.sure === false && t.includes(p.quote) && (l.match(/\?/g) || []).length === 1 && E.srcVetLine(l, { kind: 'friend', text: t, last: t }).ok && E.pluckAsked(l, p.quote), '"' + t + '" ' + JSON.stringify(l || null)); }
+{ const q = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pluckquiet.json'), 'utf8')).lines, got = q.filter(t => E.pluckFind(t, {}));
+  ok(q.length === 30 && !got.length, 'thirty calm lines with the same small words, none plucked: ' + got.join(' / ')); }
+g('NOT A HOLD · a small word inside an ordinary sentence');
+for (const t of ['Honestly I could take it or leave it', 'It\'s one of those things you don\'t say out loud', 'I wanted to say something but the moment passed'])
+  ok(E.pluckHold(t, {}) === '', '"' + t + '" is read, held as ' + JSON.stringify(E.pluckHold(t, {})));
+for (const [t, why] of [['leave it', 'no'], ['you don\'t listen', 'complaint'], ['I passed my exam', 'good']]) ok(E.pluckHold(t, {}) === why, '"' + t + '" is still ' + why);
 g('LINES · one curious question in their words');
 {
   const forms = Object.keys(E.PLUCK_ASK), seen = {};
   for (const x of lines) for (let k = 0; k < (x.pk.asks || E.PLUCK_ASK[x.pk.form]).length; k++) {
-    const l = E.pluckLine(x.pk, k), own = x.pk.asks ? l.replace(/^You (?:feel|felt) [a-z ]+\. /, '') : l; seen[x.pk.form] = 1; /* "You feel left out." is their word, not CQ asking how it feels */
+    const l = E.pluckLine(x.pk, k), own = x.reg || x.pk.form === 'should' ? l.slice(l.indexOf('. ') + 2) /* the first sentence of these is their own words */ : x.pk.asks ? l.replace(/^You (?:feel|felt) [a-z ]+\. /, '') : l; seen[x.pk.form] = 1; /* "You feel left out." is their word, not CQ asking how it feels */
     const v = E.srcVetLine(l, { kind: 'friend', text: x.text, last: x.last });
     if (!v.ok || (l.match(/\?/g) || []).length !== 1 || !/\?$/.test(l) || /\b(?:why|because|should|sounds|feel)\b/i.test(own) || /[\u2014\u2013{}]/.test(l) || !x.text.includes(x.pk.quote) || !E.pluckAsked(l, x.pk.quote))
       ok(false, 'the line fails: ' + l + ' ' + JSON.stringify(v.fails)); }

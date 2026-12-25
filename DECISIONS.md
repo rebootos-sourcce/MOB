@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
