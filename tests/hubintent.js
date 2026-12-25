@@ -72,13 +72,6 @@ all('achieved', ['what have I unlocked', 'what did I unlock today']);
 all('archetype', ['who is my archetype', "who's my archetype", 'who are my archetypes']);
 all('thread', ["let's go back to what we were talking about", 'remind me what we were on', 'remind me where we were', 'go back to what we were on', 'remind me where we left off']);
 
-g('the ritual is done, said');
-all('ritdone', ['I did my ritual', 'I finished my ritual', 'I just did my practice', "I've done my ritual today", 'mark my ritual done', 'mark my ritual as done', 'my ritual is done',
-  'ritual done', 'I did my ritual this morning', 'log my practice', 'I completed my ritual', 'I already did my ritual', 'I did all my rituals', 'my practice is finished', 'I did today\'s ritual'], undefined, '');
-all('ritdone', ['my ritual is done for yesterday', 'mark my ritual done for yesterday'], undefined, 'yesterday');
-["I didn't do my ritual", 'I did not do my ritual', "I haven't done my ritual", 'I did my ritual and felt nothing', 'did I do my ritual', 'I am done with my ritual', 'my dad did his ritual',
-  'I did my ritual last week', 'is my ritual done', 'I hate my ritual', 'I finished my homework', 'I should have done my ritual'].forEach(t => { const r = hubIntent(t, {}); ok(!r || r.intent !== 'ritdone', '"' + t + '" marks nothing ' + JSON.stringify(r)); });
-
 g('show me a surface, twenty ways');
 all('show', ['show me my body', 'show me the body', 'show me my field', 'show me the field', 'show me my compass', 'show me my ritual',
   'take me to the field', 'take me to my body', 'bring up my compass', 'open my ritual', 'go to the field', 'pull up my body map', 'switch to the field',

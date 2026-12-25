@@ -89,7 +89,7 @@ function fhAct(){
  return hubSetRit('');}
 function fhRun(a){
  var k=a.k==='quest'?'quest':fhStep(); FH.arm=null; HUB.did=undefined;
- if(FS.h)fsClose();
+ if(FS.up)fsClose();
  if(k==='quest')return cqRun({intent:'questshow'}).say;
  if(k==='story')return cqRun({intent:'story',arg:''}).say||FH_SAY.story;
  if(k==='release')return fhRelease();
@@ -100,7 +100,7 @@ function fhRun(a){
 function fhDone(){
  var p=fsPlan(); FH.did=null; if(!p)return 'You have no ritual yet.';
  HUB.did=false;
- if(FS.h)fsClose();
+ if(FS.up)fsClose();
  fsDid(p.id);
  var e=ritEntryFor(p,ritToday0()); if(!(e&&ritIsDone(e.x)))return 'That didn\u2019t save. Nothing changed.';
  HUB.did=true; return 'Done. It\u2019s on your record.';}
@@ -129,4 +129,4 @@ function fhArchSay(yes){
  if(S.tab!==TABREAL(TAB.ACHIEVE))achClear();   /* its page is not open, so it is not left drawn */
  return !HUB.did?'That didn\u2019t save. Nothing changed.':yes?'Kept. That\u2019s '+nm.map(function(x){return 'the '+x;}).join(' and ')+'.':'Okay. Those names are off your pages.';}
 cqPlug({id:'first',job:{archfit:{run:function(){return fhArchSay(true);},no:function(){return fhArchSay(false);},staged:function(){return fhMine()&&firstArchs(CURP).length>0;}}}});
-function fhNo(){FH.arm=null; if(FS.h)fsClose(); return 'Okay. It\u2019s here when you want it.';}
+function fhNo(){FH.arm=null; if(FS.up)fsClose(); return 'Okay. It\u2019s here when you want it.';}
