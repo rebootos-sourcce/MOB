@@ -32673,9 +32673,19 @@ function pracShareField(L,days,plans){
   rituals:(plans||[]).slice(0,60).map(function(p){
    return {steps:(p.steps||[]).slice(0,12).map(String), band:String(p.band||''),
     on:p.on?p.on.slice(0,7):null, tm:p.tm?p.tm|0:null, days:p.days|0, active:!!p.active};})};}
+/* SUMMARY WITHOUT BODY NAMES NO PLACE, 25 December. The yes screen says
+   Summary is the coherence, its word and the seven points, and the Body switch
+   says "where charge sits in your body"; but Summary carried each heavy
+   address by its own name, with Body off. Each row now says only which of the
+   seven points it belongs to and its weight, which is all the ring reads. */
+function pracShareSeven(s){
+ s.loaded=s.loaded.map(function(a){return {k:a.b,b:a.b,sq:a.sq};});
+ if(s.heaviest)s.heaviest={k:s.heaviest.b,b:s.heaviest.b,sq:s.heaviest.sq};
+ return s;}
 /* the snapshot a grant covers, and nothing it does not */
 function pracShareBuild(r,sight,L,days,plans){
  var o={sum:pracShareSum(r)};
+ if(!(sight&&sight.body))pracShareSeven(o.sum);
  if(sight&&sight.body)o.body=pracShareBody();
  if(sight&&sight.field)o.field=pracShareField(L,days,plans);
  return o;}

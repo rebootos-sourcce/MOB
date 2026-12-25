@@ -59,7 +59,7 @@ function plNameSet(gid,nm){
    page is Throat; Body is the Body tab's; Field is the Field tab's. */
 function plNavIc(tab){var b=document.querySelector('[data-tabk="'+tab+'"] svg'); return b?b.innerHTML:'';}
 function plLay(){return {
- sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The tier word and the seven assemblage points ring. Every connection shares this. It never carries a story.'},
+ sum:{nm:'Summary',b:'Throat',ic:plNavIc(1),say:'The coherence number, its word and the seven assemblage points. Every connection shares this. It never carries a story.'},
  body:{nm:'Body',b:'Sacral',ic:plNavIc(3),say:'Where charge sits: each address, at which nerve and plexus, and how much.'},
  field:{nm:'Field',b:'3rd Eye',ic:plNavIc(2),say:'The patterns and the practice over time: what was said yes to, which days were kept, and the rituals running.'}};}
 function plTip(k,s){return ' tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(s)+'"';}
@@ -145,6 +145,9 @@ function plOpen(gid,keep){
    if(!r.ok||!r.body){PL.snap[gid]={err:plWhy(r)}; return;}
    var s=r.body.snapshot;
    if(s){var e=pracShareCheck(s); if(e.length){PL.snap[gid]={err:'The snapshot did not read: '+e.join('; ')+'.'}; return;}}
+   /* a reading sent before 25 December still names its places; with Body off
+      they are not this practitioner's to read, so they are dropped here too */
+   if(s&&s.sum&&!(r.body.grant&&r.body.grant.sight&&r.body.grant.sight.body))pracShareSeven(s.sum);
    PL.snap[gid]={snap:s, grant:r.body.grant};}),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
    PL.props[gid]=(r.ok&&r.body)?r.body.proposals:{err:plWhy(r)};})
@@ -234,11 +237,14 @@ function plConnOpen(g){
    if(r.ok)sheetShut();
    return plThen(end,r,'Ended. They are told it ended, and nothing of the record is visible.',function(){return pracLiveRead().then(renderPrac);});});};}
 function plCentreData(g){
- var o=plSnapOf(g.id), tags=plConnBtn(g);
+ var o=plSnapOf(g.id), tags='';
  if(!o)return {nm:plNameOf(g), unread:true, sub2:'Reading.', carry:[], tags:tags};
  if(o.err)return {nm:plNameOf(g), unread:true, sub2:esc(o.err), carry:[], tags:tags};
  if(!o.snap)return {nm:plNameOf(g), unread:true,
   sub2:esc(plNameOf(g))+'’s device has not published a reading yet. It does the next time they open the app.', carry:[], tags:tags};
+ /* Body off: the seven points, which every connection shares, as the picture */
+ if(!g.sight.body&&o.snap.sum&&!o.snap.sum.unread)return {nm:plNameOf(g), unread:false, seven:o.snap.sum,
+  sub:'Body is not shared. '+plNameOf(g)+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!g.sight.body)return {nm:plNameOf(g), unread:true,
   sub2:'Body is not shared. '+esc(plNameOf(g))+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!o.snap.body)return {nm:plNameOf(g), unread:true, sub2:'Shared, and not published yet at the new setting.', carry:[], tags:tags};
@@ -274,7 +280,8 @@ function plRunHtml(g){
  else if(g.sight.field)out='<div class="pr-run-sub">Field</div><p class="pr-empty">Shared, and not published yet at the new setting.</p>';
  else{
   out='<div class="pr-run-sub">Field</div><p class="pr-empty">Field, not shared</p>';
-  var loaded=(s.sum&&s.sum.loaded)||[];
+  /* a nameless row is one of the seven points, shared with Body off */
+  var loaded=((s.sum&&s.sum.loaded)||[]).filter(function(a){return a.k!==a.b;});
   if(loaded.length)out+='<div class="pr-run-sub">Heaviest</div><div class="pr-pats">'+loaded.slice(0,4).map(function(a){
    var i=plAddrIdxOf(a); return pracRowBtn(i!=null?'addr:'+i:'addr:-1',a.k,a.b);}).join('')+'</div>';}
  out+=plRitBody(g,nm,s);
@@ -397,7 +404,7 @@ function pracLiveRail(){
  if(!PL.sel)return null;
  var g=pracLiveGrants().filter(function(x){return x.id===PL.sel;})[0]; if(!g)return null;
  var o=plSnapOf(g.id), s=o&&o.snap;
- return {nm:plNameOf(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
+ return {nm:plNameOf(g), conn:plConnBtn(g), s:s?s.sum:null, L:(s&&g.sight.field&&s.field)?plFieldR(s.field).loop:null};}
 /* A SURFACE THAT DRAWS BEFORE ITS LIST HAS BEEN READ ASKS FOR IT ONCE, and
    repaints when it lands. The flag is what stops a repaint asking again. */
 function plEnsure(which){
@@ -421,8 +428,8 @@ function pracLiveWire(){
  var lhost=$('prlist');
  if(lhost)lhost.querySelectorAll('[data-plo]').forEach(function(b){
   b.onclick=function(){if(typeof pracDrillClear==='function')pracDrillClear(); PRAC_SEL=null; plOpen(b.getAttribute('data-plo'));};});
- var chost=$('prac');
- if(chost)chost.querySelectorAll('[data-plconn]').forEach(function(b){
+ var conn=$('prrail');
+ if(conn)conn.querySelectorAll('[data-plconn]').forEach(function(b){
   b.onclick=function(){var g=pracLiveGrants().filter(function(x){return x.id===b.getAttribute('data-plconn');})[0]; if(g)plConnOpen(g);};});
  var rhost=$('prrun');
  if(rhost){
@@ -482,7 +489,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -640,6 +647,12 @@ function pracPublish(force){
    return r.ok;});})).then(function(oks){
   if(oks.every(Boolean)){PL.pubSig=sig; PL.pubAt=Date.now();}
   return oks.filter(Boolean).length;});}
+/* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
+   stayed in the page for whoever used this browser next, until a reload. */
+function pracLiveForget(){
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
+ plRepaint();}
 function plRepaint(){
  if(typeof S!=='undefined'&&S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();
  if(typeof S!=='undefined'&&typeof TAB.RITUAL!=='undefined'&&S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
