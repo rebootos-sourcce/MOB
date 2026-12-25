@@ -130,6 +130,7 @@ engine/morning.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
+engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js

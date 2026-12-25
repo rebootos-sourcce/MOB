@@ -292,14 +292,13 @@ function hubWhatChanged(v,a){
  if(/^(?:done|i am done|i'm done|im done|stop|that is all|nothing more)$/.test(n))return 'Okay. Go easy.';
  var rc=rcptOf(a.pid,false).filter(function(r){return r.id===a.run;})[0];
  if(!rc)return 'I have no receipt for that run, so I can\'t say what moved.';
- var kept='', h=rvHear(v,1);
- if(h.ok&&h.answer){
-  var r=releaseVerify(CURP.practice||null,h.answer,rc.addr,{session_id:a.run}), was=CURP.practice;
-  if(r.ok){CURP.practice=r.P; if(pSave()===true)kept='Kept on your record. '; else{CURP.practice=was; kept='That answer didn\'t save. ';}}}
- var x=rc.dq0, y=rc.dq1, f=function(q){return String(Math.round(q*10)/10);};
- if(typeof x!=='number'||typeof y!=='number')return kept+'The record holds no reading for that run.';
- /* no change is never read out as a result */
- return f(x)===f(y)?kept.trim()||'That run is on your record.':kept+('The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
+ /* the whole sentence is read as well as the closed list, and what is said back
+    is their word and then the record in plain words (engine/relfelt.js) */
+ var bad='', h=rvHear(v,1), felt=relFelt(v), ans=h.ok&&h.answer?h.answer:felt.rv;
+ if(ans){
+  var r=releaseVerify(CURP.practice||null,ans,rc.addr,{session_id:a.run}), was=CURP.practice;
+  if(r.ok){CURP.practice=r.P; if(pSave()!==true){CURP.practice=was; bad=' That answer didn\'t save.';}}}
+ return relFeltSay(felt,relFeltMove(rc.dq0,rc.dq1))+bad;}
 /* the answer to "What changed?", or false when the words are another request */
 function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
