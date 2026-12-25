@@ -101,11 +101,12 @@ async function fieldNightGate(browser,FILE,ok,booted){
    const after=await pg.evaluate(()=>{let s=null;try{s=insSelNow();}catch(x){}
     const c=document.querySelector('#rpanel .rd-card'), ins=document.getElementById('insight');
     const vis=e=>e&&e.offsetWidth>0&&e.offsetHeight>0;
-    return {card:vis(c),cardText:vis(c)?c.innerText.replace(/\s+/g,' ').trim():'',sel:s?s.kind+':'+(s.nm||''):'',
+    return {ask:S.tab===TAB.QUESTIONS,card:vis(c),cardText:vis(c)?c.innerText.replace(/\s+/g,' ').trim():'',sel:s?s.kind+':'+(s.nm||''):'',
      insText:vis(ins)?ins.innerText.replace(/\s+/g,' ').trim().slice(0,80):''};});
    const opened=(after.card&&after.cardText.length>20)||(after.sel&&after.sel!==info.before.sel&&after.insText.length>20);
    const lab=info.lab;
-   if(!opened)out.push(lab+' -> '+JSON.stringify(after).slice(0,120));
+   /* CHANGED 25 December: a CQ with no law measured leads to the questions that make it (iqNoCq, ui/intakeui.js) */
+   if(!opened&&!(after.ask&&/not read/.test(lab)))out.push(lab+' -> '+JSON.stringify(after).slice(0,120));
    /* a row that has nothing read opens a plain statement of that, not an empty card */
    if(/not read/.test(lab)&&after.card&&!/not read|nothing|no .* yet|not yet|0%|none/i.test(after.cardText))out.push(lab+' opens no not-read statement: '+after.cardText.slice(0,80));}
   ok(!out.length,'ROWS '+nm+': every row and swatch opens a reading, and a row with no data says it is not read; dead: '+(out.join(' | ')||'none'));};
