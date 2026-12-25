@@ -8,6 +8,8 @@
 - It is called a **story thread**. "Pluck" and "pull" are only verbs, for what CQ does to one. The code's own names keep their spelling.
 - CQ does not announce a ritual in a sentence. His words: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available." See the hand-over, below.
 
+**Built, 25 December.** Steps 1, 2, 4, 5 and 7 are in the app. Step 3 is Reboot-OS pull request 188, which waits on his yes: until then the app holds the bad lines and says its own, and the server ignores the key. Step 6, one real run, is his to start. Step 7 is `cqgTake` (engine/cqguide.js), `thrTook` (engine/threads.js) and `srcTookCur` (ui/storyui.js). The page asks it, not the model, so the `back` key has no caller yet.
+
 **Words used here**
 - **CQ** is the voice a person talks to in the app. The screen spells it SeaQ. It is also the name of a person's score, and this file always says "CQ score" for that.
 - **The model** is the outside AI that writes most of CQ's replies.
