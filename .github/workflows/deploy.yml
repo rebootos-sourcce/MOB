@@ -175,12 +175,12 @@ jobs:
       group: gates-${{ github.ref }}-fast
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '22' }
       # tools/workflow-lint.py reads this file with PyYAML, which a runner's
       # own python does not promise. Pinned, so it reads the same every time.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: '3.12' }
       - name: install PyYAML for the workflow lint
         run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
@@ -593,6 +593,8 @@ jobs:
           - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
+          # Quick Release design F, 24 December: the housing, the minutes and the session's own time and count (tests/quickf.js). Real Chromium.
+          - { gate: quickf, timeout: 20, command: node tests/quickf.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
           # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
@@ -671,6 +673,10 @@ jobs:
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           # CQ as a guide, 25 December: one key a turn, and what may not be said back on it (engine/cqguide.js)
           - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
+          # the lens draws no place or feeling the person never said, 25 December (ui/srcface.js)
+          - { gate: lenswords, timeout: 20, command: node tests/lenswords.js }
+          # CQ held to the 21 laws it measures, 25 December: every line it can say (engine/cqconduct.js)
+          - { gate: cqconduct, timeout: 20, command: node tests/cqconduct.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
@@ -678,6 +684,10 @@ jobs:
           - { gate: storyname, timeout: 20, command: node tests/storyname.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
+          # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
+          - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
+          # then and now, 25 December: the avatar answers in the person's words and only what the record holds, two archetypes offered back, and the quiz introduces SeaQ
+          - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
@@ -727,8 +737,8 @@ jobs:
           # list, once a browser a day, and carries nothing about the person;
           # a save lands with the server down. Real Chromium, about a minute.
           - { gate: actcount, timeout: 20, command: node tests/actcount.js }
-          # 21 December, rule 282: Snow is the only lighting and there is no cream.
-          # No lighting other than Snow can be selected or stored, and no cream
+          # 21 December, rule 282: the old lightings are gone and there is no cream.
+          # None of them can be selected or stored, and no cream
           # hex or warm off-white background is in the shipped CSS (tests/snowonly.js).
           - { gate: snowonly, timeout: 20, command: node tests/snowonly.js }
           # 21 December: no way past the door on an origin a stranger can
@@ -738,8 +748,8 @@ jobs:
           # Real Chromium, under a minute.
           - { gate: nodoor, timeout: 20, command: node tests/nodoor.js }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '22' }
       - name: install typescript for the delivery build's comment stripper
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
@@ -869,6 +879,11 @@ jobs:
           # only on its own self checks. Not in tests/floors.json yet, on
           # purpose, so it holds nothing until the other builds' sweeps land.
           - { gate: nocaption, timeout: 20, command: node tests/nocaption.js }
+          # 25 December: Snow and its dark twin. Every surface at both widths in
+          # both looks: contrast on the real pixels, no colour written for one
+          # look, the same boxes, and the choice kept (tests/darktwin.js). Every
+          # surface twice is minutes, so it is here and not in the day smoke set.
+          - { gate: darktwin, timeout: 45, command: node tests/darktwin.js }
           # 29 November: the graph editor, graph-no-editor (tests/grapheditor.js,
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.
@@ -1128,8 +1143,8 @@ jobs:
           # held it before. 27 passed, 0 failed; two mutants fail it.
           - { gate: haptics, timeout: 20, command: node tests/haptics.js }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '22' }
       - name: install typescript for the delivery build's comment stripper
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
@@ -1315,7 +1330,7 @@ jobs:
       # publish, and on nothing else. The whole history is fetched on a
       # rollback only, about 1.3 GB on 9 October, because the guard resolves
       # rollback_ref in it; a push checks out its one commit.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         with:
           fetch-depth: ${{ inputs.rollback_ref != '' && '0' || '1' }}
@@ -1399,7 +1414,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$sha" || { echo "FAIL the checkout of $sha did not take."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "rolling back to commit $sha"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         with: { node-version: '22' }
       # tools/slim.py shells out to `npx --no-install tsc` to strip comments

@@ -1012,6 +1012,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
+ /* AND THE DAY'S RITUAL IS KEPT, 25 December: relCoolDown's own rule (ritRelDone), which this copy of it never had, so a ritual's release run from Quick left the ritual unmarked */
+ if(obs.phase==='complete')ritRelDone(queue.map(function(n){return n.i;}));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
@@ -1134,8 +1136,8 @@ function qrTopMark(marks){
    draws no bar. */
 function qrMarkBar(marks){
  var m=qrTopMark(marks); if(!m||m.score==null)return '';
- var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
- return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
+ var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'var(--tw-acc,#2F6E92)', n=Math.round(m.score*10)/10;
+ return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+'" data-score="'+n+'">'
   +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
 /* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
 function qrMarkClosing(){
@@ -1319,21 +1321,34 @@ function qrPanelBind(host,readProfile,readIds){
    THE QUICK PAGE, 20 December. His words: "Quick is going to the imprints
    page. If I click on the word quick, it takes me not to the quick release
    page", and "the quick release is rapid release." TAB.QUICK, host #quickpg.
-   One box, the two sounds, the patterns count and Generate, drawn from the
-   approved comp. It adds no engine: Generate is the press the Imprints box
+   One line to write in, the two sounds, the session length and Generate, in one
+   housing: design F, approved 24 December ("Go with F. A little bit more
+   breathing room"). It adds no engine: Generate is the press the Imprints box
    makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
    opens is the same qrGo. Audiobook and Binaural are the voice and the tone
    preferences the ordinary Release row writes (relAudioSet); Patterns is
-   QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   QPG.total, the most lines the session says, one of REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   24 December, his words: "2 minutes is the way to go". The pills read in minutes, each one that many lines at
+   the spacing the next run will open at (qpgPace, relSpace), never a typed table; it is a ceiling, so the
+   names say "Up to".
    ============================================================ */
 var QPG={text:'',total:100,marks:null,marksText:''};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
+/* the icons of design F: open strokes in a 24 box. Audiobook is a mouth with its sound, Binaural two
+   overlapping circles, Minutes a clock */
 var QPG_IC={
- book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
- tone:'<path d="M2.5 8.5c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 4.8 0"/><path d="M2.5 15.5c1.3-3 2.6-3 3.9 0s2.6 3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0"/>',
- pat:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>'};
-function qpgIc(k,c,w){
- return '<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+ voice:'<circle cx="7.5" cy="12" r="2.3"/><path d="M12.6 8.3a5.3 5.3 0 0 1 0 7.4M16 5.5a9.3 9.3 0 0 1 0 13"/>',
+ bin:'<circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/>',
+ min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
+function qpgIc(k){
+ return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way to go. And when I click on
+   the start, it'll show me like 2 minutes and then the number of patterns." The run's own clock, a line every
+   relSpace() seconds: minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
+   opens the next run at (ui/release.js, the same expression; tests/quickf.js F4 holds the two together) */
+function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));}
+function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
+function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */
 function qpgModeTip(which){
  var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
@@ -1347,17 +1362,30 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
- var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
- if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.setAttribute('aria-valuetext',REL_DOSES[i]+' patterns, '+qpgMin(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
- if(v)v.textContent=qpgMin(REL_DOSES[i]);
- var n=document.getElementById('qpg-pn'); if(n)n.textContent=REL_DOSES[i]+' patterns';}
-/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way
-   to go. And when I click on the start, it'll show me like 2 minutes and then the
-   number of patterns." The run's own clock, a line every relSpace() seconds at the
-   person's speed (relNomSec), so the page and the pop-up's dial are one sum. */
-function qpgMin(n){return Math.round(n*relSpace()/6)/10+' min';}
+ var g=document.getElementById('qpg-stops');
+ if(g){
+  if(REL_DOSES.indexOf(QPG.total)<0)QPG.total=REL_DOSES[REL_DOSES.length-1];
+  /* the stops are REL_DOSES, drawn again only when the list changes, so focus stays on a pill */
+  if(g.getAttribute('data-list')!==REL_DOSES.join()){
+   g.setAttribute('data-list',REL_DOSES.join());
+   g.innerHTML=REL_DOSES.map(function(d){return '<button type="button" role="radio" data-total="'+d+'"></button>';}).join('');}
+  [].forEach.call(g.children,function(b){
+   var d=+b.getAttribute('data-total'), on=d===QPG.total;
+   b.setAttribute('aria-checked',String(on)); b.tabIndex=on?0:-1;
+   b.textContent=String(qpgMin(d)); b.setAttribute('aria-label',qpgUpTo(d)); b.title=qpgUpTo(d);});
+  g.setAttribute('aria-label',qpgUpTo(QPG.total)); g.title=qpgUpTo(QPG.total);}
+ qpgGrow();}
 function qpgDose(i){
  i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
+/* one line, growing to three as the person types, then scrolling inside */
+function qpgGrow(){
+ var t=document.getElementById('qpg-text'); if(!t)return;
+ t.style.height='';
+ if(!t.scrollHeight)return;
+ var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
+ t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
+ t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
+if(typeof window!=='undefined')window.addEventListener('resize',qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -1375,6 +1403,7 @@ function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
  /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
+ /* a line break is read by qrSaidWords in qpgRun, which ends the sentence there */
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
@@ -1416,9 +1445,8 @@ function qpgCss(){
  var s=document.createElement('style'); s.id='qpg-out-css';
  s.textContent='#quickpg .qpg-x{display:none}'
   +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
-  +'#quickpg{position:relative}'
-  +'#quickpg .qpg-x{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;'
-  +'border:1px solid var(--edge);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer}'
+  +'#quickpg .qpg-x{grid-area:1/1;justify-self:end;align-self:center;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;box-sizing:border-box;'
+  +'border:1px solid #C3D0D8;border-radius:50%;background:#fff;color:#1B1714;cursor:pointer}'
   +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
   +'#quickpg .qpg-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}';
  document.head.appendChild(s);}
@@ -1430,19 +1458,24 @@ function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  qpgCss();
  if(!h.firstChild){
-  h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
-   +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
-   +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
-   +'<div class="qpg-modes">'
-   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
-   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'+qpgIc('pat','#2F6E92',1.8)+'<span id="qpg-pn"></span><b class="qpg-v" id="qpg-pv" style="padding:0 10px"></b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to '+HUB_SIZES+'." aria-valuemin="'+REL_DOSES[0]+'" aria-valuemax="'+REL_DOSES[REL_DOSES.length-1]+'" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to '+HUB_SIZES+'.">'
-   +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
-   +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
+  h.innerHTML='<div class="qpg-col">'
+   /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
+   +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
+      stylesheet puts the sounds left of the line and the stops beside the title */
+   +'<div class="qpg-field"><div class="qpg-in">'
+   +'<textarea class="qpg-box" id="qpg-text" rows="1" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
+   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true" aria-label="Audiobook">'+qpgIc('voice')+'</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button></div></div>'
+   +'<div class="qpg-pat"><span class="qpg-lab">'+qpgIc('min')+'<span>Minutes</span></span>'
+   +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
+   +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value;};
-  box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  box.oninput=function(){QPG.text=this.value; qpgGrow();};
+  /* Enter generates, as it did on the Imprints bar: it opens the ready pop-up, where nothing starts and
+     nothing is charged until Begin. Shift and Enter is a new line. */
+  box.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();qpgGenerate();}};
   h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
@@ -1451,15 +1484,15 @@ function qpgRender(){
   h.querySelector('#qpg-bin').onclick=function(){
    if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
    relAudioSet('tone',!relToneOn()); qpgSync();};
-  var sl=h.querySelector('#qpg-sl');
-  function at(ev){var r=sl.getBoundingClientRect(),k=r.width/560;
-   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/544*(REL_DOSES.length-1)));}
-  sl.onpointerdown=function(ev){sl.setPointerCapture(ev.pointerId); sl._d=1; at(ev);};
-  sl.onpointermove=function(ev){if(sl._d)at(ev);};
-  sl.onpointerup=function(){sl._d=0;};
-  sl.onkeydown=function(ev){
-   var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
-   if(d){ev.preventDefault(); qpgDose(i+d);}};}
+  var g=h.querySelector('#qpg-stops');
+  g.onclick=function(ev){var b=ev.target.closest('[data-total]'); if(b)qpgDose(REL_DOSES.indexOf(+b.getAttribute('data-total')));};
+  g.onkeydown=function(ev){
+   var k=ev.key, d=(k==='ArrowRight'||k==='ArrowDown')?1:(k==='ArrowLeft'||k==='ArrowUp')?-1:0;
+   if(!d&&k!=='Home'&&k!=='End')return;
+   ev.preventDefault();
+   var n=REL_DOSES.length, i=Math.max(0,REL_DOSES.indexOf(QPG.total));
+   qpgDose(k==='Home'?0:k==='End'?n-1:(i+d+n)%n);
+   var on=g.querySelector('[aria-checked="true"]'); if(on)on.focus();};}
  /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page, and only if
     nobody has ever set its tone (uiSet marks ui.tonePicked on every write of it), the tone
     reads on. It is held in memory and goes to disk with the next save of anything; opening
@@ -1491,12 +1524,14 @@ function qrPopHtml(rq){
  d+='<line x1="'+pad+'" y1="14" x2="'+(w-pad)+'" y2="14" stroke="#6F675F" stroke-opacity=".18"/>';
  REL_STEPS.forEach(function(s,i){var x=pad+sp*i;
   d+=i===k?'<circle cx="'+x+'" cy="14" r="5.6" fill="#2F6E92"><title>'+esc(s)+'</title></circle>'
-   :'<circle cx="'+x+'" cy="14" r="3.4" fill="#FFFFFF" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
+   :'<circle cx="'+x+'" cy="14" r="3.4" fill="var(--tw-raise,#FFFFFF)" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
  var rows=[['seat','Find a place calm and quiet.'],
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
- var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null)), said=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
+ var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
+ /* the lines this run will say, off the run itself: every planned lane, its dose of passes (relNomSec's own count) */
+ var nl=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
@@ -1510,5 +1545,5 @@ function qrPopHtml(rq){
   +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
-  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+' style="top:35px">'+tm+'</b><span class="qpop-n" style="position:absolute;left:0;right:0;top:69px;text-align:center;font-size:12px;line-height:16px;color:#6F675F">'+said+' '+(said===1?'pattern':'patterns')+'</span></div>'
+  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b><span class="qpop-n">'+nl+(nl===1?' pattern':' patterns')+'</span></div>'
   +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}

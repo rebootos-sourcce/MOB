@@ -154,7 +154,7 @@ const KEYS_MOD = ['name', 'status', 'alpha', 'since', 'next', 'who', 'done', 'to
 const KEYS_ITEM = ['n', 's', 'p'];
 /* His one day list. p0 is a step the alpha cannot open without. */
 const KEYS_YOU = ['n', 'why', 'p0'];
-const YOU_MAX = 16;
+const YOU_MAX = 18;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const PRODUCT_URL = 'https://atuned.world/';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
@@ -375,6 +375,11 @@ function alphaCount(data) {
   return c;
 }
 
+/* A line a test proves, read off its own proof. A mark only: live is done,
+   his 25 December ruling, so it never changes a count. */
+const tested = it => it.s === 'done' && /\btests?\b.*\b(green|passed)\b|\d+ of \d+/.test(it.p || '') && !/busy machine|run again|brought up to date/.test(it.p);
+const TESTED = 'A test proves this one.';
+
 const bar = (c, colour, label) => '<span class="bar" role="img" aria-label="' + esc(label) + '"><i style="width:' + (100 * c.done / c.total).toFixed(2) + '%;background:' + colour + '"></i><i class="t" style="width:' + (100 * c.try / c.total).toFixed(2) + '%"></i></span>';
 
 /* What opens behind a row: the state in words, what comes next and who it is
@@ -386,7 +391,7 @@ function panel(m, id, asOf) {
   return '<div class="pop" id="' + id + '" role="region" aria-label="' + esc(m.name) + ', details"><p class="ph">' + esc(m.name) + '</p>' + (m.about ? '<p class="pa">' + esc(m.about) + '</p>' : '') + '<p class="pm">' + head.map(esc).join(', ') + '</p>'
     + (m.next ? '<p class="pn"><b>Next</b> ' + esc(m.next) + '</p><p class="pn"><b>With</b> ' + esc(WHO[m.who]) + '</p>' : '')
     + (c.total ? '<ul>' + Object.keys(ITEM).map(s => m.items.filter(it => it.s === s).map(it =>
-      '<li class="' + s + '" title="' + esc(ITEM[s].label + (ITEM[s].tip ? '. ' + ITEM[s].tip : '')) + '">' + icon(s, ITEM[s].colour) + '<span><span class="sr">' + esc(ITEM[s].label) + ': </span>' + esc(it.n) + (it.p ? '<small>' + esc(it.p) + '</small>' : '') + '</span></li>').join('')).join('') + '</ul>' : '')
+      '<li class="' + s + '" title="' + esc(ITEM[s].label + (ITEM[s].tip ? '. ' + ITEM[s].tip : '')) + '">' + icon(s, ITEM[s].colour) + '<span><span class="sr">' + esc(ITEM[s].label) + ': </span>' + esc(it.n) + (tested(it) ? '<i class="tt" title="' + TESTED + '"><span class="sr">' + TESTED + '</span></i>' : '') + (it.p ? '<small>' + esc(it.p) + '</small>' : '') + '</span></li>').join('')).join('') + '</ul>' : '')
     + '</div>';
 }
 
@@ -430,21 +435,59 @@ function group(data, k) {
 
 /* The thin strip: where the alpha stands, how long is left, how many modules
    sit in each state, and which list and build this is. */
-function strip(data, mark, build, when) {
+function strip(data, mark, build, when, walk) {
   const a = alphaCount(data), date = data.alpha || DEFAULT_ALPHA, at = data.updated;
   const left = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(at + 'T00:00:00Z')) / 86400000);
   const kinds = {problem: 0, stuck: 0, building: 0, partial: 0, live: 0};
   for (const m of data.modules) if (m.status !== 'held') kinds[m.status !== 'problem' && isStuck(m, at) ? 'stuck' : shown(m)]++;
   const b = atBar(data);
   return '<header><div class="id"><span class="mark">' + (mark || '<span class="word">At&uuml;ned</span>') + '</span><h1>What\'s running</h1></div>'
-    + '<div class="alpha" tabindex="0" title="Done items over all items in the ' + a.modules + ' modules a tester needs on ' + esc(day(date)) + ': ' + a.done + ' of ' + a.total + '. Live also counts ' + a.try + ' items that are on the site and nobody has tried yet.' + (a.pick ? ' ' + a.pick + ' of the done ones shipped on the pick of the team.' : '') + ((data.you || []).some(y => y.p0) ? ' The ' + data.you.filter(y => y.p0).length + ' P0 steps on your list are not in this number.' : '') + '">'
-    + '<span class="big">' + a.pct + '%</span><span class="al">done for ' + esc(day(date).replace(/ \d{4}$/, '')) + '</span>' + bar(a, '#68CBA4', 'Alpha, ' + a.pct + ' percent done, ' + a.live + ' percent live') + '<span class="al"><b>' + a.live + '%</b> live</span></div>'
+    + '<div class="alpha" tabindex="0" title="Done items over all items in the ' + a.modules + ' modules a tester needs on ' + esc(day(date)) + ': ' + a.done + ' of ' + a.total + '. A line that is built and on the site is done.' + (a.try ? ' Live also counts ' + a.try + ' items that are on the site and nobody has tried yet.' : '') + (a.pick ? ' ' + a.pick + ' of the done ones shipped on the pick of the team.' : '') + ((data.you || []).some(y => y.p0) ? ' The ' + data.you.filter(y => y.p0).length + ' P0 steps on your list are not in this number.' : '') + '">'
+    + '<span class="big">' + a.pct + '%</span><span class="al">done for ' + esc(day(date).replace(/ \d{4}$/, '')) + '</span>' + bar(a, '#68CBA4', 'Alpha, ' + a.pct + ' percent done, ' + a.live + ' percent live') + (a.try ? '<span class="al"><b>' + a.live + '%</b> live</span>' : '') + '</div>'
     + '<div class="pins">' + data.modules.filter(m => m.pin).map(m => { const c = count(m); return '<span class="pin" tabindex="0" title="' + esc(m.name) + ', ' + c.done + ' of ' + c.total + ' done, ' + c.live + ' percent live."><span class="big">' + c.pct + '%</span><span class="al">' + esc(m.pin) + '</span></span>'; }).join('') + '</div>'
     + '<div class="left"><span class="big" id="left" data-alpha="' + date + '">' + left + '</span><span class="al">days left</span></div>'
     + '<div class="left at80" tabindex="0" title="' + b.n + ' of the ' + b.of + ' cards a tester needs stand at 80 percent or above. Held and beta cards are left out."><span class="big">' + b.n + ' of ' + b.of + '</span><span class="al">cards at 80</span></div>'
     + '<div class="tally" aria-label="Modules by state">' + Object.keys(kinds).filter(k => kinds[k]).map(k => { const v = k === 'stuck' ? STUCK : VOCAB[k]; return '<span class="t-' + k + '" tabindex="0" title="' + esc(v.label + '. ' + v.tip) + '">' + icon(k, v.colour) + '<b>' + kinds[k] + '</b><span class="sr">' + esc(v.label.toLowerCase()) + '</span></span>'; }).join('') + '</div>'
     + '<div class="meta"><span class="fresh" id="fresh" data-updated="' + esc(at) + '" title="The day the list was last updated.">Updated ' + esc(day(at)) + '</span><span title="' + (when ? 'Published ' + esc(when) + '. ' : '') + 'The page checks itself for a newer build.">' + (build ? 'Build ' + esc(build) : 'Local preview') + '<span id="live" data-build="' + esc(build) + '"></span></span></div>'
+    + (walk ? '<a class="val" href="/validate" title="What to try on the live site, and what you should see.">Validate, ' + walk + ' steps</a>' : '')
     + '<nav class="links" aria-label="Links"><a href="' + PRODUCT_URL + '" title="Back to the live product.">atuned.world</a><a href="' + FEEDBACK_URL + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback</a></nav></header>';
+}
+
+/* THE VALIDATION LIST, 25 December: "I should be validating this ... Give me a
+   list to validate." VALIDATE.md at the root, drawn as one plain page beside
+   the board. Headings, numbered steps, bullets and paragraphs, nothing else. */
+const steps = md => (String(md).match(/^\d+\. /gm) || []).length;
+/* the walk may name the Billing button, because that is what the app calls it */
+const walkLeaks = (page, names) => leaks(visibleText(page).replace(/\bBilling\b/g, ''), names);
+function validatePage(md, root) {
+  const font = productFont(root || ROOT), out = [];
+  let list = '';
+  const close = () => { if (list) out.push('</' + list + '>'); list = ''; };
+  const inline = t => esc(t).replace(/https:\/\/atuned\.world[\w/.-]*/g, u => '<a href="' + u + '">' + u + '</a>');
+  for (const line of String(md).split('\n')) {
+    let m;
+    if ((m = /^(#{1,2}) (.+)$/.exec(line))) { close(); out.push('<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>'); }
+    else if ((m = /^(\d+)\. (.+)$/.exec(line))) { if (list !== 'ol') { close(); list = 'ol'; out.push('<ol start="' + m[1] + '">'); } out.push('<li>' + inline(m[2]) + '</li>'); }
+    else if ((m = /^- (.+)$/.exec(line))) { if (list !== 'ul') { close(); list = 'ul'; out.push('<ul>'); } out.push('<li>' + inline(m[1]) + '</li>'); }
+    else if (line.trim()) { close(); out.push('<p>' + inline(line) + '</p>'); }
+  }
+  close();
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">
+<title>Validate</title>
+<style>${font ? "@font-face{font-family:'Product';font-weight:300 700;src:url(" + font + ") format('woff2')}" : ''}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0C0D12;color:#EFEDE8;font:17px/1.5 'Product',system-ui,sans-serif;max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:24px;line-height:1.2;margin-bottom:16px}h2{font-size:18px;margin:36px 0 12px;color:#7EB8D4}
+p{color:#B4B0A8;margin-bottom:12px}ol,ul{padding-left:34px}li{padding:9px 0 9px 6px;border-bottom:1px solid rgba(255,255,255,.09)}li::marker{color:#99958E;font-variant-numeric:tabular-nums}
+a{color:#7EB8D4;word-break:break-word}
+</style></head><body><main>
+${out.join('\n')}
+</main></body></html>
+`;
 }
 
 /* The whole page as one string. data must already have passed check(). */
@@ -492,6 +535,7 @@ h1{font-size:16px;font-weight:600;white-space:nowrap}
 .tally b{color:var(--ink);font-weight:600}
 .meta{flex-direction:column;align-items:flex-start!important;gap:2px;font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .fresh.stale{color:var(--flag);font-weight:600}
+.val{color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;border:1px solid var(--sky);border-radius:8px;padding:7px 12px}
 .links{flex-direction:column;align-items:flex-start!important;gap:2px;font-size:12px}
 .links a{color:var(--sky);text-decoration:none;white-space:nowrap}
 .links a:hover{text-decoration:underline}
@@ -536,6 +580,7 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 .pop li svg{margin-top:1px}
 .pop li.done{color:var(--dim)}
 .cb{display:flex;flex:0 0 auto}
+.tt{display:inline-block;width:9px;height:5px;margin:0 0 3px 7px;border:solid #68CBA4;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}
 .no{flex:0 0 16px;text-align:right;font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
 .tag.p0{color:var(--flag);font-weight:600}
 .ask.rest{border-top:1px solid var(--dim)}
@@ -548,13 +593,14 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 .live .mod .bar,.live .mod .at,.live .mod .pct,.live .mod .of{display:none}
 /* the three columns share their two rows, so the upper panels end level */
 @media (min-width:1100px){.cols{grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}.red,.partial{grid-row:1}.building,.live{grid-row:2}.red,.building{grid-column:1}.partial,.live{grid-column:2}.you{grid-column:3;grid-row:1/3}.later{width:calc((100% - 40px)/3)}}
+@media (min-width:1100px){.col:not(:has(.partial))>.live,.col:not(:has(.red))>.building{grid-row:1/3}}
 @media (min-width:1100px){.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag:not(.p0){display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
 @media (max-width:1099px){
 body{padding:12px}main{gap:12px}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:12px 16px}
-.id{order:1}.links{order:2}.alpha{order:3}.left{order:4}.pins{order:4}.at80{order:4}.tally{order:5}.meta{order:6}
+.id{order:1}.links{order:2}.alpha{order:3}.left{order:4}.pins{order:4}.val{order:4;justify-self:start;min-height:40px}.at80{order:4}.tally{order:5}.meta{order:6}
 .id,.links,.left,.meta{align-self:center}
 .links{justify-self:end;flex-direction:row!important;gap:12px}.left{justify-self:end}
 .tally{grid-column:1/-1;justify-content:space-between;gap:4px}
@@ -566,7 +612,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;paddi
 }
 @media (max-width:700px){.tally span{font-size:0;gap:4px}.tally b{font-size:13px}.tag.stuck,.tag.try{font-size:11px}.mod .bar,.alpha .bar,.id .mark{display:none}.tag.try,.tag .w{display:none}h3{font-size:14px;white-space:normal;line-height:1.2}}
 </style></head><body><main>
-${strip(data, mark, build, when)}
+${strip(data, mark, build, when, o.steps)}
 <div class="cols">
 <div class="col">${group(data, 'red')}${group(data, 'building')}</div>
 <div class="col">${group(data, 'partial')}${group(data, 'live')}</div>
@@ -696,13 +742,21 @@ function main() {
     process.exit(1);
   }
   let html;
-  try { html = render(data, {build: o.build, when: o.when}); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
+  /* the list is drawn beside the board; one that is missing or carries a
+     word the page may not say is left out, with its link */
+  let walk = '';
+  try { walk = fs.readFileSync(path.join(ROOT, 'VALIDATE.md'), 'utf8'); } catch (e) { /* no list, no link */ }
+  const page = walk ? validatePage(walk) : '', held = page ? walkLeaks(page, personNames(ROOT)) : [];
+  if (held.length) process.stderr.write('status-page: VALIDATE.md carries ' + held.join(', ') + ', so its page and link are left out.\n');
+  const put = page && !held.length;
+  try { html = render(data, {build: o.build, when: o.when, steps: put ? steps(walk) : 0}); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
   const left = leaks(visibleText(html), personNames(ROOT));
   if (left.length) { process.stderr.write('status-page: the page text carries ' + left.join(', ') + '. Nothing was written.\n'); process.exit(1); }
   fs.mkdirSync(path.dirname(path.resolve(o.out)), {recursive: true});
   fs.writeFileSync(o.out, html);
+  if (put) fs.writeFileSync(path.join(path.dirname(path.resolve(o.out)), 'validate.html'), page);
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
+module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, validatePage, walkLeaks, steps, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
 if (require.main === module) main();

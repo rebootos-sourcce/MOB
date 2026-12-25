@@ -315,6 +315,10 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+# the lens says only what is theirs, 25 December (tests/lenswords.js).
+    'lenswords': ('node tests/lenswords.js', 20),
+    # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).
+    'cqconduct': ('node tests/cqconduct.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -324,6 +328,10 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
+    'hubfirst': ('node tests/hubfirst.js', 20),
+# then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
+    'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),
@@ -447,6 +455,9 @@ BROWSER = {
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
 # Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journal3':      ('node tests/journal3.js', 20),
+# Quick Release design F, 24 December (tests/quickf.js). Real Chromium, in
+# deploy.yml's gates-browser matrix in the same change.
+    'quickf':        ('node tests/quickf.js', 20),
 # The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journalmarks':  ('node tests/journalmarks.js', 20),
 # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js).
@@ -502,8 +513,11 @@ BROWSER = {
 # The core journey count, 24 December (tests/actcount.js): one word a step, once
 # a browser a day, nothing about who. Same R2 rule as voicesend.
     'actcount':      ('node tests/actcount.js', 20),
-# Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
+# The old lightings are gone and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
+# The two looks are twins, 25 December (tests/darktwin.js): every surface in Snow
+# and in its dark twin, contrast on the real pixels, no literal, the same boxes.
+    'darktwin':      ('node tests/darktwin.js', 45),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
 # gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change.
@@ -2519,6 +2533,10 @@ class Lint:
             for where, u in uses:
                 self.ok(str(u).startswith(ACTION_OWNERS),
                         'R7 %s uses %s, an action from outside actions/ and github/, which runs its own owner\'s code with this job\'s token.' % (where, u))
+                # A TAG CAN BE MOVED, 25 December: v4 is whatever its owner says it is on the day, and the
+                # publish job holds the Cloudflare key. The full commit id cannot be. The tag stays beside it.
+                self.ok(re.search(r'@[0-9a-f]{40}$', str(u)),
+                        'R7 %s uses %s, a tag its owner can move. Name the full commit id, with the tag in a comment.' % (where, u))
 
     # R8, the trunk workflow, 21 December ----------------------------------
     def r8_trunk(self, other_workflows):
@@ -2546,6 +2564,9 @@ class Lint:
             self.ok('secrets.' not in json.dumps(fast) and 'secrets.' in json.dumps(ship),
                     w + 'secrets belong to the ship job only.')
             self.ok('continue-on-error' not in json.dumps(t), w + 'continue-on-error is refused, as in deploy.yml.')
+            # 25 December: ship holds the Cloudflare key and may write to this repository, so R7's rule on actions is held here too.
+            loose = [str(x['uses']) for job in (fast, ship) for x in steps_of(job) if 'uses' in x and not re.match(r'actions/[\w-]+@[0-9a-f]{40}$', str(x['uses']))]
+            self.ok(not loose, w + 'every action must be GitHub\'s own and named by its full commit id, which nobody can move: %s.' % ', '.join(loose))
             runs = lambda job: [str(x.get('run', '')) for x in steps_of(job)]
             self.ok(any('node tests/trunksmoke.js' in r for r in runs(fast)) and any('tools/floors.js trunksmoke' in r for r in runs(fast)),
                     w + 'the fast job must run tests/trunksmoke.js and its floor.')
@@ -2838,6 +2859,7 @@ BREAKS = [
     ('github.ref_name interpolated into a run', lambda d: _job(d, 'gates-fast')['steps'].append({'name': 'x', 'run': 'echo "${{ github.ref_name }}"'})),
     ('github.base_ref interpolated into a run', lambda d: _job(d, 'gates-fast')['steps'].append({'name': 'x', 'run': 'echo "${{ github.base_ref }}"'})),
     ('a pull request title interpolated into a run', lambda d: _job(d, 'gates-fast')['steps'].append({'name': 'x', 'run': 'echo ${{ github.event.pull_request.title }}'})),
+    ('an action named by a tag that can be moved', lambda d: _job(d, 'gates-fast')['steps'].append({'uses': 'actions/checkout@v4'})),
     ('an action from outside actions/ and github/', lambda d: _job(d, 'gates-fast')['steps'].append({'uses': 'someone/random-action@main'})),
     ('gh with no token', lambda d: _step(d, 'deploy', ORDER).pop('env')),
     # every gate job and every leg in a concurrency group of its own (3 November)

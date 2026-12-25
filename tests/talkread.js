@@ -14,6 +14,8 @@
    HELD      a line the check holds is not drawn
    MARKED    CQ's lines wear the SeaQ mark with its meaning, theirs do not
    QUIET     with Talk on and the keyboard shut the circle carries no words
+  JOURNAL   a request typed on the Journal's line is answered there and is not
+            written into the day
 
         NODE_PATH=<playwright> node tests/talkread.js [--shots DIR]
    ============================================================ */
@@ -109,6 +111,27 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await p.evaluate(() => { HUB.typing = false; ST_WANT_LISTEN = true; stRender(); });
     ok(!(await seen()).length, 'with Talk on and the keyboard shut the circle carries no words');
     await p.evaluate(() => { ST_WANT_LISTEN = false; });
+    /* THE JOURNAL'S OWN LINE, 25 December. The same words typed there were filed
+       as a day in the Journal and answered nowhere. A request is asked and its
+       answer drawn; anything else is still a line of the day. */
+    await p.evaluate(() => { SRC_CHAT = []; TALKR.rows = []; HUB.armed = null; HUB.done = null; HUB.set = null; HUB.typing = false; ST_TEXT = ''; setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(700);
+    if (!(await p.$('#j3line'))) { await p.click('#sttype'); await p.waitForTimeout(500); }
+    const line = async t => { await p.fill('#j3line', t); await p.press('#j3line', 'Enter'); await p.waitForTimeout(600);
+      return p.evaluate(() => ({ text: ST_TEXT, line: document.getElementById('j3line').value, ids: document.querySelectorAll('#cqread').length })); };
+    let j = await line('We argued about the rent again');
+    ok(/argued about the rent/.test(j.text) && !j.line && !(await seen()).length, 'journal: a line of the day is written on the page and CQ says nothing: ' + JSON.stringify(j));
+    const day = j.text;
+    j = await line('quick release'); s = await seen();
+    ok(j.text === day && !j.line && j.ids <= 1, 'journal: a request is not written into the day: ' + JSON.stringify(j));
+    ok(s[s.length - 2] === 'me: quick release' && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: CQ\'s answer about a release is on the screen: ' + JSON.stringify(s));
+    const jg = await p.evaluate(() => { const v = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: r.width, h: r.height, in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, hit: !!t && (t === e || e.contains(t)) }; };
+      const L = document.getElementById('cqread'), l = L && L.lastElementChild; return { last: v(l), yes: v(document.getElementById('hubyes')), no: v(document.getElementById('hubno')), box: v(document.getElementById('j3line')), sw: document.documentElement.scrollWidth <= innerWidth }; });
+    ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its yes and no and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
+    await shot('journal');
+    if (await p.$('#hubno')) { await p.click('#hubno'); await p.waitForTimeout(300); }
+    s = await seen(); ok(s[s.length - 2] === 'me: No.' && /^cq: Okay/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    j = await line('start my ritual'); s = await seen();
+    ok(j.text === day && s.some(x => x === 'me: start my ritual') && /^cq: /.test(s[s.length - 1] || ''), 'journal: and so is the ritual\'s: ' + JSON.stringify(s.slice(-2)));
     ok(!errs.length, 'no page error' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await cx.close();
   }

@@ -207,7 +207,7 @@ function j3CardHtml(p){
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
   var col=j3Col(m.band);
-  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score:'')+'">'
    +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
  if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
  p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
@@ -459,6 +459,14 @@ function j3AddLine(v){
  stRefresh();
  if(ta){ta.scrollTop=ta.scrollHeight; var hl=document.getElementById('sthl'); if(hl)hl.scrollTop=ta.scrollTop;}
  return true;}
+/* A LINE THAT IS A REQUEST IS CQ'S, the same door the page's own box asks (hubTypedAsk, ui/hub.js) */
+function j3Send(v){
+ if(!(typeof hubTypedAsk==='function'&&hubTypedAsk(v)))return j3AddLine(v);
+ /* the answer stands above the line and pushes it, and on a phone it pushed the line, the yes and the no
+    off the foot of the screen */
+ requestAnimationFrame(function(){ var i=document.getElementById('j3line'); if(!i)return;
+  var r=i.getBoundingClientRect(); if(r.bottom>innerHeight-96||r.top<0)i.scrollIntoView({block:'center'}); });
+ return true; }
 function j3Wire(){
  var host=document.getElementById('j3host');
  if(host&&!host.dataset.on){ host.dataset.on='1';
@@ -488,9 +496,9 @@ function j3Wire(){
   inp.value=JR3.line||'';
   inp.oninput=function(){JR3.line=inp.value;};
   inp.onkeydown=function(e){
-   if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(j3AddLine(inp.value)){inp.value='';JR3.line='';} } };}
+   if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(j3Send(inp.value)){inp.value='';JR3.line='';} } };}
  var go=document.getElementById('j3go');
- if(go)go.onclick=function(){var i=document.getElementById('j3line'); if(i&&j3AddLine(i.value)){i.value='';JR3.line='';i.focus();}};
+ if(go)go.onclick=function(){var i=document.getElementById('j3line'); if(i&&j3Send(i.value)){i.value='';JR3.line='';i.focus();}};
  var mic=document.getElementById('j3mic');
  if(mic)mic.onclick=function(){ if(typeof stMic==='function')stMic(); };
  var tk=document.getElementById('j3talk');

@@ -207,6 +207,8 @@
  function rimInk(){ return RIMINK; }
  function rimInkRead(){ try{ const v=getComputedStyle(document.body).getPropertyValue('--ink').trim();
    const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
+ /* and when the lighting changes, 25 December: the rim stands on the page and not on the disc, so its ink is the
+    page's in either look. setLighting (ui/panels.js) calls this through the face's own handle */
  function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
   if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
@@ -594,13 +596,16 @@
  /* what the engine resolved each seat to, from its own imprints: the
     addresses it lands on, and the fetter carrying the most of the seat's
     charge among them. Keyed by ring. */
- function imprintsBySeat(p){
+ function imprintsBySeat(p,text){
   const out={};
   (p.imprints||[]).forEach(m=>{ const ring=SEATNM.indexOf(m.band); if(ring<0) return;
    const o=out[ring]||(out[ring]={addrs:[],amt:{}});
    if(m.node!=null&&byI[m.node]&&o.addrs.indexOf(m.node)<0) o.addrs.push(m.node);
    if(m.fetter) o.amt[m.fetter]=(o.amt[m.fetter]||0)+(+m.amt||0); });
-  Object.keys(out).forEach(k=>{ const o=out[k]; o.fet=Object.keys(o.amt).sort((a,b)=>o.amt[b]-o.amt[a])[0]||null; });
+  Object.keys(out).forEach(k=>{ const o=out[k]; const fs=Object.keys(o.amt).sort((a,b)=>o.amt[b]-o.amt[a]); o.fet=fs[0]||null;
+   /* the light is the reading; a word is drawn only when it is theirs */
+   const own=typeof ST_TEXT==='string'&&(typeof ST_OWN==='undefined'||!ST_OWN||ST_OWN===CURP);
+   o.say=mirrorSeatWords([{text:(own?ST_TEXT+'\n':'')+(text||''),placed:own?stPlacedNow():[],verdicts:own?SRC_VERDICTS:[]}],B2K[SEATNM[k]],fs); });
   return out;
  }
  function startReading(imp,hk){
@@ -628,7 +633,7 @@
   if(!m||!m.addrs.length) return;
   /* the reading's point on the ring is placed in draw, off where its
      addresses are on that frame, because in this layout they move */
-  resFx[ring]={ring,fet:m.fet,addrs:m.addrs.slice(),t0:performance.now(),rel:0,ping:0}; lastEvent=performance.now();
+  resFx[ring]={ring,fet:m.fet,say:m.say,addrs:m.addrs.slice(),t0:performance.now(),rel:0,ping:0}; lastEvent=performance.now();
   if(!RD.order.includes(ring)) RD.order.push(ring);
   stateWord='Found';
  }
@@ -708,7 +713,7 @@
   const words=pl.words, at=pl.hits;
   wordTimers.forEach(clearTimeout); wordTimers=[];
   const hk={}; ['onWord','onHit','onClose','onHold'].forEach(n=>{ if(opts&&typeof opts[n]==='function') hk[n]=opts[n]; });
-  startReading(imprintsBySeat(pl.p),hk);
+  startReading(imprintsBySeat(pl.p,String(text||'')),hk);
   const gaps=wordGaps(words); let acc=0;
   words.forEach((wd,k)=>{ const fire=at.filter(a=>a.k===k);
    /* no wordWave here, the same report as speakLvl in paint: a wavefront a
@@ -1088,9 +1093,7 @@
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -1350,6 +1353,7 @@
       real size as it lands, so the sky is bright and the placed face is
       true to the reading */
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
@@ -1439,7 +1443,7 @@
    }
    /* the label fades in over 240ms while sliding 6px out along the radius; its seat bar grows 60ms later */
    const lp=RM?1:clamp((a-gStart-0.35)/0.24,0,1), la=lp*rel, bh=RM?1:easeOut((a-gStart-0.35-0.06)/0.18);
-   if(la>0&&TX.res) labels.push({x:nx,y:ny,na,txt:SEATNM[ring]+(f.fet?', '+f.fet:''),al:la,col:SEATCOL[ring],sl:6*(1-easeOut(lp)),bh});
+   if(la>0&&TX.res&&f.say) labels.push({x:nx,y:ny,na,txt:f.say,al:la,col:SEATCOL[ring],sl:6*(1-easeOut(lp)),bh});
   }
 
   /* ---- motes: the space between the rings carries slow current ---- */
@@ -1652,14 +1656,47 @@
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
   ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
- function nebLay(cx,cy,t,a){
-  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+ function nebLay(t){
+  if(!NEBU.tx) return null; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
   const g=NEBU.mix, h=NEB_M/2;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  return g.canvas;
+ }
+ /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
+    Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
+    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
+    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
+    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
+    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
+    frame put them, which they have barely left. */
+ const FAR_K=.58, FAR_M=256;
+ let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
+ const FAR={x:null,hole:null};
+ function farLay(fog,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
+   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
+  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
+  x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
+  const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
+  /* from here the canvas is in the face's own units */
+  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
+  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
+  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
+  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
+  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
+  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
+     which would then differ with the cloud and without it */
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -1718,9 +1755,12 @@
  window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
+  inkRead:()=>rimInkRead(),
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
+  air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
+  stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -1728,7 +1768,7 @@
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
-   seats:Object.keys(resFx).map(k=>({seat:SEATNM[k],fet:resFx[k].fet,addrs:resFx[k].addrs.slice()})),
+   seats:Object.keys(resFx).map(k=>({seat:SEATNM[k],fet:resFx[k].fet,say:resFx[k].say,addrs:resFx[k].addrs.slice()})),
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',

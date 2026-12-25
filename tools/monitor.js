@@ -99,7 +99,13 @@ const FLOOR_CANVAS=60;
        Reflect sets STV.dash and only the Story door's own press clears it, so
        the walk presses Story the way the bar does, or the loaded pass measured
        Reflect's Full view twice under two names */
-    await p.evaluate(k=>{ if(k===TAB.STORY&&typeof STV!=='undefined')STV.dash=false; setTab(k); },t); await p.waitForTimeout(420);
+    /* A HELD PAGE IS OPENED BY ITS OWN DOOR. Energetics is hidden, 21 December
+       ("Let's hide the energetics tab for now"), so setTab sends a request for
+       it to the Avatar and this walk measured a host nobody had opened, empty
+       four times over. The page is kept, so it is still walked, through
+       setTabHeld, which is the door its own code and every other gate uses. */
+    await p.evaluate(k=>{ if(k===TAB.STORY&&typeof STV!=='undefined')STV.dash=false;
+     (k===TAB.ENERGETICS&&typeof setTabHeld==='function'?setTabHeld:setTab)(k); },t); await p.waitForTimeout(420);
     /* THE HOST IS LOOKED UP BY ITS ID, never by its position in the stage.
        This read the first visible child of .stage, and the Field's two key
        strips are visible children of .stage on every tab, so from the moment

@@ -241,7 +241,7 @@ const sum = k => need.reduce((a, c) => a + c[k], 0);
 ok(need.length > 0, 'no module is marked as needed for the alpha');
 const head = html.match(/<header>[\s\S]*<\/header>/)[0];
 ok(head.includes('<span class="big">' + Math.floor(100 * sum('done') / sum('total')) + '%</span>'), 'the strip does not show the alpha percent its items add up to');
-ok(head.includes('<b>' + Math.floor(100 * (sum('done') + sum('try')) / sum('total')) + '%</b> live'), 'the strip does not show the live percent its items add up to');
+ok(!sum('try') || head.includes('<b>' + Math.floor(100 * (sum('done') + sum('try')) / sum('total')) + '%</b> live'), 'the strip does not show the live percent its items add up to');
 ok(head.includes(sum('done') + ' of ' + sum('total')), 'the strip does not say what the alpha percent counts');
 const drawn = [...head.matchAll(/<span class="t-[a-z]+"[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)].reduce((a, x) => a + Number(x[1]), 0);
 ok(drawn === front.length, 'the counts by state add up to ' + drawn + ' for ' + data.modules.length + ' modules');
@@ -304,6 +304,17 @@ ok(head.includes('<span class="big">' + at.filter(c => Math.floor(100 * c.done /
 for (const m of data.modules.filter(x => x.pin)) ok(head.includes('<span class="big">' + Math.floor(100 * tally(m).done / tally(m).total) + '%</span><span class="al">' + m.pin + '</span>'), 'the strip does not carry ' + m.pin + ' as its own figure');
 ok(['MVP', 'KPI'].every(p => data.modules.filter(m => m.pin === p).length === 1), 'MVP and KPI are not each one figure in the strip');
 for (const m of data.modules) if (m.who === 'owner' && ['problem', 'building', 'partial'].includes(m.status)) ok(false, m.name + ' is open and waits on the owner, and nothing may');
+
+/* the validation list: a readable page, and one link to it with its true count */
+const vmd = fs.readFileSync(path.join(ROOT, 'VALIDATE.md'), 'utf8'), vp = S.validatePage(vmd), nums = [...vmd.matchAll(/^(\d+)\. /gm)].map(x => +x[1]);
+ok(nums.length > 0 && nums.every((n, i) => n === i + 1), 'the steps in VALIDATE.md do not run 1, 2, 3');
+ok((vp.match(/<ol[\s\S]*?<\/ol>/g) || []).join('').split('<li>').length - 1 === nums.length, 'the page does not draw every step');
+ok(S.walkLeaks(vp, NAMES).length === 0 && !/[\u2014\u2013]/.test(vp) && !/<script/.test(vp), 'the validation page carries ' + S.walkLeaks(vp, NAMES).join(', '));
+ok(S.render(data, {steps: nums.length}).split('href="/validate"').length === 2 && S.render(data, {steps: nums.length}).includes('Validate, ' + nums.length + ' steps') && !html.includes('/validate'), 'the header does not carry one link to the list');
+/* live is done, and a tested line keeps a mark */
+ok(data.modules.every(m => m.status === 'held' || (m.items || []).every(i => i.s !== 'try')), 'a live line on the main view is held back as to try');
+const tt = rowOf(S.render(one({...good, items: [I('Nerve pads', 'done', 'abc, live, nerve test 9 passed, 0 failed'), I('Nerve paths', 'done', 'abc, live'), I('Other', 'open')]}), {}), 'Body map')[0];
+ok((tt.match(/class="tt"/g) || []).length === 1 && /Nerve pads<i class="tt"/.test(tt), 'a tested line does not carry its own mark, or an untested one does');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);

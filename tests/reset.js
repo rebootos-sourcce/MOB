@@ -170,6 +170,11 @@ function helpers() {
       .map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim() || e.type, w: Math.round(r.width), h: Math.round(r.height), right: r.right }; }); };
 }
 
+/* THE CARD OPENS AT 0.96 OF ITS SIZE (loginPop, shell/head.html) and a 44 pixel control read 42 on a
+   busy machine, 25 December. The controls are measured when the opening has ended; the 44 stands. */
+const settled = pg => pg.waitForFunction(() => { const c = document.querySelector('.ob-card.login-card, .login-card, .ob-card');
+  return !!c && c.getAnimations().every(a => a.playState === 'finished'); }, null, { timeout: 15000 });
+
 (async () => {
   if (!fs.existsSync(SRC)) { console.log('  FAIL  no build at ' + SRC + '. Run ./atuned_src/BUILD.sh first.'); process.exit(1); }
   const raw = fs.readFileSync(SRC, 'utf8');
@@ -218,6 +223,7 @@ require('./net.js').guardBrowser(browser);
     ok(!!(await pg.evaluate(() => __btn('Save'))) && !!(await pg.evaluate(() => __btn('Back to log in'))),
       'the screen carries Save and a way back to log in, got ' + J(c.buttons));
     ok(!c.inDom && !c.store.length && !c.inLog, 'the token is in no markup, no storage and no status line, got ' + J([c.inDom, c.store, c.inLog]));
+    await settled(pg);
     const taps = await pg.evaluate(() => __taps());
     ok(c.open && taps.length > 0 && taps.every(t => t.w >= 44 && t.h >= 44), 'every control is at least 44 pixels each way at 1600, got ' + J(taps));
     await shot(pg, 'reset-open-1600.png');
@@ -293,6 +299,7 @@ require('./net.js').guardBrowser(browser);
     await pg.waitForTimeout(400);
     let c = await pg.evaluate(t => __card(t), T);
     ok(c.open && c.head === 'Set a new password' && c.href.indexOf(T) < 0, 'at 390 the link opens the screen and the address is clean, got ' + J(c.head));
+    await settled(pg);
     const taps = await pg.evaluate(() => __taps());
     const wide = await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     ok(c.open && taps.length > 0 && taps.every(t => t.w >= 44 && t.h >= 44 && t.right <= 390), 'every control is at least 44 pixels each way and inside the screen at 390, got ' + J(taps));

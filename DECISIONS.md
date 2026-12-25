@@ -10,11 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The close-out review, and one build order (25 December)
+
+His words: "take the team, do an analysis of the site performance, optimization, gaps, hardening points, missed opportunities. Any polish, cleanup, and a QA pass. And I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person. But I want all of our teams, the engineers, the creative, QA, production, animation, innovation, experiential... and sound, I want everyone to look at this as deeply as they can. As the next couple of days, we have to close this out. Super strong. And we're close. And so I want to make sure that our build order is being strategized as well for efficiency, so we can build this as fast as possible, and not with this weird process we've been doing."
+
+**What it settles.** Every discipline reviews the whole product before 4 January. CQ is held to the 21 laws by a check that runs on every line it says and on every publish: warm, friendly, safe, patient, humorous at the right moment, never judging, and it waits through a pause. The build order is planned for speed and lives in `BUILD-ORDER.md`: one owner for each file, fixed push windows, and a cut line.
+
+## The cut list and the freeze (25 December, the team's pick)
+
+The review of the whole product gave a cut list. The team takes it, so the date holds. What moved to the beta is listed in `BUILD-ORDER.md` and on the board's backlog, and nothing was deleted. Three changes: the cards that appear from nothing stay, because he asked for them and said "The 0.9 seconds one is the way to go"; the morning run stays as far as it is built; the dark look gets one push, today, or it goes to the beta.
+
+**The freeze.** No new page, card or look goes live after 31 December. 1 to 3 January is fixes, words and walking the path. He has not ruled on this. It stands until he says otherwise.
+
 ## Could be better means 80 percent, and nothing stalls on him (25 December)
 
-**CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is proven.
+**CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is live.
 
 **Nothing waits for him.** "It means that we're going to ship with it. But if it's waiting on me to finish it, I'm only going to fix P zeros right now because I'm too overwhelmed." "So I need your team's help finishing as much of this shit as possible. Showing the board empty so I can clear my mental load and then you can leave me a list of things I can do on one day so I can just get that shit done. But don't have it stalling all of production." And: "I'm the last line of defense. I'm the executive producer who has to check everything, at the very end. Your job is to get everything up. MVP 100%, KPI 100%. That's your job. The areas where I stall shouldn't stop production. They should have you adjust and keep moving forward while you wait for me. Until I can get to the stuff." So a line that waits only on him ships on the team's pick and counts as done, marked. His steps live on one list, P0 first. P0 means the alpha cannot open without it.
+
+**Live is done, and he validates.** Typed about 06:55 UTC: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on. Because the truth is, I don't know how I'm going to communicate to it every single time. And if I record the messages and you hear what's going on, you'll be able to pick up what's happening and we can fine tune it anyway." So a line that is built and live on trunk counts as done, and his silence means move on. A line is not done only when it is not built, not on trunk, or shown broken by a test that day, and its note says which. This OVERRIDES the rule from earlier the same day, that a line is done only when a named test proves it. A tested line keeps a small mark.
 
 **A new idea goes to the backlog.** "I know I add stuff to the plate, but that's meant to be like put in the fucking backlog, not to derail constantly." It is sized and slotted there. It pulls nobody off a card that is close to done unless he says it is a P0.
 
@@ -29,6 +43,11 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
 - **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **Where it is.** One button, Morning, on the Ritual page. Before Begin it asks two things: how long, and Listen or Read. That choice never changes the release's own sound switches.
+- **A line not heard is never counted.** If the voice stops, the run holds, says why, and offers Read on screen. No microphone is opened, and the five minute rest is one press at the end and not part of the time.
+- **The screen may go dark.** It asks the phone for no wake lock, on his 22 December words about Listen. A phone can still stop a web page behind the lock; the run then waits.
+- **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
+- **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
 ## Nothing comes off the streak, and three achievement picks (25 December)
@@ -40,6 +59,20 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **How the Body page counts:** "All seven centres", for releasing at least once at each of the seven, root to crown. **How the Field counts:** "From the Field", for picking a point there and running its release. Looking at either page earns nothing, and neither pays a point. Both names are drafts.
 - **The two archetypes are offered back for a yes.** The Achievements page asks once, at the top, "Do these two fit you?" A no takes the two names off every page and leaves the answers and every figure alone. A tie names nobody and asks nothing. There is no award for either answer.
 - **An award is never sounded over the first card or the tutorial.** It is heard when the card that names it is drawn. A challenge's 21st, 42nd and 63rd kept day now sounds the award once, after the save.
+
+## CQ is held to the 21 laws (25 December)
+
+**His words, typed.** "I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person."
+
+- **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
+- **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
+- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+
+**The team's picks, his to change.**
+
+- **When CQ may be light:** never in a turn that names pain, shame, grief, fear or a verdict on themselves, nor for the three turns after it. Never about the person. Never twice running.
+- **How long CQ waits after the last word before it speaks:** none after a question, an ask, a yes or a no; 1.4 seconds after an ordinary sentence; 2.5 after a hurt, however short, or a long telling; 4 when they stop on "and then", "so", "he said", "um" or a comma. A sigh starts the wait again, 4 seconds at most. It is silent while it waits.
+- **"No change" is never read out as a result** after a release.
 
 ## CQ's talk has its own dial (25 December)
 

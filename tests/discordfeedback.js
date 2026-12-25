@@ -45,19 +45,20 @@ function engineLists(){
 /* one request at the handler, with Discord answering as told */
 async function hit(F,o){
  const heard=[], logs=[];
- const realFetch=globalThis.fetch, realErr=console.error;
+ const realFetch=globalThis.fetch, realErr=console.error, realCaches=globalThis.caches;
+ if(o.store)globalThis.caches={default:o.store};
  globalThis.fetch=async(url,init)=>{ heard.push({url:String(url), body:JSON.parse(init.body)});
   if(o.discord==='throw')throw new TypeError('fetch failed');
   return new Response(null,{status:o.discord||204}); };
  console.error=(...a)=>logs.push(a.join(' '));
  try{
-  const h={}; if(o.type!==null)h['content-type']=o.type||'application/json';
+  const h=o.ip?{'cf-connecting-ip':o.ip}:{}; if(o.type!==null)h['content-type']=o.type||'application/json';
   const req=new Request('https://atuned.world/feedback',{method:o.method||'POST', headers:h,
    body:(o.method&&o.method!=='POST')?undefined:(typeof o.body==='string'?o.body:J(o.body))});
   const res=await F.onRequest({request:req, env:o.env||{}});
   const text=await res.text(); let b=null; try{ b=JSON.parse(text); }catch(e){}
-  return {status:res.status, body:b, text, heard, logs, cache:res.headers.get('cache-control')};}
- finally{ globalThis.fetch=realFetch; console.error=realErr; }}
+  return {status:res.status, body:b, text, heard, logs, cache:res.headers.get('cache-control'), retry:res.headers.get('retry-after')};}
+ finally{ globalThis.fetch=realFetch; if(o.store){if(realCaches===undefined)delete globalThis.caches; else globalThis.caches=realCaches;} console.error=realErr; }}
 
 const good=()=>({kind:'comment',at:'2026-10-03',body:'the release timer reads wrong on the phone',
  answers:{},band:'median',build:'abc1234 2026-10-03 09:00',platform:'phone',viewport:'narrow'});
@@ -138,9 +139,25 @@ async function fnSuite(F,ok,lists){
  ok(r.status===502&&/refused/.test(r.body.error)&&r.logs.join().indexOf('gate-token')<0,
   'a Discord refusal is a 502 in words, logged by status only, '+r.text);
  r=await hit(F,{body:good(), env, discord:'throw'});
- ok(r.status===502&&/could not reach/.test(r.body.error),'Discord unreachable is a 502 in words, '+r.text);}
+ ok(r.status===502&&/could not reach/.test(r.body.error),'Discord unreachable is a 502 in words, '+r.text);
+ /* TWENTY FROM ONE ADDRESS, 25 December: a cache that keeps what it is given, as Cloudflare's does */
+ const kept=new Map(), store={match:async k=>kept.has(k)?new Response(kept.get(k)):undefined, put:async(k,v)=>{kept.set(k,await v.text());}};
+ const at=Date.now; Date.now=()=>1700000000000;
+ try{
+  let sent=0; for(let i=0;i<20;i++){r=await hit(F,{body:good(), env, store, ip:'203.0.113.9'}); sent+=r.status===200&&r.heard.length===1?1:0;}
+  ok(sent===20,'twenty from one address in fifteen minutes all go, '+sent);
+  r=await hit(F,{body:good(), env, store, ip:'203.0.113.9'});
+  ok(r.status===429&&!r.heard.length&&r.retry==='900'&&/fifteen minutes/.test(r.body.error),'the twenty first is held back and Discord never hears it, '+r.text);
+  ok(![...kept.keys()].some(k=>k.indexOf('203.0.113.9')>=0),'the address itself is kept nowhere, only a hash of it');
+  r=await hit(F,{body:good(), env, store, ip:'203.0.113.10'}); ok(r.status===200,'another address is not held back by it, '+r.status);
+  Date.now=()=>1700000000000+900000; r=await hit(F,{body:good(), env, store, ip:'203.0.113.9'}); ok(r.status===200,'and fifteen minutes later the first may send again, '+r.status);
+  r=await hit(F,{body:good(), env, ip:'203.0.113.9', store:{match:async()=>{throw new Error('down');}, put:async()=>{}}});
+  ok(r.status===200&&r.heard.length===1,'a cache that is down never costs a person their words, '+r.status);
+ }finally{ Date.now=at; }}
 
 const MUTANTS=[
+ {what:'nobody is held back',
+  from:"if (n >= FB_MANY) return true;", to:""},
  {what:'a missing variable is not checked',
   from:"if (!hook) return no(503, 'feedback is not switched on here yet');", to:""},
  {what:'the key set is open',

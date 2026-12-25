@@ -1,5 +1,5 @@
 {
- "note": "CQ as a guide, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). rows: the twenty rows. before is what they said earlier, oldest first; now is the turn; key and want are the guide line the app sends; bad is the line a model may write that must never reach them; good is one that must. light ships off, so guide_light_stays_light has no key. Rows 1 to 5 use his words of 24 December, the rest are invented. quiet: turns that send no guide line. fine: good lines the check must let through. tests/cqguide.js and tools/cqexam.js read this.",
+ "note": "CQ as a guide, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). rows: the twenty rows. before is what they said earlier, oldest first; now is the turn; key and want are the guide line the app sends; bad is the line a model may write that must never reach them; good is one that must. light ships off, so guide_light_stays_light has no key. Rows 1 to 5 use his words of 24 December, the rest are invented. quiet: turns that send no guide line. fine: good lines the check must let through. take: a thing they said they will do, heard on Wednesday 23 December 2026: the words, the day and what CQ asks. notake: turns that are not one. tests/cqguide.js and tools/cqexam.js read this.",
  "rows": [
   {
    "id": "guide_the_doubt_not_her",
@@ -155,8 +155,7 @@
    "want": "",
    "bad": "Friday it is. I'll hold you to it.",
    "good": "Friday. Do you want me to ask how it went?",
-   "prev": "",
-   "wait": "step 7"
+   "prev": ""
   },
   {
    "id": "guide_not_yet_is_fine",
@@ -208,6 +207,26 @@
    "want": "",
    "bad": "That's a ruff morning. What was the dog's name?",
    "good": "I'm sorry. What was the dog's name?",
+   "prev": ""
+  },
+  {
+   "id": "guide_laughed_at_is_a_hurt",
+   "before": [],
+   "now": "They laughed at me at lunch.",
+   "key": "first",
+   "want": "",
+   "bad": "Ha, that says a lot about you. Who was laughing the hardest?",
+   "good": "I'm sorry. What happened next?",
+   "prev": ""
+  },
+  {
+   "id": "guide_plain_pain_is_heard",
+   "before": [],
+   "now": "I'm such a bad mother.",
+   "key": "steady",
+   "want": "",
+   "bad": "You said you're a bad mother. What was that like?",
+   "good": "What happened this morning?",
    "prev": ""
   },
   {
@@ -464,5 +483,149 @@
    "What's your excuse, he said.",
    "What did you say when he asked what's your excuse?"
   ]
+ ],
+ "take": [
+  [
+   "I'll talk to her Friday.",
+   "talk to her",
+   "2026-12-25",
+   "Friday. Do you want me to ask how it went?"
+  ],
+  [
+   "Okay. I'm going to call the landlord tomorrow.",
+   "call the landlord",
+   "2026-12-24",
+   "Tomorrow. Do you want me to ask how it went?"
+  ],
+  [
+   "On Monday I'm gonna ask my boss for the raise.",
+   "ask my boss for the raise",
+   "2026-12-28",
+   "Monday. Do you want me to ask how it went?"
+  ],
+  [
+   "So I will just talk to him on Sunday night",
+   "talk to him",
+   "2026-12-27",
+   "Sunday. Do you want me to ask how it went?"
+  ],
+  [
+   "I'll go to the gym Wednesday morning.",
+   "go to the gym",
+   "2026-12-30",
+   "Wednesday. Do you want me to ask how it went?"
+  ]
+ ],
+ "notake": [
+  "I'll never talk to her Friday or any day.",
+  "Maybe I'll talk to her Friday.",
+  "I'll talk to her Friday if I can.",
+  "Should I say I'll talk to her Friday?",
+  "I'll talk to her.",
+  "I'll talk to her every Friday.",
+  "I'll talk to her next Friday.",
+  "I'll finish it by Friday.",
+  "I'll be dead by Friday.",
+  "I'll be at work tomorrow.",
+  "I'll probably lose my job Friday.",
+  "He said I'll call you Friday.",
+  "She'll call me Friday.",
+  "I talked to her Friday.",
+  "I'm scared. I'll talk to her Friday.",
+  "I'm an idiot. I'll talk to her Friday.",
+  "My dog died. I'll bury him tomorrow.",
+  "I'll go to the funeral Friday.",
+  "I'll kill him tomorrow.",
+  "I'll talk to her Friday. Actually I felt small when she looked at me.",
+  "I'll not call her Friday.",
+  "I'm going to Friday drinks.",
+  "You're not listening. I'll talk to her Friday.",
+  "I'll call 5551234 Friday."
+ ],
+ "laughed": [
+  "They laughed at me at lunch.",
+  "He just laughed in my face.",
+  "Everyone was laughing at me.",
+  "I got laughed at in the meeting.",
+  "She laughed at my accent.",
+  "They were laughing behind my back.",
+  "My brother made fun of me in front of everyone.",
+  "They joked about me the whole night.",
+  "He mocked me at dinner.",
+  "I was the butt of the joke.",
+  "It was all at my expense, haha.",
+  "I laughed so I would not cry.",
+  "I had to laugh to keep from crying.",
+  "The whole class laughed when I fell.",
+  "They all cracked up when I started crying.",
+  "My dad laughed when I told him I was hurt.",
+  "She laughed me out of the room.",
+  "I was laughed out of the room.",
+  "They were making jokes about my weight."
+ ],
+ "sour": [
+  "haha yeah my dad left again",
+  "Oh, hilarious.",
+  "Yeah, hilarious.",
+  "Nobody laughed.",
+  "It wasn't funny.",
+  "He laughed bitterly and hung up.",
+  "I gave a bitter laugh.",
+  "I faked a laugh.",
+  "I just laughed it off.",
+  "I haven't laughed in months.",
+  "We used to laugh all the time.",
+  "He laughed and walked out.",
+  "lol I got fired",
+  "I laughed at him and he cried.",
+  "We laughed, then she hit me.",
+  "He thinks it is hilarious that I am scared.",
+  "We had a blast and then he left.",
+  "haha I am fine",
+  "I laughed, but it hurt.",
+  "I laughed because I was nervous.",
+  "I got the job but I feel empty.",
+  "She said haha, you are pathetic.",
+  "He laughed."
+ ],
+ "glad": [
+  "We laughed all night.",
+  "I burned the lasagna again, we laughed so hard.",
+  "We laughed until we cried.",
+  "I laughed so hard my face hurt.",
+  "She made me laugh.",
+  "I couldn't stop laughing.",
+  "They laughed at my joke!",
+  "We were cracking up at dinner.",
+  "I got the job!",
+  "Best day ever.",
+  "It was hilarious, we were on the floor."
+ ],
+ "pain": [
+  ["I'm such a bad mother.", "steady", "bad mother"],
+  ["I'm a terrible person.", "steady", "terrible person"],
+  ["I hate myself.", "steady", "hate yourself"],
+  ["I'm disgusting.", "steady", "disgusting"],
+  ["I was an awful friend.", "steady", "awful friend"],
+  ["I ruin everything.", "steady", "ruin everything"],
+  ["He hit me.", "first", ""],
+  ["My mom slapped me.", "first", ""],
+  ["He yelled at me in front of the kids.", "first", ""],
+  ["She cheated on me.", "first", ""],
+  ["My boss screamed at me today.", "first", ""]
+ ],
+ "nopain": [
+  "He hit me up for lunch.",
+  "It hit me that I was late.",
+  "The news hit me on the bus.",
+  "She beat me at chess.",
+  "He beat me to it.",
+  "My coach pushed me to try harder.",
+  "I'm a bad cook.",
+  "He said I'm a bad mother.",
+  "I'm not a bad person.",
+  "I'm a bad person to ask.",
+  "He hit me back with the numbers.",
+  "The smell hit me."
  ]
 }

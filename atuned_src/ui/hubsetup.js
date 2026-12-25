@@ -156,7 +156,7 @@ function hubSetWho(v,t,x){
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.';}
+  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.'+fhArch();}   /* the two offered back, ui/hubfirst.js */
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
@@ -233,6 +233,55 @@ function hubSetCard(c){
  return true;}
 cqPlug({id:'avatar',job:{avset:{preview:hubSetStart},set:{run:hubSetRun,no:hubSetNo},open:{run:function(a){return hubShow(a.page);},no:'Okay.'}}});
 cqPlug({id:'ritual',job:{ritset:{preview:function(){return hubSetRit('');}}}});
+/* ---------------- four plain asks, 25 December ---------------- */
+/* ADD A PRACTICE is the setup with its first answer given: days and time are
+   still asked, and the whole of it is said back for a yes */
+function hubSetAdd(what){
+ if(showOnly())return hubExample();
+ hubSetTyping(); hubSetPut({});
+ return hubSetPlan(what,hubNorm(what),{k:'ritual',step:'k'})||hubSetNext({},'');}
+/* what is due today and not marked. ritLog is a toggle, so only these reach it */
+function hubSetDue(){
+ var d=ritToday0(), all=ritPlans().filter(function(p){return ritCovers(p,d);});
+ return {all:all,left:all.filter(function(p){var e=ritEntryFor(p,d); return !(e&&ritIsDone(e.x));})};}
+function hubSetDid(){
+ if(showOnly())return hubExample();
+ var D=hubSetDue(), L=D.left;
+ if(!L.length)return D.all.length?'Today is already marked done.':ritPlans().length?'Nothing is due today.':'You have no ritual yet.';
+ HUB.armed={at:Date.now(),kind:'ritdid',pid:CURP.id,ids:L.map(function(p){return p.id;})};
+ var nm=L.map(function(p){return ritName(p.steps);});
+ return (nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0])+'. Mark '+(L.length>1?'them':'it')+' done for today?';}
+function hubSetDidRun(a){
+ if(showOnly())return hubExample();
+ var mine=function(p){return a.ids.indexOf(p.id)>=0;};
+ hubSetDue().left.filter(mine).forEach(function(p){ritLog(p.id);});
+ HUB.did=!hubSetDue().left.some(mine);
+ return HUB.did?'Marked done for today.':'That didn\'t save. Today is not marked.';}
+/* A FULL RELEASE is the release page's own, opened on its ready screen. What it
+   works on is what a quick one would take, and Begin stays the person's press. */
+function hubSetFull(){
+ if(showOnly())return hubExample();
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var ids=hubJustNamed()||qpgIds(hubOpenTalk()||'release');
+ if(!ids.length)return 'Nothing on your record is open to release yet.';
+ HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
+ return 'That\'s '+hubFeels(ids)+'. Open the full release?';}
+function hubSetFullRun(a){
+ if(hubRunning())return 'A release is already open.';
+ relOpen(a.ids);
+ return RUN.open&&RUN.phase==='welcome'?'It\'s open. Begin is on the screen.':'That did not open. Nothing has changed.';}
+/* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
+   to ask about, with what was kept to ask after, and this talk opens nothing
+   earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetQuiet(what){
+ if(showOnly())return hubExample();
+ var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
+ srcThrGone(same); SRC_THR.shut=true;
+ var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
+ return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
+cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
+cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[

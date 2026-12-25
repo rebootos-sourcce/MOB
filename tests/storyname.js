@@ -96,6 +96,8 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     lines.offer = await hear('quick release of the ' + hint + ' thing');
     lines.staged = await hear('20');
     lines.del = await hear('delete my story about ' + hint); await hear('no');
+    /* set up, or it asks who they are becoming (owner, 24 December, tests/hubsetup.js), as tests/hub.js and hubtalk.js do. No feeling in either half, or that feeling is rightly first */
+    await p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone new', shedDescription: 'The old version of me' }); });
     lines.avatar = await hear('how is my avatar');
     await p.evaluate(t => { FRESH(); ST_TEXT = t; ST_PARSED = parseStory(t); }, t);
     lines.keep = await hear('keep that');
