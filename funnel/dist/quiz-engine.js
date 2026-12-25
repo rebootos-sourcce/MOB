@@ -4647,6 +4647,7 @@ CHILD.forEach(function (c) { p.axes[c.nm] = { held: AXIS_BLANK, opp: 0 }; });
 SI.forEach(function (l) { p.laws[l.nm] = null; });
 p.trace = traceNew();
 p.summaries = dlyBlank();
+p.memory = memBlank();
 return p;
 }
 var LAW_UNSET = {}, LAW_SEED = {};
@@ -4710,6 +4711,8 @@ if (!p.practice || typeof p.practice !== 'object' || Array.isArray(p.practice))
 p.practice = practiceBlank();
 if (!p.summaries || typeof p.summaries !== 'object' || Array.isArray(p.summaries))
 p.summaries = dlyBlank();
+if (!p.memory || typeof p.memory !== 'object' || !Array.isArray(p.memory.kept))
+p.memory = memBlank();
 if (!p.soul)
 p.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' };
 ixFill(p);
@@ -8851,6 +8854,7 @@ return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : n
 }
 cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up the avatar?' }] });
 cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
+function memBlank() { return { kept: [], no: [] }; }
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },

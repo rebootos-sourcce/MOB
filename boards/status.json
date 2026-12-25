@@ -41,7 +41,7 @@
       {"n": "Takes a correction in one breath", "s": "try", "p": "Holds for your exact words, misses other wordings like No, I said anxious. The fix is written and publishing"},
       {"n": "Never talks about itself", "s": "try", "p": "Holds for your exact words, misses other wordings like As an AI, I can't feel that. The fix is written and publishing"},
       {"n": "Never puts words in your mouth", "s": "try", "p": "Holds for your exact words, misses other wordings like So you never forgave her. The fix is written and publishing"},
-      {"n": "Remembers a name or a story thread, only after your yes", "s": "try", "p": "Live 25 December. Say My sister Dana is visiting, on the third turn"},
+      {"n": "Remembers a name or a thread after your yes", "s": "try", "p": "Live 25 December. Say My sister Dana is visiting, on the third turn"},
       {"n": "Ten good ordinary minutes, with you", "s": "pick", "p": "Ships without it. Ten minutes from you is on your list, optional"},
       {"n": "Your talk is in the exam before every publish", "s": "done", "p": "bb7d42533, green on every publish since"},
       {"n": "Never names a place or feeling you did not", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
