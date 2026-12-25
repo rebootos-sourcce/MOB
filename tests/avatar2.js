@@ -192,12 +192,22 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   /* ---- the pop-up ---- */
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
   ok(!P0.open,'?dev=1 never opens the pop-up by itself');
+  /* CHANGED 25 December: the pill talks (21 December, "I don't want a pop-up... have a
+     conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
+  ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
+  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(200);
+  await p.click('#avrail [data-avtile="questions"]'); await wait(400);
+  ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
+  const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
+  ok(door&&door.t==='Answer SeaQ'&&door.h>=44&&door.hit,'and the press that opens the questions is on it, '+JSON.stringify(door));
+  const press=async()=>{await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(250);};
+  await press();
   const P1=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?{inStage:document.getElementById('stage').contains(d),q:d.querySelector('.avq-q').textContent,
    btn:[...d.querySelectorAll('.avq-act .btn')].map(e=>e.textContent),mic:!!d.querySelector('.avq-mic'),ta:!!d.querySelector('textarea'),
    n:d.querySelectorAll('.avq-q').length,mark:!!d.querySelector('.avq-hd svg,.avq-hd .src-mk'),r:d.getBoundingClientRect().toJSON(),s:document.getElementById('stage').getBoundingClientRect().toJSON(),
    card:d.querySelector('.avq-card').getBoundingClientRect().toJSON()}:null;});
-  ok(P1&&P1.inStage,'the pill opens SeaQ\'s questions over the stage');
+  ok(P1&&P1.inStage,'Answer SeaQ opens the questions over the stage');
   ok(P1&&P1.q===P0.q&&P1.n===1,'one question at a time, the one the engine holds next, '+(P1&&P1.q));
   ok(P1&&P1.btn.join()==='Answer,Pass,Later'&&P1.mic&&P1.ta,'Answer, Pass, Later, a mic and a place to answer, '+(P1&&P1.btn));
   ok(P1&&Math.abs(P1.r.x-P1.s.x)<=1&&Math.abs(P1.r.width-P1.s.width)<=1&&P1.card.width>=400&&P1.card.width<=560,'it covers the stage and the card is a card, '+(P1&&P1.card.width));
@@ -211,14 +221,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const P2=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?d.querySelector('.avq-q').textContent:null;});
   ok(P2&&P2!==P1.q,'Pass moves to the next question, '+P2);
   await p.evaluate(()=>[...document.querySelectorAll('#avpop .btn')].find(e=>e.textContent==='Later').click()); await wait(150);
-  const P3=await p.evaluate(()=>({open:!!document.getElementById('avpop'),foc:document.activeElement&&document.activeElement.id,ring:document.getElementById('sumhello').dataset.avq}));
-  ok(!P3.open&&P3.foc==='sumhello','Later closes it and the pill has focus, '+JSON.stringify(P3));
+  const P3=await p.evaluate(()=>({open:!!document.getElementById('avpop'),foc:!!(document.activeElement&&document.activeElement.hasAttribute('data-avqopen')),ring:document.getElementById('sumhello').dataset.avq}));
+  ok(!P3.open&&P3.foc,'Later closes it and the press that opened it has focus, '+JSON.stringify(P3));
   ok(P3.ring==='wait','Later leaves the ring, the setup is not finished');
-  await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(150);
+  await press();
   await p.keyboard.press('Escape'); await wait(150);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Escape closes it');
   /* the answer lands where an answer always did */
-  await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(150);
+  await press();
   await p.evaluate(()=>{const d=document.querySelector('#avpop [data-avaiin]');d.value='My stomach tightened and I held my breath.';
    document.querySelector('#avpop [data-avaisay]').click();});
   await wait(250);
@@ -253,10 +263,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
  {const {ctx,p,errs}=await open(b,1920,1080,''); 
   await p.evaluate(()=>{avqClose(); DEV_SKIP=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});
   await toAvatar(p); await wait(300);
-  const a=await p.evaluate(()=>({open:!!document.getElementById('avpop'),k:localStorage.getItem('atuned-avatar-arrived')}));
-  ok(a.open&&a.k==='1','a first arrival opens the pop-up by itself, once, '+JSON.stringify(a));
+  /* REVERSED 25 December: it opened by itself once here. "I don't want any pop ups there", 22 December */
+  const a=await p.evaluate(()=>({open:!!document.getElementById('avpop'),waits:avqWaiting(),home:avHome()}));
+  ok(!a.open&&a.waits&&a.home,'a first arrival with questions waiting opens no pop-up, '+JSON.stringify(a));
   await p.evaluate(()=>avqClose()); await toAvatar(p); await wait(200);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'and not the second time');
+  await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
+  await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
+  ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
   await p.evaluate(()=>{AVS.popen=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});
   await ctx.close();}
 
