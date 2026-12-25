@@ -725,7 +725,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
     await p.evaluate(()=>{RUN.dose=20;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
     /* a quest under way, so a run that ends can be named by it (questNamed, ui/questui.js) */
-    await p.evaluate(()=>questKeep(CURP,questTake(CURP,'QU001',1,{by:'person'})));
+    await p.evaluate(()=>questKeep(CURP,questTake(CURP,'QU004',1,{by:'person'})));
     await p.click('#qr-go');
     /* THE READY SCREEN, 13 December, his words: "immediately launch me to my
        setup ... when you're ready, press begin". Go lands on it, nothing is
