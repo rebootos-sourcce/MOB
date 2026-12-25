@@ -130,6 +130,7 @@ engine/firstturn.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
+engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -238,6 +239,7 @@ ui/praclive.js
 ui/guide.js
 ui/personas.js
 ui/twotabs.js
+ui/reread.js
 ui/rootsum.js
 ui/loopread.js
 ui/railtiles.js

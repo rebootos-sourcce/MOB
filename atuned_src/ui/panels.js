@@ -1308,8 +1308,26 @@ function recordLinkInflate(bytes){
    describes, and read (and cleared) exactly once, by ui/login.js's
    loginSubmit, whichever runs first. */
 var RECORD_LINK_LANDED=false;
+/* THE QUIZ, WHEN THE LINK WAS NOT THE DOOR, 25 December. Walked: finish the
+   quiz, open the app from anywhere but its own button, make an account, and the
+   app read "Not read yet" and "63 questions left" to a person who had answered
+   59. The quiz leaves the link's own bytes in this browser (recordLinkArm,
+   funnel/quiz.html) and they go down the same road as a link.
+
+   ONLY ONTO AN EMPTY RECORD. Somebody with work here is never moved off it by a
+   quiz taken later; the quiz's own button still brings that one in beside it.
+   TAKEN AWAY ONLY ONCE IT HAS LANDED. A refusal says so and leaves the bytes,
+   so nothing the person answered is lost to a full disk. */
+var RECORD_WAIT_KEY='atuned_quiz_waiting_v1';
+function recordWait(){try{ return localStorage.getItem(RECORD_WAIT_KEY)||''; }catch(e){ return ''; }}
+function recordWaitTake(){
+ var t=recordWait(); if(!t||!CURP||(typeof showOnly==='function'&&showOnly()))return null;
+ if(!compute().unread||(CURP.story&&CURP.story.entries||[]).length)return null;
+ return {text:t, cleared:true, wait:true};}
+function recordWaitDone(text){try{ if(recordWait()===text)localStorage.removeItem(RECORD_WAIT_KEY); }catch(e){}}
 function recordLinkBoot(){
- var got=recordLinkTake(); if(!got)return null;
+ var got=recordLinkTake()||recordWaitTake(); if(!got)return null;
+ var from=got.wait?'the quiz you finished in this browser':'the link';
  var bytes=linkUnwrap(got.text);
  var run=bytes?recordLinkInflate(bytes):Promise.resolve(null);
  /* anything that throws on the way to pImport is a refusal and says so, never
@@ -1322,8 +1340,9 @@ function recordLinkBoot(){
    var e=(importError()||['it was refused']).join('. ');
    /* a colon and the reason as the boundary wrote it: capitalising it turned
       the field path axes.Fear.held into a name the record does not have */
-   recordLinkSay('Not loaded from the link: '+e+'. Nothing else was touched.'+still,'fail');
+   recordLinkSay('Not loaded from '+from+': '+e+'. Nothing else was touched.'+(got.wait?' Your answers are still here, and are tried again the next time you open this.':'')+still,'fail');
    return null;}
+  recordWaitDone(got.text);
   /* read now, before the redraws below can run anything else */
   var copied=importCopied();
   /* the record has landed and been saved by now, so a redraw that throws is a
@@ -1364,7 +1383,7 @@ function recordLinkBoot(){
      imported plan...". Restored to one period, matching recordImportHtml's
      impSay call above and the invariant recordPlanTail's own comment
      states. tests/recordlink.js's exact-text check caught it. */
-  recordLinkSay('Loaded '+(np.name||'the record')+' from the link'+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
+  recordLinkSay('Loaded '+(np.name||'the record')+' from '+from+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
    still?'fail':'');
   return np;});}
 function profileSheet(){

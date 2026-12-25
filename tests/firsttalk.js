@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/* THE FIRST TALK, TYPED, 25 December, from the walk as a new tester.
+   node tests/firsttalk.js
+
+   COMMANDS   a line said to CQ is never a line of the story, drafted or kept
+   HELLO      nothing greets a person who has already said something
+   HOW LONG   five round lengths in minutes, never a yes or a no
+   RELOAD     the held words are shown, asked about once, never doubled, never lost
+   Red first on fefa07f31: the draft held "shut up", and "Hey. What's going on?"
+   came back after the entry was kept. */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const STORY = 'My boss shouted at me and I felt ashamed.';
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
+  guardBrowser(browser);
+  const errs = [];
+  const boot = async p => { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 90000 }); await p.waitForTimeout(500); };
+  const open = async () => { const cx = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await cx.newPage(); p.setDefaultTimeout(90000);
+    p.on('pageerror', e => errs.push(String(e.message).slice(0, 200))); await p.goto(FILE); await boot(p); await p.click('#stkey'); return p; };
+  const type = async (p, t) => { await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(1200); };
+  const see = p => p.evaluate(() => ({ talk: (document.getElementById('cqread') || {}).innerText || '', draft: CURP.story.draft || '', kept: CURP.story.entries.map(e => e.text), armed: HUB.armed && HUB.armed.kind }));
+
+  let p = await open();
+  await type(p, 'shut up'); let s = await see(p); ok(s.draft === '', 'a plea to stop alone drafts nothing: ' + JSON.stringify(s.draft));
+  await type(p, STORY); await type(p, 'new thread'); await type(p, 'shut up'); s = await see(p);
+  ok(s.draft === STORY, 'the draft is the story and nothing said to CQ: ' + JSON.stringify(s.draft));
+  await type(p, 'what is my score'); s = await see(p);
+  ok(/CQ/.test(s.talk.split('what is my score').pop()) && s.draft === STORY, 'my score is the CQ and is not drafted');
+  await type(p, 'save this story'); await type(p, 'yes'); s = await see(p);
+  ok(s.kept.length === 1 && s.kept[0] === STORY && !s.draft, 'the kept entry is the story alone: ' + JSON.stringify(s.kept));
+  await p.mouse.click(5, 400); await p.waitForTimeout(800); s = await see(p);
+  ok((s.talk.match(/going on\?/g) || []).length <= 1 && !/going on\?/.test(s.talk.split('boss shouted').slice(1).join('')), 'no second hello after they have spoken: ' + JSON.stringify(s.talk.slice(-160)));
+  await p.context().close();
+
+  p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
+  ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
+  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
+  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && !z.no, 'how long is five lengths in minutes and no tick or cross: ' + JSON.stringify(z));
+  ok(z.b.every((x, i) => x.w >= 44 && x.h >= 44 && Math.abs(x.w - x.h) < 1 && x.l >= 0 && x.r <= 390 && x.b <= z.ih && (!i || x.l - z.b[i - 1].r >= 8)) && z.sw <= 390 && z.ln <= z.ih, 'each is round, 44 or more, apart and on the phone screen, with the line to type in: ' + z.ln);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sizes.png' });
+  await p.click('.hubsz'); await p.waitForTimeout(800);
+  z = await p.evaluate(() => ({ tot: RUN.qrReady && RUN.qrReady.total, going: RUN.qrReady && RUN.qrReady.going, armed: HUB.armed && HUB.armed.kind }));
+  ok(z.tot === 20 && !z.going && z.armed === 'qr', 'two minutes opens the 20 line release and waits for Start: ' + JSON.stringify(z));
+  await p.context().close();
+
+  /* THE RELOAD */
+  const back = async () => { const q = await open(); await type(q, STORY); await q.reload(); await boot(q);
+    await q.evaluate(() => { if (S.tab !== TAB.STORY) setTab(TAB.STORY); }); await q.waitForTimeout(900); return q; };
+  p = await back(); s = await see(p);
+  ok(s.talk.includes(STORY) && /You were telling me this\. Keep it\?\s*$/.test(s.talk) && s.armed === 'story' && s.draft === STORY, 'a reload shows the held words and asks to keep them: ' + JSON.stringify([s.talk, s.draft]));
+  ok(s.talk.split(STORY).length === 2, 'the held words are shown once');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-held.png' });
+  await p.click('#hubno'); await p.waitForTimeout(500); s = await see(p); ok(s.draft === STORY && !s.kept.length, 'a no loses nothing: ' + JSON.stringify([s.draft, s.kept]));
+  await p.click('#stkey'); await type(p, STORY); s = await see(p); ok(s.draft === STORY, 'told again it is one story: ' + JSON.stringify(s.draft));
+  await type(p, 'Then he left.'); s = await see(p); ok(s.draft === STORY + '\nThen he left.', 'and the next thing said is added: ' + JSON.stringify(s.draft));
+  await p.reload(); await boot(p); s = await see(p); ok(s.draft === STORY + '\nThen he left.', 'both are held through another reload');
+  await p.context().close();
+  p = await back(); await p.click('#hubyes'); await p.waitForTimeout(900); s = await see(p);
+  ok(s.kept.length === 1 && s.kept[0] === STORY && !s.draft, 'a yes keeps it, once: ' + JSON.stringify([s.kept, s.draft]));
+  await p.reload(); await boot(p); s = await see(p); ok(s.kept.length === 1 && !s.draft && !/telling me this/.test(s.talk), 'kept, it is not asked about again');
+  await p.context().close();
+  ok(!errs.length, 'no page errors: ' + errs.join(' | '));
+  await browser.close();
+  console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed'); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
