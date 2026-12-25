@@ -121,6 +121,31 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
   await p.evaluate(()=>guideSwitch(true));
   await p.emulateMedia({reducedMotion:'reduce'}); await away(); await go(3);
   ok(await up()&&await p.evaluate(()=>getComputedStyle(document.getElementById('pgpop')).transitionDuration)==='0s', 'reduced motion: no transition');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  /* SAY BANK, 25 December, "that should also be added to the pop up". On the
+     pages whose release takes a mark, and never a word nobody is hearing */
+  const tail=' if you feel strong resistance and want to keep it in rotation.';
+  const line=async(k,set)=>{ await p.evaluate(([k,set])=>{ window.SpeechRecognition=window.SpeechRecognition||function(){this.start=this.stop=this.abort=function(){};};
+     devSet('pagepopoff',{}); PP.mem={}; PP.off={}; pagePopClose(true); CURP.demo=false; CURP.ui.voice=true; if(set)eval(set); setTab(TAB[k]); render(); pagePopOpen(true); },[k,set||'']);
+    await wait(500); const t=await p.evaluate(()=>{ const e=document.querySelector('#pgpop .pp-bank'); return e?e.textContent:''; }); await shut(); return t; };
+  const mine=await p.evaluate(()=>{ const id=CURP.id; return id; });
+  await p.evaluate(()=>{ showOnly=function(){return false;}; });
+  for(const k of ['REFLECT','ENERGY']){
+   ok(await line(k)==='Say bank'+tail, k+': the card says Say bank');
+   ok(await line(k,'CURP.ui.voice=false')==='Tap the line'+tail, k+': Voice off, the card says tap');
+   ok(await line(k,'REL_LV.denied=true')==='Tap the line'+tail, k+': a refused microphone, the card says tap');
+   await p.evaluate(()=>{REL_LV.denied=false;});}
+  ok(await line('RITUAL')==='', 'the Ritual card does not offer it');
+  /* and the word is heard: a run that is reading a line, the word handed to the
+     run's own ear, one mark in the bank pile and the bank sound */
+  await p.evaluate(()=>{ CURP.ui.voice=true; setTab(TAB.FIELD); render(); });
+  await p.mouse.click(5,5);
+  const got=await p.evaluate(()=>{ relOpen(relRerunPick().slice(0,2)); if(!RUN.plan.length)relOpen(NODES.slice(0,40).map(n=>n.i)); relBegin();
+    RUN.phase='run'; RUN.idx=0; RUN.pass=0; relStep(); REL_LV.cur={rid:RUN.id,idx:0,pass:0,at:-1e9,text:'a line'}; REL_LV.prev=null;
+    const open=RUN.open&&Object.keys(RUN.heavy).length===0; SFX_ROW=null; relLvHeard('Bank.',0.95);
+    const r={open, mark:RUN.heavy['0:0']||'', sound:SFX_ROW&&SFX_ROW.k}; relClose(); return r; });
+  ok(got.open&&got.mark==='bank', 'bank said during a run marks the line '+JSON.stringify(got));
+  ok(got.sound==='bank', 'and the bank sound answers it '+JSON.stringify(got));
   ok(errs.length===0, 'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await cx.close();}
  await b.close();
