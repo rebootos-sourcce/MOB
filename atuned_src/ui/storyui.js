@@ -2449,6 +2449,9 @@ function srcThrTurn(v){
   if(typeof thrAnswer!=='function'||typeof CURP==='undefined'||!CURP)return;
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   srcThrSettle(v);
+  /* "How did it go?" was put to them, heard or only read: it is not asked twice, whatever they say */
+  var tp=SRC_THR.pending; if(tp&&tp.took&&!tp.done&&tp.pid===CURP.id){tp.done=true; srcThrTold(thrAsked(tp.pid,tp.took,Date.now(),own,srcThrOff()));}
+  if(aw&&aw.took)return;
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
@@ -2478,8 +2481,11 @@ function srcThrOffer(){
  try{
   if(typeof avOwn==='function'&&!avOwn())return null;
   if(stSafe())return null;
-  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id&&!SRC_THR.pending.done)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
+  /* what they said yes to being asked about, on its day, comes before the rest (thrDue) */
+  var tk=thrDue(CURP.id,Date.now(),{said:said,off:srcThrOff()}), ts=tk&&cqgLine('Hey.',{back:tk.p})[0], tc=tk&&{kind:'friend',text:tk.p,last:''};
+  if(ts&&srcLineOk('Hey. '+ts,tc)){SRC_THR.pending={pid:CURP.id,took:tk.p,say:'Hey. '+ts,ctx:tc}; return SRC_THR.pending;}
   /* what was released comes before what was left open, and is the day's one look
      back (S4, hubFollow). ctx carries the names, because the receipt is what says
      them and the person has said nothing yet */
@@ -2509,7 +2515,7 @@ function srcPluckCur(turn,model){
  try{
   cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
    /* where it sits, Release it? and a request to go deeper go before a pluck */
-   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
@@ -3075,7 +3081,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -3496,7 +3502,7 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ var pk=STV.chat&&turn.move!=='safe'?srcTookCur(turn)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
  if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
@@ -3626,7 +3632,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -5176,7 +5182,8 @@ function srcModelTopic(cur,plan,text,turn,who){
    /* the answer to "How is it now?": a short one is about the release, a long
       one is a story of its own, and neither is a yes to a thread. A no was kept
       as the turn landed (srcThrTurn) */
-   if(aw.back){
+   if(aw.took){cur.hintTopic=ans==='no'||ans==='drop'||t.split(/\s+/).length>6?'':'how it went: '+srcModelStrip(aw.took,who).text; if(cur.hintTopic||ans)return cur.hintTopic;}
+   else if(aw.back){
     if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
     if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
    else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
@@ -5282,6 +5289,39 @@ function srcNoAsk(cur){
   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
   run++;}
  return run>=2;}
+/* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
+   goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
+   used already: a hold and a repeat are named once each. It holds the turn that
+   used one, so words joined to that turn (srcTurnMore) still go with it. */
+var SRC_GUIDE={};
+function srcGuideCtx(user,prev,guide){return {turns:srcMine(user),prev:prev,done:{hold:!!SRC_GUIDE.hold&&SRC_GUIDE.hold!==user,again:!!SRC_GUIDE.again&&SRC_GUIDE.again!==user},quiet:srcStopAsked(),guide:guide};}
+/* what may stand in for a reply that was held: never a question to somebody who asked for none */
+function srcGuideLine(user,gc,gh,ctx){var mum=gc.quiet||srcLineDeclined(ctx); return cqgLine(user.t,gc,gh).filter(function(l){return !(mum&&/\?/.test(l))&&srcLineOk(l,ctx);})[0]||'';}
+/* ASK ME HOW IT WENT, step 7 of the spec. "I'll talk to her Friday." is asked about
+   by the page, once a talk: does he want to be asked how it went. Nothing is
+   written before his yes (thrTook), anything else he says keeps nothing, and
+   "drop it" takes a kept one back. srcThrOffer asks it on the day. */
+var SRC_TOOK={row:null};
+function srcTookCur(turn){
+ var u=srcLatestUserTurn(), T=SRC_TOOK, C=SRC_CHAT, prev=null, now=Date.now(), q='', it, k; if(!u)return null;
+ if(T.row===u&&T.t===u.t)return /^(?:ask|listen)$/.test(turn.move)?T.cur:null;
+ for(var i=C.indexOf(u)-1;i>=0&&!prev;i--)if(C[i].w==='src')prev=C[i];
+ it=T.ask&&prev&&prev.key===T.ask.key&&prev.q===T.ask.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})?T.ask.took:null;
+ T=SRC_TOOK={row:u,t:u.t,cur:null,ask:null,kept:T.kept||''};
+ if(stSafe()||showOnly()||turn.act||u.ask||u.mis)return null;
+ try{
+  if(it){
+   /* a yes the microphone was not sure of keeps nothing */
+   if(cqgYes(u.t)&&!catchMis(u)){k=srcThrTold(thrTook(CURP.id,it,now,true)).ok; if(k)T.kept=it.p; q=k?'Okay. Kept for '+it.day+'.':'It did not save.';}
+   else if(/^(?:no|drop)$/.test(thrAnswer(u.t)))q='Okay.';}
+  else if(T.kept&&cqgUnask(u.t)){if(srcThrTold(thrUntook(CURP.id,T.kept,now,true)).ok){q='Okay. It\u2019s gone.'; T.kept='';}}
+  else if((!SRC_GUIDE.took||SRC_GUIDE.took===u)&&!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||catchMis(u)||srcShiftAsk(u.t)||stOfferNow())){
+   var conv=srcConvText(), who=srcModelWho(CURP,authSession()), ctx=srcTalkCtx({kind:'friend'}); it=cqgTake(u.t,srcGuideCtx(u,srcCqLast()),now,srcThrOff());
+   if(it&&srcModelStrip(it.p,who).text===it.p&&!srcAngleLoss(conv,parseStory(conv).hits)&&srcLineOk(it.line,ctx)){
+    SRC_GUIDE.took=u; T.cur=T.ask={w:'src',key:'took|'+u.a,q:it.line,mv:turn.move,pluck:it.p,took:{p:it.p,d:it.d,day:it.day==='Tomorrow'?'tomorrow':it.day},mCtx:ctx};}}
+ }catch(e){return null;}
+ if(q&&srcLineOk(q,srcTalkCtx()))T.cur={w:'src',key:'took|'+u.a,q:q,mv:turn.move};
+ return T.cur;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -5326,6 +5366,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.guide=cqgRead(user.t,srcGuideCtx(user,srcCqLast()));
+ if(ticket.guide.k==='hold'||ticket.guide.k==='again')SRC_GUIDE[ticket.guide.k]=user;
  ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
@@ -5363,8 +5405,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur)&&!ticket.guide.k,ticket.briefText,ticket.abilities,
+   {catching:catchWants(user),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -5448,7 +5490,8 @@ function srcModelLand(ticket,mt,r){
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
+  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=kept?cqgHold(kept,ticket.user.t,gc):null;
+  if(kept&&!gh&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
@@ -5461,7 +5504,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx});
  srcTimingMark('lineChecked',ticket.timing);
@@ -10018,7 +10061,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});

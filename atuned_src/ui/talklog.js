@@ -103,7 +103,7 @@ function tlogRowBy(row){
  var p=String(row&&row.key||'').split('|');
  if(p[0]==='place')return p.length>2?'srcPlaceTell':'srcPlaceAnswer';
  if(p[0]==='say')return p[1]==='dialogue'?'srcJournalFallback':'srcHeardLines';
- return {offer:'stPlaceTellNow',pluck:'story thread',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
+ return {offer:'stPlaceTellNow',pluck:'story thread',took:'srcTookCur',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
 function tlogAlts(r){
  var g=[]; for(var k=0;k<(r.length||1);k++)if(r[k])g.push([tlogS(r[k].transcript),typeof r[k].confidence==='number'?Math.round(r[k].confidence*100)/100:null]);
  return g;}
