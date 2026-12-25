@@ -102,6 +102,9 @@ const once=(n,k,where)=>ok(n[k]===1,where+': thirty resize events in one frame r
   await go(p,'STORY');
   ok(await p.evaluate(()=>TUT.open||tutOpen(true)),'the first run card opens');
   await p.waitForTimeout(700);
+  /* the card asks for its place once more, 400 ms after it opens. On a slow machine that timer was still waiting
+     here and was counted as a second redraw, so the wait is on the page's own clock, behind it */
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,500)));
   n=await burst(p); once(n,'first run card','Story, the first run card open');
   /* a card that closed while a frame was waiting is not placed by it */
   const late=await p.evaluate(()=>new Promise(d=>{__rz.n={};__rz.on=true;window.dispatchEvent(new Event('resize'));const at=__rz.n['first run card']||0;

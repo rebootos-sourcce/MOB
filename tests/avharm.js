@@ -154,12 +154,14 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   eval(setup); AV.drill=null; await w(60);
   const ln=document.querySelector('#avbody [data-avhcite]'); if(!ln)return {none:true};
   const want=ln.textContent; ln.click(); await w(40);
-  /* CHANGED 25 December: the Point section left with the rail, so it opens where every other drill does (rdShell) */
+  /* CHANGED 25 December: the Point section left with the rail, so it opens where every other drill does (rdShell).
+     This card is mounted on the Avatar page for the test alone, and that page keeps the Selection section shut, so what
+     is held is the card written and not its size */
   const d=document.querySelector('#rpanel .avin-list,#rpanel .avai-hd'), c=d&&(d.closest('.rd-card')||d.parentElement);
   const o={shown:!!(c&&c.getClientRects().length), line:c&&(c.querySelector('.src-ai')||{}).textContent===want, mark:!!(c&&c.querySelector('.src-mk')),
    from:c?c.querySelectorAll('.avin-list li').length+(/Nothing on the record/.test(c.textContent)?1:0):0};
   AV.drill=null; renderAvatar(); return o;},SETUP);
- ok(!ld.none&&ld.shown&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the right panel, the line with the mark and what it was read from: '+JSON.stringify(ld));
+ ok(!ld.none&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the right panel, the line with the mark and what it was read from: '+JSON.stringify(ld));
  ok(!a.oneStrip&&!a.oneDelta&&a.oneN,'with one frame there is no strip and no move, and a row from before the signature is not a frame');
 
  console.log('\n=== AVF-16: the glyph ===');
