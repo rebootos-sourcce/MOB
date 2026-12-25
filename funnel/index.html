@@ -423,6 +423,31 @@
     z-index:59;
   }
 
+  /* THE WAY TO THE QUIZ ON EVERY SCENE, 25 December. The one button stood on
+     the last scene, five presses in, and a person in a hurry had left by the
+     second. The same quiet button in the same corner on all of them. */
+  .quiz-always{
+    position:fixed;
+    top:16px;
+    right:34px;
+    z-index:60;
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:0 16px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--bg);
+    color:var(--text);
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:border-color .2s ease;
+  }
+  .quiz-always:hover,.quiz-always:focus-visible{border-color:var(--accent);}
+  @media (max-width:880px){ .quiz-always{right:24px;} }
+
   /* ---------- scene 6 custom controls ---------- */
   .quiz-secondary{
     display:inline-flex;
@@ -1717,6 +1742,7 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
   <header class="brand">
     <div class="wm">AT<span class="um">u</span>NED<span class="wmdot"> &middot;</span></div>
   </header>
+  <a class="quiz-always" id="quizAlways" href="quiz.html">Test your coherence</a>
 
   <footer class="hint">
     <div class="hintrow">
