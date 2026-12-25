@@ -1723,7 +1723,7 @@ function avDilHTML(){
 /* AVATAR S3, 19 December: Harmonics is a Body lens now, "It seems like that
    belongs on the body page as another lens." A saved 'harm' falls back to
    'becoming' through avSubsShown in renderAvatar. */
-var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['arch','Archetypes']];
+var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['quest','Quest'],['arch','Archetypes']];
 var AV_SUBIC={
  becoming:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="8.6" r="2.2"/><path d="M8.4 17c.7-2.6 2-3.9 3.6-3.9s2.9 1.3 3.6 3.9"/>',
  harm:'<circle cx="12" cy="12" r="9.2"/><path d="M5.6 12c1.1-3.4 2.1-3.4 3.2 0s2.1 3.4 3.2 0 2.1-3.4 3.2 0 2.1 3.4 3.2 0"/>',
@@ -3057,7 +3057,7 @@ function avsMore(){
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
 function avsPanePaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
  /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
@@ -3128,7 +3128,35 @@ function avqHTML(st){
    +'<button type="button" class="btn" data-avqclose>Later</button></div>'
    :'<p class="avq-q src-ai">'+esc(AV_AI_DONE)+'</p>')
   +'</div>';}
+/* THE CARD BELOW 901, 24 December. Its rules sit inside the shell's computer only
+   block, so on a phone it fell into the page raw: a black house as wide as the
+   screen, loose buttons and dark type on the dark Field, on every page until
+   Later. The same rules at a phone's sizes, and fixed to the screen because the
+   stage behind it is taller than the screen there. */
+function avqCss(){
+ if(document.getElementById('avq-phone-css'))return;
+ var s=document.createElement('style'); s.id='avq-phone-css';
+ s.textContent='@media(max-width:900px){'
+ +'.avq-scrim{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55)}'
+ +'.avq-card{position:relative;box-sizing:border-box;width:calc(100% - 32px);max-width:540px;max-height:calc(100% - 32px);overflow:auto;background:#FFFFFF;color:#1B1714;border-radius:20px;padding:22px 20px 20px;box-shadow:0 18px 60px rgba(0,0,0,.35)}'
+ +'.avq-x{position:absolute;top:10px;right:10px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#57504A;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+ +'.avq-hd{display:flex;align-items:center;gap:8px;padding-right:44px;font:600 13px/18px var(--sans,inherit)}'
+ +'.avq-half{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:#57504A}'
+ +'.avq-half svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-q{margin:18px 0 16px;font:var(--w-text) 20px/28px var(--sans,inherit);color:#1B1714}'
+ +'.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:var(--w-text) 16px/24px var(--sans,inherit);resize:none}'
+ +'.avq-act{display:flex;align-items:center;gap:8px;margin-top:16px}'
+ +'.avq-act .btn{height:44px;margin:0;padding:0 16px;border-radius:999px;font:500 15px/20px var(--sans,inherit);background:#FFFFFF;border:1px solid #D3CFCA;color:#1B1714;box-shadow:none}'
+ +'.avq-act .btn.pri{background:#1B1714;border-color:#1B1714;color:#FFFFFF}'
+ +'.avq-mic{width:44px;height:44px;margin:0 auto 0 0;padding:0;border-radius:50%;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-mic[aria-pressed=true]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}'
+ +'.avq-mic[aria-disabled=true]{opacity:.4;cursor:default}'
+ +'}';
+ document.head.appendChild(s);}
 function avqOpen(){
+ avqCss();
  var stg=document.getElementById('stage'); if(!stg||AVS.popen)return;
  AVS.popen=true; var a0=document.activeElement; AVS.ret=(a0&&a0!==document.body)?a0:document.getElementById('sumhello');
  var d=document.createElement('div'); d.id='avpop'; d.className='avq-scrim'; d.setAttribute('role','dialog');
@@ -3199,7 +3227,7 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st);
+  h+=avHero(st)+questDoorHTML();
   /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
      intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
      list mount into (#avqslot is the answers list the intake draws into). */
@@ -3221,6 +3249,7 @@ function renderAvatar(only){
      rail on 11 December (avRailPaint, avSumPaint); the stage is the stage */}
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
+ else if(AV.sub==='quest')h+=questHTML();   /* ui/questui.js */
  else if(AV.sub==='harm'){
   /* HARMONICS IS A SWITCH OVER THE AVATAR, 11 December, his words: "That
      needs a button that can be toggled on and off." On, the Avatar's own
@@ -3245,7 +3274,7 @@ function renderAvatar(only){
  if(centre){avTilesSync(); var kid=host.firstChild; if(kid&&kid.classList)kid.classList.add('avs-cin');}
  else avSeatsPaint(st);
  AV.sig=avSig();
- avBind(host,st);
+ avBind(host,st); questBind(host);
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -3649,10 +3678,10 @@ function avBndMount(){
  old.innerHTML=avPurColHTML(); avPurBind(old);}
 /* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
    the Boundary's, and Refine CQ shows the tiles alone */
-function avMode(){return AV.sub==='purpose'?'purpose':(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
+function avMode(){return AV.sub==='purpose'||AV.sub==='quest'?AV.sub:(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
 function avRailMode(){
  var el=document.getElementById('avrail'); if(!el)return;
- el.setAttribute('data-avmode',avMode()); avBndMount();}
+ el.setAttribute('data-avmode',avMode()); avBndMount(); questRail();}
 /* a press on any of the fourteen parts, or on a side's tab: the drawing takes the stroke in place, the fields turn to
    that side when it is one, and the right rail reads the part */
 function avBndPick(part){
@@ -4013,7 +4042,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];

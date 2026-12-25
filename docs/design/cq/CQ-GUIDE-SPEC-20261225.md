@@ -4,6 +4,10 @@
 
 **What this rests on.** Lance typed: "Yeah, have the team also spec that out and get that into the figure out what the game plan is around that." What "that" is comes from a voice call minutes before, written down by a speech recognizer that nobody checked. Quotes marked (call) are what he most likely said. Correct any that are wrong.
 
+**Changed since this was written, 25 December, by two rulings he typed.**
+- It is called a **story thread**. "Pluck" and "pull" are only verbs, for what CQ does to one. The code's own names keep their spelling.
+- CQ does not announce a ritual in a sentence. His words: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available." See the hand-over, below.
+
 **Words used here**
 - **CQ** is the voice a person talks to in the app. The screen spells it SeaQ. It is also the name of a person's score, and this file always says "CQ score" for that.
 - **The model** is the outside AI that writes most of CQ's replies.
@@ -74,9 +78,9 @@ For builders only. **The names Virgil, Dante and Inferno never reach a person, i
 
 **When two apply at once, the higher one wins:** the app's safety check, then stop and silence, then a complaint or correction, then safe first, then steady, then hold, then direct, then limit, then light. One behaviour a reply. A reply doing two jobs is how last night's lines got long.
 
-### How the guide hands over to the morning run
+### How the guide hands over to a ritual
 
-Another writer is specifying the morning audio run (one sitting made from that day's ritual). The guide's part is small. If the person asks for it, or their day's ritual is ready and they ask what is next, CQ says so in one line and asks for the one thing it needs: "Today's is ready. How many minutes have you got?" A clear yes to "Start?" begins it, as he ruled on 22 December. Then CQ gets out of the way. It does not talk over the run, and at the end it asks one question or says nothing. If they would rather do it live by talking, that is their pick, and CQ never steers them to either.
+**Open, and his to pick.** What stood here had CQ say that the day's ritual was ready. He does not want that: he wants a panel on the right that has been there all along and shows itself when something new opens. So the guide says nothing about it. The hand-over is a hook: when something new opens, the panel is what shows it, and CQ's guide lines never mention it. A person who asks for their ritual by name is still taken to it, as today. When he picks the panel's design, this section gets written.
 
 ---
 
@@ -174,7 +178,7 @@ Rule over all of these: **CQ holds a person only to something that person said o
 | What it is | The one way the guide uses it | The one way it must not |
 |---|---|---|
 | **Threads** (up to twelve short phrases about where a talk left off, kept in the person's own browser for thirty days) | To pick one up when they ask, or once a day as an offer. It is also where "ask me how it went" is kept, after a yes. | As a list of things they never finished. A no rests a thread for seven days and "drop it" ends it. |
-| **The pluck** (picks one phrase a person said and stepped past, such as "nothing I do counts") | To notice what they walked past and ask about it once, in their words | As proof against them: "You said nothing counts, and yet you did." |
+| **A story thread, plucked** (CQ picks one phrase a person said and stepped past, such as "nothing I do counts") | To notice what they walked past and ask about it once, in their words | As proof against them: "You said nothing counts, and yet you did." |
 | **The ritual's kept days** (days they marked their ritual done) | To name what was kept, when they bring it up: "You kept it. What was it like today?" | To mention missed days, a gap or a broken run. He ruled on 18 November that a missed day has no penalty. |
 | **Quests and their level** (a quest is a goal they took on; the level is its size, and they pick it) | To hold up the quest they accepted, in its own title, and ask which part is hard. CQ may offer a quest, or suggest a changed practice, and wait for a yes. | **CQ never changes or flags a level, hints at one, or says one is too big.** The quest code already refuses a level from anyone but the person. The talk must refuse it too. |
 | **Their main two archetypes** (of twelve characters, the two their answers point to) | Quietly, to choose which question to ask. Said aloud only if they ask or use the name first. | As a yardstick: "A Warrior wouldn't do that." If the answers tie, there is no main two and CQ names nobody. |
@@ -276,7 +280,7 @@ Result: who CQ is goes from 2,326 to 2,360 characters. An ordinary turn goes to 
 
 Every guide turn ends with: `One question at most. If they pass, let it go.` That rule lives in the curious lines, which are left out here, so it has to be said again.
 
-Their words travel in a second field, `want`, cleaned and cut to 60 characters the way the pluck's words are today.
+Their words travel in a second field, `want`, cleaned and cut to 60 characters the way a plucked story thread's words are today.
 
 **Where this touches PR 187.** It keeps all four of its listening lines. One narrows: PR 187 says to say their own word back once. `steady` says not to when the word is an insult they threw at themselves. The app's feeling list already marks those words as verdicts and refuses to say them back flat, so this makes the prompt agree with the app. When the app has said "no question this turn", only `light` may ride.
 

@@ -183,7 +183,7 @@ function earsLand(text,conf){
  if(turn&&!ears)v=srcHearFix(v,p.alts);
  if(!turn||!v){ if(SRC_TIMING.active===p.timing)SRC_TIMING.active=null; return;}
  var hid=maskedRuns(ST_TEXT).length;
- srcTimingMark('transcriptFinal',p.timing); srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
+ srcTimingMark('transcriptFinal',p.timing); if(!srcTurnMore(v))srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
 
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */

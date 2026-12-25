@@ -19,6 +19,8 @@ What he asked for comes from an unchecked record of a spoken call. His typed wor
 
 ---
 
+**Changed since this was written, 25 December.** He does not want a ritual offered in a sentence. His words: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available." Every line below where CQ announces a ritual waits on that panel's design, which is his to pick.
+
 ## 1. The morning run, waking to done
 
 1. **Wake, open the app.** A web page cannot start itself, so there is always one press.

@@ -31,9 +31,7 @@ g('ROWS, the twenty');
 for (const r of FX.rows) {
   const c = ctx(r.before), k = E.cqgRead(r.now, c), h = E.cqgHold(r.bad, r.now, c), good = E.cqgHold(r.good, r.now, c);
   ok(k.k === r.key && k.want === r.want, r.id + ': sends ' + (r.key || 'no guide line'), k);
-  /* printed and not counted until the reader hears it, then it counts by itself */
-  if (r.needs && !(r.needs in E.lucRead(r.now))) console.log('  waiting: ' + r.id + ', nothing hears "' + r.now + '" yet');
-  else ok(!!h, r.id + ': the bad line is held', r.bad);
+  ok(!!h, r.id + ': the bad line is held', r.bad);
   ok(!good, r.id + ': the good line is not', good);
   const text = r.before.concat(r.now).join('\n'), stand = E.cqgLine(r.now, c, h);
   if (!stand.length) continue;

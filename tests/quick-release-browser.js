@@ -724,6 +724,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(!r.go&&!r.text&&r.why===null,tag+'flag on and words typed: Go and the box enabled '+JSON.stringify(r));
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
     await p.evaluate(()=>{RUN.dose=20;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
+    /* a quest under way, so a run that ends can be named by it (questNamed, ui/questui.js) */
+    await p.evaluate(()=>questKeep(CURP,questTake(CURP,'QU001',1,{by:'person'})));
     await p.click('#qr-go');
     /* THE READY SCREEN, 13 December, his words: "immediately launch me to my
        setup ... when you're ready, press begin". Go lands on it, nothing is
@@ -742,9 +744,11 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     await p.waitForSelector('.rel-qrend',{timeout:120000});
     await p.waitForFunction(()=>!/Saving\./.test(document.querySelector('.rel-qrend').textContent),null,{timeout:60000});
     const end=await p.evaluate(()=>{const id=RUN.id,disk=JSON.parse(localStorage.getItem(PKEY)).find(x=>x.id===CURP.id);
-     return {card:document.querySelector('.rel-qrend').textContent,left:meterBudget(CURP).left,u:CURP.meter.unique.length,
+     const q=disk.practice.quests.runs[0].steps.filter(x=>x.act==='did');
+     return {quest:q.length===1&&q[0].by==='rule'&&q[0].ref.kind==='release'&&q[0].ref.id===id,card:document.querySelector('.rel-qrend').textContent,left:meterBudget(CURP).left,u:CURP.meter.unique.length,
       mine:CURP.meter.qr.runs.filter(x=>x.id===id).length,runs:CURP.meter.qr.runs.length,
       disk:disk.meter.qr.runs.filter(x=>x.id===id).length,plan:RUN.plan.length};});
+    ok(end.quest,tag+'and the quest under way names that release, once, on the disk');
     ok(/Saved to your record\. \d+ new lines? charged/.test(end.card),tag+'the card says what was saved, after it was '+JSON.stringify(end.card));
     /* THE REST, 13 December: a finished walk rests five minutes, Skip opens at
        two, and Done leaves at any time */

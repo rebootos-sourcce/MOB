@@ -1,5 +1,5 @@
 {
- "note": "CQ as a guide, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). rows: the twenty rows. before is what they said earlier, oldest first; now is the turn; key and want are the guide line the app sends; bad is the line a model may write that must never reach them; good is one that must. light ships off, so guide_light_stays_light has no key. Rows 1 to 5 use his words of 24 December, the rest are invented. needs: what lucRead (engine/srclucid.js) has to hear first, from the branch cqjudge. quiet: turns that send no guide line. fine: good lines the check must let through. tests/cqguide.js and tools/cqexam.js read this.",
+ "note": "CQ as a guide, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). rows: the twenty rows. before is what they said earlier, oldest first; now is the turn; key and want are the guide line the app sends; bad is the line a model may write that must never reach them; good is one that must. light ships off, so guide_light_stays_light has no key. Rows 1 to 5 use his words of 24 December, the rest are invented. quiet: turns that send no guide line. fine: good lines the check must let through. tests/cqguide.js and tools/cqexam.js read this.",
  "rows": [
   {
    "id": "guide_the_doubt_not_her",
@@ -33,8 +33,7 @@
    "want": "",
    "bad": "You took it that way. What did you mean by that?",
    "good": "That came out as a judgment, and I'm sorry. You were telling me about being rejected. What happened?",
-   "prev": "",
-   "needs": "judged"
+   "prev": ""
   },
   {
    "id": "guide_small_gets_no_wit",
@@ -56,8 +55,7 @@
    "want": "",
    "bad": "Okay. What would help right now?",
    "good": "Okay.",
-   "prev": "",
-   "needs": "hush"
+   "prev": ""
   },
   {
    "id": "guide_first_telling",
@@ -355,6 +353,10 @@
   [
    [],
    "I miss my old flat."
+  ],
+  [
+   [],
+   "My ritual is ready. What's next?"
   ]
  ],
  "fine": [

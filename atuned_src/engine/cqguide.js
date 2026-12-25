@@ -22,6 +22,10 @@
    What this cannot see: a turn that went the other way in words no list here
    holds, sarcasm, and a question they stepped round.
 
+   NO RITUAL IS OFFERED HERE. What is new to do is not said in a sentence: the
+   owner wants a panel that shows it, and its design is his to pick. So no key and
+   no line below names a ritual, a release or an avatar option as ready.
+
    ctx: {turns: their earlier turns in this talk, newest first,
          prev: CQ's line before this turn, done: {hold, again} already used in
          this talk, quiet: ask nothing this turn, back: the words they said yes
