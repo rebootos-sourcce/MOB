@@ -104,7 +104,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     board:CBOARD.state().circles.filter(c=>c.held).length};});
   let t=await tag();
   ok(t.pair,'B5: the unfurled row carries the two marks joined by the pin, and only it');
-  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(168, 65, 60)'&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
+  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(143, 42, 36)' /* CHANGED 25 December, owner ruling: the shadow wears the Release card's red */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
   await press(p,'#clrail .tg-dn');
   ok(await p.evaluate(()=>(CBOARD.state().answering||[]).indexOf(9)>=0),'B5: pressing the opposite lights the tied circle on the board');
   const none=await p.evaluate(async()=>{const T=csStations(), i=T.findIndex(s=>{const q=csPole(s);return q&&!csTies(q.dn).length;});

@@ -104,7 +104,8 @@ var AVSF=(function(){
    rings: 32 of 96 on the outer shell (every third), 16 and 8 on the two inner
    shells. Light pulses leave the crown, run down the outer wall, arrive at the
    feet and rise up the spine, one loop in 6.5 / V seconds, V the engine's
-   torusField current. The surface wobbles with the engine's charOscAt at the
+   torusField current. Since 25 December the lights are short lines along their
+   way and the soft light round them is quieter (FIELD, below). The surface wobbles with the engine's charOscAt at the
    real Vitality, and where torusField reports turbulence the wobble, placed by
    the real per-seat tl and pull, leaves three fading outline echoes.
 
@@ -148,6 +149,12 @@ var AVX=(function(){
   gov:0,ms:0,nf:0,acc:0,flow:null,stat:{},tor:null,aur:null,ticks:0,
   ph0:0,op0:0,seen:null,was:null,ez:null,shown:null};
  var EZ_HOLD=.4, EZ_DUR=1.2, EZ_STEP=.06;
+ /* THE ENERGY FIELD, 25 December, his words: "a little bit softer on the edges, but I like to see the lines a little bit
+    more", less of the smoky cloud, more of the lines moving their own way. Look only, the Energy layer only; the Auric
+    field and its outline are as they were. line: a meridian at rest. head, tail: a pulse, sharp ahead, long behind.
+    trail: seconds between a light's three taps. bloom, glow: the soft light. edge: [from, to, strength] by how near a
+    meridian is to the silhouette. ghost, echo: the distortion's copies. */
+ var FIELD={line:.14,head:.028,tail:.15,trail:.11,bloom:.1,glow:.3,edge:[[0,.8,1],[.8,.94,.5],[.94,2,.16]],ghost:[[.93,2,.4]],echo:[0,.3,.18,.09]};
  var clampf=function(v,a,b){return v<a?a:v>b?b:v;}, lerp=function(a,b,t){return a+(b-a)*t;};
  var sm=function(a,b,x){x=clampf((x-a)/(b-a),0,1);return x*x*(3-2*x);};
  function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -374,7 +381,7 @@ var AVX=(function(){
   this.PX=[];this.PY=[];for(j=0;j<SHELLS.length;j++){this.PX.push(new Float32Array(M*J));this.PY.push(new Float32Array(M*J));}
   this.mcos=new Float32Array(M);this.msin=new Float32Array(M);this.theta=new Float32Array(M);for(j=0;j<M;j++)this.theta[j]=j/M*TAU;
   this.ml=new Int16Array(M);this.ca=new Float32Array(M);this.sa=new Float32Array(M);this.c2=new Float32Array(M);this.s2=new Float32Array(M);
-  this.spr=[];for(j=0;j<28;j++){var yy=lerp(-1.3,1.2,j/27);this.spr.push(glowSprite(lift(colAtY(SC,yy,[0,0,0]),.38),48));}
+  this.vec=[];for(j=0;j<28;j++){var yy=lerp(-1.3,1.2,j/27),vc=lift(colAtY(SC,yy,[0,0,0]),.38);this.vec.push('rgb('+(vc[0]|0)+','+(vc[1]|0)+','+(vc[2]|0)+')');}
   this.glC=glowSprite(lift(SC[6],.4),64);this.glF=glowSprite(lift(SC[0],.4),64);
   var r=rng(11);this.parts=[];for(j=0;j<240;j++)this.parts.push({th:r()*TAU,sh:.35+r()*.65,ph:r(),sp:.85+r()*.3,sz:.6+r()*.9,z:r()});
   this.fit([P]);
@@ -397,8 +404,7 @@ var AVX=(function(){
   this.box={x:Math.floor(G.cx-wpx),y:Math.floor(top),w:wpx*2,h:Math.ceil(bot-top)};
   var dp=Math.min(G.dpr,1.5);this.dp=dp;
   this.L=document.createElement('canvas');this.L.width=Math.round(this.box.w*dp);this.L.height=Math.round(this.box.h*dp);this.lg=this.L.getContext('2d');
-  this.S1=document.createElement('canvas');this.S1.width=Math.ceil(this.box.w/(4*G.u));this.S1.height=Math.ceil(this.box.h/(4*G.u));this.s1=this.S1.getContext('2d');
-  this.S2=document.createElement('canvas');this.S2.width=Math.ceil(this.box.w/(10*G.u));this.S2.height=Math.ceil(this.box.h/(10*G.u));this.s2=this.S2.getContext('2d');};
+  this.S1=document.createElement('canvas');this.S1.width=Math.ceil(this.box.w/(4*G.u));this.S1.height=Math.ceil(this.box.h/(4*G.u));this.s1=this.S1.getContext('2d');};
  /* the surface at time t: the engine's own breath (real Vitality) plus the distortion where tl says so */
  Torus.prototype.fill=function(t,scale,mstep,idxS,edge){
   var P=this.P,T=this.T,G=this.G,o=P.osc,ph=o.rate*t+K.op0,psi=.16*Math.sin(TAU*t/14),m,mi,j,k;
@@ -424,7 +430,7 @@ var AVX=(function(){
   return mn;};
  Torus.prototype.pulse=function(u,t,off){
   var ph=(((t/this.PER+K.ph0)%1+1)%1+off)%1,s=0;
-  for(var p=0;p<3;p++){var q=(ph+p/3)%1;q=lerp(q,q*q*(3-2*q),.55);var d=(u-q)/.085;s+=Math.exp(-d*d);}
+  for(var p=0;p<3;p++){var q=(ph+p/3)%1;q=lerp(q,q*q*(3-2*q),.55);var d=(u-q)/(u>q?FIELD.head:FIELD.tail);s+=Math.exp(-d*d);}
   return s;};
  /* the meridians, two heights to a stroke: a pulse is eight heights wide and a colour changes over twenty, so a polyline through two
     segments reads as the one it replaces and costs half the strokes */
@@ -433,13 +439,13 @@ var AVX=(function(){
   g.lineWidth=lw;g.lineCap='butt';
   for(j=0;j<J-1;j+=2){
    var two=j+2<=J-1,jm=two?j+1:j,uu=(two?j+1:j+.5)/(J-1),pl=pulses?this.pulse(uu,t,off):0,env=clampf(this.R0[jm]/this.RMAXPX*2.6+.10,.1,1);
-   var al=(ghost?1:(still?.2:(.055+.46*Math.min(1,pl))))*env*alphaScale*(1+.4*(1-uu)*(1-uu))*1.25;
+   var al=(ghost?1:(still?.2:(FIELD.line+.5*Math.min(1,pl))))*env*alphaScale*(1+.4*(1-uu)*(1-uu))*1.25;
    if(al<.012)continue;
-   var c=this.cl[jm],kx=pulses?Math.min(.55,pl*.5):.25,cc=lift(c,.14+kx*.7),a0=Math.min(.32,al);
-   for(grp=0;grp<2;grp++){
-    g.strokeStyle='rgba('+(cc[0]|0)+','+(cc[1]|0)+','+(cc[2]|0)+','+(a0*(grp?(ghost?.55:.28):1)).toFixed(3)+')';
+   var c=this.cl[jm],kx=pulses?Math.min(.55,pl*.5):.25,cc=lift(c,.14+kx*.7),a0=Math.min(.5,al),bands=ghost?FIELD.ghost:FIELD.edge;
+   for(grp=0;grp<bands.length;grp++){var bd=bands[grp];
+    g.strokeStyle='rgba('+(cc[0]|0)+','+(cc[1]|0)+','+(cc[2]|0)+','+(a0*bd[2]).toFixed(3)+')';
     g.beginPath();var any=false;
-    for(m=0;m<M;m+=mstep){var front=ms[m]>=0;if(front!==side)continue;var am=Math.abs(mc[m]);if((am>(ghost?.93:.9))!==(grp===1))continue;if(ghost&&am<.93)continue;var a=m*J+j;g.moveTo(PX[a],PY[a]);g.lineTo(PX[a+1],PY[a+1]);if(two)g.lineTo(PX[a+2],PY[a+2]);any=true;}
+    for(m=0;m<M;m+=mstep){var front=ms[m]>=0;if(front!==side)continue;var am=Math.abs(mc[m]);if(am<bd[0]||am>=bd[1])continue;var a=m*J+j;g.moveTo(PX[a],PY[a]);g.lineTo(PX[a+1],PY[a+1]);if(two)g.lineTo(PX[a+2],PY[a+2]);any=true;}
     if(any)g.stroke();}}
   return cnt;};
  /* a light on the loop: down the wall (axis false) or up the spine (axis true). yy is figure units. */
@@ -458,7 +464,7 @@ var AVX=(function(){
   var n=this.parts.length*3,q=this.po,i,tr;
   if(!this.TX){this.TX=new Float32Array(n);this.TY=new Float32Array(n);this.TF=new Int8Array(n);this.TA=new Int8Array(n);this.TU=new Float32Array(n);this.TC=new Uint8Array(n);this.TS=new Float32Array(n);}
   for(i=0;i<this.parts.length;i++){var pt=this.parts[i];
-   for(tr=0;tr<3;tr++){var k=i*3+tr;this.partPos(pt,t-tr*.045,q);
+   for(tr=0;tr<3;tr++){var k=i*3+tr;this.partPos(pt,t-tr*FIELD.trail,q);
     this.TX[k]=q.x;this.TY[k]=q.y;this.TF[k]=q.front?1:0;this.TA[k]=q.axis?1:0;this.TC[k]=clampf(Math.round((q.yy+1.3)/2.5*27),0,27);
     this.TU[k]=this.pulse(q.u,t,0);this.TS[k]=(5+8*pt.sz)*(.8+.4*pt.z);}}};
  /* the record of the lights, what the gate reads: which channel, which height */
@@ -487,31 +493,35 @@ var AVX=(function(){
   var G=this.G,P=this.P,T=this.T,bx=this.box,dp=this.dp,lg=this.lg,self=this,nsh=this.nsh,i,pt;
   for(i=0;i<nsh;i++)this.cnt[i]=this.fill(t,1,this.SH[i].ms,i);
   for(i=nsh;i<3;i++)this.cnt[i]=0;
-  this.s1.clearRect(0,0,this.S1.width,this.S1.height);this.s2.clearRect(0,0,this.S2.width,this.S2.height);
+  this.s1.clearRect(0,0,this.S1.width,this.S1.height);
   if(!still)this.taps(t);
   var u=G.u,ul=G.ul,pass=function(side,passA,dest){
    lg.setTransform(dp,0,0,dp,-bx.x*dp,-bx.y*dp);lg.clearRect(bx.x,bx.y,bx.w,bx.h);lg.globalCompositeOperation='source-over';
    /* the echoes first, under the live surface: where the chain is distorted the wobble leaves fading copies */
    if(P.echoS>0&&!still){for(var e=3;e>=1;e--){var tau=.19*e,sc=1+.016*e;
      self.fill(t-tau,sc,1,0,true);
-     lg.save();self.strokeMesh(lg,0,side,1,P.echoS*[0,.5,.3,.16][e]*passA,(2.0+e*.8)*ul,t-tau,false,0,true,false);lg.restore();}
+     lg.save();self.strokeMesh(lg,0,side,1,P.echoS*FIELD.echo[e]*passA,(1.4+e*.5)*ul,t-tau,false,0,true,false);lg.restore();}
     self.fill(t,1,self.SH[0].ms,0);}
    for(var s=nsh-1;s>=0;s--){var A=self.SH[s];
     self.strokeMesh(lg,s,side,A.ms,A.a*passA,A.lw*ul,t,!still,s*.07,false,still);}
    if(still&&side===true)self.arrows=self.arrowsStill(lg,true);
    if(!still){
+    /* each light is a short line along its own way, faint at the tail and bright at the head: a vector, not a puff */
     var TX=self.TX,TY=self.TY,TF=self.TF,TA=self.TA,TU=self.TU,TC=self.TC,TS=self.TS,nT=self.parts.length*3;
-    for(var q=0;q<nT;q++){
+    lg.lineCap='round';
+    for(var q=0;q<nT;q+=3){
      var axis=TA[q]===1,sideOk=axis?(side===true):((TF[q]===1)===side);if(!sideOk)continue;
-     var tr=q%3,dep=TF[q]===1?1:.7;
-     var al=(axis?.55:1)*(tr===0?.8:.5/tr)*passA*(.5+.5*Math.min(1,TU[q]*1.5+.35))*dep;
-     var sz=TS[q]*(tr?1-tr*.16:1)*u;
-     lg.globalAlpha=Math.min(.7,al*.7);lg.drawImage(self.spr[TC[q]],TX[q]-sz/2,TY[q]-sz/2,sz,sz);}}
+     var x0=TX[q],y0=TY[q],x1=TX[q+1],y1=TY[q+1],x2=TX[q+2],y2=TY[q+2];
+     if(Math.abs(x0-x2)+Math.abs(y0-y2)>220*u)continue;   /* a light that has just gone round the loop has no line yet */
+     var edgeK=axis?1:1-.6*sm(.82,1,Math.abs(x0-G.cx)/(self.RMAXPX*1.15));
+     var al=(axis?.3:1)*passA*(.55+.45*Math.min(1,TU[q]*1.5+.35))*(TF[q]===1?1:.7)*edgeK,hx=(x0+x1)/2,hy=(y0+y1)/2;
+     lg.strokeStyle=self.vec[TC[q]];lg.lineWidth=(.8+TS[q]*.07)*ul;
+     lg.globalAlpha=Math.min(.9,al*.5);lg.beginPath();lg.moveTo(x2,y2);lg.quadraticCurveTo(x1,y1,x0,y0);lg.stroke();
+     lg.globalAlpha=Math.min(.95,al*1.1);lg.beginPath();lg.moveTo(hx,hy);lg.quadraticCurveTo((hx+x0)/2,(hy+y0)/2,x0,y0);lg.stroke();}}
    lg.globalAlpha=1;
    /* onto the canvas: this half, and a copy into the two bloom buffers */
    dest.globalCompositeOperation='lighter';dest.globalAlpha=1;dest.drawImage(self.L,bx.x,bx.y,bx.w,bx.h);
-   self.s1.globalCompositeOperation='lighter';self.s1.drawImage(self.L,0,0,self.S1.width,self.S1.height);
-   self.s2.globalCompositeOperation='lighter';self.s2.drawImage(self.L,0,0,self.S2.width,self.S2.height);};
+   self.s1.globalCompositeOperation='lighter';self.s1.drawImage(self.L,0,0,self.S1.width,self.S1.height);};
   pass(false,.5,back);
   pass(true,.62,front);
   if(!still){
@@ -519,11 +529,11 @@ var AVX=(function(){
    var crownE=Math.min(1,this.pulse(0,t,0)*.9)+.16,feetE=Math.min(1,this.pulse(.985,t,0)*.9)+.10;
    var cyC=G.cy+this.Y[0]*G.k*COST,cyF=G.cy+this.Y[J-1]*G.k*COST,s;
    front.globalCompositeOperation='lighter';
-   s=(70+60*crownE)*u;front.globalAlpha=.55*crownE;front.drawImage(this.glC,G.cx-s/2,cyC-s/2,s,s);
-   s=(60+50*feetE)*u;front.globalAlpha=.5*feetE;front.drawImage(this.glF,G.cx-s/2,cyF-s/2,s,s);}
+   s=(70+60*crownE)*u;front.globalAlpha=FIELD.glow*crownE;front.drawImage(this.glC,G.cx-s/2,cyC-s/2,s,s);
+   s=(60+50*feetE)*u;front.globalAlpha=FIELD.glow*.9*feetE;front.drawImage(this.glF,G.cx-s/2,cyF-s/2,s,s);}
   /* the bloom, only from what was drawn */
   front.globalCompositeOperation='lighter';
-  front.globalAlpha=.30;front.drawImage(this.S1,bx.x,bx.y,bx.w,bx.h);front.globalAlpha=.26;front.drawImage(this.S2,bx.x,bx.y,bx.w,bx.h);front.globalAlpha=1;};
+  front.globalAlpha=FIELD.bloom;front.drawImage(this.S1,bx.x,bx.y,bx.w,bx.h);front.globalAlpha=1;};
 
  /* ---------- canvases, sizing, the loop ---------- */
  function ensureCanvas(c,w,h,dpr){if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}
@@ -606,6 +616,6 @@ var AVX=(function(){
   get canvas(){return K.front;},get back(){return K.back;},get running(){return !!K.raf;},get still(){return K.still;},
   get ease(){return K.ez?{t:K.ez.t,seats:K.ez.seats.slice(),d:K.ez.d.slice(),q:K.P.q||null}:null;},get eased(){return K.eased||0;},get P(){return K.P;},note:note,EZ:{hold:EZ_HOLD,dur:EZ_DUR,step:EZ_STEP},
   get tor(){return K.tor;},get aur(){return K.aur;},get t(){return K.t;},get geo(){return K.G;},get budget(){return BUDGET;},
-  J:J,M:M,SHELLS:SHELLS,GRAIN:GRAIN,GAIN_REACH:GAIN_REACH,GAIN_WOB:GAIN_WOB,GAIN_DIST:GAIN_DIST};
+  J:J,M:M,SHELLS:SHELLS,FIELD:FIELD,GRAIN:GRAIN,GAIN_REACH:GAIN_REACH,GAIN_WOB:GAIN_WOB,GAIN_DIST:GAIN_DIST};
 })();
 
