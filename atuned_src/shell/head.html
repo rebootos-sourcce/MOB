@@ -1095,7 +1095,7 @@ body.tab-energy #lpanel.panel.sc::after{display:none}
    they replaced: 829px of real content (#lfold through #fdock's own
    foot) in 867px of room at 1600x1000, so the room was already enough
    and nothing here was cut to make it close. */
-body.tab-field #lpanel.panel.sc::after{display:none}
+body:is(.tab-field,.tab-summary,.tab-questions) #lpanel.panel.sc::after{display:none}
 /* THE RIGHT RAIL, THE SAME FIX, 5 December. His words, live: "get rid of
    that scroll bar on the right hand side of the insight panel." Measured on
    Lance 15 at 1600x1000 before this: with nothing picked the rail's real
@@ -12834,10 +12834,10 @@ html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px
 html body.tab-field .fr-fl .fr-flr .fr-i{color:#1B1714}
 html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
 /* the rail is open on the Field as the comp draws it: no card, the dropdown a flat line */
-html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
 /* the rail still scrolls if it must, but draws no scroll bar on the Field (owner, 19 Dec) */
-html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body:is(.tab-field,.tab-intake) #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-intake,.tab-questions,.tab-summary) #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 html body.tab-field .fr-sw{display:block;height:28px;border-radius:4px;background:var(--c);opacity:var(--a)}
 }
 /* ============================================================
@@ -12968,20 +12968,20 @@ html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:tran
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
    evenly over the column so the rail runs from the top of its column to the foot at every height; no scroll bar. */
 html body.tab-field #lcol{height:100%}
-html body.tab-field #lpanel{display:flex!important;flex-direction:column;height:100%!important;max-height:none!important;box-sizing:border-box;padding:0!important;
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{display:flex!important;flex-direction:column;height:100%!important;max-height:none!important;box-sizing:border-box;padding:0!important;
  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none}
-html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body.tab-field #lpanel>*{flex:none}
-html body.tab-field #lpanel .re-r{display:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>*{flex:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel .re-r{display:none}
 .re-t{display:inline}
-html body.tab-field #lpanel .lsec[data-sec=energetics]{margin:0;padding:0;border:0!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{width:100%!important;height:44px;min-height:0;margin:-12px 0!important;padding:0 0 0 2px!important;border-radius:6px;
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel .lsec[data-sec=energetics]{margin:0;padding:0;border:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{width:100%!important;height:44px;min-height:0;margin:-12px 0!important;padding:0 0 0 2px!important;border-radius:6px;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd>span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;overflow:visible}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{border:0!important;box-shadow:none!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:#57504A;background:none}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd>span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;overflow:visible}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{border:0!important;box-shadow:none!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:#57504A;background:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
 html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid #ECEAE7;border-bottom:1px solid #ECEAE7}
 html body.tab-field .lb::before{inset:6px 4px;background:#FFFFFF;border:1px solid #ECE9E5;box-shadow:none}
 /* RULES 141 AND 221, 21 December, his words: "if I press it, then it inverts", "On is
@@ -13053,8 +13053,8 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 @media (min-width:901px){
 /* the plate is gone on the Field but kept its 20 radius, and with its overflow it rounded off the first letter's corner and the
    first swatch's, now that both sit on the rail's own corners */
-html body.tab-field #lpanel{border-radius:0!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{border-radius:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
 html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{margin-right:2px}
 html body.tab-field #lpanel .lsec.ps-plain>.lsec-hd{padding-left:0!important;padding-right:0!important;border-left-width:0!important;border-right-width:0!important}
 html body.tab-field #lpanel .aw-r{padding-left:0;padding-right:0}
@@ -14355,6 +14355,32 @@ html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-
    only the bar is gone, on every page's left rail, the way the Field's has been. */
 html body #lpanel,html body #lpanel.panel.sc{scrollbar-width:none}
 html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollbar{display:none;width:0;height:0}
+/* EMBODY RE-SKIN, 21 December, owner priority 5 ("every major module re-skinned and looks fantastic"). Summary, Intake,
+   Analytics and Achievements had no comp and stood in the old pale style. They are brought into the approved Field and Body
+   family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
+html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
+html body:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){
+ --ink:#EFEDE8;--mid:#B4B0A8;--dim:#98A0A4;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
+ --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
+/* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
+html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,#FFFFFF)}
+html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
+html body:is(.tab-summary,.tab-questions) #lfold{display:none}
+html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
+html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:none}
+html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:#57504A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:#1B1714;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:#6F675F}
+html body.tab-summary #lpanel #sumstack .ss-ic svg{stroke:#57504A}
+/* no rail scroll: on a short window the rows share what is left instead of running off the foot */
+@media (min-width:901px){
+html body.tab-summary:not(.lshut) #lpanel #sumstack{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+html body.tab-summary #lpanel #sumstack .ss-list{flex:1 1 0;min-height:0}
+html body.tab-summary #lpanel #sumstack .ss-bar{height:auto;min-height:24px;flex:0 1 44px}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

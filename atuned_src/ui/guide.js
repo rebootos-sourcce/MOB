@@ -238,7 +238,7 @@ var GUIDE={
     and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
     ui/sumtalk.js), and the Insight rail */
  sum:{nm:'Summary', rows:[
-  {q:'#sumstack', ic:'seats', nm:'Root Energetics',
+  {q:'#sumstack', ic:'seats', nm:'Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},

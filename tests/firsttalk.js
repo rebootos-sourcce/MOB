@@ -41,8 +41,8 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
 
   p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
   ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
-  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
-  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && !z.no, 'how long is five lengths in minutes and no tick or cross: ' + JSON.stringify(z));
+  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), nr: (r => [r.width, r.right])((document.getElementById('hubno') || document.body).getBoundingClientRect()), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
+  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && z.no && z.nr[0] >= 44 && z.nr[1] <= 390, 'how long is five lengths in minutes and a cross, never a tick: ' + JSON.stringify(z));
   ok(z.b.every((x, i) => x.w >= 44 && x.h >= 44 && Math.abs(x.w - x.h) < 1 && x.l >= 0 && x.r <= 390 && x.b <= z.ih && (!i || x.l - z.b[i - 1].r >= 8)) && z.sw <= 390 && z.ln <= z.ih, 'each is round, 44 or more, apart and on the phone screen, with the line to type in: ' + z.ln);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sizes.png' });
   await p.click('.hubsz'); await p.waitForTimeout(800);
@@ -78,6 +78,11 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
   ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
+  /* SUMMARY opens on the person: their words first, no root, archetype or sign before the body, the blueprint last */
+  await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(900);
+  const ps = await p.evaluate(() => [...document.querySelectorAll('#sumbody .s-story .s-p')].map(e => e.innerText.replace(/\s+/g, ' ')));
+  ok(ps.length >= 5 && /My boss shouted at me/.test(ps[0]) && !/Architect|Warrior|birth data|blueprint/.test(ps.slice(0, 3).join(' ')) && /birth data/.test(ps[ps.length - 1]), 'Summary opens on the person and the birth sky closes it: ' + JSON.stringify(ps.map(x => x.slice(0, 160))));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sum.png', fullPage: true });
   await p.context().close();
 
   /* THE RELOAD */

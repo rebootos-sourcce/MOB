@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6487 8b0bd966 2026-12-25 12:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v6502 d8c126c3 2026-12-25 13:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1095,7 +1095,7 @@ body.tab-energy #lpanel.panel.sc::after{display:none}
    they replaced: 829px of real content (#lfold through #fdock's own
    foot) in 867px of room at 1600x1000, so the room was already enough
    and nothing here was cut to make it close. */
-body.tab-field #lpanel.panel.sc::after{display:none}
+body:is(.tab-field,.tab-summary,.tab-questions) #lpanel.panel.sc::after{display:none}
 /* THE RIGHT RAIL, THE SAME FIX, 5 December. His words, live: "get rid of
    that scroll bar on the right hand side of the insight panel." Measured on
    Lance 15 at 1600x1000 before this: with nothing picked the rail's real
@@ -12834,10 +12834,10 @@ html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px
 html body.tab-field .fr-fl .fr-flr .fr-i{color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
 /* the rail is open on the Field as the comp draws it: no card, the dropdown a flat line */
-html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
 /* the rail still scrolls if it must, but draws no scroll bar on the Field (owner, 19 Dec) */
-html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body:is(.tab-field,.tab-intake) #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-intake,.tab-questions,.tab-summary) #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 html body.tab-field .fr-sw{display:block;height:28px;border-radius:4px;background:var(--c);opacity:var(--a)}
 }
 /* ============================================================
@@ -12968,20 +12968,20 @@ html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:tran
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
    evenly over the column so the rail runs from the top of its column to the foot at every height; no scroll bar. */
 html body.tab-field #lcol{height:100%}
-html body.tab-field #lpanel{display:flex!important;flex-direction:column;height:100%!important;max-height:none!important;box-sizing:border-box;padding:0!important;
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{display:flex!important;flex-direction:column;height:100%!important;max-height:none!important;box-sizing:border-box;padding:0!important;
  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none}
-html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body.tab-field #lpanel>*{flex:none}
-html body.tab-field #lpanel .re-r{display:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>*{flex:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel .re-r{display:none}
 .re-t{display:inline}
-html body.tab-field #lpanel .lsec[data-sec=energetics]{margin:0;padding:0;border:0!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{width:100%!important;height:44px;min-height:0;margin:-12px 0!important;padding:0 0 0 2px!important;border-radius:6px;
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel .lsec[data-sec=energetics]{margin:0;padding:0;border:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{width:100%!important;height:44px;min-height:0;margin:-12px 0!important;padding:0 0 0 2px!important;border-radius:6px;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd>span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;overflow:visible}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{border:0!important;box-shadow:none!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:var(--tw-mid,#57504A);background:none}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd>span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;overflow:visible}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{border:0!important;box-shadow:none!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:var(--tw-mid,#57504A);background:none}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
 html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid var(--tw-line-eceae7,#ECEAE7);border-bottom:1px solid var(--tw-line-eceae7,#ECEAE7)}
 html body.tab-field .lb::before{inset:6px 4px;background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-line-ece9e5,#ECE9E5);box-shadow:none}
 /* RULES 141 AND 221, 21 December, his words: "if I press it, then it inverts", "On is
@@ -13053,8 +13053,8 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 @media (min-width:901px){
 /* the plate is gone on the Field but kept its 20 radius, and with its overflow it rounded off the first letter's corner and the
    first swatch's, now that both sit on the rail's own corners */
-html body.tab-field #lpanel{border-radius:0!important}
-html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel{border-radius:0!important}
+html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
 html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{margin-right:2px}
 html body.tab-field #lpanel .lsec.ps-plain>.lsec-hd{padding-left:0!important;padding-right:0!important;border-left-width:0!important;border-right-width:0!important}
 html body.tab-field #lpanel .aw-r{padding-left:0;padding-right:0}
@@ -14351,6 +14351,32 @@ html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-
    only the bar is gone, on every page's left rail, the way the Field's has been. */
 html body #lpanel,html body #lpanel.panel.sc{scrollbar-width:none}
 html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollbar{display:none;width:0;height:0}
+/* EMBODY RE-SKIN, 21 December, owner priority 5 ("every major module re-skinned and looks fantastic"). Summary, Intake,
+   Analytics and Achievements had no comp and stood in the old pale style. They are brought into the approved Field and Body
+   family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
+html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
+html body:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){
+ --ink:#EFEDE8;--mid:#B4B0A8;--dim:#98A0A4;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
+ --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
+/* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
+html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,var(--tw-on-ink,#FFFFFF))}
+html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
+html body:is(.tab-summary,.tab-questions) #lfold{display:none}
+html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
+html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
+html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));padding-top:6px}
+html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
+html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:none}
+html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:var(--tw-mid,#57504A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:var(--tw-dim,#6F675F)}
+html body.tab-summary #lpanel #sumstack .ss-ic svg{stroke:var(--tw-mid,#57504A)}
+/* no rail scroll: on a short window the rows share what is left instead of running off the foot */
+@media (min-width:901px){
+html body.tab-summary:not(.lshut) #lpanel #sumstack{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+html body.tab-summary #lpanel #sumstack .ss-list{flex:1 1 0;min-height:0}
+html body.tab-summary #lpanel #sumstack .ss-bar{height:auto;min-height:24px;flex:0 1 44px}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -15043,7 +15069,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
         no birth suggestion, no What is running, no masks (head.html, .lown).
         Filled by sumStackPaint, ui/sumstack.js. The host outlives the stage,
         which is rebuilt on every render, so nothing is bound on it. -->
-   <section class="lown" id="sumstack" aria-labelledby="ss-h"><h2 class="ss-hd" id="ss-h">Root Energetics</h2><ol class="ss-list" id="sumstackl"></ol></section>
+   <section class="lown" id="sumstack" aria-labelledby="ss-h"><h2 class="ss-hd" id="ss-h">Energetics</h2><ol class="ss-list" id="sumstackl"></ol></section>
    <!-- ENERGETIC SUMMARY, MOVED TO THIS RAIL AND KEPT AT ITS HEAD. 3 October,
         his own words: "For the core energetics that's on the right hand menu
         at the very top, move that to the left hand menu at the very top.
@@ -109594,9 +109620,18 @@ function sumStoryParts(r){
  return p;}
 /* THE "WRITTEN FROM" LINE IS GONE, 27 November, his words: "Written from the
    nine axes" is struck. The Reading is the heading and its paragraphs. */
+/* THE PERSON FIRST, THE SKY LAST, 25 December. On the same opening, a root and an archetype
+   by name, he said "you basically just said 2 sentences that I have no fucking clues what
+   you're talking about". The Avatar page opens on the person since this morning and this page
+   did not. Same source, avsWhole: their own words, the day of it, what it gives and costs, a
+   question. Then the body, then what they are becoming, and the blueprint closes. */
+function sumLead(r){
+ var w=avsWhole(r); if(!w.ok)return [];
+ return [w.you,w.works,w.ask].map(avsPara).filter(Boolean);}
 function sumStory(r){
+ var p=sumStoryParts(r), lead=sumLead(r); if(lead.length)p=lead.concat(p.slice(1),p.slice(0,1));
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +sumStoryParts(r).map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
+  +p.map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
   +'</div>';}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
@@ -130023,12 +130058,14 @@ function hubLineSend(){
    arms or clears one, and takes itself down when the 90 seconds are up. */
 var HUB_CARD_T=0;
 function hubYesNo(){
- return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
-/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again. */
+ return '<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+hubNo();}
+function hubNo(){
+ return '<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
+/* HOW LONG IS NOT A YES OR A NO, 25 December: the tick only asked it again.
+   The cross stays, because a person who presses has to be able to press no. */
 function hubSizes(){
  return '<span class="st-hsz">'+CQ_SIZES.map(function(n){var m=qpgMin(n);
-  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+'</span>';}
+  return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
@@ -130074,9 +130111,9 @@ function hubCss(){
   '.st-qrl{gap:18px}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
-  /* five in a row at 390, each its full 52, with even space */
+  /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
-  '.st-hsz{display:flex;justify-content:center;gap:12px;max-width:100%}',
+  '.st-hsz{display:flex;justify-content:center;gap:10px;max-width:100%}',
   '.st-hsz .hubsz{flex:0 0 auto;padding:0;font:inherit;font-size:16px;line-height:1}','.st-hsz .hubsz span{display:flex;flex-direction:column;align-items:center;gap:2px}','.st-hsz small{font-size:12px}',
   /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */
   '.st-hline #hubline{flex:1 1 auto;min-width:0;box-sizing:border-box;height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid var(--edge-2);background:transparent;box-shadow:none;color:var(--ink);font:inherit}',
@@ -144090,7 +144127,7 @@ function kbxSection(a){
   +'<b style="background:'+kbxFamCol(a)+'"></b><span>'+esc(kbxFamName(a))+'</span>'
   +'<svg class="kbx-cv" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>'
   +'<div class="kbx-sb"><div class="kbx-sbi"><div class="kbx-g"><div class="kbx-c2">'
-  +(n>1?'<i class="kbx-ch" style="height:'+((n-1)*28)+'px"></i>':'')
+  +(n>1?'<i class="kbx-ch" style="height:calc('+(n-1)+'*var(--kbr,28px))"></i>':'')
   +rows.map(kbxRow).join('')+'</div></div></div></div></div>';}
 function kbxRail(){
  return '<div class="kbx-lh"><span class="kbx-lt">Knowledge base</span></div><div class="kbx-hr kbx-hr1"></div>'
@@ -144245,13 +144282,34 @@ function kbtPaintAll(){
  var host=document.getElementById('knowbody'); if(!host)return;
  kbxPopClose(true);
  host.innerHTML=kbtHtml(); kbtWire(); kbxFade();}
+/* the bigger rows never make the rail scroll: a family too long for them closes its rows up, down to the
+   1440 height, and one still too long puts the rail back to the 1440 sizes. Only where --ks is over 1. */
+function kbxFit(){
+ var l=document.getElementById('kbxl'); if(!l||!l.clientHeight)return;
+ l.classList.remove('tight');
+ l.querySelectorAll('.kbx-s').forEach(function(s){s.style.removeProperty('--kbr');});
+ var o=l.querySelector('.kbx-s.open');
+ if(!o||!(parseFloat(getComputedStyle(l).getPropertyValue('--ks'))>1))return;
+ var n=o.querySelectorAll('.kbx-r1').length;
+ /* what the rail will hold once the fold has finished, so it can be read while it is still moving */
+ var over=function(){var h=parseFloat(getComputedStyle(l).paddingBottom)||0;
+  [].forEach.call(l.children,function(c){
+   if(c.classList.contains('kbx-s')){h+=c.firstChild.offsetHeight+(c===o?c.querySelector('.kbx-sbi').scrollHeight:0); return;}
+   var cs=getComputedStyle(c); h+=c.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);});
+  return h-l.clientHeight;};
+ var v=over(); if(v<=0)return;
+ var r=Math.floor(parseFloat(getComputedStyle(l).getPropertyValue('--kbr'))-v/n);
+ if(r>=28){o.style.setProperty('--kbr',r+'px'); return;}
+ l.classList.add('tight'); v=over();
+ if(v>0)o.style.setProperty('--kbr',Math.max(24,Math.floor(28-v/n))+'px');}
 /* the rail scrolls with no bar drawn. While there is more below the fold the foot fades
    out, the comp's way of saying so; at the foot, or when it all fits, the fade is gone. */
 function kbxFade(){
  var l=document.getElementById('kbxl'); if(!l)return;
+ kbxFit();
  var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
  f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
- if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(f);}}}
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(function(){kbxFit(); f();});}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
@@ -144288,6 +144346,11 @@ function kbtCss(){
  if(document.getElementById('kbx-css'))return;
  var st=document.createElement('style'); st.id='kbx-css';
  st.textContent=[
+ /* the rail's rows at 1920, built 21 December: the comp is drawn on a 1440 page, so from 1800 wide the
+    rail's row, disc, mark, head and chain are that page's sizes times --ks. The rail only. */
+ '.kbx{--ks:1;--kbr:28px}',
+ '@media (min-width:1800px){.kbx{--ks:1.25;--kbr:35px}}',
+ '.kbx .kbx-l.tight{--ks:1;--kbr:28px}',
  /* the page: three columns on the approved frame, 24 to 324, 340 to 1100,
     1116 to 1416, all from y 120 to 884. The stage draws no card of its own
     here: the comp is white, the centre is the card. */
@@ -144307,31 +144370,31 @@ function kbtCss(){
  '.kbx-l{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;color:var(--tw-ink,#1B1714);padding-bottom:12px}',
  '.kbx-l.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent)}',
  '.kbx-l::-webkit-scrollbar{display:none;width:0;height:0}',
- '.kbx-lh{display:flex;align-items:center;height:20px;flex:none}',
- '.kbx-lt{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}',
+ '.kbx-lh{display:flex;align-items:center;height:calc(20px*var(--ks));flex:none}',
+ '.kbx-lt{font-size:calc(11px*var(--ks));line-height:calc(14px*var(--ks));font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}',
  '.kbx-hr{height:1px;background:var(--tw-wash-10,rgba(27,23,20,.10));margin:8px 0;flex:none}',
  '.kbx-hr1{margin:8px 0 10px}',
- '.kbx-f{position:relative;height:60px;flex:none;cursor:pointer;margin-bottom:6px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;',
+ '.kbx-f{position:relative;height:calc(60px*var(--ks));flex:none;cursor:pointer;margin-bottom:6px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;',
  ' background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%);box-shadow:inset 0 0 0 1.5px var(--tw-line-b0c8d6,#B0C8D6);color:var(--tw-ink,#1B1714)}',
  '.kbx-f:hover{box-shadow:inset 0 0 0 1.5px '+KBX_BLUE+'}',
  '.kbx-f.on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);box-shadow:none}',
- '.kbx-eq{display:flex;align-items:center;gap:8px;font-size:15px;line-height:18px;font-weight:600}',
+ '.kbx-eq{display:flex;align-items:center;gap:8px;font-size:calc(15px*var(--ks));line-height:calc(18px*var(--ks));font-weight:600}',
  '.kbx-fr{display:inline-flex;flex-direction:column;align-items:center;font-weight:500}',
  '.kbx-fr span:first-child{padding:0 2px 3px;border-bottom:1.5px solid currentColor}',
  '.kbx-fr span:last-child{padding-top:3px}',
  '.kbx-top{flex:none}',
- '.kbx-r1{display:flex;align-items:center;gap:10px;height:28px;padding:0 8px 0 6px;border-radius:8px;position:relative}',
+ '.kbx-r1{display:flex;align-items:center;gap:calc(10px*var(--ks));height:var(--kbr);padding:0 8px 0 calc(6px*var(--ks));border-radius:8px;position:relative}',
  '.kbx-r1:hover .kbx-n{color:'+KBX_BLUE+'}',
  '.kbx-r1:focus-visible,.kbx-sh:focus-visible,.kbx-f:focus-visible{box-shadow:0 0 0 2px '+KBX_BLUE+'}',
  '.kbx-r1.on{background:var(--tw-ink-fill,#1B1714)}.kbx-r1.on .kbx-n{color:var(--tw-on-ink,#FFFFFF);font-weight:600}',
- '.kbx-d{width:22px;height:22px;flex:none;border-radius:50%;background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-12,rgba(27,23,20,.12));display:flex;align-items:center;justify-content:center;position:relative;z-index:1}',
- '.kbx-d svg{display:block}',
- '.kbx-n{font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+ '.kbx-d{width:calc(22px*var(--ks));height:calc(22px*var(--ks));flex:none;border-radius:50%;background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-12,rgba(27,23,20,.12));display:flex;align-items:center;justify-content:center;position:relative;z-index:1}',
+ '.kbx-d svg{display:block;width:calc(16px*var(--ks));height:calc(16px*var(--ks))}',
+ '.kbx-n{font-size:calc(13px*var(--ks));line-height:calc(18px*var(--ks));font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
  /* the sections share the column's free height, so a tall window spreads them
     instead of leaving a blank band under the last one (rule 287) */
  '.kbx-s{flex:none;margin-top:auto}',
- '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
- '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
+ '.kbx-sh{display:flex;align-items:center;gap:calc(10px*var(--ks));height:calc(30px*var(--ks));padding:0 8px 0 calc(13px*var(--ks));border-radius:8px;font-size:calc(13px*var(--ks));line-height:calc(18px*var(--ks));font-weight:500}',
+ '.kbx-sh b{width:calc(8px*var(--ks));height:calc(8px*var(--ks));border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',
  '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:var(--tw-dim,#8A827A);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m-open) var(--m-ease-open);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
  '.kbx-sh:hover span{color:'+KBX_BLUE+'}',
@@ -144341,7 +144404,7 @@ function kbtCss(){
  '.kbx-sbi{overflow:hidden;min-height:0}',
  '.kbx-g{display:grid;grid-template-columns:1fr;padding:4px 0 8px}',
  '.kbx-c2{position:relative;display:flex;flex-direction:column;min-width:0}',
- '.kbx-ch{position:absolute;left:16.5px;top:14px;width:1px;background:var(--tw-wash-16,rgba(27,23,20,.16))}',
+ '.kbx-ch{position:absolute;left:calc(16.5px*var(--ks));top:calc(var(--kbr)/2);width:1px;background:var(--tw-wash-16,rgba(27,23,20,.16))}',
  /* the centre card */
  '.kbx-card{position:relative;border-radius:20px;background:var(--tw-ground,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-line-e1ddd8,#E1DDD8);overflow-y:auto;scrollbar-width:none;min-height:0;container-type:inline-size}',
  '.kbx-card::-webkit-scrollbar{display:none}',
@@ -155555,7 +155618,7 @@ var GUIDE={
     and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
     ui/sumtalk.js), and the Insight rail */
  sum:{nm:'Summary', rows:[
-  {q:'#sumstack', ic:'seats', nm:'Root Energetics',
+  {q:'#sumstack', ic:'seats', nm:'Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},
@@ -167033,5 +167096,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013601192"></div>
+<div id="eof" hidden data-len="013607697"></div>
 </body></html>

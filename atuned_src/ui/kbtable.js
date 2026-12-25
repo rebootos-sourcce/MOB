@@ -110,7 +110,7 @@ function kbxSection(a){
   +'<b style="background:'+kbxFamCol(a)+'"></b><span>'+esc(kbxFamName(a))+'</span>'
   +'<svg class="kbx-cv" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>'
   +'<div class="kbx-sb"><div class="kbx-sbi"><div class="kbx-g"><div class="kbx-c2">'
-  +(n>1?'<i class="kbx-ch" style="height:'+((n-1)*28)+'px"></i>':'')
+  +(n>1?'<i class="kbx-ch" style="height:calc('+(n-1)+'*var(--kbr,28px))"></i>':'')
   +rows.map(kbxRow).join('')+'</div></div></div></div></div>';}
 function kbxRail(){
  return '<div class="kbx-lh"><span class="kbx-lt">Knowledge base</span></div><div class="kbx-hr kbx-hr1"></div>'
@@ -265,13 +265,34 @@ function kbtPaintAll(){
  var host=document.getElementById('knowbody'); if(!host)return;
  kbxPopClose(true);
  host.innerHTML=kbtHtml(); kbtWire(); kbxFade();}
+/* the bigger rows never make the rail scroll: a family too long for them closes its rows up, down to the
+   1440 height, and one still too long puts the rail back to the 1440 sizes. Only where --ks is over 1. */
+function kbxFit(){
+ var l=document.getElementById('kbxl'); if(!l||!l.clientHeight)return;
+ l.classList.remove('tight');
+ l.querySelectorAll('.kbx-s').forEach(function(s){s.style.removeProperty('--kbr');});
+ var o=l.querySelector('.kbx-s.open');
+ if(!o||!(parseFloat(getComputedStyle(l).getPropertyValue('--ks'))>1))return;
+ var n=o.querySelectorAll('.kbx-r1').length;
+ /* what the rail will hold once the fold has finished, so it can be read while it is still moving */
+ var over=function(){var h=parseFloat(getComputedStyle(l).paddingBottom)||0;
+  [].forEach.call(l.children,function(c){
+   if(c.classList.contains('kbx-s')){h+=c.firstChild.offsetHeight+(c===o?c.querySelector('.kbx-sbi').scrollHeight:0); return;}
+   var cs=getComputedStyle(c); h+=c.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);});
+  return h-l.clientHeight;};
+ var v=over(); if(v<=0)return;
+ var r=Math.floor(parseFloat(getComputedStyle(l).getPropertyValue('--kbr'))-v/n);
+ if(r>=28){o.style.setProperty('--kbr',r+'px'); return;}
+ l.classList.add('tight'); v=over();
+ if(v>0)o.style.setProperty('--kbr',Math.max(24,Math.floor(28-v/n))+'px');}
 /* the rail scrolls with no bar drawn. While there is more below the fold the foot fades
    out, the comp's way of saying so; at the foot, or when it all fits, the fade is gone. */
 function kbxFade(){
  var l=document.getElementById('kbxl'); if(!l)return;
+ kbxFit();
  var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
  f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
- if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(f);}}}
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(function(){kbxFit(); f();});}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
@@ -308,6 +329,11 @@ function kbtCss(){
  if(document.getElementById('kbx-css'))return;
  var st=document.createElement('style'); st.id='kbx-css';
  st.textContent=[
+ /* the rail's rows at 1920, built 21 December: the comp is drawn on a 1440 page, so from 1800 wide the
+    rail's row, disc, mark, head and chain are that page's sizes times --ks. The rail only. */
+ '.kbx{--ks:1;--kbr:28px}',
+ '@media (min-width:1800px){.kbx{--ks:1.25;--kbr:35px}}',
+ '.kbx .kbx-l.tight{--ks:1;--kbr:28px}',
  /* the page: three columns on the approved frame, 24 to 324, 340 to 1100,
     1116 to 1416, all from y 120 to 884. The stage draws no card of its own
     here: the comp is white, the centre is the card. */
@@ -327,31 +353,31 @@ function kbtCss(){
  '.kbx-l{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;color:#1B1714;padding-bottom:12px}',
  '.kbx-l.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent)}',
  '.kbx-l::-webkit-scrollbar{display:none;width:0;height:0}',
- '.kbx-lh{display:flex;align-items:center;height:20px;flex:none}',
- '.kbx-lt{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}',
+ '.kbx-lh{display:flex;align-items:center;height:calc(20px*var(--ks));flex:none}',
+ '.kbx-lt{font-size:calc(11px*var(--ks));line-height:calc(14px*var(--ks));font-weight:600;letter-spacing:.04em;color:#6F675F}',
  '.kbx-hr{height:1px;background:rgba(27,23,20,.10);margin:8px 0;flex:none}',
  '.kbx-hr1{margin:8px 0 10px}',
- '.kbx-f{position:relative;height:60px;flex:none;cursor:pointer;margin-bottom:6px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;',
+ '.kbx-f{position:relative;height:calc(60px*var(--ks));flex:none;cursor:pointer;margin-bottom:6px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;',
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;color:#1B1714}',
  '.kbx-f:hover{box-shadow:inset 0 0 0 1.5px '+KBX_BLUE+'}',
  '.kbx-f.on{background:#1B1714;color:#FFFFFF;box-shadow:none}',
- '.kbx-eq{display:flex;align-items:center;gap:8px;font-size:15px;line-height:18px;font-weight:600}',
+ '.kbx-eq{display:flex;align-items:center;gap:8px;font-size:calc(15px*var(--ks));line-height:calc(18px*var(--ks));font-weight:600}',
  '.kbx-fr{display:inline-flex;flex-direction:column;align-items:center;font-weight:500}',
  '.kbx-fr span:first-child{padding:0 2px 3px;border-bottom:1.5px solid currentColor}',
  '.kbx-fr span:last-child{padding-top:3px}',
  '.kbx-top{flex:none}',
- '.kbx-r1{display:flex;align-items:center;gap:10px;height:28px;padding:0 8px 0 6px;border-radius:8px;position:relative}',
+ '.kbx-r1{display:flex;align-items:center;gap:calc(10px*var(--ks));height:var(--kbr);padding:0 8px 0 calc(6px*var(--ks));border-radius:8px;position:relative}',
  '.kbx-r1:hover .kbx-n{color:'+KBX_BLUE+'}',
  '.kbx-r1:focus-visible,.kbx-sh:focus-visible,.kbx-f:focus-visible{box-shadow:0 0 0 2px '+KBX_BLUE+'}',
  '.kbx-r1.on{background:#1B1714}.kbx-r1.on .kbx-n{color:#FFFFFF;font-weight:600}',
- '.kbx-d{width:22px;height:22px;flex:none;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}',
- '.kbx-d svg{display:block}',
- '.kbx-n{font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+ '.kbx-d{width:calc(22px*var(--ks));height:calc(22px*var(--ks));flex:none;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}',
+ '.kbx-d svg{display:block;width:calc(16px*var(--ks));height:calc(16px*var(--ks))}',
+ '.kbx-n{font-size:calc(13px*var(--ks));line-height:calc(18px*var(--ks));font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
  /* the sections share the column's free height, so a tall window spreads them
     instead of leaving a blank band under the last one (rule 287) */
  '.kbx-s{flex:none;margin-top:auto}',
- '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
- '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
+ '.kbx-sh{display:flex;align-items:center;gap:calc(10px*var(--ks));height:calc(30px*var(--ks));padding:0 8px 0 calc(13px*var(--ks));border-radius:8px;font-size:calc(13px*var(--ks));line-height:calc(18px*var(--ks));font-weight:500}',
+ '.kbx-sh b{width:calc(8px*var(--ks));height:calc(8px*var(--ks));border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',
  '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m-open) var(--m-ease-open);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
  '.kbx-sh:hover span{color:'+KBX_BLUE+'}',
@@ -361,7 +387,7 @@ function kbtCss(){
  '.kbx-sbi{overflow:hidden;min-height:0}',
  '.kbx-g{display:grid;grid-template-columns:1fr;padding:4px 0 8px}',
  '.kbx-c2{position:relative;display:flex;flex-direction:column;min-width:0}',
- '.kbx-ch{position:absolute;left:16.5px;top:14px;width:1px;background:rgba(27,23,20,.16)}',
+ '.kbx-ch{position:absolute;left:calc(16.5px*var(--ks));top:calc(var(--kbr)/2);width:1px;background:rgba(27,23,20,.16)}',
  /* the centre card */
  '.kbx-card{position:relative;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E1DDD8;overflow-y:auto;scrollbar-width:none;min-height:0;container-type:inline-size}',
  '.kbx-card::-webkit-scrollbar{display:none}',

@@ -168,6 +168,8 @@ BROWSER = {
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
+# Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
+    'embodyskin': ('node tests/embodyskin.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
     'harmbloom': ('node tests/harmbloom.js', 20),
