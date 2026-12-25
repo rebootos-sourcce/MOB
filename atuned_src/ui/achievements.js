@@ -117,14 +117,14 @@ function achPick(rows,M){
  return best?best.id:null;}
 
 /* THE RING. Five segments for a challenge, one whole ring for a mark or a
-   seal, round the glyph. A segment is an arc of a fifth of the circle less
-   an even gap, from the top, clockwise, so level one is always the first
+   seal, round the glyph. A segment is an equal share of the circle, one
+   for each milestone, less an even gap, from the top, clockwise, so level one is always the first
    segment past twelve o'clock. */
 var ACH_R=27, ACH_GAP=9;
 function achArc(i){
- var a0=-90+i*72+ACH_GAP/2, a1=-90+(i+1)*72-ACH_GAP/2, rad=Math.PI/180;
+ var step=360/CHAL_LEVELS, a0=-90+i*step+ACH_GAP/2, a1=-90+(i+1)*step-ACH_GAP/2, rad=Math.PI/180;
  var p=function(a){return (32+ACH_R*Math.cos(a*rad)).toFixed(2)+' '+(32+ACH_R*Math.sin(a*rad)).toFixed(2);};
- return 'M'+p(a0)+' A'+ACH_R+' '+ACH_R+' 0 0 1 '+p(a1);}
+ return 'M'+p(a0)+' A'+ACH_R+' '+ACH_R+' 0 '+(step-ACH_GAP>180?1:0)+' 1 '+p(a1);}
 function achRing(t){
  var five=t.label==='challenge', lv=five?(t.level||0):0, h='';
  if(five)for(var i=0;i<CHAL_LEVELS;i++)h+='<path class="ach-seg'+(i<lv?' on':'')+'" d="'+achArc(i)+'"/>';

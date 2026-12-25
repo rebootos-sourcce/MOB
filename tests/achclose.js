@@ -112,7 +112,7 @@ const VALS = [.2, .2, .9, .1, .1, .7, .1, .1, .1, .1, .1, .1];
     let a = await day(5); ok(a.r && J(a.heard) === '["done"]' && !a.lv.length, 'an ordinary kept day sounds done: ' + J(a));
     for (const [d, l] of [[21, 1], [42, 2], [63, 3]]) { a = await day(d - 1); ok(a.r && J(a.heard) === '["mark"]' && a.lv.indexOf('lv:' + l) >= 0, 'kept day ' + d + ' sounds the award, one sound for the press: ' + J(a)); }
     a = await day(20); let b = await day(null); ok(J(b.heard) === '[]', 'taken off is silent: ' + J(b)); b = await day(null);
-    ok(J(b.heard) === '["done"]' && b.lv.length === 1, 'and marked again it is a day done and not a second award: ' + J(b));
+    ok(J(b.heard) === '[]' && b.lv.length === 1, 'and marked again the same day is silent and not a second award: ' + J(b));
     a = await day(20, { full: true }); ok(!a.r && a.heard.indexOf('mark') < 0 && !a.lv.length, 'a refused save is no award and no award sound: ' + J(a));
     a = await day(20, { off: true }); ok(a.r && !a.heard.length && a.lv.length === 1, 'with sound off it is reached in silence: ' + J(a));
     a = await day(20, { quiet: true }); ok(a.r && !a.heard.length && a.lv.length === 1, 'and on Quiet: ' + J(a));

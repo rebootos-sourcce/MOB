@@ -117,6 +117,10 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
+## The count ladders are on the page (25 December)
+
+His words: "They haven't got all the achievements." His Points and Achievements TDD, section 10, lists rituals at 1, 5, 10, 25, 50 and 100, journal days at 1, 10, 30, 50 and 100, and days practised at 3, 7, 14, 30, 60 and 90. An earlier team pass built only some rungs. All are built now. The names are drafts, his to change. Nothing else in the TDD was added: the rest does not say what earns it. A build from before today refuses a record that holds one of the new keys and keeps it on disk, unread.
+
 ## Nothing comes off the streak, and three achievement picks (25 December)
 
 **The streak no longer halves.** His rulings: "Points never go down. You just don't get points for the day, or for that particular thing that you didn't do", and rituals count "with no points and no penalty for a miss". The streak did the opposite: one skipped day was free and a longer gap took half of it (Bible 1133), so ten kept days read 5 after three days away. That halving is OVERRIDDEN. The streak now counts every day kept, it only rises, and a record that had been halved reads its whole count again. "Best" is still the longest row with no gap. No award or point ever read the streak, so none moves. Held by `tests/engine.js`, `tests/record.js` and `tests/achclose.js`, STREAK.
