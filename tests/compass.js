@@ -205,7 +205,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
     hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-t'), /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:14,it:15,mn:13,pic:16};
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:26 /* the headset with its waves, owner 25 December */,sqg:22,trk:14,it:15,mn:13,pic:16};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));
