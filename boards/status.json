@@ -95,14 +95,14 @@
       {"n": "CQ waits through your pause", "s": "doing", "p": "Longer after and then, longer after something heavy, none after a question"},
       {"n": "CQ starts its answer sooner", "s": "doing", "p": "It asks with your first words at once. Up to 1.2 seconds less, not timed on a real talk yet"}
     ]},
-    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory, then one picture of you", "who": "team", "items": [
+    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
       {"n": "CQ knows what it did", "s": "done", "p": "0cc7afa05, live, hubtalk test 16 passed, 0 failed, 25 December"},
       {"n": "Notes are labelled, a guess is never a fact", "s": "done", "p": "cc9c61bd4, live. personbrief test green 25 December"},
       {"n": "Keeps the talk when asked", "s": "done", "p": "a41843d41, live. hubintent test green 25 December"},
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
       {"n": "The model spots a story, kept on your yes", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
-      {"n": "One picture of you that all of CQ reads", "s": "try", "p": "First part live 25 December. Ask CQ: What do you know about me?"},
+      {"n": "One picture of you that all of CQ reads", "s": "done", "p": "e7eef867e, live. Ask CQ what it knows about you"},
       {"n": "A longer memory for CQ", "s": "doing", "p": "Being built, not published"},
       {"n": "Picks up where you left off", "s": "done", "p": "86050aebf, live. threads test green 25 December"},
       {"n": "One thread for each story", "s": "done", "p": "67d6fdc32, live. threads and threadpin tests green 25 December"},
@@ -124,14 +124,14 @@
       {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
       {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"}
     ]},
-    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Finish the clean reading, then fix or retire each red one", "who": "team", "items": [
+    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "23 December run: 47 jobs red, 104 green. Every one fixed, retired or named"},
-      {"n": "The quiz to first release path test is green", "s": "open", "p": "landing passed 24 December, 35 of 35. alpha-journey not run again since it was red"},
+      {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
       {"n": "A clean reading of every test", "s": "doing", "p": "Running now, one at a time, so a busy machine cannot spoil it"}
     ]},
-    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "building", "since": "2026-12-25", "next": "Faster publishing first, because it speeds up everybody", "who": "team", "items": [
+    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
       {"n": "The Body page opens about four times faster", "s": "doing", "p": "1.5 seconds of work today with 30 stories, 0.4 on a trial copy"},
       {"n": "Pages open faster when you come back to them", "s": "done", "p": "e8f4c482b, live."},
@@ -140,7 +140,7 @@
       {"n": "The face shows when CQ is listening", "s": "done", "p": "0e6e0300d, live"},
       {"n": "No red pulses on the Avatar page", "s": "done", "p": "0d8c97969, live"},
       {"n": "The first talk reads clean", "s": "done", "p": "b304e4dad, live"},
-      {"n": "A way to the quiz on every front page scene", "s": "doing", "p": "And a button on each plan on the prices page"},
+      {"n": "A way to the quiz on every front page scene", "s": "done", "p": "27846211a, live. Pressed on all nine scenes at both sizes. Every plan has a button too"},
       {"n": "Empty pages say what fills them", "s": "doing", "p": "With one button that does it"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
@@ -277,7 +277,7 @@
       {"n": "Keys and the build line checked", "s": "done", "p": "Closed on the green publish of 4d4c275c8, 25 December"},
       {"n": "Alpha terms, no copying or sharing", "s": "open", "p": "Not done. A draft exists for you to read"}
     ]},
-    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "partial", "since": "2026-12-25", "next": "The seven connections not joined", "who": "team", "items": [
+    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The last four connections", "who": "team", "items": [
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
       {"n": "Gate 0, second and third review passes", "s": "done", "p": "24 December, code read, small scripts run"},
       {"n": "Gate 0, the package and the one page for you", "s": "done", "p": "docs/design/avatar/gate0, TEAM-THOUGHTS.md first"},
@@ -287,7 +287,7 @@
       {"n": "Step 3, a main two read from the quiz", "s": "done", "p": "ab6b10a9e, held by the questwire test. A tie names nobody"},
       {"n": "Step 4, sample quests behind one switch", "s": "done", "p": "ab6b10a9e, held by the quest test. The switch is on, by your word"},
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
-      {"n": "Every connection proven, with a wiring table", "s": "open", "p": "45 proven, none left without a screen, 7 not connected"},
+      {"n": "Every connection proven, with a wiring table", "s": "doing", "p": "48 proven, 4 not connected yet. Three more joined 25 December"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
       {"n": "CQ knows your quest and can talk about it", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Real quests, no sample text", "s": "done", "p": "b118036c2, live. One main quest, two side quests, and real lines in both tests"}
