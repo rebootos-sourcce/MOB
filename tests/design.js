@@ -454,7 +454,7 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
  await page3b.close();
 }
 
-console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
+console.log('\n=== 9 \u00b7 Snow and its dark twin are the two lightings (rule 282, widened 25 December) ===');
 /* RULE 282, the owner: "The other light models are going to come out. We're
    going to keep snow... There is no more cream." Section 9 held seven
    lightings apart from each other (declared in the bar, distinct grounds,
@@ -476,7 +476,7 @@ console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
    bg:cs.getPropertyValue('--bg').trim(), ink:cs.getPropertyValue('--ink').trim(),
    panel:cs.getPropertyValue('--panel').trim(), edge:cs.getPropertyValue('--edge').trim(),
    accent:cs.getPropertyValue('--accent').trim()};});
- ok(JSON.stringify(lit.declared)==='["Snow"]','1 lighting declared and it is Snow: '+lit.declared.join(', '));
+ ok(JSON.stringify(lit.declared)==='["Snow","Dark"]','two lightings declared, Snow and Dark, and no other: '+lit.declared.join(', '));
  ok(!!lit.panel&&!!lit.edge&&!!lit.ink&&!!lit.accent,'Snow: resolves its own tokens');
  ok(lit.ink!==lit.bg,'Snow: ink and ground are not the same colour');
  console.log('  Snow   ['+(lit.cls||'default')+'] --bg '+lit.bg.slice(0,34));
@@ -1380,10 +1380,10 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
    +'  name '+r.name.toFixed(2)
    +'  '+(r.lk<r.lp?'darker':'lighter'));});
  /* RE-POINTED, rule 282: this held that the run covered both a paper and a dark
-    ground. Snow is the one lighting and it is paper, so the run now holds that it
-    is on paper and that it ran. */
- ok(paper.length>0&&paper.length===lit.length,
-  'the run covers the paper ground Snow stands on, '+paper.length+' paper of '+lit.length);
+    ground. Snow is paper and Dark, its twin since 25 December, is not, so the run
+    holds that both were read and that each stands on its own kind of ground. */
+ ok(lit.length===2&&paper.join()==='snow',
+  'the run covers both grounds, paper under Snow and dark under Dark, '+paper.length+' paper of '+lit.length);
  await kd.close();
 }
 

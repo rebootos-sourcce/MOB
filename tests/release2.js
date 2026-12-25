@@ -49,7 +49,7 @@ const GSEL=['.rel-word','.rel-rail','#relbook','#relx','#relfoot button','.rel-h
 const LINES=['Find a place calm and quiet.',
  'Keep your awareness inside your body to feel what your body\u2019s telling you.',
  'Say each line lightly or think it through, but follow along.',
- 'Then rest for 5 minutes as the tension continues to release on its own.'];
+ 'Then rest for 5 minutes as the charge continues to release on its own.'];
 
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});

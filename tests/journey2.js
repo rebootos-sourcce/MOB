@@ -44,6 +44,7 @@
    ============================================================ */
 const {chromium}=require('playwright');
 const path=require('path');
+const {answerObserver}=require('./lib/observer.js');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html');
 const WIDTHS=(process.env.JY2_WIDTHS||'1600x1000,390x844').split(',').map(s=>s.split('x').map(Number));
 let PASS=0,FAIL=0;
@@ -250,6 +251,7 @@ for(const [W,H] of WIDTHS){
  await page.evaluate(()=>{const d=document.getElementById('reldose'); if(d){d.value='1'; d.dispatchEvent(new Event('change'));}});
  await click('#relgo');
  await click('#relbegin');
+ await answerObserver(page);
  await page.waitForFunction(()=>typeof RUN!=='undefined'&&RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:90000}).catch(()=>{});
  rel=await page.evaluate(()=>({ph:RUN.phase,lines:(CURP.meter&&CURP.meter.unique||[]).length}));
  ok(rel.ph==='done'&&rel.lines===size,tag+'the release ran to its end and opened '+rel.lines+' lines of new ground');
@@ -371,6 +373,7 @@ console.log('\n=== a walk the tutorial door left: the same resume, the same end 
  await page.evaluate(()=>{const d=document.getElementById('reldose'); if(d){d.value='1'; d.dispatchEvent(new Event('change'));}});
  await click('#relgo');
  await click('#relbegin');
+ await answerObserver(page);
  await page.waitForFunction(()=>typeof RUN!=='undefined'&&RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:90000}).catch(()=>{});
  await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(r)r.click();}); await page.waitForTimeout(150);
  await click('#relclose'); await page.waitForTimeout(500);

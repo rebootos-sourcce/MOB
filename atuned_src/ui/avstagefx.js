@@ -544,7 +544,7 @@ var AVX=(function(){
   var iq=document.getElementById('iq');if(iq&&iq.parentNode===st)st.insertBefore(cv,iq.nextSibling);else st.appendChild(cv);
   return K.front=cv;}
  function frontOff(){if(K.front&&K.front.parentNode)K.front.parentNode.removeChild(K.front);K.front=null;}
- function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';K.ez=null;frontOff();}
+ function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';K.cov=null;K.ez=null;frontOff();}
  /* the scene is rebuilt when the figure, the stage or the reading moves */
  function build(S){
   var G=geometry(S.sr,S.path,S.m,S.dpr,S.gkey);if(!G)return false;
@@ -578,6 +578,12 @@ var AVX=(function(){
   K.raf=0;if(!live())return;
   var gap=K.last?(ts-K.last)/1000:0,dt=clampf(gap,0,.05);K.last=ts;
   if(K.still){return;}
+  /* behind an open release nothing is drawn, 25 December: one frame for a picture not drawn yet, then a look four
+     times a second for the release having closed, so every way of closing it brings the scene back */
+  if(covered()){
+   if(K.cov!==K.gkey){K.cov=K.gkey;render(K.t,false);}
+   K.last=0;K.wait=setTimeout(function(){K.wait=0;if(!K.raf&&live())K.raf=requestAnimationFrame(frame);},250);return;}
+  K.cov=null;
   easeStep(clampf(gap,0,.25));K.t+=dt;render(K.t,false);govern(K.ms);
   K.raf=requestAnimationFrame(frame);}
  /* the gate's hand on the clock: n seconds of scene, deterministic, nothing waits on a frame */
@@ -604,7 +610,7 @@ var AVX=(function(){
   frontMount(st);K.still=still;K.on=true;
   if(still){if(K.drawn!==S.gkey){K.t=0;render(0,true);K.drawn=S.gkey;}return;}
   K.drawn=null;
-  if(!K.raf){K.last=0;K.raf=requestAnimationFrame(frame);}}
+  if(!K.raf){clearTimeout(K.wait);K.wait=0;K.last=0;K.raf=requestAnimationFrame(frame);}}
  return {sync:sync,stop:stop,step:step,
   get flow(){return K.flow;},get stat(){return K.stat;},get gov(){return K.gov;},set gov(v){if(v!==K.gov){K.gov=v;rebuild();}},get ms(){return K.ms;},
   get canvas(){return K.front;},get back(){return K.back;},get running(){return !!K.raf;},get still(){return K.still;},

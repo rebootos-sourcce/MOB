@@ -125,6 +125,9 @@ const booted=async p=>{try{await p.waitForFunction(
      once more: those are the addresses a plate that forgot the release would put straight back */
   const reopen=async()=>{await pg.reload({waitUntil:'load'}); await booted(pg);
    await pg.evaluate(()=>{if(typeof obClose==='function')obClose(); setTab(TAB.IMPRINTS);}); await pg.waitForTimeout(900); return plate();};
+  /* the two picks step 6 left are kept over a reload now (impPickSync, 25 December), so they are taken off as a
+     finished run takes them off, and the page seeds its three */
+  await pg.evaluate(()=>{relPick(Object.keys(IMP_PICK).map(Number));}); await walk(); await back();
   const seed=await reopen();
   const ran=seed.cards.slice();
   const before=await pg.evaluate(()=>(CURP.meter.unique||[]).length);
