@@ -762,6 +762,10 @@ function hubTake(v){
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
 function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+/* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
+function hubKnowMe(){
+ if(showOnly())return hubExample();
+ return picSay(picRead(CURP,{past:srcHistoryAllowed(SRC_HISTORY_GRANT),releases:rcptOf(CURP.id).length}));}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
@@ -791,7 +795,7 @@ cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,c
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
-cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
+cqPlug({id:'cq',read:{knowme:hubKnowMe,more:hubMore,tour:hubTour,thread:hubThread,
  setnum:function(){return 'I can\'t set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
  remind:function(){return 'I can\'t set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubSetRitual}});

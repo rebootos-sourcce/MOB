@@ -102,7 +102,7 @@
       {"n": "Keeps the talk when asked", "s": "done", "p": "a41843d41, live. hubintent test green 25 December"},
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
       {"n": "The model spots a story, kept on your yes", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
-      {"n": "One picture of you that all of CQ reads", "s": "open", "p": "Designed 24 December. Told, counted and guessed are kept apart"},
+      {"n": "One picture of you that all of CQ reads", "s": "try", "p": "First part live 25 December. Ask CQ: What do you know about me?"},
       {"n": "A longer memory for CQ", "s": "doing", "p": "Being built, not published"},
       {"n": "Picks up where you left off", "s": "done", "p": "86050aebf, live. threads test green 25 December"},
       {"n": "One thread for each story", "s": "done", "p": "67d6fdc32, live. threads and threadpin tests green 25 December"},

@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## One picture of the person (25 December, the team's pick)
+
+"What do you know about me?" is answered on the device from one place (`engine/picture.js`): what they told CQ, then what was counted, then one question. A guess the app made is never in the answer, because guesses are scored silently and never said back. After a loss the story is not named. The brief, the daily reading and the lens now ask that same file whose a place or a feeling is. **Open:** the daily reading and the brief still build their own rows. Joining those is a later slice.
+
 ## What CQ remembers between talks, slices 2 and 3 of the mirror (25 December)
 
 Behind it, his words of 23 December: CQ "as a mirror, it should want to get to know me", and "The AI should know my fucking name". And of 24 December, which this must not undo: "Let's choose a new thread."

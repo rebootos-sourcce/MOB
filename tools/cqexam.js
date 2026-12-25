@@ -83,7 +83,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
   'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
   /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
-  'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting'];
+  'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting', 'about_what_do_you_know'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
@@ -638,7 +638,7 @@ const TALKS = {
   async about(B, port, log) {
     if (REAL) return {};
     const out = {}, p = await open(B, port, { reply: () => 'What was he like?' });
-    const start = on => p.evaluate(on => { srcHistoryAllowed(SRC_HISTORY_GRANT); srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
+    const start = on => p.evaluate(on => { STV.held = null; srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
       CURP.story.entries = [{ id: 'a1', t: T - 9 * D, text: 'My dad died in March. I did not cry.' }, { id: 'a2', t: T - 5 * D, text: 'My boss makes me feel tiny.' }, { id: 'a3', t: T - 2 * D, text: 'The bus was late and I was furious.' }];
       SRC_CHAT.length = 0; srcFresh(); render(); }, on);
     const turn = async t => { const n = p.sent.length, r = await say(p, t); log.push(r); return p.sent.length > n ? notes(p.sent[p.sent.length - 1]) : ''; };
@@ -649,6 +649,11 @@ const TALKS = {
     out.about_none_on_a_correction = [!/died in March/.test(c), c.slice(0, 300)];
     await start(true); const w = await turn('Work is great.');
     out.about_work_finds_the_boss = [/boss makes me feel tiny/.test(w), w.slice(-400)];
+    await start(true); await p.evaluate(() => { CURP.memory = { kept: [], no: [] }; memKeep(CURP, { k: 'person', p: 'Dana', r: 'sister' }, Date.now()); });
+    const k0 = p.sent.length, k = await say(p, 'What do you know about me?'); log.push(k);
+    /* its own line, whatever the page asked after it */
+    k.reply = await p.evaluate(() => (HUB.log.filter(x => /know about me/.test(x.said)).pop() || {}).line || '');
+    out.about_what_do_you_know = [/Dana is your sister\..*told me three stories.*\?$/.test(k.reply) && !/tiny|shame|fear|heart|died|dad/i.test(k.reply) && p.sent.length === k0, k.reply];
     await start(false); const o = await turn('I miss him.');
     out.about_waits_for_the_setting = [!/died in March/.test(o) && !p.errs.length, o.slice(0, 300) + p.errs.join(' ')];
     await p.cx.close(); return out;
