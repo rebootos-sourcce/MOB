@@ -72,6 +72,7 @@ const ALLOW=[
  /* no word edge in front of these two: a drill's text runs its heading into its first line, "What it isBreaks the tension" */
  [/breaks? (the )?tension\b/gi, 'the Jester\'s idiom, a room\'s mood'],
  [/\bthe 17 November False Light\b/g, 'provenance inside a DESCENT reference row (inferenceBasis), naming the word the sweep replaced; never printed'],
+ [/\bminutes as the tension continues to release on its own\b/gi, 'his own line, word for word, on the release page he approved on 19 December, newer than the 18 November word (tests/release2.js holds it)'],
  [/\ba tension line\b/gi, 'the sound map\'s note for how taut a drawn line is'],
  [/\btension (reduction|reduces|relief)\b|\bsustain tension\b/gi,
   'the revived, not yet reviewed 96 pattern library (engine/data/patterns96.js); '
