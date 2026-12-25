@@ -452,6 +452,30 @@ function hubRitual(){
  var p=PRACTICE.filter(function(x){return x.k===k;})[0];
  var e=ritEntryFor(due[0],today);
  return p?'Today is '+p.nm+'.'+(e&&ritIsDone(e.x)?' It\'s done.':''):'Something is due today.';}
+/* MY RITUAL IS DONE, 25 December. ritMarkOn inside ritWrite and never ritLog,
+   which is a toggle: said twice, it would take the day off. Two on one day is
+   a question, and their next words are read for a name (hubRitWhich). */
+function hubRitDone(arg,it,pick){
+ if(showOnly())return hubExample();
+ var yd=arg==='yesterday', day=ritToday0()-(yd?1:0), at=yd?'yesterday':'today';
+ if(!ritPlans().length)return 'You have no ritual yet.';
+ var on=ritPlans().filter(function(p){return ritCovers(p,day);});
+ if(!on.length)return yd?'Nothing was due yesterday.':'Nothing is due today.';
+ var left=on.filter(function(p){var e=ritEntryFor(p,day); return !(e&&ritIsDone(e.x));});
+ if(!left.length)return 'It\'s marked done already.';
+ var go=pick?pick(left):left; if(!go.length)return '';
+ var names=go.map(function(p){return ritName(p.steps);}), all=names.length<2?names[0]:names.slice(0,-1).join(', ')+' and '+names[names.length-1];
+ if(!pick&&go.length>1){HUB.rit={at:Date.now(),pid:CURP.id,arg:arg}; return all+' are on '+at+'. Which one did you do?';}
+ HUB.did=ritWrite(function(){go.forEach(function(p){ritMarkOn(p,day);}); return null;},'');
+ if(!HUB.did)return 'That didn\'t save. Nothing changed.';
+ go.forEach(function(p){var q=ritEntryFor(p,day); if(q)questNamed('ritual',q.x.t);});
+ return 'Done. '+all+(go.length>1?' are':' is')+' marked for '+at+'.';}
+/* the answer to which one: a name on today's list, or all of them */
+function hubRitWhich(v,r){
+ if(!r||!CURP||r.pid!==CURP.id||Date.now()-r.at>HUB_ARM_MS)return '';
+ var t=hubNorm(v); if(t.split(' ').length>8||/\b(?:not|didn't|haven't)\b/.test(t))return '';
+ return hubRitDone(r.arg,null,function(a){
+  return /^(?:i did )?(?:both|all|all of them|both of them|all of it|everything)$/.test(t)?a:a.filter(function(p){return t.indexOf(hubNorm(ritName(p.steps)))>=0;});});}
 /* THE NAME OF A WORKED EXAMPLE, for the line that says whose record it is */
 function hubExName(){return (CURP&&CURP.name)||'this example';}
 function hubExample(){return 'That\'s '+hubExName()+'\'s record. Switch to yours first.';}
@@ -576,6 +600,11 @@ function hubAffKeep(a){
 function hubStoryOpen(){
  HUB.story={at:Date.now()};
  return 'Go ahead. I\'m listening.';}
+/* HIS OWN WORDS, IN QUOTES, AND NOTHING AFTER THEM: no question and no verdict,
+   so what comes next is his. */
+function hubStoryBack(){
+ var b=storyBack(typeof ST_TEXT==='string'?ST_TEXT:'');
+ return b?'You said, \u201c'+b+'\u201d':'You have not told me one yet.';}
 /* STOPPING asks to keep what was said, naming it by the phrase it opened with
    and the feeling said in it, and never by a judgement on it. Nothing is saved before the yes. */
 function hubStoryEnd(){
@@ -681,7 +710,7 @@ function hubTry(v){
  /* a reply still being written is for the turn before this one, 24 December */
  try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
- var armed=HUB.armed; HUB.armed=null;
+ var armed=HUB.armed, rit=HUB.rit; HUB.armed=null; HUB.rit=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
     for ten minutes has stopped, and a story that was flagged unsafe is the
     door's, so the mode is dropped and the words go on as they always did. */
@@ -701,6 +730,7 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);
+ var rw=hubRitWhich(v,rit); if(rw){hubSay(rw); hubCardPaint(); return true;}
  /* a setup question is waiting (ui/hubsetup.js) */
  if(hubSetTake(v,armed)){hubCardPaint(); return true;}
  if(live&&kind0==='which'&&!hubIntent(v,{})){
@@ -783,14 +813,14 @@ cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
  setnum:function(){return 'I can\'t set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
  remind:function(){return 'I can\'t set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
-cqPlug({id:'ritual',read:{ritual:hubSetRitual}});
+cqPlug({id:'ritual',read:{ritual:hubSetRitual,ritdone:hubRitDone}});
 /* it says nothing: the words go on to the model as his turn, with the aim set */
 cqPlug({id:'deeper',read:{deeper:function(){SRC_DEEP=srcDeepAim(); return '';}}});
 cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
-cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'},keep:{preview:hubKeep,run:hubStoryKeep}}});
+cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'},keep:{preview:hubKeep,run:hubStoryKeep}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */

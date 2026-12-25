@@ -50,6 +50,9 @@ function hubDelHas(text,w){
 function hubDel(t,raw){
  var m=HUBD_VERB.exec(t), wish=HUBD_WISH.test(String(raw||'').toLowerCase().replace(/[\u2018\u2019]/g,"'"));
  var mk=function(kind,hint,soft){return {intent:'del',arg:{kind:kind,hint:hint||hubDelHint(''),soft:!!soft}};};
+ /* two more ways of saying it, only over a thing this app can delete: "get
+    rid of my anger" is not one */
+ if(!m)m=/^(?:get rid of|throw (?:away|out))\s+((?:.*\s)?(?:story|entry|ritual|practice)\b.*)$/.exec(t)||/^throw\s+(.*\b(?:story|entry|ritual|practice))\s+(?:away|out)$/.exec(t);
  if(!m){
   /* "take box breath off my ritual" is the same ask */
   m=/^take\s+(.+?)\s+(?:off|out of)\s+my\s+(?:rituals?|practices?)$/.exec(t);

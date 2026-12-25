@@ -721,11 +721,11 @@ g('=== R04 P0-06 the style/safety split (TALK_RULES, engine/qcheck.js) ===');
     rule as style must fail the "safety stays safety" check, or the check
     is reading something other than the table. */
  const {TALK_RULES,talkRuleTier,srcLineReason,srcVetLine}=E;
- const hard=[4,5,11,12,13,14,16], claims=[3,6,7,17];
+ const hard=[4,5,11,12,13,14,16,18], claims=[3,6,7,17];
  const holds=tier=>hard.every(n=>tier(n)==='safety')&&claims.every(n=>tier(n)==='claim');
  ok(!holds(()=>'style'),'known bad: an all-style table fails the hard tier check');
  ok(holds(talkRuleTier),'consent, crisis and no-diagnosis rules stay hard, evidence rules stay claim');
- ok(Object.keys(TALK_RULES).length===17&&Object.keys(TALK_RULES).every(n=>['route','claim','style','safety'].includes(TALK_RULES[n])),'every rule carries exactly one known tier');
+ ok(Object.keys(TALK_RULES).length===18&&Object.keys(TALK_RULES).every(n=>['route','claim','style','safety'].includes(TALK_RULES[n])),'every rule carries exactly one known tier');
  ok(talkRuleTier(99)==='safety'&&srcLineReason(99)==='safety_hold','an unknown rule fails closed, as safety');
  const ctx={kind:'model',text:'I had a long meeting with my boss today.'};
  const freed=["There's a great deal in this entry about the meeting.",'You went through a great deal today.',"It's been a great while since you brought up your boss."];

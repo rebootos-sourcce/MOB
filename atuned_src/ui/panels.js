@@ -745,38 +745,56 @@ if(typeof paintTabEdge==='function')paintTabEdge();
    the four depths are its presets now, behind its Depth circle. Their icons
    and their definitions went with them to ui/fieldbar.js, which loads before
    this file, so nothing here reaches forward for them. */
-/* SNOW IS THE ONLY LIGHTING, rule 282, his words: "The other light models are
-   going to come out. We're going to keep snow... There is no more cream."
-   Dark, Punch, Glass, Glass white, Glass blue, Flat and Lumen are gone, with
-   their rules, their menu and their branches. There is no picker: one lighting
-   is not a choice. A dark lighting comes later, designed from Snow, and will
-   come back as a second entry here and not as a revival of the old ones.
+/* TWO LOOKS, SNOW AND ITS DARK TWIN, 25 December. Rule 282 left Snow alone and
+   said a dark lighting would come later, "designed from Snow", as a second
+   entry here and not as a revival of the old ones. This is it. The owner's
+   order, 18 December: keep the lighting being built and add a dark twin of it,
+   "so there are two".
 
-   THE SETTING STAYS READABLE AND NEVER WRITABLE TO ANYTHING BUT SNOW. A device
-   that stored one of the removed lightings under source.lighting (LIGHT_KEY)
-   is read as Snow with no error, and the stale value is cleared the first time
-   it is seen, so the store never names a lighting that does not exist. */
-const LIGHTINGS=[['snow','Snow','Pale panels around a dark stage, with dark ink.']];
+   THE TWIN IS SNOW IN DARK VALUES, so the body keeps the class snow, which is
+   the design, and wears snowdark over it, which is the values and nothing else
+   (shell/dark.html, tools/darktwin.py). No rule of the twin's sets a length.
+   tests/darktwin.js holds that and the contrast of both.
+
+   ITS KEY IS snowdark AND NOT dark. A device that stored the old Dark, or any
+   of the removed lightings, opens in Snow with no error and the stale value is
+   cleared the first time it is seen, exactly as before. The choice is a device
+   fact in the browser store (LIGHT_KEY), never in the record, and only a real
+   choice is written down: the boot passes boot. */
+const LIGHTINGS=[
+ ['snow','Snow','Pale panels around a dark stage, with dark ink.',
+  'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 7l-2.6-2.6M12 7l2.6-2.6M12 17l-2.6 2.6M12 17l2.6 2.6'],
+ ['snowdark','Dark','The same page in dark: slate panels, with pale ink.',
+  'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z']];
 var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
 function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
 function lightRead(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
   var k=STORE.get(LIGHT_KEY);
-  if(k!=null&&k!==LIGHT_HOME){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
+  if(k!=null&&!lightKnown(k)){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
   return lightKnown(k)?k:null;
  }catch(e){ return null; }}
-function lightKeep(k){}
-/* ANY ARGUMENT IS SNOW. A caller that still names a removed lighting gets Snow,
-   silently. */
+/* true when the browser took it. The caller says so when it did not. */
+function lightKeep(k){
+ try{ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false; STORE.set(LIGHT_KEY,k); return STORE.get(LIGHT_KEY)===k; }
+ catch(e){ return false; }}
+/* ANY NAME THAT IS NOT ONE OF THE TWO IS SNOW, silently. */
 function setLighting(k,boot){
- S.theme=LIGHT_HOME;
+ k=lightKnown(k)?k:LIGHT_HOME;
+ var moved=S.theme!==k;
+ S.theme=k;
  document.body.classList.add('snow');
+ document.body.classList.toggle('snowdark',k==='snowdark');
+ twinPaint();
+ /* the CQ ring's rim stands on the page, so its ink is the page's */
+ if(window.SrcFace&&SrcFace.inkRead)SrcFace.inkRead();
  rebuildSwatches(); render();
  /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks, so the
     ring and the energy dials are asked once here (avSig already keys on
     S.theme, so this repaints only when something moved). */
- if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();}
+ if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();
+ if(!boot&&moved&&!lightKeep(k))status('This browser would not keep the choice. It lasts until you close the page.','fail');}
 /* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
    The folded bar opens and closes the tabs and the lighting under them, the
    class on .top is the whole state, and the head.html rules under the phone
