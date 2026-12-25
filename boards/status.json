@@ -109,7 +109,7 @@
       {"n": "Stories named in your words, not as flaws", "s": "done", "p": "3e32af5e7, live. Its test is being brought up to date"},
       {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"}
     ]},
-    {"name": "The ring while the app loads", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
+    {"name": "The loading ring", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
       {"n": "The ring stands while the app loads", "s": "done", "p": "1a342f3c4, live, ringspeed test 40 passed, 0 failed on a clean run, 25 December"},
       {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
