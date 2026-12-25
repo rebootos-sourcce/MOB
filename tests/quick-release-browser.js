@@ -12,6 +12,8 @@ let pass=0,fail=0;
 function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.error('FAIL '+msg);}}
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
+ /* Begin's spoken set up is tests/releasebegin.js's to hold, and is skipped here as in the gates that use tests/net.js (25 December) */
+ {const np=b.newPage.bind(b);b.newPage=async function(){const p=await np.apply(null,arguments);await p.addInitScript(()=>{window.QR_WALK_OFF=true;});return p;};}
  try{
   for(const [w,h] of [[1600,1000],[390,844]]){
    const tag=path.basename(FILE)+' '+w+'x'+h+' ';
@@ -1004,7 +1006,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     await p.waitForTimeout(700);
     const tone1=await p.evaluate(()=>({tone:relToneOn(),saved:!!CURP.ui.tone,msg:(document.getElementById('status')||{}).textContent||''}));
     ok(tone0.t===false&&tone0.pk===true&&tone1.tone===false&&!tone1.saved&&!/Saved/.test(tone1.msg),tag+'opening Quick keeps the saved tone off and says nothing was saved '+JSON.stringify([tone0,tone1]));
-    /* the pop-up itself is drawn for a worked example (the safety check of a real profile is a network call, shut here) */
+    /* the pop-up itself is drawn for a worked example (the safety check of a real profile is a network call, shut here).
+       CHANGED 25 December: an example has Use my profile where Begin stood, so that button is measured */
     await p.evaluate(()=>{const i=PEOPLE.findIndex((q,k)=>k>0&&/^Sofia/.test(String(q.nm||q.name||'')));loadP(i);setTab(TAB.QUICK);});
     await p.waitForTimeout(700);
     await p.fill('#qpg-text','My chest tightens before I speak up in meetings.');
@@ -1012,7 +1015,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     await p.locator('.qpop-card').waitFor({state:'visible',timeout:15000});
     await p.waitForTimeout(900);
     const r=await p.evaluate(()=>{const f=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};
-     const c=document.querySelector('.qpop-card'),g=document.getElementById('relqrgo'),tm=document.querySelector('.qpop-ring b');
+     const c=document.querySelector('.qpop-card'),g=document.getElementById('relqrgo')||document.getElementById('relmine'),tm=document.querySelector('.qpop-ring b');
      const n=RUN.plan?RUN.plan.length:0;
      return {W:innerWidth,H:innerHeight,card:f(c),go:f(g),sw:document.documentElement.scrollWidth,dose:RUN.dose,n,want:Math.max(1,Math.min(100,Math.floor(100/Math.max(1,n)))),time:tm&&tm.textContent,
       real:relMMSS(relNomSec(null)),ph:c&&c.getAttribute('data-ph')};});
@@ -1026,7 +1029,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(r.n>0&&r.dose===r.want&&r.dose*r.n<=100&&r.dose*r.n>=Math.min(100,r.n)&&r.dose<=100,tag+'Patterns 100 is what the run says: the dose is the real share of 100 over '+r.n+' lanes, '+r.dose);
     ok(r.time===r.real&&/^\d+:\d\d$/.test(r.time),tag+'the dial reads the real time for that run, '+r.time+' against '+r.real);
     ok(parseInt(r.time,10)<60&&r.dose*r.n<=100,tag+'not a 1,200-line run: '+r.dose*r.n+' lines, '+r.time);
-    const press=await p.evaluate(()=>{const g=document.getElementById('relqrgo');if(!g)return null;const q=g.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&(e===g||g.contains(e)));});
+    const press=await p.evaluate(()=>{const g=document.getElementById('relqrgo')||document.getElementById('relmine');if(!g)return null;const q=g.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&(e===g||g.contains(e)));});
     ok(press===true,tag+'Begin is the element at its own centre, so it can be pressed');
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
    }catch(e){ok(false,tag+String(e.message));}
