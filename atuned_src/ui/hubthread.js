@@ -112,11 +112,17 @@ function hubThrHear(v,t,x){
  var next=Object.assign({},x,{step:'talk',said:(x.said||[]).concat(String(v).trim())}), q=hubThrQuote(v);
  if(q&&!x.meant){next.meant=true; next.quote=q; return hubThrAsk(next,'You said "'+q+'". What did you mean by that?');}
  return hubThrNext(next);}
-/* the yes, and only here is anything written, by the talk's own writer (srcPluckKeep, ui/storyui.js), so a
-   thread kept from the symbol is the row a thread kept in talk is */
+/* the yes, and only here is anything written, by the talk's own path: srcPluckKeep holds the row and
+   srcThrKeep writes it (ui/storyui.js), so a thread kept from the symbol is the row a thread kept in talk
+   is. This yes is about one phrase, so only its row is written; anything else waiting stays waiting. */
 function hubThrRun(a){
  var said=((a.x&&a.x.said)||[]).join('\n')||a.text, want=a.text.toLowerCase();
- srcPluckKeep(a.text,null,'past',said);
+ srcPluckKeep(a.text,null,'past');
+ var id=SRC_THR.pin&&SRC_THR.pin.id, mine=[], rest=[];
+ (SRC_THR.wait||[]).forEach(function(h){(h.pid===CURP.id&&h.item.id===id?mine:rest).push(h);});
+ /* the loss may only be in what they said here, which is no part of the talk on screen */
+ mine.forEach(function(h){try{h.item.loss=h.item.loss||!!srcAngleLoss(said,parseStory(said).hits);}catch(e){}});
+ srcThrKeep(mine,''); SRC_THR.wait=rest;
  if(!thrLive(CURP.id,Date.now()).some(function(r){return r.p.toLowerCase()===want;}))return 'That didn\'t save. We can still talk about it now.';
  HUB.did=true;
  return hubThrAsk(Object.assign({},a.x,{step:'stay'}),'Kept. We can stay on it or leave it there. Which would you like?');}

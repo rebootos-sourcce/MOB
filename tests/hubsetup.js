@@ -232,6 +232,8 @@ const body = async browser => {
     s = await type(p, 'yes'); ok(/^Kept\./.test(s) && (await rows()).length === 1, 'kept on the yes: ' + J([s, await rows()]));
     s = await type(p, 'leave it'); ok(s === 'Okay. We can leave it there.', J(s));
     s = await press(p, 'stcd-thread'); ok(/^Last time you were on ".+"\. Start there\?$/.test(s), 'pressed again it offers what is open: ' + J(s));
+    /* a second yes within 3 seconds of a kept one is read as the microphone hearing itself (ui/hub.js) */
+    await p.waitForTimeout(3100);
     s = await type(p, 'yes'); ok(s === "What's happened with it since?", 'and talks from there: ' + J(s));
     await press(p, 'stcd-thread'); s = await type(p, 'not now');
     ok(/^Okay\. I'll leave that one for a week\./.test(s), 'not now rests that one: ' + J(s));
