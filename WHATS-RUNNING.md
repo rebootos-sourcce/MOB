@@ -4,13 +4,15 @@
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 127 of 194 lines done, 65 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
-- **3 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
+- **Where it stands: 129 of 194 lines done, 66 percent. Live, 72 percent. MVP 88, KPI 100.** The move from 54 is tests run green on this trunk today.
+- **2 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
-- **Four CQ lines went back to not done:** Shut up stops CQ, New thread, Hears a complaint, and Never says its plan. They hold for his exact words and miss other wordings ("Shut up, dude." got a question back). The fix is written and not live yet.
+- **Seven CQ lines went back to not done:** Shut up stops CQ, New thread, Hears a complaint, Never says its plan, Takes a correction, Never talks about itself, and Never puts words in your mouth. They hold for his exact words and miss other wordings ("Shut up, dude." got a question back). The fix is written and not live yet.
 - **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
-- **Still red here:** `tests/hub.js`, "a no saves nothing" (CQ answered "Go ahead. I'm listening."), so the lines that lean on it are not counted. `talkover`, `ringspeed` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
+- **`tests/hub.js` is green, 147 of 147.** An earlier run here failed one check and it did not come back. Nothing is saved after a no. `talkover` and `talklag` each missed a time limit on a very busy machine and need a quiet run, so `Talk over CQ` is not counted.
+
+**Also on your list, optional:** ask for a forgotten sign in email. Open https://atuned.world/atuned, log out, press the forgot link on the log in card, type your email, and see if a real email comes and its link works.
 
 **One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
 
