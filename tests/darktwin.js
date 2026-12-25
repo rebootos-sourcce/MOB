@@ -53,6 +53,8 @@ const LIB=()=>{window.__dt={
      it. Marks only: every WORD is held to the floor, lit or not. An unlit mark
      must still change with the look (2). */
   unlit(v){return !!v.closest('.ach-ic[data-state="available"],.ach-ic[data-state="active"],.j3t.dim,.ir-row.mute,[data-bmsoon],.bm-ovrow:not(.on),.avr-rg,.cp-ring,.pr-miniring');},
+  /* scrolled under the bar: the bar is over it, so nobody is reading it */
+  under(b,e){const h=document.elementFromPoint((b.l+b.r)/2,(b.t+b.b)/2);return !!(h&&h.closest('.top')&&!e.closest('.top'));},
   clip(r,e){let b={l:Math.max(0,r.left),t:Math.max(0,r.top),r:Math.min(innerWidth,r.right),b:Math.min(innerHeight,r.bottom)};
     for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x!==e&&/hidden|auto|scroll|clip/.test(s.overflowX+s.overflowY)){const q=x.getBoundingClientRect();
       b={l:Math.max(b.l,q.left),t:Math.max(b.t,q.top),r:Math.min(b.r,q.right),b:Math.min(b.b,q.bottom)};}}
@@ -61,12 +63,12 @@ const LIB=()=>{window.__dt={
     while(n=w.nextNode()){if(!n.nodeValue.trim())continue;const e=n.parentElement;
       if(!e||seen.has(e)||/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE|TEXTAREA|DEFS)$/i.test(e.tagName)||e.closest('mask,defs,symbol'))continue;
       const g=document.createRange();g.selectNodeContents(n);const q=[...g.getClientRects()].filter(r=>r.width>2&&r.height>4)[0];if(!q||!this.shown(e)||this.off(e))continue;
-      const b=this.clip(q,e);if(b.r-b.l<Math.min(6,q.width*.6)||b.b-b.t<q.height*.7)continue;
+      const b=this.clip(q,e);if(b.r-b.l<Math.min(6,q.width*.6)||b.b-b.t<q.height*.7||this.under(b,e))continue;
       seen.add(e);const s=getComputedStyle(e),px=parseFloat(s.fontSize);
       const svg=e.namespaceURI.indexOf('svg')>0;
       out.push({t:'text',k:this.key(e),n:this.name(e),s:n.nodeValue.trim().slice(0,28),c:svg?s.fill:(s.webkitTextFillColor||s.color),o:this.alpha(e)*(svg?+s.fillOpacity:1),big:px>=24||(px>=18.66&&+s.fontWeight>=700),b:[b.l,b.t,b.r,b.b]});}
     document.querySelectorAll('svg').forEach(v=>{if(v.parentElement&&v.parentElement.closest('svg'))return;const q=v.getBoundingClientRect();
-      if(q.width<8||q.height<8||q.width>64||q.height>64||!this.shown(v)||this.off(v))return;const b=this.clip(q,v);if(b.r-b.l<q.width*.7||b.b-b.t<q.height*.7)return;
+      if(q.width<8||q.height<8||q.width>64||q.height>64||!this.shown(v)||this.off(v))return;const b=this.clip(q,v);if(b.r-b.l<q.width*.7||b.b-b.t<q.height*.7||this.under(b,v))return;
       const cs=[];v.querySelectorAll('path,circle,line,rect,ellipse,polyline,polygon,use').forEach(x=>{if(x.closest('mask,defs,symbol,clipPath'))return;const s=getComputedStyle(x);if(s.display==='none')return;const a=this.alpha(x);
         if(/^rgb/.test(s.stroke)&&parseFloat(s.strokeWidth)>0)cs.push([s.stroke,a*+s.strokeOpacity]);if(/^rgb/.test(s.fill))cs.push([s.fill,a*+s.fillOpacity]);});
       if(cs.some(c=>c[1]>.02))v.setAttribute('data-dtm',''),out.push({t:'mark',q:this.unlit(v),k:this.key(v),n:this.name(v),s:'mark',cs,b:[b.l,b.t,b.r,b.b]});});
