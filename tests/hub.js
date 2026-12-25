@@ -669,7 +669,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; hubTry('something moved'); });
     s = await said(p);
-    ok(/^Kept on your record\.(?: The record shows your DQ went from| Want to pick one small thing|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
+    const kept = await p.evaluate(() => { const r = rcptOf(CURP.id, false).slice(-1)[0]; return { ev: JSON.stringify(CURP.practice || {}).includes('something_moved'), move: relFeltMove(r.dq0, r.dq1) }; });
+    ok(kept.ev && s.length === 1 && /^Thank you for telling me\./.test(s[0]) && !/\bDQ\b|\d/.test(s[0]) && /came down/.test(s[0]) === (kept.move === -1), 'the answer is kept, and only what the record did is said, with no score: ' + JSON.stringify([s, kept]));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
     await p.cx.close();
   }

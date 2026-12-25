@@ -6697,6 +6697,7 @@ CHILD.forEach(function (c) { p.axes[c.nm] = { held: AXIS_BLANK, opp: 0 }; });
 SI.forEach(function (l) { p.laws[l.nm] = null; });
 p.trace = traceNew();
 p.summaries = dlyBlank();
+p.memory = memBlank();
 return p;
 }
 var LAW_UNSET = {}, LAW_SEED = {};
@@ -6760,6 +6761,8 @@ if (!p.practice || typeof p.practice !== 'object' || Array.isArray(p.practice))
 p.practice = practiceBlank();
 if (!p.summaries || typeof p.summaries !== 'object' || Array.isArray(p.summaries))
 p.summaries = dlyBlank();
+if (!p.memory || typeof p.memory !== 'object' || !Array.isArray(p.memory.kept))
+p.memory = memBlank();
 if (!p.soul)
 p.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' };
 ixFill(p);
@@ -10953,6 +10956,7 @@ return m[1].split(' ').length > 3 || /\b(?:that|this|it|he|she|they|him|her|them
 cqPlug({ id: 'ritual', asks: [{ name: 'ritadd', kind: 'job', words: function (t) { var m = HUBS_ADD.exec(t); return m && { arg: m[1] }; } }, { name: 'ritdid', kind: 'job', words: HUBS_DID }] });
 cqPlug({ id: 'release', asks: [{ name: 'fullrel', kind: 'job', words: [HUBS_FULL] }] });
 cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'read', words: hubSetAskQuiet }] });
+function memBlank() { return { kept: [], no: [] }; }
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },
@@ -12245,7 +12249,8 @@ function resultsHTML(r){
    (recordLinkBoot(), ui/panels.js) the funnel has used since round QZ,
    not a second one. */
 function quizRecord(r){
- var p = blankProfile('Web reading');
+ /* the record wears the first name they typed here, 25 December: the app called them "Web reading" */
+ var p = blankProfile(String(r.fullName||'').trim().split(' ')[0]||'Web reading');
  var archVals = QARCH.map(function(a){
   var s = r.archScores.filter(function(x){return x.arch.nm===a.nm;})[0];
   return s && s.answered ? Math.max(0, Math.min(1, s.v/10)) : 0;
@@ -12299,6 +12304,13 @@ function recordLinkArm(a, r){
  recordLink(a.href, r).then(function(u){
   if(seq!==RECORD_LINK_SEQ)return;
   a.href = u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled');
+  /* AND LEFT WHERE THE APP CAN FIND IT, 25 December. The link was the only
+     carrier, so a person who finished here and made their account through any
+     other door met an empty app. The same bytes as the link, kept in this
+     browser only, read once by recordLinkBoot (ui/panels.js), which takes them
+     away when they have landed. Storage that refuses costs nothing: the link
+     above still carries the reading. */
+  try{ localStorage.setItem('atuned_quiz_waiting_v1', u.split('#r=')[1]||''); }catch(e){}
   if(note)note.textContent = '';
  }, function(){
   if(seq!==RECORD_LINK_SEQ)return;

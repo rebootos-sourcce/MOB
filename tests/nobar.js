@@ -71,8 +71,8 @@ const floating=p=>p.evaluate(()=>[...document.querySelectorAll('body *')].filter
    ST_HUSH=true; await wait(); out.speaking=get(); ST_HUSH=false;
    document.body.classList.add('rm'); await wait(); const e=[...document.querySelectorAll('[data-voice]')][0];
    out.still=!e||getComputedStyle(e).animationName==='none'; ST_LISTEN=false; await wait(); out.idle=get(); return out;});
-  ok(v.listening==='listening'&&v.heard==='heard'&&v.thinking==='thinking'&&v.speaking==='speaking'&&v.idle===''&&v.still,
-   'the Talk control shows listening, heard, thinking and speaking, still under reduced motion: '+JSON.stringify(v));
+  ok(v.listening==='listening'&&v.heard==='listening'&&v.thinking==='thinking'&&v.speaking==='speaking'&&v.idle===''&&v.still,
+   'the Talk control shows listening, thinking and speaking, and never that he was heard while he may be breathing, still under reduced motion: '+JSON.stringify(v));
   ok(!err.length,'no page errors: '+err.join(' | '));
   await ctx.close();}
  await browser.close();

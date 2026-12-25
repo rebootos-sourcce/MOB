@@ -2100,7 +2100,9 @@ try{const cdp=await touchCtx.newCDPSession(touchPg);
     the definition, keeps it once the finger lifts, and opens nothing else. */
  const hold=async(sel,ms)=>{
   await touchPg.evaluate(()=>{rdClose();TIP.hide();});
-  const bb=await touchPg.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});
+  /* CHANGED 25 December: since the Field's rows (round 14) the dock's first match is the wide layout's row, not drawn
+     on a phone, so the finger went to 0,0. A person presses the one they can see; none to see still throws here */
+  const bb=await touchPg.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width>0);e.scrollIntoView({block:'center'});
    const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},sel);
   await touchPg.waitForTimeout(200);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bb.x,y:bb.y,id:5}]});
@@ -7232,10 +7234,11 @@ try{
   await frame(fp);
   return fp.evaluate(L=>{const fr=document.getElementById('frend'),d=id=>getComputedStyle(document.getElementById(id)).display;
    const texts=[...fr.querySelectorAll('text')];
-   const lays=[...document.querySelectorAll('#fbar .fb-full [data-fb]')];
+   /* CHANGED 25 December: the switches a person has are the rail's six (LB_KEYS), the glass bar is not drawn since round 14 */
+   const lays=[...document.querySelectorAll('#lbrow [data-lb]')];
    return {svg:!!fr.querySelector('svg.frsvg'),cv:d('cv'),fbar:d('fbar'),frend:d('frend'),subbar:d('subbar'),
     w:fr.clientWidth,h:fr.clientHeight,
-    lays:lays.map(b=>b.getAttribute('data-fb')).sort().join(','),want:FB_LAYERS.map(l=>l.k).sort().join(','),
+    lays:lays.map(b=>b.getAttribute('data-lb')).sort().join(','),want:LB_KEYS.slice().sort().join(','),
     layOn:lays.every(b=>b.getAttribute('aria-pressed')==='true'),
     laySizes:[...document.querySelectorAll('#lbrow [data-lb]')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
     counts:L.map(k=>[k,fr.querySelectorAll('.L-'+k+' [data-h], .L-'+k+' rect, .L-'+k+' path, .L-'+k+' circle').length]),
@@ -7250,7 +7253,7 @@ try{
   const o=await drawn(v);
   ok(o.svg&&o.frend==='block'&&o.cv==='none','"'+v+'" draws into the wheel\'s own cell and the canvas steps aside, '+o.w+' by '+o.h);
   ok(o.fbar==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
-  ok(o.lays===o.want&&o.layOn,'"'+v+'": the bar carries a switch for every layer it still offers, all on, got '+o.lays);
+  ok(o.lays===o.want&&o.layOn,'"'+v+'": the rail carries a switch for every layer it still offers, all on, got '+o.lays);
   ok(o.laySizes.length===6&&o.laySizes.every(s=>s[0]>=44&&s[1]>=44),'"'+v+'": every layer on the rail clears the tap floor, '+JSON.stringify(o.laySizes.slice(0,3)));
   /* a worked example carries no story, so its stories layer is empty by right;
      the stories layer is held on a committed story further down */
@@ -7300,7 +7303,7 @@ try{
     writes on the host, so each state is read a frame after the press */
  const tog=await fp.evaluate(async()=>{
   const fr2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const b=document.querySelector('#fbar .fb-full [data-fb="saboteurs"]');
+  const b=document.querySelector('#lbrow [data-lb="saboteurs"]');
   /* A LAYER NOW LEAVES AND ARRIVES, FJ in TASKS.md: "where are my
      animations?" It fades out over 220ms and is then taken out by
      visibility, where it was display:none on the same frame. So a state is
@@ -7592,7 +7595,9 @@ try{
     after the first sight's sweep has finished, so a fill is the value and
     not a frame on the way to it. The rest of the menu's rules are held whole
     in tests/railmenu.js, called at the end of this file. */
- const dock=await fp.evaluate(async()=>{const d=document.getElementById('fdock'),left=document.getElementById('lcol');
+ /* CHANGED 25 December: above 900 wide the rail draws round 14's rows (#frows) and the dials below are the rail at 900 and
+    under, so they are measured there. Accuracy's place against zoom is still measured on the wide stage. */
+ const dockRead=async()=>{const d=document.getElementById('fdock'),left=document.getElementById('lcol');
   await new Promise(r=>setTimeout(r,ENTER_SPAN+9*ENTER_STAGGER+250));
   const mid=r=>r.top+r.height/2;
   const rows=[...d.querySelectorAll('.rbar,.rb2')].filter(e=>e.offsetParent), rr=rows.map(e=>e.getBoundingClientRect());
@@ -7662,7 +7667,7 @@ try{
     +(orc[3].right-bars[0].getBoundingClientRect().right).toFixed(1)]:null,
    /* the wire is gone and gives its gutter back: nothing in the dock to the
       left of the bars */
-   wire:!!d.querySelector('.rw-bus,.rw-rad'), gutter:Math.round(rr[0].left-d.getBoundingClientRect().left)};
+   wire:!!d.querySelector('.rw-bus,.rw-rad'), gutter:rr.length?Math.round(rr[0].left-d.getBoundingClientRect().left):null};
   const st=document.getElementById('stage'),s=st.getBoundingClientRect(),acc=document.getElementById('acc');
   const ac=document.querySelector('#accbtn .cr').getBoundingClientRect(),ab=acc.getBoundingClientRect();
   const zs=[...document.querySelectorAll('#fzoom .fb-b')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());
@@ -7675,7 +7680,10 @@ try{
     lowerLeft:ab.left-s.left<s.width/4&&s.bottom-ab.bottom<s.height/8,
     level:+Math.abs(mid(ac)-mid(low)).toFixed(2),
     mirror:+Math.abs((ab.left-s.left)-(s.right-Math.max(...zs.map(r=>r.right)))).toFixed(2),
-    overlay:typeof OVERLAY!=='undefined'&&OVERLAY.indexOf('acc')>=0}};});
+    overlay:typeof OVERLAY!=='undefined'&&OVERLAY.indexOf('acc')>=0}};};
+ const wideAcc=(await fp.evaluate('('+dockRead+')()')).acc;
+ await fp.setViewportSize({width:900,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300);
+ const dock=await fp.evaluate('('+dockRead+')()'); dock.acc=wideAcc;
  ok(dock.inLeft&&!dock.inStage&&dock.keylo,'the readings sit at the head of the left rail and none of them along the stage\'s foot');
  ok(JSON.stringify(dock.bar.names)==='["Flow"]',
   '1 December: Flow is the one amount left as a bar, the DQ row is gone, '+JSON.stringify(dock.bar.names));
@@ -7696,7 +7704,7 @@ try{
  ok(dock.bar.colours.every(Boolean),'OT, r1: flow\'s mark in the ink, '+JSON.stringify(dock.bar.colours));
  ok(dock.bar.inside&&dock.bar.twice===0,'r1: the name and the number sit on one line above the track, never inside a fill and never drawn twice, '+JSON.stringify({inside:dock.bar.inside,twice:dock.bar.twice}));
  ok(dock.bar.pairInside,'r1: in every pair both poles\' marks and words sit on the row\'s line, each at its own end, with one figure between them');
- ok(!dock.bar.wire&&dock.bar.gutter<=1,'RB, RZ: the unnamed wire beside the bars is gone and its gutter with it, '+JSON.stringify({wire:dock.bar.wire,gutter:dock.bar.gutter}));
+ ok(!dock.bar.wire&&dock.bar.gutter!==null&&dock.bar.gutter<=1,'RB, RZ: the unnamed wire beside the bars is gone and its gutter with it, '+JSON.stringify({wire:dock.bar.wire,gutter:dock.bar.gutter}));
  ok(!dock.sq&&dock.sqElsewhere,'SQ is off the dock and only off the dock: the bar\'s Addresses circle still says SQ');
  ok(dock.acc.inStage&&!dock.acc.inLeft&&dock.acc.lowerLeft,
   'LR: accuracy lies on the stage in its lower left and not in the rail, '+JSON.stringify(dock.acc));
@@ -7845,6 +7853,7 @@ try{
  ok(!om.soulOpen&&om.fold.length===2&&om.fold.every(f=>f[1]>=44)&&om.foldCircles>=2,'OM: the Awareness grids fold to a domain line and an archetype line, each 44 or more, '+JSON.stringify(om.fold));
  ok(om.shadowCircle==='','OM: the Decoherence circle is gone from the bar, 5 November, his own mark on it, got '+JSON.stringify(om.shadowCircle));
  ok(!om.overlay&&!om.rail2,'OO: nothing of the left menu is drawn on the stage, and option two is not on by default');
+ await fp.setViewportSize({width:1600,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300);
  /* THE CHAIN KEY IS GONE, 18 November, his words: "I also asked you to get
     rid of the chain. I don't even know what this is doing here." It said only
     what is computed (round of 31 October: its fifth row read "Archetype: the
@@ -8357,8 +8366,8 @@ try{
  await gp.waitForTimeout(250);
  /* THE ACCURACY BOX. DQ's button is the reference: whatever DQ draws under a
     pointer, accuracy draws, and on Flat its word carries no fill at rest */
- const fill=async sel=>{await gp.hover(sel);await gp.waitForTimeout(250);
-  return gp.evaluate(s=>getComputedStyle(document.querySelector(s)).backgroundColor,sel);};
+ const fill=async sel=>{const l=gp.locator(sel).filter({visible:true}).first(); await l.hover();await gp.waitForTimeout(250); /* the drawn one: the wide rail's hidden row comes first */
+  return l.evaluate(e=>getComputedStyle(e).backgroundColor);};
  /* Flow's bar since 1 December, when DQ's row left the dock: the same
     .kb.rbar, so the same reference */
  const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');

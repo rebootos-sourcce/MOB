@@ -66,7 +66,7 @@ var SRC_NOD_ECHO_MS=1500;
    seconds, so it marks a long silence and not every turn. It never starts while the
    reply is speaking, srcNodWhyNot's 'busy'. */
 var SRC_NOD_GAP_MS=20000;
-var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', at:0, endAt:0, last:-1, log:[], why:{}};
+var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', wait:0, at:0, endAt:0, last:-1, log:[], why:{}};
 function srcNodVoice(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  return ['marin','cedar','coral','sage'].indexOf(v)>=0?v:'marin';}
@@ -133,6 +133,7 @@ function srcNodWarm(){
    if(got.some(Boolean))try{localStorage.setItem(SRC_NOD_KEY+v,JSON.stringify({c:got}));}catch(e){}});};
  setTimeout(function(){if(mine!==SRC_NOD.loading)return;for(var i=0;i<N;i++)one(i);},300);}
 function srcNodStop(){
+ clearTimeout(SRC_NOD.wait); SRC_NOD.wait=0;
  var a=SRC_NOD.el; SRC_NOD.el=null;
  if(a){SRC_NOD.endAt=performance.now();try{a.onended=null;a.pause();}catch(e){}}}
 /* whether what the recogniser handed in is this word coming back through
@@ -167,6 +168,11 @@ function srcNodWhyNot(v){
  if(!ST_WANT_LISTEN||!ST_LISTEN||STV.typed||!STV.chat||!stMine())return 'off';
  if(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED)return 'quiet';
  if(srcIntent(t)||srcAct(t))return 'act';
+ /* 25 December, seen on the page: "I hear you." over a sentence left on "and
+    then", and "Okay." to a dying father. Neither is a turn to mark: the ring is
+    the sign there (cqPauseMs, cqcHurts, engine/cqconduct.js) */
+ if(cqPauseMs(t)===CQ_PAUSE.open)return 'open';
+ if(cqcHurts(t))return 'hurt';
  /* 19 December: two words is a turn worth a nod (greetings and the like are
     'act' above, with their own short answer); one word is not */
  if(normMap(t).s.trim().split(' ').filter(Boolean).length<2)return 'short';
@@ -202,7 +208,21 @@ function srcNodPick(){
    went out ahead of it (speed, 19 December) stops */
 function srcNodAfter(played){
  if(played&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe()))srcNodStop();}
+/* AND IT WAITS OUT THE PAUSE LIKE EVERY OTHER SOUND CQ MAKES, 25 December: it
+   played 846 ms after the last word of a long telling. Words or a sound that
+   come first end the wait, and nothing is said. */
 function srcNodSay(v,timing){
+ var why=srcNodWhyNot(v), said=ST_SAID_AT, ms=cqPauseMs(v)-(said?performance.now()-said:0);
+ if(why||ms<=0)return srcNodPlay(v,timing);
+ clearTimeout(SRC_NOD.wait);
+ SRC_NOD.wait=setTimeout(function(){
+  SRC_NOD.wait=0;
+  if(ST_SAID_AT!==said||SRC_SPEECH_AT>said||String(ST_LIVE||'').trim()){SRC_NOD.why.spoke=(SRC_NOD.why.spoke||0)+1; return;}
+  /* the reply is written and only waited for the pause: it is the first sound */
+  if(SRC_VOICE.heldPeer||SRC_VOICE.el){SRC_NOD.why.busy=(SRC_NOD.why.busy||0)+1; return;}
+  srcNodPlay(v,timing);},ms);
+ return true;}
+function srcNodPlay(v,timing){
  var why=srcNodWhyNot(v), k=why?-1:srcNodPick();
  if(!why&&k<0)why='cold';
  var line=k>=0?SRC_NOD_LINES[k]:'';

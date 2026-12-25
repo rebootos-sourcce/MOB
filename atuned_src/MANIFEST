@@ -5,6 +5,7 @@ shell/guard.html
 engine/data/nodes.js
 engine/data/figure.js
 engine/data/nervepath.js
+engine/data/limbpoints.js
 engine/data/nerves.js
 engine/data/canon.js
 engine/data/patterns96.js
@@ -130,6 +131,7 @@ engine/firstturn.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
+engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -144,6 +146,8 @@ engine/cqguide.js
 engine/data/cqconduct.js
 engine/cqconduct.js
 engine/mirror.js
+engine/memory.js
+engine/picture.js
 engine/storyname.js
 engine/opened.js
 engine/catch.js
@@ -163,6 +167,7 @@ ui/lock.js
 ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
+ui/figure3d.js
 ui/map.js
 ui/bodyseats.js
 ui/meridians.js
@@ -172,6 +177,7 @@ ui/character.js
 ui/imprints.js
 ui/lightui.js
 ui/storyui.js
+ui/memoryui.js
 ui/talkover.js
 ui/ears.js
 ui/srcnod.js

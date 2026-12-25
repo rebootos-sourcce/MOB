@@ -10,6 +10,26 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## One picture of the person (25 December, the team's pick)
+
+"What do you know about me?" is answered on the device from one place (`engine/picture.js`): what they told CQ, then what was counted, then one question. A guess the app made is never in the answer, because guesses are scored silently and never said back. After a loss the story is not named. The brief, the daily reading and the lens now ask that same file whose a place or a feeling is. **Open:** the daily reading and the brief still build their own rows. Joining those is a later slice.
+
+## What CQ remembers between talks, slices 2 and 3 of the mirror (25 December)
+
+Behind it, his words of 23 December: CQ "as a mirror, it should want to get to know me", and "The AI should know my fucking name". And of 24 December, which this must not undo: "Let's choose a new thread."
+
+**The scope is the team's reading, not his ruling.** Slice 1 (`engine/mirror.js`) shipped without the next two written down. The team read them as below, and he can change any of it.
+
+- **Slice 2, what is kept.** Four kinds only: a person he named and who they are, a place he lives, works or comes from, something he said he wants, and a story thread. Each only after his yes, each with a Remove in Settings, Privacy. Never a feeling, a body place, a pattern or anything the app worked out.
+- **Slice 3, how it is used.** The first line of a later day may be the last thread he said yes to, as one question with the way out in it. Once a talk, a short line that touches a kept thread is met with "Is this part of that?", and never with a claim.
+
+**The team's picks, flagged for him to change.**
+
+- **It lives in the record** (`p.memory`), not beside the threads list in the browser, so it goes with an export and passes the record's own check. An older record is filled with an empty one. The version number did not move.
+- **CQ asks to keep at most one thing a talk.** A name is asked about where he says it, on a calm turn, never in the first two. A thread is asked about only at a goodbye. A question he talks past keeps nothing.
+- **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
+- **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
+- **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
 ## New things open as cards in the right panel (25 December)
 
 His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
@@ -85,7 +105,8 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
 - **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
-- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+- **Asking the model early waits on his yes.** `EARS.early` in `ui/ears.js` is false. On, the question leaves before the server's better hearing is back, about 0.6 s sooner on the stand-in with a 0.9 s server, and a turn it heard differently is a second paid call.
+- **Its limit.** A pass means no known bad phrase. It never means CQ was fair: "So you're angry with her." still gets through, and no word list will read meaning. It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
 
 **The team's picks, his to change.**
 

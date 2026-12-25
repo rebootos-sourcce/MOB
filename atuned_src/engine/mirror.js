@@ -66,9 +66,8 @@ function mirrorPlaces(rows){
    mirrorPlaces above, a feeling only when they put it on themselves
    (lucOwnFeels). Neither is '', and the light stands on its own. */
 function mirrorSeatWords(rows,k,fets){
- var said=lucOwnFeels((rows||[]).map(function(e){return e&&e.text||'';})), out=[];
- if(mirrorPlaces(rows)[k])out.push(K2BAND[k]);
- var f=(fets||[]).filter(function(x){var m=lucFam(String(x||'').toLowerCase()); return !!m&&!!said[m.f];})[0];
+ var own=picOwn(rows), out=[]; if(own.place(k))out.push(K2BAND[k]);
+ var f=(fets||[]).filter(own.feel)[0];
  if(f)out.push(f);
  return out.join(', ');}
 /* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
@@ -83,7 +82,7 @@ function mirrorRead(p,o){
  var add=function(k,from,t,x){if(!t)return; n[k]=(n[k]||0)+1;
   var row={id:k+n[k], k:k, from:from, t:t}; if(x)Object.keys(x).forEach(function(q){if(x[q])row[q]=x[q];}); out.push(row);};
  var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
- var es=o.past===false?[]:all, no=srcBriefDeclined(all), mine=mirrorPlaces(all);
+ var es=o.past===false?[]:all, own=picOwn(all), no=own.no, mine=own.places;
  var off=function(b){return !!no.seats[B2K[b]];}, pl=function(b){return mine[B2K[b]]||'map';};
  T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
   if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});

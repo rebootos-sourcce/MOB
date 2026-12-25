@@ -178,6 +178,16 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   await put([.5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5]); x = await rail(); ok(x.two.length === 0 && /Nothing stands out yet/.test(x.text) && x.all.length === 12, 'a tie names nobody');
   await r.evaluate(() => { delete CURP.archSeed; renderAvatar(); }); x = await rail(); ok(x.two.length === 0 && /Not read yet/.test(x.text), 'no answers, no name, and it says what fills it');
   ok(r.errs.length === 0, 'no error on the page: ' + J(r.errs)); await r.cx.close();
+  for (const [vw, vh] of [[1600, 1000], [390, 844]]) { const t = await open(browser, vw, vh); await goQuest(t); const at = vw + ': ';
+    await t.click('[data-qask="start"]'); ok(await t.evaluate(() => /^1 of 12/.test(document.querySelector('.qst-as').innerText) && document.querySelector('[data-qask=next]').disabled), at + 'the twelve are asked here, one at a time, and Next waits for an answer');
+    const sm = await t.evaluate(() => [...document.querySelectorAll('.qst-as button,#qst-asr')].filter(e => e.getBoundingClientRect().height < 43.5).length); ok(sm === 0, at + 'every press on it is 44 high');
+    if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/ask-' + vw + '.png' });
+    for (let i = 0; i < 12; i++) { await t.focus('#qst-asr'); for (let k = 0; k < (i === 4 ? 5 : i === 7 ? 3 : 1); k++) await t.keyboard.press(i === 4 || i === 7 ? 'ArrowRight' : 'ArrowLeft'); if (i === 11) ok(await t.evaluate(() => !CURP.archSeed), at + 'nothing is written before the last one'); await t.click('[data-qask="next"]'); }
+    const e = await t.evaluate(() => ({ two: [...document.querySelectorAll('.qst-two')].map(b => b.dataset.qarch), vals: (JSON.parse(localStorage.getItem(PKEY)).filter(p => p.id === CURP.id)[0].archSeed || {}).vals, arcs: JSON.stringify(S.arcs) === JSON.stringify(CURP.soul.arcs), ask: !!document.querySelector('[data-qask]') }));
+    ok(J(e.two) === J(['Creator', 'Explorer']) && e.vals && e.vals[4] === 1 && e.vals[7] === .8 && e.arcs && !e.ask, at + 'their two stand first and the store holds the answers: ' + J(e));
+    if (!await t.$('.qst-ab')) await t.click('[data-qarch="Creator"]'); ok(/Challenge\s*Show one person/.test(await t.evaluate(() => document.querySelector('.qst-ab').innerText)), at + 'and the first of them opens its starter kit');
+    if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/kit-' + vw + '.png' });
+    ok(t.errs.length === 0, at + 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
 
   g('8 · no sample text can reach a screen');
   const w = await open(browser, 1600, 1000);

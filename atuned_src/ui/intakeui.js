@@ -1064,7 +1064,9 @@ function iqHeroHtml(p,sc,r,scored,answered,total){
  var simOn=iqSim();
  return '<header class="iqa-hero iqa-card">'+iqHeroRing(p,sc,simOn?iqSimCQ(r,scored):((scored&&r.tier)?r.CQ:null),simOn?'':scored&&r.tier)
   +'<div class="iqa-ht"><span class="iqa-eye">Energetics</span>'
-  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(left>0?left+' question'+(left===1?'':'s')+' left':'All questions answered'))+'</span>'
+  /* every law read and nothing answered here is the quiz: nobody who has just
+     finished it is told the whole page is still owed */
+  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(r.tier&&!answered?'Your quiz is in':left>0?left+' question'+(left===1?'':'s')+' left':'All questions answered'))+'</span>'
   +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')+'</span></div>'
   +'<div class="iqa-tools">'+iqViewHtml()
   +'<button type="button" class="iqa-mb" id="iqmore" aria-expanded="'+IQ_MORE+'" aria-controls="iqmorep" '

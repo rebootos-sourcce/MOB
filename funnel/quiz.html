@@ -2960,7 +2960,8 @@ function resultsHTML(r){
    (recordLinkBoot(), ui/panels.js) the funnel has used since round QZ,
    not a second one. */
 function quizRecord(r){
- var p = blankProfile('Web reading');
+ /* the record wears the first name they typed here, 25 December: the app called them "Web reading" */
+ var p = blankProfile(String(r.fullName||'').trim().split(' ')[0]||'Web reading');
  var archVals = QARCH.map(function(a){
   var s = r.archScores.filter(function(x){return x.arch.nm===a.nm;})[0];
   return s && s.answered ? Math.max(0, Math.min(1, s.v/10)) : 0;
@@ -3014,6 +3015,13 @@ function recordLinkArm(a, r){
  recordLink(a.href, r).then(function(u){
   if(seq!==RECORD_LINK_SEQ)return;
   a.href = u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled');
+  /* AND LEFT WHERE THE APP CAN FIND IT, 25 December. The link was the only
+     carrier, so a person who finished here and made their account through any
+     other door met an empty app. The same bytes as the link, kept in this
+     browser only, read once by recordLinkBoot (ui/panels.js), which takes them
+     away when they have landed. Storage that refuses costs nothing: the link
+     above still carries the reading. */
+  try{ localStorage.setItem('atuned_quiz_waiting_v1', u.split('#r=')[1]||''); }catch(e){}
   if(note)note.textContent = '';
  }, function(){
   if(seq!==RECORD_LINK_SEQ)return;
