@@ -871,7 +871,7 @@ var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];
   return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;})
-   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^lv:/.test(x.k);}).map(function(x){return x.k;}));
+   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^(lv|found|whole):/.test(x.k);}).map(function(x){return x.k;}));
  }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;

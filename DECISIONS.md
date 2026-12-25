@@ -14,7 +14,11 @@ An open item under a decision is named as open.
 
 Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
 
-What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. Each history row records whether one was set. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
 
 ## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
 
@@ -122,6 +126,12 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
 - **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
+## Two awards for every named pattern (25 December)
+
+His words: "Both. I think it's both because I think the discovery of one is part of the like, holy crap, look what you found. People pleaser. All right, now you get to like earn another badge. For helping like integrate it into your being."
+
+Every named saboteur, complex and hyper complex has Found and Integrated. Found is the reading naming it. Integrated uses no new line: a release after it was found ran through it, and the reading no longer forms it. Both are kept for good. The award sound plays for each. A Quick Release does not yet write which patterns it ran through, so it cannot integrate one. A build from before today refuses a record that holds these and keeps it on disk, unread.
 
 ## The count ladders are on the page (25 December)
 
