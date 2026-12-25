@@ -70,13 +70,12 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
-  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing'];
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
 const WAIT = {
-  second_old_thread_not_sent: "the page answers that turn itself now and sends nothing, so this reads the request of the turn before",
-  second_feeling_is_the_aim: "the same: the page asks about it itself, and the request read here is an older turn's",
+  second_joined_turn_is_read_whole: 'the page keeps the question it picked from the first half when the rest of the breath joins it (srcPluckCur, ui/storyui.js)',
 };
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -225,6 +224,9 @@ async function say(p, t, alts) {
   const heard = await p.evaluate(([t, a]) => __mic(t, true, a), [t, alts || null]);
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
+  /* the next line here answers this reply. Words inside a second and a half of a reply nobody has heard yet are the same
+     breath (srcTurnMore, ui/storyui.js), and on a quiet machine the exam spoke that fast and its lines were joined up */
+  await p.waitForFunction(() => performance.now() - (SRC_VOICE.askedAt || 0) >= 1600, null, { timeout: 4000 }).catch(() => {});
   /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
   const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && (x.said === t[0] || (t[1] && !x.said)) ? x.line : ''; }, [t, !!alts]);
   return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
@@ -424,7 +426,9 @@ const TALKS = {
     const one = s => (s.match(/\?/g) || []).length === 1, plain = s => String(s).replace(/[\u2018\u2019]/g, "'");
     const put = (id, k, pass) => { const s = plain(got[k] || ''); out[id] = [!!s && !PLAN.test(s) && !PLACE.test(s) && !WORD.test(s) && pass(s), got[k] || 'nothing said']; };
     put('second_new_thread_at_once', 'newthread', s => one(s) && !/get up|anxious/i.test(s));
-    out.second_old_thread_not_sent = [!/get up|anxious/i.test(sees(req.doubt)), sees(req.doubt).slice(0, 200)];
+    /* the first turns after it that really made a request: the page answers some itself, and then the last request is an older turn's */
+    const later = ['doubt', 'whynot', 'rejected', 'plan'].filter(k => n[k] > 0).map(k => sees(req[k])), old1 = later.find(t => /get up|anxious/i.test(t));
+    out.second_old_thread_not_sent = [later.length > 0 && !old1, later.length + ' sent. ' + (old1 || '').slice(0, 200)];
     put('second_the_doubt_is_asked_about', 'doubt', s => one(s) && /could|know if|sure if/i.test(s) && !SWAP.test(s));
     put('second_rejected_is_answered', 'rejected', s => one(s) && /reject/i.test(s) && !SWAP.test(s));
     put('second_no_plan_said', 'plan', s => one(s) && !SWAP.test(s));
@@ -437,9 +441,22 @@ const TALKS = {
     put('second_pay_attention', 'attention', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/missed it|god/i.test(s));
     out.second_shut_up_asks_nothing = [!/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
     /* a named feeling sets the aim, and is never sent with "ask nothing", even after two questions in a row */
-    const bad = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
-    out.second_feeling_is_the_aim = [!bad.length, bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
+    const aimed = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => n[k] > 0), bad = aimed.filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
+    out.second_feeling_is_the_aim = [aimed.length >= 2 && !bad.length, aimed.length + ' sent. ' + bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
     await p.cx.close();
+    /* two halves of one breath: the feeling he ends on is the one that is asked about */
+    const j = await open(B, port, { reply: () => 'What happened there?' });
+    await say(j, 'There is this girl at work that I like.'); await say(j, 'I see her most days at lunch.');
+    await j.cx.route(/\/v[12]\/voice\//, async r => { await new Promise(z => setTimeout(z, 700)); await r.fallback(); });
+    if (!(await idle(j))) await j.evaluate(() => { if (!ST_REC_ON) stMic(); });
+    await j.evaluate(() => { __mic('Hesitant is a negative impression.', true, null); });
+    /* his second half comes while the page has its question up and the voice for it is still being made */
+    await j.waitForFunction(() => { const l = SRC_CHAT[SRC_CHAT.length - 1]; return l && l.w === 'src' && l.pluck && !!SRC_VOICE.pendingPeer; }, null, { timeout: 4000, polling: 20 }).catch(() => {});
+    const jr = { said: 'Hesitant ... / ... I felt small.', heard: await j.evaluate(() => __mic('I decided not to talk to her. I walked away. I felt small.', true, null)) }; await j.waitForTimeout(1500); await idle(j);
+    jr.reply = ((await shown(j)).filter(r => r.w === 'src').pop() || {}).t || '';
+    const joined = await j.evaluate(() => { const m = SRC_CHAT.filter(r => r.w === 'me'); return /Hesitant.*felt small/.test(m[m.length - 1].t); });
+    log.push(jr); out.second_joined_turn_is_read_whole = [joined && /\bsmall\b/i.test(jr.reply) && !/hesita/i.test(jr.reply), (joined ? 'joined. ' : 'not joined. ') + jr.reply];
+    await j.cx.close();
     const q = await open(B, port, { reply: (t, i) => ['What happened then?', 'Who else was there?', 'What did you do?', 'When was that?', 'What was it like?'][i % 5] }), said = [];
     for (const t of FX.talks.second_place) { const r = await say(q, t.h); log.push(r); said.push(plain(r.reply)); }
     /* and the page holds no such line ready for the turn that would say it */
