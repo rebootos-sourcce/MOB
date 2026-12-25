@@ -3022,16 +3022,12 @@ function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+',
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
-/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
-   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
-   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
-   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
-   is dimmed less than the ring round a point */
-var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
 function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
+/* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
+function bmFill(){return bmCalm()?1:bmEOut(clamp(((BM.ent||0)-.25)/1.4,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -3085,15 +3081,18 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
-   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   var full=bmRingFull(p,v,at,sel,mine);
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
-   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max((sm?1.6:2.2)*bmPt(),r-(sm?1.4:1.9)*bmPt()),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
-    g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
-    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
+   /* CHANGED 25 December, owner ruling, his words: "instead of the ring around it, could we have the circle look like it's
+      filled up? So if it's deactivated, it's just a circle like the gray ones, and if it's activated, then it starts to slowly
+      fill up. Till its max ... which would look like a full circle." One circle and no arc round it. A place holding nothing
+      is a grey outline, the limb markers' own grey. One holding charge is outlined in its colour and filled from the bottom
+      to its weight out of ten, so ten out of ten is a full circle. It rises once as the page opens (bmFill) */
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.2)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   var full=bmRingFull(p,v,at,sel,mine), edge=sm?bmMix(viv,[255,255,255],.12):viv;
+   if(held&&!ghost){var lv=clamp(ch/10,0,1)*bmFill(), a0=Math.asin(clamp(1-2*lv,-1,1));
+    g.beginPath();g.arc(s[0],s[1],r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(edge,ringA);g.fill();}
+   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);
+   g.strokeStyle=held?bmRgba(full?bmMix(edge,[255,255,255],.4):edge,(full?1:.9)*ringA):bmRgba(BMC.ink,(full?.95:.5)*ringA);
+   g.lineWidth=full?(sm?1.4:1.8):sm?.9:1.1;g.stroke();
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
