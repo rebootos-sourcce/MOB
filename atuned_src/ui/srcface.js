@@ -594,13 +594,16 @@
  /* what the engine resolved each seat to, from its own imprints: the
     addresses it lands on, and the fetter carrying the most of the seat's
     charge among them. Keyed by ring. */
- function imprintsBySeat(p){
+ function imprintsBySeat(p,text){
   const out={};
   (p.imprints||[]).forEach(m=>{ const ring=SEATNM.indexOf(m.band); if(ring<0) return;
    const o=out[ring]||(out[ring]={addrs:[],amt:{}});
    if(m.node!=null&&byI[m.node]&&o.addrs.indexOf(m.node)<0) o.addrs.push(m.node);
    if(m.fetter) o.amt[m.fetter]=(o.amt[m.fetter]||0)+(+m.amt||0); });
-  Object.keys(out).forEach(k=>{ const o=out[k]; o.fet=Object.keys(o.amt).sort((a,b)=>o.amt[b]-o.amt[a])[0]||null; });
+  Object.keys(out).forEach(k=>{ const o=out[k]; const fs=Object.keys(o.amt).sort((a,b)=>o.amt[b]-o.amt[a]); o.fet=fs[0]||null;
+   /* the light is the reading; a word is drawn only when it is theirs */
+   const own=typeof ST_TEXT==='string'&&(typeof ST_OWN==='undefined'||!ST_OWN||ST_OWN===CURP);
+   o.say=mirrorSeatWords([{text:(own?ST_TEXT+'\n':'')+(text||''),placed:own?stPlacedNow():[],verdicts:own?SRC_VERDICTS:[]}],B2K[SEATNM[k]],fs); });
   return out;
  }
  function startReading(imp,hk){
@@ -628,7 +631,7 @@
   if(!m||!m.addrs.length) return;
   /* the reading's point on the ring is placed in draw, off where its
      addresses are on that frame, because in this layout they move */
-  resFx[ring]={ring,fet:m.fet,addrs:m.addrs.slice(),t0:performance.now(),rel:0,ping:0}; lastEvent=performance.now();
+  resFx[ring]={ring,fet:m.fet,say:m.say,addrs:m.addrs.slice(),t0:performance.now(),rel:0,ping:0}; lastEvent=performance.now();
   if(!RD.order.includes(ring)) RD.order.push(ring);
   stateWord='Found';
  }
@@ -708,7 +711,7 @@
   const words=pl.words, at=pl.hits;
   wordTimers.forEach(clearTimeout); wordTimers=[];
   const hk={}; ['onWord','onHit','onClose','onHold'].forEach(n=>{ if(opts&&typeof opts[n]==='function') hk[n]=opts[n]; });
-  startReading(imprintsBySeat(pl.p),hk);
+  startReading(imprintsBySeat(pl.p,String(text||'')),hk);
   const gaps=wordGaps(words); let acc=0;
   words.forEach((wd,k)=>{ const fire=at.filter(a=>a.k===k);
    /* no wordWave here, the same report as speakLvl in paint: a wavefront a
@@ -1438,7 +1441,7 @@
    }
    /* the label fades in over 240ms while sliding 6px out along the radius; its seat bar grows 60ms later */
    const lp=RM?1:clamp((a-gStart-0.35)/0.24,0,1), la=lp*rel, bh=RM?1:easeOut((a-gStart-0.35-0.06)/0.18);
-   if(la>0&&TX.res) labels.push({x:nx,y:ny,na,txt:SEATNM[ring]+(f.fet?', '+f.fet:''),al:la,col:SEATCOL[ring],sl:6*(1-easeOut(lp)),bh});
+   if(la>0&&TX.res&&f.say) labels.push({x:nx,y:ny,na,txt:f.say,al:la,col:SEATCOL[ring],sl:6*(1-easeOut(lp)),bh});
   }
 
   /* ---- motes: the space between the rings carries slow current ---- */
@@ -1762,7 +1765,7 @@
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
-   seats:Object.keys(resFx).map(k=>({seat:SEATNM[k],fet:resFx[k].fet,addrs:resFx[k].addrs.slice()})),
+   seats:Object.keys(resFx).map(k=>({seat:SEATNM[k],fet:resFx[k].fet,say:resFx[k].say,addrs:resFx[k].addrs.slice()})),
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
