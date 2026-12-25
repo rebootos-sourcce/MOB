@@ -114,6 +114,23 @@ g('W9 · out, and back in');
  ok(E.questState(E.questRun(b,'QU001.1')).status==='completed'&&E.questEvidence(b,'QU001.1').length===21,'and they read the same on the other side');
 }
 
+g('W12 · a record takes its releases with it');
+{
+ const p0=E.pImport(J(E.blankProfile('Away'))), t=iso(3), put=E.rcptWrite(p0,{id:'release_wire12a',pid:p0.id,t:t,origin:'quick',addr:[E.NODES[0].i],lines:20,said:20,put:0,fresh:1,halted:false,cq0:50,cq1:51,dq0:10,dq1:9,entry:null});
+ ok(put.ok&&JSON.parse(E.pExport()).receipts.length===1,'the file carries the release: '+J(put));
+ const file=E.pExport(), b=E.pImport(file), rows=E.rcptOf(b.id,true);
+ ok(b.id!==p0.id&&rows.length===1&&rows[0].id==='release_wire12a'&&rows[0].pid===b.id&&rows[0].t===t,'a second copy holds it under its own id: '+J(rows));
+ ok(E.rcptOf(p0.id,true).length===1&&b.receipts===undefined,'the first still has its own, and none is written into the record');
+ const led=mem[E.RCPT_KEY]; E.pImport(file,true); ok(E.rcptOf(p0.id,true).length===1&&mem[E.RCPT_KEY]===led,'loaded over itself, nothing is counted twice');
+ const n=E.profiles().length, no=(o,m)=>ok(E.pImport(J(o))===null&&/receipts/.test(J(E.importError()))&&E.profiles().length===n&&mem[E.RCPT_KEY]===led,m+' is refused by name and changes nothing: '+J(E.importError()));
+ no(Object.assign(JSON.parse(file),{receipts:'x'}),'a list that is not one');
+ no(Object.assign(JSON.parse(file),{receipts:[Object.assign({},JSON.parse(file).receipts[0],{story:'words'})]}),'a release carrying words');
+ no(Object.assign(JSON.parse(file),{receipts:[Object.assign({},JSON.parse(file).receipts[0],{pid:'someone'})]}),'another person\'s release');
+ E.bindStore(k=>(k in mem?mem[k]:null),(k,v)=>{if(k===E.PKEY)throw new Error('full'); mem[k]=String(v);},k=>{delete mem[k];});
+ ok(E.pImport(file)===null&&E.profiles().length===n&&mem[E.RCPT_KEY]===led,'a record that could not be saved leaves no release behind');
+ E.bindStore(k=>(k in mem?mem[k]:null),(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+}
+
 g('W11 · one press, one record');
 {
  const q=E.pImport(J(E.blankProfile('Press'))), at=n=>({by:'person',now:day(n)}), disk=()=>stored(q.id);

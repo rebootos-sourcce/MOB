@@ -1,18 +1,18 @@
 # WIRING. Every join, and whether it is made
 
-24 December 2026. Read against `atuned_src/engine/quest.js`, `atuned_src/engine/data/quests.js`, `tests/quest.js` and `tests/questwire.js`. A test name is the gate and its group.
+24 December 2026, brought up to date 25 December. Read against `atuned_src/engine/quest.js`, `atuned_src/engine/data/quests.js`, `tests/quest.js` and `tests/questwire.js`. A test name is the gate and its group.
 
 **It is on the Avatar page.** `atuned_src/ui/questui.js` draws it and presses it, and `tests/questpage.js` reads the far side of every press in a real browser: the browser's own store, the notes CQ is handed, the rail after the quiz's link lands.
 
 | State | Joins |
 |---|---|
-| Connected and proven | 45 |
+| Connected and proven | 48 |
 | In the engine, no surface calls it yet | 0 |
-| Not connected | 7 |
+| Not connected | 4 |
 
 ## The sample text switch
 
-`QUEST_PLACEHOLDER_ON` in `atuned_src/engine/data/quests.js` is **on**, by the owner's word of 24 December: asked "Should the placeholder quest text show on the live site so you can check the wiring there?" he typed "Yes." Every reader asks it, and every sample says sample in its own words. **It must be off before the alpha opens on 4 January, unless real rows have replaced the samples.** `tests/quest.js` SAMPLES holds both ways.
+`QUEST_PLACEHOLDER_ON` in `atuned_src/engine/data/quests.js` is **off** since 25 December. Real rows replaced the samples, and `tests/questpage.js` 8 looks for one on every page.
 
 ## Connected and proven
 
@@ -62,19 +62,19 @@
 | What holds an archetype back, shown | `questpage` 7. `archetypeHeldBy`, under a press on the archetype; `quest` HELD BY holds what it says |
 | Starter kit of each archetype, shown | `questpage` 7. `archKit`, under the same press |
 | Two tabs joining one quest | `questwire` W10. `recJoin` (`atuned_src/engine/join.js`): runs by id, steps by id |
+| The twelve asked inside the app | `questpage` 7. On the Avatar page, under Quest, for a person with no answers yet: `archSeedApply`, the quiz's own writer. `quest` SHIPPED holds the app's statements to the quiz's own |
+| Release receipts travelling with an export | `questwire` W12. `pExport`, `pImport`, `rcptTake`. A copy holds them under its own id, and a bad one is refused by name |
+| Real quests and a real starter kit for each of the twelve | `quest` SHIPPED, `questpage` 7 |
 | Two devices joining one quest | `questwire` W10. `ladderKeep` uses the same join |
 
 ## Not connected
 
 | Join | Why, and what it needs |
 |---|---|
-| Setup inside the app asking the twelve | Only the web quiz asks them. A person who starts in the app has no primary two until they rate themselves. The Avatar page says so and names nobody. Would call `archSeedApply(CURP,vals)` from `atuned_src/ui/onboard.js` |
 | Summary's content inside the Avatar page | Not built. See `09-summary-migration.md`. Files: `atuned_src/ui/summary.js` into `atuned_src/ui/avatarui.js` |
-| Release receipts travelling with an export | They sit outside the record. The day stands and is marked away |
 | What a side quest gives | Not decided. No field for it, and a row that carries one is refused |
 | An archetype mark in achievements | No receipt kind for it. A build older than it would refuse the record, so the reader ships first |
 | The avatar's art changing with a quest | Not designed |
-| Real quest text and real starter kits | Real quests since 25 December; the twelve kits are not written |
 
 ## For the next builder
 
