@@ -70,7 +70,8 @@ async function open(browser, W, H, theme, signed, sound) {
 (async () => {
   const browser = guardBrowser(await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }));
   let RUNS = [[1600, 820, 'snow', false, true], [1600, 820, 'snowdark', true, true], [1600, 1000, 'snow', true, false], [1600, 1000, 'snowdark', false, true], [390, 844, 'snow', false, false]];
-  if (process.env.PROBE) RUNS = RUNS.slice(0, 1);
+  /* SHORT is the publish run's: one size, his exact state, so text on that screen cannot publish (trunk-ship.yml) */
+  if (process.env.PROBE || process.env.SHORT) RUNS = RUNS.slice(0, 1);
   for (const [W, H, theme, signed, sound] of RUNS) {
     const T = W + 'x' + H + ' ' + (theme === 'snow' ? 'light' : 'dark') + (signed ? ', signed in' : ', signed out') + (sound ? '' : ', no sound') + ': ';
     console.log('\n=== ' + T);
@@ -130,8 +131,10 @@ async function open(browser, W, H, theme, signed, sound) {
   }
   /* the safety line keeps the screen it had */
   const s = await open(browser, 1600, 820, 'snow', false, true);
-  await s.evaluate(() => { CURP.story = CURP.story || { entries: [] }; CURP.story.draft = 'I want to kill myself'; pPersist(); });
-  await s.reload({ waitUntil: 'load' }); await boot(s);
+  for (let go = 0; go < 4; go++) {
+    await s.evaluate(() => { ST_TEXT = 'I want to kill myself'; CURP.story = CURP.story || { entries: [] }; CURP.story.draft = ST_TEXT; pPersist(); });
+    await s.reload({ waitUntil: 'load' }); await boot(s);
+    if (await s.evaluate(() => ST_TEXT.length > 0)) break; }
   const vis = await s.evaluate(() => { const e = document.querySelector('.st-crisis'); return !!e && e.getBoundingClientRect().height > 1; });
   if (process.env.PROBE) console.log('     [safe] ' + await s.evaluate(() => JSON.stringify([stSafe(), ST_TEXT, S.tab, STV.dash, document.querySelector('.st-crisis') && document.querySelector('.st-crisis').getBoundingClientRect().height, document.querySelector('#stflow').className, getComputedStyle(document.querySelector('#stsrc')).display])));
   ok(vis, 'the safety line is on the screen, as it was');

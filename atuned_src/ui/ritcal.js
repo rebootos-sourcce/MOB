@@ -314,12 +314,11 @@ function ritAffirm(st){
   out.push({id:'ax:'+cf, line:AFFIRM[cf], b:c.seat});});
  return out;}
 function ritSabKey(nm){return String(nm||'').replace(/\s+overshot$/i,'').toLowerCase().replace(/-/g,' ').trim();}
-/* the fetter an inferred saboteur runs on, read off its agent noun, the last
-   word of its name: "Root Mourner" is Mourner, which is Sad */
+/* the fetter an inferred saboteur runs on, read off its own addresses since 25
+   December: its name says what it does and no longer carries the emotion */
 function ritInferFetter(nm){
- var w=String(nm||'').replace(/\s+overshot$/i,'').trim().split(/\s+/).pop();
- for(var f in INFER_NOUN)if(INFER_NOUN[f]===w)return f;
- return null;}
+ var b=String(nm||'').replace(/\s+overshot$/i,'').trim(), s=ALL_SAB.filter(function(x){return x.unnamed&&x.nm===b;})[0];
+ var n=s&&BY[s.nids[0]]; return (n&&n.cf)||null;}
 /* THREE, IN THIS ORDER, and each one says where it came from. The heaviest
    saboteurs the reading names, with SABDEF's own intervention; then an
    inferred one, with the fetter's challenge from CHALLENGE; then, if fewer

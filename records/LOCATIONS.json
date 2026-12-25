@@ -1398,7 +1398,7 @@
   {
    "id": "sab:S.sacral.Apathy",
    "cat": "Saboteur, generated",
-   "nm": "Sacral Drifter",
+   "nm": "Seducer",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1431,7 +1431,7 @@
   {
    "id": "sab:S.sacral.Anger",
    "cat": "Saboteur, generated",
-   "nm": "Sacral Striker",
+   "nm": "Rival",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1464,7 +1464,7 @@
   {
    "id": "sab:S.solar.Anger",
    "cat": "Saboteur, generated",
-   "nm": "Solar Striker",
+   "nm": "One-Upper",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1497,7 +1497,7 @@
   {
    "id": "sab:S.heart.Sad",
    "cat": "Saboteur, generated",
-   "nm": "Heart Mourner",
+   "nm": "Heartbroken",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1530,7 +1530,7 @@
   {
    "id": "sab:S.heart.Disgust",
    "cat": "Saboteur, generated",
-   "nm": "Heart Recoiler",
+   "nm": "Indispensable",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1563,7 +1563,7 @@
   {
    "id": "sab:S.throat.Disgust",
    "cat": "Saboteur, generated",
-   "nm": "Throat Recoiler",
+   "nm": "Spin Doctor",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1596,7 +1596,7 @@
   {
    "id": "sab:S.crown.Anger",
    "cat": "Saboteur, generated",
-   "nm": "Crown Striker",
+   "nm": "God Wrestler",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1629,7 +1629,7 @@
   {
    "id": "sab:S.crown.Sad",
    "cat": "Saboteur, generated",
-   "nm": "Crown Mourner",
+   "nm": "Lost Soul",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1662,7 +1662,7 @@
   {
    "id": "sab:S.diffuse.Shock",
    "cat": "Saboteur, generated",
-   "nm": "Diffuse Freezer",
+   "nm": "Hijacked",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1695,7 +1695,7 @@
   {
    "id": "sab:S.diffuse.Anticipation",
    "cat": "Saboteur, generated",
-   "nm": "Diffuse Bracer",
+   "nm": "Fixated",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1728,7 +1728,7 @@
   {
    "id": "sab:S.diffuse.Surprise",
    "cat": "Saboteur, generated",
-   "nm": "Diffuse Startler",
+   "nm": "Raw Nerve",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1761,7 +1761,7 @@
   {
    "id": "sab:S.diffuse.Disgust",
    "cat": "Saboteur, generated",
-   "nm": "Diffuse Recoiler",
+   "nm": "Rescuer",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -1794,7 +1794,7 @@
   {
    "id": "sab:S.diffuse.Shame",
    "cat": "Saboteur, generated",
-   "nm": "Diffuse Hider",
+   "nm": "Never Enough",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -2915,7 +2915,7 @@
   {
    "id": "over:S.sacral.Apathy",
    "cat": "Saboteur, overshot",
-   "nm": "Sacral Drifter overshot",
+   "nm": "Seducer overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -2948,7 +2948,7 @@
   {
    "id": "over:S.sacral.Anger",
    "cat": "Saboteur, overshot",
-   "nm": "Sacral Striker overshot",
+   "nm": "Rival overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -2981,7 +2981,7 @@
   {
    "id": "over:S.solar.Anger",
    "cat": "Saboteur, overshot",
-   "nm": "Solar Striker overshot",
+   "nm": "One-Upper overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3014,7 +3014,7 @@
   {
    "id": "over:S.heart.Sad",
    "cat": "Saboteur, overshot",
-   "nm": "Heart Mourner overshot",
+   "nm": "Heartbroken overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3047,7 +3047,7 @@
   {
    "id": "over:S.heart.Disgust",
    "cat": "Saboteur, overshot",
-   "nm": "Heart Recoiler overshot",
+   "nm": "Indispensable overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3080,7 +3080,7 @@
   {
    "id": "over:S.throat.Disgust",
    "cat": "Saboteur, overshot",
-   "nm": "Throat Recoiler overshot",
+   "nm": "Spin Doctor overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3113,7 +3113,7 @@
   {
    "id": "over:S.crown.Anger",
    "cat": "Saboteur, overshot",
-   "nm": "Crown Striker overshot",
+   "nm": "God Wrestler overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3146,7 +3146,7 @@
   {
    "id": "over:S.crown.Sad",
    "cat": "Saboteur, overshot",
-   "nm": "Crown Mourner overshot",
+   "nm": "Lost Soul overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3179,7 +3179,7 @@
   {
    "id": "over:S.diffuse.Shock",
    "cat": "Saboteur, overshot",
-   "nm": "Diffuse Freezer overshot",
+   "nm": "Hijacked overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3212,7 +3212,7 @@
   {
    "id": "over:S.diffuse.Anticipation",
    "cat": "Saboteur, overshot",
-   "nm": "Diffuse Bracer overshot",
+   "nm": "Fixated overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3245,7 +3245,7 @@
   {
    "id": "over:S.diffuse.Surprise",
    "cat": "Saboteur, overshot",
-   "nm": "Diffuse Startler overshot",
+   "nm": "Raw Nerve overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3278,7 +3278,7 @@
   {
    "id": "over:S.diffuse.Disgust",
    "cat": "Saboteur, overshot",
-   "nm": "Diffuse Recoiler overshot",
+   "nm": "Rescuer overshot",
    "now": {
     "D1": "F",
     "D2": "H",
@@ -3311,7 +3311,7 @@
   {
    "id": "over:S.diffuse.Shame",
    "cat": "Saboteur, overshot",
-   "nm": "Diffuse Hider overshot",
+   "nm": "Never Enough overshot",
    "now": {
     "D1": "F",
     "D2": "H",

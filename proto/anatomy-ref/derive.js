@@ -84,7 +84,14 @@ function extrap(ks,vs,t){
    other two on all four figures, while skull and waist agree to within four.
    So across is scaled by the mean of skull and waist, and the neck is still
    read and printed so the reason can be checked. */
-function scaleOf(fig,us){return (fig.skull/us.skull+fig.waist/us.waist)/2;}
+/* RETARGETED 25 December: the owner's figure had its head drawn narrower (the
+   head only; shoulders, waist and height did not move). The charts are scaled
+   onto the BODY, so the skull half of the mean keeps the width the chart rows
+   were matched on, rather than pulling every trunk and shoulder address up to
+   1.5 cm toward the midline because the drawing's head got slimmer. us.skull is
+   still read and printed. */
+const SKULL_SCALE=9.0973;
+function scaleOf(fig,us){return (fig.skull/SKULL_SCALE+fig.waist/us.waist)/2;}
 function warper(fig,us){
  const K=['V','E','N','S','C','F'];
  const ky=K.map(k=>fig[k]), uy=K.map(k=>us[k]);

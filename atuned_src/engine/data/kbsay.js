@@ -201,25 +201,28 @@ const ADDR_SAY=[
    should count as a saboteur at all is an engine question and is not settled
    by a sentence.
 
+   The names are INFER_NM's since 25 December (canon.js); the notes above use the
+   rule's names, which that table maps from.
+
    Sadness, not Sad, in the two Mourner lines: "Sad in the chest" is not a
    sentence, and the book itself writes Sadness in E66. */
 const INFER_SAY={
- "Sacral Drifter":"Apathy in the pelvis: appetite keeps moving and the person behind it goes slack.",
- "Sacral Striker":"Anger in the pelvis, pointed at what another person has.",
- "Solar Striker":"Anger in the upper abdomen, pushed outward as the need to win and stand above.",
- "Heart Mourner":"Sadness in the chest, reaching for what is gone and shut against the grief.",
- "Heart Recoiler":"Disgust in the chest: love held at arm's length, and being needed in its place.",
- "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
- "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
- "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
- "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
- "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes.",
- "Field Anchor Above":"The weight of the whole crown, carried above the head: the sense of self drifts and the signal from anything larger goes quiet.",
- "Field Anchor Below":"The weight of the whole root, carried below the feet: the ground stops holding and an undertow pulls down."};
+ "Seducer":"Apathy in the pelvis: appetite keeps moving and the person behind it goes slack.",
+ "Rival":"Anger in the pelvis, pointed at what another person has.",
+ "One-Upper":"Anger in the upper abdomen, pushed outward as the need to win and stand above.",
+ "Heartbroken":"Sadness in the chest, reaching for what is gone and shut against the grief.",
+ "Indispensable":"Disgust in the chest: love held at arm's length, and being needed in its place.",
+ "Spin Doctor":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
+ "God Wrestler":"Anger at the top of the head, aimed up at anything larger than the self.",
+ "Lost Soul":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
+ "Hijacked":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Entitled":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Fixated":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Raw Nerve":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Rescuer":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Never Enough":"Shame across several points, measured against others and waiting to be told it passes.",
+ "Untethered":"The weight of the whole crown, carried above the head: the sense of self drifts and the signal from anything larger goes quiet.",
+ "Uprooted":"The weight of the whole root, carried below the feet: the ground stops holding and an undertow pulls down."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';
