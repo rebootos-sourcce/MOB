@@ -203,7 +203,7 @@
       {"n": "Keys and the build line checked", "s": "open"},
       {"n": "Alpha terms, no copying or sharing", "s": "open"}
     ]},
-    {"name": "Avatar and quests, the new design", "status": "partial", "since": "2026-12-24", "next": "You try the quest page on the Avatar page", "who": "team", "items": [
+    {"name": "Avatar and quests, now", "status": "partial", "since": "2026-12-24", "next": "You try the quest page on the Avatar page", "who": "team", "items": [
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
       {"n": "Gate 0, second and third review passes", "s": "done", "p": "24 December, code read, small scripts run"},
       {"n": "Gate 0, the package and the one page for you", "s": "done", "p": "docs/design/avatar/gate0, TEAM-THOUGHTS.md first"},
