@@ -111,11 +111,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const rp=q('#rpanel');
    return {title:tx(q('#rpanel .lsec-hd>span')),hz:tx(hz),hzWant:Math.round(seatHz(T.seat))+' Hz',sqText:(sq.getAttribute('aria-label')||'')+(sq.querySelector('svg.cqi')?'+icon':''),
     sameRow:Math.abs((hb.top+hb.bottom)/2-(sb.top+sb.bottom)/2)<2&&Math.abs((hb.top+hb.bottom)/2-(ttl.top+ttl.bottom)/2)<12&&hb.right<=sb.left+1,
+    /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
     ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),labs:labs,
-    story:tx(q('#insight .cp-sec:nth-of-type(1) .cp-p')),secs:[...document.querySelectorAll('#insight .cp-sec')].map(e=>(e.querySelector('.cp-lab').firstChild.nodeValue||'').trim()),
-    mech:null,ps:[...document.querySelectorAll('#insight .cp-sec .cp-p')].map(tx),
+    pages:[...document.querySelectorAll('#insight .cp-pg .cp-p')].map(tx),head:tx(q('#insight .cp-h>span')),dn:compassPoleOf(T.k).dn,
     line:tx(q('#insight .cp-line')),rel:tx(q('#cprel')),tk:tx(q('#cptk')),relWant:R.release[0],tkWant:R.install[0],lineWant:R.line,
-    lv:[...document.querySelectorAll('#insight .cp-trk b')].map(e=>tx(e)+(e.classList.contains('on')?'*':'')).join(),
+    lv:[...document.querySelectorAll('#insight .cp-lv')].map(e=>tx(e.querySelector('.cp-t'))+' '+tx(e.querySelector('.cp-s'))+(e.classList.contains('on')?'*':'')).join(), days:chalAt(CHAL_RULE),
     dots:document.querySelectorAll('#insight .cp-dot').length,pin:!!q('#insight .cp-pin'),
     rit:rit,ritWant:(B.steps||[]).map(k=>{const p=PRACTICE.find(x=>x.k===k);return {nm:p.nm,mn:p.min+' min'};}),
     range:document.querySelectorAll('#rpanel input[type=range]').length,
@@ -125,13 +125,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(PL.title==='Insight','CP4: '+tag+'the panel\'s title is Insight, '+PL.title);
   ok(PL.hz===PL.hzWant&&PL.sqText==='SeaQ+icon'&&PL.sameRow,'CP4: '+tag+'Insight, the tone ('+PL.hz+', want '+PL.hzWant+') and SeaQ are one row, '+JSON.stringify({sq:PL.sqText,row:PL.sameRow}));
   ok(PL.ey==='Station 1, Root'&&PL.nm==='Non-Harm','CP4: '+tag+'the line under the title and the name, '+PL.ey+' / '+PL.nm);
-  ok(PL.secs.join()==='Story,Mechanics,Challenge','CP4: '+tag+'Story, Mechanics, Challenge in that order, '+PL.secs.join());
-  ok(PL.ps[0]===PL.storyWant&&PL.ps[1]===PL.mechWant,'CP4: '+tag+'Story is the law\'s own metaphor and Mechanics its line in the knowledge base, '+JSON.stringify(PL.ps.slice(0,2)));
+  /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
+  ok(PL.labs.join()==='The station,What it is,Why this challenge,The challenge'&&PL.head==='Challenge','CP4: '+tag+'four summary pages in that order, then Challenge, '+PL.labs.join()+' / '+PL.head);
+  ok(PL.pages[0]===PL.storyWant&&PL.pages[1].length>0&&PL.mechWant.indexOf(PL.pages[1])===0&&/[.!?]$/.test(PL.pages[1]),'CP4: '+tag+'the station is the law\'s own metaphor and what it is opens its line in the knowledge base in whole sentences, '+JSON.stringify(PL.pages.slice(0,2)));
+  ok(PL.pages[2].indexOf('It answers '+PL.dn)===0&&PL.pages[3]===PL.lineWant+'. Release one behaviour and take on another.','CP4: '+tag+'why is the opposite it answers and the challenge is the recipe\'s line, '+JSON.stringify(PL.pages.slice(2)));
   ok(PL.line===PL.lineWant&&PL.rel===PL.relWant&&PL.tk===PL.tkWant,'CP4: '+tag+'the challenge line, Release and Take on are the teacher\'s recipe, '+JSON.stringify({line:PL.line,rel:PL.rel,tk:PL.tk}));
-  ok(PL.lv==='Level 1*,Level 2,Level 3','CP4: '+tag+'three levels with the first on, '+PL.lv);
+  ok(PL.lv.split(',').length>=3&&PL.lv.indexOf('Level 1 '+PL.days[0]+' days')===0&&PL.lv.indexOf('*')>0&&PL.lv.indexOf('Level 3 '+PL.days[2]+' days')>0,'CP4: '+tag+'three levels with their days and the first the one in hand, '+PL.lv);
   ok(PL.dots===4&&PL.pin,'CP4: '+tag+'one pager of four and the pinstripe under it, '+PL.dots);
-  ok(JSON.stringify(PL.rit)===JSON.stringify(PL.ritWant)&&PL.rit.length>0,'CP4: '+tag+'Ritual and Time are the steps the teacher names, '+JSON.stringify(PL.rit));
-  ok(PL.labs[PL.labs.length-1].indexOf('Ritual')===0,'CP4: '+tag+'Ritual is the foot, '+PL.labs.join(' | '));
+  ok(JSON.stringify(PL.rit)===JSON.stringify(PL.ritWant)&&PL.rit.length>0,'CP4: '+tag+'the teacher\'s practices are the steps the teacher names, with their minutes, '+JSON.stringify(PL.rit));
   ok(PL.range===0&&!PL.chip&&!PL.patterns&&!PL.none,'CP4: '+tag+'no slider, no chip, no Your patterns and no Nothing selected, '+JSON.stringify({range:PL.range,chip:PL.chip,patterns:PL.patterns,none:PL.none}));
   /* CP5 and CP6 */
   await pg.click('#clrail .cs-r[data-cs="8"]'); await pg.waitForTimeout(350);
@@ -149,20 +150,24 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(S6.lk==='Opens at CQ '+S6.at&&S6.lkShown&&S6.mark==='none','CP6: '+tag+'and on its unfurled row in place of the padlock, '+JSON.stringify(S6));
   /* CP7 */
   await pg.click('#clrail .cs-r[data-cs="0"]'); await pg.waitForTimeout(300);
+  /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
   const S7=await pg.evaluate(async()=>{const R=recipeOf(csStations()[0].k),out=[];
-   for(let j=0;j<4;j++){document.querySelector('#cpdots .cp-dot[data-cpd="'+j+'"]').click(); await new Promise(r=>setTimeout(r,40));
-    out.push([document.getElementById('cprel').textContent===R.release[j],document.getElementById('cptk').textContent===R.install[j],
-     document.querySelectorAll('#cpdots .cp-dot.on').length===1&&document.querySelector('#cpdots .cp-dot.on').getAttribute('data-cpd')===String(j)].join());}
+   for(let j=1;j<=4;j++){document.querySelector('#insight .cp-red [data-side]').click(); await new Promise(r=>setTimeout(r,40));
+    out.push([document.getElementById('cprel').textContent===R.release[j%4],document.getElementById('cptk').textContent===R.install[j%4],
+     [...document.querySelectorAll('#insight .cp-of')].every(e=>e.children.length===4&&[...e.children].findIndex(d=>d.classList.contains('on'))===j%4&&!/\d of \d/.test(e.closest('.cp-c').textContent))].join());}
    return out;});
-  ok(S7.every(x=>x==='true,true,true'),'CP7: '+tag+'the four dots turn Release and Take on through the recipe\'s four, '+S7.join(' | '));
-  const tp=await pg.evaluate(()=>[...document.querySelectorAll('#cpdots .cp-dot')].map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height);}));
-  ok(tp.length===4&&tp.every(x=>{const [w,h]=x.split('x').map(Number);return w>=44&&h>=44;}),'CP7: '+tag+'each dot of the pager is a 44 by 44 target, '+tp.join(' '));
+  ok(S7.every(x=>x==='true,true,true'),'CP7: '+tag+'one arrow turns Release and Take on together through the recipe\'s four and round again, '+S7.join(' | '));
+  const tp=await pg.evaluate(()=>[...document.querySelectorAll('#insight .cp-dot, #insight .cp-arw')].map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height);}));
+  ok(tp.length===8&&tp.every(x=>{const [w,h]=x.split('x').map(Number);return w>=44&&h>=44;}),'CP7: '+tag+'each dot and arrow of the summary and the two cards is a 44 by 44 target, '+tp.join(' '));
   /* CP8 */
   const NUM=await pg.evaluate(()=>{
    const allowed=new Set(['1','2','3','4']);
    const T=csStations(); T.forEach((s,i)=>{allowed.add(String(i+1));allowed.add(String(s.at));});
    BANDS.forEach(b=>allowed.add(String(Math.round(seatHz(b)))));
    PRACTICE.forEach(p=>allowed.add(String(p.min)));
+   /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
+   chalAt(CHAL_RULE).forEach(n=>allowed.add(String(n)));
+   (recipeOf(csStations()[0].k).rituals||[]).forEach(x=>allowed.add(String(ritMin(recipeSteps(x,ritFor(compute()).tier).steps))));
    const txt=[document.getElementById('clrail').innerText,document.getElementById('insight').innerText,document.querySelector('#rpanel .lsec-hd').innerText].join(' ');
    const found=(txt.match(/\d+/g)||[]);
    return {bad:found.filter(n=>!allowed.has(n)),n:found.length};});
@@ -194,8 +199,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const FS=await pg.evaluate(()=>{const f=(s,p)=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e)[p||'fontSize']):null;};
    return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
-    hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,pic:16};
+    hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-t'), /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:14,it:15,mn:13,pic:16};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));
@@ -207,7 +212,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     ic:document.querySelectorAll('#insight .cp-ey svg,#insight .cp-row svg,#insight .cp-ico,#insight .cp-it svg').length,
     open:getComputedStyle(document.querySelector('#clrail .cs-r.open')).backgroundColor};});
   const all=[].concat(N.p,N.line,N.x);
-  ok(all.length>=5&&all.every(x=>x==='17px/24px'),'CP13: '+tag+'every reading line (Story, Mechanics, challenge, Release, Take on) is 17px on 24, as the Field\'s, '+all.join(' '));
+  /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
+  ok(N.p.length===4&&N.p.every(x=>x==='17px/24px')&&N.line.length>=1&&N.x.length===2&&N.line.concat(N.x).every(x=>x==='15px/21px'),'CP13: '+tag+'the four summary pages read 17px on 24, as the Field\'s, and the card lines 15 on 21, '+all.join(' '));
   ok(N.ic===0,'CP13: '+tag+'the Insight has no icon in the eyebrow, the Release and Take on rows or the Ritual rows, '+N.ic+' found');
   ok(N.open==='rgb(238, 241, 242)','CP13: '+tag+'the open row is the snow plate colour #EEF1F2, '+N.open);
   /* CP11 */

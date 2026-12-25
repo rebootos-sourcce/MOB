@@ -552,7 +552,7 @@ var CBOARD=(function(){
    setA(b,'aria-pressed',s.i===selI&&!selC?'true':'false');});
   P.circles.forEach(function(c){var b=btns['c'+c.c];
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
-   setA(b,'aria-label','Circle '+c.c+' of 9. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
+   setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   setA(o,'data-tip','Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -637,8 +637,8 @@ var CBOARD=(function(){
  function state(){if(!P)return null;
   var off=0,raw=P.R.raw,b=P.R.T.bent;for(var i=0;i<raw.length;i++)off=Math.max(off,Math.hypot(b[i][0]-raw[i][0],b[i][1]-raw[i][1]));
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
-   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind};}),
-   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open};}),
+   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m};}),
+   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s};}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
    face:!!(face&&face.querySelector('#srcface')),S:S1,size:[WP,HP],
    margin:[OX+M*S1,OY+M*S1,WP-OX-(W-M)*S1,HP-OY-(H-M)*S1]};}
@@ -647,7 +647,7 @@ var CBOARD=(function(){
   if(!P)return '';
   var was=g,was2=arriving,c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');
   var st=still;still=true;arriving=false;bendStep(0);
-  if(name==='frame'){var k=P.circles[0].col;plate();}
+  if(name==='frame')plate();
   else path(function(){P.R.T.sub(g,2,P.R.T.L);},3,'#fff','butt');
   g=was;still=st;arriving=was2;
   return c.toDataURL();}

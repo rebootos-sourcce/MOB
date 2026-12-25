@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1085 5096e8862 2026-12-24 23:54"><head><meta charset="utf-8">
+<html lang="en" data-build="v1086 b4f94b1b1 2026-12-25 01:37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12083,6 +12083,8 @@ body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
 .cb-cv{display:block}
 /* on the Compass page the board is the stage: no card margin round it */
 body.tab-compass #cone.tabmode .cone-card{padding:0}
+body.tab-compass #cone.tabmode{padding:0}
+body.tab-compass #cone.tabmode .cone-fig.climb .cone-cv{margin:0;border-radius:0}
 body.tab-compass #cone.tabmode .cone-fig .cn-climb{border-radius:var(--r-m,16px)}
 .cb-face{position:absolute;border-radius:50%;pointer-events:none;transform:scale(.8197)}
 .cb-face #srcface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -13324,40 +13326,106 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg button.on .tg-n{outline:2px solid #1B1714;outline-offset:1px}
 .tg-w{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tg-pin{flex:1 1 12px;min-width:10px;height:4px;border-top:1px solid rgba(27,23,20,.24);border-bottom:1px solid rgba(27,23,20,.13);box-sizing:border-box}
-.cp{display:flex;flex-direction:column;min-height:0;color:#1B1714}
-.cp-sc{flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:18px 0 8px;display:flex;flex-direction:column;gap:20px}
-.cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
-.cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.cp{display:flex;flex-direction:column;min-height:0;color:#1B1714;padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
-.cp-ey{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cp-held{color:#A8413C;font-weight:600}
 .cp-nm{margin-top:4px;font-size:calc(28px * var(--tk));line-height:calc(32px * var(--tk));font-weight:500;letter-spacing:-.01em}
-.cp-sec{flex:none}
-.cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-.cp-lab .r{margin-left:auto}
-.cp-p,.cp-line{margin-top:4px;font-size:17px;line-height:24px;font-weight:var(--w-text);text-wrap:pretty}
-.cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
-.cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
-.cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
-.cp-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
-.cp-ey{gap:0}
-.cp-w{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em}
-.cp-row.cp-rl .cp-w{color:#B3473F}
-.cp-row.cp-tk .cp-w{color:#1F7A55}
-.cp-x{margin-top:2px;font-size:17px;line-height:24px}
-.cp-fix{flex:none;display:flex;flex-direction:column;padding:4px 0 16px}
-.cp-dots{display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:-8px 0}
-.cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
-.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#CFCAC5;transition:width .2s}
-.cp-dot.on{margin:0 -6px}
-.cp-dot.on i{width:20px;background:#2F6E92}
+/* the summary: the four pages lie on each other, so the tallest holds the room and nothing moves under a turn */
+.cp-sum{flex:none;margin-top:14px}
+.cp-pgs{display:grid}
+.cp-pg{grid-area:1/1;opacity:0;visibility:hidden;transform:translateX(-14px);transition:opacity .36s var(--ease-out,ease-out),transform .36s var(--ease-out,ease-out),visibility 0s .36s}
+.cp-pg.on{opacity:1;visibility:visible;transform:none;transition:opacity .36s var(--ease-out,ease-out),transform .36s var(--ease-out,ease-out)}
+.cp-lab{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#2F6E92}
+.cp-p{margin-top:5px;font-size:17px;line-height:24px;font-weight:var(--w-text);text-wrap:pretty}
+.cp-p b{font-weight:600}
+.cp-nav{display:flex;align-items:center;justify-content:space-between;height:28px;margin-top:8px}
+.cp-arw{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-8px;padding:0;border:0;background:none;cursor:pointer;color:#1B1714;border-radius:50%}
+.cp-ar{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid #D3CFCA;background:#fff;box-sizing:border-box}
+.cp-ar svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-arw:focus-visible{outline:2px solid #2F6E92;outline-offset:-6px}
+.cp-dots{display:flex;justify-content:center;align-items:center}
+.cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
+.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#C3BEB8;overflow:hidden;transition:width .2s}
+.cp-dot.on{margin:-8px -3px}
+.cp-dot.on i{width:26px;background:#C9DAE3}
+.cp-dot b{display:block;width:0;height:100%;border-radius:3px;background:#2F6E92}
+.cp-dot.on b{width:100%;animation:cpfill 6s linear both}
+.cp-sum:hover .cp-dot.on b,.cp-sum:focus-within .cp-dot.on b{animation-play-state:paused}
+@keyframes cpfill{from{width:0}to{width:100%}}
 .cp-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
-.cp-pin{flex:none;height:4px;margin:10px 0 16px;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);box-sizing:border-box}
-.cp-list{display:flex;flex-direction:column;margin-top:4px}
-.cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
-.cp-it:last-child{border-bottom:0}
+.cp-pin{flex:none;height:4px;margin:14px 0 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);box-sizing:border-box}
+.cp-h{display:flex;align-items:baseline;justify-content:space-between;flex:none;margin:14px 0 8px;font-size:calc(17px * var(--tk));line-height:22px;font-weight:600}
+.cp-hr{font-size:calc(12px * var(--tk));font-weight:500;color:#6F675F}
+/* the cards, scrolling inside the panel */
+.cp-sc{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;margin:0 -2px;padding:0 2px 24px}
+.cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
+.cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.cp-sc>*{flex:none}
+.cp-sc.fill>*{animation:cpin .32s var(--ease-out,ease-out) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes cpin{from{opacity:0;transform:translateY(10px)}}
+.cp-c{background:#fff;border:1px solid #D9D5D0;border-radius:12px;padding:11px 12px;box-sizing:border-box}
+.cp-c.lock{background:rgba(255,255,255,.45);border-color:rgba(27,23,20,.10)}
+.cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
+.cp-c.cp-red{--k:#8F2A24;background:#F4D7D4;border-color:#D89C96}
+.cp-c.cp-grn{--k:#125C40;background:#D3EBDE;border-color:#8FC2A9}
+.cp-c.cp-red.lock{background:#F4E4E2;border-color:#E2BFBB}
+.cp-c.cp-grn.lock{background:#E0EFE7;border-color:#B6D6C6}
+.cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
+.cp-red .cp-s,.cp-grn .cp-s{color:#4A433E}
+.cp-red .cp-ar,.cp-grn .cp-ar{background:transparent;border:1.5px solid var(--k);color:var(--k)}
+.cp-red .cp-arw,.cp-grn .cp-arw{color:var(--k)}
+.cp-of{display:flex;gap:4px;align-items:center}
+.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.28}
+.cp-of i.on{opacity:1}
+.cp-x{margin-top:3px;min-height:42px;font-size:15px;line-height:21px;text-wrap:pretty}
+.cp-r{display:flex;align-items:center;gap:10px}
+.cp-m{flex:1;min-width:0}
+.cp-t{font-size:calc(14px * var(--tk));line-height:19px;font-weight:600}
+.cp-s{font-size:calc(12px * var(--tk));line-height:17px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
+.cp-line{margin-top:7px;font-size:15px;line-height:21px;text-wrap:pretty}
+.cp-hs{display:flex;flex-wrap:wrap;gap:8px}
+.cp-lv.half{flex:1 1 40%;min-width:0;padding:9px 10px}
+.cp-lv.half .cp-r{gap:8px}
+.cp-s{white-space:normal}
+.cp-lv .cp-s{white-space:nowrap}
+/* a narrow panel: the lock's words go under the level, and the two small levels stack */
+.cp-lv.on .cp-r{flex-wrap:wrap;row-gap:4px}
+.cp-lv.on .cp-m{min-width:96px}
+.cp-lv.half{min-width:118px}
+@media (max-width:900px){
+ /* on a phone the page scrolls, not the panel: the cards stand at their own height */
+ body.tab-compass #rpanel,body.tab-compass #rpanel .ins-disp{height:auto!important;max-height:none!important;overflow:visible}
+ body.tab-compass #rpanel #insight{height:auto;max-height:none;overflow:visible}
+ body.tab-compass #rpanel .cp-sc{overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+.cp-ring{width:34px;height:34px;flex:none}
+.cp-ring text{font:600 13px var(--sans);text-anchor:middle;dominant-baseline:central;fill:#1B1714}
+.cp-lk{display:flex;align-items:center;gap:5px;flex:none;font-size:calc(12px * var(--tk));font-weight:500;color:#6F675F;white-space:nowrap}
+.cp-lk svg{width:12px;height:12px}
+.cp-acts{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px;margin-bottom:-5px}
+.cp-acts.three .cp-b{flex:1}
+.cp-b{display:flex;align-items:center;justify-content:center;flex:none;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;font:550 calc(13px * var(--tk))/18px var(--sans);color:#fff}
+.cp-b>span{display:flex;align-items:center;justify-content:center;width:100%;min-width:44px;height:32px;padding:0 14px;border-radius:999px;border:1px solid #1B1714;background:#1B1714;box-sizing:border-box;white-space:nowrap}
+.cp-b.sec{color:#1B1714}.cp-b.sec>span{background:#fff;border-color:#D3CFCA}
+.cp-b.done{color:#1B1714}.cp-b.done>span{background:#EAF4EF;border-color:#B7D6C8}
+.cp-b:disabled{cursor:default}.cp-b:disabled:not(.done){color:#8A827A}.cp-b:disabled:not(.done)>span{background:transparent;border-color:#D3CFCA}
+.cp-b:active:not(:disabled)>span{transform:scale(.95)}
+.cp-b:focus-visible{outline:0}.cp-b:focus-visible>span{outline:2px solid #2F6E92;outline-offset:2px}
+.cp-r .cp-b{margin:-6px 0}
+.cp-laws{margin-top:9px}
+.cp-laws ul{margin:2px 0 0;padding-left:18px;font-size:calc(13px * var(--tk));line-height:19px}
+.cp-note{margin:0;font-size:11px;line-height:16px;color:#6F675F}
+.cp-prac{padding-bottom:2px}
+.cp-empty{border:1px dashed #C3BEB8;border-radius:12px;padding:14px;font-size:14px;line-height:21px;color:#57504A}
+.cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
+.cp-t+.cp-it{margin-top:6px}
 .cp-it:focus-visible{box-shadow:0 0 0 2px #2F6E92;border-radius:8px}
 .cp-it .nm{flex:1}
 .cp-it .mn{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.cp-pg,.cp-pg.on{transition:none;transform:none}.cp-dot.on b,.cp-sc.fill>*{animation:none}}
+body.rm .cp-pg,body.quiet .cp-pg{transition:none;transform:none}
+body.rm .cp-dot.on b,body.quiet .cp-dot.on b,body.rm .cp-sc.fill>*,body.quiet .cp-sc.fill>*{animation:none}
 :is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
 @media (min-width:901px){
@@ -130830,7 +130898,7 @@ function clRender(){
 var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
-CONE.cs=0; CONE.csSide=0; CONE.circle=null;
+CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
 function csStations(){
  var V=clView(), out=[];
@@ -130919,15 +130987,12 @@ function csSelect(i){
  clRender();
  if(keep!==null){var nf=document.querySelector('#clrail [data-cs="'+keep+'"]'); if(nf)nf.focus({preventScroll:true});}
  if(typeof insRefresh==='function')insRefresh();}
-/* A CIRCLE PRESSED ON THE BOARD is selected in its own right: the list
-   follows the first station tied to it through csSelect, the one handler,
-   and the panel and the board then say the circle. Two circles have no
-   station, and the list stays where it was. */
+/* A CIRCLE PRESSED ON THE BOARD is selected in its own right: the board and
+   the panel say the circle, and the list keeps its station, which is what the
+   panel returns to on the next station press. */
 function csCircle(n){
- var T=csStations(), first=-1;
- for(var i=0;i<T.length;i++){var p=csPole(T[i]); if(p&&csTies(p.dn).indexOf(n)>=0){first=i; break;}}
- if(first>=0)csSelect(first);
- else {var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();}
+ var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  CONE.circle=n; clRender();
  if(typeof insRefresh==='function')insRefresh();}
 /* the plate: the Field's Insight plate with the station in it. One reading
@@ -130939,37 +131004,149 @@ function csRituals(s){
  ((b&&b.steps)||[]).forEach(function(k){
   for(var j=0;j<PRACTICE.length;j++)if(PRACTICE[j].k===k){out.push({k:k,nm:PRACTICE[j].nm,min:PRACTICE[j].min,track:PRACTICE[j].track});break;}});
  return out;}
-function csPlateHtml(s){
- var seatI=SEATGLYPH[s.seat]||'', col=seatCol(s.seat), p=csPole(s), sd=csSides(s), rit=csRituals(s);
- var lv=1, taken=false;
- try{var id='ch:st:'+s.k; lv=Math.max(1,chalLevelKept(CURP,id)||0);
-  var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
- var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
- var h='<div class="cp"><div class="cp-sc" id="cpsc">'
-  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><span>'+ey+'</span></div>'
-  +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
-  +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
-  +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
-  +(sd?'<div class="cp-sec"><div class="cp-lab" data-tip-k="Challenge" data-tip="The challenge at this station: release one behaviour and take on another. Three levels, 21 days each.">Challenge'
-   +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
-   +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
-   +'<div class="cp-line">'+esc(sd.line)+'</div>'
-   +'<div class="cp-row cp-rl"><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
-   +'<div class="cp-row cp-tk"><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
-  +'</div><div class="cp-fix">'
-  +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
-   +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
-  +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
-   +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
-    +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
-  +'</div></div>';
+/* ============================================================
+   THE PANEL, 24 December, the owner's approved design: the station's name, a
+   summary in four pages turned with the arrows, then "Challenge" and its
+   cards, scrolling inside the panel. Every sentence is the app's own table's;
+   every press is the writer the station card already uses (clWire).
+   ============================================================ */
+function csSentences(t){return String(t).match(/[^.!?]+[.!?]+(\s|$)/g)||[String(t)];}
+/* as many whole sentences as fit in n characters, and always the first */
+function csFirst(t,n){var a=csSentences(t),o=a[0];for(var i=1;i<a.length&&(o+a[i]).trim().length<=n;i++)o+=a[i];return o.trim();}
+function csPages(s){
+ var R=null; try{R=recipeOf(s.k);}catch(e){}
+ var p=csPole(s), P=[];
+ if(s.story)P.push(['The station',esc(s.story)]);
+ if(s.mech)P.push(['What it is',esc(csFirst(s.mech,118))]);
+ if(p&&R){
+  var d=DESCENT.filter(function(x){return x.nm===p.dn;})[0];
+  var m=(p.dnm&&p.dnm[0])?p.dnm[0][1]:(d?d.d:'');
+  if(m){m=csFirst(m,80).replace(/\.$/,''); m=m.charAt(0).toLowerCase()+m.slice(1);}
+  P.push(['Why this challenge','It answers <b>'+esc(p.dn)+'</b>'+(m?': '+esc(m):'')+'.']);}
+ if(R&&R.line)P.push(['The challenge',esc(R.line)+'. Release one behaviour and take on another.']);
+ return P;}
+function csChev(d){return '<span class="cp-ar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(d<0?'M7.5 2.5L4 6l3.5 3.5':'M4.5 2.5L8 6l-3.5 3.5')+'"/></svg></span>';}
+function csLk(txt){return '<span class="cp-lk">'+csLockSvg('#6F675F')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
+function csBtn(attrs,label,cls){return '<button type="button" class="cp-b'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span></button>';}
+function csRing(n,frac,done,col){
+ var C=2*Math.PI*14;
+ return '<svg class="cp-ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="'+(done?col:'none')+'" stroke="rgba(27,23,20,.13)" stroke-width="3"/>'
+  +(frac>0&&!done?'<circle cx="17" cy="17" r="14" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,frac))+' '+C+'" transform="rotate(-90 17 17)"/>':'')
+  +(done?'<path d="M11 17.5l4 4 8-8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>':'<text x="17" y="17.5">'+n+'</text>')+'</svg>';}
+/* THE THREE LEVELS. Their state is the record's (chalRows, chalLevelKept, what
+   was taken on as the Achievements page reads it), and the presses that say a
+   person chose it stand in the card of the level they are on: take it on,
+   mark today, pause, resume, complete, and after the last level the one
+   recipe that keeps it going. A worked example shows the state and no press. */
+function csLevels(s,R){
+ var id='ch:st:'+s.k, one=(typeof achOne==='function')?achOne(id):null, e=one?null:achEnrolOf(CURP,id);
+ var st=one?one.taken:(e?e.st:null);
+ var row=chalRows(CURP).filter(function(x){return x.id===id;})[0], days=row?row.did.length:0;
+ var today=ritToday0(), did=!!(row&&row.did.indexOf(today)>=0);
+ var at=chalAt(achRuleOf(CURP,id)), kept=Math.min(at.length,chalLevelKept(CURP,id)), cur=Math.min(kept,at.length-1);
+ var own=ritOwn(), open=s.open, col=seatCol(s.seat), dis=open?'':' disabled';
+ var bt=function(act,lab,cls){return csBtn('data-clen="'+act+'"'+dis,lab,cls);};
+ var acts='';
+ if(own&&(open||st==='on'||st==='paused')){
+  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec')+bt('complete','Complete','sec');
+  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete','sec');
+  else acts=bt('enrol','Take it on');}
+ var mt=achMaintenance(CURP,id);
+ if(mt&&own){var f=recipeRitual(mt);
+  if(f){var rs=recipeSteps(f.ritual,ritFor(compute()).tier), on=rs.steps.length?ritTcxActive(rs.steps,today):null;
+   acts=(on?csBtn('data-clgo="rit" aria-label="'+esc(f.ritual.nm)+' is on your ritual. Open the Ritual page"','On your ritual','sec')
+    :rs.steps.length?csBtn('data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual"','Keep it going'):'')+acts;}}
+ var full='', half='';
+ at.forEach(function(n,i){
+  var done=i<kept, here=i===cur, lock=!done&&(!open||i>cur);
+  var sub=here&&st==='paused'?'Paused, '+days+' done, '+n+' days'
+   :here&&st==='on'&&!done?days+' done, '+n+' days'
+   :here&&st==='done'&&!done?'Completed, '+days+' done, '+n+' days'
+   :done?'Kept, '+n+' days'
+   :n+' days'+(here&&open&&own?', not started':'');
+  var why=!open&&!done?'Opens at CQ '+s.at:(i>cur?'After Level '+i:'');
+  var ring=csRing(i+1,here?days/n:0,done,col), lab='Level '+(i+1);
+  if(here)full='<div class="cp-c cp-lv on'+(lock?' lock':'')+'"><div class="cp-r">'+ring+'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+sub+'</div></div>'
+   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
+  else half+='<div class="cp-c cp-lv half'+(lock?' lock':'')+'" tabindex="0" data-tip-k="'+lab+'" data-tip="'+(done?'Kept, '+n+' days.':why+'.')+'"><div class="cp-r">'+ring
+   +'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+(done?'Kept':n+' days')+'</div></div>'+(lock?csLk(''):'')+'</div></div>';});
+ return full+(half?'<div class="cp-hs">'+half+'</div>':'');}
+function csSideCard(word,cls,id,n,lock){
+ return '<div class="cp-c '+cls+(lock?' lock':'')+'"><div class="cp-r"><div class="cp-w">'+word+'</div><span class="cp-of" role="img">'+new Array(n+1).join('<i></i>')+'</span>'
+  +'<button type="button" class="cp-arw" data-side="1" aria-label="Next of the '+n+' sides">'+csChev(1)+'</button></div><div class="cp-x" id="'+id+'"></div></div>';}
+/* the seal and the laws it affirms */
+function csSealCard(s){
+ var k=s.k, d=clView().done[k]||{}, laws=compassLawsOf(k);
+ var mk=function(part,lab){return d[part]?csBtn('disabled',lab+' done','done')
+  :csBtn('data-clmk="'+k+':'+part+'"'+(s.open?'':' disabled'),lab,'sec');};
+ return '<div class="cp-c cp-seal'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">The seal, three parts</div><div class="cp-s">You mark each part once it is done.</div></div>'+(s.open?'':csLk(''))+'</div>'
+  +(laws.length?'<div class="cp-laws"><div class="cp-s">Laws to affirm</div><ul>'+laws.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')
+  +'<div class="cp-acts three">'+mk('rel','Release')+mk('rit','Ritual')+mk('aff',laws.length?'Affirm':'Hold it')+'</div></div>';}
+function csRitualCards(s,R){
+ var tier=ritFor(compute()).tier, today=ritToday0(), own=ritOwn();
+ return (R.rituals||[]).map(function(x){
+  var st=recipeSteps(x,tier), act=st.steps.length?ritTcxActive(st.steps,today):null;
+  var btn=!st.steps.length?csLk('Waits'):!own?''
+   :act?csBtn('data-clgo="rit" aria-label="'+esc(x.nm)+' is on your ritual. Open the Ritual page"','On your ritual','sec')
+   :csBtn('data-clrc="'+esc(x.id)+'" aria-label="Add '+esc(x.nm)+' to your ritual, each day for a week"','Add to ritual');
+  return '<div class="cp-c cp-rit"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(x.nm)+'</div><div class="cp-s">'+(st.steps.length?ritMin(st.steps)+' min, ':'')+esc(ritTcxJoin(ritTcxNames(x.steps)))+'</div>'
+   +(st.held.length?'<div class="cp-s">'+esc(ritTcxJoin(ritTcxNames(st.held)))+(st.held.length>1?' open':' opens')+' as the charge drops.</div>':'')
+   +'</div>'+btn+'</div></div>';}).join('')
+  +(own?'':'<p class="cp-note">'+esc(ritWhose())+' is a worked example, so nothing can be added to it.</p>');}
+function csCards(s){
+ var R=null; try{R=recipeOf(s.k);}catch(e){}
+ var h='', sd=csSides(s), rit=csRituals(s);
+ if(!R)h+='<div class="cp-empty">No challenge is written for this station yet.</div>';
+ else {
+  h+=csLevels(s,R);
+  if(sd)h+=csSideCard('Release','cp-red','cprel',sd.rel.length,!s.open)+csSideCard('Take on','cp-grn','cptk',sd.tk.length,!s.open);
+  h+=csSealCard(s)+csRitualCards(s,R);}
+ if(rit.length)h+='<div class="cp-c cp-prac"><div class="cp-t">The teacher\u2019s practices</div>'
+  +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
+   +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div>';
  return h;}
+function csShell(ey,nm,P,right,body){
+ var n=Math.min(CONE.csPg,Math.max(0,P.length-1));
+ return '<div class="cp"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
+  +(P.length?'<div class="cp-sum" role="group" aria-label="Summary"><div class="cp-pgs">'
+   +P.map(function(p,i){return '<div class="cp-pg'+(i===n?' on':'')+'"'+(i===n?'':' aria-hidden="true"')+'><div class="cp-lab">'+p[0]+'</div><div class="cp-p">'+p[1]+'</div></div>';}).join('')+'</div>'
+   +'<div class="cp-nav"><button type="button" class="cp-arw" data-pg="-1" aria-label="Previous page">'+csChev(-1)+'</button><div class="cp-dots" id="cpdots">'
+   +P.map(function(p,i){return '<button type="button" class="cp-dot'+(i===n?' on':'')+'" data-pt="'+i+'" aria-label="'+p[0]+'" aria-pressed="'+(i===n)+'"><i><b></b></i></button>';}).join('')
+   +'</div><button type="button" class="cp-arw" data-pg="1" aria-label="Next page">'+csChev(1)+'</button></div></div>':'')
+  +'<div class="cp-pin" aria-hidden="true"></div><div class="cp-h"><span>Challenge</span><span class="cp-hr">'+right+'</span></div>'
+  +'<div class="cp-sc" id="cpsc">'+body+'</div></div>';}
+/* the panel for one of the nine circles, when a circle is what is selected */
+function csCircleHtml(n){
+ var c=CIRCLES.filter(function(x){return x.c===n;})[0]; if(!c)return '';
+ var tied=csStations().filter(function(s){var p=csPole(s); return p&&csTies(p.dn).indexOf(n)>=0;});
+ var held=!!csHeld()[n], names=tied.map(function(s){return s.nm;});
+ var P=[['The sentence',esc(c.see)]];
+ if(tied.length)P.push(['What answers it',esc(names.join(', ').replace(/, ([^,]*)$/,' and $1'))+(tied.length>1?' carry':' carries')+' the challenge that answers this circle.']);
+ var body=tied.length?tied.map(function(s){var R=recipeOf(s.k);
+   return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+'</div></div>'
+    +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+'</div>';}).join('')
+  :'<div class="cp-empty">No station is tied to this circle yet, so there is no challenge to show here.</div>';
+ return csShell('Circle '+n+(held?' \u00b7 <span class="cp-held">still held</span>':''),c.sin||c.nm,P,
+  tied.length?tied.length+(tied.length>1?' stations':' station'):'',body);}
+function csStationHtml(s){
+ var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
+ return csShell(ey,s.nm,csPages(s),s.open?'':'Locked',csCards(s));}
+/* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
- j=Math.max(0,Math.min(sd.rel.length-1,j)); CONE.csSide=j;
+ var n=sd.rel.length; j=((j%n)+n)%n; CONE.csSide=j;
  var a=document.getElementById('cprel'), b=document.getElementById('cptk');
  if(a)a.textContent=sd.rel[j]; if(b)b.textContent=sd.tk[j];
- [].forEach.call(document.querySelectorAll('#cpdots .cp-dot'),function(d,q){d.classList.toggle('on',q===j); d.setAttribute('aria-selected',q===j?'true':'false');});}
+ /* which side shows is a mark among marks: no count against a total is printed */
+ [].forEach.call(document.querySelectorAll('#insight .cp-of'),function(e){e.setAttribute('aria-label','Side '+(j+1));
+  [].forEach.call(e.children,function(d,q){d.classList.toggle('on',q===j);});});}
+/* the summary's page. It turns itself when the dot under it has filled (the
+   sheet's animation, held on hover and focus, none under reduced motion). */
+function csPage(i){
+ var pg=document.querySelectorAll('#insight .cp-pg'), n=pg.length; if(!n)return;
+ i=((i%n)+n)%n; CONE.csPg=i;
+ [].forEach.call(pg,function(e,q){e.classList.toggle('on',q===i); if(q===i)e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden','true');});
+ [].forEach.call(document.querySelectorAll('#insight .cp-dot'),function(d,q){d.classList.toggle('on',q===i); d.setAttribute('aria-pressed',q===i?'true':'false');});}
 /* painted by railInsight (ui/insightui.js) on the Compass. False when the
    board has opened a station's card in the rail: that card is the reading then. */
 function csPaint(r){
@@ -130979,11 +131156,27 @@ function csPaint(r){
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
- host.innerHTML=csPlateHtml(s);
+ /* the same selection repainted keeps its page, its side, its scroll and the focus */
+ var key=(CONE.circle?'c'+CONE.circle:'s'+CONE.cs)+'|'+S.who+'|'+clId();
+ var same=key===CONE.csKey&&!!host.querySelector('.cp'), sc=host.querySelector('.cp-sc'), top=same&&sc?sc.scrollTop:0;
+ var ae=document.activeElement, fk=null;
+ if(same&&ae&&host.contains(ae)){
+  ['data-cldo','data-clen','data-clmk','data-clrc','data-pg','data-pt','data-side','data-cpgo','data-st'].forEach(function(a){
+   if(!fk&&ae.hasAttribute(a))fk='['+a+'="'+ae.getAttribute(a)+'"]';});}
+ if(!same){CONE.csKey=key; CONE.csPg=0; CONE.csSide=0;}
+ if(typeof ritWeekCss==='function')ritWeekCss();
+ host.innerHTML=CONE.circle?csCircleHtml(CONE.circle):csStationHtml(s);
  if(typeof insFollow==='function')insFollow({kind:'seat',nm:s.seat},r||computeSeen());
- csSide(CONE.csSide||0);
- var sc=document.getElementById('cpsc'); if(sc)sc.classList.toggle('ovf',sc.scrollHeight>sc.clientHeight+1);
+ if(!CONE.circle){csSide(CONE.csSide||0);
+  clWire(s.k,function(){clRender(); csPaint();},host);}
+ sc=host.querySelector('.cp-sc');
+ if(sc){
+  if(!same){sc.classList.add('fill'); [].forEach.call(sc.children,function(e,q){e.style.setProperty('--i',q);});}
+  sc.scrollTop=top; csFade(sc); sc.onscroll=function(){csFade(sc);};}
+ if(fk){var nf=host.querySelector(fk); if(nf)nf.focus({preventScroll:true});}
  return true;}
+/* the cards fade at the foot only while there is more below */
+function csFade(sc){sc.classList.toggle('ovf',sc.scrollHeight-sc.scrollTop>sc.clientHeight+1);}
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
@@ -131000,13 +131193,19 @@ function csWire(){
  var ins=document.getElementById('insight');
  if(ins&&!ins._cs){ins._cs=1;
   ins.addEventListener('click',function(e){
-   var d=e.target.closest&&e.target.closest('[data-cpd]'); if(d){csSide(+d.getAttribute('data-cpd')); return;}
-   var g=e.target.closest&&e.target.closest('[data-cpgo]'); if(g&&typeof setTab==='function')setTab(TAB.RITUAL);});
+   var q=function(a){return e.target.closest&&e.target.closest('['+a+']');}, m;
+   if(q('data-side')){csSide(CONE.csSide+1); return;}
+   if((m=q('data-pg'))){csPage(CONE.csPg+ +m.getAttribute('data-pg')); return;}
+   if((m=q('data-pt'))){csPage(+m.getAttribute('data-pt')); return;}
+   if((m=q('data-st'))){csSelect(+m.getAttribute('data-st')); return;}
+   if(q('data-cpgo')&&typeof setTab==='function')setTab(TAB.RITUAL);});
+  /* the dot under the page has filled: turn to the next */
+  ins.addEventListener('animationend',function(e){if(e.animationName==='cpfill')csPage(CONE.csPg+1);});
   ins.addEventListener('keydown',function(e){
    var g=e.target.closest&&e.target.closest('[data-cpgo]');
    if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); if(typeof setTab==='function')setTab(TAB.RITUAL);}
-   var d=e.target.closest&&e.target.closest('[data-cpd]');
-   if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csSide(CONE.csSide+(e.key==='ArrowRight'?1:-1));
+   var d=e.target.closest&&e.target.closest('.cp-sum');
+   if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csPage(CONE.csPg+(e.key==='ArrowRight'?1:-1));
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
  CONE.clSel=k; clRender();
@@ -131030,21 +131229,23 @@ function clPress(k){
    the climb behind a surface that is not showing it. Every press still goes
    through the one writer it always did: clSeal, chalEnrolSave, ritChalMark,
    ritRecipeAdd. Choosing from either page lands one record. */
-function clWire(k,again){
- document.querySelectorAll('[data-clmk]').forEach(function(b){
+function clWire(k,again,root){
+ /* root keeps the panel's presses and the station card's from taking each other's */
+ var R=root||document;
+ R.querySelectorAll('[data-clmk]').forEach(function(b){
   b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
    if(clSeal(p[0],p[1]))again();};});
  /* the challenge's presses (clChalHtml): a day through the one writer, and
     the four that say it was chosen */
- document.querySelectorAll('[data-clen]').forEach(function(b){
+ R.querySelectorAll('[data-clen]').forEach(function(b){
   b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))again();};});
- document.querySelectorAll('[data-cldo]').forEach(function(b){
+ R.querySelectorAll('[data-cldo]').forEach(function(b){
   b.onclick=function(){if(ritChalMark('st:'+k))again();};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
- document.querySelectorAll('[data-clrc]').forEach(function(b){
+ R.querySelectorAll('[data-clrc]').forEach(function(b){
   b.onclick=function(){if(ritRecipeAdd(b.getAttribute('data-clrc')))again();};});
- document.querySelectorAll('[data-clgo]').forEach(function(b){
+ R.querySelectorAll('[data-clgo]').forEach(function(b){
   b.onclick=function(){if(typeof setTab==='function')setTab(TAB.RITUAL);};});}
 /* THE CARD'S TITLE UNDER THE BACK BAR. The rail's "Back to the compass" row
    (.rd-top, ui/drills.js) is sticky at the top of whatever scrolls it, and
@@ -131772,7 +131973,7 @@ var CBOARD=(function(){
    setA(b,'aria-pressed',s.i===selI&&!selC?'true':'false');});
   P.circles.forEach(function(c){var b=btns['c'+c.c];
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
-   setA(b,'aria-label','Circle '+c.c+' of 9. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
+   setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   setA(o,'data-tip','Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -131857,8 +132058,8 @@ var CBOARD=(function(){
  function state(){if(!P)return null;
   var off=0,raw=P.R.raw,b=P.R.T.bent;for(var i=0;i<raw.length;i++)off=Math.max(off,Math.hypot(b[i][0]-raw[i][0],b[i][1]-raw[i][1]));
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
-   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind};}),
-   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open};}),
+   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m};}),
+   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s};}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
    face:!!(face&&face.querySelector('#srcface')),S:S1,size:[WP,HP],
    margin:[OX+M*S1,OY+M*S1,WP-OX-(W-M)*S1,HP-OY-(H-M)*S1]};}
@@ -131867,7 +132068,7 @@ var CBOARD=(function(){
   if(!P)return '';
   var was=g,was2=arriving,c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');
   var st=still;still=true;arriving=false;bendStep(0);
-  if(name==='frame'){var k=P.circles[0].col;plate();}
+  if(name==='frame')plate();
   else path(function(){P.R.T.sub(g,2,P.R.T.L);},3,'#fff','butt');
   g=was;still=st;arriving=was2;
   return c.toDataURL();}
@@ -156982,5 +157183,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012610820"></div>
+<div id="eof" hidden data-len="012626797"></div>
 </body></html>
