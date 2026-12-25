@@ -126,6 +126,7 @@ engine/achieve.js
 engine/firstturn.js
 engine/join.js
 engine/quest.js
+engine/firstthen.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -139,6 +140,7 @@ engine/mirror.js
 engine/storyname.js
 engine/catch.js
 engine/data/funnelquiz.js
+engine/data/archsaid.js
 ui/resizegate.js
 ui/component.js
 ui/sound.js
@@ -236,6 +238,8 @@ ui/remind.js
 ui/srcintro.js
 ui/firstrun.js
 ui/firstturn.js
+ui/hubfirst.js
+ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js

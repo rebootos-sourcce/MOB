@@ -156,7 +156,7 @@ function hubSetWho(v,t,x){
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.';}
+  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.'+fhArch();}   /* the two offered back, ui/hubfirst.js */
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:

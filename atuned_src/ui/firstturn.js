@@ -43,7 +43,8 @@
 var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
 /* how long CQ's own open question holds the card back. What changed, asked as a
    release closes, does not: it is only spoken, and a person who cannot hear it
-   would be left on the bare circle the card is there to end. */
+   would be left on the bare circle the card is there to end. Nor does CQ's own
+   offer of a step: the card IS that step, and it held the next one back. */
 var FS_CQ_MS=20000;
 var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
 var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -92,7 +93,7 @@ function fsBusy(){
   if(typeof stSafe==='function'&&stSafe())return true;
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
   if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&HUB.armed.kind!=='first'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
  }catch(e){return true;}
  return false;}
 /* one timer, running only while a card is owed or up */
@@ -153,11 +154,12 @@ function fsOpen(){
  /* in the page first and filled second, so a screen reader hears it land */
  document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
  document.getElementById('fstgo').onclick=fsPress;
- document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose();};
+ document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose(); fhDrop();};
  FS.from=document.activeElement;
  if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
  if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
  addEventListener('keydown',fsKey); atuResize(fsPlace);
+ if(!FS.hello)fhCard();   /* and CQ says it (ui/hubfirst.js) */
  return true;}
 function fsClose(keep){
  var h=FS.h; if(!h)return false;
@@ -170,7 +172,7 @@ function fsClose(keep){
 function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
 function fsPress(){
  if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act, hello=FS.hello; FS.hello=false; fsClose();
+ var act=FS.act, hello=FS.hello; FS.hello=false; fsClose(); fhDrop();
  if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
  if(act){fsDid(act); return;}
  fsGo(fsStep());}
@@ -190,7 +192,7 @@ function fsGo(k){
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
  if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
- if(k==='closed'){setTab(TAB.INTAKE); return true;}
+ if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
 /* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
    the keyboard and the three symbols, by the tutorial's own two readers; on
