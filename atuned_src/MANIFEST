@@ -129,6 +129,7 @@ engine/firstturn.js
 engine/morning.js
 engine/join.js
 engine/quest.js
+engine/firstthen.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -139,11 +140,14 @@ engine/hubsetup.js
 engine/threads.js
 engine/pluck.js
 engine/cqguide.js
+engine/data/cqconduct.js
+engine/cqconduct.js
 engine/mirror.js
 engine/storyname.js
 engine/catch.js
 engine/firsttests.js
 engine/data/funnelquiz.js
+engine/data/archsaid.js
 ui/resizegate.js
 ui/component.js
 ui/sound.js
@@ -245,6 +249,8 @@ ui/srcintro.js
 ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
+ui/hubfirst.js
+ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js

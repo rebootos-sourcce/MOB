@@ -317,6 +317,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+    # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).
+    'cqconduct': ('node tests/cqconduct.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -326,6 +328,10 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
+    'hubfirst': ('node tests/hubfirst.js', 20),
+# then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
+    'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),
