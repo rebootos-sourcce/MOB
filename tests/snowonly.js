@@ -1,17 +1,22 @@
 /* ============================================================
-   SNOW IS THE ONLY LIGHTING, AND THERE IS NO CREAM. node tests/snowonly.js
+   THE OLD LIGHTINGS ARE GONE, AND THERE IS NO CREAM. node tests/snowonly.js
+
+   RE-POINTED 25 December, the owner: "two looks, Snow and Dark". Snow has its
+   dark twin (snowdark, tests/darktwin.js), so "Snow and only Snow" is now
+   "Snow and its twin, and nothing else". Every removed lighting is still held
+   out by name, the old Dark among them, and no check was dropped.
 
    Rule 282, the owner: "The other light models are going to come out. We're
    going to keep snow... There is no more cream." Dark, Punch, Glass, Glass
    white, Glass blue, Flat and Lumen are gone. This holds three things on the
    file that ships (atuned-slim.html, or ATUNED_FILE):
 
-     1  no lighting other than Snow can be SELECTED: LIGHTINGS names Snow and
-        only Snow, setLighting() given any removed name leaves S.theme at
+     1  no removed lighting can be SELECTED: LIGHTINGS names Snow and its
+        twin and nothing else, setLighting() given any removed name leaves S.theme at
         snow and the body carrying snow and no other lighting class, and
-        there is no picker in the page (the bar's menu, the phone's menu row
-        and the account page's row are gone)
-     2  no lighting other than Snow can be STORED: setLighting never writes
+        there is no picker in the bar or the phone's menu (the one row is
+        under Settings, Display)
+     2  no removed lighting can be STORED: setLighting never writes
         source.lighting, and a device that stored a removed lighting under it
         opens in Snow with no error, with the stale value cleared
      3  NO CREAM in the shipped CSS: no stylesheet rule selects a removed
@@ -85,13 +90,13 @@ const SCAN=([creamHex,cls])=>{
     for(const k of rm.concat(['snow','','nonsense',null,undefined])){
       let threw=false; try{setLighting(k);}catch(e){threw=true;}
       out.per.push({k:String(k),threw,theme:S.theme,
-        classes:['snow','punch','glass','glasswhite','glassblue','flat','lumen'].filter(c=>document.body.classList.contains(c))});}
+        classes:['snow','punch','glass','glasswhite','glassblue','flat','lumen'].filter(c=>document.body.classList.contains(c)),twin:document.body.classList.contains('snowdark')});}
     out.picker=['lightbtn','lightmenu','themes','navthemes','acthemes','lightwrap','navlight'].filter(id=>document.getElementById(id));
     return out;},REMOVED);
-  ok(JSON.stringify(sel.names)==='["snow"]','LIGHTINGS names Snow and only Snow: '+JSON.stringify(sel.names));
+  ok(JSON.stringify(sel.names)==='["snow","snowdark"]','LIGHTINGS names Snow and its dark twin and nothing else: '+JSON.stringify(sel.names));
   for(const r of sel.per)
-    ok(!r.threw&&r.theme==='snow'&&r.classes.join()==='snow','setLighting('+r.k+') leaves S.theme snow and the body class snow alone, no error: '+JSON.stringify(r));
-  ok(sel.picker.length===0,'no picker is in the page: '+sel.picker.join(', '));
+    ok(!r.threw&&r.theme==='snow'&&r.classes.join()==='snow'&&!r.twin,'setLighting('+r.k+') leaves S.theme snow and the body class snow alone, no error: '+JSON.stringify(r));
+  ok(sel.picker.length===0,'no picker is in the bar or the menu: '+sel.picker.join(', '));
 
   /* 2  storage: nothing but Snow is ever written, and a stale removed value reads as Snow */
   const wrote=await p.evaluate(rm=>{for(const k of rm)setLighting(k); try{return localStorage.getItem('source.lighting');}catch(e){return null;}},REMOVED);

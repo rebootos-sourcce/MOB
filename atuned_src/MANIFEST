@@ -1,4 +1,5 @@
 shell/head.html
+shell/dark.html
 shell/body.html
 shell/guard.html
 engine/data/nodes.js

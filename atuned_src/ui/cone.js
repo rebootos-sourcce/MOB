@@ -2141,8 +2141,8 @@ function csRow(s,on){
  var p=csPole(s), col=seatCol(s.seat);
  var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
   :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
-  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('#A39B93')+'</span>';
- var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('#6F675F')+'<span>Opens at CQ '+s.at+'</span></span>';
+  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
+ var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+'<span>Opens at CQ '+s.at+'</span></span>';
  /* only the unfurled row carries its two tags: a button in a shut row would
     still be reached by the keyboard with nothing to see */
  var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
@@ -2222,7 +2222,7 @@ function csPages(s){
  if(R&&R.line)P.push(['The challenge',esc(R.line)+'. Release one behaviour and take on another.']);
  return P;}
 function csChev(d){return '<span class="cp-ar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(d<0?'M7.5 2.5L4 6l3.5 3.5':'M4.5 2.5L8 6l-3.5 3.5')+'"/></svg></span>';}
-function csLk(txt){return '<span class="cp-lk">'+csLockSvg('#6F675F')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
+function csLk(txt){return '<span class="cp-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
 function csBtn(attrs,label,cls){return '<button type="button" class="cp-b'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span></button>';}
 function csRing(n,frac,done,col){
  var C=2*Math.PI*14;
