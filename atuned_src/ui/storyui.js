@@ -7985,6 +7985,7 @@ function stQrLaunch(){
     is on hover and focus from gloss.js. */
  var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
+  +'<p class="st-tapline src-ai" id="sttap" role="status"'+(typeof HUB!=='undefined'&&HUB.tapline?'>'+hubTapHtml():' hidden>')+'</p>'
   +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
   +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
@@ -10090,7 +10091,7 @@ function stSrcSpeak(line,o){
      breath here, so a reply that is not spoken leaves no breath running on at
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
-  if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
+  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local

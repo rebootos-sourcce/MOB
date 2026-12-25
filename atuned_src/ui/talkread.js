@@ -116,7 +116,8 @@ function talkrCss(){
  ].join('\n');
  document.head.appendChild(st);}
 talkrCss();
-/* pressed and not spoken, so the answer is one to read. Capture, because the
+/* a yes or a no pressed and not spoken, so the answer is one to read. CQ's three symbols are not here:
+   OVERRIDDEN 25 December, a press of those draws nothing (hubTap, ui/hub.js). Capture, Capture, because the
    press's own handler says its line before a bubbling listener would run. */
 if(typeof document!=='undefined')addEventListener('click',function(e){
- if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#stcd-avatar,#stqrlaunch,#stcd-ritual,#hubyes,#hubno,.hubsz'))TALKR.hand=true;},true);
+ if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#hubyes,#hubno,.hubsz'))TALKR.hand=true;},true);

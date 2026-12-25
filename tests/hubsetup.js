@@ -118,9 +118,12 @@ const body = async browser => {
     let s = await press(p, 'stcd-avatar');
     ok(s === 'The avatar isn\'t set up yet. Who are you becoming?', 'the press asks the first question: ' + J(s));
     ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'how is my avatar' && /becoming/.test(HUB.log[0].line)), 'and the press is in the talk the model is sent, as the sentence it says');
+    /* CHANGED 25 December, owner ruling ("Why if I press these buttons, a text field shows up?"): the press
+       draws no card and opens no line. The person's own keyboard button does, and the question is there */
+    ok(await p.evaluate(() => { const h = document.getElementById('hubcard'); return !document.getElementById('hubline') && (!h || h.hidden || getComputedStyle(h).visibility === 'hidden'); }), 'the press opens no line to type in and draws no card');
+    await p.click('#stkey'); await p.waitForTimeout(300);
     let c = await card(p);
-    ok(c && /Who are you becoming\?$/.test(c.t) && c.mark && !c.yes, 'the question stands on the page under the Source AI mark: ' + J(c));
-    ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'hubline'), 'with the line to type in open and focused');
+    ok(c && /Who are you becoming\?$/.test(c.t) && c.mark && !c.yes, 'with the keyboard open the question stands on the page under the Source AI mark: ' + J(c));
     s = await type(p, BE); c = await card(p);
     ok(s === 'Keep that as who you are becoming?' && c && c.t.indexOf(BE) >= 0 && c.yes, 'the words to be saved are shown and a yes is asked: ' + J([s, c]));
     ok(J(await av(p)) === was, 'nothing is saved before it');
@@ -176,7 +179,9 @@ const body = async browser => {
     s = await type(p, 'in the morning'); ok(s === 'What time in the morning?', 'an hour not said is asked for: ' + J(s));
     s = await type(p, 'seven thirty');
     ok(s === 'Box Breathing, weekdays at 7:30 in the morning, 5 minutes, for three weeks. Add it?', 'the whole of it is said back: ' + J(s));
-    const c = await card(p); ok(c && c.mark && c.yes && /7:30/.test(c.t), 'and stands on the card with a yes and a no: ' + J(c));
+    /* CHANGED 25 December: the talk on screen already holds the line, so the card does not draw it twice */
+    const c = await card(p), on = await p.evaluate(() => [...document.querySelectorAll('#cqread .cq-cq, #hubcard .st-hq')].filter(e => /7:30/.test(e.textContent)).length);
+    ok(c && c.yes && on === 1, 'and stands on the page once, with a yes and a no: ' + J([c, on]));
     ok(await p.evaluate(() => ritPlans().length === 0 && !(CURP.rituals || []).length), 'nothing is on the record yet');
     s = await type(p, 'no'); ok(s === 'What should change: the practice, the days or the time?', J(s));
     s = await type(p, 'make it eight in the evening for ten minutes'); ok(s === 'Box Breathing, weekdays at 8 in the evening, 10 minutes, for three weeks. Add it?', 'a change is taken as said: ' + J(s));

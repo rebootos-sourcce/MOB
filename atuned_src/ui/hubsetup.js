@@ -71,11 +71,9 @@ function hubSetAsk(x,line){
  HUB.armed=null;
  HUB.set=Object.assign({},x,{at:Date.now(),pid:CURP.id,line:line});
  return line;}
-/* A PERSON WHO IS NOT TALKING IS GIVEN THE LINE TO TYPE IN, or the question
-   stands on a page with nowhere to answer it */
-function hubSetTyping(){
- if(ST_LISTEN||HUB.typing||S.tab!==TABREAL(TAB.STORY)||!STV.chat||STV.typed)return;
- HUB.typing=true; HUB.focus=true; stRender();}
+/* NOTHING HERE OPENS THE TYPING LINE. It did, so a question had somewhere to be answered, and a press of the
+   avatar or ritual symbol put a text field on the page. OVERRIDDEN 25 December: "Why are these text fields
+   here?" CQ asks aloud; only the person's own keyboard button opens the line (hubTap, ui/hub.js). */
 function hubSetArm(x,ask,heard,plan){
  HUB.set=null;
  HUB.armed=Object.assign({},x,{at:Date.now(),kind:'set',pid:CURP.id,heard:heard,plan:!!plan,line:ask});
@@ -84,7 +82,6 @@ function hubSetArm(x,ask,heard,plan){
 function hubSetStart(arg){
  if(showOnly())return hubExample();
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
- hubSetTyping();
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
  return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},
@@ -110,7 +107,6 @@ function hubSetRows(){return rit9Fit(ritRead());}
 function hubSetTop(){return ritRead().c.called;}
 function hubSetRit(lead){
  if(showOnly())return hubExample();
- hubSetTyping();
  var D=hubSetNow(), on=D.k!==undefined;
  return hubSetNext(D,on?'Let\'s pick up where we stopped.':lead||'');}
 /* the next thing the pop-up needs, or the whole of it with the question */
@@ -226,7 +222,10 @@ function hubSetCard(c){
  if(!x)return false;
  clearTimeout(HUB_CARD_T);
  var line=x.kind==='open'?'Want to open it?':x.line, own=x===a&&a.kind==='set'&&!a.plan;
- c.innerHTML=(srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
+ /* ONE LINE, ONCE. With the talk on screen the question is already its last line, and the card drew it
+    again under that: the same sentence twice (his screenshot, 25 December) */
+ var said=talkrOn()&&TALKR.rows.filter(function(r){return r.w==='src'&&!r.row;}).pop();
+ c.innerHTML=(!(said&&String(said.t).indexOf(line)>=0)&&srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
   +(own?'<p class="st-hown" data-say="value">\u201C'+esc(a.text)+'\u201D</p>':'')+(x===a?'<span class="st-hyn">'+hubYesNo()+'</span>':'');
  c.hidden=false;
  HUB_SET_T=setTimeout(hubCardPaint,Math.max(0,(x===a?HUB_ARM_MS:HUB_SET_MS)-(Date.now()-x.at))+50);
@@ -238,7 +237,7 @@ cqPlug({id:'ritual',job:{ritset:{preview:function(){return hubSetRit('');}}}});
    still asked, and the whole of it is said back for a yes */
 function hubSetAdd(what){
  if(showOnly())return hubExample();
- hubSetTyping(); hubSetPut({});
+ hubSetPut({});
  return hubSetPlan(what,hubNorm(what),{k:'ritual',step:'k'})||hubSetNext({},'');}
 /* what is due today and not marked. ritLog is a toggle, so only these reach it */
 function hubSetDue(){
