@@ -533,8 +533,8 @@ async function soundGate(browser,FILE,ok,booted){
   'and so does the next, whether or not anything read as charge, '+JSON.stringify(c2));
  const hooks=await pg.evaluate(()=>({
   status:/sfx\('refuse'\)/.test(status.toString()),
-  commit:/sfx\('kept'\)/.test(stCommit.toString()),
-  done:/sfx\('done'\)/.test(ritLog.toString()),
+  commit:/sfxYes\('story'/.test(stCommit.toString()),
+  done:/sfxYes\('ritual'/.test(ritLog.toString()),
   time:/sfx\('time'\)/.test(ritTimer.toString())}));
  ok(Object.values(hooks).every(Boolean),'every hook point calls the engine by name, '+JSON.stringify(hooks));
 

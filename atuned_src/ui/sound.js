@@ -463,15 +463,6 @@ var SFX=[
  {k:'kept', at:'a Story entry kept', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
   parts:[{w:'noise',bp:3000,q:1.4,at:0,a:1,r:16,pk:0.06},
    {w:'sine',f:494,p2:2.76,g2:0.12,at:2,a:3,r:140,pk:0.09,lp:2400}]},
- /* BANK. Two coins, 25 December, his words: "Add a little cha-ching sound to
-    that too." Only Add to bank, and only once the browser kept the story: two
-    short high strikes a fourth apart, a tenth of a second between them, under
-    the same switches, quiet and vibration rules as every fitting. */
- {k:'bank', at:'Add to bank kept the story', max:320, ceil:0.12, gap:600, buzz:[8,60,8],
-  parts:[{w:'noise',bp:3400,q:2,at:0,a:1,r:14,pk:0.03},
-   {w:'sine',f:1319,p2:2,g2:0.08,at:2,a:2,r:80,pk:0.06,lp:4000},
-   {w:'noise',bp:3600,q:2,at:90,a:1,r:14,pk:0.03},
-   {w:'sine',f:1760,p2:2,g2:0.08,at:92,a:2,r:200,pk:0.07,lp:4000}]},
  /* REFUSE. A valve shut against pressure. Two dull knocks on G4, level, with
     a hollow octave and the darkest filter in the family, 900 hertz. Still is
     a stop, as it is in the release's HALT. No tick: a refusal has no metal in
@@ -589,7 +580,15 @@ var SFX=[
    {w:'noise',bp:1800,q:4.5,at:17,a:1,r:7,pk:0.32},
    {w:'noise',bp:2500,q:4.5,at:29,a:1,r:10,pk:0.36},
    {w:'noise',bp:1900,q:4.5,at:54,a:1,r:8,pk:0.24},
-   {w:'noise',bp:1150,q:9,at:2,a:8,r:150,pk:0.16}]}];
+   {w:'noise',bp:1150,q:9,at:2,a:8,r:150,pk:0.16}]},
+ /* BANK. Added to the bank, 25 December, the owner: "a little cha-ching".
+    No coin and no register: the family's own tick twice, each on a short
+    body, the second higher and longer. Play it through sfx('bank'). */
+ {k:'bank', at:'something added to the bank', max:400, ceil:0.12, gap:400, buzz:[8,72,12],
+  parts:[{w:'noise',bp:2600,q:1.6,at:0,a:1,r:12,pk:0.035},
+   {w:'sine',f:440,p2:2.76,g2:0.08,at:2,a:3,r:90,pk:0.06,lp:2400},
+   {w:'noise',bp:3000,q:1.6,at:80,a:1,r:14,pk:0.045},
+   {w:'sine',f:587,p2:2.76,g2:0.08,at:82,a:3,r:240,pk:0.075,lp:2400}]}];
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){
@@ -961,19 +960,79 @@ function sfxOnPress(e){
    difference. The same listener runs on all four, and it is idempotent: a
    running context is left alone. */
 try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventListener(t,sfxOnPress,true);}); }catch(e){}
+/* ---------------- THE YES FAMILY, 25 December ----------------
+   kept, done, mark and bank: one voice for a real, finished, saved act. A
+   hook calls sfxYes(act, item) after its save lands, never on the press.
+   The owner: "take a card from gambling". The game director's acts, voicings
+   and caps, and one thing of his: now and then a richer hit, unasked for.
+   THIS TABLE IS THE SCHEDULE AND IS THE THING TO SWAP. richOneIn 0 takes
+   the random hit out. The day's counts sit on the device, never the record. */
+var SFX_YES={richOneIn:5, voicings:{a:1, b:1.0595, c:0.9439},
+ acts:{bank:{row:'bank', cap:3}, story:{row:'kept', cap:3},
+  ritual:{row:'done'}, challenge:{row:'done', rich:true}}};
+var SFX_GOOD={kept:1,done:1,mark:1,bank:1};
+var SFX_HEAVY_UNTIL=0, SFX_HEAVY_MS=15000;
+/* a loss or the safety line was just kept: nothing chimes for a while, the
+   award card's own cue included */
+function sfxHeavy(){ SFX_HEAVY_UNTIL=Date.now()+SFX_HEAVY_MS; }
+/* why a yes sound is held, or '' */
+function sfxYesHeld(){
+ if(Date.now()<SFX_HEAVY_UNTIL)return 'heavy';
+ try{
+  if(typeof stSafe==='function'&&stSafe())return 'heavy';
+  if((typeof ST_LISTEN!=='undefined'&&ST_LISTEN)||(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN))return 'listening';
+  if(sndDucked()||(typeof STK_SAY!=='undefined'&&STK_SAY.phase!=='idle'))return 'speaking';
+  if(typeof SRC_VOICE!=='undefined'&&SRC_VOICE&&((SRC_VOICE.el&&!SRC_VOICE.el.paused)||SRC_VOICE.pendingAbort))return 'speaking';
+ }catch(e){}
+ return '';}
+/* which hit, pure: the state in, the state out, or null for silence. A day's
+   count picks the voicing; nothing is louder or longer as counts climb. */
+function sfxPick(st,act,item,day,rand){
+ var a=SFX_YES.acts[act]; if(!a)return null;
+ var same=st&&st.day===day, n=Object.assign({},same?st.n:{}), items=Object.assign({},same?st.items:{});
+ var first=Object.assign({},st&&st.first), key=item?act+':'+item:'', had=n[act]||0;
+ if((key&&items[key])||(a.cap&&had>=a.cap))return null;
+ var k=SFX_YES.richOneIn, rich=!!a.rich||!first[act];
+ /* 1 in k over all, with none straight after a richer one */
+ if(!rich&&k>1&&!(st&&st.last))rich=rand()<1/(k-1);
+ n[act]=had+1; if(key)items[key]=1; first[act]=1;
+ return {v:['a','b','c'][had%3], rich:rich, state:{day:day, n:n, items:items, first:first, last:rich}};}
+/* a row in one voicing. The richer hit adds a fifth over the last body and
+   gives the whole row the room for it, so it is fuller and not louder. */
+function sfxVary(x,o){
+ var m=SFX_YES.voicings[o.v]||1, g=o.rich?0.74:1;
+ var parts=x.parts.map(function(p){var q=Object.assign({},p); q.pk=p.pk*g;
+  if(p.w==='sine'){q.f=p.f*m; if(p.f1)q.f1=p.f1*m;}
+  return q;});
+ if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
+  if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
+ return Object.assign({},x,{parts:parts});}
+var SFX_YES_STATE=null;
+function sfxYes(act,item,room){
+ var a=SFX_YES.acts[act]; if(!a||sfxWhy(room)||sfxYesHeld())return false;
+ var st=SFX_YES_STATE||(typeof devGet==='function'&&devGet('yes'))||{};
+ var r=sfxPick(st,act,item||null,new Date().toDateString(),Math.random);
+ /* a spent cap never eats an award: a milestone sounds once ever */
+ if(!r)return sfxMarkWaits()?sfx(a.row,room):false;
+ var k=sfx(a.row,room,null,r);
+ if(k){ SFX_YES_STATE=null; if(!(typeof devSet==='function'&&devSet('yes',r.state).ok))SFX_YES_STATE=r.state; }
+ return k;}
 /* PLAY ONE. The only entry point a hook uses. Returns the name of the sound
    it played, which is mark when the press earned one, or false.
    An unknown name is said once in the console and never throws, so a typo at
    a hook point is found by whoever reads the console and costs a person
    nothing. */
-function sfx(name,room,reading){
+function sfx(name,room,reading,hit){
+ /* add to bank is always on the schedule, however it is asked */
+ if(name==='bank'&&!hit)return sfxYes('bank',null,room);
  var x=SFX_BY[name];
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
- if(sfxWhy(room))return false;
+ if(sfxWhy(room)||(SFX_GOOD[name]&&sfxYesHeld()))return false;
  var won=null;
  if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else {x=SFX_BY.mark; won=SFX_FRESH;}}
+ if(hit&&x.k!=='mark')x=sfxVary(x,hit);
  var neutral=x;
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own

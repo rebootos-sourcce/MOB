@@ -535,10 +535,9 @@ function impRender(){
   /* "Nothing held. Write in the box and it gathers here." is the product
      talking to itself. A person says: I have not written anything yet. */
   /* ONE QUIET LINE, NO BUTTON, 25 December, his words over "Tell a story and
-     it is collected here" and its big button: "What's that junk?" The mic,
-     CQ's symbols and the keyboard are on the same page. It says "Nothing yet."
-     to a blank record and to one whose stories are all under the line, so it
-     claims nothing about which. */
+     it is collected here" and its big button: "What's that junk?" It says
+     "Nothing yet." to a blank record and to one whose stories are all under
+     the line, so it claims nothing about which. */
   h+='<div class="ip-none">Nothing yet.</div>';
   h+=impLightHtml();
   host.innerHTML=h;

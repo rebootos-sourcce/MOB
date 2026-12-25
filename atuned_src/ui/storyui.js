@@ -2085,8 +2085,11 @@ function stCommit(chime){
   +' They are in your bank, ready to release.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
- /* Add to bank's own coin, only here: after the browser kept it */
- if(!safe&&typeof sfx==='function'){ if(chime==='bank')sfx('bank'); else sfx('kept'); }
+ /* nor for a loss told: nothing chimes on it, or right after it. Add to bank's cha-ching is here and
+    nowhere else, after the browser kept it */
+ if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
+ else if(chime==='bank'){ if(typeof sfx==='function')sfx('bank'); }
+ else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
 /* ============================================================
@@ -8302,8 +8305,7 @@ function stRelPanel(){
      an example took the release options away with the panel. Nothing in it
      touches the record: pace, dose, Audio and Voice are run preferences
      (RUN, uiSet), and the run they set is refused by its own button. */
-  +('<button type="button" class="mj-set" id="strsetb" aria-expanded="'+(!!STV.setOpen)+'" title="Speed, patterns, audio and voice."><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>Settings</span></button>'
-  +'<div class="rel-fields st-fields r11-set"'+(STV.setOpen?'':' hidden')+'>'
+  +('<div class="rel-fields st-fields r11-set">'
    +'<div class="r11-fr"><label class="r11-fl" for="strpace">'+impIc('Speed')+'Speed</label><span class="r11-vb" id="strpacev">'+impPaceTxt(impSnapPace(RUN.pace||1))+'</span></div>'
    +'<div class="r11-sl" id="strpacew" style="--pr:'+((impSnapPace(RUN.pace||1)-0.5)/1.5).toFixed(4)+'">'
    +'<input type="range" id="strpace" min="0.5" max="2" step="0.25" value="'+impSnapPace(RUN.pace||1)+'" aria-label="Speed">'
@@ -8364,6 +8366,7 @@ function stRelPanel(){
     stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
  o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
+ mjSchedPlace();
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
     column's gap so no red card and no double gap show */

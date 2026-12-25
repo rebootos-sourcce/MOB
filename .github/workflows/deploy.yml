@@ -714,6 +714,8 @@ jobs:
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
           - { gate: soundroute, timeout: 20, command: node tests/soundroute.js }
+          # the yes sounds, 25 December: the schedule, held on heavy moments and under CQ, never on a refused save (tests/earcon.js)
+          - { gate: earcon, timeout: 20, command: node tests/earcon.js }
           # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes

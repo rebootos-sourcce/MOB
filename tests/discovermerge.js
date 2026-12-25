@@ -62,8 +62,11 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     await p.click('#imprail [data-ig="sab"]');
     ok(await vis(p, '#imprail [data-ig="cx"]') && await vis(p, '#imprail [data-ig="sup"]'), 'Saboteur opens the three complexes');
     await p.click('#imprail [data-ig="story"]');
-    ok(!(await vis(p, '#strpace')) && await vis(p, '#strsetb'), 'speed, patterns, audio and voice wait behind Settings');
-    await p.click('#strsetb'); ok(await vis(p, '#strpace'), 'Settings opens them'); await p.click('#strsetb');
+    ok((await vis(p, '#strpace')) && (await vis(p, '#strdose')) && !(await p.$('#strsetb')), 'the run\'s settings stand open, with no Settings button');
+    const rs = await box(p, '#strel'), sc = await box(p, '#mjsched');
+    ok(await p.evaluate(() => !document.querySelector('#strel #strsch') && !!document.querySelector('#mjsched #strsch')) && sc.y - (rs.y + rs.h) >= 20 && sc.y + sc.h <= 1000 && (await vis(p, '#strstime')),
+      'the schedule has a card of its own under Release, clear of it, open and on screen: ' + [rs.y + rs.h, sc.y, sc.y + sc.h].map(Math.round));
+    ok(await p.evaluate(() => { const m = document.querySelector('#strel .st-rlmid'); return document.getElementById('strun').getBoundingClientRect().bottom <= document.getElementById('strel').getBoundingClientRect().bottom && (!m || m.scrollHeight <= m.clientHeight + 2); }), 'and Release still fits without a scroll');
 
     console.log('\n=== Talk in the corner ===');
     const mic = await box(p, '#mjcq #j3talk'), orb = await box(p, '#stuni'), cl = await box(p, '#imprl');
@@ -87,6 +90,12 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     ok(await p.evaluate(() => !!document.querySelector('#j3host .j3-hd #sttype') && document.querySelectorAll('#sttype').length === 1), 'one keyboard button, at the head of the centre panel');
     await p.click('#sttype');
     const c1 = await box(p, '#stuni'), mid1 = await box(p, '#impsl'), r1 = await box(p, '#impsr'), tin = await box(p, '#mjin'), done = await box(p, '#mjdone'), bm = await box(p, '#mjmic');
+    const bg = () => p.evaluate(() => ['#impsl', '#j3host'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor));
+    await p.evaluate(() => setLighting('snow', true)); await p.waitForTimeout(600);
+    ok((await bg()).every(c => c === 'rgb(255, 255, 255)'), 'writing is on white in the light look: ' + (await bg()));
+    await p.evaluate(() => setLighting('snowdark', true)); await p.waitForTimeout(600);
+    ok((await bg()).every(c => c !== 'rgb(255, 255, 255)'), 'and keeps its own ground in the dark look: ' + (await bg()));
+    await p.evaluate(() => setLighting('snow', true)); await p.waitForTimeout(600); await p.focus('#mjin');
     ok(await vis(p, '#mjin') && !(await vis(p, '#imp')) && !(await vis(p, '#sttext')), 'the panel is a writing page');
     ok(await p.evaluate(() => document.activeElement.id === 'mjin' && document.activeElement.placeholder === 'Type here'), 'a box that says Type here, with the cursor in it');
     ok(tin.w > mid1.w * 0.85 && mid1.y + mid1.h - (done.y + done.h) < 48 && done.y > tin.y + tin.h - 1 && done.x + done.w > mid1.x + mid1.w - 48 && bm.x + bm.w < done.x + 1 && Math.abs(bm.y - done.y) < 2,
@@ -131,7 +140,7 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
 
     console.log('\n=== Add to bank: a refused save ===');
     ok(await p.evaluate(() => !document.getElementById('stapply').disabled), 'Add to bank is on once there is something of their own to add');
-    await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('full'); }; window.__bank = []; const s = sfx; window.sfx = function (k) { const r = s.apply(this, arguments); window.__bank.push([k, r]); return r; }; });
+    await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('full'); }; window.__bank = []; window.__p0 = SFX_PLAYED; const s = sfx; window.sfx = function (k) { const r = s.apply(this, arguments); window.__bank.push([k, r]); return r; }; });
     ok((await p.textContent('#j3host #stapply')).trim() === 'Add to bank', 'the button beside today reads Add to bank');
     await p.click('#stapply'); await p.waitForTimeout(500);
     const bad = await p.evaluate(() => ({ t: document.getElementById('stapply').textContent.trim(), words: ST_TEXT, coin: window.__bank.filter(x => x[0] === 'bank').length }));
@@ -139,9 +148,10 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     console.log('\n=== Add to bank: kept ===');
     await p.evaluate(() => { Storage.prototype.setItem = window.__set; });
     await p.waitForTimeout(700); await p.click('#stapply'); await p.waitForTimeout(500);
-    const good = await p.evaluate(() => ({ t: document.getElementById('stapply').textContent.trim(), words: ST_TEXT, n: CURP.story.entries.length, coin: window.__bank.filter(x => x[0] === 'bank') }));
+    const good = await p.evaluate(() => ({ t: document.getElementById('stapply').textContent.trim(), words: ST_TEXT, n: CURP.story.entries.length, coin: window.__bank.filter(x => x[0] === 'bank'), played: SFX_PLAYED - window.__p0 }));
     ok(good.t === 'In your bank' && !good.words && good.n === 1, 'once kept it reads In your bank, one entry: ' + JSON.stringify(good));
-    ok(good.coin.length === 1 && good.coin[0][1] === 'bank', 'and the coin sounded once');
+    /* sfx('bank') goes round through sfxYes and back, so the calls are two and the sound is one */
+    ok(good.played === 1 && good.coin.some(x => x[1] === 'bank'), 'and the coin sounded once: ' + JSON.stringify(good));
     console.log('\n=== sound off ===');
     await p.evaluate(() => { sfxSwitch(false); window.__bank = []; });
     await p.fill('#j3line', 'I am ashamed of how I spoke to him.'); await p.press('#j3line', 'Enter'); await p.waitForTimeout(400);

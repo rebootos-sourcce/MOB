@@ -23,7 +23,7 @@ function mjPlace(){
  document.body.classList.toggle('mjwrite',on&&!!STV.typed);
  if(on){ document.body.classList.add('tab-imprints'); mjCss(); mjViewport();
   if(st.parentNode!==cq)cq.appendChild(st);
-  if(!was){STV.mjView=false; STV.setOpen=false;}
+  if(!was){STV.mjView=false; STV.schedOpen=true;}
   mjViewPaint(); stImpsRender(); }
  else { document.body.classList.remove('tab-imprints','mjview','mjwrite');
   if(st.parentNode===cq)imps.parentNode.insertBefore(st,imps);
@@ -115,6 +115,17 @@ function mjBar(){
  requestAnimationFrame(function(){ var a=document.activeElement;
   if(el.isConnected&&(!a||a===document.body||a.id==='sttext'||a.id==='sttype')){el.focus(); el.setSelectionRange(el.value.length,el.value.length);} });
  return d;}
+/* THE SCHEDULE HAS ITS OWN CARD, 25 December: "even though it's a completely separate function, feels like it
+   needs to have its own identity ... Like its own space." It is drawn by the release panel (impSchedHtml) and
+   moved, handlers and all, into a card of its own under Release. */
+function mjSchedPlace(){
+ var rel=document.getElementById('strel'); if(!rel)return;
+ var h=document.getElementById('mjsched');
+ if(!h){h=document.createElement('div'); h.id='mjsched'; rel.parentNode.appendChild(h);}
+ var sc=rel.querySelector('#strsch'); h.innerHTML=''; h.hidden=!sc||!mjOn();
+ if(!sc)return;
+ var hr=sc.nextElementSibling; if(hr&&hr.classList.contains('r11-hr'))hr.remove();
+ h.appendChild(sc);}
 function mjPickKey(){
  return Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).sort().join(',');}
 /* THE ONE SAVE, 25 December. He asked for it: "there's no like commit bank
@@ -146,7 +157,6 @@ addEventListener('click',function(e){
  if(t.closest('#mjmic')){mjDict(); return;}
  if(t.closest('#mjdone')){if(mjSendLine()&&STV.typed)stType(); return;}
  if(t.closest('#mjview')){STV.mjView=!STV.mjView; mjViewPaint(); return;}
- if(t.closest('#strsetb')){STV.setOpen=!STV.setOpen; stRelPanel(); return;}
  var row=t.closest('#imprail [data-ig],#impsw [data-impsw]');
  if(row){
   /* Hub and Saboteur open more below them, so the list stays for those */
@@ -247,7 +257,25 @@ function mjCss(){
   ' body.mj.mjwrite .mid #j3host,body.mj.mjwrite #j3host{position:fixed;left:0;right:0;top:var(--mjtop,0px);height:var(--mjvh,100dvh);z-index:80;box-sizing:border-box;border-radius:0;padding:12px 16px 16px;background:#252D31}',
   ' body.mj.mjwrite #strun{display:none}',
   '}',
-  'body.mj .r11-set[hidden],body.mj .r11-tgs[hidden]{display:none!important}',
+  'body.mj .r11-tgs[hidden]{display:none!important}',
+  'body.mj #strel .r11-set .r11-sl+.r11-fr{border-top:1px solid rgba(27,23,20,.14);margin-top:12px;padding-top:12px}',
+  'body.mj #strel .r11-tgs{border-top:1px solid rgba(27,23,20,.14);margin-top:12px;padding-top:12px}',
+  'body.mj #strel .r11-tgs>.r11-tg{flex:1 1 0}',
+  /* its own space: a card of its own with a clear gap above it, never inside Release */
+  'body.mj #mjsched{flex:none;margin-top:24px}',
+  'body.mj #mjsched[hidden]{display:none}',
+  'body.mj #mjsched .r11-sch{background:#EEF1F2;border:1px solid rgba(27,23,20,.14);border-radius:20px;padding:8px}',
+  /* WRITING IS ON WHITE, 25 December: "change the background to all white so it doesn\'t get confused with the
+     other background." The light look only; the dark look keeps its own ground. */
+  'body.snow:not(.snowdark).mj.mjwrite .imps-l,body.snow:not(.snowdark).mj.mjwrite #j3host{background:#FFFFFF!important;backdrop-filter:none}',
+  'body.snow:not(.snowdark).mj.mjwrite .imps-l{box-shadow:inset 0 0 0 1px rgba(27,23,20,.22)}',
+  'body.snow:not(.snowdark).mj.mjwrite #j3host .j3-hd{color:#1B1714}',
+  'body.snow:not(.snowdark).mj.mjwrite #j3host #sttype:not([aria-expanded="true"]){border-color:#1B1714;color:#1B1714}',
+  'body.snow:not(.snowdark).mj.mjwrite #j3host #sttype[aria-expanded="true"]{background:#1B1714;border-color:#1B1714;color:#FFFFFF}',
+  'body.snow:not(.snowdark).mj.mjwrite #j3host #stapply{border:1px solid #1B1714}',
+  'body.snow:not(.snowdark).mj.mjwrite .j3-card{border:1px solid rgba(27,23,20,.24)}',
+  'body.snow:not(.snowdark).mj.mjwrite .mj-plain{color:#1B1714;border-color:rgba(27,23,20,.24)}',
+  'body.snow:not(.snowdark).mj.mjwrite .mj-bar{background:#FFFFFF;border:1.5px solid #1B1714}',
   /* PHONE AND TABLET: CQ, today, release, then the filters and the bank */
   '@media(max-width:1180px){',
   ' body.mj #imps{display:flex!important;flex-direction:column;height:auto;padding-bottom:88px}',
