@@ -211,7 +211,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
      conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
-  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(200);
+  ok(await p.evaluate(()=>S.tab===TAB.STORY),'and takes the person to Story, where CQ talks');
+  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); setTab(TAB.INTAKE); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(400);
   await p.click('#avrail [data-avtile="questions"]'); await wait(400);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
   const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
