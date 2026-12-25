@@ -42,7 +42,7 @@
       {"n": "Checked in Safari, Firefox and on a real Mac", "s": "open", "p": "Safari, Firefox and a real Mac are not measured yet"}
     ]},
     {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
-      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 360952411, 25 December"},
+      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 5340ca81d, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed, 76 failed. 70 test controls you retired, 6 ran out of time on a busy machine"},
       {"n": "Seven tests that no run picks up", "s": "open"},
@@ -82,7 +82,7 @@
     {"name": "Alpha check, 18 must fixes", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Take the quiz result page first", "who": "team", "items": [
       {"n": "Quiz result page shows no builder notes", "s": "open", "p": "Read against the work of 24 December, nothing covers it yet"},
       {"n": "Imprints by saboteur fills for everyone", "s": "open", "p": "Read against the work of 24 December, nothing covers it yet"},
-      {"n": "A release on a phone fits the screen", "s": "doing", "p": "Fix on a side copy, from the walk of 24 December"},
+      {"n": "A release on a phone fits the screen", "s": "done", "p": "a7671a666, live, test green 25 December"},
       {"n": "Phone quiz and landing, nothing overlapping", "s": "open", "p": "Read against the work of 24 December, nothing covers it yet"},
       {"n": "Health wording agrees on every page", "s": "open", "p": "The privacy pages changed 24 December, the health wording was not matched up"},
       {"n": "About and FAQ agree on where words go", "s": "open", "p": "More needed now, the FAQ does not yet say ElevenLabs hears you"},
@@ -217,7 +217,7 @@
       {"n": "CQ knows your quest and can talk about it", "s": "doing", "p": "On a side copy"},
       {"n": "Sample quest text gone before 4 January", "s": "open", "p": "Hidden or replaced. Must be done before the alpha opens"}
     ]},
-    {"name": "First session and onboarding", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Publish the dead end fixes and the two tests", "who": "team", "items": [
+    {"name": "First session and onboarding", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Publish the signal and observer tests", "who": "team", "items": [
       {"n": "Every screen walked as a new person", "s": "done", "p": "24 December, the live site, computer and phone"},
       {"n": "The first session designed", "s": "done", "p": "24 December, about 18 minutes, one full turn of the loop"},
       {"n": "The first three achievements", "s": "try", "p": "8ba81b6cb. First story, First release (draft name), First run"},
@@ -228,13 +228,13 @@
       {"n": "The signal test in Avatar onboarding", "s": "doing", "p": "Built on a side copy, not published"},
       {"n": "The observer test in Avatar onboarding", "s": "doing", "p": "Built on a side copy, before the first release"},
       {"n": "The dead ends from the walk, all fixed", "s": "doing", "p": "The lines below are the list from the walk"},
-      {"n": "A CQ you can read", "s": "doing", "p": "Its replies were only spoken. Fix on a side copy"},
-      {"n": "Staff test profiles hidden from new people", "s": "doing", "p": "Fix on a side copy"},
-      {"n": "Intake shows what the quiz measured", "s": "doing", "p": "It says No laws measured yet. Fix on a side copy"},
-      {"n": "The score page names your Moon and Rising", "s": "doing", "p": "The page leaves them blank today. Fix on a side copy"},
-      {"n": "Quick has a way out on a phone", "s": "doing", "p": "Fix on a side copy"},
-      {"n": "The release screen fits a phone", "s": "doing", "p": "Title gone, words cut off. Fix on a side copy"},
-      {"n": "The money question looks right on a phone", "s": "doing", "p": "It has no styling there. Fix on a side copy"},
+      {"n": "A CQ you can read", "s": "try", "p": "4c9edfac7, live. Its own test stopped part way on the last run"},
+      {"n": "Staff test profiles hidden from new people", "s": "done", "p": "9fcf7bd07, live, test green 25 December"},
+      {"n": "Intake shows what the quiz measured", "s": "done", "p": "347a87d8b, live, test green 25 December"},
+      {"n": "The score page names your Moon and Rising", "s": "done", "p": "c1470bc8d, live, test green 25 December"},
+      {"n": "Quick has a way out on a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
+      {"n": "The release screen fits a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
+      {"n": "The money question looks right on a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
       {"n": "The first card clears the top bar on a phone", "s": "open", "p": "It covers the bar"},
       {"n": "The design test passes on the new screens", "s": "open", "p": "Not proven, the machine was too busy"},
       {"n": "Imprints is not empty after a release", "s": "open", "p": "Found in the walk"},
