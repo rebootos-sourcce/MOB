@@ -2462,7 +2462,8 @@ const sum=await page.evaluate(()=>{
    is running, the 15 percent ring, What drives it, "Written from" and the
    right rail's talk button. Every ring the page draws is still held to icon,
    arc and pill, and with none drawn the check passes. */
-ok(sum.storyP===3,'the story is three paragraphs, got '+sum.storyP);
+/* the person first, up to three (sumLead), then the three joints. 25 December */
+ok(sum.storyP>=3&&sum.storyP<=6,'the story is the three joints with at most three lines on the person before them, got '+sum.storyP);
 ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
 ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
 ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');

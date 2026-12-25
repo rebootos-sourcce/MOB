@@ -270,9 +270,18 @@ function sumStoryParts(r){
  return p;}
 /* THE "WRITTEN FROM" LINE IS GONE, 27 November, his words: "Written from the
    nine axes" is struck. The Reading is the heading and its paragraphs. */
+/* THE PERSON FIRST, THE SKY LAST, 25 December. On the same opening, a root and an archetype
+   by name, he said "you basically just said 2 sentences that I have no fucking clues what
+   you're talking about". The Avatar page opens on the person since this morning and this page
+   did not. Same source, avsWhole: their own words, the day of it, what it gives and costs, a
+   question. Then the body, then what they are becoming, and the blueprint closes. */
+function sumLead(r){
+ var w=avsWhole(r); if(!w.ok)return [];
+ return [w.you,w.works,w.ask].map(avsPara).filter(Boolean);}
 function sumStory(r){
+ var p=sumStoryParts(r), lead=sumLead(r); if(lead.length)p=lead.concat(p.slice(1),p.slice(0,1));
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +sumStoryParts(r).map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
+  +p.map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
   +'</div>';}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
