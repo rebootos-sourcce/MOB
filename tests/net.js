@@ -45,7 +45,9 @@ function answer(route) {
   if(/\/v2\/voice\//.test(route.request().url()))return route.fulfill({status:/\/(?:stream|hear)$/.test(route.request().url())?503:200,headers:Object.assign({'content-type':'application/json'},CORS),body:JSON.stringify({revision:'voice-stream-mp3-1',state:'configured-off'})});
   return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: WAV });
 }
-const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };
+/* AND QUICK'S WALK THROUGH IS SKIPPED, 25 December: Begin is followed by about twenty seconds of spoken set up
+   (qrWalk, ui/quickrelease.js) that these gates are not about. tests/releasebegin.js holds it and turns this off. */
+const STANDIN = () => { window.SRC_VOICE_STANDIN = true; if (window.QR_WALK_OFF === undefined) window.QR_WALK_OFF = true; };
 /* AND NEVER FOR A WRITTEN REPLY, 5 December. Source AI's written replies
    (Stage 7, ui/auth.js authTalkState and authTalk) ask the same Worker
    whether they are on and, on a yes, send it a turn. A guarded page stands
