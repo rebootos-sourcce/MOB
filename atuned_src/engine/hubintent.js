@@ -189,7 +189,7 @@ var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is
 var HUB_OF='(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
 var HUB_NOW='(?: (?:right now|now|today|at|doing|so far|please|again))*$';
 var HUB_FIG=function(w){return new RegExp('^(?:'+HUB_OF+'|my )(?:'+w+')'+HUB_NOW);};
-var HUB_CQ=[HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_CQ=[HUB_FIG('(?:current )?(?:(?:c ?q|coherence)(?: score| number)?|score)')];
 var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
  /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
@@ -245,7 +245,12 @@ function hubAskAudio(t){
  if(HUB_QR_NOT.test(ab))return false;
  var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
  return ao;}
-function hubAskQr(t){
+/* RELEASE IT, 25 December, the walk as a new tester: said straight after a story
+   it was filed as one more line of the story and CQ asked "What did you do?".
+   Whole and never as a wish: "I just want to let it go" is the story. */
+var HUB_RELIT=/^(?:yes )?(?:release (?:it|this|that)|let (?:it|this|that) go)(?: (?:now|please|then))?$/;
+function hubAskQr(t,raw,ctx){
+ if(HUB_RELIT.test(t))return (ctx&&ctx.running)||HUBD_WISH.test(String(raw||'').toLowerCase())?null:{arg:''};
  var m=HUB_QR1.exec(t)||HUB_QR2.exec(t); if(!m)return null;
  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
  if(HUB_QR_NOT.test(rest))return false;
@@ -316,6 +321,19 @@ cqPlug({id:'quest',asks:[{name:'quest',kind:'read',net:'my-quest',words:HUB_QUES
  {name:'questlevel',kind:'job',words:function(t){var m=HUB_QUESTLV.exec(t); if(!m||(m[1]==='quest'&&!m[2]&&!m[3]))return null;
   return {arg:({one:'1',two:'2',three:'3'})[m[3]]||m[3]||''};}},
  {name:'questadd',kind:'job',words:function(t){var m=HUB_QUESTADD.exec(t); return m&&{arg:m[1]};}}]});
+/* WORDS SAID TO CQ AND NOT INTO THE STORY, 25 December: a plea to stop, or an
+   order about the talk itself ("shut up", "new thread"). Each is answered where
+   it always was, and none is a line of the entry (stSaid, ui/storyui.js). The
+   whole turn has to be the order: "a new thread about my dad" names a subject
+   and "that is not me" lands a verdict, so both stay. */
+var HUB_ASIDE=/^(?:(?:please|just|cq|seaq|ok|okay|no) )*(?:shut up|be quiet|quiet|stop|stop it|stop talking|stop asking(?: me)?(?: (?:questions|that|this))?|leave me alone|enough|that is enough|never mind|nevermind|drop it)(?: (?:now|please|cq|seaq|already))*$/;
+function hubAside(text){
+ var t=hubNorm(text); if(!t)return false;
+ if(HUB_ASIDE.test(t))return true;
+ var it=srcIntent(text); if(!it||it.intent==='reject')return false;
+ if(it.intent==='shift')return !/[.!?;\n]\s*\S/.test(String(text).trim())&&!/\b(?:about|on|with)\s+\S/.test(t);
+ if(/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return true;
+ return t.split(' ').length-String(it.cue).split(' ').length<=2;}
 /* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -353,4 +371,4 @@ function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}

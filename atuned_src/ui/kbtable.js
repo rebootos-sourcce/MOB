@@ -318,6 +318,8 @@ function kbtCss(){
  '.kbx{position:relative;display:grid;grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-r);gap:var(--f-g);width:100%;height:100%;color:#1B1714;font-weight:var(--w-text);font-feature-settings:"tnum";font-family:var(--sans,Onest,system-ui,sans-serif)}',
  '}',
  '@media (max-width:900px){.kbx{display:flex;flex-direction:column;gap:16px;color:#1B1714;font-weight:var(--w-text)}.kbx-card{min-height:320px}}',
+ /* a row a finger presses is a finger tall, 25 December: they were 28 and 30 */
+ '@media (max-width:900px){.kbx .kbx-r1,.kbx .kbx-sh{height:44px}}',
  '.kbx *{box-sizing:border-box}',
  '.kbx p,.kbx-cl,.kbx-vs,.kbx-tm div{font-weight:var(--w-text)}',
  '.kbx [role=button]{outline:none;cursor:pointer}',
