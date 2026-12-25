@@ -198,6 +198,7 @@ ui/avstagefx.js
 ui/rit9.js
 ui/affirmui.js
 ui/cone.js
+ui/compassboard.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
