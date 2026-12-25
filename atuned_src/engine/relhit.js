@@ -494,10 +494,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a

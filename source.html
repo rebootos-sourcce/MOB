@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2220 9f1c34aba 2026-12-25 22:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v6816 a5aec92b 2026-12-25 23:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -44981,10 +44981,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
@@ -66918,7 +66923,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -66959,6 +66967,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}
@@ -71805,11 +71816,18 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+var HUB_LAWSAY=/^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM=/^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+/* a law of nature by name; any other "law of" is left to the wisdom school */
+function hubAskLaw(t){var m=/^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c=m&&lawNamed(m[1]); return c?{arg:c}:null;}
 cqPlug({id:'record',asks:[
  /* only while the surgery is open: these are ordinary words any other time */
  {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
  {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
  {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ /* a law is named only when it is asked for (engine/lawsee.js) */
+ {name:'lawsay',kind:'read',words:[HUB_LAWSAY]},{name:'lawwhat',kind:'read',words:hubAskLaw},
+ {name:'lawfrom',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_LAWFROM.test(t)?{arg:''}:null;}},
  {name:'sabs',kind:'read',also:true,words:HUB_SABS},
  {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
@@ -78065,6 +78083,17 @@ function sfxVary(x,o){
  if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
   if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
  return Object.assign({},x,{parts:parts});}
+/* THE BANK SOUND FOR A LINE BANKED BY VOICE, 25 December (relLvHeard,
+   ui/release.js). Not through sfxYes: its cap is three a day and its hold
+   covers every moment a voice is speaking, which is the whole of a run, so
+   the word was heard and answered with nothing. The person's sound switch
+   and quiet still rule, and sndOut ducks it under the narrator. */
+function earBank(){
+ if(sfxWhy(true))return false;
+ var ac=sfxCtx(); if(!ac)return false;
+ try{ var x=SFX_BY.bank, end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
+  SFX_PLAYED++; SFX_ROW={k:x.k}; sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000); return true;
+ }catch(e){ return false; }}
 var SFX_YES_STATE=null;
 function sfxYes(act,item,room){
  /* said whether or not the sound may play: the switch and the day's caps are the chime's */
@@ -123310,7 +123339,7 @@ function relLvRow(){
     is a disclosure and stays reachable, first in the name's tip, on hover and
     tap, beside how to use it. */
  return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
-  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
+  'Your browser\'s speech service hears the microphone while the run plays. Say bank to keep the line you are hearing in rotation. Keep, heavy or hit do the same. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -123345,6 +123374,8 @@ function relLvStart(){
    if(seq!==REL_LV.seq)return;}};
  rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
+  /* the page tip stops offering a word nobody is listening for (ui/pagepop.js) */
+  if(code==='not-allowed')REL_LV.denied=true;
   relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
    :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
  rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
@@ -123384,7 +123415,9 @@ function relLvHeard(text,conf){
  if(RUN.heavy[k])return;
  RUN.heavy[k]='bank';
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
- if(relToneOn()&&typeof earKeep==='function')earKeep();
+ /* heard, quietly: the bank sound, under the sound switch. It was earKeep
+    under the tone switch, off by default, so a spoken mark made no sound */
+ if(!(typeof earBank==='function'&&earBank())&&relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
 /* ============================================================
    SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
@@ -131599,10 +131632,10 @@ function hubTop(){
 /* THE SURGERY IS OPEN from the answer that started it until the person says
    something that is not about it (engine/surgery.js). HUB.surg holds the
    address and how far down they have gone, in memory only. */
-var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs|lawsay|lawfrom)$/;
 function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
 function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
-function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:null;}
 /* their own words are read to them and are not sent on in the talk (hubHush) */
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
@@ -131621,8 +131654,16 @@ function hubSabs(){
 function hubSurgDeep(){
  var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
  if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
- var one=L[Math.min(s.step,L.length-1)];
- s.step++; s.at=Date.now(); hubSurgSaid(x);
+ /* what they have just told in this talk outranks their saved stories, and
+    nothing hard just told gets a law at all */
+ var told=SRC_CHAT.filter(function(c){return c.w==='me'&&String(c.t).split(/\s+/).length>5;}).slice(-6).map(function(c){return c.t;}), lc=lawSee(told);
+ if(affHard())L=L.filter(function(l){return l.k!=='law';});
+ else if(lc&&!s.seen.law){var at=L.map(function(l){return l.k;}).indexOf('law'), row={k:'law',law:lc,say:lawSay(lc,told)};
+  if(at>=0)L[at]=row; else L.splice(L.length-1,0,row);}
+ /* by name and not by count: the law row can come or go between two turns */
+ var one=L.filter(function(l){return !s.seen[l.k];})[0]||L[L.length-1];
+ s.seen[one.k]=1; s.at=Date.now(); hubSurgSaid(x);
+ if(one.law)HUB.law={c:one.law,pid:CURP.id,at:Date.now()};
  if(one.k==='end')HUB.surg=null;
  return one.say;}
 function hubSurgTone(){
@@ -131633,6 +131674,13 @@ function hubSurgFit(a){
  if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
  HUB.surg=null;
  return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
+/* THE LAW BY NAME, only when asked */
+function hubLawSay(){
+ var l=HUB.law; if(!l||l.pid!==CURP.id||Date.now()-l.at>HUB_SURG_MS)return 'I have not pointed at one. You can ask me about one by name, like the law of rhythm.';
+ if(HUB.surg)HUB.surg.at=Date.now();
+ return 'People often call it '+LAWSEE[l.c].nm+'. '+LAWSEE[l.c].means;}
+function hubLawWhat(c){HUB.law={c:c,pid:CURP.id,at:Date.now()}; return 'It says this. '+LAWSEE[c].means;}
+function hubLawFrom(){return 'It is a teaching from the book, The Mechanics of Being. It is not proven physics.';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -132052,7 +132100,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
@@ -159165,6 +159213,24 @@ var PP_PAGES={
   ['.kb-t,#games','Pick The letting go run or The match.'],
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
+/* THE BANK WORD, 25 December: "that should also be added to the pop up, the
+   tutorial pop up for the release." On the pages whose release is the ordinary
+   run, the one that takes a mark: Release now on the Journal page (Imprints
+   is folded onto it) and the Body map. A Generate or Quick session marks no
+   line yet, so the Quick card does not offer it.
+   With the microphone off or refused it says tap, so no card promises a word
+   nobody is listening for. */
+var PP_BANK={journal:1, emap:1};
+var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
+function ppMicOn(){
+ return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
+function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* a permission refused on an earlier visit is only known by asking */
+function ppBankAsk(el){
+ var q=navigator.permissions&&navigator.permissions.query;
+ if(!q)return;
+ q.call(navigator.permissions,{name:'microphone'}).then(function(st){
+  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -159312,12 +159378,14 @@ function pagePopOpen(asked){
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
   +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
   var g=ppPage(PP.key); pagePopClose(true);
@@ -170794,5 +170862,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013757306"></div>
+<div id="eof" hidden data-len="013762569"></div>
 </body></html>

@@ -29949,10 +29949,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
@@ -52176,7 +52181,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -52217,6 +52225,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}
@@ -57027,11 +57038,18 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+var HUB_LAWSAY=/^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM=/^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+/* a law of nature by name; any other "law of" is left to the wisdom school */
+function hubAskLaw(t){var m=/^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c=m&&lawNamed(m[1]); return c?{arg:c}:null;}
 cqPlug({id:'record',asks:[
  /* only while the surgery is open: these are ordinary words any other time */
  {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
  {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
  {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ /* a law is named only when it is asked for (engine/lawsee.js) */
+ {name:'lawsay',kind:'read',words:[HUB_LAWSAY]},{name:'lawwhat',kind:'read',words:hubAskLaw},
+ {name:'lawfrom',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_LAWFROM.test(t)?{arg:''}:null;}},
  {name:'sabs',kind:'read',also:true,words:HUB_SABS},
  {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
