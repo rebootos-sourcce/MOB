@@ -62,14 +62,6 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
 /* how far below its centre a seat's ring and mark reach, world units */
 function bmSeatFoot(p,px){return bmGlowKey(p)==='open'?BMSEATR+.35:BMSEATR+bmMarkRad()*1.62*px+.1;}
 /* the hairline flow thread, seat to seat up the spine */
-function bmThread(g,L,ox,px){
- g.save();g.lineCap='round';g.lineWidth=1.2*px;
- for(var i=1;i<L.length;i++){var a=L[i-1], b=L[i], y0=a.y+bmSeatFoot(a.pass,px), y1=b.y-BMSEATR-bmShut(b.pass,true,px)-.35;
-  if(y1<=y0)continue;
-  var G=g.createLinearGradient(0,y0,0,y1);
-  G.addColorStop(0,bmRgba(bmTone(bmSeatC(a.b),a.pass),.62));G.addColorStop(1,bmRgba(bmTone(bmSeatC(b.b),b.pass),.62));
-  g.beginPath();g.moveTo(ox,y0);g.lineTo(ox,y1);g.strokeStyle=G;g.stroke();}
- g.restore();}
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
 var BMMARKP={};
@@ -105,16 +97,6 @@ function bmFocusStep(dt){
 /* how bright everything that is not the focused seat's stands */
 function bmRest(){return 1-.65*(BM.focA||0);}
 function bmDim(k){return k===BM.focK?1:bmRest();}
-/* the faint tint inside one silhouette, the lowest layer */
-function bmDrawTint(g,v){
- if(!BM.ov.on.flow||!BM.r||BM.r.unread)return;
- var L=bmSeatCol(), ox=50+bmVX(v); if(!L)return;
- bmTf(g);g.save();g.clip(BMG.body[v]);
- L.forEach(function(m){var a=BMTINT*bmGlowOf(m.pass).a*bmDim(m.k); if(!a)return;
-  var c=bmTone(bmSeatC(m.b),m.pass), G=g.createRadialGradient(ox,m.y,0,ox,m.y,BMTINTR);
-  G.addColorStop(0,bmRgba(c,a));G.addColorStop(.55,bmRgba(c,a*.45));G.addColorStop(1,bmRgba(c,0));
-  g.beginPath();g.arc(ox,m.y,BMTINTR,0,BMTAU);g.fillStyle=G;g.fill();});
- g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
 /* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
@@ -245,21 +227,47 @@ function bmDrawGates(g,L,ox){
    g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
    g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
  g.restore();}
-/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
+/* CHANGED 25 December, owner ruling: Flow "looks like a combination of multiple systems like partial meridians, partial
+   nodes, partial nerves. It's not fully expressed." One thing only now: how open each of the seven centres is, as one
+   vessel of three channels up the body, as wide at each centre as that centre lets through (flSeats' pass), dimmer above
+   a narrowing, with a pinch in the centre's colour where it is impaired. A blocked centre closes it. It borrows nothing
+   from the nerves, the meridians or the channels layer. */
+function bmDrawVessel(g,v,L){
+ var ox=50+bmVX(v), u=BMPX, head=L[0].y-2.6, tail=L[L.length-1].y+6, Y=[], y, i;
+ var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
+  var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
+  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
+  L.forEach(function(m){if(m.y>y)thr*=m.pass;});
+  return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+ for(y=head;y<=tail;y+=.3)Y.push(at(y));
+ g.save();bmTf(g);g.clip(BMG.body[v]);
+ var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
+   g.beginPath();g.moveTo(ox+off(p)-hw(p),p.y);g.lineTo(ox+off(p)+hw(p),p.y);g.lineTo(ox+off(q)+hw(q),q.y+.05);g.lineTo(ox+off(q)-hw(q),q.y+.05);g.closePath();
+   g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
+ ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
+ [-1,1].forEach(function(s){
+  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
+  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle='rgba(235,240,246,.2)';g.lineWidth=u;g.stroke();});
+ ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
+ L.forEach(function(m){
+  bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
+  if(m.pass>=.8)return;
+  var shut=1-m.pass, out=(7+24*m.pass)*u;
+  [-1,1].forEach(function(d){
+   g.beginPath();g.moveTo(ox+d*(out+(6+10*shut)*u),m.y-(5+4*shut)*u);g.quadraticCurveTo(ox+d*out,m.y-2*u,ox+d*out,m.y);
+   g.quadraticCurveTo(ox+d*out,m.y+2*u,ox+d*(out+(6+10*shut)*u),m.y+(5+4*shut)*u);g.closePath();
+   g.fillStyle=bmRgba(bmSeatC(m.b),1);g.fill();g.strokeStyle='rgba(6,8,12,.92)';g.lineWidth=u;g.stroke();});});
+ g.restore();}
+/* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
+   before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
- var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
+ var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v);
  bmTf(g);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
- if(twin){
-  /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
-  if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
-   if(v)bmDrawSpine(g,L,ox);
-   else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
-  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);
-  if(v&&L&&(BM.ov.on.flow||BM.ov.on.nadi))bmDrawGates(g,L,ox);}
- else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
-  if(BM.ov.on.nadi){bmDrawNadi(g,v);if(L)bmDrawGates(g,L,ox);}}
+ if(!L){bmTf(g);return;}
+ if(BM.ov.on.flow)bmDrawVessel(g,v,L);
+ if(BM.ov.on.nadi&&(v||!twin)){bmTf(g);if(twin)bmDrawSpine(g,L,ox);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -310,7 +318,7 @@ function bmDrawNadi(g,v){
   for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
   return P;};
  var A=strand(sgn), B=strand(-sgn);
- /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
+ /* sushumna, only with Flow off: with Flow on the vessel is that line (bmDrawVessel) */
  if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */

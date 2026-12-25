@@ -12,7 +12,8 @@
      BC4  Meridians: nothing outside the body outline, no end dots, no halo, under every other layer; the tooltip's
           number is the number drawn.
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
-     BC6  Every part tile shares one base style; charged, empty and selected differ only as intended. */
+     BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
+     BC11 to BC13, 25 December: the menu's count is what each body layer draws, inside the figure. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -54,22 +55,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      return {n:mine.filter(o=>o.sab).length,after:first<0?-1:mine.slice(first).filter(o=>!o.sab).length};});
    return out;});
   return {ok:q.every(f=>f.n>0&&f.after===0),got:q};});
- await t('BC1: where a saboteur line runs through a node, the pixel is the line and not the node',async()=>{
+ /* CHANGED 25 December, owner ruling: "Saboteurs and complexes and hypercomplexes all broken". A saboteur is a clamp at
+    its centre now and not a line between nodes, so what is read is the clamp's own upright: its pixel, with the nodes on,
+    is the clamp's */
+ await t('BC1: with the nodes on, the pixel on a saboteur clamp is the clamp and nothing over it',async()=>{
   const q=await pg.evaluate(()=>{
-   __set(['addr','sab']);
-   const keep=BM.sabs.map(s=>s.col); BM.sabs.forEach(s=>{s.col=[255,0,255];});
-   let n=0,line=0; const d=BM.dpr;
-   BM.sabs.forEach(s=>{BM.hoverSab=s.nm;bmDraw(.016);const px=__px(), W=BM.cv.width;
-    [0,1].forEach(v=>{const i=v; bmAct(i); const c=bmCable(s,v,BM.t); if(!c)return;
-     BMG.places.filter(p=>bmSolidOn(p,v)).forEach(p=>{const at=bmAt(p,v), a=bmW2S(at[0]+bmVX(v),at[1],i);
-      /* the nearest sample of the line to this node's own centre, on the near surface */
-      let best=null,bd=1e9; c.samp.forEach(m=>{const b=bmW2S(m[0],m[1],i), dd=Math.hypot(b[0]-a[0],b[1]-a[1]); if(dd<bd&&!m[3]){bd=dd;best=b;}});
-      if(bd>2.5)return; n++;
-      const k=(Math.round(best[1]*d)*W+Math.round(best[0]*d))*4;
-      if(px[k]>190&&px[k+2]>190&&px[k+1]<90)line++;});});});
-   BM.hoverSab=null; BM.sabs.forEach((s,i)=>{s.col=keep[i];}); BM.dirty=true;
+   const keep=[]; __set(['addr','sab']); BM.sabs.forEach(s=>{keep.push(s.col);s.col=[255,0,255];});
+   const calm=BM.t; bmDraw(.016); const px=__px(), W=BM.cv.width, d=BM.dpr; let n=0,line=0;
+   BM.sabs.forEach(s=>{if(s.o.over)return; [0,1].forEach(v=>{const c=bmCable(s,v,BM.t); if(!c)return; bmAct(v);
+    c.segs.forEach(seg=>{const m=seg[Math.floor(seg.length/2)], p=bmW2S(m[0],m[1],v); n++;
+     let hit=false; [-1,0,1].forEach(o=>{const k=(Math.round(p[1]*d)*W+Math.round(p[0]*d)+o)*4; if(px[k]>170&&px[k+2]>170&&px[k+1]<120)hit=true;});
+     if(hit)line++;});});});
+   BM.sabs.forEach((s,i)=>{s.col=keep[i];}); BM.dirty=true;
    return {n,line};});
-  return {ok:q.n>=5&&q.line>=q.n*.9,got:q};});
+  return {ok:q.n>=20&&q.line>=q.n*.9,got:q};});
 
  await t('BC4: with only Meridians on, no lit pixel of theirs lies outside the body outline',async()=>{
   const q=await pg.evaluate(()=>{
@@ -263,6 +262,47 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {words,tip:BMOVL.nadi.tip};});
   const gates=ana.gate.filter(x=>x.g>500).map(x=>x.k), heavy=ana.gate.filter(x=>x.load>=50).map(x=>x.k);
   return {ok:heavy.length>0&&gates.join()===heavy.join()&&q.words===0&&/holds more/.test(q.tip)&&!/\u2014/.test(q.tip),got:{gates,heavy,words:q.words,px:ana.gate}};});
+ /* BC11 to BC13, 25 December: "Saboteurs and complexes and hypercomplexes all broken", "the masks are broken too". Every
+    example person, one layer on at a time: the menu's count is the number of marks drawn, and no layer leaves the figure */
+ const layers=await pg.evaluate(()=>{
+  const FN={sab:'bmDrawSabs',cx:'bmDrawHubs',hy:'bmDrawHubs',sup:'bmDrawHubs',masks:'bmDrawMasks',flow:'bmDrawVessel'};
+  const out=[];
+  PEOPLE.forEach(function(p,n){loadP(n);setTab(TAB.ENERGY);
+   const row={nm:p.nm,bad:[],far:[],out:{}};
+   Object.keys(FN).forEach(function(k){
+    __set([k]); const v=bmOvVals(BM.r)[k].v, M=(BM.marks&&BM.marks[k])||[], a=__px();
+    const was=window[FN[k]]; window[FN[k]]=function(){}; bmDraw(.016); window[FN[k]]=was; const b=__px();
+    let good;
+    if(k==='masks'){const ring=(BM.r.maskRing||[]).filter(m=>!BM.r.unread&&pct('weight',m.w)>0);
+     const top=ring.slice().sort((x,y)=>y.w-x.w)[0];
+     good=M.length===ring.length&&v===(top?fmtPct('weight',top.w):'\u2013');}
+    else if(k==='flow'){const one=M.filter(m=>m.v===0), sp=one.reduce((s,m)=>s*m.pass,1);
+     good=BM.r.unread?M.length===0&&v==='\u2013':M.length===14&&one.length===7&&v===(pct('flow',sp)>0?fmtPct('flow',sp):'0%');}
+    else good=String(M.length)===v||(v==='\u2013'&&M.length===0);
+    if(!good)row.bad.push(k+' says '+v+', draws '+M.length);
+    M.forEach(function(m){if(!m.pts.every(q=>bmIn(BMG,m.v,q[0],q[1])))row.far.push(k+' '+m.nm);});
+    /* and the pixels the layer adds, each inside a body, one pixel of grace for the clip's own edge */
+    const W=BM.cv.width, d=BM.dpr, probe=document.createElement('canvas').getContext('2d'); let lit=0, away=0;
+    for(let i=0;i<a.length;i+=4){
+     if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])+Math.abs(a[i+3]-b[i+3])<=12)continue;
+     lit++; const x=(i/4)%W+.5, y=Math.floor(i/4/W)+.5;
+     if(![0,1].some(j=>{const P=BM.pan[j];return [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(o=>
+        probe.isPointInPath(BMG.body[j],((x+o[0])/d-P.cx)/P.cam.z+P.cam.x,((y+o[1])/d-BM.H/2)/P.cam.z+P.cam.y));}))away++;}
+    if(M.length&&!lit)row.bad.push(k+' records '+M.length+' and paints nothing');
+    if(away)row.out[k]=away;});
+   out.push(row);});
+  loadP(PEOPLE.findIndex(x=>x.nm==='Ana'));setTab(TAB.ENERGY);
+  return out;});
+ await t('BC11: for every layer and every example person, the menu count is the number of marks drawn',async()=>{
+  const bad=layers.filter(r=>r.bad.length).map(r=>r.nm+': '+r.bad.join(', '));
+  if(process.env.BC_LOG)console.log(bad.join('\n'));
+  return {ok:layers.length>10&&!bad.length,got:bad};});
+ await t('BC12: no mark of any layer stands outside the figure',async()=>{
+  const bad=layers.filter(r=>r.far.length).map(r=>r.nm+': '+r.far.slice(0,3).join(', '));
+  return {ok:!bad.length,got:bad};});
+ await t('BC13: no pixel any layer paints lies outside the figure',async()=>{
+  const bad=layers.filter(r=>Object.keys(r.out).length).map(r=>r.nm+' '+JSON.stringify(r.out));
+  return {ok:!bad.length,got:bad};});
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await ctx.close();
 
