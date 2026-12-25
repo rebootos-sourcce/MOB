@@ -160,6 +160,7 @@ BROWSER = {
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
     'phonepages': ('node tests/phonepages.js', 20),
+    'stagetell': ('node tests/stagetell.js', 20),
     'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
@@ -167,6 +168,8 @@ BROWSER = {
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
+# Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
+    'embodyskin': ('node tests/embodyskin.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
     'harmbloom': ('node tests/harmbloom.js', 20),
@@ -223,6 +226,7 @@ BROWSER = {
     'faultnote': ('node tests/faultnote.js', 20),
 # A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
     'revisit':       ('node tests/revisit.js', 20),
+    'hosts':         ('node tests/hosts.js', 20),
 # 16 October: run by no job until tools/orphans.js named them, report only
 # until three green runs like every gate new to CI
     'honest':        ('node tests/honest.js', 20),

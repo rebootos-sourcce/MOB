@@ -114,11 +114,18 @@ async function arrive(browser,payload,W,H){
    /* the link opens a profile of its own, not the roster's You, so the way
       back to it is by its id, the way a person opens it (accProfOpen) */
    id:(window.GIFT_ID=CURP.id),
-   unread:!!compute().unread, sabs:compute().sabs.length, tab:S.tab===TAB.SUMMARY, N:GIFT_N}));
+   unread:!!compute().unread, sabs:compute().sabs.length, tab:S.tab===TAB.STORY, N:GIFT_N}));
   ok(who.sp===null,tag+'the harness seam is off, so nothing but the record decides sight, '+JSON.stringify(who.sp));
   ok(who.own&&who.mine&&who.tier==='free'&&who.n===0&&who.gift,tag+'it is the person\'s own record, free, nothing opened, inside the gift, '+JSON.stringify(who));
   ok(!who.unread&&who.sabs>0,tag+'it has a reading and the engine finds saboteurs in it, '+who.sabs);
-  ok(who.tab,tag+'and the link lands on Summary, the first screen');
+  /* CHANGED 25 December to his 22 December ruling: "Everyone lands on the Story page after their login, their first
+     login." (tabLandFirst, ui/panels.js; tests/landing.js). Story is held to the same bar, nothing locked and nothing
+     sold on it, and Summary, one press away, is still held to every check it was held to as the first screen. */
+  ok(who.tab,tag+'and the link lands on Story, the first screen');
+  const st=await pg.evaluate(SH=>({locks:new Function('return ('+SH+')()')(),
+   shop:[...document.querySelectorAll('body *')].filter(e=>!e.children.length&&e.getClientRects().length&&/\$\s?\d|a month|per month|See tiers|^Move to\b/.test(e.textContent)).map(e=>e.textContent.trim().slice(0,60))}),SHOWN.toString());
+  ok(!st.locks.length&&!st.shop.length,tag+'nothing on it is locked and nothing on it is for sale, '+JSON.stringify(st));
+  await pg.evaluate(()=>{if(typeof TUT!=='undefined'&&TUT.open)tutClose('skip'); setTab(TAB.SUMMARY); render();}); await pg.waitForTimeout(700);
 
   /* ---- 1 · the first screen is opened, not shopped ---- */
   const first=await pg.evaluate(SH=>{

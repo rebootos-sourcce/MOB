@@ -951,7 +951,8 @@ function avFigOv(){
  try{var j=JSON.parse(localStorage.getItem(AVF_KEY)||'null');
   if(j&&typeof j==='object')AV_LAYERS.forEach(function(L){if(typeof j[L.k]==='boolean')o[L.k]=j[L.k];});}catch(e){}
  return AVF.ov=o;}
-function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}catch(e){}}
+function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}
+ catch(e){if(typeof status==='function')status('This browser did not save which layers are on. They reset when you reload.','fail');}}
 /* the layers a switch is on for AND the plan can see. A layer switched on
    and then locked by a lapsed plan draws nothing, and its switch reads off */
 /* AVATAR S1, 19 December, his words: "we're taking the Taurus and we're

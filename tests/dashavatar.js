@@ -134,7 +134,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   const w=t=>new Promise(r=>setTimeout(r,t));
   const vis=s=>{const e=document.querySelector(s); return !!e&&getComputedStyle(e).display!=='none';};
   setTab(TAB.INTAKE); colFoldPaint(false); AV.sub='becoming'; renderAvatar(); await w(60);
-  const av={gone:document.querySelectorAll('.lsec[data-sec="avrb"],#avrel,#avbec,#avemb,[data-avrb],.avq,.avr-heard,.avr-bank,.avr-gh').length,
+  const av={gone:document.querySelectorAll('.lsec[data-sec="avrb"],#avrel,#avbec,#avemb,[data-avrb],.avq,.avr-heard,.avr-bank,.avr-gh:not([aria-label="Sub-Avatars"]>.avr-gh)').length,
    en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]'),
    onlyRail:[...document.querySelectorAll('#lpanel>.lsec.av-rail')].filter(e=>e.getClientRects().length).map(e=>e.dataset.sec).join()};
   setTab(TAB.FIELD); colFoldPaint(false); await w(60);
@@ -167,8 +167,10 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const ai=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Root'; AV.ask={}; renderAvatar(); await w(40);
-  /* 20 December, round 2: the question left the Insight panel for SeaQ's pop-up over the stage, opened from the pill */
-  document.getElementById('sumhello').click(); await w(60);
+  /* 20 December, round 2: the question left the Insight panel for SeaQ's pop-up over the stage. CHANGED 25 December:
+     the pill talks and opens nothing (his ruling, 21 December), so it is opened by its own press, Answer SeaQ in Refine CQ */
+  document.querySelector('#avrail [data-avtile="questions"]').click(); await w(200);
+  document.querySelector('#avcq [data-avqopen]').click(); await w(60);
   const o={corner:!!document.querySelector('#stage #avpop [data-avaiq]')&&!document.querySelector('#insight [data-avaiq]')&&!document.querySelector('#avbody [data-avaiq]'), marked:!!document.querySelector('#avpop .avq-hd .src-mk')&&!!document.querySelector('.avq-q.src-ai'),
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';

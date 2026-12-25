@@ -553,6 +553,27 @@ function questUnder(g,key){
  return {addr:k.filter(function(x){return /^pattern:[0-9]+$/.test(x);}).map(function(x){return +x.slice(8);}).sort(function(a,b){return a-b;}),
   stories:k.filter(function(x){return x.indexOf('story:')===0;}).map(function(x){return x.slice(6);})};}
 
+/* THE MARKS A FINISHED QUEST LEAVES, 25 December (A-P2). The handshake's
+   achievements for archetypes were on no page: a person could finish a main
+   quest and nothing anywhere said so under the archetype it was for.
+
+   READ OFF THE RUNS AND WRITTEN NOWHERE. A new receipt key would make a build
+   from before it refuse the whole record (achKind). A run's steps only grow
+   and completed is its last status, so the mark cannot be lost without one.
+
+   A main quest only: what a side quest gives is not decided. lived is their
+   own yes and a later not yet takes it back, never the mark. An archetype
+   they took off the quest ("that is not me") carries nothing from it. Only
+   what was earned is answered: no empty slot and no figure against twelve. */
+function questArchWon(p){
+ var by={};
+ questRuns(p).forEach(function(run){
+  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed')return;
+  var q={run:run.id, title:d.title, at:s.endedAt, kept:questDays(p,run).length, lived:s.embodiment==='confirmed'};
+  questKeepOf(d.arch,s).forEach(function(a){(by[a]=by[a]||[]).push(q);});});
+ return CODE_ARCH.filter(function(r){return by[r[0]];}).map(function(r){
+  return {a:r[0], nm:r[1], lived:by[r[0]].some(function(q){return q.lived;}), quests:by[r[0]]};});}
+
 /* ---------------- the twelve, and one person ---------------- */
 /* THE PRIMARY TWO, off the answers and nothing else. The quiz's twelve
    strengths (archSeed.vals) when there are any, or else the person's own one
@@ -616,4 +637,4 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
  confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
- primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
+ primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}

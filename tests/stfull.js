@@ -420,9 +420,11 @@ async function stFullGate(browser,FILE,ok,booted){
    stCommit(); await new Promise(r=>setTimeout(r,250));},'My jaw was tight all morning and my shoulders would not drop.');
   const f2=await p.evaluate(()=>{var ids=stRelModel().take.map(function(n){return n.i;});
    relPick(ids,{mini:true,story_t:STV.lastT}); relClose();
+   /* read before the Imprints page opens: it puts up offers of its own (impSeedPicks), which are not this entry's */
+   var left=stRelModel().take.length;
    /* #strel draws on the Imprints page alone since 27 November */
    setTab(TAB.IMPRINTS); stRelPanel();
-   var o={take:stRelModel().take.length, open:STV.lastOpen, rq:document.querySelectorAll('#strel [data-rq]').length};
+   var o={take:left, open:STV.lastOpen, rq:document.querySelectorAll('#strel [data-rq]').length};
    setTab(TAB.STORY); return o;});
   ok(f2.take===0&&f2.open===false&&f2.rq===0,at+'and the same holds for a release run through onboarding\'s own mini shape, '+JSON.stringify(f2));
   await p.evaluate(async t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stRefresh(); stRender(); await new Promise(r=>setTimeout(r,200));

@@ -288,16 +288,18 @@ function avhCiteNm(c){
  if(!isNaN(Date.parse(c)))return ['A saved reading', avhItemWhen(c)];
  return [c,''];}
 function avhLineDrill(el){
- if(typeof avDrill!=='function'||!el)return;
+ if(!el||(typeof avDrill!=='function'&&typeof rdShell!=='function'))return;
  var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
  var mk=(typeof srcMark==='function')?srcMark('SeaQ read this line off your saved readings. It says what moved, never why.'):'';
- avDrill('reading','<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
+ var h='<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +'<p class="avin-p src-ai">'+esc(line)+'</p>'
   +'<p class="avin-h">Read from</p>'
   +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
     return '<li><span>'+esc(n[0])+'</span><i>'+esc(n[1])+'</i></li>';}).join('')+'</ul>'
-   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>'));}
+   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>');
+ /* the Point section left with the rail on 20 December, and a press on a line did nothing from that day */
+ if(typeof avDrill==='function')avDrill('reading',h); else rdShell(h);}
 
 /* ---------------- the strip ----------------
    Scrubbing writes nothing and is silent: it stops a sound that is

@@ -263,6 +263,7 @@ ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js
+ui/threadmark.js
 ui/revealmotion.js
 ui/revealcards.js
 ui/stksay.js

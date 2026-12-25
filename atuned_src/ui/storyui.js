@@ -9455,17 +9455,18 @@ var SRC_HOLD_MS=4000, SRC_HOLD_STEP=120;
    night. The request goes the moment it did; what waits is CQ's VOICE. A reply
    quick enough to land 0.9 s after "I decided not to talk to her" closed the
    microphone on "I walked away", and that sentence was gone. So a reply to a
-   statement is not spoken until SRC_BREATH_MS after his last word, or for as
+   statement is not spoken until a breath after his last word, or for as
    long as he has started again and no word has come back yet. A reply that
    takes longer than that to write waits for nothing.
-   Three words or fewer, or a question, is a finished thing and waits for
-   nothing either. ST_SAID_AT is his last word, unfinished or final. */
-var SRC_BREATH_MS=1400, SRC_BREATH_WORDS=4, ST_SAID_AT=0, ST_SAID_LIVE=false;
+   HOW LONG IS READ OFF WHAT HE SAID, 25 December (cqPauseMs, CQ_PAUSE, engine/
+   cqconduct.js): nothing after a question, an ask, a yes or a no, longer after a
+   hurt however short, longest on a sentence left open. A sigh starts it again.
+   ST_SAID_AT is his last word, unfinished or final. */
+var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_BREATH={t:null,prev:null,ms:0};
 function srcBreath(){
- var u=srcLatestUserTurn(), now=performance.now(); if(!u||!ST_LISTEN||!ST_SAID_AT)return false;
- if(SRC_SPEECH_AT>ST_SAID_AT&&now-SRC_SPEECH_AT<SRC_BREATH_MS)return true;
- if(now-ST_SAID_AT>=SRC_BREATH_MS||/\?\s*$/.test(u.t)||lucWords(u.t).length<SRC_BREATH_WORDS)return false;
- return !lucRead(u.t,srcCqLast()).act;}
+ var u=srcLatestUserTurn(), now=performance.now(), prev; if(!u||!ST_LISTEN||!ST_SAID_AT||now-ST_SAID_AT>2*CQ_PAUSE.open)return false;
+ prev=srcCqLast(); if(SRC_BREATH.t!==u.t||SRC_BREATH.prev!==prev)SRC_BREATH={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
+ return cqPauseOn(SRC_BREATH.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
 /* the longest a line may hold the recording. A reply is a sentence or two,
    well under ten seconds spoken; an audio element that never reports its
    end must not leave the person unheard for the rest of the conversation. */
@@ -10195,7 +10196,7 @@ function stSrcSpeak(line,o){
     half heard "uh" as it landed ended it for good and CQ sat silent: "Are you
     there?" It waits, and is said when the sound turns out to be nothing. Words
     that become a turn make it stale, and it is dropped then as before. */
- var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
+ var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_EARS.late||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
  var held=0, canHold=function(){return !!peerTicket&&!opener&&!o.welcome&&held<SRC_HOLD_MS&&srcPeerVoiceCurrent(peerTicket);};
  var hold=function(go,no){
   SRC_VOICE.heldPeer=peerTicket;

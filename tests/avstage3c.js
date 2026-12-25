@@ -75,12 +75,19 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
     then the high mark is put at its coherence and the press is refused as
     not taken on; then the row's + takes it on and puts it on the week. */
  const shut=await read();
- await press();
+ /* CHANGED 25 December: a shut station's Kept today cannot be pressed, and one not taken on offers that in its place
+    (rit9RightHtml, ui/rit9.js), so the page is held to that and the refusal is asked of the writer itself */
+ const pick=async()=>{await p.click('#rit .r9-tile[data-id="c:'+id+'"]'); await p.waitForTimeout(300);
+  return p.evaluate(()=>{const e=document.querySelector('#flowside .r9-kept'); return e&&{t:e.textContent.trim(),off:e.disabled};});};
+ const write=()=>p.evaluate(id=>ritChalMark(id),id);
+ const k0=await pick(); ok(k0&&k0.off&&k0.t==='Kept today','a shut station offers no press: '+JSON.stringify(k0));
+ await write();
  const s0=await read();
  ok(s0.chal===shut.chal&&/Opens at coherence \d+, so no day was marked/.test(s0.stat),'a shut station takes no day, and says the coherence it opens at: '+s0.stat);
  await p.evaluate(id=>{CURP.achieve=CURP.achieve||achBlank(); CURP.achieve.hi=compassUnlockOf(id.slice(3)); pSave(); ritRender();},id);
  await p.waitForTimeout(500);
- await press();
+ const k1=await pick(); ok(k1&&!k1.off&&k1.t==='Take it on','open and not taken on, it offers to be: '+JSON.stringify(k1));
+ await write();
  const s1=await read();
  ok(s1.chal===shut.chal&&/Not taken on, so no day was marked/.test(s1.stat),'open and not taken on, it takes no day either: '+s1.stat);
  await p.click('.r9-pl[data-act="r9-chal"][data-id="c:'+id+'"]'); await p.waitForTimeout(800);

@@ -56,6 +56,8 @@ ok(!E.cqgHold('Really? Who was there?', 'We had lunch.', ctx([])), 'and an ordin
 for (const l of ['Your ritual is ready. What happened?', 'A new release opened for you.', 'You unlocked a new avatar option.']) ok(!!E.cqgHold(l, 'We had lunch.', ctx([])), 'never announced in a sentence: ' + l);
 for (const l of ['You kept your ritual. What was it like today?', 'What did you release?']) ok(!E.cqgHold(l, 'I kept my ritual today.', ctx([])), 'and still said when they brought it up: ' + l);
 
+for (const l of ['He sounds proud of you.', 'She sounds really proud of you. What did you say?']) ok(!E.cqgHold(l, 'My dad came to my recital and cried.', ctx([])), 'somebody else is proud, and CQ may say so: ' + l);
+for (const l of ['I\u2019m proud of you.', 'I\u2019m so proud of you. What next?', 'You did it. So proud of you.', 'Proud of you.']) ok(!!E.cqgHold(l, 'I went to the meeting.', ctx([])), 'its own pride is still held: ' + l);
 g('QUIET, turns that send no guide line');
 for (const [b, t] of FX.quiet) { const k = E.cqgRead(t, ctx(b)); ok(k.k === '', (b.length ? b.join(' / ') + ' / ' : '') + t, k); }
 g('FINE, good lines let through');

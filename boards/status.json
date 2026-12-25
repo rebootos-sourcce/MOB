@@ -81,7 +81,7 @@
       {"n": "Talk over CQ and it stops", "s": "done", "p": "45078c283, live. 37 of 38 checks passed. The last is a speed check that missed its limit on a busy machine"},
       {"n": "The second way to understand you", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "The release loop, it asks how it is now", "s": "done", "p": "a61e68208, live. hubloop test green 25 December"},
-      {"n": "Ritual by voice", "s": "open"},
+      {"n": "Ritual by voice", "s": "done", "p": "3809b122b, live. It asks before it marks, and the exam holds both asks"},
       {"n": "CQ is kind when you name a loss", "s": "done", "p": "92190c8f8, live. Your words turned round, with one question"},
       {"n": "Being laughed at is never read as good news", "s": "done", "p": "0d68c78d4, live."},
       {"n": "The lens shows only words you used", "s": "done", "p": "515fe3a54, live."},
@@ -114,7 +114,7 @@
       {"n": "CQ pulls on a feeling you name", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Hands your story back, then goes quiet", "s": "done", "p": "2c7396dde, live. Three of your own sentences at most, and no question after"},
       {"n": "Offers a release once, after a real yes", "s": "done", "p": "dd31c7ed4, live. hubloop test green 25 December"},
-      {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
+      {"n": "The thread mark, top right of every page", "s": "done", "p": "The team's drawing, on the lens wherever a page has one. threadmark test 30 passed, 25 December"},
       {"n": "Stories named in your words, not as flaws", "s": "done", "p": "3e32af5e7, live. Its test is being brought up to date"},
       {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"}
     ]},
@@ -127,9 +127,9 @@
     {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
-      {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "23 December run: 47 jobs red, 104 green. Every one fixed, retired or named"},
+      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "25 December run: 67 of about 210 jobs red. Being sorted now, each with an owner"},
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
-      {"n": "A clean reading of every test", "s": "doing", "p": "Running now, one at a time, so a busy machine cannot spoil it"}
+      {"n": "A clean reading of every test", "s": "doing", "p": "Run again on GitHub once the 67 are sorted"}
     ]},
     {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
@@ -206,9 +206,9 @@
       {"n": "Totals page, last 28 days", "s": "done", "p": "Server 1dd122fc. Totals matched 9 of 9 in a local run, 25 December. That run is a script, not a server test yet"}
     ]},
     {"name": "Ideas from the review, for the beta", "about": "What the close-out review found worth building later, 25 December", "status": "held", "next": "Did it come back, in the first week of the alpha", "who": "team", "items": [
-      {"n": "The story goes quiet", "s": "open", "p": "Your own sentences come back after a release. Starts early once every P0 is live"},
-      {"n": "The line that stopped being heavy", "s": "open", "p": "Same builder and same rule"},
-      {"n": "Something good you said", "s": "open", "p": "Same builder and same rule. Its guard comes first"},
+      {"n": "The story goes quiet", "s": "done", "p": "e0231bbde, live 25 December, early. You see it on the release results"},
+      {"n": "The line that stopped being heavy", "s": "done", "p": "e0231bbde, live 25 December, early. You see it on the release results"},
+      {"n": "Something good you said", "s": "done", "p": "e0231bbde, live 25 December, early. You see it on the release results"},
       {"n": "Did it come back", "s": "open", "p": "First week of the alpha. It needs seven days of use"},
       {"n": "Three to eighteen", "s": "open", "p": "Keeps the answers, then CQ can ask one"},
       {"n": "Your weeks", "s": "open", "p": "Needs a month of use to say anything"},
@@ -292,7 +292,7 @@
       {"n": "CQ knows your quest and can talk about it", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Real quests, no sample text", "s": "done", "p": "b118036c2, live. One main quest, two side quests, and real lines in both tests"}
     ]},
-    {"name": "The first session", "about": "The first visit, to three achievements. You, 24 December: What is their first achievement", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The last three faults from the walk", "who": "team", "items": [
+    {"name": "The first session", "about": "The first visit, to three achievements. You, 24 December: What is their first achievement", "status": "building", "alpha": true, "since": "2026-12-25", "next": "One more walk, for blank words and dead ends", "who": "team", "items": [
       {"n": "Every screen walked as a new person", "s": "done", "p": "24 December, the live site, computer and phone"},
       {"n": "The first session designed", "s": "done", "p": "24 December, about 18 minutes, one full turn of the loop"},
       {"n": "The first three achievements", "s": "done", "p": "8ba81b6cb, live. firstsession test green 25 December"},
@@ -311,8 +311,8 @@
       {"n": "The release screen fits a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
       {"n": "The money question looks right on a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
       {"n": "The first card clears the top bar on a phone", "s": "done", "p": "fdd4c3866, live. firstsession test green 25 December"},
-      {"n": "The design test passes on the new screens", "s": "open", "p": "Not proven, the machine was too busy"},
-      {"n": "Imprints is not empty after a release", "s": "open", "p": "Found in the walk"},
+      {"n": "The design test passes on the new screens", "s": "done", "p": "ef476e81b, live. 166 checks pass and none fail, 25 December"},
+      {"n": "Imprints is not empty after a release", "s": "done", "p": "ec4b1e7a6, live. The lines a release spoke to are marked. The firsttalk test holds it"},
       {"n": "The Avatar reading has no blank words", "s": "open", "p": "Found in the walk"},
       {"n": "Your avatar shows what each step changed", "s": "done", "p": "97215b039, live. It draws again, and the avatar eases to its new picture"},
       {"n": "The end of the first release feels real", "s": "done", "p": "e48d8977a, live. Answered in plain words, and no score is said back"},

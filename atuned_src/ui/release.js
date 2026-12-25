@@ -2842,7 +2842,10 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+ /* the yes and no under a question about this release go with it: closed, they answered nothing */
+ if(typeof hubCardPaint==='function')hubCardPaint();
+ if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -3440,7 +3443,7 @@ function relPopCss(){return [
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
  /* their own words on the results: the colour is one layer behind each word, so only its opacity moves */
- '.rel-own{margin:28px auto 0;max-width:560px;text-align:center}',
+ '.rel-own{margin:34px auto 0;max-width:560px;text-align:center}',
  '.rel-ownp{margin:0 0 12px;font-size:17px;line-height:28px;color:var(--ink);overflow-wrap:anywhere}',
  '.rel-ownp em{display:block;font-style:normal;font-size:13px;line-height:20px;color:var(--dim)}',
  '.rel-goodi{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink)}',
@@ -3611,12 +3614,34 @@ function relPopCss(){return [
  +'.rel-cr .rel-cr-f{width:44px;height:44px}'
  +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
  +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}'
+ /* SUBMIT AND RECYCLE STAND BESIDE THE DIAL ON A PHONE, 25 December. They sat
+    over the foot of the list, which on a phone is the next line: once one line
+    was marked, seven to ten pixels of the next were left to press, and at 360
+    wide the two stacked over the repeat mark itself. While a pick stands they
+    take the two clocks' places, so they cost the list no height. The middle
+    runs down to the rule, which is what holds them level with the dial. */
+ +'.rel-card[data-ph="run"] .rel-mid{height:auto!important;bottom:214px}'
+ +'.rel-card[data-ph="run"] .rel-cr{position:static}'
+ +'.rel-card[data-ph="run"] .rel-cr .rel-bk{left:0;right:0;bottom:-100px;translate:none;flex-wrap:nowrap;justify-content:space-between;padding:0 16px;pointer-events:none}'
+ +'.rel-card[data-ph="run"] .rel-cr .rel-bk .rel-b{pointer-events:auto;min-width:96px}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) .rel-dq{visibility:hidden}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) :is(#relft,.rel-dr){pointer-events:none}'
+ +'.rel-card[data-ph="run"] #relsc:has(.rel-bk:not(.rel-bk0)) .rel-pd{pointer-events:auto}'
  /* the rest and the results take the card's width, 25 December: with the rails
     beside them the list ran under the green bars and the weights off the edge,
     and nothing on a rail moves once the lines are said */
  +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-rl{display:none!important}'
  +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-scroll{padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}'
- +'.rel-rel{width:100%}.rel-card .rel-res{width:100%}.rel-card .rel-res .rel-hero,.rel-hero{margin-top:28px}.rel-sd{margin-top:72px}}'
+ +'.rel-rel{width:100%}.rel-card .rel-res{width:100%}.rel-card .rel-res .rel-hero,.rel-hero{margin-top:28px}.rel-sd{margin-top:72px}}',
+ /* A SHORT PHONE, 25 December. The run's stage was 764 tall whatever the card
+    was, so under about 780 the dial slid beneath End session, and at 640 no
+    Pause could be seen at all. The stage is the card's height, and the list
+    gives up what is missing. */
+ '@media(max-width:620px) and (max-height:819px){'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"]) #relsc{height:100%!important}'
+ +'.rel-fs .rel-cr{--ch:clamp(136px,calc(100dvh - 499px - 2*var(--keep-h,0px)),258px);height:var(--ch)}}',
+ /* the dial was squeezed off its own ring where the two clocks do not fit beside it */
+ '@media(max-width:380px){.rel-dr{gap:4px}.rel-pd{flex:none}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;

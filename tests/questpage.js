@@ -153,6 +153,24 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   ok(/worked example/.test(await card(p, 'main')) && await p.$$eval('.qst button', b => b.length) === 0, 'a worked example has no button to press');
   ok(p.errs.length === 0, 'no error on the page: ' + J(p.errs)); await p.cx.close();
 
+  g('6b · a finished quest is a mark on the Achievements page');
+  for (const [vw, vh] of [[1600, 1000], [390, 844]]) { const t = await open(browser, vw, vh), at = vw + ': ';
+    const band = () => t.evaluate(() => [...document.querySelectorAll('#ach .ach-won [data-won]')].map(b => ({ a: b.dataset.won, lived: b.dataset.lived, tip: b.dataset.tip, h: b.getBoundingClientRect().height })));
+    await t.evaluate(() => { setTab(TAB.ACHIEVE); }); ok(await t.$('#ach .ach-won') === null, at + 'nothing finished, no band and no empty slot');
+    const made = await t.evaluate(() => { const day = 86400000, t0 = Date.now() - 25 * day, me = n => ({ by: 'person', now: t0 + n * day });
+      const keep = r => questKeep(CURP, r).ok; if (!keep(questTake(CURP, 'QU004', 1, me(0)))) return 'take';
+      for (let i = 0; i < 21; i++) { const q = questRead(CURP, questRun(CURP, 'QU004.1'), me(i)); if (!keep(questPress(CURP, 'QU004.1', q.practices.filter(s => s.type !== 'release')[0].id, me(i)))) return 'day ' + i; }
+      if (!keep(questComplete(CURP, 'QU004.1', me(21)))) return 'finish'; achRender(); return 'ok'; });
+    let w = await band(); ok(made === 'ok' && J(w.map(x => x.a)) === J(['AR01', 'AR03']) && w.every(x => x.lived === '0' && x.h >= 44 && /Keep your word to yourself/.test(x.tip)), at + 'Warrior and Rebel each carry a mark: ' + made + ' ' + J(w));
+    await t.click('#ach [data-won="AR01"]'); await t.waitForTimeout(150);
+    const c = await t.evaluate(() => (document.getElementById('rdrill') || {}).innerText || '');
+    ok(/Keep your word to yourself/.test(c) && /21 kept days/.test(c), at + 'a press opens what earned it: ' + c.replace(/\s+/g, ' ').slice(0, 120));
+    await t.evaluate(() => { questKeep(CURP, confirmEmbodiment(CURP, 'QU004.1', true, { by: 'person' })); achRender(); });
+    w = await band(); ok(w.length === 2 && w.every(x => x.lived === '1' && /showed up in your life/.test(x.tip)), at + 'their yes fills it');
+    ok(await t.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), at + 'no sideways scroll');
+    if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/won-' + vw + '.png' });
+    ok(t.errs.length === 0, at + 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
+
   g('7 · the twelve, from the quiz to the rail');
   const q = await browser.newContext(), qp = await q.newPage(); await qp.goto(QUIZ, { waitUntil: 'load' }); await qp.click('#introStart');
   /* every answer is set, and two archetypes are answered above the rest */

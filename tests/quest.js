@@ -404,6 +404,20 @@ g('A17 · export and import keep quests');
   .forEach(x=>{const q=copy(p); x[0](q.practice.quests.runs[0]); const w=E.validateProfile(q); ok(!w.ok&&w.errs.some(e=>e.indexOf(x[1])>=0),'refused by name: '+x[1]+' '+J(w.errs||''));});
 }
 
+g('A-P2 · a finished main quest is a mark beside each archetype it names');
+{
+ const {p}=taken(1), d=E.questDef('QU001'), won=()=>E.questArchWon(p);
+ for(let i=0;i<21;i++){const r=keep(p,i); if(!r.ok){ok(false,J(r.errs));break;} p.practice=r.practice;}
+ ok(!won().length,'the days kept and not finished is no mark');
+ put(p,E.questComplete(p,'QU001.1',ME(20)),'finished');
+ let w=won(); ok(J(w.map(x=>x.a).sort())===J(d.arch.slice().sort())&&w.every(x=>x.lived===false&&x.quests.length===1),'one mark an archetype, once: '+J(w));
+ ok(w[0].quests[0].title===d.title&&w[0].quests[0].kept===21&&!!w[0].quests[0].at,'with its evidence: the quest, the days kept and when');
+ put(p,E.confirmEmbodiment(p,'QU001.1',true,ME(22))); ok(won().every(x=>x.lived),'their yes fills it');
+ put(p,E.confirmEmbodiment(p,'QU001.1',false,ME(23))); ok(won().length===d.arch.length&&won().every(x=>!x.lived),'taking the yes back empties it and keeps the mark');
+ put(p,E.questCorrect(p,'QU001.1',d.arch[0],ME(24))); ok(won().every(x=>x.a!==d.arch[0]),'"not me" takes that archetype off');
+ ok(!p.achieve||!p.achieve.marks.some(m=>/AR\d/.test(m.k)),'and no new kind of receipt is written, so an older build still opens the record');
+}
+
 g('A19 · saved is said only when the write landed');
 {
  const {d,p}=person(); let r=E.questKeep(p,E.questOffer(p,'QU001',{by:'cq',now:day(0)}));

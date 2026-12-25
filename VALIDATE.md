@@ -19,41 +19,42 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 7. Type or say a short story. Say "save this story", then yes. It appears on the Journal page.
 8. CQ offers a quick release. Say yes. If it does not offer, press Release. The release starts.
 9. In the release press Escape. It asks before it ends anything. Press Keep going, and let it run to its end. It asks how it is now, and the lines are written from your own story.
-10. Go back to the Journal page. What you released has left it.
-11. Delete a saved story. It is gone, and stays gone after a reload.
+10. On the results, read your own sentences above the released list. The colour drains out of them once.
+11. Go back to the Journal page. What you released has left it.
+12. Delete a saved story. It is gone, and stays gone after a reload.
 
 ## 3. Talking to CQ (10 minutes)
 
-12. Open Story and talk to CQ for a few minutes. It greets you warmly and asks one question at a time.
-13. Name a feeling. It answers one step deeper and does not tell you where the feeling sits.
-14. Say "shut up". It stops.
-15. Talk over it while it speaks. It stops and listens.
-16. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
-17. Say "new thread". A new story thread starts.
-18. Ask "what is my score", then say "open the Body page". It says the score and opens the page.
-19. Name somebody in your story and say yes when CQ asks to remember them. They are listed in Settings, Privacy, each with a Remove.
-20. Ask "what do you know about me?" CQ says only what you told it, and guesses nothing.
-21. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
-22. Say "I miss him", or another short hard thing. It says your words back and stays with it.
+13. Open Story and talk to CQ for a few minutes. It greets you warmly and asks one question at a time.
+14. Name a feeling. It answers one step deeper and does not tell you where the feeling sits.
+15. Say "shut up". It stops.
+16. Talk over it while it speaks. It stops and listens.
+17. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
+18. Say "new thread". A new story thread starts.
+19. Ask "what is my score", then say "open the Body page". It says the score and opens the page.
+20. Name somebody in your story and say yes when CQ asks to remember them. They are listed in Settings, Privacy, each with a Remove.
+21. Ask "what do you know about me?" CQ says only what you told it, and guesses nothing.
+22. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
+23. Say "I miss him", or another short hard thing. It says your words back and stays with it.
 
 ## 4. The pages (12 minutes)
 
-23. Avatar page: your two main archetypes show, and one main quest and one side quest.
-24. Insight panel, right side: read the first two sentences. They are about you, in plain words, with no star sign first.
-25. Achievements: finish a release and an award shows once, with its sound.
-26. Field and Body pages: every reading shows, and nothing overlaps.
-27. Finish your first story or release. A card draws itself in on the right, from nothing.
-28. Press Profile, then Settings, then Display, and pick the dark look. Every page changes and stays readable.
-29. Ritual page: press the morning button and pick 3 minutes. It reads to you, and the First morning award shows at the end.
-30. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
+24. Avatar page: your two main archetypes show, and one main quest and one side quest.
+25. Insight panel, right side: read the first two sentences. They are about you, in plain words, with no star sign first.
+26. Achievements: finish a release and an award shows once, with its sound.
+27. Field and Body pages: every reading shows, and nothing overlaps.
+28. Finish your first story or release. A card draws itself in on the right, from nothing.
+29. Press Profile, then Settings, then Display, and pick the dark look. Every page changes and stays readable.
+30. Ritual page: press the morning button and pick 3 minutes. It reads to you, and the First morning award shows at the end.
+31. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
 
 ## 5. Money and the phone (5 minutes)
 
-31. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
-32. Open the Privacy and Terms pages. They read whole.
-33. Send feedback from inside the app. It says it was sent.
-34. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
-35. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
+32. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
+33. Open the Privacy and Terms pages. They read whole.
+34. Send feedback from inside the app. It says it was sent.
+35. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
+36. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
 
 ## Optional, by ear
 

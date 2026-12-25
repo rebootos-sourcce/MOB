@@ -890,7 +890,7 @@ try{
      no such part, the 44 pixel floor, a rule between the sides, and a pill
      exactly where the region carries charge, carrying bmRegIds' heaviest
      address, the number the region's own answer leads with. */
-  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect(), MINH=window.innerWidth>=1181?28:44;
+  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect(), MINH=window.innerWidth>=1181?24:44;
   /* 21 December, rule 320: the parts are a control panel. One button per region of the figure (a sided part is a Right and a
      Left button, a midline part one), Front and Back side by side, each with its Right and Left group. */
   o.nf=BMG.reg.filter(q=>q.v===0).length; o.nb=BMG.reg.filter(q=>q.v===1).length;
@@ -965,7 +965,7 @@ ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on 
   +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
  ok(lm.slots.length===0&&lm.level.length===0,'every part has its button or its Right and Left pair, the pair level in one row, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
- ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 28 tall (rule 320: thirteen rows of buttons and the Overlays keys share the 944 of the rail at 1920 with no scroll, so the 44 pitch is held at 1180 and under), '+JSON.stringify(lm.size));
+ ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 24 tall (the owner, 25 December: the Body left menu never scrolls, so the parts take what height is left; 44 is held at 1180 and under), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
  ok(lm.rule&&lm.rule[0]===1,'22 December: one panel, headed by the Front | Back switch, '+JSON.stringify(lm.rule));
@@ -2462,7 +2462,8 @@ const sum=await page.evaluate(()=>{
    is running, the 15 percent ring, What drives it, "Written from" and the
    right rail's talk button. Every ring the page draws is still held to icon,
    arc and pill, and with none drawn the check passes. */
-ok(sum.storyP===3,'the story is three paragraphs, got '+sum.storyP);
+/* the person first, up to three (sumLead), then the three joints. 25 December */
+ok(sum.storyP>=3&&sum.storyP<=6,'the story is the three joints with at most three lines on the person before them, got '+sum.storyP);
 ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
 ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
 ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');
@@ -7696,8 +7697,8 @@ try{
  /* THREE PAIRS, NOT FOUR, 2 December: action left the pair shape for six
     ring tiles (#actbar), the same shape the four above already use, so it
     never enters this list; see tests/railmenu.js RM1/RM4 for that check. */
- ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","DQ"],["Positive","Negative"],["Masculine","Feminine"]]',
-  '30 October: three pairs, and the coherence pair reads CQ at one end and DQ at the other, '+JSON.stringify(dock.bar.pairNames));
+ ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","Shadow"],["Positive","Negative"],["Masculine","Feminine"]]', /* the right end is the line's own complement and never DQ, so it stopped wearing DQ's letters (ui/ui.js, 'rail:shadow') */
+  '30 October: three pairs, and the coherence pair reads CQ at one end and Shadow at the other, '+JSON.stringify(dock.bar.pairNames));
  ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: every bar stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
  ok(dock.bar.tall>=44,'r1: every row at the 44px floor, '+JSON.stringify(dock.bar.heights));
  ok(dock.bar.fills.every(Boolean),'OG, r1: every amount is filled to its own figure, and Flow is its cells, '+JSON.stringify(dock.bar.fills));
@@ -7845,7 +7846,7 @@ try{
     and Flow are the only rows left, four of them, and the six gates are
     buttons and not rows, same as the four orbs above and DQ still no row
     of its own. */
- ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,DQ'&&!om.dqRow,'30 October, 2 December: four rows, no hash column, coherence is CQ against DQ and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
+ ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,Shadow'&&!om.dqRow,'30 October, 2 December: four rows, no hash column, coherence is CQ against Shadow and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
  ok(om.cells===7&&om.wave===0&&om.flTall>=44,'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,wave:om.wave,tall:om.flTall}));
  ok(om.healthyEnd===0&&Math.abs(om.tomEnd-(100-om.tomFlow))<0.1,
   'OM, r1: a healthy chain\'s step ends at the top, and a heavy person\'s ends at what reaches the crown, '+JSON.stringify({healthy:om.healthyEnd,tomas:om.tomEnd,flow:+om.tomFlow.toFixed(2)}));
@@ -8036,7 +8037,7 @@ try{
       bar's own switch row entirely (his red marks, both rounds), though
       LAYADD and the frames/dial pictures still carry and draw them when on,
       which LAYSET null and view 3 already say */
-   n:lays.length,want:FB_LAYERS.length};});
+   n:lays.length,want:FB_LAYERS.filter(l=>!FB_OFFBAR[l.k]).length};});
  const fold2=await fp.evaluate(()=>({open:!document.body.classList.contains('lshut')&&!!document.getElementById('fdock').offsetParent,
    btn:!!document.getElementById('lfold')}));
  ok(fold2.open&&!fold2.btn,'and a reload with a shut in the store lands it open, the readings in view, '+JSON.stringify(fold2));
@@ -8085,7 +8086,7 @@ try{
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   return {cv:getComputedStyle(document.getElementById('cv')).display,fbar:getComputedStyle(document.getElementById('fbar')).display,
    CW:CW,CH:CH,hits:HIT.length,stored:STORE.get('fview')};});
- ok(back.cv==='block'&&back.fbar==='flex'&&back.CW>0&&back.CH>0&&back.hits>0,
+ ok(back.cv==='block'&&back.fbar==='none'&&/* the Field's approved page draws the eye, accuracy and zoom, and no bar */back.CW>0&&back.CH>0&&back.hits>0,
   'back on the wheel it is measured and drawn, '+Math.round(back.CW)+' by '+Math.round(back.CH)+', '+back.hits+' targets');
  ok(back.stored==='wheel','and the store says wheel again');
  ok(ferr.length===0,'no errors through any of it: '+ferr.join(' | '));
@@ -8370,8 +8371,9 @@ try{
   return l.evaluate(e=>getComputedStyle(e).backgroundColor);};
  /* Flow's bar since 1 December, when DQ's row left the dock: the same
     .kb.rbar, so the same reference */
- const dqBg=await fill('#fdock .kb[data-q=flow]'), accBg=await fill('#accbtn');
- ok(accBg===dqBg,'hovered, accuracy draws what DQ draws behind it and no slab of its own, '+accBg+' against '+dqBg);
+ /* and since the Field's approved page the reference is the eye beside it: one strip of white pills, one hover. Flow's row draws nothing under a pointer now */
+ const eyeBg=await fill('#fieye'), accBg=await fill('#accbtn');
+ ok(accBg===eyeBg&&!/, 0\)$/.test(accBg),'hovered, accuracy draws what the eye beside it draws and no slab of its own, '+accBg+' against '+eyeBg);
  await gp.mouse.move(800,900);
  /* THE WORD IS GONE, 21 November: "get rid of the text accuracy and just
     keep the icon of the pill". This check read the word's fill on Flat and
@@ -8380,12 +8382,13 @@ try{
     the circle centred in its capsule now the word's inset is gone with it. */
  const flat=await gp.evaluate(()=>{setLighting('snow');render();
   const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
-  const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
+  /* the eye shares the strip since the Field's approved page, so the capsule is accuracy's own button */
+  const r=document.getElementById('accbtn').getBoundingClientRect(),q=c.getBoundingClientRect();
   const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
    title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
   setLighting('snow');return o;});
- ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
-  'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
+ ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&flat.l===16&&flat.rt===18, /* the approved Field page draws it 12 in from the left, 14 from the right, inside a 4px edge */
+  'the word Accuracy is off the pill, the circle still carries its title, and it sits in its capsule where the approved page puts it, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
 }catch(e){await threw(e);}

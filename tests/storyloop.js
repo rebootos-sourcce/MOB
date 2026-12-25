@@ -197,7 +197,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
      request must leave and the model's line must be the one shown. */
   g('reply shape: react-and-stop after a question, stock openers cut');
   {
-    const replies = ['Sounds frustrating. What did he say back?', 'That must be a relief. He sounds proud of you.', 'I hear you. Okay.'];
+    const replies = ['Sounds frustrating. What did he say back?', 'That must be a relief. He sounds proud of you.', 'I hear you. You froze right there.'];
     let n = 0;
     const mk2 = b => ({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', act: b.act,
       requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 50, text: replies[Math.min(n++, replies.length - 1)], claims: [] });
@@ -223,7 +223,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await q.waitForTimeout(300);
     ok(q.bodies.length > 2 && q.bodies[2].ask === undefined, 'a: after a statement the request carries no ask field: ' + JSON.stringify(q.bodies.map(b => b.ask)));
     const a3 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
-    ok(a3 === 'Okay.', 'a: the whole stock first sentence is cut, whatever is left stays: ' + JSON.stringify(a3));
+    ok(a3 === 'You froze right there.', 'a: the whole stock first sentence is cut, whatever is left stays: ' + JSON.stringify(a3));
     const cut = await q.evaluate(() => ({
       a: srcStockCut('That sounds rough, but you did well today.'),
       b: srcStockCut('I understand. You kept going anyway, which counts.'),

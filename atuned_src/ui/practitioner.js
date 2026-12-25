@@ -629,7 +629,14 @@ function pracFigOverlay(places,reduced){
   pracFigViews(x.p.view).forEach(function(v){
    if(reduced&&v!==(PRAC_FACE==='back'?1:0))return;
    marks.push({x:x, at:[bmPlaceX(x.p,v)+bmVX(v), x.p.y]});});});
- var cells=pracFigCells(marks.map(function(m){return m.at;}),PRAC_REACH);
+ /* TWO ADDRESSES ON ONE EXACT SPOT (34 and 52, the front of the chest) have
+    no line between them to cut along, so both got the whole cell and the one
+    drawn first could never be pressed. The later one is moved a hair, for the
+    cut only: each takes half, and both rings stay where the body puts them. */
+ var seen={}, cutAt=marks.map(function(m){
+  var k=m.at[0].toFixed(3)+','+m.at[1].toFixed(3), n=seen[k]=(seen[k]||0)+1;
+  return n===1?m.at:[m.at[0]+0.01*Math.cos(n-2),m.at[1]+0.01*Math.sin(n-2)];});
+ var cells=pracFigCells(cutAt,PRAC_REACH);
  var rings=[], hits=[];
  marks.forEach(function(m,j){
   var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');

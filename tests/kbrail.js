@@ -382,7 +382,8 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  ok(F9.tk>1.069&&F9.tk<1.071,'--tk is 1.07 at 1920: '+F9.tk);
  ok(Math.abs(F9.hero.l-g9)<=1&&Math.abs(F9.card.r-F9.hero.r-48)<=1&&Math.abs(F9.hero.w-1004)<=1,'the formula page\'s picture runs the card 48 in from each side, 1004 wide, as the comp sets its column: '+JSON.stringify(F9.hero));
  ok(Math.abs(F9.tm.l-F9.hero.l)<=1&&Math.abs(F9.tm.r-F9.hero.r)<=1&&Math.abs(F9.cl.l-F9.hero.l)<=1&&Math.abs(F9.cl.r-F9.hero.r)<=1,'the picture, the three terms and the closing rule share one left and one right edge');
- ok(Math.abs(F9.hero.w/F9.hero.h-664/248)<0.01&&Math.abs(F9.svg.w-F9.hero.w)<=1&&Math.abs(F9.svg.h-F9.hero.h)<=1,'the picture keeps the comp\'s proportions, 664 to 248, and its drawing fills the box: '+Math.round(F9.hero.w)+' x '+Math.round(F9.hero.h));
+ /* CHANGED 25 December, owner ruling: "half as tall but equally as wide" (was 664 to 248) */
+ ok(Math.abs(F9.hero.w/F9.hero.h-664/124)<0.03&&Math.abs(F9.svg.w-F9.hero.w)<=1&&Math.abs(F9.svg.h-F9.hero.h)<=1,'the picture is 664 to 124, and its drawing fills the box: '+Math.round(F9.hero.w)+' x '+Math.round(F9.hero.h));
  ok(F9.cells.length===3&&F9.cells[0].l<F9.cells[1].l&&F9.cells[1].l<F9.cells[2].l&&F9.cells.every(c=>c.w>=300),'the three terms stand in three columns of 300 or more: '+JSON.stringify(F9.cells.map(c=>Math.round(c.w))));
  ok(F9.df.w<=700*F9.tk+1&&F9.clText<=700*F9.tk+1,'the running text keeps its measure, 700 times --tk at most, in the lead ('+Math.round(F9.df.w)+') and the closing line ('+Math.round(F9.clText)+')');
  const near=(a,b)=>Math.abs(a-b)<=.05;
@@ -397,12 +398,37 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  ok(L9.ld.t<=L9.prs[0].t+30&&L9.hd.w>=1000,'the head runs the width and the lead and the opposite begin on one line');
  ok(near(L9.f.h1,28*L9.tk)&&near(L9.f.ld,20*L9.tk)&&near(L9.f.prp,15*L9.tk),'a law\'s type is the comp\'s size times --tk: '+JSON.stringify(L9.f));
  ok(L9.cover,'no horizontal scroll in a law\'s card');
+ /* built 21 December: the comp's rail at 1920 is its 1440 sizes times --ks, so the disc, the mark, the
+    name, the section head and the formula card each carry it, and the rail still does not scroll */
+ console.log('\n1920 · the rail is the comp\'s big-icon rail');
+ await pg.evaluate(()=>{KBX.open=HARM.filter(x=>x.a!=='meta')[0].a; kbxPick('cq');}); await pg.waitForTimeout(700);
+ const RL=await pg.evaluate(()=>{const ks=parseFloat(getComputedStyle(document.querySelector('.kbx')).getPropertyValue('--ks'))||1;
+  const sz=(s,k)=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect(); return k==='h'?b.height:b.width;};
+  const fs=s=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e).fontSize):null;};
+  const open=document.querySelector('.kbx-s.open .kbx-r1'), ch=document.querySelector('.kbx-s.open .kbx-ch'), d=open&&open.querySelector('.kbx-d');
+  const cb=ch&&ch.getBoundingClientRect(), db=d&&d.getBoundingClientRect(), l=document.getElementById('kbxl');
+  return {ks,row:sz('.kbx-r1','h'),disc:sz('.kbx-d','w'),mark:sz('.kbx-d svg','w'),nm:fs('.kbx-n'),sh:sz('.kbx-sh','h'),shf:fs('.kbx-sh'),fb:sz('.kbx-f','h'),
+   chLeft:cb&&db?Math.abs((cb.left+cb.width/2)-(db.left+db.width/2)):null,chH:cb?cb.height:null,n:document.querySelectorAll('.kbx-s.open .kbx-r1').length};});
+ ok(RL.ks===1.25,'--ks, the rail\'s size at 1920, is 1.25: '+RL.ks);
+ ok(Math.abs(RL.row-35)<=.6&&Math.abs(RL.disc-27.5)<=.6&&Math.abs(RL.mark-20)<=.6,'a law row is 35 tall, its disc 27.5 and its mark 20: '+JSON.stringify([RL.row,RL.disc,RL.mark]));
+ ok(Math.abs(RL.nm-16.25)<=.05&&Math.abs(RL.shf-16.25)<=.05&&Math.abs(RL.sh-37.5)<=.6&&Math.abs(RL.fb-75)<=.6,'the row name and the section head are 16.25, the head 37.5 tall and the formula card 75: '+JSON.stringify([RL.nm,RL.shf,RL.sh,RL.fb]));
+ ok(RL.n>1&&RL.chLeft!==null&&RL.chLeft<=1.5&&Math.abs(RL.chH-(RL.n-1)*35)<=1,'the chain line runs through the discs and spans the rows at the larger row height: '+JSON.stringify([RL.chLeft,RL.chH,RL.n]));
+ /* every family, the longest included, opened by its own head: nothing scrolls */
+ await pg.evaluate(()=>{KBX.open=null; kbxPaintOpen(); kbxFade();});
+ const heads=await pg.$$('.kbx-sh'), fam=[];
+ for(const h of heads){await h.click(); await pg.waitForTimeout(800);
+  fam.push(await pg.evaluate(()=>{const l=document.getElementById('kbxl'), o=l.querySelector('.kbx-s.open'), rs=[...o.querySelectorAll('.kbx-r1')], ch=o.querySelector('.kbx-ch');
+   return {nm:o.querySelector('.kbx-sh span').textContent,n:rs.length,over:l.scrollHeight-l.clientHeight,row:rs[0].getBoundingClientRect().height,
+    ch:ch?Math.abs(ch.getBoundingClientRect().height-(rs.length-1)*rs[0].getBoundingClientRect().height):0};}));}
+ ok(fam.length>=6&&fam.every(f=>f.over<=1),'the rail does not scroll at 1920 by 1080 with any family open: '+JSON.stringify(fam.map(f=>[f.nm,f.n,f.over])));
+ ok(fam.every(f=>f.row>=24&&f.ch<=1),'each open family keeps rows of 24 or more and its chain spans them: '+JSON.stringify(fam.map(f=>[f.nm,f.row,f.ch])));
  await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(600);
  console.log('\n1440 · the comp\'s own numbers, unmoved');
  await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
  const F4=await cgeo();
- ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===248&&Math.round(F4.hero.t)===294,'1440: the picture is the comp\'s, 664 by 248 at x 388, y 294: '+JSON.stringify(F4.hero));
- ok(Math.round(F4.tm.t)===568&&Math.round(F4.cl.t)===800&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 568 and 800 as the comp has them');
+ ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===124 /* CHANGED 25 December, owner ruling: half as tall (was 248) */&&Math.round(F4.hero.t)===294,'1440: the picture is 664 by 124 at x 388, y 294: '+JSON.stringify(F4.hero));
+ /* CHANGED 25 December, owner ruling: the picture is half as tall, so what stands under it is 124 higher (was 568 and 800) */
+ ok(Math.round(F4.tm.t)===444&&Math.round(F4.cl.t)===676&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 444 and 676');
  ok(await pg.evaluate(()=>{const c=document.getElementById('kbxc'); return c.scrollHeight<=c.clientHeight+1;}),'1440: the formula page fits the card as the comp does, no scroll');
  ok(F4.f.h1===28&&F4.f.df===18&&F4.f.cl===15&&F4.f.mx===22&&F4.f.tmp===14,'1440: the type is the comp\'s own, unscaled: '+JSON.stringify(F4.f));
  await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);

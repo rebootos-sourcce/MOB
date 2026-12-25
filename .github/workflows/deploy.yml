@@ -864,6 +864,7 @@ jobs:
           # the fault note, 25 December: off, and when on it carries seven fixed fields and never a word anybody typed
           - { gate: faultnote, timeout: 20, command: node tests/faultnote.js }
           - { gate: revisit, timeout: 20, command: node tests/revisit.js }
+          - { gate: hosts, timeout: 20, command: node tests/hosts.js }
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
           # the five tabs and the auto-pin it tested are gone on the unnested
           # rail; tests/wellpin.js is deleted, not edited.
@@ -1024,6 +1025,8 @@ jobs:
           # every page at 390 by 844, 25 December: drawn, nothing off an edge or cut,
           # every control reached and pressed (tests/phonepages.js)
           - { gate: phonepages, timeout: 20, command: node tests/phonepages.js }
+          # ADDED 25 December, an empty Field and Body say what fills them (tests/stagetell.js).
+          - { gate: stagetell, timeout: 20, command: node tests/stagetell.js }
           # old stories read again when the word list moves, quietly, 25 December
           - { gate: rereadpage, timeout: 20, command: node tests/rereadpage.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
@@ -1033,6 +1036,8 @@ jobs:
           - { gate: insight2, timeout: 20, command: node tests/insight2.js }
           # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
           - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
+          # ADDED 25 December, Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js): no beige, the dark stage, the shared Insight plate, no rail scroll.
+          - { gate: embodyskin, timeout: 20, command: node tests/embodyskin.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection
           # harmonic (ui/insharm.js) on a real AudioContext. Its resolver half,
           # tests/sonification-scope.js, rides tests/engine.js.

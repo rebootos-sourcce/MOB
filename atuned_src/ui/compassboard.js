@@ -31,7 +31,16 @@ var CBOARD=(function(){
  var SEATS=BANDS;
  var W=1100,H=944,M=115,CX=550,CY=459,FR=150,HR=168,G=82,TAU=Math.PI*2;
  /* three turns: half width, half height up and down, corner. Turn one is the nine circles, turns two and three the 21 stations */
- var LOOP=[{dx:402,dt:306,db:295,s:96},{dx:324,dt:258,db:248,s:136},{dx:248,dt:210,db:202,s:168}];
+ var TURNS=[{dx:402,dt:306,db:295,s:96},{dx:324,dt:258,db:248,s:136},{dx:248,dt:210,db:202,s:168}],LOOP=TURNS;
+ /* EQUAL AIR ROUND THE FRAME, 25 December, his words: "Compass left/right spacing equal to top/bottom". The board takes
+    the stage's own shape: the frame and its turns grow sideways on a wide stage and up and down on a tall one, the outer
+    turn the most, so the frame stands the same distance from all four sides. The face, the marks and the scale are as they
+    were. A shape within a few units of the drawn 1100 by 944 is the drawn one, point for point. */
+ function shape(boardAir,w,h){
+  var ex=0,ey=0;
+  if(boardAir){ex=(944*w/h-1100)/2;ey=(1100*h/w-944)/2;ex=ex<4?0:ex;ey=ey<4?0:ey;}
+  W=1100+2*ex;H=944+2*ey;CX=W/2;CY=459+ey;
+  LOOP=TURNS.map(function(l,k){var f=(3-k)/3;return {dx:l.dx+ex*f,dt:l.dt+ey*f,db:l.db+ey*f,s:l.s};});}
  var BUF=5; /* a gate within five points of coherence catches a slow turn of light */
  /* ---------- small ---------- */
  function hx3(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
@@ -615,6 +624,7 @@ var CBOARD=(function(){
   still=rbStill();
   var dpr=atuDpr(2);
   WP=w;HP=ht;STK=!!stk;DPR=dpr;
+  shape(!STK,WP,HP);
   /* a stacked page gives the board its width: the air round the frame is trimmed to a hairline */
   var pad=STK?M-14:0;
   S1=Math.min(WP/(W-2*pad),HP/(H-2*pad));OX=(WP-W*S1)/2;OY=(HP-H*S1)/2;

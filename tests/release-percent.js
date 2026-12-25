@@ -62,7 +62,11 @@ require('./net.js').guardBrowser(browser);
      so the card is reached the way a person reaches it early, by Skip */
   o.rest=!!RUN.settleAt; if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000;relSecond();}
   o.dqFig=Array.from(document.querySelectorAll('.rel-fig')).map(function(e){return e.textContent;});
-  o.cardHtml=document.getElementById('rel').innerHTML;
+  /* CHANGED 25 December: what moved at each address stands on its row, before and after (relMoved, ui/release.js).
+     That is a weight, a percent everywhere like the row above it, and not the headline reading ruled on here. */
+  const card=document.getElementById('rel').cloneNode(true);
+  o.moved=[...card.querySelectorAll('.rel-relmv')].map(e=>{const t=e.textContent; e.remove(); return t;});
+  o.cardHtml=card.innerHTML;
   return o;});
 
  console.log('=== release screen, the headline reading carries no percent sign ===');
@@ -86,6 +90,7 @@ require('./net.js').guardBrowser(browser);
  ok(!/\d\d?%/.test(out.cardHtml.replace(/<[^>]*>/g,' ')),
   'no reading on the whole finished card is printed as a percent: '
   +(out.cardHtml.match(/\d\d?%/g)||[]).join(', '));
+ ok(out.moved.every(t=>/^\d+% \u2192 (\d+%|\u2013|\u2014)$/.test(t)),'and the only percents taken out were weights, before and after: '+JSON.stringify(out.moved));
  ok(errs.length===0,'no page error: '+errs.join(' | '));
 
  await browser.close();

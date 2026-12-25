@@ -861,7 +861,7 @@ function srcAdvYou(bare){
    (whole), nor are two questions at once. What is left has to stand alone: three
    words, and no opening that points at what went. */
 function srcSents(t){return (String(t==null?'':t).match(/[^.!?]+[.!?]*["\u201d\u2019']?/g)||[]).map(function(x){return x.trim();}).filter(Boolean);}
-var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe)\b/;
+var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe|(?:does|do|did|is|are|was|were|has|had) (?:that|this|it|those|these)|am i right)\b/;
 function srcReplyCut(line,why){
  var ss=srcSents(line), n=ss.length, r=why(line), best=null, bc=0, k, i, keep, t, a;
  if(!r)return {line:line,cuts:[],why:''};
@@ -1010,10 +1010,15 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
  /* what they are doing in the conversation is not a feeling put on them: the
     answer to "what's our topic" is "You were talking about your boss" */
  'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+/* AND A WORD PUT IN THEIR MOUTH, 25 December. "You said \u201chumiliated\u201d." went out to
+   somebody who never said it: words in quotation marks as theirs have to be theirs,
+   in their order, anywhere in what they have told it. */
+var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
 function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
+ var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
+ line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
+  var w=normMap(q||r||'').s.trim(); return !w||his.indexOf(' '+w+' ')>=0?m:'';}).trim();
+ srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
   out.push(t);});

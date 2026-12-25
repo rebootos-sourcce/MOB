@@ -312,10 +312,12 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
     /* how long his ear waits, last word to first sound, on the same stand-in */
     const ear = async t => { await p.evaluate(() => { window.__t = 0; const h = stHush; if (!window.__h) { window.__h = 1; stHush = function (on) { if (on && !window.__t) window.__t = performance.now(); return h.apply(this, arguments); }; } window.__t = 0; });
       const t0 = await p.evaluate(t => { const t0 = performance.now(); fin([[t, .92]]); return t0; }, t); await p.waitForFunction(() => window.__t > 0, null, { timeout: 20000 }).catch(() => {}); const ms = await p.evaluate(t0 => Math.round(window.__t - t0), t0); await quiet(p); return ms; };
-    const a = [await ear('I went home'), await ear('She called me'), await ear('What about it?')], c = [await ear('He walked past me at work today'), await ear('My sister was there with him')];
-    console.log('        last word to first sound, ms: short ' + a.join(', ') + ' · a statement ' + c.join(', '));
-    ok(Math.min(...a) < 1200, 'a short line is answered with no breath held for it: ' + a.join(', '));
+    const a = [await ear('What about it?'), await ear('Can you ask me more?')], c = [await ear('He walked past me at work today'), await ear('My sister was there with him')], h = await ear('He hit me'), w = await ear('I was going to tell him and then');
+    console.log('        last word to first sound, ms: a question ' + a.join(', ') + ' · a statement ' + c.join(', ') + ' · a hurt ' + h + ' · left open ' + w);
+    ok(Math.min(...a) < 1200, 'a question is answered with no breath held for it: ' + a.join(', '));
     ok(Math.min(...c) >= 1380 && Math.min(...c) < 2600, 'a statement is held for the breath and no longer: ' + c.join(', '));
+    ok(h >= 2480 && h < 4000, 'three words that hurt are given more: ' + h);
+    ok(w >= 3980 && w < 5600, 'and a sentence left on "and then" the most: ' + w);
     /* a word the browser was still settling as the line began */
     const k = await p.evaluate(async () => { const n = SRC_CHAT.filter(r => r.w === 'me').length; ST_OVER.off = true; ST_OVER.on = false; ST_HUSH = true; const x = [{ transcript: 'and then my dad walked in on us', confidence: .9 }]; x.isFinal = true;
       ST_REC_DONE = {}; ST_REC_EARLY = {}; ST_REC.onresult({ resultIndex: 0, results: [x] }); stHushLift(); await new Promise(z => setTimeout(z, 200)); const m = SRC_CHAT.filter(r => r.w === 'me'); return [n, m.length, m[m.length - 1].t, SRC_CHAT.length]; });

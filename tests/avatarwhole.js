@@ -230,6 +230,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   o.lapsed=!AVF.sc&&document.querySelector('#avrail [data-avlay="torus"]').getAttribute('aria-pressed')==='false';
   avFigSave({torus:false,aura:false,ebody:false}); AVF.open=false; renderAvatar();
   return o;},lit);
+ /* a store that refuses the write is said out loud, never swallowed */
+ const full=await p.evaluate(()=>{const was=Storage.prototype.setItem, st=document.getElementById('status'); status('');
+  Storage.prototype.setItem=function(){throw new Error('full');};
+  try{avFigSave({torus:true,aura:false,ebody:false});}finally{Storage.prototype.setItem=was;}
+  const said=st.textContent; status(''); avFigSave({torus:false,aura:false,ebody:false});
+  return {said:said,quiet:st.textContent};});
+ ok(/did not save which layers/.test(full.said)&&full.quiet==='','a layer choice the browser cannot keep is reported, and one it keeps says nothing: '+JSON.stringify(full));
  const lk=(row,k)=>row.filter(x=>x[0]===k)[0][1];
  ok(lk(f3.one,'torus')&&lk(f3.one,'aura')&&lk(f3.one,'ebody'),'on tier one all three layers are locked');
  ok(!lk(f3.two,'torus')&&lk(f3.two,'aura')&&lk(f3.two,'ebody'),'tier two opens the torus');

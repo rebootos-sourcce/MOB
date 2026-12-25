@@ -15,14 +15,15 @@ const { guardBrowser } = require('./net.js');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const anaFit = x => x.w >= 44 && x.h >= 44 && x.nm.length * 11 * .56 <= x.w - 12;
 const STORY = 'My boss shouted at me and I felt ashamed.';
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   guardBrowser(browser);
   const errs = [];
   const boot = async p => { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 90000 }); await p.waitForTimeout(500); };
-  const open = async () => { const cx = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await cx.newPage(); p.setDefaultTimeout(90000);
-    p.on('pageerror', e => errs.push(String(e.message).slice(0, 200))); await p.goto(FILE); await boot(p); await p.click('#stkey'); return p; };
+  const open = async q => { const cx = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await cx.newPage(); p.setDefaultTimeout(90000);
+    p.on('pageerror', e => errs.push(String(e.message).slice(0, 200))); await p.goto(FILE + (q || '')); await boot(p); await p.click('#stkey'); return p; };
   const type = async (p, t) => { await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(1200); };
   const see = p => p.evaluate(() => ({ talk: (document.getElementById('cqread') || {}).innerText || '', draft: CURP.story.draft || '', kept: CURP.story.entries.map(e => e.text), armed: HUB.armed && HUB.armed.kind }));
 
@@ -40,8 +41,8 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
 
   p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
   ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
-  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
-  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && !z.no, 'how long is five lengths in minutes and no tick or cross: ' + JSON.stringify(z));
+  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), nr: (r => [r.width, r.right])((document.getElementById('hubno') || document.body).getBoundingClientRect()), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
+  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && z.no && z.nr[0] >= 44 && z.nr[1] <= 390, 'how long is five lengths in minutes and a cross, never a tick: ' + JSON.stringify(z));
   ok(z.b.every((x, i) => x.w >= 44 && x.h >= 44 && Math.abs(x.w - x.h) < 1 && x.l >= 0 && x.r <= 390 && x.b <= z.ih && (!i || x.l - z.b[i - 1].r >= 8)) && z.sw <= 390 && z.ln <= z.ih, 'each is round, 44 or more, apart and on the phone screen, with the line to type in: ' + z.ln);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sizes.png' });
   await p.click('.hubsz'); await p.waitForTimeout(800);
@@ -58,6 +59,30 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.evaluate(() => document.querySelector('.ip-ql').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-imp.png' });
   ok(await p.evaluate(() => recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T10:13:00Z' }) === '3 minutes' && recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T11:12:00Z' }) === '1 hour'), 'three minutes apart reads 3 minutes');
+  /* ANALYTICS: an empty square says its name, never a dash alone; on a phone and at a desk */
+  for (const vp of [{ width: 390, height: 844 }, { width: 1600, height: 1000 }]) {
+    await p.setViewportSize(vp); await p.evaluate(() => setTab(TAB.ANALYTICS)); await p.waitForTimeout(900);
+    const c = await p.evaluate(() => [...document.querySelectorAll('.ana-tm-cell')].map(e => ({ nm: e.dataset.nm, k: e.dataset.lens, w: e.clientWidth, h: e.clientHeight, t: e.innerText.replace(/\s+/g, ' ').trim() })));
+    const bare = c.filter(x => x.t === '\u2013' || x.t === ''), fits = bare.filter(x => anaFit(x));
+    console.log('        ' + vp.width + ': ' + c.length + ' squares, no name on ' + c.filter(x => x.t.indexOf(x.nm) < 0).length + ': ' + JSON.stringify(c.filter(x => x.t.indexOf(x.nm) < 0).map(x => [x.nm, x.w, x.h, x.t])));
+    ok(c.length > 20 && !fits.length, vp.width + ': no square with room for its name shows a dash alone: ' + JSON.stringify(fits));
+    if (process.env.SHOT) { await p.evaluate(() => document.querySelector('[data-lens-panel="axis"]').scrollIntoView()); await p.screenshot({ path: process.env.SHOT + '-ana' + vp.width + '.png' }); }
+  }
+  /* THE AVATAR ON A PHONE: its reading is one column, whole; the rail's buttons are dressed; the next step is still there */
+  await p.context().close(); /* turn=1: a driven browser draws no next step card without it */
+  p = await open('?dev=1&turn=1'); await p.setViewportSize({ width: 390, height: 844 });
+  await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes'); await p.waitForSelector('#fst', { timeout: 30000 }).catch(() => {}); await p.evaluate(() => { setTab(TAB.INTAKE); }); await p.waitForTimeout(1500);
+  const sub = await p.evaluate(() => { const e = [...document.querySelectorAll('.avr-sub,.avr-md')].map(x => [x.offsetHeight, getComputedStyle(x).borderTopStyle, getComputedStyle(x).borderTopLeftRadius]); return e; });
+  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[2] === '12px'), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
+  await p.locator('button:visible', { hasText: /^\s*Summary\s*$/ }).last().click(); await p.waitForTimeout(1200);
+  const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
+  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
+  /* SUMMARY opens on the person: their words first, no root, archetype or sign before the body, the blueprint last */
+  await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(900);
+  const ps = await p.evaluate(() => [...document.querySelectorAll('#sumbody .s-story .s-p')].map(e => e.innerText.replace(/\s+/g, ' ')));
+  ok(ps.length >= 5 && /My boss shouted at me/.test(ps[0]) && !/Architect|Warrior|birth data|blueprint/.test(ps.slice(0, 3).join(' ')) && /birth data/.test(ps[ps.length - 1]), 'Summary opens on the person and the birth sky closes it: ' + JSON.stringify(ps.map(x => x.slice(0, 160))));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sum.png', fullPage: true });
   await p.context().close();
 
   /* THE RELOAD */

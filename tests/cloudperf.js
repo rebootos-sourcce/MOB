@@ -117,7 +117,10 @@ const frames=p=>p.evaluate(()=>window.UniCloud.debug().frames);
    await p.evaluate(()=>{window.__rects=0;});
    const f0=await frames(p); await p.waitForTimeout(3000); const f1=await frames(p);
    const reads=await p.evaluate(()=>window.__rects), drawn=f1-f0;
-   ok(drawn>=10,'frames are being drawn ('+drawn+' in 3 s)');
+   /* CHANGED 25 December: the CI machine draws two or three a second, so ten could not come in three seconds there.
+      Ten are still asked for, in up to fifteen seconds; a loop that has stopped never gets there. */
+   let ten=drawn; for(let i=0;i<24&&ten<10;i++){await p.waitForTimeout(500); ten=(await frames(p))-f0;}
+   ok(ten>=10,'frames are being drawn ('+ten+', '+drawn+' of them in 3 s)');
    /* a cap on reads per second, which the 250 ms refresh holds on any machine (12 windows of at most 3 rects in 3 s), and, where the machine draws fast enough for it to show, far fewer reads than frames. A CI runner draws this cloud at 4 frames a second, so a per-frame ratio alone cannot be asked of it. */
    ok(reads<=45&&(drawn<60||reads<drawn*0.75),'rect reads over 3 s of frames are a handful, not one per frame ('+reads+' reads, '+drawn+' frames)');
    const before=await p.evaluate(()=>window.UniCloud.debug().canvasSize);

@@ -47,10 +47,10 @@ TOK={'ink':INK,'mid':MID,'dim':DIM,'acc':ACC,
      'bad':'#E58E88','good':'#68CBA4','gold':'#CDB76E'}
 TEXT={}
 for k,v in {'ink':'1B1714 16181D 14151C 343434 1F2326 2A2522',
-            'mid':'57504A 4E4C48 4D453E 4A433E 3C5361 5C5752 5B6573 4A4843',
-            'dim':'6F675F 6B6760 62727C 7C756D 8A827A 8A827B 8F8881 6C8290 6E7B86 A49B92 A39B93 A79F98 6E6B65',
-            'acc':'2F6E92','bad':'A8413C A8332F D14743 8F2A24','good':'1F7A55 1F8560 125C40',
-            'gold':'8A7440 7E6C29'}.items():
+            'mid':'3C4750 57504A 4E4C48 4D453E 4A433E 3C5361 5C5752 5B6573 4A4843',
+            'dim':'6F675F 6B6760 62727C 7C756D 8A827A 8A827B 8F8881 6C8290 6E7B86 A49B92 A39B93 A79F98 6E6B65 8B949B',
+            'acc':'2F6E92 2F6F8F','bad':'A8413C A8332F D14743 8F2A24','good':'1F7A55 1F8560 125C40',
+            'gold':'8A7440 7E6C29 6E5F10'}.items():
     for h in v.split(): TEXT[h]=k
 INKS={h for h,k in TEXT.items() if k in('ink','mid','dim')}
 INKFILL={'1B1714','2A2522','16181D'}
@@ -62,7 +62,7 @@ KEEPWHITE=re.compile(r'\.rootb|\.j3-chip\.lt|\.j3-fc\.lt|\.ip-sh|\.tip\b|\.fb-v\
 # Source AI's round mark: a small dark lens with light drawn in it, on every look
 # and the films, which are a dark screen with a light glyph
 LENS=re.compile(r'#sumhello|\.sum-hello|\.kbx-vtile|\.kbx-vd\b')
-ROOM=re.compile(r'\.r9-(?:tile|tnm|tsub|trk|seg|bk)\b|\.fb-lt|\.nojs|\.chp')
+ROOM=re.compile(r'\.r9-(?:tile|tnm|tsub|trk|seg|bk)\b|\.fb-lt|\.nojs|\.ft-|\.chp')
 
 HEX=r'#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![0-9A-Fa-f\w])'
 COL=re.compile(HEX+r'|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*[\d.]+\s*)?\)')
@@ -129,6 +129,13 @@ def text(c,sel):
         return None
     if h in TEXT: return sem(TEXT[h],c)
     if h=='FFFFFF' and not KEEPWHITE.search(sel): return sem('on-ink',c)
+    # a deep colour nobody has listed yet: a grey goes to the ink of its own
+    # depth, and a hue is lifted the way a drawn mark is. A near black nobody
+    # has listed is a word on a coloured block, and stays with its block
+    l=(max(r,g,b)+min(r,g,b))/510
+    if .17<=l<.46:
+        if max(r,g,b)-min(r,g,b)<=26: return sem('mid' if l<.36 else 'dim',c)
+        return drawn(c)
     return None
 art={}
 def drawn(c):
