@@ -48,7 +48,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});
  ok(whole===true,'where the link to the app cannot be made, the file it offers instead is one the app opens');
  /* 3. nothing over anything, on two phones */
- for(const [w,h] of [[390,844],[375,667]]){
+ for(const [w,h] of [[390,844],[375,667],[360,740]]){
   await p.setViewportSize({width:w,height:h});
   const clash=()=>p.evaluate(()=>{
    const vis=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x); if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return false;} return true;};
@@ -64,6 +64,9 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   for(let i=0;i<n;i++){const last=i===n-1; const c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'land-'+w+'-'+i+'.png')});
    ok(c.length===0,w+' landing scene '+(i+1)+', nothing over anything: '+c.slice(0,4).join(' | '));
    if(!last){await p.evaluate(()=>document.getElementById('nextBtn').click()); await p.waitForTimeout(1400);}}
+  /* the one button on the page, asked at every point of a grid across it: the links covered it, and a press opened another page */
+  const hit=await p.evaluate(()=>{const b=document.getElementById('quizShortcut'), r=b.getBoundingClientRect(), miss={}; let n=0,bad=0; for(let y=0;y<9;y++)for(let x=0;x<19;x++){n++; const e=document.elementFromPoint(r.left+1+(r.width-2)*x/18,r.top+1+(r.height-2)*y/8); if(!e||!b.contains(e)){const c=(x===0||x===18)&&(y===0||y===8); if(c&&e&&e.contains(b))continue; bad++; const k=e?(e.id||e.textContent||e.className||e.tagName).toString().trim().slice(0,20):'off the screen'; miss[k]=(miss[k]||0)+1;}} return {n:n,bad:bad,miss:miss,h:r.height,to:b.getAttribute('href')};});
+  ok(hit.bad===0&&hit.h>=44&&/quiz/.test(hit.to),w+' every one of '+hit.n+' points across Test your coherence is the button: '+JSON.stringify(hit));
   ok(await p.evaluate(()=>{const s=document.querySelector('.scene.active,.scene.is-active,.scene.on')||document.querySelectorAll('.scene')[6]; const c=s.querySelector('.care')||s.querySelector('p'); const r=c.getBoundingClientRect(), q=[].filter.call(document.querySelectorAll('a[href*="quiz"]'),e=>e.getBoundingClientRect().height>=40); return r.height>0&&q.length>0;}),w+' the last scene has its sentence and a way into the quiz');
   await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(500); let c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-intro.png')}); ok(c.length===0,w+' quiz, the opening: '+c.slice(0,4).join(' | '));
   await p.click('#introStart'); await p.waitForTimeout(700); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-q1.png')}); ok(c.length===0,w+' quiz, a question: '+c.slice(0,4).join(' | '));
