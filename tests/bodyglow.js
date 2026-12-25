@@ -336,8 +336,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
        for(let q=held?0:r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
        ringC.push(mc);ringV.push(mv);
        /* the surroundings are the figure, not the node or the seat next door */
-       const ex=c[0]+co*(r+7), ey=c[1]+si*(r+7);
-       if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),t=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-t[0],ey-t[1])<bmNodeR(q)+3;}))continue;
+     }
+     /* RETARGETED 25 December, the refined figure: the surround is read at 96 angles, not the ring's 24. A node in the
+        head cluster kept only 2 free samples of 24, so its "median" was the brighter of two pixels and a half pixel of
+        re-centring turned it. Same radius, same neighbours excused, same bars. */
+     for(let k=0;k<96;k++){const t=k/96*Math.PI*2, ex=c[0]+Math.cos(t)*(r+7), ey=c[1]+Math.sin(t)*(r+7);
+       if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),z=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-z[0],ey-z[1])<bmNodeR(q)+3;}))continue;
        const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
      out.push({held:held,V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
    return out;});
