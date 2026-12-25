@@ -142,6 +142,10 @@ if (want('MORE')) {
   ['No, I said anxious.', 'Not apathy, anxious.', 'No no, anxious, not apathy.', "That's wrong, I said anxious.", "No, it's anxious.", 'Wait, no, my sister, not my mother.', 'Actually it was my sister, not my mother.'].forEach(t =>
     ok(act(t) === 'correct' && !/apathy|mother/i.test(say(t)), 'taken as a correction, and the wrong word is not said again: "' + t + '" ' + act(t) + ' ' + say(t)));
   ['No, I said goodbye.', 'It was Tuesday, not Monday.', 'No, it was raining.', 'I was angry, not at her though.', 'No, I felt fine.', 'I said I was leaving.', 'Not really, no.', 'I was sad, not surprised she left.'].forEach(t => ok(act(t, 'What happened next?') !== 'correct', 'an answer: "' + t + '" ' + act(t, 'What happened next?')));
+  [['I was mortified.', 'mortified'], ['I was gutted.', 'gutted'], ['It was awful. I was crushed.', 'crushed'], ['I was devastated when she left.', 'devastated'], ['I felt like nothing.', 'like nothing'], ['It made me feel like dirt.', 'like dirt']].forEach(([t, w]) => {
+    const m = E.lucNamed(t, 'What happened?'), l = E.lucLine({ text: t, prev: 'What happened?', said: ['What happened?'], turns: [] })[0] || '';
+    ok(m && m.x && m.x.w === w && l.includes(w) && (l.match(/\?/g) || []).length === 1, 'a feeling he names is answered in his word, with one question: "' + t + '" ' + l); });
+  ['The car was crushed.', 'I crushed it at work today.', 'I felt like nothing was wrong.', 'She was devastated.', 'We gutted the kitchen.', 'My team crushed them.'].forEach(t => ok(!(E.lucNamed(t, 'What happened?') || {}).x, 'and not a feeling of his: "' + t + '"'));
   const L = 'My sister took the house.', f = (l, last) => E.srcVetLine(l, { kind: 'friend', text: last || L, last: last || L });
   ["As an AI, I can't feel that. What happened?", "I'm just a program.", "I'm designed to listen to you.", "I don't have feelings, but I hear you. What happened?", 'I was trying to follow what you meant and I got it mixed up. What happened?', 'My job is to listen.', "I'm learning how to do this."].forEach(l =>
     ok(!f(l).ok, 'about itself, and he did not ask: "' + l + '"'));
