@@ -10,6 +10,13 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## It is called a story thread (25 December)
+
+His words: "Stop calling it pluck. This is story thread. You pluck story threads. And you pull on them."
+
+- The thing is a **story thread**, plural story threads. "Pluck" and "pull" are only verbs, for what CQ does to one. Neither is ever the name of the feature. This replaces the name used in the entry below.
+- The team's note: only names a person reads move. The code's own names (`engine/pluck.js`, `tests/pluck.js`, the `pl` prefix) are identity and keep their spelling, the same way Knowledge kept its code names when the bar became Wisdom school.
+
 ## SeaQ plucks: what a thread is, and its three states (24 December)
 
 His words: "CQ is called SEAQ. It's a sea, an ocean of questions. So the threads is really about plucking on something that it hears in someone's register, negative register, and going, 'Hey, well, what is that? Let's follow this.' In an inquisitive way." And: "it needs to be sniffing for all the negative impressions ... Without judgment." With 19 December: "We don't hammer a person with threads."

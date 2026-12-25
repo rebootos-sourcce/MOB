@@ -1,0 +1,32 @@
+/* THE INTAKE KNOWS WHAT THE QUIZ MEASURED, 24 December. A person came from the
+   quiz's score to "No laws measured yet", a dash and an empty ring, because the
+   header counted this page's own answers and not the laws on the record. The
+   record comes through the real link: the quiz page is answered, and its own
+   link opens the app. Run: node tests/intakequiz.js (ATUNED_FILE the build). */
+const path=require('path'); const {chromium}=require('playwright');
+const APP='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+const QUIZ='file://'+path.resolve(process.env.QUIZ_HTML||path.join(__dirname,'..','funnel','quiz.html'));
+let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
+ const q=await (await b.newContext()).newPage(); await q.goto(QUIZ); await q.click('#introStart');
+ await q.evaluate(()=>{for(var i=0;i<QUESTIONS.length;i++)state.answers[i]=(i*7+3)%11; goToResults();});
+ await q.waitForSelector('#toapp-record[data-ready="1"]',{timeout:15000});
+ const link=(await q.evaluate(()=>document.getElementById('toapp-record').href)).split('#r=')[1];
+ const hero=async(w,h,hash)=>{
+  const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();
+  await p.goto(APP+(hash?'#r='+hash:''),{waitUntil:'load'});
+  await p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:60000}); await p.waitForTimeout(1500);
+  const o=await p.evaluate(()=>{renderIntake(); var t=document.querySelector('.iqa-hs').textContent;
+   return {t:t,cq:document.querySelector('.iqa-hn b').textContent,want:fmtPct('cq',compute().CQ),laws:SI.filter(function(l){return CURP.laws[l.nm]!=null;}).length,
+    lit:document.querySelectorAll('.iqa-hr .iqa-sg').length,answered:Object.keys(CURP.intake.answers||{}).length};});
+  await p.context().close(); return o;};
+ for(const [w,h] of [[1600,1000],[390,844]]){
+  const o=await hero(w,h,link);
+  ok(o.laws===21&&o.answered===0,'the quiz put its laws on the record and answered none of this page, '+o.laws+' at '+w);
+  ok(o.t.indexOf('21 laws measured')===0,'the header says so: "'+o.t+'" at '+w);
+  ok(o.cq===o.want&&/\d/.test(o.cq),'the ring carries the CQ those laws make, '+o.cq+' at '+w);
+  const n=await hero(w,h,'');
+  ok(n.t.indexOf('No laws measured yet')===0&&!/\d/.test(n.cq),'a person with nothing measured still reads as nothing measured, "'+n.t+'" at '+w);}
+ await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
+})();

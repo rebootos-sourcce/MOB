@@ -132,6 +132,7 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
@@ -815,10 +816,12 @@ function hubTypedBox(){
    calls hubLineRestore), because stRender rewrites the whole column. */
 function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function hubLineHtml(){
- return '<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
+ return (typeof talkrHtml==='function'?talkrHtml():'')
+  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
   +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
    +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
 function hubLineRestore(){
+ if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;
  var el=document.getElementById('hubline'); if(!el)return;

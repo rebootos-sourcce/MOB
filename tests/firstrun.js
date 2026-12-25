@@ -72,6 +72,8 @@ async function arrive(browser, w, h, payload, o) {
   const cx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: o.reduced ? 'reduce' : 'no-preference' });
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx;
+  /* the door held open from the first moment, before the card can arrive */
+  if (o.door) await p.addInitScript(() => { window.__door = setInterval(() => { try { LOGIN.open = true; } catch (e) {} }, 5); });
   await p.goto(URL + (payload ? '#r=' + payload : ''), { waitUntil: 'load' }); await booted(p);
   await p.evaluate(() => {
     window.__sp = []; const sp = stSrcSpeak;
@@ -104,6 +106,19 @@ const sentences = t => (String(t).match(/[.!?](\s|$)/g) || []).length;
   guardBrowser(browser);
   const payload = await payloadFromQuiz(browser);
   ok(typeof payload === 'string' && payload.length > 40, 'the quiz made a link to arrive from');
+
+  /* A SLOW SIGN UP, 24 December. The card used up its tries behind the door, so a
+     person who took a minute over an email and a password never saw it. The door
+     is held open while the card is asked for a minute's worth of times, which is
+     what a minute is to it, and then closed. */
+  g('A SLOW SIGN UP');
+  { const p = await arrive(browser, 390, 844, payload, { door: true });
+    const o = await p.evaluate(() => { TUT.armed = true; TUT.tries = 0; LOGIN.open = true;
+      for (let i = 0; i < 140; i++) tutTry(); return { armed: TUT.armed, up: !!document.getElementById('ftut') }; });
+    ok(o.armed && !o.up, 'the card waits behind the door and does not give up there: ' + JSON.stringify(o));
+    await p.evaluate(() => { clearInterval(window.__door); LOGIN.open = false; });
+    await waitCard(p); ok(!!(await card(p)), 'and it opens once the door has closed');
+    await p.cx.close(); }
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('THE FIRST ARRIVAL at ' + w);
