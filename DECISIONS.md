@@ -14,6 +14,10 @@ An open item under a decision is named as open.
 
 Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
 
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
+
 ## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
 
 His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
@@ -120,6 +124,12 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
 - **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
+## Two awards for every named pattern (25 December)
+
+His words: "Both. I think it's both because I think the discovery of one is part of the like, holy crap, look what you found. People pleaser. All right, now you get to like earn another badge. For helping like integrate it into your being."
+
+Every named saboteur, complex and hyper complex has Found and Integrated. Found is the reading naming it. Integrated uses no new line: a release after it was found ran through it, and the reading no longer forms it. Both are kept for good. The award sound plays for each. A Quick Release does not yet write which patterns it ran through, so it cannot integrate one. A build from before today refuses a record that holds these and keeps it on disk, unread.
 
 ## The count ladders are on the page (25 December)
 

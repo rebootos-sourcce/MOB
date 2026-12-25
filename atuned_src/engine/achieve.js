@@ -63,8 +63,10 @@ function achBlank(){return {v:ACH_V, marks:[]};}
 function achIso(x){return typeof x==='string'&&!isNaN(Date.parse(x));}
 /* what a receipt key names. Every kind is checked against the live table
    it names, so a key for a mark nobody defines is refused, not kept. */
+var ACH_PAT_KEY=/^(found|whole):(sab|cx|hy):[a-z0-9_]{1,64}$/;
 function achKind(k){
  if(typeof k!=='string'||k.length>120)return null;
+ if(ACH_PAT_KEY.test(k))return 'pattern';
  var m;
  if((m=/^mark:(.+)$/.exec(k)))
   return (typeof MARKS!=='undefined'&&MARKS.some(function(x){return x.k===m[1];}))?'mark':null;
@@ -459,7 +461,7 @@ function achievementsRead(p,o){
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
- return out;}
+ return out.concat(achPatRows(p));}
 /* ============================================================
    EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
    time it was drawn, so First clearing went dark the day an axis fell back
@@ -495,6 +497,54 @@ function achMarkSource(p,now,have){
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
+
+/* TWO AWARDS FOR EVERY NAMED PATTERN, 25 December. His words: "Both. I think
+   it's both because I think the discovery of one is part of the like, holy
+   crap, look what you found." Saboteurs, complexes and hyper complexes.
+
+   NO LINE OF ITS OWN. Found is the reading naming it (compute's sabs, cxs,
+   hys). Integrated is two things the engine already holds: a release after it
+   was found ran through it (the execute line, engine/relhit.js, which names the
+   patterns a run reached), and the reading no longer forms it. Either alone is
+   not enough: a changed answer can stop a pattern forming with nothing done.
+
+   An overshoot is the same pattern past its mark and an unnamed cluster has no
+   name to find, so neither earns. A complex is its two names in either order. */
+function achPatId(fam,nm){
+ return relHitPat(fam,fam==='cx'?String(nm).split(' + ').sort().join(' + '):String(nm));}
+function achPatNow(r){
+ var out={}, put=function(fam,o){var id=achPatId(fam,o.nm); if(id)out[id]=o.nm;};
+ var named=function(s){return !s.over&&!s.unnamed;};
+ (r.sabs||[]).forEach(function(s){if(named(s))put('sab',s);});
+ (r.cxs||[]).forEach(function(c){if(!c.over&&c.parts.every(named))put('cx',c);});
+ (r.hys||[]).forEach(function(h){if(!h.over)put('hy',h);});
+ return out;}
+function achPatSource(p,now,have){
+ /* the reading is of the open record only (compute reads the shared state) */
+ if(typeof CURP==='undefined'||p!==CURP)return [];
+ var r; try{r=compute();}catch(e){return [];}
+ if(!r||r.unread)return [];
+ var out=[], on=achPatNow(r), today=pracDay(now), stamp=new Date(now).toISOString();
+ var log=(p.relhit&&p.relhit.log)||[], top=log.length?log[log.length-1].seq:0;
+ /* a record never settled cannot say when an old pattern was found, unless
+    the words that found it were told today (achMarkSource's reason) */
+ var dated=!!p.achieve||((p.story&&p.story.entries)||[]).some(function(e){return e&&pracDay(e.t)===today;});
+ Object.keys(on).forEach(function(id){
+  if(!have['found:'+id])out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:['nm:'+on[id].slice(0,110),'seq:'+top]});});
+ ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var id=x&&x.k.indexOf('found:')===0&&x.k.slice(6);
+  if(!id||have['whole:'+id]||on[id])return;
+  var from=+((x.ev.filter(function(s){return s.indexOf('seq:')===0;})[0]||'seq:0').slice(4));
+  var ran=log.filter(function(e){return e.kind==='execute'&&e.seq>from&&(e.pats||[]).some(function(q){
+   return achPatId(id.split(':')[0],q.nm)===id;});})[0];
+  if(ran)out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
+ return out;}
+ACH_SOURCES.push(achPatSource);
+ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.ran=function(){return true;};
+function achPatRows(p){
+ return ((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&ACH_PAT_KEY.test(x.k);}).map(function(x){
+  var nm=(x.ev.filter(function(s){return s.indexOf('nm:')===0;})[0]||'').slice(3);
+  return {id:x.k, kind:x.k.split(':')[0], fam:x.k.split(':')[1], label:'pattern', nm:nm||x.k.split(':')[2], seat:null, state:'earned', sub:null};});}
 /* a state is present while the mark's test still reads true; a practice day
    while that day is still a day practised */
 ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
