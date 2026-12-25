@@ -105,5 +105,14 @@ g('ordinary talk is not taken');
 ['tell me more about him', 'what else did she say', 'I went deeper into debt', 'yes but he did it again', 'no one listens to me'].forEach(t => {
   const h = E.hubIntent(t, open); ok(!h || !/^surg/.test(h.intent), 'open, "' + t + '" taken as ' + (h && h.intent)); });
 
+g('two lines that were false under the formula');
+const fsx = require('fs'), px = require('path');
+const src = f => fsx.readFileSync(px.join(__dirname, '..', 'atuned_src', f), 'utf8');
+const canon = src('engine/data/canon.js'), at = canon.indexOf('TIERDEF=[');
+const tiers = canon.slice(at, canon.indexOf("{at:0, nm:'Contracted'", at) + 700).replace(/\/\*[\s\S]*?\*\//g, '');
+ok(!/\bheld\b|nothing from the past|load still/i.test(tiers), 'no tier, read off the laws alone, says how much is held');
+const say = /var KBX_BOOKSAY=.*$/m.exec(src('ui/kbtable.js'))[0];
+ok(!/nothing divides|This product reads it as/.test(say) && /gets through/.test(say), 'the formula line says what runs');
+
 console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
 process.exit(fails.length ? 1 : 0);
