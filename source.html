@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2183 849b54466 2026-12-25 21:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v6770 e61d17d4 2026-12-25 21:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3247,11 +3247,8 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff)}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
-#insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,var(--tw-on-ink,#fff))}
-#insight .ins2-art path:nth-child(2){fill:var(--cl)}
-#insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-@keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+#insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
+#insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
@@ -3264,21 +3261,9 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
 #insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
 #insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
-/* THE HEADSET CALLS, 25 December, owner: "instead of the circles that look like sound waves in the background ... have it animate
-   sound waves ... to show this is summoning our attention". Two arcs leave each ear, the near one first, on one slow ease in and
-   out, then rest for over half the round. While Listen is on they keep going without the rest. Still for a calm body */
-#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s cubic-bezier(.65,0,.35,1) infinite}
-#rpanel #insharm .ihz-w2{animation-delay:.22s}
-#rpanel #insharm .ihz-h{fill:none;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#rpanel #insharm .ihz-e{fill:currentColor!important}
-@keyframes ihzCall{0%{opacity:.12;transform:scale(.9)}16%{opacity:1;transform:scale(1)}40%,100%{opacity:.12;transform:scale(1.06)}}
-#rpanel #insharm[aria-pressed=true] .ihz-w{stroke:currentColor!important;animation-name:ihzPlay;animation-duration:1.8s}
-@keyframes ihzPlay{0%,100%{opacity:.2;transform:scale(.94)}50%{opacity:1;transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){#rpanel #insharm .ihz-w{animation:none;opacity:.7}}
-body.rm #rpanel #insharm .ihz-w,body.quiet #rpanel #insharm .ihz-w{animation:none;opacity:.7}
 @keyframes ins2In{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in,#insight .ins2-art{transition:none;animation:none}}
-body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in,body.rm #insight .ins2-art,body.quiet #insight .ins2-art{transition:none;animation:none}
+@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
+body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in{transition:none;animation:none}
 /* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
    screen, its height the display's and never the words': 600 on a 1000 tall
    desktop, 506 on a phone, 504 at the least. A faint wash of the accent
@@ -12974,9 +12959,18 @@ html body.snow #lpanel{background:var(--tw-ground,#FFFFFF)!important}
    inside it and can never cover it. The padding gives the 1.5 back so the contents keep their 24 from the edge. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel{border:1.5px solid var(--tw-line-b0c8d6,#B0C8D6)!important;padding:0 22.5px!important;
  box-shadow:0 0 0 4px var(--tw-line-eaf0f4,#EAF0F4),0 8px 28px var(--tw-glow-e2ebf0,#E2EBF0)!important;
- background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%)!important;}
+ background:var(--hzrings),linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%)!important;
+ /* the comp's six faint rings round the tone pill (ripg: centre 169,38; radii 34 to 234; stroke opacity .150 to .040),
+    drawn in the pill's own mid tone, behind the header and the reading, clipped by the plate's 20 radius */
+ --hzrings:
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 33.25px,color-mix(in srgb,var(--hzm,transparent) 15%,transparent) 33.25px 34.75px,transparent 34.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 61.25px,color-mix(in srgb,var(--hzm,transparent) 12.8%,transparent) 61.25px 62.75px,transparent 62.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 95.25px,color-mix(in srgb,var(--hzm,transparent) 10.6%,transparent) 95.25px 96.75px,transparent 96.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 135.25px,color-mix(in srgb,var(--hzm,transparent) 8.4%,transparent) 135.25px 136.75px,transparent 136.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 181.25px,color-mix(in srgb,var(--hzm,transparent) 6.2%,transparent) 181.25px 182.75px,transparent 182.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 233.25px,color-mix(in srgb,var(--hzm,transparent) 4%,transparent) 233.25px 234.75px,transparent 234.75px)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
- background:var(--tw-plate-eef1f2,#EEF1F2);border-radius:18.5px 18.5px 0 0}
+ background:var(--hzrings),var(--tw-plate-eef1f2,#EEF1F2);border-radius:18.5px 18.5px 0 0}
 /* 1. THE HEADER'S TWO PILLS AT THE COMP'S HEIGHT. 36 high drawn, 100 wide, 8 apart; each inside a clear
    4 pixel edge (transparent border, the fill kept to the padding box) so the hit area is the 44 the
    tap gate asks (tests/design.js 8). The tone pill is the comp's peach family, three tones of the hue of the seat its
@@ -12985,11 +12979,8 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{height:44px!important;min-width:0;
  padding:0 12px!important;justify-content:flex-start;gap:8px;font:500 13px/18px var(--sans,inherit)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm{width:auto!important;
- /* 25 December, owner: "make that monochromatic so it's not flat ... it looks more like a pill": one hue, three tones, no edge. The ends were ovals, 22 across and 15 up (a 7 clear edge above and below, none at the sides);
-   they are half circles */
- border-radius:15px/22px!important;
- background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 40%,var(--tw-raise,#FFFFFF))!important;
- box-shadow:none!important;
+ background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 28%,var(--tw-raise,#FFFFFF))!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,var(--tw-dim,#8F8881))) 85%,var(--tw-raise,#FFFFFF))!important;
  color:var(--hzd,color-mix(in srgb,var(--seat,var(--tw-mid,#57504A)) 50%,var(--tw-ink,#1B1714)))!important}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:var(--tw-on-ink,#FFFFFF)!important;outline:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
@@ -13065,7 +13056,7 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{width:26px;height:20px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{width:14px;height:14px}
 /* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
    drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
@@ -13263,7 +13254,7 @@ html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
 }
 @media (min-width: 901px){
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
@@ -13293,7 +13284,7 @@ html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));hei
 html body.st-full #stleft .st-pl.fr-r .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
 }
 :is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
@@ -13511,8 +13502,7 @@ html body.tab-compass #rpanel::after{display:none}
 html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
 html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
 html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
-html body.tab-compass #rpanel .ihz-g{width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
-html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body.tab-compass #rpanel .ihz-g,html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}
 html body.tab-compass #rpanel #insharm,html body.tab-compass #rpanel #sumhello{font-size:calc(13px * var(--tk))}
 html body.tab-compass #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:calc(20px * var(--tk))}
@@ -15748,7 +15738,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
      <button class="ins-harm" id="insharm" type="button" aria-label="Harmonic" aria-pressed="false"
       data-tip-k="Harmonic" data-tip="">
       <svg viewBox="0 0 28 28" aria-hidden="true"><circle class="ihm-g1" cx="10.8" cy="14" r="6.2"></circle><circle class="ihm-g2" cx="17.2" cy="14" r="6.2"></circle></svg>
-      <svg class="gl ihz-g" viewBox="0 0 32 24" aria-hidden="true"><path class="ihz-h" d="M8.8 14.6V11a7.2 7.2 0 0 1 14.4 0v3.6"/><path class="ihz-e" d="M9.4 12.8h1.3a1.3 1.3 0 0 1 1.3 1.3v4a1.3 1.3 0 0 1-1.3 1.3h-.9a2.3 2.3 0 0 1-2.3-2.3v-2.4a1.9 1.9 0 0 1 1.9-1.9zM22.6 12.8h-1.3a1.3 1.3 0 0 0-1.3 1.3v4a1.3 1.3 0 0 0 1.3 1.3h.9a2.3 2.3 0 0 0 2.3-2.3v-2.4a1.9 1.9 0 0 0-1.9-1.9z"/><path class="ihz-w" d="M5 13.4a5.6 5.6 0 0 0 0 5.4M27 13.4a5.6 5.6 0 0 1 0 5.4"/><path class="ihz-w ihz-w2" d="M2.2 11.6a9.6 9.6 0 0 0 0 9M29.8 11.6a9.6 9.6 0 0 1 0 9"/></svg><span class="ihz" id="inshz"></span>
+      <svg class="gl ihz-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 15.6L4.8 15.2L4.9 14.5L4.8 10.4L5 9.5L5.2 9L5.9 8L7 6.8L8.1 6L9.6 5.2L10.4 4.8L11.3 4.6L12.1 4.6L12.9 4.8L14.3 5.4L15.5 6.1L16.8 7L18 8.1L18.6 8.8L18.8 9.3L19.2 10.4L19.2 11.7L19.2 14.9L19.4 15.7L19.5 15.8L19.8 15.8L20 15.2L20.7 11.4L20.8 9.9L20.7 9L20.4 8.2L19.5 6.8L18.1 5.5L16.6 4.3L15.7 3.7L14.6 3.2L13.5 2.8L12.7 2.6L12.2 2.6L10.9 2.8L9.4 3.4L7.5 4.5L5.8 5.9L4.7 7L4 7.9L3.6 8.6L3.3 9.5L3.2 10.3L3.3 11.8L4 15.2L4.2 15.7L4.3 15.8L4.6 15.8Z" style="fill:currentColor"></path><path d="M3 14.2L3.9 13.8L4.8 13.6L5.6 13.5L6 13.6L6.6 13.8L7 14.3L7.2 15L7.4 16.2L7.3 18.6L7.2 19.7L6.9 20.4L6.8 20.6L6.4 20.9L5.5 21.1L4.4 21L3.6 20.6L3.2 20.1L3 19.5L2.8 18.8L2.5 16.4L2.5 15.6L2.6 14.9L2.8 14.4Z" style="fill:var(--seat,currentColor)"></path><path d="M21 14.2L20.1 13.8L19.2 13.6L18.4 13.5L18 13.6L17.4 13.8L17 14.3L16.8 15L16.6 16.2L16.6 18.6L16.8 19.7L17.1 20.4L17.2 20.6L17.6 20.9L18.5 21.1L19.6 21L20.4 20.6L20.8 20.1L21 19.5L21.2 18.8L21.5 16.4L21.5 15.6L21.4 14.9L21.2 14.4Z" style="fill:var(--seat,currentColor);opacity:.5"></path></svg><span class="ihz" id="inshz"></span>
       </button>
      <!-- TALK TO SOURCE AI, the information rail's door, on every page with
           the rail since 29 November (ui/inforail.js delegates the press: it
@@ -79355,11 +79345,11 @@ function insHarmPaint(){
  if(hz){var lab='';
   try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
    lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';
-   /* one hue on the panel, 25 December: while a pair is open the pill takes the open side's colour (insPairInk, ui/insightui.js) */
-   var pr=document.querySelector('#insight .ins2'), pc=pr?pr.style.getPropertyValue('--c').trim():'';
-   insHzTint(pc||cs.length!==1?null:cs[0].hz,pc||col);}catch(e){lab='';insHzTint(null,col);}
+   insHzTint(cs.length===1?cs[0].hz:null,col);}catch(e){lab='';insHzTint(null,col);}
   if(hz.textContent!==lab)hz.textContent=lab;
-  }
+  /* the rings behind the header are centred on the pill, wherever its label's width leaves it */
+  try{var rp=document.getElementById('rpanel'), pl=rp&&rp.getBoundingClientRect(), pb=pl&&pl.width?b.getBoundingClientRect():null;
+   if(pb&&pb.width)rp.style.setProperty('--hzx',(pl.right-1.5-(pb.left+pb.right)/2).toFixed(1)+'px');}catch(e){}}
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
  if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);
  insSpkPaint();}
@@ -92980,7 +92970,7 @@ function bmRingFull(p,v,at,sel,mine){
 function bmLift(c,to){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},o=c,i;
  for(i=0;i<12&&.2126*f(o[0])+.7152*f(o[1])+.0722*f(o[2])<to;i++)o=bmMix(c,[255,255,255],(i+1)*.05);return o;}
 /* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
-function bmFill(){return bmCalm()?1:bmEIO(clamp(((BM.ent||0)-.2)/1.6,0,1));}
+function bmFill(){return bmCalm()?1:bmEOut(clamp(((BM.ent||0)-.25)/1.4,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -94690,13 +94680,11 @@ function bmDrawVessel(g,v,L){
    then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
    The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the
    rings." A centre that lets less than .8 through draws rings that fall in to its point and gather speed as they fall.
-   FINER AND CLOSER the same night: "make those kind of like those telemetry lines tighter ... just use clean, ease, and out". Every
-   ring takes one step in, on one ease in and out, and rests before the next.
    One number drives all of it, s: how far the centre is closed (1 less flSeats' pass). gap is the space between rings,
    w a ring's thickness, hz the rings that reach the point in a second. A still body (bmCalm) keeps the rings and stops them */
-function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*s, w:.45+.55*s, hz:.28+.72*s, r:36-6*s, core:3.6+1.6*s};}
+function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:12-7*s, w:.8+1.5*s, hz:.3+1.9*s, r:52-6*s, core:4.5+2.5*s};}
 function bmDrawWell(g,ox,m,u){
- var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), run=bmCalm()?.5:bmEIO(bmFrac(performance.now()/1000*W.hz)), i;
+ var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), run=bmCalm()?.5:bmFrac(performance.now()/1000*W.hz), i;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
@@ -165943,64 +165931,6 @@ function insFit(){
    archetype press takes its own row, and pairs only when that saboteur is running. No row, the safety check on, or a text missing: the reading
    as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
-/* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
-   monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
-   middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
-var PAIR_ART={
-/* the shield that is already moving forward */
-Warrior:['M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5zM8.3 13.4L12 9.7l3.7 3.7'],
-/* the open book, read before anything is done */
-Sage:['M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8z','M12 6.4c2.2-1.5 5.2-2.1 9-1.8v13.6c-3.8-.3-6.8.3-9 1.8z','M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.6c-3.8-.3-6.8.3-9 1.8zM12 6.4V20'],
-/* the whole, broken along a line of their own */
-Rebel:['M10.6 2.6a8.2 8.2 0 0 0 0 16.4z','M13.4 5a8.2 8.2 0 0 1 0 16.4z','M10.6 2.6a8.2 8.2 0 0 0 0 16.4zM13.4 5a8.2 8.2 0 0 1 0 16.4z'],
-/* the heart, held in a hand */
-Caregiver:['M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3zM3 12.6c.6 5 4.3 8.2 9 8.2s8.4-3.2 9-8.2'],
-/* the thing being built, its last face going on */
-Creator:['M12 1.8l7.6 4.1L12 10 4.4 5.9z','M4.4 10.2l7.6 4.1v7.9l-7.6-4.1z','M12 1.8l7.6 4.1L12 10 4.4 5.9zM4.4 10.2l7.6 4.1v7.9l-7.6-4.1zM19.6 10.2L12 14.3v7.9l7.6-4.1z'],
-/* move one, and the rest go */
-Magician:['M12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4zM12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6zM2 22h20'],
-/* the crown, with its weight in the band */
-Ruler:['M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7z','M4.7 16.4h14.6v3.8H4.7z','M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7zM4.7 16.4h14.6v3.8H4.7z'],
-/* the needle, past the ring */
-Explorer:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M16.6 7.4l-2.7 6.5-3.8-3.8z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M16.6 7.4l-2.7 6.5-6.5 2.7 2.7-6.5z'],
-/* two, leaning into one */
-Lover:['M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2z','M12 7.4a4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2z','M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2zM12 7.4v13.2'],
-/* the cap and its bells */
-Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4z','M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3','M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3'],
-/* one of the room */
-Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
-/* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
-/* every square of it, and the one being checked again */
-micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
-/* the smile, with a side in shadow */
-pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
-/* the rule laid along it */
-stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
-/* the head as a machine */
-'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
-/* the way round the thing, never through it */
-avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
-/* the sweep that never stops */
-'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
-/* the same weather, again */
-victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
-/* each hop shorter than the last */
-restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
-/* the gavel, already down */
-judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
-/* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2']};
-/* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
-   (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
-function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
-function insPairInk(box,side){
- var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
- [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
-function insPairMark(p,side){
- var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
- return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
  if(!sel||(sel.kind!=='sab'&&sel.kind!=='arch')||(ctx&&ctx.safe)||!r)return null;
@@ -166030,7 +165960,7 @@ function insPairText(p,side){
 /* the one that is open: its mark, its name, and for a saboteur whose name it is */
 function insPairHead(p,side){
  var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
- return insPairMark(p,side)+'<span class="ins2-nm">'+esc(nm)+'</span>'
+ return '<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+(neg?CHAINGLYPH.sab:ARCH[p.i].ic)+'"/>')+'</span><span class="ins2-nm">'+esc(nm)+'</span>'
   +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
@@ -166048,14 +165978,13 @@ function insPairHtml(p){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
- var c=insPairCol(p,INS_SIDE), f=insHzFamily(c)||[c,c,c];
- return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'"><div class="ins2-pair">'
+ return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
   +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
   +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
   +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
- INS_SIDE=side; insPairInk(box,side);
+ INS_SIDE=side;
  box.querySelectorAll('button[data-side]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-side')===side));});
  var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side); box.querySelector('.ins2-hd').innerHTML=insPairHead(INS_PAIR,side);
  t.classList.remove('ins2-in'); void t.offsetWidth; t.classList.add('ins2-in');}
@@ -170227,5 +170156,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013706977"></div>
+<div id="eof" hidden data-len="013699784"></div>
 </body></html>
