@@ -69,7 +69,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -110,6 +113,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}

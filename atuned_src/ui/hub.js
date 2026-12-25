@@ -396,10 +396,10 @@ function hubTop(){
 /* THE SURGERY IS OPEN from the answer that started it until the person says
    something that is not about it (engine/surgery.js). HUB.surg holds the
    address and how far down they have gone, in memory only. */
-var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs|lawsay|lawfrom)$/;
 function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
 function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
-function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:null;}
 /* their own words are read to them and are not sent on in the talk (hubHush) */
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
@@ -418,8 +418,16 @@ function hubSabs(){
 function hubSurgDeep(){
  var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
  if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
- var one=L[Math.min(s.step,L.length-1)];
- s.step++; s.at=Date.now(); hubSurgSaid(x);
+ /* what they have just told in this talk outranks their saved stories, and
+    nothing hard just told gets a law at all */
+ var told=SRC_CHAT.filter(function(c){return c.w==='me'&&String(c.t).split(/\s+/).length>5;}).slice(-6).map(function(c){return c.t;}), lc=lawSee(told);
+ if(affHard())L=L.filter(function(l){return l.k!=='law';});
+ else if(lc&&!s.seen.law){var at=L.map(function(l){return l.k;}).indexOf('law'), row={k:'law',law:lc,say:lawSay(lc,told)};
+  if(at>=0)L[at]=row; else L.splice(L.length-1,0,row);}
+ /* by name and not by count: the law row can come or go between two turns */
+ var one=L.filter(function(l){return !s.seen[l.k];})[0]||L[L.length-1];
+ s.seen[one.k]=1; s.at=Date.now(); hubSurgSaid(x);
+ if(one.law)HUB.law={c:one.law,pid:CURP.id,at:Date.now()};
  if(one.k==='end')HUB.surg=null;
  return one.say;}
 function hubSurgTone(){
@@ -430,6 +438,13 @@ function hubSurgFit(a){
  if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
  HUB.surg=null;
  return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
+/* THE LAW BY NAME, only when asked */
+function hubLawSay(){
+ var l=HUB.law; if(!l||l.pid!==CURP.id||Date.now()-l.at>HUB_SURG_MS)return 'I have not pointed at one. You can ask me about one by name, like the law of rhythm.';
+ if(HUB.surg)HUB.surg.at=Date.now();
+ return 'People often call it '+LAWSEE[l.c].nm+'. '+LAWSEE[l.c].means;}
+function hubLawWhat(c){HUB.law={c:c,pid:CURP.id,at:Date.now()}; return 'It says this. '+LAWSEE[c].means;}
+function hubLawFrom(){return 'It is a teaching from the book, The Mechanics of Being. It is not proven physics.';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -849,7 +864,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
