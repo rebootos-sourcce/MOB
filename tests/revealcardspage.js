@@ -47,7 +47,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     await p.evaluate(() => { if (OB.open) obClose(); stSrcSpeak = function () { return false; }; FS.greeted[CURP.id] = true; fsHush(); setTab(TAB.INTAKE); render(); if (document.activeElement) document.activeElement.blur();
       const at = W.filter(x => x.cf)[0].i;
       window.T = {
-        quest: () => questKeep(CURP, questTake(CURP, 'QU001', 1, { by: 'person', now: Date.now() - 9e6 })).ok,
+        quest: () => questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person', now: Date.now() - 9e6 })).ok,
         rel: (id, t, entry) => { const r = rcptWrite(CURP, { id, pid: CURP.id, t: new Date(t).toISOString(), origin: 'release', addr: [at], lines: 3, said: 9, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: entry || null }); pSave(); return r.ok; },
         story: (t, text) => { const e = { t: new Date(t).toISOString(), text, imprints: 1, bands: {} }; CURP.story.entries.push(e); CURP.achieve = CURP.achieve || { v: 1, marks: [] }; return e; },
         thread: (id, ph, e) => { thrRecord(CURP.id, [{ id, p: ph, a: 'pluck', k: 'hard' }], { now: Date.now(), own: true }); thrStory(CURP.id, [id], e.t, true); pSave(); } }; });
@@ -83,9 +83,9 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     ok(await p.evaluate(() => T.quest()), 'a quest is on'); await p.waitForTimeout(300); ok(!await look(p), 'and nothing has opened yet');
     await p.evaluate(() => { const e = T.story(Date.now() - 6e6, 'My boss shouted at me and I felt afraid. My throat closed up.'); T.rel('release_page0001', Date.now() - 5e6, e.t); }); await hush(p);
     ok(await wait(p), 'a release has landed and a card is there'); let c = await look(p); if (!c) { await p.cx.close(); continue; }
-    ok(c.cards.length === 1 && c.cards[0].open && c.cards[0].id === 'side:QU002' && /^Side quest/.test(c.cards[0].kind) && /3 days$/.test(c.cards[0].kind), 'the side quest, open, with its kind and its time: ' + J(c.cards[0]));
-    ok(c.lines.length === 3 && /^Sample intention/.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
-    ok(c.btn.filter(b => b.act === 'to').map(b => b.nm).join('|').replace(/Story, [^|]+/, 'Story') === 'Story|Archetype, Rebel|Saboteur, Negotiator', 'it connects to the story, the archetype and the saboteur: ' + J(c.btn.map(b => b.nm)));
+    ok(c.cards.length === 1 && c.cards[0].open && c.cards[0].id === 'side:QU005' && /^Side quest/.test(c.cards[0].kind) && /3 days$/.test(c.cards[0].kind), 'the side quest, open, with its kind and its time: ' + J(c.cards[0]));
+    ok(c.lines.length === 3 && /^You just finished a release/.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
+    ok(c.btn.filter(b => b.act === 'to').map(b => b.nm).join('|').replace(/Story, [^|]+/, 'Story') === 'Story|Archetype, Warrior|Saboteur, Negotiator', 'it connects to the story, the archetype and the saboteur: ' + J(c.btn.map(b => b.nm)));
     ok(c.btn.every(b => b.h >= 44 && b.w >= 44) && c.btn.filter(b => b.act === 'to' || b.act === 'fold').every(b => b.tip.length > 10), 'every press is 44 or more, and every mark has its meaning');
     ok(!c.foc, 'it did not take the focus'); ok(!c.cut.length && c.side <= c.vw, 'no words are cut and nothing runs off the side: ' + J(c.cut));
     if (!ph) {
@@ -109,12 +109,12 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
 
     await press(p, 'to', 0); await p.waitForTimeout(500); ok(await p.evaluate(() => { const o = document.activeElement; return tabLit(S.tab) === TAB.REFLECT && o.classList.contains('j3-old') && /My boss/.test(o.textContent); }), 'the story mark lands on that story in the Journal');
     const again = async () => { await p.evaluate(() => { STV.dash = false; setTab(TAB.INTAKE); if (AV.sub === 'quest') avSub('quest'); render(); }); await wait(p); };
-    await again(); await press(p, 'to', 1); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.INTAKE && AV.sub === 'quest' && QST.open === 'Rebel' && !!document.querySelector('[data-qarch="Rebel"][aria-expanded="true"]')), 'the archetype mark opens the Rebel');
+    await again(); await press(p, 'to', 1); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.INTAKE && AV.sub === 'quest' && QST.open === 'Warrior' && !!document.querySelector('[data-qarch="Warrior"][aria-expanded="true"]')), 'the archetype mark opens the Warrior');
     ok(await p.evaluate(() => /Do you wish to take it/.test((document.querySelector('[data-qcard="side"]') || {}).textContent || '')), 'where the quest page is holding the same offer');
     await again(); await press(p, 'to', 2); await p.waitForTimeout(500); ok(await p.evaluate(() => { const t = document.body.innerText; return /Negotiator/.test(t); }), 'the saboteur mark opens the Negotiator'); await shot(p, 'sab-' + w);
     await p.evaluate(() => { if (typeof kbAnsHome === 'function') kbAnsHome(); }); await again();
     await p.evaluate(() => { window.SET = STORE.set; STORE.set = function () { throw new Error('full'); }; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok((await look(p) || { cards: [] }).cards.length === 1, 'a no the browser could not save leaves the card up');
-    await p.evaluate(() => { STORE.set = window.SET; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok(!await look(p) && await p.evaluate(() => questState(questRuns(CURP).filter(r => r.q === 'QU002')[0]).status === 'declined' && /QU002/.test(localStorage.getItem('source.profiles'))), 'No is on the record and the card is gone');
+    await p.evaluate(() => { STORE.set = window.SET; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok(!await look(p) && await p.evaluate(() => questState(questRuns(CURP).filter(r => r.q === 'QU005')[0]).status === 'declined' && /QU005/.test(localStorage.getItem('source.profiles'))), 'No is on the record and the card is gone');
     ok(await p.evaluate(() => !questWaiting()), 'and the quest page has nothing left to ask'); ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
 
     /* Story too: it has no right panel, so there the card brings its own ground */
@@ -138,10 +138,10 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
       await press(p, 'to', 2); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.ENERGY && PMPICK === 'throat'), 'the place mark opens the Throat on the Body page');
       await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); await wait(p);
       await p.evaluate(t => { T.quest(); T.rel('release_page0003', Date.now() - 6e4); T.thread('plb', 'the dog', T.story(Date.now() - 864e5, 'I was afraid of the dog.')); T.thread('plc', 'the exam', T.story(Date.now() - 864e5 * 2, 'I was angry about the exam.')); }); await hush(p); await p.waitForTimeout(200); await still(p); await p.waitForTimeout(300); c = await look(p);
-      ok(c.cards.length === 3 && c.cards.map(x => x.id).join() === 'release:pla,side:QU002,release:plb' && c.cards[0].open && !c.cards[1].open && !c.cards[2].open, 'three: the one being read stays put and open, the new ones come in under it, folded: ' + J(c.cards.map(x => [x.id, x.open])));
+      ok(c.cards.length === 3 && c.cards.map(x => x.id).join() === 'release:pla,side:QU005,release:plb' && c.cards[0].open && !c.cards[1].open && !c.cards[2].open, 'three: the one being read stays put and open, the new ones come in under it, folded: ' + J(c.cards.map(x => [x.id, x.open])));
       ok(c.cards.slice(1).every((x, i) => Math.abs(x.r.y - c.cards[i].r.b - 8) <= 1), 'even gaps between them'); if (!ph) ok(c.r.y - c.rp.y >= 180 && c.r.b <= c.rp.b + 1, 'and Insight is still above, ' + Math.round(c.r.y - c.rp.y) + ' high'); await shot(p, 'three-' + w);
       await p.click('.rvp [data-rv="release:plb"] [data-rvact="fold"]'); await p.waitForTimeout(400); c = await look(p); ok(c.cards.filter(x => x.open).map(x => x.id).join() === 'release:plb', 'opening one folds the other');
-      await press(p, 'no'); await p.waitForTimeout(200); await still(p); c = await look(p); ok(c.cards.map(x => x.id).join() === 'release:pla,side:QU002,release:plc' && !c.cards.some(x => x.open) && c.foc, 'Not now, the rest stay folded, the keyboard is on the next, and the one that was waiting comes in: ' + J([c.cards.map(x => [x.id, x.open]), c.foc]));
+      await press(p, 'no'); await p.waitForTimeout(200); await still(p); c = await look(p); ok(c.cards.map(x => x.id).join() === 'release:pla,side:QU005,release:plc' && !c.cards.some(x => x.open) && c.foc, 'Not now, the rest stay folded, the keyboard is on the next, and the one that was waiting comes in: ' + J([c.cards.map(x => [x.id, x.open]), c.foc]));
       ok(await p.evaluate(() => thrLive(CURP.id, Date.now()).some(r => r.id === 'plb') && CURP.story.entries.some(e => /dog/.test(e.text))), 'and the thread and its story are still kept');
       await p.click('.rvp [data-rv="release:pla"] [data-rvact="fold"]'); await p.waitForTimeout(300); await press(p, 'go'); await p.waitForTimeout(400);
       const r = await p.evaluate(() => ({ open: RUN.open, text: RUN.qrReady && RUN.qrReady.text, ids: RUN.qrReady && RUN.qrReady.ids, tie: RUN.storyT === CURP.story.entries[0].t, rc: rcptOf(CURP.id, false).length, going: !!(RUN.qrReady && RUN.qrReady.going) }));
