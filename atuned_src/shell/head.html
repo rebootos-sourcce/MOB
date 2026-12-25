@@ -3242,25 +3242,24 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 /* BOTH CHARGES (ui/insightui.js, insPairOf): the archetype left, the saboteur right, a lean bar with no number, the
    open side's words under it. The approved mock of 22 December; the seat colour is --c. */
 #insight .ins2{padding:4px 0 26px;color:#1B1714}
-#insight .ins2-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-#insight .ins2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:44px;padding:12px 10px 10px;border-radius:14px 14px 0 0;border-bottom:3px solid transparent;transition:background-color var(--m-panel) var(--m-ease-open),border-color var(--m-panel) var(--m-ease-open)}
-#insight .ins2 button:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
-#insight .ins2 button.ins2-neg{align-items:flex-end;text-align:right}
-#insight .ins2 button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 11%,#fff);border-bottom-color:var(--c)}
+#insight .ins2-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#fff}
+#insight .ins2 .ins2-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:0;min-height:40px;border-radius:999px;font-size:15px;color:#4d453e;transition:background-color var(--m-panel) var(--m-ease-open),color var(--m-panel) var(--m-ease-open)}
+#insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#insight .ins2 .ins2-tab[aria-pressed=true]{background:#1B1714;color:#fff}
+#insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
 #insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
 #insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-#insight .ins2-pos .ins2-disc{background:var(--c)}
-#insight .ins2-pos .ins2-disc svg{stroke:#fff}
-#insight .ins2-kd{font-size:13px;line-height:1;color:#4d453e}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
-#insight .ins2-lean{position:relative;height:26px;margin:12px 10px 14px}
+#insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
-#insight .ins2-trk{left:0;right:0;top:9px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,#fff)}
-#insight .ins2-fill{top:9px;height:8px;background:var(--c)}
-#insight .ins2-mid{left:50%;top:4px;width:2px;height:18px;margin-left:-1px;background:#1B1714;opacity:.45}
-#insight .ins2-mk{top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid var(--c);box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+#insight .ins2-trk{left:0;right:0;top:6px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--c) 16%,#fff)}
+#insight .ins2-fill{top:6px;height:2px;background:var(--c)}
+#insight .ins2-mid{left:50%;top:3px;width:1px;height:8px;margin-left:-.5px;background:#1B1714;opacity:.45}
+#insight .ins2-mk{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
 #insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
 #insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
+#insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
+#insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
 #insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
 @keyframes ins2In{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
@@ -12637,7 +12636,7 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
 /* whose name a saboteur carries, beside its kind: a filled pill for Positive
    Intelligence, an outlined one for ours */
 .ins-from{margin-left:auto;flex:none;font-weight:500;font-size:13px;line-height:18px;padding:2px 10px;border-radius:99px;border:1px solid var(--c,#57504A);color:var(--ink)}
-#insight .ins2 .ins-from{margin:4px 0 0;align-self:flex-end;white-space:nowrap}
+#insight .ins2 .ins-from{margin:0;white-space:nowrap}
 .ins-from.pi{background:color-mix(in srgb,var(--c,#57504A) 18%,transparent)}
 /* the door's lens stays hidden under 901 and on the tabs with no pill, where the older ring still draws (Part 1b); :not(#_) outranks the face rule */
 #sumhello>svg.cqi:not(#_){display:none}
@@ -13174,7 +13173,7 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
-:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2 .ins2-tab{font-size:calc(15px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
