@@ -99,7 +99,9 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
- return authKeep(null); }
+ var gone=authKeep(null);
+ if(typeof pracLiveForget==='function')pracLiveForget();
+ return gone; }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */

@@ -197,6 +197,17 @@ const closeRun = p => p.evaluate(() => { try { relClose(); } catch (e) {} });
     await p.cx.close();
   }
 
+  g('ONE PAGE · the story\u2019s own fed picks are written from, a pick from elsewhere is not');
+  {
+    const p = await open(browser, {});
+    await commit(p);
+    const other = await p.evaluate(() => { const n = W.find(x => x.cf && !STV.lastFound.some(f => f.i === x.i)) || W.find(x => !STV.lastFound.some(f => f.i === x.i));
+      n.cf = n.cf || STV.lastFound[0].cf; n.sq = n.sq || 6; IMP_PICK[n.i] = true; stImpsRender(); stRelPanel(); return n.i; });
+    const pressed = await pressRelease(p); await p.waitForTimeout(900);
+    ok(pressed && p.seen.writes.length === 0 && await p.evaluate(() => RUN.open && !RUN.relw), 'with a pick the story never reached (' + other + ') the release runs on the card and nothing is sent: ' + p.seen.writes.length);
+    await closeRun(p); await p.cx.close();
+  }
+
   g('FALLBACK · the card words, said, and never a release that does not start');
   const fall = async (name, o, want, sends) => {
     const p = await open(browser, o);
