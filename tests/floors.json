@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: meridians 33, a new gate, tests/meridians.js, owner ruling on the meridians' accuracy (14 channels, 361 points computed from landmarks on the figure). Read off a green run; 32 of its 33 are red on 360952411.",
     "Added 24 December: bodyclean 16, a new gate, tests/bodyclean.js, owner rulings on the Body page (saboteurs on top, a 1px pin divider, a selected empty part turns dark, meridians inside the outline, Nerve paths as a row, one tile). Read off a green run; 13 of its 16 are red on 874b20539.",
     "Raised 24 December: bodyclean 16 to 20, owner rulings on the Body page (node rings dimmer than their points, the centre channel Root to Crown, the channels thinned where a centre holds more, a gate at 50 and over). All four red on 97eecab28.",
     "Raised 24 December: srctalk2 354 to 425 and pluck 51 to 59 (his second talk that day: Any negative impression. Hesitant is a negative impression.): small, rejected, hesitating and their family are heard, answered in his own word with one question a step deeper, and picked by the pluck, and ordinary uses of the same words are not. Ten talks and ten traps labelled before the picker could hear a feeling: 1 right, 0 wrong, 9 missed before, 7, 0 and 3 on the first run after. cqexam 118 to 123, five held checks of tools/cqexam.js second; the rest of that talk is printed as waiting, with the reason, and is not in the count. Read off green runs.",
@@ -455,6 +456,7 @@
     "avkeep": 25,
     "bodyrail": 267,
     "bodyclean": 20,
+    "meridians": 33,
     "bodyglow": 101,
     "storycq": 119,
     "cqatmosphere": 171,
