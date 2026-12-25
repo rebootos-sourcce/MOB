@@ -364,7 +364,8 @@ function stRender(){
  var h=document.getElementById('story'); if(!h) return;
  if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
-    left rail takes 334 pixels of the row (shell/head.html, st-full), so the
+    left rail and right column take their own tracks off the row (shell/head.html,
+    st-full: --j-l and --rtrack, and no width is typed here), so the
     chart below must be sized on the row it will actually have. Only on the
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
@@ -1330,7 +1331,9 @@ function stUniSync(r){
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
- else if(typeof uniPark==='function')uniPark();}
+ else{ if(typeof uniPark==='function')uniPark();
+  /* nothing to show for this person, so the face is told: it must not go on holding the last one's */
+  if(window.SrcFace&&seen)window.SrcFace.sync(seen); }}
 
 /* THE ICONS FLANK THE FACE, NOT THE SCREEN, 17 November. His words, circling
    where they go on a screenshot of this view: "so the talk and keyboard icon
