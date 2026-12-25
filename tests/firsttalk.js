@@ -15,6 +15,7 @@ const { guardBrowser } = require('./net.js');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const anaFit = x => x.w >= 44 && x.h >= 44 && x.nm.length * 11 * .56 <= x.w - 12;
 const STORY = 'My boss shouted at me and I felt ashamed.';
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
@@ -58,6 +59,15 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.evaluate(() => document.querySelector('.ip-ql').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-imp.png' });
   ok(await p.evaluate(() => recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T10:13:00Z' }) === '3 minutes' && recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T11:12:00Z' }) === '1 hour'), 'three minutes apart reads 3 minutes');
+  /* ANALYTICS: an empty square says its name, never a dash alone; on a phone and at a desk */
+  for (const vp of [{ width: 390, height: 844 }, { width: 1600, height: 1000 }]) {
+    await p.setViewportSize(vp); await p.evaluate(() => setTab(TAB.ANALYTICS)); await p.waitForTimeout(900);
+    const c = await p.evaluate(() => [...document.querySelectorAll('.ana-tm-cell')].map(e => ({ nm: e.dataset.nm, k: e.dataset.lens, w: e.clientWidth, h: e.clientHeight, t: e.innerText.replace(/\s+/g, ' ').trim() })));
+    const bare = c.filter(x => x.t === '\u2013' || x.t === ''), fits = bare.filter(x => anaFit(x));
+    console.log('        ' + vp.width + ': ' + c.length + ' squares, no name on ' + c.filter(x => x.t.indexOf(x.nm) < 0).length + ': ' + JSON.stringify(c.filter(x => x.t.indexOf(x.nm) < 0).map(x => [x.nm, x.w, x.h, x.t])));
+    ok(c.length > 20 && !fits.length, vp.width + ': no square with room for its name shows a dash alone: ' + JSON.stringify(fits));
+    if (process.env.SHOT) { await p.evaluate(() => document.querySelector('[data-lens-panel="axis"]').scrollIntoView()); await p.screenshot({ path: process.env.SHOT + '-ana' + vp.width + '.png' }); }
+  }
   await p.context().close();
 
   /* THE RELOAD */
