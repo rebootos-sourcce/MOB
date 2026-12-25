@@ -10,6 +10,12 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Intention is who you want to become, not rituals kept (25 December)
+
+Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
+
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. Each history row records whether one was set. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+
 ## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
 
 His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
