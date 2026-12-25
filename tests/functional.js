@@ -798,9 +798,9 @@ try{
   out.masksOn=BM.sv.querySelectorAll('[data-bmmask]').length; out.masksWant=MASKS_READ.length;
   tap('masks'); out.masksOff=BM.sv.querySelectorAll('[data-bmmask]').length; tap('masks');
   out.hubs0=BM.hubs.length; tap('cx'); out.hubsCx=BM.hubs.filter(h=>h.k==='cx').length;
-  out.cxWant=Math.min(BMSABMAX,compute().cxs.length); tap('hy'); out.hubsHy=BM.hubs.filter(h=>h.k==='hy').length;
-  out.hyWant=Math.min(BMSABMAX,compute().hys.length);
-  tap('sup'); out.hubsSup=BM.hubs.filter(h=>h.k==='sup').length; out.supWant=Math.min(BMSABMAX,compute().sups.length);
+  out.cxWant=compute().cxs.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */ tap('hy'); out.hubsHy=BM.hubs.filter(h=>h.k==='hy').length;
+  out.hyWant=compute().hys.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */
+  tap('sup'); out.hubsSup=BM.hubs.filter(h=>h.k==='sup').length; out.supWant=compute().sups.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */
   tap('sup'); out.supOff=BM.hubs.filter(h=>h.k==='sup').length; tap('hy');
   tap('sab');tap('masks');
   return out;});
@@ -810,7 +810,7 @@ try{
     worked example with no stories, and round QD gave every example its
     journal, so the masks carry their story presses as well (9 on Gordon) */
  ok(sw.masksOn>=sw.masksWant&&sw.masksOff===0,'Masks off takes every read mask off and their presses with them, '+sw.masksOn+' then '+sw.masksOff);
- ok(sw.hubs0===0&&sw.hubsCx===sw.cxWant&&sw.hubsHy===sw.hyWant,'Complexes and Hyper complexes draw their hubs, eight at most, '
+ ok(sw.hubs0===0&&sw.hubsCx===sw.cxWant&&sw.hubsHy===sw.hyWant,'Complexes and Hyper complexes draw their hubs, every one, '
   +JSON.stringify(sw));
  ok(sw.supWant>0&&sw.hubsSup===sw.supWant&&sw.supOff===0,'29 November, "add the super complex overlay": Super complexes draws its hubs, and off takes them away, '
   +JSON.stringify({on:sw.hubsSup,want:sw.supWant,off:sw.supOff}));
