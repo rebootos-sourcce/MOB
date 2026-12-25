@@ -12579,7 +12579,8 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
  .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
  .qpop-card .qpop-rows svg{margin:0}
- .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
+ /* left and top go back to nothing: the desktop place still moved a relative ring off a phone, time and count with it */
+ .qpop-card .qpop-ring{position:relative;left:0;top:0;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
 svg.gl path{stroke:none}

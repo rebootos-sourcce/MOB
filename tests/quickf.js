@@ -172,6 +172,12 @@ function layout(T, B, phone, stacked) {
       ok(B.pills.length === 6 && B.sw <= B.vw && inside(B.stops, B.col) && !hit(B.stops, B.title) && B.pills.every(q => inside(q, B.stops) && !q.cut && (!phone || (q.h >= 43.5 && q.w >= 43.5))), 'F7: ' + W + 'x' + H + ': six stops fit, ' + B.pills.length + ' pills, narrowest ' + Math.min(...B.pills.map(q => q.w)).toFixed(0) + 'px');
       await p.evaluate(() => { REL_DOSES = window.__doses; qpgRender(); });
     }
+    if (phone) {
+      /* F6 on the phone: the time and the count are on the card, not only in the page */
+      await p.fill('#qpg-text', SAID); await p.click('#qpg-go'); await p.waitForSelector('.qpop-ring .qpop-n'); await p.waitForTimeout(600);
+      const s = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }; return { card: r('.qpop-card'), time: r('.qpop-ring b'), count: r('.qpop-ring .qpop-n') }; });
+      ok(inside(s.time, s.card) && inside(s.count, s.card), T + 'the ready card shows the time and the number of patterns, ' + JSON.stringify(s));
+    }
     errs.push(...p.errs); await p.cx.close();
   });
 

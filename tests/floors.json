@@ -383,6 +383,7 @@
     "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine).",
   "Raised 24 December: storycq 119 to 139, talkheard 29 to 30 and cloudperf 14 to 22. Owner, typed: \"you'll still see that there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that.\" The new checks (storycq B23 and B24, the ruled-state sections in cloudperf and talkheard) were red on trunk. Nothing was lowered and nothing was let off.",
   "New 24 December: quickf 51 (Quick Release design F). Owner, typed: \"I think 2 minutes is the way to go. And when I click on the start, it'll show me like 2 minutes and then the number of patterns.\" Red on the commit before (29 of 39 that could run). Nothing was lowered.",
+  "Raised 24 December: quickf 51 to 52: on a phone the ready card shows the time and the number of patterns. Red on the build before (the ring sat off the screen, as on trunk).",
     "Added 22 December, intro M (owner: \"Build intro M.\"): tests/introfilm.js, floor 56, read off a green local run (56 passed, 0 failed).",
     "Raised 24 December, faster intro (owner: \"Build faster intro\"): introfilm 56 to 78, read off a green local run (78 passed, 0 failed). It starts by itself after 1.5 seconds, a tap brings the music in mid-film, and the first visit is a nine second cut.",
     "Raised 24 December, the intro ending (owner: \"fade out and then pop login\"): introfilm 78 to 128, read off a green local run (128 passed, 0 failed). At the login card the film fades out completely and only then the card pops; 26 checks red on 1ea4006b9."
@@ -475,7 +476,7 @@
     "compassboard": 63,
     "ringspeed": 40,
     "journal3": 84,
-    "quickf": 51,
+    "quickf": 52,
     "journalmarks": 71,
     "storydelete": 40,
     "achievements": 39,
