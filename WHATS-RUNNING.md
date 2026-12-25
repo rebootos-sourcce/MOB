@@ -1,6 +1,76 @@
 # What's running
 
-## 25 December, 02:05 UTC. The newest note, and it wins over every one below
+## 25 December, 06:10 UTC. The newest note, and it wins over every one below
+
+**The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
+
+- **Where it stands: 127 of 194 lines done, 65 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
+- **3 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
+- **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
+- **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
+- **Four CQ lines went back to not done:** Shut up stops CQ, New thread, Hears a complaint, and Never says its plan. They hold for his exact words and miss other wordings ("Shut up, dude." got a question back). The fix is written and not live yet.
+- **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
+- **Still red here:** `tests/hub.js`, "a no saves nothing" (CQ answered "Go ahead. I'm listening."), so the lines that lean on it are not counted. `talkover`, `ringspeed` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
+
+**One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
+
+## 25 December, 05:50 UTC. Older than the note above, which wins
+
+**His bar is 80 percent on every card.** 5 of the 17 cards a tester needs stand there now. 106 of 194 lines are done, 54 percent. Counting what is live and still to try, 72 percent. MVP reads 44 percent, KPI 100. The jump from 31 percent is mostly a change of counting he asked for: a line that waits only on him counts as done, marked, and his P0 steps moved off the cards onto his list. The rest is tests run green today. A line the team can still prove stays not done.
+
+**Your list. Do it top to bottom, in one sitting.** The first five are P0: the alpha cannot open without them. The rest is optional.
+
+1. **Say yes to the CQ guide on the server.** In this chat, type: yes, merge the CQ guide. That is all.
+2. **Switch payments to live.** Open https://dashboard.stripe.com and log in. It is its own account. Turn off the switch called Test mode, top right. Then follow Part B, "Real money", in `STRIPE-GO-LIVE.md`, line by line. The keys are pasted into GitHub there, never into this chat.
+3. **Pay 50 cents once.** Open https://atuned.world/atuned and log in. Then open https://atuned.world/atuned#paytest and pay with your real card.
+4. **Do the account safety steps.** Use the list the design thread gave you; it is not in this repository. If you cannot find it, say so and the team writes a new one.
+5. **Put ElevenLabs on its paid plan.** Open https://elevenlabs.io and log in. It is its own account. Click your name, bottom left, then Subscription, and pick a paid plan. The team could not see which plan you are on.
+
+Optional, when you like:
+
+6. **Talk to CQ for ten minutes.** On your phone open https://atuned.world/atuned?talklog=1 and talk. Then press the profile button, Talk test, Talk log, and save it.
+7. **Look at the new avatar and the quest page.** Open https://atuned.world/atuned and press Avatar.
+8. **Edit the six sample lines** in the signal and observer tests. Type new words in this chat, or leave them.
+9. **Rename First release, or keep it.** Type the name in this chat.
+10. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
+11. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
+12. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Watch two things: something is on the screen from the first second, and the round CQ ring is on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither, so no number was taken.
+13. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
+14. **Send the first Wisdom school film** in this chat.
+
+## 25 December, 05:30 UTC. Older than the note above, which wins
+
+**Where the alpha stands: 61 of 197 done, 30 percent. Counting what is live and still to try, 135 of 197, 68 percent.** At 02:48 it was 60 of 192, 31 percent, and 60 percent. Most of the move is into to try, because only a real talk can prove how CQ listens.
+
+**Live by the green publish of `2198ae458`**
+
+- **CQ judging and listening** (`a374083ea`). No place or feeling is told to a person first. Every sentence is kept, and one breath is one turn. Complaints are heard and a word can be taken back. "New thread" works the first time. One question, and no plan said out loud. All 19 marks from his talk are held by the exam (`bb7d42533`), which uses a stand in for the real model.
+- **The talk log** (`2198ae458`). To turn it on: open https://atuned.world/atuned?talklog=1, press the profile button, then Talk test, then Talk log.
+- **The quest page**, inside the Avatar page (`7fdd1762d`). `quest` 304 and `questwire` 69 passed again on trunk. The wiring table counts 45 joins proven, none without a screen, 7 not connected.
+- **The signal test and the observer test** (`3789d3c73`, `firsttests` floor 208). They were handed over as still being built; the code says they are live.
+- **Also:** the first card stands clear of the top bar on a phone (`784d98008`), award sounds (`9ea50a2ad`, `e23808af9`), and a road in place of the pyramid on Compass (`5096e8862`).
+- **CQ as a guide:** the voice rule he approved is written in (`bb6550fa5`). The app half that picks one instruction a turn is in (`78cff2e5f`, 147 checks) and nothing a person sees uses it yet. The server half, Reboot-OS pull request 188, waits on his yes.
+
+**Also live, by the green publish of `906743829`**
+
+- **Achievements:** the Field and the Body count (`e6dd72a9d`), two archetypes are offered back for a yes (`4e51ab88c`), award sounds, and no cue in the first run. `tests/achclose.js` is green. One line is left, First morning. Nothing comes off the streak for a missed day (`dfacd4baa`).
+- **The word reader** reaches all 108 somatic addresses. What it guesses is scored and never spoken. **The cost:** it misreads 12 quiet lines in 100, where it was 5.
+- **The signal and observer tests** carry six sample lines that wait for his words.
+
+**New card, held: "Figure from a real scan".** His words: "it needs to be more relaxed more human scan. Not human model. It's got to be a scan of a person who's fit." Sources and licences are being checked. The team picks a body if he does not.
+
+**New card, "Reveal cards", in his words**
+
+- "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
+- "It'll pop up in the right hand panel, and uh, it needs to have like, what is this about? And what does this connect to?"
+- "And can these be cards instead of taking up this entire whole right panel?" and "That way, the functionality remains consistent between some of our other areas."
+- "No, when I say secret panel on the, I mean like fucking invisible. Like super sci-fi, like it's secret. Like a panel reveals itself that was previously invisible." and "these lines started materializing and a symbol and some text started popping up, and then I had something to do. It was really cool. Like it materialized almost."
+
+The team's picks, for his correction: the card sits at the foot of the right panel, and it is the fuller of the two, because only that one says what the thing is about. The way it appears is being made in two speeds. A video of each comes next; neither exists yet.
+
+**Being built, none of it live:** the last three parts of the first session; a clean reading of every test, then the red ones; the morning audio ritual; CQ's longer memory; the guide wired into the talk; the alpha must fixes; the reveal cards.
+
+## 25 December, 02:05 UTC. Older than the note above, which wins
 
 **The build machine restarted at about 01:33 UTC on 25 December.** Every builder was stopped in the middle of its work and is being started again. Nothing published was lost.
 
@@ -23,6 +93,7 @@
 - Story threads: CQ picks one up and asks about it in his own words (`87755d3f0`, whose own run was cancelled by a newer push; `ab6b10a9e` contains it and is green). It now also hears a feeling a person names (`be7b2d448`).
 - The first session: "Tell your first story", then First story, First release (draft name) and First run, with a what comes next step after each. `tests/firstsession.js` passed on trunk, 170 of 170.
 - Avatar and Ritual setup by talking, from the Story page.
+- The sniffer (the word reader behind the Journal's left rail and CQ's talk) hears loose everyday language and can reach all 108 body addresses; it reached 41 before. On lines it had never seen it caught 89 of 225 heavy ones, up from 36, and wrongly read 12 of 100 quiet ones, up from 5. What it guesses is scored and never said as a place, and a guessed feeling never goes to the AI. Goes live with this note, nobody has tried it yet.
 - The Body page, Front and Back side by side, with its clean-up (`e11f71206`).
 - A talk log kept on the device (`360952411`). On trunk 50 of its 51 checks pass here. The one that fails: "notes are named, and their text is not copied out". It needs a look before he leans on it.
 - Release sizes 20 to 100 in minutes, the big Quick Release that always starts, and the Field on a phone. The board still said being built; they were on trunk.

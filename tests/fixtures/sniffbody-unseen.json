@@ -1,0 +1,2410 @@
+{
+"about": "DO NOT READ THIS WHILE CHANGING THE SNIFFER. These lines were kept unseen while the 24 December rules were written, and are the only honest number we have. tests/sniffbody.js prints counts from it and never a line. Tuning on it turns it into the other file.",
+"lines": [
+[
+"hh1",
+[
+"Fear"
+],
+1,
+"I nearly wet myself when the alarm went."
+],
+[
+"hh2",
+[
+"Fear"
+],
+1,
+"I keep looking over my shoulder in the car park."
+],
+[
+"hh3",
+[
+"Fear"
+],
+1,
+"My blood ran cold when I saw his name come up."
+],
+[
+"hh4",
+[
+"Fear"
+],
+1,
+"I won't go down that street anymore."
+],
+[
+"hh5",
+[
+"Fear"
+],
+1,
+"She's got a temper and I never know what I'm walking into."
+],
+[
+"hh6",
+[
+"Fear"
+],
+1,
+"What if I lose the kids."
+],
+[
+"hh7",
+[
+"Anticipation"
+],
+1,
+"I've been tossing and turning since they sent that email."
+],
+[
+"hh8",
+[
+"Anticipation"
+],
+1,
+"I can't get it out of my head."
+],
+[
+"hh9",
+[
+"Anticipation"
+],
+1,
+"I'm bracing for the phone call."
+],
+[
+"hh10",
+[
+"Anticipation"
+],
+1,
+"My head's spinning with it all."
+],
+[
+"hh11",
+[
+"Anticipation"
+],
+1,
+"I'm in bits about this interview."
+],
+[
+"hh12",
+[
+"Anticipation"
+],
+1,
+"There's so much going on I can't think straight."
+],
+[
+"hh13",
+[
+"Anger"
+],
+1,
+"He drives me up the wall."
+],
+[
+"hh14",
+[
+"Anger"
+],
+1,
+"I saw red."
+],
+[
+"hh15",
+[
+"Anger"
+],
+1,
+"I could have killed him, honestly."
+],
+[
+"hh16",
+[
+"Anger"
+],
+1,
+"They've taken the piss for years."
+],
+[
+"hh17",
+[
+"Anger"
+],
+1,
+"Who the hell does he think he is."
+],
+[
+"hh18",
+[
+"Anger"
+],
+1,
+"I told her to get out of my house."
+],
+[
+"hh19",
+[
+"Anger"
+],
+1,
+"I'm so done with her crap."
+],
+[
+"hh20",
+[
+"Anger"
+],
+1,
+"I had to walk out before I said something."
+],
+[
+"hh21",
+[
+"Shame"
+],
+1,
+"I feel like such a failure."
+],
+[
+"hh22",
+[
+"Shame"
+],
+1,
+"I could have died of embarrassment."
+],
+[
+"hh23",
+[
+"Shame"
+],
+1,
+"I don't want anyone to know about it."
+],
+[
+"hh24",
+[
+"Shame"
+],
+1,
+"They all went quiet when I said it and I just wanted to disappear."
+],
+[
+"hh25",
+[
+"Shame"
+],
+1,
+"I look awful, I don't let anybody take my picture."
+],
+[
+"hh26",
+[
+"Shame"
+],
+1,
+"I've been lying to everyone about the job."
+],
+[
+"hh27",
+[
+"Shame"
+],
+1,
+"I'm not the man she thinks I am."
+],
+[
+"hh28",
+[
+"Disgust"
+],
+1,
+"The smell of him makes me heave."
+],
+[
+"hh29",
+[
+"Disgust"
+],
+1,
+"I feel sick when I think what he did."
+],
+[
+"hh30",
+[
+"Disgust"
+],
+1,
+"He gives me the ick now."
+],
+[
+"hh31",
+[
+"Disgust"
+],
+1,
+"She's a nasty piece of work."
+],
+[
+"hh32",
+[
+"Disgust"
+],
+1,
+"I can't bear to look at him."
+],
+[
+"hh33",
+[
+"Surprise",
+"Shame"
+],
+1,
+"I never know what to say when people thank me."
+],
+[
+"hh34",
+[
+"Surprise",
+"Shame"
+],
+1,
+"I'd sooner struggle than ask anybody."
+],
+[
+"hh35",
+[
+"Surprise",
+"Shame"
+],
+1,
+"I keep everyone at arm's length."
+],
+[
+"hh36",
+[
+"Surprise",
+"Shame"
+],
+1,
+"I don't feel like I've earned it."
+],
+[
+"hh37",
+[
+"Surprise",
+"Shame"
+],
+1,
+"If someone's kind to me I think what do they want."
+],
+[
+"hh38",
+[
+"Sad"
+],
+1,
+"We scattered his ashes on the Sunday."
+],
+[
+"hh39",
+[
+"Sad"
+],
+1,
+"I still talk to her when I'm driving."
+],
+[
+"hh40",
+[
+"Sad"
+],
+1,
+"I wasn't there when he went."
+],
+[
+"hh41",
+[
+"Sad"
+],
+1,
+"It would have been her birthday today."
+],
+[
+"hh42",
+[
+"Sad"
+],
+1,
+"I can't bring myself to clear out his wardrobe."
+],
+[
+"hh43",
+[
+"Sad"
+],
+1,
+"She was only thirty four."
+],
+[
+"hh44",
+[
+"Apathy"
+],
+1,
+"I don't see the point in getting up."
+],
+[
+"hh45",
+[
+"Apathy"
+],
+1,
+"I'm past caring."
+],
+[
+"hh46",
+[
+"Apathy"
+],
+1,
+"Same shit, different day."
+],
+[
+"hh47",
+[
+"Apathy"
+],
+1,
+"I just exist."
+],
+[
+"hh48",
+[
+"Apathy"
+],
+1,
+"I can't be arsed with it."
+],
+[
+"hh49",
+[
+"Apathy"
+],
+1,
+"I haven't got the energy to argue anymore."
+],
+[
+"hh50",
+[
+"Apathy"
+],
+1,
+"Nothing excites me these days."
+],
+[
+"hh51",
+[
+"Shock"
+],
+1,
+"I froze on the spot."
+],
+[
+"hh52",
+[
+"Shock"
+],
+1,
+"My jaw hit the floor."
+],
+[
+"hh53",
+[
+"Shock"
+],
+1,
+"I can't get my head round it."
+],
+[
+"hh54",
+[
+"Shock"
+],
+1,
+"It was all a blur after that."
+],
+[
+"hh55",
+[
+"Shock"
+],
+1,
+"One minute she was fine and the next she was on the floor."
+],
+[
+"hh56",
+[
+"Sad"
+],
+1,
+"I've been in floods all morning."
+],
+[
+"hh57",
+[
+"Sad"
+],
+1,
+"I feel rubbish."
+],
+[
+"hh58",
+[
+"Sad"
+],
+1,
+"It hurts that she didn't even ask."
+],
+[
+"hh59",
+[
+"Sad"
+],
+1,
+"I feel invisible in that house."
+],
+[
+"hh60",
+[
+"Sad"
+],
+1,
+"I had nobody to sit with."
+],
+[
+"hh61",
+[
+"any"
+],
+1,
+"Nothing ever works out for me."
+],
+[
+"hh62",
+[
+"any"
+],
+1,
+"I always end up apologising."
+],
+[
+"hh63",
+[
+"any"
+],
+1,
+"I can't do anything right."
+],
+[
+"hh64",
+[
+"any"
+],
+1,
+"Nobody cares what I think."
+],
+[
+"hh65",
+[
+"any"
+],
+1,
+"I'm the sort of person people forget."
+],
+[
+"hh66",
+[
+"any"
+],
+1,
+"I'm not clever enough for this."
+],
+[
+"hh67",
+[
+"any"
+],
+1,
+"I'll always be the one who gets left."
+],
+[
+"hh68",
+[
+"any"
+],
+1,
+"Everybody leaves in the end."
+],
+[
+"hh69",
+[
+"any"
+],
+1,
+"I never get chosen."
+],
+[
+"hh70",
+[
+"any"
+],
+1,
+"I'm hopeless at relationships."
+],
+[
+"hh71",
+[
+"Anger"
+],
+1,
+"I covered for Rachel all year and she threw me under the bus."
+],
+[
+"hh72",
+[
+"Anger"
+],
+1,
+"My brother never lifts a finger for mum."
+],
+[
+"hh73",
+[
+"Anger"
+],
+1,
+"I'm the one who does the bins, the bills, all of it, and he plays games."
+],
+[
+"hh74",
+[
+"Anger"
+],
+1,
+"Nick took all the credit."
+],
+[
+"hh75",
+[
+"Anger"
+],
+1,
+"She never once asked how I was."
+],
+[
+"hh76",
+[
+"Anger"
+],
+1,
+"I can't forgive her for missing it."
+],
+[
+"hh77",
+[
+"Shame"
+],
+1,
+"I should never have let him drive."
+],
+[
+"hh78",
+[
+"Shame"
+],
+1,
+"It's all on me."
+],
+[
+"hh79",
+[
+"Shame"
+],
+1,
+"I blew it."
+],
+[
+"hh80",
+[
+"Shame"
+],
+1,
+"If I had just kept my mouth shut."
+],
+[
+"hh81",
+[
+"Shame"
+],
+1,
+"I failed them."
+],
+[
+"hh82",
+[
+"Shame"
+],
+1,
+"Everyone else seems to manage."
+],
+[
+"hh83",
+[
+"Shame"
+],
+1,
+"She's got the husband and the house and I've got a cat."
+],
+[
+"hh84",
+[
+"Shame"
+],
+1,
+"He's younger than me and he's my boss."
+],
+[
+"hh85",
+[
+"Shame"
+],
+1,
+"I'm miles behind where I should be."
+],
+[
+"hh86",
+[
+"any"
+],
+1,
+"I'm up to my eyes in debt."
+],
+[
+"hh87",
+[
+"any"
+],
+1,
+"I can't pay the gas this month."
+],
+[
+"hh88",
+[
+"any"
+],
+1,
+"The bailiffs came round on Tuesday."
+],
+[
+"hh89",
+[
+"any"
+],
+1,
+"I'm broke, basically."
+],
+[
+"hh90",
+[
+"any"
+],
+1,
+"I had to put the shopping back."
+],
+[
+"hh91",
+[
+"any"
+],
+1,
+"They made me redundant."
+],
+[
+"hh92",
+[
+"any"
+],
+1,
+"I got a written warning."
+],
+[
+"hh93",
+[
+"any"
+],
+1,
+"My boss sent it back with red pen all over it."
+],
+[
+"hh94",
+[
+"any"
+],
+1,
+"I've worked every weekend since August."
+],
+[
+"hh95",
+[
+"any"
+],
+1,
+"I didn't get the job."
+],
+[
+"hh96",
+[
+"any"
+],
+1,
+"My dad walked out when I was six."
+],
+[
+"hh97",
+[
+"any"
+],
+1,
+"My sister hasn't spoken to me since the funeral."
+],
+[
+"hh98",
+[
+"any"
+],
+1,
+"Mum always said I was the difficult one."
+],
+[
+"hh99",
+[
+"any"
+],
+1,
+"He wants a divorce."
+],
+[
+"hh100",
+[
+"any"
+],
+1,
+"I grew up with shouting every night."
+],
+[
+"hh101",
+[
+"any"
+],
+1,
+"I haven't slept properly in weeks."
+],
+[
+"hh102",
+[
+"any"
+],
+1,
+"My chest goes tight when I see the caller ID."
+],
+[
+"hh103",
+[
+"any"
+],
+1,
+"My neck is locked solid."
+],
+[
+"hh104",
+[
+"any"
+],
+1,
+"I get these migraines every time she visits."
+],
+[
+"hh105",
+[
+"any"
+],
+1,
+"I can't eat."
+],
+[
+"hh106",
+[
+"any"
+],
+1,
+"He picked up his coat and left while I was still talking."
+],
+[
+"hh107",
+[
+"any"
+],
+1,
+"I turned up and they'd started without me."
+],
+[
+"hh108",
+[
+"any"
+],
+1,
+"She put the phone down on me."
+],
+[
+"hh109",
+[
+"any"
+],
+1,
+"My dad grabbed me by the collar and pushed me up the wall."
+],
+[
+"hh110",
+[
+"any"
+],
+1,
+"I opened the door and there were two policemen."
+],
+[
+"hh111",
+[
+"any"
+],
+1,
+"They all got picked and I was left standing there."
+],
+[
+"hh112",
+[
+"any"
+],
+1,
+"I found the messages on his iPad."
+],
+[
+"hh113",
+[
+"any"
+],
+1,
+"I sat in the waiting room for four hours and then they told me."
+],
+[
+"hh114",
+[
+"any"
+],
+1,
+"She tore up the letter in front of me."
+],
+[
+"hh115",
+[
+"any"
+],
+1,
+"I was seven and I hid in the wardrobe until it stopped."
+],
+[
+"hh116",
+[
+"any"
+],
+1,
+"Oh fantastic, he's late again."
+],
+[
+"hh117",
+[
+"any"
+],
+1,
+"Yeah, because that went so well last time."
+],
+[
+"hh118",
+[
+"any"
+],
+1,
+"Don't mind me, I only live here."
+],
+[
+"hh119",
+[
+"any"
+],
+1,
+"Could be worse I suppose."
+],
+[
+"hh120",
+[
+"any"
+],
+1,
+"Great, just great."
+],
+[
+"hq1",
+[],
+0,
+"I always walk the dog at seven."
+],
+[
+"hq2",
+[],
+0,
+"I never liked olives."
+],
+[
+"hq3",
+[],
+0,
+"Nobody was in the pool so I had it to myself."
+],
+[
+"hq4",
+[],
+0,
+"I should have brought an umbrella, it poured."
+],
+[
+"hq5",
+[],
+0,
+"My brother took the bus to town."
+],
+[
+"hq6",
+[],
+0,
+"He left his coat at ours so I dropped it back."
+],
+[
+"hq7",
+[],
+0,
+"I can't wait to see her."
+],
+[
+"hq8",
+[],
+0,
+"I can't find the remote."
+],
+[
+"hq9",
+[],
+0,
+"I can't decide between the blue and the green."
+],
+[
+"hq10",
+[],
+0,
+"My boss is alright, we had a laugh."
+],
+[
+"hq11",
+[],
+0,
+"I didn't get any milk."
+],
+[
+"hq12",
+[],
+0,
+"I should have ordered the fish, yours looked better."
+],
+[
+"hq13",
+[],
+0,
+"She put the phone on charge."
+],
+[
+"hq14",
+[],
+0,
+"Everyone else had cake and I had the crisps."
+],
+[
+"hq15",
+[],
+0,
+"He started after me and still beat me up the hill, fair play."
+],
+[
+"hq16",
+[],
+0,
+"I sat in the garden for an hour."
+],
+[
+"hq17",
+[],
+0,
+"What if we went on Saturday instead."
+],
+[
+"hq18",
+[],
+0,
+"I found his glasses under the sofa."
+],
+[
+"hq19",
+[],
+0,
+"The show was so good I couldn't speak."
+],
+[
+"hq20",
+[],
+0,
+"I didn't see that ending coming, brilliant film."
+],
+[
+"hq21",
+[],
+0,
+"The kids left their shoes in the hall."
+],
+[
+"hq22",
+[],
+0,
+"I made dinner and everyone had seconds."
+],
+[
+"hq23",
+[],
+0,
+"We scattered seeds all over the lawn."
+],
+[
+"hq24",
+[],
+0,
+"I never get tired of that view."
+],
+[
+"hq25",
+[],
+0,
+"I always get the same sandwich."
+],
+[
+"hq26",
+[],
+0,
+"The house is quiet, lovely."
+],
+[
+"hq27",
+[],
+0,
+"My mum always said eat your greens."
+],
+[
+"hq28",
+[],
+0,
+"My dad drove us to the coast every summer."
+],
+[
+"hq29",
+[],
+0,
+"I'm not bothered which one we get."
+],
+[
+"hq30",
+[],
+0,
+"I don't mind either way."
+],
+[
+"hq31",
+[],
+0,
+"It's my fault we're having pizza, I burned the pie."
+],
+[
+"hq32",
+[],
+0,
+"I owe Dave a pint."
+],
+[
+"hq33",
+[],
+0,
+"I spent the afternoon in the library."
+],
+[
+"hq34",
+[],
+0,
+"Work was fine, pretty quiet."
+],
+[
+"hq35",
+[],
+0,
+"I failed to notice it was a bank holiday."
+],
+[
+"hq36",
+[],
+0,
+"I ran ten k this morning."
+],
+[
+"hq37",
+[],
+0,
+"I threw out the old curtains."
+],
+[
+"hq38",
+[],
+0,
+"They moved the bus stop."
+],
+[
+"hq39",
+[],
+0,
+"I'm too full for pudding."
+],
+[
+"hq40",
+[],
+0,
+"I'm behind on that series, no spoilers."
+],
+[
+"hq41",
+[],
+0,
+"My sister called, she wants the recipe."
+],
+[
+"hq42",
+[],
+0,
+"I told her to come round for tea."
+],
+[
+"hq43",
+[],
+0,
+"My phone's broke, I need a new screen."
+],
+[
+"hq44",
+[],
+0,
+"I picked up the keys to the flat."
+],
+[
+"hq45",
+[],
+0,
+"I stared at the stars for ages."
+],
+[
+"hq46",
+[],
+0,
+"I'm the one who makes the coffee in the office."
+],
+[
+"hq47",
+[],
+0,
+"It came out of the oven perfect."
+],
+[
+"hq48",
+[],
+0,
+"He hugged me and I hugged him back."
+],
+[
+"hq49",
+[],
+0,
+"She gave me a jumper and I love it."
+],
+[
+"hq50",
+[],
+0,
+"I went to bed at nine, bliss."
+],
+[
+"hq51",
+[],
+0,
+"I need help with the crossword."
+],
+[
+"hq52",
+[],
+0,
+"Whatever you fancy, I'll eat anything."
+],
+[
+"hq53",
+[],
+0,
+"What's the point of the little pocket on jeans."
+],
+[
+"hq54",
+[],
+0,
+"I've got nothing on tomorrow."
+],
+[
+"hq55",
+[],
+0,
+"The dog went quiet when I got the treats out."
+],
+[
+"hq56",
+[],
+0,
+"My son won his match."
+],
+[
+"hq57",
+[],
+0,
+"I'm terrible at darts and I love it."
+],
+[
+"hq58",
+[],
+0,
+"I couldn't believe the price, half off."
+],
+[
+"hq59",
+[],
+0,
+"I cleaned the whole house and it feels great."
+],
+[
+"hq60",
+[],
+0,
+"He said thanks for the lift."
+],
+[
+"bb1",
+[
+"any"
+],
+1,
+"I hate being in the house by myself since the break in."
+],
+[
+"bb2",
+[
+"any"
+],
+1,
+"My stomach drops whenever there's a knock at the door."
+],
+[
+"bb3",
+[
+"any"
+],
+1,
+"I'm too scared to tell her."
+],
+[
+"bb4",
+[
+"any"
+],
+1,
+"I thought that was it, I thought he was going to hit me."
+],
+[
+"bb5",
+[
+"any"
+],
+1,
+"I crossed the road so he wouldn't see me."
+],
+[
+"bb6",
+[
+"any"
+],
+1,
+"I'm a bag of nerves about Friday."
+],
+[
+"bb7",
+[
+"any"
+],
+1,
+"I keep checking the baby's still breathing."
+],
+[
+"bb8",
+[
+"any"
+],
+1,
+"My chest gets fluttery before every shift."
+],
+[
+"bb9",
+[
+"any"
+],
+1,
+"I've rewritten that text about nine times."
+],
+[
+"bb10",
+[
+"any"
+],
+1,
+"It's hanging over me, this court thing."
+],
+[
+"bb11",
+[
+"any"
+],
+1,
+"He's taking the mick now, he really is."
+],
+[
+"bb12",
+[
+"any"
+],
+1,
+"I'm raging, honestly raging."
+],
+[
+"bb13",
+[
+"any"
+],
+1,
+"She knows exactly which buttons to press."
+],
+[
+"bb14",
+[
+"any"
+],
+1,
+"I ended up shouting at the woman on the phone."
+],
+[
+"bb15",
+[
+"any"
+],
+1,
+"I threw my phone across the room."
+],
+[
+"bb16",
+[
+"any"
+],
+1,
+"I'm sick to death of picking up after them."
+],
+[
+"bb17",
+[
+"any"
+],
+1,
+"I was mortified."
+],
+[
+"bb18",
+[
+"any"
+],
+1,
+"I still think about what I said that night and feel hot all over."
+],
+[
+"bb19",
+[
+"any"
+],
+1,
+"I pretended I hadn't seen the bill."
+],
+[
+"bb20",
+[
+"any"
+],
+1,
+"I feel like everyone can see right through me."
+],
+[
+"bb21",
+[
+"any"
+],
+1,
+"I'm so ugly in that photo."
+],
+[
+"bb22",
+[
+"any"
+],
+1,
+"I didn't tell mum I'd dropped out."
+],
+[
+"bb23",
+[
+"any"
+],
+1,
+"I can't even eat off the same plates as him."
+],
+[
+"bb24",
+[
+"any"
+],
+1,
+"He makes my flesh creep."
+],
+[
+"bb25",
+[
+"any"
+],
+1,
+"I felt grubby after that meeting."
+],
+[
+"bb26",
+[
+"any"
+],
+1,
+"It's rotten, the way they do business."
+],
+[
+"bb27",
+[
+"any"
+],
+1,
+"I changed the subject when he said he was proud of me."
+],
+[
+"bb28",
+[
+"any"
+],
+1,
+"They threw me a party and I spent it in the kitchen."
+],
+[
+"bb29",
+[
+"any"
+],
+1,
+"I don't like people doing things for me."
+],
+[
+"bb30",
+[
+"any"
+],
+1,
+"I told her she shouldn't have, and I meant it."
+],
+[
+"bb31",
+[
+"any"
+],
+1,
+"It's dad's anniversary on Thursday."
+],
+[
+"bb32",
+[
+"any"
+],
+1,
+"There's still a dent in the sofa where he sat."
+],
+[
+"bb33",
+[
+"any"
+],
+1,
+"I lost my nan in the spring."
+],
+[
+"bb34",
+[
+"any"
+],
+1,
+"I scrolled back through all our photos last night."
+],
+[
+"bb35",
+[
+"any"
+],
+1,
+"I had a miscarriage and nobody mentions it."
+],
+[
+"bb36",
+[
+"any"
+],
+1,
+"I've stopped answering people."
+],
+[
+"bb37",
+[
+"any"
+],
+1,
+"I can't remember the last time I enjoyed something."
+],
+[
+"bb38",
+[
+"any"
+],
+1,
+"I ate cereal for dinner and watched nothing."
+],
+[
+"bb39",
+[
+"any"
+],
+1,
+"It doesn't matter what I do."
+],
+[
+"bb40",
+[
+"any"
+],
+1,
+"I'm shattered, I'm always shattered."
+],
+[
+"bb41",
+[
+"any"
+],
+1,
+"I had to read it three times."
+],
+[
+"bb42",
+[
+"any"
+],
+1,
+"I went numb when she told me."
+],
+[
+"bb43",
+[
+"any"
+],
+1,
+"I still can't believe he's done it."
+],
+[
+"bb44",
+[
+"any"
+],
+1,
+"I dropped the phone."
+],
+[
+"bb45",
+[
+"any"
+],
+1,
+"Nobody warned me, it was just gone."
+],
+[
+"bb46",
+[
+"any"
+],
+1,
+"I sat on the bathroom floor and sobbed."
+],
+[
+"bb47",
+[
+"any"
+],
+1,
+"I feel a bit flat, a bit blue."
+],
+[
+"bb48",
+[
+"any"
+],
+1,
+"I'm not doing so good."
+],
+[
+"bb49",
+[
+"any"
+],
+1,
+"I felt like nobody wanted me there."
+],
+[
+"bb50",
+[
+"any"
+],
+1,
+"It stings, you know."
+],
+[
+"bb51",
+[
+"any"
+],
+1,
+"I'll never be as good as him."
+],
+[
+"bb52",
+[
+"any"
+],
+1,
+"Nobody's ever stayed."
+],
+[
+"bb53",
+[
+"any"
+],
+1,
+"I always have to be the strong one."
+],
+[
+"bb54",
+[
+"any"
+],
+1,
+"I can't do relationships."
+],
+[
+"bb55",
+[
+"any"
+],
+1,
+"I'm not the sort of person anyone would pick."
+],
+[
+"bb56",
+[
+"any"
+],
+1,
+"Everything I touch goes wrong."
+],
+[
+"bb57",
+[
+"any"
+],
+1,
+"I don't belong in rooms like that."
+],
+[
+"bb58",
+[
+"any"
+],
+1,
+"You have to look after yourself because no one else will."
+],
+[
+"bb59",
+[
+"any"
+],
+1,
+"I'm always the one who has to apologise."
+],
+[
+"bb60",
+[
+"any"
+],
+1,
+"I'm not cut out for this."
+],
+[
+"bb61",
+[
+"any"
+],
+1,
+"My brother got the car and I got the bus pass."
+],
+[
+"bb62",
+[
+"any"
+],
+1,
+"Claire swans about like she owns the place."
+],
+[
+"bb63",
+[
+"any"
+],
+1,
+"I put him through college and he left me for a girl on his course."
+],
+[
+"bb64",
+[
+"any"
+],
+1,
+"She's got time for everyone except me."
+],
+[
+"bb65",
+[
+"any"
+],
+1,
+"He never even noticed I'd stopped cooking."
+],
+[
+"bb66",
+[
+"any"
+],
+1,
+"I'm still not over what Gary said at the wedding."
+],
+[
+"bb67",
+[
+"any"
+],
+1,
+"I could have stopped it."
+],
+[
+"bb68",
+[
+"any"
+],
+1,
+"I'm the reason they split up."
+],
+[
+"bb69",
+[
+"any"
+],
+1,
+"What was I thinking."
+],
+[
+"bb70",
+[
+"any"
+],
+1,
+"I made it worse, like I always do."
+],
+[
+"bb71",
+[
+"any"
+],
+1,
+"I should have left years ago."
+],
+[
+"bb72",
+[
+"any"
+],
+1,
+"My sister's bought her second house and I'm on my mum's sofa."
+],
+[
+"bb73",
+[
+"any"
+],
+1,
+"All the other mums look like they've got it together."
+],
+[
+"bb74",
+[
+"any"
+],
+1,
+"He makes in a month what I make in a year."
+],
+[
+"bb75",
+[
+"any"
+],
+1,
+"I'm forty and I'm starting from nothing."
+],
+[
+"bb76",
+[
+"any"
+],
+1,
+"I'm living off the credit card."
+],
+[
+"bb77",
+[
+"any"
+],
+1,
+"I lied to him about how much it cost."
+],
+[
+"bb78",
+[
+"any"
+],
+1,
+"There's nothing left by the fifteenth."
+],
+[
+"bb79",
+[
+"any"
+],
+1,
+"I had to ask my dad for the rent."
+],
+[
+"bb80",
+[
+"any"
+],
+1,
+"They gave my role to someone half my age."
+],
+[
+"bb81",
+[
+"any"
+],
+1,
+"I cried on the train home from work again."
+],
+[
+"bb82",
+[
+"any"
+],
+1,
+"My boss rolled her eyes when I spoke."
+],
+[
+"bb83",
+[
+"any"
+],
+1,
+"They've cut my hours."
+],
+[
+"bb84",
+[
+"any"
+],
+1,
+"I get in at seven and leave at eight and it's never enough."
+],
+[
+"bb85",
+[
+"any"
+],
+1,
+"My daughter crosses the road when she sees me."
+],
+[
+"bb86",
+[
+"any"
+],
+1,
+"Mum compares me to my cousin every Sunday."
+],
+[
+"bb87",
+[
+"any"
+],
+1,
+"He was in prison most of my childhood."
+],
+[
+"bb88",
+[
+"any"
+],
+1,
+"She only lets me see them every other weekend."
+],
+[
+"bb89",
+[
+"any"
+],
+1,
+"My dad called me useless at the table."
+],
+[
+"bb90",
+[
+"any"
+],
+1,
+"I'm grinding my teeth in my sleep."
+],
+[
+"bb91",
+[
+"any"
+],
+1,
+"I wake at three every night on the dot."
+],
+[
+"bb92",
+[
+"any"
+],
+1,
+"My hair's falling out."
+],
+[
+"bb93",
+[
+"any"
+],
+1,
+"I feel heavy, like I'm walking through mud."
+],
+[
+"bb94",
+[
+"any"
+],
+1,
+"He got up in the middle of my speech and went to the bar."
+],
+[
+"bb95",
+[
+"any"
+],
+1,
+"I came downstairs and she was on the phone to him."
+],
+[
+"bb96",
+[
+"any"
+],
+1,
+"Mum drove off and left us at the services."
+],
+[
+"bb97",
+[
+"any"
+],
+1,
+"They'd changed the locks."
+],
+[
+"bb98",
+[
+"any"
+],
+1,
+"I sent it on Monday and it's Friday now."
+],
+[
+"bb99",
+[
+"any"
+],
+1,
+"He turned the car round and took me home without a word."
+],
+[
+"bb100",
+[
+"any"
+],
+1,
+"She introduced everybody except me."
+],
+[
+"bb101",
+[
+"any"
+],
+1,
+"He read my diary out loud at dinner."
+],
+[
+"bb102",
+[
+"any"
+],
+1,
+"Well that's just marvellous."
+],
+[
+"bb103",
+[
+"any"
+],
+1,
+"I mean who needs sleep."
+],
+[
+"bb104",
+[
+"any"
+],
+1,
+"Thanks for nothing, basically."
+],
+[
+"bb105",
+[
+"any"
+],
+1,
+"I'm grand, I just can't get out of the car."
+],
+[
+"bc1",
+[],
+0,
+"I never take sugar in coffee."
+],
+[
+"bc2",
+[],
+0,
+"I always sit at the back."
+],
+[
+"bc3",
+[],
+0,
+"Nobody else likes anchovies so I get them all."
+],
+[
+"bc4",
+[],
+0,
+"I should have worn a coat."
+],
+[
+"bc5",
+[],
+0,
+"I can't remember the name of that actor."
+],
+[
+"bc6",
+[],
+0,
+"I went red from the sun."
+],
+[
+"bc7",
+[],
+0,
+"My sister bought a new car and it's gorgeous."
+],
+[
+"bc8",
+[],
+0,
+"All my friends are coming on Saturday."
+],
+[
+"bc9",
+[],
+0,
+"Everyone else ordered the soup."
+],
+[
+"bc10",
+[],
+0,
+"He got the bus and I walked."
+],
+[
+"bc11",
+[],
+0,
+"The rent's paid and the shopping's done."
+],
+[
+"bc12",
+[],
+0,
+"I left my umbrella on the train."
+],
+[
+"bc13",
+[],
+0,
+"I sent it on Monday and they replied Tuesday."
+],
+[
+"bc14",
+[],
+0,
+"My boss brought in doughnuts."
+],
+[
+"bc15",
+[],
+0,
+"Great, see you then."
+],
+[
+"bc16",
+[],
+0,
+"Lovely, thanks for that."
+],
+[
+"bc17",
+[],
+0,
+"I read the diary of a sailor, fascinating."
+],
+[
+"bc18",
+[],
+0,
+"We changed the locks when we moved in."
+],
+[
+"bc19",
+[],
+0,
+"I dropped the phone but it's fine."
+],
+[
+"bc20",
+[],
+0,
+"I need sleep, it was a good party."
+],
+[
+"bc21",
+[],
+0,
+"It's dad's birthday on Thursday, we're doing a cake."
+],
+[
+"bc22",
+[],
+0,
+"Mum drove us to the lake."
+],
+[
+"bc23",
+[],
+0,
+"I'm on my mum's sofa eating crisps and watching the match."
+],
+[
+"bc24",
+[],
+0,
+"He turned the car round because we forgot the tent."
+],
+[
+"bc25",
+[],
+0,
+"I had to read it three times because it was so funny."
+],
+[
+"bc26",
+[],
+0,
+"The buttons on the remote are stuck."
+],
+[
+"bc27",
+[],
+0,
+"I threw the frisbee across the park."
+],
+[
+"bc28",
+[],
+0,
+"I'm sick of the colour blue, painting it green."
+],
+[
+"bc29",
+[],
+0,
+"She's got time for a coffee before the train."
+],
+[
+"bc30",
+[],
+0,
+"I scrolled through recipes all evening."
+],
+[
+"bc31",
+[],
+0,
+"I introduced everybody at the start."
+],
+[
+"bc32",
+[],
+0,
+"I'm starting from the beginning of the series."
+],
+[
+"bc33",
+[],
+0,
+"My hair needs a cut."
+],
+[
+"bc34",
+[],
+0,
+"I wake at six and make tea."
+],
+[
+"bc35",
+[],
+0,
+"I cried laughing at that video."
+],
+[
+"bc36",
+[],
+0,
+"I'm shattered but it was the best hike."
+],
+[
+"bc37",
+[],
+0,
+"It's rotten, that apple, bin it."
+],
+[
+"bc38",
+[],
+0,
+"I walked through mud in my new boots."
+],
+[
+"bc39",
+[],
+0,
+"I spoke to the woman on the phone and she sorted it."
+],
+[
+"bc40",
+[],
+0,
+"I changed the subject line on the email."
+]
+]
+}

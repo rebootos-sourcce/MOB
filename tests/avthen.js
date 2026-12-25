@@ -40,12 +40,12 @@ function headless() {
   const src = fs.readFileSync(path.join(ROOT, 'funnel', 'quiz.html'), 'utf8'), b = src.slice(src.indexOf('const QARCH = [')), quiz = eval(b.slice(14, b.indexOf('\n];') + 2));
   ok(quiz.length === 12 && quiz.every(q => E.ARCH_SAID[q.nm] === q.st) && Object.keys(E.ARCH_SAID).length === 12, 'the twelve sentences are the quiz\'s own, word for word');
   const q = v => { const r = E.blankProfile('Q'); r.archSeed = { at: iso(0), vals: v, order: [0, 1, 2, 3] }; return r; }, V = (...a) => Array.from({ length: 12 }, (_, i) => a[i] || .1);
-  ok(E.firstArchs(q(V(.9, .8))).length === 2, 'two clear ones are offered'); ok(E.firstArchs(q(V(.9, .9))).length === 0, 'a tie names nobody'); ok(E.firstArchs(q(V(.9, .4))).length === 1, 'a sentence they did not agree with is not said to be one');
+  ok(E.firstArchs(q(V(.9, .8))).length === 2, 'two clear ones are offered'); ok(E.firstArchs(q(V(.9, .9))).length === 0, 'a tie names nobody'); ok(E.firstArchs(q(V(.9, .4))).length === 0, 'a sentence they did not agree with is not said to be one');
   ok(!E.firstArchs(E.blankProfile('B')).length, 'no quiz, nobody');
   const mem = {}; E.bindStore(k => mem[k] === undefined ? null : mem[k], (k, v) => { mem[k] = String(v); }, k => { delete mem[k]; });
-  const k = E.pImport(J(q(V(.9, .8)))), a = E.firstArchs(k)[0], r = E.firstArchKeep(k, a.nm); ok(r.ok, 'a yes is taken: ' + J(r.errs || a)); k.practice = r.P;
-  ok(E.firstArchs(k).length === 1 && J(E.firstArchKept(k)) === J([a.nm]), 'kept once and not asked again'); ok(!E.firstArchKeep(k, 'Wizard').ok, 'a name that is not one of the twelve is refused');
-  E.pSave(); const im = E.pImport(E.pExport()); ok(im && J(E.firstArchKept(im)) === J([a.nm]), 'it crosses export and import');
+  const k = E.pImport(J(q(V(.9, .8)))); ok(!E.firstArchKept(k).length, 'nothing is kept before the yes'); E.archSay(k, true);
+  ok(!E.firstArchs(k).length && E.firstArchKept(k).length === 2, 'a yes, said here or on Achievements, is not asked again'); E.pSave(); const im = E.pImport(E.pExport()); ok(im && E.firstArchKept(im).length === 2, 'it crosses export and import');
+  E.archSay(k, false); ok(!E.firstArchs(k).length && !E.firstArchKept(k).length, 'and a no names nobody');
 }
 
 async function page() {
@@ -76,10 +76,11 @@ async function page() {
     await p.evaluate(() => { CURP.archSeed = { at: new Date().toISOString(), vals: ARCH.map((a, i) => i === 0 ? .9 : i === 1 ? .8 : .1), order: [0, 1, 2, 3] }; CURP.practice.evidence = []; CURP.avatar.description = ''; CURP.avatar.shedDescription = ''; setTab(TAB.STORY); HUB.armed = null; HUB.set = null; });
     const hub = t => p.evaluate(t => { const a = SAID.length; HUB.done = null; hubTake(t); return SAID.slice(a).join(' | '); }, t);
     const s0 = await hub('set up my avatar'); await hub('someone calm'); await hub('yes'); await hub('the one who shouts'); const l1 = await hub('yes');
-    ok(/set up\. You agreed with this: \u201c.*\u201d\. Does it fit\?/.test(l1) && /threatens what I'm protecting/.test(l1), 'after both names, the sentence they agreed with: ' + J([s0, l1]));
-    const l2 = await hub('yes'), k = await p.evaluate(() => ({ k: firstArchKept(CURP), d: JSON.parse(localStorage.getItem('source.profiles')).filter(x => x.id === CURP.id)[0].practice.evidence.length }));
-    ok(J(k.k) === '["Warrior"]' && k.d === 1 && /That\u2019s the Warrior\. You agreed with this/.test(l2), 'yes keeps it on the disk and asks the second: ' + J([l2, k]));
-    const l3 = await hub('no'); ok(/Not that one/.test(l3) && await p.evaluate(() => firstArchKept(CURP).length === 1 && fhArch() === ''), 'no keeps nothing and is not asked again: ' + l3);
+    ok(/set up\. You agreed with these: \u201c.*\u201d And \u201c.*\u201d\. Do they fit\?/.test(l1) && /threatens what I'm protecting/.test(l1), 'after both names, the sentences they agreed with: ' + J([s0, l1]));
+    ok(await p.evaluate(() => !CURP.archSeed.said), 'nothing is kept before the yes');
+    const l2 = await hub('yes'), k = await p.evaluate(() => ({ k: firstArchKept(CURP), d: JSON.parse(localStorage.getItem('source.profiles')).filter(x => x.id === CURP.id)[0].archSeed.said.yes, a: document.getElementById('ach').innerHTML.length, s: achTwoHtml().length > 0 }));
+    ok(k.k.length === 2 && k.d === true && !k.a && k.s && /That\u2019s the Warrior and the /.test(l2), 'yes keeps both, on the disk, where the Achievements page reads it: ' + J([l2, k])); ok(await p.evaluate(() => fhArch() === ''), 'and it is not asked again');
+    await p.evaluate(() => { delete CURP.archSeed.said; HUB.armed = null; fhArch(); }); const l3 = await hub('no'); ok(/off your pages/.test(l3) && await p.evaluate(() => CURP.archSeed.said.yes === false && !firstArchKept(CURP).length && fhArch() === ''), 'no names nobody and is not asked again: ' + l3);
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await cx.close(); }
   { g('THE SIGNAL TEST WAITS'); const p = await (await browser.newContext({ viewport: { width: 1600, height: 1000 } })).newPage(); await load(p, '&firsttests=1');
     const due = await p.evaluate(() => { const now = new Date().toISOString(); CURP.story.entries.push({ t: now, text: 'My sister rang and I felt guilty.', imprints: 1, bands: {} }); CURP.achieve = { v: 1, marks: ['told', 'released', 'first'].map(k => ({ k: 'mark:' + k, at: null, v: 1, ev: ['state:' + k] })) }; fsHush(); const d = ftFirstDue(); fsGo('closed'); return d; });

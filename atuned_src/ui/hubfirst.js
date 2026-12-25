@@ -28,10 +28,11 @@
    owner is designing for new things has one function to replace.
 
    THE TWO OFFERED BACK, once the avatar has been set up in the talk: the
-   sentence they agreed with in the quiz, and does it fit. A yes keeps it
-   (firstArchKeep, engine/firstthen.js), a no is kept nowhere.
+   sentences they agreed with in the quiz, and do they fit. The answer is the
+   Achievements page's own (achFit, ui/achievements.js), so it is asked in one
+   place or the other and never in both.
    ============================================================ */
-var FH={arm:null, did:null, no:{}};
+var FH={arm:null, did:null};
 var FH_SAY={story:'Tell me one true story. Something that happened.',
  release:'Your story is kept. Want to release it?',
  act:'Want to pick one small thing the new you would do?',
@@ -117,19 +118,15 @@ cqPlug({id:'first',
     HUB.armed={at:Date.now(),kind:'firstdid',pid:CURP.id};
     return 'You did '+ritName(p.steps)+' today?';},
    run:fhDone,no:'Okay. Nothing changed.',staged:function(){return fhMine()&&fhStep()==='do';}}}});
-/* THE NEXT SENTENCE THEY AGREED WITH, with its question waiting. One at a time,
-   and one turned down is not asked again while this page is open. */
+/* the sentences they agreed with, with the one question about them waiting */
 function fhArch(){
  if(!fhMine())return '';
- var x=firstArchs(CURP).filter(function(y){return !FH.no[CURP.id+y.nm];})[0]; if(!x)return '';
- HUB.armed={at:Date.now(),kind:'archfit',pid:CURP.id,nm:x.nm};
- return ' You agreed with this: \u201c'+x.said.replace(/\.$/,'')+'\u201d. Does it fit?';}
-function fhArchYes(a){
- HUB.did=false;
- var r=firstArchKeep(CURP,a.nm); if(!r.ok)return 'That didn\u2019t save. Nothing changed.';
- var was=CURP.practice; CURP.practice=r.P;
- if(!pSave()){CURP.practice=was; return 'That didn\u2019t save. Nothing changed.';}
- HUB.did=true; return 'Kept. That\u2019s the '+a.nm+'.'+fhArch();}
-function fhArchNo(a){FH.no[CURP.id+a.nm]=true; return 'Okay. Not that one.'+fhArch();}
-cqPlug({id:'first',job:{archfit:{run:fhArchYes,no:fhArchNo,staged:function(a){return fhMine()&&firstArchs(CURP).some(function(x){return x.nm===a.nm;});}}}});
+ var L=firstArchs(CURP), one=L.length===1; if(!L.length)return '';
+ HUB.armed={at:Date.now(),kind:'archfit',pid:CURP.id};
+ return ' You agreed with '+(one?'this: ':'these: ')+L.map(function(x){return '\u201c'+x.said.replace(/\.$/,'')+'\u201d';}).join(' And ')+'. '+(one?'Does it':'Do they')+' fit?';}
+function fhArchSay(yes){
+ var nm=firstArchs(CURP).map(function(x){return x.nm;}); HUB.did=achFit(yes);
+ if(S.tab!==TABREAL(TAB.ACHIEVE))achClear();   /* its page is not open, so it is not left drawn */
+ return !HUB.did?'That didn\u2019t save. Nothing changed.':yes?'Kept. That\u2019s '+hubJoin(nm.map(function(x){return 'the '+x;}))+'.':'Okay. Those names are off your pages.';}
+cqPlug({id:'first',job:{archfit:{run:function(){return fhArchSay(true);},no:function(){return fhArchSay(false);},staged:function(){return fhMine()&&firstArchs(CURP).length>0;}}}});
 function fhNo(){FH.arm=null; if(FS.h)fsClose(); return 'Okay. It\u2019s here when you want it.';}

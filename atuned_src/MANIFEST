@@ -45,6 +45,7 @@ engine/data/depthkeys.js
 engine/data/codes.js
 engine/data/quests.js
 engine/data/safe.js
+engine/data/everyday.js
 engine/pct.js
 engine/verp.js
 engine/lexicon.js
@@ -125,6 +126,7 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/firstturn.js
+engine/morning.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js

@@ -154,6 +154,7 @@ BROWSER = {
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
     'sniffrecall': ('node tests/sniffrecall.js', 20),
+    'sniffbody': ('node tests/sniffbody.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
@@ -330,6 +331,7 @@ BROWSER = {
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),
+    'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),

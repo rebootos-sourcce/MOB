@@ -16,29 +16,21 @@
                    Each is there only when the record holds it. Null until the
                    turn is closed, and on a worked example.
    firstArchs      the primary two off the quiz (primaryTwo, engine/quest.js)
-                   the person scored six or more of ten and has not yet kept,
-                   with the sentence they scored. A tie names nobody, there
-                   and so here. They are never asked about a rating typed on
-                   the Avatar page, because no sentence was agreed with there.
-   firstArchKeep   the person's yes, as one row of their own evidence. A no is
-                   kept nowhere.
+                   with the sentence the person scored six or more of ten for
+                   each. The answer is archSay's (engine/archseed.js), the one
+                   the Achievements page writes, so whichever asks first is the
+                   only one that asks. A tie names nobody, there and so here,
+                   and a score under six is not said to be an agreement.
 
    Pure and host free; the caller passes the moment and does the saving.
    ============================================================ */
-var FIRST_ARCH='primary_archetype', FIRST_ARCH_FLOOR=.6;
-function firstArchKept(p){
- var ev=(p&&p.practice&&Array.isArray(p.practice.evidence))?p.practice.evidence:[], out=[];
- ev.forEach(function(e){if(e&&e.metric===FIRST_ARCH&&ARCH_SAID[e.value]&&out.indexOf(e.value)<0)out.push(e.value);});
- return out;}
+var FIRST_ARCH_FLOOR=.6;
 function firstArchs(p){
- if(!p||(typeof showOnly==='function'&&showOnly(p)))return [];
- var had=firstArchKept(p);
- return primaryTwo(p).two.filter(function(x){return x.from==='quiz'&&x.value>=FIRST_ARCH_FLOOR&&ARCH_SAID[x.nm]&&had.indexOf(x.nm)<0;})
-  .map(function(x){return {nm:x.nm, said:ARCH_SAID[x.nm]};});}
-function firstArchKeep(p,nm,now){
- if(typeof showRefuse==='function'&&showRefuse('practice',p))return {ok:false, errs:['example']};
- if(!ARCH_SAID[nm])return {ok:false, errs:['no archetype is '+nm]};
- return practiceDo(p.practice||practiceBlank(),'evidence_record',{source:'user', type:'internal', dimension:'affect', metric:FIRST_ARCH, value:nm},now);}
+ if(!p||!p.archSeed||p.archSeed.said||(typeof showOnly==='function'&&showOnly(p)))return [];
+ var T=primaryTwo(p); if(T.from!=='quiz'||T.two.some(function(x){return !(x.value>=FIRST_ARCH_FLOOR)||!ARCH_SAID[x.nm];}))return [];
+ return T.two.map(function(x){return {nm:x.nm, said:ARCH_SAID[x.nm]};});}
+function firstArchKept(p){
+ var a=p&&p.archSeed; return a&&a.said&&a.said.yes===true?primaryTwo(p).two.map(function(x){return x.nm;}):[];}
 /* rows are the record's receipts, newest first or last: the earliest finished
    release is the one the turn was made of */
 function firstThen(p,rows,now){
@@ -51,4 +43,4 @@ function firstThen(p,rows,now){
  return {then:{who:w(a.shedDescription)||w(a.shedName), story:storyOpen((e||es[0]||{}).text)},
   now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- FIRST_ARCH:FIRST_ARCH, firstArchs:firstArchs, firstArchKept:firstArchKept, firstArchKeep:firstArchKeep, firstThen:firstThen});
+ firstArchs:firstArchs, firstArchKept:firstArchKept, firstThen:firstThen});
