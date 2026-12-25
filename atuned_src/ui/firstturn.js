@@ -163,7 +163,7 @@ function fsOpen(){
  var won=FS.got.length>0;
  FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
  if(!fsCard()){FS.up=false; return false;}
- if(won&&typeof sfxOwed==='function')sfxOwed();   /* an award held back by the first run is heard with its card */
+ FS.owed=won;   /* an award held back by the first run is heard with its card (rvReveal) */
  rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
  if(!FS.up)return false;

@@ -157,10 +157,14 @@ function rvMount(P){
    the finished one. On a phone the place can be off the screen, so it waits to
    be seen: a reveal nobody saw is a card that was always there. */
 function rvReveal(n,whole){
+ /* an award the first run held back is heard as the ink lands on the card that
+    names it, and not over its empty outline */
+ var heard=function(){if(n.id!=='fst'||!FS.owed)return; FS.owed=false; if(rbStill())sfxOwed(); else setTimeout(sfxOwed,RVM_T.text[0]);};
  var P=RV.el.classList, seen=function(held){
+  heard();
   RV.run='in'; RV.runId=n.dataset.rv; RV.tab=S.tab;
   revealMaterialise(n,{ground:whole, room:!P.contains('rvc-solo')&&!held}).then(function(){RV.run=null; rvSoon();});};
- if(rbStill()){rvSoon(); return;}
+ if(rbStill()){heard(); rvSoon(); return;}
  if(P.contains('rvc-rail')||P.contains('rvc-solo')||typeof IntersectionObserver!=='function'){seen(); return;}
  var b=n.getBoundingClientRect(); if(b.top<innerHeight-b.height*.35&&b.bottom>b.height*.35){seen(); return;}
  /* a first session's ending is brought into sight, as it was before it was a

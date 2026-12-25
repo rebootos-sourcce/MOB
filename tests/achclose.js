@@ -126,7 +126,7 @@ const VALS = [.2, .2, .9, .1, .1, .7, .1, .1, .1, .1, .1, .1];
     const a = await tell(); ok(a.ok && a.won && J(a.heard) === '["kept"]', 'over the ' + how + ' a first story is won and sounds only as kept: ' + J(a));
     await p.waitForTimeout(1800); ok(!await p.$('#fst') && await p.evaluate(() => HEARD.indexOf('mark') < 0), 'nothing is sounded and no card is drawn while it is up');
     await p.evaluate(h => { if (h === 'tutorial') TUT.open = false; else OB.open = false; }, how);
-    await p.waitForSelector('#fst', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(200);
+    await p.waitForSelector('#fst', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1200);
     const c = await p.evaluate(() => ({ head: [...document.querySelectorAll('#fst .fst-sym')].map(e => e.textContent).join(), heard: HEARD.slice() }));
     ok(c.head === 'First story' && J(c.heard) === '["kept","mark"]', 'then the card names it and the award is heard with it, once: ' + J(c));
     await p.evaluate(() => { fsClose(); fsOpen(); }); ok(await p.evaluate(() => HEARD.filter(k => k === 'mark').length === 1), 'and never again');
