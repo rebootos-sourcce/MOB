@@ -20,6 +20,7 @@
     "Added 24 December: statuspagefit 24, a new gate, tests/statuspagefit.js, owner ruling (make sure all the stuff is above the fold right now ... I want to be able to see everything at a glance). Real Chromium on the real boards/status.json: every row inside 1600 by 1000 with no scroll and no name cut, the strip and the red rows inside 390 by 844, a row opens on hover, focus and tap inside the window, no outside request. Read off a green run. The page before it measured 1870 tall at 1600 by 1000.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
     "Added 24 December: hubloop 30, a new gate, tests/hubloop.js (CQ design T4): I'm done, save this, remember that and keep that ask Keep this?, a yes keeps one entry, a no none, a refused save is said and the next yes writes one. Red on 5fedbfb7e: none is asked. hubintent 823 to 847 and cqexam 23 to 27 (19 of the 34 plain asks). Read off green runs.",
+    "Raised 24 December: engine 9642 to 9648 and hub 140 to 145: twelve equal or blank archetype answers name nobody, on every surface and by CQ, and a challenge with no reason is not called suggested. The hub run read 145 passed and 2 failed, a no that saves nothing after a story and off to the field, neither in these checks.",
     "Added 24 December: twotabs 75 and twotabspage 10, two new gates: a save in one tab joins what another tab or another device kept (engine/join.js) and never writes over it. Red on 63fa29203: more than half the headless checks and seven of the page's. Read off green runs.",
     "Raised 24 December: hubloop 30 to 48 (CQ design S1 and S2): Release it? once after the yes to Does that fit?, the talk kept before the run, and the receipt naming that story. Red on a41843d41: nothing is offered. Read off a green run.",
     "Raised 24 December: hubloop 48 to 66 and threads 161 to 176 (CQ design S3 and S4): a finished release closes its thread and a stopped one does not, and a later day asks once how the released thing is now. Red on dd31c7ed4. Read off green runs.",
@@ -379,7 +380,7 @@
     "relguards": 2
   },
   "floors": {
-    "engine": 9642,
+    "engine": 9648,
     "funnel-package": 44,
     "boot": 29,
     "introfilm": 128,
@@ -571,7 +572,7 @@
     "threads": 184,
     "twotabs": 75,
     "twotabspage": 10,
-    "hub": 140,
+    "hub": 145,
     "firstrun": 139,
     "golden": 156
   },

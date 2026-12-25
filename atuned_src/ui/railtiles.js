@@ -188,7 +188,7 @@ function rlSumPaint(r,onSum,AX){
  var dm=document.getElementById('doms');
  if(dm)[].forEach.call(dm.children,function(b,i){mark(b,(S.doms||[]).indexOf(i)<0);});
  var a1=document.getElementById('ar1');
- if(a1)[].forEach.call(a1.children,function(b,i){mark(b,(S.arcs||[]).indexOf(i)<0);});
+ if(a1)[].forEach.call(a1.children,function(b,i){mark(b,archMine().indexOf(i)<0);});
  var ro=document.getElementById('roots');
  if(ro){var lit=onSum?rootsLit():{}, born=onSum?rlBornRoot():'';
   [].forEach.call(ro.children,function(b){var rn=b.dataset.r; if(!rn)return;
@@ -199,7 +199,7 @@ function rlSumPaint(r,onSum,AX){
  var ca=document.getElementById('capA');
  if(!ca)return;
  if(!onSum){if(typeof capA==='function')capA(); return;}
- ca.innerHTML=(S.arcs||[]).map(function(i){var A=ARCH[i]; if(!A)return '';
+ ca.innerHTML=archMine().map(function(i){var A=ARCH[i]; if(!A)return '';
   var f=AX&&AX[i]!=null?fmtPct('archetype',AX[i]):'';
   return '<span class="rl-lit"><b>'+esc(A.nm)+'</b>'+(f&&f!==PCT_DASH?' <i class="rl-fig">'+esc(f)+'</i>':'')+'</span>';})
   .filter(Boolean).join('');}
@@ -335,6 +335,7 @@ function awC(kind,i){
 function awOpen(){return !!(typeof OPENSEC==='object'&&OPENSEC.left&&OPENSEC.left.soul);}
 function awRow(kind,label,idx){
  var nm=idx.map(function(i){var D=kind==='dom'?DOMAINS[i]:ARCH[i]; return D?D.nm:'';}).filter(Boolean);
+ if(!nm.length&&kind!=='dom')nm=['No single one'];
  var say=kind==='dom'?idx.map(function(i){return DOMAINS[i]&&DOMAINS[i].nm+' under '+DOMAINS[i].r;}).filter(Boolean).join(', ')
   :nm.join(' and ');
  var open=awOpen();
@@ -345,7 +346,7 @@ function awRow(kind,label,idx){
   +'<span class="aw-t">'+esc(nm.join(kind==='dom'?', ':' + '))+'</span></button>';}
 function awSum(){
  var el=document.getElementById('awsum'); if(!el)return;
- var d=(S.doms||[]).slice(0,3), a=(S.arcs||[]).slice(0,3);
+ var d=(S.doms||[]).slice(0,3), a=archMine().slice(0,3);
  el.innerHTML=awRow('dom','Domain',d)+awRow('arch','Archetype',a);
  el.querySelectorAll('.aw-r').forEach(function(b){b.onclick=function(){
   var sec=document.querySelector('.lsec[data-sec=soul]'); if(!sec)return;
