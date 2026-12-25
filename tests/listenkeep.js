@@ -122,6 +122,11 @@ const g=n=>console.log('\n'+n);
  await pg.waitForTimeout(6500);
  s=await st();
  ok(!s.live&&s.el===null&&s.title==='','the element, the stream and the title are released once nothing sounds: '+JSON.stringify(s));
+ /* the page puts its own idle audio to sleep, and nothing here may undo it */
+ await pg.evaluate(()=>BED_AC.suspend()); await pg.waitForTimeout(700);
+ await hide('visible'); await pg.waitForTimeout(700);
+ s=await st();
+ ok(s.ac==='suspended','with Listen off, audio put to sleep stays asleep, so the device is not held awake: '+JSON.stringify(s));
  ok(err.length===0,'no page errors: '+err.slice(0,3).join(' | '));
 
  await browser.close();

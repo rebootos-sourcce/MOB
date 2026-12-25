@@ -55,7 +55,11 @@ function kaTitle(){
  return 'Atuned listen';}
 function kaWake(){
  var ac=(typeof BED_AC!=='undefined')?BED_AC:null;
- if(KA.paused||!ac)return;
+ /* ONLY FOR A LISTEN THAT IS STILL ON, 25 December. This also hears the page
+    putting its own idle audio to sleep, and it woke it again a millisecond
+    later with nothing playing: after one release tone or one Listen, the
+    device's audio stayed open until the page was closed. */
+ if(KA.paused||!ac||!kaLive())return;
  if(ac.state==='suspended'||ac.state==='interrupted'){
   try{ var r=ac.resume(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
  if(KA.el&&KA.el.paused){
