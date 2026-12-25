@@ -17,7 +17,7 @@ function rdOpen(){
  /* the Imprints page has no rail of its own, so a drill opened there brings
     the column beside the page for as long as it is open (shell/head.html,
     body.imp-sel), and rdClose and leaving the tab take it away again */
- if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ document.body.classList.add('imp-sel');
+ if(typeof mjOn==='function'&&mjOn()){ document.body.classList.add('imp-sel');
   /* a rail shut on another surface would come in as a strip with the answer
      hidden in it; this one exists to show the answer, so it comes in open,
      for this drill only (the store is not written, railTab repaints it on

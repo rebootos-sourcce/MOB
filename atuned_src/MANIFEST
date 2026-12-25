@@ -184,6 +184,7 @@ ui/srcnod.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
+ui/discovermerge.js
 ui/summary.js
 ui/daily.js
 ui/analytics.js
@@ -203,6 +204,7 @@ ui/talkread.js
 ui/hubdel.js
 ui/questui.js
 ui/hubsetup.js
+ui/hubmore.js
 ui/catchui.js
 ui/accountability.js
 ui/ritstage.js

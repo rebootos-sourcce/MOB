@@ -11,10 +11,13 @@
    page, landed on the real dial; no WebGL, no storage or reduced motion never
    traps anyone; the two struck lines are gone.
 
-   The owner, 24 December: "Build faster intro". Untouched, it starts by
-   itself after 1.5 seconds and a tap brings the score in without skipping;
-   the first visit is a cut of about nine seconds from INTRO_FIRST_FROM, and
-   play('film',0) is still the whole film.
+   The owner, 24 December: "Build faster intro". The first visit is a cut of
+   about nine seconds from INTRO_FIRST_FROM, and play('film',0) is still the
+   whole film.
+
+   The owner, 25 December: "the audio doesn't play for the intro animation".
+   CHANGED 25 December: no self start. The point of light waits, and the press
+   that starts the film starts the score in the same gesture.
 
    ?dev=1 has no intro unless intro=1 is on the address too, which is this
    gate's way to the Story page. Software rendering here, so nothing below is
@@ -40,9 +43,13 @@ async function open(browser,o){
  /* every AudioContext source the page starts, and every press that reaches the app */
  await p.addInitScript(()=>{
   window.__starts=0; window.__appPress=0; window.__ramps=[];
+  /* the film canvas keeps its last frame, so its own pixels can be read */
+  const gc=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(k,a){
+    return gc.call(this,k,k==='webgl2'&&this.id==='intro-gl'?Object.assign({},a,{preserveDrawingBuffer:true}):a); };
   const s=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...a){ if(this.buffer&&this.buffer.duration>10){ window.__starts++;
-    window.__src={at:performance.now(),off:a[1]||0,ct:this.context.currentTime,ctx:this.context}; } return s.apply(this,a); };
+    window.__src={at:performance.now(),off:a[1]||0,ct:this.context.currentTime,ctx:this.context,
+     in:window.event?window.event.type:null}; } return s.apply(this,a); };
   window.__wires=new Map(); const cn=AudioNode.prototype.connect;
   AudioNode.prototype.connect=function(to){ window.__wires.set(this,to); if(this.buffer&&this.buffer.duration>10)window.__score=this; return cn.apply(this,arguments); };
   const lr=AudioParam.prototype.linearRampToValueAtTime;
@@ -60,6 +67,8 @@ const until=(p,fn,ms)=>p.waitForFunction(fn,null,{timeout:ms||20000,polling:50})
 const rise=p=>p.evaluate(()=>{const r=window.__src&&window.__ramps.filter(x=>x[0]===1).map(x=>x[1]-window.__src.ct)[0];return r===undefined?null:r;});
 /* the first visit's start point, 0 on a build with no cut */
 const first=p=>p.evaluate(()=>window.INTRO_FIRST_FROM||0);
+/* a film running with no sound, for the checks that join it late */
+const silent=async p=>{ await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await p.evaluate(()=>ATU_INTRO.play('film',window.INTRO_FIRST_FROM)); };
 async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn();}
  catch(e){ok(false,name+': the check threw, '+String(e&&e.message||e).split('\n')[0]);} }
 
@@ -74,7 +83,13 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(a.state==='wait'&&a.starts===0&&a.sheet&&!a.booted,'half a second on it still waits, silent: '+JSON.stringify(a));
    const seed=await p.evaluate(()=>{const b=document.querySelector('.intro-seed');return b&&{name:b.getAttribute('aria-label'),text:b.textContent.trim(),
      shown:getComputedStyle(b).display!=='none',words:document.getElementById('boot').innerText.trim()};});
-   ok(seed&&seed.shown&&seed.name&&!seed.text&&!seed.words,'one point, an accessible name and no words on the field: '+JSON.stringify(seed));
+   ok(seed&&seed.shown&&seed.name&&!seed.text&&seed.words==='Skip','one point, an accessible name and no words on the field but Skip: '+JSON.stringify(seed)); /* CHANGED 25 December */
+   const inv=await p.evaluate(()=>({ring:getComputedStyle(document.querySelector('.intro-seed'),'::after').animationName,
+     skip:(()=>{const r=document.getElementById('intro-skip').getBoundingClientRect();return r.width>=44&&r.height>=44;})()}));
+   ok(inv.ring==='introPulse'&&inv.skip,'a ring pulse invites the press and Skip is reachable while it waits: '+JSON.stringify(inv));
+   await p.keyboard.press('Tab');
+   ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='intro-skip'&&ATU_INTRO.state==='wait'),'Tab reaches it, and starts nothing');
+   await p.evaluate(()=>document.activeElement.blur());
    await p.mouse.click(400,300);
    ok(await until(p,()=>ATU_INTRO.state==='film'&&ATU_INTRO.sound===true&&window.__starts===1,8000),'the press starts the film with its sound');
    const b=await st(p);
@@ -99,22 +114,66 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
    await cx.close();});
 
-  await block('untouched, it plays silently after about a second and a half',async()=>{ /* CHANGED 24 December, owner ruling */
+  await block('no film before a press',async()=>{ /* CHANGED 25 December, owner ruling: no self start */
    const {cx,p}=await open(browser);
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
-   const t0=Date.now();
-   ok(await until(p,()=>ATU_INTRO.state==='film',12000),'the film starts by itself');
-   const w=Date.now()-t0;
-   await sleep(800);
+   await sleep(3500);
    const a=await st(p);
-   /* 1.5s, held to 1.0 to 3.0 as seen from here (this machine's polling and
-      its software drawing are inside that) */
-   ok(w>1000&&w<3000&&a.starts===0&&!a.sound,'after '+w+'ms, with no sound'); /* CHANGED 24 December, owner ruling */
+   ok(a.state==='wait'&&a.frames===0&&a.starts===0&&a.sheet&&!a.booted,'three and a half seconds on it still waits, no film and no sound: '+JSON.stringify(a));
+   await p.mouse.click(400,300);
+   ok(await until(p,()=>ATU_INTRO.state==='wait'?false:true,4000),'and the press starts it');
    await cx.close();});
+
+  /* the browser's own default, which the gate's usual browser turns off */
+  const shut=guardBrowser(await chromium.launch(Object.assign({args:['--autoplay-policy=document-user-activation-required'],
+    ignoreDefaultArgs:['--autoplay-policy=no-user-gesture-required']},process.env.CHROME?{executablePath:process.env.CHROME}:{})));
+  /* a script this gate runs in the page counts as a press to the browser, so
+     nothing here is asked of the page until after the real one */
+  const quiet=async o=>{ const cx=await shut.newContext({viewport:o.vp}); const p=await cx.newPage(); const errs=[];
+   p.on('pageerror',e=>errs.push(String(e.message||e)));
+   await p.addInitScript(()=>{ window.__starts=0; const s=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...a){ if(this.buffer&&this.buffer.duration>10){ window.__starts++;
+      window.__src={at:performance.now(),off:a[1]||0,ctx:this.context,in:window.event?window.event.type:null}; } return s.apply(this,a); };
+    const probe=new AudioContext(); window.__held=probe.state; });
+   if(o.init)await p.addInitScript(o.init);
+   await p.goto(DEV,{waitUntil:'load',timeout:90000});
+   return {cx,p,errs}; };
+  await block('with autoplay blocked, the score starts inside the press',async()=>{
+   const {cx,p,errs}=await quiet({vp:{width:390,height:844}});
+   await sleep(6000);
+   await p.mouse.click(195,400);
+   await sleep(1500);
+   const a=await p.evaluate(()=>({held:window.__held,starts:window.__starts,state:window.__src&&window.__src.ctx.state,in:window.__src&&window.__src.in,
+     off:window.__src&&window.__src.off,from:window.INTRO_FIRST_FROM,took:window.__src&&window.__src.at-ATU_INTRO.pressed}));
+   ok(a.held==='suspended','the tool first: sound is blocked before any press, '+a.held);
+   ok(a.starts===1&&a.state==='running','the press starts the score and the context runs: '+JSON.stringify(a));
+   ok((a.in==='pointerdown'||a.in==='pointerup')&&a.took<150,'the audio node starts within the press itself');
+   ok(Math.abs(a.off-a.from)<.05,'from the film\'s first moment, none of it missed');
+   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+   await cx.close();});
+  await block('with autoplay blocked, a returning visitor hears nothing, then or later',async()=>{
+   const {cx,p,errs}=await quiet({vp:{width:800,height:600},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}}});
+   await sleep(9000);
+   await p.mouse.click(5,300); await sleep(500);
+   const a=await p.evaluate(()=>({starts:window.__starts,gone:window.ATU_INTRO.gone!==null}));
+   ok(a.gone&&a.starts===0,'the short one left by itself and no score was queued: '+JSON.stringify(a));
+   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+   await cx.close();});
+  await shut.close();
+  const open_=guardBrowser(await chromium.launch(Object.assign({args:['--autoplay-policy=no-user-gesture-required']},process.env.CHROME?{executablePath:process.env.CHROME}:{})));
+  await block('a returning visitor whose browser already allows sound hears the last note, on time',async()=>{
+   const {cx,p,errs}=await open(open_,{vp:{width:320,height:568},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}}});
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,15000),'the short one leaves by itself');
+   const a=await p.evaluate(()=>({starts:window.__starts,off:window.__src&&window.__src.off}));
+   ok(a.starts===1&&a.off>=13.56&&a.off<14.25,'one note, never late: the score entered at '+(a.off===undefined?'never':a.off.toFixed(2)));
+   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+   await cx.close();});
+  await open_.close();
 
   await block('a tap during the silent film brings the score in, in time, and does not skip',async()=>{
    /* small, so a press is not left waiting behind a frame drawn on the CPU */
    const {cx,p,errs}=await open(browser,{vp:{width:320,height:568}});
+   await silent(p); /* CHANGED 25 December */
    ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='film'&&ATU_INTRO.t>(window.INTRO_FIRST_FROM||0)+2,20000),'the silent film is two seconds in');
    const before=await st(p);
    await p.mouse.click(160,270);
@@ -136,6 +195,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
   for(const how of ['Skip','Escape']){
    await block(how+' ends the silent film under 200ms',async()=>{
     const {cx,p}=await open(browser,{vp:{width:320,height:568}});
+    await silent(p); /* CHANGED 25 December */
     ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='film'&&ATU_INTRO.t>(window.INTRO_FIRST_FROM||0)+1,20000),'the silent film is running');
     if(how==='Skip'){const b=await p.locator('#intro-skip').boundingBox(); await p.mouse.click(b.x+b.width/2,b.y+b.height/2);}
     else await p.keyboard.press('Escape');
@@ -145,18 +205,20 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
     await cx.close();});
   }
 
-  await block('the first visit is the cut: up from black at INTRO_FIRST_FROM, the app inside 11s of load',async()=>{
+  await block('the first visit is the cut: up from black at INTRO_FIRST_FROM, the app inside 11s of the press',async()=>{
    const {cx,p}=await open(browser,{vp:{width:390,height:844}});
-   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,30000),'untouched, it reaches the app');
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await p.mouse.click(195,400); /* CHANGED 25 December: no self start */
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,30000),'one press, and it reaches the app');
    const a=await p.evaluate(()=>({why:ATU_INTRO.why,from:ATU_INTRO.from,named:window.INTRO_FIRST_FROM,
-     load:(ATU_INTRO.gone-performance.getEntriesByType('navigation')[0].loadEventEnd)/1000,
+     load:(ATU_INTRO.gone-ATU_INTRO.pressed)/1000,
      film:(ATU_INTRO.gone-ATU_INTRO.started)/1000}));
    ok(a.named>6&&a.named<8&&a.from===a.named,'it started at INTRO_FIRST_FROM: '+a.from+' / '+a.named);
-   ok(a.why==='end'&&a.film>8&&a.film<10&&a.load<11,'the whole cut, '+a.film.toFixed(2)+'s of film, the sheet gone '+a.load.toFixed(2)+'s after load');
+   ok(a.why==='end'&&a.film>8&&a.film<10&&a.load<11,'the whole cut, '+a.film.toFixed(2)+'s of film, the sheet gone '+a.load.toFixed(2)+'s after the press');
    await cx.close();});
 
   await block('the cut fades up from black, and the landed sheet hands a tap to both the app and the score',async()=>{
    const {cx,p}=await open(browser,{vp:{width:390,height:844}});
+   await silent(p); /* CHANGED 25 December */
    ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='film',20000),'the silent film is running');
    const at=async t=>{ await p.evaluate(t=>{ATU_INTRO.hold=t;},t); await until(p,()=>ATU_INTRO.t===ATU_INTRO.hold,10000);
      return p.evaluate(()=>{const c=document.getElementById('intro-gl');return{o:+getComputedStyle(c).opacity,bg:getComputedStyle(document.getElementById('boot')).backgroundColor};}); };
@@ -166,7 +228,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const from=await first(p);
    const lo=await at(from+.01), hi=await at(from+.6);
    ok(from>0&&lo.o<.1&&lo.bg==='rgb(1, 2, 7)','at the start the picture is black over black, the app not showing: '+JSON.stringify(lo));
-   ok(hi.o===1&&hi.bg==='rgba(0, 0, 0, 0)','0.6s on it is all there: '+JSON.stringify(hi));
+   ok(hi.o===1&&hi.bg==='rgb(1, 2, 7)','0.6s on it is all there, the sheet still dark under it: '+JSON.stringify(hi)); /* CHANGED 25 December, owner ruling */
    await at(15);
    await p.mouse.click(20,420);
    ok(await until(p,()=>ATU_INTRO.sound===true&&window.__starts===1,3000),'a tap on the landed sheet brings the score in');
@@ -207,9 +269,9 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
   }
 
   await block('the second visit takes the short path',async()=>{
-   const {cx,p}=await open(browser);
+   const {cx,p}=await open(browser,{vp:{width:320,height:568}});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
-   await p.mouse.click(400,300); await until(p,()=>ATU_INTRO.state==='film');
+   await p.mouse.click(160,270); await until(p,()=>ATU_INTRO.state==='film');
    await p.keyboard.press('Escape'); await until(p,()=>ATU_INTRO.gone!==null,5000);
    const t0=Date.now();
    await p.reload({waitUntil:'load'});
@@ -218,7 +280,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(a.state==='tune'||a.state==='done','the short tune in, not the film: '+a.state);
    ok(await until(p,()=>ATU_INTRO.gone!==null,15000),'and it ends by itself');
    const b=await p.evaluate(()=>({why:ATU_INTRO.why,mode:ATU_INTRO.mode,ran:(ATU_INTRO.gone-ATU_INTRO.started)/1000,starts:window.__starts}));
-   ok(b.mode==='tune'&&b.why==='end'&&b.ran>2&&b.ran<4.5&&b.starts===0,'2.4 seconds of film, silent: '+JSON.stringify(b));
+   ok(b.mode==='tune'&&b.why==='end'&&b.ran>1.2&&b.ran<3&&b.starts===0,'a second and a half of film, silent where sound is not yet allowed: '+JSON.stringify(b)); /* CHANGED 25 December, owner ruling */
    await cx.close();});
 
   await block('a browser that cannot remember gets the short path, never the wait',async()=>{
@@ -281,8 +343,56 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const {cx,p}=await open(browser,{init:()=>{const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>r(f),60);}});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
    await p.mouse.click(400,300);
-   ok(await until(p,()=>ATU_INTRO.quality>0,30000),'quality stepped down to '+await p.evaluate(()=>ATU_INTRO.quality));
+   ok(await until(p,()=>ATU_INTRO.frames>30,30000)&&await p.evaluate(()=>ATU_INTRO.quality===2),
+     'it starts at the lighter setting and, with slow frames, stays there: '+await p.evaluate(()=>ATU_INTRO.quality)); /* CHANGED 25 December */
    ok((await st(p)).state==='film','and the film is still playing');
+   await cx.close();});
+
+  await block('fast frames step the drawing up',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:320,height:568},init:()=>{WebGL2RenderingContext.prototype.drawArrays=function(){};}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   ok(await p.evaluate(()=>ATU_INTRO.quality===2),'the lighter setting to begin with');
+   await p.mouse.click(160,270);
+   ok(await until(p,()=>ATU_INTRO.quality<2,15000),'and up once frames are fast');
+   await cx.close();});
+
+  /* 25 December, "it chugs slow": the page under the film does not draw */
+  await block('a quick press: the rim at the landing is already whole',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:1920,height:1080}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await p.mouse.click(960,540);
+   const ink=()=>p.evaluate(()=>{const c=document.getElementById('srcface'),m=SrcFace.rim(),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+     let n=0;for(let i=0;i<720;i++){const a=i/720*Math.PI*2,r=m.r2,x=Math.round((m.w/2+Math.cos(a)*r)*m.dpr),y=Math.round((m.h/2+Math.sin(a)*r)*m.dpr);n+=d[(y*c.width+x)*4+3];}
+     return {on:m.on,n:n};});
+   await p.evaluate(()=>{ATU_INTRO.hold=14.38;}); await until(p,()=>ATU_INTRO.t===14.38,20000); await sleep(600);
+   const a=await ink();
+   await p.evaluate(()=>{ATU_INTRO.hold=14.9;}); await until(p,()=>ATU_INTRO.t===14.9,20000); await sleep(1800);
+   const b=await ink();
+   ok(a.on&&b.n>0&&a.n>b.n*.9,'the outer hairline at the landing is as inked as awake: '+a.n+' of '+b.n);
+   await cx.close();});
+
+  await block('SeaQ paints nothing while the film covers it, and is awake for the landing',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:800,height:600},init:()=>{window.__face=0;const c=CanvasRenderingContext2D.prototype.clearRect;
+     CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.id==='srcface')window.__face++;return c.apply(this,a);};}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await sleep(700);
+   const w=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(w===0,'while the point waits, SeaQ painted '+w+' frames');
+   await p.mouse.click(400,300); await until(p,()=>ATU_INTRO.state==='film');
+   await p.evaluate(()=>{ATU_INTRO.hold=10;}); await until(p,()=>ATU_INTRO.t===10,15000);
+   const f=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(f===0,'mid film, SeaQ painted '+f+' frames');
+   const loop=await p.evaluate(()=>({rest:window.ATU_REST,anims:document.getAnimations().filter(a=>a.playState==='running'&&a.effect.target&&!a.effect.target.closest('#boot,#login')).length}));
+   ok(loop.rest===true&&loop.anims===0,'the page\'s own loop rests and no animation runs under the film: '+JSON.stringify(loop));
+   await p.evaluate(()=>{ATU_INTRO.hold=14.2;}); await until(p,()=>ATU_INTRO.t===14.2,15000); await sleep(300);
+   const h=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(h===0,'and none while the edge closes, when its frames would be the ones dropped: '+h);
+   await p.evaluate(()=>{ATU_INTRO.hold=14.9;}); await until(p,()=>ATU_INTRO.t===14.9,15000); await sleep(600);
+   const g=await p.evaluate(()=>({n:window.__face,rest:window.ATU_REST}));
+   await sleep(600);
+   ok(g.rest===false&&await p.evaluate(()=>window.__face)>g.n,'at 14.9, before the first ring opens onto it, it is painting again');
+   await p.keyboard.press('Escape'); await until(p,()=>ATU_INTRO.gone!==null,5000);
+   ok(await p.evaluate(()=>window.ATU_REST===false),'and every way out leaves it awake');
    await cx.close();});
 
   await block('Escape ends it while the last light settles, and the dial under it is the live one',async()=>{
@@ -337,6 +447,77 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
     await cx.close();});
   }
 
+  /* 25 December, the owner: "That alpha dissolve is what's making it look
+     bad." A hard round edge lands on SeaQ: the page outside it is exactly the
+     page, the film inside it is exactly solid. Held at the landing's own
+     moments and read off the picture. */
+  const LAND_AT=[14.1,14.2,14.32,14.45,15.1];
+  for(const vp of [{width:1280,height:720},{width:390,height:844}]){
+   await block('the hard edge at '+vp.width+': page white outside, film solid inside',async()=>{
+    const bare=await open(browser,{vp,url:'file://'+FILE+'?dev=1'});
+    await sleep(1500);
+    const clean=(await bare.p.screenshot()).toString('base64');
+    await bare.cx.close();
+    const {cx,p,errs}=await open(browser,{vp});
+    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait',60000);
+    await p.mouse.click(vp.width/2,vp.height/2);
+    await until(p,()=>ATU_INTRO.state==='film');
+    let worst=0, seen=0, soft=0, thin=[], edge=null;
+    for(const t of LAND_AT){
+     await p.evaluate(t=>{ATU_INTRO.hold=t;},t);
+     await until(p,()=>ATU_INTRO.t===ATU_INTRO.hold,30000);
+     await sleep(250);
+     const shot=(await p.screenshot()).toString('base64');
+     const m=await p.evaluate(async({shot,clean})=>{
+      const load=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
+       const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,c.width,c.height);};
+      const a=await load(shot), b=await load(clean), W=a.width, H=a.height;
+      const d=document.getElementById('srcface').getBoundingClientRect(), x=d.left+d.width/2, y=d.top+d.height/2, rf=SrcFace.rim().rf;
+      const E=ATU_INTRO.edge||null, out=Math.max(E?E.r:rf,rf*1.2)+4;
+      /* the buttons the landing nudges, and Skip, are the page's to move */
+      const boxes=[...document.querySelectorAll('button,[role=button]')].map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.width<200);
+      let n=0,bad=0;
+      for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){ const k=(j*W+i)*4;
+       if(!(b.data[k]===255&&b.data[k+1]===255&&b.data[k+2]===255))continue;
+       if(Math.hypot(i-x,j-y)<out||boxes.some(r=>i>r.left-40&&i<r.right+40&&j>r.top-40&&j<r.bottom+40))continue;
+       n++; if(!(a.data[k]===255&&a.data[k+1]===255&&a.data[k+2]===255))bad++; }
+      /* every canvas or video still showing: its opacity, all the way up */
+      const thin=[...document.querySelectorAll('#boot canvas,#boot video')].map(c=>{let o=1;for(let n=c;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden')return 0;o*=+s.opacity;}return o;}).filter(o=>o>0&&o<1);
+      /* and the film's own pixels */
+      let soft=0; const gl=document.getElementById('intro-gl');
+      if(gl&&getComputedStyle(document.getElementById('intro-gl').parentElement).visibility!=='hidden'){
+       const c=document.createElement('canvas');c.width=160;c.height=90;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(gl,0,0,160,90);
+       const q=g.getImageData(0,0,160,90).data; for(let i=3;i<q.length;i+=4)if(q[i]!==255)soft++; }
+      return {n,bad,thin,soft,E,x,y,rf};},{shot,clean});
+     seen+=m.n; worst+=m.bad; soft+=m.soft; thin=thin.concat(m.thin); if(t===14.32)edge=m;
+    }
+    ok(seen>2000&&worst===0,'outside the edge every landing frame is exactly the white page: '+worst+' of '+seen+' white points changed');
+    ok(thin.length===0,'no canvas or video is part see-through at any of them: '+JSON.stringify(thin));
+    ok(soft===0,'and the film\'s own pixels are all solid, '+soft+' are not');
+    const E=edge&&edge.E;
+    ok(!!E&&Math.abs(E.x-edge.x)<1&&Math.abs(E.y-edge.y)<1&&Math.abs(E.r-edge.rf)<1,
+     'on the last big note the edge is the live dial: '+JSON.stringify(E)+' against '+(edge?[edge.x,edge.y,edge.rf].map(v=>v.toFixed(2)).join(' '):'-'));
+    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+    await cx.close();});
+  }
+
+  await block('the short version is dark from the first paint until its circle opens',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:800,height:600},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}
+     const mo=new MutationObserver(()=>{if(window.ATU_INTRO){window.ATU_INTRO.hold=13.56;mo.disconnect();}});mo.observe(document,{subtree:true,childList:true,attributes:true});
+     const f=()=>{const b=document.getElementById('boot');if(b)window.__first=getComputedStyle(b).backgroundColor;else requestAnimationFrame(f);};requestAnimationFrame(f);}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='tune',60000);
+   ok(await p.evaluate(()=>window.__first)==='rgb(1, 2, 7)','the sheet\'s first frame is near black');
+   const lit=[];
+   for(const t of [13.57,13.65,13.75]){
+    await p.evaluate(t=>{ATU_INTRO.hold=t;},t); await until(p,()=>ATU_INTRO.t===ATU_INTRO.hold,30000); await sleep(200);
+    const shot=(await p.screenshot()).toString('base64');
+    lit.push(await p.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
+      const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
+      return Math.max(...[[4,4],[i.width-5,4],[4,i.height-90],[i.width-60,i.height-90],[i.width/2,6]].map(([x,y])=>Math.max(...g.getImageData(x,y,1,1).data.slice(0,3))));},shot));
+   }
+   ok(lit.every(v=>v<24),'and the corners stay dark while the circle opens, brightest '+lit.join(' '));
+   await cx.close();});
+
   await block('a page with no dial: the wave reveals it, no wrong target',async()=>{
    const {cx,p}=await open(browser,{url:'file://'+FILE});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait',60000);
@@ -371,7 +552,8 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const one=()=>{ if(!window.ATU_INTRO)return; const c=document.querySelector('#login>.login-card'), b=document.getElementById('boot');
      if(!c)return; const r=c.getBoundingClientRect();
      const top=document.elementFromPoint(r.left+r.width/2,r.top+20);
-     const layer=b?Math.max(0,...[...b.children].map(eff)):0;
+     /* CHANGED 25 December: the film canvas sits in a box, so the layers are read off what is painted */
+     const layer=b?Math.max(0,...[...b.querySelectorAll('canvas,video,button')].map(eff)):0;
      window.__s.push({at:performance.now(),card:eff(c),open:!!top&&c.contains(top),layer,sheet:!!b,landed:!!b&&b.classList.contains('intro-landed')}); };
    window.__si=setInterval(one,50); };
   const doorUrl='file://'+FILE;
@@ -397,6 +579,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    await block('at the door, a first visit fades out and then the card pops, at '+vp.width,async()=>{
     const {cx,p,errs}=await open(browser,{url:doorUrl,vp,init:sample});
     ok(await p.evaluate(()=>LOGIN.open),'nobody is signed in: the card is what waits');
+    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await p.mouse.click(vp.width/2,vp.height/2); /* CHANGED 25 December */
     await ending(p,'first visit');
     const a=await p.evaluate(()=>({why:ATU_INTRO.why,ran:(ATU_INTRO.gone-ATU_INTRO.started)/1000,
       faded:window.__s.some(x=>x.sheet&&x.layer>.02&&x.layer<.98&&x.at>ATU_INTRO.gone-700),
@@ -417,6 +600,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
   for(const how of ['Skip','Escape']){
    await block('at the door, '+how+' fades out first, then pops the card',async()=>{
     const {cx,p}=await open(browser,{url:doorUrl,vp:{width:320,height:568},init:sample});
+    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await p.mouse.click(160,270); /* CHANGED 25 December */
     ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='film'&&ATU_INTRO.t>window.INTRO_FIRST_FROM+1.5,20000),'the film is running');
     await sleep(200);
     if(how==='Skip'){const b=await p.locator('#intro-skip').boundingBox(); await p.mouse.click(b.x+b.width/2,b.y+b.height/2);}
