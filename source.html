@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6816 a5aec92b 2026-12-25 23:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v6825 db807e8e 2026-12-25 23:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12998,9 +12998,9 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
-/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
-html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
-html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:transparent!important}
+/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
@@ -31227,7 +31227,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -34696,6 +34698,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -34805,7 +34816,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -68026,11 +68037,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 try{window.__at&&window.__at('engine/archseed.js');}catch(e){}
 
@@ -111406,8 +111430,11 @@ function sumStoryParts(r){
  var loud=[].concat(r.sups,r.hys,r.cxs,r.sabs).sort(function(a,b){return b.w-a.w;})[0];
  var seats=flSeats(), stop=null;
  seats.slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
- var arch=(ARCH[r.pi]||{}).nm||'';
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'';
+ /* only what was picked or answered is said to be running (stackSet) */
+ var set=stackSet();
+ var arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
+ var rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'';
+ var tied=archTied()?' '+ARCH_TIED:'';
  var lean=leanRead(r);
  var p=[];
 
@@ -111449,7 +111476,8 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
+   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
+   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
@@ -111461,12 +111489,13 @@ function sumStoryParts(r){
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
      ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>');
+     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
-   +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
+   +'Date, time and place would put it in.'
+   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+     +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
@@ -116762,10 +116791,11 @@ function avsCelestial(){
  if(e.lp)p.push('Life path '+sumB(String(e.lp),null,'life path')+(e.lpMean?', the one who '+esc(e.lpMean):'')+'.');
  return p.join(' ');}
 function avsPsycho(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
+ if(!rootNow)return '';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'.'+(archTied()?' '+ARCH_TIED:''));
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
  s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
@@ -116826,7 +116856,7 @@ function avdyFit(slots){
  })(0,0,0);
  return best?best.p.filter(Boolean).join(' '):'';}
 function avdyP1(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'', B=null, C=null, e=null, elRoot='';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'', B=null, C=null, e=null, elRoot='';
  try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
  var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
  if(sp&&sp.sun){
@@ -121997,7 +122027,7 @@ function relPick(nodeIds,from){
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
- RUN.heavy={};RUN.look=false;RUN.books={};
+ RUN.heavy={};RUN.qrSaid={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
   ?(REL_DOSES.indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
@@ -123407,7 +123437,7 @@ function relLvHeard(text,conf){
  /* a mark belongs to a line being read: none is marked in the rest or the close */
  if(RUN.phase!=='run'&&!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended))return;
  var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
- var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
+ var b=relLineBind(now,c,p,RUN.phase==='run'||(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)?RUN.id:null);
  if(!b.ok){
   if(b.kind==='ambiguous'&&typeof status==='function')status('Heard '+h.word+', but not which line, so nothing was marked. Tap the line.');
   return;}
@@ -124014,7 +124044,10 @@ function relQuickJournal(i,p){
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
-  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:RUN.heavy||{},
+  /* the words of the banked lines only, so a reload keeps the marks */
+  said:Object.keys(RUN.heavy||{}).reduce(function(o,k){o[k]=(RUN.qrSaid||{})[k];return o;},{}),
+  storyT:RUN.storyT||null}));}catch(e){}}
 function relResumeQuick(j){
  RUN.quickLimit=j.plan.length; RUN.phase='idle';
  var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
@@ -124056,7 +124089,7 @@ function relResume(){
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
- RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy; RUN.qrSaid=j.said||{};
  if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
@@ -124361,6 +124394,17 @@ function relHeavyMarks(){
    var st=relStepAt(at,ip[1]);
    if(!key||!st||seen[key])return; seen[key]=1;
    out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* THE SAME MARKS FOR A QUICK RUN, whose plan is the list of keys and whose
+   lines were written for this run, so the words come off what was painted.
+   Only a key the settlement reached: an End before an address opens nothing */
+function relQuickMarks(plan,reached){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).forEach(function(k){
+  var ip=k.split(':').map(Number), base=plan[ip[0]], x=(RUN.qrSaid||{})[k];
+  if(!base||reached.indexOf(base)<0||typeof x!=='string')return;
+  var key=meterPosKey(base,ip[1]); if(!key||seen[key])return; seen[key]=1;
+  out.push({key:key, x:x, sid:RUN.id||null, pile:relPileOf(RUN.heavy[k])});});
  return out;}
 /* the position keys behind the marks, in the same order, for a reader that
    wants the keys and not the words */
@@ -125243,11 +125287,11 @@ function relCss(){
   '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
   /* the host paints the ordinary list whole, the heavy marks and the bank's
      Submit and Recycle with it. Nothing binds them in this session (heavy
-     marks go to the record, and this session writes none), so a control
-     that does nothing is not drawn; the mark column keeps its width so the
-     line stays on the centre */
+     marks go to the record with the settlement), so the bank's Submit is not
+     drawn, and the mark column shows only on a line that was banked; it keeps
+     its width either way so the line stays on the centre */
   '.rel-qr .rel-bk{display:none}',
-  '.rel-qr .rel-cr-m{visibility:hidden}',
+  '.rel-qr .rel-cr-i[aria-pressed="false"] .rel-cr-m{visibility:hidden}',
   /* THE READINGS CLEAR THE CONTROLS, round QR. At 1600 by 1000 the list took
      400 pixels and the row of readings under it sat at 886 to 939 with the
      pinned controls from 924, so the numbers he reads for change, DQ and
@@ -126090,6 +126134,13 @@ function relReviewedHost(handle,surface,clock,sound){
   var row=surface.querySelector('[data-relh="'+ticket.idx+':'+ticket.pass+'"]');
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
+  /* BANK IN A QUICK RUN, 25 December: a session said or tapped "bank" and
+     marked nothing. The rows were never bound, and the ear never heard which
+     line was up, so every word bound as late. Both are told on each paint,
+     because the list is built new each time, and the words are kept for the
+     mark the settlement writes (relQuickMarks) */
+  native(ticket,function(){relCarBind(); relLvLine(view.st);});
+  (RUN.qrSaid||(RUN.qrSaid={}))[ticket.idx+':'+ticket.pass]=view.st.text;
   var stamp=++generation;
   if(!hold(stamp,ticket,view.ms))return false;
   /* THE SOUND, after the line is on screen and its reading clock is set, so a
@@ -128383,6 +128434,15 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
   if(queue.length){var line=relHitExecute(CURP,runId,pats);
    if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
+  /* THE BANKED LINES, IN THE SAME SAVE, as relCoolDown keeps them: the
+     position goes on the said ledger first, because a second pass says a
+     line that was never a plan key, and then the mark with its words */
+  var marks=relQuickMarks(plan,st.keys);
+  if(marks.length){
+   meterSaidMark(CURP,marks.map(function(m){return m.key;}));
+   var kept=meterHeavyMark(CURP,marks);
+   if(kept.refused.length&&typeof status==='function')status(kept.refused.length+(kept.refused.length===1?' heavy mark was':' heavy marks were')+' not kept.','fail');
+   res.log.forEach(function(x){x.heavy=marks.filter(function(m){return +m.key.split(':')[0]===x.node;}).map(function(m){return m.x;});});}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so
@@ -137705,6 +137765,12 @@ var EnvFX=(function(){
    the person's own CQ and DQ, and a record nobody has read draws at 50, the
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
+/* AND THE COMPASS, 25 December. The owner asked why the Field, the Body and the Compass stood on different
+   colours at the same score "when they are all derived from the same technology and number", and said yes to
+   matching. The Compass was not in this list and its board painted a ground of its own: two corner lights in
+   the darkest seat's colour, so at 20 it read olive and red where the Body read deep red. It takes this room
+   at the Body's full strength (the road's plate darkens its own inside), centred like the Body's, and the
+   board paints no ground (ui/compassboard.js). */
 /* THE LAST EIGHT STILLS ARE KEPT, 25 December. Every return to a page drew the same picture again and
    encoded it again, and leaving threw it away. The picture is a pure function of o at time 0, so the
    whole of o is its name. Eight, because each is held as text and a window being dragged makes many. */
@@ -137723,7 +137789,7 @@ function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{
@@ -137731,7 +137797,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
@@ -142513,24 +142579,11 @@ var CBOARD=(function(){
  function glow(x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,A(col,a));gr.addColorStop(.4,A(col,a*.35));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
  function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
 
- /* ---------- 1. the air: the same wash the Field paints (ui/wheel.js drawAura), from this person's CQ and DQ ---------- */
- var AIR={cv:null,key:null};
- function air(t){
-  var key=Math.round(t*12)+'|'+P.key+'|'+Math.round(P.cq)+'|'+Math.round(P.dq)+'|'+WP+'x'+HP;
-  if(AIR.key===key){g.drawImage(AIR.cv,0,0,WP,HP);return;}
-  if(!AIR.cv){AIR.cv=document.createElement('canvas');}
-  var half=.5;if(AIR.cv.width!==Math.round(WP*half)||AIR.cv.height!==Math.round(HP*half)){AIR.cv.width=Math.round(WP*half);AIR.cv.height=Math.round(HP*half);}
-  var main=g;g=AIR.cv.getContext('2d');g.setTransform(half,0,0,half,0,0);t=Math.round(t*12)/12;
-  g.fillStyle='#0B0F12';g.fillRect(0,0,WP,HP);
-  var dens=cl(P.dq/100,0,1),reach=.20+.38*P.cq/100,big=Math.max(WP,HP);
-  var rate=.09*(.6+1.8*dens),swing=.03+.06*dens,ph=t*rate*8;
-  var cx=OX+CX*S1,cy=OY+CY*S1;
-  var rg=function(x,y,rad,col,a0,a1){var gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,A(col,a0));if(a1!==undefined)gr.addColorStop(.34,A(col,a1));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(0,0,WP,HP);};
-  rg(cx,cy,big*(reach+.12),P.hue,.52*P.rad,.19*P.rad);
-  var warm=hx3(P.benign===false?PAL.Root:PAL.Heart),lead=hx3(PAL[P.dark]);
-  [[.13+Math.sin(ph)*swing,.19+Math.cos(ph*.8)*swing],[.87+Math.cos(ph*.7)*swing,.25+Math.sin(ph)*swing],[.09,.83+Math.sin(ph*.6)*swing],[.91,.79+Math.cos(ph*.9)*swing]].forEach(function(xy,i){
-   rg(xy[0]*WP,xy[1]*HP,big*(.28+dens*.36),i%2?warm:lead,.07+.34*dens);});
-  g=main;AIR.key=key;g.drawImage(AIR.cv,0,0,WP,HP);}
+ /* ---------- 1. no air ---------- */
+ /* This painted an opaque wash under the board, lit at the corners by the darkest seat's colour, so the
+    Compass stood on olive and red while the Field and the Body stood on the room the same number draws. The
+    owner, 25 December, said yes to matching. The canvas stays clear now and the ground is the stage's own
+    still (envStagePaint, ui/envfx.js), which also ends a full ground redraw twelve times a second. */
 
  /* ---------- 2. the plate and the courts ---------- */
  function plate(){
@@ -142805,7 +142858,6 @@ var CBOARD=(function(){
   if(youAnim&&!still){var v=EMOVE((t-youAnim.t0)/youAnim.d);youS=youAnim.from+(P.you-youAnim.from)*v;trailTo=youS;if(v>=1)youAnim=null;}
   else youAnim=null;
   g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,WP,HP);
-  air(still?0:t);
   bendStep(t);
   g.save();g.translate(OX,OY);g.scale(S1,S1);
   g.globalAlpha=intro?EOUT(it/.38):1;
@@ -159216,11 +159268,11 @@ var PP_PAGES={
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
    tutorial pop up for the release." On the pages whose release is the ordinary
    run, the one that takes a mark: Release now on the Journal page (Imprints
-   is folded onto it) and the Body map. A Generate or Quick session marks no
-   line yet, so the Quick card does not offer it.
+   is folded onto it), the Body map, and Quick, whose sessions keep the same
+   mark since that day.
    With the microphone off or refused it says tap, so no card promises a word
    nobody is listening for. */
-var PP_BANK={journal:1, emap:1};
+var PP_BANK={journal:1, emap:1, quickpg:1};
 var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
 function ppMicOn(){
  return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
@@ -168493,13 +168545,15 @@ function sumStackHtml(r){
   :ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
  /* ROOT: the one the sun gives at birth, then every root the chosen domains
     sit under, then any the person added, each once */
- var roots=ssRoots(sp);
+ var roots=stackSet().dom?ssRoots(sp):[sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  rows.push(roots.length
   ?ssBar('Root',ssSvg(glyphPath(ROOTGLYPH[roots[0]])),esc(roots.join(', ')),
     roots.map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ')||roots.join(', ')+'.')
   :ssBar('Root',ssSvg(glyphPath(ROOTGLYPH.Architect)),SS_DASH,'The root is the part of the blueprint your sun element and your domains sit under.','not chosen'));
  /* DOMAIN */
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];});
+ /* the blank's own domain and archetypes are not chosen ones (stackSet) */
+ var set=stackSet();
+ var doms=set.dom?(S.doms||[]).filter(function(i){return DOMAINS[i];}):[];
  rows.push(doms.length
   ?ssBar('Domain',ssSvg(glyphPath(DOMAINS[doms[0]].ic)),esc(doms.map(function(i){return DOMAINS[i].nm;}).join(', ')),
     doms.map(function(i){return DOMAINS[i].nm+'. '+DOMAINS[i].d;}).join(' '))
@@ -168507,7 +168561,7 @@ function sumStackHtml(r){
  /* THE TWO ARCHETYPES, the only bars that fill. The figure is how fully each
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
-  var i=archMine()[x[1]], A=ARCH[i];
+  var i=set.arc?archMine()[x[1]]:undefined, A=ARCH[i];
   if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';
@@ -168604,8 +168658,8 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine();
+ var set=stackSet(), domSet=ex||set.dom, arcSet=ex||set.arc;
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
@@ -169976,6 +170030,8 @@ function render(){
      per cent benign for somebody who had answered no law at all. */
   if(r.malig===null){$('pol').innerHTML='<div class="bmnote">Coherence is still filling, '
    +'so there is no split to show.</div>'; return;}
+  if(leanRead(r).read===false){$('pol').innerHTML='<div class="bmnote">Nothing held has been '
+   +'read yet, so there is no split to show.</div>'; return;}
   $('pol').innerHTML='<div class="bmrow"><span class="bmk">Positive</span>'
    +'<span class="bmbar"><i style="width:'+ben.toFixed(0)+'%;background:'+PAL.Heart+'"></i></span>'
    /* fmtPct('lean'), 17 October, percent phase 2: a share of nought is the
@@ -170034,6 +170090,7 @@ function render(){
    band:sw.sw?[(L.ben||0)-sw.hi,(L.ben||0)-sw.lo]:null};
   var n=Math.round(L.cues||0);
   var lean=r.unread?'Nothing read yet, so there is no lean to show.'
+   :!read&&r.felt===false?'Nothing held has been read yet, so there is no lean to show.'
    :!read?'Coherence is still filling, so there is no lean to show.'
    :(L.ben>L.mal?'It leans positive':L.mal>L.ben?'It leans negative':'It is even')
     +', and the mark on the line shows where you sit. '
@@ -170224,21 +170281,23 @@ function render(){
      product (a product is the same number in any order), ported in
      compute.js's seatRows() beside pass/held so this row reads the one
      canonical table rather than a second copy of its own arithmetic. */
-  var f=r.unread?0:r.flow, lo=$('keylo'); if(!lo)return;
-  var nr=r.unread?' Not read yet.':'';
+  /* no charge read yet is not full flow or full vitality (r.felt) */
+  var gap=r.unread||r.felt===false;
+  var f=gap?0:r.flow, lo=$('keylo'); if(!lo)return;
+  var nr=gap?' Not read yet.':'';
   var seatPass=rbSeatPass(r.seats), seatHeld=rbSeatHeld(r.seats), seatNames=rbSeatNames();
   /* THE WORST CHOKE, NAMED, 15 November, his words: "I don't understand
      what that is trying to tell me" of a bare "3%". rbBlock already finds
      the held seat passing least; this just says it in words instead of
      leaving it to a hover. */
-  var blockAt=r.unread?-1:rbBlock(seatPass,seatHeld);
-  var flowCopy=r.unread?nr:(' How much of what starts at the root gets to the crown. Each point holding '
+  var blockAt=gap?-1:rbBlock(seatPass,seatHeld);
+  var flowCopy=gap?nr:(' How much of what starts at the root gets to the crown. Each point holding '
    +'charge lets less through, and the losses multiply.'
    +(blockAt>=0?(' '+seatNames[blockAt]+' lets the least through right now, '+fmtPct('flow',seatPass[blockAt],{})+'.'):''));
   /* each bar fills pct(kind) and prints fmtPct(kind), 17 October, percent
      phase 2: they filled X*100 and printed X.toFixed(2), so vitality was drawn
      as 17 and read as 0.17. One figure now, the registry's. */
-  var u={unread:r.unread};
+  var u={unread:r.unread}, g={unread:gap};
   /* DQ LEADS THE AMOUNTS, 30 October, r1: it is a figure out of a hundred
      from none, so it fills from the left end like the five under it, in the
      root seat's red, and a rise in it is the one move here that is a cost
@@ -170280,16 +170339,16 @@ function render(){
      writes into #keytop, still from this same read so the two can never
      disagree with each other about one person's own numbers. */
   var top=$('keytop');
-  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
-    {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',gap?0:pct('vitality',r.X),fmtPct('vitality',r.X,g),
+    {unread:gap,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
-    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
+    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
-    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
-  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
-    {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
+    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')})
+   +rbOrb('xyz','Radiance',gap?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,g),
+    {unread:gap,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,g),
+    {unread:gap,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
@@ -170862,5 +170921,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013762569"></div>
+<div id="eof" hidden data-len="013767077"></div>
 </body></html>

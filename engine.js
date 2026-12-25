@@ -16223,7 +16223,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -19684,6 +19686,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -19793,7 +19804,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -53276,11 +53287,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 /* ============================================================
    THE SABOTEUR SELF REPORT. Ruled 11 November, his words, verbatim, asked
