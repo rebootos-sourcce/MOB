@@ -158,6 +158,7 @@ ui/lock.js
 ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
+ui/figure3d.js
 ui/map.js
 ui/bodyseats.js
 ui/meridians.js
