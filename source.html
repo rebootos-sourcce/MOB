@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5999 397dbd899 2026-12-25 07:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v6000 2e74717c 2026-12-25 07:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14068,16 +14068,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
-/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
-   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
-   lies over the panel's white and under everything else in it, positioned or not
-   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
-   the white is the panel's own and the atmosphere lies on it, under the column.
-   The page-wide #bgaura is off on Story at every width, so the atmosphere never
-   shows outside the panel (the 20 December ruling on the rail). */
-#stair{display:none}
-body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
-body.snow.tab-story #stage{isolation:isolate}
+/* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
+   Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
+   (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
+   #bgaura stays off on Story at every width. */
 body.snow.tab-story.st-full #stjr{background:transparent}
 html body.snow.tab-story #bgaura{display:none!important}
 /* the two greys on the writing page, a step darker because they now lie on the
@@ -15171,9 +15165,6 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
-   <!-- the person's atmosphere on Story and Journal, first so that everything
-        in the panel is painted over it (ui/wheel.js, airDraw) -->
-   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It
@@ -26403,8 +26394,6 @@ var UNPACK_BASE={
  'srcfail:type':'The server refused the reply because it named a kind of claim the contract does not allow.',
  'srcfail:span':'The server refused the reply because a claim was not copied word for word from it.',
  'srcfail:evidence':'The server refused the reply because a claim cited something outside what you said.',
- 'morn:new':'New is a place this run opens for the first time, which takes four patterns from your allowance.',
- 'morn:repeats':'Repeats are places you have already released, said again for free.',
  'srcfail:undeclared':'The server refused the reply because it said something about you that no claim covered.'
 };
 
@@ -76556,7 +76545,6 @@ function kaWake(){
    was on, because its own tick (insHarmTick) wakes a sleeping context and
    would undo a bare suspend, which the first cut of this did. */
 function kaHold(stop){
- mornLock(false); /* a morning's lines wait with the sound (ui/morning.js) */
  KA.paused=true; KA.since=Date.now();
  if(stop){
   try{ if(typeof insHarmTurn==='function'&&typeof INSH!=='undefined'&&INSH.on)insHarmTurn(false); }catch(e){}
@@ -76566,7 +76554,7 @@ function kaHold(stop){
  try{ if(KA.el)KA.el.pause(); }catch(e){}
  try{ var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
 function kaPlay(){
- KA.paused=false; mornLock(true);
+ KA.paused=false;
  try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
  KA.back=false; kaCheck();}
 function kaMedia(on){
@@ -80581,9 +80569,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -80843,6 +80829,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       real size as it lands, so the sky is bright and the placed face is
       true to the reading */
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
@@ -81145,14 +81132,47 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
   ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
- function nebLay(cx,cy,t,a){
-  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+ function nebLay(t){
+  if(!NEBU.tx) return null; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
   const g=NEBU.mix, h=NEB_M/2;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  return g.canvas;
+ }
+ /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
+    Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
+    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
+    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
+    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
+    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
+    frame put them, which they have barely left. */
+ const FAR_K=.58, FAR_M=256;
+ let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
+ const FAR={x:null,hole:null};
+ function farLay(fog,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
+   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
+  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
+  x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
+  const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
+  /* from here the canvas is in the face's own units */
+  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
+  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
+  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
+  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
+  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
+  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
+     which would then differ with the cloud and without it */
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -81214,6 +81234,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
+  air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
+  stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -82954,11 +82976,8 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-/* `at` is another canvas to paint the same wash on, with its own signature and
-   drift phase (the Story and Journal atmosphere, airDraw below). Without it
-   this is the Field and Energy wash on #bgaura, unchanged. */
-function drawAura(r,at){
- const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+function drawAura(r){
+ const cv0=bg, cx0=bgx, ph=AURA_PH;
  const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
@@ -82996,11 +83015,9 @@ function drawAura(r,at){
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- if(at){ if(sig===at.sig) return;
-  at.sig=sig; at.paints++; }
- else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
-  if(sig===AURA_SIG) return;
-  AURA_SIG=sig; }
+ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+ if(sig===AURA_SIG) return;
+ AURA_SIG=sig;
  cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
@@ -83015,56 +83032,7 @@ function drawAura(r,at){
   const c=i%2?warm:lead;
   const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
- if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
-
-/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
-   for the atmosphere of the person's CQ to be added to the background of CQ", and
-   "make sure that the atmosphere element is at the very background, not overlaid on
-   top of the other elements". It is #stair, the first child of #stage (the centre
-   panel), under everything in it: no blend mode, no filter, nothing above it is
-   tinted. The colour, density and drift are drawAura's, from the person's own
-   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
-   stretched, as #bgaura is, and only when its signature moves. ---- */
-/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
-   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
-   that same opacity and by this. In the pixels, not on the element, because an
-   element's opacity stops at 1 and most readings pass it. */
-const AIR_SNOW=4;
-/* the share of the panel, across and down, over which it fades to nothing, so
-   there is no edge where it meets the border */
-const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
-var AIR=null;
-function airStrength(x,w,h,k){
- const im=x.getImageData(0,0,w,h), d=im.data;
- for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
- x.putImageData(im,0,0);}
-function airFeather(x,w,h){
- x.save(); x.globalCompositeOperation='destination-in';
- [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
-  const g=x.createLinearGradient(0,0,d[0],d[1]);
-  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
-   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
-   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
-  x.fillStyle=g; x.fillRect(0,0,w,h); });
- x.restore();}
-function airInit(){
- const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
- const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
- new ResizeObserver(function(){
-  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
-  /* assigning a size clears the canvas, so the signature goes with it */
-  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
- }).observe(cv);
- return at;}
-function airDraw(r){
- if(!AIR) AIR=airInit();
- if(!AIR||!AIR.sized)return;
- if(!(r&&r.answered>0)){
-  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
-  return; }
- drawAura(r,AIR);}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.
@@ -116854,7 +116822,6 @@ function relStart(){
  /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
  if(showRefuse('release'))return;
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
- if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
@@ -116879,7 +116846,7 @@ function relRestSync(id){
    the switch keeps the rest. Off, the run lands on its results after the
    write, the closing does not tell them to rest, and the session's outcome
    says the rest was skipped, because it was, by their own setting. */
-function relRestOn(){if(RUN.morn)return RUN.morn.rest; return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
+function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -117342,7 +117309,7 @@ function relPick(nodeIds,from){
  if(relResting())relOutcome({cooldown:'left'},true);
  /* a new pick is a deliberate act, so a run left journalled is not settled */
  relJournalClear(RUN.jpid); RUN.jpid=null;
- relReviewedDispose(); mornDrop();
+ relReviewedDispose();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
@@ -117609,12 +117576,10 @@ function relSec(st){
 /* how long a step holds the card: its reading time, and on the list never
    less than the spacing */
 function relList(st){return !!st&&(st.kind==='head'||st.kind==='pass');}
-function relSpaced(){return !relListenMode()&&!RUN.morn;}
 function relStepSec(st){
  var s=relSec(st);
  // Listen follows the actual end of each spoken line; Guided preserves its four-second spacing.
- /* a morning read on screen keeps its own beat: its minutes are a promise (engine/morning.js) */
- return relList(st)&&relSpaced()?Math.max(s,relSpace()):s;
+ return relList(st)&&!relListenMode()?Math.max(s,relSpace()):s;
 }
 /* seconds of script from a point to the end, cooldown included. from is
    {phase,line,idx,pass}; with no from it is the whole run. */
@@ -117645,8 +117610,6 @@ function relSecFrom(from,reviewedStep){
    walker (a reviewed Quick run is priced off it); this is what a person is
    shown. from is {phase,idx,pass}, nothing for the whole run. */
 function relNomSec(from){
- /* a morning is priced line by line, because it was planned to a number of minutes */
- if(RUN.morn)return from&&from.phase==='done'?0:relSecFrom(from);
  var n=(RUN.plan||[]).length, dose=Math.max(1,RUN.dose|0), all=n*dose, f=from||{phase:'welcome'}, left=all;
  if(f.phase==='run')left=Math.max(0,(n-f.idx)*dose-f.pass);
  else if(f.phase==='idle'&&REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.at&&!REL_REVIEWED_VIEW.ended)left=Math.max(0,(n-REL_REVIEWED_VIEW.at.i)*dose-REL_REVIEWED_VIEW.at.p);
@@ -117685,7 +117648,7 @@ function relMMSS(sec){
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
 function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
-function relVoiceWanted(){if(RUN.morn)return !mornRead(); var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
+function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
 function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
 /* HARMONIC ONLY, 13 December. His words: "Get rid of linear, keep harmonic."
    The Frequency model select is gone and this no longer reads ui.harmonic,
@@ -117705,7 +117668,6 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
- if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
  var name=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
@@ -117731,9 +117693,9 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return (RUN.morn?mornVoice:speakStudio)(st.text,RUN.pace,style,onend,function(why){
+ return speakStudio(st.text,RUN.pace,style,onend,function(why){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
+  RUN.studioLost=true;
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
   status(relStudioLostSay(why),'fail');
@@ -117746,8 +117708,6 @@ function relHush(){
 /* Audiobook must never silently count lines that were not narrated. Pausing
    holds the current Release step; Play retries it from its beginning. */
 function relListenPause(reason){
- /* a morning says its own reason and offers the screen (mornFoot). Once the run is saved a closing line not heard costs nothing, so nothing pauses */
- if(RUN.morn){if(RUN.phase==='done'){relHush();return;} RUN.morn.lost=true; reason=mornLost();}
  RUN.paused=true; RUN.pauseAt=Date.now();
  relHush();
  if(typeof status==='function')status(reason,'fail');
@@ -117795,7 +117755,7 @@ function relStep(){
     read one does. Judging the voice against est would have called every short
     pass unspoken and thrown its measurement away. */
  var raw=relSec(st)*1000, est=relStepSec(st)*1000,
-      gap=relList(st)&&relSpaced()?relSpace()*1000:0, moved=false;
+      gap=relList(st)&&!relListenMode()?relSpace()*1000:0, moved=false;
  function next(){
   if(moved||tok!==RUN.tok)return; moved=true; clearTimeout(RUN.timer);
   if(!RUN.paused)relAdvance();}
@@ -118861,7 +118821,7 @@ function relNavDo(cmd){
    on by touch. Never for a worked example, which runs nothing. Closed again by
    relClose, End and a new pick, as marking by voice always was. */
 function relListenOpen(){
- if(!RUN.open||RUN.lv||REL_LV.rec||RUN.morn)return;
+ if(!RUN.open||RUN.lv||REL_LV.rec)return;
  if(!(typeof relVoiceOn==='function'&&relVoiceOn())||!relLvCan())return;
  RUN.lv=true; relLvStart();}
 /* PAUSE, the one door the button and a spoken pause share, so a word can do
@@ -119167,9 +119127,7 @@ function relCoolDown(){
      engine/ladder.js; relOnField, above). A run put back at boot was picked by
      the boot, on whatever page that opened, so it says nothing about where the
      person was. Not one of RUN.firsts: that list is the ground this run opened. */
-  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');
-  /* a morning run to its end is dated in this same save, one a day; one ended early keeps its lines and is not a morning */
-  if(RUN.morn&&!RUN.halted&&!RUN.resumed)mornMark(CURP);}
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -119410,7 +119368,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -119941,10 +119899,6 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
- /* the morning's screen (ui/morning.js): one column on the centre line, one gap between its parts */
- '.morn.rel-stage{gap:24px}.morn .rel-hello,.morn .rel-line{margin:0}',
- '.morn-sun{width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round}',
- '.morn-n{font-size:15px;line-height:22px;color:var(--mid)}.morn .seg button{min-width:64px;min-height:44px}',
  '.rel-youre{color:var(--mid);font-weight:var(--w-text)}',
  '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
@@ -122016,15 +121970,13 @@ function relRender(){
  /* ONE ACTION, CENTRED, IN THE SAME PLACE ON EVERY SCREEN: Begin, End
     session, End session, Done, Back. The cross at the top is the way out. */
  var endBtn='<button class="btn rel-b rel-act1" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>';
- /* a morning whose voice stopped has one next press, reading on; the cross still ends it where it stands */
- endBtn=mornFoot()||endBtn;
  var cts0=relCounts();
  if(RUN.phase==='welcome'){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
    foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
-   body:RUN.morn?mornReadyHtml():relReadyHtml(relWelcome()[0],relNomSec(null))});
+   body:relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
      to the list. The address and the prompt stand above it already, so the
@@ -122097,7 +122049,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -122223,7 +122175,7 @@ function relRender(){
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
- relGcBind(); mornBind(h);
+ relGcBind();
  h.querySelectorAll('[data-relgrp]').forEach(function(el){el.onclick=function(){
   var g=this.getAttribute('data-relgrp'); if(RUN.grp===g)return;
   RUN.grp=g; RUN.gfocus=0; relRender();};});
@@ -122292,7 +122244,6 @@ function relRender(){
     because half a statement is not one. */
  if((b=document.getElementById('relpause')))b.onclick=function(){
   RUN.paused=!RUN.paused;
-  if(RUN.morn&&!RUN.paused)RUN.morn.lost=false;
   /* the elapsed clock stops with the run and does not count the pause */
   if(RUN.paused)relPauseNow();
   else {if(RUN.pauseAt)RUN.pausedMs+=Date.now()-RUN.pauseAt; RUN.pauseAt=0;
@@ -122358,121 +122309,6 @@ function relRender(){
   relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
-/* ============================================================
-   MORNING, ON SCREEN, 25 December. engine/morning.js picks the places and
-   ui/release.js runs them. This file is what stands between: the screen before
-   Begin, the voice for the run, and what a run finished in the morning writes.
-
-   ONE RELEASE, NOT A SECOND ONE. RUN.morn is set and nothing else about the
-   card is this file's: Pause, Play, End, the marks, the save and the results
-   are the release's own. What a morning changes there is short. It is read
-   aloud or on screen by its own choice (mornRead), whatever the release's
-   switches say, and never writes them. It keeps one beat between lines and not
-   the six second list, because its minutes are a promise. It opens no
-   microphone, because the person is lying down and has not asked for one. And
-   it ends without the five minute rest, which is one press on the results.
-
-   THE LISTENING RUN GOES ON WITH THE SCREEN DARK as far as a web page can:
-   ui/keepalive.js holds the sound for it, and the lock screen's Pause and Play
-   reach the run (mornLock). It asks for no wake lock, on that file's reason:
-   the screen going dark is the point. A phone may still stop a page's timers
-   or its network behind the lock, and then the run holds its line and says
-   why when the person looks, and nothing said so far is lost.
-   ============================================================ */
-/* EVERY LINE A MORNING SAYS GOES THROUGH HERE. Today each is the live voice.
-   When card lines are recorded once for each voice, a recording for
-   (text, relVoiceName()) is played here and the live voice is the answer for a
-   line with none. Same contract as speakStudio: false when nothing will sound,
-   onend(ms, played), onfail(why) once. */
-function mornVoice(text,pace,style,onend,onfail){return speakStudio(text,pace,style,onend,onfail);}
-function mornRead(){return !!(RUN.morn&&RUN.morn.read);}
-/* what holds weight now, what today's rituals carry, what today has done */
-function mornField(){
- var today=ritToday0();
- return {now:Date.now(), done:relDayRead(),
-  held:compute().carrying.filter(function(n){return n&&n.cf&&n.sq>0;}).map(function(n){return {i:n.i, w:n.sq};}),
-  ritual:ritPlans().filter(function(p){return p.rel!=null&&ritActive(p,today)&&ritCovers(p,today);}).map(function(p){return p.rel;})};}
-/* the run for a length, laid on the card. The seconds a line takes are the
-   release's own clock, so the plan and the time left cannot disagree */
-function mornLay(min){
- var M=RUN.morn, F=mornField(), memo={};
- RUN.plan=[]; COOLING=relClosing({said:0,put:0},false);
- var frame=relSecFrom(null);
- var P=mornPlan(CURP,F,min*60-frame,function(k,p){
-  var id=k+'|'+p; if(memo[id]!=null)return memo[id];
-  RUN.plan=[k]; return memo[id]=relSec(relStepAt(relAt(0),p));});
- if(!P){RUN.plan=[]; return false;}
- M.min=min; M.fresh=P.fresh; M.again=P.again;
- RUN.plan=P.keys; RUN.dose=P.dose; RUN.queue=P.places.map(function(x){return BY[x.i];}); RUN.pick=RUN.queue.slice(); RUN.planN=0;
- return true;}
-/* THE ONE DOOR. Opens on the length last used. A record with nothing to run
-   says so and opens the Story, which is what puts something in it. */
-function mornOpen(min){
- if(showRefuse('release'))return false;
- var F=mornField(), left=F.held.filter(function(x){return !F.done[x.i];});
- if(!left.length){
-  if(F.held.length)status('You released every place you hold today.');
-  else {setTab(TAB.STORY); status('Tell a story first.','warn');}
-  return false;}
- relPick(left.slice(0,1).map(function(x){return x.i;}));
- RUN.morn={min:MORN_MIN_DEF, dose:RUN.dose, read:!relVoiceCan()||relAudioPrefs().voice===false, rest:false, why:null, fresh:0, again:0};
- if(!mornLay(mornMin(min||+devGet('morning.min')))){relClose(); status('No patterns left, and nothing released yet to repeat.','warn'); return false;}
- relBegin(); return true;}
-/* a morning is over for the card: the lines a side go back to what they were
-   (relPick and relClose, the two ways out of a run) */
-function mornDrop(){if(RUN.morn){RUN.dose=RUN.morn.dose; RUN.morn=null;}}
-/* THE SCREEN BEFORE BEGIN. The symbol, the word, what will be released, and two
-   choices: how long, and heard or read. */
-function mornReadyHtml(){
- var M=RUN.morn, n=[];
- if(M.fresh)n.push(M.fresh+' '+unp('new','new','morn'));
- if(M.again)n.push(M.again+' '+unp('repeats',M.again===1?'repeat':'repeats','morn'));
- var say='AI narration by OpenAI over the network. The requested lines include your pattern words. The next line may be sent before you hear it.';
- var can=relVoiceCan();
- return '<div class="rel-stage rel-ready morn">'+ritIc('sun','morn-sun')
-  +'<h2 class="rel-hello" id="relreadyh">Morning</h2>'
-  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
-  +'<div class="morn-n" data-say="value">'+n.join(', ')+'</div>'
-  +'<div class="seg" role="group" aria-label="Minutes">'+MORN_MIN.map(function(m){
-    return '<button type="button" data-mornmin="'+m+'" aria-pressed="'+(M.min===m)+'" aria-label="'+m+' minutes">'+m+' min</button>';}).join('')+'</div>'
-  +'<div class="seg" role="group" aria-label="Hear it or read it">'
-   +'<button type="button" data-mornread="0" aria-pressed="'+(!M.read)+'"'+(can?rvTip('Listen',say):' disabled'+rvTip('Listen','This browser cannot play the voice.'))+'>Listen</button>'
-   +'<button type="button" data-mornread="1" aria-pressed="'+M.read+'"'+rvTip('Read','Each line stays on the screen as long as it takes to read.')+'>Read</button></div>'
-  +'</div>';}
-/* the presses this file owns on the release's card (relRender) */
-function mornBind(h){
- if(!RUN.morn)return;
- h.querySelectorAll('[data-mornmin]').forEach(function(b){b.onclick=function(){
-  var m=+this.getAttribute('data-mornmin'); mornLay(m); devSet('morning.min',m); relRender(); mornFocus('data-mornmin',m);};});
- h.querySelectorAll('[data-mornread]').forEach(function(b){b.onclick=function(){
-  RUN.morn.read=this.getAttribute('data-mornread')==='1'; relRender(); mornFocus('data-mornread',+RUN.morn.read);};});
- var b=document.getElementById('mornread'); if(b)b.onclick=mornToRead;
- b=document.getElementById('mornrest'); if(b)b.onclick=mornRest;}
-/* the redraw takes the pressed button with it, so a keyboard keeps its place */
-function mornFocus(a,v){var b=document.querySelector('#rel ['+a+'="'+v+'"]'); if(b)b.focus();}
-/* offline is known before Begin, and is said there and not at the first line */
-function mornGo(){
- if(mornRead()||navigator.onLine!==false)return true;
- RUN.morn.read=true; status('No connection, so I can\'t read this aloud. Begin again to read it on screen.','fail'); relRender(); return false;}
-/* A LINE THAT WAS NOT HEARD IS NEVER COUNTED. The run stands on it, says why,
-   and offers the screen (relListenPause holds the line; Play says it again). */
-function mornLost(){
- return navigator.onLine===false?'No connection, so I can\'t read this aloud.'
-  :RUN.morn.why===429?'Today\'s voice is used up.':'The voice stopped. Press Play to try this line again.';}
-function mornFoot(){return RUN.morn&&RUN.paused&&RUN.morn.lost?'<button type="button" class="btn pri rel-act1" id="mornread">Read on screen</button>':'';}
-function mornToRead(){RUN.morn.read=true; RUN.morn.lost=false; status(''); var p=document.getElementById('relpause'); if(p)p.click();}
-/* the lock screen's Pause and Play. Stop there is Pause too: ending a run is
-   chosen on the card and not by a thumb in the dark */
-function mornLock(play){
- if(!RUN.morn||!RUN.open||(RUN.phase!=='opening'&&RUN.phase!=='run')||RUN.paused!==play)return;
- var p=document.getElementById('relpause'); if(p)p.click();}
-/* the five minutes, for somebody who has them: the release's own rest screen */
-function mornRest(){
- RUN.morn.rest=true; relHush(); COOLING=[REL_REST]; RUN.cool=0; RUN.paused=false;
- RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true); relStep();}
-function mornRestBtn(){return RUN.morn&&RUN.saved&&!RUN.halted&&!RUN.morn.rest?'<button type="button" class="btn rel-act1" id="mornrest">Rest five minutes</button>':'';}
-
-try{window.__at&&window.__at('ui/morning.js');}catch(e){}
 /* Quick Release generation boundary. No network. No persistence or meter
    write anywhere above THE USAGE AUTHORITY at the foot of this file, which
    is the one place this file spends and saves, through qrSettle and
@@ -125062,7 +124898,6 @@ function ritDaySegs(day,plans,today){
   segs.push({col:ritCol(p), st:day<today?'miss':(day===today?'plan':'ahead'), p:p, nm:ritName(p.steps)});});
  return segs;}
 var RIT_IC={
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/>',
  body:'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v7 M8 11h8 M9 21l3-6 3 6"/>',
  ring:'<circle cx="12" cy="12" r="8"/><path d="M12 4v3"/>',
@@ -132595,9 +132430,6 @@ function rit9LeftHtml(st){
   +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
- /* the morning release's one door (ui/morning.js) */
- nu+='<button type="button" class="r9-new" id="ritmorn" data-act="r9-morn"'+rvTip('Morning','A release from your own record, read to you or by you, in 3 to 20 minutes.')+'>'
-  +'<span class="r9-newc" aria-hidden="true">'+ritIc('sun')+'</span><span>Morning</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +
     and name the practices the old Called for cards named (Active Listening
     for Sofia is her heaviest seat's call), so the section is both: a ritual
@@ -133072,7 +132904,6 @@ function rit9Click(ev){
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
-  case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
@@ -162765,9 +162596,7 @@ function loop(ts){
  /* the Story's instrument draws on this frame and no other, so leaving the
     tab stops it without a second loop to remember to cancel. It paints only
     while something on it is moving, ui/storyui.js. */
- /* and the person's atmosphere behind the centre panel, Story and Journal
-    both (Journal is Story in Full), airDraw in ui/wheel.js */
- else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();airDraw(r);}
+ else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();}
  else auraWhole();
  requestAnimationFrame(loop);}
 
@@ -163078,5 +162907,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013098020"></div>
+<div id="eof" hidden data-len="013086403"></div>
 </body></html>
