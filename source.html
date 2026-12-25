@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6812 fffca298 2026-12-25 23:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v6816 a5aec92b 2026-12-25 23:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -66923,7 +66923,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -66964,6 +66967,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}
@@ -71810,11 +71816,18 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+var HUB_LAWSAY=/^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM=/^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+/* a law of nature by name; any other "law of" is left to the wisdom school */
+function hubAskLaw(t){var m=/^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c=m&&lawNamed(m[1]); return c?{arg:c}:null;}
 cqPlug({id:'record',asks:[
  /* only while the surgery is open: these are ordinary words any other time */
  {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
  {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
  {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ /* a law is named only when it is asked for (engine/lawsee.js) */
+ {name:'lawsay',kind:'read',words:[HUB_LAWSAY]},{name:'lawwhat',kind:'read',words:hubAskLaw},
+ {name:'lawfrom',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_LAWFROM.test(t)?{arg:''}:null;}},
  {name:'sabs',kind:'read',also:true,words:HUB_SABS},
  {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
@@ -131619,10 +131632,10 @@ function hubTop(){
 /* THE SURGERY IS OPEN from the answer that started it until the person says
    something that is not about it (engine/surgery.js). HUB.surg holds the
    address and how far down they have gone, in memory only. */
-var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs|lawsay|lawfrom)$/;
 function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
 function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
-function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:null;}
 /* their own words are read to them and are not sent on in the talk (hubHush) */
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
@@ -131641,8 +131654,16 @@ function hubSabs(){
 function hubSurgDeep(){
  var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
  if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
- var one=L[Math.min(s.step,L.length-1)];
- s.step++; s.at=Date.now(); hubSurgSaid(x);
+ /* what they have just told in this talk outranks their saved stories, and
+    nothing hard just told gets a law at all */
+ var told=SRC_CHAT.filter(function(c){return c.w==='me'&&String(c.t).split(/\s+/).length>5;}).slice(-6).map(function(c){return c.t;}), lc=lawSee(told);
+ if(affHard())L=L.filter(function(l){return l.k!=='law';});
+ else if(lc&&!s.seen.law){var at=L.map(function(l){return l.k;}).indexOf('law'), row={k:'law',law:lc,say:lawSay(lc,told)};
+  if(at>=0)L[at]=row; else L.splice(L.length-1,0,row);}
+ /* by name and not by count: the law row can come or go between two turns */
+ var one=L.filter(function(l){return !s.seen[l.k];})[0]||L[L.length-1];
+ s.seen[one.k]=1; s.at=Date.now(); hubSurgSaid(x);
+ if(one.law)HUB.law={c:one.law,pid:CURP.id,at:Date.now()};
  if(one.k==='end')HUB.surg=null;
  return one.say;}
 function hubSurgTone(){
@@ -131653,6 +131674,13 @@ function hubSurgFit(a){
  if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
  HUB.surg=null;
  return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
+/* THE LAW BY NAME, only when asked */
+function hubLawSay(){
+ var l=HUB.law; if(!l||l.pid!==CURP.id||Date.now()-l.at>HUB_SURG_MS)return 'I have not pointed at one. You can ask me about one by name, like the law of rhythm.';
+ if(HUB.surg)HUB.surg.at=Date.now();
+ return 'People often call it '+LAWSEE[l.c].nm+'. '+LAWSEE[l.c].means;}
+function hubLawWhat(c){HUB.law={c:c,pid:CURP.id,at:Date.now()}; return 'It says this. '+LAWSEE[c].means;}
+function hubLawFrom(){return 'It is a teaching from the book, The Mechanics of Being. It is not proven physics.';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -132072,7 +132100,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
@@ -170834,5 +170862,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013760071"></div>
+<div id="eof" hidden data-len="013762569"></div>
 </body></html>

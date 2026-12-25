@@ -8230,6 +8230,42 @@ var s = seatField().filter(function (x) { return x.seat === a.b; })[0];
 return s ? clamp(1 - s.mean, 0, 1) : null;
 }
 function archExprAll() { return ARCH.map(function (a, i) { return archExpr(i); }); }
+var LAWSEE = {
+E01: { nm: 'all is one', also: ['oneness'], notice: 'They feel cut off and alone with it.', rx: /\b(?:on my own|all alone|by myself|cut off|just me|no one else|left out|so alone)\b/gi,
+own: /\bi(?:'m| am)\b[^.!?]{0,60}\b(?:on my own|by myself|all alone)\b/i, see: 'You said you are doing this on your own.', ask: ['Who else is in this with you?', 'Where do you feel joined to people, even a little?'], means: 'Nothing runs on its own. What happens in one place is felt in the others.' },
+E02: { nm: 'motion', also: ['all is motion', 'vibration'], notice: 'They say nothing moves.', rx: /\b(?:stuck|nothing (?:ever )?changes|frozen|can'?t move|going nowhere|numb)\b/gi,
+own: /\bi(?:'m| am| feel) (?:so |really |completely |totally )?stuck\b/i, see: 'Stuck was your word.', ask: ['What is the smallest thing that did move this week?', 'If it could move one step, which way would it go?'], means: 'Nothing holds perfectly still. Even a stuck thing is moving a little.' },
+E03: { nm: 'polarity', also: [], notice: 'Only one end of it is spoken of.', rx: /\b(?:always|never|everything|completely|totally|only ever|not once)\b/gi,
+ask: ['What is the other side of that?', 'When was it a bit the opposite, even once?'], means: 'Every side has another side. You feel one because the other exists.' },
+E04: { nm: 'all fields correspond', also: [], notice: 'The same shape shows up at work, at home or in the body.', rx: /\b(?:at home too|at work too|same (?:thing )?(?:at|with)|everywhere|with everyone|it happens with)\b/gi,
+own: /\b(?:at home too|at work too|it happens everywhere)\b/i, see: 'More than one place, you said.', ask: ['Where else does this happen?', 'What does your body do when it happens?'], means: 'The same shape repeats at home, at work and in the body.' },
+E05: { nm: 'attraction', also: ['like fields attract'], notice: 'The same kind of person or scene keeps turning up.', rx: /\b(?:same kind of|(?:always|keep) end(?:ing)? up|same type of|keeps happening to me)\b/gi,
+own: /\bsame (?:kind|type) of\b/i, see: 'The same kind of thing again, in your words.', ask: ['What feels familiar about it?', 'What were you hoping for when it started?'], means: 'Things that match tend to find each other.' },
+E06: { nm: 'inspired action', also: [], notice: 'They are forcing it.', rx: /\b(?:forc(?:e|ed|ing)|push(?:ing)? (?:myself|through|hard)|mak(?:e|ing) myself|drag(?:ging)? myself)\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:force|forcing|push|pushing) (?:myself|through)\b/i, see: 'Pushing yourself, you said.', ask: ['What part of it would you do even if nobody asked?', 'Which bit of it feels easy to start?'], means: 'A move that comes from real interest goes further than a forced one.' },
+E07: { nm: 'transmutation', also: [], notice: 'There is heat or pressure in it.', rx: /\b(?:angry|furious|pressure|frustrat\w*|boiling|fed up|wound up)\b/gi,
+own: /\bi(?:'m| am| feel| get) (?:so |really |very )?angry\b/i, see: 'Angry was the word you used.', ask: ['What could that heat be for?', 'When it cools, what is it usually turning into?'], means: 'Energy does not just vanish. It turns into something else.' },
+E08: { nm: 'cause and effect', also: ['cause & effect'], notice: 'One thing sets off the next.', rx: /\b(?:so then|which led|led to|because of|after that|and then|set(?:s)? (?:me )?off)\b/gi,
+ask: ['What did it lead to?', 'What happened right before it?'], means: 'What you do sets something moving, and it shows up later.' },
+E09: { nm: 'compensation', also: [], notice: 'One side works extra to make up for another.', rx: /\b(?:make up for|making up for|over ?work\w*|give and give|work(?:ing)? (?:twice|extra))\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:make|making) up for\b/i, see: 'You told me you are making up for something.', ask: ['What is all that extra work carrying for you?', 'What gets less when that gets more?'], means: 'When one side gets pushed too far, something pushes back to even it out.' },
+E10: { nm: 'potential', also: [], notice: 'They want something that has had no first move.', rx: /\b(?:i wish|some ?day|one day|haven'?t started|keep thinking about (?:starting|doing)|i could be)\b/gi,
+own: /\bi wish\b/i, see: 'There is something you wish for.', ask: ['What do you picture when it goes well?', 'What would the first small move be?'], means: 'A thing can be possible long before it happens. It needs a first move.' },
+E11: { nm: 'relativity', also: [], notice: 'They measure it against something.', rx: /\b(?:compared (?:to|with)|better than me|worse than|ahead of me|behind everyone|everyone else (?:is|has|can))\b/gi,
+own: /\bcompared (?:to|with)\b/i, see: 'You set it beside something else just now.', ask: ['Compared with who, or with what?', 'How did it look a year ago?'], means: 'Big and small, good and bad, all depend on what you hold it next to.' },
+E12: { nm: 'rhythm', also: [], notice: 'A swing that repeats.', rx: /\b(?:again|every (?:time|week|night|month|morning|sunday|few)|keeps? (?:coming|happening)|comes? back|on and off|up and down|cycle)\b/gi,
+own: /\b(?:it|this) (?:comes?|came|keeps? coming) back\b/i, see: 'It comes back, you said.', ask: ['What usually comes right before it?', 'What happens when it swings back the other way?'], means: 'Things swing out and swing back. Fighting the swing tends to make it harder.' },
+E13: { nm: 'gender', also: ['give and receive'], notice: 'All pushing and no taking in.', rx: /\b(?:do (?:it all|everything)|can'?t ask (?:for )?help|never (?:rest|stop)|have to be the strong one|no time to stop)\b/gi,
+own: /\bi (?:have to|need to|must) be the strong one\b/i, see: 'The strong one. You said you have to be.', ask: ['Where do you get to take something in?', 'What might happen if you waited a bit?'], means: 'Making something takes both a push and room to receive. One alone runs dry.' }
+};
+var LAWSEE_ORDER = ['E04', 'E05', 'E09', 'E13', 'E11', 'E06', 'E10', 'E12', 'E02', 'E07', 'E01', 'E08', 'E03'];
+function lawNamed(s) {
+var w = String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\s+/g, ' ').trim().replace(/^correspondence$/, 'all fields correspond');
+return LAWSEE_ORDER.filter(function (c) {
+var r = LAWSEE[c];
+return [r.nm].concat(r.also).some(function (x) { return x.replace(/&/g, 'and') === w; });
+})[0] || null;
+}
 var SHOW_RECS = [], SHOW_REPLAY = 0, SHOW_SAY = null, SHOW_LAST = null, SHOW_N = 0;
 function showOnly(rec) {
 var r = arguments.length ? rec : ((typeof CURP !== 'undefined') ? CURP : null);
@@ -8952,10 +8988,15 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', net: 'avatar-status', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
+var HUB_LAWSAY = /^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM = /^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+function hubAskLaw(t) { var m = /^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c = m && lawNamed(m[1]); return c ? { arg: c } : null; }
 cqPlug({ id: 'record', asks: [
 { name: 'surgdeep', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && (HUB_DEEP.test(t) || lucRead(raw).deep) ? { arg: '' } : null; } },
 { name: 'surgfit', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_FITS.test(t) ? { arg: 'yes' } : ctx.surg && HUB_NOFIT.test(t) ? { arg: 'no' } : null; } },
 { name: 'surgtone', kind: 'read', words: [HUB_TONE] },
+{ name: 'lawsay', kind: 'read', words: [HUB_LAWSAY] }, { name: 'lawwhat', kind: 'read', words: hubAskLaw },
+{ name: 'lawfrom', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_LAWFROM.test(t) ? { arg: '' } : null; } },
 { name: 'sabs', kind: 'read', also: true, words: HUB_SABS },
 { name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY.concat(HUB_HEAVYX) }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
 { name: 'cq', kind: 'read', net: 'cq-score', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', net: 'dq-score', also: true, words: HUB_DQ },
