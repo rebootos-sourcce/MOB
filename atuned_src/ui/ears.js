@@ -165,6 +165,8 @@ function earsEarly(t){
  var end=function(why,text,conf){ if(ST_EARS.late!==p)return; ST_EARS.late=null; clearTimeout(p.t); p.sent.ctl.abort(); earsWhy(why);
   if(!text||p.own!==ST_OWN)return;
   var u=srcLatestUserTurn(); if(!u||u.t.lastIndexOf(p.v)<0||!earsBetter(p.v,text)||lucHeard(p.v,true)===lucHeard(text,true))return;
+  /* the answer beat the better words: nobody has heard it, so it goes, as one does when he carries on (srcTurnMore) */
+  var last=SRC_CHAT[SRC_CHAT.length-1]; if(!SRC_MODEL.pending&&last&&last.w==='src'&&!last.mp&&!SRC_VOICE.el){SRC_CHAT.pop(); srcVoiceCancelPending(); SRC_VOICE.seq++; SRC_VOICE.heldPeer=null;}
   if(srcTurnFix(p.v,text)){ST_EARS.again++; ST_EARS.said=text; ST_EARS.saidAt=performance.now(); if(typeof talkLog==='function')talkLog('ears',{text:text,conf:conf,used:true,why:'again'});}};
  p.t=setTimeout(function(){ if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;} end('slow');},EARS.wait);
  p.sent.got.then(function(r){ if(r.ok)ST_EARS.miss=0; end(r.ok?'late':'failed',r.ok?r.text:'',r.conf);});}

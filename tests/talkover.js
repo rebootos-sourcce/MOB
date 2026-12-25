@@ -254,6 +254,8 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     const p = await open(browser); await settle(p); await speak(p); await p.waitForTimeout(1500);
     await over(p, 0.2); await p.waitForTimeout(6500);
     await speak(p); await p.waitForTimeout(1500); await over(p, 0.2); await p.waitForTimeout(6500);
+    /* the line carries on now, so the microphone is his again when it ends */
+    await p.waitForFunction(() => !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail && __mic.live(), null, { timeout: 20000 }).catch(() => {});
     ok(await p.evaluate(() => typeof ST_OVER !== 'undefined' && ST_OVER.off && __mic.live() && !__mic.cleaned()), 'twice over, a voice with no words behind it gives it up for the visit, on the plain microphone: ' + await p.evaluate(() => typeof ST_OVER !== 'undefined' && JSON.stringify([ST_OVER.off, ST_OVER.strikes, __mic.live(), __mic.cleaned(), SRC_VOICE.why])));
     await p.cx.close();
   }

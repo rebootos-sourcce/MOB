@@ -51,6 +51,7 @@ const PAGE = o => {
         a.arrayBuffer().then(b => { row.head = [...new Uint8Array(b, 0, 4)].map(x => x.toString(16)).join(''); return new OfflineAudioContext(1, 48000, 48000).decodeAudioData(b); }).then(d => { row.secs = d.duration; }, e => { row.undecoded = String(e); }); }
       return new Promise((yes, no) => { const t = setTimeout(() => { row.done = performance.now(); yes(S.status === 200 ? js({ text: S.text, words: String(S.text).split(' ').map(x => ({ w: x, c: 0.9 })) }) : js({ error: 'x' }, S.status)); }, S.ms);
         q.signal && q.signal.addEventListener('abort', () => { clearTimeout(t); row.aborted = true; no(new DOMException('aborted', 'AbortError')); }); }); }
+    if (/talk\/capabilities$|v1\/talk$/.test(url) && S.talk) return Promise.resolve(js({ version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true, wantsRevision: 'talk-wants-1' }));
     if (/v2\/talk\/reply$/.test(url) && S.talk) { const b = JSON.parse(q.body), k = (w.__talk = w.__talk || []).push({ at: performance.now(), text: b.text }), text = ['What happened after that?', 'Who else was in the room?', 'What did you do next?', 'Where were you standing?'][(k - 1) % 4];
       return new Promise((yes, no) => { const t = setTimeout(() => yes(js({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [], wants: 'none' })), S.talk);
         q.signal && q.signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('aborted', 'AbortError')); }); }); }
@@ -173,26 +174,27 @@ const heard = p => p.evaluate(() => __heard);
 
   g('EARLY · the question leaves at once, switched off until the owner says the calls are worth it');
   {
+    const [HEAR, TRUE] = TURNS[0];
     const run = async (on, srv, said) => {
       const p = await open(browser, { srv: Object.assign({ talk: 900 }, srv) }), was = await p.evaluate(() => typeof EARS === 'undefined' ? null : EARS.early);
       await p.evaluate(on => { EARS.early = on; SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
         window.__talk = []; window.__lines = []; setInterval(() => { const l = SRC_VOICE.el && SRC_VOICE.said; if (l && __lines[__lines.length - 1] !== l) __lines.push(l); }, 15); }, on);
-      await say(p, said || WRONG); await landed(p, 1);
+      await say(p, said || HEAR); await landed(p, 1);
       await p.waitForFunction(() => __talk.length && __lines.length && !SRC_MODEL.pending, null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(1500);
       const x = await p.evaluate(() => ({ left: __talk[0] ? Math.round(__talk[0].at - __last) : null, asked: __talk.map(t => t.text), lines: __lines, me: SRC_CHAT.filter(r => r.w === 'me').map(r => r.t), again: ST_EARS.again }));
       x.was = was; x.errs = p.errs; await p.cx.close(); return x; };
-    const off = await run(false, { text: RIGHT, ms: 900 }), on = await run(true, { text: RIGHT, ms: 900 });
+    const off = await run(false, { text: TRUE, ms: 900 }), on = await run(true, { text: TRUE, ms: 900 });
     ok(off.was === false, 'EARLY: it ships switched off'); 
-    ok(off.asked.length === 1 && off.asked[0] === RIGHT && off.lines.length === 1, 'off, a turn is one ask, with the better words: ' + JSON.stringify(off));
+    ok(off.asked.length === 1 && off.asked[0] === TRUE && off.lines.length === 1, 'off, a turn is one ask, with the better words: ' + JSON.stringify(off));
     ok(on.left < off.left - 300, 'EARLY: a server that takes 900 ms: the question left ' + on.left + ' ms after his last word, and ' + off.left + ' switched off');
-    ok(on.asked.length === 2 && on.asked[1] === RIGHT && on.again === 1 && on.me.join() === RIGHT, 'EARLY: other words came back: the turn is put right and asked once more: ' + JSON.stringify(on));
+    ok(on.asked.length === 2 && on.asked[1] === TRUE && on.again === 1 && on.me.join() === TRUE, 'EARLY: other words came back: the turn is put right and asked once more: ' + JSON.stringify(on));
     ok(on.lines.length === 1 && on.lines[0] === 'Who else was in the room?', 'EARLY: only the answer to the better words is heard, once: ' + JSON.stringify(on.lines));
-    const quick = await run(true, { text: RIGHT, ms: 900, talk: 60 });
-    ok(quick.me.join() === RIGHT && quick.lines.length === 1 && quick.asked[quick.asked.length - 1] === RIGHT && quick.lines[0] === 'Who else was in the room?', 'EARLY: an answer that beat the better words is dropped unheard: ' + JSON.stringify(quick));
-    const same = await run(true, { text: 'What are you trying to get up?', ms: 600 });
+    const quick = await run(true, { text: TRUE, ms: 900, talk: 60 });
+    ok(quick.me.join() === TRUE && quick.lines.length === 1 && quick.asked[quick.asked.length - 1] === TRUE && quick.lines[0] === 'Who else was in the room?', 'EARLY: an answer that beat the better words is dropped unheard: ' + JSON.stringify(quick));
+    const same = await run(true, { text: 'My boss shouted at me and I got up.', ms: 600 });
     ok(same.asked.length === 1 && same.again === 0 && same.lines.length === 1, 'EARLY: the same words back cost nothing more: ' + JSON.stringify(same));
-    const gone = await run(true, { text: RIGHT, ms: 6000 });
-    ok(gone.asked.length === 1 && gone.lines.length === 1 && gone.me.join() === WRONG, 'EARLY: a server that never comes: one ask, and it is heard: ' + JSON.stringify(gone));
+    const gone = await run(true, { text: TRUE, ms: 6000 });
+    ok(gone.asked.length === 1 && gone.lines.length === 1 && gone.me.join() === HEAR, 'EARLY: a server that never comes: one ask, and it is heard: ' + JSON.stringify(gone));
     ok([off, on, quick, same, gone].every(x => !x.errs.length), 'no page error');
   }
 

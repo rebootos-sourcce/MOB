@@ -296,15 +296,15 @@ async function turn(p, text) {
   const greet = await turn(p, 'hello');
   ok(greet.ack == null, 'a greeting has its own short answer, no acknowledgement: ' + JSON.stringify(greet));
   ok(await ready(p), 'the microphone is live');
-  /* 22 December ruling (b301dbf06): a short answer is not nodded at, because a person says nothing there. */
-  const brief = await turn(p, 'My sister called and I let it ring.');
-  ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
-  ok(await ready(p), 'the microphone is live');
   for (const [t, why] of [['We drove all night to see him in the hospital and the roads were empty and I held the phone the whole way there, and my dad died before we got to him.', 'hurt'],
     ['We drove all night to see the house and the roads were empty and I held the map the whole way there, and we got to the gate and I got out and then', 'open']]) {
     const x = await p.evaluate(w => { SRC_NOD.at = 0; return SRC_NOD.why[w] || 0; }, why), r = await turn(p, t);
     ok(r.ack == null && await p.evaluate(w => SRC_NOD.why[w] || 0, why) > x, why + ': a long telling that ends on it is not acknowledged: ' + JSON.stringify(r));
     ok(await ready(p), 'the microphone is live'); }
+  /* 22 December ruling (b301dbf06): a short answer is not nodded at, because a person says nothing there. */
+  const brief = await turn(p, 'My sister called and I let it ring.');
+  ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
+  ok(await ready(p), 'the microphone is live');
   const cut = await p.evaluate(async () => {
     SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept staring at the dashboard clock while my jaw stayed clenched the whole way back.');
     for (let i = 0; i < 500 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
