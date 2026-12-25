@@ -11,6 +11,8 @@
    IN THE PERSON'S OWN WORDS, quoted, with the mark each thing earned. No line
    explains it, no figure moves, and nothing is claimed that is not a row.
    ============================================================ */
+/* the cross. It was the first turn card's (ui/firstturn.js) and went with it, so this card threw on opening */
+var AVT_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var AVT={h:null, from:null, seen:false};
 function avThenOpen(){
  avThenClose();
@@ -27,7 +29,7 @@ function avThenOpen(){
   +x.now.archs.map(function(nm){var A=ARCH.filter(function(z){return z.nm===nm;})[0]; return row(A,nm);}).join('');
  avThenCss();
  var h=document.createElement('section'); h.id='avthen'; h.className='atn'; h.setAttribute('role','region'); h.setAttribute('aria-label','Then and now');
- h.innerHTML='<button type="button" class="atn-x" id="avthenx" aria-label="Close">'+FS_X+'</button><div class="atn-g">'
+ h.innerHTML='<button type="button" class="atn-x" id="avthenx" aria-label="Close">'+AVT_X+'</button><div class="atn-g">'
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
  /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
     next step. It is the practice the reading calls for now, and one press opens

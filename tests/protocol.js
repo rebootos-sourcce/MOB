@@ -123,6 +123,8 @@ async function protocolGate(browser,FILE,ok,booted){
    o.mid.phase=RUN.phase; o.mid.u=CURP.meter.unique.length-u1; o.mid.lines=CURP.meter.lines-l1;
    o.mid.queue=RUN.queue.length; o.mid.log=RUN.log.length; o.mid.plan=RUN.plan.length;
    const nt=document.getElementById('relendnote'); o.mid.note=nt?nt.textContent:'';
+   /* CHANGED 25 December: the note counts lines said, as the heading over it does, and not plan entries */
+   o.mid.said3=RUN.tally.said+RUN.tally.put; o.mid.all=RUN.tally.of+RUN.tally.putOf;
    o.mid.said=(document.getElementById('status')||{}).textContent;
    relClose();
    return o;});
@@ -132,8 +134,8 @@ async function protocolGate(browser,FILE,ok,booted){
   ok(c.planN>3&&c.addrs===2&&c.mid.reach===3&&c.mid.phase==='done'&&c.mid.u===3&&c.mid.lines===3
    &&c.mid.queue===1&&c.mid.log===1&&c.mid.plan===3,
    'at '+w+', End with three of '+c.planN+' lines said charges three and writes the one address reached, '+JSON.stringify(c.mid));
-  ok(new RegExp('3 of '+c.planN+' lines were said').test(c.mid.note)&&/charged for 3 new lines, not for the whole plan/.test(c.mid.note)
-   &&/never started, so they were not charged/.test(c.mid.note)&&/charged only for the lines you reached/.test(c.mid.said),
+  ok(new RegExp(c.mid.said3+' of '+c.mid.all+' lines were said').test(c.mid.note)&&/charged for 3 new lines, not for the whole plan/.test(c.mid.note)
+   &&/never said, so they were not charged/.test(c.mid.note)&&/charged only for the lines you reached/.test(c.mid.said),
    'at '+w+', and the card says so in plain words, '+JSON.stringify([c.mid.note,c.mid.said]));
   ok(err.length===0,'at '+w+', no page errors, '+err.join(' | '));
   await pg.close();}

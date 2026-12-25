@@ -10,6 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## New things open as cards in the right panel (25 December)
+
+His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
+
+On what each one says: "It'll pop up in the right hand panel, and uh, it needs to have like, what is this about? And what does this connect to?"
+
+On its size: "And can these be cards instead of taking up this entire whole right panel?" And why: "That way, the functionality remains consistent between some of our other areas."
+
+The same day he corrected how it hides and how it arrives: "No, when I say secret panel on the, I mean like fucking invisible. Like super sci-fi, like it's secret. Like a panel reveals itself that was previously invisible. Like the text that, but I didn't even know there was text there. There are shapes there because everything was white. And then when it came for me to do something, these lines started materializing and a symbol and some text started popping up, and then I had something to do. It was really cool. Like it materialized almost. Something like that."
+
+- With nothing new there is nothing to see: no line, no frame, no hint. This replaces the short stroke in the pictures and the write up.
+- A card materialises where it will stand. Its lines draw in out of the surface, then the symbol, then the words, then the two buttons. It ends as the ordinary card. With reduced motion it is simply there. He chose the speed from the clip: "That looks pretty dope. The 0.9 seconds one is the way to go." It is written down in `docs/design/reveal/MATERIALISE.md`.
+- Up to three cards sit at the foot of the right panel, under Insight and inside its frame. One is open at a time. A new one comes in under the ones already there, folded, so nothing moves under a person's eyes. On Story, which has no right panel, they stand right of the circle. On a phone they are part of the page.
+- **The team's pick, flagged for him to correct on the live site: the fuller card, called R2 in the pictures.** It says the name, the kind and the time, what it is about, why it opened now, what it connects to, then "Not now" and the press that starts it. The short card, R1, leaves out what it is about, and he asked for that. The pictures and the write up are in `docs/design/reveal/`.
+- It is the same card as "Schedule ritual" on Imprints. There is no second card style.
+- It is not a pop-up. His ruling of 22 December holds: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it." The cards take room in the panel, float over nothing and never take the keyboard.
+- What opens one today: the next step of a first session, in place of the card that floated on Story; a side quest; and a release from a story thread the person agreed to keep.
+- "Not now" loses nothing. A side quest asks Yes or No, because the quest page asks the same thing and it is answered once.
+- **Open, and nothing is faked for them.** Which ritual a finished release opens, because nothing picks one yet. Anything to wear on the avatar, because there is nothing to wear yet. Each has one empty place waiting in `atuned_src/engine/opened.js`.
 ## The close-out review, and one build order (25 December)
 
 His words: "take the team, do an analysis of the site performance, optimization, gaps, hardening points, missed opportunities. Any polish, cleanup, and a QA pass. And I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person. But I want all of our teams, the engineers, the creative, QA, production, animation, innovation, experiential... and sound, I want everyone to look at this as deeply as they can. As the next couple of days, we have to close this out. Super strong. And we're close. And so I want to make sure that our build order is being strategized as well for efficiency, so we can build this as fast as possible, and not with this weird process we've been doing."
