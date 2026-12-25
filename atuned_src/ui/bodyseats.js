@@ -134,7 +134,9 @@ function bmDrawBar(g){
  bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
-  var a=(.44+.54*own)*bmDim(m.k);
+  /* CHANGED 25 December, owner ruling: "drop those about 40%". At rest .44 of before is six tenths of it; the one pointed
+     at still comes up to full */
+  var a=(.264+.716*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
@@ -174,58 +176,72 @@ function bmDrawPoints(g,v){
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* CHANGED 24 December, owner ruling, his words: "how do we show where it's impaired along that chain? ... that's going to
-   be representative of the crown down to the root". Each stretch of the three channels shows the centre it passes through,
-   off the one number that centre's chip prints (bmSeatLoad: what its addresses hold, percent of the most they could).
-     load 5 or under     whole: full strength, full width
-     over 5, under 50    fades evenly to .55 strength and six tenths width
-     50 and over         choked: .32 strength falling to .24 at 100, .4 width, and a gate mark at the crossing
-     no reading          one even look, .6 strength and .8 width, no gate
-   Between two centres the look runs from one to the other. There is no reading per side, so ida and pingala read the same
-   number. How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
-var BMCHOKE=50;
-function bmChanLook(load){
- if(load==null)return {a:.6,w:.8,gate:false};
- if(load>=BMCHOKE)return {a:.32-.08*clamp((load-BMCHOKE)/(100-BMCHOKE),0,1),w:.4,gate:true};
- var u=clamp((load-5)/(BMCHOKE-5),0,1);
- return {a:1-.45*u,w:1-.4*u,gate:false};}
-/* the seven looks, crown first (L is sorted down the figure) */
-function bmChan(L){return L.map(function(m){var q=bmChanLook(bmSeatLoad(m.b));return {y:m.y,b:m.b,a:q.a,w:q.w,gate:q.gate};});}
-/* the look at one height: a centre holds its own for a little way either side of it */
-function bmChanAt(C,y){
- var i=1; while(i<C.length-1&&C[i].y<y)i++;
- var p=C[i-1], q=C[i], t=clamp(((y-p.y)/(q.y-p.y)-.15)/.7,0,1); t=t*t*(3-2*t);
- return {a:p.a+(q.a-p.a)*t,w:p.w+(q.w-p.w)*t};}
-/* one line of the chain, filled as a ribbon so that it can thin: width is screen px where whole */
-function bmRibbon(g,P,C,width,col,alpha){
- var px=1/BM.pa.cam.z, n=P.length, L=[], R=[], lo=1e9, hi=-1e9, i;
- for(i=0;i<n;i++){var a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
-   h=width*px*bmChanAt(C,P[i][1]).w/2;
-  L.push([P[i][0]-dy/d*h,P[i][1]+dx/d*h]);R.push([P[i][0]+dy/d*h,P[i][1]-dx/d*h]);
-  lo=Math.min(lo,P[i][1]);hi=Math.max(hi,P[i][1]);}
- if(hi-lo<.01)return;
- var G=g.createLinearGradient(0,lo,0,hi);
- for(i=0;i<=40;i++){var y=lo+(hi-lo)*i/40; G.addColorStop(i/40,bmRgba(typeof col==='function'?col(y):col,alpha*bmChanAt(C,y).a));}
- g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
+/* CHANGED 25 December, owner ruling, his words: "Do we have a better way of representing the Ida, Pingala, and
+   Shishuma? Right now they're just lines, but what about if they're impaired?" Each stretch of the three channels shows
+   the centre it passes through, at the same five steps the page names in words (BMFLOW, off what the centre lets
+   through), so picture and words agree:
+     open                  smooth and whole
+     mildly impaired       ragged, in the centre's colour
+     moderately impaired   more ragged
+     heavily impaired      ragged and broken into pieces
+     blocked               the line stops, with a gate across the break
+   There is no reading per side, so ida and pingala read the same step. How far the Kundalini has risen is not lit here:
+   the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+var BMCHAN={open:{rag:0},impaired:{rag:1.8},moderate:{rag:2.8},heavy:{rag:3.8,dash:[9,5]},blocked:{rag:3.8,cut:true}};
+var BMGAP=12;   /* screen px either side of a blocked centre that carry no line */
+/* the seven looks, crown first (L is sorted down the figure). An end centre breaks just inside its end, so there is
+   line on both sides of the break to see */
+function bmChan(L){var px=1/BM.pa.cam.z;
+ return L.map(function(m,i){var k=bmGlowKey(m.pass), q=BMCHAN[k], in_=i===0?1:i===L.length-1?-1:0;
+  return {y:m.y,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
+/* the centre whose stretch a height is in: half way to each neighbour */
+function bmChanOf(C,y){var i=0; while(i<C.length-1&&y>(C[i].y+C[i+1].y)/2)i++; return i;}
+function bmLine(g,P,width,style){g.beginPath();P.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});
+ g.lineWidth=width;g.strokeStyle=style;g.stroke();}
+/* a path cut into teeth six screen px long, its two ends left where they were so it still joins its neighbours */
+function bmRagged(P,amp,px,seed){
+ var out=[P[0]], step=6*px, next=step, L=0, n=0, i;
+ for(i=1;i<P.length;i++){var a=P[i-1], b=P[i], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy);
+  while(d>0&&next<=L+d){var t=(next-L)/d, o=(n%2?-1:1)*amp*px*(.6+.4*bmHash(seed+n*7));
+   out.push([a[0]+dx*t-dy/d*o,a[1]+dy*t+dx/d*o]); n++; next+=step;}
+  L+=d;}
+ out.push(P[P.length-1]); return out;}
+/* one line of the chain. width is screen px where whole; col is the line's own colour, used only where open */
+function bmStrand(g,P,C,width,col,seed){
+ var px=1/BM.pa.cam.z, runs=[], run=null, i;
+ var put=function(q){var k=bmChanOf(C,q[1]), c=C[k], gone=c.gate&&Math.abs(q[1]-c.cut)<BMGAP*px;
+  if(gone){run=null;return;}
+  if(!run||run.k!==k){var last=run?run.p[run.p.length-1]:null; run={k:k,p:last?[last]:[]}; runs.push(run);}
+  run.p.push(q);};
+ for(i=1;i<P.length;i++){var a=P[i-1], b=P[i], n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(1.5*px)));
+  for(var j=(i===1?0:1);j<=n;j++)put([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}
+ g.save();g.lineJoin='miter';g.lineCap='butt';
+ runs.forEach(function(r){
+  if(r.p.length<2)return;
+  var c=C[r.k], whole=!c.rag, Q=whole?r.p:bmRagged(r.p,c.rag,px,seed+r.k*31);
+  var ink=whole?(typeof col==='function'?col(c.y):col):bmMix(bmSeatC(c.b),[255,255,255],.12);
+  if(c.dash)g.setLineDash([c.dash[0]*px,c.dash[1]*px]);
+  bmLine(g,Q,(width+2)*px,'rgba(6,8,12,.9)');
+  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26));
+  bmLine(g,Q,(whole?width:width*.75)*px,bmRgba(ink,1));
+  g.setLineDash([]);});
+ g.restore();}
 /* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
 function bmDrawSpine(g,L,ox){
  var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
  for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
- var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
-  var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
- bmRibbon(g,P,C,6.4,[6,8,12],.9);
- bmRibbon(g,P,C,10,hue,.22);
- bmRibbon(g,P,C,3.4,hue,1);}
-/* the gate: where a centre is choked, two marks close in on the channel from each side. No words and no number: the chip
+ var hue=function(y){return bmMix(bmSeatC(C[bmChanOf(C,y)].b),[255,255,255],.3);};
+ bmStrand(g,P,C,3.6,hue,3);}
+/* the gate: where a centre is blocked, two marks close in on the break from each side. No words and no number: the chip
    on the same height carries it */
 function bmDrawGates(g,L,ox){
  var px=1/BM.pa.cam.z;
  g.save();g.lineCap='round';g.lineJoin='round';
  bmChan(L).forEach(function(m){if(!m.gate)return;
   [-1,1].forEach(function(s){
-   g.beginPath();g.moveTo(ox+s*14*px,m.y-6*px);g.lineTo(ox+s*8*px,m.y);g.lineTo(ox+s*14*px,m.y+6*px);
+   g.beginPath();g.moveTo(ox+s*15*px,m.cut-7*px);g.lineTo(ox+s*8*px,m.cut);g.lineTo(ox+s*15*px,m.cut+7*px);
    g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
-   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.4*px;g.stroke();});});
  g.restore();}
 /* CHANGED 25 December, owner ruling: Flow "looks like a combination of multiple systems like partial meridians, partial
    nodes, partial nerves. It's not fully expressed." One thing only now: how open each of the seven centres is, as one
@@ -322,11 +338,7 @@ function bmDrawNadi(g,v){
  if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */
- var n=21, draw=function(P,c,a,b){
-  var S=P.slice(a,b+1), k=BM.phone;
-  bmRibbon(g,S,C,k?5:6.4,[6,8,12],.9);
-  bmRibbon(g,S,C,7,c,.28);
-  bmRibbon(g,S,C,k?2.2:3,c,1);};
+ var n=21, draw=function(P,c,a,b){bmStrand(g,P.slice(a,b+1),C,BM.phone?2.4:3.2,c,c===BMIDA?11:47);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
