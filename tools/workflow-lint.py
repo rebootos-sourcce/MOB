@@ -324,6 +324,7 @@ BROWSER = {
     'firstsession': ('node tests/firstsession.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+    'achclose': ('node tests/achclose.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
@@ -429,6 +430,8 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
     # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
+    # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
+    'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),

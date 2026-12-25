@@ -585,6 +585,8 @@ jobs:
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
           # the person's atmosphere behind CQ, owner ruling 24 December (tests/cqatmosphere.js).
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
+          # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
+          - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
           - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
@@ -673,6 +675,8 @@ jobs:
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
+          # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
+          - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
