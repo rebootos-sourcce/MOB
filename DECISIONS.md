@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
+
+His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
+
+What holds, and `tests/cqpress.js` fails on anything else: a press moves no pixel, opens no text field, echoes nothing and adds no line. CQ answers aloud. No line is on the screen twice. The atmosphere behind CQ is there in both looks.
+
+OVERRIDDEN by this, for these three symbols only: a press with Talk off being answered on screen (24 December, a CQ you can read), and a setup question opening the typing line and standing on a card (24 December). The keyboard button still opens the text screen, and a waiting setup question is there.
+
+**The team's picks, his to change.** Where sound cannot play, CQ's one line stands in the empty space between the circle and the symbols for 12 seconds. A person with no reading now sees one resting cloud (they had none, so the circle was bare black); it claims no number. This replaces "no reading, no nebula" (22 and 25 December).
+
 ## A finished quest is a mark beside its archetype (25 December)
 
 **The team's pick, his to change.** A finished main quest puts a ring beside each archetype it names, at the top of the Achievements page under "Quests finished". The ring fills when the person says it showed up in their life. A press shows the quest, the date and the days kept. Nothing is drawn until one is finished, and it pays no points. It is read off the quest on the record, so no new kind of saved data was added (`questArchWon`, `engine/quest.js`). Still open: what a side quest gives, art that changes, and Summary moving into Avatar.
