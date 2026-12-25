@@ -77,9 +77,12 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   ok(q1.open&&q1.q&&q1.fit&&await p.evaluate(()=>!!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)),at+'Escape asks in a Quick release too '+JSON.stringify(q1));
   await p.evaluate(()=>{const e=document.getElementById('relendno'); if(e)e.click();});
   await p.waitForFunction(()=>!!document.getElementById('relqrdone'),null,{timeout:90000}); await p.waitForTimeout(500);
+  const calm=await p.evaluate(()=>{const c=document.querySelector('#rel .rel-card'), e=document.querySelector('.rel-qrend'), l=document.getElementById('relft'); return {t:c.textContent,say:(e&&e.textContent)||'',rule:l?getComputedStyle(l,'::before').display:'none'};});
+  ok(/Saved to your record\./.test(calm.say)&&!/charged|allowance/.test(calm.t)&&calm.rule==='none',at+'the rest after a Quick release says it is saved, speaks of no charge, and has no rule across it '+JSON.stringify([calm.say,calm.rule]));
   const before=await p.evaluate(()=>({n:CURP.meter.qr.runs.length,u:CURP.meter.unique.length})); const heardQ=await p.evaluate(()=>{const k=[],s=sfx; sfx=function(n){k.push(n);return true;}; RUN.settleAt-=REL_SETTLE_S*1000; relReviewedRestTick(REL_REVIEWED_VIEW); sfx=s; return k;}); await p.waitForTimeout(400); await shot('quick-results');
   ok(heardQ.join()==='time',at+'and so does the rest after a Quick release: '+heardQ);
   const q2=await p.evaluate(()=>({ph:(document.querySelector('#rel .rel-card')||{getAttribute(){}}).getAttribute('data-ph'),hero:(document.querySelector('#rel .rel-hero')||{}).textContent,n:RUN.tally&&RUN.tally.said+RUN.tally.put,rows:document.querySelectorAll('#rel .rel-relmv').length,ask:!!document.querySelector('#relask .seg'),runs:CURP.meter.qr.runs.length,u:CURP.meter.unique.length}));
+  ok(await p.evaluate(()=>{const e=document.querySelector('#rel .rel-chg'); return !!e&&new RegExp('^'+RUN.meter.added+' new lines? charged to your allowance\\.$').test(e.textContent);}),at+'and the results say what it charged');
   ok(q2.ph==='done'&&q2.hero==='Congratulations! You released '+q2.n+' lines.'&&q2.rows>0&&q2.ask,at+'a finished Quick release shows the same results '+JSON.stringify(q2));
   ok(q2.runs===before.n&&q2.u===before.u,at+'and nothing is charged by looking');
   if(await p.$('#relclose'))await p.click('#relclose'); ok((await st()).open===false,at+'and the way back closes it');
