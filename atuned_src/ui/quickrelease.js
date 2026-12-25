@@ -1569,7 +1569,7 @@ function qrPopHtml(rq){
  var rows=[['seat','Find a place calm and quiet.'],
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
- if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
+ if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the charge continues to release on its own.']);
  var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
  /* the lines this run will say, off the run itself: every planned lane, its dose of passes (relNomSec's own count) */
  var nl=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
