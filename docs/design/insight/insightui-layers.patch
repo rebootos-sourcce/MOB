@@ -1,0 +1,60 @@
+--- a/atuned_src/ui/insightui.js
++++ b/atuned_src/ui/insightui.js
+@@ -473,7 +473,11 @@
+     onto a screen of its own: measured, that sat at boot for as long as it
+     liked. It keeps the unfitted track and the next render fits it. */
+  if(scr.clientHeight<72){tr.innerHTML=insScrHtml(INS_OUT.pages); return false;}
++ /* ONE LAYER A SCREEN, 25 December: a pattern and an address open on a day in plain words, and each further layer is the
++    person's own tap (engine/insight.js, INS_LAYER). The 13 December cascade stands for every other kind. */
++ var lay=insLayered(insSelNow());
+  INS_OUT.pages.forEach(function(pg,i){
++  if(lay&&list.length)next();
+   var atoms=insAtoms(pg), sub=0, have=0, p=open(pg,i,0);
+   /* a heading that does not fit even with nothing under it starts a screen */
+   if(over()&&list.length>1){scr.removeChild(scr.lastElementChild); list.pop(); next(); p=open(pg,i,0);}
+@@ -508,6 +512,12 @@
+  tr.querySelectorAll('.ins-pg').forEach(function(sec){
+   var i=+sec.getAttribute('data-pg'), n=subs[i]||1;
+   if(n>1)sec.setAttribute('aria-label',insRegName(INS_OUT.pages[i])+', part '+(+sec.getAttribute('data-sub')+1)+' of '+n);});
++ /* the way on, named for the next layer, where the screen has room for it; the dots reach every layer either way */
++ if(lay)tr.querySelectorAll('.ins-scr').forEach(function(sc,k){
++  if(!scrs[k+1])return;
++  var n=scrs[k+1][0], more=n.sub>0;
++  sc.insertAdjacentHTML('beforeend','<div class="ins-nx"><button type="button" class="btn" data-insnx="'+(k+1)+'">'+esc(more?'More':insRegName(INS_OUT.pages[n.reg]))+'</button></div>');
++  if(sc.scrollHeight>sc.clientHeight+1)sc.removeChild(sc.lastElementChild);});
+  INS_SUBS=subs; INS_SCRS=scrs; insFlatten();
+  if(INS_PAGE>=subs.length)INS_PAGE=0;
+  if(INS_SUB>=(subs[INS_PAGE]||1))INS_SUB=0;
+@@ -519,6 +529,9 @@
+ function insTrack(slide){
+  var tr=document.querySelector('#insrd .ins-pgs'); if(!tr)return;
+  var fp=insFlatAt(INS_PAGE,INS_SUB);
++ /* the kind, the name and the percent wait for the layer that gives the name; a screen reader is not told them early */
++ var pre=insLayered(insSelNow())&&INS_OUT&&INS_OUT.pages[INS_PAGE]&&/^(behaviour|how)$/.test(INS_OUT.pages[INS_PAGE].reg);
++ document.querySelectorAll('#insight .ins-kl,#insight .ins-id').forEach(function(e){e.style.visibility=pre?'hidden':'';});
+  if(!slide)tr.classList.add('ins-nt');
+  tr.style.setProperty('--fp',fp);
+  tr.querySelectorAll('.ins-scr').forEach(function(s,k){if(k===fp)s.setAttribute('data-on','1'); else s.removeAttribute('data-on');});
+@@ -599,9 +612,9 @@
+   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
+   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
+    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
+- return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
+-  +btn('pos','Archetype',p.nm,ARCH[p.i].ic)+btn('neg','Saboteur',p.sab,CHAINGLYPH.sab)+'</div>'+bar
+-  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
++ /* the words first and the two names under them, 25 December: a person meets themselves before they meet a name */
++ return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div><div class="ins2-pair">'
++  +btn('pos','Archetype',p.nm,ARCH[p.i].ic)+btn('neg','Saboteur',p.sab,CHAINGLYPH.sab)+'</div>'+bar+'</div>';}
+ function insPairOpen(side){
+  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
+  INS_SIDE=side;
+@@ -783,6 +796,9 @@
+ function insGo(fp){
+  if(!INS_OUT||!INS_FLAT.length)return;
+  var t=INS_FLAT[Math.max(0,Math.min(INS_FLAT.length-1,fp))]; insSync(t.reg,t.sub);}
++document.addEventListener('click',function(e){
++ var b=e.target&&e.target.closest&&e.target.closest('#insight [data-insnx]');
++ if(b)insGo(+b.getAttribute('data-insnx'));});
+ function insLat(d){insGo(insFlatAt(INS_PAGE,INS_SUB)+d);}
+ /* a new width or height is a new screen, so the registers are fitted again and
+    the reader is kept where they were, if that screen still exists */

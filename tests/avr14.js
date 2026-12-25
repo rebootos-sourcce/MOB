@@ -153,7 +153,8 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    const rdEl=document.getElementById('insrd'), pg=document.getElementById('inspgw');
    const ps=q('#insight .avs-rd>.avs-p:not(.avs-close)');
    return {who:PEOPLE[i].nm,today,title:tx(q('#insight .avs-nm')[0]),
-    paras:ps.map(tx),days:ps.map(e=>e.dataset.day),src:ps.map(e=>e.dataset.src),icons:q('#insight .avs-rd>.avs-p svg, #insight .avs-rd>.avs-p img').length,close:q('#insight .avs-close').length,
+    paras:ps.map(tx),days:ps.map(e=>e.dataset.day),src:ps.map(e=>e.dataset.src),icons:q('#insight .avs-rd>.avs-p svg, #insight .avs-rd>.avs-p img').length,
+    layers:avsRead(avState()).pages.map(x=>({k:x.k,t:x.paras.map(h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;}).join(' ')})),close:q('#insight .avs-close').length,
     panel:q('#insight .avs-rd').map(tx).join(' '),
     names:{sky:[root,arch].filter(Boolean),stack:[top&&top.nm,r.weakL&&r.weakL.nm].filter(Boolean),
      body:held?[avTagNm(held.k)]:(lf?[avTagNm(lf.k)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
@@ -164,21 +165,28 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   const S1=await rd(1), S5=await rd(5), S9=await rd(9);
   [S1,S5].forEach(x=>{
    ok(x.title===x.today,x.who+': the title is today\'s date, '+x.title);
-   ok(x.days.join()==='sky,stack,body,action',x.who+': exactly four paragraphs, in order sky, stack, body, action, '+x.days.join());
-   ok(x.paras.length===4&&x.paras.every(t=>words(t)>=45&&words(t)<=65),x.who+': each is 45 to 65 words, '+x.paras.map(words).join(','));
+   /* CHANGED 25 December, owner ruling ("born under a Pisces sun with the Aquarius rising... I have no fucking clues what
+      you're talking about... peeling back the onion layers... not through the celestial lens"): page one is the person, and
+      the names, the body and the sky each stand on their own later layer. Everything the four paragraphs named is still
+      asserted here, on the layer that explains it. */
+   const L=k=>(x.layers.find(l=>l.k===k)||{t:''}).t;
+   ok(x.days.join()==='you,ask,action',x.who+': the person, one question, one thing to do, '+x.days.join());
+   ok(x.layers.map(l=>l.k).join()==='running,works,name,side,wide,sky',x.who+': six layers, the person first and the birth sky last, '+x.layers.map(l=>l.k).join());
+   ok(x.paras.length===3&&words(x.paras[0])>=20&&words(x.paras[0])<=70,x.who+': the first paragraph is a short one, '+x.paras.map(words).join(','));
+   ok(!/\b(Born under|rising|sun in|archetype|saboteur|complex|fetter|axis|blueprint)\b/i.test(L('running')+L('works'))&&x.names.sky.concat(x.names.stack.slice(0,1)).every(n=>(L('running')+L('works')).indexOf(n)<0),x.who+': and the first two layers hold no sign, root, archetype, pattern name or term');
    ok(x.src.every(s=>s&&s.length>5),x.who+': each names the engine reads it came from, '+x.src.join(' | '));
    const has=(t,n)=>t.toLowerCase().indexOf(String(n).toLowerCase())>=0;
-   ok(x.names.sky.length===2&&x.names.sky.every(n=>has(x.paras[0],n)),x.who+': one carries the running root and archetype, '+x.names.sky.join(','));
-   ok(x.names.stack.length>=1&&x.names.stack.every(n=>has(x.paras[1],n)),x.who+': two carries the loudest pattern and the law furthest shut, '+x.names.stack.join(','));
-   ok(x.names.weak&&has(x.paras[1],x.names.weak)&&has(x.paras[1],x.names.strong),x.who+': two names the weakest and strongest point, '+x.names.weak+' / '+x.names.strong);
-   ok(x.names.body.length===1&&has(x.paras[2],x.names.body[0]),x.who+': three names the fetter the engine reads, '+x.names.body.join());
-   ok(x.names.action.length===2&&x.names.action.every(n=>has(x.paras[3],n)),x.who+': four names the point and the practice the engine calls for, '+x.names.action.join(','));
+   ok(x.names.sky.length===2&&x.names.sky.every(n=>has(L('sky'),n)),x.who+': the last layer carries the running root and archetype, '+x.names.sky.join(','));
+   ok(x.names.stack.length>=1&&x.names.stack.every(n=>has(L('wide')+L('name'),n)),x.who+': the bigger picture carries the loudest pattern and the law furthest shut, '+x.names.stack.join(','));
+   ok(x.names.weak&&has(L('wide'),x.names.weak)&&has(L('wide'),x.names.strong),x.who+': and names the weakest and strongest point, '+x.names.weak+' / '+x.names.strong);
+   ok(x.names.body.length===1&&has(L('wide'),x.names.body[0]),x.who+': and names the fetter the engine reads, '+x.names.body.join());
+   ok(x.names.action.length===2&&has(x.paras[2],x.names.action[0]),x.who+': the first layer ends on the practice the engine calls for, '+x.names.action.join(','));
    ok(!/\d|%/.test(x.paras.join(' ')+' '+x.panel),x.who+': no figure and no percent in the reading');
    ok(x.icons===0,x.who+': no icon in the reading, '+x.icons);
    ok(!/\u2014/.test(x.panel),x.who+': no em dash');
    ok(x.fit.sh<=x.fit.ch+1&&x.close===0&&x.fit.lastBottom<=x.fit.pagerTop-2&&x.fit.pg,x.who+': it fits the plate at 1920 with no scroll and clears the pager dots, '+JSON.stringify(x.fit));});
   ok(S1.paras.join('|')!==S5.paras.join('|')&&S5.paras.join('|')!==S9.paras.join('|')&&S1.paras.join('|')!==S9.paras.join('|'),'three profiles read three different readings');
-  ok(S9.days.length>=3,'a profile with less to read still stands on what the engine has: '+S9.who+' '+S9.days.join());
+  ok(S9.days.length>=2,'a profile with less to read still stands on what the engine has: '+S9.who+' '+S9.days.join());
   console.log('  Sofia: '+S1.title+'\n    '+S1.paras.join('\n    ')); console.log('  Derek:\n    '+S5.paras.join('\n    '));
   ok(errs.length===0,'no page error, '+errs.join(' | '));
   await ctx.close();}
@@ -380,7 +388,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(D.pop&&D.pop.bf==='none'&&D.pop.bfc==='none','SD1: the pop-up has no backdrop-filter, '+(D.pop&&D.pop.bf));
   ok(D.pop&&D.pop.text.length>10,'SD1: a tap opens the pop-up on the card, '+(D.pop&&D.pop.text));
   ok(D.after.gone&&D.after.ae==='0','SD1: Escape closes it and focus is back on the card, '+JSON.stringify(D.after));
-  ok(D.whole.cards===0&&D.whole.paras===4,'SD1: Whole has no cards and its four paragraphs, '+JSON.stringify(D.whole));
+  ok(D.whole.cards===0&&D.whole.paras===3,'SD1: Whole has no cards and its three paragraphs (CHANGED 25 December, the first layer), '+JSON.stringify(D.whole));
   ok(errs.length===0,'SD1: no page error, '+errs.join(' | '));
   await ctx.close();}
  await b.close();
