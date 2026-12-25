@@ -15,6 +15,7 @@ Written 25 December 2026. Level of done: 2. The audit is read off the code and t
 
 | R4b | Sound and spatial, second pass | A separate pass that opened some pages before it was stopped. Arrived after the module documents were written |
 | R5b | Generated visuals, second pass | Same. Prices from third-party trackers, licence terms unverified |
+| R6b | Distribution and landscape, second pass | Same. It opened Google's own pages, dated 23 November and 3 December 2026, and reports that YouTube no longer locks uploads to private for an unaudited project and now counts an upload as 1 unit in a bucket of 100 a day. The first pass says the opposite from older guides. Confirm at Google's page before M13 is built |
 
 The two passes on generated visuals disagree on the name and price of the current image model from one vendor. Neither is settled. That disagreement is the clearest reason to confirm at the vendor's own page before M10 is built. M07 and M10 were written against R4 and R5. Read R4b and R5b beside them.
 

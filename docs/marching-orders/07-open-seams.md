@@ -16,6 +16,10 @@ The architecture file has already taken the changes that belonged to it: the `mo
 | Where render and transcript tools live | No lane owns them. The documents use `render.*`, `transcript.*` and `edit.*`. The architecture now allows engine tool names. M01's list must match | M03, M04, M18 |
 | Lighting coach numbers in M03 | Written before R3 arrived. The face-aware checks are marked as waiting. Fill them from R3 and R3b, and confirm the ranges first | M03 |
 
+## One research conflict that changes a design
+
+M13 was written on the first distribution pass, which says an unaudited YouTube project can only post private. The second pass, `research/R6b`, read Google's own pages and reports that lock is gone. If that holds, the private-until-audited steps in M13 come out, and YouTube is simpler than the document says. Confirm at Google's page first.
+
 ## Three decisions that surfaced and are his
 
 Not asked here. They are listed in the module documents and in `WAITING-ON-YOU.md` when their turn comes.
