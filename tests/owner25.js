@@ -94,6 +94,43 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    await ctx.close();}
  });
 
+ /* 5. "The energy field ... a little bit softer on the edges, but I like to see the lines a little bit more." The Energy
+    layer alone at 1920, four frames read off its own canvases. Less cloud: fewer pixels carry any light. More line: far
+    more of the lit pixels stand on a sharp step. Its own way: every light is drawn as a line, not a soft sprite. Softer
+    edge (Ana, whose distorted chain stacked a ridge): the brightest pixel at the two sides of each row is fainter.
+    On the build before: lit 65,000, line share .35, sprites 730 a frame, Ana's edge 157. */
+ await part('field',async()=>{
+  const {pg,ctx}=await open(1920,1080); const M={};
+  for(const who of ['Sofia','Ana']){
+   await load(pg,'Sofia','INTAKE');
+   M[who]=await pg.evaluate(async who=>{const w=t=>new Promise(r=>setTimeout(r,t));
+    window.__raf=window.__raf||window.requestAnimationFrame; window.requestAnimationFrame=window.__raf;
+    try{localStorage.removeItem('atuned-avatar-layers-2');}catch(e){}
+    AVF.ov=null; loadP(PEOPLE.findIndex(x=>x.nm===who)); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(2500);
+    if(avLayOn('aura')){document.querySelector('#avrail [data-avlay="aura"]').click(); await w(1500);}
+    window.requestAnimationFrame=()=>0; await w(300); AVX.gov=0;
+    const P=CanvasRenderingContext2D.prototype,q=P.quadraticCurveTo,di=P.drawImage; let nq=0,nd=0,lit=0,line=0,es=0,en=0;
+    for(let f=0;f<4;f++){
+     P.quadraticCurveTo=function(){nq++;return q.apply(this,arguments);}; P.drawImage=function(){nd++;return di.apply(this,arguments);};
+     AVX.step(.7); P.quadraticCurveTo=q; P.drawImage=di;
+     const a=document.getElementById('avsf'),b=document.getElementById('avnf'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;
+     const g=c.getContext('2d');g.drawImage(a,0,0);g.globalCompositeOperation='lighter';g.drawImage(b,0,0);
+     const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;
+     for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const i=(y*W+x)*4,A=d[i+3]; if(A>2)lit++; if(Math.max(Math.abs(A-d[i-4+3]),Math.abs(A-d[i+4+3]))>14)line++;}
+     for(let y=Math.round(H*.12);y<H*.88;y+=3){let x0=-1,x1=-1; for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>6){if(x0<0)x0=x;x1=x;}
+      if(x0<0)continue; let m0=0,m1=0; for(let k=0;k<14;k++){m0=Math.max(m0,d[(y*W+x0+k)*4+3]);m1=Math.max(m1,d[(y*W+x1-k)*4+3]);} es+=m0+m1;en+=2;}
+    }
+    window.requestAnimationFrame=window.__raf;
+    return {aura:!!AVX.aur,torus:!!AVX.tor,lit:Math.round(lit/4),share:+(line/lit).toFixed(3),vectors:nq/4,images:nd/4,edge:Math.round(es/en)};},who);}
+  const s=M.Sofia,a=M.Ana;
+  ok(s.torus&&!s.aura&&a.torus&&!a.aura,'5: the Energy layer is measured alone, '+JSON.stringify([s,a]));
+  ok(s.lit<52000&&a.lit<62000,'5: less cloud, the lit pixels of the field, '+s.lit+' and '+a.lit);
+  ok(s.share>.6&&a.share>.55,'5: the lines read as lines, the share of lit pixels on a sharp step, '+s.share+' and '+a.share);
+  ok(s.vectors>=400&&s.images<40,'5: the lights are lines along their way and no soft sprite is stamped, '+s.vectors+' strokes and '+s.images+' images a frame');
+  ok(a.edge<120,'5: softer at the edge, '+a.edge);
+  await ctx.close();
+ });
+
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await browser.close();
  console.log('owner25: '+P+' passed, '+F+' failed');
