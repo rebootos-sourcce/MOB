@@ -830,7 +830,8 @@ function stRender(){
   /* THE MARK ALONE ON EVERY VIEW, 18 November: the Dashboard still printed
      the count and the word ("1 word hidden") beside it, the paragraph sized
      habit he struck on the mini view. Symbol first, the sentence behind it. */
-  +((STV.typed||dashTB)?'':stMaskHtml(true))
+  /* and not beside CQ's symbols on the talk page: he did not like "3 words hidden" standing there, 25 December */
+  +((STV.typed||dashTB||STV.chat)?'':stMaskHtml(true))
   /* WHAT WAS READ AND NOT COUNTED, said under the box it is in, S5 of the 9
      October sniffer audit. A word said with a no and a word about someone
      else are drawn set aside in the sentence, and an exclusion nobody can
@@ -7969,10 +7970,11 @@ function stReframeDraft(){
    panel says so plainly, as a disclosure about the person's own data, not a
    caption about the screen. */
 function stQrLaunch(){
- /* Only where the orb conversation is actually up: STV.chat is the orb view,
-    and the box doors (crisis, novoice forced box, the type door) all set
-    STV.chat false or STV.typed true, where there is no orb to sit under. */
- if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
+ /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
+    not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
+    that would not open is one of those (STV.novoice sets STV.chat false), so on a phone without one the
+    row never came. Only the dashboard and the door to help are without it. */
+ if(STV.dash||STV.crisis)return '';
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -7996,6 +7998,10 @@ function stQrLaunch(){
   +ring+'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask CQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
   +ring+'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></button>'
+  /* and the fourth, his list: "Avatar, release, ritual, thread. That would work." One line that doubles
+     back, with the open end ringed: where the talk was left */
+  +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask CQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
+  +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
