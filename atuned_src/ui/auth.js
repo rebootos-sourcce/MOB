@@ -488,14 +488,17 @@ function authProfileSync(){
      it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
-  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
+  /* off the record as it is now and not as it was when the request left: a day
+     marked while the answer was on its way was replaced by the pull */
+  var here=local; try{ if(CURP&&CURP.id===local.id)here=JSON.parse(JSON.stringify(CURP)); }catch(e){}
+  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(here,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
   /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
      holds under the same id is replaced by a pull, so what it has that the
      incoming copy lacks is counted first (syncAtRisk) and the pull is held
      while anything would go. A copy under another id replaces nothing. */
   var same=remote&&remote.id===local.id;
-  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(here,remote):null;
   var held=function(){
    return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
   var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};
@@ -684,7 +687,9 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
-  if(body)h['Content-Type']='application/json';
+  /* a form (authHear) names its own type, with the boundary in it */
+  var form=typeof FormData!=='undefined'&&body instanceof FormData;
+  if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
@@ -697,7 +702,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
-   body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
+   body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
    cache:'no-store', credentials:'omit'}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
@@ -1584,6 +1589,19 @@ function authVoiceStream(text,style,voice,signal){
   return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
+/* WHAT HE SAYS TO CQ, TURNED INTO WORDS, 24 December (ui/ears.js; reboot-os
+   src/ears.js). One short clip to our own server, which has ElevenLabs hear it
+   and keeps nothing. A form and not JSON, so the sound is not a third larger as
+   text and a person not signed in pays for no preflight. Whether it is on is
+   the voice's own capability answer, one field in it. */
+function authHearReady(){
+ return authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500).then(function(r){
+  return !!(r.ok&&r.body&&r.body.ears==='ready');});}
+function authHear(clip,ms,signal,wait){
+ var f=new FormData(), s=authSession(); f.append('ms',String(ms));
+ if(!s)f.append('device',authVoiceDevice());
+ f.append('audio',clip,'clip');
+ return authCall('POST','/v2/voice/hear',f,s?s.token:null,false,AUTH_API,undefined,wait,signal);}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
@@ -1655,7 +1673,14 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION};
+   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
+      this revision is ever sent a record */
+   dayReady:b.dayRevision===MIRROR_REVISION,
+   /* the reply may name what the person asked for, 24 December (CQ design D2).
+      Only a server that says so is sent the names. */
+   wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
+   catchReady:b.catchRevision===CATCH_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1696,7 +1721,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,abilities,more){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -1708,9 +1733,21 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
+    An older server ignores it and reads the same words from the hint. */
+ if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ /* 24 December: he asked to go deeper; and the microphone was unsure of these
+    words, with the other hearing when it gave one. Older servers ignore both. */
+ if(more&&more.deeper)b.deeper=true;
+ if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ /* the same words, read for one heavy thing in them (engine/catch.js), 24
+    December. Nothing more is sent: this asks for a field back. */
+ if(more&&more.catching)b.catchRevision=CATCH_REVISION;
+ /* the names of what CQ can do, never anything about the person */
+ if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -1724,7 +1761,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
      typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
    return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
-   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,raw:j};
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,wants:j.wants,raw:j};
   /* reason is the server's own word for why a claims reply was refused
      ('undeclared', 'unscoped'), which this dropped, so the Talk test panel
      (ui/talktest.js) printed a 502 with nothing to say which gate it was.
@@ -1768,6 +1805,18 @@ function authReleaseWrite(body,abortSignal){
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
+/* THE DAILY READING, 24 December (ui/mirrorday.js, engine/mirror.js), after the owner's "Yeah, do it for
+   now" to the AI on our server reading a person's whole record (DECISIONS.md, 24 December). Signed in, as
+   the written release is, because the daily cap is per account. The body is the six keys the server reads
+   and it refuses any other. The server gives the model twenty seconds. Resolves, never rejects. */
+var AUTH_DAY_WAIT_MS=24000;
+function authDayRead(body){
+ var s=authSession();
+ if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
+ return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
+  return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:

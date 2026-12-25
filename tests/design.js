@@ -321,6 +321,17 @@ console.log('\n=== 7 \u00b7 nothing leaves the device ===');
  ok(asked.every(u=>u.indexOf('googleapis')<0&&u.indexOf('gstatic')<0),
   'and nothing at all goes to a font host');
  console.log('  outbound requests:',asked.length?asked.slice(0,4).join(' | '):'none');
+ /* 24 December, CQ's ears (ui/ears.js). Once he talks, his sound does leave,
+    to our own server and no further from here. So a clip is sent on purpose:
+    this gate has to SEE it, or the zero above is a blind one, and it has to
+    have gone to one address, ours. What the server then does with it is the
+    server's own gate (reboot-os test/ears.test.mjs). */
+ const n0=asked.length;
+ await p2.evaluate(()=>authHear(new Blob(['x'],{type:'audio/webm'}),1000,null,3000));
+ const clip=asked.slice(n0), own=await p2.evaluate(()=>AUTH_API);
+ ok(clip.length>0&&clip.every(u=>u===own+'/v2/voice/hear'),'a clip of his voice goes to our own server and nowhere else, and this gate sees it go: '+clip.join(' | '));
+ ok(!/https?:\/\/[a-z.]*elevenlabs/i.test(require('fs').readFileSync(require('path').resolve(process.env.ATUNED_FILE||'source.html'),'utf8')),
+  'and no address of the company that hears it is in the file');
  /* and the typeface actually resolved, so the fix did not quietly cost the
     type. a silent fallback here would look like a success. */
  const face=await p2.evaluate(async()=>{
@@ -540,155 +551,66 @@ console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
 
 /* ============================================================
    11 · THE BOOT, AND ITS COLOURS
+   CHANGED 22 December, owner ruling: intro M
 
-   The boot runs before any script has painted, so it cannot read the palette
-   from the engine and its seven seat colours are canon.js values copied into
-   the stylesheet. A copy drifts. This is the check that says so: every seat
-   fill in the boot has to be a PAL value and all seven have to be there.
+   The intro film draws before and over the app from its own constants, so its
+   seven seat colours and its counts are copies. A copy drifts. This is the
+   check that says so, read against the live engine.
 
-   And the boot has to LEAVE. A fade is CSS and a removal is not: an element
-   at opacity zero still covers the app, still takes pointer events and is
-   still in the tab order, so a boot that only animates out is a transparent
-   sheet over a working instrument.
+   And the sheet has to LEAVE: an element at opacity zero still covers the app
+   and still takes pointer events, so it must be out of the document.
    ============================================================ */
 {
  console.log('\n=== 11 · the boot ===');
- /* THIS ONE DOES NOT WAIT FOR THE BOOT, because the boot is what it is
-    checking. The shared helper was applied to every goto in the file and it
-    made this gate assert the sheet was up after waiting for it to come
-    down, which it then correctly reported as a failure. */
  const p6=await browser.newPage({viewport:{width:1200,height:800}});
- /* THE FADE AND THE HANDOFF ARE RECORDED AS THEY HAPPEN, from before the
-    first byte, because the thing under test is an order of events: the
-    sheet's own fade starts, the Field's entrance starts, the fade ends, the
-    sheet leaves. ET in TASKS.md found every one of those out of order. */
- await p6.addInitScript(()=>{window.__BOOTLOG={};
-  addEventListener('animationstart',e=>{if(e.animationName==='bootOut'&&e.target.id==='boot')
-   __BOOTLOG.start=performance.now();},true);
-  addEventListener('animationend',e=>{if(e.animationName==='bootOut'&&e.target.id==='boot')
-   __BOOTLOG.end=performance.now();},true);
-  new MutationObserver(()=>{if(!__BOOTLOG.gone&&document.body&&__BOOTLOG.seen&&!document.getElementById('boot'))
-   __BOOTLOG.gone=performance.now();if(document.getElementById('boot'))__BOOTLOG.seen=1;})
-   .observe(document,{childList:true,subtree:true});});
- await p6.goto(FILE,{waitUntil:'load'});
- await p6.waitForTimeout(250);
+ await p6.goto(FILE+'&intro=1',{waitUntil:'load'});
+ await p6.waitForFunction(()=>window.ATU_INTRO&&ATU_INTRO.state!=='loading',null,{timeout:60000}).catch(()=>{});
  const early=await p6.evaluate(()=>{
-  const e=document.getElementById('boot');
-  if(!e)return null;
-  const seats=[...document.querySelectorAll('.b-seat')]
-   .map(x=>getComputedStyle(x).fill);
-  return {up:true,seats:seats,addr:document.querySelectorAll('.b-addr line').length,
-    pal:(typeof PAL!=='undefined')?Object.keys(PAL).map(k=>PAL[k]):[]};});
- ok(!!early,'the boot is up while the app loads');
+  const I=window.ATU_INTRO; if(!I||!I.counts)return null;
+  return {up:!!document.getElementById('boot'),c:I.counts,
+   mid:(typeof FLOW_MID!=='undefined')?BANDS.map(b=>FLOW_MID[b].toUpperCase()):[],
+   per:BANDS.map(b=>W.filter(n=>n.b===b).length),loop:W.length,seats:BANDS.length};});
+ ok(!!early&&early.up,'the boot is up while the app loads');
  if(early){
-  ok(early.seats.length===7,'seven seats, got '+early.seats.length);
-  /* every boot seat colour is a PAL colour, compared as rgb so the
-     stylesheet may write hex and the engine may write anything. */
-  const toRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return h;
-   const n=parseInt(m[1],16);
-   return 'rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')';};
-  const palRgb=early.pal.map(toRgb);
-  const off=early.seats.filter(c=>palRgb.indexOf(c)<0);
-  ok(off.length===0,'every boot seat is a palette colour, off by '+off.length
+  const c=early.c, seats=c.seats.map(x=>x.toUpperCase());
+  ok(seats.length===7,'seven seats, got '+seats.length);
+  const off=seats.filter((x,i)=>x!==early.mid[i]);
+  ok(off.length===0,'every boot seat is the palette\'s own seat colour, in seat order, off by '+off.length
    +(off.length?': '+off.join(' '):''));
-  /* and all seven are distinct, so a copy that collapsed two is caught */
-  ok(new Set(early.seats).size===7,'and all seven differ, got '
-   +new Set(early.seats).size);
-  ok(early.addr>0,'the addresses are drawn, '+early.addr+' of them');
+  ok(new Set(seats).size===7,'and all seven differ, got '+new Set(seats).size);
+  ok(c.stars>0,'the addresses are drawn, '+c.stars+' of them');
+  ok(c.stars===early.loop,'one light per address on the loop, '+c.stars+' against a loop of '+early.loop);
+  ok(c.addresses.length===early.seats&&c.addresses.every((n,i)=>n===early.per[i]),
+   'every seat holds its own run of the loop, '+c.addresses.join(' ')+' against '+early.per.join(' '));
+  ok(c.rings===7&&c.ticks===21&&c.dots===2,'7 rings, 21 ticks, both umlaut dots: '+c.rings+' '+c.ticks+' '+c.dots);
  }
- /* THE FIGURE IS THE FIELD'S OWN LOOP, read back against the live engine.
-    tools/bootgeo.js writes it off engine.js because the boot runs before any
-    script and cannot ask; this is what says whether it was rerun when the
-    loop last changed. Every address has its tick, in its own seat's colour,
-    and every seat's bar spans exactly its own run of the loop. Nothing here
-    is a typed count: both sides are read at run time. */
- const geo=await p6.evaluate(()=>{
-  const e=document.getElementById('boot'); if(!e||typeof W==='undefined')return null;
-  const rgb=h=>{const n=parseInt(h.slice(1),16);return 'rgb('+(n>>16&255)+', '+(n>>8&255)+', '+(n&255)+')';};
-  const ticks=[...e.querySelectorAll('.b-addr line')];
-  /* read off --c, the colour the tick rests at: while it is waiting to be
-     thrown its stroke is Ember's white hot start, on purpose */
-  const badTick=ticks.filter(l=>{const s=+l.getAttribute('data-s'),n=W[s];
-   return !n||getComputedStyle(l).getPropertyValue('--c').trim().toUpperCase()!==PAL[n.b].toUpperCase();}).length;
-  const seen=new Set(ticks.map(l=>+l.getAttribute('data-s')));
-  const run={};W.forEach((n,s)=>{const q=run[n.b]||(run[n.b]={s0:s,n:0});q.n++;});
-  const arcs=[...e.querySelectorAll('.bx-arc')];
-  const badArc=arcs.filter((a,i)=>{const q=run[BANDS[i]];
-   return !q||+a.getAttribute('data-s0')!==q.s0||+a.getAttribute('data-n')!==q.n
-    ||getComputedStyle(a).stroke!==rgb(PAL[BANDS[i]]);}).length;
-  return {ticks:ticks.length,loop:W.length,distinct:seen.size,badTick,arcs:arcs.length,seats:BANDS.length,badArc};});
- ok(!!geo,'the boot figure can be read against the engine');
- if(geo){
-  ok(geo.ticks===geo.loop&&geo.distinct===geo.loop,'one boot tick per address on the loop, '
-   +geo.ticks+' ticks, '+geo.distinct+' distinct, loop of '+geo.loop+'. Rerun node tools/bootgeo.js');
-  ok(geo.badTick===0,'every tick is its own seat\'s colour, off by '+geo.badTick);
-  ok(geo.arcs===geo.seats&&geo.badArc===0,'every seat\'s bar spans its own run of the loop, '
-   +geo.arcs+' bars for '+geo.seats+' seats, '+geo.badArc+' wrong');}
- /* THE FLOOR AGREES WITH THE FADE. The removal timer is read off the fade's
-    own end in ui/panels.js; this holds it there, so the two can never again
-    be the 5450 against 7.02 that ET found: never before the fade has ended,
-    and never more than half a second after it. */
- const fl=await p6.evaluate(()=>{const e=document.getElementById('boot');
-  const a=e&&e.getAnimations().find(x=>x.animationName==='bootOut');
-  return a&&a.startTime!=null?{floor:BOOT_FLOOR_AT,end:a.startTime+a.effect.getComputedTiming().endTime}:null;});
- ok(!!fl,'the sheet carries its own fade, and it has started');
- if(fl)ok(fl.floor>=fl.end&&fl.floor<=fl.end+500,'the removal floor sits just past the fade\'s own end, floor at '
-   +Math.round(fl.floor)+'ms against the fade ending at '+Math.round(fl.end)+'ms');
- /* THE SEQUENCE IS SEVEN SECONDS NOW, 11 November, the owner's own "keep it
-    at 7 for now" over the Uni-driven boot, so this waits past the end of it
-    rather than past the end of the five second one it replaced. The fade
-    itself is read dynamically above (fl.end) and needs no change here; only
-    this fixed wait has to outlast it. Measured: fade due near 7112ms, node
-    gone with it soon after. */
- await p6.waitForTimeout(8200);
- const late=await p6.evaluate(()=>({gone:!document.getElementById('boot'),
-   booted:document.body.classList.contains('booted')}));
+ /* the whole film is not waited out here: Skip is the way out this gate takes */
+ await p6.keyboard.press('Escape');
+ await p6.waitForTimeout(800);
+ const late=await p6.evaluate(async()=>{const f=ATU_INTRO.frames; await new Promise(r=>setTimeout(r,400));
+   return {gone:!document.getElementById('boot'),booted:document.body.classList.contains('booted'),
+   canvas:!!document.getElementById('intro-gl'),skip:!!document.getElementById('intro-skip'),stopped:ATU_INTRO.frames===f};});
  ok(late.gone,'the boot is removed from the document, not just faded');
- ok(late.booted,'and the body says so');
- /* THE FADE PLAYED, AND THE FIELD ARRIVED WHERE IT CAN BE SEEN. The fade
-    reached its own end before the sheet left, so it was not cut; and the
-    Wheel's once a session entrance started no earlier than the first frame
-    the sheet began to lift, so it did not run out under a solid sheet. */
- const ev=await p6.evaluate(()=>({log:__BOOTLOG,t0:typeof ENTER_T0==='undefined'?null:ENTER_T0,
-   tab:S.tab,field:TAB.FIELD,nm:TABOF(S.tab).nm}));
- /* READ ON THE FADE'S OWN CLOCK, NOT ON THE ORDER TWO EVENTS ARRIVED IN.
-    This asked for animationend before the removal. animationend is sent on
-    the first frame after the fade's end, and the floor in ui/panels.js
-    removes the sheet 200ms after that end by a timer, so the old form held
-    only while every frame landed inside 200ms. The fade's frames are the
-    heaviest of the session, because the Field's entrance starts on the same
-    frame the fade does. Measured 2 October with the gate alone at top CPU
-    priority: animationend 13 to 28ms after the fade's end at load 9 to 11,
-    150ms after it at load 16 to 19, and on runs at load 7 and at load 80
-    never, the floor removing the sheet first at 413 and 426ms past the fade's
-    start, a fade that had already run its whole 240ms. That is a timer
-    racing a frame, not a cut fade. What ET found, a removal 1.57s before the
-    fade could begin, is a removal ahead of the fade's own end, and this
-    still fails on that. Checked: a build whose floor is typed at 4000ms
-    fails here and on the floor check above. */
- ok(ev.log.start>0&&!!fl&&ev.log.gone>=fl.end-1,
-  'the sheet\'s fade played to its end before it left: began '+Math.round(ev.log.start)
-  +'ms, due to end '+(fl?Math.round(fl.end):'unknown')+'ms, removed '+Math.round(ev.log.gone)+'ms'
-  +(ev.log.end>0?', animationend at '+Math.round(ev.log.end)+'ms':', animationend not reached before the floor'));
- /* AND SINCE 23 OCTOBER THE APP OPENS ON DISCOVER (TABHOME, engine/core.js),
-    so the Field is not the surface under the sheet. Nothing enters the Field
-    at start up, so its entrance cannot run out under a solid sheet, and it
-    waits for the first visit, where enterStart in ui/wheel.js runs it once a
-    session. Both halves of ET's finding are held on that opening: it did not
-    run under the sheet, and on the first visit it plays, after the sheet has
-    left. Opened on the Field again, the original check is the one that
-    applies, so it is kept for that case and read off where the app opened. */
+ ok(!late.canvas,'and its canvases with it');
+ ok(!late.skip,'and Skip is out of the tab order');
+ ok(late.stopped,'and no frame is drawn after it has gone');
+ /* THE SHEET'S OWN WAY OUT PLAYED, AND THE FIELD ARRIVES WHERE IT CAN BE
+    SEEN. The sheet leaves after its own short fade, not before; and the
+    Field's once a session entrance does not run out under it. */
+ const ev=await p6.evaluate(()=>({fade:ATU_INTRO.gone-ATU_INTRO.pressed,why:ATU_INTRO.why,gone:ATU_INTRO.gone,
+   t0:typeof ENTER_T0==='undefined'?null:ENTER_T0,tab:S.tab,field:TAB.FIELD,nm:TABOF(S.tab).nm}));
+ ok(ev.why==='skip'&&ev.fade>=35,'the sheet\'s fade played before it left: '+Math.round(ev.fade)+'ms from the press');
  if(ev.tab===ev.field){
-  ok(ev.t0>0&&ev.t0>=ev.log.start-5,'the Field\'s entrance started as the sheet lifted, not under it: '
-   +'entrance '+Math.round(ev.t0)+'ms, lift '+Math.round(ev.log.start)+'ms');
+  ok(ev.t0>0&&ev.t0>=ev.gone-200,'the Field\'s entrance started as the sheet left, not under it: '+Math.round(ev.t0||0)+'ms');
  }else{
   ok(ev.t0===null,'the app opened on '+ev.nm+', so the Field\'s entrance did not run under the sheet: '+ev.t0);
   const first=await p6.evaluate(async()=>{setTab(TAB.FIELD); await new Promise(r=>requestAnimationFrame(()=>r()));
    return {t0:typeof ENTER_T0==='undefined'?null:ENTER_T0, reduced:typeof REDUCED!=='undefined'&&!!REDUCED};});
-  ok(first.reduced?first.t0===0:(first.t0>0&&first.t0>=ev.log.gone),
+  ok(first.reduced?first.t0===0:(first.t0>0&&first.t0>=ev.gone),
    'and on the first visit to the Field it plays, after the sheet left: entrance '+Math.round(first.t0||0)
-   +'ms, sheet gone '+Math.round(ev.log.gone)+'ms');
+   +'ms, sheet gone '+Math.round(ev.gone)+'ms');
  }
+ ok(late.booted,'and the body says so');
  console.log('  cleared:',late.gone);
  await p6.close();
 }
@@ -863,7 +785,7 @@ console.log('\n=== 14 -  the boot says how to get past it ===');
 {
  const pb=await browser.newPage({viewport:{width:1600,height:1000}});
  const t0=Date.now();
- await pb.goto(FILE,{waitUntil:'load'});
+ await pb.goto(FILE+'&intro=1',{waitUntil:'load'}); /* CHANGED 22 December, owner ruling: intro M */
  /* RE-RULED 21 September: "the loading screen, at the very bottom there is
     some text that says press any so and so, get rid of that." The line is
     gone and the gesture stays, so this block asserts the gesture and the
@@ -872,7 +794,10 @@ console.log('\n=== 14 -  the boot says how to get past it ===');
  await pb.waitForTimeout(400);
  const line=await pb.evaluate(()=>document.querySelectorAll('.boot-skip').length);
  ok(line===0,'the boot sheet carries no instruction line, found '+line);
- await pb.mouse.click(800,500);
+ await pb.waitForFunction(()=>window.ATU_INTRO&&ATU_INTRO.state==='wait',null,{timeout:60000}).catch(()=>{});
+ await pb.mouse.click(800,500); /* the press that starts the film */
+ await pb.waitForTimeout(300);
+ await pb.keyboard.press('Escape');
  let cleared=false;
  try{await pb.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:4000});
   cleared=true;}catch(e){}

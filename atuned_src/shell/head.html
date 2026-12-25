@@ -331,72 +331,6 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --uni-well:#0D1014; --uni-well-ink:#DCE4EC;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
    green by five as --panel is{
@@ -407,46 +341,6 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  backdrop-filter:blur(38px) saturate(1.8);
  border-color:var(--edge-2);
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* the root element keeps --bg under a light body, because Snow is declared
    on body.snow while --bg is declared on :root. Visible on overscroll as a
@@ -761,7 +655,6 @@ body.rm .rmd{animation:none}
    can still be taken back; showing the pair again is this one display.
    !important because the markup toggles [hidden] on the pair. */
 .histpair{display:none!important;gap:2px;align-items:center;flex:0 0 auto}
-
 
 .spacer{flex:1 1 auto;min-width:8px}
 
@@ -1118,13 +1011,10 @@ body.snow{
  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 26%,transparent),transparent)}
 .gmenu[hidden]{display:none}
 
-
 .gmenu-hd{font-family:var(--num);font-size:11px;font-weight:var(--w-text);color:var(--dim);
  margin-bottom:8px}
 .gmenu .seg{width:100%;justify-content:space-between}
 .gmenu .seg button{flex:1 1 0;justify-content:center}
-
-
 
 .btn{background:var(--panel-2);border:1px solid var(--edge);color:var(--ink);border-radius:999px;
  min-height:var(--tap);padding:9px 17px;font-size:14px;font-family:var(--sans);font-weight:var(--w-text);cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
@@ -1347,12 +1237,6 @@ body.tab-field #lpanel.panel.sc::after{display:none}
  padding:4px 9px 4px 9px;white-space:nowrap}
 .cr.hot .v{background:var(--alarm-soft)}
 
-
-
-
-
-
-
 /* A RING WITH NO VALUE IS JUST A RING. knowledge.js uses cr() with raw:'' as a
    colour marker beside a row name, and now that the value is a pill an empty
    value painted an empty pill next to it. Nothing to say, nothing drawn. */
@@ -1534,9 +1418,6 @@ body.tab-field #lpanel.panel.sc::after{display:none}
 .s-nparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px;
  margin-top:10px}
 .s-npart{display:flex;align-items:center;gap:13px;padding:8px 10px;min-width:0}
-
-
-
 
 .crlab{font-size:14.5px;font-weight:var(--w-text);margin-left:11px;color:var(--ink)}
 .crrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -1940,8 +1821,6 @@ body.rm .lb::before,body.rm .lb svg{transition:none}
 .fb-enter .fb-arc .val{animation:fbArc 380ms var(--ease-out) both;
  animation-delay:calc(var(--i,0) * 34ms + 90ms)}
 .fb-hold .fb-orb,.fb-hold .fb-arc .val{animation-play-state:paused}
-
-
 
 /* ---- the folded panel and the depth menu float under their circle ---- */
 .fb-float{position:fixed;z-index:40;border-radius:16px;padding:10px;color:var(--ink);
@@ -2373,8 +2252,6 @@ body.quiet .rel-fs>.rel-far,body.rm .rel-fs>.rel-far{animation:none;transition:n
    padding is stated once. Two .kb rules both setting padding is a rule that
    depends on which one loses, which the design gate now refuses. */
 .kb b{color:var(--ink);font-family:var(--num);font-weight:500;margin-right:4px}
-
-
 
 /* .gate-r .ad-m set the gate rows' multiplier, x0.70, at the right edge. The
    rows no longer print it, because nothing held is multiplied by a gate
@@ -4110,9 +3987,6 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .st-rb:hover{background:var(--panel-2);color:var(--ink)}
 .st-rb.on{border-color:var(--accent);color:var(--accent);font-weight:500}
 
-
-
-
 /* ---------- games ---------- */
 /* the games header keeps the stacked block and the wrapping chip row the
    codex used to have. Two rules, owned by the surface that wants them. */
@@ -4702,7 +4576,6 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 /* the keys' pill, over the icon's corner now that the tile's own foot holds
    the word */
 .bm-pt .fb-v{left:auto;bottom:auto;top:-6px;right:-6px;z-index:1;pointer-events:none}
-
 
 .pm-aura{position:absolute;inset:-18%;pointer-events:none;z-index:0;filter:blur(40px);
  transition: opacity var(--t-context) var(--ease-out), background var(--t-context) var(--ease-out)}
@@ -5649,7 +5522,6 @@ body.rm.tab-story:not(.st-full) #stage::before{animation:none}
    The ambient wash (#stage::before above) turned it rgb(227,226,227); Snow is #FFFFFF. */
 body.snow.tab-story:not(.st-full) #stage::before{display:none}
 body.snow.tab-story:not(.st-full) #stage{border-color:var(--f-hair)}
-
 
 /* The Story hero no longer mounts the cloud (rule 298, ui/unicloud.js), so its translucency rule is gone. */
 /* AND #stjr GOES QUIET WHERE THE STAGE NOW CARRIES IT, so the wash never
@@ -8055,7 +7927,6 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .ip.kid{background:color-mix(in srgb,var(--c) calc(42% + var(--d)*24%),transparent);
  border-color:color-mix(in srgb,var(--c) calc(76% + var(--d)*18%),transparent)}
 
-
 /* pending. the sniffer has found it, nothing is committed. */
 .ip.ghost{background:transparent;border-style:dashed;
  border-color:color-mix(in srgb,var(--c) 45%,transparent);color:var(--mid)}
@@ -8500,7 +8371,6 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
  padding:13px;margin:-13px;background-clip:content-box;flex:0 0 auto}
 .iq-ck{cursor:pointer}
 
-
 .iq-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:15px 17px;
  border-radius:var(--r-s);background:var(--panel-2);border:1px solid var(--edge)}
 .iq-cq b{display:block;font-family:var(--num);font-size:38px;font-weight:var(--w-text);line-height:1;
@@ -8943,17 +8813,6 @@ body.tip-sheet [data-tip-t].tip-open{
  box-shadow:0 0 0 2px var(--c,var(--accent));
  border-radius:var(--r-xs)}
 
-
-
-
-
-
-
-
-
-
-
-
 /* REDUCED MOTION. Opacity only, and still 120ms rather than none: a panel
    that appears with no elapsed time reads as a glitch rather than as an
    answer. The tether stops growing and is simply there. */
@@ -8972,7 +8831,6 @@ body.rm .tip::before,body.rm .tip.on::before{transform:scale(1);transition:none}
    control that already looks like one. */
 .tipu{border-bottom:1px dotted var(--edge-2);cursor:help}
 .tipu:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
-
 
 /* ============================================================
    TAB VISIBILITY
@@ -9698,7 +9556,6 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail,body.tab-energetics #enlrail{
 .bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));
  background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
 
-
 /* A FIXED TWO LINE BOX FOR EVERY NAME, 29 November, top aligned, so a row
    where Hyper complexes and Super complexes break over two lines keeps the
    same top for its rings and its first line as a row where every name is
@@ -10240,591 +10097,14 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
  .pol2 svg{height:190px}
 }
 
-/* ============================================================
-   THE BOOT. Three seconds, and the timings are the reading.
+   
+   
+   
+   
+   
+   
+   
 
-   Every duration and delay here is deliberate and they are stated rather
-   than tuned by eye: the seats are 90ms apart, the ring starts at 0.95s
-   while the seats are still arriving, and the whole thing clears at 3.0s.
-   The one easing used for arrival is a cubic with an overshoot, because
-   follow through is what makes a mark land rather than stop.
-   ============================================================ */
-/* THE BOOT DOES NOT TAKE THE POINTER.
-
-   It is a full screen sheet for three seconds and it is decoration. Somebody
-   who reaches for a control in that time should reach the control, not a
-   picture of a spine. It is also what made the browser gates race: they open
-   the page, wait under a second, and click through a sheet that is still up. */
-/* FIVE SECONDS, AND IT OPENS AND CLOSES ON BLACK. Ruled.
-
-   Two beats of black at each end, which is the oldest device in title work
-   and the reason a title sequence feels like an invitation rather than a
-   splash: the room goes dark before anything arrives, and dark again before
-   the thing you came for. The sequence itself gains two seconds, which is
-   spent on the parts that were rushed rather than on holding the end frame
-   longer.
-
-   The ground is black, not --bg, because a bookend that fades to the app's
-   own ground is not a bookend. */
-.boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
- align-items:center;justify-content:center;gap:26px;background:#000;
- pointer-events:none;
- /* THE FADE IS QUICK AND IT IS EASED AT BOTH ENDS. Ruled: "a fade in very
-    very quick, a nice little ease in, ease out, so it is just smooth."
-
-    It was .58s on cubic-bezier(.4,0,1,1), which accelerates the whole way and
-    never eases out: it arrives at full speed and stops dead. Half the length
-    on a curve that is eased at both ends, which is the standard ease in out
-    and what smooth actually means. The sheet is gone at 5.26s, a shade sooner
-    than the 5.20 it used to end at, so the five beats are bought out of the
-    sequence rather than added to a person's wait. */
- /* two seconds longer than it was. Ruled. The figure settles at 4.06 and
-    stands still for the rest, which is the beat the brief asked for. */
- /* AND THAT RULING WAS NEVER SEEN, which is why this now says 5s. ui/panels.js
-    removed the sheet at a typed 5450ms while this fade was set for 7.02s, so
-    the fade never once played and the sheet was cut from black to the app in
-    one frame (ET, EZ in TASKS.md). The arrival he has seen and called good
-    ends its push at 4.86, so the fade starts at 5.00 and is gone at 5.24, and
-    panels.js reads that end off this animation instead of carrying a copy of
-    it. --hold is the two second ruling, still open, and moves both. */
- --hold:0s;
- /* RETIMED, 11 November, for the Uni-driven boot: the owner's own ruling,
-    "keep it at 7 for now." The eased sheet fade itself is still .24s on the
-    same curve, only moved later, from calc(5s + hold) to calc(6.76s + hold),
-    so it is gone at 7.00 with --hold at 0. The paragraph just above still
-    describes the 5.24 arrival his words called good; that arrival is now
-    Uni's own choreography, written in ui/panels.js's bootUni, and this one
-    number is the only thing that moved to make room for it. */
- animation:bootOut .24s cubic-bezier(.4,0,.2,1) calc(6.76s + var(--hold)) forwards}
-/* the opening beat. Everything inside is held back behind it, so the first
-   thing on screen is nothing, on purpose, for a third of a second. */
-.boot::before{content:'';position:absolute;inset:0;background:#000;z-index:2;
- animation:bootIn .46s cubic-bezier(.4,0,1,1) .34s forwards}
-@keyframes bootIn{to{opacity:0}}
-/* ============================================================
-   THE ARRIVAL. Ported from proto/arrival, round ET, refined on EZ and FA.
-
-   EZ, his words on ET's prototype: "very cool animation, more animation with
-   the elements ... the timing needs to be exceptional, ease in and out to
-   perfection that you can feel. The solid bars come in solid and when they
-   can actually come in one at a time as well. The animation timing is good.
-   Refine it."
-
-   FA, his words on the five he was then shown side by side: "breath, the
-   outside rings I like. Ori, not so much. Bloom, not so much. Ember, the
-   secondary lines. Those are pretty cool ... like the second ring with all
-   the little hashes. The one I like, needs the kind of like thicker bands.
-   To come in with better timing and animation. I think overall, overall,
-   this is pretty close. It just needs better like tighter direction."
-
-   So this is a composite, and every part of it is named to the version it
-   came from. The base is ET's, "the one you liked". The seven colour wave
-   that leaves the centre and travels out past the ring is Breath's. The
-   addresses thrown out from the centre as white hot streaks that overshoot
-   and cool into their seats' colours are Ember's. Nothing of Orrery or
-   Bloom. The length is ET's and not moved, because he has twice said the
-   timing is good; what moved is inside it, and all of it is tighter.
-
-   ONE BEAT, NINETY MILLISECONDS, EVERYWHERE A SEAT MOVES. The seats land on
-   the spine ninety apart. They used to leave it sixty apart, and the bars
-   grew in overlapping so heavily that seven bars read as one smear. Now the
-   seats leave on the same ninety, and each seat's bar lands on the same
-   ninety, so the eye counts seven of everything, root to crown, and it is
-   one rhythm from the first seat to the last bar. Ninety sits inside the
-   sixty to a hundred and ten where siblings read as one gesture and can
-   still be counted.
-
-   THE BANDS ARE THICKER AND THEY COME IN SOLID. 5.6 units against ET's 3.2,
-   the most the room between the seats and the addresses allows. They used
-   to draw on from their middle, a line being drawn, which reads as a stroke
-   and not as a thing. Now each band is whole from its first frame and it
-   lands: it falls in from outside the ring, accelerating, the way a thing
-   with mass falls, meets the ring at the same instant its seat arrives from
-   the inside, passes by a hair, and settles back. Two things moving toward
-   each other and meeting on one frame is what makes the landing read.
-   Accelerate into contact, then a rebound, is what separates something
-   solid from something floating, and the two curves meet at contact at the
-   same speed, measured on their tangents, so the landing has no seam.
-
-   THE CENTRE RELEASES ONCE, AND THREE THINGS LEAVE IT ON THAT FRAME. The
-   last band lands, the lens draws in, and as it opens Breath's wave and
-   Ember's addresses leave the centre together: one event, the soul going
-   from collapsed to expressed, which was EV's brief, and not three.
-
-   EVERY OVERSHOOT IS WRITTEN AS A SPRING, NOT AS ONE BEZIER STACKED ON
-   ANOTHER. ET put the landing curve on a keyframe that already overshot, so
-   each seat overshot twice. Here the pose is keyframed, peak and trough, and
-   the curve between two poses is eased at both ends, because a spring is at
-   rest at the top of every swing. The first move off rest is an ease out,
-   because it leaves at speed.
-
-   NOTHING SQUASHES. Ruled BT1, 5 September, of this sheet: "get rid of the
-   squash and stretch from the intro animation. Doesn't look good." Every
-   scale here is uniform.
-
-   THE ORDER, AT --hold 0. The seconds are in the rules below and nowhere
-   else, which is the point of writing them there:
-     0.00  black, the ruled opening beat
-     0.50  the light behind blooms, and drifts until the ring is whole
-     0.70  the spine rises root to crown
-     0.78  the seven seats land on it, one a beat
-     1.62  the column unfurls, a seat a beat, and the spine is spent behind
-           them from the root up, so it is consumed rather than switched off
-     1.78  the bands fall in, a seat a beat, each meeting its seat on the
-           ring at 2.00 plus its beat
-     2.42  the centre draws in, the anticipation, as the last band lands
-     2.56  it releases: the glass lens opens, Breath's wave leaves it, and
-           Ember's addresses are thrown out clockwise from twelve
-     2.74  the lens's ring fills clockwise from twelve, the glass bar's ring
-     3.00  the gold halo closes round the whole figure
-     3.20  the wordmark lands, verbatim, ruled to the pixel
-     3.50  every address is home. The figure stands for most of a second.
-     4.40  a small draw back, then the push through the ring at three depths
-     4.86  black again, the closing beat
-     5.00  the sheet's own ruled fade, eased both ends. Gone at 5.24, and
-           ui/panels.js reads that end off this animation, not off a number.
-
-   --hold IS THE OPEN QUESTION, NOT A DEFAULT. The two second ruling (the old
-   sheet's 7.02) was never once seen, because the old floor cut it at 5.45.
-   What he has seen and called good is ET at 5.24. Setting --hold to 2s
-   gives the 7.2 version and the removal follows it by itself.
-
-   CURVES are the product's own, and two more that are named where used:
-     ease out  .22,1,.36,1     arriving
-     ease in   .4,0,1,1        leaving, and falling
-     land      .34,1.56,.64,1  landing, overshoot
-     in out    .4,0,.2,1       the sheet's fade, ruled
-     swing     .45,0,.55,1     between two poses of a spring, at rest at both
-     fill      .45,0,.15,1     a ring filling at hero size. The bar's ease out
-                               at nine tenths of a second front loads so hard
-                               that it reads as a snap and then a crawl; this
-                               starts gently and settles long, which is the
-                               same fill slowed to a size where it is watched.
-   ============================================================ */
-/* THE FIGURE IS 85 PER CENT OF WHAT IT WAS, round LP, his words: "for the
-   intro animation, the main size, can you scale it down? Fifteen percent. So
-   that when it zooms in, it comes in at about the same scale as the actual
-   landing screen." It was min(86vw,58vh,600px), and every term is taken down
-   by the same fifteenth so the three limits still hand over at the same
-   window shapes. Only the figure moves: the wordmark under it is ruled to the
-   pixel and keeps its size, and the wash is sized off --S, so it follows.
-   Measured in Chromium at 1600 by 1000 with the animations held: the seat
-   ring stood 360px across and the push carried it to 521, and now stands 306
-   and is carried to 443; the gold halo round it now stands 434 and is carried
-   to 629. The Field it lands on draws its three rings at about 745, 610 and
-   450, read off the screenshot. At 390 by 844 the stage is 285 against 335,
-   and the halo is carried to 364 on a Field canvas 335 high. */
-/* THE DEVELOPER SKIP BUTTON. Its own class, not .boot-skip: that name
-   belongs to tests/design.js gate 11, which still watches for it to stay
-   at zero as the proof that the instruction line ruled out 21 September,
-   "get rid of that," has not come back under a different label. This is a
-   different control, a developer button and not a sentence to a stranger,
-   and it earns its own name rather than borrowing that gate's.
-
-   The ground here is pure black, not a token, same reasoning as the
-   sheet's own comment above: a bookend that reads off --bg would drift
-   with it. Hardcoded white at low opacity for the same reason .boot-wm's
-   own subtitle is hardcoded rather than themed. */
-.dev-skip{position:absolute;top:16px;right:16px;pointer-events:auto;z-index:2;
- background:transparent;border:1px solid rgba(255,255,255,.22);
- color:rgba(255,255,255,.55);border-radius:var(--r-xs);padding:6px 12px;
- font-family:var(--sans);font-size:12px;min-height:var(--tap);cursor:pointer}
-.dev-skip:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.85)}
-.boot.bx{--beat:.09s;--S:min(73.1vw,49.3vh,510px);overflow:hidden;gap:22px}
-.bx-stage{position:relative;width:var(--S);height:var(--S);flex:0 0 auto}
-/* THE STAGE ON THE MINI DASHBOARD FACE'S OWN BOX, 8 December. bootUniAlign
-   (ui/panels.js) reads that box off the page under the sheet and writes its
-   short side as --S and the stage's top as --at; this only stops the column
-   centring itself, so the stage stands at --at and the wordmark follows it.
-   Only the scripted sheet ever carries it: no script, or reduced motion,
-   and the sheet is centred exactly as before. */
-.boot.bx.bx-uni.bx-at{justify-content:flex-start;padding-top:var(--at)}
-/* THE PUSH, WITH ITS BACKSWING. ET went straight out on the ease in. A push
-   with no draw back first starts from rest at full speed, which is the one
-   thing nothing in nature does; a hundred and twenty milliseconds of drawing
-   in by three percent is the anticipation that makes the push read as a
-   push. The figure is the middle depth. */
-.bx-fig{position:absolute;inset:0;
- animation:bxPush .46s linear calc(4.40s + var(--hold)) forwards}
-/* UNI, ADDED 11 November. The scriptless figure above stays the
-   unconditional default: no script, or prefers-reduced-motion, and this
-   host is never mounted into at all. Once a script is confirmed running,
-   ui/panels.js's bootUni sets .bx-uni on #boot (below) and mounts the real
-   Uni instance here instead, hiding the CSS figure so the two are never
-   both on screen. She leaves on a compositor-only opacity fade, .bx-uni-out,
-   timed in panels.js against the same bootOut fade everything else here
-   reads off. */
-.boot.bx-uni .bx-fig{display:none}
-/* AND THE OLD WASH GOES WITH IT, 12 November, the owner's own direct
-   instruction: "take out the old animation, keep the uni animation."
-   .bx-wash below was built as .bx-fig's own backdrop and was carried over
-   unchanged when Uni was added as a second, alternate figure -- so a
-   person who gets the Uni path still saw the OLD figure's ambient wash
-   animating behind the NEW one, the second "login animation" he flagged.
-   Hidden here the same way .bx-fig itself is, immediately above. Uni's own
-   canvas is the only thing standing in for a backdrop now, which is safe
-   now that frame()'s own clip (uni.js, the one right after drawDecoherenceGlow)
-   keeps her glow inside a circle no transparent mount's canvas rectangle
-   can show through. */
-.boot.bx-uni .bx-wash{display:none}
-#bootuni{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- opacity:1;transition:opacity .52s cubic-bezier(.4,0,1,1),transform .52s cubic-bezier(.4,0,1,1)}
-/* where the face cannot land in the Journal (the sign in door is over it),
-   it settles where it stands: three percent smaller on the ease in as it
-   fades, the exhale, rather than only going dim */
-#bootuni.bx-uni-out{opacity:0;transform:scale(.97)}
-/* THE FACE FILLS THE STAGE, 17 November. The widget it rides in carries
-   Uni's own sizing, 300 wide at her 640 by 520 aspect, so in this 493 pixel
-   stage the face was drawn 240 across: half the stage, with the wordmark
-   floating far below it. Measured at 1600 by 1000 before this rule. The
-   Journal's own .st-uni rules (below) already fill their box this way; the
-   boot host and the flight layer now do the same, so the face is the
-   largest circle the stage holds. */
-#bootuni .uni-widget,#bootuni .uni-widget .page,
-.bx-fly .uni-widget,.bx-fly .uni-widget .page{position:absolute;inset:0}
-#bootuni .uni-widget .canvas-wrap,.bx-fly .uni-widget .canvas-wrap{position:absolute;inset:0;width:auto;max-width:none}
-#bootuni .uni-widget .canvas-wrap canvas,.bx-fly .uni-widget .canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
-/* THE FLIGHT LAYER. At the settle the face leaves the sheet for this layer,
-   above it, sized to the Journal's own face box read off the live page, and
-   travels from the stage into that box on a transform alone, so the sheet
-   can fade from under it and the face is never dimmed by its own sheet.
-   Nothing about the Journal's layout is typed here: the box is measured at
-   the moment of the flight, so a layout change to that page moves the
-   landing with it. */
-.bx-fly{position:fixed;z-index:10000;pointer-events:none;transform-origin:50% 50%;will-change:transform}
-/* THE SCRIPT DRIVEN BOOT IS EIGHT SECONDS, 17 November. His words, the same
-   day: "make it more interesting, a bit more pacing, a bit more
-   anticipation", which overrides the "keep it at 7 for now" of 11 November
-   by one second, spent on the stars, the breath and the words. Only the
-   sheet that bootUni (ui/panels.js) has taken over moves: with no script,
-   or under reduced motion, .bx-uni is never set and the sheet keeps its 7.
-   The fade itself is unchanged, .24s on the same curve, from 7.76. */
-.boot.bx.bx-uni{animation-delay:calc(7.76s + var(--hold))}
-.boot.bx.bx-uni .boot-wm{animation-delay:4.95s,calc(7.05s + var(--hold))}
-/* THE WORDS ARE GONE, 2 December, overriding the 17 November ruling this
-   comment block once described (one line under the card, word by word).
-   His words this round: no text at the bottom of the boot screen. The
-   markup is gone too (shell/body.html); nothing else reads .bx-words or
-   bxWord. */
-.boot-wm{position:relative}
-@keyframes bxPush{
- 0%{scale:1;opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 26%{scale:.972;opacity:1;animation-timing-function:cubic-bezier(.4,0,1,1)}
- 100%{scale:1.45;opacity:0;visibility:hidden}}
-
-/* THE LIGHT, the far depth. Seven pools of the seats' own colour on their
-   own bearings, and one of the accent at the centre for the lens to frost.
-   It blooms in from further away than it lands, and drifts a few degrees
-   slower than anything else. It goes out slowest and least, because it is
-   furthest away.
-
-   THE DRIFT STOPS WHEN THE RING IS WHOLE, AND THAT IS A MEASURED CHOICE. It
-   is the one expensive thing in the sheet: a layer two and a half figures
-   wide, turned every frame. Measured at 1600 wide in this sandbox's software
-   compositor, each part switched off in turn: the wash alone takes the boot
-   from 60 frames a second to 35, and nothing else in the sheet moves it by
-   more than 3. ET drifted it for four and a half seconds, and the last two
-   of those moved it under two degrees, which nobody can see and every frame
-   paid for. Ended at 2.9s, as the last bar lands, the back half of the sheet
-   measured 48 to 55 against 31 to 33, and the first half is unchanged. On a
-   machine with a graphics card turning a layer is close to free either way.
-   The ground is still alive after it stops: the prism keeps turning under
-   the glass, and Breath's wave and Ember's throw both leave after it. */
-.bx-wash{position:absolute;left:50%;top:50%;width:calc(var(--S)*2.6);height:calc(var(--S)*2.6);
- translate:-50% -50%;pointer-events:none;opacity:0;
- animation:bxWash 2.1s cubic-bezier(.22,1,.36,1) .50s both,
-  bxDrift 2.4s cubic-bezier(.22,1,.36,1) .50s both,
-  bxWashOut .36s cubic-bezier(.4,0,1,1) calc(4.52s + var(--hold)) forwards}
-@keyframes bxWash{from{opacity:0;scale:1.3}to{opacity:1;scale:1}}
-@keyframes bxDrift{from{rotate:-24deg}to{rotate:0deg}}
-/* AND GONE MEANS HIDDEN, NOT ONLY TRANSPARENT. Measured over the handoff,
-   4.95s to 5.9s, when the sheet fades over the Field's entrance: a layer at
-   opacity zero is still composited every frame, and this one is two and a
-   half figures wide. With it still there the handoff ran 38 frames a second
-   at 390 with a 100ms worst frame; with it gone, 60 and 33. So every layer
-   that has finished leaving ends on visibility hidden. */
-@keyframes bxWashOut{from{opacity:1;scale:1}to{opacity:0;scale:1.12;visibility:hidden}}
-
-.bx-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
-
-/* THE SPINE. It rises root to crown, the shipped figure's first move, and
-   then it is spent from the root up as the seats leave it, over the span of
-   their leaving, so the column is consumed by the unfurl rather than faded
-   out from under the last three seats still standing on it. */
-.bx-spine{stroke:var(--edge-2);stroke-width:1.2;stroke-dasharray:100 100;stroke-dashoffset:100;
- animation:bxSpine .5s cubic-bezier(.22,1,.36,1) .70s forwards,
-  bxSpent .70s cubic-bezier(.45,0,.55,1) 1.66s forwards,
-  bxHumSpine 2.6s cubic-bezier(.45,0,.55,1) 3.56s infinite}
-@keyframes bxSpine{to{stroke-dashoffset:0}}
-@keyframes bxSpent{from{stroke-dashoffset:0;opacity:1}80%{opacity:1}to{stroke-dashoffset:-100;opacity:0}}
-/* THE HUM reaches the spine too, the fundamental under the register the
-   seven seats sit on: see THE HUM below, after the wordmark, for why this
-   is here at all and why it is transform only. */
-@keyframes bxHumSpine{0%,100%{transform:translateX(0)}50%{transform:translateX(1.3px)}}
-
-/* THE SEVEN. Still .b-seat and still PAL, so design gate 11 reads them as it
-   read the old figure. Each lands on the spine on the beat, as a spring:
-   out of rest at speed, a peak, a trough, rest. Then it leaves on an arc: the
-   group turns and the seat reaches, two properties on two curves, so the
-   path is a spiral and not a straight line. The turn draws back six degrees
-   first and the reach draws in, which is the anticipation; the reach lands
-   past its radius and settles, which is the follow through. */
-.bx .b-seat{opacity:0;transform-origin:100px 100px;translate:0 calc(var(--r0) * -1px);
- animation:bxPop .44s both,bxReach .64s both,
-  bxHumSeat calc(2.1s - var(--i) * .16s) cubic-bezier(.45,0,.55,1) infinite;
- animation-delay:calc(.78s + var(--i) * var(--beat)),calc(1.62s + var(--i) * var(--beat)),
-  calc(3.58s + var(--i) * .05s)}
-@keyframes bxPop{
- 0%{opacity:0;scale:.2;animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 45%{opacity:1;scale:1.32;animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 75%{opacity:1;scale:.94;animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 100%{opacity:1;scale:1}}
-@keyframes bxReach{
- 0%{translate:0 calc(var(--r0) * -1px);animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 20%{translate:0 calc(var(--r0) * -.86px);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 100%{translate:0 calc(var(--r1) * -1px)}}
-.bx-sa{transform-origin:100px 100px;rotate:var(--a0);
- animation:bxTurn .64s both;animation-delay:calc(1.62s + var(--i) * var(--beat))}
-@keyframes bxTurn{
- 0%{rotate:var(--a0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 20%{rotate:calc(var(--a0) + 6deg);animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 100%{rotate:var(--a1)}}
-/* SOLID DRAWING. The seven are PAL, exactly, not an approximation of it. The
-   boot runs before any script has painted so it cannot read the palette from
-   the engine, and a boot in colours that nearly match the product is worse
-   than one that does not try. These are canon.js values, copied, and
-   tests/design.js gate 11 fails if the two ever part company. */
-.b-s1{fill:#D6524C}   /* Root */
-.b-s2{fill:#D8924E}   /* Sacral */
-.b-s3{fill:#DABF6A}   /* Solar */
-.b-s4{fill:#5FD5A6}   /* Heart */
-.b-s5{fill:#5EBBDB}   /* Throat */
-.b-s6{fill:#7D93E0}   /* 3rd Eye */
-.b-s7{fill:#A77EDB}   /* Crown */
-
-/* THE RING. The track comes up first, faint, the way the glass bar's track
-   is there before its value: ink at sixteen percent, fieldbar's own. */
-.bx-trk{stroke-width:5.6;stroke-opacity:0;animation:bxTrk .26s cubic-bezier(.22,1,.36,1) 1.70s forwards}
-@keyframes bxTrk{to{stroke-opacity:.14}}
-/* THE BANDS. Whole from the first frame, landing one a beat, root to crown.
-   Scale is uniform about the centre, so a larger band is the same band
-   further out: it falls inward onto the ring. It falls on the ease in for
-   the first half, meets the ring at the half, which is 2.00s plus its beat,
-   the frame its own seat first reaches its radius from inside; passes it by
-   two percent on the ease out, and swings back. Opacity is its own
-   animation over the first third, so the band is solid before it lands and
-   not fading while it does. */
-.bx-arc{stroke-width:5.6;stroke-linecap:round;opacity:0;transform-origin:100px 100px;scale:1.18;
- animation:bxBar .44s both,bxBarOp .14s cubic-bezier(.22,1,.36,1) both,
-  bxHumArc calc(2.1s - var(--i) * .16s) cubic-bezier(.45,0,.55,1) infinite;
- animation-delay:calc(1.78s + var(--i) * var(--beat)),calc(1.78s + var(--i) * var(--beat)),
-  calc(3.58s + var(--i) * .05s)}
-@keyframes bxBar{
- 0%{scale:1.18;animation-timing-function:cubic-bezier(.4,0,1,1)}
- 50%{scale:1;animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 70%{scale:.978;animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 100%{scale:1}}
-@keyframes bxBarOp{from{opacity:0}to{opacity:.94}}
-
-/* THE ADDRESSES, EMBER'S. Still .b-addr, still counted by gate 11 against
-   the engine. FA: "Ember, the secondary lines ... the second ring with all
-   the little hashes." In Ember every address is thrown out of the centre as
-   a white hot streak with a turn on it, flies past its place, springs back,
-   and cools to its seat's colour as it shortens into its mark. The same
-   here, on ET's geometry, with two differences, both for tighter direction:
-   they leave in order, clockwise from twelve, three milliseconds apart, so
-   the throw is one sweep and not a scatter; and the flight is keyframed as a
-   spring, pose to pose, rather than simulated, so it is the same every time
-   and costs nothing to compute.
-
-   Scale and turn are about the centre, so a tick at a tenth of its scale is
-   the same tick near the middle: under the glass, where the throw starts.
-   It is a full length streak in flight and settles to its seat's resting
-   length only as it lands, which is Ember's stretch along the path of
-   travel, done on the dash rather than on the shape, so nothing squashes. */
-.bx .b-addr line{stroke:var(--c);stroke-width:1.1;opacity:0;stroke-dasharray:100 100;
- transform-origin:100px 100px;scale:.1;
- animation:bxThrow .62s both,bxPayOut .5s cubic-bezier(.45,0,.55,1) forwards;
- animation-delay:calc(2.56s + var(--s) * .003s),calc(3.56s + var(--s) * .004s)}
-@keyframes bxThrow{
- 0%{opacity:0;scale:.1;rotate:-32deg;stroke:#FFF6E8;stroke-dasharray:100 100;
-  animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 10%{opacity:1}
- 56%{opacity:1;scale:1.08;rotate:3deg;stroke:var(--c);stroke-dasharray:100 100;
-  animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 78%{scale:.986;rotate:-.6deg;stroke-dasharray:var(--pk) 100;
-  animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 100%{opacity:.64;scale:1;rotate:0deg;stroke:var(--c);stroke-dasharray:var(--rs) 100}}
-
-/* BREATH'S OUTSIDE RING. FA: "breath, the outside rings I like." The seven
-   colours on their own bearings, a soft band eighteen units wide with a
-   bright line on it, leaving the centre on the release and travelling out
-   through the ring and past the halo, where it dies. Its echo leaves a beat
-   later, fainter and not as far, which is the follow through: the first
-   ring does not stop the motion, it only leads it. Drawn once at its final
-   size and scaled up from a point, so each frame is a transform and an
-   opacity, which the compositor does and nothing is painted. */
-.bx-wave{position:absolute;left:50%;top:50%;width:calc(var(--S) * var(--wb));height:calc(var(--S) * var(--wb));
- margin:calc(var(--S) * var(--wb) / -2) 0 0 calc(var(--S) * var(--wb) / -2);border-radius:50%;
- pointer-events:none;opacity:0;scale:.04;
- animation:bxWave 1.2s both,bxWaveGo 1.2s cubic-bezier(.22,1,.36,1) both;animation-delay:2.56s,2.56s}
-.bx-echo{animation-delay:2.68s,2.68s;animation-name:bxEcho,bxEchoGo}
-@keyframes bxWaveGo{from{scale:.04}to{scale:1}}
-@keyframes bxEchoGo{from{scale:.04}to{scale:.9}}
-@keyframes bxWave{
- 0%{opacity:0;visibility:hidden;animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 8%{opacity:.62;animation-timing-function:cubic-bezier(.33,0,.67,1)}
- 100%{opacity:0;visibility:hidden}}
-@keyframes bxEcho{
- 0%{opacity:0;visibility:hidden;animation-timing-function:cubic-bezier(.22,1,.36,1)}
- 8%{opacity:.3;animation-timing-function:cubic-bezier(.33,0,.67,1)}
- 100%{opacity:0;visibility:hidden}}
-
-/* THE CENTRE, the near depth. A point of the accent under the lens, so
-   through the glass it reads as light rather than as a dot. */
-.bx .b-core{fill:var(--accent);opacity:0;transform-origin:100px 100px;
- animation:bxDot .3s cubic-bezier(.22,1,.36,1) 2.48s both}
-@keyframes bxDot{from{opacity:0;scale:0}to{opacity:1;scale:1}}
-.bx-pr{stroke-width:7;stroke-linecap:butt}
-/* SOFTENED AT THE SOURCE, NOT ONLY BY THE GLASS. Under the lens's backdrop
-   blur the seven segments still came through nearly sharp in Chromium, a
-   pinwheel rather than light, because whether a backdrop filter sees an SVG
-   sibling depends on the engine's backdrop root. A blur on the prism itself
-   looks the same in every engine. It turns in under the glass and keeps
-   turning, slowing, until the push: the one thing still moving at the
-   centre while the figure stands. */
-.bx-prism{filter:blur(2.4px);opacity:0;transform-origin:100px 100px;
- animation:bxPrism .62s cubic-bezier(.22,1,.36,1) 2.38s both,
-  bxPrismTurn 2.1s cubic-bezier(.22,1,.36,1) 3.00s both}
-@keyframes bxPrism{from{opacity:0;scale:.2;rotate:-40deg}to{opacity:.85;scale:1;rotate:0deg}}
-@keyframes bxPrismTurn{from{rotate:0deg}to{rotate:51deg}}
-/* THE LENS, the glass bar's own material at hero size: its ground, its one
-   pixel inner highlight and its drop shadow, from .fb-orb in this sheet. It
-   carries a backdrop blur the bar itself is not allowed, because the bar sits
-   over the Field and gate 13 forbids it there; the sheet is gone before the
-   Field is drawn under anything. It draws in before it opens. */
-.bx-lens{position:absolute;left:50%;top:50%;width:calc(var(--S)*.19);height:calc(var(--S)*.19);
- margin:calc(var(--S)*-.095) 0 0 calc(var(--S)*-.095);border-radius:50%;
- background:rgba(22,24,32,.40);
- -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
- border:1px solid rgba(255,255,255,.14);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 28px rgba(0,0,0,.28);
- overflow:hidden;opacity:0;scale:.3;
- animation:bxLens .62s 2.42s both,
-  bxLensOut .36s cubic-bezier(.4,0,1,1) calc(4.52s + var(--hold)) forwards}
-@keyframes bxLens{
- 0%{opacity:0;scale:.3;animation-timing-function:cubic-bezier(.45,0,.55,1)}
- 22%{opacity:1;scale:.2;animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
- 100%{opacity:1;scale:1}}
-/* the nearest layer goes furthest: the lens past the figure's 1.45 */
-@keyframes bxLensOut{from{scale:1}to{scale:1.6}}
-/* the specular: one soft highlight high on the rim, where a light above
-   the screen would catch a disc of glass */
-.bx-lens::after{content:'';position:absolute;inset:0;border-radius:50%;
- background:radial-gradient(120% 90% at 32% 14%,rgba(255,255,255,.18),rgba(255,255,255,0) 46%)}
-/* the lens's ring: fieldbar's track, ink at sixteen percent, and its value in
-   the accent with a round cap, from twelve and clockwise */
-.bx-ctrk{stroke:rgba(239,237,232,.16);stroke-width:2.2;opacity:0;transform-origin:100px 100px;
- animation:bxFade .3s cubic-bezier(.22,1,.36,1) 2.62s forwards,
-  bxGravCore 2s cubic-bezier(.45,0,.55,1) 3.62s infinite}
-@keyframes bxFade{to{opacity:1}}
-.bx-cval{stroke:var(--accent);stroke-width:2.2;stroke-dasharray:0 100;opacity:0;
- transform-origin:100px 100px;rotate:-90deg;
- animation:bxFill .96s cubic-bezier(.45,0,.15,1) 2.74s both,
-  bxGravCore 2s cubic-bezier(.45,0,.55,1) 3.62s infinite}
-@keyframes bxFill{0%{opacity:0;stroke-dasharray:0 100}4%{opacity:1}100%{opacity:1;stroke-dasharray:100 100}}
-/* THE HALO, gold as ruled, round the whole figure rather than over a head,
-   on the same fill curve as the lens so the two closings are one family */
-.bx-halo{stroke:var(--au);stroke-width:.8;stroke-dasharray:0 100;opacity:0;
- transform-origin:100px 100px;rotate:-90deg;
- animation:bxHalo .9s cubic-bezier(.45,0,.15,1) 3.00s both,
-  bxGravRing 2s cubic-bezier(.45,0,.55,1) 3.62s infinite}
-@keyframes bxHalo{0%{opacity:0;stroke-dasharray:0 100}4%{opacity:.7}100%{opacity:.7;stroke-dasharray:100 100}}
-/* THE PULL. See THE HUM below, after the wordmark, for the full account.
-   bxGravRing contracts the outer halo a fraction of a percent at the
-   midpoint; bxGravCore does the opposite to the lens ring at the centre,
-   on the same clock, so the whole figure reads as one thing being drawn
-   toward its own middle and let go, rather than two rings moving at
-   random. Transform only, and the halo and the lens ring already carry
-   no other scale, so there is nothing here to compose against. */
-@keyframes bxGravRing{0%,100%{transform:scale(1)}50%{transform:scale(.992)}}
-@keyframes bxGravCore{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
-
-/* THE WORDMARK. The shipped landing, untouched, and a leaving added.
-   RETIMED, 11 November, for the 7 second Uni boot: the markup and both
-   keyframes are exactly the ones shipped; only their delays moved, from
-   3.20s to 4.90s and from calc(4.52s + hold) to calc(6.28s + hold), so the
-   mark still lands well after the flare and still leaves just ahead of the
-   sheet's own fade. */
-.bx .boot-wm{animation:bootWm .92s cubic-bezier(.22,1,.36,1) 4.90s both,
- bxWmOut .24s cubic-bezier(.4,0,1,1) calc(6.28s + var(--hold)) forwards}
-@keyframes bxWmOut{from{opacity:1}to{opacity:0;transform:translateY(-6px)}}
-/* ============================================================
-   THE HUM AND THE PULL. His words: "I want to see harmonic registers,
-   harmonic vibrations with subtle gravity distortions to kind of paint the
-   picture of what's going on under the hood. Maybe it's a body that is
-   vibrating through."
-
-   WHERE IT LIVES. 3.50s to 4.40s is the one span in the arrival above with
-   nothing moving: every other beat is already claimed, down to the
-   millisecond, by a ruling with his own words beside it. This fills only
-   that span, starting a touch after the last address lands and stopping
-   before the push's own scale and fade make a two pixel wobble impossible
-   to tell from nothing. It never competes with a single line above it.
-
-   A HARMONIC SERIES, ROOT TO CROWN. Each seat already carries --i, the
-   same index the arrival uses for its own landing beat, 0 at the root to
-   6 at the crown. bxHumSeat and bxHumArc read it twice: period
-   calc(2.1s - var(--i)*.16s), so the root hums at 2.1s and the crown at
-   1.06s, very nearly double; and reach calc(2.1px - var(--i)*.2px) for the
-   seats and a scale fraction for the bands, so the root swings widest and
-   the crown tightest. That is a harmonic series read as a rule rather than
-   picked by eye: each seat up is faster and smaller than the one below it,
-   the way a string's overtones stack. The spine hums under all seven,
-   slower and wider than the root, the fundamental the register sits on.
-
-   TRANSFORM, LAYERED, NOT REPLACED. None of this touches translate, rotate
-   or individual scale, which the arrival above still owns on every one of
-   these elements. The legacy transform property composes on top of those
-   per the CSS transforms spec rather than overwriting them, so a hum can
-   be added to a pose without knowing or disturbing what that pose is. A
-   gate that reads a seat's position off translate, or an arc's radius off
-   scale, reads the same number it always did.
-
-   THE WAVE. bxPayOut, on the ticks that already carry --s for the
-   arrival's own throw, pulses opacity from .64 up to 1 and back, staggered
-   four milliseconds an address, so it crosses all 112 in well under half a
-   second: a second, subtler pass of the same paying out the throw already
-   did once, timed at 3.56s so it starts just as the throw's own last tick
-   settles. opacity only, never filter: a brightness filter would repaint,
-   and this is a compositor change on a hundred and twelve elements that
-   already exist, nothing drawn twice.
-
-   THE PULL, KEPT CHEAP ON PURPOSE. A true lens is a displacement filter,
-   and this sheet already knows what an SVG filter costs it: gate 13 and
-   the wash's own comment above both measure the same thing, that the one
-   expensive layer in this figure is the two and a half figure wide wash,
-   turning. So the pull here is the cheap fallback the brief itself names:
-   a soft radial scale pulse. bxGravRing contracts the halo, the outermost
-   ring, a fraction of a percent; bxGravCore does the opposite to the
-   lens's own ring at the centre, on the same two second clock, so the
-   whole figure reads as something pulling gently toward its own middle
-   and letting go, rather than two rings moving at random. Nothing here
-   gets an SVG filter and nothing here touches the wash. The faint pull on
-   the arc paths the brief also asks for is bxHumArc itself: one mechanism
-   carrying both the register and the lensing, rather than two effects
-   fighting for the same pixels.
-
-   REDUCED MOTION NEEDS NOTHING HERE. Line 6540's own rule,
-   ".boot.bx,.bx *{animation:none!important}", already matches every
-   element this section touches, since all of them sit inside .bx. A
-   person who has told the machine to stop moving never starts this loop
-   in the first place, for the same reason they never see the arrival. */
-@keyframes bxHumSeat{0%,100%{transform:translateX(0)}
- 50%{transform:translateX(calc(2.1px - var(--i) * .2px))}}
-@keyframes bxHumArc{0%,100%{transform:scale(1)}
- 50%{transform:scale(calc(1 + (.012 - var(--i) * .0014)))}}
-@keyframes bxPayOut{0%{opacity:.64}40%{opacity:1}100%{opacity:.64}}
 /* ============================================================
    THE COMPASS NAME RAILS. Four axes each side of the figure.
 
@@ -10867,7 +10147,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
 
 .cn-nr.front .cn-or,.cn-nr:hover .cn-or{color:var(--ink)}
 .cn-nr.front .fb-orb,.cn-nr:hover .fb-orb{background:var(--fb-glass-on)}
-
 
 /* THE TYPE IS THE SEAT'S TOKEN LEANED TOWARD THE INK, ON EVERY GROUND. Measured
    on the first cut against each panel's own glass: Root's name read 4.45 and
@@ -11148,8 +10427,6 @@ body.snow .ob-mk-dk{fill:color-mix(in srgb,var(--c) 8%,var(--panel))}
 /* a thin colour recedes on paper, so the resting seat ring on the figure
    carries more of itself there and the lit one keeps the same step to full */
 body.snow .obx-sr{stroke-opacity:.72}
-
-
 
 .ob-figsay{margin:0 0 12px;text-align:center;max-width:none}
 .ob-seatsay{margin-top:10px}
@@ -11643,8 +10920,6 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
  outline:2px solid var(--k);outline-offset:calc(1px - var(--cut))}
 .obx .btn.pri:not(:disabled):focus-visible{outline-color:var(--on-accent)}
 
-
-
 @media (prefers-reduced-motion:reduce){.obx .ob-seat,.obx .ob-as>.ob-a,.obx .btn:not(.ob-back){transition:none}}
 /* Ask and Feel chips carry no seat colour (engine/data/onboarding.js: "a
    feeling is not one place in the body"), so --k falls back to --accent for
@@ -11904,75 +11179,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the card's own title is the tab's name over again, and the Field and the
    Body carry none: the pane is the figure and what changes it */
 :is(#cone,#cnen).tabmode .cone-hd{display:none}
-.boot-wm{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;
- /* kept at the same delay as .bx .boot-wm above, 4.90s since 11 November,
-    though .bx .boot-wm's own two-animation shorthand is what actually wins
-    inside the boot sheet: this base rule is the one specificity falls back
-    to if .boot-wm is ever markup outside .bx */
- animation:bootWm .92s cubic-bezier(.22,1,.36,1) 4.90s both}
-@keyframes bootWm{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
-.boot-wm .bn{font-family:var(--sans);font-size:23px;font-weight:400;
- letter-spacing:.075em;color:var(--sky);line-height:1;position:relative}
-/* THE SAME DRAWN MARK AS THE BAR, at the study's boot card pin: 131.1 by 27.2
-   pixels, the ascender at 26 against the 23px type it replaces. In em of
-   that 23px, so the card's one size still decides it. */
-.boot-wm .bn .wm{display:block;width:5.7em;height:1.1826em;overflow:visible}
-.boot-wm .bn .wm-d{fill:var(--um)}
-/* THE SUBTITLE IS NOW A PAIR, so it is laid out as one. "Powered by" is
-   quieter and untracked, because tracking is what makes a name read as a
-   logotype and this half is a sentence. The name keeps the tracking and takes
-   the case from here rather than from the markup, for the reason written
-   beside the wordmark above: the gate that bans all caps copy is correct, and
-   a logotype answers it with styling rather than with an exception. */
-/* AND IT IS TWO ROWS, NOT A ROW AND A HANGING QUALIFIER. Ruled 20 September,
-   reversing the three column version directly above it: "put the word powered
-   by above the word Source OS, and drop it down thirty pixels so it is
-   standing on its own."
 
-   Both rows centre on the wordmark, which is what the earlier ruling was
-   protecting when it said centre the name: with the qualifier stacked above
-   rather than beside, centring the pair and centring the name are the same
-   thing, so the three columns are gone and nothing is lost by their going.
-
-   Thirty pixels is taken literally, 8 to 38, because the instruction says what
-   it is for: standing on its own means the gap to the wordmark is larger than
-   the gap inside the pair, and 38 against 3 reads as two objects rather than
-   one block of four words. */
-.boot-wm .bs{font-family:var(--sans);font-size:9px;font-weight:500;
- line-height:1;margin-top:38px;
- display:flex;flex-direction:column;align-items:center;gap:15px}
-/* EQUALLY SPACED, FIFTEEN PIXELS APART. Round JZ, his words: "Powered by
-   source OS needs to be equally spaced. But 323232 hex and space 15 pixels
-   apart." Both lines carry the same tracking, and the gap between them is
-   15px where it was 3, unchanged since; the trailing letter space is taken
-   back on both, so each centres on its own glyphs.
-
-   THE GREY RE-STATED, ROUND KM. #323232 on this card's black ground measured
-   1.66 to 1, named to him as a near whisper when it shipped. He came back
-   saying the line reads too tight and too pale and gave 343434 this time,
-   a hex one shade off 323232 and still under 1.7 to 1, so this alone likely
-   will not read as fixed. Taken exactly as given regardless: if it still
-   reads pale against this ground, that is the contrast asked about at
-   shipping and not yet ruled on, not a new defect in the 15px gap, which
-   measures true above. */
-.boot-wm .bs-by{letter-spacing:.19em;margin-right:-.19em;color:#343434;font-weight:400}
-.boot-wm .bs-nm{letter-spacing:.19em;margin-right:-.19em;color:#343434;
- text-transform:uppercase}
-/* THE TAGLINE, 7 December, his own words exactly: "release and align, this
-   is the path home." Sized under the wordmark's 23px and the Powered by
-   pair's 9px is wrong on purpose reversed: a full sentence needs more room to
-   read than a two-word pair does, so it sits between them at 11px, giving a
-   ladder of 23, 11, 9. #7A7A7A measures 4.9 to 1 on this card's black, where
-   the pair's own #343434 measures 1.66 to 1 and reads as a near whisper on
-   purpose, which a sentence a person is meant to actually read cannot carry.
-   20px below the pair, plus the card's own 4px row gap, lands at 24px, next
-   to the pair's 15px and the wordmark's 38px: a ladder, not a repeat, so the
-   three still read as three objects and not one. No letter-spacing to speak
-   of (.02em, a hair, not tracking): tracking is what turns a line into a
-   logotype, and this is a sentence read once, not a name read every time. */
-.boot-wm .bt{font-family:var(--sans);font-size:13px;font-weight:500;
- letter-spacing:-.005em;line-height:1.3;color:#BBB5AB;
- font-feature-settings:'cv11';margin-top:20px}
 /* FRIENDLIER, WARMER, BRIGHTER, 7 December, his own words on the line live:
    "give me that in a more Apple style font, something friendlier, something
    more welcoming and brighter." This build carries exactly one typeface,
@@ -12017,29 +11224,59 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    pill sits over the button's own hit area, and a decoration that eats the
    press is the same defect as a control with no affordance. */
 .pol2-mk,.pol2-dot,.pol2-ring{pointer-events:none}
-@keyframes bootOut{to{opacity:0;visibility:hidden}}
-/* the beat is motion, so somebody who asked the machine to stop moving does
-   not get five of them. Same rule as everything else in this sheet: the end
-   state, not a faster version. */
-/* and every part of the arrival stops with it. .boot.bx is more specific
-   than the reduced motion .boot rule below, so without this it would start
-   animations nobody sees; panels.js removes the sheet at once in this case. */
-@media (prefers-reduced-motion:reduce){.boot.bx,.bx *{animation:none!important}}
-/* THE TRADEMARK. Not registered yet and it goes in anyway, ruled. Superscript
-   at a third of the name, tracked off the final d rather than after the
-   tracking the logotype adds, or it floats away from the word. */
-/* AGAINST THE DRAWING, NOT A BASELINE. The mark has no text baseline to ride
-   on, so the superscript is placed: its top level with the top of the d, the
-   tallest stroke, a small step off the d's right edge. Absolute, so it no
-   longer takes width in the row and the mark centres on itself alone. */
-.boot-wm .btm{position:absolute;left:100%;top:0;font-size:.34em;font-weight:500;
- line-height:1;letter-spacing:0;margin-left:.3em;color:var(--sky);opacity:.72}
+
 /* the body says the boot is over. Nothing depends on it yet and it is not
    decoration: it is the hook a later surface uses to hold its own entrance
    until the instrument is actually on screen. */
-body.booted{--boot-done:1}
 /* REDUCED MOTION GETS THE END STATE, not a faster animation. Somebody who
    has asked the machine to stop moving has not asked it to move less. */
+/* ============================================================
+   THE INTRO SHEET, ui/intro.js. Near black until the film draws, then clear,
+   so the film's own canvas decides what of the app shows. It takes the
+   pointer: it is what a person taps to begin. With no script at all it
+   clears itself, late enough that a slow start up is never uncovered.
+   ============================================================ */
+.boot{position:fixed;inset:0;z-index:9999;background:#010207;overflow:hidden;
+ touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
+ animation:bootOut .24s ease 20s forwards}
+@keyframes bootOut{to{opacity:0;visibility:hidden}}
+.boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
+[data-boot="ok"] .boot{animation:none}
+.boot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
+.boot.intro-live{background:transparent}
+/* the wave has passed: the app is in view and takes the press */
+.boot.intro-landed{pointer-events:none;cursor:default}
+.boot.intro-live canvas{opacity:1}
+.boot.intro-still canvas{transition:opacity .35s ease}
+.boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
+.boot.intro-still.intro-gone{transition-duration:.34s}
+/* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
+   the login card is not painted at all; a skip fades what the sheet holds to
+   its ground (INTRO_SKIP_OUT_MS); then the card pops on the app's open. */
+body.intro-over #login>.login-card{opacity:0}
+.boot.intro-out>*{opacity:0!important;animation:none;transition:opacity .2s linear}
+#login>.login-card.intro-pop{animation:loginPop var(--m-open) var(--m-ease-open) both}
+@keyframes loginPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+/* the one point of light, breathing. A button with no words on it */
+.intro-seed{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;
+ padding:0;border:0;border-radius:50%;cursor:pointer;
+ background:radial-gradient(closest-side,#fff 0,#fff 6%,rgba(255,236,214,.75) 10%,rgba(150,196,255,.22) 26%,rgba(96,150,255,.07) 55%,rgba(96,150,255,0) 100%);
+ animation:introSeed 3.2s ease-in-out infinite}
+.intro-seed:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:-20px}
+@keyframes introSeed{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1.08);opacity:1}}
+/* while the file is still arriving the point stands still, first visit and
+   returning alike: it is all there is on the screen, and it costs nothing */
+html:not([data-boot="ok"]) .intro-seed{animation-play-state:paused}
+.boot:not([data-state="wait"]) .intro-seed{display:none}
+.intro-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+ min-width:var(--tap);min-height:var(--tap);padding:0 14px;border:0;background:transparent;cursor:pointer;
+ font-family:var(--sans);font-size:13px;color:rgba(255,255,255,.55);border-radius:999px;display:none}
+.intro-skip:hover{color:#fff}
+.intro-skip:focus-visible{outline:1px solid rgba(255,255,255,.7);color:#fff}
+.boot[data-state="film"]:not(.intro-landed) .intro-skip{display:block;text-shadow:0 0 6px #000}
+body.booted{--boot-done:1}
+@media (prefers-reduced-motion:reduce){
+ .intro-seed{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
@@ -12094,8 +11331,6 @@ body.booted{--boot-done:1}
 /* an inferred chip. The seat was read, the address was not named by the
    person's words, so the chip is quieter and its label is the child emotion. */
 .ip.infer{border-style:dashed}
-@media (prefers-reduced-motion:reduce){
- .boot{animation:none;opacity:0;visibility:hidden}}
 
 /* THE NO SCRIPT NOTICE. It sits above the boot sheet, because the sheet fades
    itself on a CSS animation and would otherwise uncover an empty shell and let
@@ -12294,9 +11529,6 @@ body.tab-settings .mid .col{display:none}
    lighting and the loader circle do not exist there */
 .navtog,#pwrap{display:none}
 
-
-
-
 /* THE NAMES ON ONE LINE. His words: "the names are really large on here too,
    they're wrapping onto a second line." The system picker set them in its own
    type across two lines; here each is the bar's 13 pixels on one line, and a
@@ -12475,14 +11707,6 @@ body.tab-settings .mid .col{display:none}
 body.quiet .ib.rl-hot .ib-arc,body.rm .ib.rl-hot .ib-arc,body.quiet .aw-c.rl-hot .ib-arc,body.rm .aw-c.rl-hot .ib-arc{animation:none}
 @media (prefers-reduced-motion:reduce){.ib.rl-hot .ib-arc,.aw-c.rl-hot .ib-arc{animation:none}}
 
-
-
-
-
-
-
-
-
 .rootb{position:relative}
 .rootb[data-lit="1"]::after,.rootb[aria-pressed=true]::after{content:"";position:absolute;inset:-3px;
  border-radius:calc(var(--r-xs) + 3px);border:1.5px solid var(--rc);pointer-events:none;
@@ -12530,7 +11754,6 @@ body.quiet .rootb::after,body.rm .rootb::after{animation:none;opacity:.7}
 .sp-pulse{fill:color-mix(in srgb,var(--accent) 58%,var(--ink))}
 body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 @media (prefers-reduced-motion:reduce){.sp-pulse{display:none}}
-
 
 /* ============================================================
    THE PAIR, r1, 30 October. ui/component.js rbPair. A line of words over a
@@ -12598,7 +11821,6 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .fdock .rb2-k.r{right:0;border-radius:0 var(--r-xs) var(--r-xs) 0}
 .fdock .rb2-k:hover,.fdock .rb2-k.rb-hot{box-shadow:inset 0 0 0 1px var(--pc)}
 .fdock .rb2-k:focus-visible{outline:2px solid var(--pc);outline-offset:-2px}
-
 
 /* ORIENTATION AND BALANCE, under coherence, round OM, and in the same family
    since r1: pairs together, with no hairline between them. Balance is a door
@@ -12704,7 +11926,6 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .fdock .fdial{margin-top:var(--rs);gap:var(--rs)}
 .fdock #actbar{margin-top:var(--rs)}
 
-
 /* THE AWARENESS FOLD, round OM, ui/railtiles.js awSum. Two lines of what was
    chosen, shown only while the grids above them are shut. Each line is one
    44px button and the circles in it are marks, drawn as the grid draws them:
@@ -12744,7 +11965,6 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 body.quiet .aw-c.on::after,body.rm .aw-c.on::after{animation:none;opacity:.7}
 @media (prefers-reduced-motion:reduce){.aw-c.on::after{animation:none;opacity:.7}}
 .aw-t{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
 
 /* ============================================================
    OPTION TWO, BEHIND ?rail=2, round OM. His words: "Have the colors represent
@@ -12831,7 +12051,7 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 /* the ground holds until the first card is under it, 120ms into the exit,
    and only then thins, so the Journal behind both never shows between them */
 .sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms cubic-bezier(.4,0,1,1) 120ms}
-.sx.sx-out .dev-skip{opacity:0}
+
 /* STILL, the end frame and nothing on the way to it. Set by the script from
    rbStill (ui/component.js), which also answers the person's own quiet
    switch, and by the media query for a page whose script is late */
@@ -14796,6 +14016,22 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
+/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
+   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
+   lies over the panel's white and under everything else in it, positioned or not
+   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
+   the white is the panel's own and the atmosphere lies on it, under the column.
+   The page-wide #bgaura is off on Story at every width, so the atmosphere never
+   shows outside the panel (the 20 December ruling on the rail). */
+#stair{display:none}
+body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
+body.snow.tab-story #stage{isolation:isolate}
+body.snow.tab-story.st-full #stjr{background:transparent}
+html body.snow.tab-story #bgaura{display:none!important}
+/* the two greys on the writing page, a step darker because they now lie on the
+   atmosphere: on the strongest reading each keeps at least what it read on white */
+body.snow.tab-story.st-full #stjr.j3-page .j3-q{color:#7C756D}
+body.snow.tab-story.st-full #stjr.j3-page .st-ta::placeholder{color:#5C5752}
 body.tab-story.st-full #stjr .st-glow{background:none;border:0;box-shadow:none;flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 body.tab-story.st-full #stjr .st-glow::before,body.tab-story.st-full #stjr .st-glow::after{display:none}
 body.tab-story.st-full #stjr .st-uni{flex:none;height:min(calc(100% - 48px),calc(var(--f-l)*2.07));aspect-ratio:1;width:auto;max-width:100%}

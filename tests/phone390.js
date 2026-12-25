@@ -16,6 +16,11 @@
      PH5  Compass at 1920: after a station is chosen, the tooltip does not sit over the
           next row's click, and rows pressed one after another in order all select
 
+     PH6  the Field at 390, 24 December: every reading a desktop Field row prints (its name and
+          its figure, read off the same render's own rows) is drawn on the phone's rail, CQ and
+          Flow among them, a reading not taken yet says so, nothing on a pair's line touches its
+          neighbour or leaves its card, and the rail's cards sit one even gap apart
+
    Known bad case first: on the trunk build before this change PH1 to PH5 each fail. */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -74,7 +79,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const doses=await pg.evaluate(()=>REL_DOSES.slice());
   ok(await press(0.02)===doses[0],'PH2: a press at the slider\'s left end sets the first dose');
   ok(await press(0.98)===doses[doses.length-1],'PH2: a press at the slider\'s right end sets the last dose');
-  ok(await press(0.5)===doses[1],'PH2: a press at its middle sets the middle dose');
+  ok(doses.length===5&&await press(0.5)===doses[2],'PH2: a press at its middle sets the middle dose');
+  /* 24 December: the sizes, each reads in minutes, and the pop-up says the time and then the number */
+  const Z=await pg.evaluate(()=>{var o=[],pc=RUN.pace; RUN.pace=1;
+   REL_DOSES.forEach((d,i)=>{qpgDose(i); o.push([d,document.getElementById('qpg-pv').textContent,document.getElementById('qpg-pn').textContent].join('/'));});
+   qpgDose(0); qpgRun('I am furious at my boss'); var b=document.querySelector('.qpop-ring b'),n=document.querySelector('.qpop-n'),rr=e=>e.getBoundingClientRect(),c=document.querySelector('.qpop-ring');
+   var r={o,said:RUN.plan.length*RUN.dose,t:b&&b.textContent,n:n&&n.textContent,real:relMMSS(relNomSec(null)),stop:document.querySelectorAll('.qpg-hash').length,
+    fit:!!(n&&rr(n).top>=rr(b).bottom-1&&rr(n).bottom<=rr(c).bottom)}; relClose(); RUN.pace=pc; return r;});
+  ok(Z.o.join()==='20/2 min/20 patterns,40/4 min/40 patterns,60/6 min/60 patterns,80/8 min/80 patterns,100/10 min/100 patterns'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
+  ok(Z.said>0&&Z.said<=20&&Z.t===Z.real&&Z.n===Z.said+' patterns'&&Z.fit,'PH2: a run of the smallest size opens on its real time and then its number, '+JSON.stringify(Z));
   ok(errs.length===0,'PH2: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 
@@ -130,6 +143,50 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const tip=await pg.evaluate(()=>{var t=document.getElementById('tip');return t?getComputedStyle(t).pointerEvents:'none';});
   ok(tip==='none','PH5: a tooltip with nothing to press takes no pointer, '+tip);
   ok(errs.length===0,'PH5: no page errors, '+errs.slice(0,2).join(' | '));
+  await cx.close();}
+
+ /* PH6. The desktop rows (#frows) are written on every render and hidden on a phone, so they are
+    the list of what a phone owes: each one's name and figure must be drawn in the phone's own rail. */
+ for(const [W,who] of [[390,'Sofia'],[390,'Gordon'],[390,'Tomas'],[390,''],[360,'Gordon']]){
+  const {pg,errs,cx}=await OPEN(W,844,'FIELD');
+  const tag='PH6 '+W+' '+(who||'nothing read')+': ';
+  const set=await pg.evaluate(n=>{let i=n?PEOPLE.findIndex(x=>x.nm===n):PEOPLE.findIndex((x,j)=>{loadP(j);return compute().unread;});
+   if(i<0)return false; loadP(i); setTab(TAB.FIELD); render(); return true;},who);
+  if(!set&&!who){await cx.close(); console.log('  no unread person in the roster, skipped'); continue;}
+  ok(set,tag+'the person is in the roster');
+  await pg.waitForTimeout(2600);
+  const R=await pg.evaluate(()=>{
+   const vis=e=>{if(!e||!e.getClientRects().length)return false; const r=e.getBoundingClientRect(),c=getComputedStyle(e);
+     return r.width>0&&r.height>0&&c.visibility!=='hidden'&&+c.opacity>0;};
+   const t=e=>(e?e.textContent:'').trim(), dock=document.getElementById('fdock');
+   const want=[...document.querySelectorAll('#frows .fr-r')].map(e=>[t(e.querySelector('.fr-n')),t(e.querySelector('.fr-v'))].join(' '));
+   const got=[];
+   [...dock.querySelectorAll('.rb-orb')].filter(vis).forEach(o=>{if(vis(o.querySelector('.fb-nm'))&&vis(o.querySelector('.fb-v')))got.push(t(o.querySelector('.fb-nm'))+' '+t(o.querySelector('.fb-v')));});
+   const pairs=[...dock.querySelectorAll('.rb2')].filter(vis);
+   pairs.forEach(p=>{const lit=!!p.querySelector('.rb2-p.lit'), mid=p.querySelector('.rb2-v');
+    p.querySelectorAll('.rb2-p').forEach(q=>{const o=q.querySelector('.rb2-o'), own=q.classList.contains('lit')||!lit?mid:o;
+     if(vis(q.querySelector('.rb2-n'))&&vis(own))got.push(t(q.querySelector('.rb2-n'))+' '+t(own));});});
+   const fl=dock.querySelector('.rb-flow'); if(vis(fl))got.push('Flow '+t(fl.querySelector('.rb-v')));
+   const bad=[];
+   pairs.forEach(p=>{const box=p.getBoundingClientRect();
+    const bits=[...p.querySelectorAll('.rb2-ln .rb-ic,.rb2-ln .rb2-n,.rb2-ln .rb2-o,.rb2-ln .rb2-v')].filter(vis).map(e=>({s:t(e)||'mark',r:e.getBoundingClientRect(),cut:e.scrollWidth>e.clientWidth+1&&e.classList.contains('rb2-n')})).sort((a,b)=>a.r.left-b.r.left);
+    bits.forEach((b,i)=>{if(b.cut)bad.push(b.s+' is cut');
+     if(b.r.left<box.left+4||b.r.right>box.right-4)bad.push(b.s+' leaves its card');
+     if(i&&b.r.left-bits[i-1].r.right<3)bad.push(bits[i-1].s+' touches '+b.s+' by '+(b.r.left-bits[i-1].r.right).toFixed(1));});});
+   const cards=[...dock.querySelectorAll('.rb-orb,.rb2,.rb-flow')].filter(vis).map(e=>e.getBoundingClientRect());
+   const rows=[...new Map(cards.map(r=>[Math.round(r.top),r])).values()].sort((a,b)=>a.top-b.top);
+   const gaps=rows.slice(1).map((r,i)=>Math.round(r.top-rows[i].bottom));
+   return {want,got,bad,gaps,flowSeats:[...dock.querySelectorAll('.rb-flow *')].filter(e=>vis(e)&&!e.children.length&&rbSeatNames().includes(t(e))).length,
+    wide:document.documentElement.scrollWidth-innerWidth};});
+  const miss=R.want.filter(w=>!R.got.includes(w));
+  ok(R.want.length===17,tag+'the desktop rail names its seventeen readings, '+R.want.length);
+  ok(miss.length===0,tag+'every reading the desktop Field prints is drawn on the phone, missing: '+(miss.join(', ')||'none'));
+  ok(R.got.some(g=>/^CQ /.test(g))&&R.got.some(g=>/^Flow \S/.test(g)),tag+'CQ and Flow are both on the phone, '+R.got.filter(g=>/^(CQ|Flow)/.test(g)).join(', '));
+  ok(R.flowSeats===7,tag+'Flow names its seven seats, '+R.flowSeats);
+  ok(R.bad.length===0,tag+'nothing on a pair\'s line touches, is cut or leaves its card, '+(R.bad.join('; ')||'none'));
+  ok(R.gaps.length>0&&Math.max(...R.gaps)-Math.min(...R.gaps)<=1,tag+'one even gap between the rail\'s cards, '+R.gaps.join(' '));
+  ok(R.wide<=0,tag+'the page does not scroll sideways, '+R.wide);
+  ok(errs.length===0,tag+'no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 
  await browser.close();

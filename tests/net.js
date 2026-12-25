@@ -17,6 +17,10 @@
    tests/functional.js) registers later, and Playwright takes the
    latest registered route first, so its own answer wins.
 
+   CQ's ears (ui/ears.js, 24 December) are on the same route and answered as
+   off, so no gate sends a clip to the live server. tests/ears.js answers for
+   itself.
+
    Only the voice route is answered. Nothing else is touched here, except one
    flag: a page opened from file:// in a gate is standing in for the hosted
    copy, because this route answers for the server, so every page it guards
@@ -35,10 +39,10 @@ const WAV = (() => {
   return b;
 })();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
-const ROUTE = /\.workers\.dev\/(?:v1\/voice\/synthesize|v2\/voice\/(?:capabilities|stream))$/;
+const ROUTE = /\.workers\.dev\/(?:v1\/voice\/synthesize|v2\/voice\/(?:capabilities|stream|hear))$/;
 function answer(route) {
   if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-  if(/\/v2\/voice\//.test(route.request().url()))return route.fulfill({status:/\/stream$/.test(route.request().url())?503:200,headers:Object.assign({'content-type':'application/json'},CORS),body:JSON.stringify({revision:'voice-stream-mp3-1',state:'configured-off'})});
+  if(/\/v2\/voice\//.test(route.request().url()))return route.fulfill({status:/\/(?:stream|hear)$/.test(route.request().url())?503:200,headers:Object.assign({'content-type':'application/json'},CORS),body:JSON.stringify({revision:'voice-stream-mp3-1',state:'configured-off'})});
   return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: WAV });
 }
 const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };

@@ -99,6 +99,7 @@ ROLLBACK = '8f565af'
 # without an edit here.
 BROWSER = {
     'boot':       ('node tests/boot.js',       20),
+    'introfilm':  ('node tests/introfilm.js',  20),
     'collide':    ('node tests/collide.js',    20),
     'funnel':     ('node tests/funnel.js',     20),
     'functional': ('node tests/functional.js', 45),
@@ -156,6 +157,7 @@ BROWSER = {
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
+    'avkeep': ('node tests/avkeep.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -165,6 +167,7 @@ BROWSER = {
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
     'harmbloom': ('node tests/harmbloom.js', 20),
+    'harmsteady': ('node tests/harmsteady.js', 20),
     'profchip': ('node tests/profchip.js', 20),
 # the Talk test panel in the profile menu, 18 December (tests/talktest.js).
 # Real Chromium, wired into deploy.yml's gates-browser matrix the same change.
@@ -274,11 +277,16 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
+# CQ's ears (tests/ears.js), 24 December.
+    'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
     'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
+# quests, 24 December (tests/quest.js), headless.
+    'quest': ('node tests/quest.js', 20),
+    'questwire': ('node tests/questwire.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
@@ -290,16 +298,27 @@ BROWSER = {
     'releaseplace': ('node tests/releaseplace.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
+# two tabs on one record, 24 December (tests/twotabspage.js; the join itself runs headless).
+    'twotabspage': ('node tests/twotabspage.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
 # delete by voice, 24 December, owner ruling (tests/hubdel.js).
     'hubdel': ('node tests/hubdel.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
+# the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
+    'pluck': ('node tests/pluck.js', 20),
+    'pluckpage': ('node tests/pluckpage.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
+# from talk to release, 24 December (tests/storyname.js).
+    'storyname': ('node tests/storyname.js', 20),
+# the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
+    'firstsession': ('node tests/firstsession.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
+    'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
@@ -395,6 +414,8 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+    # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
+    'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),
@@ -468,6 +489,9 @@ BROWSER = {
     'bootslim':      ('ATUNED_FILE=atuned-slim.html node tests/boot.js', 20),
     'monitorslim':   ('node tools/monitor.js atuned-slim.html', 20),
     'cloudperf':     ('node tests/cloudperf.js', 20),
+# A resize redraws once a frame, 24 December (tests/resizeonce.js). Real
+# Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'resizeonce':    ('node tests/resizeonce.js', 20),
     'bootlazy':      ('node tests/bootlazy.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.
@@ -2504,6 +2528,8 @@ class Lint:
             self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
                     and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
                     w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            self.ok(any('node tests/pluck.js' in r for r in runs(fast)) and any('tools/floors.js pluck' in r for r in runs(fast)),
+                    w + 'the fast job must run node tests/pluck.js and its floor.')
             # 24 December: every open downloaded the app whole again, and nothing watched the live headers.
             live = [x for x in steps_of(ship) if 'node tests/revisit.js --live https://atuned.world' in str(x.get('run', ''))]
             self.ok(any('node tests/revisit.js' in r for r in runs(fast)) and any('tools/floors.js revisit' in r for r in runs(fast))

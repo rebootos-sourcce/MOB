@@ -1,6 +1,6 @@
 # Consumer health data
 
-Last changed 20 December 2026.
+Last changed 24 December 2026.
 
 ## 1. Who this is from, and what it covers
 
@@ -23,6 +23,7 @@ This is what can reach us, or pass through our server:
 | If you turn on Keep my record on my account, under Settings, Account: a copy of your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose and birth details. Never the name you enter. | So your record opens on any device you log in on. Off until you turn it on; turning it off removes the copy. |
 | The story you press Release on, while signed in, with the names of the body places and patterns you picked | So a model can write the release from it. Our server passes it to OpenAI and keeps neither the story nor the release. Nothing is sent from a worked example or when you are signed out. |
 | The lines requested for AI narration in a release, which may name your patterns. Audiobook mode may request the next line in advance. | To say the line out loud. Our server passes the text, voice and speaking instructions to OpenAI; the speech route does not store the text or a shared audio cache. |
+| Once a day while you are signed in, and again after a new story or a release: your record, stories included, without your surname, your email or your birth date, time or place. | To write your daily reading. Our server passes it to OpenAI and keeps none of it. Turn off Write my daily reading with AI, under Settings, Privacy, and nothing is sent. |
 | If you connect with a practitioner and say yes: a summary of your reading, worked out on your device, naming your coherence figure, your tier, and which addresses in the body are loaded and heaviest. Body, which lists those addresses, and Field, which lists the patterns you work on, your practice days and your rituals, only if you switch them on. Never your stories or your name. | So the practitioner you chose can see where you are. Nothing is sent until you say yes, and you can switch Body and Field off or end the connection at any time. |
 | What you write when you send a comment, a question or a report from Help, if it says something about your health | So our team can read it. It goes to a channel on our Discord server, and anyone who can read that channel can read it. |
 
@@ -40,12 +41,12 @@ These companies handle it for us, and only to run Atüned:
 
 - **Cloudflare** runs our server, so everything above passes through it, holds the sealed copy of your record if you turn on Keep my record on my account, and holds the sealed practitioner summary while a connection is live.
 - **Supabase** holds the topic and the marks from your first visit.
-- **OpenAI** receives the requested narration text, voice and speaking instructions, and what you say or type to SeaQ in Talk, with your name, email addresses, long numbers and key shapes taken out first, so it can write her reply, and the story you press Release on, so it can write your release. It does not receive your account ID, email, browser code or IP address as separate fields. Text may itself contain identifying details. Its published API data controls describe no training by default and up to 30 days of abuse-monitoring retention, subject to exceptions. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data).
+- **OpenAI** receives the requested narration text, voice and speaking instructions, and what you say or type to SeaQ in Talk, with your name, email addresses, long numbers and key shapes taken out first, so it can write her reply, the story you press Release on, so it can write your release, and your record, stories included, so it can write your daily reading. When it writes her reply it may also point out one thing you said that sounded heavy, in your own words, so SeaQ can ask if you want to keep that story. Nothing is kept from that unless you say yes. It does not receive your account ID, email, browser code or IP address as separate fields. Text may itself contain identifying details. Its published API data controls describe no training by default and up to 30 days of abuse-monitoring retention, subject to exceptions. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data).
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
 
 The practitioner you connect with is not a company of ours and not an affiliate. They are a person you chose, who types their own name for you to read, and we do not check it. They read only what you switched on, for as long as the connection lasts.
 
-If you press Record to speak a story, your browser's maker turns the sound into text. Chrome sends it to Google and Edge sends it to Microsoft. We never get the sound.
+If you speak in the app, your browser's maker turns the sound into text. Chrome sends it to Google and Edge sends it to Microsoft. While you talk with SeaQ out loud, the sound also goes through our server to ElevenLabs, which turns it into text. We do not keep the sound. You can turn that off under Settings, Privacy.
 
 ## 5. Your choice
 
