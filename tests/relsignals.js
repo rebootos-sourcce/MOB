@@ -111,13 +111,16 @@ const READ=`window.__pills=function(){
   uiSet('restoff',false);
   var logs=RUN.log.map(function(x){return [nerve5Of(x.sq0).k,nerve5Of(x.sq1).k];});
   relClose(); render();
-  var col=[].map.call(document.querySelectorAll('#strel .st-rq'),function(b){return {i:+b.dataset.rq,title:b.title};});
+  var col=[].map.call(document.querySelectorAll('#strel .st-rq'),function(b){return {i:+b.dataset.rq,nm:(BY[+b.dataset.rq]||{}).k,title:b.title};});
   var ins=((document.getElementById('insight')||{}).innerText||'');
-  return {ids:ids,names:ids.map(function(i){return BY[i].k;}),sq0:sq0,sq1:ids.map(function(i){return BY[i].sq;}),saved:RUN.saved,col:col,
+  return {ids:ids,names:ids.map(function(i){return BY[i].k;}),sq0:sq0,sq1:ids.map(function(i){return BY[i].sq;}),saved:RUN.saved,col:col,picks:Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number),
    ins:ins.slice(0,200),insFig:fmtPct('weight',BY[ids[ids.length-1]].sq),logs:logs};},STORY);
  ok(!s3.err&&s3.saved===true,'a release on the person\'s own record commits and saves, '+J(s3.err||s3.saved));
  ok(s3.sq1&&s3.sq1.every((v,i)=>v<s3.sq0[i]),'and it moved the weight at both addresses, '+J({before:s3.sq0,after:s3.sq1}));
- ok(s3.col&&s3.col.length===2&&s3.col.every((c,i)=>c.title.indexOf(s3.names[i])===0),'the release column still names each pick, '+J((s3.col||[]).map(c=>c.title.slice(0,20))));
+ /* CHANGED: a run that ends takes its two off the plate (22 December, tests/relflush.js), and the column then offers
+    what the last story found, each to be asked about. So nothing is picked, and every card names its own address. */
+ ok(s3.picks&&s3.picks.length===0,'the two that ran are off the plate, '+J(s3.picks));
+ ok(s3.col&&s3.col.length>=2&&s3.col.every(c=>c.nm&&c.title.indexOf(c.nm+', ')===0),'the release column still names each address it offers, '+J((s3.col||[]).map(c=>[c.nm,c.title.slice(0,20)])));
  ok(s3.ins&&s3.ins.indexOf(s3.insFig)>=0,'and the Insight reading prints the committed figure, '+J({want:s3.insFig,ins:(s3.ins||'').slice(0,60)}));
 
  console.log('\nS4 · one imprint, recognisable across the release');

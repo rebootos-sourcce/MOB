@@ -41356,7 +41356,7 @@ function srcAdvYou(bare){
    (whole), nor are two questions at once. What is left has to stand alone: three
    words, and no opening that points at what went. */
 function srcSents(t){return (String(t==null?'':t).match(/[^.!?]+[.!?]*["\u201d\u2019']?/g)||[]).map(function(x){return x.trim();}).filter(Boolean);}
-var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe)\b/;
+var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe|(?:does|do|did|is|are|was|were|has|had) (?:that|this|it|those|these)|am i right)\b/;
 function srcReplyCut(line,why){
  var ss=srcSents(line), n=ss.length, r=why(line), best=null, bc=0, k, i, keep, t, a;
  if(!r)return {line:line,cuts:[],why:''};
