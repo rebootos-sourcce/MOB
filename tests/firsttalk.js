@@ -49,6 +49,17 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   ok(z.tot === 20 && !z.going && z.armed === 'qr', 'two minutes opens the 20 line release and waits for Start: ' + JSON.stringify(z));
   await p.context().close();
 
+  /* IMPRINTS AFTER A RELEASE: the lines it spoke to are marked, the others are not */
+  p = await open(); await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes');
+  const imp = () => p.evaluate(() => { setTab(TAB.IMPRINTS); IMP_GROUP = 'story'; impRender(); return [...document.querySelectorAll('#imp .ip-ql')].map(e => ({ i: +e.dataset.imp, rel: e.classList.contains('rel'), t: e.title })); });
+  let im = await imp(); ok(im.length > 1 && im.every(x => !x.rel), 'imprints: nothing is marked before a release: ' + im.length);
+  await p.evaluate(i => { const real = rcptOf; rcptOf = (id, u) => real(id, u).concat({ pid: id, t: new Date().toISOString(), addr: [i] }); }, im[0].i); im = await imp();
+  ok(im.every((x, k) => x.rel === (x.i === im[0].i)) && /Released\. Press to release it again/.test(im[0].t), 'imprints: the released line is a ring with a tick and says so, the others are as they were: ' + JSON.stringify(im));
+  await p.evaluate(() => document.querySelector('.ip-ql').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-imp.png' });
+  ok(await p.evaluate(() => recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T10:13:00Z' }) === '3 minutes' && recDays({ t: '2026-12-25T10:10:00Z' }, { t: '2026-12-25T11:12:00Z' }) === '1 hour'), 'three minutes apart reads 3 minutes');
+  await p.context().close();
+
   /* THE RELOAD */
   const back = async () => { const q = await open(); await type(q, STORY); await q.reload(); await boot(q);
     await q.evaluate(() => { if (S.tab !== TAB.STORY) setTab(TAB.STORY); }); await q.waitForTimeout(900); return q; };

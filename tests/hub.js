@@ -212,6 +212,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { if (!RR.on) rrGo(); });
     ok(await p.waitForFunction(() => !RR.on && lexDue(CURP).due.length === 0, null, { timeout: 20000 }).then(() => true, () => false), kind + ': the quiet reread of the story on file is done before anything is asked');
     const held = () => p.evaluate(() => { const o = {}; Object.keys(localStorage).sort().forEach(k => { o[k] = localStorage.getItem(k); }); o['the live record'] = JSON.stringify(CURP); return o; });
+    /* the page reads the fixture's old story with today's word list once, by itself, after it opens: let that land first */
+    await p.waitForFunction(() => CURP.story.entries.every(e => e.lex), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700);
     const was = await held();
     await say(p, phrase); if (w) await say(p, w);
     const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
