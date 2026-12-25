@@ -1,158 +1,153 @@
 # R6 · Distribution, feedback and the competitive landscape
 
-Researched 24 December 2026 for MOB Recorder.
-
-## Read this first: how far to trust this report
-
-WebSearch here returned page titles and links only, no page text, and WebFetch was off limits. Two marks are used:
-
-- **[T]** = a search result title or official URL seen on 24 Dec 2026 states or implies it.
-- **[U]** = UNVERIFIED. From the researcher's own knowledge (good to about mid 2026), not confirmed today. Check every [U] price, quota and limit on the linked official page before it enters code or a budget.
+Researched 24 to 25 December 2026. Every figure below was read this session from the page named in Sources, unless marked UNVERIFIED. UNVERIFIED means I could not open a primary page for it (page fetching was cut off partway through), so treat it as a lead to check, not a fact.
 
 ## 1. What each platform lets a third-party app do for one creator's own account
 
-OAuth is a login where the platform hands the app a revocable token instead of a password. Only YouTube holds a future publish time itself; elsewhere the small server posts at the chosen minute.
+All seven are shipping products. All calls must run from the small server, never from the browser page, because they need stored tokens.
 
-| Platform | Upload video | Schedule | Read comments | Reply | Analytics | Gate | Price |
-|---|---|---|---|---|---|---|---|
-| YouTube | Yes | Yes, native (upload private with a publish time) [U] | Yes | Yes | Yes, separate Analytics API [U] | Unaudited projects: uploads stay locked private until a compliance audit passes [U]; audit form and audit guide exist [T] | Free. 10,000 quota units a day by default [T]; upload long cost 1,600 units, some 2026 guides report a cut [U] |
-| TikTok | Yes | No, server side | No public API for organic comments on a personal account [U] | No [U] | Basic counts per video [U] | Unaudited apps post private only, comments off [T]; audit needed for public posts; a per-day post cap near 15 is reported [T, third party] | Free |
-| Instagram | Yes, Reels, from a public file URL [U] | No, server side | Yes | Yes | Yes, insights | Needs a Creator or Business account. App Review for public apps; an app in development mode can serve its own owner without review [U] | Free. Publish cap about 100 a day [U]; a limit endpoint exists [T] |
-| LinkedIn | Yes to own profile with the self-serve posting scope [U] | No, server side | Restricted. Reading comments on a personal profile needs a closed permission [U] | Restricted [U] | Limited for members [U] | Community Management API needs app review [T] and is aimed at company Pages and registered businesses [U] | Free |
-| X | Yes | No, server side | Yes, as paid reads | Yes, as paid posts | Yes, paid | Self-serve | Pay per call in 2026 [T]. About one cent a post and half a cent a read [U] |
-| Threads | Yes | No, server side | Yes | Yes, replies API documented [T] | Yes, insights [U] | Own account works as an app tester without review [U] | Free. About 250 posts and 1,000 replies a day [U] |
-| Bluesky | Yes, up to 10 minutes [T] | No, server side | Yes | Yes | Counts only, no insights API [U] | None. App password or OAuth [T] | Free. Daily video cap, queryable by an upload-limits endpoint [T] |
+| Platform | Upload video | Schedule | Read comments | Reply | Analytics | Gate | Limits | Price |
+|---|---|---|---|---|---|---|---|---|
+| YouTube | Yes | Yes, by setting a publish time on a private video (UNVERIFIED this session) | Yes, 1 unit per call | Yes, 50 units per reply | Yes, separate Analytics API; retention curve UNVERIFIED | None at default quota. Audit only to ask for more | 10,000 units a day plus its own bucket of 100 uploads a day. Thumbnail 50 units, caption track 400 | Free |
+| TikTok | Yes | No native field found; the app holds the post and fires it (UNVERIFIED) | No comment scope exists in the scope list | No | Per-video counts only (views, likes, comments, shares) per a third-party guide; no retention | Audit required. Unaudited apps post private only, to 5 accounts a day | About 15 posts a day per creator; 6 post starts a minute | Free |
+| Instagram | Yes, Reels and Stories, professional account only | No native field; the app holds the post | Yes | Yes | Yes. April 2026 added saves, shares and reposts counts | App review for other people's accounts. Own account as app admin works in development mode (third-party guide, UNVERIFIED on Meta's page) | Meta's own page gives 100 posts per 24 hours in one section and 50 in another | Free |
+| LinkedIn | Yes, to a personal profile | No native field found (UNVERIFIED) | Not for a solo developer. The member read permission is closed to new requests | Write permission covers commenting, but without read access it is blind | Member post and video analytics sit behind the vetted Community Management product | Two tiers. Development tier first, then a screencast review for Standard | Development tier: 500 requests per app, 100 per member | Free |
+| X | Yes | No native field found (UNVERIFIED) | Yes, paid per item | Yes, paid | Counts on own posts as cheap owned reads (detail UNVERIFIED) | None beyond a paid developer account | Third-party figure: 100 posts per 15 minutes per user | Pay per use: $0.015 per post, $0.20 if the post holds a link, $0.005 per post read, $0.001 per owned read, $0.010 for a reply to someone who mentioned you. No free tier per a third-party page |
+| Threads | Yes, up to 5 minutes and 1 GB | No native field; the app holds the post | Yes | Yes | Insights permission and metric list UNVERIFIED | Meta app review for other people's accounts | 250 posts and 1,000 replies per 24 hours | Free |
+| Bluesky | Yes, MP4 up to 300 MB per a third-party guide | No native field; the app holds the post | Yes, through notifications (UNVERIFIED) | Yes | Counts only, no analytics product (UNVERIFIED) | None. Open network | 5,000 write points an hour per a third-party guide; a daily video cap exists, number not found | Free |
 
-Use here: YouTube, Threads, Bluesky, Instagram and X can close the full loop (publish, hear, answer, measure). TikTok and personal LinkedIn can publish and count, but replies stay a human tap in the native app. Virgil should say so on the card.
+Three facts change the plan:
 
-The YouTube compliance audit and the TikTok Direct Post audit both expect a real product with a privacy policy and a recorded demo, and take weeks [U]. Start early or rent them (section 2).
+- YouTube is easier than most guides say. Google's quota page (stamped 3 December 2026) prices an upload at 1 unit inside a 100 a day upload bucket. Google's audit page (stamped 23 November 2026) says uploads from unaudited projects are no longer locked to private. Third-party guides still repeat the old 1,600 unit figure.
+- TikTok and LinkedIn are the two walls. TikTok has no comment access at all for organic posts and forces private posting until audit. LinkedIn will not grant comment reading to a new solo app.
+- X is the only one that charges. Posting a link costs thirteen times a plain post, so put links in a reply or the profile.
 
 ## 2. Unified posting services
 
-A unified posting service is one API that holds the audited app on each network and posts for you.
+A unified posting service is one paid API that has already passed each platform's review and posts on your behalf.
 
-| Service | What it is | Status | Coverage | Rough cost |
+| Service | Status | Price read this session | Covers | Note |
 |---|---|---|---|---|
-| Ayrshare | Oldest full API: post, comments, analytics, messages [T] | Shipping | All seven plus more [U] | Paid plans from roughly 100 to 150 US dollars a month [U] |
-| Zernio | Newer developer API, positioned as the cheaper Ayrshare [T] | Shipping | Wide, includes Bluesky and Threads [T] | Free tier, then low monthly [U] |
-| Buffer | Scheduler with an API | Shipping; plans reported at 0 to 12 dollars a month [T, third party] | Wide; comment reply thinner [U] | Low |
-| Postiz | Open source scheduler you can host yourself [T] | Open, AGPL-3.0 [U] | Wide, includes TikTok and Bluesky [T] | Free self-hosted, but you then need your own audits |
+| Zernio | Shipping API | First 2 accounts free, accounts 3 to 10 at $6 each a month. Seven accounts is $30 | All seven platforms; comments and analytics included at no meter | X calls billed through at X's rates |
+| Buffer | Shipping app with API on every plan | Free for 3 channels; Essentials $6 a channel a month. Seven is $42 | Six of the seven plus YouTube Shorts only; comment inbox included | Free plan allows 1,000 API requests per channel a month |
+| Ayrshare | Shipping API | Premium $149 a month | 14 networks, comments, basic analytics | Priced for agencies |
+| Upload-Post | Shipping API | Free for 10 uploads a month; $24 a month unlimited | Claims 22 platforms | Figures from its own page |
+| Postiz | Open source, AGPL-3.0, or hosted | Self-host free; hosted from $29 a month for 5 channels | Wide list | Self-hosting means you still pass every platform review yourself |
 
-Use here: rent first. One low-cost service gives public TikTok and YouTube posting with no audit. Build native adapters behind the same internal interface as audits clear, YouTube first.
+Whether any of them returns TikTok or LinkedIn comments is UNVERIFIED. Test that with a free account before committing.
 
 ## 3. Discord as the single reply desk
 
-1. A Cloudflare Cron Trigger (a timer that wakes a Worker) polls each platform for new comments every few minutes.
-2. Each comment lands in one channel as a message with three buttons: Reply, Draft with Virgil, Skip. One forum thread per published piece.
-3. Reply opens a modal (a pop-up text box). On submit the Worker posts through the platform API and marks the message answered.
-4. A small table maps Discord message id to platform comment id.
+What it is: a bot that posts each new comment from every platform into one Discord channel as a card with a Reply button; the button opens a text box (a modal), and the server sends the typed reply back to the source platform.
 
-Discord can send button presses to a plain HTTPS address, so a Worker can run the whole bot with no always-on connection [U]. Limits: answer each interaction within 3 seconds or defer; 15 minute follow-up window; 2,000 characters a message; about 50 requests a second overall with tighter per-channel buckets [U]; official doc exists [T]. For TikTok and personal LinkedIn the button is a deep link to the native app. Shipping API, free. BUILD NEXT.
+How it fits Discord's current rules:
 
-## 4. Holding keys safely for one user
+- Buttons, modals and slash commands arrive as interactions, which do not need the message content intent (the permission to read ordinary messages). A bot under 10,000 users can switch privileged intents on itself anyway.
+- Discord can deliver interactions to a plain web address, so a Cloudflare Worker can be the whole bot with no always-on connection. The three second deadline to acknowledge an interaction is from memory, UNVERIFIED.
+- Limits: 50 requests a second per bot; interaction replies sit outside that cap. One creator will never reach it.
+- Intake: webhooks where offered (Instagram comments, Threads replies and mentions), a timed poll elsewhere. YouTube comment polling costs 1 unit a call, so a poll every 5 minutes is under 300 units a day.
+- Virgil drafts the reply, the creator approves or edits in Discord. Keep the approval step: an auto-sent reply is a message sent in his name.
 
-- **OAuth with PKCE** (a one-time secret tying the start of a login to its finish, so a stolen code is useless). The Worker finishes the login; tokens never reach page JavaScript.
-- **Encrypted token storage.** Refresh tokens sit in D1 or KV sealed with AES-GCM (Web Crypto), the sealing key held as a Worker secret.
-- **Secrets.** Client secrets and model keys live as Worker secrets or in Cloudflare Secrets Store, which links to AI Gateway [T].
-- **Spending caps.** Route model calls through AI Gateway, which has spend limits [T]; set the hard monthly cap in each vendor's console; add a per-day counter in the Worker.
-- **One door.** Cloudflare Access in front so only the owner gets in [U]. Narrowest scopes, plus a kill switch that revokes all tokens.
+## 4. Holding keys safely on a small server
 
-Cost: Workers paid plan about 5 dollars a month [U].
+- OAuth with PKCE (a sign-in method where the app proves it started the login with a one-time secret, so a stolen code is useless). Bluesky's OAuth requires it; use it for all of them.
+- The browser never sees a token. Refresh tokens are encrypted with AES-GCM before storage in D1 or a Durable Object; the encryption key lives only as a Worker secret.
+- Workers: free tier 100,000 requests a day; paid is $5 a month with 10 million requests included.
+- Cloudflare Spend Management (beta since 13 November 2026) sets a hard limit that pauses Workers and Durable Objects when hit. X's console has its own spend limit.
+- Model calls: set the provider's monthly limit, and keep a second counter in a Durable Object that refuses calls past a daily dollar figure. Two fuses, because the provider's one updates late.
+- Google test-mode logins expiring after 7 days is from memory, UNVERIFIED. Check before the demo.
 
-## 5. Competitive landscape, late 2026
+## 5. Competitive landscape
 
-| Product | What it automates | Where it stops |
+| Product | What it automates (verified this session) | Where it stops |
 |---|---|---|
-| Descript (Underlord) | Sold as an all-in-one video agent [T]: text-based edit, cleanup, clips, captions by chat | One project at a time. No campaign memory across pieces [U] |
-| CapCut | Templates, captions, auto-cut agent features [T] | Template taste, not yours. Tied to TikTok's world [U] |
-| Opus Clip (Agent Opus) | Clips from long video with a score; Agent Opus pitched as end-to-end video agent, July 2026 [T]; scheduler [U] | Scores for general virality, not your intention [U] |
-| Riverside | Remote recording, new editor [T], auto clips and show notes [U] | Strong on capture, thin on publishing loop and replies [U] |
-| Captions (Mirage) | Talking-head polish, AI avatars [U] | Single clip tool |
-| Adobe Premiere and Firefly | Creative Agent across Firefly and Creative Cloud, April and June 2026 [T]; Firefly editor builds a first draft from footage, Feb 2026 [T] | Stops at export. No publishing, replies or learning from results [U] |
-| DaVinci Resolve 21 and 21.1 | AI tools and a photo page, final June 2026; 21.1 adds AI assistant integration, Sept 2026 [T] | Craft tool for editors. No distribution |
-| Gling, Submagic, Veed | Silence and bad-take cuts; captions and b-roll for shorts; browser editing [U] | Single-task tools, no taste memory |
-| Agent editors: invideo Agent Two, Runway Agent, NemoVideo, Goldcast | Chat-driven editing and generation [T] | Mostly generate or repurpose. Not one creator's real footage across a campaign [U] |
-| YouTube's own AI editing tools | Reported November 2026 [T] | Inside one platform |
+| Descript Underlord | Agent that reads script and video, writes scripts, bulk edits, clips, show notes, audio repair. $16 to $24 a month billed yearly | Its page names no publishing, no comments, no taste memory |
+| Opus Clip and Agent Opus | Prompted clip finding, captions, reframing, video from a prompt, publish and schedule, API and an MCP server with 29 tools | Clip level only; no comments or learning loop on its page |
+| Adobe Premiere and Firefly | Assistant sorts bins, renames, marks interviews, builds a starting cut (public beta, June 2026). Firefly assistant chains tools and is said to learn preferences over time. Generated video and sound in the timeline announced November 2026 | No posting to social stated; the preference learning is a claim with no detail |
+| DaVinci Resolve 21.1 | Built-in MCP server (September 2026, Studio only) so an outside assistant can organise media, cut highlights and batch render | It is a socket, not a guide. Python scripting moved to the paid edition |
+| Eddie AI | Rough cuts from hours of footage; a marketplace of editing agents (headline only) | Stops at the rough cut |
+| Cardboard, Mosaic | Agent editors from Y Combinator (headline only, UNVERIFIED) | Unknown |
+| CapCut, Riverside, Captions (now Mirage), Gling, Submagic, Veed | UNVERIFIED this session. From memory: templates and captions (CapCut, Submagic, Captions), record then clip (Riverside), silence and bad-take removal (Gling), browser editor (Veed) | Each owns one stage |
 
-The gap: every tool above works on one file or one session. None was found that holds a campaign's intention across the long piece, clips, titles, replies and results, then tunes itself to one person's accept and kick-back history. That is Virgil's ground. [U], since absence cannot be proven from titles.
+The open ground: nothing I could verify carries one intention across a long piece, its clips, its packaging, its replies and the next piece, and nothing shows a taste model built from one person's kept and rejected edits. Adobe is the nearest claim. Absence from a marketing page is not proof, so call this unoccupied as far as verified.
 
 ## 6. Benchmarks a solo creator can use
 
-| Measure | Reference | Source and mark |
+| Measure | Number | Source and weight |
 |---|---|---|
-| YouTube impressions click-through rate | Half of all channels and videos sit between 2% and 10% | YouTube Help CTR FAQ; page seen [T], figure [U] |
-| Long-form retention | No official number. Common third-party band: 40% to 60% average percentage viewed | [U], third party |
-| Shorts view-through | Viewed versus swiped away; third-party target 70% and up | [U] |
-| Shorts view count | Since 31 March 2025 a view counts on play or replay; engaged views keeps the older measure | Change confirmed [T] |
-| What platforms say they reward | YouTube: viewer satisfaction, not raw watch time. Instagram: watch time, sends per reach, likes per reach. TikTok: completion and rewatch. LinkedIn: dwell time | [U], from public statements |
+| YouTube click-through rate | YouTube's own worked example: 9% at 10,000 impressions falling to 3.5% at 100,000, described as healthy | YouTube Help. Strong |
+| CTR range for half of channels | 2% to 10% | From memory; the page would not open. UNVERIFIED |
+| Long-form retention | About 30% average viewed is a good target at 6 to 9 minutes; platform average in the low to mid 20s; hold 60% past 30 seconds | vidIQ, mostly its own channel. Weak |
+| Shorts retention | 73.6% average viewed on vidIQ's own Shorts | One channel. Weak |
+| Shorts view-through (viewed against swiped away) | No published norm found; YouTube gives none | Compare against your own Shorts of like length |
+| Timing | 83% of interactions land in the first 10 days; the Shorts feed is 61% of views | Metricool, 799,718 videos, July 2026 |
 
-Use: judge each piece against the creator's own trailing median first, these bands second.
+What YouTube says it rewards: long-term viewer satisfaction, read from watch time, share of video watched, survey answers, likes, shares and not-interested taps. It says publish time does not change long-term results and steady quality beats frequency. Instagram's and TikTok's stated signals are UNVERIFIED this session.
 
 ## Ranking
 
-**BUILD NOW:** Bluesky and Threads posting with reply reading (open, free, no audit); one rented posting service for public TikTok and YouTube; a benchmarks panel on the creator's own medians.
-
-**BUILD NEXT (small server):** Worker with PKCE, sealed tokens, Access and spend caps; native YouTube adapter with the audit filed at once; Instagram adapter in development mode; Discord reply desk.
-
-**FRONTIER:** Virgil drafting replies in the creator's voice with one-tap approval; a taste model trained on accept and kick-back history; retention curves and comments feeding the next piece's plan. TikTok or LinkedIn replies by unofficial routes: do not, ban risk.
+- BUILD NOW: export a ready-to-post package per platform (file, title, caption, tags, thumbnail) for manual upload; score every piece against the creator's own past numbers, not a public norm.
+- BUILD NEXT: the small server with PKCE logins; direct YouTube and Bluesky; one unified service for the rest; the Discord reply desk; spend fuses.
+- FRONTIER: campaign memory and a personal taste model; own TikTok audit; an MCP bridge so Virgil can drive Resolve or Premiere for finishing.
 
 ## Five highest-value moves
 
-1. Rent posting now, build native behind one interface later.
-2. File the YouTube and TikTok audits this month.
-3. Stand up the Worker with sealed tokens and a hard spend cap before any model call ships.
-4. Make Discord the one reply desk, with Virgil drafts and human send.
-5. Store every result against the campaign's intention. That record is the moat no competitor holds.
+1. Build YouTube direct first. It is free, unaudited at this scale, and has upload, schedule, comments, replies and analytics.
+2. Rent one unified service (Zernio at about $30 a month, or Buffer) for TikTok, Instagram, LinkedIn, Threads and X instead of five reviews.
+3. Make Discord the reply desk, with Virgil drafting and the creator approving.
+4. Store every result as a record tied to the campaign's intention. That record is the product nobody else has.
+5. Put both spend fuses in before the first model call or X post.
 
 ## Three traps
 
-1. Assuming an unaudited app can post publicly. YouTube and TikTok both force private.
-2. Promising replies everywhere. TikTok and personal LinkedIn do not allow it.
-3. Trusting any number marked [U] in this file without opening the official page.
+1. Trusting guides over platform pages. The YouTube quota figure most guides print is out of date.
+2. Promising one inbox for all seven. TikTok has no comment access and LinkedIn's is closed.
+3. Steering by public averages. They are thin and self-reported; the creator's own baseline is the only honest yardstick.
 
-## Sources (all seen as search results on 24 Dec 2026; page text not opened)
+## Sources
 
-- YouTube quota and compliance audits: https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits
-- YouTube quota costs: https://developers.google.com/youtube/v3/determine_quota_cost
-- YouTube API audit form: https://support.google.com/youtube/contact/yt_api_form
-- YouTube CTR FAQ: https://support.google.com/youtube/answer/7628154
-- Shorts view change (26 Mar 2025): https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted
-- TikTok Direct Post reference: https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post
-- TikTok content sharing guidelines: https://developers.tiktok.com/docs/en/content-sharing-guidelines
-- TikTok private posts explained (third party): https://dev.to/publora/why-your-tiktok-api-posts-come-out-private-with-comments-off-4k27
-- TikTok 15 posts a day (third party): https://futuretweets.com/tiktok-content-posting-api-setup-2026/
-- Instagram content publishing: https://developers.facebook.com/documentation/instagram-platform/content-publishing
-- Instagram publishing limit: https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/content_publishing_limit
-- Instagram API updates (22 Apr 2026): https://developers.facebook.com/blog/post/2026/04/22/instagram-api-updates-for-partnerships-metrics-collaboration-and-engagement/
-- LinkedIn Community Management app review: https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review
-- LinkedIn Videos API: https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api
-- X API pricing: https://docs.x.com/x-api/getting-started/pricing
-- Threads replies: https://developers.facebook.com/documentation/threads/retrieve-and-manage-replies
-- Threads API news (14 Apr 2026): https://developers.facebook.com/blog/post/2026/04/14/whats-new-in-the-threads-api/
-- Bluesky upload limits: https://docs.bsky.app/docs/api/app-bsky-video-get-upload-limits
-- Bluesky rate limits: https://docs.bsky.app/docs/advanced-guides/rate-limits
-- Bluesky 10-minute video: https://engadget.com/2244638/bluesky-now-supports-10-minute-videos-larger-file-sizes/
-- Ayrshare pricing: https://ayrshare.com/pricing
-- Ayrshare vs Zernio: https://www.ayrshare.com/compare/ayrshare-vs-zernio/
-- Buffer on multi-platform APIs: https://buffer.com/resources/social-media-api-multi-platform-posting/
-- Buffer pricing (third party): https://zernio.com/blog/buffer-pricing.md
-- Three-way price check (30 Oct 2026): https://www.upload-post.com/ayrshare-vs-zernio-vs-blotato/
-- Postiz comparison: https://postiz.com/compare/ayrshare/zernio
-- Discord rate limits: https://docs.discord.com/developers/topics/rate-limits
-- Cloudflare AI Gateway spend limits: https://blog.cloudflare.com/ai-gateway-spend-limits/
-- Cloudflare Secrets Store: https://developers.cloudflare.com/secrets-store
-- Secrets Store with AI Gateway (25 Aug 2025): https://developers.cloudflare.com/changelog/2025-08-25-secrets-store-ai-gateway
-- Descript Underlord: https://www.descript.com/underlord
-- Agent Opus (Jul 2026): https://mer.vin/2026/07/agent-opus-explained-opusclip-end-to-end-ai-video-agent/
-- Adobe Creative Agent (Apr 2026): https://news.adobe.com/news/2026/04/adobe-new-creative-agent
-- Adobe agent expansion (Jun 2026): https://news.adobe.com/news/2026/06/adobe-unveils-major-expansion
-- Firefly first draft (25 Feb 2026): https://techcrunch.com/2026/02/25/adobe-fireflys-video-editor-can-now-automatically-create-a-first-draft-from-footage
-- DaVinci Resolve 21 (14 Apr 2026): https://www.blackmagicdesign.com/media/partial/release/20260414-01
-- DaVinci Resolve 21.1 (8 Sep 2026): https://www.blackmagicdesign.com/media/partial/release/20260908-03
-- Resolve 21 final (3 Jun 2026): https://petapixel.com/2026/06/03/davinci-resolve-21-officially-released-with-new-photo-editing-ai-tools-and-much-more/
-- Riverside new editor: https://riverside.com/university-videos/new-editor
-- CapCut auto-cut agents: https://www.capcut.com/resource/top-5-autocut-agents-with-automatic-captions
-- invideo Agent Two: https://invideo.io/news/introducing-agent-intelligence-invideo-agent-two/
-- Runway Agent: https://www.producthunt.com/posts/runway-agent
-- a16z on agentic video editing: https://a16z.com/its-time-for-agentic-video-editing/
-- YouTube AI editing tools (24 Nov 2026): https://nokiamob.net/2026/11/24/what-youtubes-new-ai-editing-tools-mean-for-creators/
+Opened this session (date on page where shown):
+
+- https://developers.google.com/youtube/v3/determine_quota_cost (updated 2026-12-03)
+- https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits (updated 2026-11-23)
+- https://developers.tiktok.com/docs/en/content-sharing-guidelines (updated 2026-08-04)
+- https://developers.tiktok.com/doc/tiktok-api-scopes/ (2026, no day)
+- https://dev.to/uplonic/tiktok-content-posting-api-rules-and-pitfalls-in-2026-4c50 (2026-12-21)
+- https://zernio.com/blog/tiktok-api.md (updated 2026-08-27, vendor)
+- https://developers.facebook.com/docs/instagram-platform/content-publishing/ (no date)
+- https://developers.facebook.com/blog/post/2026/04/22/instagram-api-updates-for-partnerships-metrics-collaboration-and-engagement/ (2026-04-22)
+- https://zernio.com/blog/instagram-graph-api.md (updated 2026-12-01, vendor)
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview (no date)
+- https://zernio.com/blog/linkedin-posting-api.md (updated 2026-12-01, vendor)
+- https://docs.x.com/x-api/getting-started/pricing.md (no date)
+- https://www.upload-post.com/x-api-pricing/ (checked 2026-09-28, vendor)
+- https://developers.facebook.com/docs/threads/overview (no date)
+- https://developers.facebook.com/blog/post/2026/04/14/whats-new-in-the-threads-api/ (2026-04-14)
+- https://www.socialync.io/blog/bluesky-api-posting-guide-2026.md (2026-11-27, vendor)
+- https://www.ayrshare.com/pricing.md (modified 2026-11-27)
+- https://zernio.com/pricing.md (prices checked 2026-11-24)
+- https://buffer.com/pricing.md (no date)
+- https://www.socialync.io/compare/postiz.md (November 2026, a competitor's page)
+- https://www.upload-post.com/ayrshare-pricing/ (2026-12-23, vendor)
+- https://docs.discord.com/developers/topics/rate-limits.md (no date)
+- https://docs.discord.com/developers/gateway/you-might-not-need-a-privileged-intent.md (no date)
+- https://blog.cloudflare.com/spend-management/ (2026-11-13)
+- https://developers.cloudflare.com/workers/platform/pricing/index.md (no date)
+- https://www.descript.com/agent (no date)
+- https://www.opus.pro/llms.txt (updated August 2026)
+- https://news.adobe.com/news/2026/06/adobe-unveils-major-expansion (2026-06-18)
+- https://digitalproduction.com/2026/11/10/adobe-max-2026-ai-video-audio-premiere-creative-agent.md (2026-11-10, preview only)
+- https://www.cined.com/davinci-resolve-21-1-released-ai-assistant-integration-via-mcp-individual-hdr-trims-and-python-scripting-moves-to-studio/ (2026-09-09)
+- https://a16z.com/its-time-for-agentic-video-editing/ (2026-01-21)
+- https://support.google.com/youtube/answer/16533387 (no date)
+- https://support.google.com/youtube/answer/16767369 (no date)
+- https://vidiq.com/blog/post/increase-audience-retention-youtube/ (updated 2026-06-29)
+- https://metricool.com/press-release-youtube-study-2026/ (2026-07-28)
+- https://www.bytecap.io/research/youtube-shorts-retention-benchmarks (2026-07-17)
+
+Could not open (claims that lean on them are marked UNVERIFIED):
+
+- https://bsky.network/docs/advanced-guides/rate-limits/ (Bluesky rate limits; blocked)
+- https://support.google.com/youtube/answer/7628154 (YouTube CTR FAQ; blocked)
+- https://transparency.meta.com/features/explaining-ranking/ig-feed (returned no content)
+- Search headlines only, not opened: Y Combinator launch page for Cardboard, Hacker News launch for Mosaic, nofilmschool and RedShark pieces on Eddie AI, and all pages for CapCut, Riverside, Captions, Gling, Submagic and Veed.

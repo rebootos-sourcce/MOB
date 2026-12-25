@@ -13,6 +13,11 @@ Written 25 December 2026. Level of done: 2. The audit is read off the code and t
 | R5 | Generated visuals and packaging | Search result titles only. Most numbers marked UNVERIFIED |
 | R6 | Distribution and landscape | Search result titles only. Most numbers marked UNVERIFIED |
 
+| R4b | Sound and spatial, second pass | A separate pass that opened some pages before it was stopped. Arrived after the module documents were written |
+| R5b | Generated visuals, second pass | Same. Prices from third-party trackers, licence terms unverified |
+
+The two passes on generated visuals disagree on the name and price of the current image model from one vendor. Neither is settled. That disagreement is the clearest reason to confirm at the vendor's own page before M10 is built. M07 and M10 were written against R4 and R5. Read R4b and R5b beside them.
+
 R3 to R6 could not open pages in this session. What they name exists. What they say it costs, how fast it is and what a platform allows must be confirmed at the primary source before anything is built on it. Every module document that leans on them carries a step that says so.
 
 ## Audit of what exists

@@ -16,7 +16,7 @@ This folder is the full brief for taking MOB Recorder from where it stands to a 
 | `06-audit-and-recommendations.md` | What exists, what is thin, what is broken, and the moves by discipline |
 | `07-open-seams.md` | Where the module documents do not yet meet. Close these first |
 | `tdd/M01` to `tdd/M18` | One design document per module, eleven sections each |
-| `research/R1` to `R6` | The research behind the choices, with sources and what could not be verified |
+| `research/R1` to `R6`, plus `R4b` and `R5b` | The research behind the choices, with sources and what could not be verified. The b files are second passes that arrived late and disagree with the first in places |
 
 Also in the repository: `DECISIONS.md` (the owner's rulings in his exact words), `TASKS.md`, `WAITING-ON-YOU.md`, `docs/handoff/HANDSHAKE-reconciled.md`, `docs/salvage-map.md`, `docs/adr/010` and `011`, `docs/measured-browser-run.md`, and the working build in `studio/`.
 
