@@ -815,7 +815,7 @@ cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
-var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual'};
+var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual',thread:'where were we'};
 /* A PRESS PROMPTS CQ AND CHANGES NOTHING ON THE PAGE, 25 December, his words: "when I press these buttons at
    the bottom, I don't want my screen morphing. I don't want CQ moving. ... Why if I press these buttons, a text
    field shows up? They should prompt CQ. That's it." A press used to open the typing line, echo "how is my
@@ -969,14 +969,14 @@ function hubCss(){
 if(typeof document!=='undefined'){
  hubCss();
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#hubyes,#hubno,.hubsz'):null; if(!b)return;
+  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,.hubsz'):null; if(!b)return;
   e.preventDefault();
   if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
-  hubTap(b.id==='stcd-avatar'?'avatar':'ritual');});
+  hubTap(b.id.slice(5));});
  addEventListener('input',function(e){if(e.target&&e.target.id==='hubline')HUB.draft=e.target.value;});
  addEventListener('focusin',function(e){if(e.target&&e.target.id==='hubline')HUB.focus=true;});
  addEventListener('keydown',function(e){

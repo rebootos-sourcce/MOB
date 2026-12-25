@@ -29,8 +29,8 @@
      B8  the CQ colour is in the black: Sofia (CQ 73) leans blue, Tomas (CQ 3.6) leans red
      B9  the black stays black: rim band median max channel 24 or less, whole disc 48 or
          less, the fog's own brightest 56 or less, for Tomas, Sofia and Rosa
-     B10 no data, no fog: the blank profile and a record with no law answered draw none,
-         and the face is the face of a build whose fog layer returns nothing
+     B10 CHANGED 25 December, owner ruling ("Where's the atmosphere in the back of CQ?"): the blank profile
+         and a record with no law answered draw one resting cloud, the same for both, and claim no number
      B11 never in a spoken turn: a reading that changes during a turn builds nothing until
          the face is at rest, and builds then
      B12 the page's background makes no layout reads: none from the cloud or the fog, and
@@ -338,41 +338,22 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
 
   /* ---------- B10: no data, no fog ---------- */
   if (want('B10')) await S('B10', async () => {
-    g('B10 · no data, no fog');
-    /* a build whose fog layer returns nothing, made here from this build */
-    const src = fs.readFileSync(FILE_PATH, 'utf8'), needle = 'function fogLayer(){\n  if(CQ==null';
-    const hasFog = src.split(needle).length === 2;
-    ok(hasFog, 'B10: this build carries fogLayer to compare against (one match)');
-    let nullFile = null;
-    if (hasFog) { nullFile = path.join(os.tmpdir(), 'storycq_nullfog_' + process.pid + '.html'); fs.writeFileSync(nullFile, src.replace(needle, 'function fogLayer(){ return null;\n  if(CQ==null')); }
+    g('B10 · no data, one resting cloud and no number');
     for (const [W, H] of SIZES) {
       const T = W + 'x' + H + ': ';
       const p = await open(browser, W, H, { who: '@blank', rm: true });
-      await p.waitForTimeout(1200);
-      const f0 = await fogRead(p);
-      ok(!f0.absent && f0.on === false, 'B10: ' + T + 'the blank profile draws no fog (and the build can say so, SrcFace.fog exists), ' + JSON.stringify({ on: f0.on, builds: f0.builds, cq: f0.cq }));
+      await p.waitForFunction(() => SrcFace.fog().on, null, { timeout: 30000 }).catch(() => {});
+      const f0 = await fogRead(p), k0 = await p.evaluate(() => SrcFace.fog().key);
+      ok(!f0.absent && f0.on === true && f0.cq == null, 'B10: ' + T + 'the blank profile has the resting cloud and no number, ' + JSON.stringify({ on: f0.on, cq: f0.cq }));
       /* a record with Sofia's story and no law answered: the reading's own gate (measured) */
       await person(p, 'Sofia'); await p.waitForTimeout(500);
       /* the face is handed the reading a record with no law answered gives (engine/compute.js: measured 0, CQ 0), which is the door srcface.js's own sync() reads it through */
-      const cleared = async pg => { await pg.evaluate(() => { SrcFace.sync(Object.assign({}, computeSeen(), { measured: 0, CQ: 0 })); });
-        await pg.waitForTimeout(1800); };
-      const b0 = (await fogRead(p)).builds;
-      await cleared(p);
-      const f1 = await fogRead(p);
-      ok(!f1.absent && f1.on === false, 'B10: ' + T + 'a record with no law answered (measured 0) draws no fog and reports none, ' + JSON.stringify({ on: f1.on, cq: f1.cq }));
-      ok(!f1.absent && f1.builds === b0, 'B10: ' + T + 'and builds nothing for it, ' + b0 + ' to ' + f1.builds);
-      const A = await p.evaluate(annPixels), Sa = await p.evaluate(FACE);
-      if (nullFile) {
-        const q = await open(browser, W, H, { who: 'Sofia', rm: true, file: 'file://' + nullFile + '?dev=1', settle: false });
-        await q.waitForTimeout(1500); await cleared(q);
-        const B = await q.evaluate(annPixels), Sb = await q.evaluate(FACE);
-        let worst = 0; for (let i = 0; i < Math.min(A.length, B.length); i++) worst = Math.max(worst, Math.abs(A[i] - B[i]));
-        ok(A.length > 1000 && A.length === B.length && worst <= 2, 'B10: ' + T + 'its face matches a build whose fogLayer returns null to within 2 over ' + A.length / 3 + ' annulus pixels, worst ' + worst + ', medians ' + Sa.ann.join(',') + ' against ' + Sb.ann.join(','));
-        await q.cx.close();
-      }
+      await p.evaluate(() => { SrcFace.sync(Object.assign({}, computeSeen(), { measured: 0, CQ: 0 })); });
+      await p.waitForFunction(k => SrcFace.fog().on && SrcFace.fog().key === k, k0, { timeout: 30000 }).catch(() => {});
+      const f1 = await p.evaluate(() => ({ on: SrcFace.fog().on, cq: SrcFace.fog().cq, key: SrcFace.fog().key }));
+      ok(f1.on && f1.cq == null && f1.key === k0, 'B10: ' + T + 'a record with no law answered (measured 0) gets the same resting cloud, never the last one\'s, ' + JSON.stringify([k0, f1]));
       errs.push(...p.errs); await p.cx.close();
     }
-    if (nullFile) try { fs.unlinkSync(nullFile); } catch (e) {}
   });
 
   /* ---------- B12: no layout reads from the background ---------- */
@@ -717,7 +698,9 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     const a = await p.evaluate(annPixels); await p.waitForTimeout(1500); const b = await p.evaluate(annPixels); let worst = 0; for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
     ok(rm ? worst <= 2 : worst > 2, 'B20: ' + T + (rm ? 'reduced motion holds it still' : 'it moves') + ', most change in 1.5 s ' + worst);
     errs.push(...p.errs); await p.cx.close();
-    const p0 = await open(browser, W, H, { rm, who: '@blank' }); ok(await p0.evaluate(() => !!SrcFace.nebula && !SrcFace.nebula().on), 'B20: ' + T + 'a record with no reading has no nebula');
+    const p0 = await open(browser, W, H, { rm, who: '@blank' }); /* CHANGED 25 December with B10 */
+    await p0.waitForFunction(() => SrcFace.nebula().on, null, { timeout: 30000 }).catch(() => {});
+    ok(await p0.evaluate(() => SrcFace.nebula().on && SrcFace.fog().cq == null), 'B20: ' + T + 'a record with no reading has the resting nebula and no number');
     errs.push(...p0.errs); await p0.cx.close();
   });
 
