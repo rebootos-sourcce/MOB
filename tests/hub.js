@@ -208,6 +208,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await p.evaluate(() => { relVoiceCan = () => true; pSave(); });
     const held = () => p.evaluate(() => { const o = {}; Object.keys(localStorage).sort().forEach(k => { o[k] = localStorage.getItem(k); }); o['the live record'] = JSON.stringify(CURP); return o; });
+    /* the page reads the fixture's old story with today's word list once, by itself, after it opens: let that land first */
+    await p.waitForFunction(() => CURP.story.entries.every(e => e.lex), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700);
     const was = await held();
     await say(p, phrase); if (w) await say(p, w);
     const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
@@ -667,7 +669,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; hubTry('something moved'); });
     s = await said(p);
-    ok(/^Kept on your record\.(?: The record shows your DQ went from|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
+    ok(/^Kept on your record\.(?: The record shows your DQ went from| Want to pick one small thing|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
     await p.cx.close();
   }

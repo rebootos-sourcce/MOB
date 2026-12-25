@@ -145,7 +145,7 @@ const fresh = async (p, first, name) => {
   await p.evaluate(o => {
     CURP.who = CURP.who || {}; CURP.who.first = o.first; if (o.name != null) CURP.name = o.name;
     if (CURP.story) { delete CURP.story.draft; delete CURP.story.reply; delete CURP.story.draftVerdicts; }
-    ST_TEXT = ''; STV.safeSaid = false; SRC_SAFE_UP = false; srcFresh(); __said.length = 0; __played.length = 0; }, { first, name }); };
+    ST_TEXT = ''; STV.safeSaid = false; SRC_SAFE_UP = false; srcFresh(); TALKR.rows = []; __said.length = 0; __played.length = 0; }, { first, name }); };
 
 const SECTIONS = {};
 const graded = id => fn => { SECTIONS[id] = fn; };
@@ -214,7 +214,7 @@ graded('r01')(async p => {
   await p.evaluate(() => { stCommit(); }); await p.waitForTimeout(400);
   await p.evaluate(() => { __said.length = 0; if (ST_LISTEN) stMic(); }); await press(p);
   const s = await said(p);
-  ok(s.length === 1 && s[0].indexOf('Hey, Noor.') === 0, 'r01 a new entry is a new conversation and is greeted again (through Commit; the same srcFresh a cleared entry runs), ' + JSON.stringify(s));
+  ok(s.length === 1 && s[0].indexOf('Hey') < 0, 'r01 an entry kept in the same sitting does not bring the hello back (25 December), ' + JSON.stringify(s));
 });
 
 /* ---- re-entry: once a page session, whatever the entry holds ---- */
