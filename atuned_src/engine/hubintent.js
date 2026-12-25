@@ -203,7 +203,15 @@ var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so
    it did. Anchored whole, as every one above is. */
 var HUB_SUN=[HUB_FIG('(?:sun|star|zodiac) sign'),/^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
 var HUB_WHO=[/^who am i$/,HUB_FIG('stack')];
-var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/,/^what is my (?:morning|daily) summary$/];
+var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|morning summary)(?: (?:now|today|please))?$/,/^what is my morning summary$/];
+/* THE DAY'S SUMMARY, 25 December (ui/hubday.js). "Show me my summary" stays the
+   page (HUB_SHOW): these ask to be told. */
+var HUB_TODAY=[/^(?:(?:read|give|tell)(?: me)?|show me) (?:(?:my|a|the) )?(?:daily (?:summary|reading)|today's summary|summary (?:for|of) (?:today|my day))(?: (?:now|today|please))?$/,
+ /^(?:(?:read|give|tell)(?: me)?) (?:my|the) summary(?: (?:now|today|please))?$/,
+ /^(?:(?:what is )?(?:my )?daily (?:summary|reading)|what is (?:my |today's )summary)(?: (?:today|please))?$/,
+ /^what (?:did i|have i) (?:do|done) today(?: so far)?$/,
+ /^how (?:was|is) (?:today|my day)(?: looking| going)?$/,/^how did (?:today|my day) go$/,
+ /^(?:tell me about|sum up|summarise|summarize) (?:today|my day)$/];
 /* only the app's own numbers: "put my kids to bed at 8" is an evening */
 var HUB_SETNUM=/^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
 var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
@@ -276,7 +284,8 @@ cqPlug({id:'avatar',asks:[
 cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
  {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
- {name:'morning',kind:'read',net:'daily-summary',words:HUB_MORNING}]});
+ {name:'today',kind:'read',net:'daily-summary',words:HUB_TODAY},
+ {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});

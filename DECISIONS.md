@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ gives the daily summary, only when asked (25 December)
+
+His words: "CQ should also be able to do a daily summary." "So I'm saying when I say summary, I'm asking about the type of summary that is in the summary section." "It's like giving it full daily reading of how, like, different perspectives of how you can see yourself through your system." And when it is given: "Only when you ask." No evening offer and no notification.
+
+What holds: asking ("give me my daily summary", "what did I do today", "how was today") reads the Summary page a view at a time, mind, body, energy, spirit, in the page's own sentences, with next, more and stop. What the person did today is one closing sentence, with the one next step the app already asks for. A day with nothing on it says so. `ui/hubday.js`; `tests/hubday.js` holds it.
+
+**The team's picks, his to change.** CQ points to the page and does not move the screen. "Show me my summary" still opens the page; "read my morning" is still the morning reading.
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
