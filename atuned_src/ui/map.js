@@ -3855,7 +3855,7 @@ var BMOVL={
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
   tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
+  tip:'The 14 channels of Chinese medicine: 12 run down each side and 2 down the middle. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
