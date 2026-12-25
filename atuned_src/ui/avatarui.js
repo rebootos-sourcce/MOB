@@ -2040,6 +2040,16 @@ var AV_CSS=[
     both on the left rail, 11 December's alignment pass */
  '#avemb{padding:0 0 16px}',
  '.avr-who{padding:4px 0 12px}',
+ '.avkept{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 24px 24px;text-align:center}',
+ '.avkept-h{min-width:0;overflow-wrap:anywhere}',
+ '.avkept h3{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--dim)}',
+ '.avkept h3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}',
+ '.avkept ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
+ '.avkept li,.avkept p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}',
+ '.avkept p{color:var(--dim)}',
+ '@container (max-width:520px){.avkept{grid-template-columns:minmax(0,1fr)}}',
+ /* the figure gives up the block's own height, so both answers are on the first screen under it */
+ '.av:has(.avkept) .avb-fig{max-width:min(100%,calc((100vh - 420px)*.75))}',
  '.avr-who .avi{justify-content:flex-start}',
  '.avr-who .avi-ed{grid-template-columns:minmax(0,1fr)}',
  /* the five signs as the Mask section's picker */
@@ -3310,7 +3320,7 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st)+questDoorHTML();
+  h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
      intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
      list mount into (#avqslot is the answers list the intake draws into). */
@@ -3583,6 +3593,22 @@ function avShedHTML(){
   +(de?'<span class="avi-d">'+esc(de)+'</span>':'')+'</span>'
   +(own?'<button type="button" class="avi-pen" data-avshededit aria-label="Change who you are releasing" title="Change who you are releasing">'
    +avSvg(AVI_PEN)+'</button>':'')+'</span></div>';}
+/* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page."
+   CQ saved both halves and this page showed neither, because the header that printed them came off on 20
+   December and avIdHTML and avShedHTML have had no caller since. That header stays off: this is one quiet block
+   under the figure, the person's own words in two even halves, read only, and nothing at all until one is kept.
+   What holds them back is a list, split where the talk joined it (hubSetAll, ui/hubsetup.js). */
+function avSetHTML(){
+ var av=(CURP&&CURP.avatar)||{}, t=function(v){return String(v||'').trim();};
+ var be=t(av.description)||t(av.name), shed=t(av.shedDescription)||t(av.shedName);
+ if(!be&&!shed)return '';
+ var half=function(k,mk,head,rows){
+  return '<div class="avkept-h" data-avw="'+k+'"><h3>'+avSvg(mk)+'<span>'+head+'</span></h3>'
+   +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
+    :'<p>Tell CQ, and it shows here.</p>')+'</div>';};
+ return '<section class="avkept" aria-label="Your avatar">'
+  +half('be',AVI_MK,'Who you want to become',be?[be]:[])
+  +half('shed',AVI_SHED,'What is holding you back',shed?shed.split(/;\s+/):[])+'</section>';}
 function avShedForm(){
  var av=(CURP&&CURP.avatar)||avatarBlank();
  return '<div class="avi avi-ed avi-shed" data-avshedform>'
@@ -4347,4 +4373,4 @@ function avCqRelease(seat){
  return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
- read:{challenges:avCqChals,relat:avCqRelease},empty:'The avatar is not set up yet.'});
+ read:{challenges:avCqChals,relat:avCqRelease},empty:'Want to set up your avatar?'});
