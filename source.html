@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5779 e11f7120 2026-12-25 01:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v5796 271e843bd 2026-12-25 01:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26274,6 +26274,11 @@ var UNPACK_BASE={
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
+ /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
+ 'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',
+ 'keep talks':'Keeping means your talks are being recorded in this browser, never sent to anyone, and a press turns it on or off.',
+ 'save last talk':'Save last talk puts your last talk in a text file on this device, with your own private words in it.',
+ 'clear talks':'Clear talks removes every kept talk from this browser.',
  /* WHY A WRITTEN REPLY DID NOT ARRIVE, 18 December. The bar says the class in
     one sentence (SRC_MODEL_SAY timeout, refused, offline, engine/srcmodel.js);
     the hover on it says which rule, read off srcModelFail. The seven words
@@ -95730,7 +95735,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -96297,7 +96302,7 @@ function srcPaint(){
      srcmodel.js and would go stale the day that file's own cap changes. */
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
-  if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
+  if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
@@ -97226,6 +97231,7 @@ function srcTimingMark(name,sample){
   SRC_TIMING_MARKS.concat(SRC_TIMING_WORK,SRC_TIMING_TAGS).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
   SRC_TIMING.samples.push(clean);
   if(typeof talkTimingFiled==='function')talkTimingFiled(clean);
+  if(typeof talkLog==='function')talkLog('time',{s:clean});
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
  }
@@ -97478,7 +97484,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q)srcTimingMark('approvedText');}
+  else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -97661,7 +97667,7 @@ function srcThrGone(test){
  if(SRC_THR.active&&test(SRC_THR.active))SRC_THR.active='';
  if(pin&&test(pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}}
 function srcMisMark(row){
- if(!row||row.mis)return; row.mis=1;
+ if(!row||row.mis)return; row.mis=1; if(typeof talkLog==='function')talkLog('mis',{v:row.t});
  if(CATCH.held)CATCH.held=CATCH.held.filter(function(h){return h.row!==row;});
  var p=SRC_THR.pin&&SRC_THR.first===row?SRC_THR.pin.p:''; if(p)srcThrGone(function(x){return x===p;});}
 /* a correction: the turn it takes back, and the word itself, wherever it came from */
@@ -97690,7 +97696,7 @@ function srcHearFix(v,alts){
  var src=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).pop();
  var d=lucDoubt(alts,src?src.q:''); if(!d)return v;
  if(alts.some(function(x){return srcSafe(x.t);}))return v;
- if(d.ask&&!pend){SRC_DOUBT={d:d,at:performance.now()}; if(SRC_MODEL.pending)srcModelInvalidate(); HUB.ask=''; hubSay(d.ask,'friend'); return '';}
+ if(d.ask&&!pend){SRC_DOUBT={d:d,at:performance.now()}; if(typeof talkLog==='function')talkLog('gone',{v:v,by:'lucDoubt'}); if(SRC_MODEL.pending)srcModelInvalidate(); HUB.ask=''; hubSay(d.ask,'friend'); return '';}
  if(d.low||d.alt)SRC_HEARD_NOW={low:d.low,alt:d.alt||''};
  return d.pick||v;}
 function srcResultAlts(r){
@@ -98001,7 +98007,7 @@ function srcModelLand(ticket,mt,r){
  var row=srcModelRow(mt); if(!row){srcModelReason('stale');return;}
  row.mp=false;
  var current=srcModelCurrent(ticket,row);
- if(!current){srcModelReason('stale');return;}
+ if(!current){srcModelReason('stale'); if(typeof talkLog==='function')talkLog('drop',{r:r}); return;}
  srcTimingMark('modelResult',ticket.timing);
  /* a refusal was counted as offline until 18 December, so the tally said
     the network was down on every 502 the server sent on purpose */
@@ -98076,6 +98082,7 @@ function srcModelLand(ticket,mt,r){
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
+ if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx});
  srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
@@ -99188,7 +99195,7 @@ function srcTurnCommit(v,timing){
  var row={w:'me', a:a, b:ST_TEXT.length, t:v};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
- srcModelStartupClear();SRC_CHAT.push(row);
+ srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:timing===undefined});
  if(SRC_HEARD_NOW){row.heard=SRC_HEARD_NOW; if(SRC_HEARD_NOW.low)srcMisMark(row); SRC_HEARD_NOW=null;}
  srcTakenBack(row);
  /* the Dashboard's box stands open while Talk is on since 16 November, and
@@ -99240,7 +99247,7 @@ function srcTurnJoin(v){
  for(j=li+1;row&&j<SRC_CHAT.length;j++)if(!(SRC_CHAT[j].w==='src'&&SRC_CHAT[j].mp))row=null;
  if(!v||!row||row.scope||row.b!==ST_TEXT.length)return false;
  var before=ST_TEXT, tk=SRC_MODEL.ticket;
- ST_TEXT=ST_TEXT+' '+v; row.b=ST_TEXT.length; row.t=row.t+' '+v;
+ ST_TEXT=ST_TEXT+' '+v; row.b=ST_TEXT.length; row.t=row.t+' '+v; if(typeof talkLog==='function')talkLog('joined',{v:v,all:row.t});
  /* the request already out was made for the entry as it stood, and
     srcModelCurrent drops a reply whose entry has moved: it is moved with it,
     so the one request is the one answered */
@@ -99272,7 +99279,7 @@ function srcTurnFix(had,now){
  var t=row.t.slice(0,at)+now+row.t.slice(at+had.length), text=ST_TEXT.slice(0,row.a)+t, was=srcSafe(ST_TEXT), tk=SRC_MODEL.ticket, before=ST_TEXT;
  if(was&&!srcSafe(text))return false;
  var same=lucHeard(had,true)===lucHeard(now,true);
- ST_TEXT=text; row.t=t; row.b=ST_TEXT.length;
+ ST_TEXT=text; row.t=t; row.b=ST_TEXT.length; if(typeof talkLog==='function')talkLog('fixed',{from:had,all:t});
  var ta=document.getElementById('sttext'); if(ta&&ta.value!==ST_TEXT)ta.value=ST_TEXT;
  ST_PARSED=parseStory(ST_TEXT); stRefresh(); if(STV.draftT)stDraftSave();
  if(!same)srcTakenBack(row);
@@ -99302,7 +99309,8 @@ function srcTurnTail(v){
   return true;}
  /* the join refused, so a reply has landed: two stray words are still only
     noise, unless they are, or complete, the safety sentence */
- return short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v);}
+ var drop=short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v); if(drop&&typeof talkLog==='function')talkLog('gone',{v:v,by:'srcTurnTail'});
+ return drop;}
 /* HALF A SENTENCE IS NOT ANSWERED, 22 December (technical director): a pause
    split it, the first half had already gone to the model, and the rest was
    saved and never sent. More than a stray word added to a turn still waiting
@@ -101701,7 +101709,7 @@ function stMic(){
   var one=ST_LIVE_IDX.length===1?ST_LIVE_IDX[0]:null, had=one&&ST_REC_TOOK[one[0]];
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1]; ST_REC_TOOK[x[0]]=x[2];});
   if(stray&&had&&!srcHeardOn(had,one[2])&&srcTurnFix(had,one[2])){ST_LIVE='';ST_LIVE_IDX=[];return;}
-  ST_LIVE=''; ST_LIVE_IDX=[];
+  ST_LIVE=''; ST_LIVE_IDX=[]; if(typeof talkLog==='function')talkLog('early',{v:v});
   /* held for the words the ears heard (ui/ears.js), or on as before */
   if(stray?earsTail(v):earsHold(v,{endpoint:speechEndEvent,early:1})){if(!stray)speechEndEvent=null; return;}
   if(!srcMicDoor(v))return;
@@ -101719,7 +101727,8 @@ function stMic(){
   if(rec!==ST_REC)return;
   /* 24 December: heard under a line, held until his voice cuts it or it ends
      (ui/talkover.js); with nothing armed there it is dropped, as before */
-  if(ST_HUSH){stOverHeld(e);return;}
+  if(ST_HUSH){stOverHeld(e); if(typeof talkLog==='function')talkLog('hush',{e:e}); return;}
+  if(typeof talkLog==='function')talkLog('heard',{e:e});
   stOverProof(e);
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
@@ -101745,7 +101754,7 @@ function stMic(){
    else { live+=t; var lw=String(t||'').trim().split(/\s+/).filter(Boolean); liveIdx.push([i,lw.length,lw.join(' ')]); }}
   /* the acknowledgement's own word, back through the microphone, is not the
      person (srcNodHeard, ui/srcnod.js) */
-  if(fin.trim()&&srcNodHeard(fin))fin='';
+  if(fin.trim()&&srcNodHeard(fin)){if(typeof talkLog==='function')talkLog('gone',{v:fin,by:'srcNodHeard'}); fin='';}
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&!earsTail(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
@@ -102529,7 +102538,7 @@ function stSrcSpeak(line,o){
     states a reader could not tell apart. Counted here, once per line, as a
     stable code and never the line (srcModelRouteSummary reads it). */
  var fin=function(played,why){ if(ended)return; ended=true;
-  why=why||(played?'played':'unplayed'); SRC_VOICE.why[why]=(SRC_VOICE.why[why]||0)+1;
+  why=why||(played?'played':'unplayed'); SRC_VOICE.why[why]=(SRC_VOICE.why[why]||0)+1; if(typeof talkLog==='function')talkLog('spoken',{text:text||line,played:played,why:why});
   /* THE THINKING BREATH ENDS WITH THE LINE. A line that played handed the
      face to the voice already (ui/srcface.js, think cleared on first audio);
      a line that never played, held or refused or cut or empty, ends the
@@ -102630,6 +102639,7 @@ function stSrcSpeak(line,o){
  if(mayThink&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(true);
  var request;
  if(peerTicket)srcTimingMark('ttsRequest',peerTicket.timing);
+ if(typeof talkLog==='function')talkLog('speak',{text:text,o:o});
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
    (!o.welcome||(SRC_WELCOME_ACTIVE===o.welcomeAttempt&&ST_OWN===o.welcomeOwner&&!stSafe()))&&
@@ -102960,7 +102970,7 @@ function srcMicHeard(v){
  var t=String(v||'').trim();
  if(!t)return false;
  if(srcSafe(t))return true;
- if(srcNoise(t))return false;
+ if(srcNoise(t)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcNoise'}); return false;}
  var line=SRC_VOICE.said;
  /* the person's own last turn goes in with the line, 20 December: the
     line says it back, and their saying it again is theirs (srcEcho) */
@@ -102969,7 +102979,7 @@ function srcMicHeard(v){
  /* words that began well after her line ended (the hold, and as much again)
     are his, whatever they repeat, 22 December */
  var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
- if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcEcho'}); return false;}
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
@@ -102978,6 +102988,7 @@ function stHush(on){
   var was=ST_OVER.on, held=ST_HUSH; ST_HUSH=true;
   var over=stOverArm();
   if(held){ if(was&&!over&&ST_REC_ON)stHushStop(); return; }
+  if(ST_LIVE&&typeof talkLog==='function')talkLog('gone',{v:ST_LIVE,by:'stHush'});
   ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
   /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
      (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
@@ -103165,7 +103176,7 @@ function stOverFile(run){
  if(rs&&at>=0&&ST_REC&&ST_REC.onresult)ST_REC.onresult({resultIndex:at,results:rs});}
 function stOverCut(run){
  var o=ST_OVER; if(!o.on||!ST_LISTEN||!ST_WANT_LISTEN||SRC_VOICE.force||stSafe())return;
- if(SRC_VOICE.el)srcVoiceCut();
+ if(SRC_VOICE.el){if(typeof talkLog==='function')talkLog('cut'); srcVoiceCut();}
  /* the tail (SRC_TAIL_MS) waits for a room to go quiet; he is already
     talking, so nothing waits */
  clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0; ST_HUSH=false;
@@ -103213,7 +103224,7 @@ function stOverLift(){
  var o=ST_OVER; if(!o.on)return false;
  var run=o.d?o.d.run:0;
  if(ST_REC_ON&&run>=100){stOverFile(run); return true;}
- var dirty=o.heldAt>=0; o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
+ var dirty=o.heldAt>=0; if(dirty&&typeof talkLog==='function')talkLog('gone',{v:overWords(o.held,o.heldAt),by:'stOverLift'}); o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
  if(ST_REC_ON&&dirty)stOverPause();
  return ST_REC_ON;}
 
@@ -103354,12 +103365,12 @@ function earsHold(v,o){
  else if(R.bad||now-R.at<EARS.peek)no='cut';
  else if(now-R.at>EARS.max)no='long';
  else if(o.more||(!o.early&&R.loudAt&&now-R.loudAt<200))no='more';
- if(no){earsWhy(no); earsCut(); return false;}
+ if(no){earsWhy(no); if(typeof talkLog==='function')talkLog('ears',{why:no}); earsCut(); return false;}
  var timing=srcTimingStart(o.endpoint); if(timing&&o.early)timing.early=1;
  /* the acknowledgement is the first sound and never waits for the server */
  var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0,alts:o.alts||[]};
  SRC_SPEECH_AT=0;
- p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow');
+ p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow'); p.why='slow';
   if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;}
   earsLand('');},EARS.wait);
  p.sent.got.then(function(r){ if(ST_EARS.pend!==p)return;
@@ -103396,7 +103407,7 @@ function earsLand(text,conf){
  SRC_SPEECH_AT=p.sp;
  var ears=!!text&&!srcSafe(both)&&(n(p.v)<4||n(text)*2>n(p.v))&&srcMicHeard(text);
  var v=ears?(text+' '+(p.tail?earsMore(text,p.tail):'')).trim():both;
- ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser');
+ ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser'); if(typeof talkLog==='function')talkLog('ears',{text:text,conf:conf,used:ears,why:p.why||'failed'});
  SRC_MIC_CONF=ears&&typeof conf==='number'?conf:null;
  var turn; try{turn=srcMicDoor(v);}finally{SRC_MIC_CONF=null; SRC_SPEECH_AT=sp;}
  /* the browser's words after all: is it sure of them (srcHearFix, storyui.js) */
@@ -103691,7 +103702,7 @@ function srcNodSay(v,timing){
  var clip=SRC_NOD.clips[k], a=clip.a;
  SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
  SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
- SRC_NOD.why.played=(SRC_NOD.why.played||0)+1;
+ SRC_NOD.why.played=(SRC_NOD.why.played||0)+1; if(typeof talkLog==='function')talkLog('nod',{v:line});
  a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
   try{a.currentTime=clip.l;}catch(e){}};
  a.addEventListener('playing',function(){if(SRC_NOD.el===a)srcTimingMark('ackAudio',timing);},{once:true});
@@ -124028,6 +124039,7 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
@@ -124573,7 +124585,7 @@ function hubWant(name,sent){
 function hubTry(v){
  HUB.ask=String(v==null?'':v);
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -143015,6 +143027,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -143060,6 +143073,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
@@ -144319,6 +144333,7 @@ function accProfDelete(id){
     profile it was filled from is the one that went */
  accToOwn();
  var d=profDelete(id);
+ if(d&&typeof talkLogForget==='function')talkLogForget(id);
  if(!d){status('Nothing was deleted. '+accWhy(),'fail'); renderAccount(); return false;}
  var side=accForget(d.id);
  if(d.moved||PROFILES.indexOf(PROF_BY[PEOPLE[0].nm])<0)accSwitched(); else renderAccount();
@@ -145314,6 +145329,7 @@ function ttHtml(){
     +'<svg viewBox="0 0 24 24" aria-hidden="true">'+t.ic+'</svg><span>'+esc(t.nm)+'</span></button>';}).join('')
   +'</div>'
   +TT_TESTS.map(ttResHtml).join('')
+  +(typeof talkLogHtml==='function'?talkLogHtml():'')
   +'<div class="sh-sec"><button class="btn" type="button" id="ttclose">Close</button></div>';}
 /* drawn again in place when a result lands, and only while the sheet is
    still this panel: a person who closed it or opened another sheet is not
@@ -145330,6 +145346,7 @@ function ttWire(){
  var c=$('sheet-card'); if(!c)return;
  c.querySelectorAll('[data-tt]').forEach(function(b){
   b.onclick=function(){ttRun(b.getAttribute('data-tt'));};});
+ if(typeof talkLogWire==='function')talkLogWire(c);
  var x=$('ttclose'); if(x)x.onclick=function(){if(typeof sheetShut==='function')sheetShut();};}
 /* the two bare tests: the route's own status when it refused, and the
    model's status when the route ran the test, because a 200 from the route
@@ -145533,6 +145550,291 @@ if(typeof document!=='undefined'){
  else if(typeof addEventListener==='function')addEventListener('DOMContentLoaded',talkTimingSync);}
 
 try{window.__at&&window.__at('ui/talktiming.js');}catch(e){}
+/* ============================================================
+   THE TALK LOG. 24 December, after the owner's live talk went badly and two
+   reviews had to guess from a pasted transcript what CQ had heard and been
+   sent. This keeps what really happened, in order, so nobody guesses again.
+
+   WHAT IT HOLDS. Per talk, a list of plain events: what the hearing returned
+   (every guess with its score, the browser's or ElevenLabs'), what became of
+   the sentence and by which rule, what was sent to the model (his line and
+   the NAMES of the notes that went with it, with the places, patterns and
+   feelings in them), who answered (the model, or the app's own function by
+   its name), why a reply was held, what was shown, what was spoken, and the
+   turn's own timing stamps (srcTimingMark, ui/storyui.js).
+
+   IT NEVER LEAVES THE DEVICE. The browser store and nowhere else: its own
+   key, never the record, never the record's export, and no request is made
+   here. The one way out is a file the person saves by pressing the button.
+   tests/talklog.js watches the network and reads the export.
+
+   OFF UNTIL ASKED FOR. TLOG.on is one yes, the switch in the Talk test sheet
+   (ui/talktest.js), kept on this device. The switch is drawn only on the
+   owner's route (planOwnerOn, the server's word), with ?talklog=1 on the
+   address the way ?timing=1 draws the timing table, or while it is already on
+   so that it can be turned off. The address draws the switch and does not press
+   it, except in developer mode (?dev=1 on a file or localhost, DEV_SKIP,
+   ui/login.js). Off, talkLog returns on its first line and nothing is read or
+   written.
+
+   IT CAN BREAK NOTHING. Every call site is one guarded line, and the whole of
+   talkLog is inside a try, so a fault here costs a row and never a turn. The
+   write waits until the page is idle for a moment, never inside a turn.
+   ============================================================ */
+var TLOG_KEY='source.talklog', TLOG_TALKS=3, TLOG_ROWS=700, TLOG_MAX=360000, TLOG_SAVE_MS=900;
+var TLOG={on:null, cur:null, t0:0, tm:0, told:false};
+function talkLogAsked(){try{return /(?:^|[?&])talklog=1(?:&|$)/.test(location.search||'');}catch(e){return false;}}
+function talkLogDev(){return typeof DEV_SKIP!=='undefined'&&DEV_SKIP===true&&talkLogAsked();}
+function talkLogOn(){
+ if(TLOG.on===null){
+  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+  var v=devGet('talklog'); TLOG.on=v===true||(v===null&&talkLogDev());}
+ return TLOG.on;}
+function talkLogMay(){return talkLogOn()||talkLogAsked()||(typeof planOwnerOn==='function'&&planOwnerOn()===true);}
+function talkLogSet(on){
+ var r=devSet('talklog',!!on); if(!r||!r.ok)return false;
+ talkLogFlush(); TLOG.on=!!on; if(!on)TLOG.cur=null; return true;}
+
+/* ---------- the store ---------- */
+function tlogTalkOk(t){return !!t&&typeof t.id==='string'&&typeof t.at==='number'&&Array.isArray(t.rows)&&t.rows.every(function(r){return !!r&&typeof r.k==='string';});}
+/* a talk goes when its profile does */
+function tlogMine(t){return typeof PROFILES==='undefined'||!t.pid||PROFILES.some(function(p){return p.id===t.pid;})||!!(typeof CURP!=='undefined'&&CURP&&CURP.id===t.pid);}
+function tlogRead(){
+ try{var a=JSON.parse(localStorage.getItem(TLOG_KEY)||'[]'); return Array.isArray(a)?a.filter(tlogTalkOk):[];}catch(e){return [];}}
+/* THE CAP. The last few talks, and one ceiling on the size of them together:
+   the oldest talk goes first, and a single talk over it loses its oldest rows. */
+function tlogCap(all){
+ all=all.slice(-TLOG_TALKS);
+ all.forEach(function(t){if(t.rows.length>TLOG_ROWS){t.rows.splice(0,t.rows.length-TLOG_ROWS); t.cut=1;}});
+ var s=JSON.stringify(all);
+ while(s.length>TLOG_MAX&&all.length){
+  if(all.length>1)all.shift();
+  else{var t=all[0]; if(t.rows.length<2)return []; t.rows.splice(0,Math.ceil(t.rows.length/8)); t.cut=1;}
+  s=JSON.stringify(all);}
+ return all;}
+function tlogPut(all){
+ all=tlogCap(all.filter(tlogMine));
+ try{
+  if(all.length)localStorage.setItem(TLOG_KEY,JSON.stringify(all)); else localStorage.removeItem(TLOG_KEY);
+  return true;
+ }catch(e){
+  if(!TLOG.told){TLOG.told=true; status('The talk log could not be saved on this device.','fail');}
+  return false;}}
+/* read again at every write, so a second tab's talk is not written over */
+function talkLogFlush(){
+ clearTimeout(TLOG.tm); TLOG.tm=0; var c=TLOG.cur; if(!c||!c.rows.length)return;
+ tlogPut(tlogRead().filter(function(t){return t.id!==c.id;}).concat([c]));}
+function talkLogClear(){
+ clearTimeout(TLOG.tm); TLOG.tm=0; TLOG.cur=null;
+ try{localStorage.removeItem(TLOG_KEY); return localStorage.getItem(TLOG_KEY)===null;}catch(e){return false;}}
+function talkLogForget(pid){
+ if(TLOG.cur&&TLOG.cur.pid===pid)TLOG.cur=null;
+ var a=tlogRead(); if(a.some(function(t){return t.pid===pid;}))tlogPut(a.filter(function(t){return t.pid!==pid;}));}
+function talkLogLast(){
+ talkLogFlush(); var pid=typeof CURP!=='undefined'&&CURP&&CURP.id, a=tlogRead().filter(function(t){return t.pid===pid;}); return a[a.length-1]||null;}
+
+/* ---------- the recording ---------- */
+function tlogS(v,n){v=String(v==null?'':v).replace(/\s+/g,' ').trim(); n=n||2000; return v.length>n?v.slice(0,n)+' (cut here)':v;}
+function tlogTalk(){
+ var pid=typeof CURP!=='undefined'&&CURP&&CURP.id||'', c=TLOG.cur;
+ if(c&&c.pid===pid)return c;
+ if(c)talkLogFlush();
+ var now=Date.now(); TLOG.t0=performance.now();
+ return TLOG.cur={id:now.toString(36)+Math.random().toString(36).slice(2,6), at:now, pid:pid,
+  b:document.documentElement.getAttribute('data-build')||'', rows:[]};}
+/* The app's own function that made a fixed line, read off the call itself, so
+   a line added tomorrow names itself and no caller has to be told. */
+var TLOG_SKIP=/^(?:tlog\w*|talkLog\w*|hubSay|stSrcSpeak|Error|Array|Object|Promise|new|async|get|set|fin|land|hold|go|say|finish)$/;
+function tlogBy(){
+ var s=String(new Error().stack||'').split('\n'), out='';
+ s.some(function(l){var m=/^\s*at (?:async )?(?:[\w$]+\.)?([\w$]+) /.exec(l)||/^([\w$]+)@/.exec(l); if(!m||TLOG_SKIP.test(m[1])||Object.prototype.hasOwnProperty.call(TLOG_DO,m[1]))return false; out=m[1]; return true;});
+ return out;}
+/* and of a line on the thread, read off the row's key, because the thread is
+   composed in one place (srcChatCur) out of many */
+function tlogRowBy(row){
+ var p=String(row&&row.key||'').split('|');
+ if(p[0]==='place')return p.length>2?'srcPlaceTell':'srcPlaceAnswer';
+ if(p[0]==='say')return p[1]==='dialogue'?'srcJournalFallback':'srcHeardLines';
+ return {offer:'stPlaceTellNow',pluck:'srcPluckCur',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
+function tlogAlts(r){
+ var g=[]; for(var k=0;k<(r.length||1);k++)if(r[k])g.push([tlogS(r[k].transcript),typeof r[k].confidence==='number'?Math.round(r[k].confidence*100)/100:null]);
+ return g;}
+/* the finals in a recogniser's event that were not taken already */
+function tlogHeard(e,all){
+ var out=[]; for(var i=Math.max(0,e.resultIndex||0);e.results&&i<e.results.length;i++){var r=e.results[i]; if(r&&(all||(r.isFinal&&!ST_REC_DONE[i])))out.push(tlogAlts(r));} return out;}
+function tlogNotes(b){
+ var tk=SRC_MODEL.ticket||{}, brief=b.brief&&tk.brief, ps=brief&&brief.parts||[];
+ /* an older server is sent the notes without the guesses (ticket.briefText) */
+ if(ps.length&&b.brief!==brief.text)ps=ps.filter(function(x){return x.g!=='guess';});
+ return ps.map(function(x){
+  var show=['feel','heard','rel','last','week','topic','mask'].indexOf(x.k)>=0&&Array.isArray(x.w)?x.w.slice(0,8).map(function(w){return tlogS(w,60);}):[];
+  return {n:x.k,g:x.g==='guess'?1:0,w:show};});}
+function tlogLastOf(k){var r=TLOG.cur.rows; for(var i=r.length-1;i>=0;i--)if(r[i].k===k)return r[i]; return null;}
+var TLOG_DO={
+ heard:function(d,add){tlogHeard(d.e).forEach(function(g){add({k:'heard',src:typeof earsShim==='function'&&ST_REC instanceof earsShim?'ElevenLabs':'browser',g:g});});},
+ /* what arrived while CQ was speaking: ST_OVER still holds it, or it is gone */
+ hush:function(d,add){
+  var g=tlogHeard(d.e,true); if(!g.length)return; var v=g.map(function(x){return x[0]?x[0][0]:'';}).join(' ');
+  if(ST_OVER.held){var l=tlogLastOf('held'); if(l&&l===TLOG.cur.rows[TLOG.cur.rows.length-1])l.v=v; else add({k:'held',v:v});}
+  else add({k:'gone',v:v,by:srcEcho(v,SRC_VOICE.said,overMine())?'srcEcho':'ST_HUSH'});},
+ ears:function(d,add){add({k:'ears',v:tlogS(d.text),c:typeof d.conf==='number'?Math.round(d.conf*100)/100:null,used:d.used?1:0,why:d.why||''});},
+ early:function(d,add){add({k:'early',v:tlogS(d.v)});},
+ gone:function(d,add){
+  var v=tlogS(d.v); if(!v)return;
+  /* two doors ask the same question of one sentence (ui/ears.js, srcMicDoor) */
+  var l=TLOG.cur.rows[TLOG.cur.rows.length-1]; if(l&&l.k==='gone'&&l.v===v)return;
+  add({k:'gone',v:v,by:d.by});},
+ filed:function(d,add){
+  if(!TLOG.cur.rows.some(function(r){return r.k==='p';})&&d.row&&d.row.a>0)add({k:'before',v:tlogS(ST_TEXT.slice(0,d.row.a),600)});
+  if(!d.typed&&typeof ST_EARS!=='undefined'){var e=tlogLastOf('ears'), p=tlogLastOf('p');
+   if(!e||(p&&TLOG.cur.rows.indexOf(e)<TLOG.cur.rows.indexOf(p)))add({k:'ears',v:'',c:null,used:0,why:!ST_EARS.cap?'off':Date.now()<ST_EARS.until?'resting':'not used'});}
+  add({k:'p',how:d.typed?'typed':'filed',v:tlogS(d.v)});},
+ joined:function(d,add){add({k:'joined',v:tlogS(d.v),all:tlogS(d.all)});},
+ fixed:function(d,add){add({k:'fixed',v:tlogS(d.from),all:tlogS(d.all)});},
+ mis:function(d,add){add({k:'mis',v:tlogS(d.v)});},
+ took:function(d,add){
+  var l=tlogLastOf('p'); if(l&&l.how==='request'&&l.v===tlogS(d.v)&&TLOG.cur.rows.slice(-3).indexOf(l)>=0)return;
+  add({k:'p',how:'request',v:tlogS(d.v)});},
+ /* the body as it leaves (ui/auth.js), never the device code in it */
+ sent:function(d,add){
+  var b=d.b, tk=SRC_MODEL.ticket; if(!tk||tk.sent!==b.text)return;
+  var here=TLOG.cur.rows.map(function(r){return r.k==='p'||r.k==='cq'||r.k==='joined'||r.k==='fixed'?' '+(r.all||r.v)+' '+(r.raw||''):'';}).join('\n');
+  var rec=(b.recent||[]).map(function(x){return {me:x.speaker==='me'?1:0,v:tlogS(x.text,300)};});
+  add({k:'sent',v:tlogS(b.text),act:b.act||b.kind||'',hint:tlogS(b.hint,160),pluck:tlogS(b.pluck,60),noask:b.ask===false?1:0,deep:b.deeper?1:0,
+   alt:b.heard?tlogS(b.heard.alt,300)||'unsure':'',n:rec.length,old:rec.filter(function(x){return here.indexOf(x.v)<0;}),notes:tlogNotes(b)});},
+ drop:function(d,add){add({k:'drop',v:tlogS(d.r&&d.r.ok?d.r.line:'')});},
+ reply:function(d,add){
+  var r=d.r, q=tlogS(d.row.q), o={k:'cq',v:q,path:'model',by:'',raw:'',why:''};
+  if(!r.ok){o.path='app'; o.by=tlogRowBy(d.row); o.why='no reply came: '+(r.code||r.reason||'failed')+(r.status?' '+r.status:'');}
+  else if(d.want){o.path='app'; o.by='hubWant'; o.why='the model named something CQ can do: '+tlogS(r.wants,60); o.raw=tlogS(r.line);}
+  else if(!d.line){o.path='app'; o.by=tlogRowBy(d.row); o.why='srcModelTake: the reply had the wrong shape'; o.raw=tlogS(r.line);}
+  else{
+   if(tlogS(r.line)!==q)o.raw=tlogS(r.line);
+   if(d.row.q!==d.kept){
+    o.path='stand-in'; o.by='srcFriendNeutral';
+    if(!d.kept)o.why='every sentence was cut (srcFriendCut, srcGuessCut)';
+    else{var v=srcVetLine(d.kept,d.ctx); o.why=v&&!v.ok?'srcVetLine, '+v.fails.map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; '):'srcBriefGround: a number or a day that is in neither his words nor the notes';}}
+   else if(d.kept===SRC_NOT_DONE){o.path='stand-in'; o.by='SRC_NOT_DONE'; o.why='srcDoneClaim: it said a job was done and none was saved';}
+   else if(o.raw)o.why='part of the reply was cut (srcStockCut, srcFriendCut, srcGuessCut)';}
+  add(o);},
+ /* a line of the app's own on the thread. why is the route's reason word */
+ line:function(d,add){add({k:'cq',v:tlogS(d.row.q),path:'app',by:tlogRowBy(d.row),why:d.why?'not sent to the model: '+d.why:''});},
+ hub:function(d,add){
+  if(d.ask)TLOG_DO.took({v:d.ask},add);
+  add({k:'cq',v:tlogS(d.line),path:'app',by:tlogBy()||'hubSay',why:''});},
+ nod:function(d,add){add({k:'cq',v:tlogS(d.v),path:'app',by:'srcNodSay',why:'',nod:1,sp:'played'});},
+ /* a line on its way to the voice. One already on the thread is that row */
+ speak:function(d,add){
+  var v=tlogS(d.text), l=tlogLastOf('cq'); if(l&&!l.sp&&!l.nod&&(l.v===v||d.o.peerTicket)){if(l.v!==v)l.said=v; return;}
+  var by=d.o.force||(typeof stSafe==='function'&&stSafe())?'the safety line':d.o.welcome?'srcWelcomeLine':tlogBy()||'stSrcSpeak';
+  add({k:'cq',v:v,path:'app',by:by,why:''});},
+ spoken:function(d){
+  var v=tlogS(d.text), r=TLOG.cur.rows, i;
+  for(i=r.length-1;i>=0;i--)if(r[i].k==='cq'&&!r[i].sp&&!r[i].nod&&(r[i].said||r[i].v)===v){r[i].sp=d.played?(d.why==='played'?'played':d.why==='cut'?'cut':'played, '+d.why):'not: '+d.why; return;}},
+ cut:function(d,add){add({k:'cut'});},
+ time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request')p.tm=tlogTime(d.s);}};
+/* the stages talktiming.js already names, off the same sample */
+function tlogTime(s){
+ var o=[], r={t:talktStamps(s),x:talktExtra(s)};
+ talkTimingStages(r).forEach(function(x){if(x[1]!==null)o.push([x[0],x[1]]);});
+ return o;}
+function talkLog(kind,d){
+ if(!talkLogOn())return;
+ try{
+  if(kind==='fresh'){if(TLOG.cur){talkLogFlush(); TLOG.cur=null;} return;}
+  var c=tlogTalk(), f=TLOG_DO[kind]; if(!f)return;
+  f(d||{},function(r){r.m=Math.round(performance.now()-TLOG.t0); c.rows.push(r); if(c.rows.length>TLOG_ROWS+50){c.rows.splice(0,50); c.cut=1;}});
+  if(!TLOG.tm)TLOG.tm=setTimeout(talkLogFlush,TLOG_SAVE_MS);
+ }catch(e){}}
+if(typeof addEventListener==='function')addEventListener('pagehide',function(){if(TLOG.tm)talkLogFlush();});
+
+/* ---------- the talk as text ---------- */
+var TLOG_GONE={srcNoise:'the word check (srcNoise): it was a noise and not words',
+ srcEcho:'the echo guard (srcEcho): it matched what CQ was saying',
+ srcNodHeard:'the echo guard (srcNodHeard): it matched CQ\'s own short sound',
+ ST_HUSH:'the microphone was closed while CQ spoke (ST_HUSH)',
+ stHush:'CQ started to speak over it (stHush)',
+ stOverLift:'it was heard under CQ\'s line with no voice behind it (stOverLift)',
+ lucDoubt:'the word check (lucDoubt): two close guesses, so CQ asked which',
+ srcTurnTail:'one or two words left over after CQ had answered (srcTurnTail)'};
+var TLOG_EARS={slow:'it was too slow',failed:'it failed',off:'it was off',resting:'it was resting after two slow answers',safe:'a safety sentence is not held for it',door:'the browser\'s words were not kept',
+ hub:'the words were a request or an answer',cut:'the clip had lost its start',"long":'the clip was too long',more:'he was still talking'};
+function tlogQ(s){return '\u201c'+s+'\u201d';}
+function tlogScore(c){return c===null||c===undefined?'no score':'score '+c;}
+function tlogSay(r){return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
+function talkLogText(t){
+ if(!t)return '';
+ var L=[], open=[], P=null, C=null, sec=function(ms){return (Math.round(ms/100)/10)+' s';};
+ var line=function(who,r,tag){var x={who:who,v:r.v,tag:tag,m:r.m,s:open}; open=[]; L.push(x); return x;};
+ t.rows.forEach(function(r){
+  if(r.k==='before')L.push({who:'',v:'Already in the story before this talk: '+tlogQ(r.v),s:[]});
+  else if(r.k==='heard')open.push('Heard by '+(r.src==='browser'?'the browser':r.src)+': '+r.g.map(function(g,i){return (i?'or ':'')+tlogQ(g[0])+' ('+tlogScore(g[1])+')';}).join(', '));
+  else if(r.k==='held')open.push('Heard while CQ was speaking, and held: '+tlogQ(r.v));
+  else if(r.k==='early')open.push('Taken by the end-of-speech timer before the browser had finished: '+tlogQ(r.v));
+  else if(r.k==='ears')open.push(r.v?'Heard by ElevenLabs: '+tlogQ(r.v)+' ('+tlogScore(r.c)+'), '+(r.used?'and used':'and not used'):'ElevenLabs gave no words: '+(TLOG_EARS[r.why]||r.why||'not used'));
+  else if(r.k==='gone'){var g=line('P',r,'lost'); g.s.push('Thrown away: '+(TLOG_GONE[r.by]||r.by)); if(r.by==='lucDoubt')P=g;}
+  else if(r.k==='p'){P=line('P',r,r.how==='typed'?'typed':''); P.tm=r.tm; P.s.push(r.how==='request'?'Kept as a request to the app, not as part of the story':'Kept: '+tlogQ(r.v));}
+  else if((r.k==='joined'||r.k==='fixed')&&P){P.s=P.s.concat(open,[r.k==='joined'?'Joined on: '+tlogQ(r.v):'Changed when the browser settled: '+tlogQ(r.v)+' became '+tlogQ(r.all)]); open=[]; P.v=r.all;}
+  else if(r.k==='mis'&&P)P.s.push('Marked as misheard, so the model is not shown it: '+tlogQ(r.v));
+  else if(r.k==='sent'&&P){
+   P.s.push('Sent to the model: '+tlogQ(r.v)+(r.act?' (as '+r.act+')':''));
+   if(r.hint)P.s.push('Hint sent: '+r.hint); if(r.pluck)P.s.push('Words picked to ask about: '+tlogQ(r.pluck));
+   if(r.noask)P.s.push('Told not to ask a question'); if(r.deep)P.s.push('Told to go deeper'); if(r.alt)P.s.push('Told the hearing was unsure: '+(r.alt==='unsure'?'yes':'or '+tlogQ(r.alt)));
+   P.s.push('Earlier lines sent: '+r.n+(r.old.length?', and these are not from this talk: '+r.old.map(function(x){return (x.me?'CQ ':'P ')+tlogQ(x.v);}).join(', '):''));
+   P.s.push('Notes sent: '+(r.notes.length?r.notes.map(function(n){return n.n+(n.g?' (a guess)':'')+(n.w.length?' = '+n.w.join(', '):'');}).join('; '):'none'));}
+  else if(r.k==='drop'&&P)P.s.push('A reply was dropped because the talk had moved on'+(r.v?': '+tlogQ(r.v):''));
+  else if(r.k==='cut'&&C)C.s.push('P spoke over it');
+  else if(r.k==='cq'){
+   C={who:'CQ',v:r.v,tag:tlogSay(r),m:r.m,s:[]}; L.push(C);
+   if(r.raw)C.s.push('The model wrote: '+tlogQ(r.raw));
+   if(r.why)C.s.push((r.path==='stand-in'?'The reply was held: ':'Why: ')+r.why);
+   if(r.said)C.s.push('Spoken as: '+tlogQ(r.said));
+   C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
+ if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
+ var d=new Date(t.at), n=0, out=['CQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.'];
+ if(t.cut)out.push('The start of this talk is gone: it went past the size the log keeps.');
+ L.forEach(function(x){
+  out.push('');
+  out.push(x.who?(++n)+'. '+x.who+(x.tag?' ['+x.tag+']':'')+(x.m===undefined?'':' at '+sec(x.m))+': '+x.v:x.v);
+  x.s.forEach(function(s){out.push('   - '+s);});
+  if(x.tm&&x.tm.length)out.push('   - Time in ms: '+x.tm.map(function(s){return s[0]+' '+s[1];}).join(', '));});
+ return out.join('\n')+'\n';}
+
+/* ---------- the controls, in the Talk test sheet ---------- */
+var TLOG_BTN=[
+ {k:'keep', nm:'Keep talks', ic:'<circle cx="12" cy="12" r="7.5"/>'},
+ {k:'save', nm:'Save last talk', ic:'<path d="M12 4.5v10M8 10.8l4 4 4-4M5 19h14"/>'},
+ {k:'clear',nm:'Clear talks', ic:'<path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>'}];
+function talkLogHtml(){
+ if(!talkLogMay())return '';
+ var on=talkLogOn();
+ return '<div class="sh-sec" id="tlog"><div class="pm-eye">'+unp('talk log','Talk log')+'</div><div class="tt-row">'+TLOG_BTN.map(function(b){
+  var sw=b.k==='keep', nm=sw?(on?'Keeping':'Not keeping'):b.nm;
+  return '<button type="button" class="btn" data-tlog="'+b.k+'"'+(sw?' aria-pressed="'+on+'"':'')+unpAttr(b.nm.toLowerCase(),null,nm)+'>'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+b.ic+(sw&&on?'<path d="M8.6 12.2l2.4 2.4 4.4-4.8"/>':'')+'</svg><span>'+esc(nm)+'</span></button>';}).join('')+'</div></div>';}
+function talkLogWire(c){
+ c.querySelectorAll('[data-tlog]').forEach(function(b){
+  b.onclick=function(){
+   var k=b.getAttribute('data-tlog');
+   if(k==='save'){talkLogSave(); return;}
+   if(k==='clear'){if(talkLogClear())status('Talks cleared from this device.','ok'); else status('The talks could not be cleared from this device.','fail'); return;}
+   if(!talkLogSet(!talkLogOn())){status('That could not be saved on this device.','fail'); return;}
+   ttDraw(); var x=document.querySelector('[data-tlog="keep"]'); if(x)x.focus();};});}
+function talkLogSave(){
+ var t=talkLogLast(), url=null; if(!t){status('No talk is kept yet.','fail'); return false;}
+ var nm='atuned-talk-'+keepDay()+'.txt';
+ try{
+  url=URL.createObjectURL(new Blob([talkLogText(t)],{type:'text/plain;charset=utf-8'}));
+  var a=document.createElement('a'); a.href=url; a.download=nm; a.style.display='none';
+  document.body.appendChild(a); a.click(); a.remove();
+ }catch(e){
+  if(url)try{URL.revokeObjectURL(url);}catch(e2){}
+  status('Could not make the file. Nothing was saved.','fail'); return false;}
+ setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},60000);
+ status('Sent to your downloads as '+nm+'.','ok'); return true;}
+
+try{window.__at&&window.__at('ui/talklog.js');}catch(e){}
 /* ============================================================
    THE PAYWALL. Mockup five, flat cards, second cut, built into the app.
 
@@ -158863,5 +159165,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012744204"></div>
+<div id="eof" hidden data-len="012767860"></div>
 </body></html>
