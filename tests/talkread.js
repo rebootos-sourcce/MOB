@@ -129,8 +129,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(j.text === day && !j.line && j.ids <= 1, 'journal: a request is not written into the day: ' + JSON.stringify(j));
     ok(s[s.length - 2] === 'me: quick release' && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: CQ\'s answer about a release is on the screen: ' + JSON.stringify(s));
     const jg = await p.evaluate(() => { const v = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: r.width, h: r.height, in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, hit: !!t && (t === e || e.contains(t)) }; };
-      const L = document.getElementById('cqread'), l = L && L.lastElementChild; return { last: v(l), yes: v(document.querySelector('.hubsz')), no: v(document.querySelector('.hubsz:last-child')), box: v(document.getElementById('j3line')), sw: document.documentElement.scrollWidth <= innerWidth }; });
-    ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its five lengths and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
+      const L = document.getElementById('cqread'), l = L && L.lastElementChild; return { last: v(l), yes: v(document.querySelector('.hubsz')), no: v(document.getElementById('hubno')), box: v(document.getElementById('j3line')), sw: document.documentElement.scrollWidth <= innerWidth }; });
+    ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its five lengths, the cross and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
     await shot('journal');
     await p.click('.hubsz[data-n="20"]'); await p.waitForTimeout(300);
     s = await seen(); ok(/^me: \d+ minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
