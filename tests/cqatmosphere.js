@@ -27,6 +27,7 @@
      E6  reduced motion holds it still
      E7  two different readings colour the sky differently
      E8  the blank profile has no cloud
+     E12 nor after an example was loaded: the last person's cloud does not stay
      E9  no page atmosphere canvas is left, and no page error
    ============================================================ */
 'use strict';
@@ -158,6 +159,10 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
       }
       const far = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k])));
       ok(far(tints.Sofia, tints.Derek) >= 1 && tints.Sofia[2] > tints.Sofia[0], 'E7: ' + T + 'Sofia\'s sky leans blue and is not Derek\'s: ' + JSON.stringify(tints));
+      /* E12: and after an example, on the same page: nothing of theirs stays on the dial */
+      await show(p, 'Sofia', tab); await show(p, '@blank', tab);
+      const kept = await p.evaluate(() => ({ fog: SrcFace.fog().on, neb: SrcFace.nebula().on, cq: SrcFace.fog().cq }));
+      ok(!kept.fog && !kept.neb && kept.cq == null, 'E12: ' + T + 'switching to You drops the last person\'s cloud, ' + JSON.stringify(kept));
       /* a fresh load: what a new person sees */
       const q = await open(browser, W, H); await show(q, '@blank', tab);
       const blank = await q.evaluate(() => SrcFace.fog().on || (SrcFace.nebula && SrcFace.nebula().on));

@@ -1330,7 +1330,9 @@ function stUniSync(r){
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
- else if(typeof uniPark==='function')uniPark();}
+ else{ if(typeof uniPark==='function')uniPark();
+  /* nothing to show for this person, so the face is told: it must not go on holding the last one's */
+  if(window.SrcFace&&seen)window.SrcFace.sync(seen); }}
 
 /* THE ICONS FLANK THE FACE, NOT THE SCREEN, 17 November. His words, circling
    where they go on a screenshot of this view: "so the talk and keyboard icon
