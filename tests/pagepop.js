@@ -130,7 +130,7 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
     await wait(500); const t=await p.evaluate(()=>{ const e=document.querySelector('#pgpop .pp-bank'); return e?e.textContent:''; }); await shut(); return t; };
   const mine=await p.evaluate(()=>{ const id=CURP.id; return id; });
   await p.evaluate(()=>{ showOnly=function(){return false;}; });
-  for(const k of ['REFLECT','ENERGY']){
+  for(const k of ['REFLECT','ENERGY','QUICK']){
    ok(await line(k)==='Say bank'+tail, k+': the card says Say bank');
    ok(await line(k,'CURP.ui.voice=false')==='Tap the line'+tail, k+': Voice off, the card says tap');
    ok(await line(k,'REL_LV.denied=true')==='Tap the line'+tail, k+': a refused microphone, the card says tap');

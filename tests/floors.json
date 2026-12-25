@@ -1,6 +1,7 @@
 {
   "about": [
     "Added 25 December: cqring 25, a new gate, tests/cqring.js, owner approval of the ring animation: a law answered lights its own rim mark, nothing is drawn until asked. Read off a green run.",
+    "Raised 25 December: quickf 52 to 56 and pagepop 384 to 390, bank said or tapped in a Quick run. Read off green local runs; the three new quickf checks were red on the build before.",
     "Raised 25 December: pagepop 366 to 384 and engine 9648 to 9762, for saying bank during a release (tests/relhit.js, tests/pagepop.js). Read off green local runs. Red on the build before: no card carried the line and the word marked nothing.",
     "Raised 25 December: compassboard 69 to 87 (B12, each person opens on the station where they stand) and bodyglow 102 to 110 (BL, the limb points fill with the load of the nerve that feeds them), owner rulings. Read off green local runs.",
     "Raised 25 December: nodeplaces 1784 to 1787, the saboteur wires, badge lines and node lines run through map.js's own drawing functions and held to their nodes on both figures. Each of the three failed on a copy of map.js with that one line moved by a unit.",
@@ -536,7 +537,7 @@
     "compassboard": 91,
     "ringspeed": 40,
     "journal3": 84,
-    "quickf": 52,
+    "quickf": 56,
     "journalmarks": 75,
     "storydelete": 40,
     "achievements": 39,
@@ -622,7 +623,7 @@
     "ritweek": 168,
     "ritlaw": 64,
     "guide": 311,
-    "pagepop": 384,
+    "pagepop": 390,
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 215,
