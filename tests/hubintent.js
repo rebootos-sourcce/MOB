@@ -230,7 +230,11 @@ ok(JSON.stringify(hubIntent('run a quick release and tell me my DQ', {})) === '{
 g('what the exam still missed, 24 December');
 all('sun', ["what's my sun sign", 'what is my star sign', 'tell me my sun sign', 'what sign am I']);
 all('stack', ['who am I', "what's my stack", 'tell me my stack']);
-all('morning', ['read my morning', 'read me my morning summary', 'give me my morning summary', 'show me my daily summary', "what's my daily summary"]);
+all('morning', ['read my morning', 'read me my morning summary', 'give me my morning summary']);
+/* the daily summary is its own ask since 25 December (ui/hubday.js, tests/hubday.js) */
+all('today', ['give me my daily summary', 'daily summary', 'show me my daily summary', "what's my daily summary", 'what did I do today', 'what have I done today',
+  'how was today', 'how was my day', 'how did today go', 'CQ, give me my summary', 'tell me about my day', 'sum up my day', 'read me today\'s summary']);
+['how was your day', 'let me tell you about my day', 'today I did the dishes', 'show me my summary', 'what did I do today that upset him'].forEach(t => ok((hubIntent(t, {}) || {}).intent !== 'today', 'not the daily summary: ' + t));
 all('heaviest', ['what is my main pattern', "what's my main pattern right now"]);
 all('setnum', ['set my anger to 3', 'set my CQ to 90', 'change my shame to seven', 'put my fear at 2']);
 all('remind', ['remind me at 8', 'remind me to breathe at 9 pm', 'remind me tomorrow morning', 'set an alarm for 7', 'set a reminder for monday', 'remind me every day']);
