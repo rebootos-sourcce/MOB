@@ -141,15 +141,15 @@
       {"n": "The model spots a story, kept on your yes", "s": "try", "p": "53fb3e609 and server 0cd9f1c8. Tested with a stand in model only"},
       {"n": "One picture of you that all of CQ reads", "s": "open", "p": "Designed 24 December. Told, counted and guessed are kept apart"}
     ]},
-    {"name": "Threads and the pluck", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Talk to CQ and see what it picks up", "who": "owner", "items": [
+    {"name": "Story threads", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Talk to CQ and see which story thread it pulls on", "who": "owner", "items": [
       {"n": "Picks up where you left off", "s": "try", "p": "86050aebf"},
       {"n": "One thread for each story", "s": "try", "p": "67d6fdc32"},
       {"n": "A no is kept, the offer does not come back", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "Two stories about one person both stay", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "A no to one thread leaves the others open", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "A thread is kept only once you answer CQ", "s": "try", "p": "d6e2cbf48 and 763374e0b, live by the green publish of 24da1476c"},
-      {"n": "The pluck, asks about it in your own words", "s": "try", "p": "ab6b10a9e, live. Held by the pluck test on every publish"},
-      {"n": "The pluck hears a feeling you name", "s": "try", "p": "be7b2d448, live, held by the pluck test"},
+      {"n": "CQ picks up a story thread, in your own words", "s": "try", "p": "ab6b10a9e, live. Tested on every publish"},
+      {"n": "CQ pulls on a feeling you name", "s": "try", "p": "be7b2d448, live. Tested on every publish"},
       {"n": "Hands your story back, then goes quiet", "s": "open", "p": "Fifth step of the SeaQ plan"},
       {"n": "Offers a release once, after a real yes", "s": "try", "p": "dd31c7ed4, live. The receipt names its story"},
       {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
@@ -345,7 +345,7 @@
       {"n": "Art for the tutorial and in-between screens", "s": "open"},
       {"n": "One mark for pain and charge", "s": "open"},
       {"n": "The true twelve body lines", "s": "open", "p": "Needs a chart or book we can trust"},
-      {"n": "Thread strings, a pluck sound, joined threads", "s": "open"},
+      {"n": "Thread strings, a sound, joined story threads", "s": "open"},
       {"n": "The sound world, full length", "s": "open"},
       {"n": "CQ asks the law questions, no Refine button", "s": "open", "p": "Your 24 December idea. The team says yes"}
     ]},

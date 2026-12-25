@@ -20,7 +20,7 @@
 
 - Stories kept through a line break and named in his words, and saved talks CQ can release (`fee6e0390`).
 - The daily reading written from the whole record (`86005d9fc`). On when signed in, with a switch in Settings, Privacy. How well it writes is not measured.
-- The pluck (`87755d3f0`, whose own run was cancelled by a newer push; `ab6b10a9e` contains it and is green). It now also hears a feeling a person names (`be7b2d448`).
+- Story threads: CQ picks one up and asks about it in his own words (`87755d3f0`, whose own run was cancelled by a newer push; `ab6b10a9e` contains it and is green). It now also hears a feeling a person names (`be7b2d448`).
 - The first session: "Tell your first story", then First story, First release (draft name) and First run, with a what comes next step after each. `tests/firstsession.js` passed on trunk, 170 of 170.
 - Avatar and Ritual setup by talking, from the Story page.
 - The Body page, Front and Back side by side, with its clean-up (`e11f71206`).
@@ -45,7 +45,9 @@ What follows is the team's wording of a voice call. It is not confirmed in writi
 
 **On the page:** three cards read stuck because nothing on them finished in four days. "Two looks" moved to held, since its next step already said after the alpha. Rows are a little shorter so all of it fits one screen.
 
-**Added to his list:** say yes to merging the CQ guide on the server (pull request 188). Taken off: publishing the pluck, and the server talk fixes (pull request 187).
+**A name, 25 December, his words:** "Stop calling it pluck. This is story thread. You pluck story threads. And you pull on them." The thing is a story thread. Pluck and pull are only what CQ does to one.
+
+**Added to his list:** say yes to merging the CQ guide on the server (pull request 188). Taken off: publishing story threads, and the server talk fixes (pull request 187).
 
 **24 December, KPI tracking (how we count what people do): 9 of 10, and the tenth waits to be tried.** The owner typed: "All right. Move that key into our KPI for beta, not for alpha." He had asked if the tracking is complete once its two unfinished lines wait for the beta. The team reads "that key" as those two lines, the safety count and the baseline. Both moved to a new held card, "KPI for the beta", and no longer count toward the alpha. The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
 
@@ -98,7 +100,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Live since, to try:** stories named in your own words (`3e32af5e7`) and a saved talk of two turns that can be released (`3b599f458`), by the green publish of `fee6e0390`.
 
-**Waiting on the owner's yes:** the pluck (`pluck-w1`). CQ picks one thing you said and asks about it in your own words. Built and tested, not published.
+**Published since, on his yes:** story threads (`pluck-w1`). CQ picks one thing you said and asks about it in your own words. Built and tested.
 
 **New card, "First session and onboarding".** The owner asked what a new person does first, what their first three achievements are, and for the signal test and the observer test back in the Avatar's onboarding. Every screen is being walked as a new person first. It is not counted toward the alpha yet.
 
@@ -123,7 +125,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 3. Say yes or no to the tap only quiz as the main quiz.
 4. Put ElevenLabs on its paid plan.
 5. Talk to CQ after each fix.
-6. Say yes to publishing the pluck. (Done, live 24 December.)
+6. Say yes to publishing story threads. (Done, live 24 December.)
 7. Open the support page and press Core journey, 28 days.
 
 The page holds seven lines at most, so the first Wisdom school film moved off this list. It is still his, on the Wisdom school films card.
@@ -162,7 +164,7 @@ The page holds seven lines at most, so the first Wisdom school film moved off th
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
-- Published with this note: the pluck. SeaQ hears a phrase you stepped past, like "his usual thing", and asks about it in your own words, at most once in four turns. It becomes a thread only if you answer. Tested on sixty invented talks, never on a live call, so how it sounds is not proven.
+- Published with this note: story threads. SeaQ hears a phrase you stepped past, like "his usual thing", and asks about it in your own words, at most once in four turns. It becomes a thread only if you answer. Tested on sixty invented talks, never on a live call, so how it sounds is not proven.
 - Pushed with this note: CQ's writer may point out one heavy thing you said, in your exact words (your ruling, "Let the model read"; server half merged, Reboot-OS #183). The app checks it and drops it if the words are not yours. When you say you are done, CQ asks once: Keep this? A yes keeps your story, a no forgets it. Not known yet: how well the real writer listens. Only a real talk, or a test run you approve, can show that.
 - Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
