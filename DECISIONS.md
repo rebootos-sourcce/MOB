@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The thread symbol asks, and keeps only on a yes (25 December)
+
+The owner: "if I press the threads button, threads should use deep CQ questions to surface threads ... maybe I can set up my threads, or maybe it will pull one of its threads, and then we can just talk from there." The press welcomes and asks, or offers a kept thread. A thread carries no weight on the record, so the one offered is the newest (the team's pick). A follow up asks what they meant by their own words and reads nothing into them. A yes writes through the talk's own path (srcPluckKeep, then srcThrKeep). What is noticed today is the lists in engine/pluck.js and a named feeling; words on no list are not noticed, and the questions go on without them. Nothing is drawn on CQ's screen.
+
 ## Nothing is kept without a yes, threads too (25 December)
 
 The standing rule is "nothing kept without a yes". A thread the words found was still written once the person answered. It now waits, in page memory only, with the ones the model hears, and both are written by the same yes to "Keep this?". A no, no answer, or leaving the talk writes nothing. Saving the journal by its button is not that yes. Threads already on a record are not touched. Held by `tests/pluckpage.js`, `tests/threadpin.js` and `tests/hubloop.js`.
