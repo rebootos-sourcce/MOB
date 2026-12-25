@@ -633,6 +633,7 @@ var CBOARD=(function(){
   cv.style.width=WP+'px';cv.style.height=HP+'px';
   var d=(2*FR+4)*1.22*S1;
   face.style.cssText='left:'+(OX+CX*S1-d/2)+'px;top:'+(OY+CY*S1-d/2)+'px;width:'+d+'px;height:'+d+'px';
+  csWho();
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
   if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}

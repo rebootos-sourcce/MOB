@@ -101,7 +101,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   ARCH18.forEach(x=>{const a=x[0]==='Outlaw'?'Rebel':x[0]; if(ARCH.some(y=>y.nm===a)&&(!A[a]||!S[KB_KEY(x[1])]))bad.push('no words '+x[0]+'/'+x[1]);});
   const all=Object.entries(A).concat(Object.entries(S));
   all.forEach(([k,v])=>{const t=v.join(' '); if(v.length!==4||!/\?$/.test(v[3])||v.slice(0,3).some(z=>/\?/.test(z)))bad.push('beats '+k); if(REC.test(t)||INS_BAN.test(t))bad.push('voice '+k+' '+(REC.exec(t)||INS_BAN.exec(t))[0]); if(!/\byou/i.test(t))bad.push('you '+k);
-   if(typeof srcVetLine==='function')v.forEach(z=>{const q=srcVetLine(z);if(q&&q.ok===false)bad.push('vet '+k+': '+JSON.stringify(q).slice(0,120));});});
+   if(typeof srcVetLine==='function')if(/, (and|or) (what|how|who|which|have|where|why)\b/i.test(v[3]))bad.push('two questions '+k); v.forEach(z=>{const q=srcVetLine(z,{kind:'define'});if(q&&q.ok===false)bad.push('vet '+k+': '+JSON.stringify(q).slice(0,120));});});
   return {n:all.length,bad};});
  ok(words.n===22&&words.bad.length===0,'the readings speak to the person, '+JSON.stringify(words));
  const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
