@@ -650,12 +650,32 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'what challenges are on my avatar');
     await say(p, 'what release protocol do I have for my avatar root');
     const s = await said(p);
-    ok(/^You have taken on no challenge yet\. Suggested: /.test(s[0] || ''), 'challenges not taken are suggested: ' + JSON.stringify(s));
+    ok(/^You have taken on no challenge yet\. The first ones are .+, .+ and .+\.$/.test(s[0] || ''), 'challenges not taken are named: ' + JSON.stringify(s));
+    ok(!/suggest/i.test(s[0] || ''), 'and not called suggested, because nothing on this record is a reason for them: ' + JSON.stringify(s[0]));
     ok(/the root/.test(s[1] || ''), 'the root release is answered: ' + JSON.stringify(s));
     await p.evaluate(() => { window.__said.length = 0; const c = ritChallenge({})[0]; avSeatChals = b => b === c.b ? [{ nm: c.nm, N: 1, full: 0 }] : []; });
     await say(p, 'what are my challenges for my avatar');
     ok(/^Taken on: .+\. None done today\.$/.test((await said(p))[0] || ''), 'a taken one is said as taken on: ' + JSON.stringify(await said(p)));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
+  g('ARCHETYPE · a tie is said as a tie, never as the first of a list');
+  {
+    const p = await start(browser);
+    const set = v => p.evaluate(v => { window.__said.length = 0; CURP.archSeed = null; CURP.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' }; archSeedApply(CURP, ARCH.map((a, i) => v[i] === undefined ? v.d : v[i])); loadProfile(CURP); setTab(TAB.STORY); }, v);
+    const all = () => p.evaluate(() => { const r = compute(); syncSoul(); capA(); return { stack: sumTalkStack(true), notes: sumStackRead(true).arcs, bars: sumStackHtml(r), cap: document.getElementById('capA').textContent, lit: document.querySelectorAll('#ar1 .ib[aria-pressed="true"]').length }; });
+    const name = await p.evaluate(() => [ARCH[0].nm, ARCH[1].nm, ARCH[5].nm]);
+    await set({ d: 0.5 }); await say(p, 'what is my archetype');
+    let s = await said(p), r = await all();
+    ok(s[0] === 'Your answers do not single out one archetype.', 'CQ says the answers do not single one out: ' + JSON.stringify(s));
+    ok(r.notes.length === 0 && r.stack.indexOf(name[0]) < 0 && /do not single out/.test(r.stack), 'the notes the model is given name nobody: ' + r.stack);
+    ok(r.bars.indexOf(name[0]) < 0 && r.bars.indexOf(name[1]) < 0 && r.cap === '' && r.lit === 0, 'the Summary bars and the picker light nobody: ' + JSON.stringify([r.cap, r.lit]));
+    await set({ d: 0 }); await say(p, 'what is my archetype');
+    s = await said(p); ok(s[0] === 'Your archetype is not set yet.', 'twelve blanks are not set: ' + JSON.stringify(s));
+    await set({ d: 0.2, 5: 0.9 }); await say(p, 'what is my archetype');
+    s = await said(p); ok(s[0] === 'Your first archetype is ' + name[2] + '.', 'a clear first over a tie is named alone: ' + JSON.stringify(s));
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
 

@@ -3826,7 +3826,7 @@ DOMAIN = DOMAIN.map(v => .08 + .92 * v / mx);
 const DARC = 360 / 19;
 function affinity() {
 const A = S.archSelf;
-if (A && A.rec === S.rec && A.order.length === S.arcs.length && A.order.every((v, i) => v === S.arcs[i])) {
+if (archSelfOn()) {
 const ex = typeof archExprAll === 'function' ? archExprAll() : null;
 const adj = A.vals.map((v, i) => ex && ex[i] !== null ? v * ex[i] : v);
 const mx = Math.max(...adj);
@@ -4153,6 +4153,11 @@ pi = i; });
 let si = (pi + 1) % 12;
 af.forEach((v, i) => { if (i !== pi && v > af[si])
 si = i; });
+if (typeof archSelfOn === 'function' && archSelfOn()) {
+const L = S.archSelf.vals.some(v => v > 0) ? archLead(af) : [];
+pi = L.length ? L[0] : -1;
+si = L.length > 1 ? L[1] : -1;
+}
 let dch = CHARGES[0];
 CHARGES.forEach(c => { if (S.charge[c] > S.charge[dch])
 dch = c; });
@@ -4554,7 +4559,7 @@ dq: Math.round(r.DQ * 100) / 100,
 sq: Math.round(r.SQm * 100) / 100, pole: Math.round(r.poleMean * 100) / 100,
 jq: Math.round(r.JQ * 100) / 100, ig: Math.round(r.Ig * 100) / 100, rad: Math.round(r.radiance * 1000) / 1000,
 loaded: r.loaded.length, sab: r.sabs.length, cx: r.cxs.length, hy: r.hys.length, ch: r.sups.length,
-dark: r.darkB, tier: r.tier, arch: ARCH[r.pi].nm, lawNow: snapLaws(), sc: ahsSc(r) };
+dark: r.darkB, tier: r.tier, arch: (ARCH[r.pi] || {}).nm || '', lawNow: snapLaws(), sc: ahsSc(r) };
 }
 function snapLaws() {
 var o = {};
@@ -6596,8 +6601,10 @@ differ.push('birth element points ' + e.root + ', your domain runs ' + rootNow);
 var archNow = (ARCH[r.pi] || {}).nm || '';
 if (LP2ARCH[e.lp] === archNow)
 agree.push('life path ' + e.lp + ' and your first archetype both read ' + archNow);
-else
+else if (archNow)
 differ.push('life path ' + e.lp + ' reads ' + (LP2ARCH[e.lp] || 'unmapped') + ', you run ' + archNow);
+else
+open.push('your first archetype, because your answers do not single one out');
 var initiating = (e.sunMode === 'cardinal');
 var fieldOpen = (r.benign === null || r.benign === undefined);
 if (!e.sunMode)
@@ -7173,6 +7180,16 @@ var a = p && p.archSeed;
 if (!a || !archSelfValid(a.vals) || !Array.isArray(a.order))
 return null;
 return { rec: rec == null ? null : rec, vals: a.vals.slice(), order: a.order.slice() };
+}
+function archLead(vals) {
+var o = vals.map(function (v, i) { return i; }).sort(function (a, b) { return vals[b] - vals[a]; }), n = 0;
+while (n < 4 && vals[o[n]] > 0 && vals[o[n]] - vals[o[n + 1]] > 1e-9)
+n++;
+return o.slice(0, n);
+}
+function archSelfOn() {
+var A = S.archSelf;
+return !!A && A.rec === S.rec && A.order.length === S.arcs.length && A.order.every(function (v, i) { return v === S.arcs[i]; });
 }
 const SAB_SELFNAMES = ['Judge', 'Avoider', 'Micromanager', 'Hyper-Achiever', 'Hyper-Rational',
 'Hyper-Vigilant', 'Pleaser', 'Restless', 'Stickler', 'Victim',
@@ -7920,17 +7937,6 @@ if (HUBD_WISH.test(String(raw || '').toLowerCase()))
 return null;
 return HUBD_BACK.some(function (r) { return r.test(t); }) ? { intent: 'putback', arg: /\bstory\b/.test(t) ? 'story' : /\britual\b/.test(t) ? 'ritual' : '' } : null;
 }
-var HUBS_AV = /^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO = /^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
-var HUBS_RIT = /^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
-function hubSetAskAv(t, raw) {
-if (HUBS_AV.test(t))
-return { arg: '' };
-var m = HUBS_WHO.exec(t);
-return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : null;
-}
-cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up the avatar?' }] });
-cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },
