@@ -215,7 +215,9 @@ async function open(browser, port, o) {
   await idle(p); await p.waitForTimeout(600);
   return p;
 }
-const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
+/* and a line CQ has written and is about to say counts as not finished: on a slow machine the next turn was spoken into
+   that gap, and the page joined it to the one before, as it should (srcTurnMore) */
+const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
 const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
 /* one spoken turn, then wait until it has landed and CQ has finished */
 async function say(p, t, alts) {
