@@ -26,6 +26,25 @@ Behind it, his words of 23 December: CQ "as a mirror, it should want to get to k
 - **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
 - **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
 - **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
+## New things open as cards in the right panel (25 December)
+
+His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
+
+On what each one says: "It'll pop up in the right hand panel, and uh, it needs to have like, what is this about? And what does this connect to?"
+
+On its size: "And can these be cards instead of taking up this entire whole right panel?" And why: "That way, the functionality remains consistent between some of our other areas."
+
+The same day he corrected how it hides and how it arrives: "No, when I say secret panel on the, I mean like fucking invisible. Like super sci-fi, like it's secret. Like a panel reveals itself that was previously invisible. Like the text that, but I didn't even know there was text there. There are shapes there because everything was white. And then when it came for me to do something, these lines started materializing and a symbol and some text started popping up, and then I had something to do. It was really cool. Like it materialized almost. Something like that."
+
+- With nothing new there is nothing to see: no line, no frame, no hint. This replaces the short stroke in the pictures and the write up.
+- A card materialises where it will stand. Its lines draw in out of the surface, then the symbol, then the words, then the two buttons. It ends as the ordinary card. With reduced motion it is simply there. He chose the speed from the clip: "That looks pretty dope. The 0.9 seconds one is the way to go." It is written down in `docs/design/reveal/MATERIALISE.md`.
+- Up to three cards sit at the foot of the right panel, under Insight and inside its frame. One is open at a time. A new one comes in under the ones already there, folded, so nothing moves under a person's eyes. On Story, which has no right panel, they stand right of the circle. On a phone they are part of the page.
+- **The team's pick, flagged for him to correct on the live site: the fuller card, called R2 in the pictures.** It says the name, the kind and the time, what it is about, why it opened now, what it connects to, then "Not now" and the press that starts it. The short card, R1, leaves out what it is about, and he asked for that. The pictures and the write up are in `docs/design/reveal/`.
+- It is the same card as "Schedule ritual" on Imprints. There is no second card style.
+- It is not a pop-up. His ruling of 22 December holds: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it." The cards take room in the panel, float over nothing and never take the keyboard.
+- What opens one today: the next step of a first session, in place of the card that floated on Story; a side quest; and a release from a story thread the person agreed to keep.
+- "Not now" loses nothing. A side quest asks Yes or No, because the quest page asks the same thing and it is answered once.
+- **Open, and nothing is faked for them.** Which ritual a finished release opens, because nothing picks one yet. Anything to wear on the avatar, because there is nothing to wear yet. Each has one empty place waiting in `atuned_src/engine/opened.js`.
 ## The close-out review, and one build order (25 December)
 
 His words: "take the team, do an analysis of the site performance, optimization, gaps, hardening points, missed opportunities. Any polish, cleanup, and a QA pass. And I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person. But I want all of our teams, the engineers, the creative, QA, production, animation, innovation, experiential... and sound, I want everyone to look at this as deeply as they can. As the next couple of days, we have to close this out. Super strong. And we're close. And so I want to make sure that our build order is being strategized as well for efficiency, so we can build this as fast as possible, and not with this weird process we've been doing."
@@ -59,6 +78,11 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
 - **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **Where it is.** One button, Morning, on the Ritual page. Before Begin it asks two things: how long, and Listen or Read. That choice never changes the release's own sound switches.
+- **A line not heard is never counted.** If the voice stops, the run holds, says why, and offers Read on screen. No microphone is opened, and the five minute rest is one press at the end and not part of the time.
+- **The screen may go dark.** It asks the phone for no wake lock, on his 22 December words about Listen. A phone can still stop a web page behind the lock; the run then waits.
+- **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
+- **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
 ## Nothing comes off the streak, and three achievement picks (25 December)
@@ -108,6 +132,21 @@ His words: "Stop calling it pluck. This is story thread. You pluck story threads
 
 - The thing is a **story thread**, plural story threads. "Pluck" and "pull" are only verbs, for what CQ does to one. Neither is ever the name of the feature. This replaces the name used in the entry below.
 - The team's note: only names a person reads move. The code's own names (`engine/pluck.js`, `tests/pluck.js`, the `pl` prefix) are identity and keep their spelling, the same way Knowledge kept its code names when the bar became Wisdom school.
+
+## The Insight panel starts with the person, and peels (25 December)
+
+**His words, on a video of the panel.** "Anytime something starts with born under a Pisces sun with the Aquarius rising, what is running now is Weaver through Explorer. You basically just said 2 sentences that I have no fucking clues what you're talking about. So there's a humanness and a connectedness and kind of a peeling back the onion layers starting at level 1 through 10 or whatever. That's missing. So I need my narrative team to review the insight panel to make this really relatable, super grounded, very human. The person needs to be able to see themselves, not through the celestial lens, because they may not have that lens. They need to understand how the fundamentals operate through them. And as they unpeel, we start to show them more of the bigger picture."
+
+**What it was.** On the Avatar page, for anyone with a birth on file, the first sentence was the birth sky and the second was the root and the archetype. The Field and Body panel opened on the pattern's name and the record's own definition of it.
+
+**The six layers, in order.** In your day: their own sentence where one is linked, then a day in plain words, then one question. How it works in you: what it gives for a moment, what it costs, the feeling under it. Its name. The other side: what is there when it lets go. The bigger picture: parts, body, laws and figures. Your birth sky: last, and only on the Avatar page.
+
+- The first two layers may hold no sign, root, archetype, pattern name, term or figure. `tests/insightread.js`, IN18, holds it for every pattern and address of every example person.
+- A day is offered ("You may know this one"), never stated. A link SeaQ made to their words is called a guess until they say it fits. Nobody with no reading is given one.
+- No line says where a feeling sits in a body. The reading names the feeling and what it was read from; where it is, the person says. IN18b holds it for every pattern, feeling and address.
+- **OVERRIDDEN by this:** the 20 November register order for a pattern and an address, and the four paragraphs of 21 December on the Avatar page's first screen (his "Let's try 4 paragraphs" was a trial). Laws, points, domains and masks keep the 20 November order. Nothing left the engine: it moved to the layer that explains it.
+- **The team's picks, flagged for him to change:** six layers and not ten, the six names, and a day written for each of the nine feelings (`INS_FEEL`, `engine/insight.js`) for a person no named habit runs in.
+- **Waiting on the held rail file:** one layer a screen, the name held back until its layer, and a button that names the next layer. The patch is `docs/design/insight/insightui-layers.patch`.
 
 ## SeaQ plucks: what a thread is, and its three states (24 December)
 
@@ -163,6 +202,17 @@ The team's reading, for his correction:
 - The team's reading: it shows behind one switch that is on now, and each sample reads plainly as a sample. It is hidden or replaced before the alpha opens on 4 January.
 
 The package is `docs/design/avatar/gate0/`, and `TEAM-THOUGHTS.md` in it is the one page.
+
+## Three real quests, in place of the samples (25 December, the team's pick, his to correct)
+
+The Quest button opened "Sample quest". The samples are out of the build, `QUEST_PLACEHOLDER_ON` is off, and three quests stand in their place (`engine/data/quests.js`). They rest on his answers below: the person picks the size, one main and one side quest at a time, 21 kept days, the Negotiator as the Rebel's pattern and the Warrior as its discipline.
+
+- **Main, 21 days: Keep your word to yourself.** "You mean to start, and a reasonable voice says tomorrow. Each day, do one thing you said you would, on the day you said it." Three sizes: 5, 10 and 20 minutes a day.
+- **Side, after a release, 3 days: Finish three small things.** "You just finished a release. On three days, finish one thing you left half done."
+- **Side, after the main quest, 1 day: Say one plain no.** "You kept your word to yourself. Now say no once, to something you would have said yes to just to keep the peace." It works on People Pleaser, on the likely reading of his "Both."
+- **Signal and Observer tests:** the six lines nobody had ruled on are the team's now: "Did the two feel different?", "Seeing", "Notice what is there", "Notice the one passing now", "Who noticed that thought?", "Stay with that".
+- **The twelve starter kits** are not written. An archetype opens on what it does and shows no kit.
+- What a side quest gives is still open, and nothing says it gives anything.
 
 ## Avatar and quests: five answers from the owner (24 December)
 

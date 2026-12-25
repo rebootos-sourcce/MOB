@@ -312,7 +312,7 @@ function j3Delete(i){
  JR3.ask=null;
  JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
  if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
-  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText=''; if(typeof qpgDraft==='function')qpgDraft('');}}
  if(STV.unsaved===e.t)STV.unsaved=null;
  j3StoriesMoved();
  status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');
@@ -524,7 +524,14 @@ addEventListener('click',function(e){
 
 /* the rail's headings carry their fold: a chevron, and the section shut or open as the person left it. */
 var J3_CHEV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A827A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+/* a heading a finger presses is a finger tall, 25 December: they were 22 */
+function j3PhoneCss(){
+ if(document.getElementById('j3-phone-css'))return;
+ var s=document.createElement('style'); s.id='j3-phone-css';
+ s.textContent='@media(max-width:900px){body.tab-story.st-full #stleft h2.rblk{min-height:44px;margin:0}}';
+ document.head.appendChild(s);}
 function j3RailDress(h){
+ j3PhoneCss();
  h.querySelectorAll('section.st-en').forEach(function(sec){
   var hd=sec.querySelector('h2.rblk'); if(!hd)return;
   var shut=!!JR3.fold[sec.id]; sec.classList.toggle('j3shut',shut);

@@ -123,10 +123,15 @@ function rit9AffRow(st){
   plus:{act:'aff-set', on:on, say:on?'Affirmations are on your week. Change the days':'Set the days for your affirmations'}});}
 function rit9LeftHtml(st){
  var r=st.r, M=st._mo=st._mo||ritMore();
- var cq='<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
+ /* with no law measured the dash is a press to the questions (iqNoCq, ui/intakeui.js) */
+ var cq=r.unread&&iqNoCq()?'<button type="button" class="r9-cq r9-cqgo" data-iqgo aria-label="CQ, not read yet. Answer the questions"'+unpAttr('CQ')+'><span class="r9-cqk">CQ</span><b class="r9-cqv" data-say="value">\u2013</b></button>'
+  :'<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
   +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
+ /* the morning release's one door (ui/morning.js) */
+ nu+='<button type="button" class="r9-new" id="ritmorn" data-act="r9-morn"'+rvTip('Morning','A release from your own record, read to you or by you, in 3 to 20 minutes.')+'>'
+  +'<span class="r9-newc" aria-hidden="true">'+ritIc('sun')+'</span><span>Morning</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +
     and name the practices the old Called for cards named (Active Listening
     for Sofia is her heaviest seat's call), so the section is both: a ritual
@@ -228,15 +233,26 @@ function rit9PastStop(id){
  ritRender(); return true;}
 
 /* ---------------- the centre: challenges over the week ---------------- */
+/* A CHALLENGE OPENS, OR SAYS WHY NOT, 25 December. A tile's press painted the
+   rail beside it, which on a phone is off the bottom of the screen, so the
+   press did nothing anybody could see; and a station the person's coherence
+   has not opened read "Not started", the same words as one they could start.
+   The reason is chalMarkRefusal's, the one rule that refuses a day on it. */
+function rit9ChalWhy(id){
+ var rid='ch:'+id;
+ return (typeof chalMarkRefusal==='function'&&CURP)?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;}
+function rit9ChalSay(id){
+ var w=rit9ChalWhy(id);
+ return w==='locked'?ritChalShut(id):w==='paused'?'Paused':w==='done'?'Complete':'';}
 function rit9TileHtml(c){
- var L=rit9Lv(c.id), sub=!L.n&&!L.full?'Not started':L.done?'Complete':'';
+ var L=rit9Lv(c.id), sub=rit9ChalSay(c.id)||(!L.n&&!L.full?'Not started':L.done?'Complete':'');
  var trk='';
  for(var i=1;i<=L.N;i++){
   var full=i<=L.full, on=!L.done&&i===L.full+1;
   trk+='<span class="r9-seg'+(on?' r9-on':'')+(full?' r9-full':'')+'" style="--w:'+(full?100:on?L.w:0)+'%"><i aria-hidden="true"></i><span>Level '+i+'</span></span>';}
  var say=L.done?'Complete, all '+L.N+' levels kept.'
   :L.full+' of '+L.N+' levels kept, '+L.kept+' of '+L.of+' days into level '+(L.full+1)+'.';
- return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+say)+'">'
+ return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+(rit9ChalWhy(c.id)==='locked'?ritChalShut(c.id)+'. ':'')+say)+'">'
   +'<span class="r9-tnm">'+esc(c.nm)+'</span>'
   +'<span class="r9-tsub">'+esc(c.law)+(sub?' \u00b7 '+sub:'')+'</span>'
   +'<span class="r9-trk" role="img" aria-label="'+esc(say)+'"'+(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'+trk+'</span></button>';}
@@ -360,7 +376,7 @@ function rit9Picked(st){
  var rc=ritSchedOf('ch:'+c.id), L=rit9Lv(c.id);
  return {t:'chal', c:c, kind:'chal', seat:c.b, nm:c.nm, line:c.act, how:'',
   when:rc?[rc.at, ritOften(rc.on)].filter(Boolean).join(', '):'', where:'',
-  tm:L.done?'Complete':L.full+' of '+L.N+' kept',
+  tm:L.done?'Complete':L.full+' of '+L.N+' kept', why:rit9ChalWhy(c.id), shut:rit9ChalSay(c.id),
   kept:ritDayOn(M.did,st.today,c.id), live:true};}
 function rit9KvHtml(k,v){return v?'<span class="r9-kk">'+esc(k)+'</span><span class="r9-kv" data-say="value">'+esc(v)+'</span>':'';}
 function rit9SumHtml(P){
@@ -372,7 +388,7 @@ function rit9SumHtml(P){
      alone. The name is the press now, the same pop-up the ring opened. */
   +'<div class="r9-snr"><h4 class="r9-snm"><button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
-  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)
+  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -411,8 +427,10 @@ function rit9RightHtml(st){
   return '<span class="r9-ac r9-ac-'+k+'"'+rvTip(nm,tip,fl)+' aria-label="'+esc(nm+', '+(n?n+' '+(n===1?'day':'days'):'none'))+'">'
    +'<span class="r9-acn"><svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg><b>'+(n?n:'\u2013')+'</b>'+(n?'<small>'+(n===1?'day':'days')+'</small>':'')+'</span>'
    +'<span class="r9-acl">'+esc(nm)+'</span></span>';};
- var kept=P&&P.kept, can=P&&P.live;
- var foot=!P?'':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
+ var kept=P&&P.kept, can=P&&P.live&&!(P.why&&!P.kept);
+ /* one nobody has taken on offers that, and not a Kept that would be refused */
+ var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
+   +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
    +rvTip('Kept today',kept?'Marked done for today. Press again to take it off.':'Mark '+P.nm+' done for today.')+'>'
    +ritIc('check')+'<span>Kept today</span></button>';
  return '<div class="r9-right"><div class="r9-rt"><h3 class="r9-rtt">Accountability</h3>'+rit9SeaQ()+'</div>'
@@ -595,14 +613,21 @@ function rit9Render(st){
  rit9Room(st);
  if(RIT9.pop&&document.getElementById('rit9pop'))rit9PopPaint();
  else if(!RIT9.pop)rit9Arrive();}
+/* where the rail is under the page and not beside it, the press brings it up */
+function rit9SumShow(){
+ var x=document.querySelector('#flowside .r9-sum'); if(!x)return;
+ var r=x.getBoundingClientRect(); if(r.top>=0&&r.top<innerHeight-60)return;
+ x.scrollIntoView({block:'center'});
+ var b=x.querySelector('.r9-open'); if(b)try{b.focus({preventScroll:true});}catch(e){}}
 function rit9Click(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b||b.disabled)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), st;
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
+  case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
-  case 'r9-pick': RIT9.pick=id; ritRender(); return;
+  case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
   /* the law is pinned on the press, so its third answer does not swap the
      pop-up to the next law, ritWire's own rule for the same press */
@@ -682,6 +707,7 @@ function rit9Css(){
   '.r9-left{display:flex;flex-direction:column;padding:0 calc(4*'+u+')}',
   '.r9-leg{font-size:calc(11*'+u+');font-weight:600;color:var(--dim);margin:calc(20*'+u+') 0 calc(4*'+u+');letter-spacing:0}',
   '.r9-cq{display:flex;align-items:center;justify-content:space-between;min-height:calc(46*'+u+');border-bottom:1px solid var(--edge)}',
+  '.r9-cqgo{width:100%;padding:0;border-width:0 0 1px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}','.r9-cqgo:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
   '.r9-cqk{font-size:calc(11*'+u+');font-weight:600;color:var(--dim)}',
   '.r9-cqv{font-size:calc(15*'+u+');font-weight:600;color:var(--accent)}',
   '.r9-new{display:flex;align-items:center;gap:calc(12*'+u+');min-height:44px;margin:calc(12*'+u+') 0 calc(4*'+u+');padding:0 calc(4*'+u+');background:none;border:0;color:var(--ink);font:inherit;font-size:calc(15*'+u+');font-weight:500;cursor:pointer;border-radius:12px}',

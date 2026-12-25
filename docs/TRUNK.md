@@ -34,13 +34,13 @@ On every push to `trunk`. A newer push cancels the fast job it replaces, so a ba
 - `node tools/products.js`. Drift between the committed products and the build is not a failure: the ship job commits the regenerated files to trunk as `[regen]`. It is a failure only when the rebuilt files still fail `products.js`.
 - `python3 tools/workflow-lint.py`.
 - `node tests/trunksmoke.js`: loads the shipped file (`atuned-slim.html`) headless at 1920x1080 and 390x844 with `?dev=1`; asserts it boots, no uncaught error or console error, the main menu is drawn (desktop) and Quick, Discover, Play, Flow and Embody each open with no console error. Floor in `tests/floors.json`.
-- `node tools/cqexam.js --gate`: CQ's exam with the stand in model, no key used. A publish that loses an answer CQ gives today is stopped. About two and a half minutes on top of the rest, so the job is now over its five minute target. Floor in `tests/floors.json`.
+- The exam, in its own job beside this one since 25 December: `node tools/cqexam.js --gate`, CQ's exam with the stand in model, no key used. A publish that loses an answer CQ gives today is stopped, because ship needs both jobs green. Each job prints the app's fingerprint (`tools/appprint.js`) and ship refuses if they differ, so what was examined is what is published. Floor in `tests/floors.json`.
 
 Nothing else. The functional gates, design, journeys and the engine suite run at night.
 
 ## Ship
 
-If the fast job is green, the ship job (same Cloudflare project, same secrets as `deploy.yml`, one publish at a time in the `pages-prod` group, never cancelled once started):
+If the fast job and the exam job are green, the ship job (same Cloudflare project, same secrets as `deploy.yml`, one publish at a time in the `pages-prod` group, never cancelled once started):
 
 1. Publishes only if its commit is still trunk's tip; otherwise the newer run ships.
 2. Commits any regenerated files to trunk (`[regen]`), then deploys exactly the build the fast job made.

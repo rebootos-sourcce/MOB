@@ -495,7 +495,11 @@ function accProfDelete(id){
 
 /* ---------- 4.2 display ---------- */
 function accDisplay(){
- var h=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
+ /* THE LIGHTING, first because it is the whole page. Two entries since 25
+    December, Snow and its dark twin (LIGHTINGS, ui/panels.js), so it is a
+    choice again and has its row back. */
+ var h=accGroup('Lighting','<div class="seg ac-seg" id="acthemes" role="group" aria-label="Lighting"></div>');
+ h+=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
  h+=accGroup('Motion',
    accTog('Quiet','acquiet',!!(CURP&&CURP.ui&&CURP.ui.quiet),
     'no background wash, no breathing, no motion on arrival'));
@@ -885,6 +889,14 @@ function accWire(){
     +'aria-pressed="'+(x[0]===now)+'"><b>'+esc(x[1])+'</b><em>'+esc(x[2])+'</em></button>';}).join('');
   d.querySelectorAll('[data-acd]').forEach(function(b){
    b.onclick=function(){densSet(b.getAttribute('data-acd')); renderAccount();};});}
+ var th=$('acthemes');
+ if(th){th.innerHTML=LIGHTINGS.map(function(t){
+   return '<button type="button" data-act="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'" data-tip-t="'+esc(t[1])+'" data-tip="'+esc(t[2])+'">'
+    +'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+t[3]+'"/></svg>'
+    +'<span>'+esc(t[1])+'</span></button>';}).join('');
+  th.querySelectorAll('[data-act]').forEach(function(b){
+   b.onclick=function(){var k=b.getAttribute('data-act'); setLighting(k); renderAccount();
+    var n=document.querySelector('#acthemes [data-act="'+k+'"]'); if(n)n.focus();};});}
  var q=$('acquiet');
  if(q)q.onclick=function(){uiSet('quiet',!(CURP.ui&&CURP.ui.quiet)); renderAccount();};
  /* turned on, it plays the commonest one at once, so the person hears what

@@ -1113,6 +1113,7 @@ function render(){
     line it fed (.psay below): that line was its only remaining reader here,
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
+ if(typeof rvSoon==='function')rvSoon();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -1952,6 +1953,8 @@ step('practitioner door',function(){pracPaint();});
    run and is settled only on it, and before the opening surface, so the
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
+/* before the settle, so an address a cut off run finished leaves the plate it is on */
+step('the picks',function(){if(typeof impPickSync==='function')impPickSync();});
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 /* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
    December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,

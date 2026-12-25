@@ -241,10 +241,13 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     ok(heads >= g.limits && g.limits > 0, 'the voice said the head of every release block, ' + J([heads, g.limits]));
     await ev(page, () => { relSecond(); });
     await say('done');
+    /* CHANGED 25 December, the alpha must fix: leaving the rest shows the results, and the next done closes them */
+    ok(await ev(page, () => RUN.open === true && !!document.querySelector('#rel .rel-hero')), 'done leaves the rest for the results');
+    await say('done');
     /* CHANGED 21 December, owner ruling: the card closes with a 200 ms transition, so it is hidden once that has played */
     await page.waitForTimeout(400);
     const h = await ev(page, () => ({ open: RUN.open, shown: getComputedStyle(document.getElementById('rel')).display, trusted: window.__trusted }));
-    ok(h.open === false && h.shown === 'none', 'done leaves the rest, and the card closes, ' + J(h));
+    ok(h.open === false && h.shown === 'none', 'and done again closes the card, ' + J(h));
     ok(h.trusted === 0, 'and not one real touch reached the screen from the Welcome to the close, ' + h.trusted);
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await page.close();
@@ -278,6 +281,9 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     ok(e.pause === 'Pause' && e.row === '0:1', 'resume carries on, ' + J(e));
     await say('end session'); let f = await ack();
     ok(f.end, 'end session ends it where it stands, ' + J(f));
+    await say('done');
+    /* CHANGED 25 December: a Quick release ends on the results, and the next done closes them */
+    ok(await ev(page, () => !!document.querySelector('#rel .rel-hero')), 'done after the end shows the results');
     await say('done');
     const g = await ev(page, () => ({ open: RUN.open, trusted: window.__trusted }));
     ok(g.open === false && g.trusted === 0, 'done closes the card, and no touch was needed, ' + J(g));

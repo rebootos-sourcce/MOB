@@ -109,9 +109,9 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'let us do a quick release on the boss thing');
     const r0 = await rel(p), s0 = await said(p);
-    ok(s0.length === 1 && /^That's .+\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
-    await say(p, 'ten');
-    ok((await said(p))[1] === 'I can run 20, 40, 60, 80 or 100 lines. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
+    ok(s0.length === 1 && /^That's .+\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
+    await say(p, 'seven');
+    ok((await said(p))[1] === 'I can run 2, 4, 6, 8 or 10 minutes. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'forty');
     const r = await rel(p), s = await said(p);
@@ -150,7 +150,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
     await p.cx.close();
   }
 
@@ -196,6 +196,26 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { HUB.armed.key = '999'; });
     await say(p, 'yes');
     ok(!(await rel(p)).going, 'a screen that is not the one CQ named is not started by the yes');
+    await p.cx.close();
+  }
+
+  /* A NO KEEPS NOTHING, 25 December. The no used to write the phrase the person
+     named to the threads ledger ("the boss thing"), unasked, and CQ could offer
+     it another day. Everything the browser holds is read before the ask and
+     after the no, the live record with it, and the two are the same bytes. */
+  g('A NO TO A RELEASE KEEPS NOTHING');
+  for (const [kind, phrase, w] of [['qr', 'quick release on the boss thing, 20 lines'], ['audio', 'run an audiobook on the boss thing, 20 lines'], ['count', 'quick release on the boss thing', 'yes']]) {
+    const p = await start(browser);
+    await p.evaluate(() => { relVoiceCan = () => true; pSave(); });
+    const held = () => p.evaluate(() => { const o = {}; Object.keys(localStorage).sort().forEach(k => { o[k] = localStorage.getItem(k); }); o['the live record'] = JSON.stringify(CURP); return o; });
+    const was = await held();
+    await say(p, phrase); if (w) await say(p, w);
+    const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
+    ok(armed && armed.kind === kind && /boss/.test(armed.hint || ''), kind + ': the tool first, it is waiting on their own words: ' + JSON.stringify(armed));
+    await say(p, 'no');
+    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k]);
+    ok(moved.length === 0 && was['source.profiles'], kind + ': a no leaves every saved byte as it was: ' + JSON.stringify(moved.map(k => [k, String(is[k]).slice(0, 160)])));
+    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing has started.', kind + ': and it is answered: ' + JSON.stringify((await said(p)).slice(-1)));
     await p.cx.close();
   }
 
@@ -590,7 +610,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }
@@ -629,7 +649,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
     await say(p, 'Run a quick release, tell me where my avatar is');
     let s = await said(p);
-    ok(/avatar/i.test(s[0] || '') && /How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
+    ok(/avatar/i.test(s[0] || '') && /How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
     await say(p, '20');
     await p.evaluate(() => { REL_REVIEWED_CLOCK.set = (fn) => setTimeout(fn, 20); });
     await p.evaluate(() => { window.__said.length = 0; });
@@ -647,7 +667,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; hubTry('something moved'); });
     s = await said(p);
-    ok(/^Kept on your record\.(?: The record shows your DQ went from|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
+    const kept = await p.evaluate(() => { const r = rcptOf(CURP.id, false).slice(-1)[0]; return { ev: JSON.stringify(CURP.practice || {}).includes('something_moved'), move: relFeltMove(r.dq0, r.dq1) }; });
+    ok(kept.ev && s.length === 1 && /^Thank you for telling me\./.test(s[0]) && !/\bDQ\b|\d/.test(s[0]) && /came down/.test(s[0]) === (kept.move === -1), 'the answer is kept, and only what the record did is said, with no score: ' + JSON.stringify([s, kept]));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
     await p.cx.close();
   }

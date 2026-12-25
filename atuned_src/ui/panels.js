@@ -270,6 +270,8 @@ function setTab(i){
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
+ /* the cards that open move with the person, ui/revealcards.js */
+ if(typeof rvSoon==='function')rvSoon();
  /* THE HOSTS ARE SHOWN FROM BOTH TABLES. This walked TABDEF alone and
     Settings was shown and hidden by hand below, which held while Settings was
     the only surface with no door. At KT Games came off the bar into TABEXTRA
@@ -745,38 +747,56 @@ if(typeof paintTabEdge==='function')paintTabEdge();
    the four depths are its presets now, behind its Depth circle. Their icons
    and their definitions went with them to ui/fieldbar.js, which loads before
    this file, so nothing here reaches forward for them. */
-/* SNOW IS THE ONLY LIGHTING, rule 282, his words: "The other light models are
-   going to come out. We're going to keep snow... There is no more cream."
-   Dark, Punch, Glass, Glass white, Glass blue, Flat and Lumen are gone, with
-   their rules, their menu and their branches. There is no picker: one lighting
-   is not a choice. A dark lighting comes later, designed from Snow, and will
-   come back as a second entry here and not as a revival of the old ones.
+/* TWO LOOKS, SNOW AND ITS DARK TWIN, 25 December. Rule 282 left Snow alone and
+   said a dark lighting would come later, "designed from Snow", as a second
+   entry here and not as a revival of the old ones. This is it. The owner's
+   order, 18 December: keep the lighting being built and add a dark twin of it,
+   "so there are two".
 
-   THE SETTING STAYS READABLE AND NEVER WRITABLE TO ANYTHING BUT SNOW. A device
-   that stored one of the removed lightings under source.lighting (LIGHT_KEY)
-   is read as Snow with no error, and the stale value is cleared the first time
-   it is seen, so the store never names a lighting that does not exist. */
-const LIGHTINGS=[['snow','Snow','Pale panels around a dark stage, with dark ink.']];
+   THE TWIN IS SNOW IN DARK VALUES, so the body keeps the class snow, which is
+   the design, and wears snowdark over it, which is the values and nothing else
+   (shell/dark.html, tools/darktwin.py). No rule of the twin's sets a length.
+   tests/darktwin.js holds that and the contrast of both.
+
+   ITS KEY IS snowdark AND NOT dark. A device that stored the old Dark, or any
+   of the removed lightings, opens in Snow with no error and the stale value is
+   cleared the first time it is seen, exactly as before. The choice is a device
+   fact in the browser store (LIGHT_KEY), never in the record, and only a real
+   choice is written down: the boot passes boot. */
+const LIGHTINGS=[
+ ['snow','Snow','Pale panels around a dark stage, with dark ink.',
+  'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 7l-2.6-2.6M12 7l2.6-2.6M12 17l-2.6 2.6M12 17l2.6 2.6'],
+ ['snowdark','Dark','The same page in dark: slate panels, with pale ink.',
+  'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z']];
 var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
 function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
 function lightRead(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
   var k=STORE.get(LIGHT_KEY);
-  if(k!=null&&k!==LIGHT_HOME){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
+  if(k!=null&&!lightKnown(k)){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
   return lightKnown(k)?k:null;
  }catch(e){ return null; }}
-function lightKeep(k){}
-/* ANY ARGUMENT IS SNOW. A caller that still names a removed lighting gets Snow,
-   silently. */
+/* true when the browser took it. The caller says so when it did not. */
+function lightKeep(k){
+ try{ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false; STORE.set(LIGHT_KEY,k); return STORE.get(LIGHT_KEY)===k; }
+ catch(e){ return false; }}
+/* ANY NAME THAT IS NOT ONE OF THE TWO IS SNOW, silently. */
 function setLighting(k,boot){
- S.theme=LIGHT_HOME;
+ k=lightKnown(k)?k:LIGHT_HOME;
+ var moved=S.theme!==k;
+ S.theme=k;
  document.body.classList.add('snow');
+ document.body.classList.toggle('snowdark',k==='snowdark');
+ twinPaint();
+ /* the CQ ring's rim stands on the page, so its ink is the page's */
+ if(window.SrcFace&&SrcFace.inkRead)SrcFace.inkRead();
  rebuildSwatches(); render();
  /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks, so the
     ring and the energy dials are asked once here (avSig already keys on
     S.theme, so this repaints only when something moved). */
- if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();}
+ if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();
+ if(!boot&&moved&&!lightKeep(k))status('This browser would not keep the choice. It lasts until you close the page.','fail');}
 /* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
    The folded bar opens and closes the tabs and the lighting under them, the
    class on .top is the whole state, and the head.html rules under the phone
@@ -1288,8 +1308,26 @@ function recordLinkInflate(bytes){
    describes, and read (and cleared) exactly once, by ui/login.js's
    loginSubmit, whichever runs first. */
 var RECORD_LINK_LANDED=false;
+/* THE QUIZ, WHEN THE LINK WAS NOT THE DOOR, 25 December. Walked: finish the
+   quiz, open the app from anywhere but its own button, make an account, and the
+   app read "Not read yet" and "63 questions left" to a person who had answered
+   59. The quiz leaves the link's own bytes in this browser (recordLinkArm,
+   funnel/quiz.html) and they go down the same road as a link.
+
+   ONLY ONTO AN EMPTY RECORD. Somebody with work here is never moved off it by a
+   quiz taken later; the quiz's own button still brings that one in beside it.
+   TAKEN AWAY ONLY ONCE IT HAS LANDED. A refusal says so and leaves the bytes,
+   so nothing the person answered is lost to a full disk. */
+var RECORD_WAIT_KEY='atuned_quiz_waiting_v1';
+function recordWait(){try{ return localStorage.getItem(RECORD_WAIT_KEY)||''; }catch(e){ return ''; }}
+function recordWaitTake(){
+ var t=recordWait(); if(!t||!CURP||(typeof showOnly==='function'&&showOnly()))return null;
+ if(!compute().unread||(CURP.story&&CURP.story.entries||[]).length)return null;
+ return {text:t, cleared:true, wait:true};}
+function recordWaitDone(text){try{ if(recordWait()===text)localStorage.removeItem(RECORD_WAIT_KEY); }catch(e){}}
 function recordLinkBoot(){
- var got=recordLinkTake(); if(!got)return null;
+ var got=recordLinkTake()||recordWaitTake(); if(!got)return null;
+ var from=got.wait?'the quiz you finished in this browser':'the link';
  var bytes=linkUnwrap(got.text);
  var run=bytes?recordLinkInflate(bytes):Promise.resolve(null);
  /* anything that throws on the way to pImport is a refusal and says so, never
@@ -1302,8 +1340,9 @@ function recordLinkBoot(){
    var e=(importError()||['it was refused']).join('. ');
    /* a colon and the reason as the boundary wrote it: capitalising it turned
       the field path axes.Fear.held into a name the record does not have */
-   recordLinkSay('Not loaded from the link: '+e+'. Nothing else was touched.'+still,'fail');
+   recordLinkSay('Not loaded from '+from+': '+e+'. Nothing else was touched.'+(got.wait?' Your answers are still here, and are tried again the next time you open this.':'')+still,'fail');
    return null;}
+  recordWaitDone(got.text);
   /* read now, before the redraws below can run anything else */
   var copied=importCopied();
   /* the record has landed and been saved by now, so a redraw that throws is a
@@ -1344,7 +1383,7 @@ function recordLinkBoot(){
      imported plan...". Restored to one period, matching recordImportHtml's
      impSay call above and the invariant recordPlanTail's own comment
      states. tests/recordlink.js's exact-text check caught it. */
-  recordLinkSay('Loaded '+(np.name||'the record')+' from the link'+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
+  recordLinkSay('Loaded '+(np.name||'the record')+' from '+from+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
    still?'fail':'');
   return np;});}
 function profileSheet(){

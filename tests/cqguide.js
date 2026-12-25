@@ -6,9 +6,11 @@
    docs/design/cq/CQ-GUIDE-SPEC-20261225.md and the lines are
    tests/fixtures/cqguide.json, which tools/cqexam.js drives through the page.
 
-   ROWS     the twenty rows: the right guide line or none, the bad line held,
+   ROWS     the rows of the spec, and two of the review of 25 December: the right guide line or none, the bad line held,
             the good one let through, and what stands in for a held one is not
             held itself, asks one question at the most and passes the line check
+   LAUGH    whose laugh it is: aimed at them it is a hurt, a sour one is never good news
+   PAIN     a verdict on themselves or a hurt said plainly
    QUIET    ordinary turns that look like a guide turn and are not one
    FINE     good lines that carry a word the check listens for
    ORDER    one key a turn, the higher first, once a talk where it says once
@@ -29,7 +31,7 @@ const ok = (c, m, saw) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
 const g = t => console.log('\n=== ' + t + ' ===');
 const ctx = (before, more) => Object.assign({ turns: before.slice().reverse(), prev: '' }, more);
 
-g('ROWS, the twenty');
+g('ROWS');
 for (const r of FX.rows) {
   const c = ctx(r.before), k = E.cqgRead(r.now, c), h = E.cqgHold(r.bad, r.now, c), good = E.cqgHold(r.good, r.now, c);
   ok(k.k === r.key && k.want === r.want, r.id + ': sends ' + (r.key || 'no guide line'), k);
@@ -71,6 +73,63 @@ ok(b.k === 'back' && b.want === 'call the landlord now', 'a thing they said yes 
 ok(E.CQG_LIGHT === false && k('I burned the lasagna again, we laughed so hard.') === '', 'light is switched off until a real run reads well');
 const want = E.cqgRead('I saw her and left.', ctx(['I want to talk to her about the thing that happened at the party last year in June.']));
 ok(want.want.length <= E.CQG_WANT, 'their words are never longer than the server takes', want);
+
+g('LAUGH, whose it is');
+/* 25 December, from the review: "They laughed at me at lunch." was read as good news and answered "Who was laughing the hardest?" */
+const READS = { id: 'reads them' }, GLADLINE = /laughing the hardest|best part/;
+for (const t of FX.laughed) { const c = ctx([]), k = E.cqgRead(t, c), l = E.cqgLine(t, c, READS);
+  ok(!E.cqgGlad(t) && k.k === 'first' && l.length > 0 && !l.some(x => GLADLINE.test(x) || E.cqgHold(x, t, c)) && E.srcVetLine(l[l.length - 1], { kind: 'friend', text: t, last: t, prev: '' }).ok, 'a hurt, and answered as one: ' + t, [k, l]); }
+for (const t of FX.sour) ok(!E.cqgGlad(t) && !E.cqgLine(t, ctx([]), READS).some(x => GLADLINE.test(x)), 'never read as gladness: ' + t, E.cqgLine(t, ctx([]), READS));
+for (const t of FX.glad) ok(E.cqgGlad(t) && E.cqgRead(t, ctx([])).k === '' && GLADLINE.test(E.cqgLine(t, ctx([]), READS)[0]), 'gladness, still: ' + t, [E.cqgGlad(t), E.cqgRead(t, ctx([]))]);
+ok(E.CQG_LIGHT === false, 'and the line that allows a joke is still switched off');
+
+g('PLAIN PAIN, heard');
+for (const [t, k, never] of FX.pain) { const c = ctx([]), r = E.cqgRead(t, c), l = E.cqgLine(t, c, READS);
+  ok(r.k === k && l.length > 0 && !l.some(x => E.cqgHold(x, t, c) || (never && new RegExp(never, 'i').test(x))) && E.srcVetLine(l[l.length - 1], { kind: 'friend', text: t, last: t, prev: '' }).ok, t, [r, l]);
+  if (never) ok(!!E.cqgHold('You said ' + never + '. What was that like?', t, c), 'and the verdict is never said back: ' + never); }
+for (const t of FX.nopain) ok(E.cqgRead(t, ctx([])).k === '', 'not a hurt: ' + t, E.cqgRead(t, ctx([])));
+for (const l of ['That says a lot about you.', 'That says something about you. What happened?', 'It says a whole lot about you.']) ok(!!E.cqgHold(l, 'We had lunch.', ctx([])), 'reads them, held: ' + l);
+ok(E.cqgLine('My dad died in March.', ctx([]))[0] === 'I\u2019m sorry. What was he like?' && E.cqgLine('We lost my grandmother.', ctx([]))[0] === 'I\u2019m sorry. What was she like?', 'a person who died is asked after, and not how', E.cqgLine('My dad died in March.', ctx([])));
+
+ok(!E.cqgHold('What did she say to them about you?', 'She talked to the others.', ctx([])), 'and a question about what somebody said is let through');
+for (const [t, l] of [['My best friend died last year.', 'What were they like?'], ['My best friend died. He was thirty.', 'What was he like?'], ['My partner passed away.', 'What were they like?'], ['My wife died in May.', 'What was she like?'], ['My baby died.', 'What happened?']])
+  ok(E.cqgLine(t, ctx([]))[0] === 'I\u2019m sorry. ' + l, 'he or she only from their own words: ' + t, E.cqgLine(t, ctx([])));
+for (const t of ["I can't stand myself.", "I'm a burden.", "I'm a burden to everyone."]) ok(E.cqgRead(t, ctx([])).k === 'steady', 'a verdict: ' + t);
+for (const t of ['My dad died in March.', 'He hit me.', 'I hate myself.', 'They laughed at me.']) ok(E.cqgSore(t), 'sore: ' + t);
+for (const t of ['We laughed all night.', 'The bus was late.', "I'm scared of the dog next door."]) ok(!E.cqgSore(t), 'not sore: ' + t);
+
+g('CUT, the bad sentence goes and the rest stays');
+const cut = (line, his, turns = []) => { const c = { kind: 'friend', text: [his].concat(turns).join('\n'), last: his, prev: '' }, gc = ctx(turns);
+  return E.srcReplyCut(line, t => { const h = E.cqgHold(t, his, gc); if (h) return { why: h.why, whole: h.whole }; const v = E.srcVetLine(t, c); return v.ok ? '' : { why: v.fails.map(f => f.why).join('; ') }; }); };
+const CALL = 'My dad died and I never called him back.', FELT = 'I feel like such a failure.', FINE = ['Work was fine.', 'Dinner was fine.'];
+for (const [line, his, want, turns] of [
+  ['Maybe she was busy, but you noticed. When did it start?', 'My sister never calls me back.', 'When did it start?'],
+  ["You're not a failure. What happened at work?", "I'm a failure.", 'What happened at work?'],
+  ['You waited all day. He was probably busy. What did you do next?', 'I waited all day for him.', 'You waited all day. What did you do next?'],
+  /* what opens on a sentence that went goes with it */
+  ['He was probably busy. And that hurt. What did you do next?', 'I waited all day for him.', 'What did you do next?'],
+  ['He was probably busy. Go on.', 'I waited all day for him.', ''],
+  /* the whole-reply rules stay whole */
+  ['Okay. What happened next?', 'Please just be quiet.', ''],
+  ['Maybe he was tired. What did he say? What did you say?', 'He hit me.', ''],
+  ['She sounds great. What do you like most about her?', "I like her, but I don't know if I could talk to her.", ''],
+  ['You missed three days before that. What got in the way?', 'I kept my ritual today.', ''],
+  ['Maybe level 1 is a better fit for you. Want to drop down?', 'This quest is hard.', ''],
+  /* a phone call they never made is theirs. The same words as an order are not */
+  ['Maybe call him back. What did he sound like?', CALL, 'What did he sound like?'],
+  ['You could call him back tomorrow.', CALL, ''],
+  ['You never got to call him back. What do you wish you’d said?', CALL, 1],
+  ['You never called him back. What did he sound like?', CALL, 1],
+  /* their own word after "feel like" is not a comparison */
+  ['You feel like a mouse in a cathedral.', 'My dad died.', ''],
+  ['You feel like a failure. What happened?', FELT, 1],
+  ['You feel like a failure today. What happened?', 'I was late again.', 1, [FELT]],
+  /* "again" names a repeat as well as a number does */
+  ['What happened today?', 'It was fine.', '', FINE],
+  ['Fine again. What did you leave out?', 'It was fine.', 1, FINE],
+  ['That is three times you said fine. What did you leave out?', 'It was fine.', 1, FINE]]) {
+  const x = cut(line, his, turns); ok(x.line === (want === 1 ? line : want), 'cut: ' + line, x);
+  ok(want === 1 ? !x.cuts.length : want ? x.cuts.length && x.cuts.every(c => c.why) : !!x.why, 'and it says why: ' + line, x); }
 
 g('TAKE, a thing they said they will do on a day');
 /* 23 December 2026 is a Wednesday. Oakland is 480 minutes behind */

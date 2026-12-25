@@ -123,6 +123,11 @@ for f in $MODS; do
   esac
 done
 
+# THE DARK TWIN OF SNOW, 25 December. Every literal colour in the joined CSS
+# becomes a token with its Snow value as the fallback, and the twin's values are
+# written at shell/dark.html. Before the stamp, because it changes the length.
+python3 ../tools/darktwin.py "$OUT"
+
 # WHICH BUILD THIS IS, STAMPED INTO THE FILE ITSELF.
 #
 # Two builds went out with a fix in them and the same failure came back both

@@ -9,16 +9,18 @@ name: trunk-ship
 #
 # THE SHAPE
 #   fast   builds from source, the products check, the workflow lint, and
-#          tests/trunksmoke.js (boot, main menu, every top tab, two widths),
-#          then CQ's exam (tools/cqexam.js --gate, 24 December).
+#          tests/trunksmoke.js (boot, main menu, every top tab, two widths).
 #          Target under five minutes; the run page prints the real figure.
+#   exam   beside fast, not after it (25 December): builds the same commit and
+#          sits CQ's exam (tools/cqexam.js --gate). Ship needs it as much as it
+#          needs fast, and refuses if the app it examined is not the app fast built.
 #   ship   deploys exactly the build fast made, to the same Cloudflare Pages
 #          project with the same secrets deploy.yml uses, reads production
 #          back, then moves main to the shipped sha, so main equals live.
 #
 # BATCHING. The fast job's concurrency group cancels the run it replaces, so
-# ten pushes in ten minutes make one build of the newest head. Only fast is
-# cancelled. A deploy that has started is never cancelled: ship has its own
+# ten pushes in ten minutes make one build of the newest head. The exam job
+# batches the same way. Only those two are cancelled. A deploy that has started is never cancelled: ship has its own
 # group, pages-prod, the one deploy.yml uses, and publishes only while its
 # commit is still the tip of trunk; otherwise the newer run ships.
 #
@@ -67,16 +69,17 @@ jobs:
       cancel-in-progress: true
     outputs:
       drift: ${{ steps.products.outputs.drift }}
+      app: ${{ steps.app.outputs.app }}
     steps:
       - name: clock
         run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
       # Whole history, no blobs: BUILD.sh counts commits for the vN stamp and
       # tools/products.js refuses v1, which is what a shallow checkout builds.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0, filter: 'blob:none' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '22' }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: '3.12' }
       - name: install typescript, zopfli and PyYAML
         run: |
@@ -95,6 +98,9 @@ jobs:
           test -x "$chrome" || { echo "playwright's chromium is not at '$chrome'"; exit 1; }
           echo "NODE_PATH=$root" >> "$GITHUB_ENV"
           echo "CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: the fingerprint of the app this job built
+        id: app
+        run: echo "app=$(node tools/appprint.js source.html)" | tee -a "$GITHUB_OUTPUT"
       - name: the funnel actually built
         run: |
           test -n "$FUNNEL_PAGES" || { echo "FUNNEL_PAGES is empty, so there is nothing to check"; exit 1; }
@@ -133,13 +139,6 @@ jobs:
         run: node tests/revisit.js 2>&1 | tee "$RUNNER_TEMP/gates/revisit.log"
       - name: the second visit floor
         run: node tools/floors.js revisit
-      # CQ'S EXAM GUARDS THE PUBLISH, 24 December (CQ design D8). It was in deploy.yml only, and a push to
-      # trunk never runs deploy.yml, so nothing stopped a publish that lost an answer CQ gives today. The stand
-      # in model only, no key and no request leaves the runner. About two and a half minutes, nearly all of it waiting.
-      - name: CQ's exam, the stand in model
-        run: node tools/cqexam.js --gate 2>&1 | tee "$RUNNER_TEMP/gates/cqexam.log"
-      - name: CQ's exam floor
-        run: node tools/floors.js cqexam
       # the pluck's sixty talks, 24 December: headless, about a second. One wrong pick stops the publish.
       - name: the pluck, sixty invented talks
         run: node tests/pluck.js 2>&1 | tee "$RUNNER_TEMP/gates/pluck.log"
@@ -175,12 +174,12 @@ jobs:
           cp funnel/dist/consumer-health-data.html deploy/
           cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: trunk-site
           path: deploy/
           retention-days: 3
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.products.outputs.drift == 'true'
         with:
           name: trunk-generated
@@ -193,9 +192,48 @@ jobs:
           echo "fast job: ${s}s (target under 300s)" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$s" -gt 300 ]; then echo "::warning::the fast job took ${s}s, over the five minute target. Move the slowest step to nightly-gates."; fi
 
+  # CQ'S EXAM GUARDS THE PUBLISH, 24 December (CQ design D8), and has its own job since 25 December.
+  # It ran after the build in fast and was nearly half the wait, almost all of it waiting on itself.
+  # The stand in model only, no key and no request leaves the runner. It builds the commit itself, so
+  # it starts at once; ship compares its fingerprint with fast's. A shallow checkout is enough here:
+  # only the version stamp reads the history, nothing built here is published, and the
+  # fingerprint sets the stamp aside. zopfli is left out for the same reason.
+  exam:
+    if: ${{ !contains(github.event.head_commit.message, '[regen]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: trunk-ship-exam
+      cancel-in-progress: true
+    outputs:
+      app: ${{ steps.app.outputs.app }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: '3.12' }
+      - name: build the app, and install playwright's chromium beside it
+        run: |
+          npm install --no-audit --no-fund --no-save typescript@5.9.3
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          ( npx playwright install --with-deps chromium > "$RUNNER_TEMP/chromium.log" 2>&1; echo $? > "$RUNNER_TEMP/chromium.rc" ) &
+          ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh
+          wait
+          if [ "$(cat "$RUNNER_TEMP/chromium.rc")" != 0 ]; then cat "$RUNNER_TEMP/chromium.log"; echo "FAIL the chromium install failed"; exit 1; fi
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/gates"
+      - name: the fingerprint of the app this job built
+        id: app
+        run: echo "app=$(node tools/appprint.js source.html)" | tee -a "$GITHUB_OUTPUT"
+      - name: CQ's exam, the stand in model
+        run: node tools/cqexam.js --gate 2>&1 | tee "$RUNNER_TEMP/gates/cqexam.log"
+      - name: CQ's exam floor
+        run: node tools/floors.js cqexam
+
   ship:
-    needs: [fast]
-    if: ${{ needs.fast.result == 'success' }}
+    needs: [fast, exam]
+    if: ${{ needs.fast.result == 'success' && needs.exam.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # the same group deploy.yml's deploy job uses: one publish at a time, never cancelled
@@ -210,6 +248,15 @@ jobs:
       CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: the app CQ's exam passed is the app about to be published
+        env:
+          BUILT: ${{ needs.fast.outputs.app }}
+          EXAMINED: ${{ needs.exam.outputs.app }}
+        run: |
+          if [ -z "$BUILT" ] || [ "$BUILT" != "$EXAMINED" ]; then
+            echo "FAIL the exam sat a different build. Built: '$BUILT'. Examined: '$EXAMINED'."
+            exit 1
+          fi
       - name: the Cloudflare secrets are set
         run: |
           missing=""
@@ -231,18 +278,18 @@ jobs:
             echo "a newer commit is on trunk ($tip), its own run ships. This run: $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
             echo "go=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.order.outputs.go == 'true'
         with: { fetch-depth: 0, filter: 'blob:none' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.order.outputs.go == 'true'
         with: { node-version: '22' }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: steps.order.outputs.go == 'true'
         with:
           name: trunk-site
           path: deploy
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: steps.order.outputs.go == 'true' && needs.fast.outputs.drift == 'true'
         with:
           name: trunk-generated
@@ -323,7 +370,7 @@ jobs:
           gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" \
             -f name=gates-pass -f head_sha="$SHIPPED" -f status=completed -f conclusion=success \
             -f "output[title]=trunk fast job green, build live" \
-            -f "output[summary]=The trunk fast job passed (build, products, lint, trunk smoke) and Cloudflare serves this commit. $run" \
+            -f "output[summary]=The trunk fast job (build, products, lint, trunk smoke) and CQ's exam passed and Cloudflare serves this commit. $run" \
             > /dev/null || { echo "FAIL the gates-pass check run could not be created on $SHIPPED. The site is live."; exit 1; }
           status="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$SHIPPED" --jq .status)" || status=unknown
           case "$status" in
