@@ -243,5 +243,58 @@ E.MASKS.forEach(m=>{const y=m.b.reduce((a,b)=>a+bandY[b],0)/m.b.length, r=MASK[m
  ok(!!r&&y>=r[0]&&y<=r[1],'the '+m.nm+' mask patch at '+f2(y)+', belongs '+(r&&r.join(' to ')));});
 say(E.PMBANDS.length+' seats, '+dots+' dots, '+E.MASKS.length+' masks');
 
+/* ---------- the wires, badge lines and node lines, drawn by map.js's own functions ----------
+   BC12 (tests/bodyclean.js) holds a saboteur's cable to its places in a browser
+   and nothing held the badge lines or the node lines. Here all three are run,
+   unchanged, over a canvas that only records where each line goes: every one
+   must end on its node's own place, on both figures. */
+g('5  wires, badge lines and node lines end on their nodes');
+const grab=name=>{const i=map.indexOf('\nfunction '+name+'(');
+ if(i<0)throw new Error('tests/nodeplaces.js cannot find '+name+' in map.js. It must not go blind.');
+ for(let j=map.indexOf('}',i);j>0;j=map.indexOf('}',j+1)){const src=map.slice(i+1,j+1);
+  try{new vm.Script(src);return src;}catch(e){}}
+ throw new Error('tests/nodeplaces.js cannot read '+name+' whole.');};
+const w={module:{exports:{}}}; vm.createContext(w);
+vm.runInContext(fs.readFileSync(ENGINE,'utf8'),w,{filename:path.basename(ENGINE)});
+const FNS=['bmPlaces','bmView','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmDrawHubs','bmNervePaths','bmDrawNervePaths'];
+vm.runInContext(back[0]+'\nvar BMPROP='+(/^var BMPROP=(\[[\s\S]*?\]);/m.exec(map)||[0,'[]'])[1]+';\n'
+ +'var BMTAU=Math.PI*2,BMHUBR=11,BMSABMAX=8,BMHUBP=null,BMLAY={on:false},BMG={},BMC={casing:[0,0,0],ink:[0,0,0]},CHAINGLYPH={},\n'
+ +' BM={ov:{on:{addr:1,cx:1,hy:0,sup:0,npath:0}},conn:null,pan:[{z0:9}],pa:{cam:{z:9}},dpr:1,bar:1,t:0},PMYP={};\n'
+ +'PMBANDS.forEach(function(b){PMYP[b.k]=b.yp;});\n'
+ +'var Path2D=function(){},bmVX=function(v){return v?74:0;},bmCalm=function(){return true;},\n'
+ +' bmHeldObj=function(){return null;},bmRgba=function(){return "";},bmMix=bmRgba,bmSeatC=bmRgba,bmTf=function(){},bmMark=function(){},bmW2S=function(){return [0,0];},\n'
+ +' leaves=function(o){return o.leaves;};\n'+FNS.map(grab).join('\n'),w);
+const wired=vm.runInContext(`(function(){
+ var G=BMG, rec=[], draw=new Proxy({},{get:function(t,k){return k in t?t[k]:function(){rec.push([k,[].slice.call(arguments)]);};},set:function(t,k,v){t[k]=v;return true;}});
+ G.places=bmPlaces(); G.byId={}; G.places.forEach(function(p){p.ids.forEach(function(id){(G.byId[id]=G.byId[id]||[]).push(p);});});
+ var ids=Object.keys(G.byId).map(Number), out={cable:[],badge:[],line:[],n:{cable:0,badge:0,line:0}};
+ var near=function(list,x,y,tol){return list.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<tol;});};
+ /* a saboteur built on every address, and a complex built on every address */
+ [0,1].forEach(function(v){
+  var s={nids:ids,T:5,ph:0,lane:0,views:[]}; s.views[v]=bmChain(s,v); var c=bmCable(s,v,0);
+  ids.forEach(function(id){out.n.cable++;
+   if(!G.byId[id].some(function(p){var a=bmAt(p,v);return near(c.samp,a[0]+bmVX(v),a[1],.5);}))out.cable.push(id+' on figure '+v);});
+  bmHubRefresh({cxs:[{nm:'all',w:5,leaves:ids.map(function(i){return {i:i};})}],hys:[],sups:[]});
+  rec.length=0; bmDrawHubs(draw,[v]);
+  var ends=rec.filter(function(r){return r[0]==='quadraticCurveTo';}).map(function(r){return [r[1][2],r[1][3]];});
+  G.places.forEach(function(p){if(!bmSolidOn(p,v))return; var a=bmAt(p,v); out.n.badge++;
+   if(!near(ends,a[0]+bmVX(v),a[1],.01))out.badge.push(p.ids.join('.')+' on figure '+v);});
+  /* the node lines: each cited path's own waypoints that are addresses, not level guides */
+  G.npath=bmNervePaths(G); rec.length=0; bmDrawNervePaths(draw,[v]);
+  var pts=rec.filter(function(r){return r[0]==='moveTo'||r[0]==='bezierCurveTo';}).map(function(r){return r[1].slice(-2);});
+  G.npath.forEach(function(q){q.pts.forEach(function(pt){
+   var p=(G.byId[pt.id]||[]).filter(function(c){return c.x===pt.x&&c.y===pt.y;})[0];
+   if(!p||!bmSolidOn(p,v))return; var a=bmAt(p,v); out.n.line++;
+   if(!near(pts,a[0]+bmVX(v),a[1],.01))out.line.push(q.np.nm+' at '+pt.id+' on figure '+v);});});
+  NERVEPATH.forEach(function(np){np.w.forEach(function(k){if(typeof k!=='number'||!G.byId[k])return;
+   if(!G.npath.some(function(q){return q.np===np&&q.pts.some(function(pt){return pt.id===k&&G.byId[k].some(function(c){return c.x===pt.x&&c.y===pt.y;});});}))
+    out.line.push(np.nm+' misses the place of '+k);});});});
+ return JSON.stringify(out);})()`,w);
+const WR=JSON.parse(wired);
+ok(WR.n.cable>150&&!WR.cable.length,'a saboteur wire misses its node: '+WR.cable.slice(0,6).join(', '));
+ok(WR.n.badge>100&&!WR.badge.length,'a badge line does not end on its node: '+WR.badge.slice(0,6).join(', '));
+ok(WR.n.line>60&&!WR.line.length,'a node line does not pass through its node: '+WR.line.slice(0,6).join(', '));
+say(WR.n.cable+' wire ends, '+WR.n.badge+' badge lines, '+WR.n.line+' node line points');
+
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);

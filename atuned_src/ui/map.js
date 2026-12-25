@@ -1543,7 +1543,7 @@ function bmPlaces(){
    panel a world point belongs to. */
 var BMPANW=60, BMSPLIT;
 var BMCM=175/93.674, BMU=5/BMCM, BMXA=50-10*BMU, BMYA=2, BMCOLS=20, BMROWS=36, BMF=10,
-    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2;
+    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2, BMSABMAX=8;
 BMSPLIT=(76+BMOX+24)/2;
 
 /* ROUND 5: the comp's figure is bright, its nervous system lit (figo_front.png: the nerves at full strength and colour, the
@@ -2197,54 +2197,51 @@ function bmFaceOf(o){var all=0,f=0;leaves(o).forEach(function(n){(BMG.byId[n.i]|
  return (!all||f*2>=all)?0:1;}
 function bmCover(){var on=BM.ov.on;return !!(on.sab||on.cx||on.hy||on.sup||on.masks);}
 
-/* ---------- the saboteurs: a clamp gripping its centre ----------
-   One clamp a saboteur, a mirrored pair of brackets about the spine at the
-   centre its charge sits in, the heaviest innermost, its thickness off its
-   own weight. Every one the menu counts, at any weight. An overshot one is
-   broken (dashed). Each keeps its phase and pulses across renders by name. */
+/* ---------- the lines, off the real reading ----------
+   A line is a saboteur compute() found at a weight of five or more, run
+   through the addresses it was built from. The prototype's own threshold:
+   below five no line runs. Its tension is the saboteur's weight, which for
+   an overshot one is the overshoot, so a line can be taut over addresses that
+   carry nothing, and that is the reading and not a fault.
+
+   EIGHT DRAWN AT REST, the heaviest. Measured on the roster, 27 September:
+   up to 39 saboteurs past five on one profile (Lance), 23 on Gordon and on
+   James, against at most 14 on the prototype's mock. The page already ruled
+   the number once, "beyond eight the arcs stop being a structure", and 39
+   cables are a thicket. The rest are in the rail's Running list, and one
+   held or pointed at from there is drawn whatever its rank.
+
+   Each line keeps its drift, phase and pulses across renders by name, so a
+   render does not restart its motion. */
 function bmSabRefresh(r){
- var seen={};
- BM.sabs=r.sabs.map(function(o){
-  var i=seen[o.nm]=(seen[o.nm]||0)+1, key=i>1?o.nm+'#'+i:o.nm, c=BM.cab[key], k=bmHashS(key);
-  if(!c){c=BM.cab[key]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
-  var parts=leaves(o).filter(function(n){return n&&BMG.byId[n.i];});
+ var seen={}, all=[], hot=bmConnNow().sab;
+ /* A LINE ASKED FOR IS DRAWN AT ANY WEIGHT. A complex pressed on the figure
+    lights the saboteurs it is built of, and seventeen of Gordon's forty sit
+    under five, so a complex resting on two of them lit nothing: "if I click
+    on one of the lists it shows me the connections in my map". Five still
+    decides what runs at rest; a line asked for by name runs whatever it
+    weighs. */
+ r.sabs.forEach(function(o){if(seen[o.nm]||!o.parts||(o.w<5&&!hot[o.nm]&&o.nm!==BM.hoverSab))return;
+  seen[o.nm]=1;all.push(o);});
+ var want=all.filter(function(o){return o.w>=5;}).slice(0,BMSABMAX);
+ all.forEach(function(o){if((hot[o.nm]||o.nm===BM.hoverSab)&&want.indexOf(o)<0)want.push(o);});
+ BM.sabAll=all;
+ BM.sabs=want.map(function(o,i){
+  var c=BM.cab[o.nm], k=bmHashS(o.nm);
+  if(!c){c=BM.cab[o.nm]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
+  var parts=o.parts.filter(function(n){return n&&BMG.byId[n.i];});
   var fam=HCX_LIB.filter(function(h){return h.nm===o.hcx;})[0];
-  c.o=o; c.T=clamp(o.w,0,10); c.fam=o.hcx; c.seat=bmSeatOf(o); c.face=bmFaceOf(o);
-  c.col=bmSeatC(fam?fam.b:c.seat);
-  c.nids=parts.map(function(n){return n.i;}); c.nodeQ=[];
+  c.o=o; c.T=clamp(o.w,0,10); c.lane=i; c.fam=o.hcx;
+  c.col=bmSeatC(fam?fam.b:patSeat(o));
+  c.nids=parts.map(function(n){return n.i;}); c.ch=parts.map(function(n){return n.sq;});
+  /* heaviest address last, so "toward the heaviest" is always forward */
+  var hi=c.ch.indexOf(Math.max.apply(null,c.ch.concat([0])));
+  if(hi===0&&c.nids.length>1){c.nids.reverse();c.ch.reverse();}
   var n=1+Math.floor(c.T/3.4);
   while(c.pulses.length<n)c.pulses.push({q:bmFrac(c.q0+c.pulses.length/n),prev:0});
   c.pulses.length=n;
-  return c;});
- BM.sabAll=r.sabs.slice(); BM.sabKey=null; bmSabLay();}
-function bmSabLay(){
- var twin=bmTwin(); if(BM.sabKey===(twin?1:0))return; BM.sabKey=twin?1:0;
- BM.clamps=[[],[]];
- [0,1].forEach(function(v){
-  var by={};
-  BM.sabs.forEach(function(s){s.views=s.views||[null,null];s.views[v]=null;
-   if(!twin||s.face===v)(by[s.seat]=by[s.seat]||[]).push(s);});
-  Object.keys(by).forEach(function(b){
-   var list=by[b].slice().sort(function(a,c){return c.T-a.T;}), y=PMYP[B2K[b]];
-   var th=function(s){return 1.3+Math.max(0,s.T-3.5)*.72;};
-   var tall=(16+Math.min(list.length-1,6)*1.5)*BMPX, yc=y, g=0;
-   while(bmHalfW(v,yc-tall/2)<2&&g++<40)yc+=.25;
-   var room=Math.min(bmHalfW(v,yc-tall/2),bmHalfW(v,yc),bmHalfW(v,yc+tall/2))/BMPX-3;
-   var tot=list.reduce(function(a,s){return a+th(s)+2.4;},8), f=Math.min(1,room/tot), d=8;
-   list.forEach(function(s,i){
-    var t=th(s), h=(16+Math.min(i,6)*1.5)*BMPX; d+=t/2;
-    var segs=[], L=0, samp=[];
-    [-1,1].forEach(function(sd){
-     var x=50+sd*d*f*BMPX, q=Math.min(6,d)*f*BMPX, y0=yc-h/2, y1=yc+h/2;
-     var way=[[x-sd*q,y0],[x,y0+q],[x,y1-q],[x-sd*q,y1]], seg=[];
-     for(var j=1;j<way.length;j++){var a=way[j-1], c=way[j], len=Math.hypot(c[0]-a[0],c[1]-a[1]), n=Math.max(2,Math.ceil(len*4));
-      for(var k=(j===1?0:1);k<=n;k++){var p=[a[0]+(c[0]-a[0])*k/n+bmVX(v), a[1]+(c[1]-a[1])*k/n];
-       if(seg.length){var z=seg[seg.length-1];L+=Math.hypot(p[0]-z[0],p[1]-z[1]);}
-       seg.push([p[0],p[1],L,0]);}}
-     segs.push(seg);samp=samp.concat(seg);});
-    s.views[v]={samp:samp,segs:segs,len:L,t:t*f*BMPX,pts:[],nodeQ:[]};
-    d+=t/2+2.4;});
-   BM.clamps[v].push({seat:b,y:yc,col:bmSeatC(b)});});});}
+  c.views=[bmChain(c,0),bmChain(c,1)];
+  return c;}).filter(function(c){return c.nids.length>1;});}
 function bmHoldNm(){
  var p=(PMPICK&&typeof PMPICK==='object'&&PMPICK.kind==='sab')?PMPICK
   :(S.pin&&S.pin.kind==='sab')?S.pin:null;
@@ -2271,7 +2268,39 @@ function bmHeldObj(){var p=(PMPICK&&typeof PMPICK==='object')?PMPICK:null;
 function bmConnNow(){return bmConn(bmHeldObj());}
 function bmPlaceX(p,v){return v?100-p.x:p.x;}
 function bmSolidOn(p,v){if(p.view==='both')return true;if(p.view==='head'||p.view==='front')return v===0;return v===1;}
-function bmCable(s,v,t){bmSabLay();return (s.views&&s.views[v])||null;}
+function bmChain(s,v){
+ var pts=[],prev=null;
+ s.nids.forEach(function(id,j){var cand=BMG.byId[id]||[];if(!cand.length)return;
+  var opts=cand.map(function(p){return {x:bmPlaceX(p,v),y:p.y,p:p,ghost:!bmSolidOn(p,v),id:id};});
+  /* a paired place has two points; take the side that keeps the cable short */
+  var pick=opts[0];
+  if(opts.length>1){var ref=prev||(function(){var o=BMG.byId[s.nids[j+1]]||BMG.byId[s.nids[j-1]]||[];
+    return o[0]?{x:bmPlaceX(o[0],v),y:o[0].y}:{x:50,y:30};})();
+   opts.forEach(function(o){if(Math.hypot(o.x-ref.x,o.y-ref.y)<Math.hypot(pick.x-ref.x,pick.y-ref.y))pick=o;});}
+  pts.push(pick);prev=pick;});
+ return {pts:pts,samp:null,len:0,nodeQ:[]};}
+/* the cable's shape this frame: a sag by slackness, a lane bow so cables that
+   share an address fan out like cables off a pylon, and the hum, a standing
+   wave pinned at every address, so the addresses never move */
+function bmCable(s,v,t){
+ var c=s.views[v],P=c.pts,out=[],nodeQ=[0],L=0;if(P.length<2)return null;
+ var slack=Math.pow(1-s.T/10,1.3), hover=(BM.hoverSab===s.nm||!!(BM.conn&&BM.conn.sab[s.nm]));
+ var amp=(bmCalm()?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
+ /* each end where its node is drawn (bmAt) */
+ var at=P.map(function(q){var w=bmAt(q.p,v);return {x:w[0],y:w[1],ghost:q.ghost};});
+ for(var i=1;i<at.length;i++){var a=at[i-1],b=at[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  /* an arc says link, a line on the spine says nerve, and a saboteur is not a
+     nerve, so each cable takes its own arc, alternating sides by lane */
+  var side=(s.lane%2)?-1:1, sag=len*0.20*slack, bow=side*Math.min(8,len*(0.12+0.06*(s.lane>>1))+0.6);
+  var cx=(a.x+b.x)/2+nx*bow, cy=(a.y+b.y)/2+sag+ny*bow, steps=Math.max(10,Math.ceil(len*2.2));
+  for(var k=(i===1?0:1);k<=steps;k++){var u=k/steps,
+   x=(1-u)*(1-u)*a.x+2*(1-u)*u*cx+u*u*b.x, y=(1-u)*(1-u)*a.y+2*(1-u)*u*cy+u*u*b.y;
+   var hum=amp*Math.sin(Math.PI*u)*Math.sin(w*t+s.ph+i);
+   x+=nx*hum;y+=ny*hum;
+   if(out.length){var q=out[out.length-1];L+=Math.hypot(x-q[0],y-q[1]);}
+   out.push([x+bmVX(v),y,L,(a.ghost||b.ghost)?1:0]);}
+  nodeQ.push(L);}
+ c.samp=out;c.len=L;c.nodeQ=nodeQ.map(function(q){return q/(L||1);});return c;}
 /* ---------- the nerve paths: real courses between addresses ----------
    NERVEPATH (engine/data/nervepath.js) is the table and its citations. This
    only resolves each path against the places this figure already drew, so
@@ -2299,9 +2328,8 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
- /* with Flow on the faint lines between places come off: they have a key of their own, and pointing at a place
-    still lights its line */
- if(BM.bar&&BM.ov.on.flow&&!BM.ov.on.npath&&!BM.hoverPlace&&!(BM.conn&&BM.conn.on))return;
+ /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
+    draw at rest, with Flow on too. */
  var L=BMG.npath;if(!L||!L.length)return;
  var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
  if(!BM.ov.on.addr&&!C.on&&!hp&&!NP)return;
@@ -2311,12 +2339,12 @@ function bmDrawNervePaths(g,vs){
     ||(NP&&hn&&hn.np===q.np);
    if(!BM.ov.on.addr&&!lit&&!NP)return;
    /* THE NERVE PATHS SWITCH, 18 December: on, every cited path is drawn
-      where the faint .26 under the addresses could barely be found, a path
+      where the faint resting line under the addresses could barely be found, a path
       through an address holding charge stronger than one through none, so
       the network reads as carrying something or not. Still a line and never
       a fill, and lit (pointed at, or its address pointed at) still wins. */
    var held=NP&&!lit&&Object.keys(q.ids).some(function(id){return BY[id]&&(BY[id].sq||0)>0;});
-   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.26, w=(lit?1.8:NP?1.25:.8)*px;
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.42, w=(lit?1.8:NP?1.25:1)*px;
    /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
       vagus was the same blue as the figure's own autonomic nerves under it,
       and on the first screenshot the sympathetic trunk lit along the spine
@@ -2328,7 +2356,7 @@ function bmDrawNervePaths(g,vs){
     var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);g.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);};
     if(ghost)g.setLineDash([2.5*px,3*px]);
     else if(lit){trace();g.strokeStyle=bmRgba(BMC.casing,.6);g.lineWidth=w+2.2*px;g.stroke();}
-    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);});});});}
+    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);bmMark('npath',q.np.nm||'',v,q.pts);});});});}
 /* the prototype's own defect, fixed on the way in and named here so it is
    not put back. Its chain held view local x and nothing added the back
    view's offset, so every back view cable was drawn on the front, mirrored,
@@ -2354,76 +2382,62 @@ function bmDrawNervePaths(g,vs){
    EIGHT PER TIER AT REST, the heaviest, the ruling this page already carries
    for lines ("beyond eight the arcs stop being a structure"). One held is
    drawn whatever its rank, and whether or not its circle is on. */
-/* CHANGED 25 December, owner ruling: one family of mark, a cord that ties the centres a pattern is built on, heavier
-   for a hyper complex and heavier again for a super. All of them, no cap: the menu's number is the number of cords.
-   Each runs inside the figure beside the spine, drawing in where the body narrows, with a knot that takes the press. */
-var BMHUBR=8, BMTIE={cx:{base:8,gap:5,lw:1,per:.14,r:4},hy:{base:12,gap:8,lw:2.2,per:.18,r:5.5},sup:{base:17,gap:12,lw:3.6,per:.28,r:7}};
+var BMHUBR=11, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
+ /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
+    the super complex overlay as well. That seems to be missing." The Insight
+    rail lists them and the Field has their ring; this figure had a switch
+    for complexes and hyper complexes and stopped one rung short. A super
+    complex is two hyper complexes joined (engine/compute.js), so leaves()
+    walks it to its addresses exactly as it walks the tiers under it. */
  [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
-  if(!BM.ov.on[k])list=list.filter(function(o){return held&&held.kind===k&&o.nm===held.nm;});
-  list.forEach(function(o){
+  var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
+  if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
+  want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
-   out.push({k:k,o:o,pl:pl,face:bmFaceOf(o),seats:bmSeatsOf(o).list,at:[null,null],geo:[null,null]});});});
- BM.hubs=out; BM.hubKey=null; bmHubLay();}
-function bmHubLay(){
- var twin=bmTwin(); if(BM.hubKey===(twin?1:0))return; BM.hubKey=twin?1:0;
- [0,1].forEach(function(v){
-  var knots=[];
-  ['cx','hy','sup'].forEach(function(k){
-   var T=BMTIE[k], list=BM.hubs.filter(function(h){h.at[v]=h.at[v]||null;return h.k===k&&(!twin||h.face===v);});
-   var widest=T.base+Math.floor(Math.max(0,list.length-1)/2)*T.gap;
-   BM.hubs.forEach(function(h){if(h.k===k){h.at[v]=null;h.geo[v]=null;}});
-   list.forEach(function(h,n){
-    var side=n%2?1:-1, lane=T.base+Math.floor(n/2)*T.gap;
-    var ys=(h.seats.length?h.seats:['Heart']).map(function(b){return PMYP[B2K[b]];});
-    var y0=ys[0], y1=ys[ys.length-1];
-    if(y1-y0<4){y0-=1.6;y1+=1.6;}
-    var g=0; while(bmHalfW(v,y0)<1.2&&g++<40)y0+=.2;
-    var N=Math.max(8,Math.ceil((y1-y0)*4)), off=[], P=[], i;
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, hw=bmHalfW(v,y);
-     off.push(Math.min(lane*BMPX,hw*.85*lane/widest));}
-    var R=Math.min(3,(y1-y0)/2);
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, a=0, c=0;
-     for(var j=Math.max(0,i-4);j<=Math.min(N,i+4);j++){a+=off[j];c++;}
-     var e=Math.sin(Math.min(1,(y-y0)/R,(y1-y)/R)*Math.PI/2);
-     P.push([50+side*Math.min(a/c,bmHalfW(v,y)*.9)*Math.max(0,e),y]);}
-    var mid=Math.round(N/2), at=mid, step=Math.max(2,Math.round(N/10));
-    var near=function(p){return knots.some(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])<2.2;});};
-    for(g=1;g<14&&near(P[at]);g++)at=Math.round(clamp(mid+(g%2?1:-1)*Math.ceil(g/2)*step,N*.12,N*.88));
-    knots.push(P[at]);
-    h.geo[v]={p:P,side:side};h.at[v]={x:P[at][0],y:P[at][1]};
-    if(!twin||h.face===v){h.x=P[at][0];h.y=P[at][1];}});});});}
+   if(!pl.length)return;
+   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?7:-7), hy=y0;
+   /* A HUB IS A FIXED 22 PIXELS AND A UNIT IS NOT. The first cut stepped a
+      clashing hub down three units, which at 390 is 13 pixels, so Gordon's
+      eight complexes sat half on top of each other down the torso. The step
+      is the mark's own width at the fitted view, and the free spot nearest
+      its own height wins, above or below. */
+   var d=(2*BMHUBR+4)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), free=function(y){
+    return !out.some(function(h){return Math.hypot(h.x-hx,h.y-y)<d;});};
+   for(var s=1;s<24&&!free(hy);s++)hy=clamp(y0+Math.ceil(s/2)*d*((s%2)?1:-1),4,92);
+   out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
+ BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
  return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
 function bmDrawHubs(g,vs){
  if(!BM.hubs||!BM.hubs.length)return;
- bmHubLay();
- var C=BM.conn||{}, ho=bmHeldObj(), u=BMPX, casing='rgba(6,8,12,.92)';
- vs.forEach(function(v){var ox=bmVX(v), knots=[];
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  ['cx','hy','sup'].forEach(function(k){var T=BMTIE[k];
-   BM.hubs.forEach(function(h){var G=h.geo[v]; if(h.k!==k||!G)return;
-    var held=!!(ho&&ho.kind===k&&ho.nm===h.o.nm), lit=held||BM.hoverHub===h, a=(C.on&&!held)?.22:1;
-    var P=G.p, y0=P[0][1], y1=P[P.length-1][1], lw=(T.lw+clamp(h.o.w,0,10)*T.per)*u*(lit?1.5:1);
-    var seats=h.seats.length?h.seats:['Heart'];
-    var gr=g.createLinearGradient(0,y0,0,y1+.01);
-    seats.forEach(function(b){gr.addColorStop(clamp((PMYP[B2K[b]]-y0)/((y1-y0)||1),0,1),bmRgba(bmSeatC(b),a));});
-    var path=function(){g.beginPath();P.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0]+ox,p[1]);});};
-    path();g.strokeStyle=casing;g.lineWidth=lw+2.2*u;g.stroke();
-    /* a centre it binds between its two ends is tied in by a stub to the spine */
-    seats.forEach(function(b){var y=PMYP[B2K[b]], q=P[Math.round(clamp((y-y0)/((y1-y0)||1),0,1)*(P.length-1))];
-     if(y>y0+.5&&y<y1-.5){g.beginPath();g.moveTo(q[0]+ox,y);g.lineTo(50+ox,y);g.strokeStyle=bmRgba(bmSeatC(b),.9*a);g.lineWidth=Math.max(u,lw*.6);g.stroke();}
-     g.beginPath();g.arc(50+ox,y,2.6*u,0,BMTAU);g.fillStyle=bmRgba(bmSeatC(b),a);g.fill();});
-    path();g.strokeStyle=gr;g.lineWidth=lw;g.stroke();
-    knots.push({h:h,r:(T.r+clamp(h.o.w,0,10)*.15)*u,gr:gr,a:a,held:held,lw:(k==='cx'?1.4:k==='hy'?2.2:3)*u});
-    bmMark(k,h.o.nm,v,P);});});
-  knots.forEach(function(q){var p=q.h.at[v];
-   g.beginPath();g.arc(p.x+ox,p.y,q.r,0,BMTAU);g.fillStyle=casing;g.fill();g.strokeStyle=q.gr;g.lineWidth=q.lw;g.stroke();
-   g.beginPath();g.arc(p.x+ox,p.y,q.r*.32,0,BMTAU);g.fillStyle=bmRgba(BMC.ink,q.a);g.fill();
-   if(q.held){g.beginPath();g.arc(p.x+ox,p.y,q.r+3*u,0,BMTAU);g.strokeStyle=bmRgba(BMC.ink,.7);g.lineWidth=u;g.stroke();}});
-  g.restore();});
+ if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
+ var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
+ vs.forEach(function(v){BM.hubs.forEach(function(h){
+  var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
+  /* a held pattern of any tier puts every other hub back, as it does lines */
+  /* each tier in the seat the Field's own ring for it is coloured by
+     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
+  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
+  var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
+  bmTf(g);g.lineCap='round';
+  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
+   if(ghost&&BM.bar)return;
+   var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
+   g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
+   if(ghost)g.setLineDash([3*px,3.5*px]);
+   g.strokeStyle=bmRgba(col,(ghost?.22:(lit?.85:.4))*a);g.lineWidth=(lit?1.8:1.1)*px;g.stroke();g.setLineDash([]);});
+  /* the mark, a fixed size on the screen at any zoom, glass under a ring,
+     the house rule for a mark: ring, not fill */
+  var s=bmW2S(hx,hy);g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle=bmRgba([22,24,32],.62+.26*a);g.fill();
+  g.strokeStyle=bmRgba(col,(lit?1:.8)*a);g.lineWidth=held?2.2:1.5;g.stroke();
+  if(held){g.beginPath();g.arc(s[0],s[1],BMHUBR+4,0,BMTAU);g.strokeStyle=bmRgba(col,.5);g.lineWidth=1;g.stroke();}
+  var gs=15/24;g.save();g.translate(s[0]-7.5,s[1]-7.5);g.scale(gs,gs);
+  g.strokeStyle=bmRgba(BMC.ink,.95*Math.max(a,.4));g.lineWidth=1.5/gs;g.lineJoin='round';g.lineCap='round';
+  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[hx-bmVX(v),hy]]);});});
  bmTf(g);}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
@@ -2723,7 +2737,7 @@ function bmDraw(dt){
  var dl=BMBASE,G=BMG;bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
  BM.conn=bmConnNow();
- BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[]};
+ BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[],npath:[]};
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
@@ -2770,17 +2784,15 @@ function bmDraw(dt){
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
-  /* while a layer that covers the figure is on, the places stand back so the layer can be read. A held pattern's own
-     places stay at full */
-  var al=(bmCover()&&!BM.conn.on)?Object.assign({},dl,{addr:dl.addr*.26}):dl;
-  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},al,{sab:0}):al,dt);
+  /* RESTORED 25 December: the places stay at full strength whatever layer is on */
+  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
+  /* the hubs next, so a complex's mark is never under the lines it joins */
+  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
   bmDrawSeats(g);
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
-  /* the cords over the masks, so a plate never covers what ties the centres */
-  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
@@ -2799,36 +2811,44 @@ function bmDrawSabs(g,vs,dl,dt){
  var C=BM.conn||{}, hs=BM.hoverSab?{}:(C.on?C.sab:null), now=performance.now();
  if(BM.hoverSab)hs[BM.hoverSab]=1;
  var isHot=function(nm){return !!(hs&&hs[nm]);};
- bmSabLay();
- var u=BMPX;
- vs.forEach(function(v){var seats={};
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  BM.sabs.forEach(function(s){
-   /* the Saboteurs circle off takes the clamps at rest off the figure. One
-      asked for, held or pointed at, still draws: it is what was asked. */
-   if(!BM.ov.on.sab&&!isHot(s.nm))return;
-   var c=s.views[v]; if(!c)return;
-   /* the load drifts on its own slow sine, the way the Field's does */
-   s.dir=Math.cos(BMTAU*BM.t/s.per+s.ph)>=0?1:-1;
-   seats[s.seat]=1;
-   var a=hs&&!isHot(s.nm)?.22:1, w=c.t*(isHot(s.nm)?1.4:1), sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
-   c.segs.forEach(function(P){
-    bmStroke(g,P,-1,1e9,w+2.6*u,'rgba(6,8,12,'+(.92*a)+')');
-    g.setLineDash(s.o.over?[3*u,3*u]:[]);bmStroke(g,P,-1,1e9,w,bmRgba(s.col,a));g.setLineDash([]);
-    if(sf>0)bmStroke(g,P,-1,1e9,w+1.8*u,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));});
-   bmMark('sab',s.nm,v,c.samp.map(function(q){return [q[0]-bmVX(v),q[1]];}));
+ BM.sabs.forEach(function(s){
+  /* the Saboteurs circle off takes the lines at rest off the figure. One
+     asked for, held or pointed at, still draws: it is what was asked. */
+  if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  /* the load drifts on its own slow sine, the way the Field's does */
+  var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
+  vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
+   bmMark('sab',s.nm,v,P.map(function(q){return [q[0]-bmVX(v),q[1]];}));
+   bmTf(g);var px=1/BM.pa.cam.z;g.lineCap='round';g.lineJoin='round';
+   var a=(0.40+0.55*s.T/10)*dl.sab;
+   if(hs&&!isHot(s.nm))a*=0.20;
+   var w=(1.1+0.30*s.T)*px;
+   if(isHot(s.nm)){a=Math.max(a,.95);w*=1.5;}
+   /* the trace, his CU ruling: it draws the whole line, then holds and hums */
+   var to=L;if(isHot(s.nm)&&!bmCalm()){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
+    bmStroke(g,P,0,L,w,bmRgba(s.col,a*.25));}
+   /* a segment that passes to the far surface is dashed and faint */
+   var solid=[],ghost=[],run=null,runG=-1,lastP=null;
+   for(var pi=0;pi<P.length;pi++){var pp=P[pi];if(pp[2]>to)break;
+    if(pp[3]!==runG){run=lastP?[lastP]:[];(pp[3]?ghost:solid).push(run);runG=pp[3];}
+    run.push(pp);lastP=pp;}
+   solid.forEach(function(seg){if(seg.length<2)return;
+    bmStroke(g,seg,-1,1e9,w+2.4*px,bmRgba(BMC.casing,.55*a));bmStroke(g,seg,-1,1e9,w,bmRgba(s.col,a));});
+   ghost.forEach(function(seg){if(seg.length<2)return;g.setLineDash([3*px,3.5*px]);
+    bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
+   var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
+   if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
    if(bmCalm()||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
-    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);}
-    var cc=pu.q*c.len,h=c.len*0.045,env=Math.sin(Math.PI*pu.q);
-    c.segs.forEach(function(P){bmStroke(g,P,cc-h,cc+h,w+.6*u,bmRgba(bmMix(s.col,[255,255,255],.55),.9*env*a));});});});
-  /* the centre each clamp grips */
-  (BM.clamps[v]||[]).forEach(function(q){if(!seats[q.seat])return;
-   g.beginPath();g.arc(50+bmVX(v),q.y,4.5*u,0,BMTAU);g.fillStyle='rgba(6,8,12,.92)';g.fill();g.strokeStyle=bmRgba(q.col,1);g.lineWidth=1.8*u;g.stroke();
-   g.beginPath();g.arc(50+bmVX(v),q.y,1.8*u,0,BMTAU);g.fillStyle='#fff';g.fill();});
-  g.restore();});
- bmTf(g);}
+    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);
+     /* a pulse crossing an address kicks its mark */
+     c.nodeQ.forEach(function(nq,ni){var a0=pu.prev,a1=pu.q;
+      var crossed=s.dir>0?(a0<nq&&a1>=nq&&a1-a0<.5):(a0>nq&&a1<=nq&&a0-a1<.5);
+      if(crossed){var pl=c.pts[ni]&&c.pts[ni].p;if(pl)pl.vel+=1.6*(s.T/10);}});}
+    var cc=pu.q*L,h=L*0.045,env=Math.sin(Math.PI*pu.q);if(cc>to)return;
+    bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
+    bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
@@ -3098,7 +3118,7 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v))return;
+ (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;
   var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
@@ -3445,8 +3465,8 @@ function bmRegionDrill(list){
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
- /* a saboteur runs through a region when it is built on an address in it */
- var through=BM.sabs.filter(function(s){return s.nids.some(function(id){return ids.indexOf(id)>=0;});});
+ var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
+  return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);

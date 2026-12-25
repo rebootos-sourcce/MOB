@@ -26,8 +26,9 @@
      E5  every point outside the dial's ring is the plain page ground, rail open and shut
      E6  reduced motion holds it still
      E7  two different readings colour the sky differently
-     E8  the blank profile has no cloud
-     E12 nor after an example was loaded: the last person's cloud does not stay
+     E8  CHANGED 25 December: a profile with no reading has the resting cloud and claims no number. It had none,
+         and he saw a bare black disc: "Where's the atmosphere in the back of CQ?"
+     E12 after an example was loaded the last person's does not stay: the resting cloud, or none with the face parked
      E9  no page atmosphere canvas is left, and no page error
    ============================================================ */
 'use strict';
@@ -160,13 +161,15 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
       const far = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k])));
       ok(far(tints.Sofia, tints.Derek) >= 1 && tints.Sofia[2] > tints.Sofia[0], 'E7: ' + T + 'Sofia\'s sky leans blue and is not Derek\'s: ' + JSON.stringify(tints));
       /* E12: and after an example, on the same page: nothing of theirs stays on the dial */
-      await show(p, 'Sofia', tab); await show(p, '@blank', tab);
-      const kept = await p.evaluate(() => ({ fog: SrcFace.fog().on, neb: SrcFace.nebula().on, cq: SrcFace.fog().cq }));
-      ok(!kept.fog && !kept.neb && kept.cq == null, 'E12: ' + T + 'switching to You drops the last person\'s cloud, ' + JSON.stringify(kept));
+      await show(p, 'Sofia', tab); const theirs = await p.evaluate(() => SrcFace.fog().key);
+      await show(p, '@blank', tab);
+      const kept = await p.evaluate(() => ({ key: SrcFace.fog().key, cq: SrcFace.fog().cq }));
       /* a fresh load: what a new person sees */
       const q = await open(browser, W, H); await show(q, '@blank', tab);
-      const blank = await q.evaluate(() => SrcFace.fog().on || (SrcFace.nebula && SrcFace.nebula().on));
-      ok(!blank, 'E8: ' + T + 'the blank profile has no cloud'); await q.cx.close();
+      await q.waitForFunction(() => SrcFace.fog().on && SrcFace.nebula().on, null, { timeout: 30000 }).catch(() => {});
+      const blank = await q.evaluate(() => ({ on: SrcFace.fog().on && SrcFace.nebula().on, key: SrcFace.fog().key, cq: SrcFace.fog().cq })); await q.cx.close();
+      ok(blank.on && blank.cq == null, 'E8: ' + T + 'the blank profile has the resting cloud and no number, ' + JSON.stringify(blank));
+      ok(!!theirs && kept.cq == null && (!kept.key || kept.key === blank.key), 'E12: ' + T + 'switching to You drops the last person\'s cloud, ' + JSON.stringify([theirs, kept]));
     }
     const left = await p.evaluate(() => !!document.getElementById('stair'));
     ok(!left, 'E9: ' + W + ': no page atmosphere canvas is left');

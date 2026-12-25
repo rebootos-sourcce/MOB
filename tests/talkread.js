@@ -71,9 +71,10 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     /* a press with no sound on */
     await p.click('#stcd-ritual'); await p.waitForTimeout(500);
     let s = await seen();
-    ok(s.some(x => /^me: /.test(x)) && /^cq: /.test(s[s.length - 1] || ''), 'pressing a symbol shows what was asked and what CQ said: ' + JSON.stringify(s));
-    /* a question that sets a practice up opens the keyboard by itself (hubSetupKeys,
-       ui/hubsetup.js), and the press would shut it */
+    /* CHANGED 25 December, owner ruling ("Don't put text there"): a press draws no talk. This voice cannot
+       play, so CQ's one line stands in the gap above the symbols (tests/cqpress.js holds the pixels) */
+    ok(!s.length && !(await p.$('#hubline')) && await p.evaluate(() => /\?$/.test(document.getElementById('sttap').textContent.trim())),
+      'pressing a symbol draws no talk and opens no field, and says its one line where sound cannot: ' + JSON.stringify(s));
     if (!(await p.$('#hubline'))) await p.click('#stkey'); await p.waitForTimeout(400);
     await type('My boss shouted at me in front of everyone today');
     s = await seen();
@@ -95,7 +96,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await type('I said nothing back to him');
     s = await seen();
     ok(!s.some(x => /coward/.test(x)) && s.indexOf('me: I said nothing back to him') > 0, 'a line the check holds is not drawn: ' + JSON.stringify(s.slice(-2)));
-    ok(s.length === 11, 'every turn is there once, in order: ' + JSON.stringify(s));
+    ok(s.length === 9, 'every turn is there once, in order: ' + JSON.stringify(s));
     const g = await p.evaluate(() => { const h = document.getElementById('cqread'), r = h.getBoundingClientRect(), cq = [...h.querySelectorAll('.cq-cq')], me = [...h.querySelectorAll('.cq-me')], ln = document.getElementById('hubline').getBoundingClientRect();
       const L = h.lastElementChild.getBoundingClientRect();
       return { l: r.left, r: r.right, vw: innerWidth, sw: document.documentElement.scrollWidth, over: h.scrollWidth > h.clientWidth + 1, lastIn: L.bottom <= r.bottom + 1 && L.top >= r.top - 1, above: r.bottom <= ln.top, lineIn: ln.bottom <= innerHeight,

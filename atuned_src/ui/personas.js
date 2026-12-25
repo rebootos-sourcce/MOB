@@ -1263,7 +1263,16 @@ function loadP(i){
     way, not a second cause the way Ritual had one. */
  if(S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
  else if(S.tab===TAB.KNOW&&typeof kbRender==='function')kbRender();
- else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();}
+ else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();
+ /* AND THE COMPASS AND THE PROFILE PAGE, 25 December, his words: "When I
+    switch between profiles, my compass doesn't update." render() repaints the
+    station's plate (csPaint), but the board and the station list are painted
+    only by clRender, which ran on arriving, on a resize and on a press. So
+    the header picker changed the person and left the last one's road, gates,
+    figure and locks on screen, beside the new one's reading. The Profile page
+    had the same gap: the picker left the last person's name on it. */
+ else if(S.tab===TAB.COMPASS&&CONE.open&&CONE.climb)clRender();
+ else if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();}
 
 /* ---- release button ---- */
 /* THE RELEASE BUTTON MOVED INTO THE INSIGHT READING, 18 November, and it acts
