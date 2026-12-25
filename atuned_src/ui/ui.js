@@ -1507,7 +1507,7 @@ function render(){
      repeating four doors there was a third column of the same offer. The
      Field keeps them, for the reason above; nothing else moves. */
   (function(){var st=$('start'); if(!st)return;
-   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY||S.tab===TAB.IMPRINTS){st.innerHTML='';st.hidden=true;return;}
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -1671,11 +1671,9 @@ function render(){
     release column offers and what its vault holds, and none of them passes
     through the Story's own code. Without this the vault read nought after a
     run until the tab was left and entered again. */
- else if(S.tab===TAB.STORY&&typeof stFieldPaint==='function')stFieldPaint(stMoved);
- /* and the Imprints page, since 27 November, which holds the release and the
-    vault: without this the vault's count read stale after a run until the
-    tab was left and entered again, the fault the line above was written for */
- else if(S.tab===TAB.IMPRINTS&&typeof stImpsRender==='function')stImpsRender();}
+ else if(S.tab===TAB.STORY&&typeof stFieldPaint==='function'){stFieldPaint(stMoved);
+  /* and the bank and the release, which are on this page now (mjPlace) */
+  if(mjOn())stImpsRender();}}
  /* RITUAL, KNOWLEDGE AND GAMES HAD NO DISPATCH ANYWHERE FOR A PROFILE
     SWITCH, found by the profile-switch-audit workflow 14 November: sit on
     one of these three and switch profiles, and the whole tab kept showing
