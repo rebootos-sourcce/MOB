@@ -79,6 +79,8 @@ function srcTalkTurn(row,who){
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
+ /* an earlier turn passes the same screen the current one does */
+ if(typeof srcSafe==='function'&&srcSafe(raw))return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
  var o={speaker:speaker, text:s.text};

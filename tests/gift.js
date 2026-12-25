@@ -48,7 +48,7 @@
 const fs=require('fs'), path=require('path');
 const {chromium}=require('playwright');
 /* the intro between the door and the first card, walked: tests/intro.js */
-const {throughIntro}=require('./intro.js');
+const { throughIntro, pressFilm }=require('./intro.js');
 const ROOT=path.resolve(__dirname,'..');
 const SRC=path.resolve(process.env.ATUNED_FILE||path.join(ROOT,'source.html'));
 const QUIZ=path.join(ROOT,'funnel','quiz.html');
@@ -98,6 +98,7 @@ async function arrive(browser,payload,W,H){
 (async()=>{
  for(const f of [SRC,QUIZ])if(!fs.existsSync(f)){console.log(path.relative(ROOT,f)+' is missing: build first'); process.exit(1);}
  const browser=await chromium.launch({executablePath:CHROME});
+pressFilm(browser);
  require('./net.js').guardBrowser(browser);
  const payload=await payloadFromQuiz(browser);
  ok(typeof payload==='string'&&payload.length>40,'the quiz made a link to arrive by');

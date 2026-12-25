@@ -7,7 +7,7 @@ const ROOT=path.resolve(__dirname,'..');
 const SRC='file://'+path.resolve(process.env.AUDIOBOOK_HTML||path.join(ROOT,'source.html'));
 const CHROME=process.env.CHROME||chromium.executablePath();
 (async()=>{
- const browser=await chromium.launch({executablePath:CHROME});
+ const browser=await chromium.launch({executablePath:CHROME}); require('./intro.js').pressFilm(browser);
  let fail=0, pass=0;
  for(const width of [390,1600]){
   const page=await browser.newPage({viewport:{width,height:960}});

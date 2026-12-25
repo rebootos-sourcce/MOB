@@ -390,13 +390,43 @@ function hubAvatar(){
 function hubTop(){
  var r=computeSeen();
  return r&&!r.unread?(r.carrying||[]).filter(function(n){return n.cf;}):null;}
+/* THE SURGERY IS OPEN from the answer that started it until the person says
+   something that is not about it (engine/surgery.js). HUB.surg holds the
+   address and how far down they have gone, in memory only. */
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
+function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+/* their own words are read to them and are not sent on in the talk (hubHush) */
+function hubSurgSaid(x){
+ if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
+ if(x&&x.holding)HUB_SAID[x.holding.v]='what holds you back';}
 function hubHeaviest(){
  var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
- var top=L[0], feel=[];
- if(!top)return {say:'Nothing on this record is carrying charge right now.',facts:null};
+ var top=L[0], feel=[], x=top&&hubSurgRead(top.i);
+ if(!x)return {say:'Nothing on this record is carrying charge right now.',facts:null};
  L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
- var a=hubJoin(String(top.a||'').split(/,\s*/)).replace(/,/g,'');
- return {say:'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.'),facts:{i:top.i,k:top.k,feelings:feel}};}
+ hubSurgOpen(x); hubSurgSaid(x);
+ return {say:surgFirst(x),facts:{i:top.i,k:top.k,feelings:feel}};}
+function hubSabs(){
+ var o=surgerySabs(CURP,computeSeen()), x=o.at===null?null:hubSurgRead(o.at);
+ hubSurgOpen(x);
+ return {say:o.say,facts:o.names.length?{saboteurs:o.names}:null};}
+function hubSurgDeep(){
+ var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
+ if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
+ var one=L[Math.min(s.step,L.length-1)];
+ s.step++; s.at=Date.now(); hubSurgSaid(x);
+ if(one.k==='end')HUB.surg=null;
+ return one.say;}
+function hubSurgTone(){
+ var x=hubSurgOn()?hubSurgRead(HUB.surg.i):null;
+ if(!x){x=hubSurgRead(); hubSurgOpen(x);} else HUB.surg.at=Date.now();
+ return surgTone(x)||'Nothing is carrying charge, so there is no tone to name.';}
+function hubSurgFit(a){
+ if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
+ HUB.surg=null;
+ return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -660,7 +690,7 @@ function hubAnswer(intent,armed){
      the threads ledger, so a release somebody turned down came back as an
      offer on another day. A story still keeps its own thread when it is told. */
  }
- if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
+ if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm',armed);
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
@@ -688,7 +718,10 @@ function hubWant(name,sent){
  if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
  var w=hubNets().filter(function(x){return x.name===name;})[0], r;
  if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
- if(w.offer){
+ /* ACT OR ASK, 25 December: a read (a page, the tour, a story to start) is
+    done at once; a job saves or deletes and is asked first */
+ var as=cqAsk(w.intent);
+ if(w.offer&&!(as&&as.ask.kind==='read')){
   if(!srcLineOk(w.offer,{kind:'reading'}))return null;
   var u=srcLatestUserTurn();
   HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
@@ -734,8 +767,9 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),
-  offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic});
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
+  if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
@@ -809,7 +843,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
@@ -869,7 +903,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;

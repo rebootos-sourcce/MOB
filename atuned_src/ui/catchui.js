@@ -52,9 +52,15 @@ function catchOffer(v){
  C.off[SRC_FROM]=1;
  var h=C.held.filter(function(x){return x.both;}); h=h[h.length-1]||C.held[C.held.length-1];
  HUB.armed.heard=h.quote;
+ /* the thread they followed goes on the yes card too: saving starts a new talk, which would forget it */
+ var open=SRC_PLUCK.open;
+ if(open&&C.held.some(function(x){return x.quote===open;}))HUB.armed.open={p:open,conv:srcConvText()};
  return typeof hubStoryNm==='function'?line:'Okay. That\'s your story. Keep this?';}
-function catchDone(kept){
+function catchDone(kept,armed){
  var C=catchSync(); if(!kept)C.held.forEach(function(h){C.no[catchLow(h.quote)]=1;});
+ /* the thread they followed is kept with the story, on this yes and no other */
+ var open=armed&&armed.open; SRC_PLUCK.open='';
+ if(kept&&open)srcPluckKeep(open.p,null,'past',open.conv);
  C.held=[];}
 /* their words, for the notes: a caught line the recent turns no longer carry,
    two at most, before the rest of the story so far */

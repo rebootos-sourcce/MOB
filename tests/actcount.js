@@ -67,7 +67,7 @@ async function open(b,opt){
  return box;}
 
 (async()=>{
- const b=await chromium.launch(process.env.PW_EXE?{executablePath:process.env.PW_EXE}:{});
+ const b=await chromium.launch(process.env.PW_EXE?{executablePath:process.env.PW_EXE}:{}); require('./intro.js').pressFilm(b);
  const count=(x,k)=>x.words().filter(w=>w===k).length;
 
  console.log('\nPRESS');

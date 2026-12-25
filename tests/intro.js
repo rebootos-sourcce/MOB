@@ -24,4 +24,19 @@ async function throughIntro(page, ms) {
   await page.waitForSelector('#srcintro', { state: 'detached', timeout: 4000 }).catch(() => {});
   return true;
 }
-module.exports = { throughIntro };
+/* The opening film waits for a press (25 December), so a gate that walks the
+   real door has to make one: Skip, each time a page is found waiting. Given
+   the browser, it covers every context the gate opens. tests/introfilm.js
+   holds the film itself. */
+function pressFilm(browser) {
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => {
+    const cx = await open(...a);
+    await cx.addInitScript(() => { const n = setInterval(() => {
+      const f = window.ATU_INTRO; if (!f) return;
+      if (f.state === 'wait') { clearInterval(n); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+      else if (f.gone !== null) clearInterval(n); }, 50); });
+    return cx; };
+  return browser;
+}
+module.exports = { throughIntro, pressFilm };

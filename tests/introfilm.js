@@ -531,7 +531,9 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(await until(p,()=>ATU_INTRO.gone!==null,20000),'and the film leaves');
    await cx.close();});
 
-  /* 24 December, owner ruling: "fade out and then pop login". The door is the
+  /* 25 December, owner ruling: "Use the circle there too", over 24 December's
+     "fade out and then pop login": the edge closes and shuts, then the card
+     pops. The door is the
      file with no ?dev=1. Every 50 ms: what the card shows against what the
      intro still shows. */
   /* an init script, so the short version is not over before the watch is set */
@@ -554,7 +556,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
      const top=document.elementFromPoint(r.left+r.width/2,r.top+20);
      /* CHANGED 25 December: the film canvas sits in a box, so the layers are read off what is painted */
      const layer=b?Math.max(0,...[...b.querySelectorAll('canvas,video,button')].map(eff)):0;
-     window.__s.push({at:performance.now(),card:eff(c),open:!!top&&c.contains(top),layer,sheet:!!b,landed:!!b&&b.classList.contains('intro-landed')}); };
+     window.__s.push({at:performance.now(),edge:ATU_INTRO.edge?ATU_INTRO.edge.r:null,card:eff(c),open:!!top&&c.contains(top),layer,sheet:!!b,landed:!!b&&b.classList.contains('intro-landed')}); };
    window.__si=setInterval(one,50); };
   const doorUrl='file://'+FILE;
   const ending=async(p,how)=>{
@@ -576,25 +578,37 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(await p.evaluate(()=>document.querySelector('#login .ob-h').textContent==='Create account'),how+': and it takes a press'); };
 
   for(const vp of [{width:800,height:600},{width:390,height:844}]){
-   await block('at the door, a first visit fades out and then the card pops, at '+vp.width,async()=>{
+   await block('at the door, a first visit closes as a circle and then the card pops, at '+vp.width,async()=>{
     const {cx,p,errs}=await open(browser,{url:doorUrl,vp,init:sample});
     ok(await p.evaluate(()=>LOGIN.open),'nobody is signed in: the card is what waits');
     await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await p.mouse.click(vp.width/2,vp.height/2); /* CHANGED 25 December */
     await ending(p,'first visit');
     const a=await p.evaluate(()=>({why:ATU_INTRO.why,ran:(ATU_INTRO.gone-ATU_INTRO.started)/1000,
-      faded:window.__s.some(x=>x.sheet&&x.layer>.02&&x.layer<.98&&x.at>ATU_INTRO.gone-700),
+      thin:window.__s.filter(x=>x.sheet&&x.layer>.02&&x.layer<.98&&x.at>ATU_INTRO.gone-1200).length, last:ATU_INTRO.edge&&ATU_INTRO.edge.r,
       load:(ATU_INTRO.gone-performance.getEntriesByType('navigation')[0].loadEventEnd)/1000}));
-    ok(a.why==='end'&&a.ran>7.2&&a.ran<8.2&&a.faded,'faded, the card usable '+a.ran.toFixed(2)+'s into the film, '+a.load.toFixed(2)+'s after load');
+    ok(a.why==='end'&&a.ran>7.4&&a.ran<8.4&&a.thin===0&&a.last===0,'the circle shut and nothing thinned, the card usable '+a.ran.toFixed(2)+'s into the film, '+a.load.toFixed(2)+'s after load');
     ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
     await cx.close();});
   }
+
+  await block('at the door, the edge closes over the plain ground, hard, and shuts',async()=>{
+   const {cx,p}=await open(browser,{url:doorUrl,vp:{width:800,height:600}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait',60000); await p.mouse.click(400,300);
+   await until(p,()=>ATU_INTRO.state==='film'); let was=1e9;
+   for(const t of [14.2,14.4,14.7]){
+    await p.evaluate(t=>{ATU_INTRO.hold=t;},t); await until(p,()=>ATU_INTRO.t===ATU_INTRO.hold&&ATU_INTRO.edge,30000); await sleep(250);
+    const a=await p.evaluate(()=>{const e=ATU_INTRO.edge,b=document.getElementById('boot'),c=document.querySelector('#login>.login-card');
+     return {r:e.r,clip:document.getElementById('intro-film').style.clipPath,op:document.getElementById('intro-gl').style.opacity,bg:getComputedStyle(b).backgroundColor,skip:getComputedStyle(document.getElementById('intro-skip')).visibility,card:getComputedStyle(c).opacity};});
+    ok(a.r>0&&a.r<was&&/^circle/.test(a.clip)&&a.op===''&&a.bg==='rgb(6, 6, 10)'&&a.skip==='hidden'&&a.card==='0','at '+t+': '+JSON.stringify(a)); was=a.r; }
+   await p.evaluate(()=>{ATU_INTRO.hold=null;}); ok(await until(p,()=>ATU_INTRO.gone!==null,20000),'and the sheet leaves');
+   await cx.close();});
 
   await block('at the door, the returning short version does the same',async()=>{
    const {cx,p}=await open(browser,{url:doorUrl,vp:{width:390,height:844},init:'try{localStorage.setItem("source.intro.seen","1")}catch(e){};('+sample+')()'});
    ok(await p.evaluate(()=>ATU_INTRO.mode==='tune'),'the short tune in');
    await ending(p,'returning');
    const ran=await p.evaluate(()=>(ATU_INTRO.gone-ATU_INTRO.started)/1000);
-   ok(ran>.6&&ran<1.4,'usable '+ran.toFixed(2)+'s in');
+   ok(ran>1.2&&ran<1.8,'usable '+ran.toFixed(2)+'s in');
    await cx.close();});
 
   for(const how of ['Skip','Escape']){
