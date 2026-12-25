@@ -14012,6 +14012,9 @@ body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
 @media (min-width:1181px){
  body.tab-story.st-full:not(.rshut){--rtrack:clamp(456px,35.4vw,672px)}
  body.tab-story.st-full{--j-l:round(calc(var(--f-l) * 1.2),1px)}}
+/* NO HAZE ON THE WHITE, 25 December: the Today column's soft 28px glow reached across the gutter onto the white
+   round the dial once the column widened (tests/cqatmosphere.js E5). Its hairline and ring stay. */
+html body.tab-story.st-full #rpanel{box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4!important}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
 .j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
