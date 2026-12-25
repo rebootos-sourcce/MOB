@@ -1521,8 +1521,10 @@ function relSecond(){
   /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
      needs a way to know they are over that is not looking at the screen. The
      room argument lets it through the release's own hold, as the write's own
-     sound does; sfx's gap keeps it to one. */
-  if(typeof sfx==='function')sfx('done',true);
+     sound does; sfx's gap keeps it to one. The soft swell the ritual timer
+     ends on and not the done knock, 25 December: a strike on somebody lying
+     still with their eyes shut is a startle. */
+  if(typeof sfx==='function')sfx('time',true);
   relRender();
   /* and the question is asked aloud, when the person said yes to the
      microphone for this run (relAskSpeak) */
@@ -5123,7 +5125,8 @@ function relReviewedRestEnd(v,full){
  if(!full)relHush();
  var box=document.getElementById('relqrrest'); if(box)box.remove();
  var k=document.getElementById('relqrskip'); if(k)k.remove();
- if(full&&typeof sfx==='function')sfx('done',true);
+ /* the swell, as relSecond has it for the ordinary rest */
+ if(full&&typeof sfx==='function')sfx('time',true);
  relQuickResults(v);
  if(typeof hubRestDone==='function')hubRestDone();}
 

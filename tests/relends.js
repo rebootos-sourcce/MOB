@@ -51,7 +51,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   const mv=()=>p.evaluate(()=>{const c=document.getElementById('relsc').getBoundingClientRect(); return [].map.call(document.querySelectorAll('#rel .rel-relr'),(e,i)=>{const m=e.querySelector('.rel-relmv'),r=e.getBoundingClientRect(),x=RUN.log[i];
    return {t:m&&m.textContent,want:fmtPct('weight',x.sq0)+' \u2192 '+fmtPct('weight',x.sq1),moved:fmtPct('weight',x.sq0)!==fmtPct('weight',x.sq1),seen:r.top>=c.top&&r.bottom<=c.bottom+1,fits:e.scrollWidth<=e.clientWidth+1&&r.left>=c.left&&r.right<=c.right&&![].some.call(document.querySelectorAll('#rel .rel-rl'),l=>{const q=l.getBoundingClientRect();return q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top;})};});});
   await start(2,0,0); await p.evaluate(()=>{clearTimeout(RUN.timer); RUN.idx=RUN.plan.length-1; RUN.pass=RUN.dose-1; relAdvance();}); await p.waitForTimeout(400);
-  const full=await p.evaluate(()=>({say:COOLING[0],n:RUN.tally.said+RUN.tally.put})); if(await p.$('#relrest'))await p.click('#relrest'); await p.waitForTimeout(300); await shot('results');
+  const full=await p.evaluate(()=>({say:COOLING[0],n:RUN.tally.said+RUN.tally.put})); const heard=await p.evaluate(()=>{const k=[],s=sfx; sfx=function(n){k.push(n);return true;}; RUN.settleAt-=REL_SETTLE_S*1000; relSecond(); sfx=s; return k;}); await p.waitForTimeout(300); await shot('results');
+  ok(heard.join()==='time',at+'the rest runs out on the soft swell and not a knock: '+heard);
   const m=await mv();
   ok(m.length>0&&m.some(x=>x.moved)&&m.every(x=>x.moved?x.t===x.want:!x.t),at+'each address released says what it weighed before and now, off the record '+JSON.stringify(m.map(x=>x.t)));
   ok(m.length>0&&m[0].seen&&m.every(x=>x.fits),at+'on the first screen of the results, before any scrolling, whole and clear of the bars');
@@ -69,7 +70,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   ok(q1.open&&q1.q&&q1.fit&&await p.evaluate(()=>!!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)),at+'Escape asks in a Quick release too '+JSON.stringify(q1));
   await p.evaluate(()=>{const e=document.getElementById('relendno'); if(e)e.click();});
   await p.waitForFunction(()=>!!document.getElementById('relqrdone'),null,{timeout:90000}); await p.waitForTimeout(500);
-  const before=await p.evaluate(()=>({n:CURP.meter.qr.runs.length,u:CURP.meter.unique.length})); await p.click('#relqrdone'); await p.waitForTimeout(400); await shot('quick-results');
+  const before=await p.evaluate(()=>({n:CURP.meter.qr.runs.length,u:CURP.meter.unique.length})); const heardQ=await p.evaluate(()=>{const k=[],s=sfx; sfx=function(n){k.push(n);return true;}; RUN.settleAt-=REL_SETTLE_S*1000; relReviewedRestTick(REL_REVIEWED_VIEW); sfx=s; return k;}); await p.waitForTimeout(400); await shot('quick-results');
+  ok(heardQ.join()==='time',at+'and so does the rest after a Quick release: '+heardQ);
   const q2=await p.evaluate(()=>({ph:(document.querySelector('#rel .rel-card')||{getAttribute(){}}).getAttribute('data-ph'),hero:(document.querySelector('#rel .rel-hero')||{}).textContent,n:RUN.tally&&RUN.tally.said+RUN.tally.put,rows:document.querySelectorAll('#rel .rel-relmv').length,ask:!!document.querySelector('#relask .seg'),runs:CURP.meter.qr.runs.length,u:CURP.meter.unique.length}));
   ok(q2.ph==='done'&&q2.hero==='Congratulations! You released '+q2.n+' lines.'&&q2.rows>0&&q2.ask,at+'a finished Quick release shows the same results '+JSON.stringify(q2));
   ok(q2.runs===before.n&&q2.u===before.u,at+'and nothing is charged by looking');
