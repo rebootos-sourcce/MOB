@@ -140,13 +140,13 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
 
     console.log('\n=== Add to bank: a refused save ===');
     ok(await p.evaluate(() => !document.getElementById('stapply').disabled), 'Add to bank is on once there is something of their own to add');
-    await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('full'); }; window.__bank = []; window.__p0 = SFX_PLAYED; const s = sfx; window.sfx = function (k) { const r = s.apply(this, arguments); window.__bank.push([k, r]); return r; }; });
+    await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('full'); }; window.__bank = []; const s = sfx; window.sfx = function (k) { const r = s.apply(this, arguments); window.__bank.push([k, r]); return r; }; });
     ok((await p.textContent('#j3host #stapply')).trim() === 'Add to bank', 'the button beside today reads Add to bank');
     await p.click('#stapply'); await p.waitForTimeout(500);
     const bad = await p.evaluate(() => ({ t: document.getElementById('stapply').textContent.trim(), words: ST_TEXT, coin: window.__bank.filter(x => x[0] === 'bank').length }));
     ok(/^Not saved/.test(bad.t) && bad.words.includes('furious') && bad.coin === 0, 'it says it did not save, keeps the words and plays no coin: ' + JSON.stringify(bad));
     console.log('\n=== Add to bank: kept ===');
-    await p.evaluate(() => { Storage.prototype.setItem = window.__set; });
+    await p.evaluate(() => { Storage.prototype.setItem = window.__set; window.__p0 = SFX_PLAYED; });
     await p.waitForTimeout(700); await p.click('#stapply'); await p.waitForTimeout(500);
     const good = await p.evaluate(() => ({ t: document.getElementById('stapply').textContent.trim(), words: ST_TEXT, n: CURP.story.entries.length, coin: window.__bank.filter(x => x[0] === 'bank'), played: SFX_PLAYED - window.__p0 }));
     ok(good.t === 'In your bank' && !good.words && good.n === 1, 'once kept it reads In your bank, one entry: ' + JSON.stringify(good));
