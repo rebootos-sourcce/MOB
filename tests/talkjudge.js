@@ -175,6 +175,22 @@ if (want('SHORT')) {
   ok(/^I don\u2019t know that one\./.test(all('What is the capital of Peru?')[0]), 'and a question it can not answer still says so');
 }
 
+if (want('FORM')) {
+  g('FORM · what stands in for a held reply does not sound like a form');
+  const own = ['Then I left by the back door.', 'I want to talk to her.'], vet = (l, t) => E.srcVetLine(l, { kind: 'friend', text: own.concat(t).join('\n'), last: t, prev: 'Hey.' });
+  const L = (t, o) => E.lucLine(Object.assign({ text: t, prev: 'Hey.', said: ['Hey.'], turns: own }, o)), say = (t, o) => L(t, o).filter(l => vet(l, t).ok)[0] || '';
+  [['I got the job!', 'You got the job! What happened?'], ['I cried in the car.', 'You cried in the car. What happened?'], ["I'm a failure.", 'What happened today?'], ["I'm not good enough.", 'What happened today?'],
+    ['What do you think?', 'You want to talk to her, and you left by the back door. What happened in between?'], ['We lost the baby.', 'I\u2019m sorry. Do you want to tell me about it?'], ['They got the job, not me.', 'They got the job, not you. What happened?'],
+    ['My cat passed away.', 'I\u2019m sorry. What was the cat\u2019s name?'], ['My grandad passed.', 'I\u2019m sorry. What was he like?'], ['My sister passed her exam.', 'Your sister passed her exam. What happened?']]
+    .forEach(([t, w]) => ok(say(t) === w, '"' + t + '" ' + J([say(t), w])));
+  const many = ['My wife left me.', 'He walked past me at work today and said nothing.', 'Me and my sister fought about the house.', 'I burned the lasagna again, haha.', 'We broke up on Friday.', 'I passed my driving test!', 'My boss took credit for my work.',
+    'I ate lunch in my car by myself.', 'Am I overreacting?', 'Any thoughts?', 'Yeah.', "You're not listening.", 'What is the capital of Peru?', 'I moved to Leeds on my own when I was nineteen and I never told anyone why I went.'];
+  many.forEach(t => { const a = L(t), l = say(t); ok(l && !a.some(x => /[\u201c\u201d"]|\bYou said\b/.test(x)) && !a.some(x => /cost you|first time\?|mean to you/.test(x)) && (l.match(/\?/g) || []).length <= 1, 'no quote marks, no layers, one question at most: "' + t + '" ' + l); });
+  ok(!many.concat('I got the job!').some(t => /congrat|well done|amazing|great|yay|proud/i.test(L(t).join(' '))), 'and no cheer that is not his own');
+  ok(L('I ate lunch in my car by myself.', { said: ['What happened?', 'Who was there?'] })[0] === 'You ate lunch in your car by yourself.', 'after two questions running, none');
+  ok(/did that mean to you\?|did you want instead\?|did it cost you\?|the first time\?/.test(say('I need a deeper question.')), 'asked to go deeper, it goes to the layers: ' + say('I need a deeper question.'));
+}
+
 /* ---------------------------------------------------------------- the page */
 const PAGE = ['TALK', 'BREATH', 'FAST', 'NOTES', 'SHUT', 'ASK', 'OPEN', 'DOUBT'].some(want);
 const { chromium } = require('playwright');

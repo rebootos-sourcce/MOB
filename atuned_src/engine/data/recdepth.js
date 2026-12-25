@@ -427,7 +427,7 @@ const RECDEPTH={
     note:'The entry is the book\'s; pairing it with the Micromanager is the team\'s and the weakest join in this record.'},
    inferred:[{pattern:'Up the stack the book itself names it: Chapter 12\'s Narcissism "(Entitlement + Justification + Comparison + Judgment · Controller / Hyper-Achiever / Judge)", and canon.json places it in complex X01 (Dominance Enforcement), tagged R, and complex X04 (Narcissistic), tagged R, which feed hyper complex X24 (Malignant Narcissism), tagged R.',basis:'Sourced in the book and in canon.json\'s ruled tags. What is inferred is only that a person reading high on the Micromanager is on that road: membership in a part list is not a trajectory.'},
     {pattern:'The book\'s Entitlement band has no engine fetter. NODES files address 38 (Entitlement) under Anger, so the engine\'s dropping of Entitlement from SAB33 is inferred to fold it into Anger.',basis:'Read off NODES cf and SAB33. The fold is not ruled and is not written anywhere in the port.'}]},
-  d4:{recognition:['When you cannot predict the outcome, what do you feel you need to take control of?','When did you last hand something over and not check on it?'],
+  d4:{recognition:['When you cannot predict the outcome, what do you reach for first?','When did you last hand something over and not check on it?'],
    disconfirmers:['The person delegates, receives a different approach than they would have taken, and accepts it without rework or repeated checking, across several tasks.','Silence where confirmation should be leaves the person calm, and they wait for the agreed check point rather than chasing.'],
    evidenceClass:{d1:'source-originated',d2:'source-originated',d3:'practitioner-interpretation',d4:'editorial-hypothesis'},
    researchPasses:[
@@ -855,7 +855,7 @@ const RECDEPTH={
     note:'The entry is the book\'s and names approval outright; pairing it with the People-Pleaser is the team\'s.'},
    inferred:[{pattern:'Canon.json places it in complex X08 (Abandonment Reactivity), tagged R, the book\'s BPD expression "(Victim + People-Pleaser + Imposter)", complex X10 (Attention Seeking), tagged R, the book\'s Histrionic expression, and complex X19 (Self-Erasure), tagged I. X08 feeds hyper complex X31 (Persecutory Collapse), tagged I.',basis:'Read off CODE_PARTS and Chapter 12; canon.json\'s names are used and the clinical words are never printed or diagnostic.'},
     {pattern:'Its addresses are a throat address filed under Shame, address 66 (People Pleasing), and two sacral addresses filed under Apathy, address 22 (Shame Of Desire) and address 30 (Guilt Of Pleasure): the voice that agrees and the desire that is set aside.',basis:'Read off SAB_LIB and NODES; the reading is the team\'s.'}]},
-  d4:{recognition:['What answer would be honest and considerate, even if it does not win approval?','When did you last disagree with someone you wanted to like you?'],
+  d4:{recognition:['What answer would be true and considerate, even if it does not win approval?','When did you last disagree with someone you wanted to like you?'],
    disconfirmers:['The person gives an honest, considerate answer that risks approval, and keeps the relationship, across several occasions.','The person can say what they actually think about a shared plan, and reports no rehearsal afterward.'],
    evidenceClass:{d1:'source-originated',d2:'source-originated',d3:'practitioner-interpretation',d4:'editorial-hypothesis'},
    researchPasses:[
@@ -1054,7 +1054,7 @@ const RECDEPTH={
   d2:{opposite:'Seeing what is good. The interrupt: "Identify one thing good about the situation being dismissed." The card points it at Acceptance and Happy.'},
   d3:{trigger:'The book: "When hope or enthusiasm is present in self or others."',
    move:'Names the catch, rolls the eyes, gets to the disappointment first. The card: "You get there first with the reason it won\'t last."',
-   payoff:'The card: "For a moment being unimpressed feels safe from disappointment."',
+   payoff:'The card: "For a moment being unimpressed feels safe from a letdown."',
    cost:'The card: "the hope in the room dries up, including yours."',
    scene:'A teenager comes home excited about a summer job at a music festival. Before they finish, the parent points out the pay is poor, festivals are chaotic and it will rain. The teenager goes upstairs. The parent is right about the pay. They are not sure why they could not let the excitement stand for a minute first.',
    inversion:'Names one good thing about what it was about to dismiss. The card: "Separate a real catch from the guard against being let down."',
@@ -1084,7 +1084,7 @@ const RECDEPTH={
   d2:{opposite:'Saying the need straight. The interrupt: "State the actual need directly. Once. Without positioning." The card points it at Calm and Joy.'},
   d3:{trigger:'The book: "When the direct approach feels risky." A need that might be refused, a request that might show how much the person wants something.',
    move:'Hints, withholds until the other person offers, positions. The card: "So you go around."',
-   payoff:'The card: "For a moment it works, and you never had to ask."',
+   payoff:'The card: "For a moment it works, and you did not have to ask."',
    cost:'The card: "people sense the angle, and trust gets thinner each time."',
    scene:'A person wants their partner to cancel a weekend trip with friends. They do not say so. Instead they mention feeling unwell, wonder aloud whether the car is safe for a long drive, and go quiet when the trip is mentioned. The partner cancels. Neither of them says why, and the partner is short with them for a week.',
    inversion:'States the need once, directly. Appendix A entry 12: "My voice can move through the world with clarity."',
@@ -1207,7 +1207,7 @@ const RECDEPTH={
   d3:{trigger:'The book: "When complexity, conflict, or moral weight is present." A family dispute, a colleague\'s misconduct, a choice with a cost either way.',
    move:'Steps back, does not ask, lets itself not know. The card: "You step back. You don\'t ask. You let yourself not know."',
    payoff:'The card: "For a moment staying out of it keeps you clean."',
-   cost:'The card: "something you could have seen happens anyway, and staying out made you part of it."',
+   cost:'The card: "something you could have seen happens anyway, and staying out is part of how it happened."',
    scene:'A person notices their manager taking credit for a junior colleague\'s work, more than once. When the colleague hints about it over coffee, the person says they have not really been paying attention to that project. They change desks to sit further from the team. Months later the colleague leaves, and the person tells themselves it had nothing to do with them.',
    inversion:'Names one thing it already knows. The card: "Separate what isn\'t yours from what you\'re pretending not to see."',
    counterexamples:[{kind:'healthy',text:'Choosing not to take part in a conflict that genuinely is not yours, having looked at it and decided. Informed non-involvement is not deliberate unawareness.'},
@@ -1345,7 +1345,7 @@ const RECDEPTH={
    researchPasses:[
     {pass:'p1',title:'Provenance in the book',finding:'Chapter 16 entry 32 is the longest in the library and the only composite: "The colloquial name for the Controller and Hyper-Vigilant composite at Type A intensity." It defines itself against both parts by name. SABDEF S32 carries it with "Controller" changed to "Micromanager", after the owner\'s 18 October rename of S02, and the interrupt\'s ending rewritten from "The release is not a relaxation technique, it is a demonstration" to "The drill shows the body can hold a state without scanning it." It is the book\'s own taxonomy.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABDEF, engine/data/kb.js, S32','engine/data/codes.js, S02'],evidence:'source-originated'},
     {pass:'p2',title:'Mechanic: charge and address',finding:'Book and SAB33 agree on three bands: fear 7 to 9, anger 5 to 7, anticipation 5 to 7, the one row in either table that carries Anticipation. SAB_LIB places it at address 45 (Anxiety) at the Adrenal Medulla, filed under Anticipation, address 41 (Force) at the Splenic Plexus, filed under Fear, and address 78 (Distrust) at the Abducens Nerve, filed under Fear. The adrenal address matches the book\'s mechanism exactly, "sustained sympathetic activation", and the high fear band keeps it above threshold so the scan never stops.',sources:['SAB33, engine/data/canon.js','SAB_LIB, engine/data/nodes.js','NODES, engine/data/nodes.js','Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32'],evidence:'practitioner-interpretation'},
-    {pass:'p3',title:'Behaviour: the loop and the scene',finding:'Trigger: anything the person did not configure or design, and silence where a yes should be. Strategy: run it before a gap opens, scan forward and down. Consequence: competence to others, a body that never lands, and no trust in other hands. Inversion: the lock and release demonstration on the exhale, repeated until the scan stops on its own. Counterexamples: running a room as a bounded job, and sympathetic activation with a medical or trauma cause.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABCARD, engine/data/sabcard.js, S32'],evidence:'practitioner-interpretation'},
+    {pass:'p3',title:'Behaviour: the loop and the scene',finding:'Trigger: anything the person did not configure or design, and silence where you expected a yes. Strategy: run it before a gap opens, scan forward and down. Consequence: competence to others, a body that never lands, and no trust in other hands. Inversion: the lock and release demonstration on the exhale, repeated until the scan stops on its own. Counterexamples: running a room as a bounded job, and sympathetic activation with a medical or trauma cause.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABCARD, engine/data/sabcard.js, S32'],evidence:'practitioner-interpretation'},
     {pass:'p4',title:'Crosswalk, falsification, trust',finding:'Identity sab:S32. Sourced: entry, recipe, both distinctions, the rename. Absent and said: any canon.json complex. Inferred and marked: its place beside X09, the Anticipation reading, the Anti-Anxiety pairing. The record fails for a person who settles in rooms others run. A reading never treats a person\'s professional role as the pattern.',sources:['engine/data/codes.js, CODE_PARTS','vendor/reboot-os/canon.json, registers.complexes','tools/records.js, the registry and its rubric'],evidence:'editorial-hypothesis'}]}},
 
  'sab:S33':{nm:'Avoider',reviewState:'draft',ownerApproved:false,
