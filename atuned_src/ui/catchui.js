@@ -47,20 +47,17 @@ function catchLand(row,sent,raw){
 function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
- if(!C.held.length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
+ if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
  var line=hubStoryEnd(); if(!HUB.armed||HUB.armed.kind!=='story')return '';
  C.off[SRC_FROM]=1;
  var h=C.held.filter(function(x){return x.both;}); h=h[h.length-1]||C.held[C.held.length-1];
- HUB.armed.heard=h.quote;
- /* the thread they followed goes on the yes card too: saving starts a new talk, which would forget it */
- var open=SRC_PLUCK.open;
- if(open&&C.held.some(function(x){return x.quote===open;}))HUB.armed.open={p:open,conv:srcConvText()};
+ if(h)HUB.armed.heard=h.quote;
  return typeof hubStoryNm==='function'?line:'Okay. That\'s your story. Keep this?';}
 function catchDone(kept,armed){
  var C=catchSync(); if(!kept)C.held.forEach(function(h){C.no[catchLow(h.quote)]=1;});
- /* the thread they followed is kept with the story, on this yes and no other */
- var open=armed&&armed.open; SRC_PLUCK.open='';
- if(kept&&open)srcPluckKeep(open.p,null,'past',open.conv);
+ /* the threads of this story are written on this yes and no other */
+ if(!kept)SRC_THR.wait=[];
+ else if(armed&&armed.wait){var es=CURP.story&&CURP.story.entries||[]; srcThrKeep(armed.wait,es.length?es[es.length-1].t:'');}
  C.held=[];}
 /* their words, for the notes: a caught line the recent turns no longer carry,
    two at most, before the rest of the story so far */
