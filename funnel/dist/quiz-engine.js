@@ -289,14 +289,14 @@ const MASKS_READ = MASKS.filter(m => m.nm !== 'Professional');
 const TIERDEF = [
 { at: 91, nm: 'Mastery',
 state: 'Sovereign',
-soma: 'Everything in you is clear and standing straight. Nothing from the past is left to work through.',
-def: 'Your energy builds far more than it costs. Almost nothing is held.',
+soma: 'What you say and what you do line up, and you stand straight in it.',
+def: 'Your energy builds far more than it costs. Nearly all your laws are kept.',
 energy: 'Intention and action arrive together. There is no gap left to manage.',
 toward: 'Hold it. The work here is maintenance, and what you can now carry for other people.' },
 { at: 81, nm: 'Embodied',
 state: 'Coherent',
 soma: 'What happens around you and what happens in you move together, with nothing rubbing. Always moving.',
-def: 'Your energy builds more than it costs, with real load still in it.',
+def: 'Your energy builds more than it costs. Most laws are kept, with room in a few.',
 energy: 'You recover fast. A charge lands and clears instead of staying.',
 toward: 'Mastery. Close the laws still shut, and clear what is still holding a week later.' },
 { at: 71, nm: 'Compounding',
@@ -327,19 +327,19 @@ toward: 'Even. Consistency rather than intensity. The swing narrows before the n
 { at: 31, nm: 'Incoherent',
 state: 'Frustrated',
 soma: 'Caught between the weight in your body and the odd moment of seeing clearly.',
-def: 'Your energy costs more than it builds. Charge is held at more addresses than are clearing.',
+def: 'Your energy costs more than it builds. Most laws are only partly kept.',
 energy: 'Effort goes in and less comes out. You are working, and the work is going into holding.',
 toward: 'Oscillating, which starts at 41%. Take the heaviest point first. One address cleared where the load actually sits moves this further than ten cleared anywhere else.' },
 { at: 21, nm: 'Corrupt',
 state: 'Defensive',
 soma: 'Tied to fixed beliefs. Patching over the signs of trouble to protect where you stand.',
-def: 'The held charge is shaping decisions now, not only mood.',
+def: 'The laws you are not keeping are shaping decisions now, not only mood.',
 energy: 'The pattern chooses before you do. You can see it afterwards and not while it runs.',
 toward: 'Incoherent, then the middle of the line. The move is interruption: name the address while it is running, ahead of the behaviour.' },
 { at: 11, nm: 'Severe',
 state: 'Numb',
 soma: 'Numbing or distracting yourself to get through. The body is starting to shut down.',
-def: 'Most of your energy is carrying. Very little is clear.',
+def: 'Most of your energy goes to getting by. Few laws are being kept.',
 energy: 'Ordinary demands read as threats. Capacity is spent before the day starts.',
 toward: 'Corrupt, and it is reached one address at a time. One point, one address, one line. Not a programme.' },
 { at: 0, nm: 'Contracted',
@@ -8725,6 +8725,24 @@ var HUB_HEAVY = [
 /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/
 ];
+var HUB_SURGE = '(?: (?:the most|most|right now|now|today|at|it|in my body|in me|on me|on|down|back|onto|on to|charge|weight|energy|please))*$';
+var HUB_HEAVYX = [
+new RegExp('^(?=.*\\b(?:my|me|i)\\b)(?:where|what part of (?:me|my body)|which part of (?:me|my body))(?: [a-z\']+){0,6}? (?:resistance|resisting|sq|weighed down|weighed|stuck|blocked|holding|carrying|heaviest)' + HUB_SURGE),
+new RegExp('^(?:what is|show me|tell me|tell me about|read me|name)(?: me)? my (?:resistance|sq)' + HUB_SURGE),
+new RegExp('^what am i (?:resisting|carrying|holding)' + HUB_SURGE),
+new RegExp('^what is (?:weighing|holding|blocking|dragging|pulling)(?: me)?(?: down| back| on me)' + HUB_SURGE),
+new RegExp('^(?:what|which) (?:of my )?chakras? (?:is|are) (?:the )?(?:weighed down|weighed|blocked|stuck|heaviest|heavy)' + HUB_SURGE)
+];
+var HUB_SABS = [
+/^(?:what|which|who) (?:is|are) (?:my |the )?saboteurs?(?: (?:right now|now|today|running|doing|active))*$/,
+/^(?:what|which)(?: of my)? saboteurs? (?:do i have|am i running|are (?:running|active|on|loud)(?: (?:in|on) me)?)(?: (?:right now|now|today))*$/,
+/^(?:show|tell|name|list|read|give)(?: me)? (?:about )?(?:what )?my saboteurs?(?: (?:are|please|now))*$/,
+/^(?:do i have (?:a |any )?saboteurs?|my saboteurs?)$/
+];
+var HUB_DEEP = /^(?:(?:(?:can you |let us )?(?:go|dig|take me) )?(?:deeper|further)(?: (?:please|on that|into (?:that|it)|then|now))*|go on|keep going|next|next layer|more|more please|tell me more(?: (?:about (?:that|it)))?|what else(?: (?:is there|is on it|is under that))?|(?:what is )?(?:under|underneath|behind) (?:that|it)|what is next)$/;
+var HUB_TONE = /^(?:(?:what is|tell me|give me)(?: the| my)? (?:tone|frequency|hertz)|what (?:tone|hertz|frequency) is (?:that|it))(?: (?:for|of|on) (?:that|it|this))?(?: (?:please|now))?$/;
+var HUB_FITS = /^(?:(?:yes|yeah|yep|yes it does|it does|that does)|(?:(?:yes|yeah) )?(?:that|it) (?:does )?(?:fits?|sounds? (?:right|like me)|is right|is me|tracks|lands|matches)(?: me)?)$/;
+var HUB_NOFIT = /^(?:no|nope|not really|(?:(?:no|not really) )?(?:that|it) (?:does not|doesn't) (?:fit|sound right|sound like me|match)(?: me)?|that is not (?:me|right))$/;
 var HUB_CHANGED = [
 /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
 /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
@@ -8909,10 +8927,16 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', net: 'avatar-status', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
-cqPlug({ id: 'record', asks: [{ name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
+cqPlug({ id: 'record', asks: [
+{ name: 'surgdeep', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && (HUB_DEEP.test(t) || lucRead(raw).deep) ? { arg: '' } : null; } },
+{ name: 'surgfit', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_FITS.test(t) ? { arg: 'yes' } : ctx.surg && HUB_NOFIT.test(t) ? { arg: 'no' } : null; } },
+{ name: 'surgtone', kind: 'read', words: [HUB_TONE] },
+{ name: 'sabs', kind: 'read', also: true, words: HUB_SABS },
+{ name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY.concat(HUB_HEAVYX) }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
 { name: 'cq', kind: 'read', net: 'cq-score', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', net: 'dq-score', also: true, words: HUB_DQ },
 { name: 'laws', kind: 'read', net: 'lowest-laws', also: true, words: HUB_LAWS }, { name: 'doing', kind: 'read', net: 'progress-so-far', also: true, words: [HUB_DOING] },
-{ name: 'morning', kind: 'read', net: 'daily-summary', words: HUB_MORNING }] });
+{ name: 'morning', kind: 'read', net: 'daily-summary', words: HUB_MORNING }
+] });
 cqPlug({ id: 'pages', asks: [
 { name: 'show', kind: 'read', net: hubPageNets, words: hubAskPage },
 { name: 'back', kind: 'read', words: [HUB_BACK] }
