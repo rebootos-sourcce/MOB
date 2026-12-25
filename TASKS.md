@@ -2,7 +2,9 @@
 
 The queue from `docs/handoff/HANDSHAKE-reconciled.md`, section 7, with where each block stands. Levels of done: 1 outline, 2 draft checked against the code or a run, 3 reviewed by the seats, 4 approved by Lance.
 
-Updated 24 December 2026, Pacific.
+Updated 25 December 2026, Pacific.
+
+**The full brief for the next build sessions is in `docs/marching-orders/`. Start at `00-README.md`.** Stage: Assembly is done. Prototype is next.
 
 | Block | Work | Stands at | What is left |
 | --- | --- | --- | --- |

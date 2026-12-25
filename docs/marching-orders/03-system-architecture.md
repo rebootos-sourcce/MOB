@@ -47,7 +47,7 @@ lane = {
   id,                         // 'edit'
   needs(piece)   -> [missing] // what must exist first, in plain words. Empty means ready
   run(piece, ctx) -> result   // makes or changes assets. ctx carries persona, rules, budget, and a progress callback
-  check(piece)   -> [finding] // looks at its own output and reports what is off
+  check(piece)   -> [finding] // looks at its own output and reports what is off. finding = { level: 'block' | 'warn' | 'note', text, lane }
   explain(piece) -> text      // one or two sentences: what it did and why
 }
 ```
@@ -60,7 +60,7 @@ lane = {
 
 ```
 asset = {
-  id, piece, kind,            // 'recording' | 'transcript' | 'cutlist' | 'captions' | 'render' | 'thumb' | 'banner' | 'title' | ...
+  id, piece, kind,            // piece may be empty for things that belong to the channel, such as a banner. 'recording' | 'transcript' | 'cutlist' | 'captions' | 'render' | 'thumb' | 'banner' | 'title' | ...
   madeBy: { lane, rev, by },  // which lane, at which revision, by the guide or by him
   from: [assetId],            // what it was made from
   sig,                        // a fingerprint of its inputs. If the inputs change, it is out of date
@@ -75,7 +75,7 @@ Build 2 keeps assets as fields on the piece plus `outs`. Moving to this shape is
 
 ```
 tool = {
-  name,                       // 'edit.run', 'clips.suggest', 'review.kickBack'. Engines that are not lanes own tools too: 'render.*', 'transcript.*', 'library.*'
+  name,                       // 'edit.run', 'clips.suggest', 'review.kickBack'. Engines that are not lanes own tools too: 'render.*', 'transcript.*', 'library.*', 'captions.*', 'motion.*'
   input,                      // a typed shape
   effect,                     // 'read' | 'make' | 'change' | 'send' | 'spend' | 'owner'
   model,                      // true if it calls the AI model. Such a call is metered as spend whatever its effect is
@@ -149,7 +149,7 @@ Kick-back works on this picture: sending a piece back to Edit reopens the cut li
 
 | Runs in the page | Runs on the small server | Why the split |
 | --- | --- | --- |
-| Capture, storage of footage, transcription, analysis, cut list, captions, render, the review queue | Model calls, posting, reading comments and results, the scheduler, the Discord bot, key storage | His footage stays on his machine. Only text, small pictures and finished files he approved go out. Keys never touch a page |
+| Capture, storage of footage, transcription, analysis, cut list, captions, render, the review queue | Model calls, posting, reading comments and results, the scheduler, key storage, and the Discord reply desk if he rules it in. It is a thought of his, not a ruling | His footage stays on his machine. Only text, small pictures and finished files he approved go out. Keys never touch a page |
 
 What leaves the machine, and when:
 
@@ -159,7 +159,7 @@ What leaves the machine, and when:
 | A few small frames | When Virgil needs to see the picture, or to make a thumbnail | Not ruled. Ask before building |
 | Lookbook references | When images are generated | Not ruled. Ask before building |
 | The sound of a take | Only if a paid service does the transcription, the alignment or the speaker split | Not ruled. His cloud ruling covers transcript text. On-machine transcription is the default so this never has to leave |
-| A finished, approved file | At its posting time | Each post needs his go until released |
+| A finished, approved file | Not ruled. Either at its posting time, which needs the page open then, or at his approval, staged on the server so the scheduler can send it with the page closed | Each post needs his go until released. Staging a file ahead of time is his decision. See `tdd/M12` and `tdd/M13` |
 | Raw footage | Never, unless he rules otherwise | |
 
 ## 6. Virgil, in one diagram

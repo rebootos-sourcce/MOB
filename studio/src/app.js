@@ -462,7 +462,7 @@ const VIEW = {
       '<div class="row">' + btn('Download the package', 'pack', 'pri') + btn(p.hold ? 'Release the hold' : 'Hold everything', 'hold', p.hold ? 'on' : '') + btn('Next', 'primary') + '</div>';
   },
   reply(c, p) {
-    return '<h1>Reply</h1>' + empty('No comments are read in this build, and none are invented. Reading and answering them needs the small server and your sign-in to each platform. YouTube, Instagram and LinkedIn allow it. TikTok does not offer it.', btn('Go to Learn', 'go:learn', 'pri'));
+    return '<h1>Reply</h1>' + empty('No comments are read in this build, and none are invented. Reading and answering them needs the small server and your sign-in to each platform. YouTube and Instagram allow it. LinkedIn does through a programme it vets. TikTok does not offer it.', btn('Go to Learn', 'go:learn', 'pri'));
   },
   learn(c, p) {
     const ch = S.changes.filter(x => x.piece === p.id), kicks = p.history.filter(h => h.type === 'kicked');
