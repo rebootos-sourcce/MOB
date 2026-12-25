@@ -3108,7 +3108,7 @@ function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=srcSpokenTo();SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -9537,7 +9537,7 @@ function srcSayNow(){
     tests/srcmodelpage.js ("Phase II welcome belongs to the session") holds
     it, and so does tests/cohortlive.js, case r06: putting the entry back
     into this test fails both. */
- if(!SRC_OPENED)return srcWelcomeLine();
+ if(!SRC_OPENED&&(!srcSpokenTo()||srcThrOffer()))return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press
    asks for it, handed back when the voice could not play it, so a person who
@@ -9549,9 +9549,10 @@ var SRC_OPENED=false, SRC_WELCOME_HEARD=false, SRC_WELCOME_ATTEMPT=0, SRC_WELCOM
    the device needs no fetch, so it can now cut a greeting still loading) */
 var SRC_WELCOME_ME=0;
 /* NO SECOND HELLO, 25 December: once they have said or typed anything in this
-   sitting, a kept entry does not start the talk again from "What's going on?" */
+   sitting, a kept entry does not start the talk again from "What's going on?".
+   What they asked to be asked about is still asked on its day (srcThrOffer). */
 function srcSpokenTo(){return typeof talkrMe==='function'&&talkrMe();}
-function srcWelcomeTalked(){if(srcSpokenTo())return true; return SRC_CHAT.filter(function(x){return x.w==='me';}).length>SRC_WELCOME_ME;}
+function srcWelcomeTalked(){return SRC_CHAT.filter(function(x){return x.w==='me';}).length>SRC_WELCOME_ME;}
 /* A cancelled greeting must not reset a later session when its promise settles. */
 function srcWelcomeCut(){
  if(!SRC_WELCOME_ACTIVE)return false;
