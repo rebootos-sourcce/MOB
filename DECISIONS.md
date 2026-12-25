@@ -6118,3 +6118,11 @@ repeat, it is set to the largest size that can, and the screen says how many lin
 His words: "There's three buttons at the bottom, which are avatar, release, and ritual. By the way, great additions. It seems like this is a good page for us to actually set up the avatar. Set up the ritual. So if I never go to the actual ritual builder, if I click on these buttons, then CQ knows that I'm asking for the avatar stuff. And if the avatar hasn't been set up, then I'm prompted to walk through basic setup. With the avatar. Same thing with the ritual."
 
 Built in `engine/hubsetup.js` and `ui/hubsetup.js`; `tests/hubsetup.js` holds it. The avatar is set up when both of his questions of 19 December are answered: "Who are you becoming and who are you releasing?" The ritual is set up when one is running. Team picks, open to his correction: the ritual setup asks the practice, the days and the time, takes a length when it is said, leaves the place empty and runs three weeks, as the New ritual pop-up does. Nothing is saved before a yes. A no asks again. The person's own words are shown on the card and never spoken back. "Not now" or "stop" keeps what was answered. Affirmations are not part of it until beta. Release is unchanged.
+
+## CQ affirms a finished act, and never asks if that was it (25 December)
+
+His words: "Not was that who you want to become. CQ should affirm. You're moving closer to who you want to become. All right, so when someone does something positive, CQ should kind of affirm that. Like, good job, you're moving closer."
+
+The proposed question, whether that was who they want to become, is dead. It is never asked.
+
+What ships, team picks marked: a ritual kept, a practice or challenge day, a side quest or challenge finished and a release run to its end get one short spoken line from `AFF_LINES` (`engine/affirm.js`), some in the person's own words. One per act, one per minute (pick), never twice running. After the save only. Nothing for an undo, a refused save, a release ended early, a story or a bank, or near a loss, a hurt or the safety line. No text on the CQ screen. With the voice off or not heard, the finish message on the other pages carries the line. No number moves.

@@ -1878,6 +1878,9 @@ function relOutcome(f,save){
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
+ /* a run that reached its end, on the record: CQ says so once. A run ended
+    early or settled at boot says nothing (ui/affirm.js) */
+ if(f.cooldown&&!RUN.halted&&!RUN.resumed&&typeof affYes==='function')affYes('release',RUN.id);
  var r=relHitOutcome(CURP,RUN.id,f);
  if(!r.ok||r.noop||!save)return r;
  if(!pSave()){
