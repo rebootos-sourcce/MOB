@@ -67,6 +67,9 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
     domMax:dom.insideOut.map(e=>e.t), domT:dom.T, eqOrder:eq.insideOut.map(e=>e.k), eqT:eq.insideOut.map(e=>e.t),
     tStack:bandStack([.2,.8,.5,.5,.5,.5,.5],.5).T, level0:bandStack([.2,.3,.4,.5,.6,.7,.8],0).insideOut.map(e=>e.t),
     names:[typeof BAND_MODEL,typeof BAND_T_PER_LEVEL,typeof bandShares,typeof bandStack]};
+   /* wait for the draw: a slow frame makes the governor build the aura afresh (govern, ui/avstagefx.js), and its layers are empty
+      until the next frame. Nothing is awaited between here and the reads, and an aura that never draws still fails them */
+   for(let i=0;i<200&&!(AVX.aur&&AVX.aur.fr>0);i++)await w(50);
    if(cv&&L){
     /* CHANGED 22 December, owner ruling: round 3 torus and Aura E. The aura is the iridescent edge and its volumetric shells (AVX), so the row is read for an edge that hugs the outline
        and shells that fade out, and the colour check is against the real weight blend, recomputed here from auricField's own weights. */
@@ -157,7 +160,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
     layers:avsRead(avState()).pages.map(x=>({k:x.k,t:x.paras.map(h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;}).join(' ')})),close:q('#insight .avs-close').length,
     panel:q('#insight .avs-rd').map(tx).join(' '),
     names:{sky:[root,arch].filter(Boolean),stack:[top&&top.nm,r.weakL&&r.weakL.nm].filter(Boolean),
-     body:held?[avTagNm(held.k)]:(lf?[avTagNm(lf.k)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
+     body:held?[insNoun(held.cf)]:(lf?[insNoun(lf.cf)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
      weak:sr.length>1?seatNm(sr[0].seat):null,strong:sr.length>1?seatNm(sr[sr.length-1].seat):null},
     fit:{sh:rdEl.scrollHeight,ch:rdEl.clientHeight,lastBottom:ps.length?ps[ps.length-1].getBoundingClientRect().bottom:0,
      closeBottom:q('#insight .avs-close').length?q('#insight .avs-close')[0].getBoundingClientRect().bottom:0,pagerTop:pg?pg.getBoundingClientRect().top:0,pg:!!pg}};},i);
@@ -179,7 +182,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    ok(x.names.sky.length===2&&x.names.sky.every(n=>has(L('sky'),n)),x.who+': the last layer carries the running root and archetype, '+x.names.sky.join(','));
    ok(x.names.stack.length>=1&&x.names.stack.every(n=>has(L('wide')+L('name'),n)),x.who+': the bigger picture carries the loudest pattern and the law furthest shut, '+x.names.stack.join(','));
    ok(x.names.weak&&has(L('wide'),x.names.weak)&&has(L('wide'),x.names.strong),x.who+': and names the weakest and strongest point, '+x.names.weak+' / '+x.names.strong);
-   ok(x.names.body.length===1&&has(L('wide'),x.names.body[0]),x.who+': and names the fetter the engine reads, '+x.names.body.join());
+   ok(x.names.body.length===1&&has(L('wide'),x.names.body[0])&&!/reaches the body|\b(sits|stops) at the\b/i.test(x.layers.map(l=>l.t).join(' ')),x.who+': and names the feeling the engine reads strongest, and never where it sits (CHANGED 25 December), '+x.names.body.join());
    ok(x.names.action.length===2&&has(x.paras[2],x.names.action[0]),x.who+': the first layer ends on the practice the engine calls for, '+x.names.action.join(','));
    ok(!/\d|%/.test(x.paras.join(' ')+' '+x.panel),x.who+': no figure and no percent in the reading');
    ok(x.icons===0,x.who+': no icon in the reading, '+x.icons);
@@ -400,6 +403,55 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(D.after.gone&&D.after.ae==='0','SD1: Escape closes it and focus is back on the card, '+JSON.stringify(D.after));
   ok(D.whole.cards===0&&D.whole.paras===3,'SD1: Whole has no cards and its three paragraphs (CHANGED 25 December, the first layer), '+JSON.stringify(D.whole));
   ok(errs.length===0,'SD1: no page error, '+errs.join(' | '));
+  await ctx.close();}
+ /* ============================================================
+    BLOCK RL2 (R14 item 7): SUB-AVATARS, THEN BECOMING AND RELEASING, between the layers and the seats. Sofia, full sight.
+    Each of the five new buttons is pressed with the mouse and must change the seat rows, not only itself. The counts are the
+    engine's ('-' where none). Boundary and Refine CQ keep their rail. No rail scroll, rows keep a 40 pixel hit.
+    ============================================================ */
+ for(const vp of [[1920,1080],[1440,900]]){
+  console.log('\n=== RL2, '+vp[0]+' by '+vp[1]+' ===');
+  const ctx=await b.newContext({viewport:{width:vp[0],height:vp[1]}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  await p.evaluate(()=>{loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0; setTab(TAB.INTAKE); renderAvatar();});
+  await wait(900); const tag=vp[0]+': ';
+  const G=await p.evaluate(()=>{const rail=document.getElementById('avrail'), QA=s=>[...rail.querySelectorAll(s)], Y=s=>{const e=rail.querySelector(s); return e?e.getBoundingClientRect().top:-1;};
+   let b0=0; AV_AREAS.forEach(A=>{b0+=avrChals(A.b).filter(c=>c.taken).length;}); const B=avBecomingNow();
+   const rows=QA('.avr-seats > .avr-g').map(e=>e.getBoundingClientRect().height), seats=rail.querySelector('.avr-seats'), lp=document.getElementById('lpanel');
+   return {order:['.avr-tiles','.avr-lays','[aria-label="Sub-Avatars"]','.avr-brs','.avr-seats'].map(Y), sub:QA('[data-avsubav]').map(e=>e.textContent.trim()).join(),
+    br:QA('[data-avbr] span').map(e=>e.textContent).join(), chips:QA('[data-avbr] .avr-chip').map(e=>e.textContent).join(),
+    want:[b0||'-',((B.used||0)+((B.left&&B.left.nostart)||0))||'-'].join(), rows, act:QA('[data-avact]').length,
+    over:[rail,lp,seats].map(e=>e?e.scrollHeight-e.clientHeight:0), bottom:seats&&seats.lastElementChild.getBoundingClientRect().bottom, panel:lp.getBoundingClientRect().bottom};});
+  ok(G.order.every((y,i)=>y>=0&&(i===0||y>G.order[i-1])),tag+'RL2 the rail runs tiles, layers, Sub-Avatars, Becoming and Releasing, seats, '+JSON.stringify(G.order));
+  ok(G.sub==='Warrior,Creator,Leader',tag+'RL2 Sub-Avatars read Warrior, Creator, Leader, '+G.sub);
+  ok(G.br==='Becoming,Releasing'&&G.chips===G.want,tag+'RL2 the chips are the engine\'s counts ("-" where none), '+G.chips+' vs '+G.want);
+  ok(G.act===0,tag+'RL2 no action tiles, their press would do nothing, '+G.act);
+  ok(G.rows.length===8&&Math.max(...G.rows)-Math.min(...G.rows)<=1.5&&Math.min(...G.rows)>=40&&G.over.every(x=>x<=1)&&G.bottom<=G.panel+1,tag+'RL2 eight rows on one pitch, 40 pixels or more, no rail scroll, '+JSON.stringify([G.rows[0],G.over,G.bottom,G.panel]));
+  /* what the rows look like, read off the computed style, so a class with no rule behind it does not pass */
+  const look=()=>p.evaluate(()=>[...document.querySelectorAll('#avrail .avr-seats > .avr-g')].map(g=>getComputedStyle(g).opacity+'|'+getComputedStyle(g.querySelector('.avr-r')).backgroundColor).join(';'));
+  const press=async s=>{const l=p.locator('#avrail '+s); if(!await l.count())return false; await l.click({timeout:20000}); await p.mouse.move(vp[0]/2,5); await wait(500); return true;};
+  for(const s of ['[data-avsubav="Warrior"]','[data-avsubav="Creator"]','[data-avsubav="Leader"]','[data-avbr="becoming"]','[data-avbr="releasing"]']){
+   const before=await look(), had=await press(s), on=had&&await p.getAttribute('#avrail '+s,'aria-pressed'), after=await look();
+   ok(had&&on==='true'&&before!==after,tag+'RL2 a press on '+s+' presses it and changes the seat rows, '+JSON.stringify([had,on,before!==after]));
+   if(!had)continue;
+   if(/subav/.test(s)){const L=await p.evaluate(()=>({lit:[...document.querySelectorAll('#avrail .avr-g.avr-lit [data-avrow]')].map(e=>e.dataset.avrow).sort().join(),
+      want:avSubSeats(avState(),AV_SUBAV.filter(x=>x[0]===AV.subav)[0][1]).sort().join()}));
+    ok(L.lit&&L.lit===L.want,tag+'RL2 the lit seats are the engine\'s, '+JSON.stringify(L));}
+   await press(s); ok(await look()===before,tag+'RL2 a second press on '+s+' puts the rows back');}
+  if(await p.locator('#avrail [data-avbr="releasing"]').count()){
+   await press('[data-avbr="releasing"]'); await press('[data-avrow="Heart"]');
+   const H=await p.evaluate(()=>({br:AV.br,seat:AV.seat,dim:document.querySelectorAll('#avrail .avr-dim').length,on:document.querySelectorAll('#avrail [data-avbr][aria-pressed="true"]').length}));
+   ok(H.br===null&&H.seat==='Heart'&&H.dim===0&&H.on===0,tag+'RL2 a seat pressed clears Releasing, '+JSON.stringify(H));
+   const shown=()=>p.evaluate(()=>[...document.querySelectorAll('#avrail .avr-grp,#avrail .avr-brs')].filter(e=>e.getClientRects().length).length);
+   await press('[data-avtile="purpose"]'); const bnd=await shown(); await press('[data-avtile="purpose"]'); const back=await shown();
+   await press('[data-avtile="questions"]'); const iq=await shown();
+   ok(bnd===0&&iq===0&&back===2,tag+'RL2 the groups are the Avatar home\'s only, Boundary '+bnd+', back '+back+', Refine CQ '+iq);}
+  await press('[data-avtile="avatar"]'); await p.evaluate(()=>{AV.railOpen={}; renderAvatar();}); await wait(400); await press('[data-avrow="Heart"]'); await wait(400);
+  const O=await p.evaluate(()=>[...document.querySelectorAll('#avrail .avr-seats > .avr-g')].map(g=>{const bd=g.querySelector('.avr-bd'); return bd?Math.round(bd.getBoundingClientRect().bottom-g.getBoundingClientRect().bottom):null;}).filter(x=>x!==null));
+  ok(O.length===1&&O.every(x=>x<=1),tag+'RL2 an open seat keeps its body inside its own row, past the foot by '+JSON.stringify(O));
+  ok(errs.length===0,tag+'RL2 no page error, '+errs.join(' | '));
   await ctx.close();}
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);

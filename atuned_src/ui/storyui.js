@@ -5144,23 +5144,11 @@ function srcPersonBriefNow(who,userText,story){
  /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
     heaviest and the last release are the cards CQ answers from (ui/hub.js) */
  T(function(){o.laws=cqCard('record').read.laws().facts.lowest;});
- /* what this person turned down, on their own record and in the entry being
-    written, before anything the engine read is handed over (srcBriefDeclined) */
- var no={seats:{},feelings:{}};
- T(function(){no=srcBriefDeclined(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,verdicts:SRC_VERDICTS}]:[]));});
- var off=function(b){return !!no.seats[B2K[b]];};
- /* A BODY PLACE GOES ONLY WHEN IT IS THEIRS, 24 December. The heaviest places
-    were sent as a guess, and so were the point in the release line, the last
-    entry's point and a week line that named one, so CQ could say a place the
-    person never named: the standing ruling is that they named it or agreed to
-    it (mirrorPlaces, engine/mirror.js, the one reader of whose a place is). */
- var mine={};
- T(function(){mine=mirrorPlaces(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));});
- var own=function(b){return !!mine[B2K[b]]&&!off(b);};
- /* AND A FEELING GOES ONLY WHEN IT IS THEIRS, the same night: "Shame" went as a
-    guess to somebody who had never said it, and he was told he was carrying it */
- var said=lucOwnFeels(srcPastEntries().map(function(e){return e.text;}).concat(!ST_OWN||ST_OWN===CURP?[ST_TEXT]:[]));
- var felt=function(k){var m=lucFam(String(k||'').toLowerCase()); return !!m&&!!said[m.f]&&!no.feelings[k];};
+ /* WHOSE THE WORDS ARE, asked once (picOwn, engine/picture.js): a place they named or agreed to, a feeling they put on
+    themselves, and nothing they turned down, over their own record and the entry being written. "Shame" went to
+    somebody who had never said it, and he was told he was carrying it, and places went as a guess the same way */
+ var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
+ var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});

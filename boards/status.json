@@ -55,7 +55,7 @@
       {"n": "Takes a correction in one breath", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
       {"n": "Never talks about itself", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
       {"n": "Never puts words in your mouth", "s": "done", "p": "Live, and works for your words. Wider wordings publish as an improvement"},
-      {"n": "Remembers a name or a thread after your yes", "s": "try", "p": "Live 25 December. Say My sister Dana is visiting, on the third turn"},
+      {"n": "Remembers a name or a thread after your yes", "s": "done", "p": "d0c3a113b, live 25 December. Each one can be removed in Settings, Privacy"},
       {"n": "Ten good ordinary minutes, with you", "s": "pick", "p": "Ships without it. Ten minutes from you is on your list, optional"},
       {"n": "Your talk is in the exam before every publish", "s": "done", "p": "bb7d42533, green on every publish since"},
       {"n": "Never names a place or feeling you did not", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
@@ -95,14 +95,14 @@
       {"n": "CQ waits through your pause", "s": "doing", "p": "Longer after and then, longer after something heavy, none after a question"},
       {"n": "CQ starts its answer sooner", "s": "doing", "p": "It asks with your first words at once. Up to 1.2 seconds less, not timed on a real talk yet"}
     ]},
-    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Finish the longer memory for CQ", "who": "team", "items": [
+    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory, then one picture of you", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
       {"n": "CQ knows what it did", "s": "done", "p": "0cc7afa05, live, hubtalk test 16 passed, 0 failed, 25 December"},
       {"n": "Notes are labelled, a guess is never a fact", "s": "done", "p": "cc9c61bd4, live. personbrief test green 25 December"},
       {"n": "Keeps the talk when asked", "s": "done", "p": "a41843d41, live. hubintent test green 25 December"},
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
       {"n": "The model spots a story, kept on your yes", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
-      {"n": "One picture of you that all of CQ reads", "s": "open", "p": "Designed 24 December. Told, counted and guessed are kept apart"},
+      {"n": "One picture of you that all of CQ reads", "s": "try", "p": "First part live 25 December. Ask CQ: What do you know about me?"},
       {"n": "A longer memory for CQ", "s": "doing", "p": "Being built, not published"},
       {"n": "Picks up where you left off", "s": "done", "p": "86050aebf, live. threads test green 25 December"},
       {"n": "One thread for each story", "s": "done", "p": "67d6fdc32, live. threads and threadpin tests green 25 December"},
@@ -211,7 +211,8 @@
       {"n": "Something good you said", "s": "open", "p": "Same builder and same rule. Its guard comes first"},
       {"n": "Did it come back", "s": "open", "p": "First week of the alpha. It needs seven days of use"},
       {"n": "Three to eighteen", "s": "open", "p": "Keeps the answers, then CQ can ask one"},
-      {"n": "Your weeks", "s": "open", "p": "Needs a month of use to say anything"}
+      {"n": "Your weeks", "s": "open", "p": "Needs a month of use to say anything"},
+      {"n": "CQ makes a joke when you do", "s": "open", "p": "Stays off for the alpha. It would still joke at a hard line, and it needs a real run first"}
     ]},
     {"name": "Moved to the beta, 25 December", "about": "What the team took off the plate so the date holds. Nothing here was deleted", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "Quiz to first side quest, joined up", "s": "open", "p": "Moved 25 December, team's pick. Three real quests come first"},
@@ -336,11 +337,11 @@
       {"n": "A body picked", "s": "open", "p": "A scan has to be bought or commissioned first"},
       {"n": "The new figure on the Avatar page", "s": "open"}
     ]},
-    {"name": "Morning audio ritual", "about": "A spoken release of 3 to 20 minutes for the morning, from your own record. From your voice call, 25 December", "alpha": true, "status": "building", "since": "2026-12-25", "next": "Publish the timed run", "who": "team", "items": [
+    {"name": "Morning audio ritual", "about": "A spoken release of 3 to 20 minutes for the morning, from your own record. From your voice call, 25 December", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "The spec and game plan written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
       {"n": "The timed run, built from the ritual of the day", "s": "done", "p": "7729c94e0, live. You set the length: 3, 5, 10 or 20 minutes"},
       {"n": "Started by a button", "s": "done", "p": "7729c94e0, live. On the Ritual page"},
-      {"n": "Affirmations and gratitudes off until the beta", "s": "doing", "p": "Your earlier word. The run is checked for it before it goes live"},
+      {"n": "Affirmations and gratitudes off until the beta", "s": "done", "p": "7729c94e0, live. The run reads release lines only"},
       {"n": "The morning run started by asking CQ", "s": "done", "p": "4130ea790, live. Say: start my morning"}
     ]},
     {"name": "Avatar and quests, what shows later", "about": "From your Avatar handshake document, the parts after the first quests", "status": "held", "next": "After the alpha opens, once the logic is wired and proven", "who": "team", "items": [

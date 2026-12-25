@@ -1657,13 +1657,17 @@ function fmShow(msg,tip){
    (shell/head.html, [data-voice]), still under reduced motion, named on hover,
    and said in the hidden live region when SeaQ starts to think or to speak. */
 var VOICE_HEARD_UNTIL=0, VOICE_WAS='';
-var VOICE_SAY={listening:'Listening.',thinking:'SeaQ is thinking.',heard:'Heard you.',speaking:'SeaQ is speaking.'};
+var VOICE_SAY={listening:'Listening.',thinking:'SeaQ is thinking.',speaking:'SeaQ is speaking.'};
 function voiceState(){
  if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_HUSH!=='undefined'&&ST_HUSH)
    ||(typeof STK_SAY!=='undefined'&&STK_SAY.playing))return 'speaking';
  var last=typeof SRC_CHAT!=='undefined'&&SRC_CHAT[SRC_CHAT.length-1];
+ /* while CQ waits to see if they are done (srcBreath, ui/storyui.js) the turn is
+    still theirs, so the ring stays on listening, 25 December */
+ /* and nothing says "heard" 350 ms after a word: that told a person who was only
+    breathing that their turn was over */
+ if(typeof srcBreath==='function'&&srcBreath())return 'listening';
  if(last&&last.mp)return 'thinking';
- if(Date.now()<VOICE_HEARD_UNTIL)return 'heard';
  return (typeof ST_LISTEN!=='undefined'&&ST_LISTEN)?'listening':'';}
 function voicePaint(){
  var s=voiceState(), hover=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
