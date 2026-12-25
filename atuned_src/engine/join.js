@@ -214,6 +214,8 @@ var JN_TREE={kids:{
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
   reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
  avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
+ /* what CQ may remember: taken out in one tab is out, and a no in either is a no */
+ memory:{kids:{kept:jnList({id:jnBy('id'), at:jnBy('t'), gone:true}), no:jnSet()}},
  purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
  trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
   edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},

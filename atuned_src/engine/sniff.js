@@ -2136,7 +2136,7 @@ function marksOf(t,p){
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
   /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
-  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
+  if(h.every&&!h.lex){raw[raw.length-1].guess=true; raw[raw.length-1].gf=!!(h.charge||h.fet);}
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -2144,8 +2144,12 @@ function marksOf(t,p){
  var keep=[], last=-1;
  raw.forEach(function(m){
   if(m.s<last){var pv=keep[keep.length-1];
+   /* gf: the feeling on this mark is a guess (guess above), whichever hit brought it.
+      A page that shows a person their feelings leaves it out (j3Marks1, ui/journal3.js) */
+   var had=pv&&(pv.charge||pv.fet), named=m.charge||m.fet;
    if(pv&&m.charge&&!pv.charge)pv.charge=m.charge;
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
+   if(pv&&named&&!had)pv.gf=!!m.guess;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
    if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
