@@ -695,6 +695,11 @@ jobs:
           - { gate: intakequiz, timeout: 20, command: node tests/intakequiz.js }
           - { gate: quizsigns, timeout: 20, command: node tests/quizsigns.js }
           - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
+          # ADDED 25 December, the alpha must fixes.
+          - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
+          - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: openpages, timeout: 20, command: node tests/openpages.js }
+          - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
