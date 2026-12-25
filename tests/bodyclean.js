@@ -13,8 +13,7 @@
           number is the number drawn.
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
      BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
-     BC11 to BC13, 25 December: the menu's count is what each body layer draws, inside the figure.
-     BC14, 25 December: nothing that sits on the body stands outside the 3D figure. */
+     BC11 to BC13, 25 December: the menu's count is what each body layer draws, inside the figure. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -99,9 +98,6 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   return {ok:q.arcs===0&&q.widest<=1&&q.drawn>0&&q.said===q.drawn,got:q};});
  await t('BC4: meridians are under every other layer, and a node pixel wins over a meridian pixel',async()=>{
   const q=await pg.evaluate(()=>{
-   /* CHANGED 25 December, "Where's the 3D body?": the figure is an opaque picture, so ink is told from ground on the flat
-      fill it replaced; the order of the layers is the same over either */
-   const pics=window.bmPics; window.bmPics=()=>[]; BM.stillKey='';
    const g=BM.ctx, was=window.bmDrawMer, tint=window.bmDrawTint, keep={}, log=[]; let inM=false, inT=false;
    /* the ground is not a layer of lines or marks: the body's faint tint, the seats' glow (the lowest layer since 22
       December) and the centre divider, which crosses no figure */
@@ -118,7 +114,6 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    for(let k=0;k<none.length;k+=4){
     if(node[k+3]!==255||(Math.abs(none[k]-mer[k])+Math.abs(none[k+1]-mer[k+1])+Math.abs(none[k+3]-mer[k+3]))<=6)continue;
     over++; if(Math.abs(node[k]-both[k])+Math.abs(node[k+1]-both[k+1])+Math.abs(node[k+2]-both[k+2])>6)lost++;}
-   window.bmPics=pics; BM.stillKey='';
    return {lastMer,firstOther,over,lost};});
   return {ok:q.lastMer>=0&&q.firstOther>q.lastMer&&q.over>0&&q.lost===0,got:q};});
 
@@ -231,27 +226,25 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     sum:(y,x0,x1,dy0,dy1)=>{const c=at(y);let s=0;for(let yy=Math.round((c[1]+dy0)*d);yy<=Math.round((c[1]+dy1)*d);yy++)
       for(let x=Math.round((c[0]+x0)*d);x<=Math.round((c[0]+x1)*d);x++){const k=(yy*W+x)*4;
        s+=Math.max(0,(b[k]*b[k+3]-a[k]*a[k+3])/255);}return s;},
-    ends:()=>{const x=at(BMY.crown)[0];let lo=1e9,hi=-1e9;for(let y=0;y<BM.H;y++){let n=0;for(let dx=-1;dx<=1;dx++){
+    ends:()=>{const x=at(PMYP.crown)[0];let lo=1e9,hi=-1e9;for(let y=0;y<BM.H;y++){let n=0;for(let dx=-1;dx<=1;dx++){
        const k=(Math.round(y*d)*W+Math.round((x+dx)*d))*4;n=Math.max(n,Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])+Math.abs(a[k+3]-b[k+3]));}
-      if(n>30){lo=Math.min(lo,y);hi=Math.max(hi,y);}}return {top:lo,bot:hi,crown:at(BMY.crown)[1],root:at(BMY.root)[1]};},
+      if(n>30){lo=Math.min(lo,y);hi=Math.max(hi,y);}}return {top:lo,bot:hi,crown:at(PMYP.crown)[1],root:at(PMYP.root)[1]};},
     px:b};};});
  await t('BC8: the centre channel runs from the Root centre to the Crown centre on the Back',async()=>{
   const q=await pg.evaluate(()=>__chan().ends());
   return {ok:Math.abs(q.top-q.crown)<=5&&Math.abs(q.bot-q.root)<=5,got:q};});
  /* one reading a centre: at the Sushumna, clear of the strands, a little below the crown, above the root, both sides of the rest */
  const chain=name=>pg.evaluate(name=>{
-  /* CHANGED 25 December, the 3D body: brightness is read over the flat ground, or the picture's own light is read with it */
-  const pics=window.bmPics; window.bmPics=()=>[]; BM.stillKey='';
   loadP(PEOPLE.findIndex(x=>x.nm===name));setTab(TAB.ENERGY);__white();
-  const c=__chan(), out=PMBANDS.map(m=>{const up=()=>c.sum(BMY[m.k],-2,2,-13,-9), dn=()=>c.sum(BMY[m.k],-2,2,9,13); /* CHANGED 25 December, "Where's the 3D body?": the seat's height on that figure */
+  const c=__chan(), out=PMBANDS.map(m=>{const up=()=>c.sum(m.yp,-2,2,-13,-9), dn=()=>c.sum(m.yp,-2,2,9,13);
    return {k:m.k,load:bmSeatLoad(m.b),b:Math.round(m.k==='crown'?dn():m.k==='root'?up():(up()+dn())/2)};});
   /* the two strands, half way between two centres, out at their widest */
-  const mid=(a,b)=>{const y=(BMY[a]+BMY[b])/2;return Math.round(c.sum(y,12,45,-6,6)+c.sum(y,-45,-12,-6,6));};
+  const mid=(a,b)=>{const y=(PMYP[a]+PMYP[b])/2;return Math.round(c.sum(y,12,45,-6,6)+c.sum(y,-45,-12,-6,6));};
   /* what the gates alone add, beside the channel at each centre */
   const was=window.bmDrawGates; window.bmDrawGates=function(){}; const bare=__chan(); window.bmDrawGates=was;
-  const gate=PMBANDS.map(m=>({k:m.k,load:bmSeatLoad(m.b),g:Math.round(c.sum(BMY[m.k],6,16,-7,7)-bare.sum(BMY[m.k],6,16,-7,7))}));
+  const gate=PMBANDS.map(m=>({k:m.k,load:bmSeatLoad(m.b),g:Math.round(c.sum(m.yp,6,16,-7,7)-bare.sum(m.yp,6,16,-7,7))}));
   const q={out,gate,clear:mid('throat','eye'),choked:mid('solar','heart'),all:Array.from(c.px).reduce((s,v,i)=>(s+v*(i%97+1))%1000000007,0)};
-  __hueBack(); window.bmPics=pics; BM.stillKey=''; return q;},name);
+  __hueBack(); return q;},name);
  let ana, tom;
  await t('BC9: the chain is brightest where a centre holds least, in the order of the chips, for two people differently',async()=>{
   ana=await chain('Ana'); tom=await chain('Tomas');
@@ -310,33 +303,6 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC13: no pixel any layer paints lies outside the figure',async()=>{
   const bad=layers.filter(r=>Object.keys(r.out).length).map(r=>r.nm+' '+JSON.stringify(r.out));
   return {ok:!bad.length,got:bad};});
- /* BC14, 25 December, "Where's the 3D body?": the figure is a baked picture of the mesh, and everything that sits on the
-    body stands inside its silhouette: every node, nerve sample, meridian point and limb point, and the picture is there */
- await t('BC14: no node, nerve sample, meridian point or limb point falls outside the baked figure',async()=>{
-  const q=await pg.evaluate(async()=>{
-   __set(['addr','mer','npath']);
-   /* on the outline counts as in, a quarter of a unit as MR2 */
-   const on=(v,x,y)=>[[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25]].some(o=>bmIn(BMG,v,x+o[0],y+o[1]));
-   const n={node:0,path:0,art:0,mer:0,limb:0}, bad={node:0,path:0,art:0,mer:0,limb:0};
-   const see=(k,v,x,y)=>{n[k]++;if(!on(v,x,y))bad[k]++;};
-   const carry=typeof bmReg==='function'?bmReg:(x,y)=>[x,y];
-   BMG.places.forEach(p=>[0,1].forEach(v=>{if(bmSolidOn(p,v)){const a=bmAt(p,v);see('node',v,a[0],a[1]);}}));
-   /* what is drawn of a course: the sampled line once carried; on the ruler it was one curve a stretch */
-   BMG.npath.forEach(q=>{if(q.line){q.line.forEach(l=>l.forEach(s=>see('path',0,s[0],s[1])));return;}
-     let a=[q.pts[0].x,q.pts[0].y];q.bez.forEach(b=>{for(let k=1;k<=10;k++){const u=k/10,w=1-u;
-     see('path',0,w*w*w*a[0]+3*w*w*u*b[0]+3*w*u*u*b[2]+u*u*u*b[4],w*w*w*a[1]+3*w*w*u*b[1]+3*w*u*u*b[3]+u*u*u*b[5]);}a=[b[4],b[5]];});});
-   BMG.nerv.forEach((L,v)=>L.forEach(e=>{if(!e.d)return;(e.d.match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g)||[]).forEach(s=>{const c=s.split(',');see('art',v,+c[0],+c[1]);});}));
-   bmMerData().forEach(c=>c.pts.forEach(p=>[0,1].forEach(v=>{if(p.v.indexOf(v?'b':'f')<0)return;
-     (c.mid?[p.x]:[p.x,2*BMLM.mid-p.x]).forEach(x=>{const a=carry(x,p.y);see('mer',v,a[0],a[1]);});})));
-   limbPoints().forEach(p=>{const a=carry(p.x,p.y);see('limb',p.face==='back'?1:0,a[0],a[1]);});
-   const pics=typeof bmPics==='function'?bmPics():[];
-   await Promise.all(pics.map(i=>i.decode().catch(()=>{})));
-   BM.stillKey='';bmDraw(.016);
-   /* the picture is what is painted inside the silhouette: many shades, where the flat fill had one */
-   const s=BM.sctx, at=bmW2S(50,26,0), d=s.getImageData(Math.round((at[0]-60)*BM.dpr),Math.round(at[1]*BM.dpr),Math.round(120*BM.dpr),1).data, shades=new Set();
-   for(let i=0;i<d.length;i+=4)shades.add(d[i]+','+d[i+1]+','+d[i+2]);
-   return {n,bad,pics:pics.filter(i=>i.naturalWidth>0).length,shades:shades.size};});
-  return {ok:q.pics===2&&q.shades>12&&q.n.node>100&&q.n.path>500&&q.n.mer>600&&q.n.limb===44&&Object.values(q.bad).every(v=>v===0),got:q};});
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await ctx.close();
 
