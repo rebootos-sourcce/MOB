@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6689 d55630f3 2026-12-25 19:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v6707 a209fc04 2026-12-25 19:49"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -57471,7 +57471,9 @@ function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
- var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ /* EVERY NOTE PASSES THE SAME SCREEN THE CURRENT TURN DOES, 25 December: a
+    field the safety reader fires on is left out, whole, before it is cut */
+ var cl=function(t,max){var s=String(t==null?'':t); return typeof srcSafe==='function'&&srcSafe(s)?'':srcModelFit(srcModelStrip(s,who).text,max||200);};
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
@@ -57837,6 +57839,8 @@ function srcTalkTurn(row,who){
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
+ /* an earlier turn passes the same screen the current one does */
+ if(typeof srcSafe==='function'&&srcSafe(raw))return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
  var o={speaker:speaker, text:s.text};
@@ -64332,13 +64336,14 @@ var RELW_MAX_LINE=600;
 function relwBody(title,story,nodes){
  var s=String(story==null?'':story).trim();
  if(!s)return {ok:false,why:'empty'};
+ if(typeof srcSafe==='function'&&srcSafe(s))return {ok:false,why:'held'};
  if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
  var seats=[], fetters=[];
  (nodes||[]).forEach(function(n){
   if(!n)return;
   if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
   if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
+ return {ok:true,body:{title:typeof srcSafe==='function'&&srcSafe(String(title||''))?'':String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
 
 /* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
    evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
@@ -71288,6 +71293,8 @@ function hubAskAudio(t){
  var m=hubFirst(HUB_AB,t); if(!m)return null;
  var ab=String(m[1]||'').trim();
  if(HUB_QR_NOT.test(ab))return false;
+ /* a ritual's audiobook is the ritual read aloud, not a release (engine/ritsay.js) */
+ if(/\b(?:rituals?|practices?)\b/.test(ab))return null;
  var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
  return ao;}
 /* RELEASE IT, 25 December, the walk as a new tester: said straight after a story
@@ -71395,6 +71402,9 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* a ritual being walked through ends on a stop, a release question waiting
+    inside it or not (engine/ritsay.js); a no still answers only the question */
+ if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
@@ -71447,6 +71457,87 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
+/* ============================================================
+   THE RITUALS, ASKED FOR, THE HALF WITH NO SCREEN, 25 December. His words:
+   "I should be able to ask CQ what my rituals are for the day, for the
+   morning, and to provide the audiobooks for the rituals." And: "when I say
+   like CQ, run today's session or run today's ritual, it should pop up with
+   what the information is of that session for the day. And the time and how
+   long it's going to take."
+
+   There are no recorded ritual audiobooks. "Audiobook" here is the studio
+   voice reading each practice's own instructions, one after another.
+
+   Before this, "what is my ritual today" named ONE step of ONE plan, and
+   "this morning" matched nothing and was filed as a line of the story.
+   ui/ritsay.js has the list, the card and the voice. Host free.
+   ============================================================ */
+var RITSAY_PART='(morning|evening|night|nightly)';
+var RITSAY_WHEN='(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|morning|tonight|this evening|the evening|please|now))*';
+/* the plural, or one ritual named with a part of the day. "What is my ritual
+   today" is left to the ask that already answered it (HUB_RITUAL) */
+var HUB_RITLIST=[
+ new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )'+RITSAY_PART+' (?:ritual|practice)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')];
+var HUB_RITPLAY=[
+ new RegExp('^(?:play|read)(?: me)?\\s+(?:all )?(?:of )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?(?:rituals?|practices?)'+RITSAY_WHEN+'(?:\\s+(?:aloud|out loud|to me))?$'),
+ new RegExp('^(?:play|read|give me|get me|provide|provide me with)(?: me)?\\s+(?:the |my )?(?:audiobooks?|audio books?|audio)\\s+(?:for|of|to)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?(?:rituals?|practices?)'+RITSAY_WHEN+'$')];
+/* "Run" is the word for doing it with CQ. "Start my ritual" stays what the
+   ritual symbol has always said (HUB_TAP, ui/hub.js): read it, offer the page */
+var HUB_RITRUN=[
+ new RegExp('^run(?: me)?(?: through)?\\s+(?:my |the |today\'s |this )?(?:'+RITSAY_PART+' )?(?:ritual|session)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:start|begin|do)(?: me)?\\s+(?:(?:my |the |today\'s )?(?:'+RITSAY_PART+' )?session|today\'s ritual|my '+RITSAY_PART+' ritual)'+RITSAY_WHEN+'$')];
+/* said only after CQ has just listed them */
+var HUB_RITIT=/^(?:play|read)(?: me)? (?:it|them|that|those|these)(?: (?:to me|aloud|out loud|now|please))*$/;
+/* read only while a ritual is being read or run */
+var HUB_RITCTL=[
+ ['stop',/^(?:stop|stop it|stop playing|stop reading|stop the ritual|stop the session|end the session|end the ritual|enough|that is enough|cancel)(?: (?:now|please|there))?$/],
+ ['pause',/^(?:pause|pause it|hold on|wait|one moment|give me a minute)(?: (?:now|please))?$/],
+ ['resume',/^(?:resume|continue|carry on|go on|keep going|play|unpause)(?: (?:it|now|please))*$/],
+ ['skip',/^(?:skip|skip it|skip this|skip this one|skip that|next|next one|move on)(?: (?:now|please|step))*$/]];
+/* which part of the day a sentence names, '' for the whole day */
+function ritsayAsked(t){
+ return /\bmorning\b/.test(t)&&!/\bfor the day\b/.test(t)?'morning':/\b(?:tonight|evening|night|nightly)\b/.test(t)?'evening':'';}
+/* which part of the day a ritual is kept at: its clock time, else its own
+   "when" words, else none, and none is never guessed */
+function ritsayPart(at,when){
+ if(at){var h=parseInt(at,10); return h<12?'morning':h<17?'afternoon':'evening';}
+ var w=String(when||'').toLowerCase();
+ return /morning|wak|breakfast|sunrise|get up/.test(w)?'morning':/night|evening|bed|sleep|dinner|sunset/.test(w)?'evening':'';}
+function ritsayClock(at){return at?String(at).replace(/^0/,''):'';}
+function ritsayName(x){return x.nm+(x.at?' at '+ritsayClock(x.at):'')+(x.done?', done':'');}
+function ritsayList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* the items for a part: that part's, then the ones with no time set */
+function ritsayPick(items,part){
+ if(!part)return items.slice();
+ return items.filter(function(x){return x.part===part;}).concat(items.filter(function(x){return !x.part;}));}
+/* the answer, spoken and written */
+function ritsayLine(items,part){
+ var head=part==='morning'?'This morning':part==='evening'?'Tonight':'Today';
+ if(!part)return head+': '+ritsayList(items.map(ritsayName))+'.';
+ var own=items.filter(function(x){return x.part===part;}), free=items.filter(function(x){return !x.part;});
+ var say=own.length?head+': '+ritsayList(own.map(ritsayName))+'.'
+  :'Nothing is set for '+(part==='morning'?'this morning':'tonight')+'.';
+ return say+(free.length?' No time set: '+ritsayList(free.map(ritsayName))+'.':'');}
+/* one line a sentence, so a pause or a stop lands between sentences */
+function ritsaySentences(t){
+ return (String(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)||[]).map(function(s){return s.trim();}).filter(Boolean);}
+function ritsayFits(list,t){return list.some(function(r){return r.test(t);});}
+cqPlug({id:'ritual',asks:[
+ {name:'ritctl',kind:'read',words:function(t,raw,ctx){
+  if(!ctx.ritOn)return null;
+  for(var i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t))return {arg:HUB_RITCTL[i][0]};
+  return null;}},
+ {name:'ritplay',kind:'read',words:function(t,raw,ctx){
+  if(ctx.ritSaid&&HUB_RITIT.test(t))return {arg:'it'};
+  return ritsayFits(HUB_RITPLAY,t)?{arg:ritsayAsked(t)}:null;}},
+ {name:'ritlist',kind:'read',words:function(t){return ritsayFits(HUB_RITLIST,t)?{arg:ritsayAsked(t)}:null;}},
+ {name:'ritual',kind:'read',words:HUB_RITRUN}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ HUB_RITRUN:HUB_RITRUN, HUB_RITLIST:HUB_RITLIST, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});
+
+try{window.__at&&window.__at('engine/ritsay.js');}catch(e){}
 /* ============================================================
    THE MORNING, THE HALF WITH NO SCREEN, 25 December.
 
@@ -71724,7 +71815,7 @@ function hubSetAskQuiet(t){
  return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
 cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
 cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
-cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'job',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -73211,6 +73302,8 @@ function mirrorChanged(a,b){
 function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
 function mirrorView(rows){
  var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
+ /* a row the safety reader fires on never leaves, whichever kind it is */
+ rows=(rows||[]).filter(function(x){return !(typeof srcSafe==='function'&&srcSafe(String(x.t||'')));});
  var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
  facts.forEach(function(x){used+=len(x);});
  (rows||[]).forEach(function(x){
@@ -107698,7 +107791,7 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!o.own&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
@@ -108247,15 +108340,19 @@ function memStep(u,turn){
  /* the hello's one question. It is left alone for a week whatever they said */
  if(hello){
   x=memOf(CURP).kept.filter(function(y){return y.id===hello;})[0];
-  if(x&&ans==='drop'){memSave(function(p){memDrop(p,hello);}); return 'Okay. It\u2019s gone.';}
+  if(x&&ans==='drop')return memForgetAsk(x.id);
   if(x)memSave(function(p){memRest(p,hello,now);});
   if(x&&ans==='no')return 'Okay. What do you want to talk about?';
   if(x&&ans==='yes'){memPin(x.ref,x.p); return x.k==='want'?'Okay. What\u2019s the next bit of it?':'Okay. What\u2019s happened with it since?';}}
  /* an answer counts only straight after the question */
  if(ask&&prev&&prev.q===ask.q){
-  if(ask.link){
+  if(ask.del){
+   if(ans==='yes'||ans==='drop'){memSave(function(p){memDrop(p,ask.del);}); return memOf(CURP).kept.some(function(y){return y.id===ask.del;})?'':'Okay. It\u2019s gone.';}
+   if(ans)return 'Okay. I kept it.';}
+  else if(ask.link){
    if(ans==='yes'){memPin(ask.x.ref,ask.x.p); return 'Okay. What happened this time?';}
-   if(ans==='no'||ans==='drop'){memSave(function(p){ans==='drop'?memDrop(p,ask.x.id):memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
+   if(ans==='drop')return memForgetAsk(ask.x.id);
+   if(ans==='no'){memSave(function(p){memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
   else{
    if(ans==='yes')return memStore(ask.x,now);
    if(ans){memSave(function(p){memNo(p,ask.x);}); if(ask.x.ref)thrRest(CURP.id,{id:ask.x.ref,p:ask.x.p},now,true); return 'Okay. I won\u2019t.';}}}
@@ -108263,7 +108360,7 @@ function memStep(u,turn){
  x=memTold(t,CURP,MEM.last);
  if(x&&x.do==='list')return memList(CURP);
  if(x&&x.do==='keep')return memStore(x.x,now);
- if(x&&x.do==='drop'){memSave(function(p){memDrop(p,x.id);}); return memOf(CURP).kept.some(function(y){return y.id===x.id;})?'':'Okay. It\u2019s gone.';}
+ if(x&&x.do==='drop')return memForgetAsk(x.id);
  if(/\b(?:come back to|pick up|go back to|carry on with) (?:this|that|it) (?:next time|later|tomorrow|another time|another day)\b/i.test(t)&&t.split(/\s+/).length<=14&&(x=memThread()))return memStore(x,now);
  var rd=srcTurnRead(), bye=/\b(?:bye|goodbye|good ?night|see (?:you|ya)|talk (?:later|tomorrow|soon)|got to go|gotta go|have to go)\b/i.test(t)&&t.split(/\s+/).length<=9&&!/\?/.test(t);
  var fact=bye?null:memHeard(t); if(fact)MEM.fact=fact;
@@ -108279,6 +108376,8 @@ function memStep(u,turn){
   if(x){MEM.linked=true; MEM.ask={x:x.row,link:1}; return x.line;}}
  if(fact&&!MEM.asked&&me>=3&&memCalm(t)&&t.split(/\s+/).length<=16){MEM.asked=true; MEM.ask={x:fact}; return memAsk(fact);}
  return '';}
+/* DELETING ASKS FIRST, 25 December */
+function memForgetAsk(id){var q='Do you want me to forget that for good?'; MEM.ask={del:id,q:q}; return q;}
 function memStore(x,now){
  var id=''; if(!memSave(function(p){var w=memKeep(p,x,now); if(w.ok)id=w.row.id; return w;}))return '';
  MEM.last=id; MEM.asked=true; return 'Okay. Kept.';}
@@ -113053,7 +113152,7 @@ function mirrorDayRows(r,prev){
 /* WHAT THE APP CAN OFFER TODAY, each a real place it opens. The model picks one
    by id and writes none of it, so the words on the button are always these. */
 function mirrorDayActs(r){
- var A=[], add=function(t,go){A.push({id:'do'+(A.length+1), t:t, go:go});};
+  var A=[], add=function(t,go){if(!srcSafe(t))A.push({id:'do'+(A.length+1), t:t, go:go});};
  try{var day=ritToday0(), cl=ritChallenge({});
   chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
    var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
@@ -131166,7 +131265,10 @@ function hubWant(name,sent){
  if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
  var w=hubNets().filter(function(x){return x.name===name;})[0], r;
  if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
- if(w.offer){
+ /* ACT OR ASK, 25 December: a read (a page, the tour, a story to start) is
+    done at once; a job saves or deletes and is asked first */
+ var as=cqAsk(w.intent);
+ if(w.offer&&!(as&&as.ask.kind==='read')){
   if(!srcLineOk(w.offer,{kind:'reading'}))return null;
   var u=srcLatestUserTurn();
   HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
@@ -131212,7 +131314,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
@@ -131339,7 +131441,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -131476,6 +131578,200 @@ if(typeof document!=='undefined'){
   else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
+/* ============================================================
+   THE RITUALS, ASKED FOR, ON SCREEN, 25 December. engine/ritsay.js has the
+   words. This file has today's real list, the voice that reads it, the card
+   "run today's ritual" puts up, and the walk through its steps.
+
+   ONLY WHAT THE RITUAL HOLDS. The steps are the plans due today and the
+   affirmation and challenge rows on today's week, the list the Ritual page
+   draws. No step is added: a person with no affirmations on the week hears
+   none. No gratitude step exists in a ritual at all.
+
+   IT WRITES NOTHING. Hearing a practice is not doing it, and ritLog toggles,
+   so a guess here could take a kept day off. A plan tied to a place opens the
+   ordinary release, on its own yes, and that run marks the plan itself
+   (ritRelDone).
+
+   Nothing here starts on its own. NOTHING IS DRAWN ON THE CQ SCREEN, his
+   ruling: no text ever pops up there, so rituals are spoken on it and the
+   card is drawn on the Ritual page only.
+   ============================================================ */
+var RITSAY_GAP=1400, RITSAY_FRESH=600000;
+/* today's rituals, timed first by the clock, then the rest in the saved order */
+function ritsayItems(){
+ var today=ritToday0(), out=[];
+ ritPlans().forEach(function(p){
+  if(!ritCovers(p,today))return;
+  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean);
+  out.push({nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
+   done:!!(e&&ritIsDone(e.x)), min:ritTm(p), rel:p.rel, kind:ritKindOf(p),
+   steps:steps.map(function(s){return {nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
+ ritSched().forEach(function(r){
+  if(!ritSchedCovers(r,today))return;
+  var nm, say=[], done, M=ritMore();
+  if(r.kind==='aff'){nm='Affirmations'; say=((typeof affKeptLines==='function'&&affKeptLines())||[]).map(function(a){return a.line;});
+   done=M.said.some(function(x){return x[0]===today;});}
+  else{var c=ritSchedChal(r,{}); if(!c)return; nm=c.nm; say=ritsaySentences(c.nm+'. '+c.act); done=ritDayOn(M.did,today,c.id);}
+  if(!say.length)return;
+  out.push({nm:nm, at:r.at||'', when:'', part:ritsayPart(r.at,''), done:done, min:0, rel:null, kind:r.kind==='aff'?'aff':'act',
+   steps:[{nm:nm, min:0, say:say}]});});
+ return out.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){
+  var A=a.x.at||'99', B=b.x.at||'99'; return A<B?-1:A>B?1:a.i-b.i;}).map(function(o){return o.x;});}
+function ritsayNone(){return ritPlans().length||ritSched().length?'Nothing is due today.':'You have no ritual yet.';}
+/* WHAT ARE MY RITUALS */
+function hubRitList(part){
+ var items=ritsayItems(); if(!items.length)return ritsayNone();
+ HUB.ritList={at:Date.now(), pid:CURP.id, part:part||''};
+ return ritsayLine(items,part||'');}
+function ritsaySaid(){var L=HUB.ritList; return !!(L&&CURP&&L.pid===CURP.id&&Date.now()-L.at<RITSAY_FRESH);}
+function ritsayOn(){var P=HUB.rit; return !!(P&&CURP&&P.pid===CURP.id);}
+/* a running release has the words to itself; its ready screen does not */
+function ritsayHears(){return ritsayOn()&&!(typeof RUN!=='undefined'&&RUN.open&&!(RUN.qrReady&&!RUN.qrReady.going));}
+function ritsayCant(){
+ var why=typeof srcVoiceWhyNot==='function'?srcVoiceWhyNot():'';
+ return why||(typeof stSrcSpeak!=='function'?'This device cannot play the voice.':'');}
+/* PLAY THEM: every step of the part asked for, read one after another */
+function hubRitPlay(arg){
+ var part=arg==='it'?HUB.ritList.part:arg, items=ritsayPick(ritsayItems(),part||'');
+ if(!items.length)return ritsayNone();
+ var why=ritsayCant(); if(why)return why;
+ var q=[]; items.forEach(function(x){x.steps.forEach(function(s){q.push({say:s.say, hold:0, rel:null});});});
+ ritsayStart(q,false);
+ return 'Playing '+ritsayList(items.map(function(x){return x.nm;}))+'.';}
+/* RUN TODAY'S: the card, what is coming, and a yes before anything starts */
+function ritsaySession(part){
+ if(showOnly())return hubExample();
+ var all=ritsayPick(ritsayItems(),part||''), items=all.filter(function(x){return !x.done;});
+ if(!all.length)return ritsayNone();
+ if(!items.length)return 'Today\'s ritual is done.';
+ var why=ritsayCant(); if(why)return why;
+ var mins=items.reduce(function(a,x){return a+x.min;},0);
+ HUB.rit=null;
+ HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:items, nocard:true};
+ ritsayCard(items,mins);
+ var nm=relFirstName();
+ return 'Coming up: '+ritsayList(items.map(function(x){return x.rel!=null?'the release':x.nm;}))+(mins?', about '+mins+' minutes':'')
+  +'. '+REL_WELCOME[0]+' '+relGuided()[0]+' Say yes to begin.';}
+function ritsayGo(a){
+ var q=[];
+ a.items.forEach(function(x,n){
+  var lead=n?'Next, ':'First, ';
+  if(x.rel!=null){q.push({say:[lead+'the release.','Say yes to open it.'], hold:0, rel:x.rel}); return;}
+  x.steps.forEach(function(s,k){
+   q.push({say:[(n||k?'Next, ':'First, ')+s.nm+(s.min?', '+s.min+(s.min===1?' minute.':' minutes.'):'.')].concat(s.say.slice(x.kind==='aff'?0:1)),
+    hold:s.min*60000, rel:null});});});
+ q.push({say:['That is today\'s ritual.','Go on with your day.'], hold:0, rel:null});
+ ritsayStart(q,true);
+ return 'Starting.';}
+function ritsayStart(q,session){
+ if(HUB.rit)clearTimeout(HUB.rit.t);
+ HUB.rit={pid:CURP.id, q:q, i:0, j:0, left:null, at:0, seq:0, air:false, paused:false, session:session, rel:false,
+  talk:typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN, t:0};
+ ritsayNext(0);}
+function ritsayNext(ms){var P=HUB.rit; if(!P)return; clearTimeout(P.t); P.t=setTimeout(ritsayTick,ms);}
+function ritsayEnd(){
+ var P=HUB.rit; if(P){clearTimeout(P.t); P.seq++;} HUB.rit=null;
+ if(typeof document!=='undefined'){RITSAY_CARD=null; ritsayShow();}}
+/* one look: whose turn it is to make a sound, and what comes next */
+function ritsayTick(){
+ var P=HUB.rit; if(!P)return;
+ if(!ritsayOn()||(typeof stSafe==='function'&&stSafe())){ritsayEnd(); return;}
+ if(P.paused||P.air)return;
+ /* Talk turned off is a person who wants quiet */
+ if(P.talk&&!ST_LISTEN){P.paused=true; return;}
+ /* a release on the screen has the voice; the walk goes on when it closes */
+ if(typeof RUN!=='undefined'&&RUN.open){if(P.rel==='asked')P.rel='open'; ritsayNext(1000); return;}
+ if(P.rel==='open'){P.rel=false; P.i++; P.j=0;}
+ if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ritsayNext(400); return;}
+ var s=P.q[P.i];
+ if(!s){ritsayEnd(); return;}
+ if(P.j<s.say.length){ritsaySpeak(s.say[P.j]); return;}
+ if(s.rel!=null){
+  /* the yes to this opens the ordinary release on that place; no says skip */
+  if(!P.rel){P.rel='asked'; var r=hubQuick('',true,undefined,[s.rel],true); hubSay(typeof r==='string'?r:r&&r.say); hubCardPaint();}
+  ritsayNext(1000); return;}
+ if(s.hold){
+  if(P.left===null){P.left=s.hold; P.at=Date.now();}
+  var now=Date.now(); P.left-=now-P.at; P.at=now;
+  if(P.left>0){ritsayNext(Math.min(1000,P.left)); return;}}
+ P.i++; P.j=0; P.left=null; ritsayNext(RITSAY_GAP);}
+function ritsaySpeak(line){
+ var P=HUB.rit, seq=++P.seq; P.air=true;
+ var done=function(played,why){
+  if(HUB.rit!==P||seq!==P.seq)return;
+  P.air=false;
+   if(played){P.j++; ritsayNext(RITSAY_GAP); return;}
+  P.paused=true;
+  if(!/^(?:cut|stale|talkedOver)$/.test(why||''))status('The voice stopped. Say resume to carry on.','fail');};
+ /* own: these are the app's written practice words, the ones the Ritual page
+    prints, and not a sentence CQ composed. The line check held six of the 204
+    for telling a person what to do, which left holes in the middle of a
+    practice (tests/ritplay.js) */
+ stSrcSpeak(line,{own:true,quiet:true,onEnd:done});}
+function ritsayHush(){
+ var P=HUB.rit; if(!P)return; P.seq++; P.air=false; clearTimeout(P.t);
+ if(typeof srcVoiceCut==='function')srcVoiceCut();}
+/* STOP, PAUSE, RESUME, SKIP, by voice */
+function hubRitCtl(k){
+ var P=HUB.rit;
+ if(k==='stop'){ritsayHush(); ritsayEnd(); HUB.armed=null;
+  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
+  return 'Stopped.';}
+ if(k==='pause'){ritsayHush(); if(P.left!==null)P.left-=Date.now()-P.at; P.paused=true; return 'Paused.';}
+ if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
+ P.paused=false; P.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; P.at=Date.now(); ritsayNext(RITSAY_GAP);
+ return 'Carrying on.';}
+/* THE CARD: each step, its time of day, its minutes, and the total. A step
+   with no length of its own says so and is not counted */
+function ritsayCard(items,mins){
+ if(typeof document==='undefined')return;
+ RITSAY_CARD={items:items, mins:mins, pid:CURP.id, shut:false};
+ clearInterval(RITSAY_T); RITSAY_T=setInterval(ritsayShow,500); ritsayShow();}
+/* up while the person is on the Ritual page and the session still stands, down
+   everywhere else */
+var RITSAY_CARD=null, RITSAY_T=0;
+function ritsayShow(){
+ var K=RITSAY_CARD, c=document.getElementById('ritsess');
+ var live=!!(K&&CURP&&K.pid===CURP.id&&(HUB.rit||HUB.armed&&HUB.armed.kind==='ritrun'&&hubStaged(HUB.armed)));
+ if(!live){clearInterval(RITSAY_T); RITSAY_CARD=null;}
+ if(!live||S.tab!==TABREAL(TAB.RITUAL)){if(c)c.remove(); return;}
+ if(c)return;
+ var items=K.items, mins=K.mins;
+ ritsayCss();
+ c=document.createElement('section'); c.id='ritsess'; c.setAttribute('aria-label','Today\'s ritual');
+ c.innerHTML='<header><h2>Today\'s ritual</h2><span class="rs-tot">'+(mins?mins+' min':'No set length')+'</span>'
+  +'<button type="button" id="ritsessx" aria-label="Close and stop">'+ritIc('x')+'</button></header><ol>'
+  +items.map(function(x){return '<li style="--c:'+ritKindCol(x.kind)+'">'+ritKindIc(x.kind,'rs-ic')+'<span>'+esc(x.nm)+'<small>'
+    +esc((x.at?ritsayClock(x.at):x.when||'No time set')+' · '+(x.min?x.min+' min':'no set length'))+'</small></span></li>';}).join('')+'</ol>';
+ document.body.appendChild(c);
+ c.querySelector('#ritsessx').onclick=function(){ritsayHush(); ritsayEnd(); HUB.armed=null;};}
+function ritsayCss(){
+ if(typeof document==='undefined'||document.getElementById('ritsess-css'))return;
+ var st=document.createElement('style'); st.id='ritsess-css';
+ st.textContent=[
+  '#ritsess{position:fixed;right:24px;top:96px;z-index:40;box-sizing:border-box;width:300px;max-height:60vh;overflow:auto;padding:18px;border-radius:18px;background:var(--tw-raise,#fff);color:var(--ink);border:1px solid var(--tw-line-d3cfca,#D3CFCA)}',
+  '#ritsess header{display:flex;align-items:center;gap:12px}','#ritsess h2{flex:1;margin:0;font-size:16px}',
+  '#ritsessx{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--tw-line-d3cfca,#D3CFCA);background:transparent;color:inherit;cursor:pointer}',
+  '#ritsessx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}',
+  '#ritsess ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}','#ritsess li{display:flex;gap:12px;align-items:center}',
+  '#ritsess small{display:block;font-size:12px;color:var(--tw-dim,#6F675F)}','#ritsess .rs-ic{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:var(--c,var(--tw-dim,#6F675F));stroke-width:1.5}',
+  '@media (max-width:700px){#ritsess{left:12px;right:12px;width:auto;top:64px;max-height:44vh}}'
+ ].join('\n');
+ document.head.appendChild(st);}
+cqPlug({id:'ritual',read:{ritlist:hubRitList, ritplay:hubRitPlay, ritctl:hubRitCtl,
+ /* "run" puts the session up; every other way of asking is answered as before,
+    and a press of the ritual symbol always is */
+ ritual:function(arg,it){
+  var t=hubNorm(HUB.ask), some=ritPlans().length+ritSched().length;
+  /* "what are my rituals today" is all of them, by name. With none at all the
+     older answer stands, because it offers one */
+  if(some&&ritsayFits(HUB_RITLIST,t))return hubRitList(ritsayAsked(t));
+  if(!HUB.pressing&&ritsayFits(HUB_RITRUN,t)&&some)return ritsaySession(ritsayAsked(t));
+  return hubSetRitual(arg,it);}},
+ job:{ritrun:{run:ritsayGo, staged:function(){return true;}, no:function(){ritsayEnd(); return 'Okay. Nothing has started.';}}}});
+
+try{window.__at&&window.__at('ui/ritsay.js');}catch(e){}
 /* ============================================================
    A CQ YOU CAN READ, 24 December. The walk of the live site as a new person
    (build v5640) typed a story and saw nothing: CQ's answer went to #srcsay and
@@ -132477,15 +132773,22 @@ function hubSetFullRun(a){
 /* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
    to ask about, with what was kept to ask after, and this talk opens nothing
    earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetSame(what){var w=hubWords(what); return function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};}
+/* quiet at once, and nothing is deleted without a yes */
 function hubSetQuiet(what){
  if(showOnly())return hubExample();
- var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
- srcThrGone(same); SRC_THR.shut=true;
- var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
- return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+ var same=hubSetSame(what); SRC_THR.shut=true;
+ if(SRC_THR.active&&same(SRC_THR.active))SRC_THR.active='';
+ if(SRC_THR.pin&&same(SRC_THR.pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ if(!thrRows(CURP.id).some(function(r){return same(r.p);}))return 'Okay. I won\u2019t bring that up.';
+ HUB.armed={at:Date.now(),kind:'quiet',pid:CURP.id,what:what};
+ return 'Okay, not now. Do you want me to forget it for good?';}
+function hubSetForget(a){
+ var same=hubSetSame(a.what); srcThrGone(same);
+ return thrRows(CURP.id).some(function(r){return same(r.p);})?'That didn\u2019t save. It is still there.':'Okay. It\u2019s forgotten.';}
 cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
 cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
-cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
+cqPlug({id:'cq',job:{quiet:{preview:hubSetQuiet,run:hubSetForget,staged:function(){return true;},no:'Okay. I kept it.'}}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[
@@ -148908,11 +149211,13 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
                    page on every frame, so it lands at any window size. A page
                    with no dial (onboarding, another tab) has the edge close on
                    SeaQ at the centre and then shut.
-     the door      24 December, the owner: "fade out and then pop login".
+     the door      24 December, the owner: "fade out and then pop login";
+                   25 December, over it: "Use the circle there too".
                    With the login card waiting underneath (LOGIN.open, which
                    loginOpen and loginNewOpen set and a held session never
                    does), there is no landing. The card is held unpainted,
-                   the film fades to the plain ground, the sheet goes, and
+                   the edge closes onto SeaQ over the plain ground and
+                   shuts to a point, the sheet goes, and
                    only then the card pops. Skip and Escape fade in 200ms
                    first. Reduced motion: the card is simply there.
      never blocks  no WebGL, a throw, a lost context or frames too slow to
@@ -148961,10 +149266,12 @@ var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
 /* the score's level into the shared stage: mastered at a peak of -1.6 dBFS,
    this puts it near -10.7, over the loudest press and no longer a jolt */
 var INTRO_LEVEL=.35;
-/* the door's ending: from the score's own second INTRO_OUT_AT, where SeaQ
-   seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
-   press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
-var INTRO_OUT_AT=14.33, INTRO_OUT_S=.35, INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
+/* the door's ending, 25 December, the owner: "Use the circle there too". The
+   same edge closes onto SeaQ over the plain ground, rests, then shuts to a
+   point from INTRO_DOOR[0] to INTRO_DOOR[1], and the card pops. Nothing fades
+   and the score is not touched. A press that skips still goes out in
+   INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
+var INTRO_DOOR=[14.5,14.85], INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
 /* cubic bezier, and a ring of the bell: the curves of the approved ending */
 function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
@@ -149138,13 +149445,13 @@ function introStart(){
     edge starts to close; only then is the page allowed to show, outside it */
  function rise(t){
   var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
-  /* at the door the same canvases, and Skip, go out again at the end, over
-     the ground: nothing of the app shows through the film */
-  var d=door(), out=d?Math.max(0,Math.min(1,(INTRO_OUT_AT+INTRO_OUT_S-t)/INTRO_OUT_S)):1;
-  cv.style.opacity=fx.style.opacity=k*out<1?String(k*out):'';
-  skipB.style.opacity=out<1?String(out):'';
-  el.classList.toggle('intro-closing',!!INTRO.edge);
-  el.style.background=INTRO.edge?'transparent':d?INTRO_GROUND:INTRO_DARK; }
+  /* at the door the edge closes over the ground: nothing of the app shows
+     outside it, and Skip goes as the edge sets off */
+  var d=door();
+  cv.style.opacity=fx.style.opacity=k<1?String(k):'';
+  skipB.style.visibility=d&&INTRO.edge?'hidden':'';
+  el.classList.toggle('intro-closing',!!INTRO.edge&&!d);
+  el.style.background=d?INTRO_GROUND:INTRO.edge?'transparent':INTRO_DARK; }
 
  /* ---- the ending: what of the film is left on the screen at time t ----
     edge the outer circle (null: the whole window), hole the radius the live
@@ -149152,13 +149459,14 @@ function introStart(){
  function shape(t,L,w,h){
   var S_={clip:null,hole:0,sq:1,u:L.r/INTRO_R,gone:false};
   var T0=INTRO.mode==='tune'?INTRO_TUNE_EDGE_AT:INTRO_EDGE_AT;
-  if(door()||t<T0)return S_;
+  if(t<T0)return S_;
   if(t<INTRO_LAND){
    var far=1.034*Math.hypot(Math.max(L.x,w-L.x),Math.max(L.y,h-L.y));
    var e=INTRO_IN(introSeg(t,T0,INTRO_LAND));
    S_.clip=far+(L.r-far)*e; return S_; }
   if(!L.dial){
-   S_.clip=L.r*(1-introSeg(t,14.95,15.3,INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
+   var D=door()?INTRO_DOOR:[14.95,15.3];
+   S_.clip=L.r*(1-introSeg(t,D[0],D[1],INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
   S_.sq=1-introRing(t-INTRO_LAND,.05,24,.085);
   S_.clip=L.r*S_.sq;
   var u=restR(t); S_.hole=u*S_.u; S_.gone=u>=INTRO_R+2;
@@ -149296,9 +149604,9 @@ function introStart(){
    var now=performance.now(), t=clock(now);
    /* hold: a gate or a still frame pins the film at one moment */
    if(INTRO.hold!==null){t=INTRO.hold; clearTimeout(watchdog);}
-   /* at the door the end waits for a frame drawn fully out, so a slow device
+   /* at the door the end waits for a frame drawn fully shut, so a slow device
       cannot take the sheet down with the picture still on it */
-   else if(door()?t>=INTRO_OUT_AT+INTRO_OUT_S&&cv.style.opacity==='0':t>=end){finish('end');return;}
+   else if(door()?t>=INTRO_DOOR[1]&&INTRO.edge&&INTRO.edge.r<=0:t>=end){finish('end');return;}
    INTRO.t=t;
    /* SeaQ is painted once as it goes to rest, and the page outside the edge
       is still, so nothing needs to wake until the first ring is about to
@@ -151688,26 +151996,28 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
+ /* every other piece of the person's words passes the safety screen too */
+ var held=function(t){return typeof srcSafe==='function'&&srcSafe(String(t));};
  /* the sniffer's target, 21 December: what the person's story points at this
     turn, so the model's one open question is aimed at it. A hint, never a
     script: the server tells the model to use it only where it fits. */
- if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ if(typeof hint==='string'&&hint.trim()&&!held(hint))b.hint=hint.trim().slice(0,160);
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
  /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
     An older server ignores it and reads the same words from the hint. */
- if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
+ if(more&&more.pluck&&!held(more.pluck))b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  /* 24 December: he asked to go deeper; and the microphone was unsure of these
     words, with the other hearing when it gave one. Older servers ignore both. */
  if(more&&more.deeper)b.deeper=true;
- if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ if(more&&more.heard)b.heard={alt:held(more.heard.alt||'')?'':String(more.heard.alt||'').slice(0,300)};
  /* 25 December: the guide's one line for this turn, by key, and for two of them
     a few of their own words (engine/cqguide.js). An older server ignores both. */
- if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want)b.want=String(more.want).slice(0,CQG_WANT);}
+ if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want&&!held(more.want))b.want=String(more.want).slice(0,CQG_WANT);}
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
@@ -169197,5 +169507,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013612221"></div>
+<div id="eof" hidden data-len="013633144"></div>
 </body></html>
