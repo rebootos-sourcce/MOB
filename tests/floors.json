@@ -1,6 +1,7 @@
 {
   "about": [
     "Raised 25 December, the pause: talkover 38 to 45 (a cough quiets CQ and only words end its line, red on 5cdd71c5a six ways), talkack 65 to 77 (a nod waits out the pause, and never answers a hurt or a sentence left open), ears 39 to 48 (the early ask, shipped switched off, and what it does when it is on) and talktest 31 to 32 (CQ's own lines in this talk, read). Read off green runs.",
+    "Raised 25 December: anatomy 63 to 77, the 24 December limb ruling carried onto live at last (his words: if you get them placed, we can figure out what they are later on. Just get the accurate location): 58 at the lung roots, 84 on the back, the wider Neck box and the 44 limb points. 64 keeps the place 9cc026fff gave it. Read off a green run.",
     "Raised 25 December: imprints11 124 to 130, a room already drawn is kept: a second trip to the Field and the bank draws nothing, shows the same picture, and a page with no room carries none. Red on fefa07f31, which drew them again every time. Read off a green run.",
     "Raised 25 December: revisit 26 to 33, the short address: /quiz opens the quiz and keeps what followed it, and the pages beside it are answered as themselves. Red on fefa07f31. Read off a green run.",
     "Added 25 December: lenswords, a new gate, tests/lenswords.js, real Chromium at 1600 and 390: the lens draws a place or a feeling only when the person said it or said yes to it, and the light still lands. Red on 5cdd71c5a.",
@@ -422,6 +423,7 @@
     "relguards": 2
   },
   "floors": {
+    "memory": 124,
     "lenswords": 18,
     "engine": 9648,
     "funnel-package": 44,
@@ -505,7 +507,7 @@
     "ringspeed": 40,
     "journal3": 84,
     "quickf": 52,
-    "journalmarks": 71,
+    "journalmarks": 75,
     "storydelete": 40,
     "achievements": 39,
     "personas-tier": 44,
@@ -524,14 +526,14 @@
     "releasechain": 126,
     "pct": 486,
     "srcintro": 122,
-    "anatomy": 63,
+    "anatomy": 77,
     "avatarpurpose": 57,
     "ownbirth": 24,
     "insightread": 466,
     "sniffrecall": 97,
     "sniffbody": 46,
     "personbrief": 98,
-    "cqexam": 190,
+    "cqexam": 203,
     "hubreads": 56,
     "hubtalk": 20,
     "pluck": 59,

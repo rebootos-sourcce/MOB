@@ -465,7 +465,8 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
+/* memory names other people in a person's life */
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','memory'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
