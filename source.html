@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5879 5af2a034 2026-12-25 03:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v5880 c0a044efe 2026-12-25 05:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26054,6 +26054,10 @@ var UNPACK_BASE={
  'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
+ 'story':'A story is something that happened, told in your own words.',
+ 'ritual':'A ritual is one or more small things you do on a day, in the order you picked.',
+ 'avatar':'Your avatar is the figure that shows what you hold and what you have let go of.',
+ 'story thread':'A story thread is a few of your own words that you said yes to coming back to.',
  'side quest':'A side quest is a short extra one that turns up when you finish something, and it is yours to take or leave.',
  'quest:level':'You pick the level and you can change it any time.',
  'quest:release':'A release is a list you run once to let one thing go.',
@@ -70259,6 +70263,91 @@ if(typeof module!=='undefined'&&module.exports){
 
 try{window.__at&&window.__at('engine/storyname.js');}catch(e){}
 /* ============================================================
+   WHAT IS OPEN FOR THIS PERSON NOW, 25 December. The owner: "a secret panel
+   to show up on the right-hand side that's been there all along, but becomes
+   visible as new rituals, releases, or whatever become, or avatar options
+   become available."
+
+   One reader, and it decides nothing the engines behind it have not decided
+   already. It asks each of them what is waiting, in one shape, newest first
+   and three at the most. ui/revealcards.js draws the answer.
+
+   IT STORES NOTHING. A card is read each time from what a save left behind:
+   the quests, the receipts, the threads and the stories. So a card cannot
+   stand for something a refused save lost, and one that was answered has
+   gone from the read by itself. A no to a side quest is on the record, and a
+   not now to a release rests its thread for seven days, the same rest CQ's
+   own offer keeps (thrRest), so one thing is never asked in two places.
+
+   TWO KINDS ARE NAMED AND EMPTY. The mock showed a ritual a release had
+   opened and a seal to wear on the avatar. The engine has neither, and a card
+   with a made up reason on it would be a claim about a person. Each has one
+   function here that answers null until something real can fill it.
+
+   Pure and host free; the caller passes the moment.
+   ============================================================ */
+var OPENED_MAX=3;
+/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
+   matcher from a receipt's places to one ritual in the library. Its card is
+   {k:'ritual', id, at, ritual, why:receipt}. */
+function openedRitual(p,now){return null;}
+/* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
+   and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
+function openedAvatar(p,now){return null;}
+function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(n)?n:0;}
+/* THE SIDE QUEST THAT IS WAITING. questDue is the quest page's own reader, so
+   the card and that page hold one offer and an answer in either ends both. */
+function openedSide(p){
+ var due=questDue(p)[0]; if(!due)return null;
+ var a=due.after, rc=null, at=0;
+ if(a.on==='release'){rc=rcptOf(p.id,false).filter(function(r){return r.id===a.id;})[0]||null; at=openedMs(rc&&rc.t);}
+ else if(a.on==='ritual')at=openedMs(a.id);
+ else if(a.on==='quest')at=openedMs(questState(questRun(p,a.id)).endedAt);
+ return {k:'side', id:'side:'+due.def.id, at:at, def:due.def, after:a, rcpt:rc};}
+/* A RELEASE OUT OF A THREAD THE PERSON AGREED TO KEEP. CQ asked about one
+   phrase, they said yes (a:'pluck'), and the story it was told in was saved,
+   which is the only thing that writes s. Left out: a loss, which is never
+   offered cold; one they said not now to; a story already released; and a
+   story whose own words name no pattern, because the pattern would then be
+   the app's guess and not theirs. */
+function openedWords(text){
+ var out=[]; if(!String(text||'').trim()||srcSafe(text))return out;
+ parseStory(text).imprints.forEach(function(im){
+  var n=!im.inferred&&BY[im.node]; if(n&&n.cf&&out.indexOf(n.i)<0)out.push(n.i);});
+ return out;}
+function openedReleases(p,now){
+ var es=(p.story&&p.story.entries)||[], rc=null, told={}, out=[];
+ thrLive(p.id,now).forEach(function(r){
+  if(r.a!=='pluck'||r.loss||!r.s||told[r.s]||thrResting(r,now))return;
+  var e=es.filter(function(x){return x&&x.t===r.s;})[0]; if(!e)return;
+  rc=rc||rcptOf(p.id,false); if(storyReleased(e,rc))return;
+  var ids=openedWords(e.text); if(!ids.length)return;
+  /* one story is one release, however many of its phrases were kept */
+  told[r.s]=1;
+  out.push({k:'release', id:'release:'+(r.id||r.p), at:openedMs(e.t), entry:e, ref:{id:r.id,p:r.p}, thread:r.p, ids:ids,
+   /* a place is on the card only when the person said it or agreed to it */
+   places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})});});
+ return out;}
+/* THE READ. o.first is the first session's next step, handed in by the host
+   that heard the save (ui/firstturn.js), as {at, ...}, or nothing. A reader
+   that throws costs its own card and no other. */
+function openedRead(p,now,o){
+ o=o||{}; now=now||Date.now();
+ if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return {cards:[],more:0};
+ var L=[], T=function(f){try{[].concat(f()||[]).forEach(function(c){if(c)L.push(c);});}catch(e){}};
+ T(function(){return o.first?Object.assign({k:'first',id:'first',at:now},o.first):null;});
+ T(function(){return openedSide(p);});
+ T(function(){return openedReleases(p,now);});
+ T(function(){return openedRitual(p,now);});
+ T(function(){return openedAvatar(p,now);});
+ L=L.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return b.c.at-a.c.at||a.i-b.i;}).map(function(x){return x.c;});
+ return {cards:L.slice(0,OPENED_MAX), more:Math.max(0,L.length-OPENED_MAX)};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
+ openedRitual:openedRitual, openedAvatar:openedAvatar});
+
+try{window.__at&&window.__at('engine/opened.js');}catch(e){}
+/* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful
    story, with you agreeing before anything is kept?" and answered "Let the
@@ -98008,7 +98097,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
- T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){var rt=ritToday();if(rt&&!(typeof rvCarries==='function'&&rvCarries('ritual'))){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
    !Object.keys(K2BAND).some(function(k){return !own(K2BAND[k])&&new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
@@ -125776,6 +125865,8 @@ var QST_DO={
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
 function questPaint(){
+ /* the card in the right panel is this same offer, so it is asked again too */
+ if(typeof rvSoon==='function')rvSoon();
  if(S.tab===TAB.INTAKE&&(AV.sub==='quest'||avHome()))renderAvatar('centre');}
 /* the presses, one listener on the page's own host */
 function questBind(host){
@@ -140003,6 +140094,8 @@ function setTab(i){
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
+ /* the cards that open move with the person, ui/revealcards.js */
+ if(typeof rvSoon==='function')rvSoon();
  /* THE HOSTS ARE SHOWN FROM BOTH TABLES. This walked TABDEF alone and
     Settings was shown and hidden by hand below, which held while Settings was
     the only surface with no door. At KT Games came off the bar into TABEXTRA
@@ -156178,12 +156271,13 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
 /* ============================================================
    WHAT COMES NEXT, IN THE FIRST TURN OF THE LOOP, 24 December.
 
-   WHAT IT IS. One small card, drawn when the save that earned a first
-   achievement has landed: the achievement's own mark, its name, and one press
-   that takes the person to the next step. Choosing the small act earns
-   nothing and still moves a person on, so it draws the act's own name with the
-   press that marks it done. Never a list, never a line that explains itself
-   (nocaption): what the mark means is on its hover, tap and focus.
+   WHAT IT IS. One card among the cards that open (ui/revealcards.js), there
+   when the save that earned a first achievement has landed: the next step, why
+   it opened, the achievement it came from as a press, and one press that takes
+   the person there. Choosing the small act earns nothing and still moves a
+   person on, so that card is the act's own name with the press that marks it
+   done. It was a card of its own floating over the page until 25 December, when
+   the owner asked for one panel on the right for whatever opens.
 
    IT DECIDES NOTHING. What was earned arrives from the save
    (achTold, engine/achieve.js), what is next is firstNext
@@ -156193,7 +156287,7 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    AND IT IS THE FIRST THING SAID ON THE FIRST SCREEN. A new person landed on a
    black circle and five unnamed marks with nothing said about what to do (the
    walk of the live site, 24 December). While nothing at all has been done, the
-   Story page draws the same card with the one thing to do on it, once a visit,
+   Story page has the same card with the one thing to do on it, once a visit,
    after the tutorial's own card has gone, and takes it down the moment they
    start to talk or type.
 
@@ -156201,8 +156295,7 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    a sheet and CQ's own voice or question each hold it back, and it is drawn
    when they are gone. Two moments that land while it waits (CQ keeps a story
    and starts its release on one yes) are one card, with the one next step. It
-   is never modal, takes the focus only when nothing else has it, and closes on
-   its cross and on Escape.
+   is never modal, never takes the focus, and closes on Not now and on Escape.
 
    WHAT IT NEVER DOES. Nothing on a worked example. Nothing over an entry the
    safety door held: the achievement is on the record and is not cheered.
@@ -156217,14 +156310,20 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    test hands over with fsGo('story'), the observer test with
    fsGo('release'), and CQ says a step and then calls it.
    ============================================================ */
-var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
+/* up is whether the card is there, show the achievements it is about */
+var FS={up:false, show:[], at:0, pid:null, got:[], step:null, wait:false, t:0, since:0, act:null, hello:false, greeted:{}};
 /* how long CQ's own open question holds the card back. What changed, asked as a
    release closes, does not: it is only spoken, and a person who cannot hear it
    would be left on the bare circle the card is there to end. */
 var FS_CQ_MS=20000;
-var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
-var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var FS_ACT_IC='M12 5.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2';
+/* what each step is called, what it is about, and its press. The act's own
+   name and words come off the ritual, so do has none of its own. */
+var FS_STEP={
+ story:{nm:'Tell another story', kind:'Story', about:'Say what happened, in your own words.', go:'Tell it'},
+ release:{nm:'Your first release', kind:'Release', about:'It says the patterns in your story one line at a time, so you can let them go.', go:'Release it'},
+ act:{nm:'Pick one small act', kind:'Ritual', about:'One small thing to do today.', go:'Pick one'},
+ closed:{nm:'Your avatar', kind:'Avatar', about:'Your release and your act both show on it.', go:'See it'}};
+var FS_WHY={told:'You told your first story', released:'You finished your first release', first:'You did your first act'};
 function fsOff(){
  return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
 function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly==='function'&&showOnly());}
@@ -156232,8 +156331,11 @@ function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly===
 function fsHeld(p){
  var e=((p.story&&p.story.entries)||[]).slice(-1)[0];
  return !!(e&&typeof srcSafe==='function'&&srcSafe(e.text));}
-/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. */
+/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. The
+   cards are asked for again on every landed save, first or not, because a quest
+   or a release opens on one too, and on nothing earlier. */
 function fsEarned(p,keys){
+ if(typeof rvSoon==='function')rvSoon();
  if(fsOff()||p!==CURP||!fsMine())return;
  var got=FIRST_MARKS.filter(function(k){return keys.indexOf('mark:'+k)>=0;});
  /* WHERE THIS PERSON WAS BEFORE THIS SAVE. A profile just opened is read and
@@ -156245,11 +156347,13 @@ function fsEarned(p,keys){
  if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
  FS.hello=false;
  got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
- if(FS.h)fsClose(true);
+ if(FS.up)fsClose(true);
  FS.wait=true; FS.since=Date.now(); fsTick();}
 /* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
 function fsLand(){
- if(fsOff()||!fsMine()||FS.wait||FS.h||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
+ /* this page writes its host whole, so the cards standing in it are put back */
+ if(typeof rvSoon==='function')rvSoon();
+ if(fsOff()||!fsMine()||FS.wait||FS.up||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
  var d=firstRead(CURP,Date.now()).done;
  if(d.discover||d.play||d.flow||d.embody)return;
  if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
@@ -156268,23 +156372,22 @@ function fsBusy(){
   if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
   if(typeof stSafe==='function'&&stSafe())return true;
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
-  if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+  if(!FS.up&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
+  if(!FS.up&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
  }catch(e){return true;}
  return false;}
 /* one timer, running only while a card is owed or up */
 function fsTick(){
  clearTimeout(FS.t);
- if(!FS.wait&&!FS.h)return;
+ if(!FS.wait&&!FS.up)return;
  if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
- if(FS.hello&&(fsTalking()||(FS.h&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
+ if(FS.hello&&(fsTalking()||(FS.up&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
  var busy=fsBusy()||(FS.hello&&S.tab!==TABREAL(TAB.STORY));
- if(FS.h&&busy)fsClose();
- else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
- /* a bar that arrives above the page after the card (the notice that the record
-    lives in this browser) moves everything under it, so the spot is asked again */
- else if(FS.h)fsPlace();
- if(FS.wait||FS.h)FS.t=setTimeout(fsTick,400);}
+ if(FS.wait&&!busy){FS.wait=false; fsOpen();}
+ /* once there it is part of the page and stays while they do something else.
+    What it says is read again each time, so it never names a step done since */
+ else if(FS.up)rvSoon();
+ clearTimeout(FS.t); if(FS.wait||FS.up)FS.t=setTimeout(fsTick,400);}
 function fsPlan(){
  var n=firstNext(CURP,Date.now());
  return n&&n.plan?ritPlans().filter(function(x){return x.id===n.plan;})[0]||null:null;}
@@ -156298,59 +156401,47 @@ function fsText(){
 function fsStep(){
  var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
  return k==='release'&&!qpgIds(fsText()).length?'story':k;}
-function fsHtml(got){
- /* the first screen: the mark First story will wear, what to do, and Talk. The
-    keyboard beside it stays in sight for a person who would rather type */
- if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
-  return fsDraw([{ic:f.ic, nm:f.nm, tip:f.to, c:seatCol(f.b)}],'Tell your first story','','Talk');}
- var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
- var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm, pts='';
- if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
-  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});
-  /* what the record holds, by the points engine's own count, with its unit */
-  var n=pointsRead(CURP,Date.now()).n; pts=n?'<span class="fst-n tipu" data-say="value"'+unpAttr('points',null,'Points')+'>'+n+(n===1?' point':' points')+'</span>':'';}
- else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
-  nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
-  sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
- return fsDraw(sy,nm,pts,go);}
-function fsDraw(sy,nm,pts,go){
- return '<div class="fst-in'+(sy.length>1?' fst-two':'')+'"><div class="fst-sy">'+sy.map(function(x){
-   return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
-    +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
-  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
-  +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
-  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button></div>';}
-function fsOpen(){
- fsClose();
+/* what the achievements on this card were for, as one sentence about them */
+function fsWhy(ms){
+ var L=ms.map(function(m){return FS_WHY[m.k];}).filter(Boolean);
+ return L.length?L.map(function(x,i){return i?x.replace(/^You /,''):x;}).join(' and ')+'.':'You picked it for today.';}
+/* THE CARD, for the cards that open to draw, or null when there is none. Read
+   at every paint, so it is never older than the record. */
+function fsCard(){
  FS.act=null;
- var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
- fsCss();
- var h=document.createElement('section');
- h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
- /* in the page first and filled second, so a screen reader hears it land */
- document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
- document.getElementById('fstgo').onclick=fsPress;
- document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose();};
- FS.from=document.activeElement;
- if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
- if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
- addEventListener('keydown',fsKey); atuResize(fsPlace);
- return true;}
+ if(!FS.up||!fsMine()||CURP.id!==FS.pid)return null;
+ var mark=function(m,tip){return {ic:m.ic, nm:m.nm, t:'Achievement', tip:tip, go:'ach'};};
+ var at={at:FS.at, no:'Not now'};
+ /* the first screen: First story is what it leads to, so the mark says how it
+    is earned. The keyboard stays in sight for a person who would rather type */
+ if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
+  return Object.assign(at,{step:'story', nm:'Tell your first story', kind:'Story', term:'story', ic:RV_IC.story, c:RV_COL.story,
+   about:FS_STEP.story.about, why:'You have not told one yet.', to:[mark(f,f.to)], go:'Talk'});}
+ var ms=MARKS.filter(function(m){return FS.show.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
+ var k=fsStep(), plan=k==='do'&&fsPlan(), pr=plan&&ritPr(plan.steps[0]), to=ms.map(function(m){return mark(m,m.d);}), o=FS_STEP[k];
+ if(ms.length){
+  /* what the record holds, by the points engine's own count, with its unit */
+  var n=pointsRead(CURP,Date.now()).n; if(n)to.push({ic:RV_IC.points, nm:n+(n===1?' point':' points'), t:'Points', tip:unpackOf('points'), go:'points'});}
+ if(pr){FS.act=plan.id; o={nm:ritName(plan.steps), kind:'Ritual', about:pr.d||pr.how||pr.nm, go:'I did it'};}
+ if(!o)return null;
+ var kind=o.kind.toLowerCase();
+ return Object.assign(at,{step:k, nm:o.nm, kind:o.kind, term:kind, ic:RV_IC[kind], c:RV_COL[kind], about:o.about, why:fsWhy(ms), to:to, go:o.go,
+  v:k==='release'?qpgMin(CQ_SIZES[0]):''});}
+function fsOpen(){
+ fsClose(true);
+ FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
+ if(!fsCard()){FS.up=false; return false;}
+ rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
- var h=FS.h; if(!h)return false;
- var held=h.contains(document.activeElement), from=FS.from;
- FS.h=null; FS.from=null; h.remove();
- removeEventListener('keydown',fsKey); atuResizeOff(fsPlace);
- if(!keep)clearTimeout(FS.t);
- if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
- return true;}
-function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
+ if(!FS.up)return false;
+ FS.up=false; FS.show=[]; if(!keep)clearTimeout(FS.t);
+ rvSoon(); return true;}
 function fsPress(){
  if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act, hello=FS.hello; FS.hello=false; fsClose();
+ var act=FS.act, hello=FS.hello, k=fsStep(); FS.hello=false; fsClose();
  if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
  if(act){fsDid(act); return;}
- fsGo(fsStep());}
+ fsGo(k);}
 /* I DID IT, through the Ritual page's own press (ritLog), which is what marks
    the day, pays the point and earns First run. ritLog is a toggle, so it is
    never asked about a day already done. */
@@ -156369,42 +156460,6 @@ function fsGo(k){
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); return true;}
  return false;}
-/* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
-   the keyboard and the three symbols, by the tutorial's own two readers; on
-   every other page the foot of the window, centred, above the phone's bar. */
-function fsPlace(){
- var el=FS.h; if(!el)return;
- var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
- var w=Math.min(360,vw-2*m); el.style.width=w+'px';
- var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=tutBlocks(), c=[at], pick=null;
- if(S.tab===TABREAL(TAB.STORY)&&b.disc){
-  var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
-  c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
-  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});}
- pick=pick||at;
- el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
-function fsCss(){
- if(document.getElementById('fst-css'))return;
- var st=document.createElement('style'); st.id='fst-css';
- st.textContent=[
-  '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
-  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);',
-  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
-  '.fst.in{opacity:1}',
-  '.fst-in{display:flex;flex-wrap:wrap;align-items:center;gap:16px}',
-  /* two names do not fit beside two marks on a phone, so they take their own row */
-  '.fst-two .fst-sy{flex:1 1 auto}.fst-two .fst-h{order:1;flex:1 1 100%}.fst-two .fst-go{order:2}',
-  '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
-  '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
-  '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
-  '.fst-n{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--mid)}',
-  '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
-  '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
-  '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '@media (prefers-reduced-motion:reduce){.fst{transition:none}}'
- ].join('\n');
- document.head.appendChild(st);}
 /* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
    chosen in this visit is told apart from one chosen before it */
 if(typeof bindEarned==='function')bindEarned(fsEarned);
@@ -157732,6 +157787,419 @@ document.addEventListener('click',function(e){
    if(same){S.pin=null; runDrill(S.pin); render();} else insExplore({kind:po.kind,nm:po.nm});}}},false);
 
 try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
+/* THE CARD THAT DRAWS ITSELF. The owner, 25 December: "I mean like fucking
+   invisible", "a panel reveals itself that was previously invisible", "these
+   lines started materializing and a symbol and some text started popping up,
+   and then I had something to do". Kai Moana's motion study, M1, and this file
+   is the only place it is written.
+
+   Nothing here is ever a pale version of itself. The outline leaves the top
+   left where the symbol will be, both ways round, and meets beside the press
+   that starts it. Every letter is a shape before it is a word. Then the ink.
+   A fade of a finished card was the first build and it is what he turned down.
+
+   revealMaterialise(el) draws a card that is already in its place in .rvp.
+   revealDematerialise(el) undoes it, and resolves when el may be taken out.
+   Transform, opacity and stroke-dashoffset only, one batch of reads, one batch
+   of writes, and nothing left behind. Under rbStill() both return at once. */
+var RVM_OUT='cubic-bezier(.22,1,.36,1)',RVM_IN='cubic-bezier(.4,0,1,1)',RVM_MOVE='cubic-bezier(.4,0,.2,1)',RVM_PEN='cubic-bezier(.37,0,.63,1)';
+/* [start, duration] in ms, M1 of the study. text, mark and btn also carry a stagger */
+var RVM_T={room:[0,260],div:[120,220],line:[160,300],fill:[430,180],tile:[330,180],glyph:[380,220],tint:[500,140],text:[430,170,30],ink:110,mark:[590,150,45],btn:[690,140,20],settle:90,out:[110,200,220]};
+function rvmStill(){return (typeof rbStill==='function'&&rbStill())||document.hidden||!Element.prototype.animate;}
+function rvmA(L,e,f,d,t,z){var a=e.animate(f,{duration:t,delay:d,easing:z,fill:'both'});a.id='rvm';L.push(a);return a;}
+/* a rounded box as two strokes. both leave the top left, where the symbol is, and meet at the bottom right, where Begin is */
+function rvmPens(b){var x=b.x+.5,y=b.y+.5,X=b.x+b.w-.5,Y=b.y+b.h-.5,r=Math.max(0,b.r-.5),a='A'+r+' '+r+' 0 0 ';
+ return ['M'+(x+r)+' '+y+'H'+(X-r)+a+'1 '+X+' '+(y+r)+'V'+(Y-r),'M'+(x+r)+' '+y+a+'0 '+x+' '+(y+r)+'V'+(Y-r)+a+'0 '+(x+r)+' '+Y+'H'+(X-r)+a+'0 '+X+' '+(Y-r)];}
+/* every line of text in e, as it is already wrapped, with its baseline */
+function rvmLines(e,o,cx){var w=document.createTreeWalker(e,4),n,out=[],R=document.createRange();
+ while(n=w.nextNode()){var s=getComputedStyle(n.parentNode),t=n.data,re=/\S+\s*/g,m,cur=null;cx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;var up=cx.measureText('x').fontBoundingBoxAscent;
+  while(m=re.exec(t)){R.setStart(n,m.index);R.setEnd(n,m.index+m[0].trimEnd().length);var r=R.getClientRects()[0];if(!r)continue;
+   if(cur&&Math.abs(cur.t-r.top)<4)cur.s+=m[0];else out.push(cur={t:r.top,x:r.left-o.left,y:r.top-o.top+up,s:m[0],f:s});}}
+ return out;}
+function rvmRig(el,gr){var pan=el.closest('.rvp'),o=pan.getBoundingClientRect(),cx=document.createElement('canvas').getContext('2d'),q=function(s){return [].slice.call(el.querySelectorAll(s));};
+ var box=function(e){var r=e.getBoundingClientRect(),s=getComputedStyle(e);return {e:e,x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height,r:parseFloat(s.borderTopLeftRadius),bg:s.backgroundColor,bd:s.borderTopWidth+' solid '+s.borderTopColor};};
+ var fr=gr&&pan.querySelectorAll('.r11-sch').length===1&&pan.classList.contains('framed')&&pan.querySelector('.rvc-frame'),g={pan:pan,line:getComputedStyle(pan).getPropertyValue('--rvm-line').trim()||'#2F6E92',frame:fr?box(fr):null,card:box(el),tile:q('.rvc-ti').map(box),mark:q('.rvc-to button').map(box),btn:q('.rvc-b button').map(box),
+  text:q('.rvc-nm,.rvc-l,.rvc-q').map(function(e){return {e:e,l:rvmLines(e,o,cx)};}),glyph:q('.rvc-ti svg *,.r11-chev svg *'),ink:getComputedStyle(el.querySelector('.rvc-ti')).color,mg:q('.rvc-to svg *'),ml:q('.rvc-to span')};
+ /* all reads are done. writes from here */
+ var lay=document.createElement('div'),h='',f='',put=function(k,b){b.i=k;var p=rvmPens(b);h+='<path pathLength="1" d="'+p[0]+'"/><path pathLength="1" d="'+p[1]+'"/>';f+='<b style="left:'+b.x+'px;top:'+b.y+'px;width:'+b.w+'px;height:'+b.h+'px;border-radius:'+b.r+'px;'+(b.wipe?'"><i style="background:'+b.bg+'"></i></b>':'background:'+b.bg+';border:'+b.bd+'"></b>');};
+ g.btn.forEach(function(b,i){b.wipe=i===g.btn.length-1;});g.all=[g.card].concat(g.tile,g.mark,g.btn,g.frame?[g.frame]:[]);if(g.frame){g.frame.bg='transparent';g.frame.bd='0 solid transparent';}g.all.forEach(function(b,i){put(i,b);});
+ lay.className='rvm';lay.setAttribute('aria-hidden','true');lay.innerHTML=f+'<svg>'+h+'</svg>';
+ var svg=lay.lastChild;g.text.forEach(function(t){t.v=t.l.map(function(l){var x=document.createElementNS('http://www.w3.org/2000/svg','text');x.setAttribute('x',l.x);x.setAttribute('y',l.y);x.textContent=l.s.trimEnd();
+  x.style.cssText='font:'+l.f.fontWeight+' '+l.f.fontSize+' '+l.f.fontFamily+';letter-spacing:'+l.f.letterSpacing+';font-feature-settings:'+l.f.fontFeatureSettings+';stroke-width:.6px;stroke-dasharray:84 84';svg.appendChild(x);return x;});});
+ g.all.forEach(function(b){b.f=lay.children[b.i];b.p=[svg.children[b.i*2],svg.children[b.i*2+1]];b.p.forEach(function(p){p.style.strokeDasharray='1 1.1';});});
+ g.glyph.concat(g.mg).forEach(function(p){p.setAttribute('pathLength','1');p.style.strokeDasharray='1 1.1';});
+ el.classList.add('rvm-on');pan.insertBefore(lay,el);g.lay=lay;
+ g.end=function(){lay.remove();el.classList.remove('rvm-on');g.glyph.concat(g.mg).forEach(function(p){p.removeAttribute('pathLength');p.style.strokeDasharray='';});};return g;}
+/* the plate and its line stand beside .rvp and not in it, because .rvp scrolls
+   when three cards are taller than their share of a short panel */
+function rvmFoot(pan,s){return pan.parentNode.querySelector(s);}
+/* what steps aside for a card of height d. in the panel the foot is fixed, so what is above moves. in a framed place the top is fixed, so what is below moves */
+function rvmRoom(L,el,pan,from,to,at,ms,ez){var solo=pan.querySelectorAll('.r11-sch').length===1,framed=pan.classList.contains('framed'),d=el.offsetHeight+8,mv=function(e,a,b){rvmA(L,e,[{transform:'translateY('+a+'px)'},{transform:'translateY('+b+'px)'}],at,ms,ez);},k=el;
+ if(!framed){var v=rvmFoot(pan,'.rvc-veil'),D=solo?pan.offsetHeight+72:d;mv(v,D*from,D*to);mv(v.firstChild,-D*from,-D*to);if(solo)return;mv(rvmFoot(pan,'.rvc-div'),d*from,d*to);while(k=k.previousElementSibling)if(k.classList.contains('r11-sch'))mv(k,d*from,d*to);return;}
+ var H=pan.offsetHeight,g=solo?H+(parseFloat(getComputedStyle(pan.parentNode).rowGap)||0):d,y=pan.getBoundingClientRect().top;
+ [].filter.call(pan.parentNode.children,function(e){return e!==pan&&e.offsetHeight&&e.getBoundingClientRect().top>y;}).forEach(function(e){mv(e,-g*from,-g*to);});
+ if(!solo){rvmA(L,pan.querySelector('.rvc-frame'),[{transform:'scaleY('+(1-d*from/H)+')'},{transform:'scaleY('+(1-d*to/H)+')'}],at,ms,ez);while(k=k.nextElementSibling)if(k.classList.contains('r11-sch'))mv(k,-d*from,-d*to);}}
+/* a press answered by script, a changed page: the same way out */
+var RVM_FIN=null;
+function rvmRun(L,pan,end){return new Promise(function(done){var over=false,W=innerWidth,rz=function(){if(innerWidth!==W)fin();},fin=function(){if(over)return;over=true;RVM_FIN=null;pan.removeEventListener('pointerdown',fin,true);pan.removeEventListener('focusin',fin,true);removeEventListener('resize',rz);end();L.forEach(function(a){a.cancel();});done();};
+ RVM_FIN=fin;
+ /* the way out: a press, a Tab into the card or a turned phone finishes it at once */
+ pan.addEventListener('pointerdown',fin,true);pan.addEventListener('focusin',fin,true);addEventListener('resize',rz);Promise.all(L.map(function(a){return a.finished;})).then(fin,fin);});}
+/* o.ground false: the panel is already there and only what is in it is new.
+   o.room false: nothing has to step aside, which is so when it is right of the
+   circle on Story and when it was drawn off the foot of a phone's screen. */
+function revealMaterialise(el,o){if(rvmStill())return Promise.resolve();
+ var T=RVM_T,L=[],pan=el.closest('.rvp'),solo=pan.querySelectorAll('.r11-sch').length===1,fr=pan.classList.contains('framed')&&pan.querySelector('.rvc-frame');o=o||{};
+ if(o.room!==false&&!(solo&&o.ground===false))rvmRoom(L,el,pan,1,0,T.room[0],T.room[1],RVM_MOVE);var g=rvmRig(el,o.ground!==false);
+ var draw=function(p,d,t,z){rvmA(L,p,[{strokeDashoffset:1.02},{strokeDashoffset:0}],d,t,z||RVM_PEN);},op=function(e,d,t,z){rvmA(L,e,[{opacity:0},{opacity:1}],d,t,z||RVM_OUT);},
+  gone=function(e,d,t){rvmA(L,e,[{opacity:1},{opacity:0}],d,t,RVM_IN);},pens=function(b,d,t,f){b.p.forEach(function(p){draw(p,d,t);gone(p,f,T.settle);});};
+ if(g.frame){pens(g.frame,T.div[0],T.line[1],T.fill[0]);op(fr,T.div[0]+T.line[1]*.8,T.fill[1]);}else if(solo&&!fr&&o.ground!==false)rvmA(L,rvmFoot(pan,'.rvc-div'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],T.div[0],T.div[1],RVM_PEN);
+ pens(g.card,T.line[0],T.line[1],T.fill[0]+T.fill[1]*.5);op(g.card.f,T.fill[0],T.fill[1]);
+ g.tile.forEach(function(b){pens(b,T.tile[0],T.tile[1],T.tint[0]);rvmA(L,b.f,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],T.tint[0],T.tint[1],RVM_OUT);});
+ g.glyph.forEach(function(p,i){draw(p,T.glyph[0],T.glyph[1]);if(!i)rvmA(L,p,[{stroke:g.line},{stroke:g.ink}],T.tint[0],T.tint[1],'linear');});
+ var n=0;g.text.forEach(function(t){var D=T.text[0]+(n+t.v.length-1)*T.text[2]+T.text[1]*.8;t.v.forEach(function(x){var d=T.text[0]+n++*T.text[2];rvmA(L,x,[{strokeDashoffset:85},{strokeDashoffset:0}],d,T.text[1],RVM_PEN);gone(x,D,T.ink);});op(t.e,D,T.ink,'linear');});
+ g.mark.forEach(function(b,i){var d=T.mark[0]+i*T.mark[2];pens(b,d,T.mark[1],d+T.mark[1]*.8);op(b.f,d+T.mark[1]*.6,T.mark[1]*.4);op(g.ml[i],d+T.mark[1]*.6,T.mark[1]*.7);});
+ g.mg.forEach(function(p){var i=g.mark.findIndex(function(b){return b.e.contains(p);});draw(p,T.mark[0]+i*T.mark[2]+T.mark[1]*.3,T.mark[1]);});
+ g.btn.forEach(function(b,i){var d=T.btn[0]+i*T.btn[2];pens(b,d,T.btn[1]*.8,d+T.btn[1]*.7);if(b.wipe){rvmA(L,b.f.firstChild,[{transform:'translateX(-101%)'},{transform:'none'}],d+T.btn[1]*.3,T.btn[1]*.7,RVM_MOVE);}else op(b.f,d+T.btn[1]*.5,T.btn[1]*.5);op(b.e,d+T.btn[1]*.55,T.btn[1]*.45);});
+ return rvmRun(L,pan,g.end);}
+/* the reverse: ink out, lines back to the corner they came from, then the room closes. The caller removes el when it resolves */
+function revealDematerialise(el){if(rvmStill())return Promise.resolve();
+ var T=RVM_T.out,L=[],pan=el.closest('.rvp'),fr=pan.classList.contains('framed')&&pan.querySelector('.rvc-frame'),solo=pan.querySelectorAll('.r11-sch').length===1,R=T[0]*.5+T[1];
+ if(!pan.classList.contains('rvc-solo'))rvmRoom(L,el,pan,0,1,R*.92,T[2],RVM_MOVE);var g=rvmRig(el);
+ var off=function(e,d,t){rvmA(L,e,[{opacity:1},{opacity:0}],d,t,RVM_IN);},up=function(e){rvmA(L,e,[{opacity:0},{opacity:1}],0,T[0],RVM_OUT);};
+ g.text.forEach(function(t){off(t.e,0,T[0]);t.v.forEach(function(x){up(x);rvmA(L,x,[{strokeDashoffset:0},{strokeDashoffset:85}],T[0]*.5,T[1]*.8,RVM_IN);});});
+ g.ml.concat(g.btn.map(function(b){return b.e;})).forEach(function(e){off(e,0,T[0]);});
+ g.all.forEach(function(b){off(b.f,0,T[0]);b.p.forEach(function(p){up(p);rvmA(L,p,[{strokeDashoffset:0},{strokeDashoffset:1.02}],T[0]*.5,T[1],RVM_IN);});});
+ g.glyph.concat(g.mg).forEach(function(p){rvmA(L,p,[{strokeDashoffset:0},{strokeDashoffset:1.02}],T[0]*.4,T[1]*.8,RVM_IN);});
+ if(solo)off(fr||rvmFoot(pan,'.rvc-div'),T[0]*.5,T[1]);
+ /* hold the end state until the caller has taken el out, so nothing flashes back */
+ return rvmRun(L,pan,function(){el.style.display='none';g.end();});}
+
+try{window.__at&&window.__at('ui/revealmotion.js');}catch(e){}
+/* ============================================================
+   THE CARDS THAT OPEN, 25 December. The owner: "I kind of want like a secret
+   panel to show up on the right-hand side that's been there all along, but
+   becomes visible as new rituals, releases, or whatever become, or avatar
+   options become available", "what is this about? And what does this connect
+   to?" and "can these be cards instead of taking up this entire whole right
+   panel? That way, the functionality remains consistent between some of our
+   other areas."
+
+   WHAT IT IS. Up to three cards at the foot of the right panel, under Insight
+   and inside its frame, newest first, one open at a time. openedRead
+   (engine/opened.js) says what is open. This file draws that, and a press
+   here is a press of the thing's own door: the quest page's Yes and No, Quick
+   Release, the first session's step. Nothing starts and nothing is kept until
+   the person presses.
+
+   IT IS NOT A POP-UP, and that is a ruling of 22 December: "I don't want any
+   pop ups there." It takes room in the panel and pushes nothing off the page.
+   On a phone it is a block in the page and scrolls with it. It never takes the
+   focus. A new card waits while CQ is talking, a release is running or the
+   person is typing.
+
+   THE CARD IS THE IMPRINTS CARD. "Schedule ritual" (impSchedHtml,
+   ui/storyui.js) is the one card already in the right panel that opens and
+   folds, and these wear its classes. Its rules are scoped to that page in
+   head.html, so they are read off the sheet at run time (rvSkin) and never
+   typed a second time: change that card and these change with it. Only what
+   the design adds is written here.
+
+   ITS OWN CONTAINER BESIDE #rpanel, because the rail's renderer writes
+   #insight whole and would delete a child of it on the way past.
+   ============================================================ */
+var RV={el:null, sel:null, up:{}, pid:null, key:'', cards:[], q:false, t:0, fresh:null, whole:false, run:null, runId:null, tab:null, unhold:null, foc:false, shut:null, html:''};
+var RV_IC={
+ ritual:'M12 5a7 7 0 100 14 7 7 0 000-14 M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5',
+ release:'M7 18a5 5 0 0110 0 M9 13V8 M12 12V5 M15 13V8',
+ side:'M7 21V4 M7 4h10l-2.5 3.5L17 11H7',
+ avatar:'M12 3.5a3 3 0 100 6 3 3 0 000-6 M5.5 20a6.5 6.5 0 0113 0',
+ story:'M4 5h16v11H9l-5 4z', thread:'M3 12c3-6 6-6 9 0s6 6 9 0',
+ place:'M12 20.5c4-4.6 6-7.7 6-10.5a6 6 0 10-12 0c0 2.8 2 5.9 6 10.5z M12 8a2 2 0 100 4 2 2 0 000-4',
+ sab:'M9 7a5 5 0 100 10A5 5 0 009 7z M15 7a5 5 0 100 10 5 5 0 000-10z',
+ points:'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+ chev:'M6 9.5l6 5.5 6-5.5'};
+var RV_COL={ritual:'#9AA3F2', release:'#49BDE2', side:'#4FD1A0', story:'#DEBE59', avatar:'#49BDE2'};
+/* a press on a card is not the first tap on the Story page (ui/storyui.js) */
+if(typeof SRC_TAP_SKIP==='string')SRC_TAP_SKIP+=',.rvp';
+function rvIc(d,s){return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+esc(d)+'"/></svg>';}
+function rvPhone(){return matchMedia('(max-width:900px)').matches;}
+function rvDay(t,m){return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:m||'long'});}
+function rvToday(t){return new Date(t).toDateString()===new Date().toDateString();}
+function rvCap(s){s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1);}
+/* CQ asks this before it brings a ritual up by name, so one thing is not
+   offered in two places (ui/storyui.js) */
+function rvCarries(k){return RV.cards.some(function(c){return c.k===k||(c.k==='first'&&c.step==='do'&&k==='ritual');});}
+
+/* ---------------- what each card says ----------------
+   nm the name, kind and v the second line, about what it is, why the fact
+   about them that opened it, to the things it connects to. A connection the
+   record does not hold is left out and never guessed. */
+function rvStoryMark(e){return {ic:RV_IC.story, nm:rvDay(e.t,'short'), t:'Story', tip:unpackOf('story'), go:'story', a:e.t};}
+function rvOf(c){
+ if(c.k==='first')return c;
+ if(c.k==='side'){
+  var d=c.def, r=c.rcpt, e=r&&r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0], nm=r&&hubRcptNm(r), to=[];
+  if(e)to.push(rvStoryMark(e));
+  d.arch.slice(0,1).forEach(function(a){var n=questArchNm(a), A=avArchByName(n);
+   to.push({ic:A?A.ic:RV_IC.avatar, nm:n, t:'Archetype', tip:unpackOf(n,'archetype'), go:'arch', a:n});});
+  d.pats.map(questPat).filter(function(x){return x&&x.kind==='saboteur';}).slice(0,1).forEach(function(x){
+   to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
+  return {nm:d.title, kind:'Side quest', term:'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
+   why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
+ if(c.k==='release'){
+  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
+  c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
+  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0]), ic:RV_IC.release, c:RV_COL.release,
+   about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
+   quote:said, to:t, no:'Not now', go:'Release it'};}
+ return null;}
+
+/* ---------------- drawing ---------------- */
+function rvHtml(c){
+ var o=c.card, on=RV.sel===c.id, f=c.k==='first', id='rvc-'+c.id.replace(/[^\w-]/g,'_');
+ return '<section class="r11-sch rvc-card'+(f?' fst':'')+'"'+(f?' id="fst"':'')+' data-rv="'+esc(c.id)+'" data-open="'+(on?1:0)+'" style="--c:'+o.c+'">'
+  +'<button type="button" class="r11-schb" data-rvact="fold" aria-expanded="'+on+'" aria-controls="'+id+'" data-tip-t="'+esc(o.kind)+'" data-tip="'+esc(unpackOf(o.term))+'">'
+  +'<span class="rvc-ti">'+rvIc(o.ic,17)+'</span><span class="rvc-nm"><span class="rvc-h'+(f?' fst-h':'')+'">'+esc(o.nm)+'</span><small>'+esc(o.kind)+(o.v?' \u00b7 '+esc(o.v):'')+'</small></span>'
+  +'<span class="r11-chev">'+rvIc(RV_IC.chev,18)+'</span></button>'
+  +(on?'<div class="r11-schp" id="'+id+'"><p class="rvc-l" data-say="reading">'+esc(o.about)+'</p><p class="rvc-l rvc-why" data-say="reading">'+esc(o.why)+'</p>'
+   +(o.quote?'<blockquote class="rvc-q">'+esc(o.quote)+'</blockquote>':'')
+   +(o.to.length?'<div class="rvc-to" style="--n:'+o.to.length+'">'+o.to.map(function(m,i){
+     return '<button type="button" class="'+(f&&m.go==='ach'?'fst-sym':'')+'" data-rvact="to" data-i="'+i+'" aria-label="'+esc(m.t+', '+m.nm)+'" data-tip-t="'+esc(m.t)+'" data-tip="'+esc(m.tip)+'">'+rvIc(m.ic,18)+'<span'+(m.go==='points'?' data-say="value"':'')+'>'+esc(m.nm)+'</span></button>';}).join('')+'</div>':'')
+   +(o.ask?'<p class="rvc-l" data-say="question">'+esc(o.ask)+'</p>':'')
+   +'<div class="rvc-b"><button type="button" class="rvc-no'+(f?' fst-x':'')+'"'+(f?' id="fstx"':'')+' data-rvact="no">'+esc(o.no)+'</button>'
+   +'<button type="button" class="rvc-go'+(f?' fst-go':'')+'"'+(f?' id="fstgo"':'')+' data-rvact="go">'+esc(o.go)+'</button></div></div>':'')+'</section>';}
+/* where the cards go on the page on show: the foot of the right panel; on the
+   Story page, which has none, the space right of the circle; on a phone, the
+   page itself. Nowhere, on a page with no room made for them, and then they
+   wait for the next one. */
+function rvPlace(){
+ var ph=rvPhone(), stage=document.querySelector('.mid>.stage'), rc=document.getElementById('rcol'), rp=document.getElementById('rpanel');
+ var story=S.tab===TABREAL(TAB.STORY)&&!(typeof STV!=='undefined'&&STV&&STV.dash);
+ if(story){
+  var d=tutBlocks().disc, s=stage&&stage.getBoundingClientRect(), qr=document.querySelector('#story .st-qrl');
+  if(!d||!s)return null;
+  if(!ph&&s.right-d.x-d.r>=RV_SOLO+32)return {k:'solo', el:stage};
+  return qr&&qr.offsetWidth?{k:'under', el:qr, stage:stage}:null;}
+ /* under 1180 the page is one column and the right panel goes below or away
+    (head.html), so there the cards stand under the figure as on a phone */
+ if(!matchMedia('(max-width:1180px)').matches)return rc&&rp&&rc.offsetWidth&&rp.offsetWidth?{k:'rail', el:rc}:null;
+ return stage&&stage.offsetWidth?{k:'page', el:stage}:null;}
+var RV_SOLO=323;
+/* the rail's plate is left exactly as it is. The first build moved its border
+   to the column so the two could share one frame, which made Insight two pixels
+   narrower and rewrapped every line in it as the card arrived. So the cards
+   stand on a plate of the panel's own surface over its foot, and Insight is
+   given that much more to scroll, so its last line can still be read. */
+function rvFrame(on){
+ document.body.classList.toggle('rvc-on',on);
+ var rp=document.getElementById('rpanel'), rc=document.getElementById('rcol'), w=document.querySelector('.rvw');
+ if(!rp||!rc)return null;
+ if(!on){if(w)w.remove(); rp.style.removeProperty('padding-bottom'); rp.style.removeProperty('scroll-padding-bottom'); return null;}
+ if(!w){w=document.createElement('div'); w.className='rvw'; w.innerHTML='<div class="rvf"><div class="rvc-veil"><i></i></div><div class="rvc-div"></div></div>';}
+ if(w.parentNode!==rc)rc.appendChild(w);
+ var s=getComputedStyle(rp); w.querySelector('i').style.cssText='height:'+rp.clientHeight+'px;background:'+s.background;
+ w.style.top=(rp.offsetTop+rp.clientTop)+'px'; w.style.height=rp.clientHeight+'px'; w.style.borderRadius=s.borderRadius;
+ w.style.setProperty('--rvh',Math.round(rp.clientHeight*.66)+'px');
+ return w.firstChild;}
+function rvMount(P){
+ var el=RV.el, st=document.querySelector('.mid>.stage'), f=rvFrame(P.k==='rail'), rp=document.getElementById('rpanel');
+ el.className='rvp rvc-'+P.k+(f?'':' framed')+(el.classList.contains('rvc-hold')?' rvc-hold':''); el.style.cssText='';
+ document.body.classList.toggle('rvc-under',P.k==='under');
+ if(f){if(el.parentNode!==f)f.appendChild(el);
+  ['padding-bottom','scroll-padding-bottom'].forEach(function(k){rp.style.setProperty(k,el.offsetHeight+'px','important');});}
+ else if(P.k==='solo'){if(el.parentNode!==P.el)P.el.appendChild(el);}
+ else{if(P.el.nextElementSibling!==el)P.el.after(el); if(P.k==='page')el.style.order=getComputedStyle(P.el).order;}
+ if(P.k==='solo'){
+  var r=st.getBoundingClientRect(), d=tutBlocks().disc, h=el.offsetHeight, room=st.clientHeight-32, qr=document.querySelector('#story .st-qrl');
+  /* taller than the page beside the circle: they go under it, as on a phone */
+  if(h>room&&qr&&qr.offsetWidth)return rvMount({k:'under', el:qr});
+  el.style.left=Math.round((d.x+d.r+r.right)/2-r.left-st.clientLeft-RV_SOLO/2)+'px';
+  el.style.top=Math.max(16,Math.round(d.y-r.top-st.clientTop-h/2))+'px';}
+}
+/* NOTHING NEW IS NOTHING AT ALL, his correction the same day: "I mean like
+   fucking invisible", "I didn't even know there was text there". So there is
+   no element, no frame and no hint until something opens, and then the card
+   comes out of the surface it stands on.
+
+   How it arrives is ui/revealmotion.js. This hands it one card at a time, and
+   holds every repaint until the card is drawn, because a rewrite would cut to
+   the finished one. On a phone the place can be off the screen, so it waits to
+   be seen: a reveal nobody saw is a card that was always there. */
+function rvReveal(n,whole){
+ var P=RV.el.classList, seen=function(held){
+  RV.run='in'; RV.runId=n.dataset.rv; RV.tab=S.tab;
+  revealMaterialise(n,{ground:whole, room:!P.contains('rvc-solo')&&!held}).then(function(){RV.run=null; rvSoon();});};
+ if(rbStill()){rvSoon(); return;}
+ if(P.contains('rvc-rail')||P.contains('rvc-solo')||typeof IntersectionObserver!=='function'){seen(); return;}
+ var b=n.getBoundingClientRect(); if(b.top<innerHeight-b.height*.35&&b.bottom>b.height*.35){seen(); return;}
+ var pan=RV.el; P.add('rvc-hold'); RV.run='wait'; RV.runId=n.dataset.rv; RV.tab=S.tab;
+ var io=new IntersectionObserver(function(L){if(L.some(function(x){return x.isIntersecting;}))go();},{threshold:.35});
+ /* a Tab into it is as good as seeing it */
+ function off(){io.disconnect(); pan.removeEventListener('focusin',go); pan.classList.remove('rvc-hold'); RV.unhold=null;}
+ function go(){off(); if(RV.run!=='wait')return; if(n.isConnected&&!n.contains(document.activeElement))seen(true); else{RV.run=null; rvSoon();}}
+ RV.unhold=function(){off(); RV.run=null;}; pan.addEventListener('focusin',go); io.observe(n);}
+/* what is still being drawn when the page, the person or the card itself has
+   changed is finished at once */
+function rvStop(){if(RV.unhold)RV.unhold(); if(RVM_FIN)RVM_FIN(); RV.run=null;}
+/* A NEW CARD WAITS. The first session's own card has done its waiting already
+   (fsTick) and a card on the page is left where it is. */
+function rvBusy(){
+ var a=document.activeElement;
+ if(a&&(/^(?:TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||(a.tagName==='INPUT'&&!/^(?:checkbox|radio|button|range)$/.test(a.type))))return true;
+ return !!(ST_LISTEN||ST_WANT_LISTEN)||fsBusy();}
+/* asked by every paint and every landed save, and run once for all of them
+   before the browser draws, so a card never flashes on the page being left */
+function rvSoon(){
+ if(RV.q)return; RV.q=true;
+ Promise.resolve().then(function(){RV.q=false; rvPaint();});}
+function rvPaint(){
+ if(typeof isBooted!=='function'||!isBooted()){clearTimeout(RV.t); RV.t=setTimeout(rvSoon,300); return;}
+ var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
+ if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
+ if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
+ var L=own?openedRead(CURP,now,{first:fsCard()}).cards:[];
+ L=L.filter(function(c){
+  if(RV.up[c.id])return true;
+  if(c.k!=='first'&&rvBusy()){hold=true; return false;}
+  /* one at a time: each is drawn, and the next comes when it is done */
+  if(news||RV.run){more=true; return false;}
+  c.card=rvOf(c); if(!c.card)return false;
+  news=c.id; return true;});
+ if(RV.run){if(RV.run==='out'||L.some(function(c){return c.id===RV.runId;}))return; rvStop();}
+ L.forEach(function(c){c.card=c.card||rvOf(c); RV.up[c.id]=1;});
+ Object.keys(RV.up).forEach(function(k){if(!L.some(function(c){return c.id===k;}))delete RV.up[k];});
+ /* one that opened where there is no room for it arrives on the page that has some */
+ if(news)RV.fresh=news;
+ clearTimeout(RV.t); if(hold)RV.t=setTimeout(rvSoon,500);
+ RV.cards=L;
+ var inside=!!(RV.foc||(RV.el&&RV.el.contains(document.activeElement))), fold=rvPhone()&&S.tab===TABREAL(TAB.STORY);
+ RV.foc=false;
+ /* a new one opens itself only where none is open. One that opened over a card
+    being read would take the words, and the press, from under them. */
+ if(news&&!RV.sel&&!inside&&RV.shut!==S.tab)RV.sel=fold?'':news;
+ if(RV.sel&&!L.some(function(c){return c.id===RV.sel;}))RV.sel=null;
+ if(RV.sel===null)RV.sel=L.length&&!fold&&RV.shut!==S.tab?L[0].id:'';
+ var html=L.map(rvHtml).join(''), key=[html,innerWidth,innerHeight,document.body.className.replace(/ ?rvc-(?:on|under)/g,'')].join('|');
+ if(key===RV.key&&(!L.length||(RV.el&&RV.el.isConnected)))return;
+ rvCss();
+ /* the panel is measured as the page draws it and not as the cards left it */
+ var P=L.length?rvPlace():null; RV.key=key;
+ if(!L.length||!P){if(RV.el)RV.el.remove(); rvFrame(false); if(more)rvSoon(); document.body.classList.remove('rvc-under'); if(!L.length&&RV.el){RV.el=null; RV.html='';} return;}
+ if(!RV.el){RV.whole=true; RV.el=document.createElement('section'); RV.el.setAttribute('role','region'); RV.el.setAttribute('aria-label','New'); RV.el.addEventListener('click',rvClick); RV.html='';}
+ /* heard when a card arrives and not each time one is folded */
+ RV.el.setAttribute('aria-live',news?'polite':'off');
+ rvMount(P);
+ if(RV.html!==html){
+  var a=inside&&document.activeElement, was=a&&a.closest('[data-rv]'), wk=was&&was.dataset.rv, act=a&&a.dataset.rvact, i=a&&a.dataset.i;
+  RV.el.innerHTML='<div class="rvc-frame"></div>'+html; RV.html=html;
+  if(inside){var s=RV.el.querySelector('[data-rv="'+CSS.escape(wk||'')+'"]')||RV.el.querySelector('[data-rv]'), b=s&&((act&&s.querySelector('[data-rvact="'+act+'"]'+(i?'[data-i="'+i+'"]':'')))||s.querySelector('button')); if(b)b.focus({preventScroll:true});}
+  rvMount(P);}
+ /* the first one brings the ground it stands on with it, a later one only itself */
+ if(RV.fresh){var n=RV.el.querySelector('[data-rv="'+CSS.escape(RV.fresh)+'"]'), w=RV.whole; RV.fresh=null; RV.whole=false; if(n)rvReveal(n,w);}}
+
+/* ---------------- the presses ---------------- */
+function rvClick(e){
+ var b=e.target.closest&&e.target.closest('[data-rvact]'), s=b&&b.closest('[data-rv]'), c=s&&RV.cards.filter(function(x){return x.id===s.dataset.rv;})[0];
+ if(!c)return;
+ var k=b.dataset.rvact; rvStop();
+ if(k==='fold')RV.sel=RV.sel===c.id?'':c.id;
+ else if(k==='to')rvTo(c.card.to[+b.dataset.i]);
+ else{
+  var had=s.contains(document.activeElement); rvAnswer(c,k==='go');
+  /* put away, and only once the answer has saved. The ones still waiting stay
+     folded: they have just said not now. */
+  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard()}).cards.some(function(x){return x.id===c.id;})){
+   RV.shut=S.tab; RV.foc=had; RV.run='out'; RV.runId=c.id; RV.tab=S.tab;
+   revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
+ rvSoon();}
+/* each answer is the thing's own, so it is the same answer wherever it is given */
+function rvAnswer(c,yes){
+ RV.sel=null; if(yes)RV.shut=null;
+ if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose();} return;}
+ if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
+ if(c.k==='release'){
+  if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
+  qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
+  /* the receipt names the story, which is what takes this card away once it is released */
+  if(RUN.open)RUN.storyT=c.entry.t;}}
+/* through to the thing itself, not to the page it lives on */
+function rvTo(m){
+ if(m.go==='ach'||m.go==='points'){setTab(TAB.ACHIEVE); render(); return;}
+ if(m.go==='story'){
+  setTab(TAB.REFLECT); render();
+  var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
+  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  return;}
+ if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
+ if(m.go==='sab'){
+  /* the reading's own row when it is running, and its entry in Wisdom school when it is not */
+  setTab(TAB.INTAKE); render(); if(insExplore({kind:'sab',nm:m.a}))return;
+  setTab(TAB.KNOW); render(); kbOpen({k:'sab',o:ALL_SAB.filter(function(s){return s.nm===m.a;})[0]||{nm:m.a}}); return;}
+ if(m.go==='place'){
+  var b=PMBANDS.filter(function(x){return x.b===m.a;})[0]; setTab(TAB.ENERGY); if(b){PMPICK=b.k; pmAnswer(PMPICK); BM.dirty=true;} render(); return;}
+ if(m.go==='thread'){
+  /* the talk is on this thread now, so what they say next joins it and is not a second one */
+  var r=thrLive(CURP.id,Date.now()).filter(function(x){return m.a?x.id===m.a:x.p===m.nm;})[0];
+  if(r){SRC_THR.active=r.p; SRC_THR.pin={id:r.id||thrId(Date.now()),p:r.p,t:Date.now()}; SRC_THR.first=null;}
+  fsGo('story'); render();}}
+/* Escape folds the card the keyboard is in. The first session's card closes on
+   it from anywhere, which it has always done. */
+if(typeof addEventListener==='function'){
+ addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.defaultPrevented||!RV.el||!RV.el.isConnected)return;
+  var a=document.activeElement, s=a&&a.closest&&a.closest('.rvp [data-rv]');
+  if(s&&s.dataset.rv!=='first'){if(RV.sel===s.dataset.rv){e.preventDefault(); RV.sel=''; rvSoon();} return;}
+  if(FS.up&&(s||!a||a===document.body)){e.preventDefault(); FS.hello=false; fsClose();}});
+ addEventListener('load',function(){setTimeout(rvSoon,0);});}
+if(typeof atuResize==='function')atuResize(function(){RV.key=''; rvSoon();});
+
+/* ---------------- the look ----------------
+   The reused card's own rules, taken off the sheet with this column's scope in
+   place of the page's. */
+function rvSkin(){
+ var out=[];
+ [].forEach.call(document.styleSheets,function(sh){
+  var L; try{L=sh.cssRules;}catch(e){return;}
+  [].forEach.call(L||[],function(r){if(/^#strel \.r11-(?:sch|schb|schp|chev)\b/.test(r.selectorText||''))out.push(r.cssText.replace(/#strel /g,'.rvp '));});});
+ return out.join('\n');}
+function rvCss(){
+ if(document.getElementById('rvc-css'))return;
+ var st=document.createElement('style'); st.id='rvc-css';
+ st.textContent=rvSkin()+'\n'+[
+  '.rvp{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;flex:0 0 auto;color:#1B1714}',
+  '.rvp .r11-schb{height:auto;min-height:60px;padding:8px 12px;line-height:20px;box-sizing:border-box}',
+  '.rvp .r11-schp{gap:12px}.rvp .r11-chev{color:#57504A}.rvp .r11-sch{flex:none}',
+  '.rvc-ti{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#1B1714}',
+  '.rvc-nm{min-width:0}.rvc-h{display:block;overflow-wrap:anywhere}.rvc-nm small{display:block;font-size:13px;line-height:17px;font-weight:450;color:#57504A}',
+  '.rvc-l,.rvc-q{margin:0;font-size:15px;line-height:21px;color:#1B1714;text-wrap:pretty}.rvc-q{padding-left:12px;border-left:2px solid var(--c);color:#57504A}',
+  '.rvc-to{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}',
+  '.rvc-to button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:60px;padding:0 4px;border:1px solid rgba(27,23,20,.1);border-radius:8px;background:#fff;color:#1B1714;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer}',
+  '.rvc-to button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvc-to svg{color:#2F6E92;flex:none}',
+  '.rvc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+  '.rvc-b button{min-height:44px;padding:0 8px;border-radius:10px;border:1px solid #1B1714;background:#1B1714;color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}',
+  '.rvc-b .rvc-no{background:#fff;color:#1B1714;border-color:rgba(27,23,20,.1)}',
+  '.rvp button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
+  '#rcol{position:relative}.rvw{position:absolute;left:1px;right:1px;z-index:4;overflow:hidden;pointer-events:none}.rvf{position:absolute;left:0;right:0;bottom:0}',
+  '.rvc-veil{position:absolute;left:0;right:0;top:-72px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 44px);mask-image:linear-gradient(transparent,#000 44px)}.rvc-veil>i{position:absolute;left:0;right:0;bottom:0}',
+  '.rvc-div{position:absolute;left:20px;right:20px;top:0;height:1px;background:rgba(20,23,28,.11);transform-origin:0 50%}',
+  '.rvp{position:relative}.rvp>.r11-sch{position:relative;z-index:1}.rvc-hold{opacity:0}.rvc-rail>.rvc-frame{display:none}',
+  '.rvp.rvc-rail{padding:18px 20px 20px;max-height:var(--rvh);overflow-y:auto;scrollbar-width:none;pointer-events:auto}',
+  '.rvc-frame{position:absolute;inset:0;border-radius:16px;border:1px solid rgb(176,200,214);background:linear-gradient(180deg,#EEF1F2,#E3EAEE);transform-origin:50% 0}.rvc-solo>.rvc-frame{border-radius:20px}',
+  '.rvp.rvc-solo{position:absolute;z-index:6;width:'+RV_SOLO+'px;padding:20px}.rvp.rvc-page,.rvp.rvc-under{padding:16px}',
+  /* or the browser holds its place by the page below and the card opens out of sight */
+  'body:has(.rvp.framed){overflow-anchor:none}',
+  /* only while it draws: the real boxes are bare and the drawing behind them carries the paint */
+  '.rvm{position:absolute;inset:0;pointer-events:none;z-index:0}.rvm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--rvm-line,#2F6E92);stroke-width:1}.rvm b{position:absolute;box-sizing:border-box;overflow:hidden}.rvm b>i{position:absolute;inset:-1px}',
+  '.rvm-on,.rvm-on .rvc-ti,.rvm-on .rvc-to button,.rvm-on .rvc-b button{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:none!important}',
+  '.rvp.rvc-under{margin:24px auto 15px;width:calc(100% - 30px);max-width:420px}',
+  'body.rvc-under .mid>.stage{height:auto!important}',
+  '@media(prefers-reduced-motion:reduce){.rvp .r11-chev{transition:none}}',
+  'body.quiet .rvp .r11-chev,body.rm .rvp .r11-chev{transition:none}'
+ ].join('\n');
+ document.head.appendChild(st);}
+
+try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
 /* ============================================================
    SOURCE AI TALKS ABOUT WHAT THE INSIGHT PANEL HOLDS. The owner, 17
    November: "the insight panel is source ai's translation of whats
@@ -159874,6 +160342,7 @@ function render(){
     line it fed (.psay below): that line was its only remaining reader here,
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
+ if(typeof rvSoon==='function')rvSoon();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -160787,5 +161256,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012895484"></div>
+<div id="eof" hidden data-len="012935115"></div>
 </body></html>
