@@ -749,7 +749,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       mine:CURP.meter.qr.runs.filter(x=>x.id===id).length,runs:CURP.meter.qr.runs.length,
       disk:disk.meter.qr.runs.filter(x=>x.id===id).length,plan:RUN.plan.length};});
     ok(end.quest,tag+'and the quest under way names that release, once, on the disk');
-    ok(/Saved to your record\. \d+ new lines? charged/.test(end.card),tag+'the card says what was saved, after it was '+JSON.stringify(end.card));
+    /* CHANGED 25 December: what it charged is on the results, tests/relends.js */
+    ok(/Saved to your record\./.test(end.card)&&!/charged/.test(end.card),tag+'the card says what was saved, after it was '+JSON.stringify(end.card));
     /* THE REST, 13 December: a finished walk rests five minutes, Skip opens at
        two, and Done leaves at any time */
     const rest=await p.evaluate(()=>{const k=document.getElementById('relqrskip');

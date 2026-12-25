@@ -51,6 +51,26 @@
    (so retaking the quiz still works), but a seed never overwrites a
    blueprint the person has since picked by hand in panels.js. */
 
+/* THE TWELVE STATEMENTS, 25 December. Only the web quiz asked them, so a person
+   who started in the app had no primary two and the page could only send them
+   back to the website. They are the quiz's own words (QARCH, funnel/quiz.html),
+   in ARCH's order, answered nought to ten as the quiz answers them, so the same
+   person gets the same two from either door. tests/quest.js holds the two
+   lists together. */
+var ARCH_ASK=[
+ "When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ "Before I act, I stop long enough to work out what's actually true.",
+ "When a rule was never mine to begin with, I push back on it openly.",
+ "I'll put my own plans down to help someone else carry theirs.",
+ "When something's missing, I build it out of whatever's actually on hand.",
+ "I'd rather change the conditions around a problem than fight the problem directly.",
+ "When there's no order yet, I'm the one who sets it so people can move together.",
+ "I keep going past the point where the path everyone else used ran out.",
+ "I move toward the person and say what I actually feel, instead of circling it.",
+ "In a heavy room, I'm usually the one who lets the pressure out.",
+ "I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ "I take what someone tells me at face value, exactly as they said it."];
+
 /* twelve self-reported strengths, 0 (not me at all) to 1 (this is
    exactly me), in ARCH's own order (canon.js:435) -- the same order the
    quiz presents them, so no second index table is needed to translate
@@ -201,6 +221,6 @@ function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.a
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}

@@ -84,7 +84,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     await p.evaluate(() => { const e = T.story(Date.now() - 6e6, 'My boss shouted at me and I felt afraid. My throat closed up.'); T.rel('release_page0001', Date.now() - 5e6, e.t); }); await hush(p);
     ok(await wait(p), 'a release has landed and a card is there'); let c = await look(p); if (!c) { await p.cx.close(); continue; }
     ok(c.cards.length === 1 && c.cards[0].open && c.cards[0].id === 'side:QU005' && /^Side quest/.test(c.cards[0].kind) && /3 days$/.test(c.cards[0].kind), 'the side quest, open, with its kind and its time: ' + J(c.cards[0]));
-    ok(c.lines.length === 3 && /^You just finished a release\./.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
+    ok(c.lines.length === 3 && /^You just finished a release/.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
     ok(c.btn.filter(b => b.act === 'to').map(b => b.nm).join('|').replace(/Story, [^|]+/, 'Story') === 'Story|Archetype, Warrior|Saboteur, Negotiator', 'it connects to the story, the archetype and the saboteur: ' + J(c.btn.map(b => b.nm)));
     ok(c.btn.every(b => b.h >= 44 && b.w >= 44) && c.btn.filter(b => b.act === 'to' || b.act === 'fold').every(b => b.tip.length > 10), 'every press is 44 or more, and every mark has its meaning');
     ok(!c.foc, 'it did not take the focus'); ok(!c.cut.length && c.side <= c.vw, 'no words are cut and nothing runs off the side: ' + J(c.cut));
