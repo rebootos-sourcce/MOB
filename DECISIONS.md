@@ -6134,3 +6134,12 @@ His words: "Not was that who you want to become. CQ should affirm. You're moving
 The proposed question, whether that was who they want to become, is dead. It is never asked.
 
 What ships, team picks marked: a ritual kept, a practice or challenge day, a side quest or challenge finished and a release run to its end get one short spoken line from `AFF_LINES` (`engine/affirm.js`), some in the person's own words. One per act, one per minute (pick), never twice running. After the save only. Nothing for an undo, a refused save, a release ended early, a story or a bank, or near a loss, a hurt or the safety line. No text on the CQ screen. With the voice off or not heard, the finish message on the other pages carries the line. No number moves.
+
+## A heavier story is never Integrated (25 December)
+
+Quest design, slice 1. A pattern stops forming when a feeling climbs past its range as well as when it is let go, so a release followed by a hard story awarded Integrated to a pattern that had grown.
+
+- Found keeps the weight it was found at. Integrated wants the pattern lighter than that.
+- A Found made before today has no weight. It is refused while any of its feelings sits above its own range. A hyper complex has no weight and keeps the older rule.
+- A badge already given wrongly stays on the record. The only window is from 18:04 UTC on 25 December, when pattern badges went live, to this publish: a record needs a full release through the pattern and then a heavier story inside those hours. The records are on people's own devices, so they cannot be counted from here.
+- Quick Release now writes the run line, so a pattern finished from Quick can be Integrated. Its card still draws no Hit or Hold.

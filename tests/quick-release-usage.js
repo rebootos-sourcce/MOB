@@ -48,6 +48,12 @@ async function settleChecks(p){
   add('one history row, one receipt with the run id and its keys',CURP.history.length===h0+1&&
    CURP.meter.qr.runs.some(x=>x.id===a.id&&x.keys===a.plan.length));
   add('and the receipt is on the disk',disk().meter.qr.runs.some(x=>x.id===a.id)&&disk().meter.unique.length===CURP.meter.unique.length);
+  /* ONE RUN LINE, 25 December: without it a pattern finished from Quick was
+     never Integrated */
+  const lines=()=>((CURP.relhit&&CURP.relhit.log)||[]).filter(x=>x.kind==='execute');
+  add('a settled quick run writes one run line: '+lines().length,lines().filter(x=>x.sid===a.id).length===1&&lines().length===1);
+  add('and it is on the disk',((disk().relhit||{}).log||[]).some(x=>x.kind==='execute'&&x.sid===a.id));
+  add('the Quick card still draws no Hit or Hold',relHitLive()===null);
   /* the same run again */
   const snap=JSON.stringify({m:CURP.meter,h:CURP.history.length,s:S.charge});
   const r2=qrSettleRun(a.id,a.plan,20,full(a.plan),CURP);
@@ -66,6 +72,7 @@ async function settleChecks(p){
   /* nothing reached */
   const left2=meterBudget(CURP).left, c=quick([cf[4].i]);
   const r4=qrSettleRun(c.id,c.plan,20,{phase:'stopped',acknowledged:0,planN:c.plan.length,reach:0},CURP);
+  add('a run that reached nothing writes no run line',!lines().some(x=>x.sid===c.id));
   add('nothing reached is released, never committed: '+JSON.stringify(r4),r4.ok&&r4.status==='released'&&meterBudget(CURP).left===left2);
   /* a refused save */
   const real={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),remove:k=>localStorage.removeItem(k)};
@@ -74,6 +81,7 @@ async function settleChecks(p){
   const r5=qrSettleRun(d.id,d.plan,20,full(d.plan),CURP);
   bindStore(real.get,real.set,real.remove);
   add('a save the browser refuses is named: '+JSON.stringify(r5),!r5.ok&&r5.code==='save-refused');
+  add('and no run line for the refused run',!lines().some(x=>x.sid===d.id)&&lines().filter(x=>x.sid===a.id).length===1);
   add('and leaves meter, history and work exactly as they were',JSON.stringify({m:CURP.meter,h:CURP.history.length,w:CURP.work})===before);
   /* the boundary */
   const v=validateProfile(JSON.parse(JSON.stringify(CURP)));
