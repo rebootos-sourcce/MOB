@@ -132,6 +132,8 @@ const SPY = () => {
       const go = document.getElementById('relgo');
       if (!go) return { go: false };
       go.click(); document.getElementById('relbegin').click();
+      /* the observer test stands before a first release (tests/firsttests.js owns it) */
+      var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
       const t0 = Date.now();
       while (!(RUN.phase === 'done' && RUN.cool >= COOLING.length) && Date.now() - t0 < 120000)
         await new Promise(r => setTimeout(r, 50));
