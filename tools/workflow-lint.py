@@ -355,6 +355,7 @@ BROWSER = {
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
     'earcon': ('node tests/earcon.js', 20),
+    'discovermerge': ('node tests/discovermerge.js', 20),
     'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
