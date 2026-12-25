@@ -176,7 +176,9 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
     ok(!every.some(l => /solar plexus|you are carrying|does that fit/i.test(l)), 'no line of CQ, said or shown, says where it sits or what he carries, with the model saying it too');
     ok(!every.some(l => /^(?:I, or it|Any what|Shut, or set)|, or (?:it|set|a)\?$|^Did you say/i.test(l)), 'no word of his is quizzed: ' + J(every.filter(l => /, or |Did you say/.test(l))));
     ok(!every.some(l => /don\u2019t know that one/i.test(l)), 'and he is never told "I don\u2019t know that one."');
-    ok(['l4', 'l10', 'l18', 'l20'].every(k => s[k].length && s[k][0].ask !== false), 'what he offers is never sent with ask nothing: ' + J(['l4', 'l10', 'l18', 'l20'].map(k => s[k][0] && s[k][0].ask)));
+    /* the pluck asks about a feeling he names itself, and that turn sends nothing: then the line on the page has his word and a question */
+    const his = { l4: /know if you could.*\?/i, l10: /reject.*\?/i, l18: /hesitant.*\?/i, l20: /small.*\?/i };
+    ok(Object.keys(his).every(k => s[k].length ? s[k][0].ask !== false : r.cq.some(l => his[k].test(l))), 'what he offers is asked about, by the page or by a request that may ask: ' + J([Object.keys(his).map(k => s[k].map(x => x.ask)), r.cq]));
     ok(['l6', 'l8', 'l12', 'l14', 'l16', 'l22', 'l24'].every(k => s[k].length && s[k][0].act !== 'answer'), 'his complaints go out as complaints: ' + J(['l6', 'l8', 'l12', 'l14', 'l16', 'l22', 'l24'].map(k => s[k][0] && s[k][0].act)));
     const on = k => r.cq[r.me.indexOf(HIS[k]) + 1];
     ok(/sorry/.test(on('l14')) && (on('l14').match(/\?/g) || []).length === 1, '"did you just judge me" is owned, with the model saying it again: ' + J(on('l14')));
