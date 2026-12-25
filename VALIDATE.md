@@ -18,7 +18,7 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 6. As a new person the first screen says "Tell your first story", and a three step welcome card shows.
 7. Type or say a short story. Say "save this story", then yes. It appears on the Journal page.
 8. CQ offers a quick release. Say yes. If it does not offer, press Release. The release starts.
-9. Let the release run to its end. It asks how it is now, and the lines are written from your own story.
+9. In the release press Escape. It asks before it ends anything. Press Keep going, and let it run to its end. It asks how it is now, and the lines are written from your own story.
 10. Go back to the Journal page. What you released has left it.
 11. Delete a saved story. It is gone, and stays gone after a reload.
 
@@ -29,44 +29,43 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 14. Say "shut up". It stops.
 15. Talk over it while it speaks. It stops and listens.
 16. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
-17. Say "open the Body page". It opens.
-18. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
-19. Say "I miss him", or another short hard thing. It says your words back and stays with it.
+17. Say "new thread". A new story thread starts.
+18. Ask "what is my score", then say "open the Body page". It says the score and opens the page.
+19. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
+20. Say "I miss him", or another short hard thing. It says your words back and stays with it.
 
 ## 4. The pages (12 minutes)
 
-20. Avatar page: your two main archetypes show, and one main quest and one side quest. (The quests are samples until the real ones land.)
-21. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
-22. Achievements: finish a release and an award shows once, with its sound.
-23. Field and Body pages: every reading shows, and nothing overlaps.
-24. Finish your first story or release. A card draws itself in on the right, from nothing.
-25. Press Profile, then Settings, then Display, and pick the dark look. Every page changes and stays readable.
-26. Ritual page: press the morning button and pick 3 minutes. It reads to you, and the First morning award shows at the end.
-27. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
+21. Avatar page: your two main archetypes show, and one main quest and one side quest.
+22. Insight panel, right side: read the first two sentences. They are about you, in plain words, with no star sign first.
+23. Achievements: finish a release and an award shows once, with its sound.
+24. Field and Body pages: every reading shows, and nothing overlaps.
+25. Finish your first story or release. A card draws itself in on the right, from nothing.
+26. Press Profile, then Settings, then Display, and pick the dark look. Every page changes and stays readable.
+27. Ritual page: press the morning button and pick 3 minutes. It reads to you, and the First morning award shows at the end.
+28. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
 
 ## 5. Money and the phone (5 minutes)
 
-28. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
-29. Open the Privacy and Terms pages. They read whole.
-30. Send feedback from inside the app. It says it was sent.
-31. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
-32. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
+29. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
+30. Open the Privacy and Terms pages. They read whole.
+31. Send feedback from inside the app. It says it was sent.
+32. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
+33. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
 
 ## Optional, by ear
 
-- Watch the intro film, then press a tab at the same volume. The film is no jolt. (Being fixed now.)
+- Watch the intro film, then press a tab at the same volume. The film is no jolt.
 - Laptop speakers, in the evening: you can hear a tab press, and it does not annoy you by the tenth.
 - Talk to CQ while Listen is on. You can make out every word.
 - Cough while CQ speaks. It carries on. (Being fixed now.)
-- Rest to the end of the five minutes with your eyes closed. The end does not startle you. (Being fixed now.)
+- Rest to the end of the five minutes with your eyes closed. The end does not startle you.
 - Listen on headphones, then on speakers. It holds steady.
 - CQ sounds as loud as the voice in a release.
 
 ## Not ready to validate yet
 
-- "What is my score": being fixed. Typed, it is kept as part of the story.
 - Let CQ guide you: say you do not know where to start. It needs the server half, step 1 on your own list.
-- "New thread": being fixed. A new one starts, and the old words stay with it.
 - The words of the Avatar reading: being fixed. Some are blank.
 - Plan buttons on the prices page: being built. Use Billing until then.
 - Your record on a second device: off for the alpha on purpose.

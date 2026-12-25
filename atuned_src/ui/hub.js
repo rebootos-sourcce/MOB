@@ -298,14 +298,13 @@ function hubWhatChanged(v,a){
  if(/^(?:done|i am done|i'm done|im done|stop|that is all|nothing more)$/.test(n))return 'Okay. Go easy.';
  var rc=rcptOf(a.pid,false).filter(function(r){return r.id===a.run;})[0];
  if(!rc)return 'I have no receipt for that run, so I can\'t say what moved.';
- var kept='', h=rvHear(v,1);
- if(h.ok&&h.answer){
-  var r=releaseVerify(CURP.practice||null,h.answer,rc.addr,{session_id:a.run}), was=CURP.practice;
-  if(r.ok){CURP.practice=r.P; if(pSave()===true)kept='Kept on your record. '; else{CURP.practice=was; kept='That answer didn\'t save. ';}}}
- var x=rc.dq0, y=rc.dq1, f=function(q){return String(Math.round(q*10)/10);};
- if(typeof x!=='number'||typeof y!=='number')return kept+'The record holds no reading for that run.';
- /* no change is never read out as a result */
- return f(x)===f(y)?kept.trim()||'That run is on your record.':kept+('The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
+ /* the whole sentence is read as well as the closed list, and what is said back
+    is their word and then the record in plain words (engine/relfelt.js) */
+ var bad='', h=rvHear(v,1), felt=relFelt(v), ans=h.ok&&h.answer?h.answer:felt.rv;
+ if(ans){
+  var r=releaseVerify(CURP.practice||null,ans,rc.addr,{session_id:a.run}), was=CURP.practice;
+  if(r.ok){CURP.practice=r.P; if(pSave()!==true){CURP.practice=was; bad=' That answer didn\'t save.';}}}
+ return relFeltSay(felt,relFeltMove(rc.dq0,rc.dq1))+bad;}
 /* the answer to "What changed?", or false when the words are another request */
 function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
@@ -880,7 +879,7 @@ function hubCardPaint(){
  clearTimeout(HUB_CARD_T);
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
- c.innerHTML='<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>'
+ c.innerHTML=(a.kind==='count'?'':'<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>')
   +(a.kind==='count'?hubSizes():hubYesNo());
  c.classList.toggle('st-hsize',a.kind==='count');
  c.hidden=false;
@@ -903,7 +902,7 @@ function hubHeldAsk(){
   ||(typeof tutOpenNow==='function'&&tutOpenNow())||!srcLineOk(HUB_HELD,{kind:'reading'}))return;
  h.asked=true;
  HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true};
- TALKR.hand=true; talkrHub(ST_TEXT,HUB_HELD); hubNote(HUB_HELD); status(HUB_HELD);}
+ TALKR.hand=true; talkrSync(); talkrHub(TALKR.rows.some(function(x){return x.w==='me';})?'':ST_TEXT,HUB_HELD); hubNote(HUB_HELD); status(HUB_HELD);}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 function hubCss(){
@@ -919,7 +918,7 @@ function hubCss(){
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* five in a row at 390, each its full 52, with even space */
-  '.st-hcard.st-hsize{flex-direction:column}','.st-hsize .st-hheard{flex:0 0 auto;max-width:100%}',
+  '.st-hcard .st-qrl-btn{flex:0 0 auto}',
   '.st-hsz{display:flex;justify-content:center;gap:12px;max-width:100%}',
   '.st-hsz .hubsz{flex:0 0 auto;padding:0;font:inherit;font-size:16px;line-height:1}','.st-hsz .hubsz span{display:flex;flex-direction:column;align-items:center;gap:2px}','.st-hsz small{font-size:12px}',
   /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */

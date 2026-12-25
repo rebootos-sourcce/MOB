@@ -150,7 +150,7 @@ function stkSayCut(){
     pattern leaving the reading, every path through this one function, so this
     is the one place to let the hum back up. insHarmDuck re-reads the latest
     focus itself, so whatever changed while this was speaking is what returns. */
- if(typeof insHarmDuck==='function')insHarmDuck(false);
+ if(typeof sndHarmSync==='function')sndHarmSync();
  return true;}
 function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
 /* the Journal's Talk, stopped through its own stop path, so one recogniser */
@@ -176,7 +176,7 @@ function stkSaySpeak(line,listen){
     never leaves this phase either, so one call here covers speaking and
     listening both. insHarmDuck is insharm.js's own hook (slice C); it takes
     the hum down on its own fast curve and nothing here waits for it. */
- if(typeof insHarmDuck==='function')insHarmDuck(true);
+ if(typeof sndHarmSync==='function')sndHarmSync();
  stkSayPaint();
  STK_SAY.sentAt=performance.now();
  if(STK_SAY.mode==='field'&&!stSafe())status(FSAY_WAIT_SAY);

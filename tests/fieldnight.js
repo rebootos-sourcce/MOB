@@ -146,8 +146,8 @@ async function fieldNightGate(browser,FILE,ok,booted){
    const eng={};(INS_OUT?INS_OUT.pages:[]).forEach(p=>{eng[p.reg]=p.paras.map(q=>q.segs.map(g=>g.text).join(' ')).join(' ').replace(/\s+/g,' ').trim();});
    return {secs,eng,sel:(insSelNow()||{}).nm||''};}); };
  const I1=await insOf('Sofia');
- ok(I1.secs.map(x=>x.reg).join()==='what,how,behaviour','INSIGHT page one shows What it is, How it works and The behaviour for '+I1.sel+', '+I1.secs.map(x=>x.reg));
- ok(I1.secs.length>=3&&I1.secs.every(x=>x.text.length>20)&&I1.eng.behaviour&&I1.secs[2]&&I1.secs[2].text.indexOf(I1.eng.behaviour.slice(0,30))===0,
+ ok(I1.secs.map(x=>x.reg).join()==='behaviour,how,what','INSIGHT page one shows a day, how it works and then its name (CHANGED 25 December, the layers) for '+I1.sel+', '+I1.secs.map(x=>x.reg));
+ ok(I1.secs.length>=3&&I1.secs.every(x=>x.text.length>20)&&I1.eng.behaviour&&I1.secs[0].text.indexOf(I1.eng.behaviour.slice(0,30))===0,
   'INSIGHT the behaviour section is the engine\'s own behaviour text, not filler, '+JSON.stringify(I1.secs.map(x=>x.text.slice(0,40))));
  const room=await pg.evaluate(()=>{const r=document.getElementById('insrd'),pw=document.getElementById('inspgw');
   const last=[...r.querySelectorAll('.ins-scr:first-child .ins-pg')].pop(), lb=last.getBoundingClientRect(), pb=pw.getBoundingClientRect();

@@ -159,6 +159,8 @@ BROWSER = {
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
+    'phonepages': ('node tests/phonepages.js', 20),
+    'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -315,6 +317,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+# what CQ remembers between talks, 25 December: headless (tests/memory.js).
+    'memory': ('node tests/memory.js', 20),
 # the lens says only what is theirs, 25 December (tests/lenswords.js).
     'lenswords': ('node tests/lenswords.js', 20),
     # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).
@@ -328,16 +332,21 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
+    'firsttalk': ('node tests/firsttalk.js', 20),
 # the cards that open, 25 December: what may open one (tests/revealcards.js) and the card on the page (tests/revealcardspage.js).
     'revealcards': ('node tests/revealcards.js', 5),
     'revealcardspage': ('node tests/revealcardspage.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
+    'quizjoin': ('node tests/quizjoin.js', 20),
+    'relfelt': ('node tests/relfelt.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
     'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),
+    'soundroute': ('node tests/soundroute.js', 20),
     'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),

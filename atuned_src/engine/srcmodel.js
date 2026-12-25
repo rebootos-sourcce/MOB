@@ -398,7 +398,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -433,6 +433,62 @@ function srcBriefTouches(said,entry){
 /* "I said I felt small" is him saying it again a second later, and it pulled in
    three old stories. Said and told count only when he says when, or asks what. */
 var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|mentioned)|(what|something|anything) i (had )?(said|told you)|i (said|told you) (about |it )?(last|before|yesterday|earlier|the other)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+/* WHO OR WHAT IT IS ABOUT, 25 December. The match above needs a shared word, so
+   "I miss him" never found "My dad died in March" and "Work is great" never
+   found "My boss makes me feel tiny". People and things are read as what they
+   are: the ways to say one person are one key, a boss and a shift are work, and
+   he, she or they is the person already named in this talk, or the only one the
+   entries hold who fits. Two who fit is nobody: a line about the wrong person
+   costs more than a line not sent. Answers the person's own lines, at most two,
+   newest first, each the part of the entry that names them. No reading, no
+   score, no guess is in it. Pure. */
+var SRC_WHO=[['mum','f','mum mom mother mam mama mummy mommy'],['dad','m','dad father daddy papa'],['stepmum','f','stepmum stepmom stepmother'],['stepdad','m','stepdad stepfather'],
+ ['husband','m','husband'],['wife','f','wife'],['boyfriend','m','boyfriend'],['girlfriend','f','girlfriend'],['partner','x','partner fiance fianc\u00e9 fianc\u00e9e'],['ex','x','ex'],
+ ['son','m','son'],['daughter','f','daughter'],['baby','x','baby'],['child','x','child kid children kids'],['brother','m','brother'],['sister','f','sister'],
+ ['gran','f','grandmother grandma gran nan nana granny'],['grandad','m','grandfather grandpa grandad granddad'],['uncle','m','uncle'],['aunt','f','aunt auntie'],['cousin','x','cousin'],['niece','f','niece'],['nephew','m','nephew'],
+ ['friend','x','friend mate'],['neighbour','x','neighbour neighbor'],['teacher','x','teacher'],['dog','x','dog puppy'],['cat','x','cat kitten'],['parents','p','parents'],['boss','x','boss manager'],['colleague','x','colleague coworker']];
+var SRC_THING=[['work','work job office shift boss manager colleague coworker career promotion'],['school','school college university class exam teacher'],['money','money rent debt bills mortgage broke'],['home','house home flat apartment'],['health','hospital surgery illness cancer']];
+var SRC_WHO_MISS=/\bi (?:(?:really|still|just|do|so) )*miss(?:ed)? (?:him|her|them|my (?!(?:bus|train|flight|stop|appointment|alarm|call)\b)|our |being )/i, SRC_WHO_MISSN=/\b[Ii] (?:(?:really|still|just|do|so) )*miss [A-Z][a-z]/;
+function srcWhoWords(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/'s\b/g,'').toLowerCase().split(/[^a-z\u00c0-\u024f]+/).filter(Boolean);}
+/* somebody named by name: a capital inside a sentence, or a name first with a verb after it */
+var SRC_WHO_NOT=' the and but she his her him they them you your its this that then when what who why how where yesterday today tomorrow monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter god seaq source atuned ';
+function srcWhoNames(t){
+ var out=[], s=String(t==null?'':t);
+ s.replace(/([a-z,;]['\u2019]?\s+)([A-Z][a-z\u00c0-\u024f]{2,})\b/g,function(_,a,n){n=n.toLowerCase(); if(SRC_WHO_NOT.indexOf(' '+n+' ')<0&&out.indexOf(n)<0)out.push(n); return _;});
+ return out;}
+function srcWho(t){
+ var ws=srcWhoWords(t), has=function(l){return l.split(' ').some(function(w){return ws.indexOf(w)>=0||(w.length>3&&ws.indexOf(w+'s')>=0);});};
+ return {people:SRC_WHO.filter(function(r){return has(r[2]);}).map(function(r){return {k:r[0],g:r[1],w:r[2]};}).concat(srcWhoNames(t).map(function(n){return {k:'@'+n,g:'x',w:n};})),
+  things:SRC_THING.filter(function(r){return has(r[1]);}).map(function(r){return {k:r[0],w:r[1]};})};}
+/* the person a he, a she or a they stands for, or null */
+function srcWhoMeant(said,turns,entries){
+ var ws=srcWhoWords(said), g=ws.some(function(w){return w==='he'||w==='him'||w==='his';})?'m':ws.some(function(w){return w==='she'||w==='her'||w==='hers';})?'f':ws.some(function(w){return w==='they'||w==='them';})?'p':'';
+ if(!g)return null;
+ var fits=function(p){return p.g===g||p.g==='x';};
+ for(var i=0;i<(turns||[]).length;i++){var h=srcWho(turns[i]).people.filter(fits); if(h.length)return h.length===1?h[0]:null;}
+ var all={}, ks=[];
+ (entries||[]).forEach(function(e){srcWho(e&&e.text).people.filter(function(p){return p.g===g;}).forEach(function(p){if(!all[p.k]){all[p.k]=p; ks.push(p.k);}});});
+ return ks.length===1?all[ks[0]]:null;}
+/* turns: what they said earlier in this talk, newest first. entries: oldest first */
+function srcAbout(said,turns,entries){
+ entries=(Array.isArray(entries)?entries:[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!(typeof srcSafe==='function'&&srcSafe(e.text));});
+ if(!entries.length)return [];
+ var w=srcWho(said), who=w.people.length?null:srcWhoMeant(said,turns,entries);
+ var ask=w.people.length?w.people:who?[who]:w.things; if(!ask.length)return [];
+ var hit=function(t){var ws=srcWhoWords(t); return ask.some(function(a){return a.w.split(' ').some(function(x){return ws.indexOf(x)>=0||(x.length>3&&ws.indexOf(x+'s')>=0);});});};
+ var out=[], seen={};
+ for(var i=entries.length-1;i>=0&&out.length<2;i--){
+  var parts=entries[i].text.match(/[^.!?\n]+[.!?]*/g)||[], at=-1;
+  for(var j=0;j<parts.length;j++)if(hit(parts[j])){at=j;break;}
+  if(at<0)continue;
+  var line=parts.slice(at,at+2).join('').trim(), key=line.toLowerCase();
+  if(seen[key])continue; seen[key]=1; out.push({text:line,t:entries[i].t});}
+ return out;}
+/* "That's not what I said, you got it wrong" says "what I said", which read as asking for the past and sent it */
+var SRC_PUT_RIGHT=/^\W*(?:no\b[, ]*)?(?:that|this|it)(?:'s| is| was)? ?(?:not|isn't|wasn't) what i (?:said|meant|told you)\b|\byou(?:'ve)? (?:got|heard|have) (?:it|that|me|this) (?:all )?wrong\b/i;
+function srcPutsRight(t){return SRC_PUT_RIGHT.test(String(t==null?'':t).replace(/[\u2018\u2019]/g,"'"));}
+/* a turn that names a feeling, and missing somebody is one */
+function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)||SRC_WHO_MISS.test(String(said==null?'':said))||SRC_WHO_MISSN.test(String(said==null?'':said));}
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
@@ -483,6 +539,11 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
+    what today's words name, three at the most, each kept on their own yes */
+ var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
+ if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
+  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything

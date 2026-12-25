@@ -75,12 +75,14 @@ function j3FeelLabel(ch){ for(var i=0;i<J3_FEEL.length;i++)if(J3_FEEL[i][0]===ch
 function j3FeelBand(ch){ var k=typeof PATHSEAT!=='undefined'?PATHSEAT[ch]:null; return k&&typeof K2BAND!=='undefined'?K2BAND[k]:null; }
 /* every mark of one sentence that names a feeling: the feeling, the 0 to 10 the engine read (marksOf's score,
    null when the word carried none), the words it is about (subjectOf, verbatim) and where each sits in
-   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here. */
+   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here, and nor is
+   one whose feeling the engine guessed (gf, marksOf): "I felt small" was drawn as Sad, a word nobody had said.
+   The guess is still scored; the card shows the plus, so the feeling is theirs to put on. 25 December. */
 function j3Marks1(sent,mk){
  var out=[];
  mk.forEach(function(m){
   var ch=m.charge||J3_FET2CH[m.fet]||null; if(J3_CH2F[ch])ch=J3_CH2F[ch];
-  if(!ch||!j3FeelLabel(ch))return;
+  if(!ch||m.gf||!j3FeelLabel(ch))return;
   var sj=null; try{ sj=(typeof subjectOf==='function')?subjectOf(sent,m):null; }catch(e){ sj=null; }
   out.push({charge:ch, feeling:j3FeelLabel(ch), band:m.bn||j3FeelBand(ch), word:sent.slice(m.s,m.e), s:m.s, e:m.e,
    mod:m.modw||null, ms:(m.modS!=null?m.modS:null), me:(m.modE!=null?m.modE:null),
@@ -94,7 +96,7 @@ function j3Read(sent){
  mk=mk.filter(function(m){return m&&m.seat&&!m.neg&&!m.other&&!m.unclear&&m.e>m.s;});
  if(mk.length){
   var top=mk.slice().sort(function(a,b){return (b.amt||0)-(a.amt||0);})[0];
-  var emo=top.charge&&typeof CHG2FET!=='undefined'?CHG2FET[top.charge]:(top.fet||null);
+  var emo=top.gf?null:top.charge&&typeof CHG2FET!=='undefined'?CHG2FET[top.charge]:(top.fet||null);
   var words=[], seen={};
   mk.slice().sort(function(a,b){return (b.amt||0)-(a.amt||0);}).forEach(function(m){
    var w=sent.slice(m.s,m.e).trim(), k=w.toLowerCase();
@@ -522,7 +524,14 @@ addEventListener('click',function(e){
 
 /* the rail's headings carry their fold: a chevron, and the section shut or open as the person left it. */
 var J3_CHEV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8A827A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+/* a heading a finger presses is a finger tall, 25 December: they were 22 */
+function j3PhoneCss(){
+ if(document.getElementById('j3-phone-css'))return;
+ var s=document.createElement('style'); s.id='j3-phone-css';
+ s.textContent='@media(max-width:900px){body.tab-story.st-full #stleft h2.rblk{min-height:44px;margin:0}}';
+ document.head.appendChild(s);}
 function j3RailDress(h){
+ j3PhoneCss();
  h.querySelectorAll('section.st-en').forEach(function(sec){
   var hd=sec.querySelector('h2.rblk'); if(!hd)return;
   var shut=!!JR3.fold[sec.id]; sec.classList.toggle('j3shut',shut);

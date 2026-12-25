@@ -127,37 +127,41 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
     ai:q('#insight .avai,#insight textarea,#insight [data-avaisay]').length,
     mark:!!document.querySelector('#insight .avs-close .src-mk, #insight .avs-close svg'),
     fit:(()=>{const rd=document.getElementById('insrd');return {sh:rd.scrollHeight,ch:rd.clientHeight};})()};});
-  ok(T.paras.length===4,'Whole\'s Running is four paragraphs, '+T.paras.length);
+  /* CHANGED 25 December, owner ruling ("I have no fucking clues what you\'re talking about... peeling back the onion layers...
+     not through the celestial lens"): the first page is the person: a day in plain words, one question, one thing to do. The
+     sky, stack and body paragraphs stand on the layers that explain them (avr14 block 2). */
+  ok(T.paras.length===3,'the first layer is three paragraphs, '+T.paras.length);
   /* DR1, 21 December (rules 317, 318, 326, owner's standing permission 328): the four standing paragraphs
      that pinned paras[0] and paras[2] to sumStoryParts, paras[3] to the mechanic register and paras[1] to
      the weighted stack are now today's reading, a date for its title and the four paragraphs top down
      (tests/avr14.js block 2 holds their names, words and fit). Here: the chip names the page, the title is
      today's date, the four come in order, and the old standing text is not on the page. */
-  ok(T.kl==='Running'&&T.nm===T.today,'the chip names the page and the title is today\'s date, '+T.kl+' / '+T.nm);
-  ok(T.days.join()==='sky,stack,body,action','the four paragraphs are the sky, the stack, the body and the action, in that order, '+T.days.join());
+  ok(T.kl==='In your day'&&T.nm===T.today,'the chip names the page and the title is today\'s date, '+T.kl+' / '+T.nm);
+  ok(T.days.join()==='you,ask,action','the person first, then one question, then one thing to do, '+T.days.join());
   ok(T.paras.every((t,i)=>t===T.want[i]),'each is composed by the daily reading from the engine\'s reads (avsDaily), '+T.paras[0].slice(0,60));
-  ok(!/%|\d/.test(T.paras.join(' ')),'no figure and no percent in the four paragraphs');
-  ok(T.words.length===4&&T.words.every(w=>w>=45&&w<=65),'each paragraph is 45 to 65 words, '+T.words.join());
-  ok(T.paras.every(t=>t.length>0)&&new Set(T.paras).size===4,'four different paragraphs, none empty');
-  ok(T.close.length===0,'the landing carries no closing line (DR1: four paragraphs fill the plate at 1920, a fifth would run under the dots), '+JSON.stringify(T.close));
-  ok(T.dots.join()==='Running,Celestial,Psychospiritual,Stack,Body,Energy,Blueprint','seven dots, each named on hover, '+T.dots.join());
-  ok(T.dotWH.length===7&&T.dotWH.every(w=>w>=43.5),'each dot is a 44px target, '+T.dotWH.join());
+  ok(!/%|\d/.test(T.paras.join(' ')),'no figure and no percent on the first layer');
+  ok(T.words[0]>=20&&T.words[0]<=70&&T.words[1]>=4&&T.words[1]<=25&&T.words[2]<=46,'the day is one short paragraph, the question one line and the action no longer than its budget, '+T.words.join());
+  ok(!/\b(Born under|rising|Architect|Engine|Weaver|Witness|archetype|saboteur|complex|fetter|axis|blueprint)\b/.test(T.paras.join(' ')),'and nothing on it needs a sign, a root or a term to be understood, '+T.paras[0].slice(0,80));
+  ok(T.paras.every(t=>t.length>0)&&new Set(T.paras).size===3,'three different paragraphs, none empty');
+  ok(T.close.length===0,'the landing carries no closing line (the first layer is the person and nothing after it), '+JSON.stringify(T.close));
+  ok(T.dots.join()==='In your day,How it works in you,Its name,The other side,The bigger picture,Your birth sky','six layers, most human first and the birth sky last, each named on hover, '+T.dots.join());
+  ok(T.dotWH.length===6&&T.dotWH.every(w=>w>=43.5),'each dot is a 44px target, '+T.dotWH.join());
   ok(T.ai===0,'the question is not in the panel');
   ok(T.chain.every(x=>x==='none'),'the Chain under the reading is not drawn here, '+T.chain.join());
-  if(W>=1920)ok(T.fit.sh<=T.fit.ch+1,'at 1920 the four paragraphs fit the plate with no scrolling, '+JSON.stringify(T.fit));
+  if(W>=1920)ok(T.fit.sh<=T.fit.ch+1,'at 1920 the first layer fits the plate with no scrolling, '+JSON.stringify(T.fit));
   else ok(T.fit.sh>0,'at 1440 the plate scrolls with its foot faded while there is more, '+JSON.stringify(T.fit));
   ok(!/\u2014/.test(T.paras.join(' ')),'no em dash in what the panel says');
   /* the pager */
-  await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[3].click()); await wait(120);
+  await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[4].click()); await wait(120);
   const pg=await p.evaluate(()=>({kl:document.querySelector('#insight .avs-kl').textContent.trim(),cur:[...document.querySelectorAll('#insight .ins-dot')].findIndex(e=>e.getAttribute('aria-current')==='true'),
    n:document.querySelectorAll('#insight .avs-rd>.avs-p').length,tx:document.querySelector('#insight .avs-rd').textContent.slice(0,40),nm:document.querySelector('#insight .avs-nm').textContent}));
-  ok(pg.kl==='Stack'&&pg.cur===3&&pg.n>=1,'a dot turns to its page, '+JSON.stringify(pg));
+  ok(pg.kl==='The bigger picture'&&pg.cur===4&&pg.n>=3,'a dot turns to its page, '+JSON.stringify(pg));
   ok(pg.nm==='Whole','the date is the title of today\'s reading only, the other pages name the selection, '+pg.nm);
-  for(let k=0;k<7;k++){
+  for(let k=0;k<6;k++){
    await p.evaluate(k=>document.querySelectorAll('#insight .ins-dot')[k].click(),k); await wait(60);
    const x=await p.evaluate(()=>{const rd=document.getElementById('insrd');return {t:rd.textContent.trim().length,sh:rd.scrollHeight,ch:rd.clientHeight};});
    ok(x.t>40,'page '+(k+1)+' says something, '+x.t);
-   if(W>=1920&&k<6)ok(x.sh<=x.ch+1,'page '+(k+1)+' fits the plate at 1920, '+JSON.stringify(x));}
+   if(W>=1920&&k<4)ok(x.sh<=x.ch+1,'page '+(k+1)+' fits the plate at 1920, '+JSON.stringify(x));}
   await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[0].click()); await wait(60);
   /* a point narrows the reading */
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=Crown]').click()); await wait(250);
@@ -211,7 +215,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
      conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
-  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(200);
+  ok(await p.evaluate(()=>S.tab===TAB.STORY),'and takes the person to Story, where CQ talks');
+  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); setTab(TAB.INTAKE); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(400);
   await p.click('#avrail [data-avtile="questions"]'); await wait(400);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
   const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
@@ -282,6 +287,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(!a.open&&a.waits&&a.home,'a first arrival with questions waiting opens no pop-up, '+JSON.stringify(a));
   await p.evaluate(()=>avqClose()); await toAvatar(p); await wait(200);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'and not the second time');
+  /* the sign in sheet stands over a page opened with no account, so it is closed before a press is asked of the page */
+  await p.evaluate(()=>loginClose()); await wait(200);
   await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
   await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
   ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
@@ -295,10 +302,11 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const m=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,rows:document.querySelectorAll('#avrail .avr-g').length,
    vis:[...document.querySelectorAll('#avrail .avr-r')].every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>=40;}),
    ring:[...document.querySelectorAll('#avrail .avr-i')].every(e=>e.getBoundingClientRect().width>=28),
-   ins:document.querySelectorAll('#insight .avs-p').length,pill:!!document.getElementById('sumhello')}));
+   ins:document.querySelectorAll('#insight .avs-rd>.avs-p').length,want:avsDaily(computeSeen()).length,pill:!!document.getElementById('sumhello')}));
   ok(m.sw<=m.iw+1,'no horizontal scroll, '+m.sw+' of '+m.iw);
   ok(m.rows===8&&m.vis&&m.ring,'eight rows, each a real target with its ring, '+JSON.stringify([m.rows,m.vis,m.ring]));
-  ok(m.ins>=4,'the reading is there, '+m.ins);
+  /* CHANGED 25 December: the first page is one layer now (bbbac1c2a), so its length is the engine's own and not a typed four */
+  ok(m.ins>=3&&m.ins===m.want,'the reading is there, every paragraph of it, '+m.ins+' of '+m.want);
   ok(errs.length===0,'no page error, '+errs.join(' | '));
   await ctx.close();}
 
