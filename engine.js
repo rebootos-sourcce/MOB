@@ -10271,10 +10271,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
@@ -33859,6 +33865,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -50088,7 +50131,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
