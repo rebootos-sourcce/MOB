@@ -67,6 +67,9 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
     domMax:dom.insideOut.map(e=>e.t), domT:dom.T, eqOrder:eq.insideOut.map(e=>e.k), eqT:eq.insideOut.map(e=>e.t),
     tStack:bandStack([.2,.8,.5,.5,.5,.5,.5],.5).T, level0:bandStack([.2,.3,.4,.5,.6,.7,.8],0).insideOut.map(e=>e.t),
     names:[typeof BAND_MODEL,typeof BAND_T_PER_LEVEL,typeof bandShares,typeof bandStack]};
+   /* wait for the draw: a slow frame makes the governor build the aura afresh (govern, ui/avstagefx.js), and its layers are empty
+      until the next frame. Nothing is awaited between here and the reads, and an aura that never draws still fails them */
+   for(let i=0;i<200&&!(AVX.aur&&AVX.aur.fr>0);i++)await w(50);
    if(cv&&L){
     /* CHANGED 22 December, owner ruling: round 3 torus and Aura E. The aura is the iridescent edge and its volumetric shells (AVX), so the row is read for an edge that hugs the outline
        and shells that fade out, and the colour check is against the real weight blend, recomputed here from auricField's own weights. */
