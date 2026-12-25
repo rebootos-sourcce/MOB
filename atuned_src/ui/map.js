@@ -1612,7 +1612,7 @@ function bmVivid(c){var hi=Math.max(c[0],c[1],c[2]),lo=Math.min(c[0],c[1],c[2]);
 
 /* ---------- the one state ----------
    Not S: S is the product's, and the prototype's S would have shadowed it. */
-var BM={amode:'A4',face:'front',
+var BM={figkind:'bm-figure-2d',amode:'A4',face:'front',
  hoverReg:null,hoverSab:null,hoverPlace:null,hoverView:0,traceT0:0,
  /* THE CAMERAS ARE THE PANELS', ONE EACH. pan[0] is the Front's panel and
     pan[1] the Back's, and each holds its own camera, its own fly target and
@@ -1734,7 +1734,7 @@ function bmRoutes(G,host){
   r.nerve=best&&best.d<9?best.s.nm:null; r.level=rt[1];});}
 function bmWithLen(P){var L=0,o=[];
  for(var i=0;i<P.length;i++){if(i)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);o.push([P[i][0],P[i][1],L]);}return o;}
-/* THE 2D FIGURE IS BACK, 25 December, owner: the 3D figure was worse than the 2D. bm-figure-2d */
+/* THE 2D FIGURE IS BACK, 25 December, owner: the 3D figure was worse than the 2D. */
 function bmRegName(r){return bmNm(r.nm)+(r.side?(r.side==='l'?', left':', right'):'');}
 
 function bmRamp(t){t=clamp(t,0,1);
