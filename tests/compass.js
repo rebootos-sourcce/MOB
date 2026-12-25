@@ -57,6 +57,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.goto(FILE,{timeout:90000});
   try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   await pg.evaluate(()=>{try{obClose();}catch(e){} var i=PEOPLE.findIndex(x=>x.nm==='Sofia'); loadP(i<0?0:i); setTab(TAB.COMPASS); render();});
+  await pg.waitForTimeout(600);
+  /* CHANGED 25 December, owner ruling: a person now opens on the station where they stand (compassboard B12), so the
+     comp's own state, station 1 unfurled, is pressed here and not assumed */
+  await pg.evaluate(()=>{csSelect(0); const s=document.querySelector('#clrail'); if(s)s.scrollTop=0;});
   await pg.waitForTimeout(1400);
   return {pg,errs};};
  const WANT=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',

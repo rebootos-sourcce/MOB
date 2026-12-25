@@ -303,6 +303,43 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(acc,'B11: and the profile page repaints on a switch too, at '+W);
    await c.context().close();}});
 
+ /* EACH PERSON OPENS WHERE THEY STAND, 25 December, his words: "I should be able to click the different profiles and see
+    the different nodes light up or the compass where they are on their compass". The list, the board and Insight open on
+    the last station of the open run from station 1; a press stays through a repaint; another person resets it. */
+ await section('B12',async()=>{
+  const c=await open(1920,1080);
+  const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
+    const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
+    return {want,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+     bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
+     sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
+  const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;
+  const where=[];
+  for(const nm of ['Gordon','Sofia','Wren','Marcus','Abraham','Diane']){
+   await person(c,nm); const s=await at(); where.push(s.cs);
+   ok(stands(s),'B12: '+nm+' opens on the station where they stand, list, board and Insight, '+JSON.stringify(s));
+   ok(s.seen,'B12: '+nm+'\'s row is in view in the list, '+JSON.stringify(s));}
+  ok(new Set(where).size>=4,'B12: and the six do not all open on one station, '+where.join());
+  await person(c,'Sofia');
+  await press(c,'#clrail .cs-r[data-cs="2"] .cs-h');
+  await c.evaluate(()=>{render(); clRender(); insRefresh();}); await c.waitForTimeout(400);
+  await c.evaluate(()=>setTab(TAB.ENERGY)); await c.waitForTimeout(400); await c.evaluate(()=>setTab(TAB.COMPASS)); await c.waitForTimeout(900);
+  let s=await at();
+  ok(s.want!==2&&s.cs===2&&s.row===2&&s.board===2,'B12: a press stays through a repaint and a return to the page, '+JSON.stringify(s));
+  await press(c,'#cnclimb .cb-hit[data-circ="3"]');
+  await c.evaluate(()=>{render(); clRender();}); await c.waitForTimeout(400);
+  ok(await c.evaluate(()=>CONE.circle===3),'B12: a pressed circle stays through a repaint too');
+  await person(c,'Marcus'); s=await at();
+  ok(stands(s),'B12: switching the person resets to theirs and clears the circle, '+JSON.stringify(s));
+  await person(c,'Sofia'); s=await at();
+  ok(stands(s),'B12: and back again opens where they stand, not on the old press, '+JSON.stringify(s));
+  await c.context().close();
+  const low=await open(1280,620);
+  await person(low,'Wren');
+  ok(await low.evaluate(()=>{const row=document.querySelector('#clrail .cs-r.open'), r=row.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+30,r.top+10); return !!hit&&row.contains(hit);}),'B12: at 1280 by 620 the list has that row in view');
+  await low.context().close();});
+
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();
  console.log('\n===== compassboard: '+P+' passed, '+F+' failed =====');
