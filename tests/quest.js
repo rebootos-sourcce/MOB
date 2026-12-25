@@ -12,6 +12,8 @@
      ENGINE=other.js node tests/quest.js another build, for the red run */
 const path=require('path');
 const E=require(path.resolve(process.cwd(),process.env.ENGINE||'engine.js'));
+const SHIPPED=JSON.parse(JSON.stringify([E.QUEST_DEFS,E.ARCH_KITS])), SHIPPED_ON=E.questSamples();
+require('./questsamples.js').into(E);
 let P=0,F=0;
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
 const g=n=>console.log('\n'+n);
@@ -98,6 +100,23 @@ g('DEFINITIONS · every row holds to its own rules, and a reward is not a field'
  ok(E.ARCH.every(a=>{const k=E.archKit(a.nm); return k&&['purpose','gift','shadow','belief','truth','practice','challenge'].every(x=>k[x]);}),'a starter kit for each of the twelve, whole');
 }
 
+g('SHIPPED · the rows a person is handed are real');
+{
+ const D=SHIPPED[0], text=J(SHIPPED);
+ ok(SHIPPED_ON===false,'the switch is off as shipped');
+ ok(D.filter(d=>d.kind==='main').length>=1&&D.filter(d=>d.kind==='side').length>=2,'a main quest and two side quests');
+ ok(!SHIPPED[0].concat(SHIPPED[1]).some(r=>r.placeholder)&&!/sample|placeholder|lorem|ipsum|\bTBD\b|\bTODO\b/i.test(text),'no row is a sample and none says it is');
+ D.forEach(d=>ok(E.questDefWhy(d).length===0,d.id+' is a whole definition: '+E.questDefWhy(d)));
+ ok(D.every(d=>['QU001','QU002','QU003'].indexOf(d.id)<0),'and none takes a sample\'s id, which may be on somebody\'s record');
+ ok(!/chest|throat|heart|belly|stomach|\bgut\b|pelvis|\bspine\b|shoulder|\bjaw\b/i.test(text),'no line says where a feeling sits');
+ ok(D.filter(d=>d.kind==='main').every(d=>d.levels.length===3&&d.evidence.days===21),'a main quest has three sizes to pick from and is kept in 21 days');
+ /* somebody took a sample on while it was live: it blocks nothing */
+ const {p}=taken(1), held=E.QUEST_DEFS.splice(0,E.QUEST_DEFS.length,...JSON.parse(J(D))), id=D.filter(d=>d.kind==='main')[0].id;
+ E.questSamples(false);
+ ok(E.questToday(p,{now:day(0)})===null&&E.questTake(p,id,1,ME(0)).ok&&valid(p),'a sample already on a record loads, shows nothing, and does not stand in the way of a real one');
+ E.QUEST_DEFS.splice(0,E.QUEST_DEFS.length,...held); E.questSamples(true);
+}
+
 g('SAMPLES · one switch, and every sample says it is one');
 {
  const words=[]; const walk=(x,k)=>{if(typeof x==='string'){if(['title','intention','how','say','purpose','gift','shadow','belief','truth','practice','challenge'].indexOf(k)>=0)words.push(x);}
@@ -110,7 +129,7 @@ g('SAMPLES · one switch, and every sample says it is one');
  ok(/Sample/.test(out()),'on: a surface can be handed one');
  const was=E.questSamples(false);
  try{
-  ok(was===true,'the switch is on as shipped');
+  ok(was===true,'the switch was on');
   ok(!/Sample/i.test(out()),'off: no reader and no offer hands a placeholder string to anything');
   no(E.questOffer(p,'QU001',{by:'cq'}),'not one this version shows','off: a sample cannot be offered');
   no(E.questPause(p,'QU001.1',ME(2)),'not one this version shows','off: nor acted on');

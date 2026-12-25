@@ -1,6 +1,6 @@
 # Validation list, 25 December
 
-One walk, top to bottom, about 30 minutes. Each line: what to do, and what you should see.
+One walk, top to bottom, about 40 minutes. Each line: what to do, and what you should see.
 Say out loud what is wrong as you go, or type it. Silence on a line means it passes.
 
 Use a private window so you arrive as a new person: in Chrome, the three dots at top right, then "New Incognito window". Go to atuned.world.
@@ -22,7 +22,7 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 10. Go back to the Journal page. What you released has left it.
 11. Delete a saved story. It is gone, and stays gone after a reload.
 
-## 3. Talking to CQ (8 minutes)
+## 3. Talking to CQ (10 minutes)
 
 12. Open Story and talk to CQ for a few minutes. It greets you warmly and asks one question at a time.
 13. Name a feeling. It answers one step deeper and does not tell you where the feeling sits.
@@ -30,22 +30,27 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 15. Talk over it while it speaks. It stops and listens.
 16. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
 17. Say "open the Body page". It opens.
+18. Correct it in one breath: "No, I said anxious." It takes the word and goes on.
+19. Say "I miss him", or another short hard thing. It says your words back and stays with it.
 
-## 4. The pages (5 minutes)
+## 4. The pages (12 minutes)
 
-18. Avatar page: your two main archetypes show, and one main quest and one side quest. (The quests are samples until the real ones land.)
-19. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
-20. Achievements: finish a release and an award shows once, with its sound.
-21. Field and Body pages: every reading shows, and nothing overlaps.
-22. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
+20. Avatar page: your two main archetypes show, and one main quest and one side quest. (The quests are samples until the real ones land.)
+21. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
+22. Achievements: finish a release and an award shows once, with its sound.
+23. Field and Body pages: every reading shows, and nothing overlaps.
+24. Finish your first story or release. A card draws itself in on the right, from nothing.
+25. Press Profile, then Settings, then Display, and pick the dark look. Every page changes and stays readable.
+26. Ritual page: press the morning button and pick 3 minutes. It reads to you, and the First morning award shows at the end.
+27. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
 
 ## 5. Money and the phone (5 minutes)
 
-23. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
-24. Open the Privacy and Terms pages. They read whole.
-25. Send feedback from inside the app. It says it was sent.
-26. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
-27. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
+28. In the app press Profile, then Billing, then a plan. The checkout page opens (test payments, no real charge).
+29. Open the Privacy and Terms pages. They read whole.
+30. Send feedback from inside the app. It says it was sent.
+31. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
+32. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
 
 ## Optional, by ear
 
@@ -64,10 +69,6 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 - "New thread": being fixed. A new one starts, and the old words stay with it.
 - The words of the Avatar reading: being fixed. Some are blank.
 - Plan buttons on the prices page: being built. Use Billing until then.
-- Correcting CQ in one breath ("No, I said anxious.") and other wordings of a complaint: the wider fix is publishing.
-- First morning award: built, publishing this hour.
-- Dark look, the twin of Snow: being built.
-- The card that appears from nothing on the right: being built.
 - Your record on a second device: off for the alpha on purpose.
 
 The live board: https://atuned.world/status
