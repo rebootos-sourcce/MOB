@@ -47,11 +47,8 @@
    sniffWho on purpose: putting it there would change what every entry reads,
    which is L3's work and not this block's.
 
-   KNOWN GAPS, said so nobody has to find them: a no in front of the comma
-   ending a clause still reaches across it, the sniffer's comma ruling, so "No,
-   I want to die" is read as denied; a phrase this list does not carry is
-   read as it always was; and a quotation that runs over a full stop is
-   read as the writer's.
+   A phrase this list does not carry is read as it always was, and a quotation
+   that runs over a full stop is read as the writer's.
    ============================================================ */
 /* every hit, with why each one that does not count was set aside. Pure, and
    it keeps nothing: tests and the gate read it, the product reads srcSafe. */
@@ -89,7 +86,11 @@ function safeOf(text){
      me is all they do" is not the idiom */
   if(h.held&&!SENT_END.test(t.charAt(nm.map[after]))
    &&h.held.some(function(x){return src.indexOf(' '+x+' ',after)===after;}))h.why='idiom';});
- sniffDeny(t,nm,hits);
+ hits.forEach(function(h){
+  var after=h.at+1+h.t.length;
+  if(!h.why&&SAFE_ENDS.indexOf(h.t)>=0&&src.slice(after).trim()&&!/[,.!?;:\n\r]/.test(t.charAt(nm.map[after]))
+   &&!SAFE_THEN.some(function(x){return src.indexOf(' '+x+' ',after)===after;}))h.why='idiom';});
+ sniffDeny(t,safeBreaks(t,nm),hits);
  hits.forEach(function(h){if(h.neg&&!h.why)h.why='no';});
  var ask=hits.filter(function(h){return !h.why&&!h.t.split(' ').some(function(w){return WHO_ME.indexOf(w)>=0;});});
  if(ask.length)sniffWho(t,nm,ask);
@@ -100,6 +101,21 @@ function safeOf(text){
   if(!ws)ws=wordsOf(t,nm);
   if(safeQuoted(t,nm,ws,h))h.why='quoted';});
  return hits;}
+/* AN ANSWERING NO IS NOT A DENIAL, 25 December. The sniffer lets a no reach
+   two words on, across a comma, so "No, I want to die" read as denied. This
+   copy of the text, for this read only, ends a clause after a no that answers:
+   "no", "nope" or "nah" before a mark, and any no whose next words start a new
+   "I". A no that governs the word ("I don't want to die") is left alone. */
+function safeBreaks(t,nm){
+ var ws=wordsOf(t,nm), ends=clauseEnds(t,nm).slice(), fill=/^(no|nope|nah|yes|yeah|honestly|really|actually|seriously|just)$/;
+ for(var i=0;i+1<ws.length;i++){
+  var w=ws[i].w; if(SRC_NEG.indexOf(w)<0&&w!=='nope'&&w!=='nah')continue;
+  var mark=/[,\-\u2013\u2014\u2026]/.test(t.slice(ws[i].e,ws[i+1].s)), j=i+1;
+  while(j+1<ws.length&&fill.test(ws[j].w))j++;
+  var self=/^(i|im|ive|id|ill)$/.test(ws[j].w);
+  if(/^(no|nope|nah)$/.test(w)?(mark||self):(mark&&self))ends.push(ws[i+1].at);}
+ ends.sort(function(a,b){return a-b;});
+ return {s:nm.s,map:nm.map,_ends:ends,_endsT:t};}
 /* someone else's words or a work's, see SAFE_SAY_V in the data file. Walks
    back from the hit through its own sentence, across a colon ("She said:"),
    and stops at any other sentence end. */

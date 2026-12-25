@@ -23,6 +23,11 @@ His words: "we know that CQ needs to be at 100 coherence. We know that it needs 
 What holds. The rules that stop CQ engaging, following up and pulling a thread are reviewed first, line by line, with him. No limit or checker is switched off before that review. The review keeps his standing rulings in view: one question at a time, never states a plan, no advice to see a doctor, nothing kept without a yes, guesses never said back, a body place or feeling only if named or agreed, warm and not stern, within the 21 laws.
 
 Open: which rules go. That is his call, from the table.
+
+## The safety check reads more phrasings (25 December)
+
+Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
+
 ## A thread goes off meaning, and the words only add (25 December)
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
