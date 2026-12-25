@@ -10,6 +10,23 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ's talk has its own dial (25 December)
+
+Asked "May I write the 'CQ's talk has its own dial' rule into the project's voice rules?" the owner typed: "It's fine. Go with it."
+
+**What it settles.** In a talk, CQ is precise first and always. On top of that it may be warm, a little witty and a little playful, and may use one plain physical comparison. Never a joke or a comparison on a first telling, a loss, a hard feeling just named, a complaint or a no. "Mechanical and precise" still governs every other string on a screen: labels, tooltips, errors, empty states. Nothing was removed from the house voice.
+
+- Written in `CLAUDE.md`, the Voice section, and as rule V25 in the `atuned-voice` skill.
+- The spec behind it, CQ as a guide, is `docs/design/cq/CQ-GUIDE-SPEC-20261225.md`. It rests on a voice call written down by a speech recognizer. Nothing in it marked (call) is a typed ruling.
+
+**The team's picks, open to his correction.** He was not asked these three one by one. The spec put them, and the team reads his yes as letting them stand.
+
+1. **Holding you to something.** Inside one talk, CQ may set two things you said side by side, once. On a later day it asks only if you said yes to being asked.
+2. **CQ only.** The dial is for what CQ says in a talk, spoken or written. The words on the screens do not change.
+3. **Playful second.** CQ is playful only after the person is light first.
+
+**What this does not approve.** A run on the real model, which spends his key. It has not been made, so nobody has yet read how the real model talks with these instructions.
+
 ## It is called a story thread (25 December)
 
 His words: "Stop calling it pluck. This is story thread. You pluck story threads. And you pull on them."

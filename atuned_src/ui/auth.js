@@ -1744,6 +1744,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
     words, with the other hearing when it gave one. Older servers ignore both. */
  if(more&&more.deeper)b.deeper=true;
  if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ /* 25 December: the guide's one line for this turn, by key, and for two of them
+    a few of their own words (engine/cqguide.js). An older server ignores both. */
+ if(more&&CQG_KEYS.indexOf(more.guide)>=0){b.guide=more.guide; if(more.want)b.want=String(more.want).slice(0,CQG_WANT);}
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;

@@ -87,6 +87,7 @@ function fsBusy(){
   if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
   if(typeof OB!=='undefined'&&OB.open)return true;
   if(typeof RUN!=='undefined'&&RUN.open)return true;
+  if(FTU.open)return true; /* the signal or the observer test is up (ui/firsttests.js) */
   if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
   if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
   if(typeof stSafe==='function'&&stSafe())return true;
