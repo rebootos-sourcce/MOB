@@ -16,6 +16,12 @@ His words: "take the team, do an analysis of the site performance, optimization,
 
 **What it settles.** Every discipline reviews the whole product before 4 January. CQ is held to the 21 laws by a check that runs on every line it says and on every publish: warm, friendly, safe, patient, humorous at the right moment, never judging, and it waits through a pause. The build order is planned for speed and lives in `BUILD-ORDER.md`: one owner for each file, fixed push windows, and a cut line.
 
+## The cut list and the freeze (25 December, the team's pick)
+
+The review of the whole product gave a cut list. The team takes it, so the date holds. What moved to the beta is listed in `BUILD-ORDER.md` and on the board's backlog, and nothing was deleted. Three changes: the cards that appear from nothing stay, because he asked for them and said "The 0.9 seconds one is the way to go"; the morning run stays as far as it is built; the dark look gets one push, today, or it goes to the beta.
+
+**The freeze.** No new page, card or look goes live after 31 December. 1 to 3 January is fixes, words and walking the path. He has not ruled on this. It stands until he says otherwise.
+
 ## Could be better means 80 percent, and nothing stalls on him (25 December)
 
 **CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is live.

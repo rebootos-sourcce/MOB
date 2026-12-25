@@ -591,6 +591,7 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 .live .mod .bar,.live .mod .at,.live .mod .pct,.live .mod .of{display:none}
 /* the three columns share their two rows, so the upper panels end level */
 @media (min-width:1100px){.cols{grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}.red,.partial{grid-row:1}.building,.live{grid-row:2}.red,.building{grid-column:1}.partial,.live{grid-column:2}.you{grid-column:3;grid-row:1/3}.later{width:calc((100% - 40px)/3)}}
+@media (min-width:1100px){.col:not(:has(.partial))>.live,.col:not(:has(.red))>.building{grid-row:1/3}}
 @media (min-width:1100px){.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag:not(.p0){display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
