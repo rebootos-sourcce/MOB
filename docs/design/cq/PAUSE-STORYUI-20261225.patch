@@ -1,5 +1,5 @@
 diff --git a/atuned_src/ui/storyui.js b/atuned_src/ui/storyui.js
-index e83da4d05..29a0c8175 100644
+index e83da4d05..e0b350e19 100644
 --- a/atuned_src/ui/storyui.js
 +++ b/atuned_src/ui/storyui.js
 @@ -9395,14 +9395,15 @@ var SRC_HOLD_MS=4000, SRC_HOLD_STEP=120;
@@ -25,11 +25,20 @@ index e83da4d05..29a0c8175 100644
  /* the longest a line may hold the recording. A reply is a sentence or two,
     well under ten seconds spoken; an audio element that never reports its
     end must not leave the person unheard for the rest of the conversation. */
+@@ -10128,7 +10129,7 @@ function stSrcSpeak(line,o){
+     half heard "uh" as it landed ended it for good and CQ sat silent: "Are you
+     there?" It waits, and is said when the sound turns out to be nothing. Words
+     that become a turn make it stale, and it is dropped then as before. */
+- var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
++ var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_EARS.late||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
+  var held=0, canHold=function(){return !!peerTicket&&!opener&&!o.welcome&&held<SRC_HOLD_MS&&srcPeerVoiceCurrent(peerTicket);};
+  var hold=function(go,no){
+   SRC_VOICE.heldPeer=peerTicket;
 diff --git a/tests/talkjudge.js b/tests/talkjudge.js
-index 2540cbac5..6fa9c3f18 100644
+index e3f66cf17..90588c605 100644
 --- a/tests/talkjudge.js
 +++ b/tests/talkjudge.js
-@@ -234,10 +234,12 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
+@@ -296,10 +296,12 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
      /* how long his ear waits, last word to first sound, on the same stand-in */
      const ear = async t => { await p.evaluate(() => { window.__t = 0; const h = stHush; if (!window.__h) { window.__h = 1; stHush = function (on) { if (on && !window.__t) window.__t = performance.now(); return h.apply(this, arguments); }; } window.__t = 0; });
        const t0 = await p.evaluate(t => { const t0 = performance.now(); fin([[t, .92]]); return t0; }, t); await p.waitForFunction(() => window.__t > 0, null, { timeout: 20000 }).catch(() => {}); const ms = await p.evaluate(t0 => Math.round(window.__t - t0), t0); await quiet(p); return ms; };

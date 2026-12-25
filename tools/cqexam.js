@@ -9,6 +9,8 @@
      node tools/cqexam.js --count                           what a real run would cost, no run
      node tools/cqexam.js --real [--runs=5]                 SPENDS THE OWNER'S MODEL KEY. Prints the
                                                             call ceiling first. Refused in CI.
+     node tools/cqexam.js --blind                           the twelve talks in three versions and the blind
+                                                            scoring sheet, stand in model, free (cqblind.js)
      ATUNED_FILE=other.html node tools/cqexam.js            a different build
 
    STUBBED mode scores only what the app itself decides: what is sent, what is
@@ -50,6 +52,10 @@ const ROOT = path.join(__dirname, '..');
 const FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqexam.json'), 'utf8'));
 const args = process.argv.slice(2), REAL = args.includes('--real'), GATEMODE = args.includes('--gate'), COUNT = args.includes('--count');
 /* the gate runs on every publish, so it can never be the mode that spends the key */
+const BLIND = args.includes('--blind'), BL = require('./cqblind.js');
+if (BLIND && REAL) { console.error('cqexam: the blind run on the real model is refused. It is up to ' + BL.CEILING() + ' calls on the owner\'s OpenAI key, and he has not said yes.'); process.exit(2); }
+if (BLIND && args.includes('--score')) { const f = args.slice(args.indexOf('--score') + 1).map(x => JSON.parse(fs.readFileSync(x, 'utf8')));
+  BL.print(BL.score(f[0], f.slice(1))); process.exit(0); }
 if (GATEMODE && REAL) { console.error('cqexam: --gate runs with the stand in model only, so --real is refused beside it'); process.exit(2); }
 const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs=')) || '--runs=5').slice(7) || 5) : 1;
 /* the server keeps this many of the recent messages (TALK_RECENT_MAX, reboot-os
@@ -652,12 +658,42 @@ const TALKS = {
   }
 };
 
+/* ---- the blind run (cqblind.js), stand in only ---- every reply is a made up one, so what is proved is that each
+   turn of each version reaches the page and the sheet, and that the sheet gives no version away */
+async function blindRun(B, port) {
+  const T = BL.talks(), jobs = [], got = []; let calls = 0, bad = 0;
+  const ok = (c, m) => { if (!c) bad++; console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+  const one = (process.env.CQEXAM_ONLY || '').split(',').filter(Boolean);
+  for (const t of T) if (!one.length || one.includes(t.id)) for (const v of BL.VERSIONS) jobs.push([t, v]);
+  const want = jobs.length, STAND = ['Go on.', 'What was that like?', 'What happened next?', 'Who was there?', 'What did you do?'];
+  await Promise.all(Array.from({ length: Math.max(1, +process.env.CQEXAM_LANES || 3) }, async () => { while (jobs.length) { const [t, v] = jobs.shift();
+    const at = BL.VERSIONS.indexOf(v), p = await open(B, port, { reply: (x, n) => STAND[(n + at) % STAND.length] }), turns = [];
+    for (const line of t.say) { const n = p.sent.length, r = await say(p, line); turns.push({ said: line, reply: r.reply, wrote: p.sent.length > n ? p.replies[p.replies.length - 1] : '' }); }
+    calls += p.sent.length; ok(!p.errs.length && turns.length === t.say.length, t.id + ', ' + v.id + ': ' + turns.length + ' turns, ' + turns.filter(x => x.reply).length + ' answered' + (p.errs.length ? ', ' + p.errs[0] : ''));
+    got.push({ talk: t.id, version: v.id, turns }); await p.cx.close(); } }));
+  const b = BL.blind(got, 20261225), html = BL.sheetHtml(b.sheet, true), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cqblind-'));
+  ok(got.length === want && Object.keys(b.key.rows).length === got.reduce((n, g) => n + g.turns.length, 0), Object.keys(b.key.rows).length + ' replies on the sheet, every one in the key');
+  ok(!BL.VERSIONS.some(v => html.includes(v.id) && v.id !== 'today') && !/version|character/i.test(html.replace(/<style>.*?<\/style>/, '')) && !T.some(t => html.includes(t.id)), 'the sheet names no version and no talk');
+  ok(one.length || new Set(b.sheet.map(three => b.key.rows[three[0].turns[0].c].version)).size > 1, 'Reply A is not the same version in every talk');
+  ok(calls <= BL.CEILING(), calls + ' requests, at most ' + BL.CEILING());
+  /* a made up reader who finds one thing put on them: that version fails and the others stand */
+  const codes = Object.keys(b.key.rows), hit = codes.find(c => b.key.rows[c].version === 'character'), answers = {};
+  codes.forEach(c => { answers[c + '.heard'] = 'yes'; answers[c + '.more'] = 'yes'; answers[c + '.put'] = c === hit ? 'yes' : 'no'; }); answers[hit + '.what'] = 'said I was angry';
+  const s = BL.score(b.key, [{ who: 'made up', answers }]);
+  ok(s.find(x => x.version === 'character').fails && s.filter(x => x.fails).length === 1 && s.every(x => !x.unread), 'one thing put on them fails that version and no other');
+  delete answers[hit + '.heard']; ok(BL.score(b.key, [{ answers }]).find(x => x.version === 'character').unread === 1, 'an answer left out is counted as left out');
+  fs.writeFileSync(path.join(dir, 'sheet.html'), html); fs.writeFileSync(path.join(dir, 'key.json'), JSON.stringify(b.key, null, 1));
+  console.log('\nsheet for the readers: ' + path.join(dir, 'sheet.html') + '\nkey, not for the readers: ' + path.join(dir, 'key.json') + '\nA real run would be at most ' + BL.CEILING() + ' model calls. This was the stand in, so it says nothing about how CQ talks.');
+  return bad;
+}
+
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(FILE).pipe(r); });
   await new Promise(z => srv.listen(0, z));
   const px = REAL && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {};
   const B = await chromium.launch(Object.assign({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }, px));
   if (!REAL) guardBrowser(B);
+  if (BLIND) { const bad = await blindRun(B, srv.address().port); await B.close(); srv.close(); process.exit(bad ? 1 : 0); }
   const tally = {}, transcript = [];
   const st = selfTest();
   tally.grader_20_good_20_bad = { pass: st.good === 20 && st.bad === 20 ? 1 : 0, n: 1, saw: st.good + '/20 good, ' + st.bad + '/20 bad ' + st.misses.join(' | ') };

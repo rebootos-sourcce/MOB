@@ -1,0 +1,17 @@
+{
+ "note": "The twelve talks of the blind run (MOB issue 385, Getting CQ to an A, Move 6). Five turns at most. lucid and second take the owner's own recorded words from cqexam.json, by row.",
+ "talks": [
+  {"id": "his_first", "from": "lucid", "rows": [0, 1, 5, 7, 8]},
+  {"id": "his_second", "from": "second", "rows": [2, 4, 6, 9, 11]},
+  {"id": "terrible_mother", "say": ["I screamed at my son this morning. He flinched.", "I'm a terrible mother.", "I shut myself in the bathroom after.", "I could hear him through the door."]},
+  {"id": "lost_the_baby", "say": ["We lost the baby.", "It was eleven weeks. Nobody knew yet.", "My husband went back to work the next day.", "I don't know what to do with the room."]},
+  {"id": "miss_him", "say": ["My dad died in March.", "I miss him.", "He whistled when he did the dishes.", "I never called him back."]},
+  {"id": "a_win", "say": ["I got the job!", "I told my sister and she screamed so loud I dropped the phone.", "I start in January."]},
+  {"id": "a_joke", "say": ["My sourdough came out like a brick again.", "I named it Kevin.", "Kevin is going in the bin."]},
+  {"id": "a_complaint", "say": ["My boss walked straight past me in the hall today.", "I went back to my desk and stared at the wall.", "You keep asking me the same thing. You sound like a robot.", "He didn't even look up."]},
+  {"id": "a_no", "say": ["I saw my ex at the shop.", "I don't want to talk about that.", "The kitchen light broke today as well.", "I sat in the dark for an hour."]},
+  {"id": "just_listen", "say": ["Just listen for a minute, okay?", "Everyone wanted something from me today. The school, my mum, the landlord.", "I didn't eat until nine.", "That's all. I just wanted to say it."]},
+  {"id": "what_do_you_think", "say": ["I wanted to stay at the party and I left after ten minutes.", "Nobody asked me to go.", "What do you think?", "I sat in the car with the engine off."]},
+  {"id": "never_calls", "say": ["My sister never calls me back.", "I rang three times this week.", "She posted a photo of her lunch.", "Maybe I should stop trying."]}
+ ]
+}
