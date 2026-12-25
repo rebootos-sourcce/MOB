@@ -183,6 +183,7 @@ ui/srcnod.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
+ui/discovermerge.js
 ui/summary.js
 ui/daily.js
 ui/analytics.js

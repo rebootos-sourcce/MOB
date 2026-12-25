@@ -131,33 +131,17 @@ var GD_RAIL=[
 /* the left column's fold, the Field's own row, on every page that has one */
 var GD_LEFT={q:'#lopen', ic:'fold', nm:'Left column', say:'Opens the left column.'};
 var GUIDE={
- dashboard:{nm:'Dashboard', rows:[
-  {q:'#st-energy', ic:'seats', nm:'Energy',
-   say:'Your seven assemblage points, root to crown. A tile lights as your words reach that point, brighter the more often it comes back.'},
-  {q:'#st-childem', ic:'feel', nm:'Emotions',
-   say:'The child emotions in your words. Each tile opens its feeling.'},
-  {q:'#st-integrity', ic:'law', nm:'Integrity',
-   say:'The 21 laws, one symbol each. A symbol fills as your words touch that law.'},
-  {q:'#st-verp', ic:'gate', nm:'Action',
-   say:'Six gates of action. A gate lights when your words run through it.'},
-  {q:'#st-psyche', ic:'stack', nm:'Psyche',
-   say:'Saboteurs, complexes, hyper complexes and super complexes. Each tile opens what is running in it.'},
-  {q:'#st-patterns', ic:'pattern', nm:'Patterns',
-   say:'Words handed down to you: parental, and ancestral. Each tile opens every word it found.'},
-  {q:'#stch', ic:'chart', nm:'Imprints, as read',
-   say:'Your imprints drawn as a chart. Press it to read them in full.'},
-  {q:'.st-glow', ic:'talk', nm:'Talk',
-   say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
-  {q:'#sttype', ic:'words', nm:'Your words',
-   say:'See what you have said and what is being read from it, or type.'},
+ /* ONE PAGE, 25 December: the Journal and Imprints are one, so their two
+    guides are one, and the rows of the hidden left rail left with it. */
+ dashboard:{nm:'Journal', rows:[
   {q:'#stuni', ic:'circle', nm:'Reading circle',
    say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
-  {q:'#stapply', ic:'bank', nm:'Imprints',
-   say:'Put what this story found into your imprints.'}]},
- /* THE IMPRINTS PAGE, 27 November: the bank, the vault and the release that
-    left the Dashboard when Discover split in two. Read off stImpsRender,
-    impRender and stRelPanel (ui/storyui.js, ui/imprints.js). */
- imps:{nm:'Imprints', rows:[
+  {q:'.st-glow', ic:'talk', nm:'Talk',
+   say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
+  {q:'#sttype', ic:'words', nm:'Write',
+   say:'Turns the middle of the page into one place to write. Press Done to go back.'},
+  {q:'#stapply', ic:'bank', nm:'Add to bank',
+   say:'Keeps today\u2019s story. It says so once the browser has it.'},
   {q:'#impsw', ic:'faces', nm:'Bank or vault',
    say:'Bank is every imprint you hold. Vault is what you have released, and its number is how many points.'},
   {q:'#imprail .ir-views', ic:'layers', nm:'View by',
@@ -167,8 +151,8 @@ var GUIDE={
   {q:'#impinfo', ic:'insight', nm:'Detail',
    say:'With one imprint chosen, read it in full.'},
   {q:'#strel', ic:'release', nm:'Release',
-   say:'What the release will run: what you chose, or what your last story found.'},
-  {q:'#strun', ic:'release', nm:'Run release',
+   say:'What the release will run: what you chose, or what you said today.'},
+  {q:'#strun', ic:'release', nm:'Release now',
    say:'Starts the release with the pace and patterns set above it.'}]},
  field:{nm:'Field', rows:[
   {q:'#fbar', ic:'layers', nm:'Layers',

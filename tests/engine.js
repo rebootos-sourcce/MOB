@@ -15603,5 +15603,50 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
   ok(!intakeMerge(null,quiz).ok&&intakeMerge(null,quiz).why==='no_record','nothing to merge is said, not thrown');}
 }
 
+g('the formula on the history row');
+/* 25 December, FORMULA-PLAN. A row kept the total and not the 112 values, so
+   a row saved without what got through can never be rebuilt. Four facts ride
+   beside cq, and whether an intention was said: kept word is said and did,
+   intention is the person's own stated becoming and not those counts. */
+{const {blankProfile,loadProfile,validateProfile,snapshot,compute,pImport,importError,current,profiles,bindStore}=E;
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const NEW=['ex','pull','said','did','becomingSet'];
+ const p=blankProfile('row');
+ for(let d=1;d<=4;d++)p.rituals.push({t:new Date(Date.now()-d*86400000).toISOString(),min:5,steps:[],done:d<=3});
+ SINAMES.forEach(l=>{p.laws[l]=7;}); p.axes.Fear.held=8; loadProfile(p);
+ const row=snapshot(p), r=compute(Date.parse(row.t));
+ ok(row.ex===Math.round(r.EX*10)/10&&row.pull===Math.round(r.PULL*10000)/10000,
+  'a row carries what gets through and the pull, at the row\'s own moment, got '+row.ex+' and '+row.pull);
+ ok(row.said===4&&row.did===3,'and kept word as two counts, got '+row.said+' and '+row.did);
+ ok(row.becomingSet===false&&!('intent' in row),'with no becoming said it records that, and stores no intention figure');
+ p.avatar.description='Calm under load';
+ ok(snapshot(p).becomingSet===true,'and records that one was set, never the words');
+ ok(JSON.stringify(snapshot(p)).indexOf('Calm under load')<0,'the words are not on the row');
+ const with_=hist=>validateProfile(Object.assign(clone(p),{history:hist}));
+ const kept=with_([clone(row)]);
+ ok(kept.ok&&NEW.every(k=>kept.profile.history[0][k]===row[k]),'the five survive the boundary: '
+  +NEW.map(k=>kept.ok&&kept.profile.history[0][k]).join(' '));
+ const old=clone(row); NEW.forEach(k=>delete old[k]);
+ const o=with_([old]);
+ ok(o.ok&&NEW.every(k=>!(k in o.profile.history[0])),'a row from before them loads and gains no key, never 0');
+ const nul=with_([Object.assign(clone(row),{ex:null,pull:null,said:null,did:null,becomingSet:null})]);
+ ok(nul.ok&&NEW.every(k=>!(k in nul.profile.history[0])),'and a null is the same as absent');
+ [['ex',9999],['ex','47'],['pull',-1],['said',2.5],['said',-1],['did',5],['did',1.5],['becomingSet',1]].forEach(c=>{
+  const v=with_([Object.assign(clone(row),{[c[0]]:c[1]})]);
+  ok(!v.ok&&String(v.errs).indexOf('history[0].'+c[0])>=0,
+   c[0]+' '+JSON.stringify(c[1])+' is refused by name, got '+JSON.stringify(v.errs));});
+ const lone=clone(row); delete lone.said;
+ const lv=with_([lone]);
+ ok(!lv.ok&&String(lv.errs).indexOf('history[0].did')>=0,'did with no said is refused by name');
+ const mem={}; bindStore(k=>mem[k]||null,(k,v)=>{mem[k]=v;});
+ const trip=pImport(JSON.stringify(Object.assign(clone(p),{history:[clone(row)]})));
+ const back=trip&&validateProfile(clone(trip));
+ ok(!!back&&back.ok&&NEW.every(k=>back.profile.history[0][k]===row[k]),'a row with them goes out and comes back');
+ const cur=current(), n=profiles().length;
+ ok(pImport(JSON.stringify(Object.assign(clone(p),{history:[Object.assign(clone(row),{ex:9999})]})))===null
+  &&current()===cur&&profiles().length===n&&String(importError()).indexOf('history[0].ex')>=0,
+  'a profile with one bad row moves nothing');
+ bindStore(()=>null,()=>{});}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

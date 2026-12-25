@@ -301,6 +301,10 @@ jobs:
       # 3rd Eye first. Node only, against the engine just built.
       - name: the cascade, parent to child only
         run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
+      # 25 December: the formula's three parts add to 100, a release never
+      # lowers what gets through, and unsaid reads null. Node only.
+      - name: the formula's three parts
+        run: node tests/formula.js 2>&1 | tee "$RUNNER_TEMP/gates/formula.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's
@@ -605,6 +609,8 @@ jobs:
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
           # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
           - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
+          # The Journal and Imprints as one page, 25 December, "Build merged page" (tests/discovermerge.js). Real Chromium.
+          - { gate: discovermerge, timeout: 20, command: node tests/discovermerge.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.

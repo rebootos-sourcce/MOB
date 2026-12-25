@@ -185,6 +185,15 @@ function intentionRead(p,now){
  return {said:said, did:did, days:INTENT_DAYS,
   pct:said?100*did/said:null, broken:broken};}
 
+/* WHO THE PERSON SAYS THEY WANT TO BECOME, which is their intention, ruled
+   25 December: rituals kept is kept word and not this. The avatar's own
+   sentence, or the name where no sentence was given, the same two fields and
+   order the Avatar page prints under "Who you want to become". Null when
+   neither holds a word: nothing said is not an intention of nothing. */
+function becomingRead(p){
+ var av=(p&&p.avatar)||{};
+ return String(av.description||'').trim()||String(av.name||'').trim()||null;}
+
 /* THE MARKS.
 
    Each is a named thing, so each has an icon and a family, and the family has
