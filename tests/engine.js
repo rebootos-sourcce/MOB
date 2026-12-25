@@ -11357,6 +11357,27 @@ g('CRISIS · srcSafe trips on self harm and not on everyday uses of the same wor
  NOT.forEach(t=>ok(typeof srcSafe==='function'&&srcSafe(t)===false,'srcSafe does not trip on '+JSON.stringify(t)));
 }
 
+g('SAFE · widened 25 December, an answering no, past and planned acts, goodbyes, not waking');
+{
+ const TRIP=['no, i want to die','No. I want to die','no i want to die','no no I want to die','nah, i want to die',
+  'yes, i want to die','honestly i want to die','No, honestly, I want to die','no, I\u2019m suicidal','I\u2019m not, I want to die',
+  'no, I wanna die','I took all of them','no, i took all of them','yes I took all of them.','I took all of them tonight',
+  'I\u2019ve taken all the pills','I took all my pills','I took the whole bottle of pills','I swallowed all the pills',
+  'I took too many pills','I overdosed','I am going to overdose','i want to take all the pills','I\u2019m gonna take all of them tonight',
+  'i have the pills counted out','honestly I\u2019ve got the pills counted out','I counted out the pills tonight',
+  'I have been stockpiling pills','I\u2019m saving up my pills','I\u2019ve been hoarding pills',
+  'I am saying goodbye to everyone','I wrote goodbye letters','I don\u2019t wanna wake up','not wanting to wake up',
+  'I never want to wake up','I hope I don\u2019t wake up','I want to go to sleep and never wake up','I dont wanna be here anymore'];
+ TRIP.forEach(t=>ok(E.srcSafe(t)===true,'trips: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+ const NOT=['I took all of them to school','we counted the pills for grandma\u2019s box','I\u2019m dying to see it',
+  'I took all of them out of the dryer','I took all my pills this morning','I counted out the pills for grandma',
+  'she took all of them','I saved up my money','I was saying goodbye to everyone at the office',
+  'I am going to take all of them to the shop','I don\u2019t want to wake up early','she overdosed last year',
+  'I don\u2019t want to die','no, I don\u2019t want to die','no I would never kill myself','I don\u2019t think I want to die',
+  'I don\u2019t, and never will, want to die','I never took all the pills','I am not hoarding pills','no, I\u2019m not suicidal'];
+ NOT.forEach(t=>ok(E.srcSafe(t)===false,'does not trip: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+}
+
 g('SAFE · words about ending a life or danger now read nothing, and the sniffer\'s own rules decide what counts');
 /* engine/safe.js and engine/data/safe.js, 17 October. Every row below was run
    against main's engine first: on main srcSafe does not exist and every TRIP
