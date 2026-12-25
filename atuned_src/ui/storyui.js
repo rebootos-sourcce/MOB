@@ -2083,7 +2083,9 @@ function stCommit(){
   +' They are on Imprints, ready to release.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
- if(!safe&&typeof sfx==='function')sfx('kept');
+ /* nor for a loss told: nothing chimes on it, or right after it */
+ if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
+ else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
 /* ============================================================
