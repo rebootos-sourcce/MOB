@@ -137,7 +137,9 @@ async function open(browser, W, H, who) {
     const all = groups.reduce((a, q) => a.concat(q.rows), []);
     const stacked = q => q.rows.length > 1 && q.rows.every((r, i) => r.cls && Math.abs(r.x - q.rows[0].x) <= 1 && (!i || (r.y >= q.rows[i - 1].y + 24 && r.y <= q.rows[i - 1].y + 32)));
     ok(groups.length === 6 && groups.every(q => q.frs && stacked(q)), 'J15: ' + T + 'each group is stacked rows, one per item, one left edge, ' + JSON.stringify(groups.map(q => [q.id, q.rows.length, stacked(q)])));
-    ok(!!fr && all.length >= 49 && all.every(r => Math.abs(r.h - fr.h) < 0.5 && r.font === fr.font && r.disp === fr.disp && r.pad === fr.pad && Math.abs(r.iw - fr.iw) < 0.5 && !r.bar) && all.every(r => Math.abs(r.w - fr.w) <= 1 && Math.abs(r.x - fr.x) <= 1),
+    /* CHANGED 25 December, owner ruling: "the left panel to move in about 20% more". The Journal's rail is 1.2 of the
+       Field's, so its rows are 1.2 as wide; height, type, padding, icon box and left edge are still the Field's. */
+    ok(!!fr && all.length >= 49 && all.every(r => Math.abs(r.h - fr.h) < 0.5 && r.font === fr.font && r.disp === fr.disp && r.pad === fr.pad && Math.abs(r.iw - fr.iw) < 0.5 && !r.bar) && all.every(r => Math.abs(r.w - Math.round(fr.w * 1.2)) <= 1 && Math.abs(r.x - fr.x) <= 1),
       'J15: ' + T + 'every row is the Field\'s row: its height, type, padding, icon box, width and left edge, and no bar, ' + JSON.stringify({ field: fr, journal: all[0], n: all.length }));
     const sc0 = await p.evaluate(() => { const e = document.getElementById('lpanel'), r = e.getBoundingClientRect(); e.scrollTop = 1e6; const moved = e.scrollTop; e.scrollTop = 0;
       return { sw: e.scrollWidth, cw: e.clientWidth, sbw: getComputedStyle(e).scrollbarWidth, bar: e.offsetWidth - e.clientWidth, over: e.scrollHeight > e.clientHeight, moved, bottom: r.bottom, ih: innerHeight, page: document.documentElement.scrollWidth - innerWidth }; });

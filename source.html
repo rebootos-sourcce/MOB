@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5984 a9a907271 2026-12-25 06:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v1415 013349ee0 2026-12-25 08:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6748,8 +6748,8 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
@@ -13981,6 +13981,13 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 .j3-sent .j3-chip{padding-right:12px}
 /* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+/* BOTH JOURNAL PANELS A FIFTH WIDER, 25 December, his words: "I want that right panel to extend out about
+   20% more" and "the left panel to move in about 20% more". The column above and the rail (--f-l) are each
+   1.2 of what they were; the middle gives up the room and the dial sizes itself to what is left. Desktop
+   only: below 1181 the columns stack. */
+@media (min-width:1181px){
+ body.tab-story.st-full:not(.rshut){--rtrack:clamp(456px,35.4vw,672px)}
+ body.tab-story.st-full{--j-l:round(calc(var(--f-l) * 1.2),1px)}}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
 .j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
@@ -14068,16 +14075,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
-/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
-   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
-   lies over the panel's white and under everything else in it, positioned or not
-   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
-   the white is the panel's own and the atmosphere lies on it, under the column.
-   The page-wide #bgaura is off on Story at every width, so the atmosphere never
-   shows outside the panel (the 20 December ruling on the rail). */
-#stair{display:none}
-body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
-body.snow.tab-story #stage{isolation:isolate}
+/* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
+   Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
+   (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
+   #bgaura stays off on Story at every width. */
 body.snow.tab-story.st-full #stjr{background:transparent}
 html body.snow.tab-story #bgaura{display:none!important}
 /* the two greys on the writing page, a step darker because they now lie on the
@@ -15171,9 +15172,6 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
-   <!-- the person's atmosphere on Story and Journal, first so that everything
-        in the panel is painted over it (ui/wheel.js, airDraw) -->
-   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It
@@ -79880,6 +79878,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
+  /* THE LAST PERSON'S CLOUD GOES WITH THEM, 25 December: a change of person, or no reading, drops it */
+  if(FOG.who!==S.who||CQ==null){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -80572,15 +80572,14 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.clearRect(0,0,w,h);
   ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Rf,0,TAU); ctx.clip();
+  let faceFill;
   { const fg=ctx.createRadialGradient(cx,cy,0,cx,cy,Rf);
    /* this gradient is already rebuilt fresh every frame regardless, so
       the computed bgCore/bgEdge above cost nothing extra here */
-   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
+   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT)); faceFill=fg;
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -80840,6 +80839,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       real size as it lands, so the sky is bright and the placed face is
       true to the reading */
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
@@ -81126,7 +81126,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
     for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
    x.putImageData(im,0,0); tx.push(c); }
-  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo;
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo; NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
  }
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
@@ -81142,14 +81142,53 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
   ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
- function nebLay(cx,cy,t,a){
-  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+ function nebLay(t){
+  if(!NEBU.tx) return null; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
   const g=NEBU.mix, h=NEB_M/2;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  return g.canvas;
+ }
+ /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
+    Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
+    The still fog and the moving cloud are mixed in one canvas of their own, one unbroken soft field, dim,
+    and blitted once. Nothing is cut out of it round a star: a wide cut read as a dark pit. Only under what
+    is in front, a star's own bright core, the orb and the gold line itself, is the bare face laid back over
+    it, so those are exactly as they are with no cloud. One fill and one stroke a frame. The stars are where
+    the last frame put them, which they have barely left. */
+ const FAR_K=.36, FAR_M=256;
+ let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
+ const FAR={x:null};
+ function farLay(fog,fg,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d'); }
+  const x=FAR.x;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
+  x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
+  const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
+  /* depth, and its own colour: the thin parts of the cloud fall away (it is laid over itself), and it is
+     deepened to the room's colour, which shows far more for the light it adds, so a star on it keeps its
+     contrast. Faded out before the gold ring, which then stands on the bare face. */
+  x.globalCompositeOperation='multiply'; x.globalAlpha=.6; x.drawImage(x.canvas,0,0); x.globalAlpha=1;
+  x.fillStyle=NEBU.tint||'#fff'; x.fillRect(0,0,FAR_M,FAR_M); x.fillRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='destination-in'; { const g=x.createRadialGradient(FAR_M/2,FAR_M/2,FAR_M*.3,FAR_M/2,FAR_M/2,FAR_M*.43);
+   g.addColorStop(0,'#000'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,FAR_M,FAR_M); }
+  x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
+     which would then differ with the cloud and without it */
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K*(1-.4*nebTop()); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
+  /* what is in front, on the bare face */
+  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=ctx.strokeStyle=fg; ctx.beginPath();
+  const dot=(px,py,r)=>{ ctx.moveTo(px+r,py); ctx.arc(px,py,r,0,TAU); };
+  for(const q of addrs){ if(q.lx!=null&&q.br!=null) dot(q.lx,q.ly,Math.max(2.3,q.br*1.15)); }
+  if(COREPR>0) dot(cx,cy,COREPR*2.09);
+  ctx.fill();
+  if(CQ!=null&&cqv>0){ ctx.beginPath(); ctx.arc(cx,cy,R*1.09,-PI/2,-PI/2+cqv/100*TAU); ctx.lineWidth=Math.max(5,3*U); ctx.lineCap='round'; ctx.stroke(); }
+  ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -81211,6 +81250,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
+  air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
+  stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -82951,11 +82992,8 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-/* `at` is another canvas to paint the same wash on, with its own signature and
-   drift phase (the Story and Journal atmosphere, airDraw below). Without it
-   this is the Field and Energy wash on #bgaura, unchanged. */
-function drawAura(r,at){
- const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+function drawAura(r){
+ const cv0=bg, cx0=bgx, ph=AURA_PH;
  const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
@@ -82993,11 +83031,9 @@ function drawAura(r,at){
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- if(at){ if(sig===at.sig) return;
-  at.sig=sig; at.paints++; }
- else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
-  if(sig===AURA_SIG) return;
-  AURA_SIG=sig; }
+ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+ if(sig===AURA_SIG) return;
+ AURA_SIG=sig;
  cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
@@ -83012,56 +83048,7 @@ function drawAura(r,at){
   const c=i%2?warm:lead;
   const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
- if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
-
-/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
-   for the atmosphere of the person's CQ to be added to the background of CQ", and
-   "make sure that the atmosphere element is at the very background, not overlaid on
-   top of the other elements". It is #stair, the first child of #stage (the centre
-   panel), under everything in it: no blend mode, no filter, nothing above it is
-   tinted. The colour, density and drift are drawAura's, from the person's own
-   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
-   stretched, as #bgaura is, and only when its signature moves. ---- */
-/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
-   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
-   that same opacity and by this. In the pixels, not on the element, because an
-   element's opacity stops at 1 and most readings pass it. */
-const AIR_SNOW=4;
-/* the share of the panel, across and down, over which it fades to nothing, so
-   there is no edge where it meets the border */
-const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
-var AIR=null;
-function airStrength(x,w,h,k){
- const im=x.getImageData(0,0,w,h), d=im.data;
- for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
- x.putImageData(im,0,0);}
-function airFeather(x,w,h){
- x.save(); x.globalCompositeOperation='destination-in';
- [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
-  const g=x.createLinearGradient(0,0,d[0],d[1]);
-  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
-   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
-   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
-  x.fillStyle=g; x.fillRect(0,0,w,h); });
- x.restore();}
-function airInit(){
- const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
- const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
- new ResizeObserver(function(){
-  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
-  /* assigning a size clears the canvas, so the signature goes with it */
-  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
- }).observe(cv);
- return at;}
-function airDraw(r){
- if(!AIR) AIR=airInit();
- if(!AIR||!AIR.sized)return;
- if(!(r&&r.answered>0)){
-  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
-  return; }
- drawAura(r,AIR);}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.
@@ -94893,7 +94880,8 @@ function stRender(){
  var h=document.getElementById('story'); if(!h) return;
  if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
-    left rail takes 334 pixels of the row (shell/head.html, st-full), so the
+    left rail and right column take their own tracks off the row (shell/head.html,
+    st-full: --j-l and --rtrack, and no width is typed here), so the
     chart below must be sized on the row it will actually have. Only on the
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
@@ -95859,7 +95847,9 @@ function stUniSync(r){
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
- else if(typeof uniPark==='function')uniPark();}
+ else{ if(typeof uniPark==='function')uniPark();
+  /* nothing to show for this person, so the face is told: it must not go on holding the last one's */
+  if(window.SrcFace&&seen)window.SrcFace.sync(seen); }}
 
 /* THE ICONS FLANK THE FACE, NOT THE SCREEN, 17 November. His words, circling
    where they go on a screenshot of this view: "so the talk and keyboard icon
@@ -150256,10 +150246,8 @@ var PRAC_SEL=null, PRAC_SORT='attn', PRAC_RCACHE={};
    owner's own simulated self and listing him as a "client" among examples
    reads as the one name on this page that is not an example. */
 var PRAC_TEN=['Sofia','Diane','Marcus','Angela','Derek','James','Ana','Wren','Gordon','Abraham'];
-/* AND ONLY WHERE THE TEST CASES ARE, 24 December: a real practitioner's page
-   lists the clients who said yes and nobody we made up (ui/personas.js). */
 function pracRoster(){
- var out=[]; if(!devHome())return out; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
+ var out=[]; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
 /* ONE COMPUTE, POINTED AT ONE EXAMPLE, THEN PUT BACK. Mirrors the handful of
    lines in personas.js loadP() that set S from a PEOPLE row (S.dom/doms/
    arcs/roots, S.charge, S.replace, S.law, S.rec, LAW_REC), but never calls
@@ -150634,7 +150622,7 @@ function pracCentreData(p){
    every other term this product unpacks on a hover rather than in prose. */
 function pracCentreHtml(d,reduced){
  if(!d)return '<div class="pr-centre"><h2 class="kb-h">Open a client to read it here</h2>'
-  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client'+(devHome()?' or an example':'')+' on the left.</p></div>';
+  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
  if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
@@ -151033,7 +151021,7 @@ function pracSelNone(open){
   none.parentNode.insertBefore(d,none.nextSibling);}
  if(d)d.textContent=open
   ?'Nothing selected. Press a figure, a day, a pattern or a place on the body to read it here.'
-  :'Nothing selected. Open a client'+(devHome()?' or a worked example':'')+' on the left.';}
+  :'Nothing selected. Open a client or a worked example on the left.';}
 
 /* ============================================================
    THE ONE RENDER, across every host this page owns: #prlist (left rail),
@@ -153268,17 +153256,6 @@ function personaCQ(p){
   if(p.you){var o=document.createElement('option');o.value=i;o.textContent=pselName(p,false);
    sel.appendChild(o);}
   else ex.push({i:i,cq:personaCQ(p)});});
- /* THE TEST CASES ARE OURS AND NOT A STRANGER'S, 24 December. The first list a
-    new person opened on their phone was forty odd people they had never met,
-    under Test cases, and one press put somebody else's reading on every page.
-    They stay behind developer mode (devHome, ui/login.js), where the gates and
-    the team load them, and a person's list holds the person. With one name in
-    it the phone's loader opens a list of nothing to choose, so it goes too: the
-    door is taken away and not the menu emptied. The width rule that shows it on
-    a phone is an id rule in the shell, which is why this is important. */
- if(!devHome()){
-  var pw=$('pwrap'); if(pw)pw.style.setProperty('display','none','important');
-  return;}
  /* a tie keeps the roster order, so the sort is stable on every engine */
  ex.sort(function(a,b){return a.cq-b.cq||a.i-b.i;});
  var g=null, gt=null;
@@ -162625,9 +162602,7 @@ function loop(ts){
  /* the Story's instrument draws on this frame and no other, so leaving the
     tab stops it without a second loop to remember to cancel. It paints only
     while something on it is moving, ui/storyui.js. */
- /* and the person's atmosphere behind the centre panel, Story and Journal
-    both (Journal is Story in Full), airDraw in ui/wheel.js */
- else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();airDraw(r);}
+ else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();}
  else auraWhole();
  requestAnimationFrame(loop);}
 
@@ -162938,5 +162913,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013087470"></div>
+<div id="eof" hidden data-len="013086747"></div>
 </body></html>
