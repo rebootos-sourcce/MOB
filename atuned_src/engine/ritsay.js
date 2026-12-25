@@ -76,4 +76,4 @@ cqPlug({id:'ritual',asks:[
  {name:'ritlist',kind:'read',words:function(t){return ritsayFits(HUB_RITLIST,t)?{arg:ritsayAsked(t)}:null;}},
  {name:'ritual',kind:'read',words:HUB_RITRUN}]});
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- HUB_RITRUN:HUB_RITRUN, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});
+ HUB_RITRUN:HUB_RITRUN, HUB_RITLIST:HUB_RITLIST, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});

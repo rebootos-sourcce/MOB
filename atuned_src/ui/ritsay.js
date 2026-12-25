@@ -13,8 +13,9 @@
    ordinary release, on its own yes, and that run marks the plan itself
    (ritRelDone).
 
-   Nothing here starts on its own, and nothing moves the CQ circle: the card
-   is fixed over the page.
+   Nothing here starts on its own. NOTHING IS DRAWN ON THE CQ SCREEN, his
+   ruling: no text ever pops up there, so rituals are spoken on it and the
+   card is drawn on the Ritual page only.
    ============================================================ */
 var RITSAY_GAP=1400, RITSAY_FRESH=600000;
 /* today's rituals, timed first by the clock, then the rest in the saved order */
@@ -67,7 +68,7 @@ function ritsaySession(part){
  var why=ritsayCant(); if(why)return why;
  var mins=items.reduce(function(a,x){return a+x.min;},0);
  HUB.rit=null;
- HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:items};
+ HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:items, nocard:true};
  ritsayCard(items,mins);
  var nm=relFirstName();
  return 'Coming up: '+ritsayList(items.map(function(x){return x.rel!=null?'the release':x.nm;}))+(mins?', about '+mins+' minutes':'')
@@ -91,7 +92,7 @@ function ritsayStart(q,session){
 function ritsayNext(ms){var P=HUB.rit; if(!P)return; clearTimeout(P.t); P.t=setTimeout(ritsayTick,ms);}
 function ritsayEnd(){
  var P=HUB.rit; if(P){clearTimeout(P.t); P.seq++;} HUB.rit=null;
- var c=typeof document!=='undefined'&&document.getElementById('ritsess'); if(c)c.remove();}
+ if(typeof document!=='undefined'){RITSAY_CARD=null; ritsayShow();}}
 /* one look: whose turn it is to make a sound, and what comes next */
 function ritsayTick(){
  var P=HUB.rit; if(!P)return;
@@ -117,7 +118,6 @@ function ritsayTick(){
  P.i++; P.j=0; P.left=null; ritsayNext(RITSAY_GAP);}
 function ritsaySpeak(line){
  var P=HUB.rit, seq=++P.seq; P.air=true;
- if(typeof talkrHub==='function')talkrHub('',line);
  var done=function(played,why){
   if(HUB.rit!==P||seq!==P.seq)return;
   P.air=false;
@@ -146,15 +146,26 @@ function hubRitCtl(k){
    with no length of its own says so and is not counted */
 function ritsayCard(items,mins){
  if(typeof document==='undefined')return;
+ RITSAY_CARD={items:items, mins:mins, pid:CURP.id, shut:false};
+ clearInterval(RITSAY_T); RITSAY_T=setInterval(ritsayShow,500); ritsayShow();}
+/* up while the person is on the Ritual page and the session still stands, down
+   everywhere else */
+var RITSAY_CARD=null, RITSAY_T=0;
+function ritsayShow(){
+ var K=RITSAY_CARD, c=document.getElementById('ritsess');
+ var live=!!(K&&CURP&&K.pid===CURP.id&&(HUB.rit||HUB.armed&&HUB.armed.kind==='ritrun'&&hubStaged(HUB.armed)));
+ if(!live){clearInterval(RITSAY_T); RITSAY_CARD=null;}
+ if(!live||S.tab!==TABREAL(TAB.RITUAL)){if(c)c.remove(); return;}
+ if(c)return;
+ var items=K.items, mins=K.mins;
  ritsayCss();
- var c=document.getElementById('ritsess'); if(c)c.remove();
  c=document.createElement('section'); c.id='ritsess'; c.setAttribute('aria-label','Today\'s ritual');
  c.innerHTML='<header><h2>Today\'s ritual</h2><span class="rs-tot">'+(mins?mins+' min':'No set length')+'</span>'
   +'<button type="button" id="ritsessx" aria-label="Close and stop">'+ritIc('x')+'</button></header><ol>'
   +items.map(function(x){return '<li style="--c:'+ritKindCol(x.kind)+'">'+ritKindIc(x.kind,'rs-ic')+'<span>'+esc(x.nm)+'<small>'
     +esc((x.at?ritsayClock(x.at):x.when||'No time set')+' · '+(x.min?x.min+' min':'no set length'))+'</small></span></li>';}).join('')+'</ol>';
  document.body.appendChild(c);
- c.querySelector('#ritsessx').onclick=function(){ritsayEnd(); HUB.armed=null; hubCardPaint();};}
+ c.querySelector('#ritsessx').onclick=function(){ritsayHush(); ritsayEnd(); HUB.armed=null;};}
 function ritsayCss(){
  if(typeof document==='undefined'||document.getElementById('ritsess-css'))return;
  var st=document.createElement('style'); st.id='ritsess-css';
@@ -172,7 +183,10 @@ cqPlug({id:'ritual',read:{ritlist:hubRitList, ritplay:hubRitPlay, ritctl:hubRitC
  /* "run" puts the session up; every other way of asking is answered as before,
     and a press of the ritual symbol always is */
  ritual:function(arg,it){
-  var t=hubNorm(HUB.ask);
-  if(!HUB.pressing&&ritsayFits(HUB_RITRUN,t)&&ritPlans().length+ritSched().length)return ritsaySession(ritsayAsked(t));
+  var t=hubNorm(HUB.ask), some=ritPlans().length+ritSched().length;
+  /* "what are my rituals today" is all of them, by name. With none at all the
+     older answer stands, because it offers one */
+  if(some&&ritsayFits(HUB_RITLIST,t))return hubRitList(ritsayAsked(t));
+  if(!HUB.pressing&&ritsayFits(HUB_RITRUN,t)&&some)return ritsaySession(ritsayAsked(t));
   return hubSetRitual(arg,it);}},
  job:{ritrun:{run:ritsayGo, staged:function(){return true;}, no:function(){ritsayEnd(); return 'Okay. Nothing has started.';}}}});

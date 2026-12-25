@@ -55,7 +55,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, SRC_BRIEF_FORMULA:SRC_BRIEF_FORMULA, srcBriefRevision:srcBriefRevision, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -196,7 +196,7 @@ if(typeof module!=='undefined'&&module.exports){
      release lifts the laws at its seat by LIFT_R of the distance left, fitted
      to his fifteen thousand. Exported so the gate can drive a release through
      the same function the release panel calls, and hold the rate to the fit. */
-                  exCeiling:exCeiling, exHeadroom:exHeadroom,
+                  exCeiling:exCeiling, exHeadroom:exHeadroom, formulaRead:formulaRead, becomingRead:becomingRead,
                   lawIn:lawIn, cqSum:cqSum, cqSpan:cqSpan, leverPull:leverPull, leverPullWill:leverPullWill,
                   LEVER_MU:LEVER_MU, LEVER_SD:LEVER_SD, CQ_MODEL:CQ_MODEL, SEAT_LOADED:SEAT_LOADED,
                   LIFT_R:LIFT_R, lawLift:lawLift, lawWork:lawWork, lawNow:lawNow, chalLift:chalLift, CQ_PER_POINT:CQ_PER_POINT,

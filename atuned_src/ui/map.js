@@ -3129,6 +3129,8 @@ function bmLabels(g,vs){
   g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
   var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  /* the word and its line stand clear of the head, 25 December: the line crossed the top of it */
+  var hd=Math.floor(bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),BMG.bbox[1])[1])-22;if(hd<ly&&hd>=12)ly=hd;
   g.fillText(v?'Back':'Front',lx,ly);
   if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}

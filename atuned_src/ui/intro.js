@@ -3,23 +3,30 @@
    second boot sheet. ui/introfilm.js is the picture, ui/introaudio.js the
    sound, and this is when they play and how they give the screen back.
 
-     first visit   a single point of light waits. A tap, a click, Enter or
-                   Space starts the film with sound. Untouched for a second
-                   and a half, it starts silently, and a press at any moment
-                   after that brings the score in where the film is, without
-                   skipping (24 December, "Build faster intro").
+     first visit   a single point of light waits, a quiet ring opening and
+                   closing round it, Skip beside it. The film never starts by
+                   itself (25 December, the owner: "the audio doesn't play for
+                   the intro animation"): the tap, click, Enter or Space that
+                   starts it starts the score in the same gesture, which is
+                   the only way a browser lets sound begin.
      the cut       the first visit plays from INTRO_FIRST_FROM, up from
                    black, to the end: about nine seconds. play('film',0) is
                    the whole film, kept for story mode.
-     returning     a 2.4 second tune in from the film's own ending: SeaQ lit,
-                   the wave, the glint. Silent unless sound is already open.
+     returning     a second and a half: dark, a circle of light opens from
+                   SeaQ, the night closes on it, the rings rest. The last note
+                   only if sound is already allowed, and never late.
      skip          the Skip control and Escape in the film; any press in the
                    short one. The app within 200ms, the sound faded.
-     hand off      the last frame is the live page. The dial's place and size
-                   are read off the page on every frame of the travel, so the
-                   film lands on it at any window size. A page with no dial
-                   (the door, onboarding, another tab) gets SeaQ dimming at
-                   the centre and the same wave.
+     hand off      25 December, the owner: "That alpha dissolve is what's
+                   making it look bad." No part of the film is ever see-through
+                   over the page. A hard round edge closes in from the corners,
+                   the live page standing outside it, and lands on SeaQ's own
+                   rim on the last big note; SeaQ holds lit, then the seven
+                   rings go to rest one per chime, each a hard edged hole onto
+                   the live dial. The dial's place and size are read off the
+                   page on every frame, so it lands at any window size. A page
+                   with no dial (onboarding, another tab) has the edge close on
+                   SeaQ at the centre and then shut.
      the door      24 December, the owner: "fade out and then pop login".
                    With the login card waiting underneath (LOGIN.open, which
                    loginOpen and loginNewOpen set and a held session never
@@ -31,6 +38,12 @@
                    watch: the sheet leaves at once. The film's clock is the
                    audio clock, or the wall clock when silent, so a slow
                    device drops frames and never drifts.
+     speed         25 December, "it chugs slow". While the film covers the
+                   page, SeaQ's own face, the page's loop and its animations
+                   rest, and wake for the landing, just before the first ring
+                   opens onto the live dial. The
+                   live drawing starts at the lighter setting and steps up
+                   only if frames are fast.
      reduced motion  no film: the lit mark and name fade in and out.
 
    #boot is written in shell/body.html with a small script that owns the
@@ -45,7 +58,18 @@
    window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
-var INTRO_IDLE_MS=1500, INTRO_END=16.33, INTRO_TUNE_FROM=13.93;
+var INTRO_END=16.33, INTRO_TUNE_FROM=13.56, INTRO_TUNE_END=15.03;
+/* the ending, all in the score's seconds. The edge sets off at INTRO_EDGE_AT
+   (the short one later, after its circle of light) and is on the rim at
+   INTRO_LAND; the rings rest from INTRO_REST, a chime apart */
+var INTRO_EDGE_AT=13.78, INTRO_TUNE_EDGE_AT=13.92, INTRO_LAND=14.32;
+var INTRO_OPEN=[13.56,13.92];
+/* film units: SeaQ's rim, its rings, the radii their colours sit on */
+var INTRO_R=256.9, INTRO_B=[0,53,79,105,131,157,183,209,258], INTRO_LR=[47,67,92,117,143,171,198];
+var INTRO_COL=['#EF6B63','#F0A45A','#E9CC70','#62DBAA','#62C2E4','#8398EC','#AF86E6'];
+var INTRO_DARK='#010207';
+/* the page's own round buttons, nudged by the landing */
+var INTRO_NUDGE='#strtalk,.stkey,.sthello,#stcd-avatar,#stqrlaunch,#stcd-ritual';
 /* where the first visit's cut starts, in the score's own seconds: beat 11 at
    90 BPM, a new chord and a new seat note, so nothing new is entered half
    way. 0 here is the whole film. */
@@ -60,7 +84,31 @@ var INTRO_LEVEL=.35;
    seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
    press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
 var INTRO_OUT_AT=14.33, INTRO_OUT_S=.35, INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
-var INTRO={state:'loading',why:null,mode:null,t:0,frames:0,quality:0,sound:false,landing:null,counts:null,started:null,gone:null,hold:null,pressed:null};
+/* cubic bezier, and a ring of the bell: the curves of the approved ending */
+function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
+ for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
+ var n=1-u; return 3*y1*u*n*n+3*y2*u*u*n+u*u*u; }; }
+function introSeg(t,a,b,e){ var u=Math.max(0,Math.min(1,(t-a)/(b-a))); return e?e(u):u; }
+function introRing(d,A,w,tau){ return d<=0?0:A*Math.exp(-d/tau)*Math.sin(d*w); }
+var INTRO_IN=introBz(.55,0,.92,.62), INTRO_OPENS=introBz(.5,0,.75,.75), INTRO_STEP=introBz(.3,.2,.3,1.25),
+    INTRO_TAIL=introBz(.5,0,.6,1), INTRO_SHUT=introBz(.5,0,.6,1);
+/* the page under the film rests: ui/srcface.js, ui/ui.js loop, and whatever
+   CSS is animating. A finite animation is run to its end; an endless one is
+   held and let go again */
+var INTRO_HELD_ANIMS=null;
+function atuRest(on){
+ try{
+  if(on===!!window.ATU_REST)return;
+  window.ATU_REST=on;
+  if(window.SrcFace&&window.SrcFace.rest)window.SrcFace.rest(on);
+  if(on){ INTRO_HELD_ANIMS=[];
+   (document.getAnimations?document.getAnimations():[]).forEach(function(a){
+    var t=a.effect&&a.effect.target; if(!t||(t.closest&&t.closest('#boot,#login')))return;
+    if(a.effect.getTiming().iterations===Infinity){ a.pause(); INTRO_HELD_ANIMS.push(a); }
+    else try{ a.finish(); }catch(e){} }); }
+  else{ (INTRO_HELD_ANIMS||[]).forEach(function(a){ try{ a.play(); }catch(e){} }); INTRO_HELD_ANIMS=null; }
+ }catch(e){} }
+var INTRO={state:'loading',why:null,mode:null,t:0,frames:0,quality:2,sound:false,landing:null,edge:null,hole:0,counts:null,started:null,gone:null,hold:null,pressed:null};
 
 function introStart(){
  var el=document.getElementById('boot'); if(!el||INTRO.state!=='loading')return;
@@ -69,9 +117,9 @@ function introStart(){
  INTRO.play=play;
  el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
- var film=null, g2=null, raf=0, idle=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
- var beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
- var REDU=false;
+ var film=null, g2=null, raf=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
+ var stepped=false, beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
+ var inked=false, REDU=false, box=document.getElementById('intro-film'), nudged=null, pageInk=null;
  try{ REDU=rbStill()||matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
 
  function lift(){ try{ if(typeof enterLift==='function')enterLift(); }catch(e){} }
@@ -95,7 +143,7 @@ function introStart(){
  function drop(){
   if(INTRO.gone!==null)return; INTRO.gone=performance.now();
   try{ if(film)film.free(); }catch(e){}
-  film=null;
+  film=null; nudge(0);
   try{ cv.width=cv.height=fx.width=fx.height=1; }catch(e){}
   if(el.parentNode)el.parentNode.removeChild(el);
   document.body.classList.add('booted');
@@ -104,7 +152,8 @@ function introStart(){
  function finish(why){
   if(INTRO.state==='done')return;
   var was=INTRO.state; INTRO.state='done'; INTRO.why=why;
-  cancelAnimationFrame(raf); clearTimeout(idle); clearTimeout(watchdog); clearInterval(beat);
+  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat);
+  atuRest(false);
   document.removeEventListener('visibilitychange',vis);
   window.__introPress=null;
   if(why==='skip'){
@@ -143,7 +192,6 @@ function introStart(){
   ac=audioCtx(); if(!ac)return;
   var go=function(){
    if(src||(INTRO.state!=='film'&&INTRO.state!=='tune')||!buf)return;
-   if(ac.state!=='running')return;
    /* the silent film's clock is read now, not at the last frame drawn, which
       on a slow device is some way back */
    var at=Math.max(from,INTRO.t);
@@ -162,7 +210,13 @@ function introStart(){
    /* the shared context's idle nap (ui/sound.js) must not fall inside the
       film; it is set again as the film's own sound runs out */
    try{ clearTimeout(SFX_NAP); sfxNapLater((buf.duration-at+5)*1000); }catch(e){} };
-  decode().then(function(){ go(); try{ if(ac.state!=='running'){var r=ac.resume(); if(r&&r.then)r.then(go,function(){});} }catch(e){} },function(){}); }
+  /* IN THE PRESS ITSELF: the context is woken and the score is started before
+     the handler returns, which is what every browser asks for. Decoded while
+     the point waited; a press that beat the decode joins when it lands */
+  try{ if(ac.state!=='running'){ var r=ac.resume(); if(r&&r.then)r.then(function(){},function(){}); } }catch(e){}
+  if(buf)go(); else decode().then(go,function(){});
+  /* a context that never woke would let the score in at some later press */
+  setTimeout(function(){ if(src&&ac.state!=='running')stopSound(0); },700); }
 
  /* ---- the clock: the audio's when it is running, the wall's when not ---- */
  function clock(now){
@@ -193,12 +247,14 @@ function introStart(){
   else{ vh=1080; vw=1080*a; if(vw<1350){vw=1350; vh=1350/a;} oy=540-vh/2; }
   var ox=960-vw/2, s0=w/vw, x0=(960-ox)*s0, y0=(561-oy)*s0;
   var k=film.go(t), to=k>0?dial():null, T=to||{x:x0,y:y0,r:257.5*s0,dial:false};
+  if(k<=0&&t>=INTRO_EDGE_AT)T.dial=false;
   var s=s0+(T.r/257.5-s0)*k, x=x0+(T.x-x0)*k, y=y0+(T.y-y0)*k;
   INTRO.landing={x:x,y:y,r:257.5*s,dial:T.dial};
   return {V:{ox:960-x/s,oy:561-y/s,w:w/s,h:h/s,bars:a>=1.3},to:T}; }
 
- /* the cut comes up from black: the canvases are thinned over the sheet's own
-    near black, never over the app, and by the film's clock */
+ /* the cut comes up from black, over the sheet's own near black, never over
+    the app, and by the film's clock. The sheet stays near black until the
+    edge starts to close; only then is the page allowed to show, outside it */
  function rise(t){
   var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
   /* at the door the same canvases, and Skip, go out again at the end, over
@@ -206,37 +262,152 @@ function introStart(){
   var d=door(), out=d?Math.max(0,Math.min(1,(INTRO_OUT_AT+INTRO_OUT_S-t)/INTRO_OUT_S)):1;
   cv.style.opacity=fx.style.opacity=k*out<1?String(k*out):'';
   skipB.style.opacity=out<1?String(out):'';
-  el.style.background=k<1?'#010207':d?INTRO_GROUND:''; }
+  el.classList.toggle('intro-closing',!!INTRO.edge);
+  el.style.background=INTRO.edge?'transparent':d?INTRO_GROUND:INTRO_DARK; }
+
+ /* ---- the ending: what of the film is left on the screen at time t ----
+    edge the outer circle (null: the whole window), hole the radius the live
+    dial shows through, both in CSS pixels about SeaQ's centre */
+ function shape(t,L,w,h){
+  var S_={clip:null,hole:0,sq:1,u:L.r/INTRO_R,gone:false};
+  var T0=INTRO.mode==='tune'?INTRO_TUNE_EDGE_AT:INTRO_EDGE_AT;
+  if(door()||t<T0)return S_;
+  if(t<INTRO_LAND){
+   var far=1.034*Math.hypot(Math.max(L.x,w-L.x),Math.max(L.y,h-L.y));
+   var e=INTRO_IN(introSeg(t,T0,INTRO_LAND));
+   S_.clip=far+(L.r-far)*e; return S_; }
+  if(!L.dial){
+   S_.clip=L.r*(1-introSeg(t,14.95,15.3,INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
+  S_.sq=1-introRing(t-INTRO_LAND,.05,24,.085);
+  S_.clip=L.r*S_.sq;
+  var u=restR(t); S_.hole=u*S_.u; S_.gone=u>=INTRO_R+2;
+  return S_; }
+ /* the dark opens from the flower outward, one ring to a note, on a hard edge */
+ function restT(i){ return INTRO.mode==='tune'?14.46+.045*i:14.95+.09*i; }
+ function restR(t){
+  var d=INTRO.mode==='tune'?.07:.085, r=0;
+  for(var i=0;i<7;i++)r+=(INTRO_B[i+1]-INTRO_B[i])*INTRO_STEP(introSeg(t,restT(i)-.02,restT(i)-.02+d));
+  return r+(INTRO_R+2-INTRO_B[7])*INTRO_TAIL(introSeg(t,restT(6)+.07,restT(6)+.21)); }
+ function disc(c,x,y,r){ c.beginPath(); c.arc(x,y,Math.max(0,r),0,Math.PI*2); }
+ function paper(){
+  if(pageInk)return pageInk;
+  var n=document.getElementById('srcface'), c='';
+  for(n=n&&n.parentNode;n&&n.nodeType===1;n=n.parentNode){
+   var b=getComputedStyle(n).backgroundColor; if(b&&b!=='transparent'&&!/,\s*0\)$/.test(b)){c=b;break;} }
+  return pageInk=c||'#fff'; }
+ /* the film's own picture, as it stands on the window, onto the top canvas
+    (the caller has clipped to SeaQ) */
+ function filmDisc(x,y,d){
+  g2.setTransform(1,0,0,1,0,0);
+  g2.drawImage(cv,0,0,fx.width,fx.height); }
+ /* the machined edge: it rides the night in and becomes the rim */
+ function bezel(c,t,x,y,r,s){
+  c.strokeStyle='#0B1B33'; c.lineWidth=5*s; disc(c,x,y,r-2.2*s); c.stroke();
+  c.strokeStyle='#D6F1FF'; c.lineWidth=2.4*s; disc(c,x,y,r-6*s); c.stroke();
+  var len=15*introSeg(r/s,300,520); if(len<=.3)return;
+  var T0=INTRO.mode==='tune'?INTRO_TUNE_EDGE_AT:INTRO_EDGE_AT, a0=-.75*introSeg(t,T0,INTRO_LAND);
+  c.strokeStyle='#A9DDF7';
+  for(var k=0;k<100;k++){ var a=a0+k*Math.PI/50, l=(k%5?len*.55:len)*s;
+   c.lineWidth=(k%5?1.2:2)*s; c.beginPath(); c.moveTo(x+Math.cos(a)*(r-9*s),y+Math.sin(a)*(r-9*s));
+   c.lineTo(x+Math.cos(a)*(r-9*s-l),y+Math.sin(a)*(r-9*s-l)); c.stroke(); }
+  c.lineWidth=s; disc(c,x,y,r-(14*s)-len*s); c.stroke(); }
+ /* the landing pushes the page's round buttons, and the dial's printed scale
+    pops: the live canvas's own ring, drawn again, solid, on the page's paper */
+ function nudge(t,L){
+  if(!nudged){
+   if(!t||!L)return;
+   nudged=[].slice.call(document.querySelectorAll(INTRO_NUDGE)).map(function(n){
+    var b=n.getBoundingClientRect(); return b.width?{n:n,dx:b.left+b.width/2-L.x,dy:b.top+b.height/2-L.y}:null; }).filter(Boolean); }
+  var s=L?L.r/INTRO_R:1;
+  nudged.forEach(function(q){
+   var D=Math.hypot(q.dx,q.dy)/s, d=t?t-INTRO_LAND-(D-INTRO_R)/2400:0;
+   var m=introRing(d,34*Math.pow(383/Math.max(D,383),.8),17,.15)*s;
+   q.n.style.translate=Math.abs(m)<.1?'':(q.dx/s/D*m).toFixed(1)+'px '+(q.dy/s/D*m).toFixed(1)+'px'; });
+  if(!t)nudged=null; }
+ function scalePop(t,L){
+  var d=t-INTRO_LAND, k=1+introRing(d-.015,.07,15,.13)+introRing(t-restT(6)-.2,.022,17,.11);
+  var c=document.getElementById('srcface'); if(!c||Math.abs(k-1)<.002)return;
+  var b=c.getBoundingClientRect(), r0=L.r*1.002, r1=L.r*1.1, r2=L.r*Math.max(1,k)*1.004;
+  g2.save(); disc(g2,L.x,L.y,r1*1.08); g2.arc(L.x,L.y,r0,0,Math.PI*2,true); g2.clip();
+  g2.fillStyle=paper(); g2.fillRect(L.x-r1*1.1,L.y-r1*1.1,r1*2.2,r1*2.2);
+  /* only the printed scale is drawn again, never the disc inside it */
+  disc(g2,L.x,L.y,r1*1.08); g2.arc(L.x,L.y,r2,0,Math.PI*2,true); g2.clip();
+  g2.translate(L.x,L.y); g2.scale(k,k); g2.translate(-L.x,-L.y);
+  g2.drawImage(c,b.left,b.top,b.width,b.height); g2.restore(); }
+ /* everything on the top canvas, and the cut of the film under it */
+ function dress(t,ft,v,S_,w,h){
+  var L=INTRO.landing, x=L.x, y=L.y, s=L.r/257.5, d=fx.width/w;
+  var tune=INTRO.mode==='tune', landed=t>=INTRO_LAND&&!door()&&L.dial;
+  /* the top canvas is touched only while it has something on it: clearing a
+     whole window every frame is most of what a video frame costs */
+  var draws=landed||S_.clip!==null||(tune&&t<INTRO_OPEN[1])||(ft>=12.36&&ft<14.3);
+  if(draws||inked){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); }
+  inked=draws; g2.globalCompositeOperation='source-over'; g2.globalAlpha=1;
+  /* the umlaut dots going home, inside whatever is left of the film */
+  if(!landed&&!S_.gone&&ft>=12.36&&ft<14.3){ g2.save();
+   if(S_.clip!==null){ disc(g2,x*d,y*d,S_.clip*d); g2.clip(); }
+   film.overlay(g2,ft,v.V,{dial:v.to.dial,fade:1}); g2.restore(); }
+  g2.setTransform(d,0,0,d,0,0);
+  /* the short one: dark, and a circle of light opening from SeaQ */
+  if(tune&&t<INTRO_OPEN[1]){
+   var ro=1210*INTRO_OPENS(introSeg(t,INTRO_OPEN[0],INTRO_OPEN[1]))*s;
+   g2.fillStyle=INTRO_DARK; g2.beginPath(); g2.rect(0,0,w,h); g2.arc(x,y,ro,0,Math.PI*2,true); g2.fill('evenodd');
+   if(ro>1){ g2.strokeStyle='#D6F1FF'; g2.lineWidth=2.4*s; disc(g2,x,y,ro); g2.stroke(); } }
+  if(!landed){ if(S_.clip!==null&&!S_.gone){ g2.save(); disc(g2,x,y,S_.clip); g2.clip(); bezel(g2,t,x,y,S_.clip,s); g2.restore(); } }
+  else{
+   var R=S_.clip+.6*s;
+   if(!S_.gone){
+    /* from here the film is only SeaQ's disc: drawn as a disc, which costs a
+       fraction of cutting a whole window of film to it every frame */
+    g2.save(); disc(g2,x,y,R); g2.clip(); filmDisc(x,y,d); g2.setTransform(d,0,0,d,0,0); bezel(g2,t,x,y,R,s*S_.sq);
+    if(S_.hole>.5){ g2.globalCompositeOperation='destination-out'; g2.fillStyle='#000'; disc(g2,x,y,Math.min(S_.hole,R+1.2*s)); g2.fill(); g2.globalCompositeOperation='source-over'; }
+    g2.restore(); }
+   /* each ring's own colour as it goes to rest, thinning, never fading */
+   g2.save(); disc(g2,x,y,Math.min(S_.hole,R)); g2.clip(); g2.globalCompositeOperation='lighter';
+   for(var i=0;i<7;i++){ var q=t-restT(i)-.03; if(q<0||q>.55)continue;
+    g2.strokeStyle=INTRO_COL[i]; g2.lineWidth=2.6*(1-q/.55)*s; disc(g2,x,y,INTRO_LR[i]*s*(1+introRing(q,.02,30,.1))); g2.stroke(); }
+   g2.restore();
+   if(!S_.gone&&S_.hole>.5&&S_.hole<S_.clip){ var n=0; while(n<7&&S_.hole>INTRO_B[n+1]*S_.u)n++;
+    g2.strokeStyle=n<7?INTRO_COL[n]:'#D6F1FF'; g2.lineWidth=2.6*s; disc(g2,x,y,S_.hole); g2.stroke(); }
+   /* the small squeeze: paper where the dial's edge would otherwise show */
+   if(S_.clip<L.r-.2&&!S_.gone){ g2.fillStyle=paper(); disc(g2,x,y,L.r+1.2); g2.arc(x,y,S_.clip+.3,0,Math.PI*2,true); g2.fill(); }
+   scalePop(t,L); }
+  if(landed)nudge(t,L);
+  /* the film itself, cut to the same two circles: hard edges, no thinning */
+  var cp=S_.clip===null||landed?'':'circle('+S_.clip.toFixed(2)+'px at '+x.toFixed(2)+'px '+y.toFixed(2)+'px)';
+  if(box.style.clipPath!==cp)box.style.clipPath=cp;
+  box.style.visibility=S_.gone||landed?'hidden':'';
+  INTRO.edge=S_.clip===null?null:{x:x,y:y,r:S_.clip}; INTRO.hole=S_.hole; }
 
  /* ---- one frame ---- */
- function paint(t,fade){
+ function paint(t){
   var w=el.clientWidth||innerWidth, h=el.clientHeight||innerHeight, q=INTRO.quality;
   var d=Math.min(window.devicePixelRatio||1,1.5)*[1,.8,.65][q];
   if(w*h*d*d>2200000)d=Math.sqrt(2200000/(w*h));
   var cw=Math.max(2,Math.round(w*d)), ch=Math.max(2,Math.round(h*d));
   film.size(cw,ch,q?.5:1);
-  if(fx.width!==cw||fx.height!==ch){fx.width=cw;fx.height=ch;}
+  /* the edges are drawn at the screen's own sharpness whatever the film costs */
+  var fd=Math.min(window.devicePixelRatio||1,1.5); if(w*h*fd*fd>2200000)fd=Math.sqrt(2200000/(w*h));
+  var xw=Math.max(2,Math.round(w*fd)), xh=Math.max(2,Math.round(h*fd));
+  if(fx.width!==xw||fx.height!==xh){fx.width=xw;fx.height=xh;}
   /* film O: the picture leads the score by 0.075 s */
   var ft=INTRO.hold!==null?t:Math.min(17,t+.075);
-  var v=view(ft,w,h);
-  var H_={dial:v.to.dial,fade:fade===undefined?1:fade};
-  film.render(ft,v.V,H_);
-  film.overlay(g2,ft,v.V,H_); }
- /* slow frames cost quality before they cost motion; unwatchable ones cost
-    the film */
+  var v=view(ft,w,h), S_=shape(t,INTRO.landing,w,h);
+  if(!S_.gone)film.render(ft,v.V,{dial:v.to.dial,fade:1});
+  dress(t,ft,v,S_,w,h); }
+ /* slow frames cost the film only when unwatchable; fast ones buy quality */
  function measure(ms){
   if(INTRO.mode!=='film')return;
   INTRO.frames++; if(INTRO.frames<3)return;
   spans.push(ms);
   var mean=function(){return spans.reduce(function(a,b){return a+b;},0)/spans.length;};
   INTRO.ms=mean();
-  /* measured over the first 20 frames: well over a frame's time goes straight
-     to the lightest drawing, a little over takes one step at a time */
-  if(spans.length===4){
-   if(INTRO.quality===2){ if(mean()>700)bail('slow',Math.round(mean())+'ms a frame'); else if(mean()>100)return; }
-   else if(mean()>100){ INTRO.quality=2; spans.length=0; return; } }
-  if(spans.length>=16){
-   if(INTRO.quality<2&&mean()>22)INTRO.quality++;
+  if(spans.length===4&&INTRO.quality===2&&mean()>700){ bail('slow',Math.round(mean())+'ms a frame'); return; }
+  /* it starts light and steps up only while frames are fast; once it has had
+     to step back down it stays there */
+  if(spans.length>=20){
+   if(mean()<19&&INTRO.quality>0&&!stepped)INTRO.quality--;
+   else if(mean()>25&&INTRO.quality<2){ INTRO.quality++; stepped=true; }
    spans.length=0; } }
  function frame(){
   raf=0; if(INTRO.state!=='film'&&INTRO.state!=='tune')return;
@@ -248,7 +419,11 @@ function introStart(){
       cannot take the sheet down with the picture still on it */
    else if(door()?t>=INTRO_OUT_AT+INTRO_OUT_S&&cv.style.opacity==='0':t>=end){finish('end');return;}
    INTRO.t=t;
-   paint(t,INTRO.state==='tune'?Math.min(1,(t-from)/.25):1);
+   /* SeaQ is painted once as it goes to rest, and the page outside the edge
+      is still, so nothing needs to wake until the first ring is about to
+      show the live dial. Waking it under the closing edge dropped frames */
+   atuRest(!door()&&t<restT(0)-.12);
+   paint(t);
    rise(t);
    if(!el.classList.contains('intro-live'))el.classList.add('intro-live');
    /* the Field's entrance starts as the wave leaves, where it can be seen */
@@ -260,10 +435,9 @@ function introStart(){
   if(!raf&&INTRO.state!=='done'&&!document.hidden)raf=requestAnimationFrame(frame); }
 
  function play(state,a){
-  clearTimeout(idle);
-  INTRO.state=state; INTRO.mode=state; from=a; INTRO.from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
+  INTRO.state=state; INTRO.mode=state; end=state==='tune'?INTRO_TUNE_END:INTRO_END; from=a; INTRO.from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
   el.setAttribute('data-state',state);
-  face();
+  atuRest(false); face(); atuRest(true);
   /* a film that stops moving (no frames, or a clock that has frozen) is let
      go in three seconds, well inside what the old boot sheet took */
   seenT=-1; clearInterval(beat); beat=setInterval(function(){
@@ -276,40 +450,55 @@ function introStart(){
 
  function vis(){
   if(document.hidden){
-   hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog); clearTimeout(idle);
+   hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog);
    if(ac&&src)try{ac.suspend();}catch(e){} }
   else{
-   if(INTRO.state==='wait')arm();
-   else if(INTRO.state==='film'||INTRO.state==='tune'){
+   if(INTRO.state==='film'||INTRO.state==='tune'){
     if(hiddenAt)prev+=performance.now()-hiddenAt;
     if(ac&&src)try{ac.resume();}catch(e){}
     lastNow=0;
     watchdog=setTimeout(function(){finish('watchdog');},(end-INTRO.t)*1000+4000);
     raf=requestAnimationFrame(frame); } } }
- function arm(){ clearTimeout(idle); idle=setTimeout(function(){ if(INTRO.state==='wait')play('film',INTRO_FIRST_FROM); },INTRO_IDLE_MS); }
-
  /* ---- the presses, handed over by the script in shell/body.html ---- */
  function press(p){
   var st=INTRO.state; INTRO.pressed=p.ts;
-  if(p.key==='Tab'){ if(st==='film')try{skipB.focus();}catch(e){} return; }
+  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} return; }
   if(p.key==='Escape'){ if(st!=='done')finish('skip'); return; }
   var go=!p.key||p.key==='Enter'||p.key===' ';
   /* a press the app already has, on the landed sheet: it only brings the
      score in */
   if(p.late){ if(st==='film'&&go)sound(); return; }
-  if(st==='wait'){ if(go){ sound(); play('film',INTRO_FIRST_FROM); } return; }
+  if(st==='wait'){ if(go){ if(p.skip)finish('skip'); else{ play('film',INTRO_FIRST_FROM); sound(); } } return; }
   if(st==='film'){ if(go){ if(p.skip)finish('skip'); else sound(); } return; }
   if(st==='tune')finish('skip'); }
 
+ /* the returning visitor's last big note: only where the browser already
+    allows sound with no press, and only if it can still land on its beat */
+ function lastNote(){
+  if(!soundOn())return;
+  try{
+   var c=(typeof BED_AC!=='undefined'&&BED_AC)||window.__introAC, mine=!c;
+   if(mine){ var A=window.AudioContext||window.webkitAudioContext; c=new A(); }
+   /* an allowed context says it is running a moment after it is made, and
+      the score has to be decoded: whichever comes second brings the note */
+   var due=function(){ return INTRO.state==='tune'&&INTRO.t<INTRO_LAND-.1; };
+   var go=function(){ if(c.state!=='running'||!buf||!due()||src)return; if(mine)window.__introAC=c; sound(); };
+   if(c.addEventListener)c.addEventListener('statechange',go);
+   decode().then(go,function(){});
+   /* never allowed: the context made for the asking is let go */
+   if(mine)setTimeout(function(){ if(!src&&window.__introAC!==c&&c.state!=='closed')try{c.close();}catch(e){} },1500);
+  }catch(e){} }
+
  /* ---- the short stills for reduced motion ---- */
  function still(){
-  INTRO.state='reduced'; el.setAttribute('data-state','reduced');
+  INTRO.state='reduced'; el.setAttribute('data-state','reduced'); el.style.background=INTRO_DARK;
   try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
   paint(11.07);
   el.classList.add('intro-live','intro-still');
   cv.style.opacity='0';
   requestAnimationFrame(function(){requestAnimationFrame(function(){cv.style.opacity='1';});});
-  setTimeout(function(){el.classList.add('intro-gone');},700);
+  /* out over its own dark, then cut: the mark never fades over the page */
+  setTimeout(function(){cv.style.opacity='0';},700);
   setTimeout(function(){finish('end');},1050); }
 
  try{
@@ -331,14 +520,13 @@ function introStart(){
   if(REDU){ still(); return; }
   if(seen){
    if(held){ finish('skip'); return; }
-   try{ if(typeof BED_AC!=='undefined'&&BED_AC&&BED_AC.state==='running')decode().then(sound,function(){}); }catch(e){}
-   play('tune',INTRO_TUNE_FROM); return; }
+   lastNote(); play('tune',INTRO_TUNE_FROM); return; }
   decode().catch(function(){});
-  if(held){ INTRO.state='wait'; press(held); return; }
   INTRO.state='wait'; el.setAttribute('data-state','wait');
-  /* one frame drawn out of sight, so the shaders are built before the press */
-  paint(INTRO_FIRST_FROM);
-  if(!document.hidden)arm();
+  /* the heavy work is done before the press: one frame drawn out of sight,
+     so the shaders and buffers are built, and the page under it at rest */
+  atuRest(true); paint(INTRO_FIRST_FROM);
+  if(held)press(held);
  }catch(e){ bail('error',e); } }
 
 /* after the start up has finished, never before: the page the film hands to

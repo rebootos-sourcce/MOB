@@ -397,12 +397,34 @@ function srcModelFit(t,max){
    talk.js), so the two are changed together or not at all. */
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
+/* THE FORMULA'S FACTS, 25 December, shipped dark. Off, the brief and its
+   revision are what they were, byte for byte. On, one record line is added and
+   the revision is 3: the server has to know it first, so the two are turned
+   together or not at all. */
+var SRC_BRIEF_FORMULA={on:false};
+function srcBriefRevision(){return SRC_BRIEF_FORMULA.on?'person-brief-3':SRC_BRIEF_REVISION;}
+/* words and no figures, off formulaRead (engine/compute.js). Intention is who
+   they want to become, so the rituals are their kept word and never that. */
+function srcBriefFormula(f){
+ if(!f||!f.ready)return null;
+ var s=[], w=[], h=f.place, k=f.kept;
+ if(f.notBuilt>=0.5||f.held>=0.5)s.push(f.cause==='laws'?'more of the gap in their CQ is laws not yet kept than charge in the body'
+  :'more of the gap in their CQ is charge in the body than laws not yet kept');
+ if(f.law){s.push('the lowest law is '+f.law.nm); w.push(f.law.nm);}
+ if(h&&SURG_PLACE[h.b]){
+  var pat=h.k?surgName(h.k).toLowerCase():'';
+  s.push('the heaviest place is '+SURG_PLACE[h.b].replace(/\byour\b/,'their')+', at the '+SURG_CHAKRA[h.b]+' chakra'+(pat?', where the pattern is '+pat:''));
+  if(pat)w.push(pat);}
+ if(k&&k.said>0)s.push('their kept word this week is '+(k.did>=k.said?'every ritual':k.did>0?'some of the rituals':'none of the rituals')+' they said they would do');
+ var t=s.join('; '); if(!t)return null;
+ t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
+ return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change','tests'];
+var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -508,6 +530,8 @@ function srcPersonBrief(o,who,skip){
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ var tp0=o.top&&cl(o.top.t,320); if(tp0)P.top={w:[cl(o.top.nm,40)],t:tp0};
+ var fm=SRC_BRIEF_FORMULA.on&&srcBriefFormula(o.formula); if(fm)P.formula=fm;
  if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
  if(feel.length||places.length)P.feel={w:feel.concat(places),
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};

@@ -55,7 +55,8 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   console.log('\n=== what are my rituals');
   await rituals([]);
   await say('what are my rituals today');
-  ok((await all()) === 'You have no ritual yet.', 'no ritual is said as none: ' + await all());
+  ok(/^You have no ritual yet\./.test(await all()), 'no ritual is said as none: ' + await all());
+  await p.evaluate(() => { HUB.armed = null; HUB.set = null; });
   await rituals([{ steps: ['box'], at: '07:00' }, { steps: ['slow'], at: '21:00' }, { steps: ['resist'] }]);
   const before = await record();
   for (const q of ['what are my rituals today', 'what are my rituals for the day', 'CQ, what are my rituals for today']) {
@@ -68,7 +69,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   await say('what are my rituals tonight');
   { const l = (await said())[0] || ''; ok(/Controlled Breath at 21:00/.test(l) && !/Box Breathing/.test(l), 'tonight: ' + l); }
   ok(await p.evaluate(() => S.tab === TABREAL(TAB.STORY)), 'the page did not move');
-  ok(await p.evaluate(() => [...document.querySelectorAll('body *')].some(e => !e.children.length && /Controlled Breath at 21:00/.test(e.textContent))), 'the answer is written on screen');
+  ok(!(await p.evaluate(() => !!document.getElementById('ritsess'))), 'nothing of the ritual is drawn on the CQ screen');
 
   console.log('\n=== play');
   await say('what are my rituals this morning');
@@ -98,11 +99,16 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   const orb = () => p.evaluate(() => { const e = document.querySelector('#stmic, .st-mic, #sttalk'); if (!e) return 'none'; const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); });
   const at = await orb();
   ok(await say("CQ, run today's session"), 'taken: run today\'s session');
-  { const l = await all(); const card = await p.evaluate(() => { const c = document.getElementById('ritsess'); return c ? c.innerText : ''; });
-    ok(/Coming up: Box Breathing, Controlled Breath and Feel the Resistance, about 25 minutes\./.test(l) && /Say yes to begin\./.test(l) && /take a deep breath/.test(l), 'what is coming is said: ' + l);
-    ok(/25 min/.test(card) && /7:00 · 5 min/.test(card) && /21:00 · 10 min/.test(card) && /No time set · 10 min/.test(card), 'the card has steps, times and the total: ' + card.replace(/\n/g, ' | ')); }
-  ok(await orb() === at, 'the card moved nothing');
+  { const l = await all();
+    ok(/Coming up: Box Breathing, Controlled Breath and Feel the Resistance, about 25 minutes\./.test(l) && /Say yes to begin\./.test(l) && /take a deep breath/.test(l), 'what is coming is said: ' + l); }
+  const card = () => p.evaluate(() => { const c = document.getElementById('ritsess'); return c ? c.innerText : ''; });
+  ok(await card() === '' && await p.evaluate(() => { const c = document.getElementById('hubcard'); return !c || c.hidden; }), 'the CQ screen draws no card and no yes or no');
+  ok(await orb() === at, 'the circle did not move');
   ok(await quiet(), 'nothing starts before the yes');
+  await p.evaluate(() => setTab(TAB.RITUAL)); await p.waitForTimeout(700);
+  { const c = await card(); ok(/25 min/.test(c) && /7:00 . 5 min/.test(c) && /21:00 . 10 min/.test(c) && /No time set . 10 min/.test(c), 'the Ritual page has the card, with steps, times and the total: ' + c.replace(/\n/g, ' | ')); }
+  await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(700);
+  ok(await card() === '', 'back on the CQ screen the card is gone');
   ok(await say('yes'), 'yes is taken'); await p.waitForTimeout(900);
   ok(/First, Box Breathing, 5 minutes\./.test(await all()) && has(await all(), W.box), 'the first step is handed over and read: ' + await all());
   ok(await quiet(), 'it waits the step\'s minutes and does not run on');

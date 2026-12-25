@@ -743,7 +743,7 @@ if(typeof addEventListener==='function')addEventListener('click',relFieldNote,tr
 function relOnField(ids){
  if(RUN.from===TAB.FIELD)return true;
  var d=REL_FIELD;
- if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ if(!d||RUN.from!==TAB.STORY||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
  REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
@@ -2426,6 +2426,8 @@ function relCoolDown(){
     the panel reads the move a person can see, and expression carries the lift
     inside it, since expression is CQ times what the pull leaves. */
  var _pre=compute(); RUN.ex0=_pre.EX; RUN.ceil0=exCeiling();
+ /* and the three parts before, for the bar at the end */
+ RUN.f0=formulaRead(_pre); RUN.barMoved=false;
  /* THE RESULTS SCREEN'S BEFORE, round QM, read here for the same reason the
     expression is: a figure that says what moved needs the figure before the
     write. The bank is what Imprints counts as Held, the vault what the Story's
@@ -5571,24 +5573,10 @@ function relResults(){
    +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
- var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
- out+='</div><div class="rel-note">'+unp('expression','Expression','field')+' '
-  +(Math.abs(_mv)<0.05?'did not move.':(_mv>0?'up ':'down ')+Math.abs(_mv).toFixed(1)+', now '+_now.EX.toFixed(1)+'.')
-  /* ROUND RG. Expression was printed here with a figure and no meaning, and
-     on Summary the same word is a numerology number. The table's sentence
-     for this one rode beside it, printed, until 5 December, when it moved
-     onto the word itself as its tip: a printed meaning is the caption the
-     27 November ruling strikes. The reading about this person stays. */
-  /* what is left to give is held down by the laws, 25 December: with none of
-     them answered the headroom reads nought, and a first release ended on
-     "about 0.0 points left to give you", which nobody had measured */
-  +(!_now.answered?'':' '+(_left<1.5
-   ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
-    +'hold expression down from here, and there are twenty one of them. '
-    +'They move when you answer them, and when what you do changes.'
-   :'Release has about '+_left.toFixed(1)+' points more in it before the laws '
-    +'are the only thing holding expression down.'))
-  +'</div></section>';
+ /* THE BAR IS THE WHOLE OF IT, 25 December. One line of text stood here,
+    Expression up or down and two sentences on what release had left, and no
+    figure in it said how much was held or how much the laws had not built. */
+ out+='</div>'+formulaBarHtml(formulaRead(compute()),RUN.f0,RUN.barMoved)+'</section>';
  return out;}
 /* THE ADDRESS ROW, the approved pop-up's: the seat as a disc in its own
    colour, the pattern's name, a ? that names the nerve on hover, then the
@@ -5660,7 +5648,7 @@ function relRailSync(c,live,truth){
 /* WHERE THE PERSON WAS, said on the one action of the results. The tab the
    release was opened over, remembered at the pick. */
 function relBackWord(){
- return RUN.from===TAB.IMPRINTS?'Back to imprints':(RUN.from===TAB.STORY?'Back to story':'Done');}
+ return RUN.from===TAB.STORY?(typeof STV!=='undefined'&&STV.dash?'Back to journal':'Back to story'):'Done';}
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
@@ -5897,6 +5885,7 @@ function relRender(){
   &&sc0.closest('[data-ph]').getAttribute('data-ph')==='done'&&RUN.phase==='done')?sc0.scrollTop:0;
  if(!kept)h.innerHTML=out;
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
+ if(RUN.phase==='done')formulaBarGo(h,function(){RUN.barMoved=true;});
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
  relGcBind(); mornBind(h);

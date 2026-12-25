@@ -523,12 +523,14 @@ async function soundGate(browser,FILE,ok,booted){
    which:Object.keys(SFX_LAST).filter(k=>SFX_LAST[k]!==b.last[k]),
    line:(document.getElementById('status')||{}).textContent}),before);};
  const c1=await commit('My chest is tight in every meeting and I have told no one.');
- ok(c1.n===1&&c1.played===1&&c1.which.join()==='mark',
-  'the first Story entry earns First story, and the press sounds the mark in place of the keep, '+JSON.stringify(c1));
+ /* CHANGED 25 December, "Build merged page" and his "Add a little cha-ching sound to that too": Add to bank
+    is the press, and a kept story sounds the coin. The First story mark is still owed to the next earned sound. */
+ ok(c1.n===1&&c1.played===1&&c1.which.join()==='bank',
+  'the first Story entry, pressed into the bank, sounds the coin, '+JSON.stringify(c1));
  await pg.waitForTimeout(1600);
  const c2=await commit('The kettle was on and the window was open.');
- ok(c2.n===1&&c2.played===1&&c2.which.join()==='kept',
-  'the next entry sounds kept, whether or not anything read as charge, '+JSON.stringify(c2));
+ ok(c2.n===1&&c2.played===1&&c2.which.join()==='bank',
+  'and so does the next, whether or not anything read as charge, '+JSON.stringify(c2));
  const hooks=await pg.evaluate(()=>({
   status:/sfx\('refuse'\)/.test(status.toString()),
   commit:/sfxYes\('story'/.test(stCommit.toString()),

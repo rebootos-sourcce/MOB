@@ -8,12 +8,13 @@
    one heavy thing in them. {quote, feeling, kind}.
 
    THE MODEL IS NEVER TAKEN AT ITS WORD. A catch stands only when the quote is
-   in the turn letter for letter, the turn was heard well, the safety reading
-   did not fire on it, the feeling is one of the nine or none, and it does not
-   go against a feeling the person named in the same turn. Then a few plain
-   holds, because a turn that is a question, a request, a correction or good
-   news is not a story whatever the model says. Every refusal has a name, so a
-   caller can count them and say nothing.
+   in the turn letter for letter and not cut to say the opposite, the turn was
+   heard well, the safety reading did not fire on it, and the feeling is one of
+   the nine or none. What a turn means is the model's to read: the word lists
+   that second guessed it (a question, a request, a correction, good news, a
+   feeling that differs from the one named) went on 25 December, the owner:
+   "It should be going off meaning and intention, not explicit words." Every
+   refusal has a name, so a caller can count them and say nothing.
 
    WHOSE FEELING IT IS. said is the feeling the person named, and is theirs.
    guess is the model's alone, and is never told to them as a fact, never put
@@ -66,28 +67,6 @@ function catchDenied(turn){
  var out=[], re=new RegExp("\\b"+CATCH_NOT+"\\s+(?:(?:even|really|that|so|at all|feeling|feel|been|being|a bit)\\s+)*([a-z]+)",'g'), low=catchLow(turn), m;
  while((m=re.exec(low)))catchSaid("I'm "+m[1]).forEach(function(f){if(out.indexOf(f)<0)out.push(f);});
  return out;}
-/* the sentence the quote sits in, with its own mark */
-function catchSentence(turn,at,end){
- var a=0,i; for(i=at-1;i>=0;i--)if(/[.!?;\n]/.test(turn[i])){a=i+1;break;}
- var b=turn.length; for(i=end;i<turn.length;i++)if(/[.!?;\n]/.test(turn[i])){b=i+1;break;}
- return turn.slice(a,b).trim();}
-var CATCH_ASK=/^(?:(?:so|and|but|ok|okay|hey|well|cq|seaq)[, ]+)*(?:what(?:'s| is| are| time| day| does| do you| did you| can)|which|where(?:'s| is)|when (?:is|does|do)|how (?:do|does|much|many|long|old|far)|can (?:you|i)|could you|will you|would you|do you|did you|are you|have you|is (?:it|there|this))\b/;
-var CATCH_TELL=/^(?:(?:so|and|ok|okay|hey|please|just|cq|seaq)[, ]+)*(?:tell me|show me|give me|play|open|run|save|delete|read me|take me|remind me|go to|go back)\b/;
-var CATCH_FIX=/^(?:no|nope|wait|actually)?[, ]*(?:that's not (?:it|right|true|what)|not what i (?:said|meant)|i (?:said|meant) [^.]*\bnot\b|i didn't (?:say|mean) that)\b/;
-/* good news, read only where nothing in the sentence turns it over */
-var CATCH_GOOD=/\b(?:proud of|feel(?:ing)? (?:great|good|calm|happy|fine|better|amazing)|i(?:'m| am) (?:happy|calm|excited|thrilled|glad|grateful)|got the job|got in|i (?:passed|got promoted)|passed (?:her|his|my|the|their) (?:test|exam|driving)|can't wait|(?:we|i) won(?!')|best (?:day|night|time|thing)|love (?:it|this|that)|(?:we|i) laughed|laughing|laughter|a laugh|[a-z]+ laugh$|good news|over the moon|all good|nice (?:chat|walk|day|time))\b/;
-var CATCH_TURN=new RegExp("\\b(?:"+CATCH_NOT+"|but|until|except|used to|if|at me|over me|on my own|alone|yeah right|sure)\\b");
-/* why a turn is not a story, or '' */
-function catchHold(turn,hit){
- var s=catchLow(catchSentence(turn,hit.at,hit.end)), u=s.trim();
- if(CATCH_ASK.test(u)&&!/\bwhat if\b|^what's the point$|^what's wrong with me/.test(u.replace(/[.?!]+$/,''))||/\?$/.test(u)&&/\b(?:you|cq|seaq)\b/.test(u))return 'question';
- if(CATCH_TELL.test(u))return 'command';
- try{if(typeof hubIntent==='function'&&hubIntent(turn,{}))return 'command';}catch(e){}
- var it=null,ac=null; try{it=srcIntent(turn); ac=srcAct(turn);}catch(e){}
- if(CATCH_FIX.test(u)||it&&it.intent==='reject'||ac&&/^(?:correct|complain)$/.test(ac.act))return 'correction';
- if(ac&&ac.act!=='brief'&&ac.act!=='sorry'&&!/\bfor nothing\b/.test(u))return 'talk';
- if(CATCH_GOOD.test(u)&&!CATCH_TURN.test(u.replace(CATCH_GOOD,' ')))return 'good';
- return '';}
 /* ONE CATCH. raw is the server's field, o is {turn, sent, mis, safe, example}.
    {ok:true, quote, kind, said, guess, both} or {ok:false, why}. */
 function catchTake(raw,o){
@@ -101,13 +80,11 @@ function catchTake(raw,o){
  var hit=catchFind(turn,raw.quote); if(!hit)return no('quote');
  /* cut so that it says the opposite: "good enough for her" out of "not good enough for her" */
  if(new RegExp("\\b"+CATCH_NOT+"(?:\\s+[a-z']+){0,1}\\s*$").test(catchLow(turn).slice(0,hit.at).split(/[.!?;,\n]/).pop()))return no('cut');
- var hold=catchHold(turn,hit); if(hold)return no(hold);
- var said=catchSaid(turn), deny=catchDenied(turn), word='';
- if(key&&said.length){
-  word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:'';
-  if(!word)return no('against');}
+ /* their word for the feeling beats the model's, and one they said no to is dropped */
+ var said=catchSaid(turn), word='';
+ if(key&&said.length)word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:said[0];
  else if(said.length===1)word=said[0];
- if(key&&deny.indexOf(key)>=0&&!word)return no('against');
+ if(key&&!word&&catchDenied(turn).indexOf(key)>=0)key='';
  var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
  return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
 /* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only

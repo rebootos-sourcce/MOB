@@ -8532,6 +8532,22 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
 .rel-note{font-size:13.5px;color:var(--dim);line-height:1.7;margin:13px 0 19px;text-align:left;font-weight:var(--w-light)}
+/* the formula's three parts (formulaBarHtml, ui/component.js): one track with
+   true widths, three equal keys under it, the same space above and below */
+.fmla{width:100%;max-width:440px;margin:20px auto}
+.fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
+.fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
+.fmla-n{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.fmla-m{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-m.fmla-through,.fmla-m.fmla-held{box-shadow:none}
+.fmla-m.fmla-unbuilt{box-shadow:inset 0 0 0 1.5px var(--dim)}
+.fmla-p b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:var(--w-text);font-size:18px;color:var(--ink)}
+.fmla-p:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.rm .fmla-s,body.quiet .fmla-s{transition:none}
+@media (prefers-reduced-motion:reduce){.fmla-s{transition:none}}
 .rel-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* PAUSE AND END, LOWER RIGHT, AND STUCK THERE, round LY: "pause and end need
    to go on the lower right." The first cut moved them later in the card's
@@ -11231,9 +11247,9 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* REDUCED MOTION GETS THE END STATE, not a faster animation. Somebody who
    has asked the machine to stop moving has not asked it to move less. */
 /* ============================================================
-   THE INTRO SHEET, ui/intro.js. Near black until the film draws, then clear,
-   so the film's own canvas decides what of the app shows. It takes the
-   pointer: it is what a person taps to begin. With no script at all it
+   THE INTRO SHEET, ui/intro.js. Near black until the film's edge starts to
+   close, 25 December: the film is solid, and the page shows only outside its
+   hard round edge. It takes the pointer: it is what a person taps to begin. With no script at all it
    clears itself, late enough that a slow start up is never uncovered.
    ============================================================ */
 .boot{position:fixed;inset:0;z-index:9999;background:#010207;overflow:hidden;
@@ -11242,14 +11258,16 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 @keyframes bootOut{to{opacity:0;visibility:hidden}}
 .boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
 [data-boot="ok"] .boot{animation:none}
+#intro-film{position:absolute;inset:0;pointer-events:none}
 .boot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
 .boot.intro-live{background:transparent}
 /* the wave has passed: the app is in view and takes the press */
 .boot.intro-landed{pointer-events:none;cursor:default}
 .boot.intro-live canvas{opacity:1}
+/* the edge is closing and the page is white under Skip */
+.boot.intro-closing .intro-skip{color:#5c5650;text-shadow:none}
 .boot.intro-still canvas{transition:opacity .35s ease}
 .boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
-.boot.intro-still.intro-gone{transition-duration:.34s}
 /* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
    the login card is not painted at all; a skip fades what the sheet holds to
    its ground (INTRO_SKIP_OUT_MS); then the card pops on the app's open. */
@@ -11264,19 +11282,25 @@ body.intro-over #login>.login-card{opacity:0}
  animation:introSeed 3.2s ease-in-out infinite}
 .intro-seed:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:-20px}
 @keyframes introSeed{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1.08);opacity:1}}
+/* the invitation, no words: a ring opens out of the point and closes back */
+.intro-seed::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(214,241,255,.8);
+ transform:scale(.2);opacity:0;animation:introPulse 3.2s ease-in-out infinite}
+@keyframes introPulse{0%,8%{transform:scale(.2);opacity:0}20%{opacity:.6}52%{transform:scale(1.15);opacity:.35}
+ 84%{opacity:.6}96%,100%{transform:scale(.2);opacity:0}}
 /* while the file is still arriving the point stands still, first visit and
    returning alike: it is all there is on the screen, and it costs nothing */
-html:not([data-boot="ok"]) .intro-seed{animation-play-state:paused}
+html:not([data-boot="ok"]) .intro-seed,html:not([data-boot="ok"]) .intro-seed::after{animation-play-state:paused}
 .boot:not([data-state="wait"]) .intro-seed{display:none}
 .intro-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
  min-width:var(--tap);min-height:var(--tap);padding:0 14px;border:0;background:transparent;cursor:pointer;
  font-family:var(--sans);font-size:13px;color:rgba(255,255,255,.55);border-radius:999px;display:none}
 .intro-skip:hover{color:#fff}
 .intro-skip:focus-visible{outline:1px solid rgba(255,255,255,.7);color:#fff}
-.boot[data-state="film"]:not(.intro-landed) .intro-skip{display:block;text-shadow:0 0 6px #000}
+.boot[data-state="film"]:not(.intro-landed) .intro-skip,
+[data-boot="ok"] .boot[data-state="wait"][data-mode="film"] .intro-skip{display:block;text-shadow:0 0 6px #000}
 body.booted{--boot-done:1}
 @media (prefers-reduced-motion:reduce){
- .intro-seed{animation:none}}
+ .intro-seed,.intro-seed::after{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
@@ -13994,7 +14018,7 @@ html body.tab-energy #bmov .bm-ovrow .fb-nm{white-space:normal;text-wrap:balance
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-body.tab-story.st-full #rpanel>*:not(#j3host){display:none!important}
+body.tab-story.st-full:not(.mj) #rpanel>*{display:none!important}
 body.tab-story.st-full #rpanel{background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;border:0;border-radius:20px;padding:0;overflow:hidden}
 /* MARKER CLASSES, 22 December. A script sets each and a gate or a selector in
    another file reads it, so each has a rule that declares what it is and paints nothing. */

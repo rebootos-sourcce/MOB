@@ -422,7 +422,7 @@ function stRender(){
  var out='<div class="st-flow'+(STV.dash?'':' st-simple')+'" id="stflow" data-focus="'+STV.focus+'">'
   /* ---- the write column: the journal, with Source AI inside it ---- */
   +'<div class="st-colw">'
-  +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+(STV.dash&&STV.typed?' j3-page':'')+'" id="stjr">'
+  +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+'" id="stjr">'
   /* SPEAK BECAME RECORD, AND IT CARRIES ITS STATE.
 
      Speak is what you do, record is what the control does, and the ruling
@@ -637,7 +637,7 @@ function stRender(){
      is not lost: the profile picker names a worked example as one ("Marcus,
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
-  +(show&&!(STV.dash&&STV.typed)?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
+  +(show?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
     +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
@@ -654,7 +654,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow">'
+   :(STV.typed&&!STV.dash?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -901,7 +901,7 @@ function stRender(){
       able to finish: the crisis door and novoice (!STV.chat), and a box
       opened on Reflect and carried here (STV.typed). "Never neither" above
       holds everywhere but the one view he asked to carry nothing. */
-   +(STV.chat&&(STV.dash||!STV.typed)?'':'<span class="st-ct" aria-hidden="true"></span>'
+   +(STV.dash||(STV.chat&&!STV.typed)?'':'<span class="st-ct" aria-hidden="true"></span>'
     +'<button class="btn pri st-send" id="stapply" aria-label="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints':'')+'" title="Commit'
     +(p&&p.imprints.length?', '+p.imprints.length+' imprints found in your words':'')+'"'+(p?'':' disabled')+'>'
@@ -1005,9 +1005,8 @@ function stRender(){
    /* AND NOT ON A WORKED EXAMPLE, 27 November. The Journal lands on this
       view now, where the Simple bar's !show guard used to be the only one a
       person met, so an example offered Bank and refused it at the press. */
-   +(STV.chat&&STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
-    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Imprints</span></button>'
-    +(STV.dash?'<button type="button" class="btn pri j3-gen" id="j3gen" disabled aria-disabled="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg><span>Generate</span></button>':'')
+   +(STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
+    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Add to bank</span></button>'
     +'</div>':'')
    +'</div>'
   +'</div>'
@@ -1038,6 +1037,7 @@ function stRender(){
  if(typeof j3Unmount==='function')j3Unmount();
  h.innerHTML=out;
  if(STV.dash&&typeof j3Mount==='function')j3Mount();
+ mjPlace();
  /* THE LANES AND THE BARS OUTLIVE A RENDER. This emptied both, so every
     arrival at the tab and every redraw of the page faded all seven lanes in
     and grew every bar again from the floor: motion that said a word had
@@ -1101,7 +1101,7 @@ function stRender(){
  /* srcChatSend() used to run first here, sending a reply still sitting in
     the typed box before Commit read the entry; the box is gone (see the
     ruling at .st-bar above) and there is nothing left for it to send. */
- if(ap)ap.onclick=function(){ if(typeof hubTypedBox==='function'&&hubTypedBox())return; stCommit(); };
+ if(ap)ap.onclick=function(){ if(typeof hubTypedBox==='function'&&hubTypedBox())return; stCommit(STV.dash?'bank':''); };
  var hello=document.getElementById('sthello');
  if(hello)hello.onclick=stHello;
  /* CLICKING SOURCE IS THE TALK CONTROL NOW, 1 December. His words: "to
@@ -1683,14 +1683,14 @@ function stImpsSwitch(k){
  var bk=document.getElementById('imp'), vt=document.getElementById('impvault');
  if(bk)bk.hidden=STV.imps!=='bank';
  if(vt)vt.hidden=STV.imps!=='vault';
- if(S.tab!==TAB.IMPRINTS)return;
+ if(!mjOn())return;
  if(STV.imps==='vault')stImpsVault(); else impRender();}
 /* the vault's own pane: the list stVaultPaint has always drawn, under a
    heading, with a foot bar the same height as the bank's so the two panes'
    feet stay level whichever is up */
 function stImpsVault(){
  var v=document.getElementById('impvault'); if(!v)return;
- if(S.tab!==TAB.IMPRINTS){ if(v.innerHTML)v.innerHTML=''; return; }
+ if(!mjOn()){ if(v.innerHTML)v.innerHTML=''; return; }
  var n=stVaultRows().length;
  /* the bank's header chip, the same pair in the same chip, so the two panes'
     headers read as one design whichever is up (ui/imprints.js) */
@@ -1710,7 +1710,7 @@ function stImpsWire(){
   var b=e.target&&e.target.closest?e.target.closest('[data-impsw]'):null;
   if(b)stImpsSwitch(b.getAttribute('data-impsw'));});}
 function stImpsRender(){
- if(S.tab!==TAB.IMPRINTS)return;
+ if(!mjOn())return;
  /* a profile switched on this page is still a new person's page: the same
     reset the Journal makes on its way in, so the release beside the bank
     never offers the last person's entry */
@@ -1880,7 +1880,7 @@ function stSaid(){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
  return at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;}
-function stCommit(){
+function stCommit(chime){
  /* AN ENTRY THAT READS AS NOTHING IS STILL THE PERSON'S OWN WORDS, round NZ,
     21.I1. This used to refuse the whole commit whenever the sniffer found no
     imprint, which is a UI gate and not the boundary: validateProfile already
@@ -2071,6 +2071,7 @@ function stCommit(){
     the forced box stays (STV.novoice). Not on a refused save above: that
     line says the words are still in the box, so the box stays to hold them. */
  STV.crisis=false; STV.typed=false; STV.chat=!STV.novoice;
+ STV.banked=CURP?CURP.id+':'+entT:null;
  toYou();syncCh();if(typeof stRender==='function')stRender();render();
  /* A STORY KEPT WITH STARS IN IT SAYS SO, round QR. The person may choose
     not to type the hidden words, and the entry is still theirs; it is kept
@@ -2081,11 +2082,13 @@ function stCommit(){
     beside it already says so, and "nothing read as charge" would be a claim
     about the words. And no sound, Emmy's ruling: a chime is a reward. */
  status((safe?'Kept.':k?'Committed. '+k+(k===1?' imprint':' imprints')+' written to the field.'
-  +' They are on Imprints, ready to release.'
+  +' They are in your bank, ready to release.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
- /* nor for a loss told: nothing chimes on it, or right after it */
+ /* nor for a loss told: nothing chimes on it, or right after it. Add to bank's cha-ching is here and
+    nowhere else, after the browser kept it */
  if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
+ else if(chime==='bank'){ if(typeof sfx==='function')sfx('bank'); }
  else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
@@ -2549,8 +2552,10 @@ function srcPluckCur(turn,model){
    quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
- P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
- if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active,open:P.open||''};
+ /* a thread the model heard is followed now and written only on the yes (catchDone) */
+ if(out.kept&&out.kept.hold){P.open=out.kept.p; P.more='more about '+srcModelStrip(out.kept.p,srcModelWho(CURP,authSession())).text;}
+ else if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
  var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
  if(!pk.sure&&model){P.note=pk.quote; return null;}
  var ctx=srcTalkCtx({kind:'friend'});
@@ -2561,11 +2566,11 @@ function srcPluckCur(turn,model){
 /* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
-function srcPluckKeep(p,from,kind){
+function srcPluckKeep(p,from,kind,talk){
  try{
   p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
-  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  var now=Date.now(), id='pl'+thrId(now), conv=talk||srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
   if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
   return 'more about '+p;
@@ -3112,7 +3117,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -5153,6 +5158,9 @@ function srcPersonBriefNow(who,userText,story){
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
+ T(function(){o.top=hubTopicNote();});
+ /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
+ T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
@@ -5516,7 +5524,7 @@ function srcModelLand(ticket,mt,r){
  var want=r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
- if(r.ok&&!want)catchLand(ticket.user,ticket.sent,r.raw);
+ var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
@@ -5561,6 +5569,10 @@ function srcModelLand(ticket,mt,r){
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
+   /* IT ASKED ABOUT WHAT IT HEARD, so that is a thread now (pluckArm) */
+   if(got&&!ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,got.quote)){
+    var armed=pluckArm(SRC_PLUCK.st,got.quote);
+    if(armed){SRC_PLUCK.st=armed; SRC_PLUCK.asked={key:row.key,q:kept}; SRC_PLUCK.from=ticket.user; SRC_THR.held=null;}}
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -6826,7 +6838,7 @@ function srcTurnMore(v){
  var quiet=!SRC_MODEL.pending&&!!(SRC_VOICE.pendingPeer||SRC_VOICE.heldPeer)&&performance.now()-SRC_VOICE.askedAt<1500&&!!last&&!last.mp&&!!(last.mv2||last.pluck);
  if(!v||!row||!last||last.w!=='src'||SRC_HEARD_NOW||row.heard||!(quiet||SRC_MODEL.pending&&tk&&last.mp&&tk.key===last.key&&tk.retry))return false;
  /* "show me the field" half a second after a sentence is a command, and was glued to the story */
- if(HUB.armed||HUB.story||hubIntent(v,{running:hubRunning()}))return false;
+ if(HUB.armed||HUB.story||hubIntent(v,{running:hubRunning(),topic:hubOnTopic()}))return false;
  if([row.t,v].some(function(x){var r=lucRead(x,srcCqLast()); return r.act||r.deep||srcIntent(x)||srcAct(x)||srcSafe(x);})||srcSafe(ST_TEXT+' '+v))return false;
  var stop=!/[.!?]$/.test(row.t)&&/^(?:i|i'm|i've|he|she|they|we|you|you're|my|it|then|so)\b/i.test(v.replace(/\u2019/g,"'"));
  if(stop&&ST_TEXT.length===row.b){var at=ST_TEXT; ST_TEXT+='.'; row.t+='.'; row.b=ST_TEXT.length; if(tk&&tk.text===at)tk.text=ST_TEXT;}
@@ -7138,6 +7150,7 @@ function srcThreadNow(r,turn,heard,acts,why){
    already keeps. setTab calls this on every tab but Story. The bank closes
    with it, so the rail a person comes back to on another tab is that tab's. */
 function stRailClear(){
+ if(typeof mjPlace==='function')mjPlace();
  /* #imp is the Imprints page's since 27 November and stImpsClear empties it */
  STV.bank=false; document.body.classList.remove('st-bank');
  /* and the Full view's left rail goes with it, for the same reason: #stleft
@@ -7773,6 +7786,7 @@ var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
    ui/release.js, which loads after this file and is read only at a press) */
 function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
 function stRelModel(){
+ if(typeof mjFeed==='function')mjFeed();
  var r=compute(), bySq=function(a,b){return b.sq-a.sq;};
  /* THE AVATAR ORDERS THIS TOO, AVS4, 17 November: "have Source attach what
     I'm tagging to my releases, so that it can prioritise those releases". The
@@ -7976,7 +7990,9 @@ function stQrLaunch(){
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
     that would not open is one of those (STV.novoice sets STV.chat false), so on a phone without one the
     row never came. Only the dashboard and the door to help are without it. */
- if(STV.dash||STV.crisis)return '';
+ /* and on the Journal too since it is one page with Imprints, 25 December:
+    CQ stands there, so its four symbols do */
+ if(STV.crisis)return '';
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -8103,7 +8119,7 @@ function stRelPanel(){
     this it painted a release nobody could see. Emptied rather than left,
     the rule Summary keeps, and #strelqr with it, so an empty red card
     never stands on another page. */
- if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
+ if(!mjOn()){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
  stToneDefault();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
@@ -8226,7 +8242,7 @@ function stRelPanel(){
       actually changes. */
    var tag=M.ask?'button':'div', attrs=M.ask
     ?(' type="button" class="st-rq" data-rq="'+a.i+'" data-addr="'+a.i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+'" title="'+esc(nm)+'"')
-    :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+'. Picked in your bank; it runs with this release.')+'"');
+    :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+((STV.fed||{})[a.i]===1?'. From what you said today; it runs with this release.':'. Picked in your bank; it runs with this release.'))+'"');
    var bc=IMP_BRIGHT[a.b]||'#52D7A4', share=impShare(r11N,r11T);
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><'+tag+attrs+'>'
     +'<span class="st-rq-ring r11-sd" style="background:'+bc+'">'+impIc(impHubKey(a.b),'#1B1714',17)+'</span>'
@@ -8359,6 +8375,7 @@ function stRelPanel(){
     stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
  o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
+ mjSchedPlace();
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
     column's gap so no red card and no double gap show */

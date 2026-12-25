@@ -148,8 +148,8 @@
       {"n": "CQ screen stays still when you press buttons", "s": "done", "p": "d79c08551, live. cqpress 387 passed, 0 failed, 25 December"},
       {"n": "The atmosphere behind CQ is back", "s": "done", "p": "d79c08551, live. cqatmosphere 210 passed, 0 failed, 25 December"},
       {"n": "A pop-up on each page saying what to do", "s": "done", "p": "be4c68af7, live. pagepop 292 passed, 0 failed, 25 December"},
-      {"n": "Journal and Imprints merged into one page", "s": "open", "p": "You asked today. Not built"},
-      {"n": "Add to bank, with a cha-ching", "s": "open", "p": "The sound is made. Nothing in the app plays it yet"},
+      {"n": "Journal and Imprints merged into one page", "s": "done", "p": "fec091d81, live 25 December. Imprints is off the bar"},
+      {"n": "Add to bank, with a cha-ching", "s": "done", "p": "fec091d81, live 25 December. Plays after the line is saved"},
       {"n": "Reward sounds when something is saved", "s": "done", "p": "a28ff3bf5, live. earcon 21 passed, 0 failed, 25 December"},
       {"n": "CQ holds a real conversation", "s": "open", "p": "You asked today. A review of its rules is part of this"},
       {"n": "The rules that stop CQ following up, reviewed", "s": "open", "p": "Not finished"}

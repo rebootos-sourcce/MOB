@@ -243,7 +243,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser); await setUp(p); await p.evaluate(() => { window.__said.length = 0; });
     const cases = [
       ['how is my avatar', /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/],
-      ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
+      ['what is heaviest', /^(.*The map puts your heaviest weight .+, at the .+ chakra\. The pattern there is .+ Does that fit\?|Nothing .+)$/],
       ['what changed this week', /\S/],
       ['start my ritual', /^Today is Box Breathing\. Want to open it\?$/]];
     for (const [phrase, rx] of cases) {

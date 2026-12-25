@@ -21,6 +21,12 @@
             Read by lucNamed and asked by lucLine (engine/srclucid.js), so one
             feeling has one reader and one voice. It goes first
             and is filed as hard
+     register  25 December, the owner: "it should be going off meaning." The
+            shape of a line that can be read more than one way: should, held
+            back, stopped, two minds, keeps coming back, putting off. The
+            device is never sure of one, so where a model is live it gets the
+            phrase and does the asking. The words only add; they gate nothing
+            the model hears
      shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
 
    PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
@@ -80,6 +86,20 @@ var PLUCK_PAST=[
  [/\bit is what it is\b/,'is'],
  [/\bthe usual\b/,'same'],
  [/\bi'm used to it(?: by now)?\b/,'usedto']];
+var PLUCK_REG=[
+ [/\bi (?:should|ought to) (?:be|have) (?:(?!over at\b)(?:[a-z]+ )?)?(?:over|past|done|used to|better at)(?! at\b)(?: [a-z]+ing)?(?: (?:it|this|that))?(?: by now)?/,'should'],
+ [/\bi'm supposed to (?:be|feel) (?:happy|grateful|glad|excited|fine|okay|over (?:it|this))\b/,'should',1],
+ [/\bi(?:'ve)? (?:stopped (?:bringing it up|talking about it|asking|trying|telling (?:him|her|them) (?:things|anything))|given up (?:trying|asking))\b/,'stop',1],
+ [/\bi (?:just )?(?:bit my tongue|kept my mouth shut|swallowed it|kept it to myself|kept quiet|said nothing|just shrugged)\b(?! (?:because|cause|so)\b)/,'held',1],
+ [/\bpart of me (?:wants to|misses|feels|doesn't|is [a-z]+)\b(?: [a-z']+){0,3}?(?=,? (?:and|but) (?:another |the other )?part)/,'split'],
+ [/\bi (?:don't|do not) know why (?:it|that|this|he|she) (?:got to|bothers?|bothered|upsets?|upset|annoys?|annoyed|hurts?|gets to) me\b/,'why'],
+ [/\bi didn't think (?:it|that|this) would (?:bother|get to|upset|hurt) me\b/,'why',1],
+ [/\bi (?:keep|can't stop) (?:replaying|going over|thinking about) (?:what (?:i|he|she|they) [a-z]+|it\b|that\b)/,'again',1],
+ [/\bi(?:'ve)? been (?:avoiding|putting off) (?![^.,!]*\bbecause\b)/,'avoid',1],
+ [/\bi (?:don't|do not) want to make (?:it|this) (?:into )?(?:a )?(?:big )?(?:thing|deal|fuss)\b/,'small'],
+ [/\b(?:it's|it is|it was|it feels|i feel) (?:(?:kind|sort) of )?like (?:talking to a (?:brick )?wall\b|(?:i'm|i am|i was) (?!always\b))/,'as',1],
+ [/\bi feel like i'm always [a-z]+ing\b/,'since',1],
+ [/\bevery time it(?:'s| is) me (?:who|that)\b/,'since',1]];
 var PLUCK_SHRUG=[
  [/\bwhatever\b/,'there'],
  [/\b(?:it's|it was|i'm) fine\b/,'fine'],
@@ -91,7 +111,7 @@ var PLUCK_SHRUG=[
 /* someone else, by a word that stands for one or by who they are to them */
 var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
 /* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
+var PLUCK_GOOD=/\b(?:got the job|got in|(?:i|we|he|she) passed|passed (?:my|her|his|the|our|their) (?:test|exam|driving|interview)|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
 var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
 /* a turn that carries this much is answered by the reply model or the door,
    and never by a rule with a question in it */
@@ -116,7 +136,7 @@ function pluckHold(text,ctx){
  if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
     /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
  /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
+ if(/(?<!\b(?:things?|stuff|something) )\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
  if(PLUCK_GOOD.test(t))return 'good';
  if(srcAct(text))return 'talk';
  try{if(hubIntent(text,{}))return 'command';}catch(e){}
@@ -124,7 +144,7 @@ function pluckHold(text,ctx){
 /* "not now" and its kind, said about being asked, whatever else is going on */
 function pluckNo(text){
  var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
+ return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|(?<!\bor )leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
   ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
 /* the clause the phrase sits in, back to the last full stop */
 function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
@@ -182,6 +202,8 @@ function pluckFind(text,ctx){
   if(!pluckTheirs(low,h.at,h.end))return false;
   /* the usual, as a thing that happened and not a coffee */
   return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
+ var soft=false;
+ if(!pick&&!fond){pick=pluckHits(low,PLUCK_REG,'past').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0]; soft=!!pick;}
  if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
   var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
   if(!pluckTheirs(low,h.at,h.end))return false;
@@ -194,7 +216,7 @@ function pluckFind(text,ctx){
  var quote=raw.slice(pick.at,pick.end);
  /* word for word, or not at all, and never a number or an address */
  if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- var out={quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};
+ var out={quote:quote,kind:pick.kind,form:pick.form,sure:!soft&&pick.kind!=='shrug'};
  if(pick===felt)out.asks=lucLine({text:raw,prev:ctx.cq||'',said:[],turns:[]});
  return out;}
 
@@ -214,6 +236,15 @@ var PLUCK_ASK={
  know:['{k}. How is that for you?'],
  is:['It is what it is. What is it, for you?'],
  usedto:['You said {l}. How long has it been like that?'],
+ should:['{w}. Who says so?'],
+ stop:['You said {l}. What happened before that?'],
+ held:['You said {l}. What did you want to say?'],
+ split:['{q}. What does the other part want?'],
+ why:['{q}. What was going on just then?'],
+ again:['{q}. Which bit comes back most?'],
+ avoid:['{q}. What gets in the way?'],
+ small:['{q}. What would the big version be?'],
+ as:['{q}. What is in that for you?'],
  there:['Whatever. What happened there?'],
  fine:['Fine. Fine how?'],
  tired:['Just tired. Tired how?'],
@@ -227,7 +258,7 @@ function pluckLine(pk,n){
  var f=PLUCK_ASK[pk.form]; if(!f)return '';
  var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
  l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
+ return f[(n||0)%f.length].replace('{w}',/supposed/i.test(pk.quote)?'Supposed to':'Should').replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
 
 /* ONE TURN OF A TALK. state is what the last call handed back, or null for a
    new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
@@ -251,7 +282,7 @@ function pluckStep(state,text,ctx){
   else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
   else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
   else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
+  else{out.kept={p:w.quote,kind:w.kind}; if(w.hold)out.kept.hold=true; s.till=s.n+PLUCK_FOLLOW;}
   return out;}
  if(why==='no')s.shut=true;
  if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
@@ -260,6 +291,14 @@ function pluckStep(state,text,ctx){
  pk.line=pluckLine(pk,s.count);
  s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
  out.pluck=pk; return out;}
+/* A THREAD THE MODEL HEARD, 25 December: its catch named their words and its
+   reply asked about them, so the next turn answers it. Paced as a pluck is.
+   hold: the answer writes nothing, the yes at the end does (ui/catchui.js).
+   The new state, or null. */
+function pluckArm(state,quote){
+ var s=state, q=String(quote||''), low=q.toLowerCase();
+ if(!s||!q||s.wait||s.shut||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till||s.used.indexOf(low)>=0)return null;
+ return Object.assign({},s,{last:s.n,count:s.count+1,used:s.used.concat(low),wait:{quote:q,kind:'past',hold:true}});}
 /* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
    pluck only if it asks and carries a word of the phrase; if not, the next
    turn is not an answer to it. */
@@ -268,4 +307,4 @@ function pluckAsked(line,quote){
  var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
  return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+ Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckArm:pluckArm,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
