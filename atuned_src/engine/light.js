@@ -67,6 +67,11 @@ function storyLightRead(text){
    var back=storyLightWords(src,at,4,-1), near=back.slice(0,2);
    if(near.some(function(w){return LIGHT_NEG.indexOf(w)>=0;}))return;
    if(back.some(function(w){return w==='miss'||w==='missed'||w==='missing'||w==='wish'||w==='used';}))return;
+   /* 24 December: "laughing at me", "never said he was proud" and "supposed to
+      be happy" name a good thing that did not happen */
+   if(/^laughing$/.test(k)&&nx==='at')return;
+   if(/ (never|didnt|didnt ever) (said|told|say|tell) /.test(' '+storyLightWords(src,at,5,-1).reverse().join(' ')+' '))return;
+   if(/ (supposed to|should|ought to) (be|feel|have been) $/.test(' '+storyLightWords(src,at,4,-1).reverse().join(' ')+' '))return;
    /* whose laugh: a third person's, beside a betrayal in the same sentence, is not a
       good thing said. "laughed with" is the writer's own and never struck. */
    if(LIGHT_LAUGH.indexOf(k)>=0&&nx!=='with'){
