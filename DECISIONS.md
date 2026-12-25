@@ -10,6 +10,18 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Could be better means 80 percent, and nothing stalls on him (25 December)
+
+**CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is proven.
+
+**Nothing waits for him.** "It means that we're going to ship with it. But if it's waiting on me to finish it, I'm only going to fix P zeros right now because I'm too overwhelmed." "So I need your team's help finishing as much of this shit as possible. Showing the board empty so I can clear my mental load and then you can leave me a list of things I can do on one day so I can just get that shit done. But don't have it stalling all of production." And: "I'm the last line of defense. I'm the executive producer who has to check everything, at the very end. Your job is to get everything up. MVP 100%, KPI 100%. That's your job. The areas where I stall shouldn't stop production. They should have you adjust and keep moving forward while you wait for me. Until I can get to the stuff." So a line that waits only on him ships on the team's pick and counts as done, marked. His steps live on one list, P0 first. P0 means the alpha cannot open without it.
+
+**A new idea goes to the backlog.** "I know I add stuff to the plate, but that's meant to be like put in the fucking backlog, not to derail constantly." It is sized and slotted there. It pulls nobody off a card that is close to done unless he says it is a P0.
+
+**Off on purpose is complete for the alpha.** On the record that follows a person to a second device: "But that doesn't mean that it's not complete. It means for the alpha, it's doing what it's supposed to do, and as a backlog, we get to revisit it for beta." It counts as done for the alpha and is written into the beta backlog.
+
+**The board is the truth, and it moves in small steps.** "This what's running board, the status board, is truth. So as I see these numbers move, then I know that we're in alignment with truth. If I don't see the numbers move, then there's no truth."
+
 ## The morning: the team's picks (25 December)
 
 The plan is `docs/design/ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md`. The idea came from a voice call written down
