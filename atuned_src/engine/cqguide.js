@@ -141,7 +141,8 @@ var CQG_NEVER=[
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
  ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
- ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
+ /* its own pride, never somebody else's: "He sounds proud of you" says who is proud */
+ ['praises them',/\b(?:i'm|i am|i feel|we're|we are|makes me) (?:[a-z]+ ){0,2}proud of you\b|(?:^|[.!?,] *)(?:(?:so|really|very|truly|just) )*proud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
    "would you like a", "what was it like", or one they made themselves. */

@@ -14194,6 +14194,10 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{background:#1B1714;color:#FF
 body.tab-story.st-full #stjr.j3-page{justify-content:flex-start;align-items:stretch;padding:84px 96px 24px}
 .j3-q{margin:0 0 14px;font-size:15px;line-height:22px;color:#8A827A}
 body.tab-story.st-full #stjr.j3-page .st-ed,body.tab-story.st-full #stjr.j3-page .st-ed.dash,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{position:relative;flex:1 1 0;min-height:0;height:auto;background:none;border:0;box-shadow:none}
+/* three lines of the page always stay to write on: the panel over it and the talk under it give way first,
+   where a long talk squeezed the page to nothing at 1600 by 1000 */
+body.tab-story.st-full #stjr.j3-page .st-ed.open,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{min-height:93px;flex-shrink:0}
+body.tab-story.st-full #stjr.j3-page .st-pe{min-height:0}
 body.tab-story.st-full #stjr.j3-page .st-ta,body.tab-story.st-full #stjr.j3-page .st-hl,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-ta,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-hl{
  min-height:0;height:100%;padding:0;border:0;background:transparent;font:var(--w-text) 18px/31px 'Onest',var(--sans),sans-serif;letter-spacing:0;scrollbar-width:none}
 body.tab-story.st-full #stjr.j3-page .st-hl{color:#1B1714}
