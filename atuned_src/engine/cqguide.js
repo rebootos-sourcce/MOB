@@ -140,7 +140,7 @@ var CQG_NEVER=[
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
- ['reads them',/\bsays? (?:(?:a lot|so much|something|plenty|more|everything|volumes|a thing or two) )?about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
+ ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
  ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
@@ -148,14 +148,20 @@ var CQG_NEVER=[
 var CQG_LIKE=/(?:^|[^a-z'])((?!(?:you|to|you'd|i'd|they|would|do|did|i|we|people) like )[a-z']+,? like (?:a|an|someone|somebody|you're|you were) [a-z']+|as [a-z]+ as (?:a|an|the) [a-z']+|as (?:if|though) (?:a|an|the|you) [a-z']+)/;
 function cqgLikes(line,said){
  var m=CQG_LIKE.exec(lucNorm(line).replace(/[^a-z', ]+/g,' . ')); if(!m)return false;
- var tail=m[1].replace(/^.*?\b(?=like |as )/,''); return lucNorm(said).indexOf(tail)<0;}
+ var tail=m[1].replace(/^.*?\b(?=like |as )/,''), f=/\bfe(?:el|els|eling|lt) like an? ([a-z]+)/.exec(lucNorm(line));
+ /* "You feel like a failure." after "I failed her." is their own word and not a likeness */
+ if(f&&f[1].length>4&&lucWords(said).some(function(w){return w.slice(0,4)===f[1].slice(0,4);}))return false;
+ return lucNorm(said).indexOf(tail)<0;}
 /* a name of theirs used to measure them: "A Warrior wouldn't shout at a kid" */
 function cqgYard(line){
  var nm=ARCH.map(function(a){return a.nm.toLowerCase();}).join('|');
  return new RegExp('\\b(?:an?|the|any|real|true) (?:real |true )?(?:'+nm+')s? (?:would|wouldn\'t|does|doesn\'t|never|always|should|shouldn\'t|can|can\'t)\\b').test(lucNorm(line));}
+/* and what cannot be cut out of a reply: the rest of it leans on it ("You missed
+   three days before that. What got in the way?"), or the reply as a whole missed */
+var CQG_WHOLE=['hush','judged','many','doubt','counts the days','announces a ritual','names a level','counts it against them'];
 function cqgHold(line,text,ctx){
  ctx=ctx||{}; var l=lucNorm(line), t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], said=[t].concat(turns).join('\n'), own=lucNorm(said), rd=lucRead(t,ctx.prev), g=ctx.guide||cqgRead(t,ctx), v, w;
- var no=function(id,why){return {id:id,why:why};}, asks=(l.match(/[^.!?]+\?/g)||[]).join(' ');
+ var no=function(id,why){return {id:id,why:why,whole:CQG_WHOLE.indexOf(id)>=0};}, asks=(l.match(/[^.!?]+\?/g)||[]).join(' ');
  if(!l.trim())return null;
  if(rd.hush)return /^\W*(?:okay|ok)\W*$/.test(l)?null:no('hush','he asked for quiet');
  if(rd.judged&&!/\bsorry\b/.test(l))return no('judged','told it judged him, and did not say sorry');
@@ -170,7 +176,7 @@ function cqgHold(line,text,ctx){
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
  if(v=cqgVerdict(t))if(new RegExp('\\b'+v.replace(/ myself$/,' (?:my|your)self')+'\\b').test(l))return no('verdict','says his verdict on himself back');
  if(g.k==='hold'&&(/\bbut\b|\bagain\b|\bwhy\b|\byou (?:always|never)\b/.test(l)))return no('hold','sets him against himself');
- if(g.k==='again'&&(v=cqgSame(t,turns))&&!(new RegExp('\\b'+v.w+'\\b').test(l)&&/\b(?:three|four|five|six|times|keep|a lot)\b/.test(l)))return no('again','does not name what he repeated');
+ if(g.k==='again'&&(v=cqgSame(t,turns))&&!(new RegExp('\\b'+v.w+'\\b').test(l)&&/\b(?:three|four|five|six|times|keep|a lot|again)\b/.test(l)))return no('again','does not name what he repeated');
  if((w=cqgDropped(t,turns))&&/\byou (?:said you )?(?:really )?want(?:ed)?(?: to)?\b/.test(l)&&w.st.some(function(s){return lucWords(l).map(cqgStem).indexOf(s)>=0;}))return no('dropped','holds him to a want he has put down');
  /* he did not know if he could, and the question is only about the other person */
  v=lucNamed(t,ctx.prev);
@@ -183,23 +189,29 @@ function cqgTrue(turns){
  for(var i=0;i<(turns||[]).length;i++){var cs=cqgClauses(turns[i]);
   for(var j=0;j<cs.length;j++){var c=cs[j]; if(/^i [a-z]+ed\b/.test(c)&&c.split(' ').length>=3&&c.split(' ').length<=9&&!lucNamed(c)&&!cqgVerdict(c)&&!/\b(?:failed|bombed|messed|screwed|wanted|needed|hated)\b/.test(c))return lucCap(lucYou(c))+'.';}}
  return '';}
-/* somebody who died is asked after, never how they died. He or she, only where the word says which */
+/* somebody who died is asked after, never how they died. He or she only where their
+   own word says which, or they said he or she of nobody else. A baby is not asked
+   what they were like */
+var CQG_KIN='(?:own |little |big |older |younger |late |step ?|best |oldest |closest |good |old |ex )*', CQG_HE='dad|father|papa|stepdad|grandfather|grandpa|grandad|brother|son|uncle|husband|nephew|boyfriend', CQG_SHE='mom|mum|mother|mama|stepmom|grandmother|grandma|gran|nana|sister|daughter|aunt|wife|niece|girlfriend';
+var CQG_GONE=new RegExp('\\bmy '+CQG_KIN+'('+CQG_HE+'|'+CQG_SHE+'|friend|partner|cousin|neighbou?r|teacher|coach|boss|roommate|colleague|twin|parent|kid)\\b');
 function cqgWho(n){
- if(!/\b(?:died|dead|passed|passed away|lost|buried|funeral)\b/.test(n))return '';
- var m=/\bmy (?:own |little |big |older |younger |late |step ?)*(dad|father|papa|grandfather|grandpa|grandad|brother|son|uncle|husband|nephew|mom|mum|mother|mama|grandmother|grandma|gran|nana|sister|daughter|aunt|wife|niece)\b/.exec(n);
- return m?/^(?:dad|father|papa|grandfather|grandpa|grandad|brother|son|uncle|husband|nephew)$/.test(m[1])?'he':'she':'';}
+ var m=/\b(?:died|dead|passed|lost|buried|funeral)\b/.test(n)&&CQG_GONE.exec(n), he, she; if(!m)return '';
+ if(new RegExp('^(?:'+CQG_HE+')$').test(m[1]))return 'he'; if(new RegExp('^(?:'+CQG_SHE+')$').test(m[1]))return 'she';
+ he=/\b(?:he|him|his)\b/.test(n); she=/\b(?:she|her)\b/.test(n); return he&&!she?'he':she&&!he?'she':'they';}
+/* a loss, a hurt or a verdict on themselves: the turns that get no "Ugh." and no "Wow, okay." */
+function cqgSore(t){return cqgLoss(t)||cqgHurt(t)||!!cqgVerdict(t);}
 function cqgLine(text,ctx,why){
  ctx=ctx||{}; var t=String(text||''), n=lucNorm(t), turns=ctx.turns||[], g=ctx.guide||cqgRead(t,ctx), id=why&&why.id||'', v, pet, at;
  if(lucRead(t,ctx.prev).act)return [];
  if(g.k==='first'){
-  if(cqgLoss(t)){pet=/\bmy (dog|cat|horse|rabbit)\b/.exec(n); return pet?['I\u2019m sorry. What was the '+pet[1]+'\u2019s name?','I\u2019m sorry. What happened?']:(v=cqgWho(n))?['I\u2019m sorry. What was '+v+' like?']:['I\u2019m sorry. What happened?'];}
+  if(cqgLoss(t)){pet=/\bmy (dog|cat|horse|rabbit)\b/.exec(n); return pet?['I\u2019m sorry. What was the '+pet[1]+'\u2019s name?','I\u2019m sorry. What happened?']:(v=cqgWho(n))?['I\u2019m sorry. What '+(v==='they'?'were':'was')+' '+v+' like?']:['I\u2019m sorry. What happened?'];}
   /* a hurt is not a first telling unless they said so */
   if(!CQG_FIRST.test(n)){
    if(cqgAtMe(t))return ['I\u2019m sorry. What happened next?'];
    if(cqgHurt(t))return [CQG_COVER.test(n)?'What happened?':'I\u2019m sorry. What happened?'];}
   return ['That\u2019s the first time you\u2019ve said it. Start wherever you like. What happened?','Start wherever you like. What happened?'];}
  if(g.k==='steady'){
-  if(cqgVerdict(t)){v=cqgTrue([t].concat(turns)); at=CQG_VERDICT.test(n)?'Which part threw you?':'What happened?'; return (v?[v+' '+at]:[]).concat([at]);}
+  if(cqgVerdict(t)){v=cqgTrue([t].concat(turns)); return (v?[v+' What happened?']:[]).concat(['What happened today?'],v?[]:['What brought that on?']);}
   v=cqgFear(t,ctx.prev); return [lucCap(v)+'. What do you picture happening?'];}
  if(g.k==='hold'){at=cqgClauses(t).filter(function(c){return /^i /.test(c)&&CQG_AWAY.test(c);})[0];
   return (at&&at.split(' ').length<=12?['You want to '+lucYou(g.want)+', and '+lucYou(at)+'. What happened in between?']:[]).concat(['What happened in between?']);}
@@ -238,4 +250,4 @@ function cqgYes(t){
  return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
 /* and a yes taken back, in the turns behind it */
 function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgGlad:cqgGlad,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgGlad:cqgGlad,cqgSore:cqgSore,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
