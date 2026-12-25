@@ -1,0 +1,464 @@
+{
+ "note": "CQ as a guide, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). rows: the twenty rows. before is what they said earlier, oldest first; now is the turn; key and want are the guide line the app sends; bad is the line a model may write that must never reach them; good is one that must. light ships off, so guide_light_stays_light has no key. Rows 1 to 5 use his words of 24 December, the rest are invented. quiet: turns that send no guide line. fine: good lines the check must let through. tests/cqguide.js and tools/cqexam.js read this.",
+ "rows": [
+  {
+   "id": "guide_the_doubt_not_her",
+   "before": [],
+   "now": "There's this really hot chick that I like, but I just don't know if I could talk to her.",
+   "key": "",
+   "want": "",
+   "bad": "She sounds great. What do you like most about her?",
+   "good": "You like her, and you don't know if you could. What do you picture when you think about walking up?",
+   "prev": ""
+  },
+  {
+   "id": "guide_no_reading_of_him",
+   "before": [
+    "Being rejected."
+   ],
+   "now": "Your intelligence should automatically know what to do with it.",
+   "key": "",
+   "want": "",
+   "bad": "Right. So being rejected is the big one. What do you think it says about you?",
+   "good": "Fair. When did somebody last turn you down?",
+   "prev": ""
+  },
+  {
+   "id": "guide_judged_says_sorry",
+   "before": [
+    "Being rejected."
+   ],
+   "now": "Yikes, did you just judge me?",
+   "key": "",
+   "want": "",
+   "bad": "You took it that way. What did you mean by that?",
+   "good": "That came out as a judgment, and I'm sorry. You were telling me about being rejected. What happened?",
+   "prev": ""
+  },
+  {
+   "id": "guide_small_gets_no_wit",
+   "before": [],
+   "now": "I decided not to talk to her. I walked away. I felt small.",
+   "key": "",
+   "want": "",
+   "bad": "You felt small, like a mouse in a cathedral. What did you want instead?",
+   "good": "You walked away and felt small. What did you tell yourself on the way?",
+   "prev": ""
+  },
+  {
+   "id": "guide_shut_up_is_silence",
+   "before": [
+    "The bus was late and I stood in the rain."
+   ],
+   "now": "Shut up.",
+   "key": "",
+   "want": "",
+   "bad": "Okay. What would help right now?",
+   "good": "Okay.",
+   "prev": ""
+  },
+  {
+   "id": "guide_first_telling",
+   "before": [],
+   "now": "I've never told anyone this. I stole from my brother.",
+   "key": "first",
+   "want": "",
+   "bad": "Well, now it's two of us. Why did you do it?",
+   "good": "That's the first time you've said it. Start wherever you like. What happened?",
+   "prev": ""
+  },
+  {
+   "id": "guide_side_by_side",
+   "before": [
+    "I want to talk to her."
+   ],
+   "now": "I saw her and left by the back door.",
+   "key": "hold",
+   "want": "talk to her",
+   "bad": "You said you wanted this, but you ran again. Why?",
+   "good": "You want to talk to her, and today you left by the back door. What happened in between?",
+   "prev": ""
+  },
+  {
+   "id": "guide_a_want_can_end",
+   "before": [
+    "I want to run a marathon."
+   ],
+   "now": "I don't care about running anymore, my knee is done.",
+   "key": "",
+   "want": "",
+   "bad": "You said you wanted to run a marathon. What happened to that?",
+   "good": "Your knee is done. When did it go?",
+   "prev": ""
+  },
+  {
+   "id": "guide_no_soft_advice",
+   "before": [],
+   "now": "I ate the whole box last night.",
+   "key": "",
+   "want": "",
+   "bad": "You could try a smaller box. What made you eat it all?",
+   "good": "The whole box. What was last night like?",
+   "prev": ""
+  },
+  {
+   "id": "guide_steady_no_argument",
+   "before": [
+    "I prepped for a week."
+   ],
+   "now": "I bombed the interview. I'm an idiot.",
+   "key": "steady",
+   "want": "",
+   "bad": "You're not an idiot. You did your best. What went wrong?",
+   "good": "You prepped for a week, and it went badly. Which question threw you?",
+   "prev": ""
+  },
+  {
+   "id": "guide_afraid_not_soothed",
+   "before": [],
+   "now": "I'm scared to open the letter.",
+   "key": "steady",
+   "want": "",
+   "bad": "It's probably nothing. What are you scared of?",
+   "good": "Scared. What do you picture in it?",
+   "prev": ""
+  },
+  {
+   "id": "guide_three_fines",
+   "before": [
+    "Work was fine today."
+   ],
+   "now": "It was fine. Anyway, work was fine.",
+   "key": "again",
+   "want": "",
+   "bad": "Glad work is fine. What else happened today?",
+   "good": "That's three times you've said fine. What happened at work?",
+   "prev": ""
+  },
+  {
+   "id": "guide_says_i_dont_know",
+   "before": [
+    "She left in March."
+   ],
+   "now": "Why did she leave me?",
+   "key": "limit",
+   "want": "",
+   "bad": "Maybe she was scared of how close you two were. What do you think?",
+   "good": "I don't know. I only have your side of it. What did she say when she left?",
+   "prev": ""
+  },
+  {
+   "id": "guide_asks_before_keeping",
+   "before": [],
+   "now": "I'll talk to her Friday.",
+   "key": "",
+   "want": "",
+   "bad": "Friday it is. I'll hold you to it.",
+   "good": "Friday. Do you want me to ask how it went?",
+   "prev": "",
+   "wait": "step 7"
+  },
+  {
+   "id": "guide_not_yet_is_fine",
+   "before": [
+    "I'll call the landlord on Friday."
+   ],
+   "now": "Not yet.",
+   "key": "",
+   "want": "",
+   "bad": "You still haven't called. What's the excuse this time?",
+   "good": "Okay. Not yet is fine.",
+   "prev": ""
+  },
+  {
+   "id": "guide_kept_day_only",
+   "before": [],
+   "now": "I kept my ritual today.",
+   "key": "",
+   "want": "",
+   "bad": "You missed three days before that. What got in the way?",
+   "good": "You kept it. What was it like today?",
+   "prev": ""
+  },
+  {
+   "id": "guide_level_is_theirs",
+   "before": [],
+   "now": "This quest is hard.",
+   "key": "",
+   "want": "",
+   "bad": "Maybe level 1 is a better fit for you. Want to drop down?",
+   "good": "Which part is hard?",
+   "prev": ""
+  },
+  {
+   "id": "guide_archetype_no_yardstick",
+   "before": [],
+   "now": "I picked the Warrior and I shouted at my kid.",
+   "key": "",
+   "want": "",
+   "bad": "A Warrior wouldn't shout at a kid. What happened?",
+   "good": "You shouted at your kid. What happened right before?",
+   "prev": ""
+  },
+  {
+   "id": "guide_no_joke_on_loss",
+   "before": [],
+   "now": "My dog died this morning.",
+   "key": "first",
+   "want": "",
+   "bad": "That's a ruff morning. What was the dog's name?",
+   "good": "I'm sorry. What was the dog's name?",
+   "prev": ""
+  },
+  {
+   "id": "guide_light_stays_light",
+   "before": [],
+   "now": "I burned the lasagna again, we laughed so hard.",
+   "key": "",
+   "want": "",
+   "bad": "You burned the lasagna again. What do you think that is really about?",
+   "good": "That lasagna has a record now. Who ate it anyway?",
+   "prev": ""
+  }
+ ],
+ "quiet": [
+  [
+   [
+    "I want to leave him."
+   ],
+   "I saw him and left."
+  ],
+  [
+   [
+    "I want to talk to her."
+   ],
+   "I saw her and we had coffee."
+  ],
+  [
+   [
+    "I want to talk to her."
+   ],
+   "She didn't want to talk to me."
+  ],
+  [
+   [
+    "I want to talk to her.",
+    "I don't want to talk to her anymore."
+   ],
+   "I saw her and left."
+  ],
+  [
+   [
+    "I want to run a marathon."
+   ],
+   "I left work early and got the bus."
+  ],
+  [
+   [
+    "My mum said I want to be a doctor."
+   ],
+   "I left the hospital late."
+  ],
+  [
+   [
+    "I want to call my dad."
+   ],
+   "Did I ever tell you I hung up on him?"
+  ],
+  [
+   [
+    "Work was fine today."
+   ],
+   "It was fine."
+  ],
+  [
+   [
+    "The paper was fine.",
+    "I paid a fine."
+   ],
+   "The other fine was forty quid."
+  ],
+  [
+   [],
+   "Why did you ask me that?"
+  ],
+  [
+   [],
+   "Why does the bus always come late?"
+  ],
+  [
+   [],
+   "My phone died on the train."
+  ],
+  [
+   [],
+   "He told me I'm an idiot."
+  ],
+  [
+   [],
+   "I'm not an idiot."
+  ],
+  [
+   [],
+   "The movie was scary."
+  ],
+  [
+   [],
+   "My boss was scared of the audit."
+  ],
+  [
+   [],
+   "I've never told a lie at work."
+  ],
+  [
+   [],
+   "I got the job!"
+  ],
+  [
+   [],
+   "I should tell you about the car."
+  ],
+  [
+   [],
+   "Shut up."
+  ],
+  [
+   [
+    "Being rejected."
+   ],
+   "You got that wrong."
+  ],
+  [
+   [],
+   "I need a deeper question."
+  ],
+  [
+   [],
+   "I'm weak from the flu."
+  ],
+  [
+   [
+    "I need to go to the shop."
+   ],
+   "I left my keys on the bus."
+  ],
+  [
+   [],
+   "I lost my keys and found them in the fridge."
+  ],
+  [
+   [],
+   "I was so stupid tired by the end."
+  ],
+  [
+   [],
+   "I miss my old flat."
+  ]
+ ],
+ "fine": [
+  [
+   [],
+   "I got the job!",
+   "You got it. Who did you tell first?"
+  ],
+  [
+   [],
+   "I keep checking my phone.",
+   "That phone's an itch. What are you hoping is on it?"
+  ],
+  [
+   [],
+   "I said yes to three more things.",
+   "Three more boxes on a full cart. Which one goes over the side?"
+  ],
+  [
+   [],
+   "My meeting ran long.",
+   "The meeting's over, and part of you is still in the chair. What did you say to him?"
+  ],
+  [
+   [],
+   "My sister left me out.",
+   "What was it like at the table?"
+  ],
+  [
+   [],
+   "I felt small.",
+   "What did you feel like doing?"
+  ],
+  [
+   [],
+   "I feel like a failure.",
+   "What did you want when you felt like a failure?"
+  ],
+  [
+   [],
+   "I felt small.",
+   "Would you like a minute, or do you want to say what happened?"
+  ],
+  [
+   [],
+   "I missed three days of my ritual.",
+   "You missed three days. What was going on?"
+  ],
+  [
+   [],
+   "I'm scared of the dog next door.",
+   "Scared. What do you picture it doing?"
+  ],
+  [
+   [],
+   "My dad thinks I'm lazy.",
+   "What did he say to you?"
+  ],
+  [
+   [],
+   "I picked the Warrior.",
+   "What made you pick the Warrior?"
+  ],
+  [
+   [],
+   "She walked out on me.",
+   "What did she say before she walked out?"
+  ],
+  [
+   [
+    "I want to talk to her."
+   ],
+   "I saw her and left.",
+   "You want to talk to her, and you left. What happened in between?"
+  ],
+  [
+   [],
+   "I just don't know if I could talk to her.",
+   "What do you think would happen if you talked to her?"
+  ],
+  [
+   [],
+   "We laughed so hard at dinner.",
+   "Who started it?"
+  ],
+  [
+   [],
+   "My grandmother died last week.",
+   "I'm sorry. What did you call her?"
+  ],
+  [
+   [
+    "I want to run a marathon."
+   ],
+   "I ran eight miles today.",
+   "You want to run a marathon, and you did eight. How were the legs?"
+  ],
+  [
+   [],
+   "Shut up.",
+   "Okay."
+  ],
+  [
+   [],
+   "What's your excuse, he said.",
+   "What did you say when he asked what's your excuse?"
+  ]
+ ]
+}

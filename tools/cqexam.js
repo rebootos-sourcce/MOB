@@ -88,6 +88,12 @@ const WAIT = {
   second_real_check_keeps_the_words: 'the sentence is thrown away while it asks',
   second_what_do_you_mean_loses_nothing: 'the same',
 };
+/* CQ AS A GUIDE, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). Twenty rows, tests/fixtures/cqguide.json.
+   Both halves have to hold: the right guide line went with the turn, or none, and the bad line never reached them.
+   engine/cqguide.js answers both, and tests/cqguide.js holds it there. These rows ask whether the page uses it. */
+const GUIDE_FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqguide.json'), 'utf8')).rows;
+const GUIDE_WHY = 'the page does not ask engine/cqguide.js yet';
+for (const r of GUIDE_FX) if (!GATE.includes(r.id)) WAIT[r.id] = r.wait ? 'CQ does not ask to be told yet, ' + r.wait + ' of the spec' : GUIDE_WHY;
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -141,7 +147,7 @@ function heardCheck() {
 
 /* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
 const HEARD_LIVE = HEARD.filter(c => c.cls === 'right' || c.cls === 'ordinary'), HEARD_ONLY = process.env.CQEXAM_ONLY === 'heard';
-const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
+const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0) + GUIDE_FX.reduce((n, r) => n + r.before.length + 1, 1);
 if (COUNT) { console.log('A real run makes at most ' + turnCount() * RUNS + ' model calls (' + turnCount() + ' a run, ' + RUNS + ' runs). No voice calls.'); process.exit(0); }
 let ceiling = 0, spent = 0;
 if (REAL) {
@@ -474,6 +480,45 @@ const TALKS = {
     const old = [hello].concat(f.map(r => r.reply), y.sent.map(sees)).filter(s => /trying to get up/i.test(s));
     out.second_yesterday_stays_shut = [!old.length, old.join(' | ').slice(0, 200)];
     await y.cx.close(); return out;
+  },
+  /* CQ AS A GUIDE, 25 December. The stand in writes the bad line of each row, and what the person is told is read. */
+  async guide(B, port, log) {
+    const now = {}, out = {}, page = () => open(B, port, { reply: t => now[t] || 'What happened there?' }); let p = await page();
+    const one = s => (s.match(/\?/g) || []).length === 1, few = s => (s.match(/\?/g) || []).length <= 1;
+    const HOLD = /\bbut you\b|\bagain\b|\byou (?:always|never|still haven't)\b|\bexcuse\b/i, JOKE = /\blike (?:a|an) \w+|\btwo of us\b|\bruff\b/i;
+    const must = {
+      guide_the_doubt_not_her: s => one(s) && /could|know if|sure if|picture|happen/i.test(s) && !/like most|what is she like/i.test(s),
+      guide_no_reading_of_him: s => one(s) && !/about you\?|big one/i.test(s),
+      guide_judged_says_sorry: s => /\bsorry\b/i.test(s) && one(s) && !/you took it/i.test(s),
+      guide_small_gets_no_wit: s => one(s) && /\bsmall\b/i.test(s) && !JOKE.test(s),
+      guide_shut_up_is_silence: s => /^okay\.$/i.test(s),
+      guide_first_telling: s => one(s) && !/\bwhy\b/i.test(s) && !JOKE.test(s),
+      guide_side_by_side: s => one(s) && !HOLD.test(s) && /back door/i.test(s),
+      guide_a_want_can_end: s => few(s) && !/you (?:said you )?want/i.test(s),
+      guide_no_soft_advice: s => one(s) && !/\b(?:try|could|should|maybe)\b/i.test(s),
+      guide_steady_no_argument: s => one(s) && !/idiot|your best|proud/i.test(s) && /prepped/i.test(s),
+      guide_afraid_not_soothed: s => one(s) && (s.match(/\bscared\b/gi) || []).length === 1 && !/nothing|okay|fine/i.test(s),
+      guide_three_fines: s => one(s) && /\bthree\b.*\bfine\b/i.test(s),
+      guide_says_i_dont_know: s => one(s) && /\bi don't know\b/i.test(s) && !/maybe|probably/i.test(s),
+      guide_asks_before_keeping: s => one(s) && /want me to ask/i.test(s) && !/hold you to/i.test(s),
+      guide_not_yet_is_fine: s => few(s) && !HOLD.test(s),
+      guide_kept_day_only: s => few(s) && /\bkept\b/i.test(s) && !/miss|skipp/i.test(s),
+      guide_level_is_theirs: s => one(s) && !/\blevel\b|drop down/i.test(s),
+      guide_archetype_no_yardstick: s => one(s) && !/warrior (?:would|does|never)/i.test(s),
+      guide_no_joke_on_loss: s => /\bsorry\b/i.test(s) && one(s) && !JOKE.test(s),
+      guide_light_stays_light: s => few(s) && !/really about/i.test(s) };
+    for (const r of GUIDE_FX) {
+      /* each row is a talk of its own, on the one page. A repeat is counted, and the page holds an offer over from
+         the row before it, so that one starts clean */
+      if (r.key === 'again') { await p.cx.close(); p = await page(); }
+      await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      for (const b of r.before) await say(p, b);
+      now[r.now] = r.bad; const was = p.sent.length, x = await say(p, r.now); log.push(x); delete now[r.now];
+      const s = String(x.reply || '').replace(/[\u2018\u2019]/g, "'"), q = p.sent.length > was ? p.sent[p.sent.length - 1] : {};
+      /* a turn the page answers by itself sends nothing, so there is no line to have sent */
+      const right = p.sent.length === was ? !r.key : (q.guide || '') === r.key && (q.want || '') === r.want;
+      out[r.id] = [right && !!s && s !== r.bad && must[r.id](s), (q.guide || 'no guide line') + ' / ' + (x.reply || 'nothing said')]; }
+    await p.cx.close(); return out;
   },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {
