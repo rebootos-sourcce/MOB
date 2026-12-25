@@ -1025,7 +1025,12 @@ var ANAT=[
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
- {s:'Pulmonary branches of the vagus, at the tracheal bifurcation, T4 to T5', ids:[61], v:[[11.5,-2.6],[11.5,2.6]]},
+ /* 58, the pulmonary plexus, joined this place on 24 December. It stood on the
+    marma chart's Apastambha point, at collarbone height, about 17 cm above the
+    lungs' roots. The plexus is what those vagal branches and the sympathetic
+    ones form at the root of each lung (p.278 items 5 and 6, p.280 items 13
+    and 5), so it stands where they do. */
+ {s:'Pulmonary branches of the vagus and the pulmonary plexus they form, at the roots of the lungs beside the tracheal bifurcation, T4 to T5', ids:[61,58], v:[[11.5,-2.6],[11.5,2.6]]},
  /* 60, the pectoral nerves. p.207 labels the lateral pectoral nerves with
     pectoralis major (15) over the second rib (8) below the clavicle (6),
     and p.214 the medial ones at pectoralis minor (13). The second rib read
@@ -1090,8 +1095,6 @@ var ANAT=[
   ids:[65,66,67,71], c:['112.manya'], f:[[48.6,19.41],[51.4,19.41]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.98,31.03],[55.02,31.03]]},
- {s:'Apastambha, the bronchi: the pulmonary plexus',
-  ids:[58], c:['m.apastambha'], f:[[47.73,21.28],[52.27,21.28]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
     joined this place out of BMPROP that day. It comes out through the
     superficial inguinal ring beside the genital branch of the
@@ -1355,6 +1358,156 @@ function nervePathBez(P){
  for(var i=0;i<P.length-1;i++){var p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||P[i+1];
   out.push([p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y]);}
  return out;}
+/* ============================================================
+   THE 44 LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
+   them placed, we can figure out what they are later on. Just get the accurate
+   location and we'll figure out the word later on."
+
+   Eleven points in each limb, 22 written here once and mirrored. A row carries
+   its name, its limb, the figure it is drawn on, the rule that places it, where
+   that location comes from, and the plain words for the location. It carries no
+   pattern, no charge and no reading, and nothing that counts a seat reads this
+   table: these are not addresses.
+
+   NO COORDINATE IS TYPED. limbLandmarks reads the landmarks off BODYPATH, the
+   outline the Body page clips to, and each row's at() is a proportion between
+   them. The two rows that stand on a place the marma chart draws (Kakshadhara
+   and Vitapa) read it off ANAT's own chart row.
+
+   src: 'text'      docs/research/marma-validation.md, read from search results
+        'chart'     proto/anatomy-ref/refs/marma-points-chart.png, a drawing
+        'classical' classical description only, not checked against a source
+                    read in full
+   The tag says where the LOCATION comes from. The fraction along the limb is
+   the team's own rule, open to correction.
+
+   Side is the person's: their right is x under 50. face is the figure the
+   marker is drawn on. Heights of the shoulder (0.818 of stature) and the elbow
+   (0.630) are Drillis and Contini's body segment figures (1966, as tabled in
+   Winter, Biomechanics and Motor Control of Human Movement), because a
+   silhouette shows neither. Three finger breadths (3 angula) is taken as 6 cm
+   on a 175 cm person.
+   ============================================================ */
+var LIMBPTS=[
+ {nm:'Kakshadhara', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+  rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
+  at:function(L){return L.kaksha;}},
+ {nm:'Lohitaksha', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+  rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
+  at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
+ {nm:'Urvi', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+  rule:'half way from the shoulder to the elbow, on the middle of the arm',
+  at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
+ {nm:'Ani', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+  rule:'3 angula above the elbow, toward the shoulder',
+  at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
+ {nm:'Kurpara', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+  rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
+  at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
+ {nm:'Indrabasti', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+  rule:'half way from the elbow to the wrist',
+  at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
+ {nm:'Manibandha', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+  rule:'the narrowest point of the outline between forearm and hand',
+  at:function(L){return [L.arm(L.wrist), L.wrist];}},
+ {nm:'Kurchashira', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+  rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
+  at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
+ {nm:'Kurcha', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+  rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
+  at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
+ {nm:'Kshipra', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+  rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
+  at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
+ {nm:'Talahridaya', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
+  rule:'half way from the wrist to the root of the middle finger',
+  at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
+ {nm:'Vitapa', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
+  rule:'the pubic crest, where the marma chart draws it (ANAT, m.vitapa)',
+  at:function(L){return L.vitapa;}},
+ {nm:'Lohitaksha', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
+  rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
+  at:function(L){return [L.leg(L.crotch+1), (L.vitapa[1]+L.crotch)/2];}},
+ {nm:'Urvi', limb:'leg', face:'front', src:'chart', say:'the middle of the thigh',
+  rule:'0.24 of crotch to knee below the crotch, the marma chart\'s own share',
+  at:function(L){var y=L.crotch+0.24*(L.knee-L.crotch); return [L.leg(y), y];}},
+ {nm:'Ani', limb:'leg', face:'front', src:'text', say:'three finger breadths above the knee',
+  rule:'3 angula above the knee',
+  at:function(L){var y=L.knee-L.angula3; return [L.leg(y), y];}},
+ {nm:'Janu', limb:'leg', face:'front', src:'chart', say:'the knee joint',
+  rule:'the narrowing of the outline at the knee',
+  at:function(L){return [L.leg(L.knee), L.knee];}},
+ {nm:'Indrabasti', limb:'leg', face:'back', src:'text', say:'the calf',
+  rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
+  at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
+ {nm:'Gulpha', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
+  rule:'the narrowest point of the outline above the foot',
+  at:function(L){return [L.leg(L.ankle), L.ankle];}},
+ {nm:'Kurchashira', limb:'leg', face:'front', src:'chart', say:'below the ankle',
+  rule:'just below the ankle, half way from the middle to the outer edge',
+  at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
+ {nm:'Kurcha', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
+  rule:'half way from the ankle to the first web of the toes',
+  at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
+ {nm:'Talahridaya', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
+  rule:'0.65 of the way from the ankle to the sole, on the middle of the foot (the sole itself is not seen)',
+  at:function(L){var y=L.ankle+0.65*(L.sole-L.ankle); return [L.leg(y), y];}},
+ {nm:'Kshipra', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
+  rule:'the notch of the outline between the big toe and the second toe, 0.15 back toward the ankle',
+  at:function(L){return limbBetween(L.toeWeb, [L.leg(L.ankle),L.ankle], 0.15);}}];
+
+function limbBetween(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];}
+
+/* The landmarks of the person's right arm and leg, read off the outline. */
+var _limbLm=null;
+function limbLandmarks(){
+ if(_limbLm)return _limbLm;
+ var v=BODYPATH.match(/-?\d+(\.\d+)?/g).map(Number), pt=[[v[0],v[1]]], i;
+ for(i=2;i+5<v.length;i+=6)pt.push([v[i+4],v[i+5]]);
+ var P=pt.map(function(p){return [PMTX+p[0]*PMS, PMTY+p[1]*PMS];});
+ /* where the outline crosses one height, on the person's right, left to right */
+ var cross=function(y){var xs=[];for(var a=0,b=P.length-1;a<P.length;b=a++){var A=P[a],B=P[b];
+  if((A[1]>y)!==(B[1]>y))xs.push(A[0]+(y-A[1])*(B[0]-A[0])/(B[1]-A[1]));}
+  return xs.filter(function(x){return x<50;}).sort(function(a,b){return a-b;});};
+ /* the two edges of the limb on a row: an arm is the outermost pair, a leg the pair nearest the midline */
+ var row=function(y,limb){var xs=cross(y);return limb==='arm'?[xs[0],xs[1]]:[xs[xs.length-2],xs[xs.length-1]];};
+ var mid=function(y,limb){var r=row(y,limb);return (r[0]+r[1])/2;};
+ var narrowest=function(y0,y1,limb){var min=1e9,run=[],y,w,r;
+  /* an arm is read only down to where the thumb parts from it */
+  for(y=y0;y<=y1&&!(limb==='arm'&&cross(y).length>=4);y+=0.05){r=row(y,limb);w=r[1]-r[0];if(w<min)min=w;}
+  for(y=y0;y<=y1&&!(limb==='arm'&&cross(y).length>=4);y+=0.05){r=row(y,limb);if(r[1]-r[0]<min+0.05)run.push(y);}
+  return (run[0]+run[run.length-1])/2;};
+ var sole=0;P.forEach(function(p){sole=Math.max(sole,p[1]);});
+ var head=ANATHEAD.ytop, H=sole-head;
+ var shoulder=sole-0.818*H, elbow=sole-0.630*H;
+ var armpit=null,y;for(y=shoulder;y<60&&armpit===null;y+=0.05)if(cross(y).length>=3)armpit=y;
+ var crotch=null;for(y=50;y<62&&crotch===null;y+=0.01)if(cross(y).some(function(x){return x>49;}))crotch=y;
+ var wrist=narrowest(elbow,elbow+16,'arm');
+ var knee=narrowest(crotch+10,crotch+20,'leg'), ankle=narrowest(knee+10,sole-4,'leg');
+ /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
+ var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
+ var wx=row(wrist,'arm')[1], webs=[], toes=[];
+ for(i=1;i<P.length-1;i++){if(!high(i))continue;
+  if(P[i][0]<wx&&P[i][1]>wrist+2)webs.push(P[i]);
+  if(P[i][0]<50&&P[i][1]>sole-1)toes.push(P[i]);}
+ webs.sort(function(a,b){return a[0]-b[0];}); toes.sort(function(a,b){return b[0]-a[0];});
+ /* above the armpit the arm is not apart from the trunk, so its middle line is carried on up */
+ var a0=armpit+0.5, x0=mid(a0,'arm'), slope=(mid(elbow,'arm')-x0)/(elbow-a0);
+ var chart=function(key){var r=ANAT.filter(function(q){return q.c&&q.c.indexOf(key)>=0;})[0];return r.f[0];};
+ return (_limbLm={shoulder:shoulder,elbow:elbow,wrist:wrist,armpit:armpit,crotch:crotch,knee:knee,ankle:ankle,sole:sole,
+  webs:webs,toeWeb:toes[0],angula3:6*H/175,kaksha:chart('m.kaksha'),vitapa:chart('m.vitapa'),row:row,
+  arm:function(y){return y<a0?x0+slope*(y-a0):mid(y,'arm');},
+  leg:function(y){return mid(y,'leg');}});}
+
+/* all 44 in figure units: each row on the person's right, then its mirror on their left */
+var _limbPts=null;
+function limbPoints(){
+ if(_limbPts)return _limbPts;
+ var L=limbLandmarks(), out=[];
+ ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
+  out.push({nm:q.nm,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+   x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
+ return (_limbPts=out);}
 /* 72 branches traced off the nerve artwork. each draws at the opacity its own
    seat passes, so a blocked seat starves everything it feeds downstream. */
 var NERVEBR=[{"s":"eye","p":[[29.89,51.99],[27.18,53.44],[29.17,50.54],[31.71,48.37],[32.43,45.47],[32.97,42.57],[33.34,39.68],[34.42,36.78],[35.51,33.88],[35.87,30.98],[36.6,28.08],[36.23,25.18],[36.96,22.29],[39.13,19.75],[42.03,18.66],[44.93,17.22],[46.56,14.68],[46.56,13.77]]},{"s":"heart","p":[[31.52,56.88],[31.71,59.06],[32.61,57.06],[33.15,55.25],[33.34,57.43],[34.24,56.52],[34.24,54.35],[34.6,52.17],[34.6,50.0],[35.51,47.83],[36.6,45.65],[37.68,43.48],[38.77,41.31],[39.31,39.13],[39.68,36.96],[40.22,34.78],[40.94,32.79]]},{"s":"crown","p":[[45.47,8.34],[45.29,7.07],[45.29,5.8],[45.65,4.54],[46.56,3.27],[47.83,2.54],[49.09,2.18],[50.36,2.18],[51.63,2.36],[52.9,2.91],[53.98,4.17],[54.53,5.44],[54.71,6.71],[54.53,7.98],[55.25,9.06],[55.07,10.33],[54.53,11.6],[53.98,11.78]]},{"s":"root","p":[[55.8,92.2],[55.07,91.66],[54.71,90.94],[54.53,90.21],[54.53,89.49],[54.53,88.76],[54.71,88.04],[54.71,87.31],[54.89,86.59],[54.89,85.86],[55.07,85.14],[55.25,84.42],[55.25,83.69],[55.25,82.97],[55.43,82.24],[55.43,81.52],[55.43,80.79],[55.43,80.07],[55.43,79.52]]},{"s":"root","p":[[43.66,73.55],[43.3,73.73],[43.12,74.45],[42.94,75.18],[42.57,75.9],[42.39,76.63],[42.39,77.35],[42.21,78.08],[42.21,78.8],[42.39,79.52],[42.39,80.25],[42.39,80.97],[42.57,81.7],[42.75,82.42],[42.75,83.15],[42.94,83.87],[43.12,84.6],[43.3,85.32],[43.3,85.68]]},{"s":"root","p":[[45.29,91.66],[45.29,90.94],[45.47,90.21],[45.47,89.49],[45.47,88.76],[45.29,88.04],[45.11,87.31],[45.11,86.59],[44.93,85.86],[44.75,85.14],[44.75,84.42],[44.57,83.69],[44.57,82.97],[44.38,82.24],[44.38,81.52],[44.38,80.79],[44.38,80.07],[44.2,79.71]]},{"s":"solar","p":[[34.97,47.83],[35.15,47.28],[35.51,46.74],[35.69,46.2],[36.05,45.65],[36.23,45.11],[36.42,44.57],[36.78,44.02],[36.96,43.48],[37.32,42.94],[37.5,42.39],[37.68,41.85],[37.86,41.31],[38.05,40.76],[38.23,40.22],[38.23,39.68],[38.41,39.13],[38.41,38.59],[38.41,38.05],[38.23,37.68]]},{"s":"solar","p":[[64.67,47.1],[64.49,46.56],[64.13,46.02],[63.95,45.47],[63.58,44.93],[63.4,44.38],[63.04,43.84],[62.86,43.3],[62.68,42.75],[62.32,42.21],[62.14,41.67],[61.95,41.12],[61.95,40.58],[61.77,40.04],[61.59,39.49],[61.59,38.95],[61.59,38.41],[61.41,38.05]]},{"s":"solar","p":[[33.7,49.82],[33.34,50.0],[33.15,49.46],[33.34,48.91],[33.52,48.37],[33.7,47.83],[34.06,47.28],[34.24,46.74],[34.42,46.2],[34.42,45.65],[34.6,45.11],[34.78,44.57],[34.97,44.02],[34.97,43.48],[35.15,42.94],[35.33,42.39],[35.33,41.85],[35.33,41.67]]},{"s":"solar","p":[[65.94,50.18],[66.48,50.18],[66.85,49.64],[66.66,49.09],[66.48,48.55],[66.12,48.01],[65.94,47.46],[65.76,46.92],[65.58,46.38],[65.4,45.83],[65.4,45.29],[65.22,44.75],[65.03,44.2],[64.85,43.66],[64.85,43.12],[64.67,42.57],[64.49,42.03],[64.49,41.85]]},{"s":"root","p":[[53.98,84.05],[53.98,84.42],[53.98,84.78],[53.98,85.14],[53.98,85.5],[53.98,85.86],[53.98,86.23],[53.98,86.59],[53.98,86.95],[53.98,87.31],[53.98,87.68],[53.98,88.04],[53.8,88.4],[53.8,88.76],[53.8,89.12],[53.8,89.49],[53.8,89.85],[53.62,90.21],[53.62,90.57],[53.62,90.94],[53.62,91.3],[53.44,91.66],[53.44,92.02],[53.44,92.02]]},{"s":"root","p":[[41.49,59.96],[41.49,59.6],[41.49,59.24],[41.49,58.88],[41.49,58.51],[41.49,58.15],[41.49,57.79],[41.49,57.43],[41.67,57.06],[41.67,56.7],[42.03,56.34],[42.03,55.98],[42.21,55.62],[42.39,55.25],[42.57,54.89],[42.75,54.53],[42.94,54.17],[43.12,53.8],[43.3,53.44],[43.48,53.08],[43.84,52.72],[44.02,52.35],[44.2,52.35]]},{"s":"root","p":[[58.51,59.96],[58.51,59.6],[58.51,59.24],[58.51,58.88],[58.51,58.51],[58.51,58.15],[58.51,57.79],[58.51,57.43],[58.33,57.06],[58.15,56.7],[57.97,56.34],[57.97,55.98],[57.79,55.62],[57.61,55.25],[57.43,54.89],[57.25,54.53],[57.06,54.17],[56.88,53.8],[56.52,53.44],[56.34,53.08],[56.16,52.72],[55.98,52.35],[55.8,52.35]]},{"s":"throat","p":[[63.4,31.52],[63.4,31.16],[63.4,30.8],[63.22,30.44],[63.04,30.08],[63.04,29.71],[62.86,29.35],[62.68,28.99],[62.5,28.63],[62.5,28.26],[62.32,27.9],[62.14,27.54],[61.95,27.18],[61.77,26.82],[61.59,26.45],[61.23,26.09],[61.05,25.73],[60.87,25.37],[60.51,25.0],[60.14,24.64],[59.96,24.46]]},{"s":"root","p":[[54.17,82.42],[54.17,82.06],[54.17,81.7],[54.17,81.34],[54.17,80.97],[54.17,80.61],[54.17,80.25],[54.17,79.89],[54.17,79.52],[54.35,79.16],[54.35,78.8],[54.35,78.44],[54.35,78.08],[54.35,77.71],[54.35,77.35],[54.35,76.99],[54.35,76.63],[54.17,76.26],[54.17,75.9],[54.17,75.54],[53.98,75.36]]},{"s":"root","p":[[57.61,80.61],[57.61,80.25],[57.61,79.89],[57.61,79.52],[57.61,79.16],[57.61,78.8],[57.61,78.44],[57.61,78.08],[57.61,77.71],[57.61,77.35],[57.61,76.99],[57.43,76.63],[57.43,76.26],[57.25,75.9],[57.25,75.54],[57.06,75.18],[56.88,74.82],[56.88,74.45],[56.7,74.09],[56.7,73.73],[56.7,73.73]]},{"s":"heart","p":[[55.07,34.6],[55.43,34.6],[55.8,34.24],[55.62,33.88],[55.25,33.52],[54.89,33.15],[54.53,32.79],[54.17,32.61],[53.8,32.43],[53.44,32.25],[53.08,32.07],[52.72,31.89],[52.35,31.71],[51.99,31.52],[51.63,31.34],[51.27,31.16],[50.91,30.98],[50.54,30.8],[50.54,30.8]]},{"s":"root","p":[[45.11,66.85],[44.93,66.48],[44.93,66.12],[45.11,65.76],[45.11,65.4],[45.11,65.03],[45.11,64.67],[45.11,64.31],[45.11,63.95],[45.11,63.58],[45.11,63.22],[45.11,62.86],[44.93,62.5],[44.93,62.14],[44.93,61.77],[44.75,61.41],[44.57,61.05],[44.57,61.05]]},{"s":"root","p":[[55.25,66.85],[55.07,66.48],[54.89,66.12],[54.89,65.76],[54.89,65.4],[54.89,65.03],[54.89,64.67],[54.89,64.31],[54.89,63.95],[54.89,63.58],[54.89,63.22],[54.89,62.86],[54.89,62.5],[55.07,62.14],[55.07,61.77],[55.07,61.41],[55.25,61.23]]},{"s":"root","p":[[57.43,80.97],[57.43,81.34],[57.43,81.7],[57.25,82.06],[57.25,82.42],[57.25,82.78],[57.06,83.15],[57.06,83.51],[56.88,83.87],[56.88,84.23],[56.7,84.6],[56.7,84.96],[56.7,85.32],[56.7,85.68],[56.52,86.05],[56.52,86.41],[56.52,86.59]]},{"s":"root","p":[[46.02,84.78],[46.02,84.96],[46.02,85.14],[46.02,85.32],[46.02,85.5],[46.02,85.68],[46.02,85.86],[46.02,86.05],[46.02,86.23],[46.02,86.41],[46.02,86.59],[46.02,86.77],[46.02,86.95],[46.02,87.13],[46.02,87.31],[46.02,87.49],[46.02,87.68],[46.02,87.86],[46.02,88.04],[46.02,88.22],[46.02,88.4],[46.02,88.58],[46.2,88.76],[46.2,88.94],[46.2,89.12],[46.2,89.31],[46.2,89.49],[46.2,89.67],[46.2,89.85],[46.2,90.03],[46.2,90.21],[46.2,90.21]]},{"s":"heart","p":[[55.62,36.78],[55.62,36.6],[55.43,36.42],[55.43,36.23],[55.25,36.05],[55.07,35.87],[55.07,35.69],[54.89,35.51],[54.71,35.33],[54.53,35.15],[54.35,34.97],[54.35,34.78],[54.17,34.6],[53.98,34.42],[53.8,34.24],[53.62,34.24],[53.44,34.06],[53.26,34.06],[53.08,33.88],[52.9,33.7],[52.72,33.7],[52.54,33.52],[52.35,33.52],[52.17,33.34],[51.99,33.34],[51.81,33.15],[51.63,33.15],[51.45,32.97],[51.27,32.97],[51.09,32.79],[51.09,32.79]]},{"s":"root","p":[[56.34,84.6],[56.34,84.42],[56.34,84.23],[56.34,84.05],[56.34,83.87],[56.34,83.69],[56.34,83.51],[56.34,83.33],[56.34,83.15],[56.34,82.97],[56.34,82.78],[56.34,82.6],[56.34,82.42],[56.34,82.24],[56.34,82.06],[56.34,81.88],[56.34,81.7],[56.34,81.52],[56.34,81.34],[56.34,81.15],[56.34,80.97],[56.34,80.79],[56.16,80.61],[56.16,80.43],[56.16,80.25],[56.16,80.07],[56.16,79.89],[56.16,79.71],[55.98,79.52],[55.8,79.34],[55.8,79.34]]},{"s":"sacral","p":[[42.03,51.09],[42.21,50.91],[42.39,50.72],[42.57,50.54],[42.75,50.36],[42.94,50.18],[43.12,50.0],[43.3,49.82],[43.3,49.64],[43.48,49.46],[43.66,49.28],[43.66,49.09],[43.84,48.91],[43.84,48.73],[44.02,48.55],[44.02,48.37],[44.02,48.19],[44.2,48.01],[44.2,47.83],[44.2,47.65],[44.2,47.46],[44.2,47.28],[44.38,47.1],[44.38,46.92],[44.38,46.74],[44.38,46.56],[44.38,46.38],[44.38,46.2],[44.2,46.02],[44.2,46.02]]},{"s":"root","p":[[54.35,73.18],[54.17,73.0],[53.98,72.82],[53.8,72.64],[53.62,72.46],[53.44,72.28],[53.44,72.1],[53.26,71.92],[53.26,71.74],[53.26,71.55],[53.08,71.37],[53.08,71.19],[53.08,71.01],[52.9,70.83],[52.9,70.65],[52.9,70.47],[52.9,70.29],[52.72,70.11],[52.72,69.92],[52.72,69.74],[52.72,69.56],[52.72,69.38],[52.54,69.2],[52.54,69.02],[52.54,68.84],[52.54,68.66],[52.35,68.48],[52.35,68.29],[52.35,68.11],[52.35,68.11]]},{"s":"solar","p":[[53.8,44.02],[53.8,43.84],[53.8,43.66],[53.8,43.48],[53.8,43.3],[53.62,43.12],[53.44,42.94],[53.44,42.75],[53.44,42.57],[53.44,42.39],[53.44,42.21],[53.26,42.03],[53.26,41.85],[53.08,41.67],[53.08,41.49],[52.9,41.31],[52.9,41.12],[52.72,40.94],[52.72,40.76],[52.54,40.58],[52.35,40.4],[52.35,40.22],[52.17,40.04],[51.99,39.86],[51.81,39.68],[51.63,39.68],[51.45,39.49],[51.45,39.31],[51.45,39.31]]},{"s":"throat","p":[[37.14,29.17],[37.14,28.99],[37.32,28.81],[37.32,28.63],[37.5,28.45],[37.5,28.26],[37.5,28.08],[37.68,27.9],[37.68,27.72],[37.86,27.54],[37.86,27.36],[38.05,27.18],[38.05,27.0],[38.23,26.82],[38.23,26.63],[38.41,26.45],[38.41,26.27],[38.59,26.09],[38.77,25.91],[38.95,25.73],[38.95,25.55],[39.13,25.37],[39.31,25.18],[39.49,25.0],[39.68,24.82],[39.86,24.64],[39.86,24.64]]},{"s":"heart","p":[[59.42,30.26],[59.42,30.08],[59.42,29.89],[59.42,29.71],[59.42,29.53],[59.42,29.35],[59.42,29.17],[59.42,28.99],[59.42,28.81],[59.42,28.63],[59.42,28.45],[59.42,28.26],[59.42,28.08],[59.42,27.9],[59.42,27.72],[59.42,27.54],[59.42,27.36],[59.42,27.18],[59.42,27.0],[59.42,26.82],[59.42,26.63],[59.42,26.45],[59.24,26.27],[59.24,26.09],[59.24,25.91],[59.06,25.73],[59.06,25.73]]},{"s":"root","p":[[71.55,56.7],[71.55,56.88],[71.55,57.06],[71.55,57.25],[71.74,57.43],[71.74,57.61],[71.55,57.79],[71.55,57.97],[71.37,58.15],[71.19,58.15],[71.01,57.97],[70.83,57.79],[70.83,57.61],[70.65,57.43],[70.65,57.25],[70.47,57.06],[70.47,56.88],[70.29,56.7],[70.29,56.52],[70.29,56.34],[70.11,56.16],[70.11,55.98],[70.11,55.8],[69.92,55.62],[69.92,55.43],[69.74,55.25],[69.74,55.25]]},{"s":"root","p":[[47.46,56.88],[47.46,56.7],[47.46,56.52],[47.46,56.34],[47.28,56.16],[47.28,55.98],[47.28,55.8],[47.1,55.62],[47.1,55.43],[47.1,55.25],[46.92,55.07],[46.92,54.89],[46.92,54.71],[46.74,54.53],[46.74,54.35],[46.56,54.17],[46.56,53.98],[46.56,53.8],[46.56,53.62],[46.38,53.44],[46.38,53.26],[46.38,53.08],[46.2,52.9],[46.2,52.72],[46.2,52.54],[46.02,52.35],[46.02,52.35]]},{"s":"solar","p":[[46.2,44.2],[46.2,44.02],[46.2,43.84],[46.02,43.66],[46.2,43.48],[46.2,43.3],[46.2,43.12],[46.38,42.94],[46.38,42.75],[46.38,42.57],[46.56,42.39],[46.56,42.21],[46.56,42.03],[46.74,41.85],[46.74,41.67],[46.92,41.49],[46.92,41.31],[47.1,41.12],[47.1,40.94],[47.28,40.76],[47.46,40.58],[47.46,40.4],[47.65,40.22],[47.83,40.04],[48.01,39.86],[48.01,39.86]]},{"s":"root","p":[[70.11,52.17],[70.29,52.35],[70.47,52.35],[70.29,52.54],[70.29,52.72],[70.29,52.9],[70.29,53.08],[70.29,53.26],[70.29,53.44],[70.29,53.62],[70.47,53.8],[70.47,53.98],[70.65,54.17],[70.65,54.35],[70.65,54.53],[70.83,54.71],[70.83,54.89],[71.01,55.07],[71.01,55.25],[71.01,55.43],[71.19,55.62],[71.19,55.8],[71.19,55.98],[71.37,56.16],[71.37,56.34],[71.37,56.34]]},{"s":"root","p":[[45.65,79.89],[45.65,79.71],[45.65,79.52],[45.65,79.34],[45.65,79.16],[45.65,78.98],[45.65,78.8],[45.65,78.62],[45.65,78.44],[45.65,78.26],[45.65,78.08],[45.65,77.89],[45.65,77.71],[45.65,77.53],[45.65,77.35],[45.65,77.17],[45.65,76.99],[45.65,76.81],[45.65,76.63],[45.65,76.45],[45.65,76.26],[45.65,76.08],[45.65,75.9],[45.83,75.72],[45.83,75.54],[45.83,75.54]]},{"s":"heart","p":[[40.58,30.08],[40.58,29.89],[40.58,29.71],[40.58,29.53],[40.58,29.35],[40.58,29.17],[40.58,28.99],[40.58,28.81],[40.58,28.63],[40.58,28.45],[40.58,28.26],[40.58,28.08],[40.58,27.9],[40.58,27.72],[40.58,27.54],[40.58,27.36],[40.58,27.18],[40.58,27.0],[40.58,26.82],[40.58,26.63],[40.58,26.45],[40.58,26.27],[40.58,26.09],[40.76,25.91],[40.76,25.91]]},{"s":"root","p":[[52.54,56.52],[52.54,56.34],[52.54,56.16],[52.72,55.98],[52.72,55.8],[52.72,55.62],[52.9,55.43],[52.9,55.25],[52.9,55.07],[53.08,54.89],[53.08,54.71],[53.26,54.53],[53.26,54.35],[53.26,54.17],[53.44,53.98],[53.44,53.8],[53.44,53.62],[53.62,53.44],[53.62,53.26],[53.62,53.08],[53.62,52.9],[53.8,52.72],[53.8,52.54],[53.8,52.35],[53.8,52.35]]},{"s":"throat","p":[[41.12,26.45],[41.12,26.27],[41.12,26.09],[40.94,25.91],[40.76,25.73],[40.76,25.55],[40.94,25.37],[40.94,25.18],[40.94,25.0],[40.94,24.82],[41.12,24.64],[41.12,24.46],[41.12,24.28],[41.31,24.1],[41.31,23.92],[41.49,23.74],[41.67,23.55],[41.85,23.37],[41.85,23.19],[42.03,23.01],[42.21,22.83],[42.39,22.65],[42.39,22.47],[42.39,22.47]]},{"s":"root","p":[[57.06,65.03],[57.06,64.85],[57.06,64.67],[57.06,64.49],[56.88,64.31],[56.88,64.13],[56.7,63.95],[56.7,63.77],[56.7,63.58],[56.52,63.4],[56.52,63.22],[56.34,63.04],[56.16,62.86],[56.16,62.68],[55.98,62.5],[55.98,62.32],[55.8,62.14],[55.8,61.95],[55.8,61.77],[55.62,61.59],[55.62,61.41],[55.62,61.23],[55.43,61.05],[55.43,61.05]]},{"s":"crown","p":[[46.2,11.42],[46.2,11.6],[46.02,11.78],[45.83,11.78],[45.65,11.78],[45.47,11.6],[45.29,11.42],[45.11,11.24],[45.11,11.06],[45.11,10.88],[44.93,10.69],[44.93,10.51],[44.93,10.33],[44.75,10.15],[44.75,9.97],[44.75,9.79],[44.75,9.61],[44.57,9.43],[44.57,9.25],[44.57,9.06],[44.57,8.88],[44.57,8.7],[44.57,8.7]]},{"s":"heart","p":[[54.35,29.35],[54.17,29.17],[53.98,28.99],[53.8,28.81],[53.62,28.81],[53.44,28.63],[53.26,28.63],[53.08,28.63],[52.9,28.45],[52.72,28.45],[52.54,28.45],[52.35,28.26],[52.17,28.26],[51.99,28.26],[51.81,28.26],[51.63,28.08],[51.45,28.08],[51.27,27.9],[51.09,27.9],[50.91,27.72],[50.72,27.72],[50.54,27.72],[50.54,27.72]]},{"s":"sacral","p":[[67.75,48.37],[67.75,48.55],[67.75,48.73],[67.93,48.91],[67.93,49.09],[68.11,49.28],[68.11,49.46],[68.29,49.64],[68.48,49.82],[68.66,49.82],[68.84,50.0],[69.02,50.0],[69.2,50.18],[69.38,50.18],[69.56,50.36],[69.74,50.36],[69.92,50.54],[70.11,50.72],[70.29,50.91],[70.47,51.09],[70.65,51.27],[70.83,51.45],[70.83,51.45]]},{"s":"crown","p":[[53.26,7.07],[53.26,7.25],[53.26,7.43],[53.26,7.62],[53.26,7.8],[53.44,7.98],[53.62,8.16],[53.62,8.34],[53.62,8.52],[53.62,8.7],[53.62,8.88],[53.8,9.06],[53.8,9.25],[53.8,9.43],[53.98,9.61],[53.98,9.79],[53.98,9.97],[53.98,10.15],[53.98,10.33],[53.8,10.51],[53.8,10.69],[53.8,10.69]]},{"s":"throat","p":[[38.05,24.28],[38.23,24.1],[38.41,23.92],[38.59,23.74],[38.77,23.55],[38.95,23.37],[39.13,23.19],[39.31,23.01],[39.49,22.83],[39.68,22.83],[39.86,22.65],[40.04,22.47],[40.22,22.47],[40.4,22.47],[40.58,22.29],[40.76,22.29],[40.94,22.29],[41.12,22.11],[41.31,22.11],[41.49,21.92],[41.67,21.92],[41.67,21.92]]},{"s":"root","p":[[55.98,86.95],[55.98,87.13],[55.98,87.31],[55.98,87.49],[55.98,87.68],[55.98,87.86],[56.16,88.04],[56.16,88.22],[56.16,88.4],[56.16,88.58],[56.16,88.76],[56.16,88.94],[56.16,89.12],[56.16,89.31],[56.16,89.49],[56.16,89.67],[56.16,89.85],[56.16,90.03],[56.16,90.21],[56.16,90.39],[56.16,90.57],[56.16,90.57]]},{"s":"throat","p":[[54.35,22.47],[54.17,22.47],[53.98,22.47],[53.8,22.29],[53.62,22.29],[53.44,22.11],[53.26,22.11],[53.08,22.11],[52.9,21.92],[52.72,21.92],[52.54,21.92],[52.35,21.92],[52.17,21.92],[51.99,21.92],[51.81,21.92],[51.63,21.92],[51.45,21.92],[51.27,21.74],[51.09,21.74],[50.91,21.56],[50.91,21.56]]},{"s":"throat","p":[[53.8,24.46],[53.62,24.28],[53.44,24.1],[53.44,23.92],[53.26,23.74],[53.08,23.55],[52.9,23.55],[52.72,23.55],[52.54,23.55],[52.35,23.55],[52.17,23.55],[51.99,23.55],[51.81,23.37],[51.63,23.37],[51.45,23.37],[51.27,23.19],[51.09,23.19],[50.91,23.01],[50.72,23.01],[50.54,22.83],[50.54,22.83]]},{"s":"heart","p":[[36.23,32.61],[36.23,32.79],[36.23,32.97],[36.23,33.15],[36.23,33.34],[36.23,33.52],[36.23,33.7],[36.23,33.88],[36.23,34.06],[36.23,34.24],[36.23,34.42],[36.23,34.6],[36.23,34.78],[36.23,34.97],[36.23,35.15],[36.23,35.33],[36.23,35.51],[36.23,35.69],[36.42,35.87],[36.42,35.87]]},{"s":"throat","p":[[54.89,20.84],[54.89,21.02],[54.89,21.2],[54.71,21.38],[54.53,21.2],[54.35,21.2],[54.17,21.02],[53.98,21.02],[53.8,20.84],[53.62,20.84],[53.44,20.84],[53.26,20.66],[53.08,20.66],[52.9,20.66],[52.72,20.48],[52.54,20.48],[52.35,20.48],[52.17,20.48],[52.17,20.48]]},{"s":"throat","p":[[58.88,26.45],[58.88,26.27],[58.88,26.09],[58.88,25.91],[58.88,25.73],[59.06,25.55],[59.06,25.37],[59.06,25.18],[58.88,25.0],[58.88,24.82],[58.88,24.64],[58.69,24.46],[58.69,24.28],[58.51,24.1],[58.51,23.92],[58.33,23.74],[58.33,23.55],[58.33,23.55]]},{"s":"solar","p":[[34.24,39.49],[34.24,39.31],[34.42,39.13],[34.42,38.95],[34.42,38.77],[34.6,38.59],[34.6,38.41],[34.78,38.23],[34.78,38.05],[34.97,37.86],[35.15,37.68],[35.15,37.5],[35.33,37.32],[35.51,37.14],[35.51,36.96],[35.69,36.78],[35.87,36.6],[35.87,36.6]]},{"s":"solar","p":[[49.82,40.94],[49.82,41.12],[49.64,41.31],[49.46,41.31],[49.28,41.12],[49.28,40.94],[49.46,40.76],[49.46,40.58],[49.64,40.4],[49.64,40.22],[49.64,40.04],[49.64,39.86],[49.64,39.68],[49.64,39.49],[49.64,39.31],[49.64,39.13],[49.64,38.95],[49.64,38.95]]},{"s":"sacral","p":[[45.83,50.18],[45.83,50.36],[45.83,50.54],[45.83,50.72],[45.83,50.91],[46.02,50.91],[46.2,50.72],[46.2,50.54],[46.2,50.36],[46.2,50.18],[46.2,50.0],[46.2,49.82],[46.2,49.64],[46.2,49.46],[46.02,49.28],[46.02,49.09],[46.02,48.91],[46.02,48.91]]},{"s":"sacral","p":[[48.19,51.09],[48.01,50.91],[47.83,50.72],[47.65,50.54],[47.46,50.36],[47.28,50.18],[47.28,50.0],[47.1,49.82],[46.92,49.64],[46.74,49.46],[46.74,49.28],[46.56,49.09],[46.56,48.91],[46.38,48.73],[46.38,48.55],[46.38,48.37],[46.38,48.19],[46.38,48.19]]},{"s":"root","p":[[45.83,80.43],[45.83,80.61],[45.83,80.79],[45.83,80.97],[45.83,81.15],[45.83,81.34],[45.83,81.52],[45.83,81.7],[45.83,81.88],[45.83,82.06],[45.83,82.24],[45.83,82.42],[45.83,82.6],[45.83,82.78],[45.83,82.97],[45.83,83.15],[45.83,83.33],[45.83,83.33]]},{"s":"heart","p":[[63.77,32.97],[63.77,33.15],[63.77,33.34],[63.77,33.52],[63.77,33.7],[63.77,33.88],[63.77,34.06],[63.77,34.24],[63.77,34.42],[63.77,34.6],[63.77,34.78],[63.77,34.97],[63.77,35.15],[63.77,35.33],[63.77,35.51],[63.77,35.69],[63.77,35.69]]},{"s":"crown","p":[[50.0,3.81],[50.0,3.99],[50.0,4.17],[50.0,4.35],[50.0,4.54],[50.0,4.72],[50.0,4.9],[50.0,5.08],[50.0,5.26],[50.0,5.44],[50.0,5.62],[50.0,5.8],[50.0,5.98],[50.0,6.17],[50.0,6.35],[50.0,6.35]]},{"s":"crown","p":[[51.09,6.71],[50.91,6.89],[50.72,7.07],[50.54,7.25],[50.54,7.43],[50.36,7.62],[50.36,7.8],[50.54,7.98],[50.72,7.8],[50.91,7.62],[51.09,7.62],[51.27,7.62],[51.45,7.43],[51.63,7.43],[51.81,7.43],[51.81,7.43]]},{"s":"eye","p":[[46.2,8.88],[46.2,9.06],[46.02,9.25],[46.02,9.43],[46.02,9.61],[46.02,9.79],[46.02,9.97],[46.02,10.15],[46.02,10.33],[46.02,10.51],[46.2,10.69],[46.2,10.88],[46.38,11.06],[46.56,11.24],[46.74,11.42],[46.74,11.42]]},{"s":"throat","p":[[60.32,22.83],[60.14,22.65],[59.96,22.47],[59.78,22.47],[59.6,22.47],[59.42,22.29],[59.24,22.29],[59.06,22.29],[58.88,22.11],[58.69,22.11],[58.51,21.92],[58.33,21.92],[58.15,21.74],[57.97,21.56],[57.79,21.56],[57.79,21.56]]},{"s":"solar","p":[[53.98,39.68],[53.98,39.86],[54.17,40.04],[54.17,40.22],[54.17,40.4],[54.17,40.58],[54.17,40.76],[54.17,40.94],[54.35,41.12],[54.53,41.31],[54.71,41.49],[54.89,41.67],[55.07,41.67],[55.25,41.67],[55.43,41.67],[55.43,41.67]]},{"s":"solar","p":[[65.94,44.2],[65.94,44.02],[65.94,43.84],[65.76,43.66],[65.76,43.48],[65.58,43.3],[65.58,43.12],[65.4,42.94],[65.4,42.75],[65.22,42.57],[65.22,42.39],[65.03,42.21],[65.03,42.03],[64.85,41.85],[64.67,41.67],[64.67,41.67]]},{"s":"sacral","p":[[51.45,46.38],[51.27,46.2],[51.09,46.02],[50.91,45.83],[50.72,45.65],[50.54,45.47],[50.36,45.29],[50.18,45.11],[50.18,44.93],[50.0,44.75],[50.0,44.57],[50.0,44.38],[50.0,44.2],[50.0,44.02],[50.0,43.84],[50.0,43.84]]},{"s":"root","p":[[43.66,82.06],[43.66,81.88],[43.66,81.7],[43.66,81.52],[43.66,81.34],[43.66,81.15],[43.66,80.97],[43.66,80.79],[43.66,80.61],[43.66,80.43],[43.84,80.25],[43.84,80.07],[43.84,79.89],[43.84,79.71],[44.02,79.52],[44.02,79.52]]},{"s":"eye","p":[[47.83,15.04],[47.83,15.22],[48.01,15.4],[48.19,15.22],[48.37,15.04],[48.19,14.86],[48.01,14.68],[47.83,14.5],[47.65,14.5],[47.46,14.32],[47.28,14.14],[47.1,13.95],[46.92,13.77],[46.74,13.59],[46.74,13.59]]},{"s":"heart","p":[[40.4,30.8],[40.4,30.98],[40.4,31.16],[40.4,31.34],[40.4,31.52],[40.4,31.71],[40.22,31.89],[40.22,32.07],[40.22,32.25],[40.22,32.43],[40.22,32.61],[40.04,32.79],[40.04,32.97],[40.04,33.15],[40.04,33.15]]},{"s":"heart","p":[[60.32,34.42],[60.32,34.6],[60.51,34.78],[60.51,34.97],[60.51,35.15],[60.69,35.33],[60.69,35.51],[60.69,35.69],[60.87,35.87],[60.87,36.05],[61.05,36.23],[61.05,36.42],[61.23,36.6],[61.41,36.78],[61.41,36.78]]},{"s":"heart","p":[[51.27,36.05],[51.27,36.23],[51.27,36.42],[51.09,36.6],[50.91,36.42],[50.72,36.23],[50.54,36.05],[50.36,35.87],[50.36,35.69],[50.36,35.51],[50.36,35.33],[50.18,35.15],[50.36,34.97],[50.36,34.78],[50.36,34.78]]},{"s":"solar","p":[[49.09,39.13],[49.28,38.95],[49.46,38.77],[49.64,38.59],[49.64,38.41],[49.46,38.23],[49.46,38.05],[49.64,37.86],[49.64,37.68],[49.64,37.5],[49.64,37.32],[49.64,37.14],[49.64,36.96],[49.64,36.78],[49.64,36.78]]},{"s":"solar","p":[[50.18,40.94],[50.36,41.12],[50.54,40.94],[50.54,40.76],[50.36,40.58],[50.36,40.4],[50.18,40.22],[50.18,40.04],[50.18,39.86],[50.18,39.68],[50.18,39.49],[50.18,39.31],[50.18,39.13],[50.18,38.95],[50.18,38.95]]},{"s":"sacral","p":[[44.75,50.91],[44.75,51.09],[44.75,51.27],[44.93,51.27],[45.11,51.09],[45.11,50.91],[45.11,50.72],[44.93,50.54],[44.93,50.36],[45.11,50.18],[45.11,50.0],[45.11,49.82],[45.11,49.64],[45.29,49.46],[45.29,49.46]]},{"s":"sacral","p":[[52.17,51.27],[52.17,51.09],[52.17,50.91],[52.17,50.72],[52.35,50.54],[52.54,50.36],[52.72,50.18],[52.72,50.0],[52.9,49.82],[53.08,49.64],[53.08,49.46],[53.26,49.28],[53.26,49.09],[53.44,48.91],[53.44,48.91]]},{"s":"root","p":[[53.8,75.72],[53.8,75.54],[53.8,75.36],[53.98,75.18],[53.8,75.0],[53.8,74.82],[53.8,74.63],[53.8,74.45],[53.8,74.27],[53.8,74.09],[53.8,73.91],[53.8,73.73],[53.8,73.55],[53.8,73.37],[53.8,73.37]]},{"s":"root","p":[[43.66,82.97],[43.66,83.15],[43.66,83.33],[43.66,83.51],[43.66,83.69],[43.66,83.87],[43.66,84.05],[43.66,84.23],[43.66,84.42],[43.66,84.6],[43.66,84.78],[43.66,84.96],[43.66,85.14],[43.66,85.32],[43.66,85.32]]}];
@@ -25369,6 +25522,9 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
+ /* what CQ was told it may remember, engine/memory.js. Additive: an older record
+    has none and is filled from this blank, and no SCHEMA_V bump. */
+ p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -25519,6 +25675,8 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
+ /* nor anything it was asked to remember */
+ if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -27290,6 +27448,8 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
+ /* what CQ was told it may remember, through its own boundary (memValidate) */
+ if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never
@@ -28668,7 +28828,8 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
+/* memory names other people in a person's life */
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','memory'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
@@ -35362,7 +35523,7 @@ function marksOf(t,p){
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
   /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
-  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
+  if(h.every&&!h.lex){raw[raw.length-1].guess=true; raw[raw.length-1].gf=!!(h.charge||h.fet);}
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -35370,8 +35531,12 @@ function marksOf(t,p){
  var keep=[], last=-1;
  raw.forEach(function(m){
   if(m.s<last){var pv=keep[keep.length-1];
+   /* gf: the feeling on this mark is a guess (guess above), whichever hit brought it.
+      A page that shows a person their feelings leaves it out (j3Marks1, ui/journal3.js) */
+   var had=pv&&(pv.charge||pv.fet), named=m.charge||m.fet;
    if(pv&&m.charge&&!pv.charge)pv.charge=m.charge;
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
+   if(pv&&named&&!had)pv.gf=!!m.guess;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
    if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
@@ -42062,7 +42227,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -42097,6 +42262,62 @@ function srcBriefTouches(said,entry){
 /* "I said I felt small" is him saying it again a second later, and it pulled in
    three old stories. Said and told count only when he says when, or asks what. */
 var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|mentioned)|(what|something|anything) i (had )?(said|told you)|i (said|told you) (about |it )?(last|before|yesterday|earlier|the other)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+/* WHO OR WHAT IT IS ABOUT, 25 December. The match above needs a shared word, so
+   "I miss him" never found "My dad died in March" and "Work is great" never
+   found "My boss makes me feel tiny". People and things are read as what they
+   are: the ways to say one person are one key, a boss and a shift are work, and
+   he, she or they is the person already named in this talk, or the only one the
+   entries hold who fits. Two who fit is nobody: a line about the wrong person
+   costs more than a line not sent. Answers the person's own lines, at most two,
+   newest first, each the part of the entry that names them. No reading, no
+   score, no guess is in it. Pure. */
+var SRC_WHO=[['mum','f','mum mom mother mam mama mummy mommy'],['dad','m','dad father daddy papa'],['stepmum','f','stepmum stepmom stepmother'],['stepdad','m','stepdad stepfather'],
+ ['husband','m','husband'],['wife','f','wife'],['boyfriend','m','boyfriend'],['girlfriend','f','girlfriend'],['partner','x','partner fiance fianc\u00e9 fianc\u00e9e'],['ex','x','ex'],
+ ['son','m','son'],['daughter','f','daughter'],['baby','x','baby'],['child','x','child kid children kids'],['brother','m','brother'],['sister','f','sister'],
+ ['gran','f','grandmother grandma gran nan nana granny'],['grandad','m','grandfather grandpa grandad granddad'],['uncle','m','uncle'],['aunt','f','aunt auntie'],['cousin','x','cousin'],['niece','f','niece'],['nephew','m','nephew'],
+ ['friend','x','friend mate'],['neighbour','x','neighbour neighbor'],['teacher','x','teacher'],['dog','x','dog puppy'],['cat','x','cat kitten'],['parents','p','parents'],['boss','x','boss manager'],['colleague','x','colleague coworker']];
+var SRC_THING=[['work','work job office shift boss manager colleague coworker career promotion'],['school','school college university class exam teacher'],['money','money rent debt bills mortgage broke'],['home','house home flat apartment'],['health','hospital surgery illness cancer']];
+var SRC_WHO_MISS=/\bi (?:(?:really|still|just|do|so) )*miss(?:ed)? (?:him|her|them|my (?!(?:bus|train|flight|stop|appointment|alarm|call)\b)|our |being )/i, SRC_WHO_MISSN=/\b[Ii] (?:(?:really|still|just|do|so) )*miss [A-Z][a-z]/;
+function srcWhoWords(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/'s\b/g,'').toLowerCase().split(/[^a-z\u00c0-\u024f]+/).filter(Boolean);}
+/* somebody named by name: a capital inside a sentence, or a name first with a verb after it */
+var SRC_WHO_NOT=' the and but she his her him they them you your its this that then when what who why how where yesterday today tomorrow monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter god seaq source atuned ';
+function srcWhoNames(t){
+ var out=[], s=String(t==null?'':t);
+ s.replace(/([a-z,;]['\u2019]?\s+)([A-Z][a-z\u00c0-\u024f]{2,})\b/g,function(_,a,n){n=n.toLowerCase(); if(SRC_WHO_NOT.indexOf(' '+n+' ')<0&&out.indexOf(n)<0)out.push(n); return _;});
+ return out;}
+function srcWho(t){
+ var ws=srcWhoWords(t), has=function(l){return l.split(' ').some(function(w){return ws.indexOf(w)>=0||(w.length>3&&ws.indexOf(w+'s')>=0);});};
+ return {people:SRC_WHO.filter(function(r){return has(r[2]);}).map(function(r){return {k:r[0],g:r[1],w:r[2]};}).concat(srcWhoNames(t).map(function(n){return {k:'@'+n,g:'x',w:n};})),
+  things:SRC_THING.filter(function(r){return has(r[1]);}).map(function(r){return {k:r[0],w:r[1]};})};}
+/* the person a he, a she or a they stands for, or null */
+function srcWhoMeant(said,turns,entries){
+ var ws=srcWhoWords(said), g=ws.some(function(w){return w==='he'||w==='him'||w==='his';})?'m':ws.some(function(w){return w==='she'||w==='her'||w==='hers';})?'f':ws.some(function(w){return w==='they'||w==='them';})?'p':'';
+ if(!g)return null;
+ var fits=function(p){return p.g===g||p.g==='x';};
+ for(var i=0;i<(turns||[]).length;i++){var h=srcWho(turns[i]).people.filter(fits); if(h.length)return h.length===1?h[0]:null;}
+ var all={}, ks=[];
+ (entries||[]).forEach(function(e){srcWho(e&&e.text).people.filter(function(p){return p.g===g;}).forEach(function(p){if(!all[p.k]){all[p.k]=p; ks.push(p.k);}});});
+ return ks.length===1?all[ks[0]]:null;}
+/* turns: what they said earlier in this talk, newest first. entries: oldest first */
+function srcAbout(said,turns,entries){
+ entries=(Array.isArray(entries)?entries:[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!(typeof srcSafe==='function'&&srcSafe(e.text));});
+ if(!entries.length)return [];
+ var w=srcWho(said), who=w.people.length?null:srcWhoMeant(said,turns,entries);
+ var ask=w.people.length?w.people:who?[who]:w.things; if(!ask.length)return [];
+ var hit=function(t){var ws=srcWhoWords(t); return ask.some(function(a){return a.w.split(' ').some(function(x){return ws.indexOf(x)>=0||(x.length>3&&ws.indexOf(x+'s')>=0);});});};
+ var out=[], seen={};
+ for(var i=entries.length-1;i>=0&&out.length<2;i--){
+  var parts=entries[i].text.match(/[^.!?\n]+[.!?]*/g)||[], at=-1;
+  for(var j=0;j<parts.length;j++)if(hit(parts[j])){at=j;break;}
+  if(at<0)continue;
+  var line=parts.slice(at,at+2).join('').trim(), key=line.toLowerCase();
+  if(seen[key])continue; seen[key]=1; out.push({text:line,t:entries[i].t});}
+ return out;}
+/* "That's not what I said, you got it wrong" says "what I said", which read as asking for the past and sent it */
+var SRC_PUT_RIGHT=/^\W*(?:no\b[, ]*)?(?:that|this|it)(?:'s| is| was)? ?(?:not|isn't|wasn't) what i (?:said|meant|told you)\b|\byou(?:'ve)? (?:got|heard|have) (?:it|that|me|this) (?:all )?wrong\b/i;
+function srcPutsRight(t){return SRC_PUT_RIGHT.test(String(t==null?'':t).replace(/[\u2018\u2019]/g,"'"));}
+/* a turn that names a feeling, and missing somebody is one */
+function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)||SRC_WHO_MISS.test(String(said==null?'':said))||SRC_WHO_MISSN.test(String(said==null?'':said));}
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
@@ -42147,6 +42368,11 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
+    what today's words name, three at the most, each kept on their own yes */
+ var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
+ if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
+  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -48979,7 +49205,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -49430,7 +49656,7 @@ if(typeof module!=='undefined'&&module.exports){
                   RELLINE_GRACE_MS:RELLINE_GRACE_MS, RELLINE_WINDOW_MS:RELLINE_WINDOW_MS,
                   relLineHear:relLineHear, relLineBind:relLineBind,
   /* the spoken check after the rest: one reply mapped onto RV_ANSWERS */
-                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear,
+                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear, relFelt:relFelt, relFeltSay:relFeltSay, relFeltMove:relFeltMove,
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,
@@ -53833,6 +54059,8 @@ var JN_TREE={kids:{
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
   reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
  avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
+ /* what CQ may remember: taken out in one tab is out, and a no in either is a no */
+ memory:{kids:{kept:jnList({id:jnBy('id'), at:jnBy('t'), gone:true}), no:jnSet()}},
  purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
  trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
   edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
@@ -54679,6 +54907,72 @@ function firstThen(p,rows,now){
   now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  firstArchs:firstArchs, firstArchKept:firstArchKept, firstThen:firstThen});
+/* ============================================================
+   THE ANSWER TO "WHAT CHANGED?", IN PLAIN WORDS. 25 December.
+
+   WHY THIS EXISTS. The first release ended on the coldest line in the product.
+   A person said "I feel lighter", the closed list the buttons use (rvHear,
+   engine/practice.js) holds "lighter" and not the sentence, so nothing was
+   kept, and what they heard back was "The record shows no change in your DQ."
+   They had just said something changed, and the reply was a score they had not
+   asked for, telling them it had not.
+
+   relFelt      which of five plain answers a sentence is, and the person's own
+                word for it: light, better, same, worse, unsure. A sentence
+                that pulls two ways, or names something else ("I cried"), is
+                heard and not sorted: k is null, and nothing is guessed onto
+                the record. rv is the answer it is kept as, on the list the
+                buttons write.
+   relFeltSay   what is said back. Their word first. Then what the record did,
+                off the receipt's two figures, in weight and never as a number
+                or a score's name: lighter, heavier, or not moved yet. It never
+                says the record moved when it did not, and never puts the
+                record up against what the person feels. Somebody who feels
+                worse is not told that their record looks better.
+
+   The number is still there for whoever asks for it (HUB_DQ).
+   Pure and host free.
+   ============================================================ */
+var RELFELT_RV={light:'something_moved', better:'feel_different', same:'nothing_changed', worse:'heavier', unsure:'not_sure'};
+var RELFELT_UNSURE=/\b(?:don't (?:really )?know|do not (?:really )?know|dont know|dunno|not (?:too |so |really |quite )?sure|unsure|no idea|no clue|(?:can't|couldn't|could not) (?:really )?(?:tell|say)|cannot (?:tell|say)|hard to (?:say|tell))\b/;
+/* no difference, said as itself or as a change denied */
+var RELFELT_SAME=/\b(?:(?:didn't|did not|hasn't|has not) (?:really )?(?:change|changed|do|done|move|moved)(?: (?:anything|much|a thing|a lot))?|the same|same|unchanged|no (?:real |big |major )?(?:change|different|difference|lighter|better|worse|heavier)|nothing(?: (?:really|much|has|is))*(?: (?:changed|happened|moved|shifted|different|new))?|not (?:much|a lot|any|really|that|so|very|feeling|a)?\s*(?:any |much |a bit |bit )?(?:different|lighter|better|calmer|change|changed)|(?:don't|do not|didn't|did not|can't|doesn't) (?:really )?(?:feel|notice|see)(?: any| much| a| that)*(?: (?:different|difference|lighter|better|calmer|change|thing|anything)))\b/;
+var RELFELT_W={
+ light:/\b(lighter|light|looser|unburdened|relieved|relief|freer|free|less heavy|not (?:as|so|that) heavy|weight (?:is |has )?(?:off|lifted|gone))\b/,
+ better:/\b(better|calmer|calm|easier|clearer|softer|quieter|steadier|relaxed|peaceful|at peace|settled|different)\b/,
+ worse:/\b(worse|heavier|heavy|sadder|sad|angrier|angry|anxious|scared|upset|awful|terrible|horrible|shaky|drained|tense|hurts?|hurting|bad)\b/};
+var RELFELT_NOT=/\b(?:not|isn't|aren't|don't|doesn't|didn't|never|no|less|wasn't|used to|wish|if|want|wanted|should|he|she|they|they're|he's|she's|my (?!(?:whole |left |right |lower |upper )?(?:chest|head|mind|body|stomach|belly|gut|throat|neck|shoulders?|back|jaw|heart|hands?|breath|breathing|mood|face|legs?|arms?)\b)[a-z]+)\b/;
+function relFelt(text){
+ var t=' '+String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim()+' ', out={k:null, word:'', rv:null};
+ var put=function(k,w){out.k=k; out.word=w||''; out.rv=RELFELT_RV[k]; return out;};
+ if(!t.trim())return out;
+ /* numb is not the same as nothing having changed, and is not kept as it */
+ if(/\bfeel(?:ing)? nothing\b/.test(t))return out;
+ if(RELFELT_UNSURE.test(t))return put('unsure');
+ var got=['light','better','worse'].filter(function(k){return RELFELT_W[k].test(t);});
+ /* "less heavy" is light, and the heavy inside it is not a second answer */
+ if(got.indexOf('light')>=0&&/\b(?:less|not (?:as|so|that)) heavy\b/.test(t)&&!RELFELT_W.worse.test(t.replace(/\b(?:less|not (?:as|so|that)) heavy\b/,'')))got=got.filter(function(k){return k!=='worse';});
+ var same=RELFELT_SAME.test(t), rest=same?t.replace(RELFELT_SAME,' '):t;
+ if(same)return ['light','better','worse'].some(function(k){return RELFELT_W[k].test(rest);})?out:put('same');
+ if(!got.length)return out;
+ /* light and better are one direction. Two directions are not sorted. */
+ if(got.indexOf('worse')>=0&&got.length>1)return out;
+ if(/\bbut\b/.test(t)||RELFELT_NOT.test(t.replace(/\b(?:less|not (?:as|so|that)) heavy\b/,'')))return out;
+ var k=got[0]; return put(k,RELFELT_W[k].exec(t)[1]);}
+/* what the record did between its two figures: down is weight come off. null
+   when either is missing. Rounded the way the page prints them, so it never
+   claims a move the page does not show. */
+function relFeltMove(x,y){
+ if(typeof x!=='number'||typeof y!=='number'||!isFinite(x)||!isFinite(y))return null;
+ var a=Math.round(x*10), b=Math.round(y*10); return b<a?-1:b>a?1:0;}
+function relFeltSay(f,move){
+ var w=f.word&&/^(?:lighter|light|looser|relieved|freer|free|better|calmer|calm|easier|clearer|softer|quieter|steadier|relaxed|peaceful|settled|different|worse|heavier|heavy|sadder|sad|angrier|angry|anxious|scared|upset|shaky|drained|tense)$/.test(f.word)?f.word:'', W=w?w.charAt(0).toUpperCase()+w.slice(1)+'. ':'';
+ var on='The weight on your record came down too.', off='Your record hasn\u2019t moved yet. That can take more than one release.', up='Your record reads a little heavier right now.';
+ if(f.k==='worse')return (W||'I hear you. ')+'Thank you for telling me. Go easy. You can stop here.';
+ if(f.k==='light'||f.k==='better')return (W||'I hear you. ')+(move===-1?on:move===1?up:move===0?off:'Thank you for telling me.');
+ if(f.k==='same')return 'The same. That happens, and you did nothing wrong.'+(move===-1?' The weight on your record did come down.':'');
+ if(f.k==='unsure')return 'That\u2019s fine. You don\u2019t have to know.'+(move===-1?' The weight on your record came down.':'');
+ return 'Thank you for telling me.'+(move===-1?' The weight on your record came down.':'');}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
@@ -56417,6 +56711,10 @@ function thrOffer(pid,now,ctx){
  var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
+/* every row, a dropped and a resting one included, and whether today's one offer
+   has been said: engine/memory.js asks both. Neither writes. */
+function thrRows(pid){return pid?thrState(thrReadAll(),pid).rows:[];}
+function thrDaySpent(pid,now,off){return !pid||thrSpent(thrState(thrReadAll(),pid),thrMs(now),off);}
 /* a small write to the profile's own state, refused on a worked example */
 function thrTouch(pid,o,f){
  o=o||{};
@@ -56528,7 +56826,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
@@ -57679,6 +57977,263 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
+/* ============================================================
+   WHAT CQ REMEMBERS BETWEEN TALKS, 25 December. Slices 2 and 3 of the mirror
+   (engine/mirror.js is slice 1). The owner, about a live talk: CQ "as a mirror,
+   it should want to get to know me", and "The AI should know my fucking name".
+
+   Four things and no others: a person they named and who that is to them, a
+   place in their life (where they work, live or come from), something they said
+   they want, and a story thread they want to come back to. The words are theirs.
+   Never a feeling, a body place, a pattern or anything the app worked out.
+
+   NOTHING IS KEPT WITHOUT A YES. memHears finds one thing in one turn, the page
+   asks (memAsk), and memKeep is called only on the yes. A no keeps a mark so it
+   is never asked again (memNo), and the mark is a number made from the words,
+   not the words. Taking one out (memDrop) leaves the same mark, and from then
+   on the words are held back from what the page sends (memHides).
+
+   IT LIVES IN THE RECORD, p.memory, through validateProfile like everything a
+   person can paste. The threads ledger (engine/threads.js) is where a talk was
+   left, in the browser, for thirty days; this is what a person asked to have
+   kept, so it has no end date and goes with the record. A thread here names its
+   ledger row by ref, so a finished release or a "drop it" there is heeded here.
+
+   HOW IT IS USED, lightly:
+     memOffer    the hello of a new day: the last thread, as a question
+     memTouches  today's sentence beside a kept thread, as a question
+     memBrief    what the reply model may be told, and only what today's words
+                 name: never the whole list
+     memReply    holds a reply to it: the right word for who somebody is, a
+                 name not said twice running, and nothing they had taken out
+
+   PRECISION BEFORE RECALL. A wrong name kept is worse than one missed, so a
+   person needs both a name with a capital and a word for who they are. What
+   this cannot see: a name nobody gave a relation, two people with one name, and
+   a name the microphone wrote wrong, which is why the question says it back.
+   Pure. No browser. tests/memory.js holds it.
+   ============================================================ */
+var MEM_KINDS=['person','place','want','thread'], MEM_PLACE=['work','home','from'];
+var MEM_MAX=40, MEM_NO_MAX=200, MEM_P=60, MEM_REST=7*864e5;
+var MEM_ROLE='mum|mom|mother|dad|father|stepmum|stepmom|stepdad|husband|wife|fianc(?:e|\u00e9)e?|partner|boyfriend|girlfriend|ex|son|daughter|baby|brother|sister|grandmother|grandfather|grandma|grandpa|nan|gran|uncle|aunt|auntie|cousin|niece|nephew|best friend|friend|mate|roommate|flatmate|neighbour|neighbor|boss|manager|coworker|colleague|business partner|client|teacher|coach|dog|cat';
+/* capitals that are not somebody's name */
+var MEM_NOTNAME=/^(?:i|im|ive|id|ill|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter|thanksgiving|halloween|god|jesus|mum|mom|dad|he|she|it|we|they|you|this|that|these|those|what|who|here|there|and|but|so|then|because|when|if|yes|yeah|no|ok|okay|well|now|today|work|money|still|always|never|also|just|really|maybe|the|a|an|my|his|her|their|our|is|was|has|had|said|says|told|seaq|cq|atuned|whoever|everyone|nobody|someone|life|love)$/i;
+var MEM_CAP="[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+(?:-[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+)?";
+var MEM_ADJ='(?:(?:older|younger|big|little|elder|eldest|youngest|oldest|twin|new|old|other) )?';
+/* [pattern, name at, role at]. The name keeps its capital, so these are read
+   with no case folding and the role is folded by hand */
+var MEM_WHO=[
+ [new RegExp('\\b[Mm]y '+MEM_ADJ+'('+MEM_ROLE+")(?:'s name is| is called| is named| named| called|,)? ("+MEM_CAP+")(?!(?:'s)? ?[A-Za-z]*(?:day|mas)\\b)"),2,1],
+ [new RegExp('\\b('+MEM_CAP+")(?: is|'s|,| was) my "+MEM_ADJ+'('+MEM_ROLE+')\\b(?!\'s| [a-z]+\'s)'),1,2]];
+var MEM_WORKS='school|hospital|office|bar|cafe|restaurant|shop|store|warehouse|clinic|library|bank|hotel|factory|garage|university|college|nursery|studio|gym|bakery|farm|kitchen|theatre|theater|museum|call centre|call center|care home|law firm|start ?up';
+var MEM_WHERE=[
+ [new RegExp("\\bI(?:'ve)? (?:(?:still|just|also) )?work(?:ed)? (?:at|for) ((?:"+MEM_CAP+')(?: '+MEM_CAP+'){0,2}|(?:a|an|the) (?:[a-z]+ )?(?:'+MEM_WORKS+'))\\b'),'work'],
+ [new RegExp('\\bI (?:still )?live in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
+ [new RegExp("\\bI(?:'ve)? (?:just )?moved (?:back )?to ("+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
+ [new RegExp('\\bI (?:grew up|was born|was raised) in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'from']];
+/* a want that is about a life and not about lunch: a verb off a short list, and
+   words after it that say what */
+var MEM_WANTS=/\bi(?:(?:'ve)? always wanted|'ve wanted|'d love|would love|'d (?:really )?like| (?:really |just |still )?want) to ((?:be|become|learn|write|quit|start|finish|open|build|have (?:kids|children|a (?:baby|family|child))|find|move|travel|train|study|paint|sing|run (?:a|my) )(?: ?[a-z][a-z']*){0,7}?)\s*(?=$|[.,;!]|\b(?:and|but|because|so|one day|someday|some day)\b)/;
+var MEM_VAGUE=/\b(?:it|that|this|him|her|them|there|now|today|tonight|tomorrow|later|again|home|bed|alone|dead|gone|clear|honest|fair|sure|quiet|quick|there|nothing|away|out|over|done|okay|ok|fine|happy|better|enough|normal|invisible|someone else|somebody else)$|\b(?:conversation|talk|thread|subject|session|story|dinner|lunch|breakfast|coffee|meeting|call|email|tonight|today|tomorrow|this week)\b/;
+
+function memFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
+function memCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
+/* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
+   capital, so a person called Will is not every "will" in a story. */
+function memMark(k,p){
+ var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
+ for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
+ return h.toString(36);}
+function memBlank(){return {kept:[],no:[]};}
+function memOf(p){return p&&p.memory&&Array.isArray(p.memory.kept)?p.memory:memBlank();}
+function memSaidNo(p,k,q){var no=memOf(p).no; return Array.isArray(no)&&no.indexOf(memMark(k,q))>=0;}
+
+/* THE BOUNDARY. Called by validateProfile with a memory that is there. A field
+   of the wrong type is refused by name and a key this does not name is too. */
+var MEM_KEYS=['id','k','p','r','t','ref','n'];
+function memValidate(errs,m){
+ var out=memBlank(), seen={};
+ if(!m||typeof m!=='object'||Array.isArray(m)){errs.push('memory is not an object'); return out;}
+ Object.keys(m).forEach(function(k){if(k!=='kept'&&k!=='no')errs.push('memory may not carry '+k);});
+ if(m.kept!==undefined){
+  if(!Array.isArray(m.kept)||m.kept.length>MEM_MAX)errs.push('memory.kept is not a list of '+MEM_MAX+' or fewer');
+  else m.kept.forEach(function(x,i){
+   var at='memory.kept['+i+']', bad=errs.length;
+   if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
+   Object.keys(x).forEach(function(k){if(MEM_KEYS.indexOf(k)<0)errs.push(at+' may not carry '+k);});
+   if(typeof x.id!=='string'||!/^m[a-z0-9]{1,24}$/.test(x.id)||seen[x.id])errs.push(at+'.id is not an id of its own');
+   if(MEM_KINDS.indexOf(x.k)<0)errs.push(at+'.k is not one of '+MEM_KINDS.join(', '));
+   if(typeof x.p!=='string'||!x.p.trim()||x.p.length>MEM_P||/[\r\n]|\d{3,}|@/.test(x.p))errs.push(at+'.p is not a short plain phrase');
+   if(x.k==='person'?!(typeof x.r==='string'&&new RegExp('^(?:'+MEM_ROLE+')$').test(x.r)):x.k==='place'?MEM_PLACE.indexOf(x.r)<0:x.r!==undefined)errs.push(at+'.r is not who or what it is');
+   if(typeof x.t!=='number'||!isFinite(x.t)||x.t<0)errs.push(at+'.t is not a time');
+   if(x.n!==undefined&&(typeof x.n!=='number'||!isFinite(x.n)||x.n<0))errs.push(at+'.n is not a time');
+   if(x.ref!==undefined&&(typeof x.ref!=='string'||!/^[a-zA-Z0-9]{1,24}$/.test(x.ref)))errs.push(at+'.ref is not a thread');
+   if(errs.length>bad)return;
+   seen[x.id]=1; var q={}; MEM_KEYS.forEach(function(k){if(x[k]!==undefined)q[k]=x[k];}); out.kept.push(q);});}
+ if(m.no!==undefined){
+  if(!Array.isArray(m.no)||m.no.length>MEM_NO_MAX||!m.no.every(function(h){return typeof h==='string'&&/^[a-z0-9]{1,8}$/.test(h);}))errs.push('memory.no is not a list of marks');
+  else out.no=m.no.slice();}
+ return out;}
+
+/* ---- what one turn offers to be kept ---- {k,p,r} or null, the first found.
+   A turn with a question in it, a safety word or a death in it offers nothing. */
+function memHears(text){
+ var raw=memFold(text), i, m, nm;
+ if(!raw||/\?/.test(raw)||srcSafe(raw)||PLUCK_HEAVY.test(raw.toLowerCase())||srcAngleLoss(raw,parseStory(raw).hits))return null;
+ for(i=0;i<MEM_WHO.length;i++){
+  m=MEM_WHO[i][0].exec(raw); if(!m)continue;
+  nm=m[MEM_WHO[i][1]];
+  if(MEM_NOTNAME.test(nm)||new RegExp('^(?:'+MEM_ROLE+')$','i').test(nm))continue;
+  return {k:'person',p:nm,r:m[MEM_WHO[i][2]]};}
+ for(i=0;i<MEM_WHERE.length;i++){
+  m=MEM_WHERE[i][0].exec(raw);
+  if(m&&!MEM_NOTNAME.test(m[1].split(' ')[0].replace(/^(?:a|an|the)$/,'')))return {k:'place',p:m[1],r:MEM_WHERE[i][1]};}
+ m=MEM_WANTS.exec(raw.toLowerCase());
+ if(m){var w=m[1].replace(/\s+/g,' ').trim();
+  if(!MEM_VAGUE.test(w)&&w.split(' ').length>1&&w.length<=MEM_P)return {k:'want',p:w};}
+ return null;}
+/* a turn quiet enough to be asked about keeping something. One that weighs
+   anything is about what weighs, and the question waits. */
+function memCalm(text){
+ var t=memFold(text);
+ return !!t&&!/\?/.test(t)&&!srcSafe(t)&&!PLUCK_HEAVY.test(t.toLowerCase())&&!parseStory(t).imprints.length&&!lucNamed(t)&&!pluckFind(t,{});}
+
+/* ---- the words ---- always theirs, turned round to them */
+function memTurn(q){return pluckTurned(memFold(q));}
+function memSay(x){
+ return x.k==='person'?x.p+' is your '+x.r:
+  x.k==='place'?(x.r==='work'?'You work at ':x.r==='home'?'You live in ':'You grew up in ')+x.p:
+  x.k==='want'?'You want to '+memTurn(x.p):
+  memIsThing(x.p)?'You were on '+x.p:'You said \u201c'+memFold(x.p).replace(/'/g,'\u2019')+'\u201d';}
+/* "the boss thing" is a name for a thread; "nothing I do counts" is a quote */
+function memIsThing(p){return /^the (?:[a-z ]+ thing|part where )/.test(memFold(p).toLowerCase());}
+function memQuote(p){return '\u201c'+memFold(p).replace(/'/g,'\u2019')+'.\u201d';}
+function memAsk(x){
+ if(x.k==='thread')return memIsThing(x.p)?'Before you go. Do you want to come back to '+x.p+' next time?'
+  :'Before you go. You said '+memQuote(x.p)+' Do you want to come back to that next time?';
+ return memSay(x)+'. Do you want me to remember that?';}
+
+/* ---- the writes ---- on the record in hand; the caller saves and puts back */
+function memKeep(p,x,now){
+ if(!p||!x||MEM_KINDS.indexOf(x.k)<0)return {ok:false,err:'Nothing'};
+ var m=memOf(p), n=thrMs(now), was=m.kept.filter(function(y){return memSame(y,x);})[0], row, errs=[];
+ row={id:was?was.id:'m'+Math.floor(n).toString(36)+m.kept.length.toString(36),k:x.k,p:x.p};
+ if(x.r)row.r=x.r; row.t=n; if(x.ref)row.ref=x.ref;
+ memValidate(errs,{kept:[row]}); if(errs.length)return {ok:false,err:errs[0]};
+ var h=memMark(x.k,x.p); p.memory={kept:[row].concat(m.kept.filter(function(y){return y!==was;})).slice(0,MEM_MAX),no:(m.no||[]).filter(function(z){return z!==h;})};
+ return {ok:true,row:row};}
+/* one person is one row, by name; a role is one place of each kind */
+function memSame(a,b){return a.k===b.k&&(a.k==='place'?a.r===b.r:memMark(a.k,a.p)===memMark(b.k,b.p));}
+function memNo(p,x){
+ if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
+ p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
+function memDrop(p,id){
+ var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
+ p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
+/* offered or asked and not taken up: that one thing is left alone for a week */
+function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
+/* may this be asked about at all: not kept already, and never after a no */
+function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
+
+/* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
+function memTold(text,p,last){
+ var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
+ if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
+ m=/^remember (?:that )?(.+)$/i.exec(t);
+ if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
+ m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
+ if(!m)return null;
+ var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
+ if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
+ var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
+  return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
+ return hit.length===1?{do:'drop',id:hit[0].id}:null;}
+function memList(p){
+ var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
+ return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
+
+/* ---- slice 3: picking it up ---- */
+/* the ledger row of a thread, when it still has one: dropped, resting or let go
+   there is quiet here too. rows is the ledger's own (thrRows, engine/threads.js) */
+function memShut(x,rows,n){
+ if(x.n&&n-x.n<MEM_REST)return true;
+ var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
+ return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
+/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
+   they said they want where no thread is open. One question with a way out of it
+   in the same breath, because he said "Let's choose a new thread" twice. name is
+   the first name for the greeting. Answers {row,line} or null; writes nothing. */
+function memOffer(p,now,o){
+ o=o||{}; if(!p||o.said||o.spent)return null;
+ var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
+ var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
+ if(!x)return null;
+ var hi='Hey'+(o.name?', '+o.name:'')+'. ';
+ return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
+  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
+/* what a person says to that. yes, no (which is also "something else"), or '' for
+   a turn that is simply the talk */
+function memAnswer(text){
+ var a=thrAnswer(text), t=memFold(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(a)return a;
+ if(/^(?:yes |yeah |sure |ok |okay )?(?:let's |let us )?(?:go back to (?:that|it)|(?:remember|keep) (?:that|it|her|him|them)|back to that|pick (?:that|it) up|same thing|it is|i do|do that|that's fine|please do|of course|definitely|absolutely|yes i do|yes it is|i think so|kind of|probably)(?: please)?$/.test(t)||/^(?:yes|yeah|yep) (?:it is|i do|please|definitely|i think so|remember (?:that|her|him|it))$/.test(t))return 'yes';
+ if(/^(?:no |nah |nope )?(?:it's |today is |today's |let's do |let's try |i'd like |something |)(?:something else|a new (?:one|thread|thing)|a different (?:one|thing|thread)|new|different|else|it's not|it isn't|i don't|i'd rather not|please don't|don't|not really|don't remember that)$/.test(t)||/^(?:no|nah|nope) (?:it's not|it isn't|i don't|please don't|don't|i'd rather not|thank you|thanks)$/.test(t))return 'no';
+ return '';}
+/* TODAY BESIDE A THREAD THEY KEPT, as a question and never a claim. It takes a
+   word of weight they used both times, or the same person. Not a turn that asks,
+   a loss, or a first telling (o.quiet, the caller's). */
+function memTouches(p,text,now,o){
+ o=o||{}; var t=memFold(text); if(!t||o.quiet||/\?/.test(t)||srcSafe(t)||PLUCK_HEAVY.test(t.toLowerCase())||srcAngleLoss(t,parseStory(t).hits))return null;
+ var n=thrMs(now), said=srcBriefWords(t).filter(function(w){return w.length>3;}).map(mirrorStem);
+ var x=memOf(p).kept.filter(function(y){
+  if((y.k!=='thread'&&y.k!=='want')||(o.not||[]).indexOf(y.id)>=0||memShut(y,o.rows,n)||y.t>n-36e5)return false;
+  return srcBriefWords(y.p).filter(function(w){return w.length>2&&!/^(?:part|where)$/.test(w);}).map(mirrorStem).some(function(w){return said.indexOf(w)>=0||(w.length<4&&memWords(t).indexOf(w)>=0);});})[0];
+ if(!x)return null;
+ return {row:x,line:x.k==='want'?'You told me you want to '+memTurn(x.p)+'. Is this part of that?':
+  memIsThing(x.p)?'You were on '+x.p+' before. Is this part of that?':'You told me before: '+memQuote(x.p)+' Is this part of that?'};}
+
+/* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
+   who they are, the place or the word for it, the want or thread by a word of
+   it. Answers [{t,w}], three at the most, in plain sentences. */
+function memBrief(p,talk){
+ var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
+ return memOf(p).kept.filter(function(x){
+  if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
+  if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
+  return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
+ }).slice(0,3).map(function(x){
+  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
+   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
+/* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
+   they said in this talk: what they raise themselves is theirs to raise. */
+function memHides(p,text,said){
+ var no=memOf(p).no||[]; if(!no.length)return false;
+ var hit=function(t){
+  var out={}, f=memFold(t).split(/[^A-Za-z\u00c0-\u024f'-]+/).filter(Boolean).map(function(w){return w.replace(/'s$/,'');}), ws=memWords(t), i, j, h;
+  for(i=0;i<f.length;i++)if(/^[A-Z\u00c0-\u00de]/.test(f[i]))for(j=1;j<=3;j++){h=memMark('person',f.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
+  for(i=0;i<ws.length;i++)for(j=1;j<=9&&i+j<=ws.length;j++){h=memMark('thread',ws.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
+  return out;};
+ var a=hit(text), k=Object.keys(a); if(!k.length)return false;
+ var b=hit(said||''); return k.some(function(h){return !b[h];});}
+/* A WRITTEN REPLY, HELD TO IT. prev is CQ's last line, now their turn, talk all
+   they said in this talk. Answers the reply, or '' when none of it may stand. */
+function memReply(p,line,o){
+ o=o||{}; var s=String(line||''), kept=memOf(p).kept.filter(function(x){return x.k==='person';});
+ var same=function(a,b){var g=[['mum','mom','mother'],['dad','father'],['neighbour','neighbor'],['coworker','colleague'],['best friend','friend','mate']]; return a===b||g.some(function(x){return x.indexOf(a)>=0&&x.indexOf(b)>=0;});};
+ kept.forEach(function(x){
+  var nm=srcModelEsc(x.p), your='your '+x.r;
+  /* the wrong word for who somebody is */
+  s=s.replace(new RegExp('\\b([Yy])our ('+MEM_ROLE+'),? '+nm+'\\b','g'),function(m0,y,r){return same(r,x.r)?m0:y+'our '+x.r+' '+x.p;});
+  s=s.replace(new RegExp('\\b'+nm+'(,| is) your ('+MEM_ROLE+')\\b','g'),function(m0,j,r){return same(r,x.r)?m0:x.p+j+' '+your;});
+  /* the name again, straight after CQ said it, when they did not */
+  var has=new RegExp('\\b'+nm+'\\b');
+  if(has.test(o.prev||'')&&!has.test(memFold(o.now)))s=s.replace(new RegExp('(?:\\b[Yy]our '+srcModelEsc(x.r)+',? )?\\b'+nm+'\\b','g'),function(m0,at,all){return /(?:^|[.!?]\s*)$/.test(all.slice(0,at))?memCap(your):your;});});
+ if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
+ return s;}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
+  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just
