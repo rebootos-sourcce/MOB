@@ -28,17 +28,35 @@
    rest. A browser may only reach it encrypted, no other site may show it in a
    frame and take presses meant for it, and the star that let any site read
    the pages from a visitor's browser is gone. Thirty days and not a year,
-   because a browser that has been told cannot be told otherwise sooner. A full
-   content policy is not here: every script is inside the page, so one strict
-   enough to matter needs the build to name each script first.
+   because a browser that has been told cannot be told otherwise sooner.
+
+   THE HOSTS A PAGE MAY REACH ARE NAMED HERE, and a browser holds the page to
+   them: this site, the server, and Cloudflare's own visit counter. A script
+   written inside the page still runs, because every script here is, so this
+   does not stop one that got in. It stops it from calling anywhere else.
+   tests/hosts.js opens every page under this policy and fails on the first
+   thing it refuses, so a new host is added here on purpose or not at all.
 
    THE SHORT ADDRESS OPENS THE QUIZ, 25 December. Pages answers an address it
    does not know with the front page, so /quiz looked like a page and was the
    wrong one. It now sends the visitor to the quiz with whatever followed the
    address kept. A 302, because a browser remembers a 301 for good.
    ============================================================ */
+const API = 'https://atuned-api.lance-o-powell.workers.dev';   /* the same address as AUTH_API_LIVE in ui/auth.js, held equal by tests/hosts.js */
 export const SAFE = { 'strict-transport-security': 'max-age=2592000',
-  'content-security-policy': "frame-ancestors 'self'", 'x-frame-options': 'SAMEORIGIN' };
+  'content-security-policy': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "media-src 'self' data: blob:",
+    "connect-src 'self' data: blob: " + API + " https://cloudflareinsights.com",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'"].join('; '), 'x-frame-options': 'SAMEORIGIN' };
 const SHORT = { __proto__: null, '/quiz': '/atuned-quiz' };
 const FROM = Date.UTC(1990, 0, 1) / 1000;   /* always past: a future date is ignored by the rules of HTTP */
 const SPAN = 30 * 365 * 86400;              /* thirty years of seconds, so two builds all but never share one */
