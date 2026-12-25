@@ -460,7 +460,13 @@ function j3AddLine(v){
  if(ta){ta.scrollTop=ta.scrollHeight; var hl=document.getElementById('sthl'); if(hl)hl.scrollTop=ta.scrollTop;}
  return true;}
 /* A LINE THAT IS A REQUEST IS CQ'S, the same door the page's own box asks (hubTypedAsk, ui/hub.js) */
-function j3Send(v){ return (typeof hubTypedAsk==='function'&&hubTypedAsk(v))||j3AddLine(v); }
+function j3Send(v){
+ if(!(typeof hubTypedAsk==='function'&&hubTypedAsk(v)))return j3AddLine(v);
+ /* the answer stands above the line and pushes it, and on a phone it pushed the line, the yes and the no
+    off the foot of the screen */
+ requestAnimationFrame(function(){ var i=document.getElementById('j3line'); if(!i)return;
+  var r=i.getBoundingClientRect(); if(r.bottom>innerHeight-96||r.top<0)i.scrollIntoView({block:'center'}); });
+ return true; }
 function j3Wire(){
  var host=document.getElementById('j3host');
  if(host&&!host.dataset.on){ host.dataset.on='1';
