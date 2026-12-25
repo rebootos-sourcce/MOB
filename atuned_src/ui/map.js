@@ -2852,6 +2852,7 @@ function bmDraw(dt){
   /* while a layer that covers the figure is on, the places stand back so the layer can be read. A held pattern's own
      places stay at full */
   var al=(bmCover()&&!BM.conn.on)?Object.assign({},dl,{addr:dl.addr*.26}):dl;
+  bmDrawNodeShade(g,vs,al);
   bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},al,{sab:0}):al,dt);
   /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
   bmDrawSeats(g);
@@ -2978,6 +2979,18 @@ function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
+/* THE SHADE UNDER EACH MARK, 25 December: the 3D figure is lit and the places stand closer on it, so a soft dark halo
+   sets each mark off what is round it. All of them are laid before any mark, so no halo lies on a neighbour */
+function bmDrawNodeShade(g,vs,dl){
+ /* with Channels on, the strands run through these places and are what was asked for: no shade over them */
+ if(!BM.bar||!BM.ov.on.addr||BM.ov.on.nadi)return;
+ g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+ var A=.8*dl.addr*((BM.conn&&BM.conn.on)?.4:1)*(BM.focA?bmRest():1);
+ BMG.places.forEach(function(p){vs.forEach(function(v){
+  if(!bmSolidOn(p,v))return;
+  var at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1]), r=bmNodeR(p), gr=g.createRadialGradient(s[0],s[1],r,s[0],s[1],r+10);
+  gr.addColorStop(0,bmRgba([4,6,10],A));gr.addColorStop(.75,bmRgba([4,6,10],A));gr.addColorStop(1,bmRgba([4,6,10],0));
+  g.beginPath();g.arc(s[0],s[1],r+10,0,BMTAU);g.fillStyle=gr;g.fill();});});}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -3078,7 +3091,7 @@ function bmLabels(g,vs){
   g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';
   g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
-  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)-(bmTwin()?13:0)+(BM.inT||0); /* 25 December: clear of the 3D figure's head */
   g.fillText(v?'Back':'Front',lx,ly);
   if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
