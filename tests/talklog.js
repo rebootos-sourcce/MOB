@@ -123,9 +123,13 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     const notes = await p.evaluate(() => (SRC_MODEL.ticket.brief && SRC_MODEL.ticket.brief.parts || []).map(x => x.k)), line = (e.match(/Notes sent: (.*)/) || [])[1] || '';
     ok(!!line && (body.brief ? notes.every(x => line.includes(x)) : line === 'none'), 'and the names of the notes that went: ' + line);
     ok(/Time in ms: .*reply \d+/.test(e), 'and the turn\'s own timing: ' + (e.match(/Time in ms.*/) || [''])[0]);
-    const any = await p.evaluate(() => talkLogLast().rows.filter(r => r.k === 'sent').map(r => r.notes)), briefed = p.sent.some(x => x.brief && /Heaviest feelings/.test(x.brief)), feel = [].concat(...any).filter(x => x.n === 'feel');
-    ok(!briefed || (feel.length && feel.every(x => x.g === 1 && x.w.length)), 'a guessed feeling is marked as a guess, with its value: ' + JSON.stringify(feel[0] || 'none was sent'));
-    const all = p.sent.map(x => x.brief || '').join(' ').trim(); ok(!/Their name is/.test(t) && (!all || !t.includes(all.slice(0, 80))), 'notes are named, and their text is not copied out');
+    /* whether a turn carries notes is the app's to decide, so the guess is put to the log itself */
+    const gs = await p.evaluate(() => { const tk = SRC_MODEL.ticket, br = srcPersonBrief({ laws: ['Temperance'], feelings: ['Shame'], places: ['the solar plexus'] }, null, []);
+      const c = TLOG.cur; TLOG.cur = { id: 'x', at: Date.now(), pid: CURP.id, b: '', rows: [] }; SRC_MODEL.ticket = { sent: 'hello', brief: br };
+      talkLog('filed', { v: 'hello', typed: true }); talkLog('sent', { b: { text: 'hello', brief: br.text } }); talkLog('sent', { b: { text: 'hello', brief: br.sure } });
+      const o = talkLogText(TLOG.cur); SRC_MODEL.ticket = tk; TLOG.cur = c; clearTimeout(TLOG.tm); TLOG.tm = 0; return o; });
+    ok(/Notes sent: laws; feel \(a guess\) = Shame, the solar plexus\n/.test(gs) && /Notes sent: laws\n/.test(gs), 'a guessed feeling and place are marked as a guess with their values, and not listed when they were left out: ' + JSON.stringify(gs.match(/Notes sent.*/g)));
+    ok(!/Lowest laws|Heaviest feelings|What you know about this person/.test(gs) && !/Their name is|What you know about this person/.test(t), 'notes are named, and their text is not copied out');
 
     g('2 · who answered');
     ok(/^\d+\. CQ \[the model\] at .*What was it like to walk away\?/m.test(t), 'a model reply is tagged as the model\'s');
@@ -139,14 +143,22 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     ok(/P at [\d.]+ s: What can you do\?[\s\S]*?Kept as a request to the app/.test(t), 'and his words before it are kept as a request, not as story');
     ok(/CQ \[fixed app line: srcWelcomeLine\]/.test(t), 'the greeting is tagged too');
 
+    const th = await p.evaluate(() => { const c = TLOG.cur; TLOG.cur = { id: 'x', at: Date.now(), pid: CURP.id, b: '', rows: [] }; talkLog('line', { row: { key: 'pluck|1', q: 'What about the bar?' }, why: '' }); talkLog('line', { row: { key: 'doubt|1', q: 'Shut, or set?' }, why: '' });
+      TLOG.cur.rows.push({ k: 'p', how: 'filed', v: 'x', m: 0 }, { k: 'sent', v: 'x', pluck: 'the bar', n: 0, old: [], notes: [] }); const o = talkLogText(TLOG.cur); TLOG.cur = c; clearTimeout(TLOG.tm); TLOG.tm = 0; return o; });
+    ok(/\[fixed app line: story thread\]/.test(th) && /Story thread sent: \u201cthe bar\u201d/.test(th) && /\[fixed app line: srcDoubtNow\]/.test(th) && !/pluck/i.test(th + t), 'a story thread is called a story thread (owner, 25 December): ' + JSON.stringify(th.split('\n')[3]));
+
     g('3 · a sentence that was lost');
     await say(p, [['I walked away', .8], ['it walked away', .74]]); await quiet(p); t = await text(p);
     const onThread = await p.evaluate(() => SRC_CHAT.some(r => r.w === 'me' && r.t === 'I walked away')), w = entry(t, 'I walked away') || '';
     ok(onThread ? /Kept: \u201cI walked away\u201d/.test(w) : /P \[lost\]/.test(w) && /Thrown away: the word check \(lucDoubt\)/.test(w), 'two close guesses: the log says ' + (onThread ? 'kept, and it was' : 'thrown away and by which rule') + ': ' + JSON.stringify(w.slice(0, 240)));
-    const lost = await p.evaluate(() => { ST_HUSH = true; const was = ST_OVER.on; ST_OVER.on = false;
+    const lost = await p.evaluate(() => { ST_HUSH = true; const was = ST_OVER.on, tail = SRC_VOICE.tail; ST_OVER.on = false; SRC_VOICE.tail = 1;
       ST_REC.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal: true, length: 1, 0: { transcript: 'and I went home', confidence: .9 } } } });
-      ST_HUSH = false; ST_OVER.on = was; srcMicHeard('um'); return { t: talkLogText(talkLogLast()), chat: SRC_CHAT.some(r => /went home/.test(r.t || '')) }; });
+      SRC_VOICE.tail = tail; ST_HUSH = false; ST_OVER.on = was; srcMicHeard('um'); return { t: talkLogText(talkLogLast()), chat: SRC_CHAT.some(r => /went home/.test(r.t || '')) }; });
     ok(!lost.chat && /P \[lost\][^\n]*and I went home\n   - Thrown away: the microphone was closed while CQ spoke/.test(lost.t), 'words that came while CQ spoke are in the log, with the reason');
+    const kept = await p.evaluate(() => { ST_HUSH = true; const was = ST_OVER.on; ST_OVER.on = false; ST_REC_DONE = {}; ST_REC_EARLY = {};
+      ST_REC.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal: true, length: 1, 0: { transcript: 'and then I drove to the lake', confidence: .9 } } } });
+      ST_OVER.on = was; ST_HUSH = false; stHushSaid(); return { t: talkLogText(talkLogLast()), chat: SRC_CHAT.some(r => /drove to the lake/.test(r.t || '')) }; });
+    ok(kept.chat && /P at [^\n]*and then I drove to the lake\n   - Heard while CQ was speaking, and held/.test(kept.t), 'words held until CQ had finished say so, and that they were kept');
     ok(/P \[lost\][^\n]*: um\n   - Thrown away: the word check \(srcNoise\)/.test(lost.t), 'and a noise is, with its own');
 
     g('7 · nothing leaves the device');

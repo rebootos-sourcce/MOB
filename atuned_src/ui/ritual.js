@@ -785,7 +785,7 @@ function ritEditOpen(id){
  RIT.at=p.at||''; RIT.rown=false; RIT.wp=null; ritRender();
  var f=document.querySelector('.rv-build'); if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'});}
 /* MARK DONE, AND UNDO IT WITH THE SAME PRESS. Today, and yesterday, because
-   the streak already forgives a day (streakRead) and a person who practised
+   the streak loses nothing for a day (streakRead) and a person who practised
    late and forgot to press should be able to say so the next morning. Nothing
    older: a record a person can rewrite at will is not a record. */
 function ritLog(id,day){

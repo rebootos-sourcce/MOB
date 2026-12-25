@@ -237,7 +237,7 @@ var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
  if(++QC_READ_N>400){QC_READ={}; QC_READ_N=1;}
- return (QC_READ[bare]=storyHits(parseStory(bare)).map(function(h){return String(h.t).trim();}));}
+ return (QC_READ[bare]=storyHits(parseStory(bare)).filter(function(h){return !h.every||h.lex;}).map(function(h){return String(h.t).trim();}));}
 var QC_SAID_T=null, QC_SAID_S='';
 function qcSaid(text){ if(text!==QC_SAID_T){QC_SAID_T=text; QC_SAID_S=normMap(text).s;} return QC_SAID_S; }
 var QC_ASKW=['what','where','when','who','how','which','why','is','are','do','does','did','can',

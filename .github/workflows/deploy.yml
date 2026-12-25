@@ -667,6 +667,8 @@ jobs:
           # the pluck, 24 December: SeaQ asks about a phrase they stepped past, in their words, at most one turn in four (engine/pluck.js)
           - { gate: pluck, timeout: 20, command: node tests/pluck.js }
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
+          # CQ as a guide, 25 December: one key a turn, and what may not be said back on it (engine/cqguide.js)
+          - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
@@ -675,6 +677,8 @@ jobs:
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
+          # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
+          - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
@@ -683,6 +687,8 @@ jobs:
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
           - { gate: firstrun, timeout: 20, command: node tests/firstrun.js }
+          # the signal test and the observer test, 24 December: each runs start to finish, saves only a date, and the observer stands before a first release (tests/firsttests.js, real Chromium)
+          - { gate: firsttests, timeout: 20, command: node tests/firsttests.js }
           # the dead ends of a first visit, 24 December: the talk is readable, no test cases for a stranger, the intake and the score page read what was measured, and a phone has its way out
           - { gate: talkread, timeout: 20, command: node tests/talkread.js }
           - { gate: nostaff, timeout: 20, command: node tests/nostaff.js }
@@ -942,6 +948,8 @@ jobs:
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
           # ADDED 22 December, polarity and the angle (tests/sniffrecall.js): happy lines heard as light and not as weight, mixed lines keeping both sides, every loss line still weighing, srcAngle never repeating twice running.
           - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
+          # ADDED 24 December, the sniffer across the body (tests/sniffbody.js): every somatic address reachable, floors by feeling, loose language, a ceiling on false catches. Node only.
+          - { gate: sniffbody, timeout: 20, command: node tests/sniffbody.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte
