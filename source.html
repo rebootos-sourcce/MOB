@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6413 7eecb492 2026-12-25 11:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v6419 0d2773d2 2026-12-25 11:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14386,8 +14386,8 @@ body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--t
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
-/* a child pattern stands further off its ground than a plain one: pressed darker on paper, lighter here (tests/design.js) */
-body.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 78%,var(--tw-raise,#fff))}
+/* a child pattern stands further off its ground than a plain one: pressed darker on paper, lighter here with dark ink on it (tests/design.js). Colour names, because the build gives every hex its dark twin */
+body.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 78%,white);color:black}
 body.snowdark.tab-imprints .imps-l,body.snowdark .r9-cc{--tw-raise:#3D4C54; --tw-dim:#C3C9CC}
 /* the tone's pill: its own hertz colour laid into slate where Snow lays it into
    paper, and its word lifted toward the ink where Snow's is deepened */
@@ -96272,13 +96272,16 @@ function impPhoneCss(){
    and never a word, and read back once per record. An empty list is a choice
    too, so it stops the seed; a list naming nothing this body holds is
    dropped. A worked example keeps nothing. A store that refuses says nothing
-   here, because nothing on the page claimed the picks were saved. */
-var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+   here, because nothing on the page claimed the picks were saved.
+   A LIST A RELEASE EMPTIED IS NOT THAT CHOICE. It was stored as one, so the
+   next open offered nothing and Release was off for good. The list is blanked
+   instead, and the next open offers three more. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null, IMP_PICK_RAN=false;
 function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
 function impPickSync(){
  if(!impPickOn())return;
  if(IMP_PICK_FOR!==CURP.id){
-  IMP_PICK_FOR=CURP.id;
+  IMP_PICK_FOR=CURP.id; IMP_PICK_RAN=false;
   /* a pick already made for this record in this visit wins over the stored list */
   if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
    var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
@@ -96287,6 +96290,7 @@ function impPickSync(){
     if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
    return;}}
  var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ if(s!=='[]')IMP_PICK_RAN=false; else if(IMP_PICK_RAN)s='';
  try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
   /* nothing was ever picked and nothing is: no list, so the seed still runs */
   if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
@@ -121953,6 +121957,8 @@ function relFlushPicks(queue,share){
   var s=share&&share[n.i];
   if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
   if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
+ /* a list the run emptied is not a person choosing nothing (impPickSync) */
+ if(gone&&!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))IMP_PICK_RAN=true;
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
@@ -166895,5 +166901,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013589829"></div>
+<div id="eof" hidden data-len="013590382"></div>
 </body></html>
