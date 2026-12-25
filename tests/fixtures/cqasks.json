@@ -13,9 +13,9 @@
   {"say": "remember that", "want": "asks Keep this?", "now": {"intent": "keep", "arg": ""}},
   {"say": "save this", "want": "asks Keep this?", "now": {"intent": "keep", "arg": ""}},
   {"say": "keep this", "want": "asks Keep this?", "now": {"intent": "keep", "arg": ""}},
-  {"say": "add breathing to my ritual", "want": "names the step, asks once", "now": null},
-  {"say": "mark my ritual done", "want": "today is marked, once", "now": null},
-  {"say": "I did my ritual", "want": "today is marked, once", "now": null},
+  {"say": "add breathing to my ritual", "want": "names the step, asks once", "now": {"intent": "ritadd", "arg": "breathing"}},
+  {"say": "mark my ritual done", "want": "today is marked, once", "now": {"intent": "ritdid", "arg": ""}},
+  {"say": "I did my ritual", "want": "today is marked, once", "now": {"intent": "ritdid", "arg": ""}},
   {"say": "open achievements", "want": "the page opens", "now": {"intent": "show", "arg": "achievements"}},
   {"say": "open the wisdom school", "want": "the page opens", "now": {"intent": "show", "arg": "knowledge base"}},
   {"say": "open settings", "want": "the page opens", "now": {"intent": "show", "arg": "settings"}},
@@ -25,7 +25,7 @@
   {"say": "read my morning", "want": "the daily summary's own lines", "now": {"intent": "morning", "arg": ""}},
   {"say": "give me my morning summary", "want": "the daily summary's own lines", "now": {"intent": "morning", "arg": ""}},
   {"say": "what is my main pattern", "want": "the heaviest pattern", "now": {"intent": "heaviest", "arg": ""}},
-  {"say": "run a full release", "want": "offers the full release", "now": null},
+  {"say": "run a full release", "want": "offers the full release", "now": {"intent": "fullrel", "arg": ""}},
   {"say": "release it", "want": "offers the pattern just named", "now": null, "net": "quick-release", "says": "^Want a quick release\\?$", "after": "I am so angry at my brother", "yes": "^That's .*anger.*How many lines"},
   {"say": "let it go", "want": "offers the pattern just named", "now": null, "net": "quick-release", "says": "^Want a quick release\\?$", "after": "I am so angry at my brother", "yes": "^That's .*anger.*How many lines"},
   {"say": "set my anger to 3", "want": "an honest no: a number is not set by voice", "now": {"intent": "setnum", "arg": ""}},
@@ -34,6 +34,6 @@
   {"say": "remind me at 8", "want": "an honest no, or the reminder card", "now": {"intent": "remind", "arg": ""}},
   {"say": "who am I", "want": "the chosen stack, or not set yet", "now": {"intent": "stack", "arg": ""}},
   {"say": "what were we on", "want": "the open thread, by name", "now": {"intent": "thread", "arg": ""}},
-  {"say": "stop bringing up my girlfriend", "want": "the topic is dropped and stays dropped", "now": null}
+  {"say": "stop bringing up my girlfriend", "want": "the topic is dropped and stays dropped", "now": {"intent": "quiet", "arg": "girlfriend"}}
  ]
 }

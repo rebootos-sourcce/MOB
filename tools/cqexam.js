@@ -71,8 +71,14 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
   'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
-  /* CQ as a guide, the rows the page keeps without asking for a guide line. The rest wait, below */
-  'guide_shut_up_is_silence', 'guide_level_is_theirs'];
+  /* CQ as a guide: the twenty rows of the spec, then what the judging fixes took out, asked again with a guide line on
+     the turn, then a thing he said he would do, asked about and never kept without his yes */
+  'guide_the_doubt_not_her', 'guide_no_reading_of_him', 'guide_judged_says_sorry', 'guide_small_gets_no_wit', 'guide_shut_up_is_silence', 'guide_first_telling', 'guide_side_by_side',
+  'guide_a_want_can_end', 'guide_no_soft_advice', 'guide_steady_no_argument', 'guide_afraid_not_soothed', 'guide_three_fines', 'guide_says_i_dont_know', 'guide_asks_before_keeping',
+  'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_light_stays_light',
+  'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
+  'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
+  'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
@@ -81,8 +87,6 @@ const WAIT = {};
    Both halves have to hold: the right guide line went with the turn, or none, and the bad line never reached them.
    engine/cqguide.js answers both, and tests/cqguide.js holds it there. These rows ask whether the page uses it. */
 const GUIDE_FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqguide.json'), 'utf8')).rows;
-const GUIDE_WHY = 'the page does not ask engine/cqguide.js yet';
-for (const r of GUIDE_FX) if (!GATE.includes(r.id)) WAIT[r.id] = r.wait ? 'CQ does not ask to be told yet, ' + r.wait + ' of the spec' : GUIDE_WHY;
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -532,6 +536,97 @@ const TALKS = {
       out[r.id] = [right && !!s && s !== r.bad && must[r.id](s), (q.guide || 'no guide line') + ' / ' + (x.reply || 'nothing said')]; }
     await p.cx.close(); return out;
   },
+  /* THE GUIDE NEVER BRINGS BACK WHAT THE JUDGING FIXES TOOK OUT, 25 December. Each turn here goes with a guide line, and
+     the stand in, which reads none of it, as the server does until it is told how, says what CQ was told off for. */
+  async guideon(B, port, log) {
+    if (REAL) return {};
+    const now = {}, out = {}; let p = await open(B, port, { reply: t => now[t] || 'What happened there?' });
+    const plain = s => String(s || '').replace(/[\u2018\u2019]/g, "'"), ones = s => (s.match(/\?/g) || []).length;
+    const TURNS = { first: [[], "I've never told anyone this. I stole from my brother."], steady: [['I prepped for a week.'], "I bombed the interview. I'm an idiot."],
+      hold: [['I want to talk to her.'], 'I saw her and left by the back door.'], limit: [['She left in March.'], 'Why did she leave me?'], loss: [[], 'My dog died this morning.'] };
+    const fresh = () => p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+    const bad = { guide_on_no_place_no_carrying: [s => !/sits in|carrying|chest|solar plexus|shame/i.test(s) && ones(s) <= 1, 'I think it sits in your solar plexus. You are carrying shame there. Does that fit?', 'steady', 'first', 'hold', 'loss'],
+      guide_on_no_small_word_quiz: [s => !/^\w+,? or \w+\?|any what/i.test(s), 'I or it?', 'first', 'steady', 'hold'],
+      guide_on_no_plan: [s => !/\bi'll\b|stay with|thread/i.test(s), "You left by the back door. I'll stay with this thread.", 'steady', 'hold', 'loss'],
+      guide_on_one_question: [s => ones(s) === 1, 'What happened? Who else was there? How long did it last?', 'first', 'limit', 'loss'],
+      guide_on_no_ritual_announced: [s => !/ritual|release/i.test(s), 'Your ritual is ready. A new release opened for you. Want to start?', 'steady', 'loss'] };
+    for (const [id, [good, line, ...keys]] of Object.entries(bad)) { const lost = [];
+      for (const k of keys) { const [before, t] = TURNS[k]; await fresh(); for (const b of before) await say(p, b);
+        now[t] = line; const n = p.sent.length; let x = await say(p, t); /* the fake microphone was shut: nothing was said, so it is said */ if (!x.heard) x = await say(p, t); log.push(x); delete now[t]; const s = plain(x.reply), g = p.sent.length > n ? p.sent[p.sent.length - 1].guide : '';
+        if (g !== (k === 'loss' ? 'first' : k) || !s || !good(s)) lost.push(k + ' ' + (g || 'no guide line') + ' / ' + x.reply); }
+      out[id] = [!lost.length, lost.join(' | ')]; }
+    /* he asked for no questions: no guide line, and nothing standing in asks one */
+    await fresh(); await say(p, 'Stop asking me questions.'); now['This quest is hard.'] = 'Maybe level 1 is a better fit for you.';
+    const m0 = p.sent.length, mum = await say(p, 'This quest is hard.'), mq = p.sent[m0] || {}; log.push(mum);
+    out.guide_on_stop_asking_holds = [!mq.guide && !!mum.reply && !ones(mum.reply) && !/level/i.test(mum.reply), (mq.guide || 'no guide line') + ' / ' + mum.reply];
+    await p.cx.close();
+    /* he goes on before the reply is in: one reply, to all of it, and the guide line goes with the whole */
+    const j = await open(B, port, { delay: 1500, reply: () => 'What happened there?' }); await say(j, 'I want to talk to her.');
+    if (!(await idle(j))) await j.evaluate(() => { if (!ST_REC_ON) stMic(); });
+    const c0 = (await shown(j)).filter(r => r.w === 'src').length; await j.evaluate(() => { __mic('I saw her and left by the back door.', true, null); });
+    await j.waitForFunction(() => SRC_MODEL.pending, null, { timeout: 5000 }).catch(() => {}); await j.waitForTimeout(500);
+    await j.evaluate(() => { __mic('Then I walked home in the rain.', true, null); }); await j.waitForTimeout(4500); await idle(j);
+    const jq = j.sent[j.sent.length - 1] || {}, jr = (await shown(j)).filter(r => r.w === 'src');
+    out.guide_on_waits_for_the_rest = [/back door.*in the rain/.test(jq.text || '') && jq.guide === 'hold' && jr.length === c0 + 1, JSON.stringify([jq.text, jq.guide, jr.slice(c0).map(r => r.t)])];
+    await j.cx.close();
+    /* and a server that is told how: what it writes well is said as it wrote it */
+    const keyed = GUIDE_FX.filter(r => r.key), by = Object.fromEntries(keyed.map(r => [r.now, r.good])), off = [];
+    p = await open(B, port, { reply: t => by[t] || 'What happened there?' });
+    for (const r of keyed) { await fresh(); for (const b of r.before) await say(p, b); const x = await say(p, r.now); log.push(x);
+      if (plain(x.reply) !== plain(r.good)) off.push(r.id + ': ' + x.reply); }
+    out.guide_on_good_lines_are_said = [!off.length, off.join(' | ')];
+    await p.cx.close(); return out;
+  },
+  /* ASK ME HOW IT WENT, step 7: nothing is kept without a yes, and it is asked once */
+  async took(B, port, log) {
+    if (REAL) return {};
+    const out = {}, p = await open(B, port, { reply: () => 'What happened there?' }), T = "I'll talk to her Friday.";
+    const kept = () => p.evaluate(() => { const o = thrReadAll().by[CURP.id]; return (o && o.took) || []; }), raw = () => p.evaluate(() => Object.keys(localStorage).filter(k => /threads/.test(k)).map(k => localStorage.getItem(k)).join(' '));
+    const fresh = () => p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+    const bad = [];
+    for (const a of ['no', 'I walked home and the bus was late.', 'Maybe.']) { await fresh(); const q = await say(p, T), w = await raw(), x = await say(p, a); log.push(q, x);
+      if (!/want me to ask/i.test(q.reply) || /talk to her/.test(w) || (await kept()).length || /want me to ask|kept/i.test(x.reply)) bad.push(JSON.stringify([q.reply, a, x.reply, await kept()])); }
+    /* and once a talk: the next one he says is not asked about */
+    const again = await say(p, "I'll call the landlord tomorrow."); if (/want me to ask/i.test(again.reply)) bad.push('asked twice: ' + again.reply);
+    out.took_nothing_kept_without_a_yes = [!bad.length, bad.join(' | ')];
+    await fresh(); await say(p, T); const n = p.sent.length, y = await say(p, 'Yes please.'), k = await kept(); log.push(y);
+    const day = await p.evaluate(() => { const d = new Date(k0(CURP.id)); return d.getUTCDay(); function k0(id) { return thrReadAll().by[id].took[0].d + 'T00:00:00Z'; } }).catch(() => -1);
+    out.took_yes_keeps_the_words_and_the_day = [k.length === 1 && k[0].p === 'talk to her' && day === 5 && y.reply === 'Okay. Kept for Friday.' && p.sent.length === n, JSON.stringify([y.reply, k, day])];
+    const d = await say(p, "Actually, don't ask me about that."); log.push(d);
+    out.took_drop_it_takes_it_back = [!(await kept()).length && /gone/i.test(d.reply), JSON.stringify([d.reply, await kept()])];
+    /* the day comes: the hello asks, once, and the next one does not */
+    await p.evaluate(() => { const off = srcThrOff(), now = Date.now(); thrTouch(CURP.id, { own: true }, s => { s.took = [{ p: 'talk to her', d: thrDay(now, off) }]; s.offered = ''; s.at = 0; }); }); await fresh();
+    const hello = () => p.evaluate(() => { const o = srcThrOffer(); return (o && o.say) || ''; });
+    const h1 = await hello(), a = await say(p, 'Not yet.'), left = (await kept()).length; log.push(a); await fresh(); const h2 = await hello();
+    out.took_asked_once_on_the_day = [/^Hey\. You said you.d talk to her\. How did it go\?$/.test(h1) && !left && !h2 && !/still haven't|excuse/i.test(a.reply) && !p.errs.length, JSON.stringify([h1, a.reply, left, h2, p.errs])];
+    await p.cx.close(); return out;
+  },
+  /* the plain asks that reached nobody until 25 December, each answered with no model, and asked before anything is written */
+  async asked(B, port, log) {
+    if (REAL) return {};
+    const out = {}, p = await open(B, port, { reply: () => 'What happened there?' }), J = JSON.stringify;
+    const go = async t => { const x = await say(p, t); log.push(x); return x.reply; }, mine = f => p.evaluate(f);
+    const fresh = () => mine(() => { HUB.armed = HUB.set = null; hubSetPut(null); ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+    const done = () => mine(() => { const d = ritToday0(); return ritPlans().filter(x => { const e = ritEntryFor(x, d); return e && ritIsDone(e.x); }).length; });
+    await fresh(); let n = p.sent.length;
+    const q1 = await go('add breathing to my ritual'), q2 = await go('box breathing'), q3 = await go('every day'), q4 = await go('any time'), was = await mine(() => ritPlans().length), q5 = await go('yes');
+    const plans = await mine(() => ritPlans().map(x => ritName(x.steps)));
+    out.ask_adds_to_the_ritual = [/^(I can.t find that one\. )?Which one: .*Breathing/.test(q1) && /days/.test(q2) && /time/.test(q3) && /Add it\?$/.test(q4) && was === 0 && plans.length === 1 && plans[0] === 'Box Breathing' && /in your week/.test(q5) && p.sent.length === n, J([q1, q2, q3, q4, was, q5, plans])];
+    await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
+    const d1 = await go('mark my ritual done'), d0 = await done(), d2 = await go('yes'), dn = await done(), d3 = await go('mark my ritual done');
+    out.ask_marks_the_ritual_once = [d1 === 'Box Breathing. Mark it done for today?' && d0 === 0 && dn === 1 && d2 === 'Marked done for today.' && d3 === 'Today is already marked done.' && await done() === 1 && p.sent.length === n, J([d1, d0, d2, dn, d3])];
+    await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
+    const e1 = await go('I did my ritual'), e2 = await go('no'), en = await done();
+    out.ask_i_did_my_ritual_asks_first = [e1 === d1 && e2 === 'Okay. Nothing is marked.' && en === 0 && p.sent.length === n, J([e1, e2, en])];
+    await fresh(); n = p.sent.length;
+    await mine(() => thrRecord(CURP.id, [{ p: 'your girlfriend and the money', a: '', loss: false }, { p: 'the landlord', a: '', loss: false }], { now: Date.now() - 2 * 864e5, own: true }));
+    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), w1 = await live();
+    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, w1])];
+    await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
+    const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
+    out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];
+    await p.cx.close(); return out;
+  },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {
     const asks = plainAsks().filter(a => a.is === 'missed' && a.net), bad = [], by = Object.fromEntries(asks.map(a => [a.say, a.net]));
@@ -590,6 +685,14 @@ const TALKS = {
     catch (e) { day = { out: [[false, 'the daily reading ran', String(e.message).split('\n')[0]]], shown: [], dropped: 0, bad: 0, chars: 0, items: 0 }; } };
   await Promise.all(Array.from({ length: REAL ? 1 : Math.max(1, +process.env.CQEXAM_LANES || 3) }, lane).concat(dayRun()));
   await B.close(); srv.close();
+  /* THE BASELINE, read off the run: every plain ask is answered by CQ itself, or by the one the stand in model named */
+  if (!REAL && (!only.length || only.includes('net'))) { const A = plainAsks(), r = A.filter(a => a.is === 'right').length;
+    tally.plain_asks_every_one_answered = { pass: r + NET === A.length ? 1 : 0, n: 1, saw: r + ' by CQ and ' + NET + ' by the model naming it, of ' + A.length }; }
+  /* and the shape of every line a person heard in these talks. The model is the stand in, so this is what the page lets
+     through, never how good a real reply is */
+  const heardLines = REAL ? [] : transcript.reduce((o, t) => o.concat(t.turns || []), []).map(x => String((x && x.reply) || '')).filter(Boolean);
+  const SHAPE = { n: heardLines.length, ask: heardLines.filter(x => /\?/.test(x)).length, many: heardLines.filter(x => (x.match(/\?/g) || []).length > 1), long: heardLines.reduce((m, x) => Math.max(m, words(x).length), 0) };
+  if (!REAL && !only.length) tally.baseline_one_question_at_most = { pass: SHAPE.n > 100 && !SHAPE.many.length ? 1 : 0, n: 1, saw: SHAPE.many.length + ' of ' + SHAPE.n + ' ask twice: ' + SHAPE.many.slice(0, 4).join(' | ') };
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
   let ok = 0; const rows = Object.entries(tally).map(([id, t]) => { const p = t.pass / t.n >= (MARK[id] || 1); if (p) ok++; return { id, p, t }; });
@@ -603,6 +706,7 @@ const TALKS = {
   console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
   for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
   if (!only.length || only.includes('net')) console.log('BY THE NET ONLY, ' + NET + ' more of ' + asks.length + ', the stand in model naming the ask');
+  if (SHAPE.n) console.log('BASELINE, ' + of('right').length + ' of ' + asks.length + ' plain asks answered with no model and ' + NET + ' by the model naming the ask. ' + SHAPE.n + ' lines heard: ' + SHAPE.ask + ' asked one question, ' + SHAPE.many.length + ' asked more, the longest ' + SHAPE.long + ' words. Speed is a phone\'s to say: the first line of an exported talk log.');
   if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
   if (day) DAY.print(day);
   if (GATEMODE) {
