@@ -53,6 +53,18 @@ async function open(browser, caps, bodies) {
 (async () => {
   g('ENGINE · the brief is bounded, stripped, and does not repeat');
   const eng = require(path.join(__dirname, '..', 'engine.js'));
+  { const w0 = { names: [], emails: [], ids: [] }, base = { cq: 62, band: 'Gaining', laws: ['Patience'] };
+    const f = { ready: true, score: 62, held: 10, notBuilt: 38, cause: 'laws', law: { nm: 'Patience', gap: 7 },
+      place: { i: 3, k: 'Grief', b: 'Heart', sq: 7 }, kept: { said: 5, did: 3 } };
+    const off = eng.srcPersonBrief(Object.assign({ formula: f }, base), w0), was = eng.srcPersonBrief(base, w0);
+    ok(off.text === was.text && eng.srcBriefRevision() === 'person-brief-2', 'switch off: the same bytes and revision 2');
+    eng.SRC_BRIEF_FORMULA.on = true;
+    const on = eng.srcPersonBrief(Object.assign({ formula: f }, base), w0), add = on.parts.filter(x => x.k === 'formula');
+    ok(add.length === 1 && on.parts.length === was.parts.length + 1 && add[0].g === 'rec' && !/\d|intention/i.test(add[0].t),
+      'switch on: one record line, no figure, never called intention: ' + (add[0] || {}).t);
+    ok(/in their chest, at the heart chakra, where the pattern is grief/.test(on.text) && /some of the rituals/.test(on.text) && eng.srcBriefRevision() === 'person-brief-3', 'it carries the place, the kept word and revision 3');
+    ok(eng.srcPersonBrief(Object.assign({ formula: { ready: false } }, base), w0).text === was.text, 'an unread profile adds nothing');
+    eng.SRC_BRIEF_FORMULA.on = false; }
   const who = { names: ['Marisol'], emails: [], ids: [] };
   const o = { cq: 62, band: 'Embodied', laws: ['Letting Go', 'Honesty'], feelings: ['grief', 'guilt'], places: ['the heart'],
     becoming: 'someone who speaks first, Marisol', mask: 'The Peacekeeper', releasing: 'First, because your avatar is releasing grief at the heart.',

@@ -1676,7 +1676,7 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   briefGroups:b.briefRevision===srcBriefRevision(),
    /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
       this revision is ever sent a record */
    dayReady:b.dayRevision===MIRROR_REVISION,
