@@ -22,9 +22,9 @@ The smoke itself, run locally against the current build: 45 checks in 5.7 second
 
 ## How to push
 
-1. `git switch trunk && tools/merge-main.sh origin/trunk` (or `git pull` once `tools/merge-main.sh` has run in your clone, which sets the regen driver). Generated files (`engine.js`, `source.html`, `atuned-packed.html`, `funnel/tokens.css`, `funnel/dist/*`) are taken from the other side and never conflict; the workflow rebuilds them. A real source conflict stops the script; fix it, `git commit`, run it again.
-2. Commit your source change. You do not need to rebuild the generated files.
-3. `git push origin HEAD:trunk`. A plain push, never forced. No pull request.
+1. Commit your source change, then `git fetch origin trunk && git merge origin/trunk`. Do not run `tools/merge-main.sh` for this: it rebuilds every product by hand, and the publish run does that already (corrected 25 December, after builders queued about 40 deep behind it). Run `git config merge.regen.driver 'cp %B %A'` once in your clone, so the generated files (`engine.js`, `source.html`, `atuned-packed.html`, `funnel/tokens.css`, `funnel/dist/*`) are taken from trunk and never conflict. A real source conflict stops the merge; fix it and commit.
+2. Run the test for what you changed. Do not rebuild or commit the generated files.
+3. `git push origin HEAD:trunk`. A plain push, never forced. No pull request. Push only in the first 3 minutes of each quarter hour, UTC, because each push cancels the publish in hand.
 
 ## What the fast job checks (`.github/workflows/trunk-ship.yml`)
 
