@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2220 9f1c34aba 2026-12-25 22:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v6812 fffca298 2026-12-25 23:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -44981,10 +44981,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
@@ -78065,6 +78070,17 @@ function sfxVary(x,o){
  if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
   if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
  return Object.assign({},x,{parts:parts});}
+/* THE BANK SOUND FOR A LINE BANKED BY VOICE, 25 December (relLvHeard,
+   ui/release.js). Not through sfxYes: its cap is three a day and its hold
+   covers every moment a voice is speaking, which is the whole of a run, so
+   the word was heard and answered with nothing. The person's sound switch
+   and quiet still rule, and sndOut ducks it under the narrator. */
+function earBank(){
+ if(sfxWhy(true))return false;
+ var ac=sfxCtx(); if(!ac)return false;
+ try{ var x=SFX_BY.bank, end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
+  SFX_PLAYED++; SFX_ROW={k:x.k}; sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000); return true;
+ }catch(e){ return false; }}
 var SFX_YES_STATE=null;
 function sfxYes(act,item,room){
  /* said whether or not the sound may play: the switch and the day's caps are the chime's */
@@ -123310,7 +123326,7 @@ function relLvRow(){
     is a disclosure and stays reachable, first in the name's tip, on hover and
     tap, beside how to use it. */
  return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
-  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
+  'Your browser\'s speech service hears the microphone while the run plays. Say bank to keep the line you are hearing in rotation. Keep, heavy or hit do the same. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -123345,6 +123361,8 @@ function relLvStart(){
    if(seq!==REL_LV.seq)return;}};
  rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
+  /* the page tip stops offering a word nobody is listening for (ui/pagepop.js) */
+  if(code==='not-allowed')REL_LV.denied=true;
   relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
    :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
  rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
@@ -123384,7 +123402,9 @@ function relLvHeard(text,conf){
  if(RUN.heavy[k])return;
  RUN.heavy[k]='bank';
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
- if(relToneOn()&&typeof earKeep==='function')earKeep();
+ /* heard, quietly: the bank sound, under the sound switch. It was earKeep
+    under the tone switch, off by default, so a spoken mark made no sound */
+ if(!(typeof earBank==='function'&&earBank())&&relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
 /* ============================================================
    SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
@@ -159165,6 +159185,24 @@ var PP_PAGES={
   ['.kb-t,#games','Pick The letting go run or The match.'],
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
+/* THE BANK WORD, 25 December: "that should also be added to the pop up, the
+   tutorial pop up for the release." On the pages whose release is the ordinary
+   run, the one that takes a mark: Release now on the Journal page (Imprints
+   is folded onto it) and the Body map. A Generate or Quick session marks no
+   line yet, so the Quick card does not offer it.
+   With the microphone off or refused it says tap, so no card promises a word
+   nobody is listening for. */
+var PP_BANK={journal:1, emap:1};
+var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
+function ppMicOn(){
+ return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
+function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* a permission refused on an earlier visit is only known by asking */
+function ppBankAsk(el){
+ var q=navigator.permissions&&navigator.permissions.query;
+ if(!q)return;
+ q.call(navigator.permissions,{name:'microphone'}).then(function(st){
+  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -159312,12 +159350,14 @@ function pagePopOpen(asked){
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
   +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
   var g=ppPage(PP.key); pagePopClose(true);
@@ -170794,5 +170834,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013757306"></div>
+<div id="eof" hidden data-len="013760071"></div>
 </body></html>
