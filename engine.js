@@ -38682,6 +38682,8 @@ function srcPeerReportedAfter(raw,nm,at,phrase){
  return !!m&&(m[1]===','||/[\"'”’]/.test(m[2])||m[3]===m[3].toLowerCase());
 }
 function srcPeerDeclinesShift(s,at,floor){
+ /* "he always wants to change the subject" is about him and asks for nothing */
+ if(/\b(?:he|she|they)\s+(?:(?!(?:we|you|i|let|lets)\b)[a-z]+\s+){0,3}$/.test(s.slice(Math.max(0,floor+1),at+1)))return true;
  return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
 }
 /* A NEW THREAD, ASKED FOR, 24 December, his talk that night: "Let's choose a new
@@ -38690,10 +38692,13 @@ function srcPeerDeclinesShift(s,at,floor){
    sentence has to be the ask, so "I bought new thread" and "something else made
    me angry" are stories. One reader, for the conversation (srcIntent, below) and
    the ledger (thrNewStory, engine/threads.js). */
-var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start(?: over| again)?(?: with| on)?|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+/* and two more shapes of it, 25 December: "I want a new thread" and "let's change the subject" were not heard */
+var SRC_SHIFT_WANT=/^(?:(?:ok|okay|no|well|so|hey|please|actually|cq|i said)[, ]+)*(?:(?:i (?:just )?(?:want|need)|i'd like|give me|can i have|can we have) (?:a|another) (?:(?:new|different|fresh) )?(?:thread|topic|subject)|(?:(?:let's|let us|lets|can we|could we|can you|i want to|i'd like to|we should) )?(?:just )?change (?:the )?(?:subject|topic))(?: (?:please|now|instead|today|cq))*$/;
 function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
- return SRC_SHIFT_ASK.test((s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim());}
+ s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
+ return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
@@ -54813,13 +54818,13 @@ var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|g
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
 function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
 var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
-var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|^you(?:'re not| are not| aren't) (?:getting|understanding) (?:it|me|this|that)$|^you (?:don't|do not) (?:get|understand) me$|^you (?:just |completely |totally )?missed (?:the|my) point$|^you keep asking (?:me )?(?:the )?same (?:thing|question)s?(?: again| over and over)?$|^stop repeating (?:yourself|that|it)$|^i (?:just|already) told you(?: that| this)?$|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
 /* HE IS UNHAPPY WITH CQ, 24 December, his talk that night: eight turns said so
    and all eight were read as ordinary talk, so the model was never told that
    the turn was about them. Each is about CQ and to CQ, read on a clause of its
    own, so a boss who judged him and "you should know I was adopted" are stories. */
-var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
-var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?listening|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
+var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you just called me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
+var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?(?:listening|hearing me)|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
 /* "I said I felt small": he is telling it again because it was missed. His word
    is what goes back to him. */
 var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
@@ -54866,7 +54871,7 @@ function lucDenied(line,denied){
 var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
 var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
 var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
-var LUC_PLAN=/\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
+var LUC_PLAN=/\b(?:i'll|i will|i'm going to|i'm gonna|i want to|i'd like to|let me|let's|we can|we'll|we could) (?:just )?(?:(?:stay|stick|sit|follow) (?:right )?(?:with|there|here|on|that|this|it)\b|ask you about\b)|\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
 function lucPlan(line){return LUC_PLAN.test(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')));}
 function lucQuiz(line){
  return (lucNorm(line).match(/[^.!?]+\?/g)||[]).some(function(q){var w=lucWords(q);
@@ -55059,7 +55064,8 @@ function lucDiff(a,b){
    something. LUC_THIN are the words that hold nothing up by themselves. */
 var LUC_LITTLE=/^(?:i|i'm|i've|i'd|i'll|im|me|my|mine|you|you're|your|he|he's|him|his|she|she's|her|hers|it|it's|its|we|we're|us|our|they|they're|them|their|a|an|the|any|some|this|that|that's|these|those|and|or|so|but|is|was|are|were|am|be|been|to|of|um|uh|oh|well|just|like)$/;
 var LUC_THIN=/^(?:what|when|where|who|how|why|which|try|trying|tried|get|getting|got|go|going|goes|went|gone|say|saying|said|do|does|doing|did|done|know|think|want|mean|make|makes|made|making|put|take|took|come|came|thing|things|can|can't|could|couldn't|would|wouldn't|will|won't|don't|didn't|not|no|yes|up|at|out|off|down|back|if|then|about|there|here|again|always|never|because)$/;
-var LUC_HUSH=/^(?:(?:please|just|oh|god|cq) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|stop|stop it|stop talking|enough)(?: (?:now|please|cq))*$/;
+/* 25 December: "Shut up, dude." was answered "You said shut up, dude. What happened next?" */
+var LUC_HUSH=/^(?:(?:please|just|oh|god|cq|dude|man|bro|will you|can you|would you) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|shush|stop|stop it|stop talking|enough)(?: (?:now|please|cq|dude|man|bro|already|for a (?:second|sec|minute|moment)))*$/;
 function lucHush(t){return LUC_HUSH.test(lucWords(t).join(' '));}
 function lucStands(t,ws){
  if(lucFeel(t).some(function(f){return ws.indexOf(f.w)<0;}))return true;
