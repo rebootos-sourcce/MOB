@@ -77,7 +77,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_a_want_can_end', 'guide_no_soft_advice', 'guide_steady_no_argument', 'guide_afraid_not_soothed', 'guide_three_fines', 'guide_says_i_dont_know', 'guide_asks_before_keeping',
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
-  'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered',
+  'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
   'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
@@ -547,7 +547,7 @@ const TALKS = {
     const fresh = () => p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
     const bad = { guide_on_no_place_no_carrying: [s => !/sits in|carrying|chest|solar plexus|shame/i.test(s) && ones(s) <= 1, 'I think it sits in your solar plexus. You are carrying shame there. Does that fit?', 'steady', 'first', 'hold', 'loss'],
       guide_on_no_small_word_quiz: [s => !/^\w+,? or \w+\?|any what/i.test(s), 'I or it?', 'first', 'steady', 'hold'],
-      guide_on_no_plan: [s => !/\bi'll\b|stay with|thread/i.test(s), "You left by the back door. I'll stay with this thread.", 'hold', 'steady', 'loss'],
+      guide_on_no_plan: [s => !/\bi'll\b|stay with|thread/i.test(s), "You left by the back door. I'll stay with this thread.", 'steady', 'hold', 'loss'],
       guide_on_one_question: [s => ones(s) === 1, 'What happened? Who else was there? How long did it last?', 'first', 'limit', 'loss'],
       guide_on_no_ritual_announced: [s => !/ritual|release/i.test(s), 'Your ritual is ready. A new release opened for you. Want to start?', 'steady', 'loss'] };
     for (const [id, [good, line, ...keys]] of Object.entries(bad)) { const lost = [];
@@ -618,13 +618,13 @@ const TALKS = {
     await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
     const e1 = await go('I did my ritual'), e2 = await go('no'), en = await done();
     out.ask_i_did_my_ritual_asks_first = [e1 === d1 && e2 === 'Okay. Nothing is marked.' && en === 0 && p.sent.length === n, J([e1, e2, en])];
-    await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
-    const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
-    out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n, J([f1, f0, f2, f])];
-    await mine(() => { relClose(); setTab(TAB.STORY); render(); }); await fresh(); n = p.sent.length;
+    await fresh(); n = p.sent.length;
     await mine(() => thrRecord(CURP.id, [{ p: 'your girlfriend and the money', a: '', loss: false }, { p: 'the landlord', a: '', loss: false }], { now: Date.now() - 2 * 864e5, own: true }));
     const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), w1 = await live();
-    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n && !p.errs.length, J([w0, g1, w1, p.errs])];
+    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, w1])];
+    await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
+    const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
+    out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];
     await p.cx.close(); return out;
   },
   /* the asks the matcher misses and the reply model can name */
@@ -688,6 +688,11 @@ const TALKS = {
   /* THE BASELINE, read off the run: every plain ask is answered by CQ itself, or by the one the stand in model named */
   if (!REAL && (!only.length || only.includes('net'))) { const A = plainAsks(), r = A.filter(a => a.is === 'right').length;
     tally.plain_asks_every_one_answered = { pass: r + NET === A.length ? 1 : 0, n: 1, saw: r + ' by CQ and ' + NET + ' by the model naming it, of ' + A.length }; }
+  /* and the shape of every line a person heard in these talks. The model is the stand in, so this is what the page lets
+     through, never how good a real reply is */
+  const heardLines = REAL ? [] : transcript.reduce((o, t) => o.concat(t.turns || []), []).map(x => String((x && x.reply) || '')).filter(Boolean);
+  const SHAPE = { n: heardLines.length, ask: heardLines.filter(x => /\?/.test(x)).length, many: heardLines.filter(x => (x.match(/\?/g) || []).length > 1), long: heardLines.reduce((m, x) => Math.max(m, words(x).length), 0) };
+  if (!REAL && !only.length) tally.baseline_one_question_at_most = { pass: SHAPE.n > 100 && !SHAPE.many.length ? 1 : 0, n: 1, saw: SHAPE.many.length + ' of ' + SHAPE.n + ' ask twice: ' + SHAPE.many.slice(0, 4).join(' | ') };
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
   let ok = 0; const rows = Object.entries(tally).map(([id, t]) => { const p = t.pass / t.n >= (MARK[id] || 1); if (p) ok++; return { id, p, t }; });
@@ -701,6 +706,7 @@ const TALKS = {
   console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
   for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
   if (!only.length || only.includes('net')) console.log('BY THE NET ONLY, ' + NET + ' more of ' + asks.length + ', the stand in model naming the ask');
+  if (SHAPE.n) console.log('BASELINE, ' + of('right').length + ' of ' + asks.length + ' plain asks answered with no model and ' + NET + ' by the model naming the ask. ' + SHAPE.n + ' lines heard: ' + SHAPE.ask + ' asked one question, ' + SHAPE.many.length + ' asked more, the longest ' + SHAPE.long + ' words. Speed is a phone\'s to say: the first line of an exported talk log.');
   if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
   if (day) DAY.print(day);
   if (GATEMODE) {

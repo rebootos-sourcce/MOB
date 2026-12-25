@@ -249,7 +249,8 @@ function hubSetDid(){
  var D=hubSetDue(), L=D.left;
  if(!L.length)return D.all.length?'Today is already marked done.':ritPlans().length?'Nothing is due today.':'You have no ritual yet.';
  HUB.armed={at:Date.now(),kind:'ritdid',pid:CURP.id,ids:L.map(function(p){return p.id;})};
- return hubJoin(L.map(function(p){return ritName(p.steps);}))+'. Mark '+(L.length>1?'them':'it')+' done for today?';}
+ var nm=L.map(function(p){return ritName(p.steps);});
+ return (nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0])+'. Mark '+(L.length>1?'them':'it')+' done for today?';}
 function hubSetDidRun(a){
  if(showOnly())return hubExample();
  var mine=function(p){return a.ids.indexOf(p.id)>=0;};
