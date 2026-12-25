@@ -81,7 +81,7 @@
       {"n": "Talk over CQ and it stops", "s": "done", "p": "45078c283, live. 37 of 38 checks passed. The last is a speed check that missed its limit on a busy machine"},
       {"n": "The second way to understand you", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "The release loop, it asks how it is now", "s": "done", "p": "a61e68208, live. hubloop test green 25 December"},
-      {"n": "Ritual by voice", "s": "open"},
+      {"n": "Ritual by voice", "s": "done", "p": "3809b122b, live. It asks before it marks, and the exam holds both asks"},
       {"n": "CQ is kind when you name a loss", "s": "done", "p": "92190c8f8, live. Your words turned round, with one question"},
       {"n": "Being laughed at is never read as good news", "s": "done", "p": "0d68c78d4, live."},
       {"n": "The lens shows only words you used", "s": "done", "p": "515fe3a54, live."},
@@ -114,7 +114,7 @@
       {"n": "CQ pulls on a feeling you name", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Hands your story back, then goes quiet", "s": "done", "p": "2c7396dde, live. Three of your own sentences at most, and no question after"},
       {"n": "Offers a release once, after a real yes", "s": "done", "p": "dd31c7ed4, live. hubloop test green 25 December"},
-      {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
+      {"n": "The thread mark, top right of every page", "s": "done", "p": "The team's drawing, on the lens wherever a page has one. threadmark test 30 passed, 25 December"},
       {"n": "Stories named in your words, not as flaws", "s": "done", "p": "3e32af5e7, live. Its test is being brought up to date"},
       {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"}
     ]},
