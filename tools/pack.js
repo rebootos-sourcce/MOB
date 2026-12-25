@@ -105,6 +105,11 @@ function dec85(B){
    minutes of build time for a few hundred more bytes stops being worth
    asking for well before 3,000.
 
+   BACK TO 5, 25 December. The ceiling is 4,000,000 bytes now and the file
+   sits more than a million under it, so there is no margin left to buy, and
+   the 300 rounds were about two and a half minutes of every publish.
+   atuned.world serves the slim file; this one is the download only.
+
    It is the Python package (pip install zopfli==0.4.3), since slim.py
    already makes Python a build requirement and there is no zopfli in node.
    WITHOUT IT THE PACK STILL WORKS AND SAYS SO: zlib writes the payload, a
@@ -117,7 +122,7 @@ function dec85(B){
    not a page that opens to "did not inflate". */
 function gzipBest(raw){
  const r=require('child_process').spawnSync('python3',['-c',
-  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=300))'],
+  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=5))'],
   {input:raw,maxBuffer:1<<28});
  let gz, by='zopfli';
  if(r.status===0&&r.stdout&&r.stdout.length){ gz=r.stdout; }
