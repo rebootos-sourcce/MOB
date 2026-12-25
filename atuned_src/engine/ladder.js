@@ -61,6 +61,8 @@ function pracDaysAt(p,today){
   if(x&&x.done===false)return;
   put(pracDay(x&&x.t));});
  chalRows(p).forEach(function(r){r.did.forEach(put);});
+ /* and a morning finished is one, 25 December: the run wrote its own day (engine/morning.js), whether or not a ritual was set for it */
+ mornRows(p).forEach(function(f){put(pracDay(f.t));});
  return out.sort(function(a,b){return b-a;});}
 
 /* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
@@ -82,7 +84,7 @@ function pracDaysAt(p,today){
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done, or a morning finished. '
  +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
