@@ -365,7 +365,13 @@ function hubBeginAudio(a){
  return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
- if(!q.length)return 'The avatar has nothing queued to release yet.';
+ /* "THE AVATAR HAS NOTHING QUEUED" WAS THE ANSWER TO A BLANK PROFILE, when the reply model and not the word
+    list named the request (hubSetGuess). A person with nothing set up is asked whether to set it up, and the
+    yes is the same welcome the button gives. */
+ if(!q.length&&!showOnly()&&!HUB.armed&&hubSetLeft().length===2){
+  HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'set-up-avatar',intent:'avset',arg:''},heard:HUB.ask||'Your avatar'};
+  return 'Want to set up your avatar?';}
+ if(!q.length)return 'Your avatar has nothing waiting to release yet.';
  /* THE AVATAR IS SPOKEN OF IN THE THIRD PERSON, ruled 22 December: CQ says
     the avatar, never your avatar, and the reason it gives is the avatar's.
     avWhySay's own words are in the second person for the page, so they are
