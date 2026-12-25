@@ -137,7 +137,7 @@ function bmDrawBar(g){
   var a=(.44+.54*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
-   var at=bmW2S(50+bmVX(v),BMY[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
@@ -170,7 +170,7 @@ function bmDrawPoints(g,v){
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  L.forEach(function(m,i){
   if(bmDrawOn(L.length-1-i)<.999)return;
-  var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),BMY[m.k],v);
+  var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],v);
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
@@ -209,7 +209,7 @@ function bmRibbon(g,P,C,width,col,alpha){
  g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
 /* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
 function bmDrawSpine(g,L,ox){
- var C=bmChan(L), top=BMY.crown, bot=BMY.root, P=[], i;
+ var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
  for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
  var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
   var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
@@ -296,7 +296,7 @@ function bmCrownMask(){
  if(!L){P.vec.parentNode.removeAttribute('mask');return;}
  P.sv.insertAdjacentHTML('afterbegin','<mask id="bmcrown" maskUnits="userSpaceOnUse" x="'+(ox-10)+'" y="-10" width="120" height="120">'
   +'<rect x="'+(ox-10)+'" y="-10" width="120" height="120" fill="#fff"/>'
-  +'<circle cx="'+(50+ox)+'" cy="'+BMY.crown+'" r="2.35" fill="#000"/>'
+  +'<circle cx="'+(50+ox)+'" cy="'+PMYP.crown+'" r="2.35" fill="#000"/>'
   +(mark?'<circle cx="'+(50+ox)+'" cy="'+(rt.y+BMSEATR+bmMarkRad()*.56/z).toFixed(2)+'" r="'+((bmMarkRad()+2.6)/z).toFixed(2)+'" fill="#000"/>':'')
   +'</mask>');
  P.vec.parentNode.setAttribute('mask','url(#bmcrown)');}
@@ -341,21 +341,9 @@ function bmSmooth(g,P){
 function bmDrawMerChan(g,v,c){
  var S=bmMerSegs(c,v); if(!S.length)return;
  g.beginPath();
- bmMerDrawn(c,v).forEach(function(P){var ox=bmVX(v);g.moveTo(P[0][0]+ox,P[0][1]);
-  for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i];g.bezierCurveTo(a[0]+ox,a[1],b[0]+ox,b[1],b[0]+ox,b[1]);}});
+ S.forEach(function(seg){(c.mid?[0]:[0,1]).forEach(function(s){
+  bmSmooth(g,seg.map(function(q){return [(s?2*BMLM.mid-q[0]:q[0])+bmVX(v),q[1]];}));});});
  g.stroke();}
-/* a channel's smooth line is built on the ruler and carried onto the drawn figure sample by sample, once */
-var BMMERC={};
-function bmMerDrawn(c,v){
- var k=c.code+v; if(BMMERC[k])return BMMERC[k];
- var out=[];
- bmMerSegs(c,v).forEach(function(seg){(c.mid?[0]:[0,1]).forEach(function(s){
-  var P=seg.map(function(q){return [s?2*BMLM.mid-q[0]:q[0],q[1]];}), line=[bmReg(P[0][0],P[0][1])];
-  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c2=P[i+1], d=P[Math.min(P.length-1,i+2)];
-   var h1=[b[0]+(c2[0]-a[0])/6,b[1]+(c2[1]-a[1])/6], h2=[c2[0]-(d[0]-b[0])/6,c2[1]-(d[1]-b[1])/6];
-   for(var j=1;j<=8;j++){var u=j/8,w=1-u;line.push(bmReg(w*w*w*b[0]+3*w*w*u*h1[0]+3*w*u*u*h2[0]+u*u*u*c2[0],w*w*w*b[1]+3*w*w*u*h1[1]+3*w*u*u*h2[1]+u*u*u*c2[1]));}}
-  out.push(line);});});
- return (BMMERC[k]=out);}
 /* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
    they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
    drawn before every other layer and quieter than every other line */
