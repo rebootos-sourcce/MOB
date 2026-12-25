@@ -50,10 +50,10 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
     setTab(t); render(); await W(900); const e=[...document.querySelectorAll(q)].filter(vis)[0]; o.go[nm]=!!e; if(e){e.click(); await W(200); o.go[nm]=S.tab===TAB.QUESTIONS;}}
    setTab(TAB.IMPRINTS); render(); await W(400); IMP_GROUP='story'; render(); await W(200);
    const t=[...document.querySelectorAll('.ip-tell')].filter(vis)[0]; o.tell=t&&[t.textContent,t.getBoundingClientRect().height]; o.txt=(document.querySelector('.ip-none')||{}).textContent;
-   if(t)t.click(); await W(200); o.story=S.tab===TABREAL(TAB.STORY);
    loadP(1); setTab(TAB.RITUAL); render(); await W(300); o.ex=document.querySelectorAll('.r9-cqgo').length; return o;});
   ok(Object.values(r.go).every(Boolean),'a dash for CQ on Ritual, Compass and Field is a press to the questions, '+JSON.stringify(r.go)+' at '+w);
-  ok(/^Tell a story and /.test(r.txt||'')&&r.tell&&r.tell[1]>=44&&r.story,'an empty Imprints page names what fills it, with the button that goes there, '+JSON.stringify([r.txt,r.tell,r.story])+' at '+w);
+  /* CHANGED 25 December, his words over the line and its button: "What's that junk?" */
+  ok(r.txt==='Nothing yet.'&&!r.tell,'an empty imprints list is one quiet line and no button, '+JSON.stringify([r.txt,r.tell])+' at '+w);
   ok(r.ex===0,'and a person with a CQ keeps the figure at '+w); await p.context().close();}
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
 })();
