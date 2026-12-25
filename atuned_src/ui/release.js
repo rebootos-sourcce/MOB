@@ -3440,7 +3440,7 @@ function relPopCss(){return [
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
  /* their own words on the results: the colour is one layer behind each word, so only its opacity moves */
- '.rel-own{margin:28px auto 0;max-width:560px;text-align:center}',
+ '.rel-own{margin:34px auto 0;max-width:560px;text-align:center}',
  '.rel-ownp{margin:0 0 12px;font-size:17px;line-height:28px;color:var(--ink);overflow-wrap:anywhere}',
  '.rel-ownp em{display:block;font-style:normal;font-size:13px;line-height:20px;color:var(--dim)}',
  '.rel-goodi{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink)}',
