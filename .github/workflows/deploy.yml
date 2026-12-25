@@ -684,6 +684,8 @@ jobs:
           - { gate: storyname, timeout: 20, command: node tests/storyname.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
+          # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
+          - { gate: firsttalk, timeout: 20, command: node tests/firsttalk.js }
           # the cards that open, 25 December: what may open one, once, after the save (tests/revealcards.js), and the card itself on the page, its place, its answers and its marks (tests/revealcardspage.js)
           - { gate: revealcards, timeout: 5, command: node tests/revealcards.js }
           - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
