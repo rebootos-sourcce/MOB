@@ -41,8 +41,8 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
 
   p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
   ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
-  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
-  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && !z.no, 'how long is five lengths in minutes and no tick or cross: ' + JSON.stringify(z));
+  let z = await p.evaluate(() => { const b = [...document.querySelectorAll('.hubsz')].map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent, w: r.width, h: r.height, l: r.left, r: r.right, b: r.bottom }; }); return { b, sw: document.documentElement.scrollWidth, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno'), nr: (r => [r.width, r.right])((document.getElementById('hubno') || document.body).getBoundingClientRect()), ih: innerHeight, ln: document.getElementById('hubline').getBoundingClientRect().bottom }; });
+  ok(z.b.map(x => x.t).join() === '2min,4min,6min,8min,10min' && !z.yes && z.no && z.nr[0] >= 44 && z.nr[1] <= 390, 'how long is five lengths in minutes and a cross, never a tick: ' + JSON.stringify(z));
   ok(z.b.every((x, i) => x.w >= 44 && x.h >= 44 && Math.abs(x.w - x.h) < 1 && x.l >= 0 && x.r <= 390 && x.b <= z.ih && (!i || x.l - z.b[i - 1].r >= 8)) && z.sw <= 390 && z.ln <= z.ih, 'each is round, 44 or more, apart and on the phone screen, with the line to type in: ' + z.ln);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sizes.png' });
   await p.click('.hubsz'); await p.waitForTimeout(800);
