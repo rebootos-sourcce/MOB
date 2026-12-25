@@ -569,21 +569,27 @@ function insPairOf(sel,r,ctx){
   var o=arch?(r.sabs||[]).filter(function(x){return KB_KEY(x.nm)===key;})[0]:insFind(r,'sab',sel.nm); if(!o)return;
   var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
-  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
- var card=best&&SABCARD[best.key];
- if(!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
- best.card=card.h;
+  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex};});
+ if(!best)return null;
+ if(!SEAQ_SAY.arch[best.nm]||!SEAQ_SAY.sab[best.key])return null;
+ best.own=insPairOwn(best.sab,r);
  var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
-/* the open side's words, the lead first: what the panel draws is what the voice says (ui/stksay.js) */
-function insPairWords(p,side){
- var def=AV_DEF[p.nm], cut=def.indexOf('. ')+1;
- var lead=side==='neg'?p.impact:def.slice(0,cut);
- var body=side==='neg'?p.card.split(/(?=Reflection:)/):[def.slice(cut),ARCH[p.i].d];
- return [lead].concat(body).map(function(t){return String(t).trim();});}
+/* the person's own entry, where one is linked to this saboteur, on the page and never in the voice */
+function insPairOwn(nm,r){
+ var ev=insEvFor(insCtx(),r,insOwnIds({kind:'sab',nm:nm},r)); return ev&&ev.length?insEvQuote(ev[0]).text:'';}
+/* the open side's words, the lead first, the question last: what the panel draws is what the voice says (ui/stksay.js) */
+function insPairWords(p,side){return (side==='neg'?SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
 function insPairText(p,side){
- return insPairWords(p,side).map(function(t,i){return (i?'<p>':'<p class="ins2-lead">')+esc(t)+'</p>';}).join('');}
+ var w=insPairWords(p,side);
+ return (side==='neg'&&p.own?'<p class="ins2-own">'+esc(p.own)+'</p>':'')
+  +w.map(function(t,i){return '<p'+(i===0?' class="ins2-lead"':i===w.length-1?' class="ins2-ask"':'')+'>'+esc(t)+'</p>';}).join('');}
+/* the one that is open: its mark, its name, and for a saboteur whose name it is */
+function insPairHead(p,side){
+ var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
+ return '<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+(neg?CHAINGLYPH.sab:ARCH[p.i].ic)+'"/>')+'</span><span class="ins2-nm">'+esc(nm)+'</span>'
+  +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
  var p=insPairOf(sel,r,insCtx()); if(!p)return null;
@@ -591,22 +597,24 @@ function insPairPages(sel,r){
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
- var btn=function(side,kind,nm,ic){
-  return '<button type="button" class="ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'
-   +'<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+ic+'"/>')+'</span><span class="ins2-kd">'+kind+'</span><span class="ins2-nm">'+esc(nm)+'</span>'+(side==='neg'&&sabFrom(nm)?'<b class="ins-from'+(sabFrom(nm).charAt(0)==='P'?' pi':'')+'">'+esc(sabFrom(nm))+'</b>':'')+'</button>';};
+ /* TABS, 25 December, owner: "where it says like Warrior and Micromanager also in the Insight panel? That feels like it's a lot ...
+    what if those were tabs? One was an archetype tab, one was a saboteur tab." One name on the panel at a time */
+ var btn=function(side,kind){
+  return '<button type="button" class="ins2-tab ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'+kind+'</button>';};
  var bar='';
  if(p.lean!==null){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
  return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
-  +btn('pos','Archetype',p.nm,ARCH[p.i].ic)+btn('neg','Saboteur',p.sab,CHAINGLYPH.sab)+'</div>'+bar
+  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
+  +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
   +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
  INS_SIDE=side;
  box.querySelectorAll('button[data-side]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-side')===side));});
- var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side);
+ var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side); box.querySelector('.ins2-hd').innerHTML=insPairHead(INS_PAIR,side);
  t.classList.remove('ins2-in'); void t.offsetWidth; t.classList.add('ins2-in');}
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest&&e.target.closest('#insight .ins2 button[data-side]');

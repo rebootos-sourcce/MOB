@@ -2993,9 +2993,14 @@ function bmNodeLayout(){
  N.forEach(function(n){var d=Math.hypot(n.x-n.hx,n.y-n.hy);
   if(d>.5){BMLAY.moved++;BMLAY.far=Math.max(BMLAY.far,d);}
   n.p.lay=[n.x/z,n.y/z];});}
-/* THE 44 LIMB POINTS, AS QUIET MARKERS (limbpoints.js). Small open diamonds,
-   one grey, with no charge, no glow and no seat colour, so none reads as an
-   address. Drawn with the Nodes overlay, under the rings, each on its own
+/* THE 44 LIMB POINTS (limbpoints.js). Small diamonds, not addresses: nothing
+   counts them and none prints a number. CHANGED 25 December, owner ruling, on
+   why they were not wired and showing load, his words: "Because right now
+   they're gray." Each takes its load from the addresses on the nerve that
+   feeds it: the heaviest of their charges now. Above zero it is outlined in
+   that address's seat colour and filled from the bottom to that charge out of
+   ten, so ten is a full diamond, with no ring (the same ruling's fill, as a
+   point on the body fills); at zero it is the grey outline. Drawn with the Nodes overlay, under the rings, each on its own
    figure. Where a diamond would sit on a ring it is drawn just clear of it;
    the point's own place is unchanged. */
 var BMLIMBR=3.3;
@@ -3009,6 +3014,23 @@ function bmLimbAt(q,v){
   if(d<.5){dx=((v?100-q.x:q.x)<50?-1:1)*.8;dy=.6;d=1;}
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
+/* the nerve that feeds a point, by the address table's own names for it */
+var BMFEED={
+ arm:{say:'Brachial Plexus',n:['Brachial Plexus']},
+ thigh:{say:'Lumbar Plexus and Lumbosacral Trunk',n:['Lumbar Plexus','Lumbosacral Trunk']},
+ inner:{say:'Obturator Nerve',n:['Anterior Branch of the Obturator Nerve','Posterior Branch of the Obturator Nerve']},
+ lower:{say:'Sciatic Nerve and Sacral Plexus',n:['Sciatic Nerve','Sacral Plexus']}};
+function bmLimbNerve(q){
+ if(q.limb==='arm')return BMFEED.arm;
+ if(q.nm==='Vitapa')return BMFEED.inner;
+ /* the front of the thigh and the knee; Indrabasti and everything under it, and the back of the leg */
+ return /^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?BMFEED.thigh:BMFEED.lower;}
+/* {say, ids, ch, id}: ch the heaviest charge among them and id the address holding it; read only */
+function bmLimbLoad(q){
+ var f=bmLimbNerve(q), ids=[], ch=0, at=null;
+ NODES.forEach(function(n){if(f.n.indexOf(n.n)<0)return; ids.push(n.i);
+  var s=(BY[n.i]&&BY[n.i].sq)||0; if(s>ch){ch=s;at=n.i;}});
+ return {say:f.say,ids:ids,ch:ch,id:at};}
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
@@ -3016,9 +3038,20 @@ function bmDrawLimbs(g,vs,dl){
   if(vs.indexOf(v)<0)return;
   var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
-  g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);g.lineWidth=1;g.stroke();});}
-/* a marker's own words: its name and where it is, and nothing else */
-function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'};}
+  var w=bmLimbLoad(q);
+  if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
+   bmLimbFill(g,s,d,w.ch,bmRgba(col,A));
+   g.strokeStyle=bmRgba(col,(hov?1:.9)*A);}
+  else g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);
+  g.lineWidth=1;g.stroke();});}
+/* the diamond just traced, filled from its foot to ch out of ten; it rises with the body's points where they rise */
+function bmLimbFill(g,s,d,ch,col){
+ var h=2*d*clamp(ch/10,0,1)*(typeof bmFill==='function'?bmFill():1);
+ g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
+/* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
+function bmLimbTip(q){var w=bmLimbLoad(q);
+ return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'
+  +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
