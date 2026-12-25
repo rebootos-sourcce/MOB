@@ -1,6 +1,6 @@
 # Build order to 4 January
 
-Version 3, 25 December, 08:15 UTC. Written from `boards/status.json`, the files each builder had open, and the four review seats that have reported: **the felt experience and CQ, missed opportunities, sound, and the whole with its cut list.** Still to come: performance and hardening, flows and QA, motion.
+Version 4, 25 December, 08:15 UTC. Written from `boards/status.json`, the files each builder had open, and the five review seats that have reported: **the felt experience and CQ, missed opportunities, sound, the whole with its cut list, and motion.** Still to come: performance and hardening, flows and QA, and the four seats meeting on getting CQ to an A.
 
 ## How we build, from 08:10 UTC, 25 December
 
@@ -50,6 +50,7 @@ Three source files were open in three or more builders' copies at once on 25 Dec
 | Release (the must-fix builder) | `release.js`, `quickrelease.js`, `imprints.js`, `summary.js`, the front page `funnel/index.html` | 18 faults, MVP |
 | Morning | `ritual.js`, `rit9.js`, its own `morning.js` | Morning audio ritual |
 | First visit | `onboard.js`, `firstturn.js`, `firstrun.js`, `hub.js`, `engine/practice.js`, the record link in `panels.js`, `funnel/quiz.html` | The first session, Asked for by 4 January |
+| Face and stage | `avstagefx.js`, and `srcface.js` once P0d is live | Close-out review |
 | Avatar (the page builder) | `avatarui.js`, `insightui.js`, `questui.js`, `engine/data/quests.js`, `kbtable.js` | Avatar page fixes, The Insight panel, Quests |
 | Sound (the sound director) | `sound.js`, `intro.js`, `keepalive.js` | Close-out review |
 | Look | `component.js`, `cone.js`, `head.html`, `body.html`, `ui.js`, `map.js` | Two looks, How the pages look |
@@ -66,11 +67,14 @@ Three source files were open in three or more builders' copies at once on 25 Dec
 
 ## The order
 
+**Room kept at the top of the CQ part:** the plan for getting CQ to an A goes above rows 7 and 8 when its four seats report.
+
 P0 first. Then the card nearest 80 first, because one line can carry it over. Size: small is under an hour, medium is half a day, large is a day or more.
 
 | # | What | Who | Size | Depends on | Moves grade |
 |---|---|---|---|---|---|
 | P0a | The front page button works on a phone. Out first, alone | Release | Small | None | MVP 88 to 92 |
+| P0g | The red repeat button moves off the line being said, on a phone. With it, the rest breathes | Release | Small | None | MVP, 1 line |
 | P0b | CQ is kind when you name a loss | CQ words | Small | None | CQ talks, 1 of 3 |
 | P0c | Being laughed at is never read as good news | CQ guide | Small | None | CQ talks, 2 of 3 |
 | P0d | The lens shows only words the person used | CQ memory | Small | None | CQ talks, 3 of 3 |
@@ -83,10 +87,14 @@ P0 first. Then the card nearest 80 first, because one line can carry it over. Si
 | 5 | A no to a release keeps nothing, and the setup ring reads the saved record | Avatar | Small | None | Avatar page fixes 71 to 100 |
 | 6 | The avatar shows what each step changed, the end of the first release, then the faults from the walk | First visit | Large | 3, for the empty Imprints | First session 73 to 100 |
 | 7 | The pause rule: longer after "and then" and after something heavy, none after a question. The ring stays on "your turn" until the wait is over. A cough no longer stops CQ for good | CQ conduct | Medium | None | Close-out review |
+| 7a | The face says which state it is in: light comes in while you talk, is held while you pause, turns while CQ thinks, goes out while CQ speaks. No outline, no blink. Measured with row 7, so a pause never looks like a stall | Face and stage | Medium | P0d, 7 | Close-out review |
+| 7b | The avatar holds its old picture, then eases to the new one after a release, once | Face and stage | Medium | None. It closes part of row 6 | First session |
+| 7c | One mark in blue on the Avatar page, three pulses and still, not two red ones for ever. Motion stops with Quiet and with the reduce motion setting | Avatar | Small | None | Close-out review |
 | 8 | With P0b and P0c: self hate heard, "That says a lot about you" held, "I'm sorry he hit you" let through, a person who died asked about as a person | CQ words, CQ guide, CQ conduct | Small each | None | CQ talks |
 | 9 | The sound pass: the intro film turned down, one end sound to a release, three layers given their pitch, Listen dips once | Sound | Medium | None | Close-out review, and 4 nightly reds |
 | 10 | The Insight sentences in plain words, then the whole panel on a phone | Avatar | Large | 5 | Insight 66 to 100 |
 | 11 | The card that appears, at 0.9 seconds | First visit | Medium | None | 25 to 100 |
+| 11a | The results arrive in three beats, and a number that did not move does not animate | First visit | Small | 11 | Close-out review |
 | 12 | The morning run as built, started by a button | Morning | Medium | 3 | Morning 25 to 100, and the First morning award |
 | 13 | Every page checked on a phone. The Knowledge base opens cut off there today | First visit, with Avatar for `kbtable.js` | Medium | 2 to 6 | Asked for by 4 January 88 to 100 |
 | 14 | The longer memory, then your story handed back and quiet | CQ memory | Large | 7, which goes through `storyui.js` first | Threads 80 to 90 |
@@ -105,7 +113,7 @@ P0 first. Then the card nearest 80 first, because one line can carry it over. Si
 | Performance and hardening | Looking |
 | Flows, gaps and a QA walk | Looking |
 | The whole, polish and what to cut | Folded in: P0a, P0e, 2, 3, 13, 15, 17, and the cut list below |
-| Motion | Looking |
+| Motion | Folded in: P0g, 7, 7a to 7c, 11a |
 | CQ checks itself against the 21 laws | Being built |
 
 **Must not be broken by any of this:** the hello, said once. "Okay" and silence after "shut up". Everything said in one breath arriving as one turn. The exact words of a heavy line, kept with their dates. One sound for each press, and all of them through one volume.
@@ -121,6 +129,7 @@ Nothing was deleted. Each is on the board's backlog.
 - From the nightly test: the seven unused tests, the Journal marks test.
 - From the morning run: anything not already built, such as asking CQ to start it.
 - The film tile until there is a film, the loop drawn as a ring, one name for the guide on every page.
+- One shared set of eight times and five curves for all motion, page change motion, and new particles on the Field.
 
 **Three changes to the reviewer's list.** The cards that appear from nothing stay: he asked for them and picked the 0.9 seconds today. The morning run stays as far as it is built. The dark look gets one push.
 
