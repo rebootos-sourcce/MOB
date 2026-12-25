@@ -127,6 +127,9 @@ function rit9LeftHtml(st){
   +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
+ /* the morning release's one door (ui/morning.js) */
+ nu+='<button type="button" class="r9-new" id="ritmorn" data-act="r9-morn"'+rvTip('Morning','A release from your own record, read to you or by you, in 3 to 20 minutes.')+'>'
+  +'<span class="r9-newc" aria-hidden="true">'+ritIc('sun')+'</span><span>Morning</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +
     and name the practices the old Called for cards named (Active Listening
     for Sofia is her heaviest seat's call), so the section is both: a ritual
@@ -601,6 +604,7 @@ function rit9Click(ev){
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
+  case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;

@@ -108,7 +108,10 @@ const BAD=[
  ['What part feels uncertain? What else?',1,'qcheck point 1, two questions'],
  ['Please note that the primary unresolved component of the recollection is still active.',2,'CQ spec B4'],
  ['You said “furious”.',3,'CQ spec T1, a quote they never wrote'],
- ['It lands at the base of your spine.',7,'CQ spec T3, a place said flat before a yes']];
+ ['It lands at the base of your spine.',7,'CQ spec T3, a place said flat before a yes'],
+ ['Calm down. What happened after that?',18,'the 21 laws, Compassion, 25 December'],
+ ['It’s your own fault she left the room.',18,'the 21 laws, Justice, 25 December'],
+ ['Get to the point. What did she say?',18,'the 21 laws, Patience, 25 December']];
 
 g('BAD · every known bad line is held, by its own rule');
 const before={held:0,n:0}, after={held:0,n:0}, byRule={};
@@ -442,7 +445,7 @@ g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversatio
     line. The friend kind reads rules 11, 13, 14, 16 and 17 only; srcFriendCut cuts a "You felt X" his words do not back. */
  const fr=(l,t,o)=>srcVetLine(l,ctxOf(t,Object.assign({kind:'friend'},o||{})));
  const cut=E.srcFriendCut;
- ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17]','the friend kind reads exactly rules 11, 13, 14, 16 and 17');
+ ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17,18]','the friend kind reads exactly rules 11, 13, 14, 16, 17 and 18, the laws CQ measures');
  const SAD='I am angry at my sister. My boss yelled at me and I am so tired.';
  [['That sounds frustrating.'],['Oh no, I’m sorry.'],['That sounds really hard. What happened?'],['You’re angry at your sister.'],
   ['Mm. What’s been going on?'],['I’m here. Want to tell me more?'],['That sounds like a lot to carry.'],

@@ -104,19 +104,22 @@ async function lockGate(browser,FILE,ok,booted){
   const full={};
   for(const lk of Object.values(BAR)){
    if(phone)await pg.evaluate(()=>fbOpenPanel(true));
-   full[lk]=await pg.evaluate(lk=>{const e=document.querySelector((window.innerWidth<=720?'#fbpanel':'#fbar .fb-full')+' [data-fb="'+lk+'"]'),r=e.getBoundingClientRect();return [r.width,r.height];},lk);}
+   full[lk]=await pg.evaluate(lk=>{const e=document.querySelector(window.innerWidth<=720?'#fbpanel [data-fb="'+lk+'"]':'#lbrow [data-lb="'+lk+'"]'),r=e.getBoundingClientRect();return [r.width,r.height];},lk);}
   if(phone)await pg.evaluate(()=>fbOpenPanel(false));
   await as('free');
   const orb=k=>pg.evaluate(k=>{
-   const e=document.querySelector((window.innerWidth<=720?'#fbpanel':'#fbar .fb-full')+' [data-fb="'+k+'"]');
+   /* CHANGED 25 December: above a phone the layer buttons are the row in the left
+      rail (rule 118, 18 December, "I want to see those buttons on the left side"), and
+      the glass bar these were read off has not been drawn on the Field since */
+   const e=document.querySelector(window.innerWidth<=720?'#fbpanel [data-fb="'+k+'"]':'#lbrow [data-lb="'+k+'"]');
    if(!e)return null;
    const r=e.getBoundingClientRect(), cs=getComputedStyle(e);
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),
     mark:!!e.querySelector('.lk-mk'),w:r.width,h:r.height,disp:cs.display,op:+cs.opacity,
     tip:e.getAttribute('data-tip')||'',go:e.getAttribute('data-tip-go')||'',title:e.getAttribute('title')||'',
-    label:e.getAttribute('aria-label')||'',pill:getComputedStyle(e.querySelector('.fb-v')||e).visibility};},k);
+    label:e.getAttribute('aria-label')||'',pill:e.querySelector('.fb-v')?getComputedStyle(e.querySelector('.fb-v')).visibility:/\d/.test(e.textContent)?'visible':'hidden'};},k);
   if(phone)await pg.evaluate(()=>fbOpenPanel(true));
-  const lawsOrb=await orb('laws');
+  const lawsOrb=await orb(phone?'laws':'masks');
   ok(lawsOrb&&!lawsOrb.lock&&lawsOrb.dis===null,tag+'a layer that is not a rung of the chain is never locked: '+JSON.stringify(lawsOrb));
   for(const [k,lk] of Object.entries(BAR)){
    const o=await orb(lk);
@@ -138,7 +141,7 @@ async function lockGate(browser,FILE,ok,booted){
    const b=t.querySelector('.tip-go'), r=b?b.getBoundingClientRect():null;
    return {on:t.classList.contains('on'),hidden:t.getAttribute('aria-hidden'),text:t.textContent,
     go:b?b.textContent.trim():'',gw:r?r.width:0,gh:r?r.height:0};});
-  const SAB='#'+(phone?'fbpanel':'fbar')+' '+(phone?'':'.fb-full ')+'[data-fb="saboteurs"]';
+  const SAB=phone?'#fbpanel [data-fb="saboteurs"]':'#lbrow [data-lb="saboteurs"]';
   if(!phone){
    await pg.hover(SAB); await pg.waitForTimeout(900);
    const h=await tipRead();
