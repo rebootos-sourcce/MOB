@@ -139,6 +139,7 @@ engine/threads.js
 engine/pluck.js
 engine/cqguide.js
 engine/mirror.js
+engine/memory.js
 engine/storyname.js
 engine/catch.js
 engine/firsttests.js
@@ -164,6 +165,7 @@ ui/character.js
 ui/imprints.js
 ui/lightui.js
 ui/storyui.js
+ui/memoryui.js
 ui/talkover.js
 ui/ears.js
 ui/srcnod.js

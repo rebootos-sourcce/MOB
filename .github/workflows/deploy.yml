@@ -669,6 +669,8 @@ jobs:
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           # CQ as a guide, 25 December: one key a turn, and what may not be said back on it (engine/cqguide.js)
           - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
+          # what CQ remembers between talks, 25 December: kept on a yes, gone on a no (engine/memory.js)
+          - { gate: memory, timeout: 20, command: node tests/memory.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }

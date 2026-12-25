@@ -10,6 +10,23 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## What CQ remembers between talks, slices 2 and 3 of the mirror (25 December)
+
+Behind it, his words of 23 December: CQ "as a mirror, it should want to get to know me", and "The AI should know my fucking name". And of 24 December, which this must not undo: "Let's choose a new thread."
+
+**The scope is the team's reading, not his ruling.** Slice 1 (`engine/mirror.js`) shipped without the next two written down. The team read them as below, and he can change any of it.
+
+- **Slice 2, what is kept.** Four kinds only: a person he named and who they are, a place he lives, works or comes from, something he said he wants, and a story thread. Each only after his yes, each with a Remove in Settings, Privacy. Never a feeling, a body place, a pattern or anything the app worked out.
+- **Slice 3, how it is used.** The first line of a later day may be the last thread he said yes to, as one question with the way out in it. Once a talk, a short line that touches a kept thread is met with "Is this part of that?", and never with a claim.
+
+**The team's picks, flagged for him to change.**
+
+- **It lives in the record** (`p.memory`), not beside the threads list in the browser, so it goes with an export and passes the record's own check. An older record is filled with an empty one. The version number did not move.
+- **CQ asks to keep at most one thing a talk.** A name is asked about where he says it, on a calm turn, never in the first two. A thread is asked about only at a goodbye. A question he talks past keeps nothing.
+- **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
+- **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
+- **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
+
 ## Nothing comes off the streak, and three achievement picks (25 December)
 
 **The streak no longer halves.** His rulings: "Points never go down. You just don't get points for the day, or for that particular thing that you didn't do", and rituals count "with no points and no penalty for a miss". The streak did the opposite: one skipped day was free and a longer gap took half of it (Bible 1133), so ten kept days read 5 after three days away. That halving is OVERRIDDEN. The streak now counts every day kept, it only rises, and a record that had been halved reads its whole count again. "Best" is still the longest row with no gap. No award or point ever read the streak, so none moves. Held by `tests/engine.js`, `tests/record.js` and `tests/achclose.js`, STREAK.

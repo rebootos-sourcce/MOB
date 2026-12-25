@@ -398,7 +398,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -483,6 +483,11 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
+    what today's words name, three at the most, each kept on their own yes */
+ var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
+ if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
+  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything

@@ -24,6 +24,7 @@
      M7  Generate: disabled until a feeling is marked, opens Quick release with the marks
      M8  Bank carries the marks to the Quick page; Quick release receives feeling, score and subject, and its peak
          band follows the score
+     M10 a feeling the engine guessed ("I felt small" read as Sad) is scored and never drawn on a card
      M9  the ready pop-up and the closing card show the colour bar with the score
    ============================================================ */
 'use strict';
@@ -255,6 +256,12 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
   const stale = await q.evaluate(() => ({ marks: RUN.qrReady && RUN.qrReady.marks, bar: !!document.querySelector('#rel .mk-bar') }));
   ok(stale.marks && stale.marks.length === 0 && !stale.bar, 'M8: words changed after Bank no longer carry the old marks, so no bar and no peak is claimed for them, ' + JSON.stringify(stale));
   await q.evaluate(() => relClose());
+  /* M10, 25 December: a feeling the engine guessed is scored and never drawn on a card */
+  const said = await q.evaluate(() => ['I felt small.', 'I was walking on eggshells all week.', 'I felt small and I was angry.', 'I am ashamed of it.'].map(t => { const r = j3Read(t), p = { id: 'x', text: t, r };
+    return { t, ok: r.ok, f: (r.marks || []).map(m => m.feeling), emo: r.emo, html: r.ok ? j3CardHtml(p) : '' }; }));
+  said.slice(0, 2).forEach(x => ok(x.ok && !x.f.length && !x.emo && /no feeling marked/.test(x.html) && !/\b(Sad|Scared|Ashamed|Disconnected)\b/.test(x.html) && /j3-plus/.test(x.html), 'M10: "' + x.t + '" is a card with no feeling put on it, ' + JSON.stringify([x.f, x.emo])));
+  ok(said[2].f.join() === 'Angry' && !/\bSad\b/.test(said[2].html), 'M10: beside a feeling they did say, only theirs is drawn, ' + said[2].f);
+  ok(said[3].f.join() === 'Ashamed', 'M10: a feeling they said is still drawn, ' + said[3].f);
   ok(q.errs.length === 0, 'no page errors on the real record: ' + q.errs.join(' | '));
   await q.cx.close();
 

@@ -315,6 +315,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+# what CQ remembers between talks, 25 December: headless (tests/memory.js).
+    'memory': ('node tests/memory.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no

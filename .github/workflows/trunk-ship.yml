@@ -150,6 +150,11 @@ jobs:
         run: node tests/cqguide.js 2>&1 | tee "$RUNNER_TEMP/gates/cqguide.log"
       - name: the guide's floor
         run: node tools/floors.js cqguide
+      # What CQ remembers between talks, 25 December: headless, about a second. Nothing kept without a yes.
+      - name: what CQ remembers between talks
+        run: node tests/memory.js 2>&1 | tee "$RUNNER_TEMP/gates/memory.log"
+      - name: the memory's floor
+        run: node tools/floors.js memory
       # Staged exactly as deploy.yml's "stage the site" step does; the lint holds the two equal.
       - name: stage the site
         run: |
