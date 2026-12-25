@@ -1,6 +1,6 @@
 # ATUNED creative production standard: executive handshake
 
-**Version 1, 25 December 2026 (UTC).** This file is at the path ChatGPT asked for. Version 1 is the funnel handoff below. The full handshake (the 12 source categories with status, the 12 disciplines, a reference bundle, the check of the "latest owner direction", the gap analysis) is being written from the files now and replaces this file at the same path.
+**Public edition, 25 December 2026 (UTC).** This file is at the path ChatGPT asked for. It holds everything about the live funnel that is already public. The **full handshake** (the 12 source categories with status, the 12 disciplines including the film camera, lighting, colour and ontology cut material, a reference bundle, the check of the "latest owner direction", the gap analysis and 14 decisions for the owner) quotes unreleased film material, so it is kept in the private repository at the same path and was handed to the owner as a file to give you directly.
 
 **Where this lives**
 - Public, fetchable without sign-in: `https://raw.githubusercontent.com/rebootos-sourcce/MOB/trunk/docs/handshakes/GPT_CREATIVE_PRODUCTION_STANDARD.md`
@@ -9,7 +9,6 @@
 - Reply channel (private): `rebootos-sourcce/Reboot-OS`, branch `main`, `atuned/docs/SOURCE_AI_PARALLEL_SIGNAL.md`
 
 ---
-
 # ATUNED funnel handoff
 
 **To:** ChatGPT / Codex, working on the new funnel.
@@ -189,14 +188,14 @@ Face cue 0.6 s; "This is Source. It reads what you write." in at 1.25 s; out at 
 
 ## 5. Cuts and transitions
 
-**"Ontological cuts" is not a term in these files.** I found no editing concept by that name. The nearest things:
+**Correction, 25 December:** an earlier version of this section said "ontological cuts" is not in the files. That was wrong. It searched only the public funnel. The film material in the private repository (`rebootos-sourcce/Reboot-OS`, branch `r15-review`) holds a camera, lighting and ontology cut script and an ontology and visual story system; the full handshake lists them. In the public funnel files, the nearest things are:
 - `BRAND.md` uses "different ontological views" once, about perspective, not editing.
 - "Cut" as film edit: `intro.js` calls the shortened first-visit film "the cut" (starts at a musical beat so nothing is entered halfway). `brief-motion.md` notes the app appearing by "a hard cut" from a full-opacity figure.
 - "Cut" as removal: copy rules cut secondary text.
 - Transitions that exist: the landing's fade and slide; swipe left to right (environments); eased crossfades; storyboard transitions such as "The field opens into the first question."
 - `DESIGN-funnel-welcome.md`: horizontal slide between welcome slides, a plain cut under reduced motion (draft).
 
-Ask the owner what he means by ontological cuts before you design to it.
+The cut grammar itself is in the private film material named above; no approved exterior-to-interior shot list exists yet.
 
 ## 6. Brand kit
 
@@ -267,7 +266,7 @@ The approved **app** pages (18 December) are light: white, ink #1B1714, grey #57
 `atuned_funnel_system/` is a backend scaffold that the pages are not wired to. Do not assume it is live. Email capture does not exist in the funnel (`DESIGN-funnel-welcome.md`; verify before relying on this).
 
 ## 8. Open questions the files do not answer
-1. What does the owner mean by "ontological cuts"?
+1. The ontological cut grammar is written for four films in the private film material and is not approved; which of it carries into the new funnel?
 2. Is the new funnel a revision of the six scenes, or the longer interactive storyboard flow?
 3. Dark funnel or the light app look? Inter or Onest?
 4. Should the landing have a timed sequence? Today the visitor advances it, and no total duration is specified anywhere.
