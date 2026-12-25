@@ -132,6 +132,11 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(pg&&JSON.stringify(pg.bands.slice(0,7))===JSON.stringify(pg.BANDS.slice().reverse()),'grouped by the seven bands, Crown at the top as on the climb: '+JSON.stringify(pg&&pg.bands));
  ok(pg&&pg.ch>0&&pg.LV===LV&&pg.segs.every(n=>n===LV),'every challenge is drawn with one segment a level, '+LV+': '+(pg&&pg.ch)+' challenges');
  ok(pg&&pg.states.length&&pg.states.every(s=>['available','active','earned'].indexOf(s)>=0),'three states and no other: '+JSON.stringify(pg&&pg.states));
+ /* THE RING CLOSES, 25 December: the arcs were cut for five levels and there
+    are three, so two fifths of every challenge ring were missing */
+ const arcs=await p.evaluate(()=>{const e=document.querySelector('#ach .ach-ic[data-kind="station"]');
+  return [...e.querySelectorAll('.ach-seg')].reduce((a,x)=>a+x.getTotalLength(),0)/(2*Math.PI*ACH_R);});
+ ok(arcs>0.85&&arcs<=1,'the segments go all the way round: '+arcs.toFixed(2)+' of the circle');
  /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
  await p.evaluate(()=>{const d0=pracDay(Date.now()), R=CHAL_RULES[CHAL_RULE];
   const run=n=>Array.from({length:n},(_,i)=>d0-n+1+i);
