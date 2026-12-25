@@ -8323,7 +8323,201 @@ sab:{
  "hyper achiever":["You finished it. You felt good for about an hour.",
   "Doing things well is how you know where you stand. It's worked, too. Look what you've built.",
   "But the bill comes back tomorrow, and rest starts to feel like losing ground.",
-  "If nobody was counting, what would you do with this afternoon?"]}};
+  "If nobody was counting, what would you do with this afternoon?"],
+ "negotiator":["You're already working out what you'd take for it.",
+  "Nobody's made an offer yet, and you have a second number ready. If wanting things out loud ever went badly for you, trading is a safer way to ask.",
+  "But you give away the part you wanted before anyone pushes back. Then it's a fair deal, and you don't like it.",
+  "What did you want before you started bargaining?"],
+ "perfectionist":["It's done. You just haven't told anyone, because of that one corner.",
+  "If it's flawless, nobody can get to you through it. That's a good reason to sand it one more time.",
+  "Meanwhile it sits in a drawer, and all anyone hears is that you're working on something.",
+  "Who could you show it to today, corner and all?"],
+ "deflector":["Somebody said something true, and you had a joke ready.",
+  "It's quick, like a hand coming up in front of your face. If being seen ever got used against you, that hand makes sense.",
+  "They still said it, though. And from the outside it looks like it bounced off.",
+  "What did they say that you stepped around?"],
+ "dramatizer":["It was a four. By the time you told it, it was a nine.",
+  "It isn't a lie. It felt like a nine. And if a four ever got ignored, turning it up is how you got heard.",
+  "Now people wait for you to finish instead of leaning in, and the real one gets missed.",
+  "What's the small, true version of it?"],
+ "worrywart":["You've already lived through it three times, and it hasn't happened.",
+  "Worrying feels like doing something. If you've rehearsed it, it can't catch you flat.",
+  "But your body can't tell a rehearsal from the real thing. It's been paying full price.",
+  "Which part of it is happening today?"],
+ "loner":["You said you were fine on your own, and you went home early.",
+  "Being alone is quiet, and nobody there can let you down. Some of that is rest, and you've earned it.",
+  "Some of it is a door you closed so you'd never find out who would have knocked.",
+  "Who would you want to hear from tonight?"],
+ "people pleaser":["You checked their face before you answered.",
+  "You can feel a room shift before anyone in it says a word. If somebody's mood ever ran the house, you learned to read it early.",
+  "So you give the answer they want, and your own goes back in your pocket.",
+  "What was your answer before you looked up?"],
+ "skeptic":["They told you something good, and you went looking for the catch.",
+  "Checking is how you keep your feet on the ground. It's saved you from a few things.",
+  "But the good ones get the same treatment as the bad ones, and after a while they stop coming to you.",
+  "What would be enough proof for you?"],
+ "dreamer":["You've got the whole thing worked out in your head, and it's beautiful there.",
+  "Nothing can go wrong with it while it's an idea. That's a nice place to be when the day in front of you is grey.",
+  "It's still only in your head, though, and another month went by.",
+  "What's the first piece of it you could touch today?"],
+ "procrastinator":["You cleaned the kitchen. The thing you sat down to do is still there.",
+  "That isn't laziness. Starting means finding out how it goes, and tomorrow hasn't judged you yet.",
+  "But you don't get the rest either. You spend the whole day standing next to it.",
+  "What might you find out if you start?"],
+ "imposter":["They said you did well, and you started working out how you'd fooled them.",
+  "If you keep moving the bar, nobody can catch you being proud too soon. It's a strange kind of safe.",
+  "So the good work piles up and none of it counts. You're still waiting for the tap on the shoulder.",
+  "Which piece of proof do you keep throwing out?"],
+ "aggressor":["You went in hard, and it was over before you'd decided to.",
+  "Going first means nobody gets to go first on you. If soft ever got you hurt, that's a fair trade.",
+  "It works. People move. They also stop telling you things.",
+  "What were you protecting right before you went in?"],
+ "martyr":["You did it all again, and you said it was no trouble.",
+  "Carrying it for everyone is how you know you matter here. And you carry it well.",
+  "But you've been keeping count, and they don't know there's a bill.",
+  "What would you ask for if you said it out loud?"],
+ "cynic":["You called it before it happened, and you were right.",
+  "If you don't expect much, nobody gets to disappoint you. That's good armour, if you once believed in something and it cost you.",
+  "The trouble with armour is it keeps the good stuff out too.",
+  "What do you still hope for, even a little?"],
+ "manipulator":["You didn't ask for it. You set things up so they'd offer.",
+  "Asking straight means they can say no to your face. If a no ever came down hard, going round the side makes sense.",
+  "It gets you the thing. It doesn't get you the feeling of being given it.",
+  "What would you say if you just asked?"],
+ "overthinker":["You've looked at it from every side, and you know less than when you started.",
+  "Thinking feels safer than choosing, because nothing is final yet. You can't get it wrong while it's open.",
+  "Your body has been waiting on an answer this whole time, and it's tired.",
+  "What did you know in the first five seconds?"],
+ "escapist":["It got loud in there, so you left. Maybe only in your head.",
+  "Getting out is how you get a breath. When something's too much, a way out is worth having.",
+  "But it's all still sitting there when you come back, and it got a little bigger without you.",
+  "What was happening right before you left?"],
+ "nihilist":["Somebody got excited about something, and you thought, what's the point.",
+  "If nothing matters, nothing can be taken from you. That's a hard floor, but it holds.",
+  "It's cold down there, though. And the people you love can't tell that they're the exception.",
+  "What's one small thing you'd miss?"],
+ "innocent":["You didn't see it coming, and a part of you did.",
+  "Believing the best keeps the world a place you can walk around in. It's kind, and it's easier on you too.",
+  "But then somebody else ends up telling you the thing you'd already noticed.",
+  "What did you notice and decide not to say?"],
+ "pessimist":["It went well, and you're waiting for the other half of it.",
+  "If you brace early, the fall is shorter. You'd call that planning.",
+  "But you're braced on the good days too, so you don't get those either.",
+  "What went right this week that you didn't count?"],
+ "catastrophizer":["They didn't text back, and in two minutes you were at the worst of it.",
+  "Your mind goes straight to the end, so at least it can't catch you out. That's fast thinking, pointed at the dark.",
+  "Your body believes it. Heart going, hands cold, and nothing has happened yet.",
+  "What do you know for sure right now?"],
+ "enabler":["You covered for them again, and told yourself it was easier.",
+  "It is easier, today. You love them, and you can see how hard it would land.",
+  "So they don't feel the weight of it, and you do.",
+  "What would they find out if you didn't step in this once?"],
+ "control freak":["You walked in and started moving the chairs.",
+  "When you've arranged it, you know what's coming. If things ever came apart around you, holding them in place is how you stayed upright.",
+  "It takes both hands, though, and it takes all day. And nobody else knows where anything goes.",
+  "What happens if you let it sit for one day?"],
+ "seducer":["They turned toward you, and for a second you felt awake.",
+  "Being wanted is warm, and it works fast. It fills the room when you feel flat.",
+  "Then they're close, and you've already started looking past them.",
+  "What do you want from them once you've got their attention?"],
+ "rival":["They got the thing. You smiled, and something in your stomach turned over.",
+  "It stings because you want it too. That's useful. It's pointing at something you haven't said out loud.",
+  "But you spend the day watching their road, and yours doesn't get any longer.",
+  "What do they have that you want for yourself?"],
+ "one upper":["They told you their story, and you had a bigger one.",
+  "You weren't trying to take it from them. You wanted in, and a good story is a fast way through the door.",
+  "They close up, though, and you end up ahead and on your own.",
+  "What could you have asked them instead?"],
+ "heartbroken":["A song came on, and you were right back there.",
+  "You're still reaching for them. It's this big because it was real, and letting go can feel like saying it wasn't.",
+  "So your chest stays shut around it, and nobody new gets in either.",
+  "What do you miss that you haven't said out loud?"],
+ "indispensable":["They managed without you, and you didn't love finding that out.",
+  "If they need you, they won't leave. Being useful is a way to be close without anyone looking at you too hard.",
+  "But they thank you for the help, and they still don't know you.",
+  "Who could you be close to without fixing anything?"],
+ "spin doctor":["You told it a little differently than it happened.",
+  "It went smoother that way. If the plain truth ever blew up on you, a better version feels like good manners.",
+  "Now you get to remember which version they have. And the real one is still sitting in your throat.",
+  "What's the one line you left out?"],
+ "god wrestler":["You looked up and said, are you serious.",
+  "You want an answer from whoever's running this. That's an honest fight, and you only fight with something you half believe is there.",
+  "But your fists are up at everything bigger than you, including the help.",
+  "If somebody up there was listening, what would you say?"],
+ "lost soul":["You're doing all the things, and you can't remember what they're for.",
+  "When the light you steered by goes out, going quiet makes sense. You're still walking, and that takes something.",
+  "But every direction looks the same from here, so you've stopped picking one.",
+  "When did you last feel like you were in the right place?"],
+ "hijacked":["You watched yourself do it. You weren't the one driving.",
+  "When it's too much at once, your body takes over and gets you through. It's old, it's quick, and it's on your side.",
+  "Then you come back, and you clean up after something you didn't choose.",
+  "What's the last thing you remember before it took over?"],
+ "entitled":["You did your part, and you're still waiting for yours.",
+  "Wanting it to be fair isn't greedy. If you came up short before, keeping track makes sense.",
+  "But the anger sits there like money you can't spend. They don't know they owe you.",
+  "What do you feel you're owed, said plainly?"],
+ "fixated":["It hasn't happened yet, and you're already leaning into it.",
+  "Your whole body is tilted forward, ready for it. If you look away it might slip.",
+  "But you can't put it down, so you miss the room you're standing in.",
+  "What's here right now that you haven't looked at?"],
+ "raw nerve":["The door shut, and you jumped.",
+  "It's all coming in at full volume. Wide open like that, you catch things other people miss.",
+  "You also get hit by all of it, the good news too, before you know what it is.",
+  "What's one sound you could turn down today?"],
+ "rescuer":["Your own stuff was sitting there, and you picked up theirs.",
+  "Their problem has edges. You can get your arms around it, and it feels good to help.",
+  "Yours is still on the floor where you left it. And they didn't ask.",
+  "What were you about to deal with before you went to help?"],
+ "never enough":["You hit the number, and the number moved.",
+  "If you keep measuring, maybe somebody finally says it passes. That's a long time to hold your breath.",
+  "There isn't anyone at the end of it with a stamp. It's you, checking again.",
+  "Who are you waiting to hear it from?"],
+ "untethered":["You're here, and you're also about three feet above it.",
+  "Up there it's quiet, and nothing lands. When it's heavy down here, floating is a decent idea.",
+  "But people talk to you and you answer from far away. They can tell.",
+  "What can you feel under your feet right now?"],
+ "uprooted":["The floor doesn't feel like it's going to hold.",
+  "So you stay ready to move. If the ground ever went out from under you, not trusting it is just good sense.",
+  "But you haven't unpacked. You can't rest somewhere you're already leaving.",
+  "What's one thing around you that has held?"]},
+/* a good thing run long, by the feeling it took the place of: the same four beats, and nothing here to release */
+long:{
+ "Fear":["Nothing's wrong, and nothing's new either.",
+  "You know how to keep a thing steady. People feel safe around you, and that's not a small thing.",
+  "But the thing you wanted to try is still waiting for a day with no risk in it, and that day isn't coming.",
+  "What would you try this week if it could go a little wrong?"],
+ "Anger":["That called for a firm word, and you gave it a soft one.",
+  "Staying calm takes work, and yours is real. People can breathe around it.",
+  "But calm can slide into letting it go, and they still don't know it bothered you.",
+  "What did you let slide that still bothers you?"],
+ "Shame":["They told you something hard, and you had the answer before they finished.",
+  "You know what you're worth. That's solid ground, and nobody handed it to you.",
+  "But when it's all solid, nothing gets in, even the useful part.",
+  "Which part of what they said was true?"],
+ "Disgust":["You let it be. Then you let the next thing be, too.",
+  "Taking people as they are is a gift, and they feel it from you.",
+  "But you're living with things now that you wouldn't have picked.",
+  "What have you been putting up with that you'd like to send back?"],
+ "Apathy":["There's something new and shiny, and you're already halfway over there.",
+  "You've got spark, and people catch it from you.",
+  "The dull job is still on the table, though. It's been there a while.",
+  "What's the boring thing you keep dancing around?"],
+ "Shock":["They came in with big news, and you said, okay.",
+  "Not much knocks you over. People lean on that.",
+  "But they can't tell if it reached you, so next time they might tell somebody else.",
+  "What moved you this week, even a little?"],
+ "Sad":["You said it was all good, and you meant it, mostly.",
+  "Being happy isn't an act. You let the light in, and it's good for everyone near you.",
+  "But somebody close to you is having a hard day, and they don't want to be the one who spoils it.",
+  "Who might want your company while they're sad?"],
+ "Surprise":["You had a plan for it before it got here.",
+  "Being ready is how you stay on your feet. Not much gets past you.",
+  "It also means nothing gets to delight you, because you saw it coming.",
+  "When did something last catch you out in a good way?"],
+ "Anticipation":["You're right here, and nobody knows what's happening on Thursday.",
+  "You can sit in a moment and let it be enough. Most people can't do that for five minutes.",
+  "But the thing that wanted a plan didn't get one, and it's getting close.",
+  "What's coming up that could use ten minutes of thought?"]}};
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
@@ -10311,7 +10505,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
-'voice could not play':'CQ could not be heard just now, so tap to talk again or use the keyboard.',
+'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
 'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
@@ -51838,6 +52032,79 @@ function archDomFaults(snap,arch,domains,roots,names){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{archDomainOf:archDomainOf, archDomain:archDomain,
   archDomainAll:archDomainAll, archDomFaults:archDomFaults, ARCHDOM_SNAPSHOT:ARCHDOM_SNAPSHOT});}
+/* ============================================================
+   WHAT CQ NOTICES AND ASKS, 25 December. The owner: "You should embody the
+   universal laws ... those are the tools in which she utilizes to kind of
+   see the person as a whole person", and "I don't want it to be like a
+   heavy-handed. This isn't a spiritual app per se". The 13 laws of nature
+   sat in the knowledge base and CQ saw nothing through them.
+
+   Keyed on HARM's own codes (engine/data/kb.js), so there is no second list
+   of laws: this holds only what to notice in what a person says, what she
+   says back and asks, and the short answer when the law is asked for by
+   name. see and ask never name a law. nm is read out only when asked.
+
+   HER GUESSES ARE NEVER SAID BACK. see is said only when the person's own
+   words said it (own); otherwise the question goes alone.
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var LAWSEE={
+ E01:{nm:'all is one',also:['oneness'],notice:'They feel cut off and alone with it.',rx:/\b(?:on my own|all alone|by myself|cut off|just me|no one else|left out|so alone)\b/gi,
+  own:/\bi(?:'m| am)\b[^.!?]{0,60}\b(?:on my own|by myself|all alone)\b/i,see:'You said you are doing this on your own.',ask:['Who else is in this with you?','Where do you feel joined to people, even a little?'],means:'Nothing runs on its own. What happens in one place is felt in the others.'},
+ E02:{nm:'motion',also:['all is motion','vibration'],notice:'They say nothing moves.',rx:/\b(?:stuck|nothing (?:ever )?changes|frozen|can'?t move|going nowhere|numb)\b/gi,
+  own:/\bi(?:'m| am| feel) (?:so |really |completely |totally )?stuck\b/i,see:'Stuck was your word.',ask:['What is the smallest thing that did move this week?','If it could move one step, which way would it go?'],means:'Nothing holds perfectly still. Even a stuck thing is moving a little.'},
+ E03:{nm:'polarity',also:[],notice:'Only one end of it is spoken of.',rx:/\b(?:always|never|everything|completely|totally|only ever|not once)\b/gi,
+  ask:['What is the other side of that?','When was it a bit the opposite, even once?'],means:'Every side has another side. You feel one because the other exists.'},
+ E04:{nm:'all fields correspond',also:[],notice:'The same shape shows up at work, at home or in the body.',rx:/\b(?:at home too|at work too|same (?:thing )?(?:at|with)|everywhere|with everyone|it happens with)\b/gi,
+  own:/\b(?:at home too|at work too|it happens everywhere)\b/i,see:'More than one place, you said.',ask:['Where else does this happen?','What does your body do when it happens?'],means:'The same shape repeats at home, at work and in the body.'},
+ E05:{nm:'attraction',also:['like fields attract'],notice:'The same kind of person or scene keeps turning up.',rx:/\b(?:same kind of|(?:always|keep) end(?:ing)? up|same type of|keeps happening to me)\b/gi,
+  own:/\bsame (?:kind|type) of\b/i,see:'The same kind of thing again, in your words.',ask:['What feels familiar about it?','What were you hoping for when it started?'],means:'Things that match tend to find each other.'},
+ E06:{nm:'inspired action',also:[],notice:'They are forcing it.',rx:/\b(?:forc(?:e|ed|ing)|push(?:ing)? (?:myself|through|hard)|mak(?:e|ing) myself|drag(?:ging)? myself)\b/gi,
+  own:/\bi(?:'m| am)? (?:\w+ ){0,3}?(?:force|forcing|push|pushing) (?:myself|through)\b/i,see:'Pushing yourself, you said.',ask:['What part of it would you do even if nobody asked?','Which bit of it feels easy to start?'],means:'A move that comes from real interest goes further than a forced one.'},
+ E07:{nm:'transmutation',also:[],notice:'There is heat or pressure in it.',rx:/\b(?:angry|furious|pressure|frustrat\w*|boiling|fed up|wound up)\b/gi,
+  own:/\bi(?:'m| am| feel| get) (?:so |really |very )?angry\b/i,see:'Angry was the word you used.',ask:['What could that heat be for?','When it cools, what is it usually turning into?'],means:'Energy does not just vanish. It turns into something else.'},
+ E08:{nm:'cause and effect',also:['cause & effect'],notice:'One thing sets off the next.',rx:/\b(?:so then|which led|led to|because of|after that|and then|set(?:s)? (?:me )?off)\b/gi,
+  ask:['What did it lead to?','What happened right before it?'],means:'What you do sets something moving, and it shows up later.'},
+ E09:{nm:'compensation',also:[],notice:'One side works extra to make up for another.',rx:/\b(?:make up for|making up for|over ?work\w*|give and give|work(?:ing)? (?:twice|extra))\b/gi,
+  own:/\bi(?:'m| am)? (?:\w+ ){0,3}?(?:make|making) up for\b/i,see:'You told me you are making up for something.',ask:['What is all that extra work carrying for you?','What gets less when that gets more?'],means:'When one side gets pushed too far, something pushes back to even it out.'},
+ E10:{nm:'potential',also:[],notice:'They want something that has had no first move.',rx:/\b(?:i wish|some ?day|one day|haven'?t started|keep thinking about (?:starting|doing)|i could be)\b/gi,
+  own:/\bi wish\b/i,see:'There is something you wish for.',ask:['What do you picture when it goes well?','What would the first small move be?'],means:'A thing can be possible long before it happens. It needs a first move.'},
+ E11:{nm:'relativity',also:[],notice:'They measure it against something.',rx:/\b(?:compared (?:to|with)|better than me|worse than|ahead of me|behind everyone|everyone else (?:is|has|can))\b/gi,
+  own:/\bcompared (?:to|with)\b/i,see:'You set it beside something else just now.',ask:['Compared with who, or with what?','How did it look a year ago?'],means:'Big and small, good and bad, all depend on what you hold it next to.'},
+ E12:{nm:'rhythm',also:[],notice:'A swing that repeats.',rx:/\b(?:again|every (?:time|week|night|month|morning|sunday|few)|keeps? (?:coming|happening)|comes? back|on and off|up and down|cycle)\b/gi,
+  own:/\b(?:it|this) (?:comes?|came|keeps? coming) back\b/i,see:'It comes back, you said.',ask:['What usually comes right before it?','What happens when it swings back the other way?'],means:'Things swing out and swing back. Fighting the swing tends to make it harder.'},
+ E13:{nm:'gender',also:['give and receive'],notice:'All pushing and no taking in.',rx:/\b(?:do (?:it all|everything)|can'?t ask (?:for )?help|never (?:rest|stop)|have to be the strong one|no time to stop)\b/gi,
+  own:/\bi (?:have to|need to|must) be the strong one\b/i,see:'The strong one. You said you have to be.',ask:['Where do you get to take something in?','What might happen if you waited a bit?'],means:'Making something takes both a push and room to receive. One alone runs dry.'}};
+/* the narrow shapes first: always and never are in everyday speech, so the one
+   sided reading wins only when nothing more particular is there */
+var LAWSEE_ORDER=['E04','E05','E09','E13','E11','E06','E10','E12','E02','E07','E01','E08','E03'];
+/* WHEN THE REPEAT IS HOW OTHERS TREAT THEM, four rows stay shut: "what were
+   you hoping for", "what happened right before it" and "what is the other side
+   of that" all put it on the person who keeps being treated that way */
+var LAWSEE_TREATED=/\b(?:he|she|they|people|everyone|boss|manager|partner|husband|wife|boyfriend|girlfriend|mum|mom|dad|guys?|men|women)\b(?:[^.!?]{0,60}?\bme\b| (?:never|always|keeps?|just) )|\b(?:happen(?:s|ing)? to me|treat\w* me|end(?:ing)? up with)\b/i;
+/* losses the shared loss list does not hear */
+var LAWSEE_LOSS=/\b(?:left me|walked out|broke up|divorc\w*|miscarr\w*|diagnos\w*|got fired|fired me|laid off)\b/i;
+var LAWSEE_BLAMES={E03:1,E05:1,E08:1,E12:1};
+/* the one law that fits what they said, or null. Most words fit none. After
+   harm, loss or a verdict on themselves no law is brought at all */
+function lawSee(texts){
+ var t=(texts||[]).filter(Boolean);
+ if(!t.length||t.some(function(x){return LAWSEE_LOSS.test(x)||cqgLoss(x)||!!cqgVerdict(x)||cqgHurt(x)||(typeof srcSafe==='function'&&srcSafe(x));}))return null;
+ var all=t.join(' \n ').replace(/\u2019/g,'\''), best=null, n=0, treated=LAWSEE_TREATED.test(all);
+ LAWSEE_ORDER.forEach(function(c){var k=(all.match(LAWSEE[c].rx)||[]).length; if(k>n&&!(treated&&LAWSEE_BLAMES[c])){n=k; best=c;}});
+ return best;}
+/* one turn of it: the question, and what they said ahead of it only where
+   their words said exactly that */
+function lawSay(c,texts,k){
+ var r=LAWSEE[c], q=r.ask[(k||0)%r.ask.length];
+ return r.own&&(texts||[]).some(function(x){return r.own.test(String(x||'').replace(/\u2019/g,'\''));})?r.see+' '+q:q;}
+/* the law a person named, "cause and effect" or "rhythm", or null */
+function lawNamed(s){
+ var w=String(s||'').toLowerCase().replace(/&/g,'and').replace(/\s+/g,' ').trim().replace(/^correspondence$/,'all fields correspond');
+ return LAWSEE_ORDER.filter(function(c){var r=LAWSEE[c];
+  return [r.nm].concat(r.also).some(function(x){return x.replace(/&/g,'and')===w;});})[0]||null;}
+
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{LAWSEE:LAWSEE,LAWSEE_ORDER:LAWSEE_ORDER,lawSee:lawSee,lawSay:lawSay,lawNamed:lawNamed});
 /* ============================================================
    THE SURGERY, 25 December. His words: the formula is "triangulating where
    in your body the SQ is weighted down, which chakra, what the address is,

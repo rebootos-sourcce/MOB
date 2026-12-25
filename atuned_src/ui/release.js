@@ -2117,7 +2117,7 @@ function relLvRow(){
     is a disclosure and stays reachable, first in the name's tip, on hover and
     tap, beside how to use it. */
  return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
-  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
+  'Your browser\'s speech service hears the microphone while the run plays. Say bank to keep the line you are hearing in rotation. Keep, heavy or hit do the same. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -2152,6 +2152,8 @@ function relLvStart(){
    if(seq!==REL_LV.seq)return;}};
  rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
+  /* the page tip stops offering a word nobody is listening for (ui/pagepop.js) */
+  if(code==='not-allowed')REL_LV.denied=true;
   relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
    :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
  rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
@@ -2191,7 +2193,9 @@ function relLvHeard(text,conf){
  if(RUN.heavy[k])return;
  RUN.heavy[k]='bank';
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
- if(relToneOn()&&typeof earKeep==='function')earKeep();
+ /* heard, quietly: the bank sound, under the sound switch. It was earKeep
+    under the tone switch, off by default, so a spoken mark made no sound */
+ if(!(typeof earBank==='function'&&earBank())&&relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
 /* ============================================================
    SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
