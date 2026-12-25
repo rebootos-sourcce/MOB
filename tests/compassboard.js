@@ -11,6 +11,8 @@
          today, pause, resume, complete, add to ritual, keep it going, the practices, the laws listed
      B8  reduced motion draws one still board
      B9  a phone does not overflow, and no page or console error anywhere
+     B10 each point is its own gravity well: its mass is its own reading, the shape is the stated potential, a point
+         with its energy sits on the true road, depth stays inside a quarter of the room, an opening station rises out
 
    Run: node tests/compassboard.js [path to source.html] */
 const path=require('path');
@@ -61,7 +63,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(rosa.frame.length>2000&&rosa.frame===bent.frame,'B3: the frame and its gate are the same pixels for a true person and a bent one');
   ok(bent.dq>5&&rosa.road!==bent.road,'B3: and their roads differ, DQ '+rosa.dq+' and '+bent.dq);
   const t=await p.evaluate(async()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Rosa')); setTab(TAB.COMPASS); render(); await new Promise(r=>setTimeout(r,1800)); const s=CBOARD.state(); CBOARD.layer('road'); return {dq:s.dq,bend:CBOARD.state().bend};});
-  ok(t.bend<0.05,'B3: Rosa\'s road is true, '+JSON.stringify(t));});
+  /* CHANGED 25 December, owner ruling ("The points act more like a gravity well that pull in when they don't have
+     enough energy to express themselves"). Rosa stands at 97 and two of her stations open at 99, so the road is no
+     longer true at those two. It is true, to the pixel, everywhere past their reach, and they barely dent it. */
+  const w=await p.evaluate(()=>{const s=CBOARD.state(), shut=s.stations.filter(x=>!x.open);
+   const far=s.road.filter(r=>shut.every(q=>Math.hypot(r[0]-q.x0,r[1]-q.y0)>=160));
+   return {shut:shut.map(x=>x.nm).join(),n:far.length,all:s.road.length,off:Math.max(0,...far.map(r=>Math.hypot(r[2]-r[0],r[3]-r[1])))};});
+  ok(t.bend<3&&w.shut==='Unity,Awareness'&&w.n>w.all/2&&w.off<0.05,'B3: Rosa\'s road is true but for her two unopened stations, '+JSON.stringify([t,w]));});
 
  await section('B4',async()=>{
   await person(p,'Sofia');
@@ -202,6 +210,75 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.over<=0&&d.l>=0&&d.r<=d.iw&&d.st===21,'B9: at 390 nothing runs past the window, '+JSON.stringify(d));
   ok(d.h<d.w,'B9: and the board takes the width in its own shape, '+d.w+' by '+d.h);
   await q.context().close();});
+
+ await section('B10',async()=>{
+  const q=await open(1920,1080,{reducedMotion:'reduce'});
+  /* the potential written out again here, so the board is checked against the words and not against itself */
+  await q.addScriptTag({content:`window.__g=function(x,y){
+    const phi=d=>{const e=20,R=160,k=e/Math.hypot(R,e); return d>=R?0:(e/Math.hypot(d,e)-k)/(1-k);};
+    const s=CBOARD.state(); let sum=0; s.stations.concat(s.circles).forEach(w=>{sum+=w.massNow*phi(Math.hypot(x-w.x0,y-w.y0));});
+    const dx=x-550,dy=y-459,r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),c=Math.cos(th),n=Math.sin(th);
+    const plate=Math.pow(Math.pow(Math.abs(c)/435,7)+Math.pow(Math.abs(n)/(n<0?344:370),7),-1/7);
+    const gk=Math.max(0,Math.min(1,(r-184)/(plate-184))), e=Math.min(1,Math.hypot(x-550,y-829)/120);
+    const b=CBOARD.bent(x,y), got=Math.hypot(b[0]-x,b[1]-y), room=plate-184;
+    return {got:got,want:r<=184?0:0.25*Math.tanh(0.6*sum*s.gain/0.25)*room*Math.pow(gk,0.25)*e*e*(3-2*e),room:room,
+     inward:Math.hypot(b[0]-550,b[1]-459)<=r+1e-9};};`});
+  const read=async nm=>{await person(q,nm); return q.evaluate(()=>{const s=CBOARD.state();
+   const sink=w=>{const g=__g(w.x0,w.y0);return {moved:Math.hypot(w.x-w.x0,w.y-w.y0),want:g.want,share:g.got/g.room};};
+   return {cq:s.cq,gain:s.gain,faceBox:s.faceBox,margin:s.margin.join(),
+    st:s.stations.map(x=>Object.assign({nm:x.nm,x0:x.x0,y0:x.y0,at:x.at,open:x.open,mass:x.mass,massNow:x.massNow,r:x.drawnR/x.size,a:x.drawnA},sink(x))),
+    circ:s.circles.map(c=>Object.assign({c:c.c,x0:c.x0,y0:c.y0,held:c.held,mass:c.mass},sink(c)))};});};
+  const R={}; for(const nm of ['Rosa','Sofia','Derek','Ana'])R[nm]=await read(nm);
+  const all=Object.values(R), by=(o,n)=>o.st.find(x=>x.nm===n);
+  ok(all.every(o=>o.st.every(x=>Math.abs(x.mass-(x.open?0:1-o.cq/x.at))<1e-9&&x.massNow===x.mass)),'B10: a station\'s mass is what it lacks, 1 less coherence over its opening number, and nothing once open, '+JSON.stringify(['Non-Harm','Courage','Unity'].map(n=>[n,by(R.Derek,n).mass])));
+  ok(all.every(o=>o.circ.every(c=>c.held?c.mass>0&&c.mass<=1:c.mass===0))&&R.Derek.circ.filter(c=>c.mass>0).map(c=>c.c).sort().join()==='6,8,9','B10: a circle has mass only while it is held');
+  ok(all.every(o=>o.st.concat(o.circ).every(x=>Math.abs(x.moved-x.want)<0.05)),'B10: every point sits where the stated potential puts it');
+  const own=(o,n)=>by(o,n).share;
+  ok(by(R.Sofia,'Forgiveness').mass<by(R.Sofia,'Truth').mass&&by(R.Sofia,'Truth').mass<by(R.Sofia,'Unity').mass&&own(R.Sofia,'Forgiveness')<own(R.Sofia,'Truth')&&own(R.Sofia,'Truth')<own(R.Sofia,'Unity'),
+   'B10: stations with different readings sink by different amounts, in order, '+JSON.stringify(['Forgiveness','Truth','Unity'].map(n=>[n,by(R.Sofia,n).mass,own(R.Sofia,n)])));
+  ok(by(R.Derek,'Courage').mass<by(R.Ana,'Courage').mass&&own(R.Derek,'Courage')<own(R.Ana,'Courage'),'B10: and the same station sinks deeper for the person with less, '+own(R.Derek,'Courage')+' '+own(R.Ana,'Courage'));
+  const full=by(R.Derek,'Courage'), open1=by(R.Rosa,'Courage');
+  /* every open station with no shut station and no held circle inside the reach */
+  const calm=all.reduce((a,o)=>a.concat(o.st.filter(x=>x.open&&o.st.filter(y=>!y.open).concat(o.circ.filter(c=>c.held)).every(y=>Math.hypot(x.x0-y.x0,x.y0-y.y0)>=160))),[]);
+  ok(calm.length>10&&calm.every(x=>x.moved===0&&Math.abs(x.r-1)<1e-6&&x.a===1),'B10: a station with its energy sits on the true road at full size, '+calm.length+' '+JSON.stringify(calm.filter(x=>x.moved||x.a!==1).slice(0,3).map(x=>[x.nm,x.moved])));
+  ok(R.Derek.st.every(x=>Math.abs(x.r-(1-0.4*x.mass))<0.01&&Math.abs(x.a-(1-0.5*x.mass))<0.01)&&full.r<1&&full.a<1,'B10: and one without is smaller and dimmer by the same number, '+JSON.stringify([full.mass,full.r,full.a]));
+  ok(all.every(o=>o.gain===1&&o.faceBox===all[0].faceBox&&o.margin===all[0].margin)&&all[0].faceBox.length>10,'B10: the dial and the frame do not move, and a still board does not breathe');
+  /* the shape, at three distances from one well, on the side away from the other */
+  await person(q,'Rosa');
+  const sm=await q.evaluate(()=>{const s=CBOARD.state(), u=s.stations.find(x=>x.nm==='Unity'), a=s.stations.find(x=>x.nm==='Awareness');
+   const d=Math.hypot(u.x0-a.x0,u.y0-a.y0), vx=(u.x0-a.x0)/d, vy=(u.y0-a.y0)/d;
+   return [0,30,80,161].map(k=>__g(u.x0+vx*k,u.y0+vy*k));});
+  ok(sm.slice(0,3).every(x=>Math.abs(x.got-x.want)<0.05&&x.inward)&&sm[0].got>2*sm[1].got&&sm[1].got>1.5*sm[2].got&&sm[2].got>0&&sm[3].got<0.05,
+   'B10: the profile is the softened Newtonian at 0, 30 and 80, steep then a long tail, and nothing past the reach, '+JSON.stringify(sm.map(x=>[+x.got.toFixed(3),+x.want.toFixed(3)])));
+  const deep=await q.evaluate(async()=>{const out=[];
+   for(let i=0;i<PEOPLE.length;i++){loadP(i); setTab(TAB.COMPASS); render(); await new Promise(r=>setTimeout(r,500));
+    let share=0,near=1e9; CBOARD.state().road.forEach(([x,y,bx,by])=>{const th=Math.atan2(y-459,x-550),c=Math.cos(th),n=Math.sin(th);
+     const room=Math.pow(Math.pow(Math.abs(c)/435,7)+Math.pow(Math.abs(n)/(n<0?344:370),7),-1/7)-184;
+     share=Math.max(share,Math.hypot(bx-x,by-y)/room); if(!(Math.abs(x-550)<100&&y>600&&y<700))near=Math.min(near,Math.hypot(bx-550,by-459));});
+    out.push({nm:PEOPLE[i].nm,share:+share.toFixed(3),near:Math.round(near)});}
+   return out;});
+  ok(deep.length>=5&&deep.every(o=>o.share<=0.25&&o.near>177),'B10: no example road goes past a quarter of the room or into the dial, '+JSON.stringify(deep));
+  await q.context().close();
+  /* a real record change: a station that opens rises out of its well */
+  const c=await open(1920,1080);
+  const o=await c.evaluate(async()=>{try{obClose();}catch(e){} loadP(0); delete CURP.achieve; if(CURP.practice)delete CURP.practice.chal;
+   const set=v=>{SINAMES.forEach(l=>{S.law[l]=v;CURP.laws[l]=v;}); pSave();}, wait=ms=>new Promise(r=>setTimeout(r,ms));
+   const at=()=>{const x=CBOARD.state().stations.find(z=>z.nm==='Non-Harm'); return {cq:CBOARD.state().cq,open:x.open,mass:x.mass,now:x.massNow,off:Math.hypot(x.x-x.x0,x.y-x.y0),r:x.drawnR/x.size};};
+   set(3); setTab(TAB.COMPASS); render(); clRender(); await wait(3000); const a=at();
+   set(7); render(); clRender(); await wait(150); const b=at(); await wait(4000); return {a:a,b:b,z:at()};});
+  ok(!o.a.open&&o.a.mass>0.2&&o.a.off>10&&o.a.r<0.95,'B10: before, the station is shut, sunk and small, '+JSON.stringify(o.a));
+  ok(o.b.open&&o.b.mass===0&&o.b.now>0.1,'B10: it opens and is still down in the well, '+JSON.stringify(o.b));
+  ok(o.z.now===0&&o.z.off<o.a.off/2&&o.z.r>0.99,'B10: and it has risen out of it to full size, '+JSON.stringify(o.z));
+  /* every station open while charge is still carried: only a held circle may bend anything */
+  const f=await c.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+   ['I am terrified of being abandoned and I panic and cannot breathe. My chest is tight.',
+    'I feel worthless and ashamed, I am never enough, I am a failure.'].forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
+   SINAMES.forEach(l=>{S.law[l]=10;CURP.laws[l]=10;}); pSave(); setTab(TAB.COMPASS); render(); clRender(); await wait(4500);
+   const s=CBOARD.state(), held=s.circles.filter(x=>x.held), R=computeSeen();
+   const calm=s.stations.filter(x=>held.every(y=>Math.hypot(x.x0-y.x0,x.y0-y.y0)>=160));
+   return {dq:s.dq,shut:s.stations.filter(x=>!x.open).length,n:calm.length,off:Math.max(0,...calm.map(x=>Math.hypot(x.x-x.x0,x.y-x.y0)))};});
+  ok(f.dq>1&&f.shut===0&&f.n>8&&f.off<0.01,'B10: with every station open, charge alone bends no station, '+JSON.stringify(f));
+  await c.context().close();});
 
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();
