@@ -46,6 +46,23 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    await ctx.close();}
  });
 
+ /* 2. "Compass left/right spacing equal to top/bottom". The frame of the board, read off the frame layer's own painted
+    pixels and put on the screen, stands the same distance from all four sides of the stage, at every window shape. */
+ await part('compass',async()=>{
+  for(const [W,H] of [[1920,1080],[1920,960],[1536,864],[1536,730],[1440,1100]]){
+   const {pg,ctx}=await open(W,H); await load(pg,'Sofia','COMPASS'); await pg.waitForTimeout(1800);
+   const m=await pg.evaluate(async()=>{
+    const im=new Image(); im.src=CBOARD.layer('frame'); await im.decode();
+    const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d'); g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,c.width,c.height).data; let x0=1e9,y0=1e9,x1=0,y1=0;
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    const st=CBOARD.state(),S=st.S,w=st.size[0],h=st.size[1],ox=(w-c.width*S)/2,oy=(h-c.height*S)/2;
+    const stage=document.querySelector('#cnclimb canvas').getBoundingClientRect();
+    return {stage:[Math.round(stage.width),Math.round(stage.height)],air:[ox+x0*S,oy+y0*S,w-ox-(x1+1)*S,h-oy-(y1+1)*S].map(v=>Math.round(v*10)/10)};});
+   ok(m.air.every(v=>v>0)&&Math.max(...m.air)-Math.min(...m.air)<=2.5,'2: '+W+'x'+H+': left, top, right and bottom round the board are equal, '+JSON.stringify(m));
+   await ctx.close();}
+ });
+
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await browser.close();
  console.log('owner25: '+P+' passed, '+F+' failed');
