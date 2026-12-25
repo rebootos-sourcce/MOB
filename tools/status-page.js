@@ -150,11 +150,11 @@ const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'b
 const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
 
 const KEYS_TOP = ['updated', 'alpha', 'you', 'modules'];
-const KEYS_MOD = ['name', 'status', 'alpha', 'since', 'next', 'who', 'done', 'total', 'items', 'pin'];
+const KEYS_MOD = ['name', 'status', 'alpha', 'since', 'next', 'who', 'done', 'total', 'items', 'pin', 'about'];
 const KEYS_ITEM = ['n', 's', 'p'];
 /* His one day list. p0 is a step the alpha cannot open without. */
 const KEYS_YOU = ['n', 'why', 'p0'];
-const YOU_MAX = 14;
+const YOU_MAX = 16;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const PRODUCT_URL = 'https://atuned.world/';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
@@ -241,6 +241,8 @@ function check(data, names) {
     }
     if (!Object.prototype.hasOwnProperty.call(VOCAB, m.status)) bad.push(at + ' has status ' + JSON.stringify(m.status) + ', and the words are ' + Object.keys(VOCAB).join(', '));
     if ('alpha' in m && typeof m.alpha !== 'boolean') bad.push(at + ' has alpha ' + JSON.stringify(m.alpha) + ', and alpha must be true or false');
+    /* about: what the card is and where it came from, in plain words */
+    if ('about' in m) text(m.about, at + ' about', LINE_OK, LN);
     /* pin: this card's percent is its own figure in the strip, under this word */
     if ('pin' in m && (!/^[A-Z]{2,4}$/.test(m.pin) || !m.items)) bad.push(at + ' has a pin that is not a short word on a card with items');
     if ('next' in m) text(m.next, at + ' next', LINE_OK, LN);
@@ -381,7 +383,7 @@ function panel(m, id, asOf) {
   const stuck = isStuck(m, asOf), v = VOCAB[shown(m)], c = count(m);
   const head = [(barred(m) ? (c.pct >= BAR ? SOLID : BELOW).label + '. ' : '') + v.label + (stuck ? ', stuck ' + daysSince(m, asOf) + ' days' : ''), m.alpha ? 'needed for the alpha' : 'not needed for the alpha'];
   if (c.total) head.push(c.done + ' of ' + c.total + ' done' + (c.pick ? ', ' + c.pick + ' of them on the pick of the team' : ''), c.try + ' live and not tried', c.doing + ' being built', c.open + ' not started');
-  return '<div class="pop" id="' + id + '" role="region" aria-label="' + esc(m.name) + ', details"><p class="ph">' + esc(m.name) + '</p><p class="pm">' + head.map(esc).join(', ') + '</p>'
+  return '<div class="pop" id="' + id + '" role="region" aria-label="' + esc(m.name) + ', details"><p class="ph">' + esc(m.name) + '</p>' + (m.about ? '<p class="pa">' + esc(m.about) + '</p>' : '') + '<p class="pm">' + head.map(esc).join(', ') + '</p>'
     + (m.next ? '<p class="pn"><b>Next</b> ' + esc(m.next) + '</p><p class="pn"><b>With</b> ' + esc(WHO[m.who]) + '</p>' : '')
     + (c.total ? '<ul>' + Object.keys(ITEM).map(s => m.items.filter(it => it.s === s).map(it =>
       '<li class="' + s + '" title="' + esc(ITEM[s].label + (ITEM[s].tip ? '. ' + ITEM[s].tip : '')) + '">' + icon(s, ITEM[s].colour) + '<span><span class="sr">' + esc(ITEM[s].label) + ': </span>' + esc(it.n) + (it.p ? '<small>' + esc(it.p) + '</small>' : '') + '</span></li>').join('')).join('') + '</ul>' : '')
@@ -410,6 +412,15 @@ function youList(data) {
       + '<div class="pop" id="you-' + i + '" role="region" aria-label="' + esc(y.n) + ', details"><p class="ph">' + esc(y.n) + '</p><p class="pn">' + esc(y.why) + '</p></div></article>').join('') + '</section>';
 }
 
+/* THE BACKLOG, 25 December. Every held card, out of sight behind one quiet
+   line at the foot, each with where it came from. The file keeps them all. */
+function backlog(data) {
+  const ms = data.modules.filter(m => m.status === 'held');
+  if (!ms.length) return '';
+  return '<section class="grp later" aria-label="Backlog"><article class="ask"><button type="button" class="row" aria-expanded="false" aria-controls="backlog"><h3>Backlog, ' + ms.length + ' cards</h3></button>'
+    + '<div class="pop" id="backlog" role="region" aria-label="Backlog, details"><p class="ph">Backlog, after the alpha opens</p><ul>' + ms.map(m => '<li class="back"><span>' + esc(m.name) + '<small>' + esc(m.about || m.next) + '</small></span></li>').join('') + '</ul></div></article></section>';
+}
+
 function group(data, k) {
   const g = GROUPS.find(x => x.k === k), at = data.updated;
   const ms = sortedModules(data.modules, at).filter(m => groupOf(m, at) === k);
@@ -422,8 +433,8 @@ function group(data, k) {
 function strip(data, mark, build, when) {
   const a = alphaCount(data), date = data.alpha || DEFAULT_ALPHA, at = data.updated;
   const left = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(at + 'T00:00:00Z')) / 86400000);
-  const kinds = {problem: 0, stuck: 0, building: 0, partial: 0, held: 0, live: 0};
-  for (const m of data.modules) kinds[m.status !== 'problem' && isStuck(m, at) ? 'stuck' : shown(m)]++;
+  const kinds = {problem: 0, stuck: 0, building: 0, partial: 0, live: 0};
+  for (const m of data.modules) if (m.status !== 'held') kinds[m.status !== 'problem' && isStuck(m, at) ? 'stuck' : shown(m)]++;
   const b = atBar(data);
   return '<header><div class="id"><span class="mark">' + (mark || '<span class="word">At&uuml;ned</span>') + '</span><h1>What\'s running</h1></div>'
     + '<div class="alpha" tabindex="0" title="Done items over all items in the ' + a.modules + ' modules a tester needs on ' + esc(day(date)) + ': ' + a.done + ' of ' + a.total + '. Live also counts ' + a.try + ' items that are on the site and nobody has tried yet.' + (a.pick ? ' ' + a.pick + ' of the done ones shipped on the pick of the team.' : '') + ((data.you || []).some(y => y.p0) ? ' The ' + data.you.filter(y => y.p0).length + ' P0 steps on your list are not in this number.' : '') + '">'
@@ -492,6 +503,9 @@ h1{font-size:16px;font-weight:600;white-space:nowrap}
 .grp.you{border-color:var(--edge-2)}
 h2{font-size:13px;font-weight:600;color:var(--mid);display:flex;justify-content:space-between;padding:0 8px 8px}
 h2 b{font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+.later{background:none;border-color:transparent;padding:0 12px}.later .ask{border:0}.later h3{color:var(--dim);font-size:13px}
+.pa{font-size:13px;margin-top:6px}
+.pop li.back small{font-size:12.5px;color:var(--mid)}
 .red h2{color:var(--flag)}
 .you h2{color:var(--ink)}
 .mod,.ask{position:relative;border-top:1px solid var(--edge)}
@@ -533,10 +547,8 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 /* the finished block: names with ticks, two across, the count behind each */
 .live .mod .bar,.live .mod .at,.live .mod .pct,.live .mod .of{display:none}
 /* the three columns share their two rows, so the upper panels end level */
-@media (min-width:1100px){.cols{grid-auto-flow:column;grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}}
-/* 30 on a computer, 25 December: every card on one screen at 1600 by 1000 */
-@media (min-width:1100px) and (max-width:1799px){.row{height:30px}}
-@media (min-width:1100px){.live{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
+@media (min-width:1100px){.cols{grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}.red,.partial{grid-row:1}.building,.live{grid-row:2}.red,.building{grid-column:1}.partial,.live{grid-column:2}.you{grid-column:3;grid-row:1/3}.later{width:calc((100% - 40px)/3)}}
+@media (min-width:1100px){.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag:not(.p0){display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
 @media (max-width:1099px){
@@ -549,7 +561,7 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;paddi
 .meta{grid-column:1/-1;flex-direction:row!important;justify-content:space-between}
 .alpha{gap:8px}.alpha .bar{width:48px}.big{font-size:22px}
 .cols{display:flex;flex-direction:column;gap:12px}.col{display:contents}
-.red{order:1}.you{order:2}.building{order:3}.partial{order:4}.held{order:5}.live{order:6}
+.red{order:1}.you{order:2}.building{order:3}.partial{order:4}.live{order:6}
 .row{height:40px;gap:8px;padding:0 4px}.bar{width:36px}h2{padding:0 4px 8px}
 }
 @media (max-width:700px){.tally span{font-size:0;gap:4px}.tally b{font-size:13px}.tag.stuck,.tag.try{font-size:11px}.mod .bar,.alpha .bar,.id .mark{display:none}.tag.try,.tag .w{display:none}h3{font-size:14px;white-space:normal;line-height:1.2}}
@@ -557,9 +569,10 @@ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;paddi
 ${strip(data, mark, build, when)}
 <div class="cols">
 <div class="col">${group(data, 'red')}${group(data, 'building')}</div>
-<div class="col">${group(data, 'partial')}${group(data, 'held')}</div>
-<div class="col">${youList(data)}${group(data, 'live')}</div>
+<div class="col">${group(data, 'partial')}${group(data, 'live')}</div>
+<div class="col">${youList(data)}</div>
 </div>
+${backlog(data)}
 </main>
 <script>
 /* A ROW OPENS THREE WAYS: a pointer that can hover, keyboard focus, and a

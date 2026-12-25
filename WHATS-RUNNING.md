@@ -1,6 +1,18 @@
 # What's running
 
-## 25 December, 05:50 UTC. The newest note, and it wins over every one below
+## 25 December, 06:10 UTC. The newest note, and it wins over every one below
+
+**The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
+
+- **Where it stands: 131 of 194 lines done, 67 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
+- **3 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
+- **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
+- **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
+- **Still red here:** `tests/hub.js`, "a no saves nothing" (CQ answered "Go ahead. I'm listening."), so the lines that lean on it are not counted. `talkover`, `ringspeed` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
+
+**One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
+
+## 25 December, 05:50 UTC. Older than the note above, which wins
 
 **His bar is 80 percent on every card.** 5 of the 17 cards a tester needs stand there now. 106 of 194 lines are done, 54 percent. Counting what is live and still to try, 72 percent. MVP reads 44 percent, KPI 100. The jump from 31 percent is mostly a change of counting he asked for: a line that waits only on him counts as done, marked, and his P0 steps moved off the cards onto his list. The rest is tests run green today. A line the team can still prove stays not done.
 

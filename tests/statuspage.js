@@ -152,8 +152,12 @@ const rows = html.match(/<article class="mod"[\s\S]*?<\/article>/g) || [];
 const rowOf = (h, n) => (h.match(/<article class="mod"[\s\S]*?<\/article>/g) || []).filter(r => r.includes('<h3>' + ESC(n) + '</h3>'));
 /* the counts again, from the file, by this gate's own arithmetic */
 const tally = m => { const c = {done: 0, pick: 0, try: 0, doing: 0, open: 0}; for (const it of m.items || []) c[it.s]++; return {...c, done: c.done + c.pick, total: (m.items || []).length}; };
-ok(rows.length === data.modules.length, 'the page draws ' + rows.length + ' rows for ' + data.modules.length + ' modules');
-for (const m of data.modules) {
+const front = data.modules.filter(m => m.status !== 'held'), later = data.modules.filter(m => m.status === 'held');
+const foot = (html.match(/<section class="grp later"[\s\S]*?<\/section>/) || [''])[0];
+ok(foot.includes('<h3>Backlog, ' + later.length + ' cards</h3>') && later.every(m => foot.includes(ESC(m.name)) && foot.includes(ESC(m.about))), 'the backlog line does not hold every held card and where it came from');
+for (const m of data.modules) ok(!!m.about, m.name + ' does not say what it is and where it came from');
+ok(rows.length === front.length, 'the page draws ' + rows.length + ' rows for ' + data.modules.length + ' modules');
+for (const m of front) {
   const mine = rowOf(html, m.name);
   ok(mine.length === 1, m.name + ' is drawn ' + mine.length + ' times');
   if (!m.items || !mine[0]) continue;
@@ -210,9 +214,10 @@ try {
 
 console.log('--- 7. the items behind a count ---');
 let listed = 0;
-for (const m of data.modules) {
+for (const m of front) {
   const r = rowOf(html, m.name)[0] || '', id = 'items-' + S.squash(m.name);
   ok(r.includes('<button type="button" class="row" aria-expanded="false" aria-controls="' + id + '">') && r.includes('<div class="pop" id="' + id + '"'), m.name + ' has no button that opens it');
+  ok(r.includes(ESC(m.about)), m.name + ' does not show what it is');
   if (m.next) ok(r.includes(ESC(m.next)) && r.includes(S.WHO[m.who]), m.name + ' does not say what comes next and who it is with');
   if (!m.items) continue;
   listed++;
@@ -239,7 +244,7 @@ ok(head.includes('<span class="big">' + Math.floor(100 * sum('done') / sum('tota
 ok(head.includes('<b>' + Math.floor(100 * (sum('done') + sum('try')) / sum('total')) + '%</b> live'), 'the strip does not show the live percent its items add up to');
 ok(head.includes(sum('done') + ' of ' + sum('total')), 'the strip does not say what the alpha percent counts');
 const drawn = [...head.matchAll(/<span class="t-[a-z]+"[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)].reduce((a, x) => a + Number(x[1]), 0);
-ok(drawn === data.modules.length, 'the counts by state add up to ' + drawn + ' for ' + data.modules.length + ' modules');
+ok(drawn === front.length, 'the counts by state add up to ' + drawn + ' for ' + data.modules.length + ' modules');
 /* an item that lands moves the live number, and one that is tried moves done */
 const alphaOf = d => { const c = S.alphaCount(d); return [c.pct, c.live]; };
 const step = st => alphaOf({updated: '2026-12-12', modules: [{...good, alpha: true, items: [base[0], I('Nerve paths', st, 'abcdef013')]}]}).join();
@@ -282,6 +287,7 @@ ok(!S.isStuck(cbbData.modules[0], '2026-12-25') && S.groupOf(cbbData.modules[0],
 const cbbHtml = S.render(cbbData, {}), ring = rowOf(cbbHtml, 'Ring')[0] || '', plain = rowOf(cbbHtml, 'Compass')[0] || '';
 ok(/data-pick/.test(ring) && !/data-pick/.test(plain) && ring.match(/<svg[\s\S]*?<\/svg>/)[0] !== plain.match(/<svg[\s\S]*?<\/svg>/)[0], 'a card on the pick of the team is drawn like one that is plainly done');
 ok(ring.includes(S.ITEM.pick.tip) && ring.includes('The team ships the pale one'), 'the mark does not carry its meaning and the pick');
+ok(data.modules.filter(m => m.status !== 'held' && m.status !== 'live' && /\bCQ\b/.test(m.name)).length <= 3, 'more than three open cards carry CQ in the name');
 /* his bar: 80 percent, and a card at it is solid, never a problem or stuck */
 const ten = (n, name, status, since) => mk(name, status, since, Array.from({length: 10}, (_, i) => i < n ? I('Line ' + i, 'done', 'x1') : I('Line ' + i, 'open')));
 const barData = {updated: '2026-12-25', modules: [{...ten(8, 'Eight', 'problem', '2026-12-01'), alpha: true}, {...ten(5, 'Five', 'partial', '2026-12-25'), alpha: true}, {...ten(2, 'Two', 'partial', '2026-12-25'), alpha: true}, {...ten(1, 'Beta', 'held', '2026-12-25'), alpha: true}]};
@@ -289,7 +295,7 @@ const barHtml = S.render(barData, {});
 ok(S.check(barData, NAMES).length === 0, 'the bar board is refused: ' + S.check(barData, NAMES).join('; '));
 ok(/<span class="big">1 of 3<\/span><span class="al">cards at 80/.test(barHtml), 'the strip does not say 1 of 3 cards at 80, held left out');
 ok(S.groupOf(barData.modules[0], '2026-12-25') === 'partial' && /data-bar="solid"/.test(rowOf(barHtml, 'Eight')[0]) && !/data-stuck/.test(rowOf(barHtml, 'Eight')[0]), 'a card at 80 does not read as solid');
-ok(/data-bar="below"/.test(rowOf(barHtml, 'Five')[0]) && /Below 80/.test(rowOf(barHtml, 'Five')[0]) && !/data-bar/.test(rowOf(barHtml, 'Beta')[0]), 'a card under 80 is not marked, or a held one is');
+ok(/data-bar="below"/.test(rowOf(barHtml, 'Five')[0]) && /Below 80/.test(rowOf(barHtml, 'Five')[0]) && rowOf(barHtml, 'Beta').length === 0 && /Backlog, 1 cards[\s\S]*Beta/.test(barHtml), 'a card under 80 is not marked, or a held one is');
 ok(S.sortedModules(barData.modules, '2026-12-25').map(m => m.name).join() === 'Two,Five,Eight,Beta', 'the lowest card does not come first');
 const askOf = cbbHtml.match(/<article class="ask[\s\S]*?<\/article>/g) || [];
 ok(askOf.length === 2 && />P0</.test(askOf[0]) && !/>P0</.test(askOf[1]) && /class="ask rest"/.test(askOf[1]), 'the owner\'s list does not mark P0 and divide it from the rest');
