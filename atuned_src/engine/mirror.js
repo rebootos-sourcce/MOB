@@ -100,7 +100,8 @@ function mirrorRead(p,o){
    add('story','told',t,{on:mirrorDate(e.t),at:Date.parse(e.t)||0,src:String(e.t),q:1});
    var id='story'+n.story, seen={};
    if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
-    if(!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
+    /* 25 December: a feeling the sniffer guessed (inferred) never goes to the AI */
+    if(im.inferred||!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
     if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
  T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
    var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);

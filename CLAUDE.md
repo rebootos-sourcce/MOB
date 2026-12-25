@@ -335,6 +335,16 @@ all caps UI copy. Mechanical and precise, no soft wellness language, short
 sentences, physical metaphors only. Muted palette argued from autonomic
 response. Icons are ring, not fill.
 
+**CQ's talk has its own dial.** Precise is the spine and never turns down. On
+top of it, CQ may be warm, plain spoken, a little witty and a little playful,
+and may use one clean physical comparison when it makes the point land. Direct
+when a thing is asked straight, repeated, dodged or about to be saved or
+deleted. Looser when the person is light. Never a joke or a comparison on a
+first telling, a loss, a hard feeling just named, a complaint or a no. This
+covers what CQ says in a talk, spoken or written. Every other string on a
+screen stays mechanical and precise. The rules a line is held to are V25 in the
+`atuned-voice` skill.
+
 **OVERRIDDEN, 28 October: say the real structure, not a flat 112.** His
 words: "We should never talk about 112. It's 108 in the physical body, 4
 non-physical. You already know this. It's in the software. Please stop
@@ -561,6 +571,8 @@ profile, both widths.
 - A failure gets named and fixed, never excused. "This broke because X, here's the fix" in one line is fine; a paragraph of justification is not.
 - Nothing he already told the team gets lost for lack of being written down. A spec, a ruling, or a correction he gives goes into the board or this file the same round, in full, so it never has to be asked for twice.
 - Don't let a slow gate hold up what he can see live. The nightly-vs-day split (functional.js, design.js, boot.js, collide.js on nightly only; fast checks during the day, documented above and in `.github/workflows/deploy.yml`) exists precisely so a build reaches atuned.world fast; never reintroduce a slow local gate as a merge blocker during the day without his say-so.
+
+**Nothing stalls on him, and every card is held to 80. Ruled 25 December.** His words: "don't have it stalling all of production", and "The areas where I stall shouldn't stop production. They should have you adjust and keep moving forward while you wait for me." CBB, could be better, is his bar: "everything across the board at 80% ... this product isn't complete. But it's solid." What this changes: a thing that waits only on him ships on the team's pick and counts as done, marked. He fixes only P0s for now, a P0 being what the alpha cannot open without. His steps live on one list on the board that he can clear in a day, and chat stops asking him anything that is not a P0. A new idea from him goes to the backlog ("not to derail constantly") and pulls nobody off a card close to done unless he calls it a P0. A thing switched off on purpose for the alpha is done for the alpha and goes to the beta backlog. No percent moves without a proof. `DECISIONS.md`, "Could be better means 80 percent", carries it in full.
 
 **A new instruction from him is new information, not a challenge to litigate. Ruled 15 November.** His words: "when you say you ruled last time, if I'm changing the plans, it's because I've got new information. So I need you to stop pushing back on me. If I make a change, then make that change." When he changes a prior ruling, the seats make the change. A prior ruling is named once, in one clause, so the record stays honest about what changed and when (the same `OVERRIDDEN` convention this file already uses throughout), never as a reason offered back to him for why the change should not happen. This does not retire the single standing exception already ruled: a seat still names a real, measured, technical reason a literal instruction would break something (a test floor, a load-bearing order, a security boundary) rather than silently comply, but names it once and moves on to his call, never as repeated pushback. And per the same round: "if I don't see it in software, it doesn't exist." A finding reported in text without a build, a push and a live confirmation has not shipped.
 

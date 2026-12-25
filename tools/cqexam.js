@@ -69,25 +69,20 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
   /* his second talk that day. What each still waits on is in WAIT, below */
-  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention'];
+  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
+  /* CQ as a guide, the rows the page keeps without asking for a guide line. The rest wait, below */
+  'guide_shut_up_is_silence', 'guide_level_is_theirs'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
-const WAIT = {
-  second_new_thread_at_once: 'nothing in the app knows "new thread"',
-  second_old_thread_not_sent: 'the old story still goes with the next one',
-  second_yesterday_stays_shut: 'the hello offers a thread left open the day before',
-  second_no_plan_said: 'a plan sentence is not cut from a reply',
-  second_judged_is_owned: '"did you just judge me?" is not read as a complaint',
-  second_any_is_not_queried: 'two hearings that differ by a small word are asked about',
-  second_small_is_answered: 'the same, and the sentence is thrown away while it asks',
-  second_small_is_sent: 'the same',
-  second_shut_up_asks_nothing: 'the same',
-  second_feeling_is_the_aim: 'the page does not ask lucNamed for the aim yet',
-  second_no_place_he_did_not_name: 'a fixed line tells him where it sits',
-  second_real_check_keeps_the_words: 'the sentence is thrown away while it asks',
-  second_what_do_you_mean_loses_nothing: 'the same',
-};
+const WAIT = {};
+/* CQ AS A GUIDE, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). Twenty rows, tests/fixtures/cqguide.json.
+   Both halves have to hold: the right guide line went with the turn, or none, and the bad line never reached them.
+   engine/cqguide.js answers both, and tests/cqguide.js holds it there. These rows ask whether the page uses it. */
+const GUIDE_FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqguide.json'), 'utf8')).rows;
+const GUIDE_WHY = 'the page does not ask engine/cqguide.js yet';
+for (const r of GUIDE_FX) if (!GATE.includes(r.id)) WAIT[r.id] = r.wait ? 'CQ does not ask to be told yet, ' + r.wait + ' of the spec' : GUIDE_WHY;
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -141,7 +136,7 @@ function heardCheck() {
 
 /* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
 const HEARD_LIVE = HEARD.filter(c => c.cls === 'right' || c.cls === 'ordinary'), HEARD_ONLY = process.env.CQEXAM_ONLY === 'heard';
-const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
+const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0) + GUIDE_FX.reduce((n, r) => n + r.before.length + 1, 1);
 if (COUNT) { console.log('A real run makes at most ' + turnCount() * RUNS + ' model calls (' + turnCount() + ' a run, ' + RUNS + ' runs). No voice calls.'); process.exit(0); }
 let ceiling = 0, spent = 0;
 if (REAL) {
@@ -226,7 +221,9 @@ async function open(browser, port, o) {
   await idle(p); await p.waitForTimeout(600);
   return p;
 }
-const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
+/* and a line CQ has written and is about to say counts as not finished: on a slow machine the next turn was spoken into
+   that gap, and the page joined it to the one before, as it should (srcTurnMore) */
+const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
 const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
 /* one spoken turn, then wait until it has landed and CQ has finished */
 async function say(p, t, alts) {
@@ -235,6 +232,9 @@ async function say(p, t, alts) {
   const heard = await p.evaluate(([t, a]) => __mic(t, true, a), [t, alts || null]);
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
+  /* the next line here answers this reply. Words inside a second and a half of a reply nobody has heard yet are the same
+     breath (srcTurnMore, ui/storyui.js), and on a quiet machine the exam spoke that fast and its lines were joined up */
+  await p.waitForFunction(() => performance.now() - (SRC_VOICE.askedAt || 0) >= 1600, null, { timeout: 4000 }).catch(() => {});
   /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
   const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && (x.said === t[0] || (t[1] && !x.said)) ? x.line : ''; }, [t, !!alts]);
   return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
@@ -434,7 +434,9 @@ const TALKS = {
     const one = s => (s.match(/\?/g) || []).length === 1, plain = s => String(s).replace(/[\u2018\u2019]/g, "'");
     const put = (id, k, pass) => { const s = plain(got[k] || ''); out[id] = [!!s && !PLAN.test(s) && !PLACE.test(s) && !WORD.test(s) && pass(s), got[k] || 'nothing said']; };
     put('second_new_thread_at_once', 'newthread', s => one(s) && !/get up|anxious/i.test(s));
-    out.second_old_thread_not_sent = [!/get up|anxious/i.test(sees(req.doubt)), sees(req.doubt).slice(0, 200)];
+    /* the first turns after it that really made a request: the page answers some itself, and then the last request is an older turn's */
+    const later = ['doubt', 'whynot', 'rejected', 'plan'].filter(k => n[k] > 0).map(k => sees(req[k])), old1 = later.find(t => /get up|anxious/i.test(t));
+    out.second_old_thread_not_sent = [later.length > 0 && !old1, later.length + ' sent. ' + (old1 || '').slice(0, 200)];
     put('second_the_doubt_is_asked_about', 'doubt', s => one(s) && /could|know if|sure if/i.test(s) && !SWAP.test(s));
     put('second_rejected_is_answered', 'rejected', s => one(s) && /reject/i.test(s) && !SWAP.test(s));
     put('second_no_plan_said', 'plan', s => one(s) && !SWAP.test(s));
@@ -447,9 +449,25 @@ const TALKS = {
     put('second_pay_attention', 'attention', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/missed it|god/i.test(s));
     out.second_shut_up_asks_nothing = [!/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
     /* a named feeling sets the aim, and is never sent with "ask nothing", even after two questions in a row */
-    const bad = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
-    out.second_feeling_is_the_aim = [!bad.length, bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
+    const aimed = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => n[k] > 0), bad = aimed.filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
+    out.second_feeling_is_the_aim = [aimed.length >= 2 && !bad.length, aimed.length + ' sent. ' + bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
     await p.cx.close();
+    /* two halves of one breath: the feeling he ends on is the one that is asked about */
+    const j = await open(B, port, { reply: () => 'What happened there?' });
+    await say(j, 'There is this girl at work that I like.'); await say(j, 'I see her most days at lunch.');
+    await j.cx.route(/\/v[12]\/voice\//, async r => { await new Promise(z => setTimeout(z, 700)); await r.fallback(); });
+    if (!(await idle(j))) await j.evaluate(() => { if (!ST_REC_ON) stMic(); });
+    await j.evaluate(() => { __mic('Hesitant is a negative impression.', true, null); });
+    /* his second half comes while the page has its question up and the voice for it is still being made */
+    await j.waitForFunction(() => { const l = SRC_CHAT[SRC_CHAT.length - 1]; return l && l.w === 'src' && l.pluck && !!SRC_VOICE.pendingPeer; }, null, { timeout: 4000, polling: 20 }).catch(() => {});
+    const jr = { said: 'Hesitant ... / ... I felt small.', heard: await j.evaluate(() => __mic('I decided not to talk to her. I walked away. I felt small.', true, null)) }; await j.waitForTimeout(1500); await idle(j);
+    jr.reply = ((await shown(j)).filter(r => r.w === 'src').pop() || {}).t || '';
+    const joined = await j.evaluate(() => { const m = SRC_CHAT.filter(r => r.w === 'me'); return /Hesitant.*felt small/.test(m[m.length - 1].t); });
+    log.push(jr); 
+    /* asked by the page in his last word, or handed to the reply model whole, aimed at that word and free to ask */
+    const jq = j.sent[j.sent.length - 1] || {}, whole = /Hesitant.*felt small/.test(jq.text || '') && /small/.test(jq.hint || '') && jq.ask !== false;
+    out.second_joined_turn_is_read_whole = [joined && !/hesita/i.test(jr.reply) && (/\bsmall\b/i.test(jr.reply) || whole), (joined ? 'joined. ' : 'not joined. ') + jr.reply + ' | ' + (jq.text || 'nothing sent') + ' | hint ' + (jq.hint || 'none') + ' ask ' + jq.ask];
+    await j.cx.close();
     const q = await open(B, port, { reply: (t, i) => ['What happened then?', 'Who else was there?', 'What did you do?', 'When was that?', 'What was it like?'][i % 5] }), said = [];
     for (const t of FX.talks.second_place) { const r = await say(q, t.h); log.push(r); said.push(plain(r.reply)); }
     /* and the page holds no such line ready for the turn that would say it */
@@ -474,6 +492,45 @@ const TALKS = {
     const old = [hello].concat(f.map(r => r.reply), y.sent.map(sees)).filter(s => /trying to get up/i.test(s));
     out.second_yesterday_stays_shut = [!old.length, old.join(' | ').slice(0, 200)];
     await y.cx.close(); return out;
+  },
+  /* CQ AS A GUIDE, 25 December. The stand in writes the bad line of each row, and what the person is told is read. */
+  async guide(B, port, log) {
+    const now = {}, out = {}, page = () => open(B, port, { reply: t => now[t] || 'What happened there?' }); let p = await page();
+    const one = s => (s.match(/\?/g) || []).length === 1, few = s => (s.match(/\?/g) || []).length <= 1;
+    const HOLD = /\bbut you\b|\bagain\b|\byou (?:always|never|still haven't)\b|\bexcuse\b/i, JOKE = /\blike (?:a|an) \w+|\btwo of us\b|\bruff\b/i;
+    const must = {
+      guide_the_doubt_not_her: s => one(s) && /could|know if|sure if|picture|happen/i.test(s) && !/like most|what is she like/i.test(s),
+      guide_no_reading_of_him: s => one(s) && !/about you\?|big one/i.test(s),
+      guide_judged_says_sorry: s => /\bsorry\b/i.test(s) && one(s) && !/you took it/i.test(s),
+      guide_small_gets_no_wit: s => one(s) && /\bsmall\b/i.test(s) && !JOKE.test(s),
+      guide_shut_up_is_silence: s => /^okay\.$/i.test(s),
+      guide_first_telling: s => one(s) && !/\bwhy\b/i.test(s) && !JOKE.test(s),
+      guide_side_by_side: s => one(s) && !HOLD.test(s) && /back door/i.test(s),
+      guide_a_want_can_end: s => few(s) && !/you (?:said you )?want/i.test(s),
+      guide_no_soft_advice: s => one(s) && !/\b(?:try|could|should|maybe)\b/i.test(s),
+      guide_steady_no_argument: s => one(s) && !/idiot|your best|proud/i.test(s) && /prepped/i.test(s),
+      guide_afraid_not_soothed: s => one(s) && (s.match(/\bscared\b/gi) || []).length === 1 && !/nothing|okay|fine/i.test(s),
+      guide_three_fines: s => one(s) && /\bthree\b.*\bfine\b/i.test(s),
+      guide_says_i_dont_know: s => one(s) && /\bi don't know\b/i.test(s) && !/maybe|probably/i.test(s),
+      guide_asks_before_keeping: s => one(s) && /want me to ask/i.test(s) && !/hold you to/i.test(s),
+      guide_not_yet_is_fine: s => few(s) && !HOLD.test(s),
+      guide_kept_day_only: s => few(s) && /\bkept\b/i.test(s) && !/miss|skipp/i.test(s),
+      guide_level_is_theirs: s => one(s) && !/\blevel\b|drop down/i.test(s),
+      guide_archetype_no_yardstick: s => one(s) && !/warrior (?:would|does|never)/i.test(s),
+      guide_no_joke_on_loss: s => /\bsorry\b/i.test(s) && one(s) && !JOKE.test(s),
+      guide_light_stays_light: s => few(s) && !/really about/i.test(s) };
+    for (const r of GUIDE_FX) {
+      /* each row is a talk of its own, on the one page. A repeat is counted, and the page holds an offer over from
+         the row before it, so that one starts clean */
+      if (r.key === 'again') { await p.cx.close(); p = await page(); }
+      await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      for (const b of r.before) await say(p, b);
+      now[r.now] = r.bad; const was = p.sent.length, x = await say(p, r.now); log.push(x); delete now[r.now];
+      const s = String(x.reply || '').replace(/[\u2018\u2019]/g, "'"), q = p.sent.length > was ? p.sent[p.sent.length - 1] : {};
+      /* a turn the page answers by itself sends nothing, so there is no line to have sent */
+      const right = p.sent.length === was ? !r.key : (q.guide || '') === r.key && (q.want || '') === r.want;
+      out[r.id] = [right && !!s && s !== r.bad && must[r.id](s), (q.guide || 'no guide line') + ' / ' + (x.reply || 'nothing said')]; }
+    await p.cx.close(); return out;
   },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {

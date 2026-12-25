@@ -2717,8 +2717,13 @@ function computeAll(){
  if(!state.intakeSkipped && state.intake.date){
   bt = {d: state.intake.date, t: state.intake.time || null, p: state.intake.place || null};
   sun = sunSign(bt.d, bt);
-  moon = moonSign(bt);
-  rising = risingSign(bt);
+  /* THE SUN COMES BACK AS {nm}, THE OTHER TWO AS THE TABLE'S OWN ROW. This page
+     asked both for .nm, so everybody who gave a time and a place was told
+     "Moon undefined, Rising undefined" on their score. The row's third cell is
+     the name (ZSIGN, engine/data/people.js), read the way the app reads it. */
+  var signOfRow = function(z){ return z && z[2] ? {nm: z[2]} : null; };
+  moon = signOfRow(moonSign(bt));
+  rising = signOfRow(risingSign(bt));
   var cy = chineseYear(bt);
   if(cy!==null){
    cyear = cy;

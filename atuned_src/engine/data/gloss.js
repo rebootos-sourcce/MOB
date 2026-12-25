@@ -169,6 +169,10 @@ var UNPACK_BASE={
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
 
+ /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
+ 'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
+ 'observer test':'The observer test goes through your senses one at a time, then looks for what in you is noticing them.',
+
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
@@ -248,6 +252,15 @@ var UNPACK_BASE={
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
  'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ /* QUESTS, 24 December (ui/questui.js). */
+ 'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
+ 'side quest':'A side quest is a short extra one that turns up when you finish something, and it is yours to take or leave.',
+ 'quest:level':'You pick the level and you can change it any time.',
+ 'quest:release':'A release is a list you run once to let one thing go.',
+ 'quest:reframe':'A reframe is the same thing said the way you want it to be.',
+ 'quest:practice':'A practice is a small thing you do with your body or your breath.',
+ 'quest:challenge':'A challenge is something you do out in your day.',
+ 'quest:landed':'Only you can say if this change is part of you now.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence

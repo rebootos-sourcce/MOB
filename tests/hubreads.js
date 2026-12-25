@@ -71,7 +71,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
     ok(see.lawTie ? /tie/.test(lw.line) : lw.line.indexOf(see.lawMin) >= 0, 'the lowest law is ' + see.lawMin + ': ' + lw.line);
     ok(dg.line.indexOf('DQ is ' + see.dq + ' percent') >= 0 && dg.line.indexOf(see.points + ' point') >= 0, 'how am I doing is the same DQ and points: ' + dg.line);
     ok(hv.line.toLowerCase().indexOf(see.heavy) >= 0, 'the heaviest is the page\'s own, ' + see.heavy + ': ' + hv.line);
-    const note = await p.evaluate(() => { const L = compute().carrying.filter(x => x.cf); const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, ''); return { cf: L[0].cf, t: (/Heaviest feelings: [^.]*\./.exec(b ? b.text : '') || [''])[0] }; });
+    const note = await p.evaluate(() => { const L = compute().carrying.filter(x => x.cf); const was = CURP.story; /* only a feeling he named himself is in the notes, 24 December */ CURP.story = { entries: [{ t: '2026-12-01T10:00:00Z', text: 'I feel ' + L[0].cf.toLowerCase() + '.' }] }; const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, ''); CURP.story = was; return { cf: L[0].cf, t: (/Heaviest feelings: [^.]*\./.exec(b ? b.text : '') || [''])[0] }; });
     ok(note.t.toLowerCase().indexOf('heaviest feelings: ' + note.cf.toLowerCase()) === 0, 'and the notes start at the same address\'s feeling, ' + note.cf + ': ' + note.t);
   }
 

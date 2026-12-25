@@ -387,27 +387,21 @@ for(const w of [[1600,1000],[390,844]]){
    const bx=e=>e.getBoundingClientRect();
    const hit=(a,c)=>a.left<c.right-0.5&&c.left<a.right-0.5&&a.top<c.bottom-0.5&&c.top<a.bottom-0.5;
    const nm=e=>(e.textContent||e.getAttribute('class')||'').trim().slice(0,24);
-   const svg=document.querySelector('#cnclimb .cl-svg'), sb=svg&&bx(svg);
-   /* 21 December: the centre is the pyramid (cpPyr in ui/cone.js, tests/compass.js CP14). The two poles are the
-      one orb at the apex, and the descent's marks are gone with the flat cone, so each check below keeps its
-      question and asks it of the pyramid: the orb clear of the markers, inside the board and above them, the
-      plinth under them, the 21 markers drawn clear of each other with no name printed but their numbers */
-   const poles=[...document.querySelectorAll('#cnclimb .cl-orb')];
-   const own=[...document.querySelectorAll('#cnclimb .cl-orb text,#cnclimb .cl-orb circle[fill^="url(#cpglass"]')];
-   const other=[...document.querySelectorAll('#cnclimb .cp-st .cp-d,#cnclimb .cp-st .cp-n')];
-   const over=[];own.forEach(a=>other.forEach(c=>{if(hit(bx(a),bx(c)))over.push(nm(a)+' over '+nm(c));}));
-   const st=[...document.querySelectorAll('#cnclimb .cp-st .cp-d')].map(e=>bx(e));
-   /* the descent's marks: the roster grew from eight to twenty seven on 21
-      November and their names printed over each other, so every mark is
-      held apart from every other */
-   const dm=st;
-   let dover=0;for(let i=0;i<dm.length;i++)for(let j=i+1;j<dm.length;j++){const ra=(dm[i].right-dm[i].left)/2;
-    if(Math.hypot((dm[i].left+dm[i].right-dm[j].left-dm[j].right)/2,(dm[i].top+dm[i].bottom-dm[j].top-dm[j].bottom)/2)<ra)dover++;}
-   const dtext=document.querySelectorAll('#cnclimb text:not(.cp-n):not(.cp-cq)').length;
-   const up=document.querySelector('#cnclimb .cl-orb circle[fill^="url(#cpglass"]'), dn=document.querySelector('#cnclimb .cp-plinth');
-   const ub=up&&bx(up), db=dn&&bx(dn);
-   const inside=q=>sb&&q.left>=sb.left-0.5&&q.right<=sb.right+0.5&&q.top>=sb.top-0.5&&q.bottom<=sb.bottom+0.5;
-   const full=document.querySelector('#cnclimb .cp-st')?document.querySelectorAll('#cnclimb .cp-st').length:0;
+   /* CHANGED 24 December, owner ruling: new Compass (the road board replaces the pyramid, ui/compassboard.js). Each
+      check keeps its question and asks it of the board: the face in the middle clear of every station button and
+      inside the board, every station outside it and on the board, 21 station buttons clear of each other's centres
+      with no name printed in the page over the canvas */
+   const host=document.getElementById('cnclimb'), sb=bx(host);
+   const poles=[...host.querySelectorAll('.cb-hit[data-cl="src"]')];
+   const st=[...host.querySelectorAll('.cb-hit[data-cs]')].map(e=>bx(e));
+   const mid=q=>({x:(q.left+q.right)/2,y:(q.top+q.bottom)/2,r:(q.right-q.left)/2});
+   const over=[];poles.forEach(a=>{const c=mid(bx(a));st.forEach((q,i)=>{const m=mid(q);if(Math.hypot(m.x-c.x,m.y-c.y)<c.r)over.push('station '+(i+1)+' on the face');});});
+   let dover=0;for(let i=0;i<st.length;i++)for(let j=i+1;j<st.length;j++){const a=mid(st[i]),c=mid(st[j]);
+    if(Math.hypot(a.x-c.x,a.y-c.y)<a.r)dover++;}
+   const dtext=(host.textContent||'').trim().length;
+   const ub=poles[0]&&bx(poles[0]);
+   const inside=q=>q.left>=sb.left-0.5&&q.right<=sb.right+0.5&&q.top>=sb.top-0.5&&q.bottom<=sb.bottom+0.5;
+   const full=st.length;
    /* the rail is in the left column since 27 November, his words: "The table
       that has Crown, Transmutation, Clarity ... moves into the left rail" */
    const rail=document.getElementById('clrail'), rb=rail&&bx(rail);
@@ -453,25 +447,26 @@ for(const w of [[1600,1000],[390,844]]){
    const bar=document.querySelector('.rd-top'), ttl=document.querySelector('.cl-card .sh-h');
    const card={k:kk,sel:selWas,bar:bar?bx(bar).bottom:null,title:ttl?bx(ttl).top:null,
     /* a press on a station's row unfurls the row, names it on the plate and marks it on the board */
-    marked:rowOpen&&plateNm===(row&&row.querySelector('.cs-nm').textContent)&&!!document.querySelector('#cnclimb .cl-st.sel'),
+    marked:rowOpen&&plateNm===(row&&row.querySelector('.cs-nm').textContent)&&!!document.querySelector('#cnclimb .cb-hit[data-cs="5"][aria-pressed="true"]'),
     recipes:document.querySelectorAll('.cl-card .cl-rc').length,
     wantRecipes:(recipeOf(k)||{rituals:[]}).rituals.length};
    try{rdClose();}catch(e){}
-   return {poles:poles.length,over:over,dn:dm.length,dover:dover,dtext:dtext,want:DESCENT.length,upIn:!!ub&&inside(ub),dnIn:!!db&&inside(db),
-    upTop:!!ub&&st.every(q=>ub.bottom<=q.top+0.5),dnBot:!!db&&st.every(q=>db.bottom>=q.bottom-0.5),
+   const circ=[...host.querySelectorAll('.cb-hit[data-circ]')].map(e=>e.getAttribute('data-circ')).join();
+   const cvb=bx(host.querySelector('canvas.cb-cv')), filled=Math.abs(cvb.width-sb.width)<1&&Math.abs(cvb.height-sb.height)<1;
+   return {circ:circ,filled:filled,poles:poles.length,over:over,dn:st.length,dover:dover,dtext:dtext,upIn:!!ub&&inside(ub),dnIn:st.every(inside),
     seats:seats,wantSeats:BANDS.slice(),rover:rover,clipped:rail&&innerWidth>=900?lastB>rb.bottom+0.5:false,
     ends:railEnds,card:card,inLeft:inLeft,capt:capt,state:state,tips:tips,
     /* his words, 21 November: the teachers out of the centre into the rail,
        and the two poles named Coherence and Decoherence */
     tchOnBoard:document.querySelectorAll('#cnclimb .cl-t').length,
-    poleNames:[...document.querySelectorAll('#cnclimb .cl-orb')].map(e=>e.getAttribute('data-tip-k')),markers:full};},who);
+    poleNames:[...document.querySelectorAll('#cnclimb .cb-hit[data-cl="src"]')].map(e=>e.getAttribute('data-tip-k')),markers:full};},who);
   const tag=w.join('x')+'/profile '+who;
-  ok(r.poles===1,tag+': the climb draws its orb at the apex, saw '+r.poles);
-  ok(r.over.length===0,tag+': the orb prints over the board: '+r.over.slice(0,4).join('; '));
-  ok(r.upIn&&r.dnIn,tag+': the orb or the plinth runs off the board (orb '+r.upIn+', plinth '+r.dnIn+')');
-  ok(r.upTop,tag+': the orb is not above every station');
-  ok(r.dnBot,tag+': the plinth is not under every station');
-  ok(r.dn===21&&r.markers===21&&r.dover===0&&r.dtext===0,tag+': the pyramid draws '+r.dn+' of 21 markers, '+r.dover+' covering another, '+r.dtext+' names printed');
+  ok(r.poles===1,tag+': the board has its face in the middle, saw '+r.poles);
+  ok(r.over.length===0,tag+': a station sits on the face: '+r.over.slice(0,4).join('; '));
+  ok(r.upIn&&r.dnIn,tag+': the face or a station runs off the board (face '+r.upIn+', stations '+r.dnIn+')');
+  ok(r.dn===21&&r.markers===21&&r.dover===0&&r.dtext===0,tag+': the board has '+r.dn+' of 21 stations, '+r.dover+' covering another, '+r.dtext+' characters printed over it');
+  ok(r.circ==='9,8,7,6,5,4,3,2,1',tag+': the nine circles stand on the board, 9 to 1, got '+r.circ);
+  ok(r.filled,tag+': the canvas does not fill its board');
   ok(r.seats.join()===r.wantSeats.join(),tag+': the rail reads '+r.seats.join(', ')+', want Root to Crown');
   ok(r.inLeft,tag+': the climb\'s rail is not in the left column');
   ok(r.ends.length===21&&r.ends[0]==='0'&&r.ends[20]==='20',tag+': the rail does not run from station 1 to station 21: '+r.ends.join());

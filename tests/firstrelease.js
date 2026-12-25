@@ -137,6 +137,8 @@ async function runFrom(page,beginSel){
  /* the ready screen holds for Begin since 13 December */
  await page.waitForSelector('#relbegin',{timeout:10000}).catch(()=>{});
  if(await page.$('#relbegin'))await page.click('#relbegin');
+ /* the observer test stands before a first release (tests/firsttests.js owns it) */
+ if(await page.$('#ft'))await page.click('#ft [data-fta="skip"]');
  await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:150000}).catch(()=>{});
  await page.waitForTimeout(120);
  /* the approved pop-up's Rest has Done and no Skip, so the rest is run out
