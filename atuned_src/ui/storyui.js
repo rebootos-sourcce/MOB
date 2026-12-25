@@ -5122,7 +5122,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
-  o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+  o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){if(ftOwn())o.tests=ftBrief(CURP);});

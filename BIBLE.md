@@ -1794,8 +1794,8 @@ works because leaving is punished, it does not ship.
 
 ### 9.1 What exists
 
-**BUILT**: the record (a practice streak that halves on a miss rather than
-resetting, a ledger of what happened, sixteen marks), two card games, the
+**BUILT**: the record (a practice streak that counts every day kept and
+loses nothing for a miss, a ledger of what happened, sixteen marks), two card games, the
 progression spine underneath (unique ground, lines spoken, dated firsts,
 markers scaled to the person's age), and the economy (patterns as the one
 unit).
@@ -1866,8 +1866,8 @@ of 14. A content mechanic is worth nothing until the content arrives.
 
 ### 9.5 The record as built
 
-Pure functions over the profile (`engine/ladder.js`). The streak halves on a
-miss and does not reset. The ledger counts things that happened. Sixteen marks
+Pure functions over the profile (`engine/ladder.js`). The streak counts
+every day kept and a missed day takes nothing off (25 December). The ledger counts things that happened. Sixteen marks
 in three families; only earned marks and the one next mark are ever shown,
 never a total. It renders on Ritual and the Compass from one function, because
 two places that report a streak are two places it can be wrong. Defects are in

@@ -1789,8 +1789,8 @@ function ladderHtml(){
     a ritual marked done puts a day on. A lapsed one read "10 days, last run"
     and "The run ended 20 days ago ... Practise today and a new one starts",
     and practising today put 5 on screen, half the old run and not a new one.
-    The halving now lands on the gap (streakRead, engine/ladder.js), so the
-    figure is the one that stands, and it carries its meaning on the figure,
+    A missed day takes nothing off now (streakRead, engine/ladder.js), so the
+    figure is every day kept, and it carries its meaning on the figure,
     the sentence the Accountability column already prints under its own. The
     absence is not counted in days, DESIGN-ladder anti design 5: the line
     gives the date of the last day practised, TDD v3 10.5, and the button
@@ -1799,15 +1799,15 @@ function ladderHtml(){
  h+='<div class="ld-streak'+(s.live?' live':'')+'" title="'+esc(STREAK_MEANS)+'">'
   +'<span class="ld-n">'+(s.run?s.run:'\u2013')+'</span>'
   /* the space before the comma was on the screen: "14 days , last run". */
-  +'<span class="ld-u">'+(s.run?(s.run===1?'day':'days')+(s.live?' running':''):'')+'</span>'
+  +'<span class="ld-u">'+(s.run?(s.run===1?'day':'days')+' kept':'')+'</span>'
   +'</div>';
  var lastOn=(s.last!=null&&typeof ritDateOf==='function'&&typeof relDay==='function')?relDay(ritDateOf(s.last)):'';
  if(!s.days)
   h+='<p class="ld-p">Nothing on the record yet. Mark a ritual done and the first day is on.</p>';
  else if(!s.live)
   h+='<p class="ld-p">'+(lastOn?'Last practised '+esc(lastOn)+'. ':'')
-   +(s.best>s.run?'Longest held: '+dys(s.best)+'.':'')+'</p>';
- else if(s.best>s.run)
+   +(s.best>1?'Longest held: '+dys(s.best)+'.':'')+'</p>';
+ else if(s.best>1&&s.best<s.run)
   h+='<p class="ld-p">Longest held: '+dys(s.best)+'.</p>';
  /* THE ACCOUNTABILITY HALF. A record that only reports is a scoreboard. This
     says where today stands and hands over the one control that changes it, so
