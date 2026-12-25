@@ -100,6 +100,24 @@ var PP_PAGES={
   ['.kb-t,#games','Pick The letting go run or The match.'],
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
+/* THE BANK WORD, 25 December: "that should also be added to the pop up, the
+   tutorial pop up for the release." On the pages whose release is the ordinary
+   run, the one that takes a mark: Release now on the Journal page (Imprints
+   is folded onto it) and the Body map. A Generate or Quick session marks no
+   line yet, so the Quick card does not offer it.
+   With the microphone off or refused it says tap, so no card promises a word
+   nobody is listening for. */
+var PP_BANK={journal:1, emap:1};
+var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
+function ppMicOn(){
+ return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
+function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* a permission refused on an earlier visit is only known by asking */
+function ppBankAsk(el){
+ var q=navigator.permissions&&navigator.permissions.query;
+ if(!q)return;
+ q.call(navigator.permissions,{name:'microphone'}).then(function(st){
+  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -247,12 +265,14 @@ function pagePopOpen(asked){
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
   +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
   var g=ppPage(PP.key); pagePopClose(true);

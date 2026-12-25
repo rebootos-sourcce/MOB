@@ -607,7 +607,86 @@ restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-
 /* the gavel, already down */
 judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
 /* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2']};
+'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2'],
+/* the rest of the saboteurs, and the sixteen names that are ours */
+/* a trade: one goes over, one comes back */
+'negotiator':['M3 5.4h11.4v5.4H3z','M9.6 13.2H21v5.4H9.6z','M3 5.4h11.4v5.4H3zM9.6 13.2H21v5.4H9.6zM17.6 8.1h3.6M19.4 6.3l1.9 1.8-1.9 1.8M6.4 15.9H2.8M4.6 14.1l-1.9 1.8 1.9 1.8'],
+/* the cut stone, still being cut */
+'perfectionist':['M7 4h10l4 5.4L12 21 3 9.4z','M12 9.4h9L12 21z','M7 4h10l4 5.4L12 21 3 9.4zM3 9.4h18M12 21L8.4 9.4 10.4 4M12 21l3.6-11.6L13.6 4'],
+/* what comes in, sent off at an angle */
+'deflector':['M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8z','M4.4 4.2c4.6 0 8 3.4 8 7.8h-8z','M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8zM21 4.4l-6.8 6L21 14.6M17.4 14.9l3.7-.2-.6-3.6'],
+/* the horn, turned up */
+'dramatizer':['M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4z','M4 9.4h4.4v5.2H4z','M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4zM8.4 9.4v5.2M18.2 9a4.2 4.2 0 0 1 0 6M20.4 6.4a7.8 7.8 0 0 1 0 11.2'],
+/* the same thought, round again */
+'worrywart':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 1 0 0-8.8','M12 12a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6 6 0 0 1 12 0 8 8 0 0 1-15 3.9'],
+/* one house, the door closed */
+'loner':['M4 20.4V9.8L12 3.6l8 6.2v10.6z','M9.6 20.4v-6.6h4.8v6.6z','M4 20.4V9.8L12 3.6l8 6.2v10.6zM9.6 20.4v-6.6h4.8v6.6'],
+/* one shape, taking another's edge */
+'people pleaser':['M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M12 8.1v7.8'],
+/* the glass, held up to it */
+'skeptic':['M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14','M10.4 3.4a7 7 0 0 1 0 14z','M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15.4 15.4L21 21M8.6 8.8a1.9 1.9 0 1 1 2.6 1.8c-.6.2-.8.6-.8 1.3M10.4 13.9v.1'],
+/* the moon, and one star not reached */
+'dreamer':['M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1z','M9 4.2a8.4 8.4 0 0 0 1.6 16.4A10 10 0 0 1 9 4.2z','M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1zM17.6 3.6v4.2M15.5 5.7h4.2'],
+/* the sand, going by itself */
+'procrastinator':['M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6z','M8.4 20.4c.4-2.6 1.8-3.8 3.6-5 1.8 1.2 3.2 2.4 3.6 5z','M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6zM5.6 3.6h12.8M5.6 20.4h12.8'],
+/* the mask that is their own face */
+'imposter':['M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6z','M12 7c2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3z','M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6zM6.8 10.8h2.6M14.6 10.8h2.6'],
+/* the burst, before the word */
+'aggressor':['M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z','M12 9.4a3 3 0 1 0 0 6 3 3 0 1 0 0-6','M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z'],
+/* the load, and the one under it */
+'martyr':['M3.6 3.6h16.8v5.6H3.6z','M3.6 6.8h16.8v2.4H3.6z','M3.6 3.6h16.8v5.6H3.6zM12 10.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4M6.8 20.6c0-2.8 2-4.4 5.2-4.4s5.2 1.6 5.2 4.4z'],
+/* the dark glasses, indoors */
+'cynic':['M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM10.8 10h2.4M8.4 18.8c2-1 4.8-1.2 7.2.2'],
+/* the bar, the strings, the thing that moves */
+'manipulator':['M12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2','M4.4 3.6h15.2v3H4.4z','M4.4 3.6h15.2v3H4.4zM12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M6.6 6.6l3 7.8M17.4 6.6l-3 7.8M12 6.6v6.8'],
+/* the maze with no other way in */
+'overthinker':['M3.6 3.6h16.8v16.8H3.6z','M10 10h4v4h-4z','M3.6 20.4V3.6h16.8v16.8H7V7h10v10h-7v-7h4v4'],
+/* out, and the door left open */
+'escapist':['M3.6 3.6h9.6v16.8H3.6z','M3.6 3.6l6 2.6v16l-6-1.8z','M13.2 8V3.6H3.6v16.8h9.6V16M3.6 3.6l6 2.6v16l-6-1.8M13 12h8M18 9l3 3-3 3'],
+/* the zero, struck through */
+'nihilist':['M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4','M6.2 17.8A8.2 8.2 0 0 1 17.8 6.2z','M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4M4.4 19.6L19.6 4.4'],
+/* two leaves, no frost yet */
+'innocent':['M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13z','M12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6z','M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13zM12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6zM12 13v7.6M7.6 20.6h8.8'],
+/* the line, already going down */
+'pessimist':['M3 5l5.6 6.6 4-3.6L21 17v3.4H3z','M12.6 8L21 17v3.4h-8.4z','M3 5l5.6 6.6 4-3.6L21 17M21 11.8V17h-5.2M3 20.4h18'],
+/* the warning, over nothing yet */
+'catastrophizer':['M12 3.2l9.4 16.6H2.6z','M12 3.2l9.4 16.6H12z','M12 3.2l9.4 16.6H2.6zM12.8 8.4l-2.4 4h3.2l-2.4 4'],
+/* two that hold each other in place */
+'enabler':['M3 5.6h7.4v12.8H3z','M13.6 5.6H21v12.8h-7.4z','M3 5.6h7.4v12.8H3zM13.6 5.6H21v12.8h-7.4zM6.7 12h10.6M8.6 9.8L6.5 12l2.1 2.2M15.4 9.8l2.1 2.2-2.1 2.2'],
+/* locked, and the key kept */
+'control freak':['M5 10.6h14v9.8H5z','M5 15.4h14v5H5z','M5 10.6h14v9.8H5zM8 10.6V7.8a4 4 0 0 1 8 0v2.8M12 14v2.8'],
+/* the flame others come to */
+'seducer':['M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z','M12 20.2a3.4 3.4 0 0 1-3.4-3.4c0-2 1.6-3 3.4-5.2 1.8 2.2 3.4 3.2 3.4 5.2a3.4 3.4 0 0 1-3.4 3.4z','M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z'],
+/* theirs, measured from yours */
+'rival':['M3 11.6h7v8.8H3z','M14 5.6h7v14.8h-7z','M3 11.6h7v8.8H3zM14 5.6h7v14.8h-7zM4.6 8.2l4-4.6M5.6 3.6h3.2v3.2'],
+/* the top step */
+'one upper':['M3 13.6h5.6v6.8H3zM15.4 10.8H21v9.6h-5.6z','M8.6 6h6.8v14.4H8.6z','M3 13.6h5.6v6.8H3zM8.6 6h6.8v14.4H8.6zM15.4 10.8H21v9.6h-5.6zM12 9.4v4.2'],
+/* the heart, with the line down it */
+'heartbroken':['M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2l-2 4 3.6 2.6z','M12 7.6a4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8l1.6-6.2L10 11.6z','M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8zM12 7.6l-2 4 3.6 2.6-1.6 6.2'],
+/* the piece that holds the two up */
+'indispensable':['M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4z','M8.4 9.6h7.2v4.4H8.4z','M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4zM8.4 9.6h7.2v4.4H8.4z'],
+/* said, with a bend in it */
+'spin doctor':['M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4z','M12 4.2h8.6v11.6H12z','M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4zM7 11.6c1.6-3.6 3.4-3.6 5 0s3.4 0 5-3.2'],
+/* aimed straight up */
+'god wrestler':['M6 13.4h12l-1.6 7H7.6z','M12 13.4h6l-1.6 7H12z','M6 13.4h12l-1.6 7H7.6zM12 13.4V3.2M8.4 6.8L12 3.2l3.6 3.6M4 4.4l1.6 2M20 4.4l-1.6 2'],
+/* the needle, with no north */
+'lost soul':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4l2.6 4.6L12 16.6 9.4 12z','M20.4 10A8.6 8.6 0 0 0 10 3.6M3.6 14A8.6 8.6 0 0 0 14 20.4M12 7.4l2.6 4.6L12 16.6 9.4 12z'],
+/* the wheel, and no one's hands */
+'hijacked':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6M12 14.8v5.8M9.4 11l-5.6-2M14.6 11l5.6-2'],
+/* the bill nobody has seen */
+'entitled':['M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 13h12v7.8l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8zM9 7.4h6M9 11h6M9 15h3'],
+/* one point, and nothing round it */
+'fixated':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2M12 12v.1M12 1.8v3.6M12 18.6v3.6M1.8 12h3.6M18.6 12h3.6'],
+/* every end of it, open */
+'raw nerve':['M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4','M12 7.8a4.2 4.2 0 0 1 0 8.4z','M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2'],
+/* the ring, thrown to someone else */
+'rescuer':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 6.1 2.5L14.5 9.5A3.6 3.6 0 0 0 12 8.4zM12 20.6a8.6 8.6 0 0 1-6.1-2.5l3.6-3.6a3.6 3.6 0 0 0 2.5 1.1z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M5.9 5.9l3.6 3.6M18.1 5.9l-3.6 3.6M5.9 18.1l3.6-3.6M18.1 18.1l-3.6-3.6'],
+/* the glass, and where it got to */
+'never enough':['M5.4 4h13.2l-1.8 16.4H7.2z','M6.6 15h10.8l-.6 5.4H7.2z','M5.4 4h13.2l-1.8 16.4H7.2zM6.6 15h10.8M8.6 8h2.6M8.9 11.4h1.8'],
+/* the balloon, and a string to no hand */
+'untethered':['M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6zM12 16.6c-1.6 1.4 1.6 2.2 0 4.8'],
+/* the roots, clear of the ground */
+'uprooted':['M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8zM12 9v9M12 18l-3.4 3.2M12 18l3.4 3.2M3 18h3.4M17.6 18H21']};
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -628,30 +707,41 @@ function insPairOf(sel,r,ctx){
   var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
   if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex};});
- if(!best)return null;
+ if(!best)return insSoloOf(sel,r);
  if(!SEAQ_SAY.arch[best.nm]||!SEAQ_SAY.sab[best.key])return null;
  best.own=insPairOwn(best.sab,r);
  var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
+/* ONE ON ITS OWN, 25 December: a saboteur no archetype pairs with, a good thing run long, or an archetype whose saboteur is not
+   running, in the same panel and the same voice, with no tabs and no lean because there is no other side to turn to. Before this
+   it read "This is a picture, not your own days yet. A release is available for it. Leaving it costs nothing." */
+function insSoloOf(sel,r){
+ if(sel.kind==='arch'){var i=ARCH.map(function(a){return a.nm;}).indexOf(sel.nm);
+  return i>=0&&SEAQ_SAY.arch[sel.nm]?{solo:'pos',i:i,nm:sel.nm,seat:ARCH[i].b,own:'',lean:null}:null;}
+ var o=insFind(r,'sab',sel.nm); if(!o)return null;
+ var key=KB_KEY(insBase(o)), f=o.over?insFets(o).filter(function(c){return (S.replace[c.nm]||0)>0;})[0]:null;
+ var say=o.over?f&&SEAQ_SAY.long[f.nm]:SEAQ_SAY.sab[key]; if(!say)return null;
+ return {solo:'neg',sab:o.nm,label:insBase(o),kd:o.over?'Saboteur, overshot':'Saboteur',key:key,say:say,own:insPairOwn(o.nm,r),lean:null};}
+function insPairSide(p){return p.solo||INS_SIDE;}
 /* the person's own entry, where one is linked to this saboteur, on the page and never in the voice */
 function insPairOwn(nm,r){
  var ev=insEvFor(insCtx(),r,insOwnIds({kind:'sab',nm:nm},r)); return ev&&ev.length?insEvQuote(ev[0]).text:'';}
 /* the open side's words, the lead first, the question last: what the panel draws is what the voice says (ui/stksay.js) */
-function insPairWords(p,side){return (side==='neg'?SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
+function insPairWords(p,side){return (side==='neg'?p.say||SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
 function insPairText(p,side){
  var w=insPairWords(p,side);
  return (side==='neg'&&p.own?'<p class="ins2-own">'+esc(p.own)+'</p>':'')
   +w.map(function(t,i){return '<p'+(i===0?' class="ins2-lead"':i===w.length-1?' class="ins2-ask"':'')+'>'+esc(t)+'</p>';}).join('');}
 /* the one that is open: its mark, its name, and for a saboteur whose name it is */
 function insPairHead(p,side){
- var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
- return insPairMark(p,side)+'<span class="ins2-nm">'+esc(nm)+'</span>'
+ var neg=side==='neg', nm=neg?p.label||p.sab:p.nm, from=neg?sabFrom(nm):'';
+ return insPairMark(p,side)+'<span class="ins2-nm">'+(p.solo?'<small class="ins2-kd">'+(neg?p.kd:'Archetype')+'</small>':'')+esc(nm)+'</span>'
   +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
  var p=insPairOf(sel,r,insCtx()); if(!p)return null;
- return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,INS_SIDE).join(' '),speak:true}]}]}];}
+ return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,insPairSide(p)).join(' '),speak:true}]}]}];}
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
@@ -664,11 +754,11 @@ function insPairHtml(p){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
- var c=insPairCol(p,INS_SIDE), f=insHzFamily(c)||[c,c,c];
- return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'"><div class="ins2-pair">'
-  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
-  +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
-  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
+ var sd=insPairSide(p), c=insPairCol(p,sd), f=insHzFamily(c)||[c,c,c];
+ return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'">'+(p.solo?'':'<div class="ins2-pair">'
+  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>')+bar
+  +'<div class="ins2-hd">'+insPairHead(p,sd)+'</div>'
+  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,sd)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
  INS_SIDE=side; insPairInk(box,side);
@@ -743,7 +833,8 @@ function railInsight(r){
   var held=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#insight .ins2 button[data-side]');
   held=held&&held.getAttribute('data-side');
   host.innerHTML=insBackHtml(r)+insPairHtml(pair);
-  if(held)host.querySelector('.ins2 button[data-side="'+held+'"]').focus({preventScroll:true});
+  /* one on its own has no tabs to hand the cursor back to */
+  var back=held&&host.querySelector('.ins2 button[data-side="'+held+'"]'); if(back)back.focus({preventScroll:true});
   INS_SUBS=[]; INS_SCRS=[]; INS_FLAT=[]; insPagerPut();
   if(slot)slot.innerHTML=insightAudioSlot(out,r); return;}
  host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)

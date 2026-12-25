@@ -418,7 +418,12 @@ const SUITES={
     held and every pool line that holds a command word is tried as echo. ---- */
  linemark(E,ok){
   const H=(t,c,l)=>E.relLineHear(t,c,l||[]);
-  ok(J(E.RELLINE_PHRASES)===J({heavy:['heavy','hit'],pause:['pause','stop']}),'the words are heavy and hit, which mark, and pause and stop, which pause: '+J(E.RELLINE_PHRASES));
+  ok(J(E.RELLINE_PHRASES)===J({heavy:['bank','bank it','keep','keep it','heavy','hit'],pause:['pause','stop']}),'the words are bank, keep, heavy and hit, which mark, and pause and stop, which pause: '+J(E.RELLINE_PHRASES));
+  /* 25 December, "say bank if you feel strong resistance": the same mark, under the same echo guard, floor and whole phrase rule */
+  ['bank','Bank it.',' KEEP ','keep it'].forEach(t=>ok(H(t,0.99).ok===true&&H(t,0.99).cmd==='heavy',t+' marks the line'));
+  [['I want to bank it','a command inside other words'],['keep going','keep with another word'],['bank bank','said twice']].forEach(([t,what])=>ok(H(t,0.99).kind==='unknown',what+' marks nothing'));
+  ['bank','bank it','keep','keep it'].forEach(t=>ok(H(t,0.5).kind==='unsure',t+' below the floor marks nothing'));
+  ok(H('bank',0.99,['I am letting go of the fear of banking on people']).kind==='echo'&&H('keep it',0.99,['I am letting go of keeping quiet']).kind==='echo','a line that could have said bank or keep is the narrator\'s echo');
   [['heavy','heavy'],['Hit.','heavy'],[' HEAVY ','heavy'],['pause','pause'],['Stop!','pause']].forEach(([t,c])=>{
    const r=H(t,0.95,['I am letting go of believing that I am alone']);
    ok(r.ok&&r.cmd===c,J(t)+' heard clearly over a line without it is '+c+': '+J(r));});
@@ -426,7 +431,9 @@ const SUITES={
   ok(Object.keys(E.RELLINE_PHRASES).indexOf('end')<0&&!H('end',0.99).ok&&!H('end session',0.99).ok,'no word ends the run, end and end session are not commands');
   /* a mid run hit is the line mark, never the pattern verdict */
   ok(H('hit',0.99).cmd==='heavy','a mid run hit lands as the heavy line mark, not as a hit verdict');
-  ok(!H('this was a hit',0.99).ok&&!H('not a hit',0.99).ok&&!H('keep',0.99).ok,'the finished card\'s verdicts are not commands while the lines play');
+  /* keep left this list on 25 December: he ruled it a way to bank the line
+     being heard, which is the line mark and not the card's verdict */
+  ok(!H('this was a hit',0.99).ok&&!H('not a hit',0.99).ok&&!H('hold',0.99).ok,'the finished card\'s verdicts are not commands while the lines play');
   [['this is heavy','a command inside other words'],['heavy heavy','a command said twice'],['heavy stop','two commands'],['hello','another word'],['','nothing'],['   ','blank'],[null,'not text']].forEach(([t,what])=>{
    const r=H(t,0.99); ok(!r.ok&&(r.kind==='unknown'||r.kind==='silent')&&r.say==='',what+' marks nothing and puts nothing on the screen: '+J(r));});
   ok(H('heavy',0.79).kind==='unsure'&&H('heavy',undefined).kind==='unsure'&&H('pause',0.5).kind==='unsure','below the floor, or with no confidence, nothing changes');
