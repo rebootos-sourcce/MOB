@@ -143,11 +143,11 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'. '
+   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
-   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+sumUn('archetype:'+arch.toLowerCase())+' '
+   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase()):'')+' '
    +(!elRoot?''
     :elRoot===rootNow
      /* A CAUSE IS NOT A READING. The blueprint says one thing and the field
@@ -159,8 +159,8 @@ function sumStoryParts(r){
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +', through '+archB(arch)+'. '+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +sumUn('archetype:'+arch.toLowerCase()));}
+   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
+   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){

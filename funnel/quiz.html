@@ -2679,6 +2679,9 @@ function computeAll(){
  var top = null;
  if(answeredArch.length){
   top = answeredArch.reduce(function(a,b){ return b.v > a.v ? b : a; });
+  /* the first of equals is only the first in the list. A tie, or a highest of
+     nought, names nobody (archLead, engine/archseed.js) */
+  if(top.v<=0||answeredArch.filter(function(s){return s.v===top.v;}).length>1)top = null;
  }
 
  var gateScores = QVERP.map(function(g, i){
@@ -2812,7 +2815,8 @@ function reflectCopy(r){
   p2 = '<p><b>What it’s pointing at.</b> Your highest-scoring archetype on this run was <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'. In the canon’s own words, '+r.top.arch.nm+' '+
    r.top.arch.v+': “'+r.top.arch.d+'” This is one self-report, on one day, on 59 questions -- not a diagnosis, and not a claim about who you are overall.</p>';
  } else {
-  p2 = '<p><b>What it’s pointing at.</b> Not enough archetype questions were answered (versus marked "does not apply") '+
+  p2 = r.archScores.some(function(s){return s.answered;}) ? '<p><b>What it’s pointing at.</b> Your answers do not single out one archetype.</p>'
+   : '<p><b>What it’s pointing at.</b> Not enough archetype questions were answered (versus marked "does not apply") '+
    'on this run to name a top one honestly. Answer more of the scale questions to get this part of the reading.</p>';
  }
 
@@ -2832,7 +2836,7 @@ function medallionTile(r){
   /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding F20). */
   return '<div class="med" style="background:rgba(126,184,212,'+op.toFixed(2)+')" title="'+s.arch.nm+(s.answered?', '+(s.raw*10)+'%':' -- not answered')+'">'+sym+'</div>';
  }).join('');
- var caption = r.top ? 'Highest right now: <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'.' : 'No answered archetypes yet to name a top one honestly.';
+ var caption = r.top ? 'Highest right now: <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'.' : r.archScores.some(function(s){return s.answered;}) ? 'Your answers do not single out one archetype.' : 'No answered archetypes yet to name a top one honestly.';
  return '<div class="tile"><h3>12 Archetypes</h3><div class="cap">'+caption+'</div><div class="medgrid">'+meds+'</div></div>';
 }
 
