@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5920 2b7f5cac2 2026-12-25 04:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v5921 2198ae458 2026-12-25 05:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -60737,6 +60737,11 @@ function profDelete(id){
  if(typeof ftForget==='function')ftForget(p.id);
  /* and the daily reading kept for it (engine/mirror.js), 24 December */
  if(typeof mirrorForget==='function')mirrorForget(p.id);
+ /* and what this browser kept for it between visits, 25 December: the
+    release picks (ui/imprints.js), the words in the Quick box
+    (ui/quickrelease.js) and a run a reload cut off (ui/release.js) */
+ ['source.picks.','source.quickdraft.','source.relrun.'].forEach(function(k){
+  try{ if(typeof STORE.remove==='function')STORE.remove(k+p.id); else STORE.set(k+p.id,''); }catch(e){}});
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -92696,10 +92701,28 @@ function impRailHtml(IX,live){
 function impRailPaint(IX,live){
  var e=document.getElementById('imprail'); if(!e)return;
  e.innerHTML=impRailHtml(IX,live);}
+/* A FIRST STORY REACHES THIS PAGE, 25 December. A story lands about a third of
+   what it reads (applyStory), so one story on a new record leaves every
+   address under 4, and the page answered it with "nothing reaches the line
+   yet": the person had written, been read, and found the page empty. With
+   nothing held and a story on the record, what it did put down is shown, the
+   heaviest first, the same addresses a release would take (relQueueOf). Each
+   pill wears its own small weight, and Held still counts only what is held. */
 function impLive(){
- return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
+ var a=W.filter(function(n){return n.sq>=4||n.pole>=4;});
+ if(!a.some(function(n){return n.sq>=4;})&&typeof relQueueOf==='function'&&typeof CURP!=='undefined'&&CURP&&CURP.story&&(CURP.story.entries||[]).length)
+  relQueueOf(8).forEach(function(n){if(a.indexOf(n)<0)a.push(n);});
+ return a.sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
    they draw as ghosts, so you can see where the text is about to land. */
+/* WHAT BUILDS A PATTERN, 25 December. A saboteur runs on the average of its
+   addresses, so it can run with none of them at 4, and the grouping skipped
+   every one like that: a person with saboteurs opened the tab on nothing at
+   all, not even a line saying so. The ones at 4 or over, or its four heaviest
+   when there are none. */
+function impLeaves(s){
+ var a=leaves(s).filter(function(n){return n.sq>0;}).sort(function(x,y){return y.sq-x.sq;}), h=a.filter(function(n){return n.sq>=4;});
+ return h.length?h:a.slice(0,4);}
 function impGhosts(){
  if(!ST_PARSED||!stMine())return [];
  var out={},seen={},order=[];
@@ -92988,7 +93011,34 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+/* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
+   person who had chosen what to release and reloaded, or pressed Back and
+   came again, found the three seeded picks in place of their own. They are
+   kept in this browser under the record they belong to, as address numbers
+   and never a word, and read back once per record. An empty list is a choice
+   too, so it stops the seed; a list naming nothing this body holds is
+   dropped. A worked example keeps nothing. A store that refuses says nothing
+   here, because nothing on the page claimed the picks were saved. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
+function impPickSync(){
+ if(!impPickOn())return;
+ if(IMP_PICK_FOR!==CURP.id){
+  IMP_PICK_FOR=CURP.id;
+  /* a pick already made for this record in this visit wins over the stored list */
+  if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
+   var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
+   if(Array.isArray(a)){
+    IMP_PICK={}; a.forEach(function(i){if(BY[i]&&BY[i].cf)IMP_PICK[i]=true;});
+    if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
+   return;}}
+ var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
+  /* nothing was ever picked and nothing is: no list, so the seed still runs */
+  if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
+  STORE.set(k0,s);}catch(e){}}
 function impRender(){
+ impPickSync();
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
@@ -93032,7 +93082,7 @@ function impRender(){
     rail. A number that counts a person's progress as their load is worse than
     no number. */
  var held=live.filter(function(n){return n.sq>=4;});
- var filled=live.length-held.length;
+ var filled=live.filter(function(n){return n.sq<4&&n.pole>=4;}).length;
  /* AND THE LABEL IS ONE WORD, which the new voice gate caught in this very
     string within minutes of landing. "Held, 8, filled in 13" is three counts
     wearing a label's clothes, and a comma means a second part where a name
@@ -93122,10 +93172,9 @@ function impRender(){
     +'</em></div>'+cloud(seg);});
  } else if(IMP_GROUP==='sab'){
   if(!lockSees('sab')) h+=lockPanelHtml('sab');
-  else if(!IX.r.sabs.length) h+='<div class="ip-none">Nothing is compounding yet.</div>';
+  else if(!IX.r.sabs.length) h+='<div class="ip-none">No saboteur is running. One shows here once the patterns that build it are heavy enough.</div>';
   IX.r.sabs.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
@@ -93155,8 +93204,7 @@ function impRender(){
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
   if(!rung.length) h+='<div class="ip-none">Nothing is running at this layer yet.</div>';
   rung.slice(0,10).forEach(function(s){
-   var lv=leaves(s).filter(function(n){return n.sq>=4;});
-   if(!lv.length)return;
+   var lv=impLeaves(s); if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+seatCol(lv[0].b)+';--bc:'+(IMP_BRIGHT[lv[0].b]||seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='mask'){
@@ -105412,7 +105460,7 @@ function j3Delete(i){
  JR3.ask=null;
  JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
  if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
-  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText=''; if(typeof qpgDraft==='function')qpgDraft('');}}
  if(STV.unsaved===e.t)STV.unsaved=null;
  j3StoriesMoved();
  status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');
@@ -115635,6 +115683,12 @@ function relRestSkipHtml(id){
  var f=relRestFloorLeft();
  return '<button class="btn" id="'+id+'"'+(f>0?' disabled':'')+'>'+relRestSkipW(f)+'</button>';}
 /* the ring, its time and Skip, moved by the second in place */
+/* Skip on the ordinary run's rest: the results now, and the session says the
+   rest was skipped, the same line restoff writes in relCoolDown */
+function relRestSkip(){
+ if(!relResting())return;
+ RUN.settled=true; relTicker(false); relHush(); RUN.cool=COOLING.length;
+ relOutcome({cooldown:'skipped'},true); relRender();}
 function relRestSync(id){
  var left=relSettleLeft(), s=document.getElementById('relset'), d=document.getElementById('relsetd'),
   b=document.getElementById(id), f=relRestFloorLeft();
@@ -115676,7 +115730,11 @@ function relClosing(t,halted){
     a line opened for the first time; this counts release lines said, every
     pass, so one address at a dose of a hundred read "200 patterns" on a run
     that spent four. One word per concept. */
- var n=(t&&t.said)||0, u=n===1?' line':' lines';
+ /* BOTH HALVES, 25 December: the results card one screen later counts every
+    line said, release and reframe, and so does the ready screen before it.
+    This counted the release half alone, so one run was 50 lines here and 100
+    there. The reframes are still named after it. */
+ var n=((t&&t.said)||0)+((t&&t.put)||0), u=n===1?' line':' lines';
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
@@ -116870,7 +116928,7 @@ function relSecond(){
  var e=document.getElementById('relel'); if(e)e.textContent=relMMSS(relElapsed());
  relRunDialSync();
  if(RUN.phase!=='done'||!RUN.settleAt||RUN.settled)return;
- var left=relRestSync('relrest');
+ var left=relRestSync('');
  relTopSync();
  if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
   /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
@@ -117053,12 +117111,15 @@ function relReviewedSettlement(runId,plan,dose,observation){
    the screen it already named, so the count form returns. */
 function relEndNote(){
  if(!RUN.halted||RUN.reach==null||RUN.reach>=RUN.planN)return '';
- var rest=RUN.planN-RUN.reach, paid=(RUN.meter&&RUN.meter.added)||0;
+ /* counted in lines said, as the heading over it is, 25 December. This counted
+    plan entries, each said as many times as the size asks, so a card read "You
+    released 7 lines" over "2 of 24 lines were said". */
+ var t=RUN.tally||{said:0,put:0,of:0,putOf:0}, said=t.said+t.put, all=t.of+t.putOf, rest=all-said, paid=(RUN.meter&&RUN.meter.added)||0;
  return '<div class="rel-note" id="relendnote">You ended this '+(RUN.rerun?'rerun':'release')+' early. '
-  +RUN.reach+' of '+RUN.planN+(RUN.planN===1?' line was':' lines were')+' said. '
+  +said+' of '+all+(all===1?' line was':' lines were')+' said. '
   +(RUN.rerun?'A rerun costs nothing. '
     :'You were charged for '+paid+' new '+(paid===1?'line':'lines')+', not for the whole plan. ')
-  +'The other '+rest+(rest===1?' line was':' lines were')+' never started'
+  +'The other '+rest+(rest===1?' line was':' lines were')+' never said'
   +(RUN.rerun?'.':', so '+(rest===1?'it was':'they were')+' not charged.')+'</div>';}
 /* THE GIFT RAN OUT ON THIS RUN, said once, on the results of the run that spent
    its last pattern, and nowhere else. REVIEW-arch/TALLY.md ruling 8: "the gift
@@ -117591,8 +117652,8 @@ function relNavDo(cmd){
   else if(cmd==='end')relNavClick('relstop');
   return;}
  if(relResting()||(ph==='done'&&RUN.settleAt&&!RUN.settled)){
-  /* the rest has one way out, Done, which leaves it where it stands */
-  if(cmd==='skiprest'||cmd==='next'||cmd==='done'||cmd==='end')relNavClick('relclose');
+  /* the rest has one way on, Skip, and it lands on the results */
+  if(cmd==='skiprest'||cmd==='next'||cmd==='done'||cmd==='end')relNavClick('relrest');
   return;}
  if(ph==='done'){if(cmd==='done'||cmd==='end'||cmd==='next')relNavClick('relclose');return;}}
 /* THE MICROPHONE OPENS WITH THE WELCOME WHEN VOICE IS ON. The person switched
@@ -118087,6 +118148,33 @@ function relJournal(){
   rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
   queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
   heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
+/* A QUICK RELEASE IS KEPT THE SAME WAY, 25 December. The note above said it
+   settles its own journey, and it does, except when the page goes away: a
+   reload or Back in the middle of one lost every line said, with nothing on
+   the record and nothing told. Each line the session paints writes where it
+   stands (relReviewedSync), and the next boot settles it through the quick
+   run's own writer. Quick is marked so the two are never settled as each
+   other. */
+function relQuickJournal(i,p){
+ if(!relJournalOn()||!RUN.open||RUN.quickLimit==null||!CURP||!CURP.id||showOnly(CURP))return;
+ if(!RUN.jpid)RUN.jpid=CURP.id;
+ if(RUN.jpid!==CURP.id)return;
+ try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
+  rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
+function relResumeQuick(j){
+ RUN.quickLimit=j.plan.length; RUN.phase='idle';
+ var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
+ if(!reach)return false;
+ RUN.qrAuth={runId:j.id};
+ try{r=qrSettleRun(j.id,j.plan.slice(),j.dose,{phase:'stopped',acknowledged:ack,reach:reach,planN:j.plan.length},CURP);}
+ finally{RUN.qrAuth=null; RUN.quickLimit=null;}
+ if(!r||!r.ok){status('Your last Quick Release stopped before its end. '+(r&&r.code==='save-refused'
+  ?'This browser would not save it. Nothing was charged and your record is as it was.':'It could not be saved. Nothing was charged.'),'fail'); return false;}
+ if(r.dup)return true;
+ status('Your last Quick Release stopped before its end. The '+reach+' of '+j.plan.length+(j.plan.length===1?' line':' lines')
+  +' you reached '+(reach===1?'is':'are')+' on your record, and you were charged only for those.');
+ return true;}
 function relJournalClear(pid){
  if(!relJournalOn()||!pid)return;
  try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
@@ -118116,6 +118204,7 @@ function relResume(){
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
  RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
  RUN.resumed=true;
@@ -118148,7 +118237,43 @@ function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldo
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
  var x=document.getElementById('relx'); if(!x||x.disabled)return;
- e.preventDefault(); e.stopPropagation(); x.click();},true);
+ e.preventDefault(); e.stopPropagation();
+ if(document.getElementById('relendq')){relEndAskOff(true);return;}
+ if(relEndAskCan()){relEndAsk();return;}
+ x.click();},true);
+/* ESCAPE ASKS WHILE THE LINES RUN, 25 December. It pressed the cross, so one
+   brushed key in the middle of a list ended the session, wrote it and charged
+   it, with no way back into it. The line pauses, and the one action gives its
+   place to the two answers; Escape again is Keep going, so a second brush
+   ends nothing either. The cross and End session are pressed on purpose and
+   still end it at once. Before a line is said there is nothing to lose, and
+   on the rest and the results Escape leaves, as it did. Asked on the card
+   itself, never in a box over it. */
+function relEndAskCan(){
+ var v=REL_REVIEWED_VIEW;
+ if(v&&!v.ended&&v.id===RUN.id)return true;
+ return RUN.phase==='run'&&relReach()>0;}
+function relEndAsk(){
+ var f=document.getElementById('relfoot'); if(!f)return;
+ var quick=!!document.getElementById('relqrpause'), p=document.getElementById(quick?'relqrpause':'relpause'), was=!!RUN.paused;
+ /* the pause first: on the ordinary list it draws the foot again */
+ if(!was&&p)p.click();
+ f=document.getElementById('relfoot'); if(!f)return;
+ f.classList.add('rel-asking');
+ f.insertAdjacentHTML('beforeend','<div class="rel-endq" id="relendq" role="group" aria-labelledby="relendqh"'+(was?' data-was="1"':'')+'>'
+  +'<b id="relendqh">End this release?</b><button type="button" class="btn" id="relendno">Keep going</button>'
+  +'<button type="button" class="btn" id="relendyes">End session</button></div>');
+ document.getElementById('relendno').onclick=function(){relEndAskOff(true);};
+ document.getElementById('relendyes').onclick=function(){
+  relEndAskOff(false);
+  var b=document.getElementById(quick?'relqrstop':'relstop'); if(b)b.click();};
+ try{document.getElementById('relendno').focus({preventScroll:true});}catch(e){}}
+/* go: carry on, unless the person had paused it themselves before the key */
+function relEndAskOff(go){
+ var q=document.getElementById('relendq'); if(!q)return;
+ var was=q.hasAttribute('data-was'), f=document.getElementById('relfoot'); q.remove(); if(f)f.classList.remove('rel-asking');
+ if(!go||was||!RUN.paused)return;
+ var p=document.getElementById('relqrpause')||document.getElementById('relpause'); if(p)p.click();}
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -118670,6 +118795,11 @@ function relPopCss(){return [
  'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
+ '.rel-card .rel-asking>.rel-act1{display:none}',
+ '.rel-card .rel-endq{display:flex;align-items:center;justify-content:center;gap:12px}',
+ '.rel-card .rel-endq b{font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap}',
+ '.rel-card .rel-endq .btn{min-height:48px;height:48px;border-radius:999px;padding:0 20px;font-size:16px;white-space:nowrap}',
+ '@media(max-width:720px){.rel-card .rel-endq{flex-wrap:wrap}.rel-card .rel-endq b{flex:1 0 100%;text-align:center}}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
@@ -118696,6 +118826,7 @@ function relPopCss(){return [
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
  '.rel-relnm{flex:1;color:var(--ink)}',
+ '.rel-relmv{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}','.rel-relmv i{font-style:normal}','.rel-relmv b{color:var(--ink);font-weight:500}',
  '.rel-ok{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
  '.rel-base{text-align:center}',
  '.rel-baseh{font-weight:600;color:var(--dim)}',
@@ -120241,7 +120372,7 @@ function relReviewedOpen(handle,onEnd,opts){
   if(on&&!RUN.paused){RUN.paused=true;RUN.pauseAt=Date.now();}
   else if(!on&&RUN.paused){RUN.paused=false;RUN.pausedMs=(RUN.pausedMs||0)+(RUN.pauseAt?Date.now()-RUN.pauseAt:0);RUN.pauseAt=0;}
   /* the host refuses a bookmark while paused, so the button says so */
-  book.disabled=on;}
+  book.disabled=on; if(!on)relEndAskOff(false);}
  pause.onclick=function(){
   var on=pause.getAttribute('aria-label')==='Play';
   /* a deliberate Play retries a voice this run had given up on, the
@@ -120277,6 +120408,8 @@ function relReviewedSync(v){
  var L=s.querySelector('.rel-cr-l');
  if(L){relCarFocus(L,relCarRows(L).indexOf(row));
   relScroll(L,row.offsetTop+row.offsetHeight/2-L.clientHeight/2,false);}
+ /* where the session stands, kept against a reload (relQuickJournal) */
+ if(v.onEnd)relQuickJournal(i,p);
  var at=relAt(i),pr=relPrompt(at);
  relQrChrome(v,at,i,p,pr);
  var t=row.querySelector('.rel-cr-t'),say=document.getElementById('relqrsay');
@@ -120332,6 +120465,8 @@ function relQrChrome(v,at,i,p,pr){
    just watched a list of release lines will otherwise assume they did. */
 function relReviewedEnded(v){
  v.ended=true;
+ /* over in this page, so a reload has nothing left to settle */
+ relJournalClear(RUN.jpid);
  var st=v.host.state(), ph=st&&st.phase;
  var lead=ph==='complete'?'Quick Release finished.':ph==='revoked'?'Quick Release stopped because its plan changed.':'Quick Release ended.';
  /* SAID ONLY ONCE IT IS TRUE, 4 December. With a settlement behind the
@@ -120350,7 +120485,9 @@ function relReviewedEnded(v){
   Promise.resolve().then(function(){return end(ph);}).then(function(t){
    var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;
    /* a run CQ started is told to CQ, after the save (ui/hub.js) */
-   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.reach)||0,rest:!!rest});},
+   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.acknowledged)||0,rest:!!rest});
+   /* the rest is switched off: straight to what it did */
+   if(!rest&&ph!=='revoked')relQuickResults(v);},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -120364,9 +120501,20 @@ function relReviewedEnded(v){
   if(ph==='complete'&&v.voiced&&!(typeof hubRunMine==='function'&&hubRunMine()))relSay({kind:'cool',text:REL_REST},function(){},function(){});
   v.rest=setInterval(function(){relReviewedRestTick(v);},1000);}
  if(f){f.innerHTML=(rest?relRestSkipHtml('relqrskip'):'')+'<button class="btn" id="relqrdone" type="button">Done</button>';
-  var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);relClose();};
+  var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);if(relQuickResults(v)){relHush();if(typeof hubRestDone==='function')hubRestDone();return;}relClose();};
   var k=document.getElementById('relqrskip'); if(k)k.onclick=function(){if(relRestFloorLeft()>0)return;relReviewedRestEnd(v,false);};
   try{d.focus({preventScroll:true});}catch(e){}}}
+/* A QUICK RELEASE ENDS ON THE SAME RESULTS, 25 December. It ended on "Saved to
+   your record. 12 new lines charged to your allowance." and a Done, so the
+   fastest way in was the one way that never said what it did. The settlement
+   (qrSettleRun, ui/quickrelease.js) leaves the figures relResults reads on
+   RUN, taken around its own write. False, and the card stays as it was, when
+   nothing was saved. */
+function relQuickResults(v){
+ if(REL_REVIEWED_VIEW!==v||!RUN.open||RUN.id!==v.id||RUN.resFor!==v.id)return false;
+ relReviewedRestStop(v); relReviewedUnview(); relTicker(false);
+ RUN.phase='done'; RUN.done=true; RUN.settleAt=0; RUN.settled=true; RUN.cool=COOLING.length;
+ relRender(); return true;}
 function relReviewedRestTick(v){
  var box=document.getElementById('relqrrest');
  if(REL_REVIEWED_VIEW!==v||!RUN.open||!box){relReviewedRestStop(v);return;}
@@ -120378,6 +120526,7 @@ function relReviewedRestEnd(v,full){
  var box=document.getElementById('relqrrest'); if(box)box.remove();
  var k=document.getElementById('relqrskip'); if(k)k.remove();
  if(full&&typeof sfx==='function')sfx('done',true);
+ relQuickResults(v);
  if(typeof hubRestDone==='function')hubRestDone();}
 
 /* the bookmarked lines on the results, in the order the run said them */
@@ -120501,6 +120650,15 @@ function relAhsHtml(){
   +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
   +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
   +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
+/* WHAT MOVED, FIRST, 25 December. The list under the heading named what was
+   said and ticked it, and the one figure the release changed there, the weight
+   at that address, sat eight sections down in a table. It stands on the row
+   now, before and after, off the record after the save and never off the plan.
+   An address the run did not move shows its tick and no figures. */
+function relMoved(x){
+ if(typeof x.sq0!=='number'||typeof x.sq1!=='number'||x.sq0.toFixed(1)===x.sq1.toFixed(1))return '';
+ return '<span class="rel-relmv tipu"'+unpAttr('weight','rel','Weight')+' aria-label="Weight, '+x.sq0.toFixed(1)+' before, '+x.sq1.toFixed(1)+' now">'
+  +x.sq0.toFixed(1)+' <i aria-hidden="true">\u2192</i> <b>'+x.sq1.toFixed(1)+'</b></span>';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -120519,7 +120677,7 @@ function relResults(){
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
-    +'<span class="rel-relnm">'+esc(x.name)+'</span>'
+    +'<span class="rel-relnm">'+esc(x.name)+'</span>'+relMoved(x)
     +'<svg viewBox="0 0 24 24" class="rel-ok" role="img" aria-label="Released"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';}).join('')+'</div>';
  var _cq=compute();
  if(RUN.cq0!=null&&_cq.answered)out+='<div class="rel-base" id="relrscq"><div class="rel-baseh">'+unp('cq','Your baseline, CQ','rel')+'</div>'
@@ -120608,7 +120766,7 @@ function relResults(){
  out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
-   +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
+   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
  RUN.log.forEach(function(x,i){
   /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
      the team's pick carries one imprint across the release (stRelPanel says
@@ -120805,10 +120963,13 @@ function relRender(){
  } else if(relResting()){
   /* THE REST, on the screen the list ran on: his closing said on the column,
      and the time alone inside one ring. When the ring runs out relSecond draws
-     the results, and there is no second screen. Done leaves at any time. */
+     the results, and there is no second screen. THE ONE ACTION IS SKIP, 25
+     December. It was Done, and Done closed the card, so everybody who did not
+     sit through five minutes never saw what their release did. Skip ends the
+     rest and draws the results, at any time; the cross still leaves. */
   out=relShell({ph:'rest',cls:'rel-resting',col:col0,rails:relRails(RUN.tally||relCounts(true),null,false),
    body:'<div class="rel-stage">'+relClosingCol()+relSettle()+'</div>',
-   foot:'<button class="btn pri rel-act1" id="relclose">Done</button>'});
+   foot:'<button class="btn pri rel-act1" id="relrest">Skip the rest</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -121004,6 +121165,7 @@ function relRender(){
  if((b=document.getElementById('relplan')))b.onclick=function(){relClose();
   if(typeof paywallOpen==='function')paywallOpen(null,null);
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
+ if((b=document.getElementById('relrest')))b.onclick=relRestSkip;
  if((b=document.getElementById('relclose')))b.onclick=relClose;
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
@@ -122048,7 +122210,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  /* CQ and DQ before the write, for the receipt below, read where relCoolDown
     reads its own: before the first relWrite moves anything */
  var pre=compute();
- queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
+ var at0=Math.floor(obs.acknowledged/dose), ps0=obs.acknowledged%dose;
+ /* what the results card says of this run, read where relCoolDown reads its
+    own: the counts where the walk stopped, and each address before the write */
+ var res={tally:relQrAt(function(){return relCounts();},at0,ps0), bank0:relBankN(), vault0:relVaultN(), marks0:relMarksNow(),
+  ex0:pre.EX, dq0:pre.DQ, cq0:pre.CQ, ahs0:relAhsOf(pre), hits:relHits(pre), log:[], freed:0};
+ queue.forEach(function(n){
+  var sq0=n.sq, m=relWrite(queue,n,sq0*10);
+  res.freed+=Math.abs(m.d);
+  res.log.push({node:n.i,name:n.k,band:n.b,fetter:n.cf,sq0:sq0,
+   opp:(CHILD.filter(function(c){return c.nm===n.cf;})[0]||{}).opp||'',
+   w0:Math.round(sq0*10),d:m.d,w1:m.w1,cleared:(m.w1<=6),heavy:[],felt:false});});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
  if(ok){
   var said=qrSaidSplit(plan,dose,obs.acknowledged);
@@ -122090,6 +122262,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
+ if(obs.phase==='complete')qpgDraft('');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
@@ -122098,7 +122271,23 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
+ qrResultsKeep(res,post,queue,plan,st,obs,r);
  return {ok:true,status:'committed',added:r.added};}
+/* the figures relResults reads, on RUN, after the save and never before it.
+   What changed is asked on the card unless CQ is running this one, who asks it
+   aloud (hubRestDone), so it is never asked twice. The patterns reached are
+   named and carry no Hit or Hold: those need the hit log's session, which this
+   writer does not open. */
+function qrResultsKeep(res,post,queue,plan,st,obs,r){
+ Object.keys(res).forEach(function(k){RUN[k]=res[k];});
+ RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
+ RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
+ var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
+ RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
+ RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
+ RUN.ask=!(typeof hubRunMine==='function'&&hubRunMine()); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
    A refusal is a named code the journey already knows, never a throw, so a
@@ -122512,9 +122701,23 @@ function qpgClose(){
  var k=QPG_FROM; QPG_FROM=null;
  setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
  var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
+/* THE WORDS IN THE BOX OUTLIVE THE PAGE, 25 December: a reload or Back before
+   Begin emptied it. Kept in this browser only, under the record on screen,
+   until a session on them has run to its end or the box is emptied. A worked
+   example keeps nothing. */
+var QPG_DRAFT='source.quickdraft.';
+function qpgDraft(v){
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id||showOnly(CURP))return '';
+ var k=QPG_DRAFT+CURP.id;
+ try{
+  if(v===undefined)return String(STORE.get(k)||'').slice(0,1200);
+  if(v)STORE.set(k,String(v).slice(0,1200)); else if(typeof STORE.remove==='function')STORE.remove(k); else STORE.set(k,'');
+ }catch(e){}
+ return '';}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  qpgCss();
+ if(!QPG.text){QPG.text=qpgDraft(); var b0=document.getElementById('qpg-text'); if(b0&&!b0.value)b0.value=QPG.text;}
  if(!h.firstChild){
   h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
    +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
@@ -122527,7 +122730,7 @@ function qpgRender(){
    +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value;};
+  box.oninput=function(){QPG.text=this.value; qpgDraft(QPG.text);};
   box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
   h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
@@ -131257,15 +131460,26 @@ function rit9PastStop(id){
  ritRender(); return true;}
 
 /* ---------------- the centre: challenges over the week ---------------- */
+/* A CHALLENGE OPENS, OR SAYS WHY NOT, 25 December. A tile's press painted the
+   rail beside it, which on a phone is off the bottom of the screen, so the
+   press did nothing anybody could see; and a station the person's coherence
+   has not opened read "Not started", the same words as one they could start.
+   The reason is chalMarkRefusal's, the one rule that refuses a day on it. */
+function rit9ChalWhy(id){
+ var rid='ch:'+id;
+ return (typeof chalMarkRefusal==='function'&&CURP)?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;}
+function rit9ChalSay(id){
+ var w=rit9ChalWhy(id);
+ return w==='locked'?ritChalShut(id):w==='paused'?'Paused':w==='done'?'Complete':'';}
 function rit9TileHtml(c){
- var L=rit9Lv(c.id), sub=!L.n&&!L.full?'Not started':L.done?'Complete':'';
+ var L=rit9Lv(c.id), sub=rit9ChalSay(c.id)||(!L.n&&!L.full?'Not started':L.done?'Complete':'');
  var trk='';
  for(var i=1;i<=L.N;i++){
   var full=i<=L.full, on=!L.done&&i===L.full+1;
   trk+='<span class="r9-seg'+(on?' r9-on':'')+(full?' r9-full':'')+'" style="--w:'+(full?100:on?L.w:0)+'%"><i aria-hidden="true"></i><span>Level '+i+'</span></span>';}
  var say=L.done?'Complete, all '+L.N+' levels kept.'
   :L.full+' of '+L.N+' levels kept, '+L.kept+' of '+L.of+' days into level '+(L.full+1)+'.';
- return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+say)+'">'
+ return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+(rit9ChalWhy(c.id)==='locked'?ritChalShut(c.id)+'. ':'')+say)+'">'
   +'<span class="r9-tnm">'+esc(c.nm)+'</span>'
   +'<span class="r9-tsub">'+esc(c.law)+(sub?' \u00b7 '+sub:'')+'</span>'
   +'<span class="r9-trk" role="img" aria-label="'+esc(say)+'"'+(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'+trk+'</span></button>';}
@@ -131389,7 +131603,7 @@ function rit9Picked(st){
  var rc=ritSchedOf('ch:'+c.id), L=rit9Lv(c.id);
  return {t:'chal', c:c, kind:'chal', seat:c.b, nm:c.nm, line:c.act, how:'',
   when:rc?[rc.at, ritOften(rc.on)].filter(Boolean).join(', '):'', where:'',
-  tm:L.done?'Complete':L.full+' of '+L.N+' kept',
+  tm:L.done?'Complete':L.full+' of '+L.N+' kept', why:rit9ChalWhy(c.id), shut:rit9ChalSay(c.id),
   kept:ritDayOn(M.did,st.today,c.id), live:true};}
 function rit9KvHtml(k,v){return v?'<span class="r9-kk">'+esc(k)+'</span><span class="r9-kv" data-say="value">'+esc(v)+'</span>':'';}
 function rit9SumHtml(P){
@@ -131401,7 +131615,7 @@ function rit9SumHtml(P){
      alone. The name is the press now, the same pop-up the ring opened. */
   +'<div class="r9-snr"><h4 class="r9-snm"><button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
-  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)
+  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -131440,8 +131654,10 @@ function rit9RightHtml(st){
   return '<span class="r9-ac r9-ac-'+k+'"'+rvTip(nm,tip,fl)+' aria-label="'+esc(nm+', '+(n?n+' '+(n===1?'day':'days'):'none'))+'">'
    +'<span class="r9-acn"><svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg><b>'+(n?n:'\u2013')+'</b>'+(n?'<small>'+(n===1?'day':'days')+'</small>':'')+'</span>'
    +'<span class="r9-acl">'+esc(nm)+'</span></span>';};
- var kept=P&&P.kept, can=P&&P.live;
- var foot=!P?'':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
+ var kept=P&&P.kept, can=P&&P.live&&!(P.why&&!P.kept);
+ /* one nobody has taken on offers that, and not a Kept that would be refused */
+ var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
+   +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
    +rvTip('Kept today',kept?'Marked done for today. Press again to take it off.':'Mark '+P.nm+' done for today.')+'>'
    +ritIc('check')+'<span>Kept today</span></button>';
  return '<div class="r9-right"><div class="r9-rt"><h3 class="r9-rtt">Accountability</h3>'+rit9SeaQ()+'</div>'
@@ -131624,6 +131840,12 @@ function rit9Render(st){
  rit9Room(st);
  if(RIT9.pop&&document.getElementById('rit9pop'))rit9PopPaint();
  else if(!RIT9.pop)rit9Arrive();}
+/* where the rail is under the page and not beside it, the press brings it up */
+function rit9SumShow(){
+ var x=document.querySelector('#flowside .r9-sum'); if(!x)return;
+ var r=x.getBoundingClientRect(); if(r.top>=0&&r.top<innerHeight-60)return;
+ x.scrollIntoView({block:'center'});
+ var b=x.querySelector('.r9-open'); if(b)try{b.focus({preventScroll:true});}catch(e){}}
 function rit9Click(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b||b.disabled)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), st;
@@ -131631,7 +131853,7 @@ function rit9Click(ev){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
-  case 'r9-pick': RIT9.pick=id; ritRender(); return;
+  case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
   /* the law is pinned on the press, so its third answer does not swap the
      pop-up to the next law, ritWire's own rule for the same press */
@@ -152383,7 +152605,7 @@ function loadP(i){
   if(typeof lgStop==='function')lgStop();
   LG.cards=[]; LG.open=null; LG.done=false; LG.t0=0; LG.turned=0;}
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
- if(typeof IMP_PICK!=='undefined')IMP_PICK={};
+ if(typeof IMP_PICK!=='undefined'){IMP_PICK={}; IMP_PICK_FOR=null;}
  if(typeof pracPaint==='function')pracPaint();
  /* THE AVATAR AND THE INTAKE ARE DRAWN WHERE THEY ARE SEEN. This drew
     #iqbody, and through renderIntake's own avRefresh the whole of #avbody,
@@ -161487,6 +161709,8 @@ step('practitioner door',function(){pracPaint();});
    run and is settled only on it, and before the opening surface, so the
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
+/* before the settle, so an address a cut off run finished leaves the plate it is on */
+step('the picks',function(){if(typeof impPickSync==='function')impPickSync();});
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 /* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
    December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,
@@ -161559,5 +161783,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012951270"></div>
+<div id="eof" hidden data-len="012967201"></div>
 </body></html>
