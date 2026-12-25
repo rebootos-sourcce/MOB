@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 25 December: compassboard 69 to 87 (B12, each person opens on the station where they stand) and bodyglow 102 to 110 (BL, the limb points fill with the load of the nerve that feeds them), owner rulings. Read off green local runs.",
     "Raised 25 December: nodeplaces 1784 to 1787, the saboteur wires, badge lines and node lines run through map.js's own drawing functions and held to their nodes on both figures. Each of the three failed on a copy of map.js with that one line moved by a unit.",
     "Raised 25 December: anatomy 77 to 78, expected red 1 to 0, and nodeplaces 1784 added (tests/nodeplaces.js), owner ruling that every node be put in the right place. ANATSPINE is now the back figure's own vertebral labels, so the held ruler gap is a plain check, with one new known bad case. nodeplaces holds 106 addresses, 44 limb points, 361 meridian points, 7 seats, 17 nerve art dots and 5 mask patches to a landmark region each; on the positions before this change it read 54 failed (31 addresses and the knee's two limb points).",
     "New 25 December: pagepop 366, tests/pagepop.js, one card a page of three pictured steps, a switch a page in Settings (ui/pagepop.js). The owner: Each of these pages is supposed to have a pop-up that explains what you're supposed to do on each page. Real Chromium at 1600 and 390, read off a green run. Red on the build before: no card exists.",
@@ -522,11 +523,11 @@
     "bodyclean": 26,
     "meridians": 33,
     "nervepath": 31,
-    "bodyglow": 102,
+    "bodyglow": 110,
     "storycq": 197,
     "cqatmosphere": 210,
     "cqpress": 294,
-    "compassboard": 69,
+    "compassboard": 87,
     "ringspeed": 40,
     "journal3": 84,
     "quickf": 52,
