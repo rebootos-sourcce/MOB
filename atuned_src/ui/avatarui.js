@@ -3087,7 +3087,7 @@ function avsPanePaint(){
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
 function avqRing(st){
- var on=avqWaiting(st);
+ var on=ftRing(avqWaiting(st)); /* the ring counts the first tests too, and marks them (ui/firsttests.js) */
  document.body.classList.toggle('avq-wait',on);
  var b=document.getElementById('sumhello');
  if(b&&S.tab===TAB.INTAKE){
@@ -3184,7 +3184,7 @@ function avqClose(noret){
 function avqFirst(st){
  if(AVS.popen||typeof DEV_SKIP!=='undefined'&&DEV_SKIP)return;
  var seen=false; try{seen=!!localStorage.getItem(AVS_ARRIVED);}catch(e){seen=true;}
- if(seen||!avqWaiting(st))return;
+ if(seen||ftFirstDue()||!avqWaiting(st))return; /* the signal test opens onboarding, not these */
  try{localStorage.setItem(AVS_ARRIVED,'1');}catch(e){}
  avqOpen();}
 /* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the

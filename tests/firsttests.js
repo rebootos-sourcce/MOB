@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+/* ============================================================
+   THE SIGNAL TEST AND THE OBSERVER TEST, 24 December.
+   node tests/firsttests.js
+
+   The owner: "I think I want to bring in the signal test and the observer
+   test again as parts of the avatar. Onboarding". The design is the two
+   tests' section of FIRST-SESSION.md, and the record is SIG, OBS and 0s in
+   TASKS.md.
+
+   HEADLESS, on engine.js:
+   DATA        every line is his, with where it is recorded, or is marked a
+               sample; no word but yes and no; no list to pick from
+   WALK        start, tick, step, pause, resume; ten beats at three seconds;
+               each breath out longer than the last; a slow frame loses nothing
+   SWITCH      with samples off each test still runs from start to finish and
+               shows none of them
+   KEPT        a finish writes one dated row and no answer, once; it passes
+               the profile boundary, an export and an import
+   BOOKMARK    left, picked up, skipped and forgotten, on the device only
+   CQ          the brief says whether each was done and nothing else
+
+   IN THE PAGE, real Chromium, 1600 and 390:
+   OPENS       the signal test opens the Avatar once, never on an example
+   DRIVES      both tests, press by press, by keyboard, one thing at a time
+   LEAVE       Escape at every step, and a reload picks it up there
+   REFUSED     a save the browser refuses is said, and nothing is claimed
+   RELEASE     the observer test stands before the first release, starts it,
+               and never stands before a second
+   RING        the setup ring counts each test off the record
+   MOTION      reduced motion moves nothing and still shows the pace
+
+   CHECKED RED FIRST against trunk 2e3b382cd: neither test exists there.
+
+        NODE_PATH=<playwright> node tests/firsttests.js
+        ATUNED_FILE=other.html ENGINE=other.js node tests/firsttests.js
+   ============================================================ */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const ROOT = path.resolve(__dirname, '..');
+const APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
+const SRC = fs.readFileSync(path.resolve(ROOT, process.env.ENGINE || 'engine.js'), 'utf8');
+const URL = 'file://' + APP + '?dev=1&firsttests=1';
+const SHOTS = process.env.SHOTS || '';
+
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const g = t => console.log('\n=== ' + t + ' ===');
+function done() {
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
+  if (fails.length) { console.log(fails.join('\n')); process.exit(1); } }
+
+function engine(off) {
+  const ctx = { module: { exports: {} }, console };
+  vm.createContext(ctx); vm.runInContext(SRC, ctx, { filename: 'engine.js' });
+  if (off) vm.runInContext('var QUEST_PLACEHOLDER_ON=false;', ctx);
+  const store = {};
+  const E = ctx.module.exports;
+  E.bindStore(k => (k in store ? store[k] : null), (k, v) => { store[k] = String(v); }, k => { delete store[k]; });
+  return { E, store, ctx, run: s => vm.runInContext(s, ctx) };
+}
+
+function headless() {
+  const { E, store, run } = engine();
+  g('DATA');
+  ok(!!E.FT_TESTS && E.FT_ORDER.join() === 'signal,observer', 'both tests are in the engine, the signal test first');
+  if (!E.FT_TESTS) return false;
+  const lines = Object.keys(E.FT_LINES).map(k => E.FT_LINES[k]);
+  ok(lines.every(l => l.t && (!!l.from !== (l.placeholder === true))), 'every line is either cited or marked a sample, never both and never neither');
+  const tasks = fs.readFileSync(path.join(ROOT, 'TASKS.md'), 'utf8');
+  ok(/^## JY\. The signal test script itself, rewritten in his words/m.test(tasks) && /think yes ten times/.test(tasks.replace(/\s+/g, ' ')), 'and the record they cite is there');
+  const all = lines.map(l => l.t).join(' ').toLowerCase();
+  ok(!/heart|chest|belly|stomach|solar|crown|root|sacral|doctor|safe\b|anxi|fear/.test(all), 'no place but the throat he names, no charged word, no doctor, and not the word he struck');
+  ok(!lines.some(l => /—|\u2013|\b112\b/.test(l.t)), 'no em dash and no bare count');
+  E.FT_ORDER.forEach(k => { const T = E.FT_TESTS[k];
+    ok(T.steps.every(s => E.FT_LINES[s.h] && (!s.cue || E.FT_LINES[s.cue])), T.nm + ': every step names lines that exist');
+    ok(!!E.unpackOf(T.gloss), T.nm + ': its symbol has a meaning to hover');
+    ok(T.steps[0].kind === 'open' && T.steps[T.steps.length - 1].kind === 'end' && !E.FT_LINES[T.steps[0].h].placeholder && !E.FT_LINES[T.steps[T.steps.length - 1].h].placeholder, T.nm + ': it opens and ends on his words'); });
+  ok(E.FT_TESTS.observer.steps.slice(1, 7).map(s => s.k).join() === 'touch,smell,taste,sound,sight,thought', 'the senses come in the order the team picked, thought last');
+
+  g('WALK');
+  const st = (k, s) => E.FT_TESTS[k].steps.filter(x => x.k === s)[0];
+  ['yes', 'no'].forEach(w => ok(st('signal', w).n === 10 && E.ftBeatMs(st('signal', w), 0) === 3000, 'think ' + w + ' is ten, one every three seconds'));
+  const br = [...Array(10)].map((_, i) => E.ftBeatMs(st('signal', 'breaths'), i));
+  ok(br.every((x, i) => !i || x > br[i - 1]), 'ten breaths and each is longer than the last: ' + br[0] + ' to ' + br[9]);
+  const tm = E.FT_ORDER.map(k => E.ftTotalMs(k) / 1000);
+  ok(tm[0] > 120 && tm[0] <= 180 && tm[1] > 70 && tm[1] <= 95, 'three minutes for the first and about ninety seconds for the second: ' + tm.join(', '));
+  let r = E.ftStart('signal');
+  ok(E.ftTick(r, 60000) === r || E.ftTick(r, 60000).s === 'open', 'nothing starts until Begin');
+  ok(E.ftStart('nope') === null && E.ftStart('constructor') === null, 'a test nobody wrote does not start');
+  r = E.ftStep(r); const was = JSON.stringify(r), r2 = E.ftTick(r, 3100);
+  ok(JSON.stringify(r) === was && r2 !== r, 'a tick answers a new run and leaves the one it was handed');
+  ok(E.ftBreathOut(r2) && !E.ftBreathOut(r), 'a breath turns from in to out');
+  const p = E.ftPause(r2);
+  ok(p.p && E.ftTick(p, 9999) === p && !E.ftResume(p).p && E.ftResume(p).e === r2.e, 'paused, time does not pass, and resumed it carries on from there');
+  /* the whole of each test, in 100 ms frames and in one lump */
+  E.FT_ORDER.forEach(k => {
+    const seen = []; let q = E.ftStep(E.ftStart(k)), t = 0;
+    while (E.ftStepOf(q).kind !== 'end' && t < 4000) { if (seen[seen.length - 1] !== q.s) seen.push(q.s); if (E.ftStepOf(q).kind === 'ask') q = E.ftStep(q); else { q = E.ftTick(q, 100); t++; } }
+    ok(q.s === 'end' && t * 100 === E.ftTotalMs(k), k + ' runs to its end by the clock in exactly its own length: ' + t / 10 + ' s');
+    ok(seen.join() === E.ftSteps(k).slice(1, -1).map(s => s.k).join(), k + ' passes through every step, in order');
+    ok(E.ftStep(q) === q, k + ' has nothing after its end');
+    const lump = E.ftTick(E.ftStep(E.ftStart(k)), 1e7);
+    ok(lump.s === (k === 'signal' ? 'ask' : 'end'), k + ': one long gap crosses the steps and stops where a person is asked'); });
+
+  g('SWITCH: the samples off');
+  const off = engine(true).E;
+  E.FT_ORDER.forEach(k => {
+    const S = off.ftSteps(k), txt = S.map(s => [off.ftLine(s.h), off.ftLine(s.cue)]).flat().filter(Boolean);
+    const sam = lines.filter(l => l.placeholder).map(l => l.t);
+    ok(!txt.some(t => sam.includes(t)), k + ' shows no sample');
+    ok(S[0].kind === 'open' && S[S.length - 1].kind === 'end' && S.length > 5, k + ' still runs from start to finish, ' + S.length + ' steps');
+    ok(E.ftSteps(k).length > S.length, k + ' has samples showing while it is on'); });
+  ok(off.ftTick(off.ftStep(off.ftStart('signal')), 1e7).s === 'end', 'with the asked question gone the signal test ends by itself');
+
+  g('KEPT: a date and nothing else');
+  const T0 = '2026-12-24T09:00:00.000Z', p0 = E.blankProfile('Ana');
+  ok(E.ftDone(p0.practice, 'signal') === null && E.ftState(p0, 'signal') === 'pending', 'a new person has done neither');
+  const f = E.ftFinish(p0.practice || null, 'signal', T0);
+  ok(f.ok && f.at === T0 && E.ftDone(f.P, 'signal') === T0 && E.ftDone(f.P, 'observer') === null, 'finished, the date is there for that test and not the other');
+  const row = f.P.evidence.filter(e => e.metric === 'signal_test')[0] || {};
+  const carries = Object.keys(row).filter(k => { const v = row[k]; return v !== null && !(Array.isArray(v) && !v.length) && v !== ''; });
+  ok(['value', 'notes', 'context', 'pattern_id', 'before', 'after', 'confidence', 'story_t'].every(k => row[k] === null || row[k] === undefined) && !(row.addrs || []).length, 'the row holds no answer, no words and no place: ' + carries.join(', '));
+  const f2 = E.ftFinish(f.P, 'signal', '2027-01-01T00:00:00.000Z');
+  ok(f2.ok && f2.again && f2.P === f.P && f2.at === T0, 'done again it keeps the first date and writes no second row');
+  ok(!E.ftFinish(null, 'nope').ok, 'a test nobody wrote is refused by name');
+  p0.practice = f.P;
+  const back = E.validateProfile(JSON.parse(JSON.stringify(p0)));
+  ok(back.ok && E.ftDone(back.profile.practice, 'signal') === T0, 'it passes the profile boundary, so an import carries it' + (back.ok ? '' : ': ' + back.errs));
+  ok((E.practiceTraceIntents(f.P) || []).length === 0, 'it is no edge in the graph');
+
+  g('BOOKMARK: on the device');
+  let q = E.ftStep(E.ftStep(E.ftStart('signal')));
+  ok(E.ftPlace('a', q) && E.ftPick('a', 'signal').s === 'ground' && E.ftState({ id: 'a' }, 'signal') === 'part', 'left at a step, it is picked up at that step');
+  q = E.ftTick(E.ftStep(E.ftStart('signal')), E.ftBeatMs(st('signal', 'breaths'), 0) + 2000); E.ftPlace('a', q);
+  ok(E.ftPick('a', 'signal').b === 1 && E.ftPick('a', 'signal').e === 0, 'inside a count it comes back at the start of the same breath');
+  ok(E.ftPick('b', 'signal').s === 'open', 'and one person’s place is not another’s');
+  store[E.FT_KEY] = JSON.stringify({ a: { signal: { s: 'gone', b: 0 } } }); ok(E.ftPick('a', 'signal').s === 'open', 'a step that no longer exists starts over');
+  store[E.FT_KEY] = '{broken'; ok(E.ftPick('a', 'signal').s === 'open' && E.ftState({ id: 'a' }, 'signal') === 'pending', 'a store that cannot be read starts over and throws nothing');
+  ok(E.ftAbandon('a', 'signal') && E.ftState({ id: 'a' }, 'signal') === 'passed' && E.ftPick('a', 'signal').s === 'open', 'skipped is remembered, and it can still be run');
+  ok(E.ftWaiting({ id: 'a' }).join() === 'observer', 'and the ring does not count a skipped test');
+  E.ftForget('a'); ok(!(JSON.parse(store[E.FT_KEY] || '{}').a), 'forgotten with the profile');
+  ok(!Object.keys(E.blankProfile('x')).some(k => /test/i.test(k)), 'no field was added to the record');
+
+  g('BEFORE A FIRST RELEASE');
+  ok(E.ftObserverDue({ id: 'c', meter: { lines: 0, unique: [] } }), 'due while nothing has been released');
+  ok(!E.ftObserverDue({ id: 'c', meter: { lines: 4 } }) && !E.ftObserverDue({ id: 'c', meter: { unique: ['1:rel:0'] } }), 'never after a release');
+  ok(!E.ftObserverDue({ id: 'c', practice: E.ftFinish(null, 'observer', T0).P }), 'never once it is done');
+  ok(!E.ftObserverDue(null), 'and never with no record');
+
+  g('CQ is told whether each was done');
+  const who = { names: [], emails: [], ids: [] };
+  ok(E.ftBrief(p0) === 'Signal test done, Observer test not done', 'the words: ' + E.ftBrief(p0));
+  const b = E.srcPersonBrief({ cq: 50, band: 'x', tests: E.ftBrief(p0) }, who), part = b.parts.filter(x => x.k === 'tests')[0];
+  ok(part && part.g === 'rec' && b.text.includes('From their record:') && b.text.includes('Signal test done, Observer test not done.'), 'and it rides with what is measured on the record');
+  ok(!E.srcPersonBrief({ cq: 50, band: 'x' }, who).text.includes('test'), 'with nothing handed over nothing is said');
+  return true;
+}
+
+const booted = p => p.waitForFunction(() => typeof isBooted === 'function' && isBooted(), null, { timeout: 30000 });
+async function fresh(browser, w, h, o) {
+  const cx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: o && o.reduced ? 'reduce' : 'no-preference' });
+  const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
+  await p.goto(URL, { waitUntil: 'load' }); await booted(p); await hook(p); return p; }
+const hook = p => p.evaluate(() => { window.__st = []; const so = status; status = function (m, k) { window.__st.push([String(m || ''), k || '']); return so.apply(this, arguments); }; });
+const said = p => p.evaluate(() => window.__st);
+const toAvatar = p => p.evaluate(() => setTab(TAB.INTAKE));
+const up = p => p.waitForSelector('#ft', { timeout: 5000 }).then(() => true, () => false);
+const card = p => p.evaluate(() => { const e = document.getElementById('ft'); if (!e) return null;
+  const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+  return { step: e.getAttribute('data-step'), h: (e.querySelector('.ft-h') || {}).textContent, cue: (e.querySelector('.ft-cue') || {}).textContent || '',
+    btn: [...e.querySelectorAll('button')].map(b => Object.assign(R(b), { a: b.getAttribute('data-fta'), t: b.textContent || b.getAttribute('aria-label') })),
+    ring: R(e.querySelector('.ft-ring')), tip: e.querySelector('.ft-ring').getAttribute('data-tip') || '', tab: e.querySelector('.ft-ring').getAttribute('tabindex'),
+    on: e.querySelectorAll('.ft-dots i.on').length, over: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1,
+    fill: [...e.querySelectorAll('svg')].every(s => getComputedStyle(s).fill === 'none'), focus: !!document.activeElement.closest('#ft'),
+    heads: e.querySelectorAll('h2').length, p: e.querySelectorAll('p').length, b: FTU.run.b, paused: FTU.run.p }; });
+/* time, handed to the page's own beat in the frames it accepts */
+const pass = (p, ms) => p.evaluate(ms => { for (let t = 0; t < ms && FTU.open; t += 1000) { FTU.at = Date.now() - 1000; ftBeat(); } }, ms);
+const press = (p, a) => p.click(a === 'next' ? '#ft [data-fta="next"],#ft [data-fta="begin"]' : '#ft [data-fta="' + a + '"]');
+const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'), me = l.filter(x => x.id === CURP.id)[0] || {}; return { s: ftDone(me.practice, 'signal'), o: ftDone(me.practice, 'observer') }; });
+
+(async () => {
+  const built = headless();
+  g('IN THE PAGE');
+  const has = /function ftOpen\(/.test(fs.readFileSync(APP, 'utf8'));
+  ok(has, 'the page carries the player');
+  if (!built || !has) return done();
+  const browser = await chromium.launch(); guardBrowser(browser);
+
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    g('OPENS AND DRIVES, the signal test at ' + w);
+    const p = await fresh(browser, w, h);
+    ok(!(await p.$('#ft')), 'nothing opens before the Avatar page is on the screen');
+    await toAvatar(p);
+    ok(await up(p), 'the signal test opens the Avatar');
+    let c = await card(p);
+    ok(c && c.step === 'open' && c.h === 'The signal test' && !(await p.$('#avpop')), 'on its first card, with no other pop-up');
+    const names = [], ys = [];
+    for (let i = 0; i < 12 && c && c.step !== 'end'; i++) {
+      ys.push(Math.round(c.ring.y));
+      names.push(c.step);
+      if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'signal-' + i + '-' + c.step + '-' + w + '.png') });
+      const near = c.btn.every(b => b.w >= 44 && b.h >= 44 && b.x >= 0 && b.x + b.w <= w && b.y >= 0 && b.y + b.h <= h);
+      ok(c.heads === 1 && c.p <= 1 && c.cue.length < 60 && !c.over, c.step + ': one header and at most one short line, and nothing scrolls');
+      ok(near && c.fill && c.tip && c.tab === '0' && c.focus, c.step + ': every control 44 and on the screen, ring marks, a meaning on hover and focus, focus inside');
+      ok(Math.abs(c.ring.x + c.ring.w / 2 - w / 2) <= 1, c.step + ': the symbol stands in the middle');
+      if (c.step === 'yes' || c.step === 'no') { await pass(p, 6000); const d = await card(p); ok(d.step === c.step && d.b === 2 && d.on === 3, 'six seconds of think ' + c.step + ' is two beats gone and the third lit'); }
+      await press(p, c.step === 'ask' ? 'answer' : 'next'); c = await card(p); }
+    ok(names.join() === 'open,breaths,ground,throat,yes,yesfeel,no,nofeel,ask' && c.step === 'end', 'every step, in order, to the end: ' + names.join());
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'signal-9-end-' + w + '.png') });
+    ok(new Set(ys).size === 1, 'the symbol never moves from step to step: ' + ys.join());
+    ok((await rec(p)).s && !(await rec(p)).o, 'the date is on the saved record');
+    ok((await said(p)).some(x => x[1] === 'ok' && /Signal test kept/.test(x[0])), 'and it was said');
+    ok(!JSON.stringify(await p.evaluate(() => CURP.practice)).match(/unsure|"yes"|"no"/), 'the answer is on nothing');
+    const hb = (await card(p)).btn.map(b => b.t);
+    ok(hb.includes('Tell a story') && hb.includes('Done'), 'its end hands a new person to the next step, a story, with Done beside it: ' + hb.join());
+    await press(p, 'done');
+    ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.classList.contains('ftl'))), 'Done closes it, and a press by hand opens no tooltip behind it');
+    const mk = await p.evaluate(() => [...document.querySelectorAll('.ftl')].map(b => { const r = b.getBoundingClientRect(), f = b.closest('.avb-fig').getBoundingClientRect(); return { k: b.dataset.ft, s: b.dataset.state, l: r.left - f.left, r: f.right - r.right, y: r.top, w: r.width, h: r.height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip }; }));
+    ok(mk.length === 2 && mk[0].s === 'done' && mk[1].s === 'pending' && /done/.test(mk[0].n) && /not done/.test(mk[1].n), 'its mark on the stage reads done and the other does not');
+    ok(Math.abs(mk[0].l - mk[1].r) <= 1 && mk[0].y === mk[1].y && mk.every(m => m.w >= 44 && m.h >= 44 && m.tip), 'one each side, level, even, 44 or more, with a meaning');
+    ok(await p.evaluate(() => document.body.dataset.ftwait) === '1' && await p.evaluate(() => document.body.classList.contains('avq-wait')), 'and the setup ring counts one waiting');
+    if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
+    await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
+    ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'done', 'after a reload it is done and does not open again');
+    await p.evaluate(() => { ftOpen('signal'); FTU.run = { k: 'signal', s: 'end', b: 0, e: 0, p: false }; ftPaint(); }); await press(p, 'hand');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => S.tab === TABREAL(TAB.STORY)), 'and Tell a story goes to the story');
+    ok(!p.errs.length, 'no page error ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  g('LEAVE AT ANY STEP, by keyboard, and come back');
+  {
+    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p);
+    await p.keyboard.press('Enter');
+    ok((await card(p)).step === 'breaths', 'Enter on the control in focus begins it');
+    await p.keyboard.press('Enter'); ok((await card(p)).paused, 'and pauses it');
+    const b0 = await p.evaluate(() => JSON.stringify(FTU.run)); await pass(p, 5000);
+    ok(await p.evaluate(() => JSON.stringify(FTU.run)) === b0, 'paused, nothing moves'); await p.keyboard.press('Enter');
+    ok(!(await card(p)).paused, 'and resumes it');
+    for (let i = 0; i < 7; i++) await p.keyboard.press('Tab');
+    ok((await card(p)).focus, 'Tab goes round inside it');
+    const back = [];
+    for (const s of ['breaths', 'ground', 'throat', 'yes', 'yesfeel', 'no', 'nofeel', 'ask']) {
+      await p.keyboard.press('Escape'); const shut = !(await p.$('#ft'));
+      await p.click('.ftl[data-ft="signal"]'); const c = await card(p); back.push(shut && c && c.step === s);
+      if (s !== 'ask') await press(p, 'next'); }
+    await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.activeElement.getAttribute('data-ft')) === 'signal', 'by keyboard, focus goes back to its mark'); await p.keyboard.press('Enter');
+    ok(back.every(Boolean), 'Escape leaves at every step and the mark picks it up there: ' + back);
+    await p.keyboard.press('Escape'); await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => ftState(CURP, 'signal')) === 'part' && !(await rec(p)).s, 'a reload keeps the place and the record says nothing was done');
+    await p.click('.ftl[data-ft="signal"]'); ok((await card(p)).step === 'ask', 'and it opens where it was left');
+    await p.cx.close();
+  }
+
+  g('THE CLOCK IS THE REAL ONE, and a hidden page stops it');
+  {
+    const p = await fresh(browser, 390, 844, { reduced: true }); await toAvatar(p); await up(p);
+    for (let i = 0; i < 4; i++) await press(p, 'next');
+    ok((await card(p)).step === 'yes', 'at think yes'); await p.waitForTimeout(4500);
+    let c = await card(p); ok(c.b === 1 && c.on === 2, 'four and a half seconds in, the second of ten is lit');
+    ok(await p.evaluate(() => { const i = document.querySelector('.ft-ic'); return (!i.style.transform) && parseFloat(getComputedStyle(i).transitionDuration) === 0; }), 'reduced motion: the symbol stands still');
+    ok(await p.evaluate(() => +document.querySelector('.ft-go').getAttribute('stroke-dashoffset') < 465), 'and the arc still shows the pace');
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    ok((await card(p)).paused, 'a page put in the background pauses it');
+    await p.cx.close();
+  }
+
+  g('A SAVE THE BROWSER REFUSES');
+  {
+    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p);
+    await p.evaluate(() => { window.__set = STORE.set; STORE.set = function (k, v) { if (k === PKEY) throw new Error('QuotaExceededError'); return window.__set(k, v); }; });
+    for (let i = 0; i < 8; i++) await press(p, 'next');
+    await press(p, 'answer');
+    ok((await card(p)).step === 'ask' && (await said(p)).some(x => x[1] === 'fail') && !(await said(p)).some(x => x[1] === 'ok'), 'it says so, claims nothing and stays');
+    ok(await p.evaluate(() => ftDone(CURP.practice, 'signal')) === null, 'the date is not left on the record in hand');
+    await p.evaluate(() => { STORE.set = window.__set; }); await press(p, 'answer');
+    ok((await card(p)).step === 'end' && (await rec(p)).s, 'and the next try keeps it');
+    await p.cx.close();
+  }
+
+  g('SKIP, AN EXAMPLE, AND ANOTHER PERSON');
+  {
+    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p); await press(p, 'skip');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'passed' && !(await rec(p)).s, 'Skip closes it and nothing is recorded');
+    ok(await p.evaluate(() => ftWaiting(CURP).join()) === 'observer', 'the ring does not call for it again');
+    await p.evaluate(() => { showMark(CURP); renderAvatar(); });
+    ok(!(await p.$('.ftl')) && !(await p.evaluate(() => ftOpen('signal'))), 'a worked example has no marks and opens neither');
+    await p.cx.close();
+  }
+
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    g('THE OBSERVER TEST BEFORE THE FIRST RELEASE, at ' + w);
+    const p = await fresh(browser, w, h);
+    await p.evaluate(() => { relOpen([W[0].i]); });
+    ok(await p.evaluate(() => RUN.open && RUN.phase === 'welcome' && !document.getElementById('ft')), 'the release opens on its own welcome');
+    await p.click('#relbegin');
+    let c = await card(p); ok(c && c.h === 'The observer test' && await p.evaluate(() => RUN.phase) === 'welcome', 'Begin opens the observer test and the release waits');
+    await p.keyboard.press('Escape');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => RUN.open && RUN.phase) === 'welcome', 'Escape closes the test alone and starts nothing');
+    await p.click('#relbegin'); const names = []; c = await card(p);
+    for (let i = 0; i < 12 && c.step !== 'end'; i++) { names.push(c.step); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'observer-' + i + '-' + c.step + '-' + w + '.png') });
+      ok(!c.over && c.heads === 1 && c.p <= 1, c.step + ': one thing on the screen'); await press(p, 'next'); c = await card(p); }
+    ok(names.join() === 'open,touch,smell,taste,sound,sight,thought,who', 'down the senses to the thought: ' + names.join());
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'observer-8-end-' + w + '.png') });
+    ok((await rec(p)).o && await p.evaluate(() => RUN.phase) === 'welcome', 'kept, and the release still waits for the press');
+    await press(p, 'done');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => RUN.phase) === 'opening', 'and that press starts the release');
+    await p.evaluate(() => { relClose(); relOpen([W[1].i]); relStart(); });
+    ok(!(await p.$('#ft')) && await p.evaluate(() => RUN.phase) === 'opening', 'a second release is not stopped');
+    ok(!p.errs.length, 'no page error ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+  {
+    const p = await fresh(browser, 1600, 1000);
+    await p.evaluate(() => { relOpen([W[0].i]); relStart(); }); await press(p, 'skip');
+    ok(await p.evaluate(() => RUN.phase) === 'opening' && !(await rec(p)).o, 'Skip goes straight to the release and records nothing');
+    await p.evaluate(() => { relClose(); window.__go = 0; qrGo = function () { window.__go++; return Promise.resolve({ ok: true }); }; ftForget(CURP.id); qrReady('I held my breath when my boss walked in and I felt scared.', [W[0].i], 10); });
+    const b = await p.$('#relqrgo'); ok(!!b, 'the Quick Release stands ready');
+    if (b) { await b.click(); ok(!!(await p.$('#ft')) && await p.evaluate(() => window.__go) === 0, 'its Begin opens the observer test too'); await press(p, 'skip'); ok(await p.evaluate(() => window.__go) === 1, 'and it starts once after'); }
+    await p.cx.close();
+  }
+
+  g('EXPORT AND IMPORT carry it');
+  {
+    const p = await fresh(browser, 1600, 1000);
+    const o = await p.evaluate(() => { CURP.practice = ftFinish(CURP.practice || null, 'signal', '2026-12-24T09:00:00.000Z').P; pSave();
+      const txt = JSON.stringify(CURP), id = CURP.id, r = pImport(txt); return { ok: !!r, at: ftDone(CURP.practice, 'signal'), err: r ? '' : importError() }; });
+    ok(o.ok && o.at === '2026-12-24T09:00:00.000Z', 'the date comes back with the record ' + JSON.stringify(o));
+    ok(await p.evaluate(() => { const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, '', []); return b === null || b.text.includes('Signal test done, Observer test not done'); }), 'and CQ’s notes read it off the record');
+    await p.cx.close();
+  }
+  await browser.close();
+  done();
+})().catch(e => { console.log('  FAIL  threw: ' + (e && e.stack || e)); process.exit(1); });

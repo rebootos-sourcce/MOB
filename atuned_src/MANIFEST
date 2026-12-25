@@ -34,6 +34,7 @@ engine/data/intakemore.js
 engine/data/quizcq.js
 engine/data/gloss.js
 engine/data/onboarding.js
+engine/data/firsttests.js
 engine/data/crisis.js
 engine/data/registers.js
 engine/data/canonrec.js
@@ -139,6 +140,7 @@ engine/cqguide.js
 engine/mirror.js
 engine/storyname.js
 engine/catch.js
+engine/firsttests.js
 engine/data/funnelquiz.js
 ui/resizegate.js
 ui/component.js
@@ -237,6 +239,7 @@ ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
 ui/firstrun.js
+ui/firsttests.js
 ui/firstturn.js
 ui/valuefelt.js
 ui/insightui.js

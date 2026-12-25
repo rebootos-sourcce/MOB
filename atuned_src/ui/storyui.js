@@ -5125,6 +5125,7 @@ function srcPersonBriefNow(who,userText,story){
   o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){if(ftOwn())o.tests=ftBrief(CURP);});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
    !Object.keys(K2BAND).some(function(k){return !own(K2BAND[k])&&new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];

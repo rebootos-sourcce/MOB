@@ -331,6 +331,8 @@ BROWSER = {
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
+# the signal test and the observer test, 24 December (tests/firsttests.js).
+    'firsttests': ('node tests/firsttests.js', 20),
 # the dead ends of a first visit, 24 December.
     'talkread': ('node tests/talkread.js', 20),
     'nostaff': ('node tests/nostaff.js', 20),
