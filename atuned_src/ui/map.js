@@ -1348,10 +1348,14 @@ var BMSPINE=[{lv:"C1",y:13},{lv:"C7",y:19},{lv:"T4",y:24.2},{lv:"T12",y:37},{lv:
    upper arm and forearm, the chest and abdomen, and the whole back, because
    his own examples were "my back" and "my trap". [name, [x0,y0,x1,y1], side].
    The side is the person's: on the front their right is on the viewer's
-   left, and on the back, seen from behind, it is on the viewer's right. */
-var BMREG={front:[["Head",[43,2,57,15.6]],
- ["Neck",[45.5,15.6,54.5,19.4]],
- ["Chest",[41,19.4,59,33]],
+   left, and on the back, seen from behind, it is on the viewer's right.
+   CHANGED 24 December: the neck runs from the skull base at ear level (12, the
+   jaw line) to the collarbone (21), front and back. It caught one address of
+   nine before. The head ends where the neck starts and the chest starts where
+   it ends. */
+var BMREG={front:[["Head",[43,2,57,12]],
+ ["Neck",[45.5,12,54.5,21]],
+ ["Chest",[41,21,59,33]],
  ["Abdomen",[41,33,59,45]],
  ["Shoulder",[35,19.4,42,25],"r"],
  ["Shoulder",[58,19.4,65,25],"l"],
@@ -1373,8 +1377,8 @@ var BMREG={front:[["Head",[43,2,57,15.6]],
  ["Ankle",[50,88,60,92.5],"l"],
  ["Foot",[38,92.5,50,99],"r"],
  ["Foot",[50,92.5,62,99],"l"]],
-back:[["Back of head",[43,2,57,15.6]],
- ["Back of neck",[45.5,15.6,54.5,19.4]],
+back:[["Back of head",[43,2,57,12]],
+ ["Back of neck",[45.5,12,54.5,21]],
  ["Upper back",[41,24.5,59,33]],
  ["Mid back",[41,33,59,40]],
  ["Low back",[41,40,59,47]],
@@ -1490,10 +1494,14 @@ var BMPROP=[];
    head, drawn on the front. The back is what is reached from behind: the
    back chart's own points, the tailbone, and the roots, cord and lumbar
    plexus that lie against the spine. Both is the top of the shoulder. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27], BMBOTH=[69,73];
+/* 84, the greater occipital nerve, joined the back on 24 December: it is a
+   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
+   rule was drawing it on the face. So BMBACK is asked before that rule. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,84], BMBOTH=[69,73];
 function bmView(id){var n=BY[id];
+ if(BMBACK.indexOf(id)>=0)return 'back';
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
- return BMBACK.indexOf(id)>=0?'back':BMBOTH.indexOf(id)>=0?'both':'front';}
+ return BMBOTH.indexOf(id)>=0?'both':'front';}
 /* EVERY PLACE, derived the way the spec's generator derives it
    (proto/body-map-spec/gen.js), so a measurement moved in ANAT moves here
    too. Checked against the prototype's own 110 places before it went in: the
@@ -2850,6 +2858,32 @@ function bmNodeLayout(){
  N.forEach(function(n){var d=Math.hypot(n.x-n.hx,n.y-n.hy);
   if(d>.5){BMLAY.moved++;BMLAY.far=Math.max(BMLAY.far,d);}
   n.p.lay=[n.x/z,n.y/z];});}
+/* THE 44 LIMB POINTS, AS QUIET MARKERS (limbpoints.js). Small open diamonds,
+   one grey, with no charge, no glow and no seat colour, so none reads as an
+   address. Drawn with the Nodes overlay, under the rings, each on its own
+   figure. Where a diamond would sit on a ring it is drawn just clear of it;
+   the point's own place is unchanged. */
+var BMLIMBR=3.3;
+function bmLimbR(){return BMLIMBR*clamp(BM.pan[0].z0/8.9,.8,1.15);}
+function bmLimbAt(q,v){
+ var s=bmW2S((v?100-q.x:q.x)+bmVX(v),q.y), r=bmLimbR();
+ for(var it=0;it<3;it++)BMG.places.forEach(function(p){
+  if(!bmSolidOn(p,v))return;
+  var at=bmAt(p,v), n=bmW2S(at[0]+bmVX(v),at[1]), dx=s[0]-n[0], dy=s[1]-n[1], d=Math.hypot(dx,dy), min=bmNodeR(p)+r+2;
+  if(d>=min)return;
+  if(d<.5){dx=((v?100-q.x:q.x)<50?-1:1)*.8;dy=.6;d=1;}
+  s=[n[0]+dx/d*min,n[1]+dy/d*min];});
+ return s;}
+function bmDrawLimbs(g,vs,dl){
+ if(!BM.ov.on.addr)return;
+ var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
+ limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
+  if(vs.indexOf(v)<0)return;
+  var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
+  g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
+  g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);g.lineWidth=1;g.stroke();});}
+/* a marker's own words: its name and where it is, and nothing else */
+function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
@@ -2869,6 +2903,7 @@ function bmDrawAddr(g,vs,dl,dt){
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+ bmDrawLimbs(g,vs,dl);
  BMG.places.forEach(function(p){
   /* THE ADDRESSES CIRCLE OFF TAKES THEM OFF, except the ones a held pattern
      stands on: those are its connections, and they are what was pressed for */
@@ -3083,7 +3118,12 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   var pc=G.probe;pc.save();pc.setTransform(1,0,0,1,0,0);pc.lineWidth=7/BM.pan[pi].cam.z;
   (G.npath||[]).forEach(function(q){if(npath)return;var p2=bmNpathP2(q,v);if(p2&&pc.isPointInStroke(p2,w[0],w[1]))npath=q;});
   pc.restore();}
- return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,place:place,sab:sab,hub:hub,nerve:nerve,npath:npath};}
+ /* a limb marker answers only where nothing above already does */
+ var limb=null,ld=8;
+ if(!place&&!hub&&!sab&&!npath&&BM.ov.on.addr)limbPoints().forEach(function(q){
+  if((q.face==='back'?1:0)!==v)return;
+  var s=bmLimbAt(q,v),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<ld){ld=d;limb=q;}});
+ return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,place:place,sab:sab,hub:hub,nerve:nerve,npath:npath,limb:limb};}
 /* one path's curve on one view, in world units, built once and kept on it:
    the figure and the paths are constants. The same X the drawing uses. */
 function bmNpathP2(q,v){
@@ -3218,22 +3258,23 @@ function bmWire(){
   if(cable&&cable.nm!==BM.hoverSab){BM.hoverSab=cable.nm;BM.traceT0=performance.now();}
   if(!pk.sab&&BM.hoverSab&&BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM.hoverFrom='map';
-  BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;
+  BM.hoverPlace=pk.place||null;BM.hoverView=pk.v;BM.hoverLimb=pk.limb||null;
   var mh=e.target.closest?e.target.closest('[data-bmmask]'):null;
   BM.hoverMask=mh?mh.getAttribute('data-bmmask'):null;
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverHub=pk.hub||null;
   BM.hoverNpath=pk.npath||null;
-  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:'';
+  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
    if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
    else if(pk.place)bmTip(Object.assign(bmPlaceTip(pk.place),{x:p[0],y:p[1]}));
    else if(pk.sab)bmTip({t:pk.sab.nm,b:(pk.sab.dir>0?'Loading':'Releasing')+', at a weight of '+fmtPct('chain',pk.sab.T)+'.',x:p[0],y:p[1]});
    else if(pk.npath)bmTip({t:pk.npath.np.nm,b:bmNpathSay(pk.npath),x:p[0],y:p[1]});
+   else if(pk.limb)bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
-  BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
+  BM.hoverLimb=null;BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
  sv.addEventListener('pointerup',function(e){
@@ -3259,6 +3300,9 @@ function bmWire(){
   if(D.mask&&!pk.place){var nm=D.mask.getAttribute('data-bmmask'),
     mo=((BM.r&&BM.r.maskRing)||[]).filter(function(x){return x.nm===nm;})[0];
    PMPICK=(!mo||bmHoldMask()===nm)?null:mo;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);return;}
+  /* a press on a limb marker says its name and place, and opens nothing */
+  if(pk.limb){BM.tipKey='l'+pk.limb.side+pk.limb.limb+pk.limb.nm;BM.hoverLimb=pk.limb;
+   bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));BM.dirty=true;return;}
   if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
  sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
