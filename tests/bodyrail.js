@@ -86,7 +86,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     ovPillShown:[...document.querySelectorAll('#bmview .fb-v,#bmov .fb-v,#bmview .fb-arc,#bmov .fb-arc')].filter(e=>getComputedStyle(e).display!=='none').length,
     rp:R(rp),well:well?R(well):null,dots,pv:[...document.querySelectorAll('#bmregs .bm-pv')].map(R),inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
   const near=(a,b,t)=>Math.abs(a-b)<=(t||1);
-  ok(m.nKeys===9&& /* CHANGED 22 December, owner ruling */m.nViews===1&&m.nCells===24,'BR0: '+tag+'the rail holds its one view key, nine overlay keys and the 24 parts of the face the figure shows (22 December), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
+  ok(m.nKeys===10&&m.nViews===0&&m.nCells===24 /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row) */,'BR0: '+tag+'the rail holds no view key, ten overlay keys and the 24 parts of the face the figure shows (22 December), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
   ok(m.nmClip.length===0,'BR2: '+tag+'no overlay key name clips: '+m.nmClip.join(', '));
   ok(m.ptClip.length===0,'BR2: '+tag+'no region word clips: '+m.ptClip.join(', '));
   ok(m.docW<=m.inner.w,'BR2: '+tag+'no sideways page scroll, '+m.docW+' in '+m.inner.w);
@@ -102,11 +102,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    if(desk)ok(d.ih===8&&d.iw===8,'BR5: '+tag+'dot '+i+' draws its ring at '+d.iw+'x'+d.ih+', unchanged (8 by 8)');});
   if(desk){
    ok(near(m.left,16)&&near(m.right,16),'BR1: '+tag+'content stands '+m.left+' from the left and '+m.right+' from the right');
-   ok(near(m.tilesTop-m.L.y,16),'BR1: '+tag+'the views row starts '+(m.tilesTop-m.L.y)+' under the rail top');
-   ok(m.vrb<=m.hdTop&&m.hdTop<=m.krt,'BR6: '+tag+'the Overlays head stands between the views row and the keys, '+JSON.stringify([m.vrb,m.hdTop,m.krt]));
+   /* CHANGED 24 December, owner ruling: Body clean-up (the lone button is gone, the head opens the rail) */
+   ok(near(m.hdTop-m.L.y,16),'BR1: '+tag+'the Overlays head starts '+(m.hdTop-m.L.y)+' under the rail top');
+   /* CHANGED 24 December, owner ruling: Body clean-up (no views row) */
+   ok(m.hdTop<=m.krt,'BR6: '+tag+'the Overlays head stands over the keys, '+JSON.stringify([m.hdTop,m.krt]));
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
    /* CHANGED 22 December, owner ruling: the Pain row is gone, so nine overlay rows and the views row */
-   ok(m.kfull.length===10&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every overlay row (one per overlay, nine) run edge to edge of the rail, 10 rows '+JSON.stringify(m.kfull));
+   ok(m.kfull.length===10&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'every overlay row (one per overlay, ten) runs edge to edge of the rail, 10 rows '+JSON.stringify(m.kfull));
    ok(m.pv.length===1&&near(m.pv[0].x-m.L.x,16)&&near(m.L.r-m.pv[0].r,16),'BR1: '+tag+'the one panel, headed Front | Back, runs edge to edge of the rail, '+JSON.stringify(m.pv.map(r=>[r.x,r.r])));
    /* 22 December: ten overlay rows (Nadis and Meridians added), so the rail may scroll by under two rows */
    if(W>=1920)ok(m.scroll<=60,'BR1: '+tag+'the left rail scrolls by no more than 60, '+m.scroll);
@@ -123,13 +125,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const out={names:vk.map(k=>k.querySelector('.fb-nm').textContent),soon:document.querySelectorAll('#bmlrail [data-bmsoon]').length,
     gone:['ebody','aura','torus'].map(k=>typeof BMOVL[k]),
     words:[...rail.querySelectorAll('.fb-nm,.bm-ptnm')].map(e=>e.textContent).filter(t=>/Energy body|Auric field|Toroidal field/.test(t)).length};
-   const np=document.querySelector('#bmview [data-bmov="npath"]'),a=np?np.getAttribute('aria-pressed'):null;
-   if(np){const r=np.getBoundingClientRect(),hd=document.querySelector('#bmlrail .lown-hd').getBoundingClientRect();
-    out.at=[r.left-L.x,L.right-r.right,r.top-L.y,hd.top-r.bottom,r.height];
+   const np=document.querySelector('#bmov [data-bmov="npath"]'),a=np?np.getAttribute('aria-pressed'):null;
+   if(np){const r=np.getBoundingClientRect();
+    out.at=[r.left-L.x,L.right-r.right,[...document.querySelectorAll('#bmov .fb-b')].indexOf(np),r.height];
     np.click();out.np=[a,np.getAttribute('aria-pressed'),!!BM.ov.on.npath];np.click();out.npBack=np.getAttribute('aria-pressed');}
    return out;});
-  ok(v6.names.join('|')==='Nerve paths'&&v6.soon===0&&v6.gone.every(t=>t==='undefined')&&v6.words===0,'BR6: '+tag+'the views row holds Nerve paths alone, and Energy body, Auric field and Toroidal field are off the Body page (no key, no BMOVL entry), '+JSON.stringify([v6.names,v6.soon,v6.gone,v6.words]));
-  if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&near(v6.at[2],16)&&v6.at[3]>=16&&v6.at[4]>=44,'BR6: '+tag+'Nerve paths stands by itself at the top of the rail, the rail\'s full width, 16 in and 16 down, 44 tall or more, above the Overlays head, '+JSON.stringify(v6.at));
+  /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row under Nodes) */
+  ok(v6.names.length===0&&v6.soon===0&&v6.gone.every(t=>t==='undefined')&&v6.words===0,'BR6: '+tag+'there is no views row, and Energy body, Auric field and Toroidal field are off the Body page (no key, no BMOVL entry), '+JSON.stringify([v6.names,v6.soon,v6.gone,v6.words]));
+  if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&v6.at[2]===1&&v6.at[3]===34,'BR6: '+tag+'Nerve paths is a row of the list, the second, directly under Nodes, '+JSON.stringify(v6.at));
   ok(v6.np&&v6.np[0]==='false'&&v6.np[1]==='true'&&v6.np[2]===true&&v6.npBack==='false','BR6: '+tag+'Nerve paths is a real switch, '+JSON.stringify(v6.np));
   /* BR7, an overlay is a list row (bodymenu3 After): the mark in its colour, the name, a switch on the right, one row under the next */
   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
@@ -141,7 +144,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      knob:R(k.querySelector('.bm-sw')).left};};
    const ys=rows.map(k=>R(k).top),xs=rows.map(k=>Math.round(R(k).left));
    return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+30)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
-  ok(v7.n===9&&v7.sws===9&& /* CHANGED 22 December, owner ruling */v7.stack,'BR7: '+tag+'the nine overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
+  ok(v7.n===10&&v7.sws===10&&v7.stack /* CHANGED 24 December, owner ruling: Body clean-up (ten rows) */,'BR7: '+tag+'the ten overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
   /* CHANGED 21 December, owner ruling: Body menu bodymenu3 */
   const lr=await pg.evaluate(()=>[...document.querySelectorAll('#bmregs .bm-pl')].map(e=>{const s=getComputedStyle(e);return [e.textContent,s.fontWeight,s.color,s.textAlign==='right'];}));
   ok(lr.length===2&&lr.every((x,i)=>x[1]==='400'&&x[2]==='rgb(108, 130, 144)'&&x[3]===(i%2===1)),'BR11: '+tag+'side labels are regular #6C8290, the second against the right edge, '+JSON.stringify(lr));
@@ -205,10 +208,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(G['front:r'].x<G['front:l'].x&&G['back:l'].x<G['back:r'].x,'BR8: '+tag+'the columns stand where the sides stand on the drawing: on the front the right is the viewer\'s left, on the back the left is, '+JSON.stringify([G['front:r'].x,G['front:l'].x,G['back:l'].x,G['back:r'].x]));
    ok(v8.icons===0,'BR8: '+tag+'a part is a word and no icon, '+v8.icons+' icons shown');
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
-   ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.06) 0px 0px 0px 1px, rgba(30, 60, 80, 0.16) 0px 1.5px 0px 0px, rgba(30, 60, 80, 0.22) 0px 3px 6px -2px'&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white raised tile with a 3 px bar along its inside bottom edge, '+JSON.stringify(v8.ch));
+   ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset' /* CHANGED 24 December, owner ruling: Body clean-up (one tile, a hairline) */&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white hairline tile with a 3 px bar along its inside bottom edge, '+JSON.stringify(v8.ch));
    ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading has a bar, from the left, 3 high, as wide as its real charge, in its seat\'s chakra colour (insFlowSw), '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
-   ok(v8.nc.bg==='rgba(255, 255, 255, 0.35)'&&v8.nc.sh==='none'&&v8.nc.col==='rgb(143, 163, 174)'&&!v8.nc.pill,'BR8: '+tag+'a part that holds nothing is flat, 35 percent white, #8FA3AE, with no bar (rule 320: still a real button), '+JSON.stringify(v8.nc));
+   ok(v8.nc.bg==='rgb(255, 255, 255)'&&v8.nc.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset'&&v8.nc.col==='rgb(98, 114, 124)'&&!v8.nc.pill /* CHANGED 24 December, owner ruling: Body clean-up (one tile for every part) */,'BR8: '+tag+'a part that holds nothing is the same white tile with a quieter word, #62727C, and no bar (rule 320: still a real button), '+JSON.stringify(v8.nc));
    await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt:not(.nc)');c.click();});
    await pg.waitForTimeout(600);
    const v8b=await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt.on');const cs=getComputedStyle;
