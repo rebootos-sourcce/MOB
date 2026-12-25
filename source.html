@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5796 271e843bd 2026-12-25 01:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v5813 d48d89884 2026-12-25 01:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -96505,6 +96505,7 @@ function srcPaint(){
  if(cur)said=srcRowSay(cur);
  var sy=document.getElementById('srcsay');
  if(sy&&sy.textContent!==said)sy.textContent=said;
+ if(typeof talkrPaint==='function')talkrPaint();
  var mv=document.getElementById('srcpass');
  if(mv)mv.onclick=function(){SRC_PASSED=true;
   SRC_LOG.forEach(function(r){if(r.k===turn.why&&r.seat===turn.seat)r.moved=true;});
@@ -102575,6 +102576,7 @@ function stSrcSpeak(line,o){
     running */
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
+ if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
  var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -110511,7 +110513,35 @@ function avqHTML(st){
    +'<button type="button" class="btn" data-avqclose>Later</button></div>'
    :'<p class="avq-q src-ai">'+esc(AV_AI_DONE)+'</p>')
   +'</div>';}
+/* THE CARD BELOW 901, 24 December. Its rules sit inside the shell's computer only
+   block, so on a phone it fell into the page raw: a black house as wide as the
+   screen, loose buttons and dark type on the dark Field, on every page until
+   Later. The same rules at a phone's sizes, and fixed to the screen because the
+   stage behind it is taller than the screen there. */
+function avqCss(){
+ if(document.getElementById('avq-phone-css'))return;
+ var s=document.createElement('style'); s.id='avq-phone-css';
+ s.textContent='@media(max-width:900px){'
+ +'.avq-scrim{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55)}'
+ +'.avq-card{position:relative;box-sizing:border-box;width:calc(100% - 32px);max-width:540px;max-height:calc(100% - 32px);overflow:auto;background:#FFFFFF;color:#1B1714;border-radius:20px;padding:22px 20px 20px;box-shadow:0 18px 60px rgba(0,0,0,.35)}'
+ +'.avq-x{position:absolute;top:10px;right:10px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#57504A;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+ +'.avq-hd{display:flex;align-items:center;gap:8px;padding-right:44px;font:600 13px/18px var(--sans,inherit)}'
+ +'.avq-half{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:#57504A}'
+ +'.avq-half svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-q{margin:18px 0 16px;font:var(--w-text) 20px/28px var(--sans,inherit);color:#1B1714}'
+ +'.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:var(--w-text) 16px/24px var(--sans,inherit);resize:none}'
+ +'.avq-act{display:flex;align-items:center;gap:8px;margin-top:16px}'
+ +'.avq-act .btn{height:44px;margin:0;padding:0 16px;border-radius:999px;font:500 15px/20px var(--sans,inherit);background:#FFFFFF;border:1px solid #D3CFCA;color:#1B1714;box-shadow:none}'
+ +'.avq-act .btn.pri{background:#1B1714;border-color:#1B1714;color:#FFFFFF}'
+ +'.avq-mic{width:44px;height:44px;margin:0 auto 0 0;padding:0;border-radius:50%;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;cursor:pointer}'
+ +'.avq-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}'
+ +'.avq-mic[aria-pressed=true]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}'
+ +'.avq-mic[aria-disabled=true]{opacity:.4;cursor:default}'
+ +'}';
+ document.head.appendChild(s);}
 function avqOpen(){
+ avqCss();
  var stg=document.getElementById('stage'); if(!stg||AVS.popen)return;
  AVS.popen=true; var a0=document.activeElement; AVS.ret=(a0&&a0!==document.body)?a0:document.getElementById('sumhello');
  var d=document.createElement('div'); d.id='avpop'; d.className='avq-scrim'; d.setAttribute('role','dialog');
@@ -113677,8 +113707,15 @@ function iqPress(a,v){
    One line under the title: the tier word once a law is read, and until then
    what is left. Never a count against a total, which the accordion's own note
    ruled out: "1 of 3" is a fraction and a fraction is a score. */
+/* WHAT IS MEASURED, WHOEVER ASKED, 24 December. sc is the laws this page's own
+   three questions have read. The quiz reads all twenty one with one question
+   each and writes them on the record's laws, where CQ is worked out from, so a
+   person came straight from the quiz's score to a dash, an empty ring and "No
+   laws measured yet" over the tier word those same laws had just produced. null
+   on the record is the one spelling of not measured (engine/schema.js). */
+function iqMeasured(p,sc,nm){return !!(sc[nm]||(p.laws&&p.laws[nm]!=null));}
 function iqHeroRing(p,sc,cq){
- var o=iqBodyOrder(), vals=o.map(function(li){var g=iqGot(p,li); return sc[SI[li].nm]?1:g?.5:0;});
+ var o=iqBodyOrder(), vals=o.map(function(li){return iqMeasured(p,sc,SI[li].nm)?1:iqGot(p,li)?.5:0;});
  var seg=iqSegs(vals,function(i){return seatCol(SI[o[i]].b);},48,48,40,6.5,5);
  return '<span class="iqa-hr"><svg viewBox="0 0 96 96" aria-hidden="true">'+seg+'</svg>'
   +'<span class="iqa-hn"><b>'+(cq==null?'–':fmtPct('cq',cq))+'</b><i class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</i></span></span>';}
@@ -114256,8 +114293,8 @@ function renderIntake(){
  var host=document.getElementById('iqbody')||document.getElementById('iq'); if(!host) return;
  var p=iqEnsure(), Q=iqList(), sc=iqScore(p);
  var answered=Object.keys(p.intake.answers).filter(function(k){return p.intake.answers[k]!=null;}).length;
- var scored=Object.keys(sc).length;
  iqApply(p);
+ var scored=SI.filter(function(l){return iqMeasured(p,sc,l.nm);}).length;
  var r=compute();
  /* no measured law means no result. a defaulted CQ reads as a finding and is not one. */
  /* what the last press opened and what it landed on, each read once */
@@ -117975,7 +118012,30 @@ function relPopCss(){return [
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
  '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}',
+ /* THE RUN ON A PHONE, 24 December. The run was placed for the comp's 798 wide
+    card and the phone kept the numbers: the step dots began at 324 in a card
+    358 wide, "believing" and "feeling" ran off both edges, the rails' heads sat
+    on the address and the bars ran down through both clocks. Same pieces, same
+    order: the title and dots share the top row, the address has its own row,
+    the six words wrap to two, and the rails stand beside the list only, from
+    under the words to above the clocks. */
+ '@media(max-width:620px){'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-word{display:block;visibility:visible;left:18px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-rail{left:88px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-topr{right:14px;gap:8px}'
+ +'.rel-card>.rel-pr{top:126px;padding:0 14px!important}'
+ +'.rel-card>.rel-pr::after{display:none}'
+ +'.rel-card>.rel-pr .rel-chips{flex-wrap:wrap;justify-content:center;row-gap:8px;margin:10px auto 0;width:320px;max-width:100%;box-sizing:border-box}'
+ +'.rel-card #relft::before{left:62px;right:62px;width:auto}'
+ +'.rel-rl{top:222px!important;bottom:214px!important;height:auto}'
+ +'.rel-rail-l{left:8px!important}.rel-rail-r{right:8px!important}'
+ +'.rel-lns{flex:1 1 0!important;height:auto;min-height:0}'
+ +'.rel-cr .rel-cr-i{padding:8px 64px}'
+ +'.rel-card[data-ph="opening"] .rel-stage{padding:0 64px}'
+ +'.rel-cr .rel-cr-i[data-d="0"]{font-size:min(20px,var(--curfs,20px))}'
+ +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
+ +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -121619,10 +121679,33 @@ function qpgRun(raw,mkUse,box,total,pick){
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
+/* THE WAY OUT ON A PHONE, 24 December. The bar's second tier is taken off this
+   page, which on the computer leaves the sections above it. On a phone that tier
+   is the whole menu, so opening the menu on Quick showed Quick and nothing else
+   and only the logo left. The menu opens in full here now, and the page has a
+   Close, which goes back to the page before it. The rules are here because the
+   page is this file's. */
+var QPG_FROM=null;
+function qpgCss(){
+ if(document.getElementById('qpg-out-css'))return;
+ var s=document.createElement('style'); s.id='qpg-out-css';
+ s.textContent='#quickpg .qpg-x{display:none}'
+  +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
+  +'#quickpg{position:relative}'
+  +'#quickpg .qpg-x{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;'
+  +'border:1px solid var(--edge);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer}'
+  +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+  +'#quickpg .qpg-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}';
+ document.head.appendChild(s);}
+function qpgClose(){
+ var k=QPG_FROM; QPG_FROM=null;
+ setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
+ var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
+ qpgCss();
  if(!h.firstChild){
-  h.innerHTML='<div class="qpg-col">'
+  h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
    +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
    +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
    +'<div class="qpg-modes">'
@@ -121635,6 +121718,7 @@ function qpgRender(){
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
   box.oninput=function(){QPG.text=this.value;};
   box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
    if(!stVoiceCan()){status('This device cannot play the audiobook voice.','fail');return;}
@@ -124039,6 +124123,7 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
@@ -124722,10 +124807,12 @@ function hubTypedBox(){
    calls hubLineRestore), because stRender rewrites the whole column. */
 function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function hubLineHtml(){
- return '<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
+ return (typeof talkrHtml==='function'?talkrHtml():'')
+  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
   +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
    +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
 function hubLineRestore(){
+ if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;
  var el=document.getElementById('hubline'); if(!el)return;
@@ -124798,6 +124885,127 @@ if(typeof document!=='undefined'){
   else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
+/* ============================================================
+   A CQ YOU CAN READ, 24 December. The walk of the live site as a new person
+   (build v5640) typed a story and saw nothing: CQ's answer went to #srcsay and
+   #status, which only a screen reader gets, and no voice was asked for, because
+   the voice is for a person who pressed Talk. Its own questions, how many lines,
+   keep this, were said aloud and drawn nowhere. So nobody with the sound off
+   could finish the loop.
+
+   THE TEXT SCREEN IS WHERE IT GOES, and that is his ruling and not this file's:
+   17 November, "The text that pops up on the screen doesn't belong on the
+   screen. It belongs on the text screen", and 1 December on his own spoken words
+   under the circle. The keyboard is that text screen. With it open the whole
+   talk is here, both sides, what was spoken before it opened included. With it
+   shut and Talk on the circle stays free of words, as he ruled. A person who
+   presses one of CQ's symbols, or its yes or no, with Talk off is answered here
+   too: nobody chose sound, and a question they cannot hear is a dead end.
+
+   IT DRAWS AND DECIDES NOTHING. The rows are SRC_CHAT's and the hub's own lines
+   in the order they happened. They are copied into a list of this file's own
+   because SRC_CHAT is emptied when an entry is kept, and a talk that vanishes as
+   it is saved is not one a person can read back. Page memory only: never the
+   record, never the browser store, never sent.
+
+   A LINE THE CHECK HOLDS IS NOT DRAWN, the same door the voice asks. The answer
+   is kept with the row, because the check reads a line against the turn it was
+   written for, and asked again three turns later it would be read against
+   somebody else's words.
+   ============================================================ */
+var TALKR={pid:null, chat:null, rows:[], hand:false, k:''};
+var TALKR_MAX=200;
+function talkrPush(x){TALKR.rows.push(x); while(TALKR.rows.length>TALKR_MAX)TALKR.rows.shift(); return x;}
+/* SRC_CHAT's rows, in place. A CQ row that was swapped for another before the
+   person answered it (srcChatNote) is swapped here too, so one turn never shows
+   two answers. A new SRC_CHAT array is a new entry, and what stood stays; unless
+   the entry was edited in the box, when the new array holds the same words again
+   as one turn and the old rows of it would be a second copy. */
+function talkrSync(){
+ if(typeof SRC_CHAT==='undefined'||!CURP)return;
+ if(TALKR.pid!==CURP.id){TALKR.pid=CURP.id; TALKR.rows=[]; TALKR.chat=null; TALKR.hand=false;}
+ var R=TALKR.rows, live=SRC_CHAT;
+ if(TALKR.chat!==live){
+  var f=live.filter(function(r){return r.w==='me';})[0];
+  if(f&&TALKR.chat){
+   var old=TALKR.chat, last=old.filter(function(r){return r.w==='me';}).pop();
+   if(last&&last.t&&String(f.t).indexOf(last.t)>=0)R=TALKR.rows=R.filter(function(x){return old.indexOf(x.row)<0;});}
+  TALKR.chat=live;}
+ var at=-1;
+ live.forEach(function(r,i){
+  var j=R.findIndex(function(x){return x.row===r;});
+  /* the opener is spoken on the first tap and written as a row after it, and
+     again on a fresh array while nobody has said a thing to it: said once */
+  if(j<0&&/^open\|/.test(r.key||''))for(var k=R.length-1;k>=0&&!(R[k].w==='me'&&R[k].row);k--)if(R[k].row?R[k].row.key===r.key:R[k].w==='src'&&R[k].t===r.q){R[k].row=r; R[k].chat=live; j=k; break;}
+  if(j<0&&r.w==='src'){
+   /* the last CQ row under the same turn, no longer in the chat: replaced */
+   for(var q=R.length-1;q>at;q--)if(R[q].row&&R[q].row.w==='src'&&R[q].chat===live&&live.indexOf(R[q].row)<0){R[q].row=r; j=q; break;}}
+  if(j<0){talkrPush({w:r.w,row:r,chat:live}); j=R.length-1;}
+  at=j;});
+ TALKR.rows=R.filter(function(x){return !x.row||x.chat!==live||live.indexOf(x.row)>=0;});}
+/* one hub answer: what was asked, then what CQ said to it (hubSay, ui/hub.js) */
+function talkrHub(ask,line){
+ talkrSync(); ask=String(ask||'').trim(); line=String(line||'').trim();
+ if(ask)talkrPush({w:'me',t:ask});
+ if(line)talkrPush({w:'src',t:line,ok:true});
+ talkrPaint();}
+/* Talk's greeting is not always a row of the talk, so it is taken where it is
+   said, and only when it has not been drawn since the person last spoke
+   (stSrcSpeak): the first tap speaks an opener whose row already stands */
+function talkrSaid(line){
+ talkrSync(); var R=TALKR.rows;
+ for(var k=R.length-1;k>=0&&!(R[k].w==='me'&&R[k].row);k--)if(R[k].w==='src'&&talkrText(R[k])===line)return;
+ talkrPush({w:'src',t:line,ok:true}); talkrPaint();}
+function talkrText(x){
+ if(x.w==='me')return String(x.row?x.row.t:x.t||'').trim();
+ if(!x.row)return x.ok?x.t:'';
+ var r=x.row, q=srcRowSay(r); if(!q)return '';
+ if(x.q!==q){x.q=q; x.ok=srcLineOk(q,r.mCtx||srcTalkCtx({kind:r.mv2?'model':'talk'}));}
+ return x.ok?q:'';}
+function talkrOn(){return typeof HUB!=='undefined'&&(HUB.typing||(TALKR.hand&&!ST_WANT_LISTEN));}
+function talkrHtml(){return '<div class="cq-read" id="cqread" role="log" aria-live="off" aria-label="Your talk with CQ" tabindex="0" hidden></div>';}
+function talkrPaint(){
+ var h=typeof document!=='undefined'&&document.getElementById('cqread'); if(!h)return;
+ talkrSync();
+ if(ST_WANT_LISTEN)TALKR.hand=false;
+ var last=TALKR.rows.length-1, o=talkrOn()?TALKR.rows.map(function(x,i){
+  var t=talkrText(x);
+  if(x.w==='me')return t?'<p class="cq-me">'+esc(t)+'</p>':'';
+  if(t)return '<p class="cq-cq src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t)+'</span></p>';
+  return i===last&&x.row&&x.row.mp?'<p class="cq-cq"><span class="src-wait" role="img" aria-label="CQ is preparing a reply"><span></span><span></span><span></span></span></p>':'';
+ }).join(''):'';
+ h.hidden=!o;
+ document.body.classList.toggle('cq-reading',!!o);
+ if(o===TALKR.k&&h.innerHTML)return;
+ /* a person reading back is left where they are; at the foot, the new line is
+    what they are waiting for */
+ var foot=!h.innerHTML||h.scrollHeight-h.scrollTop-h.clientHeight<40;
+ TALKR.k=o; h.innerHTML=o;
+ if(foot)h.scrollTop=h.scrollHeight;}
+function talkrCss(){
+ if(typeof document==='undefined'||document.getElementById('talkr-css'))return;
+ var st=document.createElement('style'); st.id='talkr-css';
+ st.textContent=[
+  '.cq-read{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:min(30vh,300px);margin:18px auto 0;padding:4px 8px;',
+  ' overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5}',
+  '.cq-read[hidden]{display:none}',
+  /* the circle gives the talk its room, so the newest line and the line to type
+     in are both on the screen without a scroll at 1600 and at 390 */
+  'body.cq-reading.tab-story:not(.st-full) #stflow.st-simple .st-uni{height:clamp(150px,calc((100vh - 136px)*0.32),420px)}',
+  '.cq-read:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-s)}',
+  '.cq-read p{margin:0;max-width:84%;overflow-wrap:anywhere;text-align:left}',
+  '.cq-read p:first-child{margin-top:auto}',
+  '.cq-read .cq-cq{align-self:flex-start}',
+  '.cq-read .cq-me{align-self:flex-end;color:var(--ink);white-space:pre-wrap}'
+ ].join('\n');
+ document.head.appendChild(st);}
+talkrCss();
+/* pressed and not spoken, so the answer is one to read. Capture, because the
+   press's own handler says its line before a bubbling listener would run. */
+if(typeof document!=='undefined')addEventListener('click',function(e){
+ if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#stcd-avatar,#stqrlaunch,#stcd-ritual,#hubyes,#hubno'))TALKR.hand=true;},true);
+
+try{window.__at&&window.__at('ui/talkread.js');}catch(e){}
 /* ============================================================
    DELETE BY VOICE: THE HANDS, 24 December, "Yes, delete by voice."
    engine/hubdel.js reads the ask; this finds the one item, says what goes
@@ -138352,6 +138560,8 @@ function setTab(i){
     the mini view (the bar's listener, below). */
  if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
+ /* the page Quick's Close goes back to (qpgClose, ui/quickrelease.js) */
+ if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
  if(i===TAB.ENERGETICS&&!TAB_HELD_OPEN)i=TAB.INTAKE;
  /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
     moving to another tab is one of the things that ramps it to zero, and
@@ -146804,8 +147014,10 @@ var PRAC_SEL=null, PRAC_SORT='attn', PRAC_RCACHE={};
    owner's own simulated self and listing him as a "client" among examples
    reads as the one name on this page that is not an example. */
 var PRAC_TEN=['Sofia','Diane','Marcus','Angela','Derek','James','Ana','Wren','Gordon','Abraham'];
+/* AND ONLY WHERE THE TEST CASES ARE, 24 December: a real practitioner's page
+   lists the clients who said yes and nobody we made up (ui/personas.js). */
 function pracRoster(){
- var out=[]; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
+ var out=[]; if(!devHome())return out; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
 /* ONE COMPUTE, POINTED AT ONE EXAMPLE, THEN PUT BACK. Mirrors the handful of
    lines in personas.js loadP() that set S from a PEOPLE row (S.dom/doms/
    arcs/roots, S.charge, S.replace, S.law, S.rec, LAW_REC), but never calls
@@ -147000,8 +147212,8 @@ function pracListHtml(){
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
     :'<div class="pr-empty">Nobody yet. Press Invite to send a link.</div>')+'</div>'
-  +'<div class="pr-rail-h"><span>Examples</span></div>'
-  +'<div class="pr-list-col">'+(exRows.join('')||'<div class="pr-empty">No example people are loaded.</div>')+'</div>';}
+  +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
+  +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
 /* ONE RING, SEVEN SEATS. Each arc is one of the seven seats (BANDS), equal
    angle so the shape never distorts, its colour at full strength and the
@@ -147180,7 +147392,7 @@ function pracCentreData(p){
    every other term this product unpacks on a hover rather than in prose. */
 function pracCentreHtml(d,reduced){
  if(!d)return '<div class="pr-centre"><h2 class="kb-h">Open a client to read it here</h2>'
-  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
+  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client'+(devHome()?' or an example':'')+' on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
  if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
@@ -147579,7 +147791,7 @@ function pracSelNone(open){
   none.parentNode.insertBefore(d,none.nextSibling);}
  if(d)d.textContent=open
   ?'Nothing selected. Press a figure, a day, a pattern or a place on the body to read it here.'
-  :'Nothing selected. Open a client or a worked example on the left.';}
+  :'Nothing selected. Open a client'+(devHome()?' or a worked example':'')+' on the left.';}
 
 /* ============================================================
    THE ONE RENDER, across every host this page owns: #prlist (left rail),
@@ -149814,6 +150026,17 @@ function personaCQ(p){
   if(p.you){var o=document.createElement('option');o.value=i;o.textContent=pselName(p,false);
    sel.appendChild(o);}
   else ex.push({i:i,cq:personaCQ(p)});});
+ /* THE TEST CASES ARE OURS AND NOT A STRANGER'S, 24 December. The first list a
+    new person opened on their phone was forty odd people they had never met,
+    under Test cases, and one press put somebody else's reading on every page.
+    They stay behind developer mode (devHome, ui/login.js), where the gates and
+    the team load them, and a person's list holds the person. With one name in
+    it the phone's loader opens a list of nothing to choose, so it goes too: the
+    door is taken away and not the menu emptied. The width rule that shows it on
+    a phone is an id rule in the shell, which is why this is important. */
+ if(!devHome()){
+  var pw=$('pwrap'); if(pw)pw.style.setProperty('display','none','important');
+  return;}
  /* a tie keeps the roster order, so the sort is stable on every engine */
  ex.sort(function(a,b){return a.cq-b.cq||a.i-b.i;});
  var g=null, gt=null;
@@ -153419,15 +153642,16 @@ var LOGIN={open:false,reset:false,busy:false,signup:false};
    127.0.0.1, which a stranger's browser never visits on its own. On
    any other origin ?dev=1 is a query string that means nothing.
    tests/nodoor.js holds both sides, served on a non local origin.
-   Read once, at load. */
-var DEV_SKIP=false;
-(function(){
+   Read once, at load.
+   A function and not only the flag, 24 December: the profile picker is filled
+   before this file runs (ui/personas.js) and asks the same question. */
+function devHome(){
  try{
   var pr=location.protocol, h=location.hostname;
   var home=pr==='file:'||h==='localhost'||h==='127.0.0.1';
-  DEV_SKIP=home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
- }catch(e){}
-})();
+  return home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
+ }catch(e){ return false; }}
+var DEV_SKIP=devHome();
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
    shuffled, so every suggestion actually contains a lower case letter,
@@ -154348,8 +154572,8 @@ try{window.__at&&window.__at('ui/srcintro.js');}catch(e){}
    WHEN IT OPENS. Only from the one first landing, tabLandFirst (ui/panels.js),
    which arms it. It waits, a few hundred ms at a time, for the sign in door,
    the arrive sheet, a safety line and any sheet to be gone, and for the page
-   to have booted, and gives up after a minute rather than opening over
-   whatever the person moved on to. It is never shown on a worked example
+   to have booted, and gives up after a minute on the page (tutDoor) rather than
+   opening over whatever the person moved on to. It is never shown on a worked example
    (showOnly) and, like srcIntro, never under DEV_SKIP unless the address
    carries tour=1, which is the gate's way in and nothing a person meets.
 
@@ -154543,13 +154767,20 @@ function tutBusy(){
   if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
  }catch(e){ return true; }
  return false;}
+/* THE DOOR IS NOT SOMEWHERE A PERSON MOVED ON TO, 24 December. The card is
+   armed as the quiz link opens, behind the sign up card, and the minute ran
+   while they typed an email and a password: anyone who took a minute over it,
+   which is most people, never saw the card and was never offered it again.
+   Measured on the live site, 101 tries spent at the door twice out of twice.
+   So the minute counts only once the page is theirs. */
+function tutDoor(){
+ try{ return (typeof isBooted==='function'&&!isBooted())||(typeof LOGIN!=='undefined'&&!!LOGIN.open)||(typeof OB!=='undefined'&&!!OB.open); }
+ catch(e){ return false; }}
 function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- /* THE DOOR DOES NOT SPEND THE MINUTE, 24 December: the count ran behind the sign
-    up card, so anybody who took a minute to make an account never saw this */
- if(!(typeof LOGIN!=='undefined'&&LOGIN.open)&&++TUT.tries>100){ TUT.armed=false; return; }
+ if(!tutDoor()&&++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}
 
 try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
@@ -159165,5 +159396,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012767860"></div>
+<div id="eof" hidden data-len="012784208"></div>
 </body></html>

@@ -1029,8 +1029,15 @@ function iqPress(a,v){
    One line under the title: the tier word once a law is read, and until then
    what is left. Never a count against a total, which the accordion's own note
    ruled out: "1 of 3" is a fraction and a fraction is a score. */
+/* WHAT IS MEASURED, WHOEVER ASKED, 24 December. sc is the laws this page's own
+   three questions have read. The quiz reads all twenty one with one question
+   each and writes them on the record's laws, where CQ is worked out from, so a
+   person came straight from the quiz's score to a dash, an empty ring and "No
+   laws measured yet" over the tier word those same laws had just produced. null
+   on the record is the one spelling of not measured (engine/schema.js). */
+function iqMeasured(p,sc,nm){return !!(sc[nm]||(p.laws&&p.laws[nm]!=null));}
 function iqHeroRing(p,sc,cq){
- var o=iqBodyOrder(), vals=o.map(function(li){var g=iqGot(p,li); return sc[SI[li].nm]?1:g?.5:0;});
+ var o=iqBodyOrder(), vals=o.map(function(li){return iqMeasured(p,sc,SI[li].nm)?1:iqGot(p,li)?.5:0;});
  var seg=iqSegs(vals,function(i){return seatCol(SI[o[i]].b);},48,48,40,6.5,5);
  return '<span class="iqa-hr"><svg viewBox="0 0 96 96" aria-hidden="true">'+seg+'</svg>'
   +'<span class="iqa-hn"><b>'+(cq==null?'–':fmtPct('cq',cq))+'</b><i class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</i></span></span>';}
@@ -1608,8 +1615,8 @@ function renderIntake(){
  var host=document.getElementById('iqbody')||document.getElementById('iq'); if(!host) return;
  var p=iqEnsure(), Q=iqList(), sc=iqScore(p);
  var answered=Object.keys(p.intake.answers).filter(function(k){return p.intake.answers[k]!=null;}).length;
- var scored=Object.keys(sc).length;
  iqApply(p);
+ var scored=SI.filter(function(l){return iqMeasured(p,sc,l.nm);}).length;
  var r=compute();
  /* no measured law means no result. a defaulted CQ reads as a finding and is not one. */
  /* what the last press opened and what it landed on, each read once */
