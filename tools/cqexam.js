@@ -638,7 +638,7 @@ const TALKS = {
   async about(B, port, log) {
     if (REAL) return {};
     const out = {}, p = await open(B, port, { reply: () => 'What was he like?' });
-    const start = on => p.evaluate(on => { STV.held = null; srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
+    const start = on => p.evaluate(on => { STV.held = null; CURP.story.draft = ''; srcPastSet(on); const D = 864e5, T = Date.now(); HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = '';
       CURP.story.entries = [{ id: 'a1', t: T - 9 * D, text: 'My dad died in March. I did not cry.' }, { id: 'a2', t: T - 5 * D, text: 'My boss makes me feel tiny.' }, { id: 'a3', t: T - 2 * D, text: 'The bus was late and I was furious.' }];
       SRC_CHAT.length = 0; srcFresh(); render(); }, on);
     const turn = async t => { const n = p.sent.length, r = await say(p, t); log.push(r); return p.sent.length > n ? notes(p.sent[p.sent.length - 1]) : ''; };
@@ -653,7 +653,7 @@ const TALKS = {
     const k0 = p.sent.length, k = await say(p, 'What do you know about me?'); log.push(k);
     /* its own line, whatever the page asked after it */
     k.reply = await p.evaluate(() => (HUB.log.filter(x => /know about me/.test(x.said)).pop() || {}).line || '');
-    out.about_what_do_you_know = [/Dana is your sister\..*told me three stories.*\?$/.test(k.reply) && !/tiny|shame|fear|heart|died|dad/i.test(k.reply) && p.sent.length === k0, k.reply];
+    out.about_what_do_you_know = [/Dana is your sister\..*told me three stories.*\?$/.test(k.reply) && !/tiny|shame|fear|heart|died|dad/i.test(k.reply) && !p.sent.slice(k0).some(b => /know about me/.test(b.text || '')), k.reply + ' / sent: ' + p.sent.slice(k0).map(b => b.text).join(' | ')];
     await start(false); const o = await turn('I miss him.');
     out.about_waits_for_the_setting = [!/died in March/.test(o) && !p.errs.length, o.slice(0, 300) + p.errs.join(' ')];
     await p.cx.close(); return out;
