@@ -578,6 +578,8 @@ jobs:
           - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
           # 22 December, the owner's glow mock: one figure, seven seats whose glow reads the five states (tests/bodyglow.js).
           - { gate: bodyglow, timeout: 20, command: node tests/bodyglow.js }
+          # 24 December, the Body clean-up: saboteurs on top, the pin divider, meridians inside the outline, one tile (tests/bodyclean.js).
+          - { gate: bodyclean, timeout: 20, command: node tests/bodyclean.js }
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
@@ -615,6 +617,9 @@ jobs:
           # ordered stamps a turn, the last twenty kept, a table only behind
           # ?timing=1 or the owner route and nothing drawn without it.
           - { gate: talktiming, timeout: 20, command: node tests/talktiming.js }
+          # 24 December: the talk log (tests/talklog.js). What was heard, kept and
+          # sent, who answered, off until switched on, capped, and never sent.
+          - { gate: talklog, timeout: 20, command: node tests/talklog.js }
           # 18 December: the first sound is local (tests/talkack.js). A spoken
           # turn is acknowledged from audio already on the page before the
           # reply, never on safety, venting, typed, a greeting or a cancel,
@@ -661,6 +666,8 @@ jobs:
           - { gate: pluck, timeout: 20, command: node tests/pluck.js }
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
+          # 24 December: his own talk that night, replayed (tests/talkjudge.js)
+          - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
           # from talk to release, 24 December: a saved talk is found, named in the person's words, and in the release list until its receipt lands
           - { gate: storyname, timeout: 20, command: node tests/storyname.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
@@ -668,10 +675,18 @@ jobs:
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
+          # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
+          - { gate: questpage, timeout: 20, command: node tests/questpage.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
           - { gate: firstrun, timeout: 20, command: node tests/firstrun.js }
+          # the dead ends of a first visit, 24 December: the talk is readable, no test cases for a stranger, the intake and the score page read what was measured, and a phone has its way out
+          - { gate: talkread, timeout: 20, command: node tests/talkread.js }
+          - { gate: nostaff, timeout: 20, command: node tests/nostaff.js }
+          - { gate: intakequiz, timeout: 20, command: node tests/intakequiz.js }
+          - { gate: quizsigns, timeout: 20, command: node tests/quizsigns.js }
+          - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

@@ -115,15 +115,28 @@ var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|th
 function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
 var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
 var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+/* HE IS UNHAPPY WITH CQ, 24 December, his talk that night: eight turns said so
+   and all eight were read as ordinary talk, so the model was never told that
+   the turn was about them. Each is about CQ and to CQ, read on a clause of its
+   own, so a boss who judged him and "you should know I was adopted" are stories. */
+var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
+var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?listening|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
+/* "I said I felt small": he is telling it again because it was missed. His word
+   is what goes back to him. */
+var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
 var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
 /* prev is CQ's line before this turn, when there is one: "I didn't say I was
    tired" is a correction when CQ just said tired, and a story when it did not */
 function lucRead(text,prev){
- var out={act:'',how:false,deep:false,said:'',denied:[],feel:[]}, t=lucNorm(text).trim();
+ var out={act:'',how:false,deep:false,said:'',judged:false,hush:false,again:false,denied:[],feel:[]}, t=lucNorm(text).trim();
  if(!t||/^'/.test(t)||/\b(?:said|told|asked) me (?:that |to )/.test(t))return out;
- t.split(/[.!?;]+\s*/).forEach(function(c){
-  c=c.trim().replace(LUC_LEAD,'').trim(); if(!c)return;
+ if(lucHush(t)){out.hush=true; out.act='complain'; return out;}
+ (t.match(/[^.!?;]+[.!?;]*/g)||[]).forEach(function(c,ci,all){
+  c=c.replace(/[.!?;]+$/,'').trim().replace(LUC_LEAD,'').trim(); if(!c)return;
   var m;
+  if(LUC_JUDGED.test(c)){out.judged=true; out.act=out.act||'complain'; return;}
+  if((m=LUC_AGAIN.exec(c.replace(/^i said i'm /,'i said i am ')))&&(m[1]||lucFam(m[2]))&&!/^(?:like|that|as|the|a)$/.test(m[2])){out.act='correct'; out.again=true; out.said=m[2]; return;}
+  if(c.split(/,\s*(?:or|and|but|because) /).some(function(x){return LUC_AT_CQ.test(x);})){if(!out.act)out.act='complain'; return;}
   if((m=/^i (?:didn't|did not|never|don't think i) (?:say|said)\b ?(.*)$/.exec(c))){
    var tail=m[1].replace(/ (?:right now|now|today|at all)$/,'').replace(/^that (?=\w)/,''), core=lucCore(tail), p=prev==null?null:lucWords(prev);
    if(/^(?:that|it|this)?$/.test(tail)||(!/^(?:anything|nothing|much|a word|goodbye|sorry|to |it to )/.test(tail)&&(/^(?:it's|it is|i'm|i am)\b/.test(tail)||(p?core.some(function(w){return p.indexOf(w)>=0;}):/^(?:i|it|my|the)\b/.test(tail))))){
@@ -154,6 +167,11 @@ function lucDenied(line,denied){
 var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
 var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
 var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
+var LUC_PLAN=/\b(?:i'll|i will|i won't|i'm going to|i'm gonna|let me) (?:just )?(?:stay|stick|follow|keep|go|jump|pull|stop there)\b[^.!?]*\b(?:thread|topic|subject|that|this|it|you|jump)\b|\bi won't jump\b|\bis the thread\b/;
+function lucPlan(line){return LUC_PLAN.test(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')));}
+function lucQuiz(line){
+ return (lucNorm(line).match(/[^.!?]+\?/g)||[]).some(function(q){var w=lucWords(q);
+  return w.length<=3&&(w[1]==='what'&&w.length===2&&LUC_LITTLE.test(w[0])||w.length===3&&w[1]==='or'&&(LUC_LITTLE.test(w[0])||LUC_LITTLE.test(w[2])));});}
 function lucSelf(line,fix){
  var ss=(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')).match(/[^.!?]+/g)||[]);
  if(ss.some(function(x){return LUC_LOST.test(x)||(fix&&LUC_VOW.test(x));}))return true;
@@ -169,20 +187,40 @@ function lucPut(line,text){
   var m=/\byou (?:were (?:just )?(?:talking|telling me|saying|speaking)|(?:just )?(?:said|mentioned|told me|brought up))\b(?: about| that)?(.*)$/.exec(x); if(!m)return false;
   var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:about|something|earlier|before|here|there|when|what|then|get|getting|got|going)$/.test(w);});
   return ws.length>0&&ws.filter(function(w){return own[w.slice(0,4)];}).length*2<ws.length;});}
+/* the feelings he has put on himself in his own words, by family, never one read
+   out of a story: the only ones that go to the model as his (srcPersonBriefNow) */
+function lucOwnFeels(texts){
+ var out={}; (texts||[]).forEach(function(t){lucFeel(t).forEach(function(x){if(x.no)delete out[x.f]; else if(x.self)out[x.f]=1;});}); return out;}
+/* CQ MAY TAKE BACK A WORD IT SAID, 24 December. "I guessed shame, and that was
+   wrong" was held because he had never said shame, which was the point of it. A
+   sentence that owns a word out of CQ's own last line is set aside before the
+   two reads below. It has to own it: "you are carrying shame" again does not. */
+var LUC_OWN=/\b(?:i (?:just )?(?:guessed|said|made|put|called|shouldn't have|should not have|got)\b|my (?:word|guess|mistake)\b|you (?:never|didn't|did not) sa(?:y|id)\b|i take (?:it|that) back|i take back\b|i(?:'m| am) sorry\b|^sorry\b)/;
+function lucBack(line,prev){
+ var was=lucWords(prev); if(!was.length)return line;
+ return (String(line).match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){
+  var n=lucNorm(x).trim(); if(!LUC_OWN.test(n)||/\?\s*$/.test(n)||/\byou(?:'re| are| were| feel| felt| carry| seem| sound)\b/.test(n))return true;
+  return !lucFeel(x).length||!lucFeel(x).every(function(f){return was.some(function(w){return w===f.w||(lucFam(w)||{}).f===f.f;});});}).join(' ');}
 /* ctx: {last, prev, text}. Pure. Answers {n, why} or null: 17 is a claim about
    him nothing backs, 11 is CQ talking about itself (SRC_LINE_RULE). */
 function lucHold(line,ctx){
- var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
+ var rd=lucRead(ctx.last,ctx.prev), have={}, off=[], said=rd.act?lucBack(line,ctx.prev):line;
  (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
  /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
- lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
+ lucFeel(said).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
  if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
  /* and what he took back earlier in this talk stays taken back, unless he says it himself */
- if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};
- if(rd.act&&lucDenied(line,rd.denied))return {n:17,why:'says again what he said he did not say'};
+ if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(said,g);}))return {n:17,why:'brings back what he took back'};
+ if(rd.act&&lucDenied(said,rd.denied))return {n:17,why:'says again what he said he did not say'};
+ /* and a place on his body he has not named, asked or told (srcPlaceGuess, engine/sourceai.js) */
+ var at=srcPlaceGuess(line,ctx.text||ctx.last); if(at.length)return {n:17,why:'names a place he did not: '+at.join(', ')};
  if(ctx.text&&lucPut(line,ctx.text))return {n:17,why:'puts words in his mouth'};
  /* he named a feeling and the reply talks about CQ and asks him nothing */
- if(!rd.act&&!/\?/.test(line)&&lucNamed(ctx.last,ctx.prev)&&/\b(?:i|i'm|i'll|i've|i'd)\b/.test(lucNorm(line).replace(/\bi(?:'m| am) (?:so |really )?sorry\b/g,'')))return {n:11,why:'he named a feeling and this answers about itself'};
+ if((!rd.act||rd.again)&&!/\?/.test(line)&&lucNamed(ctx.last,ctx.prev)&&/\b(?:i|i'm|i'll|i've|i'd)\b/.test(lucNorm(line).replace(/\bi(?:'m| am) (?:so |really )?sorry\b/g,'')))return {n:11,why:'he named a feeling and this answers about itself'};
+ /* "I'll stay with that, not jump to a different thread" (his line 11) and
+    "Any what?" (his line 17): its plan, and a quiz on a small word of his */
+ if(lucPlan(line))return {n:11,why:'tells him what it is going to do'};
+ if(lucQuiz(line))return {n:11,why:'asks him about a small word'};
  if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
  if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};
  return null;}
@@ -264,16 +302,19 @@ function lucLine(o){
  var fresh=function(a){var b=a.filter(function(q){return said.indexOf(q)<0;}); return b.length?b:a;}, with_=function(l,a){return a.map(function(q){return (l?l+' ':'')+q;});};
  var x=rd.feel[rd.feel.length-1], own=lucLast(o.turns), lead='', back=x?x.w:rd.said;
  if(rd.act==='correct')lead=back?'Oh, '+back+'. Got it.':'Oh, okay, you didn\u2019t say that.';
+ else if(rd.judged)lead='It came out that way, and I\u2019m sorry.';
  else if(rd.how)lead='Sorry, I got ahead of you.';
  else if(rd.act)lead='Yeah, fair. This is about you.';
+ if(rd.hush)return ['Okay.'];
+ if(srcShiftAsk(o.text))return ['Okay. What do you want to talk about?'];
  /* A HARD FEELING IS ANSWERED BEFORE ANYTHING ELSE, his word once and one step
     deeper. The words that stood here first ("anxious") keep the lines they had. */
  var nm=lucNamed(o.text,o.prev), hurt=nm&&nm.x&&nm.x.f>=LUC_HURTN;
  if(hurt){
   var bk=lucEcho(o.text,nm), hq=lucHurtAsks(nm.x,bk.out), plain=fresh(hq.plain), hold=fresh(hq.hold);
   if(o.quiet)return [rd.act==='complain'?lead+' '+bk.l:bk.l+' I hear you.'];
-  if(rd.act==='correct')return with_(lead,plain);
-  if(rd.act)return with_(lead,hold);
+  if(rd.act==='correct'&&!rd.again)return with_(lead,plain);
+  if(rd.act&&!rd.again)return with_(lead,hold);
   return said.indexOf(bk.l)>=0?hold:with_(bk.l,plain);}
  if(nm&&!nm.x&&!o.quiet&&!rd.act&&!rd.deep){
   var db=lucYou(nm.q.replace(/^(i(?:'m)?) (?:(?:just|really|honestly|still) )*/,'$1 ').replace(/^(.*\bi (?:could|can|should|dare)\b).*$/,'$1')); db=lucCap(db)+'.';
@@ -281,6 +322,8 @@ function lucLine(o){
  if(o.quiet)return [lead||(x&&!echo?lucCap(x.w)+'. I hear you.':'I hear you.')];
  if(x)return with_(lead||(echo?'':lucCap(x.w)+'.'),fresh(lucFeelAsks(x)));
  if(rd.said)return [lead+' What happened?'];
+ /* he has just been told something about himself: hand him back the floor, and none of it */
+ if(rd.judged)return with_(lead,fresh(['What were you about to say?','What do you want to stay on?']));
  var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own;
  if(!lead&&!rd.deep&&!here)lead='I don\u2019t know that one.';
  if(!src)return rd.act?[lead+' What do you want to talk about?']:rd.deep?['What matters most to you about today?']:[];
@@ -308,23 +351,46 @@ function lucDiff(a,b){
  if(flat(fill(p))===flat(fill(q)))return null;
  var pre=i>0&&(p.length<=1&&q.length<=1)&&(p.concat(q).some(function(z){return z.length<=3;})||!p.length||!q.length)?[A[i-1]]:[];
  return {a:pre.concat(p).join(' '),b:pre.concat(q).join(' '),aw:p,bw:q};}
+/* A WORD IS ASKED ABOUT ONLY WHEN THE SENTENCE NEEDS IT, 24 December, his talk
+   that night. "I felt small" was answered "I, or it?" and "Shut up." was
+   answered "Shut, or set?". A small word is never asked about: he can put a
+   wrong "he" right, and a lost sentence costs more. Nor is one asked about on a
+   turn that is a complaint or tells CQ to stop, by either hearing. Nor when the
+   rest of the sentence holds up without it: a feeling, or two words that carry
+   something. LUC_THIN are the words that hold nothing up by themselves. */
+var LUC_LITTLE=/^(?:i|i'm|i've|i'd|i'll|im|me|my|mine|you|you're|your|he|he's|him|his|she|she's|her|hers|it|it's|its|we|we're|us|our|they|they're|them|their|a|an|the|any|some|this|that|that's|these|those|and|or|so|but|is|was|are|were|am|be|been|to|of|um|uh|oh|well|just|like)$/;
+var LUC_THIN=/^(?:what|when|where|who|how|why|which|try|trying|tried|get|getting|got|go|going|goes|went|gone|say|saying|said|do|does|doing|did|done|know|think|want|mean|make|makes|made|making|put|take|took|come|came|thing|things|can|can't|could|couldn't|would|wouldn't|will|won't|don't|didn't|not|no|yes|up|at|out|off|down|back|if|then|about|there|here|again|always|never|because)$/;
+var LUC_HUSH=/^(?:(?:please|just|oh|god|cq) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|stop|stop it|stop talking|enough)(?: (?:now|please|cq))*$/;
+function lucHush(t){return LUC_HUSH.test(lucWords(t).join(' '));}
+function lucStands(t,ws){
+ if(lucFeel(t).some(function(f){return ws.indexOf(f.w)<0;}))return true;
+ var left=lucWords(t); ws.forEach(function(w){var k=left.lastIndexOf(w); if(k>=0)left.splice(k,1);});
+ return left.filter(function(w){return !LUC_LITTLE.test(w)&&!LUC_SMALL.test(w)&&!LUC_THIN.test(w);}).length>1;}
 function lucDoubt(alts,asked){
  var m=alts&&alts[0]; if(!m||!String(m.t||'').trim())return null;
+ if(alts.some(function(x){return lucHush(x.t)||!!lucRead(x.t).act;}))return null;
  var c=typeof m.c==='number'?m.c:0, low=c>0&&c<LUC_LOW, ask=lucWords(asked), hit=function(ws){return ws.some(function(w){return ask.indexOf(w)>=0;});};
  for(var i=1;i<alts.length;i++){
   var o=alts[i], oc=typeof o.c==='number'?o.c:0; if(!String(o.t||'').trim())continue;
   if(!(low||(c>0&&(oc>0?c-oc<=LUC_CLOSE:c<LUC_SHAKY))))continue;
   var d=lucDiff(m.t,o.t); if(!d)continue;
+  /* two hearings that part only on a small word agree on the sentence */
+  if(d.aw.concat(d.bw).every(function(w){return LUC_LITTLE.test(w);})){low=false; continue;}
   var ha=hit(d.aw), hb=hit(d.bw);
   if(ha&&!hb)return {low:low,alt:low?o.t:''};
   if(hb&&!ha)return {low:low,pick:o.t,alt:low?m.t:''};
-  var q=(lucCap(d.a)+', or '+d.b+'?').replace(/\bi\b/g,'I');
-  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
+  var q=('Did you say '+d.b+'?').replace(/\bi\b/g,'I');
+  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5&&!lucStands(m.t,d.aw)&&!lucStands(o.t,d.bw)?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
  return low?{low:true,alt:''}:null;}
-/* his answer to "Get at, or get up?": the sentence it settles, or '' */
+/* his answer to "Did you say get at?": the sentence it settles, or ''. The same
+   words come off his answer and off what it is held to: the "I" was taken off
+   his and left on the sentence, so the sentence said again whole settled nothing. */
 function lucDoubtAnswer(text,d){
- var t=lucWords(text).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' '); if(!t||!d)return '';
- var is=function(p,ws,full){return t===p||t===ws.join(' ')||t===lucWords(full).join(' ');};
+ var say=lucWords(text).join(' '), cut=function(s){return lucWords(s).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' ');}, t=cut(text); if(!say||!d)return '';
+ if(/^(?:yes|yeah|yep|yup|right|i did|that's right|correct|exactly)(?: (?:i did|that's right|yes))?$/.test(say))return d.tb;
+ if(/^(?:no|nope|nah|i didn't|no i didn't)$/.test(say))return d.ta;
+ if(!t)return '';
+ var is=function(p,ws,full){return [p,ws.join(' '),full].some(function(x){return cut(x)===t;});};
  if(is(d.a,d.aw,d.ta)||/^first(?: one)?$/.test(t))return d.ta;
  if(is(d.b,d.bw,d.tb)||/^(?:second|last|other)(?: one)?$/.test(t))return d.tb;
  return '';}
@@ -346,4 +412,4 @@ function lucTaken(text,prev,turns){
  if(rd.denied.length)(turns||[]).forEach(function(t,i){if(lucDenied(t,rd.denied))out.push(i);});
  else if((turns||[]).length&&!rd.said)out.push(0);
  return out;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucHush:lucHush,lucOwnFeels:lucOwnFeels,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});

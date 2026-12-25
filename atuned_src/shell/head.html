@@ -13688,7 +13688,6 @@ body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-h
 html body.tab-energy{--bmt:clamp(64px,8vh,92px)}
 html body.tab-energy :is(#bmview,#bmov).bm-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-grp{display:grid;width:100%;gap:8px;justify-content:stretch}
-html body.tab-energy #bmview .fb-grp{grid-template-columns:repeat(4,minmax(0,1fr))}
 html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
@@ -13723,11 +13722,8 @@ html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmo
 /* the head: the comp's small label, the same as the Front and Back above the parts */
 html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
  line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-energy #bmlrail>#bmview:empty{display:none}
-/* THE VIEWS ROW, NERVE PATHS ALONE (rule 320): one tile the width of the rail, mark beside its name, 44 high */
-html body.tab-energy #bmview .fb-grp{grid-template-columns:minmax(0,1fr)}
-html body.tab-energy #bmview .fb-b{height:44px;flex-direction:row;gap:calc(10px * var(--tk));padding:0 12px;justify-content:center}
-html body.tab-energy #bmview .fb-nm{text-align:left}
+/* the Overlays head opens the rail (24 December: Nerve paths is a row in the list), so nothing stands over it */
+html body.tab-energy #bmlrail>.lown-hd:first-child{margin-top:0}
 /* THE PARTS, A CONTROL PANEL (rule 320). Front and Back side by side, each a grid of six tracks so a block of two or of
    three buttons and a column of sided parts share one pitch: head, the midline block (two rows), the Right and Left
    labels, then ten rows of sided parts. Tiles are the Overlays tiles' family: white, a hairline, ink when pressed. */
@@ -13768,11 +13764,11 @@ html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 
 html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
-html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
+html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.42);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
-html body.tab-energy #bmregs .bm-pt.nc{color:#6F675F}
+html body.tab-energy #bmregs .bm-pt.nc{color:#62727C}
 html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
 html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
@@ -13815,9 +13811,12 @@ html body.tab-energy #bmregs .bm-ph{box-shadow:none;padding:0 0 3px 2px}
 /* the side labels as the comp draws them: regular, blue grey, the second one against the right edge */
 html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C8290;padding:4px 4px 0}
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
-html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;
- box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
-html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
+/* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
+   when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
+   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   (the empty rule that stood here came after the selected one and overrode it) */
+html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
+html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
@@ -13847,6 +13846,11 @@ html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default
  cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
 .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
 .bm-seg button:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+/* CHANGED 24 December, owner ruling: Front and Back are two tiles of the parts' own family */
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg{gap:5px;height:44px;padding:0;border-radius:0;background:none}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button{border-radius:8px;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16);font-weight:600}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.42)}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF;box-shadow:none}
 #bmdock{display:none}
 @media (max-width:1180px){
 html body.tab-energy #bmdock{display:block}

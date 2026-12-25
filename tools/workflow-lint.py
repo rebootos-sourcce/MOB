@@ -288,6 +288,7 @@ BROWSER = {
 # quests, 24 December (tests/quest.js), headless.
     'quest': ('node tests/quest.js', 20),
     'questwire': ('node tests/questwire.js', 20),
+    'questpage': ('node tests/questpage.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
@@ -314,6 +315,9 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
+    # 24 December: his own talk that night replayed. No place or feeling told, no
+    # sentence lost, his complaints and a new thread heard (tests/talkjudge.js).
+    'talkjudge': ('node tests/talkjudge.js', 20),
 # from talk to release, 24 December (tests/storyname.js).
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
@@ -325,6 +329,12 @@ BROWSER = {
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
+# the dead ends of a first visit, 24 December.
+    'talkread': ('node tests/talkread.js', 20),
+    'nostaff': ('node tests/nostaff.js', 20),
+    'intakequiz': ('node tests/intakequiz.js', 20),
+    'quizsigns': ('node tests/quizsigns.js', 20),
+    'phoneout': ('node tests/phoneout.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
@@ -411,6 +421,8 @@ BROWSER = {
     'bodyrail':      ('node tests/bodyrail.js', 20),
 # The glowing seats on the Body page, 22 December (tests/bodyglow.js).
     'bodyglow':      ('node tests/bodyglow.js', 20),
+# The Body page clean-up, 24 December (tests/bodyclean.js).
+    'bodyclean':     ('node tests/bodyclean.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
@@ -453,6 +465,9 @@ BROWSER = {
 # The Talk turn timing readout, 21 December (tests/talktiming.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talktiming':    ('node tests/talktiming.js', 20),
+# The talk log, 24 December (tests/talklog.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talktiming.
+    'talklog':       ('node tests/talklog.js', 20),
 # The first sound is local, 18 December (tests/talkack.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkack':       ('node tests/talkack.js', 20),
