@@ -718,6 +718,8 @@ jobs:
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
+          # his voice talk of 25 December replayed: a follow up is answered from the record and the definitions, never the same line twice
+          - { gate: cqfollow, timeout: 20, command: node tests/cqfollow.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }

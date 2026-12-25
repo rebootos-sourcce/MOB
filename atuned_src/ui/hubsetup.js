@@ -112,7 +112,7 @@ function hubSetRit(lead){
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
- if(!D.k){var c=hubSetTop(); return q('k','Start with '+c.nm+', '+hubSetMin(c.min)+', or another?');}
+ if(!D.k){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
  if(D.on===undefined)return q('on','Which days, or every day?');
  if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
  var p=ritPr(D.k), say=p.nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(D.tm||p.min)+', '+RIT_REP_SAY[RIT9_REP];
@@ -137,6 +137,12 @@ function hubSetTake(v,armed){
   if(hubStaged(a))hubAnswer('confirm',a); else{a.at=Date.now(); HUB.armed=a; hubSay(a.line);}
   return true;}
  if(a&&HUB_NO.test(t)){hubAnswer('decline',a); return true;}
+ /* "can you hear me", "are you offering me one": said back to, and the question stands. It was read as
+    a practice pick, and on a live turn it dropped the setup without a word, 25 December */
+ if(/\b(?:can you hear me|are you (?:there|offering|asking|setting))\b/.test(t)){
+  var heard=x.k==='ritual'&&x.step==='k'?'Yes, I hear you. We are setting up your ritual. Do you want to start with '+hubSetTop().nm+', or pick another?':'Yes, I hear you, and we are still setting this up. '+x.line;
+  if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
+  hubSay(heard); return true;}
  if(hubIntent(v,{running:hubRunning()})||(x.k==='avatar'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
  var line=!a&&HUBS_AGAIN.test(t)&&!(x.step==='k'&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
  if(!line)return false;

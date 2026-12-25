@@ -10,6 +10,20 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## 25 December: CQ acts at once on small things, and asks before it saves or deletes
+
+He said yes to this split, put to him by the team. CQ acts right away on small harmless things (open a page, explain it). It asks "want me to go ahead?" before anything that saves or deletes (add to the bank, delete a story). This holds whether the person's words or the model picked the action. It is not a yes to real model runs or to any server merge or deploy.
+
+## 25 December: what CQ is now. Engaging and following up come first
+
+The change, as he described it: CQ started as an assistant that captured your journal and showed you your story. Now it is the intelligence layer that guides a person through all the systems. (The team's wording of what he said.)
+
+His words: "we know that CQ needs to be at 100 coherence. We know that it needs to operate within the 21 laws. Of morality because any degradation is a signal, is a threat. These are things that we know. We know that it's meant to be warm, friendly, soft, kind of like a gentle, person who keeps holds you to account. At the same time, we want it to be able to kind of like read our information so we can see a person's whole from the inside out. And so the fact that she's not engaging, the fact that she's not following up or pulling threads means that there's rules that are just like fucking it all up, and that needs to be resolved first." Then: "With the other things in mind, by the way." And on the rules: "not take all the limits off. Why don't we go through line by line first?"
+
+What holds. The rules that stop CQ engaging, following up and pulling a thread are reviewed first, line by line, with him. No limit or checker is switched off before that review. The review keeps his standing rulings in view: one question at a time, never states a plan, no advice to see a doctor, nothing kept without a yes, guesses never said back, a body place or feeling only if named or agreed, warm and not stern, within the 21 laws.
+
+Open: which rules go. That is his call, from the table.
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
