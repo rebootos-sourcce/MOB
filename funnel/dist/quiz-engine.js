@@ -8384,7 +8384,7 @@ ok = false;
 out.push(m); });
 return out;
 }
-ACH_EVIDENCE.nm = ACH_EVIDENCE.seq = ACH_EVIDENCE.ran = function () { return true; };
+ACH_EVIDENCE.nm = ACH_EVIDENCE.seq = ACH_EVIDENCE.w = ACH_EVIDENCE.ran = function () { return true; };
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
 var CQ_PLUGS = {};
@@ -9240,13 +9240,13 @@ return null;
 return HUBD_BACK.some(function (r) { return r.test(t); }) ? { intent: 'putback', arg: /\bstory\b/.test(t) ? 'story' : /\britual\b/.test(t) ? 'ritual' : '' } : null;
 }
 var HUBS_AV = /^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO = /^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+var HUBS_WHO = /^(?:change|edit|redo|update) (?:who (?:i am|i'm|im|i want to) (becoming|become|releasing)|what(?: is|'s| i)? (holding me back))$/;
 var HUBS_RIT = /^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
 function hubSetAskAv(t, raw) {
 if (HUBS_AV.test(t))
 return { arg: '' };
 var m = HUBS_WHO.exec(t);
-return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : null;
+return m && !HUBD_WISH.test(String(raw || '').toLowerCase().replace(/who i want to become/, '')) ? { arg: m[2] ? 'releasing' : m[1] === 'releasing' ? 'releasing' : 'becoming' } : null;
 }
 cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up your avatar?' }] });
 cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
