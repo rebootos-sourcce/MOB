@@ -16,7 +16,7 @@ The owner: "They choose to keep it. They can say keep. I think that's or bank or
 
 What holds: while a release plays and the microphone is open, "bank", "bank it", "keep" and "keep it" bank the line being heard, as heavy and hit already did. Whole phrase only, same clarity floor, and a line that holds the word is the narrator's echo. A banked line comes round again and the bank sound answers it. Nobody is ever asked to keep anything. The Journal and Body cards say "Say bank if you feel strong resistance and want to keep it in rotation.", or "Tap the line ..." when Voice is off or the microphone is refused. The run listens by default: Voice is on unless turned off, and the browser asks for the microphone once, at Begin.
 
-Open: a Generate or Quick session walks one line at a time and marks none, by voice or by tap, so no card offers the word there.
+Since the same day a Generate or Quick session keeps it too, by voice or tap, with the same mark, sound and bank, and the Quick card says the words. The mark keeps the words that were on screen; the line comes round again in a later run as that pattern's own line.
 
 ## The thread symbol asks, and keeps only on a yes (25 December)
 

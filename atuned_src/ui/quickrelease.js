@@ -990,6 +990,15 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
   if(queue.length){var line=relHitExecute(CURP,runId,pats);
    if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
+  /* THE BANKED LINES, IN THE SAME SAVE, as relCoolDown keeps them: the
+     position goes on the said ledger first, because a second pass says a
+     line that was never a plan key, and then the mark with its words */
+  var marks=relQuickMarks(plan,st.keys);
+  if(marks.length){
+   meterSaidMark(CURP,marks.map(function(m){return m.key;}));
+   var kept=meterHeavyMark(CURP,marks);
+   if(kept.refused.length&&typeof status==='function')status(kept.refused.length+(kept.refused.length===1?' heavy mark was':' heavy marks were')+' not kept.','fail');
+   res.log.forEach(function(x){x.heavy=marks.filter(function(m){return +m.key.split(':')[0]===x.node;}).map(function(m){return m.x;});});}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so

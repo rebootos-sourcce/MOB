@@ -103,11 +103,11 @@ var PP_PAGES={
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
    tutorial pop up for the release." On the pages whose release is the ordinary
    run, the one that takes a mark: Release now on the Journal page (Imprints
-   is folded onto it) and the Body map. A Generate or Quick session marks no
-   line yet, so the Quick card does not offer it.
+   is folded onto it), the Body map, and Quick, whose sessions keep the same
+   mark since that day.
    With the microphone off or refused it says tap, so no card promises a word
    nobody is listening for. */
-var PP_BANK={journal:1, emap:1};
+var PP_BANK={journal:1, emap:1, quickpg:1};
 var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
 function ppMicOn(){
  return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
