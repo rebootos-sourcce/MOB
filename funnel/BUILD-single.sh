@@ -122,7 +122,7 @@ for src in SRC:
                       + body + '\n</script>')
     for a, b in OUT.items():
         h = h.replace('href="'+a+'"', 'href="'+b+'"')
-    h = h.replace('href="'+APP[0]+'"', 'href="'+APP[1]+'"')
+    h = h.replace('href="'+APP[0]+'"', 'href="'+APP[1]+'"').replace('href="'+APP[0]+'?', 'href="'+APP[1]+'?')
     p = here/'dist'/OUT[src]
     p.write_text(h, encoding='utf-8')
     built[OUT[src]] = h
@@ -136,7 +136,7 @@ for src in SRC:
 # never a file the page needs beside it.
 for nm, h in built.items():
     left = [u for u in re.findall(r'(?:src|href)="(?!https?:|#|data:|mailto:|tel:|sms:)([^"]+)"', h)
-            if u not in OUT.values() and u != APP[1]]
+            if u not in OUT.values() and u.split('?')[0] != APP[1]]
     assert not left, nm+' still reaches for '+repr(left)
 print('  %d pages, and none of them needs a sibling to render' % len(built))
 PY

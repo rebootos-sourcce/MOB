@@ -8907,6 +8907,13 @@ cqPlug({ id: 'ritual', asks: [{ name: 'ritadd', kind: 'job', words: function (t)
 cqPlug({ id: 'release', asks: [{ name: 'fullrel', kind: 'job', words: [HUBS_FULL] }] });
 cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'read', words: hubSetAskQuiet }] });
 function memBlank() { return { kept: [], no: [] }; }
+var HUB_KNOWME = [
+/^(?:so\s+)?(?:what|how much)\s+(?:do|did)\s+you\s+(?:actually\s+|really\s+|already\s+)?(?:know|remember|learn(?:ed)?)\s+(?:about|of)\s+me(?:\s+(?:so far|now|already|today))?$/,
+/^(?:what|who)\s+do\s+you\s+think\s+i\s+am$/,
+/^(?:tell|show)\s+me\s+what\s+you\s+(?:know|remember)(?:\s+about\s+me)?$/,
+/^do\s+you\s+(?:even\s+|actually\s+|really\s+)?know\s+(?:me|anything about me|who i am)$/
+];
+cqPlug({ id: 'cq', asks: [{ name: 'knowme', kind: 'read', words: HUB_KNOWME }] });
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },

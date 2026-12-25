@@ -222,6 +222,31 @@ function rcptWrite(p,r){
  }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
  return {ok:true, dup:false, row:row};}
 
+/* A FILE'S RECEIPTS, PUT ON THE LEDGER FOR THE RECORD THEY CAME WITH. 25
+   December. They live beside the record (WHY, above), so a record saved to a
+   file and loaded back had its stories and not one release: a story already
+   released was offered for release again, and a day kept by a release read as
+   away. pid is the record's id here, which is a fresh one for a second copy.
+   Every row through rcptWhy, all or nothing, and one already held for that
+   record is not written twice. Answers was, the ledger's text before, so
+   pImport can put it back if the record itself then fails to save. */
+function rcptCheck(rows,pid){
+ if(!Array.isArray(rows))return ['receipts is not a list'];
+ var errs=[]; rows.forEach(function(r,i){var w=rcptWhy(r)||(r.pid!==pid?'names another profile':null); if(w)errs.push('receipts['+i+'] '+w);});
+ return errs.slice(0,5);}
+function rcptTake(rows,pid){
+ if(!STORE_BOUND)return {ok:false, err:'NoStore'};
+ var L=rcptRead(), was; if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var add=[], has={}; L.rows.forEach(function(r){if(r&&r.pid===pid)has[r.id]=1;});
+ rows.forEach(function(r){if(has[r.id])return; has[r.id]=1; add.push(Object.assign({},r,{pid:pid, addr:r.addr.slice()}));});
+ if(!add.length)return {ok:true, put:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:L.rows.concat(add)});
+ try{
+  was=STORE.get(RCPT_KEY); STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, put:add.length, was:was===undefined||was===null?JSON.stringify({v:RCPT_V, rows:[]}):was};}
+
 /* a profile's receipts, oldest first. Undone receipts only when asked. */
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
@@ -264,4 +289,4 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget, rcptCheck:rcptCheck, rcptTake:rcptTake});}

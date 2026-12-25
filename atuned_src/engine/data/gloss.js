@@ -308,6 +308,8 @@ var UNPACK_BASE={
  'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
  'rel:vault':'Your vault is every address you have ever released, kept on your record.',
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:quiet':'The colour behind a word is the weight it carried, and it fades by as much as this release took off.',
+ 'rel:lighter':'A line you marked heavy before, said again to the end this time and left unmarked.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
  /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
@@ -538,6 +540,7 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
+ 'tt:coh':'Coherence reads the lines CQ said in this talk against the 21 laws, where 100 means no known bad phrase was in them and never that CQ was fair.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
  /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
  'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',

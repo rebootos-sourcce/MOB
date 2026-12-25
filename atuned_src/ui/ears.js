@@ -33,9 +33,12 @@
    cannot tell a finished sentence from one left open. max: under the server's
    own 60 seconds. give: when a request is given up, which only a browser with
    no words of its own ever waits for. rest and under: how old a clip with nothing in it may get,
-   in a quiet room and under a line of CQ's, whose echo must not be in it. */
-var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000};
-var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,said:'',saidAt:0,own:null,last:0,why:{}};
+   in a quiet room and under a line of CQ's, whose echo must not be in it.
+   early: ask the model at once with the browser's words, and again only if the
+   server heard others (earsEarly). OFF: every second ask is a paid model call,
+   and turning it on is the owner's to say, 25 December. */
+var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false};
+var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -125,6 +128,7 @@ function earsLive(){ return !!(ST_EARS.cap&&ST_LISTEN&&ST_WANT_LISTEN&&!STV.type
    for, a sentence he has already carried on past, a clip whose start is cut. */
 function earsHold(v,o){
  if(ST_EARS.pend)earsLand('');
+ if(ST_EARS.late){ST_EARS.late.sent.ctl.abort(); clearTimeout(ST_EARS.late.t); ST_EARS.late=null;}
  clearTimeout(ST_EARS.peekT);
  if(!earsLive())return false;
  var R=ST_EARS.cur, now=performance.now(), t=String(v||'').trim(), no='';
@@ -135,6 +139,8 @@ function earsHold(v,o){
  else if(now-R.at>EARS.max)no='long';
  else if(o.more||(!o.early&&R.loudAt&&now-R.loudAt<200))no='more';
  if(no){earsWhy(no); if(typeof talkLog==='function')talkLog('ears',{why:no}); earsCut(); return false;}
+ /* two close hearings of it are asked about, never guessed at, so those wait as before */
+ if(EARS.early&&!((o.alts||[]).length>1)){earsEarly(t); return false;}
  var timing=srcTimingStart(o.endpoint); if(timing&&o.early)timing.early=1;
  /* the acknowledgement is the first sound and never waits for the server */
  var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0,alts:o.alts||[]};
@@ -146,6 +152,29 @@ function earsHold(v,o){
   if(r.ok)ST_EARS.miss=0; else earsWhy('failed');
   earsLand(r.ok?r.text:'',r.conf);});
  return true;}
+/* THE QUESTION LEAVES AT ONCE, 25 December, the technical director's finding: a
+   turn was held up to EARS.wait before the model was asked anything. The turn
+   is filed with the browser's words by the caller, as if there were no ears,
+   and the clip stays out. The same words back: nothing more happens. Others:
+   srcTurnFix puts the turn right, which drops the answer on its way and asks
+   once more, so a turn costs one extra call at most (again counts them). CQ
+   is not heard while late is set (the voice's own hold, ui/storyui.js), so
+   nothing is spoken to words he did not say, and nothing twice. */
+function earsEarly(t){
+ var p=ST_EARS.late={v:t,own:ST_OWN,sent:earsTake(),t:0};
+ var end=function(why,text,conf){ if(ST_EARS.late!==p)return; ST_EARS.late=null; clearTimeout(p.t); p.sent.ctl.abort(); earsWhy(why);
+  if(!text||p.own!==ST_OWN)return;
+  var u=srcLatestUserTurn(); if(!u||u.t.lastIndexOf(p.v)<0||!earsBetter(p.v,text)||lucHeard(p.v,true)===lucHeard(text,true))return;
+  /* the answer beat the better words: nobody has heard it, so it goes, as one does when he carries on (srcTurnMore) */
+  var last=SRC_CHAT[SRC_CHAT.length-1]; if(!SRC_MODEL.pending&&last&&last.w==='src'&&!last.mp&&!SRC_VOICE.el){SRC_CHAT.pop(); srcVoiceCancelPending(); SRC_VOICE.seq++; SRC_VOICE.heldPeer=null;}
+  if(srcTurnFix(p.v,text)){ST_EARS.again++; ST_EARS.said=text; ST_EARS.saidAt=performance.now(); if(typeof talkLog==='function')talkLog('ears',{text:text,conf:conf,used:true,why:'again'});}};
+ p.t=setTimeout(function(){ if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;} end('slow');},EARS.wait);
+ p.sent.got.then(function(r){ if(r.ok)ST_EARS.miss=0; end(r.ok?'late':'failed',r.ok?r.text:'',r.conf);});}
+/* half the browser's words or fewer is a clip that lost its start, and words the
+   safety door reads in the browser's hearing are never traded for others */
+function earsBetter(v,text){
+ var n=function(s){return earsKey(s).split(' ').filter(Boolean).length;};
+ return !!text&&!srcSafe(v)&&(n(v)<4||n(text)*2>n(v))&&srcMicHeard(text);}
 function earsKey(s){ return normMap(String(s||'')).s.trim();}
 /* Words the browser settled on after the turn ended. The clip holds sound and
    not a guess at it, so they are usually in it already. True when they are
@@ -165,16 +194,14 @@ function earsMore(said,t){
  if((' '+a.slice(-b.length-2).join(' ')+' ').indexOf(' '+b.join(' ')+' ')>=0)return '';
  for(var k=w.length-1;k>0;k--)if(a.slice(-k).join(' ')===b.slice(0,k).join(' '))return w.slice(k).join(' ');
  return t;}
-/* THE TURN IS FILED, with the ears' words or, with none, the browser's. Half
-   the browser's words or fewer is a clip that lost its start, and words the
-   safety door reads in the browser's hearing are never traded for others. */
+/* THE TURN IS FILED, with the ears' words or, with none, the browser's. */
 function earsLand(text,conf){
  var p=ST_EARS.pend; if(!p)return; ST_EARS.pend=null; clearTimeout(p.t); p.sent.ctl.abort();
  /* another record was opened in that moment: his words are not theirs */
  if(p.own!==ST_OWN)return;
- var n=function(s){return earsKey(s).split(' ').filter(Boolean).length;}, both=(p.v+' '+p.tail).trim(), sp=SRC_SPEECH_AT;
+ var both=(p.v+' '+p.tail).trim(), sp=SRC_SPEECH_AT;
  SRC_SPEECH_AT=p.sp;
- var ears=!!text&&!srcSafe(both)&&(n(p.v)<4||n(text)*2>n(p.v))&&srcMicHeard(text);
+ var ears=!srcSafe(both)&&earsBetter(p.v,text);
  var v=ears?(text+' '+(p.tail?earsMore(text,p.tail):'')).trim():both;
  ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser'); if(typeof talkLog==='function')talkLog('ears',{text:text,conf:conf,used:ears,why:p.why||'failed'});
  SRC_MIC_CONF=ears&&typeof conf==='number'?conf:null;

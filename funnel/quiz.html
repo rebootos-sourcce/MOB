@@ -2960,7 +2960,8 @@ function resultsHTML(r){
    (recordLinkBoot(), ui/panels.js) the funnel has used since round QZ,
    not a second one. */
 function quizRecord(r){
- var p = blankProfile('Web reading');
+ /* the record wears the first name they typed here, 25 December: the app called them "Web reading" */
+ var p = blankProfile(String(r.fullName||'').trim().split(' ')[0]||'Web reading');
  var archVals = QARCH.map(function(a){
   var s = r.archScores.filter(function(x){return x.arch.nm===a.nm;})[0];
   return s && s.answered ? Math.max(0, Math.min(1, s.v/10)) : 0;

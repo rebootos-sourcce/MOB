@@ -859,7 +859,10 @@ function pSaveSnap(){
    Refused by the one rule (engine/showonly.js), and null is what a caller
    reads as nothing to copy. */
 function pExport(){ if(showRefuse('export'))return null;
- return JSON.stringify(CURP?saveProfile(CURP):null,null,1); }
+ var o=CURP?saveProfile(CURP):null, rc=o&&typeof rcptOf==='function'?rcptOf(CURP.id,true):[];
+ /* and its releases, which are kept beside the record (engine/capture.js) and
+    were left behind. A build older than this one passes over the key. */
+ return JSON.stringify(rc.length?Object.assign({},o,{receipts:rc}):o,null,1); }
 /* ============================================================
    THE BOUNDARY. Everything above this line trusts its input
    because the app wrote it. Everything a person can paste in
@@ -2895,6 +2898,8 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ var rc=o.receipts===undefined||o.receipts===null?[]:o.receipts;
+ if(typeof rcptCheck==='function'){var rx=rcptCheck(rc,o.id); if(rx.length){ IMPORT_ERR=rx; return null; }}
  /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
     plan:{tier:'four',status:'active'} used to open every paid sight layer.
     A JSON file, URL fragment and sync snapshot are all user-editable; even
@@ -2933,8 +2938,13 @@ function pImport(txt,keepId){
  var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
  try{ loadProfile(v.profile); }
  catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
+ /* the releases first, because they are the half that can be put back whole */
+ var took=rc.length?rcptTake(rc,v.profile.id):{ok:true};
+ if(!took.ok){ back(); IMPORT_ERR=['could not save its releases: '+took.err]; return null; }
  PROFILES.push(v.profile); CURP=v.profile;
- if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+ if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')];
+  if(took.put)try{ STORE.set(RCPT_KEY,took.was); }catch(e){}
+  return null; }
  profMark(v.profile);
  return v.profile;}
 function importError(){ return IMPORT_ERR; }

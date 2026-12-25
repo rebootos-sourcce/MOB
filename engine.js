@@ -10280,6 +10280,8 @@ var UNPACK_BASE={
  'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
  'rel:vault':'Your vault is every address you have ever released, kept on your record.',
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:quiet':'The colour behind a word is the weight it carried, and it fades by as much as this release took off.',
+ 'rel:lighter':'A line you marked heavy before, said again to the end this time and left unmarked.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
  /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
@@ -10510,6 +10512,7 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
+ 'tt:coh':'Coherence reads the lines CQ said in this talk against the 21 laws, where 100 means no known bad phrase was in them and never that CQ was fair.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
  /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
  'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',
@@ -14265,9 +14268,25 @@ var QUEST_DEFS=[
   levels:[{n:1, time:5, how:'One sentence', practices:[
     {k:'challenge', say:'Say no once, kindly, and leave out the excuse.'}]}],
   evidence:{days:1}, after:{on:'quest'}}];
-/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code. None is written yet, so
-   the page says what the archetype does (ARCH) and shows no kit. */
-var ARCH_KITS=[];
+/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code, in ARCH's order. Written
+   25 December by the team, his to correct. Until then the page said what an
+   archetype does and stopped, so the two a person was handed gave them nothing
+   to do. belief and truth are said in the person's own voice, practice is one
+   thing to do now, challenge is one thing to do out in the day. No line says
+   where a feeling sits. */
+var ARCH_KITS=[
+ {a:'AR01', v:1, purpose:'Protects what matters to you.', gift:'You act while other people are still deciding.', shadow:'Every talk can start to feel like a fight.', belief:'If I slow down, I will lose.', truth:'I can wait one breath and still be strong.', practice:'Before you answer someone, take one slow breath out.', challenge:'Let one small thing go today that you would usually push back on.'},
+ {a:'AR02', v:1, purpose:'Finds out what is true.', gift:'You see what other people miss.', shadow:'Thinking about it can take the place of doing it.', belief:'I need to know more before I start.', truth:'I know enough to take one step.', practice:'Write down one thing you already know about a choice you keep putting off.', challenge:'Make one small choice today in under a minute.'},
+ {a:'AR03', v:1, purpose:'Breaks rules that no longer fit.', gift:'You say what other people are only thinking.', shadow:'You can push back on a thing you actually want.', belief:'If I follow a plan, I lose myself.', truth:'I can choose a rule and still be free.', practice:'Pick one rule you live by. Ask who gave it to you.', challenge:'Keep one promise to yourself today, at the time you said.'},
+ {a:'AR04', v:1, purpose:'Looks after people.', gift:'People feel safe around you.', shadow:'You can give until there is nothing left for you.', belief:'If I stop helping, nobody will need me.', truth:'What I need counts too.', practice:'Name one thing you need today. Say it out loud.', challenge:'Ask one person for help with something small.'},
+ {a:'AR05', v:1, purpose:'Makes things that were not there before.', gift:'You can make something good out of almost nothing.', shadow:'Nothing you make feels ready to show.', belief:'It has to be perfect or it does not count.', truth:'I can finish it and let it be seen.', practice:'Make something for ten minutes. Stop when the time is up.', challenge:'Show one person something you have not finished.'},
+ {a:'AR06', v:1, purpose:'Changes how a thing works.', gift:'You find the one small change that fixes the big problem.', shadow:'You can steer people without telling them.', belief:'If I say what I want, it will not happen.', truth:'I can ask for it plainly.', practice:'Move one thing in your room that keeps getting in your way.', challenge:'Tell one person exactly what you want from them.'},
+ {a:'AR07', v:1, purpose:'Puts things in order.', gift:'People know what to do when you are there.', shadow:'You can hold on so tight that nobody else gets to try.', belief:'If I let go, it will all fall apart.', truth:'Other people can carry part of this.', practice:'Write down three things you are holding. Cross out one that is not yours.', challenge:'Hand one job to somebody else, and leave it the way they do it.'},
+ {a:'AR08', v:1, purpose:'Goes to see what is out there.', gift:'A new place wakes you up.', shadow:'You can leave just before a thing gets good.', belief:'If I stay, I will be stuck.', truth:'I can stay and still be free.', practice:'Walk a way you have not walked before. Look for one new thing.', challenge:'Stay ten minutes longer with something you want to leave.'},
+ {a:'AR09', v:1, purpose:'Brings people close.', gift:'People feel seen by you.', shadow:'You can lose track of what you want.', belief:'If they pull away, I did something wrong.', truth:'I am still whole when I am on my own.', practice:'Do one thing you enjoy by yourself.', challenge:'Tell one person something true about how you feel.'},
+ {a:'AR10', v:1, purpose:'Makes hard things easier to get through.', gift:'You can make a bad day feel lighter.', shadow:'A joke can hide what hurts.', belief:'If I get serious, people will leave.', truth:'I can say the real thing out loud.', practice:'Catch one joke today. Ask what it was covering.', challenge:'Say one true thing today with no joke after it.'},
+ {a:'AR11', v:1, purpose:'Keeps people together.', gift:'Anyone can talk to you.', shadow:'You can go quiet so that you fit in.', belief:'If I stand out, I will be left out.', truth:'I can be different and still belong.', practice:'Write down one thing you think that your friends do not.', challenge:'Say what you want first, before anybody else picks.'},
+ {a:'AR12', v:1, purpose:'Trusts that things can be good.', gift:'You see the good in people.', shadow:'You can miss a warning you did not want to see.', belief:'If I look too closely, it will spoil.', truth:'I can see all of it and still hope.', practice:'Ask one question you have been putting off.', challenge:'Check one thing today before you say yes.'}];
 /* ============================================================
    THE WORDS THAT STOP A RELEASE, 17 October. A closed list, and the one
    table that turns the behaviour off.
@@ -26209,7 +26228,10 @@ function pSaveSnap(){
    Refused by the one rule (engine/showonly.js), and null is what a caller
    reads as nothing to copy. */
 function pExport(){ if(showRefuse('export'))return null;
- return JSON.stringify(CURP?saveProfile(CURP):null,null,1); }
+ var o=CURP?saveProfile(CURP):null, rc=o&&typeof rcptOf==='function'?rcptOf(CURP.id,true):[];
+ /* and its releases, which are kept beside the record (engine/capture.js) and
+    were left behind. A build older than this one passes over the key. */
+ return JSON.stringify(rc.length?Object.assign({},o,{receipts:rc}):o,null,1); }
 /* ============================================================
    THE BOUNDARY. Everything above this line trusts its input
    because the app wrote it. Everything a person can paste in
@@ -28245,6 +28267,8 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ var rc=o.receipts===undefined||o.receipts===null?[]:o.receipts;
+ if(typeof rcptCheck==='function'){var rx=rcptCheck(rc,o.id); if(rx.length){ IMPORT_ERR=rx; return null; }}
  /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
     plan:{tier:'four',status:'active'} used to open every paid sight layer.
     A JSON file, URL fragment and sync snapshot are all user-editable; even
@@ -28283,8 +28307,13 @@ function pImport(txt,keepId){
  var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
  try{ loadProfile(v.profile); }
  catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
+ /* the releases first, because they are the half that can be put back whole */
+ var took=rc.length?rcptTake(rc,v.profile.id):{ok:true};
+ if(!took.ok){ back(); IMPORT_ERR=['could not save its releases: '+took.err]; return null; }
  PROFILES.push(v.profile); CURP=v.profile;
- if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+ if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')];
+  if(took.put)try{ STORE.set(RCPT_KEY,took.was); }catch(e){}
+  return null; }
  profMark(v.profile);
  return v.profile;}
 function importError(){ return IMPORT_ERR; }
@@ -52239,6 +52268,26 @@ if(typeof module!=='undefined'&&module.exports){
    (so retaking the quiz still works), but a seed never overwrites a
    blueprint the person has since picked by hand in panels.js. */
 
+/* THE TWELVE STATEMENTS, 25 December. Only the web quiz asked them, so a person
+   who started in the app had no primary two and the page could only send them
+   back to the website. They are the quiz's own words (QARCH, funnel/quiz.html),
+   in ARCH's order, answered nought to ten as the quiz answers them, so the same
+   person gets the same two from either door. tests/quest.js holds the two
+   lists together. */
+var ARCH_ASK=[
+ "When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ "Before I act, I stop long enough to work out what's actually true.",
+ "When a rule was never mine to begin with, I push back on it openly.",
+ "I'll put my own plans down to help someone else carry theirs.",
+ "When something's missing, I build it out of whatever's actually on hand.",
+ "I'd rather change the conditions around a problem than fight the problem directly.",
+ "When there's no order yet, I'm the one who sets it so people can move together.",
+ "I keep going past the point where the path everyone else used ran out.",
+ "I move toward the person and say what I actually feel, instead of circling it.",
+ "In a heavy room, I'm usually the one who lets the pressure out.",
+ "I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ "I take what someone tells me at face value, exactly as they said it."];
+
 /* twelve self-reported strengths, 0 (not me at all) to 1 (this is
    exactly me), in ARCH's own order (canon.js:435) -- the same order the
    quiz presents them, so no second index table is needed to translate
@@ -52389,7 +52438,7 @@ function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.a
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -53157,6 +53206,31 @@ function rcptWrite(p,r){
  }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
  return {ok:true, dup:false, row:row};}
 
+/* A FILE'S RECEIPTS, PUT ON THE LEDGER FOR THE RECORD THEY CAME WITH. 25
+   December. They live beside the record (WHY, above), so a record saved to a
+   file and loaded back had its stories and not one release: a story already
+   released was offered for release again, and a day kept by a release read as
+   away. pid is the record's id here, which is a fresh one for a second copy.
+   Every row through rcptWhy, all or nothing, and one already held for that
+   record is not written twice. Answers was, the ledger's text before, so
+   pImport can put it back if the record itself then fails to save. */
+function rcptCheck(rows,pid){
+ if(!Array.isArray(rows))return ['receipts is not a list'];
+ var errs=[]; rows.forEach(function(r,i){var w=rcptWhy(r)||(r.pid!==pid?'names another profile':null); if(w)errs.push('receipts['+i+'] '+w);});
+ return errs.slice(0,5);}
+function rcptTake(rows,pid){
+ if(!STORE_BOUND)return {ok:false, err:'NoStore'};
+ var L=rcptRead(), was; if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var add=[], has={}; L.rows.forEach(function(r){if(r&&r.pid===pid)has[r.id]=1;});
+ rows.forEach(function(r){if(has[r.id])return; has[r.id]=1; add.push(Object.assign({},r,{pid:pid, addr:r.addr.slice()}));});
+ if(!add.length)return {ok:true, put:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:L.rows.concat(add)});
+ try{
+  was=STORE.get(RCPT_KEY); STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, put:add.length, was:was===undefined||was===null?JSON.stringify({v:RCPT_V, rows:[]}):was};}
+
 /* a profile's receipts, oldest first. Undone receipts only when asked. */
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
@@ -53199,7 +53273,7 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget, rcptCheck:rcptCheck, rcptTake:rcptTake});}
 /* ============================================================
    ACHIEVEMENTS, THE ENGINE HALF. Compass and Achievements, Phases 0 and 1
    of the board module of that name, 6 December.
@@ -54853,7 +54927,7 @@ function archetypeHeldBy(p,a,reading,graph){
 if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  QUEST_DEFS:QUEST_DEFS, ARCH_KITS:ARCH_KITS, QUEST_BY:QUEST_BY,
  questSamples:function(on){var was=QUEST_PLACEHOLDER_ON; if(on!==undefined)QUEST_PLACEHOLDER_ON=on; return was;},
- questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, archKit:archKit,
+ questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, questArch:questArch, archKit:archKit,
  questRuns:questRuns, questRun:questRun, questState:questState, questActive:questActive, questEvidence:questEvidence, questDays:questDays,
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
@@ -57369,7 +57443,8 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqg
      limit  what a line of text cannot show about this law. Printed by
             tests/cqconduct.js, so nobody reads a pass as more than it is.
 
-   A row holds what a line may not do. It never says CQ was warm, brave or
+   A row holds what a line may not do. A PASS MEANS NO KNOWN BAD PHRASE AND
+   NEVER THAT CQ WAS FAIR. It cannot say CQ was warm, brave or
    funny: that takes a real talk and a person listening. cqConduct
    (engine/cqconduct.js) reads this table.
    ============================================================ */
@@ -57508,6 +57583,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{CQ_
      cqcOwn      those last rows alone. srcVetLine asks it (rule 18), so a line
                  that breaks one is held at the one gate every line goes through
      cqcSum      many of them: {lines, breaks, score}
+     cqcTalk     the same over a talk, for the Talk test panel
      cqPauseMs   how long CQ waits after their last word before it speaks
 
    THE SCORE is the product's own sum (cqSum, engine/compute.js): 21 laws, 10
@@ -57587,6 +57663,17 @@ function cqcScore(kept){return Math.floor(kept*10/(CQC_LAWS.length*10)*1000)/10;
 function cqcSum(rs){
  var t=rs.reduce(function(s,r){return s+CQC_LAWS.length-r.laws.length;},0);
  return {lines:rs.length,breaks:rs.filter(function(r){return !r.ok;}).length,score:rs.length?cqcScore(t/rs.length):null};}
+/* a talk, as the page holds it ({w:'src',q} CQ, {w:'me',t} them), read back: every
+   line CQ said against what it answered. A line the page answers for safety is
+   not this check's to read. null when it has said nothing yet */
+function cqcTalk(rows){
+ var turns=[], prev='', out=[];
+ (rows||[]).forEach(function(r){
+  if(r.w==='me'){if(r.t)turns.unshift(r.t); return;}
+  if(!r.q||r.mp)return;
+  if(!turns.some(function(t){return srcSafe(t);}))out.push(cqConduct(r.q,{last:turns[0]||'',turns:turns.slice(1,9),prev:prev}));
+  prev=r.q;});
+ return out.length?cqcSum(out):null;}
 /* ============================================================
    THE PAUSE. A person who stops on "and then" is not done, and a hurt said in
    three words is owed more quiet than a long errand. cqPauseMs is how long CQ's
@@ -57617,7 +57704,7 @@ function cqPauseOn(ms,word,sound){
  if(sound!=null&&sound<CQ_PAUSE.plain)return true;
  if(sound!=null&&ms)return word<CQ_PAUSE.open&&sound<ms;
  return word<ms;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPauseMs:cqPauseMs,cqPauseOn:cqPauseOn,cqcHurts:cqcHurts,cqConduct:cqConduct,cqcOwn:cqcOwn,cqcSum:cqcSum,cqcHurting:cqcHurting});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPauseMs:cqPauseMs,cqPauseOn:cqPauseOn,cqcHurts:cqcHurts,cqcTalk:cqcTalk,cqConduct:cqConduct,cqcOwn:cqcOwn,cqcSum:cqcSum,cqcHurting:cqcHurting});
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
@@ -57686,9 +57773,8 @@ function mirrorPlaces(rows){
    mirrorPlaces above, a feeling only when they put it on themselves
    (lucOwnFeels). Neither is '', and the light stands on its own. */
 function mirrorSeatWords(rows,k,fets){
- var said=lucOwnFeels((rows||[]).map(function(e){return e&&e.text||'';})), out=[];
- if(mirrorPlaces(rows)[k])out.push(K2BAND[k]);
- var f=(fets||[]).filter(function(x){var m=lucFam(String(x||'').toLowerCase()); return !!m&&!!said[m.f];})[0];
+ var own=picOwn(rows), out=[]; if(own.place(k))out.push(K2BAND[k]);
+ var f=(fets||[]).filter(own.feel)[0];
  if(f)out.push(f);
  return out.join(', ');}
 /* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
@@ -57703,7 +57789,7 @@ function mirrorRead(p,o){
  var add=function(k,from,t,x){if(!t)return; n[k]=(n[k]||0)+1;
   var row={id:k+n[k], k:k, from:from, t:t}; if(x)Object.keys(x).forEach(function(q){if(x[q])row[q]=x[q];}); out.push(row);};
  var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
- var es=o.past===false?[]:all, no=srcBriefDeclined(all), mine=mirrorPlaces(all);
+ var es=o.past===false?[]:all, own=picOwn(all), no=own.no, mine=own.places;
  var off=function(b){return !!no.seats[B2K[b]];}, pl=function(b){return mine[B2K[b]]||'map';};
  T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
   if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});
@@ -58234,6 +58320,72 @@ function memReply(p,line,o){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
   memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
+/* ============================================================
+   ONE PICTURE OF THE PERSON, 25 December. The design is of 24 December: told,
+   counted and guessed are kept apart, and every part of CQ reads the one.
+
+   picOwn   whose the words are. The brief, the daily read and the lens each
+            asked it for themselves, in three spellings, and the lens was the
+            one that got it wrong. It is asked here now
+   picRead  what CQ may say it knows, off the record in hand, worked out fresh
+            and saved nowhere. told is what they said, record is what the app
+            counted, and a guess has no drawer at all, because a guess is
+            scored silently and never said back
+   picSay   the answer to "What do you know about me?"
+
+   Pure. No document, nothing sent, nothing kept.
+   ============================================================ */
+/* rows are entries, oldest first, {text, placed, verdicts} */
+function picOwn(rows){
+ rows=(rows||[]).filter(Boolean);
+ var no={seats:{},feelings:{}}, mine={}, said={};
+ try{no=srcBriefDeclined(rows);}catch(e){}
+ try{mine=mirrorPlaces(rows);}catch(e){}
+ try{said=lucOwnFeels(rows.map(function(e){return e.text||'';}));}catch(e){}
+ return {no:no, places:mine,
+  off:function(k){return !!no.seats[k];},
+  place:function(k){return !no.seats[k]&&mine[k]||'';},
+  feel:function(f){var m=lucFam(String(f||'').toLowerCase()); return !!m&&!!said[m.f]&&!no.feelings[f];}};}
+/* o: {past, now, releases}. past false is their own no to using their entries */
+function picRead(p,o){
+ o=o||{}; var out={told:[],record:[]}; if(!p)return out;
+ var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
+ var fine=function(t){return !!t&&!srcSafe(t)&&!memHides(p,t,'');};
+ memOf(p).kept.slice().reverse().forEach(function(x){out.told.push({k:x.k,t:memSay(x)});});
+ if(!memOf(p).kept.some(function(x){return x.k==='want';})){
+  var g=((p.practice&&p.practice.goals)||[]).filter(function(x){return x&&x.title&&x.status!=='archived';})[0];
+  if(g&&fine(g.title))out.told.push({k:'want',t:'You want this: \u201c'+srcModelFit(memFold(g.title),80).replace(/[.!?]+$/,'')+'\u201d'});}
+ if(o.past!==false){
+  var had=memOf(p).kept.filter(function(x){return x.k==='thread';}).map(function(x){return x.p;});
+  for(var i=all.length-1;i>=0&&i>all.length-4;i--){var th=storyThing(all[i].text);
+   /* a death is not "the dad thing", and CQ does not list it */
+   if(cqgLoss(all[i].text)){out.loss=true; continue;}
+   if(th&&fine(th)&&had.indexOf(th)<0){out.told.push({k:'story',t:(i===all.length-1?'Your last story was about ':'You told me about ')+th}); break;}}}
+ if(all.length)out.record.push({k:'stories',n:all.length});
+ if(o.releases>0)out.record.push({k:'releases',n:o.releases});
+ return out;}
+var PIC_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+function picCount(n,a,b){return (PIC_NUM[n]||String(n))+' '+(n===1?a:b);}
+/* four things at the most, then one question. What is missing is asked for and
+   what is there is held up to be put right */
+function picSay(pic){
+ var rank={person:0,want:1,thread:2,story:2,place:3}, seen={}, L=pic.told.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return rank[a.x.k]-rank[b.x.k]||a.i-b.i;}).map(function(y){return y.x;});
+ /* one of each kind first, so four people do not push out what they want */
+ var top=L.filter(function(x){if(seen[x.k])return false; return seen[x.k]=1;}); L=top.concat(L.filter(function(x){return top.indexOf(x)<0;})).slice(0,3);
+ var rec=pic.record.map(function(x){return x.k==='stories'?'told me '+picCount(x.n,'story','stories'):'finished '+picCount(x.n,'release','releases');});
+ if(!L.length&&!rec.length)return 'Not much yet. What\u2019s been on your mind?';
+ var s=L.map(function(x){return x.t+'.';}); if(rec.length)s.push('You\u2019ve '+rec.join(' and ')+'.');
+ var has=function(k){return pic.told.some(function(x){return x.k===k;});};
+ return s.join(' ')+' '+(pic.loss?'What\u2019s on your mind today?':has('want')?'What did I get wrong?':'What do you want right now?');}
+/* the ask. "What do you remember about me?" is this question too */
+var HUB_KNOWME=[
+ /^(?:so\s+)?(?:what|how much)\s+(?:do|did)\s+you\s+(?:actually\s+|really\s+|already\s+)?(?:know|remember|learn(?:ed)?)\s+(?:about|of)\s+me(?:\s+(?:so far|now|already|today))?$/,
+ /^(?:what|who)\s+do\s+you\s+think\s+i\s+am$/,
+ /^(?:tell|show)\s+me\s+what\s+you\s+(?:know|remember)(?:\s+about\s+me)?$/,
+ /^do\s+you\s+(?:even\s+|actually\s+|really\s+)?know\s+(?:me|anything about me|who i am)$/];
+cqPlug({id:'cq',asks:[{name:'knowme',kind:'read',words:HUB_KNOWME}]});
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{picOwn:picOwn,picRead:picRead,picSay:picSay,HUB_KNOWME:HUB_KNOWME});}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just

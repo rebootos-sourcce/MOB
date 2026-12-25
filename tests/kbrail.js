@@ -35,7 +35,8 @@
      R above 215, on the page, in either state, or under the pop-up;
      every icon has its meaning on hover;
      Next walks HARM's order, Coherence handing on to the formula as in the comp;
-     Videos are placeholders marked TBD, and a press opens the pop-up in the
+     with no film there is no tile, no plate and no TBD, and the words fit from
+     1920 to 360; with one, a press opens the pop-up in the
      Release pop-up's design, which closes on its button, its scrim and Esc;
      the type scale on the comp's own sizes (11, 13, 15, 20, 28).
    ============================================================ */
@@ -60,6 +61,37 @@ const booted=async p=>{try{await p.waitForFunction(
  const box=sel=>pg.evaluate(s=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect();
   return {x:Math.round(b.left),y:Math.round(b.top),w:Math.round(b.width),h:Math.round(b.height)};},sel);
  const settle=()=>pg.waitForTimeout(450);
+
+ /* NO FILM, NO PLATE, 25 December, the creative review: a tile marked TBD opened an empty player. This is the page as it
+    ships today, at five widths, before the films below are put in for the rest of this file */
+ console.log('\nno film yet');
+ ok(await pg.evaluate(()=>Object.keys(KBX_FILM).every(k=>/^\S+$/.test(KBX_FILM[k]))),'every film listed has an address');
+ await pg.evaluate(()=>{window.__film=KBX_FILM; KBX_FILM={}; kbtPaintAll();});
+ for(const [w,h] of [[1920,1080],[1440,900],[1180,820],[390,844],[360,740]]){
+  await pg.setViewportSize({width:w,height:h}); await pg.waitForTimeout(700);
+  for(const k of ['cq','E29','E76']){
+   await pg.evaluate(x=>{kbxPick(x);},k); await pg.waitForTimeout(350);
+   if(process.env.SHOTS)await (w<900?pg.locator('#kbxc'):pg).screenshot({path:process.env.SHOTS+'/kb-'+w+'-'+k+'.png'});
+   const n=await pg.evaluate(()=>{const c=document.getElementById('kbxc'), b=c.getBoundingClientRect(), R=e=>e.getBoundingClientRect();
+    const words=[...c.querySelectorAll('h1,p,.kbx-nm,.kbx-mx,.kbx-sub,.kbx-cl,.kbx-lb,.kbx-ic')].map(e=>{const g=document.createRange(); g.selectNodeContents(e); return e.classList.contains('kbx-ic')?R(e):g.getBoundingClientRect();});
+    const nx=c.querySelector('.kbx-nx'), sq=c.querySelector('.kbx-seaq'), hit=(a,z)=>a.left<z.right-1&&z.left<a.right-1&&a.top<z.bottom-1&&z.top<a.bottom-1;
+    return {plate:R(document.getElementById('kbxr')).width, tile:document.querySelectorAll('#kbxplay,.kbx-vtile').length, tbd:/TBD|to be made/i.test(document.getElementById('kbx').innerHTML),
+     out:words.filter(r=>r.left<b.left-1||r.right>Math.min(b.right,innerWidth)+1).length, words:words.length, side:document.documentElement.scrollWidth<=innerWidth&&c.scrollWidth<=c.clientWidth+1,
+     nx:!!nx&&!words.some(r=>hit(R(nx),r))&&R(nx).height>=44, sq:!!sq&&!words.some(r=>hit(R(sq),r)), wide:Math.round(innerWidth-b.right)};});
+   ok(n.plate===0&&n.tile===0&&!n.tbd,w+' '+k+': no film tile, no Videos plate and no TBD: '+JSON.stringify(n));
+   ok(n.words>3&&n.out===0&&n.side,w+' '+k+': every word is inside the card and the window: '+n.out+' of '+n.words+' out');
+   ok(n.nx&&n.sq&&n.wide<=24,w+' '+k+': Next and SeaQ stand on the card and cover no word, and the reading runs to the margin: '+JSON.stringify(n));}
+  if(w>=1440){await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(300); ok(await pg.evaluate(()=>{const c=document.getElementById('kbxc'); return c.scrollHeight<=c.clientHeight+1;}),w+': the formula page and its Next fit the card, nothing cut at the foot');}
+  if(w<=390)ok(await pg.evaluate(()=>{kbxPick('cq'); const c=[...document.querySelectorAll('.kbx-tm>div')].map(e=>e.getBoundingClientRect()); return c.length===3&&c[1].top>=c[0].bottom-1&&c[2].top>=c[1].bottom-1&&c.every(b=>Math.abs(b.left-c[0].left)<=1);}),w+': the three terms are stacked, one under the other');}
+ await pg.evaluate(()=>{kbxPick('cq'); kbxPopOpen();});
+ ok(await pg.evaluate(()=>!document.getElementById('kbxpop')),'with no film nothing opens a player');
+ /* and one film brings the plate back for its own law and for no other */
+ ok(await pg.evaluate(()=>{KBX_FILM={E29:'data:video/mp4;base64,AAAA'}; kbxPick('E29'); const on=!!document.getElementById('kbxplay')&&!document.getElementById('kbxr').hidden; kbxPick('E30'); return on&&!document.getElementById('kbxplay')&&document.getElementById('kbxr').hidden;}),'one film shows its tile on its own law, and only there');
+ await pg.evaluate(()=>{KBX_FILM={cq:'data:video/mp4;base64,AAAA'}; HARM.forEach(e=>{KBX_FILM[e.c]='data:video/mp4;base64,AAAA';}); kbxPick('cq'); KBX.open='nature'; kbtPaintAll();});
+ await pg.setViewportSize({width:390,height:844}); await pg.waitForTimeout(600);
+ await pg.evaluate(()=>{kbxPopOpen();}); await pg.waitForTimeout(200);
+ ok(await pg.evaluate(()=>{const p=document.getElementById('kbxpop').getBoundingClientRect(), v=document.querySelector('.kbx-vd').getBoundingClientRect(), n=document.querySelector('.kbx-nx').getBoundingClientRect(), t=document.querySelector('.kbx-vs').getBoundingClientRect(); return p.left>=0&&p.right<=innerWidth&&v.left>=p.left&&v.right<=p.right&&n.top>=t.bottom;}),'390: with a film the player fits the phone, and Next is under the film\'s name, not over it');
+ await pg.evaluate(()=>{kbxPopClose(true); window.scrollTo(0,0);}); await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(700); await pg.mouse.move(720,520);
 
  console.log('\n1440 · the frame');
  ok(await pg.evaluate(()=>!!document.getElementById('kbx')),'the page is on the knowledge base tab');
@@ -229,12 +261,12 @@ const booted=async p=>{try{await p.waitForFunction(
 
  console.log('\nVideos');
  const vid=await pg.evaluate(()=>{const r=document.getElementById('kbxr'); return {
-  head:(r.querySelector('.kbx-vt')||{}).textContent, tbd:(r.querySelector('.kbx-tbd')||{}).textContent,
+  head:(r.querySelector('.kbx-vt')||{}).textContent,
   name:(r.querySelector('.kbx-vn')||{}).textContent, sub:(r.querySelector('.kbx-vs')||{}).textContent,
   tile:(()=>{const b=r.querySelector('.kbx-vtile').getBoundingClientRect(); return Math.round(b.width)+'x'+Math.round(b.height);})(),
   pill:!!r.querySelector('.sum-hello.kbx-seaq'), pillName:(r.querySelector('.kbx-seaq')||{getAttribute:()=>''}).getAttribute('aria-label'), pillIcon:!!r.querySelector('.kbx-seaq svg.cqi'),
   next:(r.querySelector('.kbx-nx')||{}).textContent};});
- ok(vid.head==='Videos'&&vid.tbd==='TBD','the plate is headed Videos and the film is marked TBD');
+ ok(vid.head==='Videos','the plate is headed Videos');
  ok(vid.name==='Truth'&&vid.sub==='The film of this law','the film is named for the open law: '+vid.name+' / '+vid.sub);
  ok(vid.tile==='260x146','the tile is 260 by 146: '+vid.tile);
  ok(vid.pill&&vid.pillName==='SeaQ'&&vid.pillIcon,'the SeaQ button is the one Source AI door, named SeaQ and wearing the lens icon ('+vid.pillName+')');
@@ -254,13 +286,13 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.mouse.move(720,520); await settle();
  await pg.click('#kbxplay'); await settle();
  const pop=await pg.evaluate(()=>{const d=document.getElementById('kbxpop'); if(!d)return null; const b=d.getBoundingClientRect(), s=document.getElementById('kbxscrim').getBoundingClientRect(), v=d.querySelector('.kbx-vd').getBoundingClientRect();
-  return {role:d.getAttribute('role'),modal:d.getAttribute('aria-modal'),title:d.querySelector('.kbx-ptt').textContent,tbd:d.querySelector('.kbx-vtbd').textContent,
+  return {role:d.getAttribute('role'),modal:d.getAttribute('aria-modal'),title:d.querySelector('.kbx-ptt').textContent,src:d.querySelector('video.kbx-vd').getAttribute('src'),still:d.querySelector('video.kbx-vd').paused,
    x:Math.round(b.left),y:Math.round(b.top),w:Math.round(b.width),h:Math.round(b.height),scrim:Math.round(s.width)+'x'+Math.round(s.height),
    scrimBg:getComputedStyle(document.getElementById('kbxscrim')).backgroundColor,plateL:Math.round(document.getElementById('kbxr').getBoundingClientRect().left),plateH:Math.round(document.getElementById('kbxr').getBoundingClientRect().height),vw:Math.round(v.width),vh:Math.round(v.height),
    say:d.querySelector('.kbx-pp').textContent,focus:document.activeElement&&document.activeElement.id,
    bg:getComputedStyle(d).backgroundImage.slice(0,70),edge:getComputedStyle(d).boxShadow.slice(0,40)};});
  ok(pop&&pop.role==='dialog'&&pop.modal==='true','a press on the film opens a pop-up dialog');
- ok(pop&&pop.title==='Truth'&&pop.tbd==='VIDEO TBD','titled for the law, with the player marked VIDEO TBD');
+ ok(pop&&pop.title==='Truth'&&/^data:video/.test(pop.src)&&pop.still,'titled for the law, with that law\'s film in the player, waiting to be played');
  ok(pop&&pop.w===798&&pop.y===120&&pop.h===764&&pop.x+pop.w<=pop.plateL-16&&pop.x>=302,'the plate is 798 wide from y 120, and stops 16 or more before the Videos plate: '+JSON.stringify(pop&&[pop.x,pop.y,pop.w,pop.h]));
  ok(pop&&pop.plateH===plateH0,'the Videos plate keeps its height while the pop-up is open: '+plateH0+' / '+(pop&&pop.plateH));
  ok(pop&&pop.vw===742&&pop.vh===417,'the player is 742 by 417: '+(pop&&pop.vw+'x'+pop.vh));

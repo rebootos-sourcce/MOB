@@ -72,6 +72,11 @@ function ttResHtml(t){
   +(r.code?ttRowHtml('code','Code',r.code):'')
   +(r.voice?ttRowHtml('voice','Voice',r.voice):'')
   +'</div>';}
+/* CQ read against the 21 laws it measures, over what it said in this talk
+   (cqcTalk, engine/cqconduct.js), 25 December */
+function ttCohHtml(){
+ var c=cqcTalk(SRC_CHAT);
+ return ttRowHtml('coh','Coherence',c?c.score+', '+c.lines+(c.lines===1?' line, ':' lines, ')+c.breaks+' known bad '+(c.breaks===1?'phrase':'phrases'):'\u2013');}
 function ttHtml(){
  return '<div class="pm-eye">'+unp('talk test','Talk test')+'</div>'
   +'<div class="tt-row">'+TT_TESTS.map(function(t){
@@ -80,6 +85,7 @@ function ttHtml(){
     +'<svg viewBox="0 0 24 24" aria-hidden="true">'+t.ic+'</svg><span>'+esc(t.nm)+'</span></button>';}).join('')
   +'</div>'
   +TT_TESTS.map(ttResHtml).join('')
+  +ttCohHtml()
   +(typeof talkLogHtml==='function'?talkLogHtml():'')
   +'<div class="sh-sec"><button class="btn" type="button" id="ttclose">Close</button></div>';}
 /* drawn again in place when a result lands, and only while the sheet is
