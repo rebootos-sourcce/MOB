@@ -364,6 +364,10 @@ async function turn(p, text) {
   ok(early.one.length === 1 && early.one[0] === 'my boss yelled at me in the meeting' && early.early, 'it lands as the person\'s turn, marked early in the timing ring: ' + JSON.stringify(early.one));
   ok(early.two.length === 1, 'its late final repeats nothing: ' + JSON.stringify(early.two));
   ok(await ready(e), 'the microphone is live');
+  /* 24 December: words that land while the reply to the last turn is on its way belong to that turn (srcTurnMore,
+     tests/talkjudge.js), so each of these starts once the one before it has been answered */
+  const over = () => e.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && __mic.live(), null, { timeout: 20000 }).catch(() => {});
+  await over(); await e.waitForTimeout(1600); await over();
   const more = await e.evaluate(async () => {
     const me = () => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t); const n0 = me().length;
     __mic.interim('and then I walked'); await new Promise(r => setTimeout(r, ST_EARLY_MS + 250));
@@ -373,6 +377,7 @@ async function turn(p, text) {
      is joined onto that turn (srcTurnJoin, via srcTurnTail) and read whole, where it used to land as a second turn.
      What is held is the same: none of the words lost, and now no second turn and one request. */
   ok(more.length === 1 && more[0] === 'and then I walked out of the room', 'words said after an early turn are joined onto it whole, none lost and no second turn: ' + JSON.stringify(more));
+  await over(); await e.waitForTimeout(1600); await over();
   const held = await e.evaluate(async () => {
     const me = () => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t); const n0 = me().length;
     __mic.interim('I was thinking about what happened with my'); await new Promise(r => setTimeout(r, ST_EARLY_MS + 400));
@@ -380,6 +385,7 @@ async function turn(p, text) {
     await new Promise(r => setTimeout(r, 100)); return { mid, after: me().slice(n0) }; });
   ok(held.mid === 0 && held.after.length === 1 && held.after[0] === 'I was thinking about what happened with my boss',
     'a sentence left open on "my" waits for its final however long the pause, and lands whole: ' + JSON.stringify(held));
+  await over(); await e.waitForTimeout(1600); await over();
   const fast = await e.evaluate(async () => {
     const me = () => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t); const n0 = me().length;
     __mic.interim('it was'); await new Promise(r => setTimeout(r, 100)); __mic.final('it was a long day at work');
