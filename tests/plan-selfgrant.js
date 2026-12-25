@@ -173,7 +173,10 @@ async function importedPlanReads(){
  accept=false;elements.shimpgo.onclick();
  ok(reads===1&&rendered===2&&/^Not loaded/.test(elements.shimpmsg.textContent),
   'rejected import never requests a new entitlement');
- const link=source.slice(source.indexOf('function recordLinkBoot(){'),source.indexOf('function profileSheet(){'));
+ /* from RECORD_WAIT_KEY, so the real waiting-quiz helpers the link boot calls
+  run with it, against an empty store */
+ ctx.localStorage={getItem:()=>null,removeItem:()=>{}};
+ const link=source.slice(source.indexOf('var RECORD_WAIT_KEY='),source.indexOf('function profileSheet(){'));
  let receipt='';
  ctx.recordLinkTake=()=>({text:'fixture',cleared:true});
  ctx.linkUnwrap=()=>[1];ctx.recordLinkInflate=()=>Promise.resolve(accept?{name:'fixture'}:null);
