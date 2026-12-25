@@ -203,7 +203,7 @@ function hubQuick(hint,audio,n,pick,asked){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
- if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
+ if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
@@ -289,16 +289,17 @@ function hubRestDone(){
    The reading is the receipt's own, before and after. */
 function hubWhatChanged(v,a){
  var n=hubNorm(v);
- if(/^(?:done|i am done|i'm done|im done|stop|that is all|nothing more)$/.test(n))return 'Good work. Go easy.';
+ if(/^(?:done|i am done|i'm done|im done|stop|that is all|nothing more)$/.test(n))return 'Okay. Go easy.';
  var rc=rcptOf(a.pid,false).filter(function(r){return r.id===a.run;})[0];
- if(!rc)return 'I have no receipt for that run, so I can not say what moved.';
+ if(!rc)return 'I have no receipt for that run, so I can\'t say what moved.';
  var kept='', h=rvHear(v,1);
  if(h.ok&&h.answer){
   var r=releaseVerify(CURP.practice||null,h.answer,rc.addr,{session_id:a.run}), was=CURP.practice;
   if(r.ok){CURP.practice=r.P; if(pSave()===true)kept='Kept on your record. '; else{CURP.practice=was; kept='That answer didn\'t save. ';}}}
  var x=rc.dq0, y=rc.dq1, f=function(q){return String(Math.round(q*10)/10);};
  if(typeof x!=='number'||typeof y!=='number')return kept+'The record holds no reading for that run.';
- return kept+(f(x)===f(y)?'The record shows no change in your DQ.':'The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
+ /* no change is never read out as a result */
+ return f(x)===f(y)?kept.trim()||'That run is on your record.':kept+('The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
 /* the answer to "What changed?", or false when the words are another request */
 function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
@@ -347,9 +348,9 @@ function hubBeginAudio(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
+ if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has started.';
  if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
- if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
+ if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can\'t read it aloud. Nothing has started.';
  return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
@@ -430,7 +431,7 @@ function hubChanged(){
  return one.text;}
 function hubShow(name){
  var k=HUB_TAB[name], T=k?null:hubPageOf(name), t=k?TAB[k]:T?T.k:undefined;
- if(t===undefined)return 'I can not open that one. Nothing has changed.';
+ if(t===undefined)return 'I can\'t open that one. Nothing has changed.';
  /* A PAGE WHOSE SWITCH IS OFF HAS NO TAB (pracPaint, ui/practitioner.js), and
     setTab does not ask, so naming it opened a page the bar was hiding. */
  if(T&&SECTIONS.some(function(s){return s.k===T.sec&&s.mode;})&&!pracOn())return T.nm+' is off. Turn on Practitioner mode in your profile.';
@@ -496,7 +497,7 @@ function hubReleases(){
  if(last)(last.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
  var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
  if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
- if(!L.ok)return out('I can not read your releases right now. Nothing has changed.');
+ if(!L.ok)return out('I can\'t read your releases right now. Nothing has changed.');
  if(!last){
   /* a record can hold judged releases from before receipts were kept */
   var h=typeof relHitCount==='function'?relHitCount(CURP):null;
@@ -519,7 +520,7 @@ function hubKnow(topic){
  var picks=[];
  if(topic){
   var c=typeof kbxFind==='function'?kbxFind(topic):null, e=c&&kbxLaw(c);
-  if(!e)return 'I can not find that in the wisdom school. Nothing has changed.';
+  if(!e)return 'I can\'t find that in the wisdom school. Nothing has changed.';
   picks.push(e);}
  else{
   var L=hubTop(), f=L&&L[0]?String(L[0].cf).toLowerCase():'';
@@ -547,11 +548,11 @@ function hubAffirm(theme){
  if(!res.ok){
   if(res.refuse==='flip'&&res.offer)return 'That is what you release. Ask me for '+res.offer+'.';
   if(res.refuse==='person'||res.refuse==='sentence')return 'I only make lines from a quality, like calm or courage. Your own words are not something I can write in yet. Nothing has changed.';
-  return 'I can not make one from that. Try one quality, like calm or courage. Nothing has changed.';}
+  return 'I can\'t make one from that. Try one quality, like calm or courage. Nothing has changed.';}
  var at=top&&BANDS.indexOf(top.b)>=0?BANDS.indexOf(top.b):3, l=res.lines[at]||res.lines[0];
- if(typeof srcLineOk==='function'&&!srcLineOk(l.plain,{kind:'card'}))return 'I can not make one from that. Nothing has changed.';
+ if(typeof srcLineOk==='function'&&!srcLineOk(l.plain,{kind:'card'}))return 'I can\'t make one from that. Nothing has changed.';
  var row={b:l.b,core:l.core,tail:l.tail||'',src:null,composed:true};
- if(!affKeptOk(row))return 'I can not make one from that. Nothing has changed.';
+ if(!affKeptOk(row))return 'I can\'t make one from that. Nothing has changed.';
  HUB.armed={at:Date.now(),key:l.plain,kind:'aff',pid:CURP.id,row:row};
  return {say:l.plain+' Keep this?',kind:'card'};}
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
@@ -675,7 +676,7 @@ function hubWant(name,sent){
   return {line:w.offer,kind:'reading'};}
  try{r=cqRun(w);}catch(e){r={say:''};}
  var line=String(r.say||'').trim(), kind=r.kind||'reading';
- return line&&srcLineOk(line,{kind:kind})?{line:line,kind:kind}:{line:'I can not read that right now.',kind:'reading'};}
+ return line&&srcLineOk(line,{kind:kind})?{line:line,kind:kind}:{line:'I can\'t read that right now.',kind:'reading'};}
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
@@ -753,7 +754,7 @@ function hubTake(v){
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
 function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
-function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
+function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
    A worked example is never shown it, and a card that is already open is not
@@ -783,8 +784,8 @@ cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
- setnum:function(){return 'I can not set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
- remind:function(){return 'I can not set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
+ setnum:function(){return 'I can\'t set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
+ remind:function(){return 'I can\'t set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubSetRitual}});
 /* it says nothing: the words go on to the model as his turn, with the aim set */
 cqPlug({id:'deeper',read:{deeper:function(){SRC_DEEP=srcDeepAim(); return '';}}});
