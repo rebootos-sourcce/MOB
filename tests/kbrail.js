@@ -382,7 +382,8 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  ok(F9.tk>1.069&&F9.tk<1.071,'--tk is 1.07 at 1920: '+F9.tk);
  ok(Math.abs(F9.hero.l-g9)<=1&&Math.abs(F9.card.r-F9.hero.r-48)<=1&&Math.abs(F9.hero.w-1004)<=1,'the formula page\'s picture runs the card 48 in from each side, 1004 wide, as the comp sets its column: '+JSON.stringify(F9.hero));
  ok(Math.abs(F9.tm.l-F9.hero.l)<=1&&Math.abs(F9.tm.r-F9.hero.r)<=1&&Math.abs(F9.cl.l-F9.hero.l)<=1&&Math.abs(F9.cl.r-F9.hero.r)<=1,'the picture, the three terms and the closing rule share one left and one right edge');
- ok(Math.abs(F9.hero.w/F9.hero.h-664/248)<0.01&&Math.abs(F9.svg.w-F9.hero.w)<=1&&Math.abs(F9.svg.h-F9.hero.h)<=1,'the picture keeps the comp\'s proportions, 664 to 248, and its drawing fills the box: '+Math.round(F9.hero.w)+' x '+Math.round(F9.hero.h));
+ /* CHANGED 25 December, owner ruling: "half as tall but equally as wide" (was 664 to 248) */
+ ok(Math.abs(F9.hero.w/F9.hero.h-664/124)<0.03&&Math.abs(F9.svg.w-F9.hero.w)<=1&&Math.abs(F9.svg.h-F9.hero.h)<=1,'the picture is 664 to 124, and its drawing fills the box: '+Math.round(F9.hero.w)+' x '+Math.round(F9.hero.h));
  ok(F9.cells.length===3&&F9.cells[0].l<F9.cells[1].l&&F9.cells[1].l<F9.cells[2].l&&F9.cells.every(c=>c.w>=300),'the three terms stand in three columns of 300 or more: '+JSON.stringify(F9.cells.map(c=>Math.round(c.w))));
  ok(F9.df.w<=700*F9.tk+1&&F9.clText<=700*F9.tk+1,'the running text keeps its measure, 700 times --tk at most, in the lead ('+Math.round(F9.df.w)+') and the closing line ('+Math.round(F9.clText)+')');
  const near=(a,b)=>Math.abs(a-b)<=.05;
@@ -401,8 +402,9 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  console.log('\n1440 · the comp\'s own numbers, unmoved');
  await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
  const F4=await cgeo();
- ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===248&&Math.round(F4.hero.t)===294,'1440: the picture is the comp\'s, 664 by 248 at x 388, y 294: '+JSON.stringify(F4.hero));
- ok(Math.round(F4.tm.t)===568&&Math.round(F4.cl.t)===800&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 568 and 800 as the comp has them');
+ ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===124 /* CHANGED 25 December, owner ruling: half as tall (was 248) */&&Math.round(F4.hero.t)===294,'1440: the picture is 664 by 124 at x 388, y 294: '+JSON.stringify(F4.hero));
+ /* CHANGED 25 December, owner ruling: the picture is half as tall, so what stands under it is 124 higher (was 568 and 800) */
+ ok(Math.round(F4.tm.t)===444&&Math.round(F4.cl.t)===676&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 444 and 676');
  ok(await pg.evaluate(()=>{const c=document.getElementById('kbxc'); return c.scrollHeight<=c.clientHeight+1;}),'1440: the formula page fits the card as the comp does, no scroll');
  ok(F4.f.h1===28&&F4.f.df===18&&F4.f.cl===15&&F4.f.mx===22&&F4.f.tmp===14,'1440: the type is the comp\'s own, unscaled: '+JSON.stringify(F4.f));
  await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
