@@ -127,6 +127,6 @@ function fhArch(){
 function fhArchSay(yes){
  var nm=firstArchs(CURP).map(function(x){return x.nm;}); HUB.did=achFit(yes);
  if(S.tab!==TABREAL(TAB.ACHIEVE))achClear();   /* its page is not open, so it is not left drawn */
- return !HUB.did?'That didn\u2019t save. Nothing changed.':yes?'Kept. That\u2019s '+hubJoin(nm.map(function(x){return 'the '+x;}))+'.':'Okay. Those names are off your pages.';}
+ return !HUB.did?'That didn\u2019t save. Nothing changed.':yes?'Kept. That\u2019s '+nm.map(function(x){return 'the '+x;}).join(' and ')+'.':'Okay. Those names are off your pages.';}
 cqPlug({id:'first',job:{archfit:{run:function(){return fhArchSay(true);},no:function(){return fhArchSay(false);},staged:function(){return fhMine()&&firstArchs(CURP).length>0;}}}});
 function fhNo(){FH.arm=null; if(FS.h)fsClose(); return 'Okay. It\u2019s here when you want it.';}
