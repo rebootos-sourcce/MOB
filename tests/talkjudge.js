@@ -217,12 +217,19 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
     ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.cx.close(); }
 
   if (want('FAST')) {
+    { const j = await open(b, { delay: 100 });
+      /* the page asked about the feeling itself, and the voice for it is still being fetched */
+      await turn(j, 'My boss was at the bar last night.');
+      const x = await j.evaluate(() => { srcTurnCommit('I got rejected.'); srcModelInvalidate(); const o = SRC_CHAT[SRC_CHAT.length - 1]; o.mp = false; o.key = 'pluck|1'; o.pluck = 'rejected'; o.q = 'You got rejected. What happened?'; SRC_PLUCK = { row: srcLatestUserTurn(), st: SRC_PLUCK.st, cur: o, note: '', more: '', pick: 'rejected', asked: o };
+        const was = o.q; SRC_VOICE.heldPeer = {}; SRC_VOICE.askedAt = performance.now();
+        const more = srcTurnMore('I walked away. I felt small.'), r = SRC_CHAT[SRC_CHAT.length - 1]; return { was, more, me: SRC_CHAT.filter(y => y.w === 'me').map(y => y.t), q: r.q || '', sent: !!r.mp }; });
+      ok(/reject/i.test(x.was) && x.more && x.me.length === 2 && x.q !== x.was && (x.sent || /small/i.test(x.q)), 'words joined to a turn the page asked about itself are read too, and not answered with the old question: ' + J(x)); await j.cx.close(); }
     g('FAST · a quick reply does not talk over his next sentence');
     const p = await open(b, { delay: 300 }); await turn(p, HIS.l10);
     const got = await p.evaluate(async () => { const o = []; for (const t of ['I decided not to talk to her', 'I walked away', 'I felt small']) { o.push(fin([[t, .9]])); if (o.length < 3) await new Promise(z => setTimeout(z, 900)); } return o; });
     await quiet(p); const r = await rows(p), last = p.sent[p.sent.length - 1];
     ok(got.every(x => x === 'ok'), 'the microphone is open for all three, 0.9 s apart: ' + J(got));
-    ok(r.me.length === 2 && last.text === 'I decided not to talk to her. I walked away. I felt small', 'they reach CQ as one turn: ' + J([r.me, last.text]));
+    ok(r.me.length === 2 && r.me[1] === 'I decided not to talk to her. I walked away. I felt small' && (last.text === r.me[1] || /^You walked away and felt small\. .*\?$/.test(r.cq[r.cq.length - 1])), 'they reach CQ as one turn, and the reply is to all of it: ' + J([r.me, last.text, r.cq]));
     ok(r.cq.length === 3, 'and are answered once: ' + J(r.cq));
     /* how long his ear waits, last word to first sound, on the same stand-in */
     const ear = async t => { await p.evaluate(() => { window.__t = 0; const h = stHush; if (!window.__h) { window.__h = 1; stHush = function (on) { if (on && !window.__t) window.__t = performance.now(); return h.apply(this, arguments); }; } window.__t = 0; });
