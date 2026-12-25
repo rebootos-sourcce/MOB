@@ -1,8 +1,8 @@
 # What's running
 
-## 25 December, 00:40 UTC. The newest note, and it wins over every one below
+## 25 December, 01:00 UTC. The newest note, and it wins over every one below
 
-**Where the alpha stands: 50 of 192 done, 26 percent. Counting what is live and still to try, 100 of 192, 52 percent.** It was 44 of 155, 28 percent, and 55 percent. Six more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
+**Where the alpha stands: 51 of 192 done, 26 percent. Counting what is live and still to try, 102 of 192, 53 percent.** It was 44 of 155, 28 percent, and 55 percent. Seven more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
 
 **His verdict on his talk with CQ, 24 December, in his words**
 
@@ -14,7 +14,7 @@
 
 **What went wrong, from two reviews of the code:** a fixed line in the app, not the model, said shame in the solar plexus. A check on one small word ("I, or it?") threw his sentence away. "New thread" is not a phrase the app knows. None of his complaints was heard as one. The fixes are on side copies. The server half is Reboot-OS pull request 187, open, and waits on his yes.
 
-**Live now, by a green publish (`8ba81b6cb` carries every one), to try**
+**Live now, by a green publish (`063886e5f` carries every one), to try**
 
 - Stories kept through a line break and named in his words, and saved talks CQ can release (`fee6e0390`).
 - The daily reading written from the whole record (`86005d9fc`). On when signed in, with a switch in Settings, Privacy. How well it writes is not measured.
@@ -22,11 +22,11 @@
 - The first session: "Tell your first story", then First story, First release (draft name) and First run, with a what comes next step after each. `tests/firstsession.js` passed on trunk, 170 of 170.
 - Release sizes 20 to 100 in minutes, the big Quick Release that always starts, and the Field on a phone. The board still said being built; they were on trunk.
 
-**Done, proven by a test on trunk:** two tabs no longer wipe each other's saves (`69f9510ac`, `twotabs` 75 and `twotabspage` 10, none failed). It was handed over as still being built, and the code says it is live; only tabs and devices joining the new quest screen is still on a side copy. Also done: no guessed body place goes to the AI (`personbrief`, 90 passed). A guessed feeling still does.
+**Done, proven by a test on trunk:** two tabs no longer wipe each other's saves (`69f9510ac`, `twotabs` 75 and `twotabspage` 10, none failed). It was handed over as still being built, and the code says it is live; only tabs and devices joining the new quest screen is still on a side copy. Also done: no guessed body place goes to the AI (`personbrief`, 90 passed). A guessed feeling still does. Tied or blank quiz answers name nobody (`d237a47ba`, its own checks pass). The whole engine test has 2 red of 9,668: three glossary entries too long or two sentences ("account id", "cq talk", "harmonic speakers").
 
 **Quests and archetypes, the engine only:** `quest` 296 and `questwire` 46, none failed. The wiring table counts 26 joins proven, 16 with no screen yet, 10 not connected. The sample quest text is on by his word and must be hidden or replaced before 4 January.
 
-**Being built, none of it live:** CQ judging and listening; the talk log; a CQ you can read and the walk's dead ends; the quest screen, its writer and CQ's part; the signal and observer tests; tied quiz answers; Avatar and Ritual setup by talking; the close-out workflow.
+**Being built, none of it live:** CQ judging and listening; the talk log; a CQ you can read and the walk's dead ends; the quest screen, its writer and CQ's part; the signal and observer tests; Avatar and Ritual setup by talking; the close-out workflow.
 
 **Two new cards.** He typed: "Yeah, have the team also spec that out and get that into the figure out what the game plan is around that. Also with the achievement system, and then get that into the what's running board or the status board." and then "And then update the status board."
 

@@ -42,7 +42,7 @@
       {"n": "Checked in Safari, Firefox and on a real Mac", "s": "open", "p": "Safari, Firefox and a real Mac are not measured yet"}
     ]},
     {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
-      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 8ba81b6cb, 25 December"},
+      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 063886e5f, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed, 76 failed. 70 test controls you retired, 6 ran out of time on a busy machine"},
       {"n": "Seven tests that no run picks up", "s": "open"},
@@ -115,12 +115,12 @@
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
       {"n": "A first baseline", "s": "open", "p": "Needs two weeks of real use after 4 January"}
     ]},
-    {"name": "Faults the Avatar review found", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Publish the tied quiz answers fix", "who": "team", "items": [
+    {"name": "Faults the Avatar review found", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Fix the no to a release, then the setup ring", "who": "team", "items": [
       {"n": "Two tabs join days, points and plans", "s": "done", "p": "69f9510ac, live, twotabs and twotabspage tests green 25 December"},
-      {"n": "Tied or blank answers never name an archetype", "s": "doing", "p": "Fixed on a side copy, d237a47ba, not published"},
+      {"n": "Tied or blank answers never name an archetype", "s": "done", "p": "d237a47ba, live by the green publish of 063886e5f, its engine checks pass 25 December"},
       {"n": "No body place goes to the AI unless you named it", "s": "done", "p": "845f1be17, live, personbrief test green 25 December"},
       {"n": "A no to a release keeps nothing", "s": "open", "p": "Small. It still writes a thread today. The talk fixes it waited for are merged"},
-      {"n": "A suggested challenge gives its reason", "s": "open", "p": "Small. It is the first three of one list. It will say You could start with, not Suggested"},
+      {"n": "No reason, no Suggested on a challenge", "s": "try", "p": "869919a85, live. The word is gone until your record gives a reason"},
       {"n": "The setup ring reads your saved record", "s": "open", "p": "Small. It forgets on a reload. After the Story page setup is live"},
       {"n": "The four Quick Release tests run again", "s": "done", "p": "47f4d1cdd, all four green 24 December"}
     ]},
