@@ -31,21 +31,22 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 16. Say "new thread". A new story thread starts.
 17. Say no to something it offers to keep. It says nothing was saved, and the offer does not come back.
 18. Ask "what is my score" and "open the Body page". It says the score and opens the page.
+19. Let CQ guide you: say you do not know where to start. It asks, it does not say its plan, and it stays with your thread.
 
 ## 4. The pages (5 minutes)
 
-19. Avatar page: your two main archetypes show, and one main quest and one side quest. No blank words.
-20. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
-21. Achievements: finish a release and an award shows once, with its sound.
-22. Field and Body pages: every reading shows, and nothing overlaps.
-23. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
+20. Avatar page: your two main archetypes show, and one main quest and one side quest. No blank words.
+21. Insight panel, right side: read the first two sentences. Note any you cannot follow. (A rewrite is being built now.)
+22. Achievements: finish a release and an award shows once, with its sound.
+23. Field and Body pages: every reading shows, and nothing overlaps.
+24. Resize the window. The page redraws cleanly, and the CQ ring is there from the first second on a reload.
 
 ## 5. Money and the phone (5 minutes)
 
-24. Open the prices page. Press a plan. The checkout page opens (test payments, no real charge).
-25. Open the Privacy and Terms pages. They read whole.
-26. Send feedback from inside the app. It says it was sent.
-27. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
+25. Open the prices page. Press a plan. The checkout page opens (test payments, no real charge).
+26. Open the Privacy and Terms pages. They read whole.
+27. Send feedback from inside the app. It says it was sent.
+28. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
 
 ## Not ready to validate yet
 

@@ -1,20 +1,22 @@
 # What's running
 
-## 25 December, 07:15 UTC. The newest note, and it wins over every one below
+## 25 December, 07:30 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 140 of 194 lines done, 72 percent. MVP 92, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **Where it stands: 141 of 194 lines done, 72 percent. MVP 92, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
 - **4 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
+- **CQ as a guide is live in the app** (`1b2cc3556`, `a49e567a5`). The server half still waits for his yes. Its wider browser tests were still running when it shipped.
+- **How CQ talks is measured on every publish:** 181 checks passed, 31 of 34 plain asks answered with no model, and 0 of 160 lines ask two questions.
 - **CQ listening:** seven lines hold for his words and miss some other wordings ("Shut up, dude." got a question back). They count as live and done. The wider fix publishes as an improvement.
 - **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
 - **`tests/hub.js` is green, 147 of 147.** An earlier run here failed one check and it did not come back. Nothing is saved after a no. `talkover` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
 
 **Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site.
 
-**What to look at:** https://atuned.world/validate is a walk of 27 steps, about 30 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+**What to look at:** https://atuned.world/validate is a walk of 28 steps, about 30 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
 
 **Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
 
