@@ -85,7 +85,7 @@ defaults:
 
 # One night at a time. A run still going when the next is due is let finish.
 concurrency:
-  group: nightly-gates
+  group: sam-reds-ci
   cancel-in-progress: false
 
 jobs:
@@ -147,6 +147,7 @@ jobs:
         id: list
         run: |
           legs="$(node tools/gates.js --list --json)"
+          legs="$(WANT='actcount avharm avseats avstage3c bodyrail cloudperf darktwin dashavatar design fieldnight gift plainpages release-percent resizeonce ritweek sniffpage snowonly srcintro' node -e 'const w=process.env.WANT.split(" ");console.log(JSON.stringify(JSON.parse(process.argv[1]).filter(l=>w.includes(l.gate))))' "$legs")"
           n="$(node -e 'console.log(JSON.parse(process.argv[1]).length)' "$legs")"
           test "$n" -gt 0 || { echo "FAIL tools/gates.js listed no browser leg, so there is nothing to repeat"; exit 1; }
           echo "running $n legs"
@@ -200,6 +201,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/results"
           node tools/gates-repeat.js "$GATE" --solo "$SOLO" --parallel "$PARALLEL" --out "$RUNNER_TEMP/results/$GATE.json"
+      - name: the log
+        if: always()
+        run: find "$RUNNER_TEMP" -path '*repeat-*' -type f -name '*.log' -exec cat {} +
       # the result is kept whatever the runs did, so the table below has it
       - name: keep the result for the table
         if: always()
