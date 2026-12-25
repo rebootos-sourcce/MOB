@@ -2611,7 +2611,8 @@ function relCoolDown(){
    cq0:_rq(RUN.cq0), cq1:_rq(_post&&_post.CQ), dq0:_rq(RUN.dq0), dq1:_rq(_post&&_post.DQ),
    entry:RUN.storyT||null});
   if(!RUN.rcpt.ok&&typeof status==='function')
-   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');}
+   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+  else if(RUN.rcpt.ok&&!RUN.halted)questNamed('release',RUN.id);}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
@@ -3430,7 +3431,30 @@ function relPopCss(){return [
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
  '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}',
+ /* THE RUN ON A PHONE, 24 December. The run was placed for the comp's 798 wide
+    card and the phone kept the numbers: the step dots began at 324 in a card
+    358 wide, "believing" and "feeling" ran off both edges, the rails' heads sat
+    on the address and the bars ran down through both clocks. Same pieces, same
+    order: the title and dots share the top row, the address has its own row,
+    the six words wrap to two, and the rails stand beside the list only, from
+    under the words to above the clocks. */
+ '@media(max-width:620px){'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-word{display:block;visibility:visible;left:18px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-rail{left:88px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-topr{right:14px;gap:8px}'
+ +'.rel-card>.rel-pr{top:126px;padding:0 14px!important}'
+ +'.rel-card>.rel-pr::after{display:none}'
+ +'.rel-card>.rel-pr .rel-chips{flex-wrap:wrap;justify-content:center;row-gap:8px;margin:10px auto 0;width:320px;max-width:100%;box-sizing:border-box}'
+ +'.rel-card #relft::before{left:62px;right:62px;width:auto}'
+ +'.rel-rl{top:222px!important;bottom:214px!important;height:auto}'
+ +'.rel-rail-l{left:8px!important}.rel-rail-r{right:8px!important}'
+ +'.rel-lns{flex:1 1 0!important;height:auto;min-height:0}'
+ +'.rel-cr .rel-cr-i{padding:8px 64px}'
+ +'.rel-card[data-ph="opening"] .rel-stage{padding:0 64px}'
+ +'.rel-cr .rel-cr-i[data-d="0"]{font-size:min(20px,var(--curfs,20px))}'
+ +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
+ +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;

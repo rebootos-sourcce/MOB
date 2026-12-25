@@ -16,23 +16,25 @@ const some=lines(E.storyPlaces(story)), none=lines([]);
 ok(some.length>1000,'lines were built: '+some.length);
 ok(JSON.stringify(parts(some))==='["shoulders"]','shoulders and no other part: '+parts(some));
 ok(parts(none).length===0,'no place named, none said: '+parts(none));
-/* CQ names a place only after two answered questions on the thread, and only from the address reading (owner, 22 December). */
-const conv='My boss shouted at me today.\nI was furious with him.\nI am still angry and I keep replaying it.';
-const told=E.srcPlaceTell(conv,3,2);
+/* REPLACED 24 December, owner: "Yikes, did you just judge me?" These held a line that told him the place after two
+   answered questions. There is no such line now: CQ asks, and says a place only once he has. The offer to release
+   that hung on it hangs on a feeling he named. */
+const conv=['My boss shouted at me today.','I was furious with him.','I am still angry and I keep replaying it.','He walks past me every day.'], ALL=conv.join('\n');
+const told=E.srcReleaseOffer(conv,2), V=(l,t)=>E.srcVetLine(l,{kind:'friend',text:t||ALL,last:conv[3]}).ok;
 /* REPLACED 24 December, owner: "without judgment". This held the line to a list of pattern names ("Pride, Arrogance
    and Competition"), which is a flaw said to the person. It is the place and the feeling now, and no address name. */
-ok(!!told&&/^I think it sits in your [a-z ]+\. You are carrying [a-z ]+ there\. Does that fit\?$/.test(told.line),'after two questions it names the place and the feeling, and nothing after them: '+(told&&told.line));
+ok(!!told&&told.line==='You said \u201cangry.\u201d Release it?','after two questions it says his word and asks: '+(told&&told.line));
 const feels=Object.keys(E.CHG2FET).map(k=>E.CHG2FET[k].toLowerCase());
 const flaws=told?E.NODES.map(n=>n.k.toLowerCase().replace(/\s*\([^)]*\)/g,'')).filter(k=>feels.indexOf(k)<0&&new RegExp('\\b'+k.replace(/[^a-z ]/g,'.')+'\\b').test(told.line.toLowerCase())):['no line'];
 ok(flaws.length===0,'and no address name is in it: '+JSON.stringify(flaws));
-ok(!E.srcPlaceTell('I am furious with my boss.',1,0),'never on the first turn');
-ok(!E.srcPlaceTell(conv,3,1),'one question is not enough');
-ok(!E.srcPlaceTell('I am furious.',3,2),'never from a single sentence');
-ok(!E.srcPlaceTell(conv+' My jaw is tight.',3,2),'a person who named a place is not told one');
-ok(!!told&&!/\b(left|right)\b/.test(told.line),'no side the reading does not have');
-ok(E.srcPlaceAgreed('Yes, that fits.')&&E.srcPlaceAgreed('yeah'),'a yes agrees');
-ok(!E.srcPlaceAgreed('No.')&&!E.srcPlaceAgreed('Not really')&&!E.srcPlaceAgreed('yes and no')&&!E.srcPlaceAgreed('I went home'),'anything else drops it');
-ok(!!told&&parts(lines([told.w])).every(x=>x===told.w),'an agreed place is the only one the lines say');
+ok(!E.srcReleaseOffer(['I am furious with my boss.'],0),'never on the first turn');
+ok(!E.srcReleaseOffer(conv,1),'one question is not enough');
+ok(!E.srcReleaseOffer(['I am furious.'],2),'never from a single sentence');
+ok(!V('Is it in your jaw?')&&V('Is it in your jaw?',ALL+' My jaw is tight.'),'a place he named may be said, and no other');
+ok(!!told&&parts([told.line]).length===0,'the offer names no place');
+ok(!V('I think it sits in your chest. Does that fit?')&&!V('That sits in your lower belly.'),'no place is told, asked or not');
+ok(V('Where do you feel that?')&&V('Where does that land in your body?'),'where is still asked');
+ok(!E.srcReleaseOffer(conv.concat('Yikes, did you just judge me?'),3),'and nothing is offered on a complaint');
 /* CQ never recommends a doctor (owner, 22 December). */
 ok(E.srcModelTake('That sounds sore. You should see a doctor.')==='That sounds sore.','a doctor recommendation is dropped');
 ok(E.srcModelTake('If it gets worse, see a doctor. When did it start?')==='When did it start?','the conditional one too');

@@ -180,7 +180,9 @@ ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
+ui/talkread.js
 ui/hubdel.js
+ui/questui.js
 ui/hubsetup.js
 ui/catchui.js
 ui/accountability.js
