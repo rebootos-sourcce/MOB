@@ -97,6 +97,11 @@ function mornDays(p){return mornRows(p).length;}
 function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
 /* written by the run that finished, inside its one save (relCoolDown) */
 function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
+/* ASKED FOR IN WORDS (the plug, engine/cqplug.js). A read, because it only puts
+   the screen up and Begin is still a press. "Read my morning" stays the day's
+   summary (HUB_MORNING, engine/hubintent.js). */
+cqPlug({id:'morning',asks:[{name:'mornrun',kind:'read',
+ words:[/^(?:please )?(?:start|begin|do|open|run|play) (?:me )?my morning(?: release)?(?: (?:now|please))?$/]}]});
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
  mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});

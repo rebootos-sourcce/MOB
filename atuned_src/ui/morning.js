@@ -45,15 +45,15 @@ function mornLay(min){
  M.min=min; M.fresh=P.fresh; M.again=P.again;
  RUN.plan=P.keys; RUN.dose=P.dose; RUN.queue=P.places.map(function(x){return BY[x.i];}); RUN.pick=RUN.queue.slice(); RUN.planN=0;
  return true;}
+/* what is still to run today, heaviest first, and the reason when it is nothing */
+function mornLeft(){var F=mornField(); return F.held.filter(function(x){return !F.done[x.i];});}
+function mornWhy(){return mornLeft().length?'':mornField().held.length?'You released every place you hold today.':'Tell a story first.';}
 /* THE ONE DOOR. Opens on the length last used. A record with nothing to run
    says so and opens the Story, which is what puts something in it. */
 function mornOpen(min){
  if(showRefuse('release'))return false;
- var F=mornField(), left=F.held.filter(function(x){return !F.done[x.i];});
- if(!left.length){
-  if(F.held.length)status('You released every place you hold today.');
-  else {setTab(TAB.STORY); status('Tell a story first.','warn');}
-  return false;}
+ var left=mornLeft();
+ if(!left.length){var w=mornWhy(); if(!mornField().held.length)setTab(TAB.STORY); status(w,'warn'); return false;}
  relPick(left.slice(0,1).map(function(x){return x.i;}));
  RUN.morn={min:MORN_MIN_DEF, dose:RUN.dose, read:!relVoiceCan()||relAudioPrefs().voice===false, rest:false, why:null, fresh:0, again:0};
  if(!mornLay(mornMin(min||+devGet('morning.min')))){relClose(); status('No patterns left, and nothing released yet to repeat.','warn'); return false;}
@@ -111,3 +111,23 @@ function mornRest(){
  RUN.morn.rest=true; relHush(); COOLING=[REL_REST]; RUN.cool=0; RUN.paused=false;
  RUN.settleAt=Date.now(); RUN.settled=false; relTicker(true); relStep();}
 function mornRestBtn(){return RUN.morn&&RUN.saved&&!RUN.halted&&!RUN.morn.rest?'<button type="button" class="btn rel-act1" id="mornrest">Rest five minutes</button>':'';}
+
+/* IS A MORNING AVAILABLE TODAY, for the card that reveals one (ui/revealcards.js,
+   MOB issue 385). null when there is none to offer: a worked example, a record
+   that holds nothing, everything held already released today, or a morning
+   already finished. Otherwise everything that card needs, read fresh, and go()
+   opens the start screen. It says nothing itself and keeps no "shown" mark:
+   when and how often to reveal it is the card's to decide. */
+function mornToday(){
+ if(showOnly()||!CURP||mornDone(CURP,Date.now()))return null;
+ var L=mornLeft(); if(!L.length)return null;
+ var nm=String(BY[L[0].i].k), F=mornField(), links=[{k:'release', nm:nm, i:L[0].i}];
+ ritPlans().filter(function(p){return F.ritual.indexOf(p.rel)>=0;}).forEach(function(p){links.push({k:'ritual', nm:ritName(p.steps), id:p.id});});
+ if(!mornDays(CURP))links.push({k:'achievement', nm:'First morning', id:'morning'});
+ return {k:'morning', nm:'Morning', ic:'sun', about:'A release from your own record, read to you or by you, in 3 to 20 minutes.',
+  why:'You still hold '+nm.toLowerCase()+(L.length>1?', and '+(L.length-1)+' more.':'.'), links:links, min:mornMin(+devGet('morning.min')), go:mornOpen};}
+/* "Start my morning", said to CQ: the same screen, or the reason there is none */
+cqPlug({id:'morning',read:{mornrun:function(){
+ if(showOnly())return 'This is a worked example, so nothing runs.';
+ var w=mornWhy(); if(w)return w;
+ return mornOpen()?'Your morning is ready. Press Begin.':'That did not open. Nothing has changed.';}}});

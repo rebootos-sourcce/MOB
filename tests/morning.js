@@ -61,6 +61,8 @@ function plan() {
   pSave(); ok(has(r) && got(r).length === 1 && got(r)[0].at, 'and is won once, dated: ' + J(got(r)));
   ok(J([pointsRead(r, Date.now()).n, E.read(r).reading.CQ, E.read(r).reading.DQ]) === c0, 'it moves no point, no CQ and no DQ');
   E.mornMark(r, Date.now() - 9 * DAY); ok(E.mornDays(r) === 2 && !E.mornDone(r, Date.now() + 3 * DAY) && E.mornDays(r) === 2, 'mornings are a total, and days away take nothing off');
+  ok(E.streakRead(r, Date.now()).run === 2 && /morning finished/.test(E.STREAK_MEANS), 'each is a kept day on the one streak, with no ritual set');
+  const ask = t => (E.hubIntent(t, {}) || {}).intent; ok(['start my morning', 'do my morning', 'begin my morning release please'].every(t => ask(t) === 'mornrun') && ask('read my morning') === 'morning' && ['my morning was hard', 'start my ritual', 'i hate my morning'].every(t => ask(t) !== 'mornrun'), 'CQ knows it asked for, and only then');
   const back = pImport(pExport()); ok(has(back) && E.mornDays(back) === 2, 'and cross an export and an import');
   r.meter.firsts = []; pSave(); ok(has(r), 'and it is never taken back');
 }
@@ -105,6 +107,10 @@ async function screen() {
   await p.evaluate(() => relClose()); ok(await p.evaluate(() => !RUN.morn && RUN.dose === 100), 'closed, the ordinary release has its own size back');
   ok(await p.evaluate(() => { relOpen([compute().carrying[0].i]); const n = MIC, s = relSpaced(); relClose(); MIC = 0; return n > 0 && s; }), 'and its own microphone and spacing');
 
+  const card = () => p.evaluate(() => { const c = typeof mornToday === 'function' ? mornToday() : 'none'; return c && c !== 'none' ? { k: c.k, nm: c.nm, about: c.about, why: c.why, links: c.links.map(l => l.k), go: typeof c.go } : c; });
+  a = await card(); ok(a && a.k === 'morning' && a.about && /^You still hold/.test(a.why) && a.links.indexOf('release') === 0 && a.links.indexOf('achievement') > 0 && a.go === 'function', 'the reveal card can ask whether there is one today: ' + J(a));
+  a = await p.evaluate(() => { const h = hubIntent('start my morning', {}); const l = h && cqCard('morning').read[h.intent](h.arg, h); const o = RUN.open && !!RUN.morn; relClose(); return [l, o]; }); ok(/ready/.test(a[0]) && a[1], 'and CQ opens it when asked: ' + J(a));
+
   g('LISTENING, TO THE END');
   const sw = () => p.evaluate(() => J0(CURP.ui)); await p.evaluate(() => { J0 = x => JSON.stringify(x || null); }); const sw0 = await sw(), cq0 = await p.evaluate(() => pointsRead(CURP, Date.now()).n);
   await door(p); await p.click('[data-mornmin="5"]'); const heard = () => p.evaluate(() => HEARD.filter(k => k === 'mark').length); await p.evaluate(() => { sfxSwitch(true); sfxMarksTake(); HEARD.length = 0; }); ok(await heard() === 0 && (await rec(p)).mark === 0, 'opening it earns nothing and sounds nothing'); const plan = await at(p); await fast(p); await begin(p); await ended(p); await p.waitForTimeout(200);
@@ -118,8 +124,17 @@ async function screen() {
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/morn-end-1600.png' });
   await p.click('#mornrest').catch(() => {}); await p.waitForTimeout(150); ok(await p.evaluate(() => relResting() && !!document.getElementById('relset')), 'five minutes of rest is one press');
   await slow(p); await p.evaluate(() => relClose()); ok(await p.evaluate(() => pointsRead(CURP, Date.now()).n) >= cq0, 'no point is taken');
+  ok(await card() === null, 'with today\'s finished there is none to reveal');
   await door(p); a = await at(p); const again = a.open; if (again) { await fast(p); await begin(p); await ended(p); await p.waitForTimeout(150); }
   r = await rec(p); ok(r.days === 1 && r.mark === 1 && await p.evaluate(() => mornDays(CURP) === 1), 'a second one the same day is not a second morning: ' + J([again, a.st, r])); await slow(p); await p.evaluate(() => { if (RUN.open) relClose(); }); await p.cx.close();
+
+  g('A QUICK RELEASE KEEPS THE RITUAL TOO');
+  p = await open(1600, 1000); await own(p);
+  a = await p.evaluate(() => { const i = compute().carrying[0].i, k = PRACTICE[0].k; ritWrite(pl => pl.concat([{ id: 'rq', from: new Date().toISOString(), steps: [k], days: 7, band: BY[i].b, rel: i }]));
+    const go = phase => { relPick([i], { quickLimit: CQ_SIZES[0] }); const id = RUN.id, plan = RUN.plan.slice(); RUN.qrAuth = { runId: id }; const w = relReviewedSettlement; relReviewedSettlement = () => ({ keys: plan }); let r; try { r = qrSettleRun(id, plan, 1, { phase, acknowledged: plan.length }, CURP); } finally { relReviewedSettlement = w; } RUN.qrAuth = null; relClose(); return [r.ok, r.status || r.code]; };
+    const on = () => { const e = ritEntryFor(ritPlans().filter(x => x.id === 'rq')[0], ritToday0()); return !!(e && ritIsDone(e.x)); };
+    const cut = go('halted'), c = on(), full = go('complete'); return { cut, c, full, d: on() }; });
+  ok(a.full[0] && a.d && !a.c, 'a Quick Release run to its end marks the ritual that carries its place, and one cut short does not: ' + J(a)); await p.cx.close();
 
   g('PAUSE, STOP AND A VOICE THAT FAILS');
   p = await open(390, 844, { reducedMotion: 'reduce', hasTouch: true }); await own(p); await door(p);

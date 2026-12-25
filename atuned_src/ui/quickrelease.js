@@ -1012,6 +1012,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
+ /* AND THE DAY'S RITUAL IS KEPT, 25 December: relCoolDown's own rule (ritRelDone), which this copy of it never had, so a ritual's release run from Quick left the ritual unmarked */
+ if(obs.phase==='complete')ritRelDone(queue.map(function(n){return n.i;}));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.

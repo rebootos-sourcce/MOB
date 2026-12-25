@@ -20,6 +20,8 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **Where it is.** One button, Morning, on the Ritual page. Before Begin it asks two things: how long, and Listen or Read. That choice never changes the release's own sound switches.
 - **A line not heard is never counted.** If the voice stops, the run holds, says why, and offers Read on screen. No microphone is opened, and the five minute rest is one press at the end and not part of the time.
 - **The screen may go dark.** It asks the phone for no wake lock, on his 22 December words about Listen. A phone can still stop a web page behind the lock; the run then waits.
+- **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
+- **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
 ## Nothing comes off the streak, and three achievement picks (25 December)

@@ -1,6 +1,6 @@
 {
   "about": [
-    "Added 25 December: morning 50, a new gate, tests/morning.js: a morning is whole places off the person's own record sized to 3, 5, 10 or 20 minutes, new ones rationed and repeats free, and First morning once, dated, no point; then the run on the real page, heard, read, paused, stopped and refused.",
+    "Added 25 December: morning 56, a new gate, tests/morning.js: a morning is whole places off the person's own record sized to 3, 5, 10 or 20 minutes, new ones rationed and repeats free, and First morning once, dated, no point; then the run on the real page, heard, read, paused, stopped and refused.",
     "Raised 25 December: achclose 45 to 72, the quiz's two archetypes offered back once for a yes on the Achievements page, at 1600 and 390: kept only after the save, a no names nobody, a tie or a blank asks nothing, no figure moves. Red on bb7d42533.",
     "Raised 25 December: achclose 26 to 45, All seven centres and From the Field: each once, dated the day it happened, never for looking at a page, never a point. Red on bb7d42533.",
     "Raised 25 December: achclose 21 to 26, a missed day takes nothing off the streak, over 300 records walked a day at a time. Red on bb7d42533 (4 fail). engine keeps its count: its halving checks ask for the whole count now, one for one.",
@@ -509,7 +509,7 @@
     "talkjudge": 143,
     "storyname": 77,
     "achclose": 72,
-    "morning": 50,
+    "morning": 56,
     "firstsession": 184,
     "hubwants": 31,
     "questpage": 60,
