@@ -133,6 +133,7 @@ function hubSay(line,kind,job){
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
  if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
@@ -678,7 +679,7 @@ function hubWant(name,sent){
 function hubTry(v){
  HUB.ask=String(v==null?'':v);
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
