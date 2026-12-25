@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1944 0914d635b 2026-12-25 15:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v6561 fb7958cc 2026-12-25 16:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15953,6 +15953,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
   if(outside.length){try{console.warn('[atuned] something outside this page threw while '
    +'it was starting, and it started anyway: '+outside.join('  |  '));}catch(e){}}
   var all=(failed||[]).concat(own);
+  if((failed||[]).length&&window.__fault)window.__fault('Part',0,0);
   /* A PARTIAL START UP IS NOT A DEAD APP AND MUST NOT BE SHOUTED AT LIKE ONE.
      The start up runs in guarded steps now, so it can lose the rail sections
      and still put a working instrument on screen. A full screen message would
@@ -16176,9 +16177,76 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
      all there is, this is the message and it carries them. */
   for(var i=0;i<SEEN.length;i++)if(SEEN[i].ours)return;
   SHOWN=false;
+  if(window.__fault)window.__fault('Stopped',0,0);
   show('the script never reached the end of its own start up\n'
        +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);};
  setTimeout(function(){dog(false);},8000);
+})();
+
+/* ============================================================
+   THE FAULT NOTE, 25 December. SWITCHED OFF.
+
+   When the app breaks on somebody's machine nobody hears of it unless they
+   write in. With FAULT_SEND true, a fault in our own code sends one small
+   note, and this list is all of it: which build, the kind of fault, the line
+   and column, whether it was starting up or in use, the number of the page
+   that was open, and the browser's name and main version.
+
+   THE ERROR'S OWN MESSAGE IS NEVER SENT, and neither is its stack. A message
+   can quote whatever the code was holding: a parser that trips on a story
+   prints the start of the story. A function's name can come from a key the
+   person typed. Line and column point at the same place in the build and can
+   hold nothing but a number. No sign in, no browser code, no profile goes
+   with it, and nothing is kept on the device.
+
+   Only from atuned.world, only for an error in this page's own script (a
+   browser extension's is not ours), once for each different place, three at
+   most in one opening. It stands here and not in ui/ because the fault worth
+   most is the one that stops ui/ from loading.
+
+   Before FAULT_SEND is true the server has to take this shape (reboot-os
+   src/ops.js) and the Privacy page's "If the app breaks" has to say it is on.
+   tests/faultnote.js holds all of it.
+   ============================================================ */
+var FAULT_SEND=false;
+var FAULT_TO='https://atuned-api.lance-o-powell.workers.dev/v1/crash';
+var FAULT_KINDS=['Error','TypeError','ReferenceError','RangeError','SyntaxError','EvalError','URIError',
+ 'QuotaExceededError','SecurityError','NotAllowedError','InvalidStateError','DataCloneError','Part','Stopped'];
+(function(){
+ if(!FAULT_SEND||location.protocol!=='https:'||location.hostname!=='atuned.world')return;
+ var SENT={}, N=0;
+ var here=location.origin+location.pathname;
+ var num=function(n){n=Math.floor(+n); return n>0&&n<1e7?n:0;};
+ var kind=function(e){var k=''; try{k=String(e.name);}catch(x){} return FAULT_KINDS.indexOf(k)>=0?k:'Error';};
+ /* the first place in the stack that is this page, as two numbers. The
+    message stands in front of the stack in Chromium, so it is cut off first */
+ function place(e){
+  var t='', w=''; try{t=String(e.stack||''); w=String(e.message||'');}catch(x){}
+  if(w&&t.indexOf(w)>=0)t=t.slice(t.indexOf(w)+w.length);
+  var i=t.indexOf(here+':'), j=t.indexOf(here+'?'), at=i<0?j:j<0?i:Math.min(i,j);
+  var m=at<0?null:/^(?:\?[^\s)]*?)?:(\d+):(\d+)/.exec(t.slice(at+here.length));
+  return m?[num(m[1]),num(m[2])]:null;}
+ function browser(){
+  var u=navigator.userAgent, L=[['Edge',/Edg(?:A|iOS)?\/(\d{1,3})/],['Firefox',/(?:Firefox|FxiOS)\/(\d{1,3})/],
+   ['Chrome',/(?:Chrome|CriOS)\/(\d{1,3})/],['Safari',/Version\/(\d{1,3}).*Safari/]];
+  for(var i=0;i<L.length;i++){var m=L[i][1].exec(u); if(m)return L[i][0]+' '+m[1];}
+  return 'Other 0';}
+ window.__fault=function(k,line,col){
+  try{
+   var id=k+' '+line+' '+col; if(SENT[id]||N>=3)return; SENT[id]=1; N++;
+   var R=document.documentElement, b=/^v\d+ [0-9a-f]+/.exec(R.getAttribute('data-build')||''), pg=0;
+   try{pg=num(S.tab);}catch(x){}
+   fetch(FAULT_TO,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+    headers:{'content-type':'application/json'},
+    body:JSON.stringify({build:b?b[0]:'v0 0000000',kind:k,line:line,col:col,
+     stage:k!=='Part'&&R.getAttribute('data-boot')==='ok'?'use':'start',page:pg,browser:browser()})}).catch(function(){});
+  }catch(x){}};
+ window.addEventListener('error',function(e){
+  if(String((e&&e.filename)||'').split(/[?#]/)[0]!==here)return;
+  window.__fault(kind(e.error||{}),num(e.lineno),num(e.colno));});
+ window.addEventListener('unhandledrejection',function(e){
+  var r=e&&e.reason, at=r&&typeof r==='object'?place(r):null;
+  if(at)window.__fault(kind(r),at[0],at[1]);});
 })();
 
 </script>
@@ -81825,8 +81893,10 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
-  /* THE LAST PERSON'S CLOUD GOES WITH THEM, 25 December: a change of person, or no reading, drops it */
-  if(FOG.who!==S.who||CQ==null){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
+  /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
+     only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
+  if(FOG.who!==S.who||(CQ==null&&FOG.read)){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
+  FOG.read=CQ!=null;
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -83087,21 +83157,28 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     the Field. No reading, no fog. EnvFX is a var from ui/envfx.js, which loads after this file,
     so it is only named at paint time. */
  const FOG_STEP=6, FOG_GAIN=2.5, FOG_CAP=56;
+ /* NO READING IS NOT NO ATMOSPHERE, 25 December, his words over a black disc: "Where's the atmosphere in
+    the back of CQ, by the way? Why is that missing?" The cloud was gated on a reading, so a person who had
+    talked and kept nothing got bare black, and once the last example's cloud stopped carrying over to them
+    (9f0b362d7) nothing was left at all. With no reading the cloud is drawn in one resting colour, the same
+    for everyone. It claims no number: no gold arc and no disorder, as before. */
+ const AIR_REST=[70,30];
+ const airCq=()=>CQ==null?AIR_REST[0]:cqTo, airDq=()=>CQ==null?AIR_REST[1]:dqTo;
  let FOG={key:'',cv:null,prev:null,room:null,builds:0,gain:0,peak:0,want:'',fade:1,t0:0,pend:false};
  function fogBuild(){
   FOG.pend=false;
   const want=FOG.want; if(!want||want===FOG.key) return;
   /* never in a spoken turn, never while the face is moving between readings: try again later */
   if(actE>0.01||speaking||thinking||(performance.now()-cqT0)<CQ_DUR){ fogSchedule(); return; }
-  if(CQ==null||typeof EnvFX==='undefined') return;
+  if(typeof EnvFX==='undefined') return;
   const d=Math.round(2*Rf), g=Math.max(8,Math.ceil(d/FOG_STEP));
-  const key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  const key=[g,airCq().toFixed(2),airDq().toFixed(2)].join('|');
   if(key===FOG.key) return;
   try{
    const room=FOG.room||(FOG.room=document.createElement('canvas'));
-   const o={w:g,h:g,cx:g/2,cy:g/2,cq:cqTo,dq:dqTo,chaos:'cq',on:1,dpr:1,step:1,halo:false};
+   const o={w:g,h:g,cx:g/2,cy:g/2,cq:airCq(),dq:airDq(),chaos:'cq',on:1,dpr:1,step:1,halo:false};
    EnvFX.size(room,o); room.getContext('2d',{willReadFrequently:true}); EnvFX.draw(room,o,0);
-   const rx=room.getContext('2d'), im=rx.getImageData(0,0,room.width,room.height), D=im.data, gr=EnvFX.ground(cqTo);
+   const rx=room.getContext('2d'), im=rx.getImageData(0,0,room.width,room.height), D=im.data, gr=EnvFX.ground(airCq());
    let pk=1; for(let i=0;i<D.length;i+=4) for(let m=0;m<3;m++){ const v=D[i+m]-gr[m]; if(v>pk) pk=v; }
    const gain=Math.min(FOG_GAIN,FOG_CAP/pk);
    for(let i=0;i<D.length;i+=4){ for(let m=0;m<3;m++) D[i+m]=clamp((D[i+m]-gr[m])*gain,0,255); D[i+3]=255; }
@@ -83121,11 +83198,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const NEB_K=.7;
  const NEB_G=96, NEB_M=192, NEBU={tx:null,prev:null,mix:null,cq:null};
  function nebBuild(){
-  const g=NEB_G, h=g/2, col=EnvFX.params({cq:cqTo,dq:dqTo,chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
+  const g=NEB_G, h=g/2, col=EnvFX.params({cq:airCq(),dq:airDq(),chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
   /* held to one brightness whoever it is, so a near white room at a high CQ is still a dark sky */
   const gn=Math.min(1,128/Math.max(col[0],col[1],col[2]));
   for(let q=0;q<2;q++){
-   const c=document.createElement('canvas'), o={w:g,h:g,cx:h,cy:h,cq:cqTo,dq:Math.max(42,100-cqTo),chaos:'dq',on:1,dpr:1,step:1,halo:false};
+   const c=document.createElement('canvas'), o={w:g,h:g,cx:h,cy:h,cq:airCq(),dq:Math.max(42,100-airCq()),chaos:'dq',on:1,dpr:1,step:1,halo:false};
    EnvFX.size(c,o); const x=c.getContext('2d',{willReadFrequently:true}); EnvFX.draw(c,o,7+q*19);
    const im=x.getImageData(0,0,g,g), D=im.data, V=new Float32Array(g*g); let lo=1e9, hi=0;
    for(let i=0;i<V.length;i++){ const v=V[i]=D[i*4]*.4+D[i*4+1]*.35+D[i*4+2]*.25; if(Math.hypot(i%g-h,(i/g|0)-h)<h*.95){ if(v<lo) lo=v; if(v>hi) hi=v; } }
@@ -83133,11 +83210,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
     for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
    x.putImageData(im,0,0); tx.push(c); }
-  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo; NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=airCq(); NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
  }
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
- const nebTop=()=>clamp((cqTo-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
+ const nebTop=()=>clamp((airCq()-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
  /* THE CENTRE CIRCLE, 22 December. His words: "MOVE the flower of life over the dome, i want the animation
     of the circle, but not the shading or highlight." So it is one flat tint in the centre's own colour, laid
     before the seed of life, which draws on top of it. It breathes and swells with the seed (COREPR), and its
@@ -83203,8 +83280,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  }
  /* the only work done per frame: a key compare. A build is asked for, never made, here. */
  function fogLayer(){
-  if(CQ==null||typeof EnvFX==='undefined'||Rf<40) return null;
-  const g=Math.max(8,Math.ceil(Math.round(2*Rf)/FOG_STEP)), key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  if(typeof EnvFX==='undefined'||Rf<40) return null;
+  const g=Math.max(8,Math.ceil(Math.round(2*Rf)/FOG_STEP)), key=[g,airCq().toFixed(2),airDq().toFixed(2)].join('|');
   if(key!==FOG.key){ FOG.want=key; fogSchedule(); }
   if(!FOG.cv) return null;
   const k=RM?1:clamp((performance.now()-FOG.t0)/320,0,1); FOG.fade=1-(1-k)*(1-k);
@@ -83256,11 +83333,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
-  fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
+  fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
   air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
   stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
-  nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
+  nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
   state:()=>({voice:VX.m,rings7:Array.from(attR),ticks:VX.tick,word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
@@ -90404,7 +90481,7 @@ function bmPlaces(){
    panel a world point belongs to. */
 var BMPANW=60, BMSPLIT;
 var BMCM=175/93.674, BMU=5/BMCM, BMXA=50-10*BMU, BMYA=2, BMCOLS=20, BMROWS=36, BMF=10,
-    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2;
+    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2, BMSABMAX=8;
 BMSPLIT=(76+BMOX+24)/2;
 
 /* ROUND 5: the comp's figure is bright, its nervous system lit (figo_front.png: the nerves at full strength and colour, the
@@ -91058,54 +91135,51 @@ function bmFaceOf(o){var all=0,f=0;leaves(o).forEach(function(n){(BMG.byId[n.i]|
  return (!all||f*2>=all)?0:1;}
 function bmCover(){var on=BM.ov.on;return !!(on.sab||on.cx||on.hy||on.sup||on.masks);}
 
-/* ---------- the saboteurs: a clamp gripping its centre ----------
-   One clamp a saboteur, a mirrored pair of brackets about the spine at the
-   centre its charge sits in, the heaviest innermost, its thickness off its
-   own weight. Every one the menu counts, at any weight. An overshot one is
-   broken (dashed). Each keeps its phase and pulses across renders by name. */
+/* ---------- the lines, off the real reading ----------
+   A line is a saboteur compute() found at a weight of five or more, run
+   through the addresses it was built from. The prototype's own threshold:
+   below five no line runs. Its tension is the saboteur's weight, which for
+   an overshot one is the overshoot, so a line can be taut over addresses that
+   carry nothing, and that is the reading and not a fault.
+
+   EIGHT DRAWN AT REST, the heaviest. Measured on the roster, 27 September:
+   up to 39 saboteurs past five on one profile (Lance), 23 on Gordon and on
+   James, against at most 14 on the prototype's mock. The page already ruled
+   the number once, "beyond eight the arcs stop being a structure", and 39
+   cables are a thicket. The rest are in the rail's Running list, and one
+   held or pointed at from there is drawn whatever its rank.
+
+   Each line keeps its drift, phase and pulses across renders by name, so a
+   render does not restart its motion. */
 function bmSabRefresh(r){
- var seen={};
- BM.sabs=r.sabs.map(function(o){
-  var i=seen[o.nm]=(seen[o.nm]||0)+1, key=i>1?o.nm+'#'+i:o.nm, c=BM.cab[key], k=bmHashS(key);
-  if(!c){c=BM.cab[key]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
-  var parts=leaves(o).filter(function(n){return n&&BMG.byId[n.i];});
+ var seen={}, all=[], hot=bmConnNow().sab;
+ /* A LINE ASKED FOR IS DRAWN AT ANY WEIGHT. A complex pressed on the figure
+    lights the saboteurs it is built of, and seventeen of Gordon's forty sit
+    under five, so a complex resting on two of them lit nothing: "if I click
+    on one of the lists it shows me the connections in my map". Five still
+    decides what runs at rest; a line asked for by name runs whatever it
+    weighs. */
+ r.sabs.forEach(function(o){if(seen[o.nm]||!o.parts||(o.w<5&&!hot[o.nm]&&o.nm!==BM.hoverSab))return;
+  seen[o.nm]=1;all.push(o);});
+ var want=all.filter(function(o){return o.w>=5;}).slice(0,BMSABMAX);
+ all.forEach(function(o){if((hot[o.nm]||o.nm===BM.hoverSab)&&want.indexOf(o)<0)want.push(o);});
+ BM.sabAll=all;
+ BM.sabs=want.map(function(o,i){
+  var c=BM.cab[o.nm], k=bmHashS(o.nm);
+  if(!c){c=BM.cab[o.nm]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
+  var parts=o.parts.filter(function(n){return n&&BMG.byId[n.i];});
   var fam=HCX_LIB.filter(function(h){return h.nm===o.hcx;})[0];
-  c.o=o; c.T=clamp(o.w,0,10); c.fam=o.hcx; c.seat=bmSeatOf(o); c.face=bmFaceOf(o);
-  c.col=bmSeatC(fam?fam.b:c.seat);
-  c.nids=parts.map(function(n){return n.i;}); c.nodeQ=[];
+  c.o=o; c.T=clamp(o.w,0,10); c.lane=i; c.fam=o.hcx;
+  c.col=bmSeatC(fam?fam.b:patSeat(o));
+  c.nids=parts.map(function(n){return n.i;}); c.ch=parts.map(function(n){return n.sq;});
+  /* heaviest address last, so "toward the heaviest" is always forward */
+  var hi=c.ch.indexOf(Math.max.apply(null,c.ch.concat([0])));
+  if(hi===0&&c.nids.length>1){c.nids.reverse();c.ch.reverse();}
   var n=1+Math.floor(c.T/3.4);
   while(c.pulses.length<n)c.pulses.push({q:bmFrac(c.q0+c.pulses.length/n),prev:0});
   c.pulses.length=n;
-  return c;});
- BM.sabAll=r.sabs.slice(); BM.sabKey=null; bmSabLay();}
-function bmSabLay(){
- var twin=bmTwin(); if(BM.sabKey===(twin?1:0))return; BM.sabKey=twin?1:0;
- BM.clamps=[[],[]];
- [0,1].forEach(function(v){
-  var by={};
-  BM.sabs.forEach(function(s){s.views=s.views||[null,null];s.views[v]=null;
-   if(!twin||s.face===v)(by[s.seat]=by[s.seat]||[]).push(s);});
-  Object.keys(by).forEach(function(b){
-   var list=by[b].slice().sort(function(a,c){return c.T-a.T;}), y=PMYP[B2K[b]];
-   var th=function(s){return 1.3+Math.max(0,s.T-3.5)*.72;};
-   var tall=(16+Math.min(list.length-1,6)*1.5)*BMPX, yc=y, g=0;
-   while(bmHalfW(v,yc-tall/2)<2&&g++<40)yc+=.25;
-   var room=Math.min(bmHalfW(v,yc-tall/2),bmHalfW(v,yc),bmHalfW(v,yc+tall/2))/BMPX-3;
-   var tot=list.reduce(function(a,s){return a+th(s)+2.4;},8), f=Math.min(1,room/tot), d=8;
-   list.forEach(function(s,i){
-    var t=th(s), h=(16+Math.min(i,6)*1.5)*BMPX; d+=t/2;
-    var segs=[], L=0, samp=[];
-    [-1,1].forEach(function(sd){
-     var x=50+sd*d*f*BMPX, q=Math.min(6,d)*f*BMPX, y0=yc-h/2, y1=yc+h/2;
-     var way=[[x-sd*q,y0],[x,y0+q],[x,y1-q],[x-sd*q,y1]], seg=[];
-     for(var j=1;j<way.length;j++){var a=way[j-1], c=way[j], len=Math.hypot(c[0]-a[0],c[1]-a[1]), n=Math.max(2,Math.ceil(len*4));
-      for(var k=(j===1?0:1);k<=n;k++){var p=[a[0]+(c[0]-a[0])*k/n+bmVX(v), a[1]+(c[1]-a[1])*k/n];
-       if(seg.length){var z=seg[seg.length-1];L+=Math.hypot(p[0]-z[0],p[1]-z[1]);}
-       seg.push([p[0],p[1],L,0]);}}
-     segs.push(seg);samp=samp.concat(seg);});
-    s.views[v]={samp:samp,segs:segs,len:L,t:t*f*BMPX,pts:[],nodeQ:[]};
-    d+=t/2+2.4;});
-   BM.clamps[v].push({seat:b,y:yc,col:bmSeatC(b)});});});}
+  c.views=[bmChain(c,0),bmChain(c,1)];
+  return c;}).filter(function(c){return c.nids.length>1;});}
 function bmHoldNm(){
  var p=(PMPICK&&typeof PMPICK==='object'&&PMPICK.kind==='sab')?PMPICK
   :(S.pin&&S.pin.kind==='sab')?S.pin:null;
@@ -91132,7 +91206,39 @@ function bmHeldObj(){var p=(PMPICK&&typeof PMPICK==='object')?PMPICK:null;
 function bmConnNow(){return bmConn(bmHeldObj());}
 function bmPlaceX(p,v){return v?100-p.x:p.x;}
 function bmSolidOn(p,v){if(p.view==='both')return true;if(p.view==='head'||p.view==='front')return v===0;return v===1;}
-function bmCable(s,v,t){bmSabLay();return (s.views&&s.views[v])||null;}
+function bmChain(s,v){
+ var pts=[],prev=null;
+ s.nids.forEach(function(id,j){var cand=BMG.byId[id]||[];if(!cand.length)return;
+  var opts=cand.map(function(p){return {x:bmPlaceX(p,v),y:p.y,p:p,ghost:!bmSolidOn(p,v),id:id};});
+  /* a paired place has two points; take the side that keeps the cable short */
+  var pick=opts[0];
+  if(opts.length>1){var ref=prev||(function(){var o=BMG.byId[s.nids[j+1]]||BMG.byId[s.nids[j-1]]||[];
+    return o[0]?{x:bmPlaceX(o[0],v),y:o[0].y}:{x:50,y:30};})();
+   opts.forEach(function(o){if(Math.hypot(o.x-ref.x,o.y-ref.y)<Math.hypot(pick.x-ref.x,pick.y-ref.y))pick=o;});}
+  pts.push(pick);prev=pick;});
+ return {pts:pts,samp:null,len:0,nodeQ:[]};}
+/* the cable's shape this frame: a sag by slackness, a lane bow so cables that
+   share an address fan out like cables off a pylon, and the hum, a standing
+   wave pinned at every address, so the addresses never move */
+function bmCable(s,v,t){
+ var c=s.views[v],P=c.pts,out=[],nodeQ=[0],L=0;if(P.length<2)return null;
+ var slack=Math.pow(1-s.T/10,1.3), hover=(BM.hoverSab===s.nm||!!(BM.conn&&BM.conn.sab[s.nm]));
+ var amp=(bmCalm()?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
+ /* each end where its node is drawn (bmAt) */
+ var at=P.map(function(q){var w=bmAt(q.p,v);return {x:w[0],y:w[1],ghost:q.ghost};});
+ for(var i=1;i<at.length;i++){var a=at[i-1],b=at[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  /* an arc says link, a line on the spine says nerve, and a saboteur is not a
+     nerve, so each cable takes its own arc, alternating sides by lane */
+  var side=(s.lane%2)?-1:1, sag=len*0.20*slack, bow=side*Math.min(8,len*(0.12+0.06*(s.lane>>1))+0.6);
+  var cx=(a.x+b.x)/2+nx*bow, cy=(a.y+b.y)/2+sag+ny*bow, steps=Math.max(10,Math.ceil(len*2.2));
+  for(var k=(i===1?0:1);k<=steps;k++){var u=k/steps,
+   x=(1-u)*(1-u)*a.x+2*(1-u)*u*cx+u*u*b.x, y=(1-u)*(1-u)*a.y+2*(1-u)*u*cy+u*u*b.y;
+   var hum=amp*Math.sin(Math.PI*u)*Math.sin(w*t+s.ph+i);
+   x+=nx*hum;y+=ny*hum;
+   if(out.length){var q=out[out.length-1];L+=Math.hypot(x-q[0],y-q[1]);}
+   out.push([x+bmVX(v),y,L,(a.ghost||b.ghost)?1:0]);}
+  nodeQ.push(L);}
+ c.samp=out;c.len=L;c.nodeQ=nodeQ.map(function(q){return q/(L||1);});return c;}
 /* ---------- the nerve paths: real courses between addresses ----------
    NERVEPATH (engine/data/nervepath.js) is the table and its citations. This
    only resolves each path against the places this figure already drew, so
@@ -91160,9 +91266,8 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
- /* with Flow on the faint lines between places come off: they have a key of their own, and pointing at a place
-    still lights its line */
- if(BM.bar&&BM.ov.on.flow&&!BM.ov.on.npath&&!BM.hoverPlace&&!(BM.conn&&BM.conn.on))return;
+ /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
+    draw at rest, with Flow on too. */
  var L=BMG.npath;if(!L||!L.length)return;
  var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
  if(!BM.ov.on.addr&&!C.on&&!hp&&!NP)return;
@@ -91172,12 +91277,12 @@ function bmDrawNervePaths(g,vs){
     ||(NP&&hn&&hn.np===q.np);
    if(!BM.ov.on.addr&&!lit&&!NP)return;
    /* THE NERVE PATHS SWITCH, 18 December: on, every cited path is drawn
-      where the faint .26 under the addresses could barely be found, a path
+      where the faint resting line under the addresses could barely be found, a path
       through an address holding charge stronger than one through none, so
       the network reads as carrying something or not. Still a line and never
       a fill, and lit (pointed at, or its address pointed at) still wins. */
    var held=NP&&!lit&&Object.keys(q.ids).some(function(id){return BY[id]&&(BY[id].sq||0)>0;});
-   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.26, w=(lit?1.8:NP?1.25:.8)*px;
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.42, w=(lit?1.8:NP?1.25:1)*px;
    /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
       vagus was the same blue as the figure's own autonomic nerves under it,
       and on the first screenshot the sympathetic trunk lit along the spine
@@ -91189,7 +91294,7 @@ function bmDrawNervePaths(g,vs){
     var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);g.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);};
     if(ghost)g.setLineDash([2.5*px,3*px]);
     else if(lit){trace();g.strokeStyle=bmRgba(BMC.casing,.6);g.lineWidth=w+2.2*px;g.stroke();}
-    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);});});});}
+    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);bmMark('npath',q.np.nm||'',v,q.pts);});});});}
 /* the prototype's own defect, fixed on the way in and named here so it is
    not put back. Its chain held view local x and nothing added the back
    view's offset, so every back view cable was drawn on the front, mirrored,
@@ -91215,76 +91320,62 @@ function bmDrawNervePaths(g,vs){
    EIGHT PER TIER AT REST, the heaviest, the ruling this page already carries
    for lines ("beyond eight the arcs stop being a structure"). One held is
    drawn whatever its rank, and whether or not its circle is on. */
-/* CHANGED 25 December, owner ruling: one family of mark, a cord that ties the centres a pattern is built on, heavier
-   for a hyper complex and heavier again for a super. All of them, no cap: the menu's number is the number of cords.
-   Each runs inside the figure beside the spine, drawing in where the body narrows, with a knot that takes the press. */
-var BMHUBR=8, BMTIE={cx:{base:8,gap:5,lw:1,per:.14,r:4},hy:{base:12,gap:8,lw:2.2,per:.18,r:5.5},sup:{base:17,gap:12,lw:3.6,per:.28,r:7}};
+var BMHUBR=11, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
+ /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
+    the super complex overlay as well. That seems to be missing." The Insight
+    rail lists them and the Field has their ring; this figure had a switch
+    for complexes and hyper complexes and stopped one rung short. A super
+    complex is two hyper complexes joined (engine/compute.js), so leaves()
+    walks it to its addresses exactly as it walks the tiers under it. */
  [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
-  if(!BM.ov.on[k])list=list.filter(function(o){return held&&held.kind===k&&o.nm===held.nm;});
-  list.forEach(function(o){
+  var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
+  if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
+  want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
-   out.push({k:k,o:o,pl:pl,face:bmFaceOf(o),seats:bmSeatsOf(o).list,at:[null,null],geo:[null,null]});});});
- BM.hubs=out; BM.hubKey=null; bmHubLay();}
-function bmHubLay(){
- var twin=bmTwin(); if(BM.hubKey===(twin?1:0))return; BM.hubKey=twin?1:0;
- [0,1].forEach(function(v){
-  var knots=[];
-  ['cx','hy','sup'].forEach(function(k){
-   var T=BMTIE[k], list=BM.hubs.filter(function(h){h.at[v]=h.at[v]||null;return h.k===k&&(!twin||h.face===v);});
-   var widest=T.base+Math.floor(Math.max(0,list.length-1)/2)*T.gap;
-   BM.hubs.forEach(function(h){if(h.k===k){h.at[v]=null;h.geo[v]=null;}});
-   list.forEach(function(h,n){
-    var side=n%2?1:-1, lane=T.base+Math.floor(n/2)*T.gap;
-    var ys=(h.seats.length?h.seats:['Heart']).map(function(b){return PMYP[B2K[b]];});
-    var y0=ys[0], y1=ys[ys.length-1];
-    if(y1-y0<4){y0-=1.6;y1+=1.6;}
-    var g=0; while(bmHalfW(v,y0)<1.2&&g++<40)y0+=.2;
-    var N=Math.max(8,Math.ceil((y1-y0)*4)), off=[], P=[], i;
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, hw=bmHalfW(v,y);
-     off.push(Math.min(lane*BMPX,hw*.85*lane/widest));}
-    var R=Math.min(3,(y1-y0)/2);
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, a=0, c=0;
-     for(var j=Math.max(0,i-4);j<=Math.min(N,i+4);j++){a+=off[j];c++;}
-     var e=Math.sin(Math.min(1,(y-y0)/R,(y1-y)/R)*Math.PI/2);
-     P.push([50+side*Math.min(a/c,bmHalfW(v,y)*.9)*Math.max(0,e),y]);}
-    var mid=Math.round(N/2), at=mid, step=Math.max(2,Math.round(N/10));
-    var near=function(p){return knots.some(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])<2.2;});};
-    for(g=1;g<14&&near(P[at]);g++)at=Math.round(clamp(mid+(g%2?1:-1)*Math.ceil(g/2)*step,N*.12,N*.88));
-    knots.push(P[at]);
-    h.geo[v]={p:P,side:side};h.at[v]={x:P[at][0],y:P[at][1]};
-    if(!twin||h.face===v){h.x=P[at][0];h.y=P[at][1];}});});});}
+   if(!pl.length)return;
+   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?7:-7), hy=y0;
+   /* A HUB IS A FIXED 22 PIXELS AND A UNIT IS NOT. The first cut stepped a
+      clashing hub down three units, which at 390 is 13 pixels, so Gordon's
+      eight complexes sat half on top of each other down the torso. The step
+      is the mark's own width at the fitted view, and the free spot nearest
+      its own height wins, above or below. */
+   var d=(2*BMHUBR+4)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), free=function(y){
+    return !out.some(function(h){return Math.hypot(h.x-hx,h.y-y)<d;});};
+   for(var s=1;s<24&&!free(hy);s++)hy=clamp(y0+Math.ceil(s/2)*d*((s%2)?1:-1),4,92);
+   out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
+ BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
  return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
 function bmDrawHubs(g,vs){
  if(!BM.hubs||!BM.hubs.length)return;
- bmHubLay();
- var C=BM.conn||{}, ho=bmHeldObj(), u=BMPX, casing='rgba(6,8,12,.92)';
- vs.forEach(function(v){var ox=bmVX(v), knots=[];
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  ['cx','hy','sup'].forEach(function(k){var T=BMTIE[k];
-   BM.hubs.forEach(function(h){var G=h.geo[v]; if(h.k!==k||!G)return;
-    var held=!!(ho&&ho.kind===k&&ho.nm===h.o.nm), lit=held||BM.hoverHub===h, a=(C.on&&!held)?.22:1;
-    var P=G.p, y0=P[0][1], y1=P[P.length-1][1], lw=(T.lw+clamp(h.o.w,0,10)*T.per)*u*(lit?1.5:1);
-    var seats=h.seats.length?h.seats:['Heart'];
-    var gr=g.createLinearGradient(0,y0,0,y1+.01);
-    seats.forEach(function(b){gr.addColorStop(clamp((PMYP[B2K[b]]-y0)/((y1-y0)||1),0,1),bmRgba(bmSeatC(b),a));});
-    var path=function(){g.beginPath();P.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0]+ox,p[1]);});};
-    path();g.strokeStyle=casing;g.lineWidth=lw+2.2*u;g.stroke();
-    /* a centre it binds between its two ends is tied in by a stub to the spine */
-    seats.forEach(function(b){var y=PMYP[B2K[b]], q=P[Math.round(clamp((y-y0)/((y1-y0)||1),0,1)*(P.length-1))];
-     if(y>y0+.5&&y<y1-.5){g.beginPath();g.moveTo(q[0]+ox,y);g.lineTo(50+ox,y);g.strokeStyle=bmRgba(bmSeatC(b),.9*a);g.lineWidth=Math.max(u,lw*.6);g.stroke();}
-     g.beginPath();g.arc(50+ox,y,2.6*u,0,BMTAU);g.fillStyle=bmRgba(bmSeatC(b),a);g.fill();});
-    path();g.strokeStyle=gr;g.lineWidth=lw;g.stroke();
-    knots.push({h:h,r:(T.r+clamp(h.o.w,0,10)*.15)*u,gr:gr,a:a,held:held,lw:(k==='cx'?1.4:k==='hy'?2.2:3)*u});
-    bmMark(k,h.o.nm,v,P);});});
-  knots.forEach(function(q){var p=q.h.at[v];
-   g.beginPath();g.arc(p.x+ox,p.y,q.r,0,BMTAU);g.fillStyle=casing;g.fill();g.strokeStyle=q.gr;g.lineWidth=q.lw;g.stroke();
-   g.beginPath();g.arc(p.x+ox,p.y,q.r*.32,0,BMTAU);g.fillStyle=bmRgba(BMC.ink,q.a);g.fill();
-   if(q.held){g.beginPath();g.arc(p.x+ox,p.y,q.r+3*u,0,BMTAU);g.strokeStyle=bmRgba(BMC.ink,.7);g.lineWidth=u;g.stroke();}});
-  g.restore();});
+ if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
+ var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
+ vs.forEach(function(v){BM.hubs.forEach(function(h){
+  var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
+  /* a held pattern of any tier puts every other hub back, as it does lines */
+  /* each tier in the seat the Field's own ring for it is coloured by
+     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
+  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
+  var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
+  bmTf(g);g.lineCap='round';
+  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
+   if(ghost&&BM.bar)return;
+   var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
+   g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
+   if(ghost)g.setLineDash([3*px,3.5*px]);
+   g.strokeStyle=bmRgba(col,(ghost?.22:(lit?.85:.4))*a);g.lineWidth=(lit?1.8:1.1)*px;g.stroke();g.setLineDash([]);});
+  /* the mark, a fixed size on the screen at any zoom, glass under a ring,
+     the house rule for a mark: ring, not fill */
+  var s=bmW2S(hx,hy);g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle=bmRgba([22,24,32],.62+.26*a);g.fill();
+  g.strokeStyle=bmRgba(col,(lit?1:.8)*a);g.lineWidth=held?2.2:1.5;g.stroke();
+  if(held){g.beginPath();g.arc(s[0],s[1],BMHUBR+4,0,BMTAU);g.strokeStyle=bmRgba(col,.5);g.lineWidth=1;g.stroke();}
+  var gs=15/24;g.save();g.translate(s[0]-7.5,s[1]-7.5);g.scale(gs,gs);
+  g.strokeStyle=bmRgba(BMC.ink,.95*Math.max(a,.4));g.lineWidth=1.5/gs;g.lineJoin='round';g.lineCap='round';
+  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[hx-bmVX(v),hy]]);});});
  bmTf(g);}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
@@ -91584,7 +91675,7 @@ function bmDraw(dt){
  var dl=BMBASE,G=BMG;bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
  BM.conn=bmConnNow();
- BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[]};
+ BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[],npath:[]};
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
@@ -91631,17 +91722,15 @@ function bmDraw(dt){
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
-  /* while a layer that covers the figure is on, the places stand back so the layer can be read. A held pattern's own
-     places stay at full */
-  var al=(bmCover()&&!BM.conn.on)?Object.assign({},dl,{addr:dl.addr*.26}):dl;
-  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},al,{sab:0}):al,dt);
+  /* RESTORED 25 December: the places stay at full strength whatever layer is on */
+  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
+  /* the hubs next, so a complex's mark is never under the lines it joins */
+  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
   bmDrawSeats(g);
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
-  /* the cords over the masks, so a plate never covers what ties the centres */
-  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
@@ -91660,36 +91749,44 @@ function bmDrawSabs(g,vs,dl,dt){
  var C=BM.conn||{}, hs=BM.hoverSab?{}:(C.on?C.sab:null), now=performance.now();
  if(BM.hoverSab)hs[BM.hoverSab]=1;
  var isHot=function(nm){return !!(hs&&hs[nm]);};
- bmSabLay();
- var u=BMPX;
- vs.forEach(function(v){var seats={};
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  BM.sabs.forEach(function(s){
-   /* the Saboteurs circle off takes the clamps at rest off the figure. One
-      asked for, held or pointed at, still draws: it is what was asked. */
-   if(!BM.ov.on.sab&&!isHot(s.nm))return;
-   var c=s.views[v]; if(!c)return;
-   /* the load drifts on its own slow sine, the way the Field's does */
-   s.dir=Math.cos(BMTAU*BM.t/s.per+s.ph)>=0?1:-1;
-   seats[s.seat]=1;
-   var a=hs&&!isHot(s.nm)?.22:1, w=c.t*(isHot(s.nm)?1.4:1), sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
-   c.segs.forEach(function(P){
-    bmStroke(g,P,-1,1e9,w+2.6*u,'rgba(6,8,12,'+(.92*a)+')');
-    g.setLineDash(s.o.over?[3*u,3*u]:[]);bmStroke(g,P,-1,1e9,w,bmRgba(s.col,a));g.setLineDash([]);
-    if(sf>0)bmStroke(g,P,-1,1e9,w+1.8*u,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));});
-   bmMark('sab',s.nm,v,c.samp.map(function(q){return [q[0]-bmVX(v),q[1]];}));
+ BM.sabs.forEach(function(s){
+  /* the Saboteurs circle off takes the lines at rest off the figure. One
+     asked for, held or pointed at, still draws: it is what was asked. */
+  if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  /* the load drifts on its own slow sine, the way the Field's does */
+  var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
+  vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
+   bmMark('sab',s.nm,v,P.map(function(q){return [q[0]-bmVX(v),q[1]];}));
+   bmTf(g);var px=1/BM.pa.cam.z;g.lineCap='round';g.lineJoin='round';
+   var a=(0.40+0.55*s.T/10)*dl.sab;
+   if(hs&&!isHot(s.nm))a*=0.20;
+   var w=(1.1+0.30*s.T)*px;
+   if(isHot(s.nm)){a=Math.max(a,.95);w*=1.5;}
+   /* the trace, his CU ruling: it draws the whole line, then holds and hums */
+   var to=L;if(isHot(s.nm)&&!bmCalm()){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
+    bmStroke(g,P,0,L,w,bmRgba(s.col,a*.25));}
+   /* a segment that passes to the far surface is dashed and faint */
+   var solid=[],ghost=[],run=null,runG=-1,lastP=null;
+   for(var pi=0;pi<P.length;pi++){var pp=P[pi];if(pp[2]>to)break;
+    if(pp[3]!==runG){run=lastP?[lastP]:[];(pp[3]?ghost:solid).push(run);runG=pp[3];}
+    run.push(pp);lastP=pp;}
+   solid.forEach(function(seg){if(seg.length<2)return;
+    bmStroke(g,seg,-1,1e9,w+2.4*px,bmRgba(BMC.casing,.55*a));bmStroke(g,seg,-1,1e9,w,bmRgba(s.col,a));});
+   ghost.forEach(function(seg){if(seg.length<2)return;g.setLineDash([3*px,3.5*px]);
+    bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
+   var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
+   if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
    if(bmCalm()||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
-    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);}
-    var cc=pu.q*c.len,h=c.len*0.045,env=Math.sin(Math.PI*pu.q);
-    c.segs.forEach(function(P){bmStroke(g,P,cc-h,cc+h,w+.6*u,bmRgba(bmMix(s.col,[255,255,255],.55),.9*env*a));});});});
-  /* the centre each clamp grips */
-  (BM.clamps[v]||[]).forEach(function(q){if(!seats[q.seat])return;
-   g.beginPath();g.arc(50+bmVX(v),q.y,4.5*u,0,BMTAU);g.fillStyle='rgba(6,8,12,.92)';g.fill();g.strokeStyle=bmRgba(q.col,1);g.lineWidth=1.8*u;g.stroke();
-   g.beginPath();g.arc(50+bmVX(v),q.y,1.8*u,0,BMTAU);g.fillStyle='#fff';g.fill();});
-  g.restore();});
- bmTf(g);}
+    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);
+     /* a pulse crossing an address kicks its mark */
+     c.nodeQ.forEach(function(nq,ni){var a0=pu.prev,a1=pu.q;
+      var crossed=s.dir>0?(a0<nq&&a1>=nq&&a1-a0<.5):(a0>nq&&a1<=nq&&a0-a1<.5);
+      if(crossed){var pl=c.pts[ni]&&c.pts[ni].p;if(pl)pl.vel+=1.6*(s.T/10);}});}
+    var cc=pu.q*L,h=L*0.045,env=Math.sin(Math.PI*pu.q);if(cc>to)return;
+    bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
+    bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
@@ -91959,7 +92056,7 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v))return;
+ (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;
   var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
@@ -92306,8 +92403,8 @@ function bmRegionDrill(list){
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
- /* a saboteur runs through a region when it is built on an address in it */
- var through=BM.sabs.filter(function(s){return s.nids.some(function(id){return ids.indexOf(id)>=0;});});
+ var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
+  return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
@@ -104662,6 +104759,7 @@ function stQrLaunch(){
     is on hover and focus from gloss.js. */
  var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
+  +'<p class="st-tapline src-ai" id="sttap" role="status"'+(typeof HUB!=='undefined'&&HUB.tapline?'>'+hubTapHtml():' hidden>')+'</p>'
   +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
   +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
@@ -106277,7 +106375,7 @@ var SRC_TAP_ON=false;
    that was still being read (ui/firstrun.js). The card's own presses are
    skipped here and the card open at all holds the greeting back, so the
    first tap after it closes is the one that says hello, once. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut,#fst';
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut,#fst,#pgpop';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
@@ -106767,7 +106865,7 @@ function stSrcSpeak(line,o){
      breath here, so a reply that is not spoken leaves no breath running on at
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
-  if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
+  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
@@ -119347,6 +119445,19 @@ var REL_READY=[['seat','Find a place calm and quiet.'],
  ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
  ['say','Say each line lightly or think it through, but follow along.']];
 var REL_READY_REST='Then rest for 5 minutes as the tension continues to release on its own.';
+/* what stands where Begin would on a worked example, on both ready screens: why, and the way to their own profile.
+   On the Quick pop-up the note sits above the button (.qpop-go is pinned to the foot of the card). */
+function relExampleHtml(cls){
+ var pin=cls==='qpop-go'?'<style>.qpop-card .relex{position:absolute;left:40px;right:40px;bottom:80px;margin:0 auto;max-width:none;text-align:center}'
+  +'@media(max-width:999px){.qpop-card .relex{position:static;margin:0 0 12px}}</style>':'';
+ return pin+'<p class="show-note rel-show relex" role="note">'
+  +'This is an example profile, so nothing runs here. Pick your own profile to release.</p>'
+  +'<button type="button" class="'+(cls||'btn pri rel-act1')+'" id="relmine">Use my profile</button>';}
+/* the profile picker's own change, so it is the one route to their record; the words on a Quick card go with them */
+function relMine(){
+ var q=RUN.qrReady, s=document.getElementById('psel'); if(!s)return;
+ relClose(); s.value='0'; s.dispatchEvent(new Event('change'));
+ if(q&&!showOnly())qpgRun(q.text,q.marks&&q.marks.length?q.marks:null,null,q.total);}
 function relReadyRows(){
  var rows=REL_READY.slice();
  if(relRestOn())rows.push(['rest',REL_READY_REST]);
@@ -124852,7 +124963,7 @@ function relRender(){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
+   foot:showOnly()?relExampleHtml():'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
    body:RUN.morn?mornReadyHtml():relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
@@ -125063,6 +125174,8 @@ function relRender(){
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
+ if((b=document.getElementById('relmine')))b.onclick=relMine;
+ if((b=document.getElementById('relqrwalk')))b.onclick=function(){if(RUN.qrWalk)RUN.qrWalk.go();};
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   var go=function(){
@@ -125071,7 +125184,7 @@ function relRender(){
       it, so the story is kept either way (hubBeginPress, ui/hub.js) */
    if(typeof hubBeginPress==='function'&&hubBeginPress())return;
    if(typeof sfx==='function')sfx('begin',true);
-   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+   qrWalk(r,function(){qrGo(r.text,r.ids,r.limit,r.total,r.marks);});};
   if(!ftBefore(go))go();};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
@@ -126885,6 +126998,39 @@ function qrPopZoom(){
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
 atuResize(qrPopFit);
+/* THE WALK THROUGH BETWEEN BEGIN AND THE FIRST LINE, 25 December. His words on the live Quick release: "this goes
+   from quick release immediately to releasing without the setup. And the setup is get comfortable. Let me walk you
+   through your, onboarding. And then when you're ready, begin." The regular release says four lines before its first
+   statement (relOpenAll, ui/release.js) and Quick went from Begin straight to "I am releasing", paused or running.
+   The same four lines are said here, on the pop-up itself and BEFORE qrGo, so nothing is reserved, spent or written
+   while they are said and the cross leaves with nothing to undo. go is what Begin used to do at once. Skip does it
+   now. qrGo picks the run again (relPick), so the story CQ kept and the run CQ is waiting on are carried across.
+   QR_WALK_OFF is the gates' seam (tests/net.js); tests/releasebegin.js turns it back off. */
+var QR_WALK_T=null;
+function qrWalking(rq){return !!(RUN.open&&RUN.qrReady===rq&&RUN.qrWalk&&RUN.qrWalk.rq===rq);}
+function qrWalk(rq,go){
+ if(window.QR_WALK_OFF){go();return;}
+ var w={rq:rq,i:-1,go:null};
+ w.go=function(){
+  if(!qrWalking(rq))return;
+  clearTimeout(QR_WALK_T); speakStop(); RUN.qrWalk=null;
+  var was=RUN.id, t=RUN.storyT;
+  go();
+  if(t)RUN.storyT=t;
+  if(typeof HUB!=='undefined'&&HUB.run&&HUB.run.id===was)HUB.run.id=RUN.id;};
+ RUN.qrWalk=w;
+ function next(){
+  if(!qrWalking(rq)||RUN.qrWalk!==w)return;
+  clearTimeout(QR_WALK_T);
+  if(++w.i>=relOpenAll().length){w.go();return;}
+  var st=relOpenStep(w.i), at=w.i, ms=relStepSec(st)*1000;
+  function later(n){if(RUN.qrWalk!==w||w.i!==at)return; clearTimeout(QR_WALK_T); QR_WALK_T=setTimeout(next,n);}
+  if(typeof relLvLine==='function')relLvLine(st);
+  relRender();
+  /* a voice that cannot say a line leaves it on screen for its reading time; one that never ends is not waited on */
+  if(relVoiceOn()&&relSay(st,function(){later(REL_GAP_S*1000);},function(){later(ms);}))later(ms+9000);
+  else later(ms);}
+ next();}
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -126911,11 +127057,18 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
   +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
-  +qrMarkBar(rq.marks)
+  +(qrWalking(rq)?'<style>.qpop-card .qpop-walk{position:absolute;left:64px;right:64px;top:270px;height:300px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;line-height:38px}'
+    +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}}</style>'
+    +'<p class="qpop-walk" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'+esc(relOpenStep(RUN.qrWalk.i).text)+'</p>'
+    +'<button type="button" class="qpop-go" id="relqrwalk">Skip</button>'
+   :qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="var(--tw-ink,#1B1714)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--tw-ink-10,rgba(27,23,20,.10))" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b><span class="qpop-n">'+nl+(nl===1?' pattern':' patterns')+'</span></div>'
-  +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
+  /* A WORKED EXAMPLE HAS NO BEGIN, 25 December. It drew one, and pressing it did nothing a person could see: the
+     refusal went behind a red "!" beside the button and he wrote "I hit begin, nothing happens". The card says why
+     in its own words and hands him the way out (relExampleHtml, ui/release.js). */
+  +(showOnly()?relExampleHtml('qpop-go'):'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'))+'</div>';}
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
@@ -129216,7 +129369,8 @@ try{window.__at&&window.__at('ui/ritual.js');}catch(e){}
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{}};
+var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{},
+ pressing:false,hush:false,tapline:'',sayN:0};
 var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
@@ -129256,13 +129410,17 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
- if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ /* a press is answered aloud and draws nothing, hubTap below */
+ if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,{kind:kind,quiet:true});
+ var said={kind:kind,quiet:true}, n=++HUB.sayN;
+ if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
+  if(!played&&n===HUB.sayN&&!/^(?:stale|cut|talkedOver)$/.test(why||''))hubTapShow(line);};}
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush)hubTapShow(line);
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){
@@ -129811,6 +129969,7 @@ function hubWant(name,sent){
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
+ if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
  HUB.ask=String(v==null?'':v);
  /* a reply still being written is for the turn before this one, 24 December */
  try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
@@ -129934,9 +130093,29 @@ cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
 var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual'};
+/* A PRESS PROMPTS CQ AND CHANGES NOTHING ON THE PAGE, 25 December, his words: "when I press these buttons at
+   the bottom, I don't want my screen morphing. I don't want CQ moving. ... Why if I press these buttons, a text
+   field shows up? They should prompt CQ. That's it." A press used to open the typing line, echo "how is my
+   avatar" as if the person had typed it, list the answer, put the same question on a card under that, and
+   shrink the circle from 513 to 276 pixels to make room. HUB.pressing keeps the press out of the talk on
+   screen. HUB.hush keeps the yes card off while the question the press asked is being answered aloud. It is
+   never taken off by another press, only by the person opening or using the typing line, or saying
+   something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
- return hubTry(HUB_TAP[k]);}
+ HUB.pressing=true; HUB.hush=true;
+ try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
+/* THE ONE LINE, FOR WHEN SOUND CANNOT PLAY. It sits out of the flow, in the gap between the circle and the
+   three buttons, so it moves nothing (#sttap, stQrLaunch, ui/storyui.js). */
+var HUB_TAP_T=0;
+function hubTapShow(line){
+ HUB.tapline=line||''; if(typeof document==='undefined')return;
+ clearTimeout(HUB_TAP_T);
+ if(line)HUB_TAP_T=setTimeout(function(){hubTapShow('');},12000);
+ var h=document.getElementById('sttap'); if(!h)return;
+ h.innerHTML=hubTapHtml(); h.hidden=!HUB.tapline;}
+function hubTapHtml(){
+ return HUB.tapline?srcMark()+'<span class="src-ai-t">'+hubEsc(HUB.tapline)+'</span>':'';}
 /* ONE WHOLE LINE, ASKED. True when it was a request and CQ took it. The answer
    is one to read, 25 December: it was said to a screen reader and drawn
    nowhere here, so "how is my avatar" typed in the Journal emptied the box and
@@ -129944,6 +130123,7 @@ function hubTap(k){
 function hubTypedAsk(v){
  v=String(v==null?'':v).trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
  if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
@@ -129983,7 +130163,7 @@ function hubLineRestore(){
 function hubLineSend(){
  var el=document.getElementById('hubline'), v=String(el?el.value:HUB.draft).trim();
  if(!v||typeof srcChatSend!=='function')return false;
- HUB.draft=''; if(el)el.value='';
+ HUB.hush=false; HUB.draft=''; if(el)el.value='';
  /* srcChatSend asks hubTry first and takes anything else as the next turn of
     the talk, the same two steps a spoken sentence takes */
  SRC_CDRAFT=v; var r=srcChatSend();
@@ -130004,6 +130184,10 @@ function hubSizes(){
   return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
+ /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
+    nothing under or over it moves */
+ c.style.visibility=HUB.hush?'hidden':'';
+ if(HUB.hush){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); return;}
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
  if(hubSetCard(c))return;
  clearTimeout(HUB_CARD_T);
@@ -130044,7 +130228,9 @@ function hubCss(){
   ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:var(--tw-line-b9b4ad,#B9B4AD);color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.st-qrl{gap:18px}',
+  '.st-qrl{gap:18px;position:relative}',
+  '.st-tapline{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 48px));margin:0 0 4px;text-align:center;font-size:14px;line-height:1.35;pointer-events:none}',
+  '.st-tapline[hidden]{display:none}','.st-tapline .src-mk{margin-right:8px;vertical-align:-2px}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* five and the cross in a row at 390, each its full 52, with even space */
@@ -130062,7 +130248,7 @@ if(typeof document!=='undefined'){
  addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#hubyes,#hubno,.hubsz'):null; if(!b)return;
   e.preventDefault();
-  if(b.id==='stkey'){HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
+  if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
@@ -130194,10 +130380,11 @@ function talkrCss(){
  ].join('\n');
  document.head.appendChild(st);}
 talkrCss();
-/* pressed and not spoken, so the answer is one to read. Capture, because the
+/* a yes or a no pressed and not spoken, so the answer is one to read. CQ's three symbols are not here:
+   OVERRIDDEN 25 December, a press of those draws nothing (hubTap, ui/hub.js). Capture, Capture, because the
    press's own handler says its line before a bubbling listener would run. */
 if(typeof document!=='undefined')addEventListener('click',function(e){
- if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#stcd-avatar,#stqrlaunch,#stcd-ritual,#hubyes,#hubno,.hubsz'))TALKR.hand=true;},true);
+ if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#hubyes,#hubno,.hubsz'))TALKR.hand=true;},true);
 
 try{window.__at&&window.__at('ui/talkread.js');}catch(e){}
 /* ============================================================
@@ -130829,11 +131016,9 @@ function hubSetAsk(x,line){
  HUB.armed=null;
  HUB.set=Object.assign({},x,{at:Date.now(),pid:CURP.id,line:line});
  return line;}
-/* A PERSON WHO IS NOT TALKING IS GIVEN THE LINE TO TYPE IN, or the question
-   stands on a page with nowhere to answer it */
-function hubSetTyping(){
- if(ST_LISTEN||HUB.typing||S.tab!==TABREAL(TAB.STORY)||!STV.chat||STV.typed)return;
- HUB.typing=true; HUB.focus=true; stRender();}
+/* NOTHING HERE OPENS THE TYPING LINE. It did, so a question had somewhere to be answered, and a press of the
+   avatar or ritual symbol put a text field on the page. OVERRIDDEN 25 December: "Why are these text fields
+   here?" CQ asks aloud; only the person's own keyboard button opens the line (hubTap, ui/hub.js). */
 function hubSetArm(x,ask,heard,plan){
  HUB.set=null;
  HUB.armed=Object.assign({},x,{at:Date.now(),kind:'set',pid:CURP.id,heard:heard,plan:!!plan,line:ask});
@@ -130842,7 +131027,6 @@ function hubSetArm(x,ask,heard,plan){
 function hubSetStart(arg){
  if(showOnly())return hubExample();
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
- hubSetTyping();
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
  return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},
@@ -130868,7 +131052,6 @@ function hubSetRows(){return rit9Fit(ritRead());}
 function hubSetTop(){return ritRead().c.called;}
 function hubSetRit(lead){
  if(showOnly())return hubExample();
- hubSetTyping();
  var D=hubSetNow(), on=D.k!==undefined;
  return hubSetNext(D,on?'Let\'s pick up where we stopped.':lead||'');}
 /* the next thing the pop-up needs, or the whole of it with the question */
@@ -130984,7 +131167,10 @@ function hubSetCard(c){
  if(!x)return false;
  clearTimeout(HUB_CARD_T);
  var line=x.kind==='open'?'Want to open it?':x.line, own=x===a&&a.kind==='set'&&!a.plan;
- c.innerHTML=(srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
+ /* ONE LINE, ONCE. With the talk on screen the question is already its last line, and the card drew it
+    again under that: the same sentence twice (his screenshot, 25 December) */
+ var said=talkrOn()&&TALKR.rows.filter(function(r){return r.w==='src'&&!r.row;}).pop();
+ c.innerHTML=(!(said&&String(said.t).indexOf(line)>=0)&&srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
   +(own?'<p class="st-hown" data-say="value">\u201C'+esc(a.text)+'\u201D</p>':'')+(x===a?'<span class="st-hyn">'+hubYesNo()+'</span>':'');
  c.hidden=false;
  HUB_SET_T=setTimeout(hubCardPaint,Math.max(0,(x===a?HUB_ARM_MS:HUB_SET_MS)-(Date.now()-x.at))+50);
@@ -130996,7 +131182,7 @@ cqPlug({id:'ritual',job:{ritset:{preview:function(){return hubSetRit('');}}}});
    still asked, and the whole of it is said back for a yes */
 function hubSetAdd(what){
  if(showOnly())return hubExample();
- hubSetTyping(); hubSetPut({});
+ hubSetPut({});
  return hubSetPlan(what,hubNorm(what),{k:'ritual',step:'k'})||hubSetNext({},'');}
 /* what is due today and not marked. ritLog is a toggle, so only these reach it */
 function hubSetDue(){
@@ -155776,7 +155962,7 @@ function guideSwitch(on){
  GD_SESSION=!!on;
  var r=(typeof devSet==='function')?devSet('guideoff',!on):{ok:false,err:'NoStore'};
  if(r.ok)GD_SESSION=null;
- if(!on)guideShut();
+ if(!on){ guideShut(); if(typeof pagePopClose==='function')pagePopClose(false); }
  guidePaint();
  if(typeof status==='function'){
   if(r.ok)status(on?'Screen guides on.':'Screen guides off. Turn them back on from your profile menu.');
@@ -155810,15 +155996,19 @@ function guideBtn(){
  b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
  b.innerHTML='<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 13.4L17.6 13.8L17.5 14.8L17.3 18.6L17.1 19.7L17.1 20L17.3 20L17.3 19.9L17.1 19.9L14.8 20L9.9 20L6.8 19.9L3.9 19.7L4.3 20L4.4 20.1L4.1 17.7L4 15.3L4 10.1L4.1 7L4.1 6.9L3.9 6.8L4 7L4.4 7L5.4 6.8L10.3 6.6L11.1 6.4L11.2 6.2L11.1 6L10.7 5.8L7.2 5.5L5.7 5.4L4.6 5.5L4 5.5L3.3 5.7L2.8 6.2L2.6 6.7L2.3 8.2L2.1 10L2 13.6L2 17.1L2.3 21.1L3.3 21.8L3.9 21.7L6 21.9L8.8 22L12.4 21.9L15.2 21.8L16.7 21.6L17.4 21.4L17.9 21.2L18.5 20.8L18.8 20.1L18.8 18L18.7 16.2L18.4 13.8L18.2 13.3L18.1 13.2L17.8 13.2Z" fill="var(--tw-mid,#57504A)"></path><path d="M10.1 14.1L13.2 11.7L14.6 10.5L20.2 5L20.6 4.4L21.1 3.6L21.1 3.2L21 3L20.8 2.9L20.4 2.9L19.3 3.6L16.7 6.1L14 8.9L12.3 10.8L9.9 13.9L9.9 14.1Z" fill="var(--tw-ink,#1B1714)"></path><path d="M14.8 3.4L15.2 3.6L15.5 3.8L17.3 4.1L18.7 4.2L20.4 4.2L20 4L19.7 3.5L20 7.1L20.3 8.8L20.6 9.4L20.8 9.4L21 9.4L21.3 8.8L21.4 8.5L21.7 6.4L21.9 3.5L21.6 2.4L20.4 2.2L19.4 2.2L16.6 2.4L15.5 2.6L14.7 3L14.6 3.1L14.6 3.3Z" fill="var(--tw-ink,#1B1714)"></path></svg>';
  b.hidden=true;
- b.onclick=function(){ if(GD.open)guideShut(); else guideOpen(); };
+ /* the circle brings the page's own card back (ui/pagepop.js), whose Show me
+    is the ringed guide; a page with a guide and no card opens the guide */
+ b.onclick=function(){ if(GD.open)guideShut(); else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
  s.parentNode.insertBefore(b,s);
  return b;}
 function guidePaint(){
  guideCss();
  var b=guideBtn(); if(!b)return;
  var k=guideKey();
- b.hidden=!(guideOn()&&GUIDE[k]&&gdRows(k).length);
- if(GD.open&&GD.key!==k)guideShut();}
+ /* a page with a card and no guide shows the circle too */
+ b.hidden=!(guideOn()&&((typeof pagePopKey==='function'&&pagePopKey())||(GUIDE[k]&&gdRows(k).length)));
+ if(GD.open&&GD.key!==k)guideShut();
+ if(typeof pagePopVisit==='function')pagePopVisit();}
 
 var GD={open:false, key:'', rows:[], back:null};
 function guideOpen(){
@@ -156012,6 +156202,191 @@ function guideCss(){
   requestAnimationFrame(guidePaint);},true);})();
 
 try{window.__at&&window.__at('ui/guide.js');}catch(e){}
+/* ============================================================
+   ONE CARD A PAGE, 25 December. His words: "Each of these pages is supposed
+   to have a pop-up that explains what you're supposed to do on each page."
+
+   NOT THE SCREEN GUIDE AND NOT THE FIRST TUTORIAL. The guide (ui/guide.js)
+   rings every control and is asked for; the tutorial (ui/firstrun.js) is three
+   steps said once on the first landing. This is one instruction, on the first
+   visit to each page, and nothing else. Show me hands over to the guide where
+   that page has one.
+
+   ONCE PER DEVICE, under the guides' own store (devSet 'pagepop'), and under
+   the guides' own switch: "Screen guides" off means no card and no circle.
+
+   IT WAITS, IT NEVER QUEUES. A visit that finds a release, safety text, SeaQ
+   speaking or listening, or any other card gets nothing, and the next visit
+   asks again. The sign in door and the arrive sheet are not visits at all: the
+   page behind them is counted once they are gone, or the first page a person
+   ever saw would be the one page never explained.
+
+   NOTHING BEHIND IT MOVES. A fixed layer on the body, a fade and no transform,
+   so the page does not reflow and CQ's circle stays where it is.
+
+   THE GATES' WAY ROUND IT. Under ?dev=1, the door every browser gate comes in
+   by, nothing opens by itself unless the address carries pops=1, the
+   tutorial's own posture (tour=1). pagePopSeenAll() marks every page seen for
+   a gate that comes in any other way.
+   ============================================================ */
+/* keyed by guideKey() (ui/guide.js): header, one instruction. A key with no
+   row here has no card: Settings and the pages held off the bar. */
+var PP_WORDS={
+ discover:['Tell your story','Press the circle and say what happened, or type it. SeaQ listens and asks you about it.'],
+ dashboard:['See what you said','Write or speak about your day. Tiles light up as your words touch them.'],
+ imps:['Let one go','An imprint is a belief your words left behind. Pick one, then press Run release.'],
+ avatar:['Work on yourself','Pick one of the seven points on your body. Write what you want to drop and what you want to grow.'],
+ 'avatar.purpose':['Mark your limits','Press a part of the picture. Read what you have written about what is yours to protect.'],
+ 'avatar.quest':['Take a quest','Pick a quest and how hard you want it. Do its steps one at a time.'],
+ field:['Explore your wheel','Each dot is a place in your body, and brighter dots hold more. Pick one and see what is stuck there.'],
+ emap:['Find the spot','Bright places on the body hold the most. Pick a body part and look at what sits there.'],
+ cone:['Climb one step','Start at the bottom of the road and work up. Pick a circle and learn what it asks of you.'],
+ rit:['Plan your week','A ritual is something you do again and again. Add one, then mark it done when you do it.'],
+ know:['Look up a law','The laws are rules for keeping your word and your actions matched. Pick one and learn how to practise it.'],
+ sum:['Read about you','This page tells you what your birth details and your words show. Open any row for more.'],
+ iqp:['Answer the questions','Pick one of the seven points, then answer honestly about what you do. Your answers make the picture of you clearer.'],
+ ana:['See what\u2019s biggest','A bigger box means more of that thing. Open a box for more.'],
+ ach:['See your marks','Lit icons are ones you earned. Open any icon to learn what it takes.'],
+ prac:['Check your people','Pick a name and check on that person. You only see people who said yes.'],
+ quickpg:['Release right now','A release is saying short lines to let something go. Get somewhere quiet, then start.'],
+ games:['Play a game','Pick the card game or the matching game. Turn a card and say its line out loud.']};
+/* Story and Journal are one page, and the Avatar's faces are one page: one
+   mark each, the words still those of the view on show */
+function ppPage(k){ return (k==='discover'||k==='dashboard')?'story':String(k).split('.')[0]; }
+var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}};
+function pagePopKey(){
+ if(!PP_WORDS||typeof guideKey!=='function')return '';
+ var k=guideKey(); return PP_WORDS[k]?k:''; }
+function ppSeen(){
+ var d=(typeof devGet==='function')?devGet('pagepop'):null;
+ return (d&&typeof d==='object')?d:{}; }
+/* a browser that will not keep the mark still does not show the card twice in
+   this visit, and says so */
+function ppMark(pages){
+ var d=ppSeen(); pages.forEach(function(g){ d[g]=1; PP.mem[g]=1; });
+ var r=(typeof devSet==='function')?devSet('pagepop',d):{ok:false};
+ if(!r.ok&&typeof status==='function')status('This card will come back next time. This browser would not keep it.','fail');
+ return r.ok; }
+function pagePopSeenAll(){ return ppMark(Object.keys(PP_WORDS).map(ppPage)); }
+function ppUp(e){
+ return !!(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'); }
+/* the door: not yet the person's page */
+function ppDoor(){
+ try{ return (typeof isBooted==='function'&&!isBooted())||(typeof LOGIN!=='undefined'&&!!LOGIN.open)
+  ||(typeof OB!=='undefined'&&!!OB.open); }catch(e){ return true; }}
+/* everything a card may not stand over */
+function ppBusy(){
+ try{
+  if(ppDoor())return true;
+  if(typeof RUN!=='undefined'&&RUN.open)return true;
+  if((typeof stSafe==='function'&&stSafe())||(typeof STV!=='undefined'&&STV.crisis))return true;
+  if(typeof ST_LISTEN!=='undefined'&&(ST_LISTEN||ST_WANT_LISTEN))return true;
+  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort))return true;
+  if(typeof TUT!=='undefined'&&(TUT.open||TUT.armed))return true;
+  if(typeof FTU!=='undefined'&&FTU.open)return true;
+  if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
+  if(typeof FS!=='undefined'&&(FS.up||(FS.wait&&S.tab===TABREAL(TAB.STORY))))return true;
+  if(typeof GD!=='undefined'&&GD.open)return true;
+  if(ppUp(document.getElementById('sheet')))return true;
+  return Array.prototype.some.call(document.querySelectorAll('[role="dialog"],[role="alertdialog"]'),
+   function(e){ return e.id!=='pgpop'&&ppUp(e); });
+ }catch(e){ return true; }}
+/* the page's own mark: the one on its tab */
+function ppIcon(k){
+ var t=k==='dashboard'?TAB.REFLECT:(typeof TABREAL==='function'?TABREAL(S.tab):S.tab);
+ var s=document.querySelector('.tabtop[data-tabk="'+t+'"] svg');
+ if(s)return s.outerHTML;
+ return k==='quickpg'&&typeof QPG_BOLT!=='undefined'?QPG_BOLT:gdSvg(k==='games'?'cards':'guide'); }
+function ppCss(){
+ if(document.getElementById('pp-css'))return;
+ var st=document.createElement('style'); st.id='pp-css';
+ st.textContent=[
+  '.pp{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;',
+  ' background:rgba(6,8,11,.42);opacity:0;transition:opacity var(--t-element,.2s) var(--ease-out,ease)}',
+  '.pp.in{opacity:1}',
+  '.pp-card{position:relative;box-sizing:border-box;width:100%;max-width:360px;max-height:100%;overflow:auto;padding:24px;border-radius:22px;',
+  ' display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:var(--panel);color:var(--ink);',
+  ' border:1px solid var(--edge-2);box-shadow:0 18px 48px rgba(0,0,0,.45);font-family:var(--sans)}',
+  '.pp-ring{box-sizing:border-box;flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);',
+  ' display:flex;align-items:center;justify-content:center}',
+  '.pp-ring svg{width:32px;height:32px}',
+  '.pp-card h2{margin:0;outline:none;font:600 18px/1.3 var(--sans);color:var(--ink)}',
+  '.pp-say{margin:0;font-size:15px;line-height:1.45;color:var(--mid)}',
+  '.pp-b{align-self:stretch;min-height:44px;margin:0;border-radius:999px;font:600 15px/1 var(--sans);cursor:pointer}',
+  '.pp-ok{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}',
+  '.pp-show{margin-top:-8px;border:0;background:transparent;color:var(--accent)}',
+  '.pp-x{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;',
+  ' color:var(--mid);display:flex;align-items:center;justify-content:center;cursor:pointer}',
+  '.pp-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}',
+  '.pp-x:hover{color:var(--ink)}',
+  '.pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
+  '@media (prefers-reduced-motion:reduce){.pp{transition:none}}',
+  'body.rm .pp,body.quiet .pp{transition:none}'].join('\n');
+ document.head.appendChild(st);}
+/* open the card for the page on show. asked is the top bar circle's press,
+   which is not held to the once or to the list above */
+function pagePopOpen(asked){
+ var k=pagePopKey(); if(!k||PP.open)return PP.open;
+ ppCss();
+ var w=PP_WORDS[k], h=document.createElement('div');
+ var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
+ h.id='pgpop'; h.className='pp';
+ h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
+ h.innerHTML='<div class="pp-card">'
+  +'<button type="button" class="pp-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
+  +'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
+  +'<h2 id="pp-h" tabindex="-1">'+esc(w[0])+'</h2>'
+  +'<p class="pp-say">'+esc(w[1])+'</p>'
+  +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button>'
+  +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
+  +'</div>';
+ PP.open=true; PP.key=k; PP.back=document.activeElement;
+ document.body.appendChild(h);
+ h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
+ var show=h.querySelector('[data-ppshow]');
+ if(show)show.onclick=function(){ pagePopClose(true); guideOpen(); };
+ /* the name takes the focus, not a button, so no held definition opens over it */
+ h.querySelector('h2').focus({preventScroll:true});
+ if(typeof rbStill==='function'&&rbStill())h.classList.add('in');
+ else requestAnimationFrame(function(){ h.classList.add('in'); });
+ /* SeaQ can start to speak, or a safety line land, under a card already up: it
+    comes down unmarked and the next visit asks again */
+ PP.watch=setInterval(function(){ if(pagePopKey()!==PP.key||ppBusy())pagePopClose(false); },300);
+ return true;}
+function pagePopClose(seen){
+ if(!PP.open)return;
+ PP.open=false; clearInterval(PP.watch);
+ var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
+ if(seen)ppMark([ppPage(PP.key)]);
+ var back=PP.back; PP.back=null;
+ if(back&&back.focus&&document.contains(back))back.focus({preventScroll:true});}
+function ppAuto(){
+ return !(typeof DEV_SKIP!=='undefined'&&DEV_SKIP)||/(?:^|[?&])pops=1(?:&|$)/.test(location.search||'');}
+/* called from guidePaint, which every render and every press already reaches.
+   A visit is the page changing; the card is asked for once a visit, a moment
+   after, so the page has drawn and anything else arriving with it is up */
+function pagePopVisit(){
+ if(!PP_WORDS||!ppAuto())return;
+ var k=pagePopKey(), g=k?ppPage(k):'';
+ if(PP.open&&k!==PP.key)pagePopClose(false);
+ if(g===PP.at)return;
+ PP.at=g; clearTimeout(PP.t);
+ if(g)PP.t=setTimeout(ppTry,600);}
+function ppTry(){
+ var k=pagePopKey();
+ if(!k||ppPage(k)!==PP.at)return;
+ if(ppDoor()){ PP.t=setTimeout(ppTry,600); return; }
+ if(!guideOn()||PP.mem[PP.at]||ppSeen()[PP.at]||ppBusy())return;
+ pagePopOpen(false);}
+if(typeof addEventListener==='function'&&typeof document!=='undefined')addEventListener('keydown',function(e){
+ if(!PP.open)return;
+ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); pagePopClose(true); return; }
+ if(e.key!=='Tab')return;
+ var bs=Array.prototype.slice.call(document.querySelectorAll('#pgpop button'));
+ var i=bs.indexOf(document.activeElement), n=bs.length;
+ e.preventDefault(); bs[i<0?0:(i+(e.shiftKey?n-1:1))%n].focus();},true);
+
+try{window.__at&&window.__at('ui/pagepop.js');}catch(e){}
 
 /* ---- THE MATRIX. 19 domains across, 9 child fetters down. Cells drill. ---- */
 /* ITS HOST LEFT THE FIELD'S RAIL, 30 November, with everything under Psyche
@@ -157277,7 +157652,16 @@ function loadP(i){
     way, not a second cause the way Ritual had one. */
  if(S.tab===TAB.RITUAL&&typeof ritRender==='function')ritRender();
  else if(S.tab===TAB.KNOW&&typeof kbRender==='function')kbRender();
- else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();}
+ else if(S.tab===TAB.GAMES&&typeof gmRender==='function')gmRender();
+ /* AND THE COMPASS AND THE PROFILE PAGE, 25 December, his words: "When I
+    switch between profiles, my compass doesn't update." render() repaints the
+    station's plate (csPaint), but the board and the station list are painted
+    only by clRender, which ran on arriving, on a resize and on a press. So
+    the header picker changed the person and left the last one's road, gates,
+    figure and locks on screen, beside the new one's reading. The Profile page
+    had the same gap: the picker left the last person's name on it. */
+ else if(S.tab===TAB.COMPASS&&CONE.open&&CONE.climb)clRender();
+ else if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();}
 
 /* ---- release button ---- */
 /* THE RELEASE BUTTON MOVED INTO THE INSIGHT READING, 18 November, and it acts
@@ -167141,5 +167525,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013467175"></div>
+<div id="eof" hidden data-len="013493996"></div>
 </body></html>

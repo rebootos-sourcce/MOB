@@ -92,7 +92,8 @@
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{}};
+var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{},
+ pressing:false,hush:false,tapline:'',sayN:0};
 var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
@@ -132,13 +133,17 @@ function hubSay(line,kind,job){
     said "Done." until 24 December, over a refused save as readily as over a
     landed one, so what is said now claims nothing. */
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
- if(typeof talkrHub==='function')talkrHub(HUB.ask,line);
+ /* a press is answered aloud and draws nothing, hubTap below */
+ if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,{kind:kind,quiet:true});
+ var said={kind:kind,quiet:true}, n=++HUB.sayN;
+ if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
+  if(!played&&n===HUB.sayN&&!/^(?:stale|cut|talkedOver)$/.test(why||''))hubTapShow(line);};}
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush)hubTapShow(line);
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){
@@ -687,6 +692,7 @@ function hubWant(name,sent){
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
+ if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
  HUB.ask=String(v==null?'':v);
  /* a reply still being written is for the turn before this one, 24 December */
  try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
@@ -810,9 +816,29 @@ cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
 var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual'};
+/* A PRESS PROMPTS CQ AND CHANGES NOTHING ON THE PAGE, 25 December, his words: "when I press these buttons at
+   the bottom, I don't want my screen morphing. I don't want CQ moving. ... Why if I press these buttons, a text
+   field shows up? They should prompt CQ. That's it." A press used to open the typing line, echo "how is my
+   avatar" as if the person had typed it, list the answer, put the same question on a card under that, and
+   shrink the circle from 513 to 276 pixels to make room. HUB.pressing keeps the press out of the talk on
+   screen. HUB.hush keeps the yes card off while the question the press asked is being answered aloud. It is
+   never taken off by another press, only by the person opening or using the typing line, or saying
+   something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
- return hubTry(HUB_TAP[k]);}
+ HUB.pressing=true; HUB.hush=true;
+ try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
+/* THE ONE LINE, FOR WHEN SOUND CANNOT PLAY. It sits out of the flow, in the gap between the circle and the
+   three buttons, so it moves nothing (#sttap, stQrLaunch, ui/storyui.js). */
+var HUB_TAP_T=0;
+function hubTapShow(line){
+ HUB.tapline=line||''; if(typeof document==='undefined')return;
+ clearTimeout(HUB_TAP_T);
+ if(line)HUB_TAP_T=setTimeout(function(){hubTapShow('');},12000);
+ var h=document.getElementById('sttap'); if(!h)return;
+ h.innerHTML=hubTapHtml(); h.hidden=!HUB.tapline;}
+function hubTapHtml(){
+ return HUB.tapline?srcMark()+'<span class="src-ai-t">'+hubEsc(HUB.tapline)+'</span>':'';}
 /* ONE WHOLE LINE, ASKED. True when it was a request and CQ took it. The answer
    is one to read, 25 December: it was said to a screen reader and drawn
    nowhere here, so "how is my avatar" typed in the Journal emptied the box and
@@ -820,6 +846,7 @@ function hubTap(k){
 function hubTypedAsk(v){
  v=String(v==null?'':v).trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
  if(k!=='which'&&k!=='set'&&!HUB.set&&!hubIntent(v,{staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
@@ -859,7 +886,7 @@ function hubLineRestore(){
 function hubLineSend(){
  var el=document.getElementById('hubline'), v=String(el?el.value:HUB.draft).trim();
  if(!v||typeof srcChatSend!=='function')return false;
- HUB.draft=''; if(el)el.value='';
+ HUB.hush=false; HUB.draft=''; if(el)el.value='';
  /* srcChatSend asks hubTry first and takes anything else as the next turn of
     the talk, the same two steps a spoken sentence takes */
  SRC_CDRAFT=v; var r=srcChatSend();
@@ -880,6 +907,10 @@ function hubSizes(){
   return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
+ /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
+    nothing under or over it moves */
+ c.style.visibility=HUB.hush?'hidden':'';
+ if(HUB.hush){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); return;}
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
  if(hubSetCard(c))return;
  clearTimeout(HUB_CARD_T);
@@ -920,7 +951,9 @@ function hubCss(){
   ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:#B9B4AD;color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.st-qrl{gap:18px}',
+  '.st-qrl{gap:18px;position:relative}',
+  '.st-tapline{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 48px));margin:0 0 4px;text-align:center;font-size:14px;line-height:1.35;pointer-events:none}',
+  '.st-tapline[hidden]{display:none}','.st-tapline .src-mk{margin-right:8px;vertical-align:-2px}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* five and the cross in a row at 390, each its full 52, with even space */
@@ -938,7 +971,7 @@ if(typeof document!=='undefined'){
  addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#hubyes,#hubno,.hubsz'):null; if(!b)return;
   e.preventDefault();
-  if(b.id==='stkey'){HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
+  if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}

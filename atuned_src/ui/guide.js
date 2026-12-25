@@ -425,7 +425,7 @@ function guideSwitch(on){
  GD_SESSION=!!on;
  var r=(typeof devSet==='function')?devSet('guideoff',!on):{ok:false,err:'NoStore'};
  if(r.ok)GD_SESSION=null;
- if(!on)guideShut();
+ if(!on){ guideShut(); if(typeof pagePopClose==='function')pagePopClose(false); }
  guidePaint();
  if(typeof status==='function'){
   if(r.ok)status(on?'Screen guides on.':'Screen guides off. Turn them back on from your profile menu.');
@@ -459,15 +459,19 @@ function guideBtn(){
  b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-expanded','false');
  b.innerHTML='<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 13.4L17.6 13.8L17.5 14.8L17.3 18.6L17.1 19.7L17.1 20L17.3 20L17.3 19.9L17.1 19.9L14.8 20L9.9 20L6.8 19.9L3.9 19.7L4.3 20L4.4 20.1L4.1 17.7L4 15.3L4 10.1L4.1 7L4.1 6.9L3.9 6.8L4 7L4.4 7L5.4 6.8L10.3 6.6L11.1 6.4L11.2 6.2L11.1 6L10.7 5.8L7.2 5.5L5.7 5.4L4.6 5.5L4 5.5L3.3 5.7L2.8 6.2L2.6 6.7L2.3 8.2L2.1 10L2 13.6L2 17.1L2.3 21.1L3.3 21.8L3.9 21.7L6 21.9L8.8 22L12.4 21.9L15.2 21.8L16.7 21.6L17.4 21.4L17.9 21.2L18.5 20.8L18.8 20.1L18.8 18L18.7 16.2L18.4 13.8L18.2 13.3L18.1 13.2L17.8 13.2Z" fill="#57504A"></path><path d="M10.1 14.1L13.2 11.7L14.6 10.5L20.2 5L20.6 4.4L21.1 3.6L21.1 3.2L21 3L20.8 2.9L20.4 2.9L19.3 3.6L16.7 6.1L14 8.9L12.3 10.8L9.9 13.9L9.9 14.1Z" fill="#1B1714"></path><path d="M14.8 3.4L15.2 3.6L15.5 3.8L17.3 4.1L18.7 4.2L20.4 4.2L20 4L19.7 3.5L20 7.1L20.3 8.8L20.6 9.4L20.8 9.4L21 9.4L21.3 8.8L21.4 8.5L21.7 6.4L21.9 3.5L21.6 2.4L20.4 2.2L19.4 2.2L16.6 2.4L15.5 2.6L14.7 3L14.6 3.1L14.6 3.3Z" fill="#1B1714"></path></svg>';
  b.hidden=true;
- b.onclick=function(){ if(GD.open)guideShut(); else guideOpen(); };
+ /* the circle brings the page's own card back (ui/pagepop.js), whose Show me
+    is the ringed guide; a page with a guide and no card opens the guide */
+ b.onclick=function(){ if(GD.open)guideShut(); else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
  s.parentNode.insertBefore(b,s);
  return b;}
 function guidePaint(){
  guideCss();
  var b=guideBtn(); if(!b)return;
  var k=guideKey();
- b.hidden=!(guideOn()&&GUIDE[k]&&gdRows(k).length);
- if(GD.open&&GD.key!==k)guideShut();}
+ /* a page with a card and no guide shows the circle too */
+ b.hidden=!(guideOn()&&((typeof pagePopKey==='function'&&pagePopKey())||(GUIDE[k]&&gdRows(k).length)));
+ if(GD.open&&GD.key!==k)guideShut();
+ if(typeof pagePopVisit==='function')pagePopVisit();}
 
 var GD={open:false, key:'', rows:[], back:null};
 function guideOpen(){

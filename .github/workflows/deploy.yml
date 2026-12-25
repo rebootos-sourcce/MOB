@@ -253,11 +253,15 @@ jobs:
       # THE BODY PAGE'S TABLE, held headless, 18 November. Nothing read ANAT,
       # BMPROP or a nerve name before, and proto/anatomy-ref/measure.js, which
       # figure.js says re-derives the chart rows, was run by no job. Node only,
-      # no browser, a second or less, against the engine just built. It carries
-      # one named expected red (the two spine rulers disagree), counted against
-      # a ceiling in tests/floors.json, so it is green and says what is open.
+      # no browser, a second or less, against the engine just built. The spine
+      # rulers it held as an expected red are one ruler since 25 December.
       - name: anatomy gate, the Body page's table
         run: node tests/anatomy.js 2>&1 | tee "$RUNNER_TEMP/gates/anatomy.log"
+      # EVERY NODE WHERE ITS OWN NAME SAYS IT IS, 25 December. Addresses, limb
+      # points, meridian points, seats, nerve dots and mask patches, each held
+      # to a landmark region of the 2D figure. Node only, under a second.
+      - name: node places gate, every mark on the figure in its own region
+        run: node tests/nodeplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/nodeplaces.log"
       # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
       # through ANAT's places and atlas levels; without this a waypoint that
       # stops being placed, a curve that leaves the body or a two point
@@ -587,6 +591,8 @@ jobs:
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
           # the person's atmosphere behind CQ, owner ruling 24 December (tests/cqatmosphere.js).
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
+          # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
+          - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
@@ -727,6 +733,7 @@ jobs:
           # ADDED 25 December, the alpha must fixes.
           - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
           - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: releasebegin, timeout: 20, command: node tests/releasebegin.js }
           - { gate: openpages, timeout: 20, command: node tests/openpages.js }
           - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
@@ -888,6 +895,8 @@ jobs:
           # 15817657). Landed run by no job, so tools/orphans.js failed
           # gates-fast. New, so report only first.
           - { gate: guide, timeout: 20, command: node tests/guide.js }
+          # 25 December: one card a page (tests/pagepop.js, ui/pagepop.js). New, so report only first.
+          - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js
