@@ -163,20 +163,21 @@ async function gate(browser,file,ok){
  const lead=await pg.evaluate(()=>{
   S.pin=null; rdClose(); setTab(TAB.FIELD); render();
   const r=computeSeen(), want=insByW(r.sabs)[0], h=document.getElementById('insight');
-  const nm=h&&h.querySelector('.ins-nm'), kl=h&&h.querySelector('.ins-kl'), rn=[...(h?h.querySelectorAll('.ins-rn'):[])].map(e=>e.textContent.trim());
+  /* RE-RULED 25 December, "it doesn't read human": a saboteur on its own is four beats on one page, so the lead has no registers and no pager */
+  const nm=h&&h.querySelector('.ins2-nm'), kl=nm&&nm.querySelector('.ins2-kd'), rn=[...(h?h.querySelectorAll('.ins2-txt p'):[])].map(e=>e.textContent.trim());
   const hz=document.getElementById('inshz'), t0=insSelNow();
-  const out={want:want&&want.nm,sel:t0&&t0.kind+':'+t0.nm,name:nm&&nm.textContent,kind:kl&&kl.textContent.trim(),regs:rn,
+  const out={want:want&&want.nm,sel:t0&&t0.kind+':'+t0.nm,name:nm&&nm.lastChild.textContent,kind:kl&&kl.textContent.trim(),regs:rn,
    dots:document.querySelectorAll('#inspgw .ins-dot').length,hz:hz&&hz.textContent,
    words:/Nothing selected|Pick an address/.test(h?h.innerText:''),
    rail:getComputedStyle(document.getElementById('rdrill-none')).display};
   out.parts=document.querySelectorAll('#inspath .ich-ph,#inspath .ich-parts').length;
   out.chainAddr=document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length;
   setTab(TAB.ENERGY); render();
-  const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins-nm');
-  out.body=nb&&nb.textContent; out.bodySel=(insSelNow()||{}).nm;
+  const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins2-nm');
+  out.body=nb&&nb.lastChild.textContent; out.bodySel=(insSelNow()||{}).nm;
   return out;});
- ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='In your day'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
-  'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its registers and the pager, and never says Nothing selected, '+JSON.stringify(lead));
+ ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs.length>=4&&/\?$/.test(lead.regs[lead.regs.length-1])&&lead.dots===0&&!lead.words&&lead.rail==='none',
+  'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its four beats ending on the question, no pager, and never says Nothing selected, '+JSON.stringify(lead));
  ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
  ok(lead.parts===0&&lead.chainAddr>=2,'LEAD: the lead reading has no separate Parts list, the address stands in the Chain as the comp draws it, '+JSON.stringify({parts:lead.parts,rows:lead.chainAddr}));
  ok(/^\d+ Hz$|^\d+ tones$/.test(lead.hz||''),'LEAD: the tone pill carries the real hertz of what is read, or how many tones, '+JSON.stringify(lead.hz));
@@ -295,7 +296,7 @@ async function gate(browser,file,ok){
  const disp=await pg.evaluate(()=>{
   const d=()=>Math.round(document.getElementById('insdisp').getBoundingClientRect().height);
   const r=computeSeen(), hs=[], pts=[], two=[];
-  [r.hys[0],r.sabs[0],r.sups[0],r.cxs[r.cxs.length-1]].forEach(o=>{S.pin=o; runDrill(o); render(); hs.push(d());
+  [r.hys[0],r.cxs[0],r.sups[0],r.cxs[r.cxs.length-1]].forEach(o=>{S.pin=o; runDrill(o); render(); hs.push(d());
    const pw=document.getElementById('inspgw'); pts.push(pw?Math.round(pw.getBoundingClientRect().top):-1);
    two.push(Math.round(document.querySelector('#insight .ins-id').getBoundingClientRect().height)>50);});
   /* read before the next render: a render replaces #insrd, and a detached
@@ -368,9 +369,10 @@ async function gate(browser,file,ok){
    const shown=card&&card.style.display!=='none'&&card.innerText.trim().length>0;
    /* CHANGED 22 December, owner ruling: two-sided Insight, positive first, on an archetype press too. An archetype whose
       paired saboteur is running draws the pair, itself open, not a paged register */
-   if(nm==='archetype'&&insPairOf({kind:'arch',nm:ARCH[0].nm},r,insCtx())){
-    const q=ins.querySelector('.ins2-pos[aria-pressed=true]')&&ins.querySelector('.ins2-hd .ins2-nm');
-    out.push({nm,shown,nm2:(q&&q.textContent===ARCH[0].nm)?q.textContent:'',none:false,paras:ins.querySelector('.ins2-lead')?1:0});return;}
+   const two=ins.querySelector('.ins2');
+   if(two){const q=two.querySelector('.ins2-nm'), t=q&&q.lastChild?q.lastChild.textContent:'';
+    /* 25 December: and a saboteur or an archetype on its own is the same panel with no tabs */
+    out.push({nm,shown,nm2:nm==='archetype'&&t!==ARCH[0].nm?'':t,none:false,paras:two.querySelectorAll('.ins2-lead').length});return;}
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
     none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
   S.pin=null; rdClose();
@@ -379,8 +381,8 @@ async function gate(browser,file,ok){
  ok(doors.length===14&&bad.length===0,'DOORS: every kind of selection is read by Insight, one register a page, while Selection shows its card, '
   +JSON.stringify(bad.slice(0,3)));
 
- /* THE DOTS */
- await pg.evaluate(()=>{const r=computeSeen();S.pin=r.sabs[0];runDrill(S.pin);render();});
+ /* THE DOTS, on a complex: a saboteur has no pages since 25 December */
+ await pg.evaluate(()=>{const r=computeSeen();S.pin=r.cxs[0];runDrill(S.pin);render();});
  await pg.waitForTimeout(250);
  const dots=await pg.evaluate(()=>{
   const ds=[...document.querySelectorAll('#inspgw .ins-pager .ins-dot')];
@@ -451,9 +453,9 @@ async function gate(browser,file,ok){
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
   /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur has no paged reading, so
-     the second selection is one that still pages: an unpaired saboteur, else a complex */
+     the second selection is one that still pages: another complex, or a hyper complex */
   const before=insSelNow().nm;
-  S.pin=r.sabs.filter(s=>s.nm!==before&&!insPairOf({kind:'sab',nm:s.nm},r,insCtx()))[0]||r.cxs[0];runDrill(S.pin);render();
+  S.pin=r.cxs.filter(s=>s.nm!==before)[0]||r.hys[0];runDrill(S.pin);render();
   return [...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
  ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
 
@@ -646,7 +648,7 @@ async function gate(browser,file,ok){
   if(!hit){delete window.insHarmFollow; return null;}
   loadP(hit.pi); setTab(TAB.FIELD); INS_MARK={}; const r=computeSeen(); S.pin=r.sabs.concat(r.cxs,r.hys,r.sups).find(o=>o.nm===hit.o.nm&&o.kind===hit.o.kind); runDrill(S.pin); render(); await w(150);
   insPage(2); calls.length=0;
-  const kids=insKids({kind:S.pin.kind,nm:S.pin.nm},r), rdb=document.getElementById('insrd'), keyBefore=INS_KEY;
+  const kids=insKids({kind:S.pin.kind,nm:S.pin.nm},r), rdb=document.querySelector('#insight .ins2,#insrd'), keyBefore=INS_KEY, pageBefore=INS_PAGE;
   const names=()=>[...document.querySelectorAll('#inspath .ich-parts .ich-b')].map(x=>x.textContent.trim());
   const ppn=()=>{const e=document.querySelector('#inspath .ich-ppn'); return e&&e.textContent.trim();};
   const dis=()=>[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>b.getAttribute('aria-disabled')==='true'?1:0).join('');
@@ -654,7 +656,7 @@ async function gate(browser,file,ok){
    sizes:[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height))};
   document.querySelectorAll('#inspath .ich-ppb')[1].click(); await w(80);
   o.second=names(); o.ppn2=ppn(); o.dis2=dis();
-  o.moved={key:INS_KEY!==keyBefore,page:INS_PAGE!==2,reading:document.getElementById('insrd')!==rdb||!document.contains(rdb),calls:calls.length};
+  o.moved={key:INS_KEY!==keyBefore,page:INS_PAGE!==pageBefore,reading:!rdb||document.querySelector('#insight .ins2,#insrd')!==rdb||!document.contains(rdb),calls:calls.length};
   o.want2=kids.slice(5,10).map(k=>k.label);
   delete window.insHarmFollow; return o;});
  ok(PP&&PP.total>5&&PP.first.length===5&&/^1 of \d+$/.test(PP.ppn)&&PP.dis==='10'&&PP.sizes.every(z=>z==='44x44')&&/^Parts 1 to 5 of \d+\.$/.test(PP.tip),
@@ -726,7 +728,7 @@ async function gate(browser,file,ok){
   const want=insightReleaseSet(insMarkedSels(computeSeen()),computeSeen(),insCtx()), whole=insightCanRelease({kind:hy.kind,nm:hy.nm},computeSeen()).ids;
   IMP_PICK={}; const was=RUN.open; if(b)b.click(); await w(150);
   const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
-  o.sent={tab:S.tab===TAB.IMPRINTS,n:got.length,uniq:new Set(got).size===got.length,same:got.slice().sort((a,c)=>a-c).join()===want.ids.slice().sort((a,c)=>a-c).join(),
+  o.sent={tab:S.tab===TABREAL(TAB.IMPRINTS),n:got.length,uniq:new Set(got).size===got.length,same:got.slice().sort((a,c)=>a-c).join()===want.ids.slice().sort((a,c)=>a-c).join(),
    noRun:!(RUN.open&&!was),calls:calls.slice()};
   /* a part alone, the parent unmarked: strictly the part's addresses */
   setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
@@ -746,7 +748,7 @@ async function gate(browser,file,ok){
  ok(MK.pressed==='true'&&MK.tick===2&&/^Marked for release, /.test(MK.label)&&MK.focus&&MK.marks.length===1,'MARK: a press sets the mark, the ring gains a tick and says so to a screen reader, and the focus stays on it, '+JSON.stringify({p:MK.pressed,t:MK.tick,l:MK.label,f:MK.focus}));
  ok(MK.same.key&&MK.same.pg&&MK.same.fk&&MK.same.reading&&MK.same.hist&&MK.calls===0&&MK.calls2===0,'MARK: marking changes no focus, no page, no screen, not one character of the reading, and never calls the hook, '+JSON.stringify({s:MK.same,c:MK.calls,c2:MK.calls2}));
  ok(MK.rungMk&&MK.rel.drawn&&/^Release, 2 marked$/.test(MK.rel.label||'')&&MK.rel.n==='2'&&MK.rel.clr&&MK.marks2===2,'MARK: a Chain rung marks the same way, and Release says how many are marked and offers to clear them, '+JSON.stringify(MK.rel));
- ok(MK.sent.tab&&MK.sent.n>0&&MK.sent.uniq&&MK.sent.same&&MK.sent.noRun&&MK.sent.calls.every(c=>c==='idle'),'RELEASE: with a parent and its part both marked Imprints gets each address once, exactly the resolver\'s set, nothing started, and the only thing the hook hears is Imprints having no selection of its own, '+JSON.stringify(MK.sent));
+ ok(MK.sent.tab/* Imprints is folded into the Journal's page since 25 December (TABFOLD, engine/core.js), so that is where Release lands */&&MK.sent.n>0&&MK.sent.uniq&&MK.sent.same&&MK.sent.noRun&&MK.sent.calls.every(c=>c==='idle'),'RELEASE: with a parent and its part both marked Imprints gets each address once, exactly the resolver\'s set, nothing started, and the only thing the hook hears is Imprints having no selection of its own, '+JSON.stringify(MK.sent));
  ok(MK.part.same&&MK.part.smaller&&MK.part.n>0,'RELEASE: with only a part marked Imprints gets only that part\'s addresses, fewer than the whole selection\'s, '+JSON.stringify(MK.part));
  ok(MK.clr&&MK.cleared.marks===0&&!MK.cleared.n&&MK.cleared.key&&MK.plain.same,'RELEASE: clearing the marks leaves the reading where it was, and with none marked the selection releases as it always did, '+JSON.stringify({c:MK.cleared,p:MK.plain}));
 
@@ -793,7 +795,7 @@ async function gate(browser,file,ok){
   if(b){b.click(); await new Promise(z=>setTimeout(z,120));}
   const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number).sort((a,c)=>a-c);
   const strel=document.getElementById('strel');
-  o.tab=S.tab===TAB.IMPRINTS; o.want=want.length; o.same=got.join()===want.join(); o.stray=!!stray&&!IMP_PICK[stray.i];
+  o.tab=S.tab===TABREAL(TAB.IMPRINTS); o.want=want.length; o.same=got.join()===want.join(); o.stray=!!stray&&!IMP_PICK[stray.i];
   o.run=RUN.open&&!was; o.panel=!!strel&&strel.innerHTML.length>0&&strel.getBoundingClientRect().height>0;
   o.bank=want.filter(i=>{const e=document.querySelector('#imps [data-imp="'+i+'"]'); return e&&/\bon\b/.test(e.className);}).length;
   o.bankShown=want.filter(i=>document.querySelector('#imps [data-imp="'+i+'"]')).length;
@@ -891,11 +893,11 @@ async function gate(browser,file,ok){
  /* the Journal's door reads Story since 4 December, and Journal itself,
     its Full view on the bar, is held to what the Story pass holds of Full */
  const wrong=every.filter(e=>e.nm==='Story'
-  ?(e.col||!e.full||!e.full.col||e.full.first==='you'||e.full.rungs!==0) /* OVERRIDDEN 21 December, Journal round 3: Story's Full view is the Journal (STV.dash), the imprints plate, no Insight (rules 261, 284) */
+  ?(e.col||!e.full||e.full.col||e.full.first==='you'||e.full.rungs!==0) /* OVERRIDDEN 25 December: the Journal is one page with Imprints and Release (TABFOLD, engine/core.js), so Full draws no column either */ /* OVERRIDDEN 21 December, Journal round 3: Story's Full view is the Journal (STV.dash), the imprints plate, no Insight (rules 261, 284) */
   /* OVERRIDDEN 21 December, the Journal round 3 (rules 261 and 284, the approved comp): "No Insight panel. The imprints sit
      on the Insight plate." The column is drawn and its plate is the imprints (#j3host); Insight is not shown in it and there
      is no Chain. tests/journal3.js J4 holds the plate itself. What follows is the 29 November reading it replaced. */
-  :e.nm==='Journal'?(!e.col||e.youShown||e.first==='you'||e.rungs!==0)
+  :e.nm==='Journal'?(e.col||e.youShown||e.first==='you'||e.rungs!==0)
   /* OVERRIDDEN 11 December: the right rail is Insight alone on the Avatar,
      his words, so Insight is first there too. What follows is the 6
      December ruling it replaced, kept for the record.
@@ -1064,6 +1066,7 @@ async function gate(browser,file,ok){
        hue: the archetype its seat, opened first, never the pair table's one colour for both */
     const pb=document.querySelector('#insight .ins2');
     if(pb){const pr=insPairOf({kind:'sab',nm:o.nm},computeSeen(),insCtx()), pg2=varOf(pb.getAttribute('style'),'--c');
+     if(pr&&pr.solo){rings++; if(!fits(pg2,o))bad.push(p.nm+' alone '+o.nm+' painted '+pg2+' charge in '+heavy(o)); return;}
      if(!pr||pg2!==String(seatCol(ARCH[pr.i].b)).toLowerCase())bad.push(p.nm+' pair '+o.nm+' painted '+pg2); return;}
     const id=document.querySelector('#insight .ins-id');
     const got=id?varOf(id.getAttribute('style'),'--c'):'';
@@ -1128,7 +1131,7 @@ async function gate(browser,file,ok){
  try{await stale.evaluate(()=>{loadP(PERSON('Gordon'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0];runDrill(S.pin);render();});}
  catch(e){stThrew=String((e&&e.message)||e).split('\n')[0].slice(0,80);}
  await stale.waitForTimeout(300);
- const sv=await stale.evaluate(()=>({reads:document.querySelectorAll('#insight .ins-pg[data-on] .ins-p').length,
+ const sv=await stale.evaluate(()=>({reads:document.querySelectorAll('#insight .ins-pg[data-on] .ins-p,#insight .ins2-lead').length,
   shut:document.body.classList.contains('rshut'),col:getComputedStyle(document.getElementById('rpanel')).display!=='none'&&document.getElementById('insdisp').getBoundingClientRect().height>400}));
  ok(!stThrew&&stale.errs.length===0&&sv.reads===1&&!sv.shut&&sv.col,'STALE: a store that carries the old rail\'s keys, a shut column among them, loads clean, open, and reads, '+JSON.stringify({threw:stThrew,errs:stale.errs.slice(0,2),sv}));
  await stale.context().close();

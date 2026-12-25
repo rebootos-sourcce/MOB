@@ -79,11 +79,13 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
     const k=rows.length>1?'two':!rows.length?'none':null; if(!k||out[k].some(o=>o.sab===s.nm))continue;
     S.pin=s;railInsight(r);const b=document.querySelector('#insight .ins2');
     let best=null; rows.forEach(a=>{const ex=archExpr(ARCH.map(y=>y.nm).indexOf(a));if(!best||ex>best.ex)best={a,ex};});
-    out[k].push({sab:s.nm,who:PEOPLE[pi].nm,want:best&&best.a,got:b?b.querySelector('.ins2-nm').textContent:null,paged:!!document.querySelector('#insight #insrd .ins-pg')});}}
+    out[k].push({sab:s.nm,who:PEOPLE[pi].nm,want:best&&best.a,got:b?b.querySelector('.ins2-nm').textContent:null,tabs:b?b.querySelectorAll('.ins2-tab').length:-1,lean:!!(b&&b.querySelector('.ins2-lean')),beats:b?[...b.querySelectorAll('.ins2-txt p:not(.ins2-own)')].map(e=>e.textContent):[],art:!!(b&&b.querySelector('.ins2-art')),said:insPairPages({kind:'sab',nm:s.nm},r)?insPairPages({kind:'sab',nm:s.nm},r)[0].paras[0].segs[0].text:'',paged:!!document.querySelector('#insight #insrd .ins-pg')});}}
   return out;});
  console.log('  two archetypes: '+JSON.stringify(all.two.map(o=>o.sab+'>'+o.got))+'  unpaired: '+JSON.stringify(all.none.map(o=>o.sab)));
  ok(all.two.length>0&&all.two.every(o=>o.got===o.want),'two archetypes: the higher real expression is the one shown, '+JSON.stringify(all.two));
- ok(all.none.length>0&&all.none.every(o=>o.got===null&&o.paged),'unpaired: single sided, the paged reading as before, '+JSON.stringify(all.none));
+ /* RE-RULED 25 December, the owner on the paged words: "it doesn't read human ... it reads sterile". One on its own is the same panel */
+ const off=all.none.filter(o=>!o.got||o.tabs!==0||o.lean||o.paged||!o.art||o.beats.length!==4||!/\?$/.test(o.beats[3])||o.said!==o.beats.join(' '));
+ ok(all.none.length>=30&&!off.length,'unpaired: the same panel with no tabs and no lean, its own mark, four beats, and the voice says them, '+all.none.length+' seen, '+JSON.stringify(off.slice(0,3)));
  /* 22 December follow up: an archetype press opens the same panel, the voice reads the open side, the text takes the rail scale */
  await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD); pick('Victim'); hitPress({k:'arch',j:ARCH.findIndex(a=>a.nm==='Warrior')},{shiftKey:false});});
  await pg.waitForTimeout(100);
@@ -103,11 +105,12 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  /* the words themselves, every pair: four beats, a question last, spoken to the person, and none of the record's voice */
  const words=await pg.evaluate(()=>{const bad=[],A=SEAQ_SAY.arch,S=SEAQ_SAY.sab,REC=/this is one possible pattern|the record|\baddress|\bcharge\b|saboteur|archetype|is available|on file|--|\u2014|you (always|never)\b/i;
   ARCH18.forEach(x=>{const a=x[0]==='Outlaw'?'Rebel':x[0]; if(ARCH.some(y=>y.nm===a)&&(!A[a]||!S[KB_KEY(x[1])]))bad.push('no words '+x[0]+'/'+x[1]);});
-  const all=Object.entries(A).concat(Object.entries(S));
+  ALL_SAB.forEach(x=>{const k=KB_KEY(Array.isArray(x)?x[0]:x.nm||x);if(!S[k])bad.push('no words '+k);}); CHILD.forEach(c=>{if(!SEAQ_SAY.long[c.nm])bad.push('no long '+c.nm);});
+  const all=Object.entries(A).concat(Object.entries(S),Object.entries(SEAQ_SAY.long)), one=new Set(all.map(x=>x[1].join())); if(one.size!==all.length)bad.push('two share their words');
   all.forEach(([k,v])=>{const t=v.join(' '); if(v.length!==4||!/\?$/.test(v[3])||v.slice(0,3).some(z=>/\?/.test(z)))bad.push('beats '+k); if(REC.test(t)||INS_BAN.test(t))bad.push('voice '+k+' '+(REC.exec(t)||INS_BAN.exec(t))[0]); if(!/\byou/i.test(t))bad.push('you '+k);
    if(typeof srcVetLine==='function')if(/, (and|or) (what|how|who|which|have|where|why)\b/i.test(v[3]))bad.push('two questions '+k); v.forEach(z=>{const q=srcVetLine(z,{kind:'define'});if(q&&q.ok===false)bad.push('vet '+k+': '+JSON.stringify(q).slice(0,120));});});
   return {n:all.length,bad};});
- ok(words.n===22&&words.bad.length===0,'the readings speak to the person, '+JSON.stringify(words));
+ ok(words.n===70&&words.bad.length===0,'the readings speak to the person, '+JSON.stringify(words));
  const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
   const o={p:(document.querySelector('.ins2-txt p')||{}).className,said:insPairPages(insSelNow(),computeSeen())[0].paras[0].segs[0].text};insPairOwn=keep;return o;});
  ok(own.p==='ins2-own'&&!/redid it myself/.test(own.said),'their own entry comes first on the page and is not spoken, '+JSON.stringify(own).slice(0,160));
