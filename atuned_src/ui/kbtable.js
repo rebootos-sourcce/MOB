@@ -96,7 +96,7 @@ function kbxRow(e){
    it (engine/compute.js cqSum, DECISIONS.md). The drawing stays and says whose
    it is; the sentence says what is computed. One string, so the button and the
    pop-up cannot disagree. */
-var KBX_BOOKSAY='The book draws coherence as intention times integrity, over resistance. This product reads it as your 21 laws of integrity added up, each scored 0 to 10, against the most they could total.';
+var KBX_BOOKSAY='Your CQ is your '+SI.length+' laws added up. The whole fraction runs as what gets through to what you do.';
 function kbxFormulaBtn(){
  return '<div class="kbx-f'+(KBX.sel==='cq'?' on':'')+'" data-kbx="cq" role="button" tabindex="0"'
   +' aria-pressed="'+(KBX.sel==='cq')+'" data-tip-side="right" data-tip-k="The coherence formula"'
@@ -128,20 +128,19 @@ function kbxLawPage(e){
   +'<p class="kbx-ld">'+esc(e.d||'')+'</p>'
   +blk('Opposite',r&&r.opp)+blk('Practice',r&&r.co)+'</div>';}
 /* the formula's page: the lead, the picture, the three terms, the closing line */
+function kbxTerm(nm,col,say){
+ return '<div tabindex="0" data-tip-k="'+nm+'" data-tip="'+esc(say)+'"><div class="kbx-nm"><b style="background:'+col+'"></b>'+nm+'</div></div>';}
 function kbxFormulaPage(){
  var nL=SI.length, nA=(typeof NODES!=='undefined')?NODES.length:112;
  return '<div class="kbx-fp">'
   +'<h1>The coherence formula</h1>'
   +'<p class="kbx-df"><b>Coherence</b> is the body, mind, spirit and soul moving as one field of energy, human nature in step with nature. When intention, integrity and action align without resistance, the system self-organizes into flow.</p>'
   +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, as the book sets it: intention times integrity, over resistance">'+KBX_HERO+'</div>'
+  /* the sums and what each term means are one press away, never printed (ruled 27 November) */
   +'<div class="kbx-tm">'
-  +'<div><div class="kbx-nm"><b style="background:#00885C"></b>Intention</div><div class="kbx-mx"><em>done</em> \u2215 <em>said</em></div>'
-  +'<p>What you meant to do, and how much of it you still do when a strong feeling rises: the rituals you did against the ones you said you would, over seven days.</p></div>'
-  +'<div><div class="kbx-nm"><b style="background:#0281A4"></b>Integrity</div><div class="kbx-mx">\u03a3 <em>L</em><small>1\u2026'+nL+'</small> \u2215 '+(nL*10)+' <small>\u00d7 100</small></div>'
-  +'<p>How well you keep the universal laws. Integrity is what aligns your compass and lifts the whole system. Like a ship\u2019s hull, it has to be whole.</p>'
-  +'<div class="kbx-sub"><em>L</em> = 10 \u2212 (10 \u2212 <em>a</em>)(1 \u2212 '+LIFT_R+')<sup><em>n</em></sup></div></div>'
-  +'<div><div class="kbx-nm"><b style="background:#D14743"></b>Resistance</div><div class="kbx-mx">\u03a3 <em>pull</em>(<em>s</em>) \u2215 '+nA+'</div>'
-  +'<p>All the drag added together: the charge held at the '+nA+' addresses of the body, pushing back against the signal. Release brings it down.</p></div>'
+  +kbxTerm('Intention','#00885C','Who you want to become, in your own words. The app also counts your kept word, rituals done \u2215 rituals said over seven days.')
+  +kbxTerm('Integrity','#0281A4','How well you keep the universal laws. \u03a3 L, 1\u2026'+nL+', \u2215 '+(nL*10)+' \u00d7 100. Each release lifts a law, L = 10 \u2212 (10 \u2212 a)(1 \u2212 '+LIFT_R+') to the power n.')
+  +kbxTerm('Resistance','#D14743','The charge held at the addresses of the body, pushing back against the signal. \u03a3 pull(s) \u2215 '+nA+'. Release brings it down.')
   +'</div>'
   +'<div class="kbx-cl"><b>The universal laws</b> are what integrity is measured against: each law is one thing integrity asks of you. Keep them and integrity rises, and coherence with it.</div>'
   +'</div>';}

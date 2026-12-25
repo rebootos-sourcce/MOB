@@ -171,7 +171,7 @@ const booted=async p=>{try{await p.waitForFunction(
    const h1=card.querySelector('h1'), ld=card.querySelector('.kbx-ld'), lbs=[...card.querySelectorAll('.kbx-lb')].map(x=>x.textContent);
    const ps=[...card.querySelectorAll('.kbx-pr p')].map(x=>x.textContent);
    if(!e)return {formula:true,h1:h1&&h1.textContent,hero:!!card.querySelector('.kbx-hero svg'),terms:card.querySelectorAll('.kbx-tm>div').length,
-    nums:card.querySelector('.kbx-tm').textContent,nL:SI.length,nA:NODES.length,lift:String(LIFT_R)};
+    nums:[...card.querySelectorAll('.kbx-tm>div')].map(x=>x.getAttribute('data-tip')||'').join(' '),printed:card.querySelector('.kbx-tm').textContent.trim(),nL:SI.length,nA:NODES.length,lift:String(LIFT_R)};
    const nm=e.c==='E74'?'Coherence, the instrument':e.t;
    return {name:h1&&h1.textContent===nm, lead:ld&&ld.textContent===e.d,
     opp:(rec&&rec.opp)?(lbs.indexOf('Opposite')>=0&&ps[lbs.indexOf('Opposite')]===end(rec.opp)):lbs.indexOf('Opposite')<0,
@@ -188,6 +188,7 @@ const booted=async p=>{try{await p.waitForFunction(
    ok(r.h1==='The coherence formula','the formula page is headed "The coherence formula"');
    ok(r.hero,'the formula page draws its picture');
    ok(r.terms===3,'and its three terms: intention, integrity, resistance');
+   ok(r.printed==='IntentionIntegrityResistance','each a name alone on the page, its sum one press away: '+r.printed);
    ok(r.nums.indexOf('210')>=0&&r.nums.indexOf('1\u2026'+r.nL)>=0&&r.nL*10===210,'the integrity term counts the laws the engine holds: 1 to '+r.nL+' over '+r.nL*10);
    ok(r.nums.indexOf('/ '+r.nA)>=0||r.nums.indexOf('\u2215 '+r.nA)>=0,'the resistance term divides by the addresses the engine holds: '+r.nA);
    ok(r.nums.indexOf(r.lift)>=0,'and the lift is the engine\'s own, '+r.lift);
@@ -375,7 +376,7 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
   return {tk,card:R('#kbxc'),hero:R('.kbx-hero'),svg:R('.kbx-hero svg'),tm:R('.kbx-tm'),cl:R('.kbx-cl'),df:R('.kbx-df'),clText:tx('.kbx-cl'),
    cells:[...document.querySelectorAll('.kbx-tm>div')].map(e=>{const b=e.getBoundingClientRect(); return {l:b.left,w:b.width};}),
    ey:R('.kbx-ey'),hd:R('.kbx-hd'),ld:R('.kbx-ld'),prs:[...document.querySelectorAll('.kbx-pr')].map(e=>{const b=e.getBoundingClientRect(); return {l:b.left,r:b.right,t:b.top,b:b.bottom};}),
-   f:{h1:fs('.kbx-fp h1')||fs('.kbx-p h1'),df:fs('.kbx-df'),cl:fs('.kbx-cl'),mx:fs('.kbx-mx'),tmp:fs('.kbx-tm p'),ld:fs('.kbx-ld'),prp:fs('.kbx-pr p')},
+   f:{h1:fs('.kbx-fp h1')||fs('.kbx-p h1'),df:fs('.kbx-df'),cl:fs('.kbx-cl'),nm:fs('.kbx-nm'),ld:fs('.kbx-ld'),prp:fs('.kbx-pr p')},
    cover:card.scrollWidth<=card.clientWidth+1,zoomed:z};});
  await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
  const F9=await cgeo(), g9=F9.card.l+48;
@@ -387,7 +388,7 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  ok(F9.cells.length===3&&F9.cells[0].l<F9.cells[1].l&&F9.cells[1].l<F9.cells[2].l&&F9.cells.every(c=>c.w>=300),'the three terms stand in three columns of 300 or more: '+JSON.stringify(F9.cells.map(c=>Math.round(c.w))));
  ok(F9.df.w<=700*F9.tk+1&&F9.clText<=700*F9.tk+1,'the running text keeps its measure, 700 times --tk at most, in the lead ('+Math.round(F9.df.w)+') and the closing line ('+Math.round(F9.clText)+')');
  const near=(a,b)=>Math.abs(a-b)<=.05;
- ok(near(F9.f.h1,28*F9.tk)&&near(F9.f.df,18*F9.tk)&&near(F9.f.cl,15*F9.tk)&&near(F9.f.mx,22*F9.tk)&&near(F9.f.tmp,14*F9.tk),'the formula page\'s type is the comp\'s size times --tk: '+JSON.stringify(F9.f));
+ ok(near(F9.f.h1,28*F9.tk)&&near(F9.f.df,18*F9.tk)&&near(F9.f.cl,15*F9.tk)&&F9.f.nm>=13,'the formula page\'s type is the comp\'s size times --tk: '+JSON.stringify(F9.f));
  ok(!F9.zoomed,'nothing from the card up is zoomed or scaled');
  ok(F9.cover&&F9.hero.b<=F9.card.b&&F9.cl.b<=F9.card.b,'no horizontal scroll in the card, and the whole formula page is inside it at 1080');
  await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
@@ -427,10 +428,10 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
  const F4=await cgeo();
  ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===124 /* CHANGED 25 December, owner ruling: half as tall (was 248) */&&Math.round(F4.hero.t)===294,'1440: the picture is 664 by 124 at x 388, y 294: '+JSON.stringify(F4.hero));
- /* CHANGED 25 December, owner ruling: the picture is half as tall, so what stands under it is 124 higher (was 568 and 800) */
- ok(Math.round(F4.tm.t)===444&&Math.round(F4.cl.t)===676&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 444 and 676');
+ /* CHANGED 25 December: the sums went behind hover and tap, so the closing rule stands higher */
+ ok(Math.round(F4.tm.t)===444&&Math.round(F4.cl.t)===480&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 444 and 480');
  ok(await pg.evaluate(()=>{const c=document.getElementById('kbxc'); return c.scrollHeight<=c.clientHeight+1;}),'1440: the formula page fits the card as the comp does, no scroll');
- ok(F4.f.h1===28&&F4.f.df===18&&F4.f.cl===15&&F4.f.mx===22&&F4.f.tmp===14,'1440: the type is the comp\'s own, unscaled: '+JSON.stringify(F4.f));
+ ok(F4.f.h1===28&&F4.f.df===18&&F4.f.cl===15&&F4.f.nm>=13,'1440: the type is the comp\'s own, unscaled: '+JSON.stringify(F4.f));
  await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
  const L4=await cgeo();
  ok(L4.prs.length===2&&Math.abs(L4.prs[0].l-L4.ld.l)<=1&&L4.prs[0].t>=L4.ld.b&&Math.round(L4.ld.w)===600,'1440: a law is the comp\'s one column, the lead 600 wide and the opposite and practice under it');
