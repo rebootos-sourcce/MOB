@@ -318,7 +318,7 @@ async function open(browser, caps, bodies) {
   for (const rev of ['', 'person-brief-2']) {
     const bodies = [], p = await open(browser, Object.assign({ brief: true }, CAPS, rev ? { briefRevision: rev } : {}), bodies);
     await p.evaluate(async () => {
-      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; o.story = { entries: [] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; /* she named them herself, on another day: only a feeling in her own words is sent, 24 December */ o.story = { entries: [{ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed. I feel guilty. I am angry. I feel afraid. I am sad. I feel numb. I am grieving.' }] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
       setTab(TAB.STORY); render();
       SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
       await srcModelProbe(true); SRC_MODEL.page = SRC_MODEL.page || { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };

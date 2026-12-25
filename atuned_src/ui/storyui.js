@@ -10436,6 +10436,8 @@ function stHush(on){
    any other, which drops it if it was her own voice. */
 var ST_HUSH_KEPT=null;
 function stHushKeep(e){
+ /* once her line is out, what comes back in the tail is her echo and is dropped as before */
+ if(SRC_VOICE.tail)return;
  for(var i=e.resultIndex;i<e.results.length;i++){
   if(ST_REC_DONE[i])continue;
   var ws=String(e.results[i][0].transcript||'').trim().split(/\s+/).filter(Boolean).slice(ST_REC_EARLY[i]||0).join(' ');
