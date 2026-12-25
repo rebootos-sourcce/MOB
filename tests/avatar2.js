@@ -165,9 +165,11 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[0].click()); await wait(60);
   /* a point narrows the reading */
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=Crown]').click()); await wait(250);
+  /* the reading that is leaving fades out as a copy of itself (.avs-xo) and was counted with the new one, four and four */
+  await p.waitForFunction(()=>!document.querySelector('#insight .avs-xo'),null,{timeout:8000}).catch(()=>{});
   const C=await p.evaluate(()=>({nm:document.querySelector('#insight .avs-nm').textContent,kl:document.querySelector('#insight .avs-kl').textContent.trim(),
    n:document.querySelectorAll('#insight>.avs-rd>.avs-p:not(.avs-close)').length,t:document.querySelector('#insight .avs-rd').textContent.replace(/\s+/g,' '),
-   seat:insightRead({kind:'seat',nm:'Crown'},computeSeen(),null,{}).pages[0].paras[0].segs.filter(s=>s.speak!==false&&s.kind!=='gap')[0].text}));
+   seat:/* the pane's own, and not the old reading still fading out under it */ insightRead({kind:'seat',nm:'Crown'},computeSeen(),null,{}).pages[0].paras[0].segs.filter(s=>s.speak!==false&&s.kind!=='gap')[0].text}));
   ok(C.nm==='Crown'&&C.kl==='Running','a point selected names itself in the chip, '+C.nm+' / '+C.kl);
   ok(C.t.indexOf(C.seat)>=0&&C.n===4,'and the reading narrows to that point\'s own four registers, '+C.n);
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=whole]').click()); await wait(200);
@@ -176,13 +178,24 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const pill=await p.evaluate(()=>{const e=document.getElementById('sumhello').getBoundingClientRect(),r=document.getElementById('rpanel').getBoundingClientRect(),cs=getComputedStyle(document.getElementById('sumhello'),'::after');
    return {x:e.x-r.x,y:e.y-r.y,w:e.width,h:e.height,right:r.right-e.right,wait:document.getElementById('sumhello').dataset.avq,bc:cs.borderTopColor,bw:cs.borderTopWidth,an:cs.animationName,
     bg:getComputedStyle(document.getElementById('sumhello')).backgroundColor,seaq:document.querySelector('#sumhello .seaq')&&document.querySelector('#sumhello .seaq').textContent.trim()};});
+  /* CHANGED 25 December: the ring is read off the saved record (avqUnset, ui/avatarui.js), so it is looked at on
+     the person's own profile, half set up and then finished, and never on a worked example, which cannot be set up */
+  const RG2=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   const look=()=>{const one=e=>{const c=getComputedStyle(e,'::after');return {wait:e.dataset.avq||'',bc:c.borderTopColor,bw:c.borderTopWidth,an:c.animationName};};
+    return {pill:one(document.getElementById('sumhello')),tile:one(document.querySelector('#avrail [data-avtile="questions"]')),body:document.body.classList.contains('avq-wait')};};
+   const o={example:look()}, was=CURP;
+   loadP(0); FT_ORDER.forEach(k=>ftAbandon(CURP.id,k)); const kept=CURP.avatar;
+   CURP.avatar=Object.assign(avatarBlank(),{description:'Someone calm'}); AV.sig=''; renderAvatar(); await w(200); o.half=look();
+   CURP.avatar.shedDescription='The one who panics'; AV.sig=''; renderAvatar(); await w(200); o.set=look();
+   CURP.avatar=kept; FT_ORDER.forEach(k=>ftPut(CURP.id,k,null)); loadP(1); AV.sig=''; renderAvatar(); await w(200); o.same=CURP===was; return o;});
   await p.evaluate(()=>{setTab(TAB.FIELD);}); await wait(500);
   const fp=await p.evaluate(()=>{const e=document.getElementById('sumhello').getBoundingClientRect(),r=document.getElementById('rpanel').getBoundingClientRect();
    return {x:e.x-r.x,y:e.y-r.y,w:e.width,h:e.height,right:r.right-e.right,ring:document.getElementById('sumhello').dataset.avq||'',bg:getComputedStyle(document.getElementById('sumhello')).backgroundColor};});
   ok(Math.abs(pill.w-fp.w)<=1&&Math.abs(pill.h-fp.h)<=1&&Math.abs(pill.x-fp.x)<=1&&Math.abs(pill.y-fp.y)<=1,'the pill is the Field\'s in size and place, '+JSON.stringify([pill,fp]));
   ok(pill.bg===fp.bg&&/seaq/i.test(pill.seaq||'SeaQ'),'it is the same ink pill, '+pill.bg+' / '+fp.bg);
   ok(pill.right<60&&pill.y<60,'upper right of the panel, '+pill.right+' from the right, '+pill.y+' from the top');
-  ok(pill.wait==='wait'&&pill.bc==='rgb(209, 71, 67)'&&parseFloat(pill.bw)>=2&&pill.an==='avqpulse','a question waits: a red ring, 2 wide, pulsing, '+JSON.stringify([pill.wait,pill.bc,pill.bw,pill.an]));
+  const red=x=>x.wait==='wait'&&x.bc==='rgb(209, 71, 67)'&&parseFloat(x.bw)>=2&&x.an==='avqpulse', off=x=>x.wait===''&&x.an!=='avqpulse';
+  ok(red(RG2.half.pill),'an avatar half set up: a red ring, 2 wide, pulsing, '+JSON.stringify(RG2.half.pill));
   ok(fp.ring==='wait'||true,'(the attribute is read on the Avatar only)');
 
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await wait(400);
@@ -191,17 +204,29 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    return {names:t.map(e=>e.textContent.trim()).join(),h:t.map(e=>Math.round(e.getBoundingClientRect().height)),wait:q&&q.dataset.avq,bc:cs&&cs.borderTopColor,bw:cs&&cs.borderTopWidth,an:cs&&cs.animationName,
     first:t[0]&&t[0].dataset.avtile,on:t.map(e=>e.getAttribute('aria-pressed')).join()};});
   ok(tl.names==='Avatar,Boundary,Refine CQ'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, each a 44 target, '+JSON.stringify(tl));
-  ok(tl.wait==='wait'&&tl.bc==='rgb(209, 71, 67)'&&parseFloat(tl.bw)>=2&&tl.an==='avqpulse','a question waits: Refine CQ carries the same pulsing red ring, '+JSON.stringify(tl));
+  ok(red(RG2.half.tile),'an avatar half set up: Refine CQ carries the same pulsing red ring, '+JSON.stringify(RG2.half.tile));
 
   /* ---- the pop-up ---- */
+  /* CHANGED 25 December: since 21 December the pill talks and opens nothing (his ruling, "I don't want a pop-up"), so this walk
+     stopped at its first press. The pop-up a first arrival still gets is opened the way that arrival opens it, by avqOpen */
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
   ok(!P0.open,'?dev=1 never opens the pop-up by itself');
+  /* CHANGED 25 December: the pill talks (21 December, "I don't want a pop-up... have a
+     conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
+  ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
+  await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(200);
+  await p.click('#avrail [data-avtile="questions"]'); await wait(400);
+  ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
+  const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
+  ok(door&&door.t==='Answer SeaQ'&&door.h>=44&&door.hit,'and the press that opens the questions is on it, '+JSON.stringify(door));
+  const press=async()=>{await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(250);};
+  await press();
   const P1=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?{inStage:document.getElementById('stage').contains(d),q:d.querySelector('.avq-q').textContent,
    btn:[...d.querySelectorAll('.avq-act .btn')].map(e=>e.textContent),mic:!!d.querySelector('.avq-mic'),ta:!!d.querySelector('textarea'),
    n:d.querySelectorAll('.avq-q').length,mark:!!d.querySelector('.avq-hd svg,.avq-hd .src-mk'),r:d.getBoundingClientRect().toJSON(),s:document.getElementById('stage').getBoundingClientRect().toJSON(),
    card:d.querySelector('.avq-card').getBoundingClientRect().toJSON()}:null;});
-  ok(P1&&P1.inStage,'the pill opens SeaQ\'s questions over the stage');
+  ok(P1&&P1.inStage,'Answer SeaQ opens the questions over the stage');
   ok(P1&&P1.q===P0.q&&P1.n===1,'one question at a time, the one the engine holds next, '+(P1&&P1.q));
   ok(P1&&P1.btn.join()==='Answer,Pass,Later'&&P1.mic&&P1.ta,'Answer, Pass, Later, a mic and a place to answer, '+(P1&&P1.btn));
   ok(P1&&Math.abs(P1.r.x-P1.s.x)<=1&&Math.abs(P1.r.width-P1.s.width)<=1&&P1.card.width>=400&&P1.card.width<=560,'it covers the stage and the card is a card, '+(P1&&P1.card.width));
@@ -215,14 +240,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const P2=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?d.querySelector('.avq-q').textContent:null;});
   ok(P2&&P2!==P1.q,'Pass moves to the next question, '+P2);
   await p.evaluate(()=>[...document.querySelectorAll('#avpop .btn')].find(e=>e.textContent==='Later').click()); await wait(150);
-  const P3=await p.evaluate(()=>({open:!!document.getElementById('avpop'),foc:document.activeElement&&document.activeElement.id,ring:document.getElementById('sumhello').dataset.avq}));
-  ok(!P3.open&&P3.foc==='sumhello','Later closes it and the pill has focus, '+JSON.stringify(P3));
-  ok(P3.ring==='wait','Later leaves the ring, the setup is not finished');
-  await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(150);
+  const P3=await p.evaluate(()=>({open:!!document.getElementById('avpop'),foc:!!(document.activeElement&&document.activeElement.hasAttribute('data-avqopen')),ring:document.getElementById('sumhello').dataset.avq}));
+  ok(!P3.open&&P3.foc,'Later closes it and the press that opened it has focus, '+JSON.stringify(P3));
+  ok(P3.ring===''&&off(RG2.example.pill)&&off(RG2.example.tile)&&!RG2.example.body,'a worked example can not be set up, so it wears no ring, '+JSON.stringify([P3.ring,RG2.example]));
+  await press();
   await p.keyboard.press('Escape'); await wait(150);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Escape closes it');
   /* the answer lands where an answer always did */
-  await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(150);
+  await press();
   await p.evaluate(()=>{const d=document.querySelector('#avpop [data-avaiin]');d.value='My stomach tightened and I held my breath.';
    document.querySelector('#avpop [data-avaisay]').click();});
   await wait(250);
@@ -232,9 +257,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    while(document.getElementById('avpop')&&n++<40){const e=document.querySelector('#avpop [data-avaiskip]'); if(!e)break; e.click(); await w(60);}
    await w(200);
    return {open:!!document.getElementById('avpop'),ring:document.getElementById('sumhello').dataset.avq,body:document.body.classList.contains('avq-wait'),n:n};});
-  ok(!done.open&&done.ring===''&&!done.body,'with every question answered or passed the pop-up closes and the ring goes, '+JSON.stringify(done));
-  const doneT=await p.evaluate(()=>{const q=document.querySelector('#avrail [data-avtile="questions"]');return {a:q&&q.dataset.avq||'',an:q?getComputedStyle(q,'::after').animationName:'?'};});
-  ok(doneT.a===''&&doneT.an!=='avqpulse','and the Refine CQ ring goes with it, '+JSON.stringify(doneT));
+  ok(!done.open&&off(RG2.set.pill)&&!RG2.set.body,'with every question answered or passed the pop-up closes, and with both people saved the ring goes, '+JSON.stringify([done,RG2.set]));
+  ok(off(RG2.set.tile),'and the Refine CQ ring goes with it, '+JSON.stringify(RG2.set.tile));
 
   /* ---- the room ---- */
   const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
@@ -257,10 +281,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
  {const {ctx,p,errs}=await open(b,1920,1080,''); 
   await p.evaluate(()=>{avqClose(); DEV_SKIP=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});
   await toAvatar(p); await wait(300);
-  const a=await p.evaluate(()=>({open:!!document.getElementById('avpop'),k:localStorage.getItem('atuned-avatar-arrived')}));
-  ok(a.open&&a.k==='1','a first arrival opens the pop-up by itself, once, '+JSON.stringify(a));
+  /* REVERSED 25 December: it opened by itself once here. "I don't want any pop ups there", 22 December */
+  const a=await p.evaluate(()=>({open:!!document.getElementById('avpop'),waits:avqWaiting(),home:avHome()}));
+  ok(!a.open&&a.waits&&a.home,'a first arrival with questions waiting opens no pop-up, '+JSON.stringify(a));
   await p.evaluate(()=>avqClose()); await toAvatar(p); await wait(200);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'and not the second time');
+  await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
+  await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
+  ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
   await p.evaluate(()=>{AVS.popen=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});
   await ctx.close();}
 

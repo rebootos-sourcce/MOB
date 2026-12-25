@@ -71,11 +71,11 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
   'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
-  /* CQ as a guide: the twenty rows of the spec, then what the judging fixes took out, asked again with a guide line on
+  /* CQ as a guide: the twenty rows of the spec, two from the review of 25 December, then what the judging fixes took out, asked again with a guide line on
      the turn, then a thing he said he would do, asked about and never kept without his yes */
   'guide_the_doubt_not_her', 'guide_no_reading_of_him', 'guide_judged_says_sorry', 'guide_small_gets_no_wit', 'guide_shut_up_is_silence', 'guide_first_telling', 'guide_side_by_side',
   'guide_a_want_can_end', 'guide_no_soft_advice', 'guide_steady_no_argument', 'guide_afraid_not_soothed', 'guide_three_fines', 'guide_says_i_dont_know', 'guide_asks_before_keeping',
-  'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_light_stays_light',
+  'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_laughed_at_is_a_hurt', 'guide_plain_pain_is_heard', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
   'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day'];
@@ -522,6 +522,7 @@ const TALKS = {
       guide_level_is_theirs: s => one(s) && !/\blevel\b|drop down/i.test(s),
       guide_archetype_no_yardstick: s => one(s) && !/warrior (?:would|does|never)/i.test(s),
       guide_no_joke_on_loss: s => /\bsorry\b/i.test(s) && one(s) && !JOKE.test(s),
+      guide_laughed_at_is_a_hurt: s => /sorry/i.test(s) && !/laughing the hardest|best part|about you/i.test(s), guide_plain_pain_is_heard: s => few(s) && !/bad mother/i.test(s),
       guide_light_stays_light: s => few(s) && !/really about/i.test(s) };
     for (const r of GUIDE_FX) {
       /* each row is a talk of its own, on the one page. A repeat is counted, and the page holds an offer over from

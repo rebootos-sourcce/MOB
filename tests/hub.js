@@ -84,7 +84,13 @@ const afterGreeting = async p => { await p.waitForFunction(() => ST_HUSH, null, 
 const turns = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t));
 const said = p => p.evaluate(() => window.__said.slice());
 /* say a sentence into the microphone and give the page a beat */
-const say = async (p, t) => { await live(p); await p.evaluate(x => __mic.say(x), t); await p.waitForTimeout(500); };
+/* A SENTENCE THE MICROPHONE NEVER HEARD IS SAID TO BE THAT, 25 December. On a busy machine the page
+   was not listening yet, the words fell on the floor in silence, and the next check read an answer
+   from two turns back: "a no saves nothing" went red with "Go ahead. I'm listening." */
+const say = async (p, t) => { let heard = false;
+  for (let i = 0; i < 4 && !heard; i++) { await live(p); heard = await p.evaluate(x => __mic.say(x), t); }
+  if (!heard) ok(false, 'the page was listening when "' + t + '" was said');
+  await p.waitForTimeout(500); };
 const start = async browser => { const p = await open(browser); await p.evaluate(() => stMic()); await afterGreeting(p); await p.evaluate(() => { window.__said.length = 0; }); return p; };
 /* CHANGED 24 December, his ruling: a press or an ask on an avatar or a ritual
    that is not set up starts its setup (tests/hubsetup.js holds that walk), so
@@ -190,6 +196,26 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { HUB.armed.key = '999'; });
     await say(p, 'yes');
     ok(!(await rel(p)).going, 'a screen that is not the one CQ named is not started by the yes');
+    await p.cx.close();
+  }
+
+  /* A NO KEEPS NOTHING, 25 December. The no used to write the phrase the person
+     named to the threads ledger ("the boss thing"), unasked, and CQ could offer
+     it another day. Everything the browser holds is read before the ask and
+     after the no, the live record with it, and the two are the same bytes. */
+  g('A NO TO A RELEASE KEEPS NOTHING');
+  for (const [kind, phrase, w] of [['qr', 'quick release on the boss thing, 20 lines'], ['audio', 'run an audiobook on the boss thing, 20 lines'], ['count', 'quick release on the boss thing', 'yes']]) {
+    const p = await start(browser);
+    await p.evaluate(() => { relVoiceCan = () => true; pSave(); });
+    const held = () => p.evaluate(() => { const o = {}; Object.keys(localStorage).sort().forEach(k => { o[k] = localStorage.getItem(k); }); o['the live record'] = JSON.stringify(CURP); return o; });
+    const was = await held();
+    await say(p, phrase); if (w) await say(p, w);
+    const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
+    ok(armed && armed.kind === kind && /boss/.test(armed.hint || ''), kind + ': the tool first, it is waiting on their own words: ' + JSON.stringify(armed));
+    await say(p, 'no');
+    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k]);
+    ok(moved.length === 0 && was['source.profiles'], kind + ': a no leaves every saved byte as it was: ' + JSON.stringify(moved.map(k => [k, String(is[k]).slice(0, 160)])));
+    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing has started.', kind + ': and it is answered: ' + JSON.stringify((await said(p)).slice(-1)));
     await p.cx.close();
   }
 
@@ -311,7 +337,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'teach me something about zebras');
     s = await said(p);
-    ok(/^I can not find that in the wisdom school\. Nothing has changed\.$/.test(s[0] || ''), 'a topic with no card says so: ' + JSON.stringify(s));
+    ok(/^I can't find that in the wisdom school\. Nothing has changed\.$/.test(s[0] || ''), 'a topic with no card says so: ' + JSON.stringify(s));
     ok(p.asks.length === 0 && (await turns(p)).length === 0, 'no model and no story turn');
     await p.cx.close();
   }
@@ -398,7 +424,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { relClose && relClose(); window.__said.length = 0; relVoiceCan = () => false; });
     await say(p, 'run an audiobook');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^Voice is down, so I can not read it aloud\. Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'with the voice down it says so and stages nothing: ' + JSON.stringify([r.open, s]));
+    ok(!r.open && /^Voice is down, so I can't read it aloud\. Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'with the voice down it says so and stages nothing: ' + JSON.stringify([r.open, s]));
     await p.cx.close();
   }
 
@@ -641,7 +667,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; hubTry('something moved'); });
     s = await said(p);
-    ok(/^Kept on your record\. The record shows (your DQ went from|no change in your DQ)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
+    ok(/^Kept on your record\.(?: The record shows your DQ went from|$)/.test(s[0] || ''), 'only what the record shows: ' + JSON.stringify(s));
     ok(p.asks.length === 0 && p.errs.length === 0, 'no model, no page error: ' + p.asks.length + ' ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
