@@ -673,6 +673,8 @@ jobs:
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           # CQ as a guide, 25 December: one key a turn, and what may not be said back on it (engine/cqguide.js)
           - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
+          # the lens draws no place or feeling the person never said, 25 December (ui/srcface.js)
+          - { gate: lenswords, timeout: 20, command: node tests/lenswords.js }
           # CQ held to the 21 laws it measures, 25 December: every line it can say (engine/cqconduct.js)
           - { gate: cqconduct, timeout: 20, command: node tests/cqconduct.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
