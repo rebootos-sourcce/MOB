@@ -55,6 +55,20 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **The two archetypes are offered back for a yes.** The Achievements page asks once, at the top, "Do these two fit you?" A no takes the two names off every page and leaves the answers and every figure alone. A tie names nobody and asks nothing. There is no award for either answer.
 - **An award is never sounded over the first card or the tutorial.** It is heard when the card that names it is drawn. A challenge's 21st, 42nd and 63rd kept day now sounds the award once, after the save.
 
+## CQ is held to the 21 laws (25 December)
+
+**His words, typed.** "I want you to really look through the lens of CQ as well, and make sure that CQ is operating in 100% coherence, that's validated. The system validates and checks that, that it's operating at itself within the 21 laws at 100% coherent, that operates with zero resistance, and that our system checks itself, that it is warm, friendly, safe, patient, humorous at the right moment. It pulls on threads to kind of pull the best out of us. It's non-judgmental because it's here to help. It operates as our better angel, which is why it's operating as our guide. Sometimes you may even need to take a pregnant pause when a person's talking so it doesn't accidentally talk over a person."
+
+- **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
+- **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
+- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+
+**The team's picks, his to change.**
+
+- **When CQ may be light:** never in a turn that names pain, shame, grief, fear or a verdict on themselves, nor for the three turns after it. Never about the person. Never twice running.
+- **How long CQ waits after the last word before it speaks:** none after a question, an ask, a yes or a no; 1.4 seconds after an ordinary sentence; 2.5 after a hurt, however short, or a long telling; 4 when they stop on "and then", "so", "he said", "um" or a comma. A sigh starts the wait again, 4 seconds at most. It is silent while it waits.
+- **"No change" is never read out as a result** after a release.
+
 ## CQ's talk has its own dial (25 December)
 
 Asked "May I write the 'CQ's talk has its own dial' rule into the project's voice rules?" the owner typed: "It's fine. Go with it."
