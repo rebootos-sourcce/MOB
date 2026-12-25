@@ -326,6 +326,10 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
+# CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
+    'hubfirst': ('node tests/hubfirst.js', 20),
+# then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
+    'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),

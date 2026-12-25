@@ -128,6 +128,7 @@ function ftFirstDue(){
    person is looking at. The device is marked only when it has opened. */
 function ftFirstBusy(){
  if(!isBooted()||S.tab!==TABREAL(TAB.INTAKE))return true;
+ if(AVT.seen)return true;   /* they came here to see then and now, told they can stop: it waits for the next visit (ui/avthen.js) */
  if((typeof LOGIN!=='undefined'&&LOGIN.open)||(typeof OB!=='undefined'&&OB.open))return true;
  return [].some.call(document.querySelectorAll('[aria-modal="true"],#ftut'),function(d){var r=d.getBoundingClientRect(); return !!(r.width&&r.height);});}
 function ftFirstTry(){
