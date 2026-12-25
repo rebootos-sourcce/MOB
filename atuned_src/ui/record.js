@@ -30,6 +30,8 @@ function recDays(a,b){
  var d=(new Date(b.t)-new Date(a.t))/86400000;
  /* the plural has to read the same number the label prints, or an hour reads
     as "1 hours". */
+ /* three minutes read "1 hour", which is not when it happened */
+ if(d*24<1){var mn=Math.max(1,Math.round(d*1440)); if(mn<60)return mn+' minute'+(mn===1?'':'s');}
  if(d<1){var hr=Math.max(1,Math.round(d*24)); return hr+' hour'+(hr===1?'':'s');}
  return Math.round(d)+' day'+(Math.round(d)===1?'':'s');}
 
