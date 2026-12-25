@@ -559,6 +559,64 @@ function insFit(){
    archetype press takes its own row, and pairs only when that saboteur is running. No row, the safety check on, or a text missing: the reading
    as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
+/* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
+   monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
+   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
+   middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
+var PAIR_ART={
+/* the shield that is already moving forward */
+Warrior:['M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5zM8.3 13.4L12 9.7l3.7 3.7'],
+/* the open book, read before anything is done */
+Sage:['M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8z','M12 6.4c2.2-1.5 5.2-2.1 9-1.8v13.6c-3.8-.3-6.8.3-9 1.8z','M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.6c-3.8-.3-6.8.3-9 1.8zM12 6.4V20'],
+/* the whole, broken along a line of their own */
+Rebel:['M10.6 2.6a8.2 8.2 0 0 0 0 16.4z','M13.4 5a8.2 8.2 0 0 1 0 16.4z','M10.6 2.6a8.2 8.2 0 0 0 0 16.4zM13.4 5a8.2 8.2 0 0 1 0 16.4z'],
+/* the heart, held in a hand */
+Caregiver:['M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3zM3 12.6c.6 5 4.3 8.2 9 8.2s8.4-3.2 9-8.2'],
+/* the thing being built, its last face going on */
+Creator:['M12 1.8l7.6 4.1L12 10 4.4 5.9z','M4.4 10.2l7.6 4.1v7.9l-7.6-4.1z','M12 1.8l7.6 4.1L12 10 4.4 5.9zM4.4 10.2l7.6 4.1v7.9l-7.6-4.1zM19.6 10.2L12 14.3v7.9l7.6-4.1z'],
+/* move one, and the rest go */
+Magician:['M12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4zM12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6zM2 22h20'],
+/* the crown, with its weight in the band */
+Ruler:['M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7z','M4.7 16.4h14.6v3.8H4.7z','M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7zM4.7 16.4h14.6v3.8H4.7z'],
+/* the needle, past the ring */
+Explorer:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M16.6 7.4l-2.7 6.5-3.8-3.8z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M16.6 7.4l-2.7 6.5-6.5 2.7 2.7-6.5z'],
+/* two, leaning into one */
+Lover:['M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2z','M12 7.4a4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2z','M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2zM12 7.4v13.2'],
+/* the cap and its bells */
+Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4z','M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3','M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3'],
+/* one of the room */
+Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
+/* the first light of a clean day */
+Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
+/* every square of it, and the one being checked again */
+micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
+/* the smile, with a side in shadow */
+pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
+/* the rule laid along it */
+stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
+/* the head as a machine */
+'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
+/* the way round the thing, never through it */
+avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
+/* the sweep that never stops */
+'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
+/* the same weather, again */
+victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
+/* each hop shorter than the last */
+restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
+/* the gavel, already down */
+judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
+/* the stair with one more on top */
+'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2']};
+/* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
+   (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
+function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
+function insPairInk(box,side){
+ var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
+ [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
+function insPairMark(p,side){
+ var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
+ return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
  if(!sel||(sel.kind!=='sab'&&sel.kind!=='arch')||(ctx&&ctx.safe)||!r)return null;
@@ -588,7 +646,7 @@ function insPairText(p,side){
 /* the one that is open: its mark, its name, and for a saboteur whose name it is */
 function insPairHead(p,side){
  var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
- return '<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+(neg?CHAINGLYPH.sab:ARCH[p.i].ic)+'"/>')+'</span><span class="ins2-nm">'+esc(nm)+'</span>'
+ return insPairMark(p,side)+'<span class="ins2-nm">'+esc(nm)+'</span>'
   +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
@@ -606,13 +664,14 @@ function insPairHtml(p){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
- return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
+ var c=insPairCol(p,INS_SIDE), f=insHzFamily(c)||[c,c,c];
+ return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'"><div class="ins2-pair">'
   +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
   +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
   +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
- INS_SIDE=side;
+ INS_SIDE=side; insPairInk(box,side);
  box.querySelectorAll('button[data-side]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-side')===side));});
  var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side); box.querySelector('.ins2-hd').innerHTML=insPairHead(INS_PAIR,side);
  t.classList.remove('ins2-in'); void t.offsetWidth; t.classList.add('ins2-in');}

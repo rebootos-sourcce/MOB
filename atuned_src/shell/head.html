@@ -3247,8 +3247,11 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:#1B1714;color:#fff}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-#insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
-#insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
+#insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,#fff)}
+#insight .ins2-art path:nth-child(2){fill:var(--cl)}
+#insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
@@ -3261,9 +3264,21 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
 #insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
 #insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
+/* THE HEADSET CALLS, 25 December, owner: "instead of the circles that look like sound waves in the background ... have it animate
+   sound waves ... to show this is summoning our attention". Two arcs leave each ear, the near one first, on one slow ease in and
+   out, then rest for over half the round. While Listen is on they keep going without the rest. Still for a calm body */
+#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s cubic-bezier(.65,0,.35,1) infinite}
+#rpanel #insharm .ihz-w2{animation-delay:.22s}
+#rpanel #insharm .ihz-h{fill:none;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rpanel #insharm .ihz-e{fill:currentColor!important}
+@keyframes ihzCall{0%{opacity:.12;transform:scale(.9)}16%{opacity:1;transform:scale(1)}40%,100%{opacity:.12;transform:scale(1.06)}}
+#rpanel #insharm[aria-pressed=true] .ihz-w{stroke:currentColor!important;animation-name:ihzPlay;animation-duration:1.8s}
+@keyframes ihzPlay{0%,100%{opacity:.2;transform:scale(.94)}50%{opacity:1;transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#rpanel #insharm .ihz-w{animation:none;opacity:.7}}
+body.rm #rpanel #insharm .ihz-w,body.quiet #rpanel #insharm .ihz-w{animation:none;opacity:.7}
 @keyframes ins2In{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
-body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in{transition:none;animation:none}
+@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in,#insight .ins2-art{transition:none;animation:none}}
+body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in,body.rm #insight .ins2-art,body.quiet #insight .ins2-art{transition:none;animation:none}
 /* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
    screen, its height the display's and never the words': 600 on a 1000 tall
    desktop, 506 on a phone, 504 at the least. A faint wash of the accent
@@ -12959,18 +12974,9 @@ html body.snow #lpanel{background:#FFFFFF!important}
    inside it and can never cover it. The padding gives the 1.5 back so the contents keep their 24 from the edge. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
  box-shadow:0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
- background:var(--hzrings),linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
- /* the comp's six faint rings round the tone pill (ripg: centre 169,38; radii 34 to 234; stroke opacity .150 to .040),
-    drawn in the pill's own mid tone, behind the header and the reading, clipped by the plate's 20 radius */
- --hzrings:
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 33.25px,color-mix(in srgb,var(--hzm,transparent) 15%,transparent) 33.25px 34.75px,transparent 34.75px),
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 61.25px,color-mix(in srgb,var(--hzm,transparent) 12.8%,transparent) 61.25px 62.75px,transparent 62.75px),
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 95.25px,color-mix(in srgb,var(--hzm,transparent) 10.6%,transparent) 95.25px 96.75px,transparent 96.75px),
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 135.25px,color-mix(in srgb,var(--hzm,transparent) 8.4%,transparent) 135.25px 136.75px,transparent 136.75px),
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 181.25px,color-mix(in srgb,var(--hzm,transparent) 6.2%,transparent) 181.25px 182.75px,transparent 182.75px),
-  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 233.25px,color-mix(in srgb,var(--hzm,transparent) 4%,transparent) 233.25px 234.75px,transparent 234.75px)}
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
- background:var(--hzrings),#EEF1F2;border-radius:18.5px 18.5px 0 0}
+ background:#EEF1F2;border-radius:18.5px 18.5px 0 0}
 /* 1. THE HEADER'S TWO PILLS AT THE COMP'S HEIGHT. 36 high drawn, 100 wide, 8 apart; each inside a clear
    4 pixel edge (transparent border, the fill kept to the padding box) so the hit area is the 44 the
    tap gate asks (tests/design.js 8). The tone pill is the comp's peach family, three tones of the hue of the seat its
@@ -12979,8 +12985,11 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{height:44px!important;min-width:0;
  padding:0 12px!important;justify-content:flex-start;gap:8px;font:500 13px/18px var(--sans,inherit)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm{width:auto!important;
- background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 28%,#FFFFFF)!important;
- box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 85%,#FFFFFF)!important;
+ /* 25 December, owner: "make that monochromatic so it's not flat ... it looks more like a pill": one hue, three tones, no edge. The ends were ovals, 22 across and 15 up (a 7 clear edge above and below, none at the sides);
+   they are half circles */
+ border-radius:15px/22px!important;
+ background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 40%,#FFFFFF)!important;
+ box-shadow:none!important;
  color:var(--hzd,color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714))!important}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
@@ -13056,7 +13065,7 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{width:14px;height:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{width:26px;height:20px}
 /* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
    drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
@@ -13254,7 +13263,7 @@ html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
 }
 @media (min-width: 901px){
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
@@ -13284,7 +13293,7 @@ html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));hei
 html body.st-full #stleft .st-pl.fr-r .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
 }
 :is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
@@ -13502,7 +13511,8 @@ html body.tab-compass #rpanel::after{display:none}
 html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
 html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
 html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
-html body.tab-compass #rpanel .ihz-g,html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body.tab-compass #rpanel .ihz-g{width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
+html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}
 html body.tab-compass #rpanel #insharm,html body.tab-compass #rpanel #sumhello{font-size:calc(13px * var(--tk))}
 html body.tab-compass #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:calc(20px * var(--tk))}
