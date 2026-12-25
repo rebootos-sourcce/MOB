@@ -143,13 +143,18 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
-    {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "problem", "alpha": true, "since": "2026-12-25", "next": "The compass, then the CQ screen", "who": "team", "items": [
-      {"n": "Compass follows the profile you pick", "s": "open", "p": "Broken. In a test it kept showing the last person after a switch"},
-      {"n": "CQ screen stays still when you press buttons", "s": "open", "p": "You reported it moves and opens a text box. Not yet repeated in a test"},
-      {"n": "The atmosphere behind CQ is back", "s": "open", "p": "Broken. In a test the page behind the ring is plain white"},
-      {"n": "A pop-up on each page saying what to do", "s": "open", "p": "Not built. Page guides open only when pressed, and Achievements has none"}
+    {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The CQ conversation, then the merged page", "who": "team", "items": [
+      {"n": "Compass follows the profile you pick", "s": "done", "p": "b19cae49c, live. compassboard 69 passed, 0 failed, 25 December"},
+      {"n": "CQ screen stays still when you press buttons", "s": "done", "p": "d79c08551, live. cqpress 387 passed, 0 failed, 25 December"},
+      {"n": "The atmosphere behind CQ is back", "s": "done", "p": "d79c08551, live. cqatmosphere 210 passed, 0 failed, 25 December"},
+      {"n": "A pop-up on each page saying what to do", "s": "done", "p": "be4c68af7, live. pagepop 292 passed, 0 failed, 25 December"},
+      {"n": "Journal and Imprints merged into one page", "s": "open", "p": "You asked today. Not built"},
+      {"n": "Add to bank, with a cha-ching", "s": "open", "p": "The sound is made. Nothing in the app plays it yet"},
+      {"n": "Reward sounds when something is saved", "s": "done", "p": "a28ff3bf5, live. earcon 21 passed, 0 failed, 25 December"},
+      {"n": "CQ holds a real conversation", "s": "open", "p": "You asked today. A review of its rules is part of this"},
+      {"n": "The rules that stop CQ following up, reviewed", "s": "open", "p": "Not finished"}
     ]},
-    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "problem", "alpha": true, "since": "2026-12-25", "next": "The release setup and the Begin button", "who": "team", "items": [
+    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Front page and quiz work", "s": "done", "p": "funnel test green 23 December, you walked it 21 December"},
       {"n": "Quiz ends on your score and a plain summary", "s": "done", "p": "ff103c815, live. funnel test green 25 December"},
       {"n": "Make an account without the quiz", "s": "done", "p": "nodoor test green 25 December"},
@@ -177,8 +182,8 @@
       {"n": "Whole path walked on the live site, phone", "s": "pick", "p": "Walked live by the team with a stand in account. A real account and a release with voice are not walked, and are yours"},
       {"n": "The front page button works on a phone", "s": "done", "p": "5d567a93e, live. The plainpages test presses every point across it"},
       {"n": "The release line reads clear on a phone", "s": "done", "p": "9354808f6, live. The relends test holds the repeat button off the line"},
-      {"n": "Release setup walk-through on Quick", "s": "open", "p": "You reported it missing, 25 December. A written ready screen shows in a test, a walk-through does not"},
-      {"n": "Begin says why when no profile is picked", "s": "open", "p": "You pressed Begin and nothing happened until you picked a profile"}
+      {"n": "Release setup walk-through on Quick", "s": "done", "p": "dd674f4fe, live. releasebegin 26 passed, 0 failed, 25 December"},
+      {"n": "Begin says why when no profile is picked", "s": "done", "p": "dd674f4fe, live. releasebegin 26 passed, 0 failed, 25 December"}
     ]},
     {"name": "18 faults, all fixed", "about": "The team checked the whole app and found 18 faults a tester would hit", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Quiz result page shows no builder notes", "s": "done", "p": "c140cceca, live. Held by the plainpages test"},
@@ -232,7 +237,6 @@
       {"n": "The CQ mark", "s": "open", "p": "Moved 25 December, team's pick. No drawn sheet yet"},
       {"n": "Seven tests that no run picks up", "s": "open", "p": "Moved 25 December, team's pick."},
       {"n": "Journal marks test stops with an error", "s": "open", "p": "Moved 25 December, team's pick. Unless the clean reading shows a real fault"},
-      {"n": "Achievements mapped across the whole app", "s": "open", "p": "Moved 25 December, team's pick."},
       {"n": "What the morning run takes from the allowance", "s": "open", "p": "Moved 25 December, team's pick."},
       {"n": "The film tile, until there is a film", "s": "open", "p": "Moved 25 December, team's pick. The empty player is hidden first"},
       {"n": "The loop drawn as a ring after a release", "s": "open", "p": "Moved 25 December, team's pick"},
@@ -389,7 +393,7 @@
       {"n": "Seat buttons at full tap size", "s": "done", "p": "f6706e601"},
       {"n": "The new avatar design", "s": "pick", "p": "25e789af7. Ships as it is. The figure from a real scan has its own card"}
     ]},
-    {"name": "Achievements", "about": "The awards page, and what earns each one. Points never go down", "status": "live", "since": "2026-12-25", "items": [
+    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "partial", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
       {"n": "An Achievements door under Embody", "s": "done", "p": "achievements test green 23 December"},
       {"n": "The Achievements page, rings by seat", "s": "done", "p": "achievements test green 23 December"},
       {"n": "Press an icon for its meaning", "s": "done", "p": "achievements test green 23 December"},
@@ -404,7 +408,9 @@
       {"n": "Field and Body pages count toward awards", "s": "done", "p": "e6dd72a9d, live, achclose test green 25 December"},
       {"n": "Nothing comes off the streak for a missed day", "s": "done", "p": "dfacd4baa, live. achclose test green 25 December"},
       {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"},
-      {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"}
+      {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"},
+      {"n": "Achievements mapped across the whole app", "s": "open", "p": "Not done. Part of the system you described"},
+      {"n": "The whole system you described", "s": "open", "p": "You say they are not all there. Being checked against your plan"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
@@ -488,7 +494,7 @@
       {"n": "Descent content templates wired", "s": "open", "p": "After the alpha opens"},
       {"n": "A road in place of the pyramid", "s": "pick", "p": "Ships as it is. You may still change it"}
     ]},
-    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Make saboteurs and wires readable", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
+    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Calm the complex levels", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},
       {"n": "The body map drawing", "s": "done", "p": "bodyglow test green 23 December"},
       {"n": "Address 56 nerve name, cited", "s": "done", "p": "b71c71dce"},
@@ -513,10 +519,11 @@
       {"n": "Field and Body agree on colour", "s": "open"},
       {"n": "Character node carries its content", "s": "open"},
       {"n": "Your 2D body picture is back", "s": "done", "p": "44087a150, live. The 3D figure is taken off"},
-      {"n": "Saboteurs and complexes can be read", "s": "open", "p": "Broken. Off until switched on, then they pile up down the middle with no names"},
-      {"n": "Body points joined by their wires", "s": "open", "p": "Broken. Wires draw only with Nerve paths switched on, and it starts off"},
-      {"n": "Body point places checked as accurate", "s": "open", "p": "Not proven. No outside check of the 108 places has been done"},
-      {"n": "A cleaner body picture that fits the points", "s": "open", "p": "You asked, 25 December"}
+      {"n": "Saboteur and complex marks are back", "s": "done", "p": "627edab34, live. Badges are back. bodyclean 23 passed, 0 failed"},
+      {"n": "Body points joined by their wires", "s": "done", "p": "627edab34, live. bodyclean 23 passed, 0 failed, 25 December"},
+      {"n": "Body points sit where their names say", "s": "done", "p": "7c4417f43, live. nodeplaces 1787 passed, 0 failed. Checked against landmarks, not by a doctor"},
+      {"n": "A cleaner body picture that fits the points", "s": "open", "p": "You asked, 25 December"},
+      {"n": "Complex levels look good, not busy", "s": "open", "p": "You: too busy, and hyper and super complex are not as clear as saboteurs"}
     ]},
     {"name": "Atuned V2 rebuild", "about": "From the handoff document you sent, 17 December. Nobody is building it", "status": "held", "next": "Stopped since 17 December, its engine checks failed", "who": "team"},
     {"name": "Simple release generator", "about": "From a handoff document, 17 December. A model writes releases now", "status": "held", "next": "Stopped since 17 December, a model writes releases now", "who": "team"},
