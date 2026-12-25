@@ -1956,6 +1956,8 @@ step('practitioner door',function(){pracPaint();});
    run and is settled only on it, and before the opening surface, so the
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
+/* before the settle, so an address a cut off run finished leaves the plate it is on */
+step('the picks',function(){if(typeof impPickSync==='function')impPickSync();});
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 /* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
    December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,

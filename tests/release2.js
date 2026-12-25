@@ -18,7 +18,7 @@
      5  the Release screen: the prompt 16 px bold, six words with the one being
         read lit by a red drop, the pin lines, the red recycle disc, four lanes
      6  the Reframe screen: "And now, reframe." and the green chip
-     7  the Rest: the time alone, no "left"; Done
+     7  the Rest: the time alone, no "left"; Skip the rest
      8  the Results: his two lines, what was released, the baseline CQ before and
         after, and the way back named for where the person was
      9  the one action sits in the same place, 200 wide, on all five screens, and
@@ -214,7 +214,7 @@ const LINES=['Find a place calm and quiet.',
   /* 9. the one action, in the same place, and the tap floor */
   const acts=['welcome','release','reframe','rest','results'].map(k=>seen[k].act);
   const words=acts.map(a=>a&&a.t);
-  ok(JSON.stringify(words)===JSON.stringify(['Begin','End session','End session','Done','Back to story']),'the action reads Begin, End session, End session, Done, Back to story: '+JSON.stringify(words));
+  ok(JSON.stringify(words)===JSON.stringify(['Begin','End session','End session','Skip the rest','Back to story']),'the action reads Begin, End session, End session, Skip the rest, Back to story (CHANGED 25 December, the alpha must fix: Done closed the card and nobody saw their results): '+JSON.stringify(words));
   ok(acts.every(a=>a&&Math.abs(a.w-200)<1&&Math.abs(a.cx)<1.5&&Math.abs(a.y-acts[0].y)<1&&Math.abs(a.x-acts[0].x)<1),'one pill, 200 wide, centred, in the same place on every screen: '+JSON.stringify(acts.map(a=>a&&[Math.round(a.x),Math.round(a.y),Math.round(a.w)])));
   ok(['welcome','release','reframe','rest','results'].every(k=>seen[k].tap.every(t=>t[1]>=44&&t[2]>=44)),'the cross, the bookmark and Pause are at the 44 pixel tap floor');
 

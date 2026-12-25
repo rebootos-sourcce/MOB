@@ -8449,7 +8449,7 @@ if (t >= 0)
 return (t + 2) * 10 + (w[1] ? CQ_ONES.indexOf(w[1]) : 0);
 return CQ_ONES.indexOf(s);
 }
-var CQ_COUNT = new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?(' + CQ_NUMRX + ')(?:\\s+(?:lines?|patterns?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+var CQ_COUNT = new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?(' + CQ_NUMRX + ')(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
 function cqCount(t) { var m = CQ_COUNT.exec(String(t || '')); return m ? cqValue(m[1]) : null; }
 var CQ_TAIL = new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?(' + CQ_NUMRX + ')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
 function cqSplitCount(rest) {
@@ -8571,7 +8571,7 @@ var HUB_SECOND = /\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what 
 var HUB_OF = '(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
 var HUB_NOW = '(?: (?:right now|now|today|at|doing|so far|please|again))*$';
 var HUB_FIG = function (w) { return new RegExp('^(?:' + HUB_OF + '|my )(?:' + w + ')' + HUB_NOW); };
-var HUB_CQ = [HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_CQ = [HUB_FIG('(?:current )?(?:(?:c ?q|coherence)(?: score| number)?|score)')];
 var HUB_DQ = [HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS = [HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
 /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
@@ -8631,7 +8631,10 @@ if (ac.n !== null)
 ao.n = ac.n;
 return ao;
 }
-function hubAskQr(t) {
+var HUB_RELIT = /^(?:yes )?(?:release (?:it|this|that)|let (?:it|this|that) go)(?: (?:now|please|then))?$/;
+function hubAskQr(t, raw, ctx) {
+if (HUB_RELIT.test(t))
+return (ctx && ctx.running) || HUBD_WISH.test(String(raw || '').toLowerCase()) ? null : { arg: '' };
 var m = HUB_QR1.exec(t) || HUB_QR2.exec(t);
 if (!m)
 return null;

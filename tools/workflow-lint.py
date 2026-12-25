@@ -159,6 +159,8 @@ BROWSER = {
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
+    'phonepages': ('node tests/phonepages.js', 20),
+    'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -353,6 +355,11 @@ BROWSER = {
     'intakequiz': ('node tests/intakequiz.js', 20),
     'quizsigns': ('node tests/quizsigns.js', 20),
     'phoneout': ('node tests/phoneout.js', 20),
+# the alpha must fixes, 25 December.
+    'keepsplace': ('node tests/keepsplace.js', 20),
+    'relends': ('node tests/relends.js', 20),
+    'openpages': ('node tests/openpages.js', 20),
+    'plainpages': ('node tests/plainpages.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),

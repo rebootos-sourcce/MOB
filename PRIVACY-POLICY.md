@@ -20,7 +20,7 @@ Write to hello@atuned.world about anything on this page.
 - An account sends our server your email and your password.
 - The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
 - While you talk with SeaQ out loud, the sound of your voice goes through our server to ElevenLabs, a company that turns speech into text. We do not keep the sound. You can turn this off under Settings, Privacy.
-- What you say or type to SeaQ in Talk is sent to OpenAI, a company that runs an AI model, to write her reply. Your name is taken out first. There is no switch for it. Section 4 says exactly what goes.
+- What you say or type to SeaQ in Talk is sent to OpenAI, a company that runs an AI model, to write her reply. Your name is taken out of those words first, and your first name goes beside them in a short brief, so she can say it. There is no switch for it. Section 4 says exactly what goes.
 - When you press Release on a story you saved, while signed in, the story is sent to our server and on to OpenAI, a company that runs an AI model, to write your release. Our server does not keep it. Section 4 says exactly what goes.
 - Once a day, while you are signed in, your record, stories included, is sent to our server and on to OpenAI, a company that runs an AI model, to write your daily reading. Our server does not keep it. It is on unless you turn it off, under Settings, Privacy. Section 4 says exactly what goes.
 - A few other companies help run Atüned. Section 5 names every one, with what it gets.
