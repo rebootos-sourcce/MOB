@@ -90,6 +90,8 @@ const LONG = 'I hear you, and there is a lot in what you said today. Take one pa
 const SAID = "Stop, you're repeating me";
 const CQ = wav(speech(14, 71, 0.8)), HIM = wav(speech(3, 977, 0.8)).toString('base64');
 const CQ64 = CQ.toString('base64');
+/* 0.35 s of noise, longer than a knock and shorter than a sentence */
+const COUGH = (() => { const f = new Float32Array(RATE); let r = 7; for (let i = 0; i < RATE * 0.35; i++) { r = (r * 16807) % 2147483647; f[i] = 0.8 * (r / 1073741823 - 1); } return wav(f).toString('base64'); })();
 const KNOCK = (() => { const f = new Float32Array(RATE); for (let i = 0; i < RATE * 0.1; i++) f[i] = 0.7 * Math.sin(i * 0.4); return wav(f).toString('base64'); })();
 
 async function open(browser, o) {
@@ -124,7 +126,7 @@ const over = (p, gain, clip) => p.evaluate(async ([b, gain]) => {
   if (!window.__put) return null; const v = await __put(b, gain), a = SRC_VOICE.el; if (!a) return null;
   const t0 = v.go() + 50; /* the clip's own first 50 ms are silent */
   window.__gap = 0; let was = performance.now();
-  return await new Promise(z => { const i = setInterval(() => { const t = performance.now(); window.__gap = Math.max(window.__gap, t - was); was = t; if (a.paused || t - t0 > 2500) { clearInterval(i); z(a.paused ? Math.round(t - t0) : null); } }, 4); }); }, [clip || HIM, gain]);
+  return await new Promise(z => { const i = setInterval(() => { const t = performance.now(); window.__gap = Math.max(window.__gap, t - was); was = t; const hush = a.paused || a.playbackRate === 0; if (hush || t - t0 > 2500) { clearInterval(i); z(hush ? Math.round(t - t0) : null); } }, 4); }); }, [clip || HIM, gain]);
 const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t));
 
 (async () => {
@@ -176,6 +178,24 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     const t = await me(p);
     ok(ms !== null && t.length === 1 && t[0] === SAID, 'words that arrive before the cut are kept, not dropped: ' + ms + ' ' + JSON.stringify(t));
     await p.cx.close();
+  }
+
+  g('COUGH · a loud sound quiets CQ, and only words end its line');
+  {
+    /* 25 December, the sound review. RED on trunk at 5cdd71c5a: the line was cut and never came back, and two of
+       them turned talking over CQ off for the visit. */
+    const p = await open(browser); await settle(p); await speak(p); await p.waitForTimeout(1500);
+    const st = () => p.evaluate(() => ({ el: !!SRC_VOICE.el, paused: !SRC_VOICE.el || SRC_VOICE.el.paused, rate: SRC_VOICE.el ? SRC_VOICE.el.playbackRate : null, at: SRC_VOICE.el ? SRC_VOICE.el.currentTime : null, off: ST_OVER.off, strikes: ST_OVER.strikes, end: window.__end }));
+    for (const k of ['first', 'second']) {
+      const ms = await over(p, 0.4, COUGH), a = await st(); await p.waitForTimeout(2600); const b = await st();
+      ok(ms !== null && ms <= 400, 'the ' + k + ' cough quiets CQ at once: ' + ms + ' ms');
+      ok(b.el && !b.paused && b.rate === 1 && b.at > a.at && b.end === null, 'and with no words the same line carries on: ' + JSON.stringify([a, b]));
+      await p.waitForTimeout(400); }
+    const c = await st(); ok(!c.off && c.strikes === 0, 'two coughs count for nothing: ' + JSON.stringify(c));
+    /* and real words, late, still end it */
+    const w = (async () => { await p.waitForTimeout(700); await p.evaluate(t => __mic.hear(t, true), SAID); })(), ms = await over(p, 0.2); await w; await p.waitForTimeout(400);
+    const t = await me(p); ok(ms !== null && t.length === 1 && t[0] === SAID && await p.evaluate(() => !SRC_VOICE.el), 'his words, 0.7 seconds behind his voice, end the line and are the turn: ' + ms + ' ' + JSON.stringify(t));
+    ok(!p.errs.length, 'no page error: ' + JSON.stringify(p.errs)); await p.cx.close();
   }
 
   g('SELF · CQ never interrupts itself');
@@ -234,7 +254,7 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     const p = await open(browser); await settle(p); await speak(p); await p.waitForTimeout(1500);
     await over(p, 0.2); await p.waitForTimeout(6500);
     await speak(p); await p.waitForTimeout(1500); await over(p, 0.2); await p.waitForTimeout(6500);
-    ok(await p.evaluate(() => typeof ST_OVER !== 'undefined' && ST_OVER.off && __mic.live() && !__mic.cleaned()), 'two cuts with no words after them give it up for the visit, on the plain microphone: ' + await p.evaluate(() => typeof ST_OVER !== 'undefined' && JSON.stringify([ST_OVER.off, ST_OVER.strikes, __mic.live(), __mic.cleaned(), SRC_VOICE.why])));
+    ok(await p.evaluate(() => typeof ST_OVER !== 'undefined' && ST_OVER.off && __mic.live() && !__mic.cleaned()), 'twice over, a voice with no words behind it gives it up for the visit, on the plain microphone: ' + await p.evaluate(() => typeof ST_OVER !== 'undefined' && JSON.stringify([ST_OVER.off, ST_OVER.strikes, __mic.live(), __mic.cleaned(), SRC_VOICE.why])));
     await p.cx.close();
   }
   {

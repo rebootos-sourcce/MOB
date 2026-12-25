@@ -66,7 +66,7 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 
 - **The rubric** is `engine/data/cqconduct.js`: one row for each of the 21 laws, what the law means for a line CQ says, how a line breaks it, and what a line of text cannot show. **The check** is `cqConduct` in `engine/cqconduct.js`. The score is the product's own sum: ten for a law kept, none for a law broken, over 210. Resistance is the count of breaks, and the bar is none.
 - **It runs in three places.** On every line before it is shown or spoken (rule 18 of `srcVetLine`), on every publish (`tests/cqconduct.js`), and in the Talk test panel.
-- **Its limit.** It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
+- **Its limit.** A pass means no known bad phrase. It never means CQ was fair: "So you're angry with her." still gets through, and no word list will read meaning. It holds the wrong joke and the cold word. It cannot tell that a warm line or a good joke was missed. Only a real talk shows that.
 
 **The team's picks, his to change.**
 

@@ -107,7 +107,7 @@ async function open(browser, opt) {
   await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, async r => {
     const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (/capabilities/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
-    await new Promise(z => setTimeout(z, 1500));
+    await new Promise(z => setTimeout(z, 5500)); /* past the pause, 25 December, so a nod has a gap to fill */
     return r.fulfill({ status: 502, headers: JSONH, body: JSON.stringify({ code: 'upstream' }) }).catch(() => {}); });
   if (!opt.cx) { await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
     await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; }); }
@@ -202,7 +202,7 @@ async function turn(p, text) {
     return { ack: ack ? Math.round(ack.t - t0) : null, reply: reply ? Math.round(reply.t - t0) : null,
       landed: at == null ? null : Math.round(at - t0), after: ack && at != null ? Math.round(ack.t - at) : null,
       line: window.SRC_NOD && SRC_NOD.log.length > log0 ? SRC_NOD.log[SRC_NOD.log.length - 1] : null, first: ps.length ? ps[0].ack : null,
-      row: (SRC_CHAT.filter(r => r.w === 'src').pop() || {}).q || null }; }, [text, 9000 * Math.max(1, +process.env.TALKACK_CPU || 1)]);
+      row: (SRC_CHAT.filter(r => r.w === 'src').pop() || {}).q || null }; }, [text, 15000 * Math.max(1, +process.env.TALKACK_CPU || 1)]);
 }
 
 (async () => {
@@ -222,18 +222,23 @@ async function turn(p, text) {
      words or SRC_NOD_LONG_MS of speech (srcNodTurnOk), the owner's second recording having heard a canned "Okay."
      after short answers. These six were ten words each, so they earned no nod and the gate read that as a fault.
      They are now long turns, still six different tellings, and a short turn is proved silent in NEVER below. */
-  const SENT = ['My boss yelled at me in front of everyone today and I stood there with my face burning, nodding along, saying nothing, while my hands shook under the table.',
-    'I felt my chest go tight and hot all afternoon, and every time I tried to breathe in it caught somewhere under my ribs and would not let go of me.',
-    'I keep thinking about what I should have said back, and I replay it on the drive and in the shower and again at night, and each time the answer comes out sharper and too late.',
-    'Then I drove home and could not stop shaking, so I sat in the car in the driveway with the engine off for a long time before I could make myself walk inside the house.',
-    'My sister called and I did not pick up the phone, because I knew she would hear it in my voice, and then I felt guilty about that on top of everything else that day.',
-    'I lay awake most of the night going over it, and around three I gave up on sleep and just watched the ceiling while the whole conversation ran again and again in my head.'];
+  /* 25 December: they were tellings about being yelled at and shaking, and a nod never answers a hurt now
+     (srcNodWhyNot). Six plain ones, as long; the hurt and the open sentence are proved silent in NEVER. */
+  const SENT = ['I got up early and made coffee and packed the car, then I drove across town to the hall and set out all forty chairs before anyone else had even turned up.',
+    'The meeting ran long because the printer jammed twice, so we read the plan off one phone, passed it round the table, and wrote every change on the back of an old menu.',
+    'After lunch I walked to the bank and then the post office, and the queue went right out of the door, so I stood there and planned the whole week in my head.',
+    'Then I went to the garden shop for soil and came home with three trees, two bags of bark and a bench that only just fitted across the back seat of the car.',
+    'My sister came by with her boys and we built the bench together, which took all afternoon, because the holes did not line up and the little one kept hiding the screws from us.',
+    'We ate outside in the end and the neighbour brought a cake over, and we sat there until it was dark, talking about the old house and who lives in it now.'];
   const runs = [];
   const pc = await playCost(p), cost = pc.ms;
   ok(pc.n >= 3 && cost >= 0 && cost < 1000, 'this runner starts a held clip in ' + cost + ' ms (slowest of ' + pc.n + ' that played, play() to playing), the measured part of the budget: ' + JSON.stringify(pc));
   for (const s of SENT) { ok(await ready(p), 'the microphone is live for: ' + s.slice(0, 30)); runs.push(await turn(p, s)); }
-  runs.forEach((r, i) => ok(r.ack != null && r.after != null && r.after <= 300 + cost,
-    'turn ' + (i + 1) + ': the acknowledgement sounds ' + r.after + ' ms after the turn landed, under 300 plus this runner\'s ' + cost + ' ms to start a clip (' + r.ack + ' ms from the result, ' + r.landed + ' of it landing the turn)'));
+  /* it waits out the pause first, 25 December (cqPauseMs): a long telling, 2500 ms from the last word */
+  const PAUSE = await p.evaluate(() => CQ_PAUSE.heavy);
+  runs.forEach((r, i) => ok(r.ack != null && r.ack >= PAUSE - 20, 'turn ' + (i + 1) + ': nothing sounds inside the ' + PAUSE + ' ms pause: ' + r.ack));
+  runs.forEach((r, i) => ok(r.ack != null && r.after != null && r.after <= PAUSE + 300 + cost,
+    'turn ' + (i + 1) + ': the acknowledgement sounds ' + r.after + ' ms after the turn landed, under the pause and 300 plus this runner\'s ' + cost + ' ms to start a clip (' + r.ack + ' ms from the result, ' + r.landed + ' of it landing the turn)'));
   /* and the reply is the stand-in's, held 1.5 s at the server, so an
      acknowledgement that did not come from the page could not beat it by a
      second however fast the runner */
@@ -256,7 +261,7 @@ async function turn(p, text) {
      the acknowledgement printed. What does: srcnod.js never writes the
      thread, and the thread holds no Source AI row the turns did not earn. */
   const printed = await p.evaluate(() => {
-    const src = [srcNodSay, srcNodPick, srcNodWarm, srcNodMount, srcNodStop].map(f => String(f)).join('\n');
+    const src = [srcNodSay, srcNodPlay, srcNodPick, srcNodWarm, srcNodMount, srcNodStop].map(f => String(f)).join('\n');
     const rows = SRC_CHAT.map(r => r.w), pairs = rows.filter((w, i) => w === 'src' && rows[i - 1] === 'src').length;
     return { writes: /SRC_CHAT\s*\.\s*(?:push|splice|unshift)|srcChatNote|srcChatPush/.test(src), pairs }; });
   ok(!printed.writes && printed.pairs === 0, 'no acknowledgement is a row in the thread: ' + JSON.stringify(printed));
@@ -276,7 +281,7 @@ async function turn(p, text) {
   const echo = await p.evaluate(async () => {
     SRC_NOD.at = 0; const n0 = SRC_CHAT.filter(r => r.w === 'me').length;
     __mic.say('And now I am telling you about the meeting, how it started late, how everyone looked at me when I walked in, and how I could not find a single thing to say.');
-    for (let i = 0; i < 50 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
+    for (let i = 0; i < 500 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
     const line = SRC_NOD.said; __mic.say(line);
     await new Promise(r => setTimeout(r, 100));
     return { line, me: SRC_CHAT.filter(r => r.w === 'me').length - n0 }; });
@@ -295,9 +300,14 @@ async function turn(p, text) {
   const brief = await turn(p, 'My sister called and I let it ring.');
   ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
   ok(await ready(p), 'the microphone is live');
+  for (const [t, why] of [['We drove all night to see him in the hospital and the roads were empty and I held the phone the whole way there, and my dad died before we got to him.', 'hurt'],
+    ['We drove all night to see the house and the roads were empty and I held the map the whole way there, and we got to the gate and I got out and then', 'open']]) {
+    const x = await p.evaluate(w => { SRC_NOD.at = 0; return SRC_NOD.why[w] || 0; }, why), r = await turn(p, t);
+    ok(r.ack == null && await p.evaluate(w => SRC_NOD.why[w] || 0, why) > x, why + ': a long telling that ends on it is not acknowledged: ' + JSON.stringify(r));
+    ok(await ready(p), 'the microphone is live'); }
   const cut = await p.evaluate(async () => {
     SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept staring at the dashboard clock while my jaw stayed clenched the whole way back.');
-    for (let i = 0; i < 50 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
+    for (let i = 0; i < 500 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
     const was = !!SRC_NOD.el, el = SRC_NOD.el; stMic();
     await new Promise(r => setTimeout(r, 60));
     return { was, el: !!SRC_NOD.el, paused: el ? el.paused : null, listen: ST_LISTEN }; });

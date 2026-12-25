@@ -124,6 +124,10 @@ async function press(pg, k) {
     ok(btns.length === 3 && btns.every(b => b.tip.length > 10), 'each button carries its meaning on hover and tap');
     ok(btns.length === 3 && btns.every(b => b.ring), 'each button wears a ring icon');
     ok(await pg.$$eval('#sheet-card [data-ttres]', a => a.length === 0), 'no result is drawn before a press');
+    const coh = () => pg.evaluate(() => { const b = document.querySelector('#sheet-card [data-ttk="coh"]'); return b ? [b.querySelector('b').textContent, !!b.querySelector('[data-tip], .unp')] : null; });
+    const was = await coh(); await pg.evaluate(() => { window.__chat = SRC_CHAT; SRC_CHAT = [{ w: 'src', q: 'Hey. What\u2019s going on?' }, { w: 'me', t: 'I hate myself.' }, { w: 'src', q: 'Wow, okay.' }]; ttDraw(); });
+    const now = await coh(); await pg.evaluate(() => { SRC_CHAT = window.__chat; ttDraw(); });
+    ok(was && was[1] && now[0] === '97.6, 2 lines, 1 known bad phrase', 'CQ\'s own coherence is one row, a dash or a figure before a talk and counted after one: ' + JSON.stringify([was, now]));
 
     g('PLAIN · a test name and the device code, and the reply shown and spoken');
     const a = await press(pg, 'plain');
