@@ -123,6 +123,7 @@ engine/sabseed.js
 engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
+engine/firstturn.js
 engine/join.js
 engine/quest.js
 engine/relex.js
@@ -229,6 +230,7 @@ ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
 ui/firstrun.js
+ui/firstturn.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js

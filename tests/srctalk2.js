@@ -891,5 +891,35 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
  ok(typeof lucForget==='function'&&E.lucDenied('the apathy thing',['apathy'])&&!E.lucDenied('the boss thing',['apathy']),'and a thread that carries the word he corrected is the one thrown away');
 }
 
+g('=== 24 December, his second talk: a feeling he names is heard (lucNamed) ===');
+{
+ const {lucNamed,lucLine,lucHold,srcVetLine}=E, L=(t,o)=>lucLine(Object.assign({text:t,said:[],turns:[]},o||{}));
+ /* his lines 4, 10, 16, 18, 20, 22, 24, then the family: his word, and what CQ says */
+ [["There's this really hot chick that I like, but I just don't know if I could talk to her.",'','You don\u2019t know if you could. What do you think would happen?'],
+  ['Being rejected.','rejected','Rejected. What do you picture happening?'],
+  ['Hesitant is a negative impression.','hesitant','Hesitant. What did you think would happen?'],
+  ['I decided not to talk to her. I walked away. I felt small.','small','You walked away and felt small. What did you tell yourself on the way?'],
+  ['I said I felt small. I walked away.','small','You felt small. What did you tell yourself right then?'],
+  ['I said I felt small, dude. Pay attention.','small',null],
+  ['I was hesitating.','hesitating','You were hesitating. What did you think would happen?'],
+  ['I got rejected.','rejected','You got rejected. What did you tell yourself right then?'],
+  ['She made me feel small.','small','You felt small. What did you tell yourself right then?'],
+  ['I feel invisible at home.','invisible','You feel invisible. What do you tell yourself when that comes?'],
+  ['I was so stupid.','stupid','You said you were stupid. What did you tell yourself right then?'],
+  ['I felt like an idiot.','like an idiot',null],['That really hurt.','hurt',null],['I was ignored all night.','ignored',null],['I ended up feeling unwanted.','unwanted',null],
+  ['I felt foolish.','foolish',null],['I felt left out.','left out',null],['I felt hurt and rejected.','rejected',null]]
+  .forEach(([t,w,line])=>{const n=lucNamed(t), a=L(t); ok(n&&n.w===w,'heard: "'+t+'" '+JSON.stringify(n&&n.w)); if(line)ok(a[0]===line,'and answered: '+a[0]);
+   ok(a.length&&a.every(q=>(q.match(/\?/g)||[]).length===1&&(!w||q.toLowerCase().includes(w)||/hesitat/.test(q)&&/hesit/.test(w))&&srcVetLine(q,{kind:'friend',text:t,last:t}).ok&&!/\b(?:what are you|about the) small|I.ll|thread|sits in|carrying/i.test(q)),'his word, one question, no plan, no place, and it passes the line check: '+a.join(' / '));});
+ ['The room felt small.','When I was small we lived by the sea.','I bought a small car.','That stupid phone again.','I was stupid tired.','I hurt my knee.','I got hurt playing football.','He felt rejected.','I made him feel small.','I rejected the offer.','My application was rejected.','I ignored the call.','It felt small.','I used to live there.','I was lost in the woods.','I don\u2019t feel small.','I didn\u2019t hesitate.','My mother told me I was weak.','I felt happy.','I don\u2019t know if I left the oven on.']
+  .forEach(t=>ok(!lucNamed(t),'an ordinary use, not a feeling: "'+t+'" '+JSON.stringify(lucNamed(t)&&lucNamed(t).w)));
+ /* the same word twice in a talk is not the same question twice */
+ const s1=L('I felt small.')[0], s2=L('I said I felt small.',{said:[s1]})[0]; ok(s1!==s2&&/small/.test(s2),'said again, asked from another side: '+s1+' > '+s2);
+ ok(L('I felt small.',{quiet:true}).every(q=>!/\?/.test(q)&&/small/.test(q)),'with questions off he still gets his word: '+L('I felt small.',{quiet:true}));
+ /* never another feeling for his, and never an answer about CQ */
+ ok(!!lucHold('You felt rejected. What happened?',{last:'I felt small.'})&&!lucHold('You felt small. What happened?',{last:'I felt small.'}),'small is not traded for rejected');
+ ok(!!lucHold('I was asking whether you meant you walked away from her or from the conversation.',{last:'I said I felt small. I walked away.'})&&!lucHold('I\u2019m so sorry.',{last:'I felt small.'})&&!lucHold('What did you tell yourself?',{last:'I felt small.'}),'a reply about CQ to a feeling he named is held, a sorry and a question are not');
+ ok(!lucHold('What was it like in that small room?',{last:'I\u2019m anxious.'}),'and a small room is not a feeling put on him');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
