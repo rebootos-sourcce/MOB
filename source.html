@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1389 2e3c3a0b9 2026-12-25 07:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v6000 2e74717c 2026-12-25 07:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14068,16 +14068,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
-/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
-   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
-   lies over the panel's white and under everything else in it, positioned or not
-   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
-   the white is the panel's own and the atmosphere lies on it, under the column.
-   The page-wide #bgaura is off on Story at every width, so the atmosphere never
-   shows outside the panel (the 20 December ruling on the rail). */
-#stair{display:none}
-body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
-body.snow.tab-story #stage{isolation:isolate}
+/* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
+   Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
+   (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
+   #bgaura stays off on Story at every width. */
 body.snow.tab-story.st-full #stjr{background:transparent}
 html body.snow.tab-story #bgaura{display:none!important}
 /* the two greys on the writing page, a step darker because they now lie on the
@@ -15171,9 +15165,6 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
-   <!-- the person's atmosphere on Story and Journal, first so that everything
-        in the panel is painted over it (ui/wheel.js, airDraw) -->
-   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It
@@ -69577,7 +69568,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){
@@ -70122,6 +70113,24 @@ function hubSetAskAv(t,raw){
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
+   Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
+   full release" and "stop bringing up my girlfriend" went to a model that can do
+   none of them. Whole sentences only, as everywhere here. "I did my ritual" is
+   today and nothing older, so "I did my ritual yesterday" stays talk. None has a
+   net: a day marked or a thread dropped takes the person's own words. */
+var HUBS_ADD=/^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
+var HUBS_DID=[/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,
+ /^(?:i|i have|i've) (?:just )?(?:did|done|finished|completed) my (?:daily |morning |evening )?(?:ritual|practice)(?: today| now| already| this morning| for today)?$/];
+var HUBS_FULL=/^(?:run|do|start|begin|open|give me|make)(?: me)? (?:a|the|my) (?:full|whole|complete|long)(?: length)? release(?: now| today)?$/;
+var HUBS_QUIET=/^(?:(?:stop|quit) (?:bringing up|asking(?: me)? about|talking about|mentioning)|(?:do not|don't|never) (?:bring up|ask(?: me)? about|mention)) (?:my |the )?([a-z' ]+?)(?: (?:again|anymore|any more|now|to me))*$/;
+/* the thing itself, one to three words, and never "that", which a no answers already (thrAnswer) */
+function hubSetAskQuiet(t){
+ var m=HUBS_QUIET.exec(t); if(!m)return null;
+ return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
+cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
+cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -70275,6 +70284,8 @@ var THR_GAP_MS=6*36e5;
    list, and s the time stamp of the journal entry it was told in, which is that
    entry's identity. A release names the same stamp on its receipt, so whether a
    thread has been released is read off the receipts and never kept here.
+   took is [{p,d}]: a thing they said they would do, with its day, and only after
+   their yes to being asked how it went (thrTook).
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -70480,7 +70491,7 @@ function thrTouch(pid,o,f){
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
-function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
 function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
 /* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
    answering an offer; thrDecline is a no to the offer. With no row named it is
@@ -70533,6 +70544,25 @@ function thrBack(pid,rc,now,o){
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
  return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
 function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
+/* ASK ME HOW IT WENT, 25 December (CQ-GUIDE-SPEC, step 7; engine/cqguide.js hears
+   it). Nothing is kept without a yes, and the caller writes only on one. It is
+   asked once, at the first open on or after its day, inside a week, and then it
+   is gone: asked, taken back or too late, the words leave the browser. It is the
+   day's one offer. thrTooks is what is still in its week. */
+var THR_TOOK_DAYS=7, THR_TOOK_MAX=6;
+function thrTooks(s,n){return (Array.isArray(s.took)?s.took:[]).filter(function(x){return x&&typeof x.p==='string'&&x.p&&isFinite(Date.parse(x.d))&&n-Date.parse(x.d)<(THR_TOOK_DAYS+2)*864e5;});}
+function thrTookNot(s,p,n){p=String(p||'').toLowerCase(); return thrTooks(s,n).filter(function(x){return x.p.toLowerCase()!==p;});}
+function thrTook(pid,it,now,own){
+ var n=thrMs(now), p=thrClean(it&&it.p), d=String(it&&it.d||'');
+ if(!p||!/^\d{4}-\d\d-\d\d$/.test(d)||!isFinite(Date.parse(d)))return {ok:false,err:'Nothing'};
+ return thrTouch(pid,{own:own},function(s){s.took=[{p:p,d:d}].concat(thrTookNot(s,p,n)).slice(0,THR_TOOK_MAX);});}
+/* the one to ask about now, the oldest first, or null. Asking is free, as an offer is */
+function thrDue(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), t=thrDay(n,ctx.off); if(thrSpent(s,n,ctx.off))return null;
+ return thrTooks(s,n).filter(function(x){return x.d<=t&&Date.parse(t)-Date.parse(x.d)<=THR_TOOK_DAYS*864e5;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;})[0]||null;}
+function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n);});}
+function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -70564,7 +70594,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
@@ -70855,6 +70885,9 @@ try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -70954,6 +70987,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -70982,6 +71017,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -71023,7 +71060,30 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
 
 try{window.__at&&window.__at('engine/cqguide.js');}catch(e){}
 /* ============================================================
@@ -80509,9 +80569,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -80771,6 +80829,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       real size as it lands, so the sky is bright and the placed face is
       true to the reading */
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
@@ -81073,14 +81132,47 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
   ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
- function nebLay(cx,cy,t,a){
-  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+ function nebLay(t){
+  if(!NEBU.tx) return null; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
   const g=NEBU.mix, h=NEB_M/2;
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  return g.canvas;
+ }
+ /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
+    Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
+    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
+    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
+    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
+    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
+    frame put them, which they have barely left. */
+ const FAR_K=.58, FAR_M=256;
+ let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
+ const FAR={x:null,hole:null};
+ function farLay(fog,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
+   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
+   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
+  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
+  x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
+  const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
+  /* from here the canvas is in the face's own units */
+  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
+  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
+  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
+  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
+  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
+  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
+  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
+     which would then differ with the cloud and without it */
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -81142,6 +81234,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
+  air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
+  stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
@@ -82882,11 +82976,8 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-/* `at` is another canvas to paint the same wash on, with its own signature and
-   drift phase (the Story and Journal atmosphere, airDraw below). Without it
-   this is the Field and Energy wash on #bgaura, unchanged. */
-function drawAura(r,at){
- const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+function drawAura(r){
+ const cv0=bg, cx0=bgx, ph=AURA_PH;
  const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
@@ -82924,11 +83015,9 @@ function drawAura(r,at){
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- if(at){ if(sig===at.sig) return;
-  at.sig=sig; at.paints++; }
- else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
-  if(sig===AURA_SIG) return;
-  AURA_SIG=sig; }
+ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+ if(sig===AURA_SIG) return;
+ AURA_SIG=sig;
  cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
@@ -82943,56 +83032,7 @@ function drawAura(r,at){
   const c=i%2?warm:lead;
   const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
- if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
-
-/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
-   for the atmosphere of the person's CQ to be added to the background of CQ", and
-   "make sure that the atmosphere element is at the very background, not overlaid on
-   top of the other elements". It is #stair, the first child of #stage (the centre
-   panel), under everything in it: no blend mode, no filter, nothing above it is
-   tinted. The colour, density and drift are drawAura's, from the person's own
-   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
-   stretched, as #bgaura is, and only when its signature moves. ---- */
-/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
-   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
-   that same opacity and by this. In the pixels, not on the element, because an
-   element's opacity stops at 1 and most readings pass it. */
-const AIR_SNOW=4;
-/* the share of the panel, across and down, over which it fades to nothing, so
-   there is no edge where it meets the border */
-const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
-var AIR=null;
-function airStrength(x,w,h,k){
- const im=x.getImageData(0,0,w,h), d=im.data;
- for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
- x.putImageData(im,0,0);}
-function airFeather(x,w,h){
- x.save(); x.globalCompositeOperation='destination-in';
- [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
-  const g=x.createLinearGradient(0,0,d[0],d[1]);
-  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
-   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
-   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
-  x.fillStyle=g; x.fillRect(0,0,w,h); });
- x.restore();}
-function airInit(){
- const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
- const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
- new ResizeObserver(function(){
-  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
-  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
-  /* assigning a size clears the canvas, so the signature goes with it */
-  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
- }).observe(cv);
- return at;}
-function airDraw(r){
- if(!AIR) AIR=airInit();
- if(!AIR||!AIR.sized)return;
- if(!(r&&r.answered>0)){
-  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
-  return; }
- drawAura(r,AIR);}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.
@@ -88323,7 +88363,7 @@ function bmPlaces(){
    panel a world point belongs to. */
 var BMPANW=60, BMSPLIT;
 var BMCM=175/93.674, BMU=5/BMCM, BMXA=50-10*BMU, BMYA=2, BMCOLS=20, BMROWS=36, BMF=10,
-    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2;
+    BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2, BMSABMAX=8;
 BMSPLIT=(76+BMOX+24)/2;
 
 /* ROUND 5: the comp's figure is bright, its nervous system lit (figo_front.png: the nerves at full strength and colour, the
@@ -88852,21 +88892,6 @@ function bmHoldMask(){
    between two device pixels is a smudge and not a pixel. The empty places
    stay faintly on, the way an unlit matrix shows its grid, so the shape a
    mask will fill is there before any of it is filled. */
-/* CHANGED 25 December, owner ruling: "the masks are broken too". The menu reads the masks' weight and the figure drew
-   only written stories, so a mask at 69 percent showed almost nothing. Each mask that carries weight is a plate now, as
-   strong as its own weight, inside the figure, with its stories on it. [top, foot, half width] in figure units */
-var BMPLATE={Ideological:[5.2,14.8,6],Teen:[16.6,24.6,8.6],Preteen:[25.8,36.8,11],Adult:[38,47.2,8.6],Child:[48.2,57,9.6]};
-function bmDrawPlates(g,hold){
- g.save();bmTf(g);g.clip(BMG.body[0]);
- BMG.masks.forEach(function(k){var P=BMPLATE[k.nm], m=(BM.r.maskRing||[]).filter(function(x){return x.nm===k.nm;})[0];
-  if(!P||!m||BM.r.unread||!(pct('weight',m.w)>0))return;
-  var f=clamp(m.w/10,0,1), on=(hold===k.nm||BM.hoverMask===k.nm), x0=50-P[2], x1=50+P[2], y0=P[0], y1=P[1], h=y1-y0, W=x1-x0;
-  g.beginPath();g.moveTo(x0,y0+h*.16);g.quadraticCurveTo(50,y0-h*.04,x1,y0+h*.16);
-  g.bezierCurveTo(x1-W*.02,y0+h*.7,x1-W*.25,y1,50,y1);g.bezierCurveTo(x0+W*.25,y1,x0+W*.02,y0+h*.7,x0,y0+h*.16);g.closePath();
-  g.fillStyle=bmRgba(BMC.mask,.05+.5*f*f+.1*f+(on?.08:0));g.fill();
-  g.strokeStyle=bmRgba(BMC.mask,.3+.7*f);g.lineWidth=(.8+2.2*f)*BMPX;g.stroke();
-  bmMark('masks',k.nm,0,[[50,y0+h*.2],[50,y1-h*.1]]);});
- g.restore();}
 function bmDrawMasks(g,vs,dt){
  /* JQ put them here with no switch; KU gives them one, his words: "I can
     click on or off my saboteurs, complexes, hypercomplexes, or masks" */
@@ -88876,7 +88901,6 @@ function bmDrawMasks(g,vs,dt){
  if(!BM.ov.on.masks||vs.indexOf(0)<0||!BMG.masks||!BM.r)return;
  var Pm=BM.pa, sd=Math.max(2,Math.round(BMMP*Pm.cam.z*0.7)), hold=bmHoldMask(), hov=BM.hoverMask;
  var A=1;
- bmDrawPlates(g,hold);
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  BMG.masks.forEach(function(k){
   var want=bmMaskLit(k,BM.r);
@@ -88893,11 +88917,11 @@ function bmDrawMasks(g,vs,dt){
    if(s[0]<Pm.x0-sd||s[1]<-sd||s[0]>Pm.x0+Pm.w+sd||s[1]>BM.H+sd)return;
    /* i is the pixel's place in draw order, not the place's, so an empty
       place between two blocks stays empty while the blocks fill */
-   /* an empty place draws nothing now: the plate is the mask's shape */
-   var i=rd.at[p.q], a=(i==null)?0:i<lit?.9:i===lit?.9*part:0;
-   if(on&&a)a=1;
+   var i=rd.at[p.q], a=(i==null)?.08:i<lit?.66:i===lit?.08+.58*part:.08;
+   if(on)a=(i!=null&&i<lit)?1:a*2;
+   g.fillStyle=bmRgba(BMC.mask,a*A);
    var x=Math.round(s[0]-sd/2), y=Math.round(s[1]-sd/2);
-   if(a){g.fillStyle='rgba(6,8,12,.85)';g.fillRect(x-1,y-1,sd+2,sd+2);g.fillStyle=bmRgba(BMC.mask,a*A);g.fillRect(x,y,sd,sd);}
+   g.fillRect(x,y,sd,sd);
    var c=(i!=null&&i<lit)?rd.px[i].c:-1;
    if(c>=0){var b=box[c]||(box[c]=[1e9,1e9,-1e9,-1e9]);
     b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+sd);b[3]=Math.max(b[3],y+sd);}});
@@ -88947,83 +88971,51 @@ function bmMaskHits(r){
     +(c.all>c.n?' The patch has room to draw '+c.n+'.':'')+'</title></rect>';});
   return o;}).join('');}
 
-/* ---------- what the body layers share ----------
-   CHANGED 25 December, owner ruling, his words: "Saboteurs and complexes and
-   hypercomplexes all broken", "the masks are broken too", and of Flow, "partial
-   meridians, partial nodes, partial nerves. It's not fully expressed." The one
-   rule now: what the menu counts is what is drawn, all of it, inside the figure.
-   BMPX is one pixel of the fitted desk view in figure units, so a mark keeps
-   its shape at any zoom. BM.marks is what the last frame drew, for the gate. */
-var BMPX=1/8.6, BMHW={};
-function bmMark(k,nm,v,pts){if(BM.marks&&BM.marks[k])BM.marks[k].push({nm:nm,v:v,pts:pts});}
-/* how far the figure reaches either side of the midline at a height */
-function bmHalfW(v,y){var k=v+'|'+y.toFixed(1), h=BMHW[k];
- if(h!=null)return h;
- h=0; while(h<20&&bmIn(BMG,v,50+h+.2,y)&&bmIn(BMG,v,50-h-.2,y))h+=.2;
- return (BMHW[k]=h);}
-/* the seats a pattern is built on. Field-Below folds into Root and Field-Above into Crown */
-function bmSeatsOf(o){var n={},out=[];leaves(o).forEach(function(q){var b=FIELD_SEAT[q.b]||q.b;
-  if(PMYP[B2K[b]]==null)return; if(!n[b]){n[b]=0;out.push(b);} n[b]++;});
- out.sort(function(a,b){return PMYP[B2K[a]]-PMYP[B2K[b]];});
- return {list:out,n:n};}
-/* one seat for a pattern: where its charge sits, and where none of its addresses hold any (overshot), where most of
-   them are. Never none: a saboteur with no seat would be a saboteur the menu counts and the figure drops */
-function bmSeatOf(o){var p=patSeat(o); if(p&&PMYP[B2K[p]]!=null)return p;
- var q=bmSeatsOf(o), best=null; q.list.forEach(function(b){if(!best||q.n[b]>q.n[best])best=b;});
- return best||'Heart';}
-/* the figure a pattern is drawn on: the one that holds most of its places. Once, never a second copy */
-function bmFaceOf(o){var all=0,f=0;leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){all++;if(bmSolidOn(p,0))f++;});});
- return (!all||f*2>=all)?0:1;}
-function bmCover(){var on=BM.ov.on;return !!(on.sab||on.cx||on.hy||on.sup||on.masks);}
+/* ---------- the lines, off the real reading ----------
+   A line is a saboteur compute() found at a weight of five or more, run
+   through the addresses it was built from. The prototype's own threshold:
+   below five no line runs. Its tension is the saboteur's weight, which for
+   an overshot one is the overshoot, so a line can be taut over addresses that
+   carry nothing, and that is the reading and not a fault.
 
-/* ---------- the saboteurs: a clamp gripping its centre ----------
-   One clamp a saboteur, a mirrored pair of brackets about the spine at the
-   centre its charge sits in, the heaviest innermost, its thickness off its
-   own weight. Every one the menu counts, at any weight. An overshot one is
-   broken (dashed). Each keeps its phase and pulses across renders by name. */
+   EIGHT DRAWN AT REST, the heaviest. Measured on the roster, 27 September:
+   up to 39 saboteurs past five on one profile (Lance), 23 on Gordon and on
+   James, against at most 14 on the prototype's mock. The page already ruled
+   the number once, "beyond eight the arcs stop being a structure", and 39
+   cables are a thicket. The rest are in the rail's Running list, and one
+   held or pointed at from there is drawn whatever its rank.
+
+   Each line keeps its drift, phase and pulses across renders by name, so a
+   render does not restart its motion. */
 function bmSabRefresh(r){
- var seen={};
- BM.sabs=r.sabs.map(function(o){
-  var i=seen[o.nm]=(seen[o.nm]||0)+1, key=i>1?o.nm+'#'+i:o.nm, c=BM.cab[key], k=bmHashS(key);
-  if(!c){c=BM.cab[key]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
-  var parts=leaves(o).filter(function(n){return n&&BMG.byId[n.i];});
+ var seen={}, all=[], hot=bmConnNow().sab;
+ /* A LINE ASKED FOR IS DRAWN AT ANY WEIGHT. A complex pressed on the figure
+    lights the saboteurs it is built of, and seventeen of Gordon's forty sit
+    under five, so a complex resting on two of them lit nothing: "if I click
+    on one of the lists it shows me the connections in my map". Five still
+    decides what runs at rest; a line asked for by name runs whatever it
+    weighs. */
+ r.sabs.forEach(function(o){if(seen[o.nm]||!o.parts||(o.w<5&&!hot[o.nm]&&o.nm!==BM.hoverSab))return;
+  seen[o.nm]=1;all.push(o);});
+ var want=all.filter(function(o){return o.w>=5;}).slice(0,BMSABMAX);
+ all.forEach(function(o){if((hot[o.nm]||o.nm===BM.hoverSab)&&want.indexOf(o)<0)want.push(o);});
+ BM.sabAll=all;
+ BM.sabs=want.map(function(o,i){
+  var c=BM.cab[o.nm], k=bmHashS(o.nm);
+  if(!c){c=BM.cab[o.nm]={nm:o.nm,per:15+11*bmHash(k+3),ph:bmHash(k+9)*BMTAU,q0:bmHash(k+17),pulses:[],dir:1};}
+  var parts=o.parts.filter(function(n){return n&&BMG.byId[n.i];});
   var fam=HCX_LIB.filter(function(h){return h.nm===o.hcx;})[0];
-  c.o=o; c.T=clamp(o.w,0,10); c.fam=o.hcx; c.seat=bmSeatOf(o); c.face=bmFaceOf(o);
-  c.col=bmSeatC(fam?fam.b:c.seat);
-  c.nids=parts.map(function(n){return n.i;}); c.nodeQ=[];
+  c.o=o; c.T=clamp(o.w,0,10); c.lane=i; c.fam=o.hcx;
+  c.col=bmSeatC(fam?fam.b:patSeat(o));
+  c.nids=parts.map(function(n){return n.i;}); c.ch=parts.map(function(n){return n.sq;});
+  /* heaviest address last, so "toward the heaviest" is always forward */
+  var hi=c.ch.indexOf(Math.max.apply(null,c.ch.concat([0])));
+  if(hi===0&&c.nids.length>1){c.nids.reverse();c.ch.reverse();}
   var n=1+Math.floor(c.T/3.4);
   while(c.pulses.length<n)c.pulses.push({q:bmFrac(c.q0+c.pulses.length/n),prev:0});
   c.pulses.length=n;
-  return c;});
- BM.sabAll=r.sabs.slice(); BM.sabKey=null; bmSabLay();}
-function bmSabLay(){
- var twin=bmTwin(); if(BM.sabKey===(twin?1:0))return; BM.sabKey=twin?1:0;
- BM.clamps=[[],[]];
- [0,1].forEach(function(v){
-  var by={};
-  BM.sabs.forEach(function(s){s.views=s.views||[null,null];s.views[v]=null;
-   if(!twin||s.face===v)(by[s.seat]=by[s.seat]||[]).push(s);});
-  Object.keys(by).forEach(function(b){
-   var list=by[b].slice().sort(function(a,c){return c.T-a.T;}), y=PMYP[B2K[b]];
-   var th=function(s){return 1.3+Math.max(0,s.T-3.5)*.72;};
-   var tall=(16+Math.min(list.length-1,6)*1.5)*BMPX, yc=y, g=0;
-   while(bmHalfW(v,yc-tall/2)<2&&g++<40)yc+=.25;
-   var room=Math.min(bmHalfW(v,yc-tall/2),bmHalfW(v,yc),bmHalfW(v,yc+tall/2))/BMPX-3;
-   var tot=list.reduce(function(a,s){return a+th(s)+2.4;},8), f=Math.min(1,room/tot), d=8;
-   list.forEach(function(s,i){
-    var t=th(s), h=(16+Math.min(i,6)*1.5)*BMPX; d+=t/2;
-    var segs=[], L=0, samp=[];
-    [-1,1].forEach(function(sd){
-     var x=50+sd*d*f*BMPX, q=Math.min(6,d)*f*BMPX, y0=yc-h/2, y1=yc+h/2;
-     var way=[[x-sd*q,y0],[x,y0+q],[x,y1-q],[x-sd*q,y1]], seg=[];
-     for(var j=1;j<way.length;j++){var a=way[j-1], c=way[j], len=Math.hypot(c[0]-a[0],c[1]-a[1]), n=Math.max(2,Math.ceil(len*4));
-      for(var k=(j===1?0:1);k<=n;k++){var p=[a[0]+(c[0]-a[0])*k/n+bmVX(v), a[1]+(c[1]-a[1])*k/n];
-       if(seg.length){var z=seg[seg.length-1];L+=Math.hypot(p[0]-z[0],p[1]-z[1]);}
-       seg.push([p[0],p[1],L,0]);}}
-     segs.push(seg);samp=samp.concat(seg);});
-    s.views[v]={samp:samp,segs:segs,len:L,t:t*f*BMPX,pts:[],nodeQ:[]};
-    d+=t/2+2.4;});
-   BM.clamps[v].push({seat:b,y:yc,col:bmSeatC(b)});});});}
+  c.views=[bmChain(c,0),bmChain(c,1)];
+  return c;}).filter(function(c){return c.nids.length>1;});}
 function bmHoldNm(){
  var p=(PMPICK&&typeof PMPICK==='object'&&PMPICK.kind==='sab')?PMPICK
   :(S.pin&&S.pin.kind==='sab')?S.pin:null;
@@ -89050,7 +89042,39 @@ function bmHeldObj(){var p=(PMPICK&&typeof PMPICK==='object')?PMPICK:null;
 function bmConnNow(){return bmConn(bmHeldObj());}
 function bmPlaceX(p,v){return v?100-p.x:p.x;}
 function bmSolidOn(p,v){if(p.view==='both')return true;if(p.view==='head'||p.view==='front')return v===0;return v===1;}
-function bmCable(s,v,t){bmSabLay();return (s.views&&s.views[v])||null;}
+function bmChain(s,v){
+ var pts=[],prev=null;
+ s.nids.forEach(function(id,j){var cand=BMG.byId[id]||[];if(!cand.length)return;
+  var opts=cand.map(function(p){return {x:bmPlaceX(p,v),y:p.y,p:p,ghost:!bmSolidOn(p,v),id:id};});
+  /* a paired place has two points; take the side that keeps the cable short */
+  var pick=opts[0];
+  if(opts.length>1){var ref=prev||(function(){var o=BMG.byId[s.nids[j+1]]||BMG.byId[s.nids[j-1]]||[];
+    return o[0]?{x:bmPlaceX(o[0],v),y:o[0].y}:{x:50,y:30};})();
+   opts.forEach(function(o){if(Math.hypot(o.x-ref.x,o.y-ref.y)<Math.hypot(pick.x-ref.x,pick.y-ref.y))pick=o;});}
+  pts.push(pick);prev=pick;});
+ return {pts:pts,samp:null,len:0,nodeQ:[]};}
+/* the cable's shape this frame: a sag by slackness, a lane bow so cables that
+   share an address fan out like cables off a pylon, and the hum, a standing
+   wave pinned at every address, so the addresses never move */
+function bmCable(s,v,t){
+ var c=s.views[v],P=c.pts,out=[],nodeQ=[0],L=0;if(P.length<2)return null;
+ var slack=Math.pow(1-s.T/10,1.3), hover=(BM.hoverSab===s.nm||!!(BM.conn&&BM.conn.sab[s.nm]));
+ var amp=(bmCalm()?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
+ /* each end where its node is drawn (bmAt) */
+ var at=P.map(function(q){var w=bmAt(q.p,v);return {x:w[0],y:w[1],ghost:q.ghost};});
+ for(var i=1;i<at.length;i++){var a=at[i-1],b=at[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  /* an arc says link, a line on the spine says nerve, and a saboteur is not a
+     nerve, so each cable takes its own arc, alternating sides by lane */
+  var side=(s.lane%2)?-1:1, sag=len*0.20*slack, bow=side*Math.min(8,len*(0.12+0.06*(s.lane>>1))+0.6);
+  var cx=(a.x+b.x)/2+nx*bow, cy=(a.y+b.y)/2+sag+ny*bow, steps=Math.max(10,Math.ceil(len*2.2));
+  for(var k=(i===1?0:1);k<=steps;k++){var u=k/steps,
+   x=(1-u)*(1-u)*a.x+2*(1-u)*u*cx+u*u*b.x, y=(1-u)*(1-u)*a.y+2*(1-u)*u*cy+u*u*b.y;
+   var hum=amp*Math.sin(Math.PI*u)*Math.sin(w*t+s.ph+i);
+   x+=nx*hum;y+=ny*hum;
+   if(out.length){var q=out[out.length-1];L+=Math.hypot(x-q[0],y-q[1]);}
+   out.push([x+bmVX(v),y,L,(a.ghost||b.ghost)?1:0]);}
+  nodeQ.push(L);}
+ c.samp=out;c.len=L;c.nodeQ=nodeQ.map(function(q){return q/(L||1);});return c;}
 /* ---------- the nerve paths: real courses between addresses ----------
    NERVEPATH (engine/data/nervepath.js) is the table and its citations. This
    only resolves each path against the places this figure already drew, so
@@ -89133,76 +89157,62 @@ function bmDrawNervePaths(g,vs){
    EIGHT PER TIER AT REST, the heaviest, the ruling this page already carries
    for lines ("beyond eight the arcs stop being a structure"). One held is
    drawn whatever its rank, and whether or not its circle is on. */
-/* CHANGED 25 December, owner ruling: one family of mark, a cord that ties the centres a pattern is built on, heavier
-   for a hyper complex and heavier again for a super. All of them, no cap: the menu's number is the number of cords.
-   Each runs inside the figure beside the spine, drawing in where the body narrows, with a knot that takes the press. */
-var BMHUBR=8, BMTIE={cx:{base:8,gap:5,lw:1,per:.14,r:4},hy:{base:12,gap:8,lw:2.2,per:.18,r:5.5},sup:{base:17,gap:12,lw:3.6,per:.28,r:7}};
+var BMHUBR=11, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
+ /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
+    the super complex overlay as well. That seems to be missing." The Insight
+    rail lists them and the Field has their ring; this figure had a switch
+    for complexes and hyper complexes and stopped one rung short. A super
+    complex is two hyper complexes joined (engine/compute.js), so leaves()
+    walks it to its addresses exactly as it walks the tiers under it. */
  [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
-  if(!BM.ov.on[k])list=list.filter(function(o){return held&&held.kind===k&&o.nm===held.nm;});
-  list.forEach(function(o){
+  var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
+  if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
+  want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
-   out.push({k:k,o:o,pl:pl,face:bmFaceOf(o),seats:bmSeatsOf(o).list,at:[null,null],geo:[null,null]});});});
- BM.hubs=out; BM.hubKey=null; bmHubLay();}
-function bmHubLay(){
- var twin=bmTwin(); if(BM.hubKey===(twin?1:0))return; BM.hubKey=twin?1:0;
- [0,1].forEach(function(v){
-  var knots=[];
-  ['cx','hy','sup'].forEach(function(k){
-   var T=BMTIE[k], list=BM.hubs.filter(function(h){h.at[v]=h.at[v]||null;return h.k===k&&(!twin||h.face===v);});
-   var widest=T.base+Math.floor(Math.max(0,list.length-1)/2)*T.gap;
-   BM.hubs.forEach(function(h){if(h.k===k){h.at[v]=null;h.geo[v]=null;}});
-   list.forEach(function(h,n){
-    var side=n%2?1:-1, lane=T.base+Math.floor(n/2)*T.gap;
-    var ys=(h.seats.length?h.seats:['Heart']).map(function(b){return PMYP[B2K[b]];});
-    var y0=ys[0], y1=ys[ys.length-1];
-    if(y1-y0<4){y0-=1.6;y1+=1.6;}
-    var g=0; while(bmHalfW(v,y0)<1.2&&g++<40)y0+=.2;
-    var N=Math.max(8,Math.ceil((y1-y0)*4)), off=[], P=[], i;
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, hw=bmHalfW(v,y);
-     off.push(Math.min(lane*BMPX,hw*.85*lane/widest));}
-    var R=Math.min(3,(y1-y0)/2);
-    for(i=0;i<=N;i++){var y=y0+(y1-y0)*i/N, a=0, c=0;
-     for(var j=Math.max(0,i-4);j<=Math.min(N,i+4);j++){a+=off[j];c++;}
-     var e=Math.sin(Math.min(1,(y-y0)/R,(y1-y)/R)*Math.PI/2);
-     P.push([50+side*Math.min(a/c,bmHalfW(v,y)*.9)*Math.max(0,e),y]);}
-    var mid=Math.round(N/2), at=mid, step=Math.max(2,Math.round(N/10));
-    var near=function(p){return knots.some(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])<2.2;});};
-    for(g=1;g<14&&near(P[at]);g++)at=Math.round(clamp(mid+(g%2?1:-1)*Math.ceil(g/2)*step,N*.12,N*.88));
-    knots.push(P[at]);
-    h.geo[v]={p:P,side:side};h.at[v]={x:P[at][0],y:P[at][1]};
-    if(!twin||h.face===v){h.x=P[at][0];h.y=P[at][1];}});});});}
+   if(!pl.length)return;
+   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?7:-7), hy=y0;
+   /* A HUB IS A FIXED 22 PIXELS AND A UNIT IS NOT. The first cut stepped a
+      clashing hub down three units, which at 390 is 13 pixels, so Gordon's
+      eight complexes sat half on top of each other down the torso. The step
+      is the mark's own width at the fitted view, and the free spot nearest
+      its own height wins, above or below. */
+   var d=(2*BMHUBR+4)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), free=function(y){
+    return !out.some(function(h){return Math.hypot(h.x-hx,h.y-y)<d;});};
+   for(var s=1;s<24&&!free(hy);s++)hy=clamp(y0+Math.ceil(s/2)*d*((s%2)?1:-1),4,92);
+   out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
+ BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
  return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
 function bmDrawHubs(g,vs){
  if(!BM.hubs||!BM.hubs.length)return;
- bmHubLay();
- var C=BM.conn||{}, ho=bmHeldObj(), u=BMPX, casing='rgba(6,8,12,.92)';
- vs.forEach(function(v){var ox=bmVX(v), knots=[];
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  ['cx','hy','sup'].forEach(function(k){var T=BMTIE[k];
-   BM.hubs.forEach(function(h){var G=h.geo[v]; if(h.k!==k||!G)return;
-    var held=!!(ho&&ho.kind===k&&ho.nm===h.o.nm), lit=held||BM.hoverHub===h, a=(C.on&&!held)?.22:1;
-    var P=G.p, y0=P[0][1], y1=P[P.length-1][1], lw=(T.lw+clamp(h.o.w,0,10)*T.per)*u*(lit?1.5:1);
-    var seats=h.seats.length?h.seats:['Heart'];
-    var gr=g.createLinearGradient(0,y0,0,y1+.01);
-    seats.forEach(function(b){gr.addColorStop(clamp((PMYP[B2K[b]]-y0)/((y1-y0)||1),0,1),bmRgba(bmSeatC(b),a));});
-    var path=function(){g.beginPath();P.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0]+ox,p[1]);});};
-    path();g.strokeStyle=casing;g.lineWidth=lw+2.2*u;g.stroke();
-    /* a centre it binds between its two ends is tied in by a stub to the spine */
-    seats.forEach(function(b){var y=PMYP[B2K[b]], q=P[Math.round(clamp((y-y0)/((y1-y0)||1),0,1)*(P.length-1))];
-     if(y>y0+.5&&y<y1-.5){g.beginPath();g.moveTo(q[0]+ox,y);g.lineTo(50+ox,y);g.strokeStyle=bmRgba(bmSeatC(b),.9*a);g.lineWidth=Math.max(u,lw*.6);g.stroke();}
-     g.beginPath();g.arc(50+ox,y,2.6*u,0,BMTAU);g.fillStyle=bmRgba(bmSeatC(b),a);g.fill();});
-    path();g.strokeStyle=gr;g.lineWidth=lw;g.stroke();
-    knots.push({h:h,r:(T.r+clamp(h.o.w,0,10)*.15)*u,gr:gr,a:a,held:held,lw:(k==='cx'?1.4:k==='hy'?2.2:3)*u});
-    bmMark(k,h.o.nm,v,P);});});
-  knots.forEach(function(q){var p=q.h.at[v];
-   g.beginPath();g.arc(p.x+ox,p.y,q.r,0,BMTAU);g.fillStyle=casing;g.fill();g.strokeStyle=q.gr;g.lineWidth=q.lw;g.stroke();
-   g.beginPath();g.arc(p.x+ox,p.y,q.r*.32,0,BMTAU);g.fillStyle=bmRgba(BMC.ink,q.a);g.fill();
-   if(q.held){g.beginPath();g.arc(p.x+ox,p.y,q.r+3*u,0,BMTAU);g.strokeStyle=bmRgba(BMC.ink,.7);g.lineWidth=u;g.stroke();}});
-  g.restore();});
+ if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
+ var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
+ vs.forEach(function(v){BM.hubs.forEach(function(h){
+  var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
+  /* a held pattern of any tier puts every other hub back, as it does lines */
+  /* each tier in the seat the Field's own ring for it is coloured by
+     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
+  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
+  var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
+  bmTf(g);g.lineCap='round';
+  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
+   if(ghost&&BM.bar)return;
+   var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
+   g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
+   if(ghost)g.setLineDash([3*px,3.5*px]);
+   g.strokeStyle=bmRgba(col,(ghost?.22:(lit?.85:.4))*a);g.lineWidth=(lit?1.8:1.1)*px;g.stroke();g.setLineDash([]);});
+  /* the mark, a fixed size on the screen at any zoom, glass under a ring,
+     the house rule for a mark: ring, not fill */
+  var s=bmW2S(hx,hy);g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle=bmRgba([22,24,32],.62+.26*a);g.fill();
+  g.strokeStyle=bmRgba(col,(lit?1:.8)*a);g.lineWidth=held?2.2:1.5;g.stroke();
+  if(held){g.beginPath();g.arc(s[0],s[1],BMHUBR+4,0,BMTAU);g.strokeStyle=bmRgba(col,.5);g.lineWidth=1;g.stroke();}
+  var gs=15/24;g.save();g.translate(s[0]-7.5,s[1]-7.5);g.scale(gs,gs);
+  g.strokeStyle=bmRgba(BMC.ink,.95*Math.max(a,.4));g.lineWidth=1.5/gs;g.lineJoin='round';g.lineCap='round';
+  g.stroke(BMHUBP[h.k]);g.restore();});});
  bmTf(g);}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
@@ -89502,11 +89512,13 @@ function bmDraw(dt){
  var dl=BMBASE,G=BMG;bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
  BM.conn=bmConnNow();
- BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[]};
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
- /* side by side the bar (its glows, then its leaders) is under everything on the two bodies */
+ /* side by side: the faint tint on each body is the lowest layer, then the bar (its glows, then the meridians, then its
+    leaders), so every node and line is drawn over them */
+ if(twin){for(var ti=0;ti<np;ti++){var Pt=bmAct(ti);g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,Pt);bmDrawTint(g,ti);g.restore();}
+}
  if(twin)bmDrawBar(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
@@ -89549,17 +89561,14 @@ function bmDraw(dt){
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
-  /* while a layer that covers the figure is on, the places stand back so the layer can be read. A held pattern's own
-     places stay at full */
-  var al=(bmCover()&&!BM.conn.on)?Object.assign({},dl,{addr:dl.addr*.26}):dl;
-  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},al,{sab:0}):al,dt);
+  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
+  /* the hubs last, so a complex's mark is never under the lines it joins */
+  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
   bmDrawSeats(g);
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
-  /* the cords over the masks, so a plate never covers what ties the centres */
-  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
@@ -89578,36 +89587,43 @@ function bmDrawSabs(g,vs,dl,dt){
  var C=BM.conn||{}, hs=BM.hoverSab?{}:(C.on?C.sab:null), now=performance.now();
  if(BM.hoverSab)hs[BM.hoverSab]=1;
  var isHot=function(nm){return !!(hs&&hs[nm]);};
- bmSabLay();
- var u=BMPX;
- vs.forEach(function(v){var seats={};
-  g.save();bmTf(g);g.clip(BMG.body[v]);g.lineCap='round';g.lineJoin='round';
-  BM.sabs.forEach(function(s){
-   /* the Saboteurs circle off takes the clamps at rest off the figure. One
-      asked for, held or pointed at, still draws: it is what was asked. */
-   if(!BM.ov.on.sab&&!isHot(s.nm))return;
-   var c=s.views[v]; if(!c)return;
-   /* the load drifts on its own slow sine, the way the Field's does */
-   s.dir=Math.cos(BMTAU*BM.t/s.per+s.ph)>=0?1:-1;
-   seats[s.seat]=1;
-   var a=hs&&!isHot(s.nm)?.22:1, w=c.t*(isHot(s.nm)?1.4:1), sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
-   c.segs.forEach(function(P){
-    bmStroke(g,P,-1,1e9,w+2.6*u,'rgba(6,8,12,'+(.92*a)+')');
-    g.setLineDash(s.o.over?[3*u,3*u]:[]);bmStroke(g,P,-1,1e9,w,bmRgba(s.col,a));g.setLineDash([]);
-    if(sf>0)bmStroke(g,P,-1,1e9,w+1.8*u,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));});
-   bmMark('sab',s.nm,v,c.samp.map(function(q){return [q[0]-bmVX(v),q[1]];}));
+ BM.sabs.forEach(function(s){
+  /* the Saboteurs circle off takes the lines at rest off the figure. One
+     asked for, held or pointed at, still draws: it is what was asked. */
+  if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  /* the load drifts on its own slow sine, the way the Field's does */
+  var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
+  vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
+   bmTf(g);var px=1/BM.pa.cam.z;g.lineCap='round';g.lineJoin='round';
+   var a=(0.40+0.55*s.T/10)*dl.sab;
+   if(hs&&!isHot(s.nm))a*=0.20;
+   var w=(1.1+0.30*s.T)*px;
+   if(isHot(s.nm)){a=Math.max(a,.95);w*=1.5;}
+   /* the trace, his CU ruling: it draws the whole line, then holds and hums */
+   var to=L;if(isHot(s.nm)&&!bmCalm()){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
+    bmStroke(g,P,0,L,w,bmRgba(s.col,a*.25));}
+   /* a segment that passes to the far surface is dashed and faint */
+   var solid=[],ghost=[],run=null,runG=-1,lastP=null;
+   for(var pi=0;pi<P.length;pi++){var pp=P[pi];if(pp[2]>to)break;
+    if(pp[3]!==runG){run=lastP?[lastP]:[];(pp[3]?ghost:solid).push(run);runG=pp[3];}
+    run.push(pp);lastP=pp;}
+   solid.forEach(function(seg){if(seg.length<2)return;
+    bmStroke(g,seg,-1,1e9,w+2.4*px,bmRgba(BMC.casing,.55*a));bmStroke(g,seg,-1,1e9,w,bmRgba(s.col,a));});
+   ghost.forEach(function(seg){if(seg.length<2)return;g.setLineDash([3*px,3.5*px]);
+    bmStroke(g,seg,-1,1e9,w*.8,bmRgba(s.col,a*.45));g.setLineDash([]);});
+   var sf=sonifyPulse('wire:'+sonifyPatternKey(s.o),now);
+   if(sf>0)bmStroke(g,P,0,L,w+1.8*px,bmRgba(bmMix(s.col,[255,255,255],.55),.55*sf));
    if(bmCalm()||(hs&&!isHot(s.nm)))return;
    var sp=(0.07+0.15*Math.sqrt(s.T/10))*s.dir;
    s.pulses.forEach(function(pu){
-    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);}
-    var cc=pu.q*c.len,h=c.len*0.045,env=Math.sin(Math.PI*pu.q);
-    c.segs.forEach(function(P){bmStroke(g,P,cc-h,cc+h,w+.6*u,bmRgba(bmMix(s.col,[255,255,255],.55),.9*env*a));});});});
-  /* the centre each clamp grips */
-  (BM.clamps[v]||[]).forEach(function(q){if(!seats[q.seat])return;
-   g.beginPath();g.arc(50+bmVX(v),q.y,4.5*u,0,BMTAU);g.fillStyle='rgba(6,8,12,.92)';g.fill();g.strokeStyle=bmRgba(q.col,1);g.lineWidth=1.8*u;g.stroke();
-   g.beginPath();g.arc(50+bmVX(v),q.y,1.8*u,0,BMTAU);g.fillStyle='#fff';g.fill();});
-  g.restore();});
- bmTf(g);}
+    if(v===vs[0]&&BM.adv){pu.prev=pu.q;pu.q=bmFrac(pu.q+sp*dt);
+     /* a pulse crossing an address kicks its mark */
+     c.nodeQ.forEach(function(nq,ni){var a0=pu.prev,a1=pu.q;
+      var crossed=s.dir>0?(a0<nq&&a1>=nq&&a1-a0<.5):(a0>nq&&a1<=nq&&a0-a1<.5);
+      if(crossed){var pl=c.pts[ni]&&c.pts[ni].p;if(pl)pl.vel+=1.6*(s.T/10);}});}
+    var cc=pu.q*L,h=L*0.045,env=Math.sin(Math.PI*pu.q);if(cc>to)return;
+    bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
+    bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
@@ -89850,7 +89866,7 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v))return;
+ (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;
   var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
@@ -90188,8 +90204,8 @@ function bmRegionDrill(list){
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
- /* a saboteur runs through a region when it is built on an address in it */
- var through=BM.sabs.filter(function(s){return s.nids.some(function(id){return ids.indexOf(id)>=0;});});
+ var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
+  return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
@@ -90691,16 +90707,14 @@ function bmOvVals(r){
  var F={},V={},dash='–';try{F=fbValues(r);}catch(e){}
  V.addr=F.addresses;V.sab=F.saboteurs;V.cx=F.complexes;V.hy=F.hyper;V.sup=F.character;
  var mr=((r&&r.maskRing)||[]).slice().sort(function(a,b){return b.w-a.w;})[0];
- V.masks=(mr&&!r.unread&&pct('weight',mr.w)>0)?{p:mr.w*10,v:fmtPct('weight',mr.w),c:bmRgba(BMC.mask,1),
+ V.masks=(mr&&!r.unread&&Math.round(mr.w)>0)?{p:mr.w*10,v:fmtPct('weight',mr.w),c:bmRgba(BMC.mask,1),
   m:'Ring and number: the heaviest mask, '+mr.nm+', at a weight of '+fmtPct('weight',mr.w)+'.'}
   :{p:0,v:dash,c:bmRgba(BMC.mask,1),m:'Nothing read yet.'};
  var sp=flSpeed();
  V.nadi={p:0,v:'',c:'#40C4FF',m:''};V.mer={p:0,v:'',c:'#7FB09A',m:''};
- /* CHANGED 25 December: a fully blocked record reads 0%, never a dash, which is what no record reads */
- var fp=pct('flow',sp)>0?fmtPct('flow',sp):'0%';
- V.flow=(r&&!r.unread)?{p:sp*100,v:fp,c:'var(--accent)',
-  m:'Ring and number: flow, the share of charge that passes every point, '+fp+'.'}
-  :{p:0,v:dash,c:'var(--accent)',m:'Nothing read yet.'};
+ V.flow=(r&&!r.unread&&sp>=0.005)?{p:sp*100,v:fmtPct('flow',sp),c:'var(--accent)',
+  m:'Ring and number: flow, the share of charge that passes every point, '+fmtPct('flow',sp)+'.'}
+  :{p:0,v:dash,c:'var(--accent)',m:(r&&!r.unread)?'Ring and number: flow. Nothing passes every point yet.':'Nothing read yet.'};
  /* how much of the network is carrying something: the paths with at least
     one address holding charge, of all the cited paths (nerveLinks) */
  var nl=(typeof nerveLinks==='function')?nerveLinks(r):[], nh=nl.filter(function(x){return x.held>0;}).length;
@@ -91131,6 +91145,14 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
 /* how far below its centre a seat's ring and mark reach, world units */
 function bmSeatFoot(p,px){return bmGlowKey(p)==='open'?BMSEATR+.35:BMSEATR+bmMarkRad()*1.62*px+.1;}
 /* the hairline flow thread, seat to seat up the spine */
+function bmThread(g,L,ox,px){
+ g.save();g.lineCap='round';g.lineWidth=1.2*px;
+ for(var i=1;i<L.length;i++){var a=L[i-1], b=L[i], y0=a.y+bmSeatFoot(a.pass,px), y1=b.y-BMSEATR-bmShut(b.pass,true,px)-.35;
+  if(y1<=y0)continue;
+  var G=g.createLinearGradient(0,y0,0,y1);
+  G.addColorStop(0,bmRgba(bmTone(bmSeatC(a.b),a.pass),.62));G.addColorStop(1,bmRgba(bmTone(bmSeatC(b.b),b.pass),.62));
+  g.beginPath();g.moveTo(ox,y0);g.lineTo(ox,y1);g.strokeStyle=G;g.stroke();}
+ g.restore();}
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
 var BMMARKP={};
@@ -91166,6 +91188,16 @@ function bmFocusStep(dt){
 /* how bright everything that is not the focused seat's stands */
 function bmRest(){return 1-.65*(BM.focA||0);}
 function bmDim(k){return k===BM.focK?1:bmRest();}
+/* the faint tint inside one silhouette, the lowest layer */
+function bmDrawTint(g,v){
+ if(!BM.ov.on.flow||!BM.r||BM.r.unread)return;
+ var L=bmSeatCol(), ox=50+bmVX(v); if(!L)return;
+ bmTf(g);g.save();g.clip(BMG.body[v]);
+ L.forEach(function(m){var a=BMTINT*bmGlowOf(m.pass).a*bmDim(m.k); if(!a)return;
+  var c=bmTone(bmSeatC(m.b),m.pass), G=g.createRadialGradient(ox,m.y,0,ox,m.y,BMTINTR);
+  G.addColorStop(0,bmRgba(c,a));G.addColorStop(.55,bmRgba(c,a*.45));G.addColorStop(1,bmRgba(c,0));
+  g.beginPath();g.arc(ox,m.y,BMTINTR,0,BMTAU);g.fillStyle=G;g.fill();});
+ g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
 /* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
@@ -91296,47 +91328,21 @@ function bmDrawGates(g,L,ox){
    g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
    g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
  g.restore();}
-/* CHANGED 25 December, owner ruling: Flow "looks like a combination of multiple systems like partial meridians, partial
-   nodes, partial nerves. It's not fully expressed." One thing only now: how open each of the seven centres is, as one
-   vessel of three channels up the body, as wide at each centre as that centre lets through (flSeats' pass), dimmer above
-   a narrowing, with a pinch in the centre's colour where it is impaired. A blocked centre closes it. It borrows nothing
-   from the nerves, the meridians or the channels layer. */
-function bmDrawVessel(g,v,L){
- var ox=50+bmVX(v), u=BMPX, head=L[0].y-2.6, tail=L[L.length-1].y+6, Y=[], y, i;
- var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
-  var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
-  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
-  L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
- for(y=head;y<=tail;y+=.3)Y.push(at(y));
- g.save();bmTf(g);g.clip(BMG.body[v]);
- var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
-   g.beginPath();g.moveTo(ox+off(p)-hw(p),p.y);g.lineTo(ox+off(p)+hw(p),p.y);g.lineTo(ox+off(q)+hw(q),q.y+.05);g.lineTo(ox+off(q)-hw(q),q.y+.05);g.closePath();
-   g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
- ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
- [-1,1].forEach(function(s){
-  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
-  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle='rgba(235,240,246,.2)';g.lineWidth=u;g.stroke();});
- ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
- L.forEach(function(m){
-  bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
-  if(m.pass>=.8)return;
-  var shut=1-m.pass, out=(7+24*m.pass)*u;
-  [-1,1].forEach(function(d){
-   g.beginPath();g.moveTo(ox+d*(out+(6+10*shut)*u),m.y-(5+4*shut)*u);g.quadraticCurveTo(ox+d*out,m.y-2*u,ox+d*out,m.y);
-   g.quadraticCurveTo(ox+d*out,m.y+2*u,ox+d*(out+(6+10*shut)*u),m.y+(5+4*shut)*u);g.closePath();
-   g.fillStyle=bmRgba(bmSeatC(m.b),1);g.fill();g.strokeStyle='rgba(6,8,12,.92)';g.lineWidth=u;g.stroke();});});
- g.restore();}
-/* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
-   before these (bmDrawMers) */
+/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
- var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v);
+ var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
  bmTf(g);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
- if(!L){bmTf(g);return;}
- if(BM.ov.on.flow)bmDrawVessel(g,v,L);
- if(BM.ov.on.nadi&&(v||!twin)){bmTf(g);if(twin)bmDrawSpine(g,L,ox);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
+ if(twin){
+  /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
+  if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
+   if(v)bmDrawSpine(g,L,ox);
+   else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
+  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);
+  if(v&&L&&(BM.ov.on.flow||BM.ov.on.nadi))bmDrawGates(g,L,ox);}
+ else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
+  if(BM.ov.on.nadi){bmDrawNadi(g,v);if(L)bmDrawGates(g,L,ox);}}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -91387,7 +91393,7 @@ function bmDrawNadi(g,v){
   for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
   return P;};
  var A=strand(sgn), B=strand(-sgn);
- /* sushumna, only with Flow off: with Flow on the vessel is that line (bmDrawVessel) */
+ /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
  if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */
@@ -96943,6 +96949,9 @@ function srcThrTurn(v){
   if(typeof thrAnswer!=='function'||typeof CURP==='undefined'||!CURP)return;
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   srcThrSettle(v);
+  /* "How did it go?" was put to them, heard or only read: it is not asked twice, whatever they say */
+  var tp=SRC_THR.pending; if(tp&&tp.took&&!tp.done&&tp.pid===CURP.id){tp.done=true; srcThrTold(thrAsked(tp.pid,tp.took,Date.now(),own,srcThrOff()));}
+  if(aw&&aw.took)return;
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
@@ -96972,8 +96981,11 @@ function srcThrOffer(){
  try{
   if(typeof avOwn==='function'&&!avOwn())return null;
   if(stSafe())return null;
-  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id&&!SRC_THR.pending.done)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
+  /* what they said yes to being asked about, on its day, comes before the rest (thrDue) */
+  var tk=thrDue(CURP.id,Date.now(),{said:said,off:srcThrOff()}), ts=tk&&cqgLine('Hey.',{back:tk.p})[0], tc=tk&&{kind:'friend',text:tk.p,last:''};
+  if(ts&&srcLineOk('Hey. '+ts,tc)){SRC_THR.pending={pid:CURP.id,took:tk.p,say:'Hey. '+ts,ctx:tc}; return SRC_THR.pending;}
   /* what was released comes before what was left open, and is the day's one look
      back (S4, hubFollow). ctx carries the names, because the receipt is what says
      them and the person has said nothing yet */
@@ -97003,7 +97015,7 @@ function srcPluckCur(turn,model){
  try{
   cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
    /* where it sits, Release it? and a request to go deeper go before a pluck */
-   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
@@ -97569,7 +97581,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -97990,7 +98002,7 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ var pk=STV.chat&&turn.move!=='safe'?srcTookCur(turn)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
  if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
@@ -98120,7 +98132,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -99670,7 +99682,8 @@ function srcModelTopic(cur,plan,text,turn,who){
    /* the answer to "How is it now?": a short one is about the release, a long
       one is a story of its own, and neither is a yes to a thread. A no was kept
       as the turn landed (srcThrTurn) */
-   if(aw.back){
+   if(aw.took){cur.hintTopic=ans==='no'||ans==='drop'||t.split(/\s+/).length>6?'':'how it went: '+srcModelStrip(aw.took,who).text; if(cur.hintTopic||ans)return cur.hintTopic;}
+   else if(aw.back){
     if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
     if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
    else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
@@ -99776,6 +99789,39 @@ function srcNoAsk(cur){
   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
   run++;}
  return run>=2;}
+/* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
+   goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
+   used already: a hold and a repeat are named once each. It holds the turn that
+   used one, so words joined to that turn (srcTurnMore) still go with it. */
+var SRC_GUIDE={};
+function srcGuideCtx(user,prev,guide){return {turns:srcMine(user),prev:prev,done:{hold:!!SRC_GUIDE.hold&&SRC_GUIDE.hold!==user,again:!!SRC_GUIDE.again&&SRC_GUIDE.again!==user},quiet:srcStopAsked(),guide:guide};}
+/* what may stand in for a reply that was held: never a question to somebody who asked for none */
+function srcGuideLine(user,gc,gh,ctx){var mum=gc.quiet||srcLineDeclined(ctx); return cqgLine(user.t,gc,gh).filter(function(l){return !(mum&&/\?/.test(l))&&srcLineOk(l,ctx);})[0]||'';}
+/* ASK ME HOW IT WENT, step 7 of the spec. "I'll talk to her Friday." is asked about
+   by the page, once a talk: does he want to be asked how it went. Nothing is
+   written before his yes (thrTook), anything else he says keeps nothing, and
+   "drop it" takes a kept one back. srcThrOffer asks it on the day. */
+var SRC_TOOK={row:null};
+function srcTookCur(turn){
+ var u=srcLatestUserTurn(), T=SRC_TOOK, C=SRC_CHAT, prev=null, now=Date.now(), q='', it, k; if(!u)return null;
+ if(T.row===u&&T.t===u.t)return /^(?:ask|listen)$/.test(turn.move)?T.cur:null;
+ for(var i=C.indexOf(u)-1;i>=0&&!prev;i--)if(C[i].w==='src')prev=C[i];
+ it=T.ask&&prev&&prev.key===T.ask.key&&prev.q===T.ask.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})?T.ask.took:null;
+ T=SRC_TOOK={row:u,t:u.t,cur:null,ask:null,kept:T.kept||''};
+ if(stSafe()||showOnly()||turn.act||u.ask||u.mis)return null;
+ try{
+  if(it){
+   /* a yes the microphone was not sure of keeps nothing */
+   if(cqgYes(u.t)&&!catchMis(u)){k=srcThrTold(thrTook(CURP.id,it,now,true)).ok; if(k)T.kept=it.p; q=k?'Okay. Kept for '+it.day+'.':'It did not save.';}
+   else if(/^(?:no|drop)$/.test(thrAnswer(u.t)))q='Okay.';}
+  else if(T.kept&&cqgUnask(u.t)){if(srcThrTold(thrUntook(CURP.id,T.kept,now,true)).ok){q='Okay. It\u2019s gone.'; T.kept='';}}
+  else if((!SRC_GUIDE.took||SRC_GUIDE.took===u)&&!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||catchMis(u)||srcShiftAsk(u.t)||stOfferNow())){
+   var conv=srcConvText(), who=srcModelWho(CURP,authSession()), ctx=srcTalkCtx({kind:'friend'}); it=cqgTake(u.t,srcGuideCtx(u,srcCqLast()),now,srcThrOff());
+   if(it&&srcModelStrip(it.p,who).text===it.p&&!srcAngleLoss(conv,parseStory(conv).hits)&&srcLineOk(it.line,ctx)){
+    SRC_GUIDE.took=u; T.cur=T.ask={w:'src',key:'took|'+u.a,q:it.line,mv:turn.move,pluck:it.p,took:{p:it.p,d:it.d,day:it.day==='Tomorrow'?'tomorrow':it.day},mCtx:ctx};}}
+ }catch(e){return null;}
+ if(q&&srcLineOk(q,srcTalkCtx()))T.cur={w:'src',key:'took|'+u.a,q:q,mv:turn.move};
+ return T.cur;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -99820,6 +99866,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.guide=cqgRead(user.t,srcGuideCtx(user,srcCqLast()));
+ if(ticket.guide.k==='hold'||ticket.guide.k==='again')SRC_GUIDE[ticket.guide.k]=user;
  ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
@@ -99857,8 +99905,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur)&&!ticket.guide.k,ticket.briefText,ticket.abilities,
+   {catching:catchWants(user),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -99942,7 +99990,8 @@ function srcModelLand(ticket,mt,r){
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
+  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=kept?cqgHold(kept,ticket.user.t,gc):null;
+  if(kept&&!gh&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
@@ -99955,7 +100004,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx});
  srcTimingMark('lineChecked',ticket.timing);
@@ -104512,7 +104561,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
@@ -106459,7 +106508,7 @@ function j3CardHtml(p){
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
   var col=j3Col(m.band);
-  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score:'')+'">'
    +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
  if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
  p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
@@ -123397,7 +123446,7 @@ function qrTopMark(marks){
 function qrMarkBar(marks){
  var m=qrTopMark(marks); if(!m||m.score==null)return '';
  var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
- return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
+ return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+'" data-score="'+n+'">'
   +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
 /* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
 function qrMarkClosing(){
@@ -127743,6 +127792,55 @@ function hubSetCard(c){
  return true;}
 cqPlug({id:'avatar',job:{avset:{preview:hubSetStart},set:{run:hubSetRun,no:hubSetNo},open:{run:function(a){return hubShow(a.page);},no:'Okay.'}}});
 cqPlug({id:'ritual',job:{ritset:{preview:function(){return hubSetRit('');}}}});
+/* ---------------- four plain asks, 25 December ---------------- */
+/* ADD A PRACTICE is the setup with its first answer given: days and time are
+   still asked, and the whole of it is said back for a yes */
+function hubSetAdd(what){
+ if(showOnly())return hubExample();
+ hubSetTyping(); hubSetPut({});
+ return hubSetPlan(what,hubNorm(what),{k:'ritual',step:'k'})||hubSetNext({},'');}
+/* what is due today and not marked. ritLog is a toggle, so only these reach it */
+function hubSetDue(){
+ var d=ritToday0(), all=ritPlans().filter(function(p){return ritCovers(p,d);});
+ return {all:all,left:all.filter(function(p){var e=ritEntryFor(p,d); return !(e&&ritIsDone(e.x));})};}
+function hubSetDid(){
+ if(showOnly())return hubExample();
+ var D=hubSetDue(), L=D.left;
+ if(!L.length)return D.all.length?'Today is already marked done.':ritPlans().length?'Nothing is due today.':'You have no ritual yet.';
+ HUB.armed={at:Date.now(),kind:'ritdid',pid:CURP.id,ids:L.map(function(p){return p.id;})};
+ var nm=L.map(function(p){return ritName(p.steps);});
+ return (nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]:nm[0])+'. Mark '+(L.length>1?'them':'it')+' done for today?';}
+function hubSetDidRun(a){
+ if(showOnly())return hubExample();
+ var mine=function(p){return a.ids.indexOf(p.id)>=0;};
+ hubSetDue().left.filter(mine).forEach(function(p){ritLog(p.id);});
+ HUB.did=!hubSetDue().left.some(mine);
+ return HUB.did?'Marked done for today.':'That didn\'t save. Today is not marked.';}
+/* A FULL RELEASE is the release page's own, opened on its ready screen. What it
+   works on is what a quick one would take, and Begin stays the person's press. */
+function hubSetFull(){
+ if(showOnly())return hubExample();
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var ids=hubJustNamed()||qpgIds(hubOpenTalk()||'release');
+ if(!ids.length)return 'Nothing on your record is open to release yet.';
+ HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
+ return 'That\'s '+hubFeels(ids)+'. Open the full release?';}
+function hubSetFullRun(a){
+ if(hubRunning())return 'A release is already open.';
+ relOpen(a.ids);
+ return RUN.open&&RUN.phase==='welcome'?'It\'s open. Begin is on the screen.':'That did not open. Nothing has changed.';}
+/* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
+   to ask about, with what was kept to ask after, and this talk opens nothing
+   earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetQuiet(what){
+ if(showOnly())return hubExample();
+ var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
+ srcThrGone(same); SRC_THR.shut=true;
+ var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
+ return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
+cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
+cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[
@@ -148813,12 +148911,15 @@ function talkTimingSlowest(r){
 /* the one number he feels, from the last turn that was heard: from his last
    word, not the browser's end of speech, to the first sound, not the playing
    event, each falling back to the older stamp where the newer was not taken */
+function talkTimingWait(r){
+ var t=r.t.slice(), x=r.x||[null,null,null];
+ if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
+ if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
+ return t[0]!==null&&t[6]!==null&&t[6]>=t[0]?Math.round(t[6]-t[0]):null;}
 function talkTimingSummary(){
  for(var i=TALKT_ROWS.length-1;i>=0;i--){
-  var t=TALKT_ROWS[i].t.slice(), x=TALKT_ROWS[i].x||[null,null,null];
-  if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
-  if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
-  if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
+  var w=talkTimingWait(TALKT_ROWS[i]);
+  if(w!==null)return 'You finished -> heard answer: '+(w/1000).toFixed(1)+' s';
  }
  return 'You finished -> heard answer: none yet';}
 /* the cell for stage k: milliseconds since the nearest stamp before it, blank
@@ -148964,7 +149065,7 @@ function tlogRowBy(row){
  var p=String(row&&row.key||'').split('|');
  if(p[0]==='place')return p.length>2?'srcPlaceTell':'srcPlaceAnswer';
  if(p[0]==='say')return p[1]==='dialogue'?'srcJournalFallback':'srcHeardLines';
- return {offer:'stPlaceTellNow',pluck:'story thread',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
+ return {offer:'stPlaceTellNow',pluck:'story thread',took:'srcTookCur',doubt:'srcDoubtNow',hush:'srcDoubtNow',shift:'srcDoubtNow',open:'srcOpen',q:'srcQuestion',ask:'srcAskBuild',clar:'srcClarifyNow',reflect:'srcTurn',pass:'SRC_MOVEON',vent:'SRC_LISTENING'}[p[0]]||(p[0]==='act'?'SRC_ACT_SAY '+(p[1]||''):'srcChatCur');}
 function tlogAlts(r){
  var g=[]; for(var k=0;k<(r.length||1);k++)if(r[k])g.push([tlogS(r[k].transcript),typeof r[k].confidence==='number'?Math.round(r[k].confidence*100)/100:null]);
  return g;}
@@ -149041,7 +149142,7 @@ var TLOG_DO={
   var v=tlogS(d.text), r=TLOG.cur.rows, i;
   for(i=r.length-1;i>=0;i--)if(r[i].k==='cq'&&!r[i].sp&&!r[i].nod&&(r[i].said||r[i].v)===v){r[i].sp=d.played?(d.why==='played'?'played':d.why==='cut'?'cut':'played, '+d.why):'not: '+d.why; return;}},
  cut:function(d,add){add({k:'cut'});},
- time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request')p.tm=tlogTime(d.s);}};
+ time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request'){p.tm=tlogTime(d.s); p.wait=talkTimingWait({t:talktStamps(d.s),x:talktExtra(d.s)});}}};
 /* the stages talktiming.js already names, off the same sample */
 function tlogTime(s){
  var o=[], r={t:talktStamps(s),x:talktExtra(s)};
@@ -149074,6 +149175,16 @@ function tlogScore(c){return c===null||c===undefined?'no score':'score '+c;}
    owner's ruling of 25 December */
 function tlogName(s){return String(s).replace(/\b\w*pluck\w*\b/gi,'story thread');}
 function tlogSay(r){r={path:r.path,by:tlogName(r.by)}; return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
+/* LAST WORD TO FIRST SOUND, one line at the top of the file, so one export off a
+   phone answers how fast a reply is: the wait the timing panel reads (talkTimingWait),
+   kept with the turn, and a turn nobody heard an answer to says so. A typed
+   turn has no last word and is left out. */
+function tlogWaits(t){
+ var ms=t.rows.filter(function(r){return r.k==='p'&&r.how!=='typed'&&r.tm;}).map(function(r){return r.wait>=0?r.wait:null;});
+ var got=ms.filter(function(x){return x!==null;}).sort(function(a,b){return a-b;}), h=got.length>>1, mid=got.length%2?got[h]:(got[h-1]+got[h])/2;
+ var s=function(x){return x===null?'not heard':(x/1000).toFixed(1)+' s';};
+ return {ms:ms,n:got.length,median:got.length?mid:null,
+  line:'Last word to first sound: '+(got.length?'median '+s(mid)+' over '+got.length+(got.length===1?' turn':' turns')+'. Each turn: '+ms.map(s).join(', ')+'.':'no turn was timed.')};}
 function talkLogText(t){
  if(!t)return '';
  var L=[], open=[], P=null, C=null, sec=function(ms){return (Math.round(ms/100)/10)+' s';};
@@ -149104,7 +149215,7 @@ function talkLogText(t){
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
  if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
  var d=new Date(t.at), n=0, out=['CQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
-  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.'];
+  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.',tlogWaits(t).line];
  if(t.cut)out.push('The start of this talk is gone: it went past the size the log keeps.');
  L.forEach(function(x){
   out.push('');
@@ -162485,9 +162596,7 @@ function loop(ts){
  /* the Story's instrument draws on this frame and no other, so leaving the
     tab stops it without a second loop to remember to cancel. It paints only
     while something on it is moving, ui/storyui.js. */
- /* and the person's atmosphere behind the centre panel, Story and Journal
-    both (Journal is Story in Full), airDraw in ui/wheel.js */
- else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();airDraw(r);}
+ else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();}
  else auraWhole();
  requestAnimationFrame(loop);}
 
@@ -162798,5 +162907,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013074387"></div>
+<div id="eof" hidden data-len="013086403"></div>
 </body></html>
