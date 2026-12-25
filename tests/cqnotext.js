@@ -34,7 +34,7 @@ const look = p => p.evaluate(() => {
     for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false; } return true; };
   const words = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement, s = t.textContent.trim();
-    if (!s || !e || e.closest('.top,.sitefoot,#tip,script,style,title,desc,.sr,.vh,#srcsay,#micsay,[aria-hidden=true].vh') || !vis(e)) continue;
+    if (!s || !e || e.closest('.top,.sitefoot,script,style,title,desc,.sr,.vh,#srcsay,#micsay,[aria-hidden=true].vh') || !vis(e)) continue;
     const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue; words.push(s.slice(0, 50)); }
   const fields = [...document.querySelectorAll('input:not([type=hidden]),textarea,[contenteditable=true]')].filter(e => vis(e) && !e.closest('.top')).map(e => e.id || e.tagName);
   const yesno = [...document.querySelectorAll('#hubyes,#hubno,.hubsz')].filter(vis).length;
@@ -127,6 +127,42 @@ async function open(browser, W, H, theme, signed, sound) {
     const j = await p.evaluate(() => [...document.querySelectorAll('textarea')].map(e => e.value).join(' ') + ' ' + document.body.innerText);
     ok(/normal conversation/.test(j), T + 'and it is in the Journal');
     ok(!p.errs.length, T + 'no page errors ' + JSON.stringify(p.errs.slice(0, 3)));
+    await p.cx.close();
+  }
+  /* NO LABEL OPENS ON THIS PAGE, 25 December: "Story. Talk it through with SeaQ..." dropped over CQ from the
+     tab. It ignores the pointer, so no count of the text under it saw it. Every control is rested on and
+     tabbed to, and nothing may be drawn or left for the browser to draw */
+  {
+    const p = await open(browser, 1600, 820, 'snow', false, true);
+    const label = () => p.evaluate(() => { const t = document.getElementById('tip'); return t && t.classList.contains('on') && t.getAttribute('aria-hidden') !== 'true' ? t.innerText.trim().slice(0, 60) : ''; });
+    await p.evaluate(() => { setTab(TAB.BODY); render(); }); await p.waitForTimeout(800);
+    await p.click('.top [data-tab="story"], .top #tab-story, .top button:has-text("Discover")').catch(() => {}); await p.waitForTimeout(200);
+    await p.click('.top button:has-text("Story")').catch(() => {}); await p.waitForTimeout(1200);
+    ok((await look(p)).tab && !(await label()), 'arriving by the tab, pointer resting on it, draws no label: ' + await label());
+    const spots = await p.evaluate(() => [...document.querySelectorAll('button,[role=button],select,a[href],[tabindex],#stuni,[data-tip],[title]')]
+      .map(e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, n: e.id || (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 24), w: r.width, h: r.height }; })
+      .filter(s => s.w > 2 && s.h > 2 && s.x > 0 && s.y > 0 && s.x < innerWidth && s.y < innerHeight));
+    ok(spots.length > 10, 'controls to rest on: ' + spots.length);
+    const drawn = [], native = [];
+    for (const s of spots) {
+      await p.mouse.move(1, 500); await p.mouse.move(s.x, s.y, { steps: 3 }); await p.waitForTimeout(560);
+      const l = await label(); if (l) drawn.push(s.n + ': ' + l);
+      const t = await p.evaluate(([x, y]) => { for (let e = document.elementFromPoint(x, y); e; e = e.parentElement) { if (e.getAttribute('title')) return e.getAttribute('title').slice(0, 50);
+        const c = e.querySelector && e.namespaceURI.endsWith('svg') && e.querySelector(':scope > title'); if (c) return c.textContent.slice(0, 50); } return ''; }, [s.x, s.y]);
+      if (t) native.push(s.n + ': ' + t); }
+    ok(!drawn.length, 'resting the pointer draws no label: ' + JSON.stringify(drawn.slice(0, 5)));
+    ok(!native.length, 'and leaves the browser none to draw: ' + JSON.stringify(native.slice(0, 5)));
+    await p.mouse.move(1, 500); await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    const focused = [];
+    for (let i = 0; i < spots.length + 4; i++) { await p.keyboard.press('Tab'); await p.waitForTimeout(520); const l = await label(); if (l) focused.push(l);
+      if (await p.evaluate(() => !(S.tab === TABREAL(TAB.STORY) && !STV.dash))) break; }
+    ok(!focused.length, 'tabbing to every control draws no label: ' + JSON.stringify(focused.slice(0, 5)));
+    const names = await p.evaluate(() => [...document.querySelectorAll('button,[role=button],select,a[href]')].filter(e => e.offsetParent && !(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.textContent.trim() || e.getAttribute('title'))).map(e => e.id || e.className));
+    ok(!names.length, 'and every control keeps a name for a screen reader: ' + JSON.stringify(names));
+    await p.evaluate(() => { setTab(TAB.BODY); render(); }); await p.waitForTimeout(900);
+    const other = await p.evaluate(() => { const e = [...document.querySelectorAll('[data-tip],[title]')].find(x => { const r = x.getBoundingClientRect(); return r.width > 10 && r.height > 10 && r.top > 110 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === x; }); if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    if (other) { await p.mouse.move(other[0], other[1], { steps: 3 }); await p.waitForTimeout(900); }
+    ok(!!other && !!(await label()), 'labels still open on another page');
     await p.cx.close();
   }
   /* the safety line keeps the screen it had */
