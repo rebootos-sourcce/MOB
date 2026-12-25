@@ -317,6 +317,8 @@ BROWSER = {
     'cqguide': ('node tests/cqguide.js', 20),
 # the lens says only what is theirs, 25 December (tests/lenswords.js).
     'lenswords': ('node tests/lenswords.js', 20),
+    # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).
+    'cqconduct': ('node tests/cqconduct.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -449,6 +451,9 @@ BROWSER = {
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
 # Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journal3':      ('node tests/journal3.js', 20),
+# Quick Release design F, 24 December (tests/quickf.js). Real Chromium, in
+# deploy.yml's gates-browser matrix in the same change.
+    'quickf':        ('node tests/quickf.js', 20),
 # The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journalmarks':  ('node tests/journalmarks.js', 20),
 # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js).
