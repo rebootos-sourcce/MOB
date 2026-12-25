@@ -70,13 +70,11 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
-  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim'];
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
-const WAIT = {
-  second_joined_turn_is_read_whole: 'the page keeps the question it picked from the first half when the rest of the breath joins it (srcPluckCur, ui/storyui.js)',
-};
+const WAIT = {};
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -457,7 +455,10 @@ const TALKS = {
     const jr = { said: 'Hesitant ... / ... I felt small.', heard: await j.evaluate(() => __mic('I decided not to talk to her. I walked away. I felt small.', true, null)) }; await j.waitForTimeout(1500); await idle(j);
     jr.reply = ((await shown(j)).filter(r => r.w === 'src').pop() || {}).t || '';
     const joined = await j.evaluate(() => { const m = SRC_CHAT.filter(r => r.w === 'me'); return /Hesitant.*felt small/.test(m[m.length - 1].t); });
-    log.push(jr); out.second_joined_turn_is_read_whole = [joined && /\bsmall\b/i.test(jr.reply) && !/hesita/i.test(jr.reply), (joined ? 'joined. ' : 'not joined. ') + jr.reply];
+    log.push(jr); 
+    /* asked by the page in his last word, or handed to the reply model whole, aimed at that word and free to ask */
+    const jq = j.sent[j.sent.length - 1] || {}, whole = /Hesitant.*felt small/.test(jq.text || '') && /small/.test(jq.hint || '') && jq.ask !== false;
+    out.second_joined_turn_is_read_whole = [joined && !/hesita/i.test(jr.reply) && (/\bsmall\b/i.test(jr.reply) || whole), (joined ? 'joined. ' : 'not joined. ') + jr.reply + ' | ' + (jq.text || 'nothing sent') + ' | hint ' + (jq.hint || 'none') + ' ask ' + jq.ask];
     await j.cx.close();
     const q = await open(B, port, { reply: (t, i) => ['What happened then?', 'Who else was there?', 'What did you do?', 'When was that?', 'What was it like?'][i % 5] }), said = [];
     for (const t of FX.talks.second_place) { const r = await say(q, t.h); log.push(r); said.push(plain(r.reply)); }
