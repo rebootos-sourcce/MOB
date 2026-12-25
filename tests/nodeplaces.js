@@ -109,7 +109,7 @@ const ADDR=[
  ['front',13.5,16,       .5,2,'p',[68],'the pharyngeal plexus, C2 to C3'],
  ['front',13.5,16.5,     2,3.5,'p',[64],'the cervical plexus beside C3'],
  ['front',14,LM.C7,      1,3,'p',[72],'the cervical sympathetic chain, C2 to C7'],
- ['front',LM.larynx-1.2,LM.larynx+1.4, .5,2.5,'p',[65,66,67,71],'the vocal cords, at the larynx'],
+ ['front',17.2,18.2,      .5,2.5,'p',[65,66,67,71],'the vocal cords, at the larynx, C5 to C6'],
  ['both',20,23.5,        5,9,'p',[69],'the top of the shoulder on the trapezius'],
  /* chest */
  ['front',LM.clavicle+.3,25, 4,8,'p',[74,60],'under the collarbone'],
@@ -137,7 +137,7 @@ const ADDR=[
  ['front',37,40,         .5,2,'l',[40],'on the aorta at L1'],
  ['front',39,42,         .5,2,'l',[35],'on the aorta at L2'],
  ['front',40,LM.L4,      .8,3,'p',[15],'beside the lumbar bodies at L3'],
- ['front',40.8,43.5,     0,.8,'m',[44],'at the navel'],
+ ['front',LM.navel-.3,LM.navel+.3, 0,.8,'m',[44],'on the drawn navel'],
  ['back',34,38,          2,5,'p',[43,45],'above the kidneys: the adrenal at T12'],
  ['back',37,41.5,        2,5,'p',[38],'at the kidneys, L1 to L2'],
  ['back',37.5,41,        .5,1.8,'p',[39],'where the renal arteries leave the aorta'],
@@ -150,11 +150,11 @@ const ADDR=[
  ['front',LM.asis,LM.pubis+.5, 0,.8,'m',[3,26,5,24,21,30,29,25],'above the pubic bone'],
  ['front',LM.S1,51.5,    1,3,'p',[23],'the pudendal plexus, S2 to S4'],
  ['front',49.5,52,       2,4.5,'p',[10,20],'the obturator canal under the pubic bone'],
- ['front',49,54,         .5,4,'p',[18,31],'the groin'],
+ ['front',49.5,50.5,     .8,2,'p',[18,31],'the superficial inguinal ring, at the pubic crest'],
  ['front',50.5,54.5,     0,.8,'m',[12],'the pelvic floor'],
  ['front',51,LM.glutealFold, 0,.8,'m',[2,19,11,32],'the perineum and the genitals'],
- ['back',LM.S1,LM.coccyx,.8,2.5,'p',[27],'in front of the sacrum'],
- ['back',45,51,          1.5,4,'p',[17,28,4,13],'over the sacroiliac joints'],
+ ['back',48.5,49.6,      .8,2.5,'p',[27],'in front of the middle of the sacrum'],
+ ['back',47.2,48.2,      1.5,4,'p',[17,28,4,13],'the sacroiliac dimples, level with S2'],
  ['back',50.5,LM.coccyx+2, 0,.8,'m',[6],'the tailbone'],
  ['back',49,53,          3.5,8,'p',[14,9],'the middle of the buttock, above the fold']];
 const UNSOURCED=[99,108];
@@ -183,7 +183,7 @@ const LIMB={'arm Kakshadhara':['front',25,31],'arm Lohitaksha':['front',26.5,32]
  'arm Ani':['front',34,37],'arm Kurpara':['front',37.5,40],'arm Indrabasti':['front',42,47],'arm Manibandha':['front',49,52],
  'arm Kurchashira':['front',49.5,52],'arm Kurcha':['front',51.5,54],'arm Kshipra':['front',52.5,55.5],
  'arm Talahridaya':['front',52,56],
- 'leg Vitapa':['front',LM.pubis,54],'leg Lohitaksha':['front',53,57.5],'leg Urvi':['front',58,64],
+ 'leg Vitapa':['front',49.5,50.5],'leg Lohitaksha':['front',52.9,53.9],'leg Urvi':['front',58,64],
  'leg Ani':['front',66.5,69.2],'leg Janu':['front',LM.knee-1.2,LM.knee+1.2],'leg Indrabasti':['back',73.5,82],
  'leg Gulpha':['back',88,92],'leg Kurchashira':['front',90,93.5],'leg Kurcha':['front',92,95.5],
  'leg Talahridaya':['front',93,96.5],'leg Kshipra':['front',95,LM.sole]};

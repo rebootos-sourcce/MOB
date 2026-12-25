@@ -407,10 +407,7 @@ var ANAT=[
     trunk, in front of the sacrum, to the inferior hypogastric plexus (35),
     and the trunks end at the ganglion impar (38) on the coccyx. From the
     promontory, 24.5, to the tailbone, 30, the middle is 27.25. */
- /* CHANGED 25 December: drawn lower on the sacrum, at S4 to S5 (28.5), still on
-    that run and where it stood before the ruler moved; at the middle it lay
-    under the sacroiliac points and could hardly be seen or pressed. */
- {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[28.5,-1.6],[28.5,1.6]]},
+ {s:'Sacral splanchnic nerves, in front of the sacrum', ids:[27], v:[[27.25,-1.6],[27.25,1.6]]},
  /* 10 and 20, the obturator nerve, out of BMPROP on 30 November: the last
     rows there. The 29 November cut left them because the canal is below the
     tailbone knot and nothing sourced reached the thigh. Both halves of that
@@ -468,10 +465,12 @@ var ANAT=[
     genitofemoral, Rohen 7e p.220 (items 5, 17, 20 and 22) and p.218 (items
     12 and 37), which is the cord match.js already reads Vitapa as. Two
     nerves through one ring is the shared place the 26 September ruling
-    allows. Below the tailbone the spine ruler cannot reach it, and this
-    chart point is the one sourced place there. */
+    allows. CHANGED 25 December: off the chart mark, which stood below the
+    pubic bone's upper edge. The ring is at the pubic crest, y 50 on this
+    figure (28.15 on this count), about 3 cm out from the midline, standard
+    anatomy and not printed. The leg's Vitapa point reads this row. */
  {s:'Vitapa, the groin: the genitofemoral nerve, and the ilio-inguinal beside it through the superficial ring',
-  ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
+  ids:[18,31], v:[[28.15,-1.5],[28.15,1.5]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
  /* the charts put the top of the shoulder about a unit outside this
@@ -490,7 +489,9 @@ var ANAT=[
     the approved nerve art draws its renal plexuses at. */
  {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
  {s:'The adrenal and its suprarenal plexus, on the upper pole of the kidney at T12', ids:[43,45], v:[[19,-3.4],[19,3.4]]},
- {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
+ /* CHANGED 25 December: off the charts' mark, which stood under the drawn
+    navel. The navel on this figure is at 42.3, 22.31 on this count. */
+ {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
     index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
@@ -509,8 +510,10 @@ var ANAT=[
  {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
   ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
  {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ /* CHANGED 25 December: off the charts' mark, about 3 cm under the dimples.
+    The dimples are level with S2, 26 on this count; 2.5 out is the chart's. */
  {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
-  ids:[17,28,4,13], c:['m.kukundara','112.sacral'], f:[[47.49,49.33],[52.51,49.33]]},
+  ids:[17,28,4,13], v:[[26,-2.5],[26,2.5]]},
  /* CHANGED 25 December: the chart's mark stood on the fold under the buttock.
     The sciatic nerve and the inferior gluteal nerve come out below piriformis
     at the middle of the buttock (p.482, the triangle between the posterior

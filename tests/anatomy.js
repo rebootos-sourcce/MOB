@@ -578,7 +578,8 @@ function audit(D){
  const yKn=ol.us.F-0.285*H, yAn=narrow(yKn+10,ol.us.F-4,pair), T=1.5;
  const RANGE={arm:{root:[ySho,yElbow-6],upper:[ySho,yElbow-1],elbow:[yElbow-T,yElbow+T],forearm:[yElbow+T,yWr-T],
    wrist:[yWr-T,yWr+T],hand:[yWr-1,yWr+8]},
-  leg:{groin:[ol.us.C-6,ol.us.C+1],thigh:[ol.us.C+1,yKn-T],knee:[yKn-T,yKn+T],shank:[yKn+T,yAn-T],ankle:[yAn-T,yAn+T],foot:[yAn+T,ol.us.F]}};
+  /* CHANGED 25 December: the groin's upper edge went from 6 to 7.5 above the crotch, to the pubic crest, where the superficial ring is */
+  leg:{groin:[ol.us.C-7.5,ol.us.C+1],thigh:[ol.us.C+1,yKn-T],knee:[yKn-T,yKn+T],shank:[yKn+T,yAn-T],ankle:[yAn-T,yAn+T],foot:[yAn+T,ol.us.F]}};
  LP.forEach(q=>{
   const fx=q.face==='back'?100-q.x:q.x;
   if(q.face!=='front'&&q.face!=='back')bad(who(q)+' is on no figure: '+q.face);
