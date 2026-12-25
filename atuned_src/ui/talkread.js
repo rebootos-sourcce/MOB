@@ -71,7 +71,7 @@ function talkrSaid(line){
  for(var k=R.length-1;k>=0&&!(R[k].w==='me'&&R[k].row);k--)if(R[k].w==='src'&&talkrText(R[k])===line)return;
  talkrPush({w:'src',t:line,ok:true}); talkrPaint();}
 /* they have said or typed something here already, so nothing greets them again */
-function talkrMe(){return !!CURP&&TALKR.pid===CURP.id&&TALKR.rows.some(function(x){return x.w==='me';});}
+function talkrMe(){return !!CURP&&TALKR.pid===CURP.id&&TALKR.rows.some(function(x){return x.w==='me'&&(!x.row||x.row.sent);});}
 function talkrText(x){
  if(x.w==='me')return String(x.row?x.row.t:x.t||'').trim();
  if(!x.row)return x.ok?x.t:'';
