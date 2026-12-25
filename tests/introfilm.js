@@ -343,8 +343,56 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const {cx,p}=await open(browser,{init:()=>{const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>r(f),60);}});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
    await p.mouse.click(400,300);
-   ok(await until(p,()=>ATU_INTRO.quality>0,30000),'quality stepped down to '+await p.evaluate(()=>ATU_INTRO.quality));
+   ok(await until(p,()=>ATU_INTRO.frames>30,30000)&&await p.evaluate(()=>ATU_INTRO.quality===2),
+     'it starts at the lighter setting and, with slow frames, stays there: '+await p.evaluate(()=>ATU_INTRO.quality)); /* CHANGED 25 December */
    ok((await st(p)).state==='film','and the film is still playing');
+   await cx.close();});
+
+  await block('fast frames step the drawing up',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:320,height:568},init:()=>{WebGL2RenderingContext.prototype.drawArrays=function(){};}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   ok(await p.evaluate(()=>ATU_INTRO.quality===2),'the lighter setting to begin with');
+   await p.mouse.click(160,270);
+   ok(await until(p,()=>ATU_INTRO.quality<2,15000),'and up once frames are fast');
+   await cx.close();});
+
+  /* 25 December, "it chugs slow": the page under the film does not draw */
+  await block('a quick press: the rim at the landing is already whole',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:1920,height:1080}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await p.mouse.click(960,540);
+   const ink=()=>p.evaluate(()=>{const c=document.getElementById('srcface'),m=SrcFace.rim(),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+     let n=0;for(let i=0;i<720;i++){const a=i/720*Math.PI*2,r=m.r2,x=Math.round((m.w/2+Math.cos(a)*r)*m.dpr),y=Math.round((m.h/2+Math.sin(a)*r)*m.dpr);n+=d[(y*c.width+x)*4+3];}
+     return {on:m.on,n:n};});
+   await p.evaluate(()=>{ATU_INTRO.hold=14.38;}); await until(p,()=>ATU_INTRO.t===14.38,20000); await sleep(600);
+   const a=await ink();
+   await p.evaluate(()=>{ATU_INTRO.hold=14.9;}); await until(p,()=>ATU_INTRO.t===14.9,20000); await sleep(1800);
+   const b=await ink();
+   ok(a.on&&b.n>0&&a.n>b.n*.9,'the outer hairline at the landing is as inked as awake: '+a.n+' of '+b.n);
+   await cx.close();});
+
+  await block('SeaQ paints nothing while the film covers it, and is awake for the landing',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:800,height:600},init:()=>{window.__face=0;const c=CanvasRenderingContext2D.prototype.clearRect;
+     CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.id==='srcface')window.__face++;return c.apply(this,a);};}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await sleep(700);
+   const w=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(w===0,'while the point waits, SeaQ painted '+w+' frames');
+   await p.mouse.click(400,300); await until(p,()=>ATU_INTRO.state==='film');
+   await p.evaluate(()=>{ATU_INTRO.hold=10;}); await until(p,()=>ATU_INTRO.t===10,15000);
+   const f=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(f===0,'mid film, SeaQ painted '+f+' frames');
+   const loop=await p.evaluate(()=>({rest:window.ATU_REST,anims:document.getAnimations().filter(a=>a.playState==='running'&&a.effect.target&&!a.effect.target.closest('#boot,#login')).length}));
+   ok(loop.rest===true&&loop.anims===0,'the page\'s own loop rests and no animation runs under the film: '+JSON.stringify(loop));
+   await p.evaluate(()=>{ATU_INTRO.hold=14.2;}); await until(p,()=>ATU_INTRO.t===14.2,15000); await sleep(300);
+   const h=await p.evaluate(async()=>{const n=window.__face;await new Promise(r=>setTimeout(r,900));return window.__face-n;});
+   ok(h===0,'and none while the edge closes, when its frames would be the ones dropped: '+h);
+   await p.evaluate(()=>{ATU_INTRO.hold=14.9;}); await until(p,()=>ATU_INTRO.t===14.9,15000); await sleep(600);
+   const g=await p.evaluate(()=>({n:window.__face,rest:window.ATU_REST}));
+   await sleep(600);
+   ok(g.rest===false&&await p.evaluate(()=>window.__face)>g.n,'at 14.9, before the first ring opens onto it, it is painting again');
+   await p.keyboard.press('Escape'); await until(p,()=>ATU_INTRO.gone!==null,5000);
+   ok(await p.evaluate(()=>window.ATU_REST===false),'and every way out leaves it awake');
    await cx.close();});
 
   await block('Escape ends it while the last light settles, and the dial under it is the live one',async()=>{

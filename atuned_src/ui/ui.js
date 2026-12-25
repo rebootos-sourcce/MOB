@@ -1698,6 +1698,8 @@ function render(){
 let last=0;
 function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
+ /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
+ if(window.ATU_REST){ last=ts; requestAnimationFrame(loop); return; }
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when
