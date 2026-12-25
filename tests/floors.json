@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: embodyskin 72, for tests/embodyskin.js (the Embody re-skin built 21 December, shipped 25 December: Summary, Intake, Analytics and Achievements on Sofia at 1920 and 1440, no beige, the dark #21272A stage, the Insight plate is the Field's box headed Insight, SeaQ once on each page, no Hz pill (the live rail rule) and no whole-person reading laid on it, no rail scrolls, the Summary rail headed Energetics, no console error). Proved red on the build of ed8962409: 48 passed, 24 failed. Read off a green local run: 72 passed, 0 failed.",
     "Raised 25 December: relwire 55 to 63, landing 20 to 35, cqdoor 18 to 32, bootslim 29 to 33, each passing more than the drift rule allows. Read off night run 51767039567 on c653346ae, 0 failed in each.",
     "Raised 25 December: kbrail 156 to 209, the creative review: no film, so no tile, no plate and no TBD, every word inside the card from 1920 down to 360, the three terms stacked on a phone, and one film brings the tile back on its own law only. Read off a green run.",
     "Raised 25 December: anatomy 63 to 77, the 24 December limb ruling carried onto live at last (his words: if you get them placed, we can figure out what they are later on. Just get the accurate location): 58 at the lung roots, 84 on the back, the wider Neck box and the 44 limb points. 64 keeps the place 9cc026fff gave it. Read off a green run.",
@@ -569,6 +570,7 @@
     "listenkeep": 16,
     "source-insight-conversation": 24,
     "insightrail": 130,
+    "embodyskin": 72,
     "insight2": 37,
     "fieldnight": 78,
     "affirm": 74,
