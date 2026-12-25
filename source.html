@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6457 81e390e9 2026-12-25 12:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v6478 7a525c41 2026-12-25 12:19"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8128,7 +8128,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 .ana-tm-wide{grid-template-columns:minmax(0,1fr)}
 .ana-tm-wide .ana-tm-box{aspect-ratio:auto;height:calc((100cqi - 24px)/3 - 26px)}
 @media (max-width:560px){.ana-tm-row{grid-template-columns:minmax(0,1fr)}
- .ana-tm-wide .ana-tm-box{aspect-ratio:1/1;height:auto}}
+ .ana-tm-wide .ana-tm-box{aspect-ratio:4/9;height:auto}}
 .ana-tm-lens{border:1px solid var(--edge);border-radius:var(--r);background:var(--panel-2);
  padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .ana-tm-head{display:flex;align-items:center;gap:9px;width:100%;min-height:var(--tap);padding:0 10px;
@@ -12471,10 +12471,10 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-t{grid-area:1/1;justify-self:start;align-self:center;display:flex;align-items:center;gap:12px;margin:0;font-size:22px;line-height:30px;font-weight:550;color:var(--tw-ink,#1B1714);letter-spacing:-.01em;white-space:nowrap}
 #quickpg .qpg-mark{width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:1px solid var(--tw-line-aebec8,#AEBEC8);background:var(--tw-raise,#FFFFFF);display:grid;place-items:center;flex:none}
 #quickpg .qpg-mark svg{width:20px;height:20px}
-#quickpg .qpg-mark svg path{fill:var(--tw-art-6e5f10,#6E5F10)}
+#quickpg .qpg-mark svg path{fill:var(--tw-gold,#6E5F10)}
 #quickpg .qpg-pat{grid-area:1/1;justify-self:end;align-self:center;display:flex;align-items:center;gap:14px;min-width:0}
 #quickpg .qpg-lab{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:550}
-#quickpg .qpg-lab svg{width:19px;height:19px;color:var(--tw-art-2f6f8f,#2F6F8F)}
+#quickpg .qpg-lab svg{width:19px;height:19px;color:var(--tw-acc,#2F6F8F)}
 #quickpg .qpg-stops{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--tw-raise,#FFFFFF)}
 #quickpg .qpg-stops button{min-width:50px;height:36px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--tw-mid,#3C4750);cursor:pointer;
  font:inherit;font-size:14.5px;font-weight:550;font-variant-numeric:tabular-nums;transition:background-color var(--m-open) var(--m-ease-open)}
@@ -12482,19 +12482,19 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-stops button[aria-checked=true]{background:#7EB8D4;color:#0B1418}
 #quickpg .qpg-field{grid-area:2/1;min-width:0;border:1px solid var(--tw-line-c3d0d8,#C3D0D8);border-radius:70px;padding:9px}
 #quickpg .qpg-in{display:flex;align-items:center;gap:12px;min-height:120px;box-sizing:border-box;padding:30px 100px 30px 31px;border:1px solid var(--tw-line-93a8b4,#93A8B4);border-radius:60px;background:var(--tw-raise,#FFFFFF);transition:border-color var(--m-open) var(--m-ease-open)}
-#quickpg .qpg-in:has(.qpg-box:focus){border-color:#2F6F8F}
+#quickpg .qpg-in:has(.qpg-box:focus){border-color:var(--tw-acc,#2F6F8F)}
 #quickpg .qpg-box{display:block;flex:1;min-width:0;height:30px;margin:0 0 0 28px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
  font:inherit;font-size:20px;line-height:30px;font-weight:450;color:var(--tw-ink,#1B1714)}
 #quickpg .qpg-box:focus,#quickpg .qpg-box:focus-visible{outline:0;box-shadow:none}
-#quickpg .qpg-box::placeholder{color:#8B949B;opacity:1}
-#quickpg .qpg-bw{order:-1;flex:none;width:44px;height:44px;padding:0;border-radius:50%;box-sizing:border-box;border:1px solid var(--tw-line-c3d0d8,#C3D0D8);background:var(--tw-raise,#FFFFFF);color:#8B949B;display:grid;place-items:center;cursor:pointer;
+#quickpg .qpg-box::placeholder{color:var(--tw-dim,#8B949B);opacity:1}
+#quickpg .qpg-bw{order:-1;flex:none;width:44px;height:44px;padding:0;border-radius:50%;box-sizing:border-box;border:1px solid var(--tw-line-c3d0d8,#C3D0D8);background:var(--tw-raise,#FFFFFF);color:var(--tw-dim,#8B949B);display:grid;place-items:center;cursor:pointer;
  transition:background-color var(--m-open) var(--m-ease-open),color var(--m-open) var(--m-ease-open),border-color var(--m-open) var(--m-ease-open)}
 #quickpg .qpg-bw[aria-pressed=true]{background:#7EB8D4;border-color:#7EB8D4;color:#0B1418}
 #quickpg .qpg-bw.dim{opacity:.38}
 #quickpg .qpg-go{grid-area:2/1;justify-self:end;align-self:center;margin-right:34px;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:var(--tw-ink-fill,#1B1714);display:grid;place-items:center;cursor:pointer}
 #quickpg .qpg-go svg{width:25px;height:25px}
 #quickpg .qpg-go svg path{fill:var(--tw-on-ink,#FFFFFF)}
-#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-stops button:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
+#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-stops button:focus-visible{outline:2px solid var(--tw-acc,#2F6F8F);outline-offset:2px}
 /* the phone and a short window: the title, then the field, then the minutes, in the screen's width */
 @media (max-width:720px),(max-height:760px){
 #quickpg .qpg-col{max-width:none;row-gap:28px}
@@ -13634,20 +13634,8 @@ html body.tab-intake .avr-f{fill:none;stroke:var(--c);stroke-width:2.2}
 html body.tab-intake .avr-gi{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px}
 html body.tab-intake .avr-gi svg{width:100%;height:100%;stroke-width:1.7}
 html body.tab-intake .avr-bd{padding-left:44px}
-@media (min-width:901px){
-html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
-html body.tab-intake #lpanel.panel.sc::after{display:none}
-html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
-html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
-html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
-html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10))}
-html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
-html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
-html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
-/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats */
+/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats. At every width, 25 December: it was desktop only and
+   a phone drew the browser's own grey buttons. */
 html body.tab-intake .avr-grp{flex:none;border-top:1px solid var(--tw-line-c3d0d8,#C3D0D8);padding:calc(8px*var(--tk,1)) 0}
 html body.tab-intake .avr-gh{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);color:var(--tw-mid,#57504A);margin:0 0 calc(6px*var(--tk,1))}
 html body.tab-intake .avr-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--tk,1))}
@@ -13662,6 +13650,28 @@ html body.tab-intake .avr-sub:focus-visible,html body.tab-intake .avr-md:focus-v
 html body.tab-intake .avr-chip{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);font-variant-numeric:tabular-nums;min-width:calc(22px*var(--tk,1));padding:0 6px;border-radius:999px;text-align:center;background:var(--tw-plate-e8eef2,#E8EEF2);color:var(--tw-ink,#1B1714)}
 html body.tab-intake .avr-g.avr-lit>.avr-r{background:var(--tw-plate-dfe8ed,#DFE8ED)}
 html body.tab-intake .avr-g.avr-dim{opacity:.38}
+/* THE AVATAR'S SUMMARY ON A PHONE, 25 December, from the first session walk: the reading's paragraphs
+   stood side by side in four thin cut columns, under a 36 pixel strip of stage with nothing in it.
+   The reading is one column at its own height and the page scrolls. */
+@media (max-width:900px){
+/* shut and not display:none: the next step card finds its place by the stage */
+html body.tab-intake.avpn-sum .mid>.stage{height:0;min-height:0;border:0;overflow:hidden;visibility:hidden;margin-bottom:-10px}
+html body.tab-intake #rpanel :is(#insdisp,#insight){height:auto;max-height:none}
+html body.tab-intake #rpanel #insight .avs-rd{display:flex;flex-direction:column;gap:12px;flex:none;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+@media (min-width:901px){
+html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
+html body.tab-intake #lpanel.panel.sc::after{display:none}
+html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
+html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
+html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10))}
+html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
+html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
 /* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
 html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));padding:12px 2px 12px 0}
 .avr-bnd .avp-col{gap:12px}
@@ -14018,7 +14028,7 @@ body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
 .j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .j3-when{font-size:13px;line-height:18px;font-weight:500;color:var(--tw-dim,#6F675F)}
 .j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:var(--tw-dim,#6F675F);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.j3-del:hover,.j3-del:focus-visible{color:var(--tw-bad,#A8332F);background:var(--tw-plate-f4f1ee,#F4F1EE)}
+.j3-del:hover,.j3-del:focus-visible{color:var(--tw-bad,#A8332F);background:var(--tw-plate-f2f2f2,#F2F2F2)}
 .j3-ot{margin:0;font-size:15px;line-height:23px;color:var(--tw-ink,#1B1714);overflow-wrap:anywhere;white-space:pre-wrap}
 .j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid var(--tw-line-e3e0dc,#E3E0DC);font-size:14px;line-height:20px;color:var(--tw-ink,#1B1714)}
 .j3-yn{display:flex;gap:12px;margin-top:8px}
@@ -14135,6 +14145,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:var(--tw-ground,#FFFFFF);border:0;box-shadow:none;border-radius:20px;padding:0;color:var(--tw-ink,#1B1714);justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
+/* the room has the dial and no text under it (rules 261 to 266). The sentence on what was set aside came back,
+   squeezed beside her, when the box was shown again for the reply and the safety line, 22 December */
+body.tab-story.st-full #stsrc>.src-aside{display:none}
+body.tab-story.st-full #stsrc:has(>.src-aside):not(:has(>:not(.src-aside))){display:none}
 /* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
    Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
    (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
@@ -14397,7 +14411,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-125c40:#6CDCB2;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-2f6f8f:#85BBD7;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-6e5f10:#DDCC6F;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-8f2a24:#DE817B;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-8fc2a9:#497660;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b6d6c6:#385B49;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d89c96:#694440;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2bfbb:#533633;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3ebde:#21342A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e0efe7:#213329;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f4d7d4:#332321;--tw-plate-f4e4e2:#332321;--tw-plate-f4f1ee:#1B2124;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-125c40:#125C40;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-2f6f8f:#2F6F8F;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-6e5f10:#6E5F10;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-8f2a24:#8F2A24;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-125c40:#6CDCB2;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-8f2a24:#DE817B;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-8fc2a9:#497660;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b6d6c6:#385B49;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d89c96:#694440;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2bfbb:#533633;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3ebde:#21342A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e0efe7:#213329;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4d7d4:#332321;--tw-plate-f4e4e2:#332321;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-125c40:#125C40;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-8f2a24:#8F2A24;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -56132,7 +56146,7 @@ function srcAdvYou(bare){
    (whole), nor are two questions at once. What is left has to stand alone: three
    words, and no opening that points at what went. */
 function srcSents(t){return (String(t==null?'':t).match(/[^.!?]+[.!?]*["\u201d\u2019']?/g)||[]).map(function(x){return x.trim();}).filter(Boolean);}
-var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe)\b/;
+var SRC_CUT_LEAN=/^(?:and|but|so|or|because|then|still|though|which|if so|not|this|that|that's|those|these|it|it's|either way|also|maybe|(?:does|do|did|is|are|was|were|has|had) (?:that|this|it|those|these)|am i right)\b/;
 function srcReplyCut(line,why){
  var ss=srcSents(line), n=ss.length, r=why(line), best=null, bc=0, k, i, keep, t, a;
  if(!r)return {line:line,cuts:[],why:''};
@@ -75604,6 +75618,37 @@ addEventListener('click',function(e){
  if(k==='ages'){runAgeDrill();return;}
  if(k==='questions'){setTab(TAB.QUESTIONS);render();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
+/* AN EMPTY FIELD AND AN EMPTY BODY SAY WHAT FILLS THEM, 25 December. The
+   four doors above are in the Insight panel, which is on the first screen only
+   while the three columns stand side by side. Below 1181 they stack and the
+   doors went with the panel: measured at 390 by 844 with nothing entered,
+   "Write what happened" sat 1584px down the Field and 2095px down the Body, so
+   a person saw dim rings or empty circles and no word about either.
+
+   It goes into .mid ahead of the stage and not onto it: the Body's points run
+   the stage's whole height and the Field's controls hold its corners, so
+   anything laid over the picture covers something a finger is meant to reach.
+   Above 1180 the panel's own door is showing and a second copy is not drawn.
+   The press is the doors' own [data-start], and the door to help closes this
+   one the way it closes impTell's. */
+function stageTell(r){
+ var t=document.getElementById('stagetell');
+ var on=r.unread&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY)&&!(typeof stSafe==='function'&&stSafe());
+ if(!on){if(t)t.remove(); return;}
+ if(t)return;
+ var mid=document.querySelector('.mid'); if(!mid)return;
+ if(!document.getElementById('stagetellcss')){var c=document.createElement('style'); c.id='stagetellcss';
+  c.textContent=['#stagetell{display:none}',
+   '@media (max-width:1180px){',
+   /* order -3, ahead of the Body's own Front and Back at -2. The two tab
+      classes keep it off any page a tab change reaches without a render */
+   'body.tab-field #stagetell,body.tab-energy #stagetell{order:-3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 8px 8px 16px}',
+   '#stagetell p{margin:0;color:var(--mid)}',
+   '#stagetell .btn{min-height:44px}}'].join('');
+  document.head.appendChild(c);}
+ t=document.createElement('div'); t.id='stagetell'; t.className='glass';
+ t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
+ mid.insertBefore(t,mid.firstChild);}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes
@@ -106129,17 +106174,18 @@ var SRC_HOLD_MS=4000, SRC_HOLD_STEP=120;
    night. The request goes the moment it did; what waits is CQ's VOICE. A reply
    quick enough to land 0.9 s after "I decided not to talk to her" closed the
    microphone on "I walked away", and that sentence was gone. So a reply to a
-   statement is not spoken until SRC_BREATH_MS after his last word, or for as
+   statement is not spoken until a breath after his last word, or for as
    long as he has started again and no word has come back yet. A reply that
    takes longer than that to write waits for nothing.
-   Three words or fewer, or a question, is a finished thing and waits for
-   nothing either. ST_SAID_AT is his last word, unfinished or final. */
-var SRC_BREATH_MS=1400, SRC_BREATH_WORDS=4, ST_SAID_AT=0, ST_SAID_LIVE=false;
+   HOW LONG IS READ OFF WHAT HE SAID, 25 December (cqPauseMs, CQ_PAUSE, engine/
+   cqconduct.js): nothing after a question, an ask, a yes or a no, longer after a
+   hurt however short, longest on a sentence left open. A sigh starts it again.
+   ST_SAID_AT is his last word, unfinished or final. */
+var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_BREATH={t:null,prev:null,ms:0};
 function srcBreath(){
- var u=srcLatestUserTurn(), now=performance.now(); if(!u||!ST_LISTEN||!ST_SAID_AT)return false;
- if(SRC_SPEECH_AT>ST_SAID_AT&&now-SRC_SPEECH_AT<SRC_BREATH_MS)return true;
- if(now-ST_SAID_AT>=SRC_BREATH_MS||/\?\s*$/.test(u.t)||lucWords(u.t).length<SRC_BREATH_WORDS)return false;
- return !lucRead(u.t,srcCqLast()).act;}
+ var u=srcLatestUserTurn(), now=performance.now(), prev; if(!u||!ST_LISTEN||!ST_SAID_AT||now-ST_SAID_AT>2*CQ_PAUSE.open)return false;
+ prev=srcCqLast(); if(SRC_BREATH.t!==u.t||SRC_BREATH.prev!==prev)SRC_BREATH={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
+ return cqPauseOn(SRC_BREATH.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
 /* the longest a line may hold the recording. A reply is a sentence or two,
    well under ten seconds spoken; an audio element that never reports its
    end must not leave the person unheard for the rest of the conversation. */
@@ -106869,7 +106915,7 @@ function stSrcSpeak(line,o){
     half heard "uh" as it landed ended it for good and CQ sat silent: "Are you
     there?" It waits, and is said when the sound turns out to be nothing. Words
     that become a turn make it stale, and it is dropped then as before. */
- var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
+ var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_EARS.late||!!ST_LIVE&&!!String(ST_LIVE).trim()||!!peerTicket&&srcBreath());};
  var held=0, canHold=function(){return !!peerTicket&&!opener&&!o.welcome&&held<SRC_HOLD_MS&&srcPeerVoiceCurrent(peerTicket);};
  var hold=function(go,no){
   SRC_VOICE.heldPeer=peerTicket;
@@ -110618,7 +110664,14 @@ function anaTmIconSvg(d,size){
  if(!d)return '';
  return '<svg class="ana-tm-ic" style="width:'+size+'px;height:'+size+'px" viewBox="0 0 24 24" aria-hidden="true">'
   +(d.charAt(0)==='<'?d:'<path d="'+d+'"/>')+'</svg>';}
-function anaTmFits(nm,fs,w){return nm.length*fs*0.56<=w;}
+/* measured in the face it is drawn in, not guessed from the letter count:
+   "Anticipation" is mostly thin letters and was turned away from room it had */
+var ANA_TM_CX=null;
+function anaTmFits(nm,fs,w){
+ if(!ANA_TM_CX)ANA_TM_CX=document.createElement('canvas').getContext('2d');
+ if(!ANA_TM_CX)return nm.length*fs*0.56<=w;
+ ANA_TM_CX.font='600 '+fs+'px '+getComputedStyle(document.body).fontFamily;
+ return ANA_TM_CX.measureText(nm).width+2<=w;}
 /* symbol first, header second, body text third (16 November): the icon is
    never dropped before the name, and the figure is the last thing to go
    as the cell gets smaller */
@@ -110629,6 +110682,7 @@ function anaTmLabel(it,k,w,h){
  if(room>=56){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
+  else if(anaTmFits(it.nm,11,iw+6))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
   /* the share, A3, only where a fourth line truly fits: icon, name, amount
      and share stack to about 80 pixels, so a cell under that keeps three
@@ -110641,7 +110695,13 @@ function anaTmLabel(it,k,w,h){
      his words there, "I want percents added to the bubbles", ported to the
      squares: the name is on the cell's hover, the figure is not anywhere
      else on the face. A domain prints no figure, so it keeps its name. */
-  var fig=it.f!==undefined, nm=anaTmFits(it.nm,11,iw)&&(!fig||room>=46);
+  /* A DASH IS NOT A FIGURE, 25 December: an empty square kept its dash and
+     lost its name, so it read as a blank word. The dash goes first. And where
+     the square is wide the name sits beside its figure on the one line. */
+  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,11,iw),
+   nm=one||(anaTmFits(it.nm,11,iw+6)&&(!fig||room>=46));
+  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i></b>';
+  if(!nm&&it.f!==undefined)fig=true;
   out+=anaTmIconSvg(d,16);
   if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
@@ -116950,16 +117010,18 @@ function avhCiteNm(c){
  if(!isNaN(Date.parse(c)))return ['A saved reading', avhItemWhen(c)];
  return [c,''];}
 function avhLineDrill(el){
- if(typeof avDrill!=='function'||!el)return;
+ if(!el||(typeof avDrill!=='function'&&typeof rdShell!=='function'))return;
  var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
  var mk=(typeof srcMark==='function')?srcMark('SeaQ read this line off your saved readings. It says what moved, never why.'):'';
- avDrill('reading','<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
+ var h='<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +'<p class="avin-p src-ai">'+esc(line)+'</p>'
   +'<p class="avin-h">Read from</p>'
   +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
     return '<li><span>'+esc(n[0])+'</span><i>'+esc(n[1])+'</i></li>';}).join('')+'</ul>'
-   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>'));}
+   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>');
+ /* the Point section left with the rail on 20 December, and a press on a line did nothing from that day */
+ if(typeof avDrill==='function')avDrill('reading',h); else rdShell(h);}
 
 /* ---------------- the strip ----------------
    Scrubbing writes nothing and is silent: it stops a sound that is
@@ -122579,7 +122641,7 @@ function relPopCss(){return [
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid var(--tw-hair-10,rgba(27,23,20,.10));text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
  /* their own words on the results: the colour is one layer behind each word, so only its opacity moves */
- '.rel-own{margin:28px auto 0;max-width:560px;text-align:center}',
+ '.rel-own{margin:34px auto 0;max-width:560px;text-align:center}',
  '.rel-ownp{margin:0 0 12px;font-size:17px;line-height:28px;color:var(--ink);overflow-wrap:anywhere}',
  '.rel-ownp em{display:block;font-style:normal;font-size:13px;line-height:20px;color:var(--dim)}',
  '.rel-goodi{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink)}',
@@ -126707,7 +126769,7 @@ function qpgGrow(){
  var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
  t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
  t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
-if(typeof window!=='undefined')window.addEventListener('resize',qpgGrow);
+if(typeof atuResize==='function')atuResize(qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -135813,14 +135875,14 @@ function rit9ChalSay(id){
  var w=rit9ChalWhy(id);
  return w==='locked'?ritChalShut(id):w==='paused'?'Paused':w==='done'?'Complete':'';}
 function rit9TileHtml(c){
- var L=rit9Lv(c.id), sub=rit9ChalSay(c.id)||(!L.n&&!L.full?'Not started':L.done?'Complete':'');
+ var L=rit9Lv(c.id), sub=L.done?'Complete':rit9ChalSay(c.id)||(!L.n&&!L.full?'Not started':''); /* every day kept is Complete, whatever coherence reads today */
  var trk='';
  for(var i=1;i<=L.N;i++){
   var full=i<=L.full, on=!L.done&&i===L.full+1;
   trk+='<span class="r9-seg'+(on?' r9-on':'')+(full?' r9-full':'')+'" style="--w:'+(full?100:on?L.w:0)+'%"><i aria-hidden="true"></i><span>Level '+i+'</span></span>';}
  var say=L.done?'Complete, all '+L.N+' levels kept.'
   :L.full+' of '+L.N+' levels kept, '+L.kept+' of '+L.of+' days into level '+(L.full+1)+'.';
- return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+(rit9ChalWhy(c.id)==='locked'?ritChalShut(c.id)+'. ':'')+say)+'">'
+ return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+(!L.done&&rit9ChalWhy(c.id)==='locked'?ritChalShut(c.id)+'. ':'')+say)+'">'
   +'<span class="r9-tnm">'+esc(c.nm)+'</span>'
   +'<span class="r9-tsub">'+esc(c.law)+(sub?' \u00b7 '+sub:'')+'</span>'
   +'<span class="r9-trk" role="img" aria-label="'+esc(say)+'"'+(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'+trk+'</span></button>';}
@@ -163522,10 +163584,10 @@ function rvmRoom(L,el,pan,from,to,at,ms,ez){var solo=pan.querySelectorAll('.r11-
  if(!solo){rvmA(L,pan.querySelector('.rvc-frame'),[{transform:'scaleY('+(1-d*from/H)+')'},{transform:'scaleY('+(1-d*to/H)+')'}],at,ms,ez);while(k=k.nextElementSibling)if(k.classList.contains('r11-sch'))mv(k,-d*from,-d*to);}}
 /* a press answered by script, a changed page: the same way out */
 var RVM_FIN=null;
-function rvmRun(L,pan,end){return new Promise(function(done){var over=false,W=innerWidth,rz=function(){if(innerWidth!==W)fin();},fin=function(){if(over)return;over=true;RVM_FIN=null;pan.removeEventListener('pointerdown',fin,true);pan.removeEventListener('focusin',fin,true);removeEventListener('resize',rz);end();L.forEach(function(a){a.cancel();});done();};
+function rvmRun(L,pan,end){return new Promise(function(done){var over=false,W=innerWidth,rz=function(){if(innerWidth!==W)fin();},fin=function(){if(over)return;over=true;RVM_FIN=null;pan.removeEventListener('pointerdown',fin,true);pan.removeEventListener('focusin',fin,true);atuResizeOff(rz);end();L.forEach(function(a){a.cancel();});done();};
  RVM_FIN=fin;
  /* the way out: a press, a Tab into the card or a turned phone finishes it at once */
- pan.addEventListener('pointerdown',fin,true);pan.addEventListener('focusin',fin,true);addEventListener('resize',rz);Promise.all(L.map(function(a){return a.finished;})).then(fin,fin);});}
+ pan.addEventListener('pointerdown',fin,true);pan.addEventListener('focusin',fin,true);atuResize(rz);Promise.all(L.map(function(a){return a.finished;})).then(fin,fin);});}
 /* o.ground false: the panel is already there and only what is in it is new.
    o.room false: nothing has to step aside, which is so when it is right of the
    circle on Story and when it was drawn off the foot of a phone's screen. */
@@ -166060,6 +166122,7 @@ function render(){
  document.body.style.setProperty('--seat',seatCol(r.darkB));
  document.body.style.setProperty('--seat-w',Math.max(0,Math.min(1,(r.darkV||0)/10)).toFixed(2));
  railTop(r);
+ if(typeof stageTell==='function')stageTell(r);
  if(typeof glowApply==='function')glowApply(r);
  if(typeof envStagePaint==='function')envStagePaint(r);
  if(typeof impRoomPaint==='function')impRoomPaint(r);
@@ -166963,5 +167026,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013595895"></div>
+<div id="eof" hidden data-len="013600709"></div>
 </body></html>
