@@ -107,8 +107,26 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   ok(await quiet(), 'nothing starts before the yes');
   await p.evaluate(() => setTab(TAB.RITUAL)); await p.waitForTimeout(700);
   { const c = await card(); ok(/25 min/.test(c) && /7:00 . 5 min/.test(c) && /21:00 . 10 min/.test(c) && /No time set . 10 min/.test(c), 'the Ritual page has the card, with steps, times and the total: ' + c.replace(/\n/g, ' | ')); }
-  await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(700);
-  ok(await card() === '', 'back on the CQ screen the card is gone');
+  /* SEATED IN THE RIGHT PANEL, both widths and both looks: it touches no
+     other box and the panel's card starts under it, one gutter down */
+  for (const [w, h] of [[1600, 1000], [390, 844]]) for (const look of ['snow', 'snowdark']) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.evaluate(k => { document.body.classList.toggle('snowdark', k === 'snowdark'); ritRender(); }, look); await p.waitForTimeout(900);
+    const g = await p.evaluate(() => { const c = document.getElementById('ritsess'), n = document.querySelector('#flowside>.r9-right');
+      c.scrollIntoView({ block: 'start' });
+      const a = c.getBoundingClientRect(), b = n.getBoundingClientRect();
+      const over = [...document.querySelectorAll('#flowleft, #rit, #flowside, header, nav')].filter(e => e.offsetParent && !e.contains(c) && !c.contains(e)).filter(e => { const r = e.getBoundingClientRect();
+        return Math.min(a.right, r.right) - Math.max(a.left, r.left) > 1 && Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) > 1; }).map(e => e.id || e.tagName);
+      /* every point of the card is the card's own, so nothing lies on it or under it in view */
+      const hit = [[.1, .1], [.5, .5], [.9, .9]].every(([x, y]) => { const e = document.elementFromPoint(a.left + a.width * x, a.top + a.height * y); return !e || c.contains(e); });
+      return { gap: Math.round(b.top - a.bottom), dl: Math.round(a.left - b.left), dw: Math.round(a.width - b.width), over, hit, seated: c.parentNode.id, in: a.left >= 0 && a.right <= innerWidth + 1 }; });
+    ok(g.seated === 'flowrail' && g.gap >= 12 && Math.abs(g.dl) <= 1 && Math.abs(g.dw) <= 1 && !g.over.length && g.hit && g.in, w + ' ' + look + ' the card sits above the panel and covers nothing: ' + JSON.stringify(g)); }
+  await p.click('#ritsessx'); await p.waitForTimeout(300);
+  ok(await card() === '' && await p.evaluate(() => !!document.querySelector('#flowside>.r9-right')), 'closing it gives the panel back');
+  await p.setViewportSize({ width: 1600, height: 1000 });
+  await p.evaluate(() => { document.body.classList.remove('snowdark'); setTab(TAB.STORY); }); await p.waitForTimeout(700);
+  ok(await card() === '', 'back on the CQ screen there is no card');
+  await say("run today's session");
   ok(await say('yes'), 'yes is taken'); await p.waitForTimeout(900);
   ok(/First, Box Breathing, 5 minutes\./.test(await all()) && has(await all(), W.box), 'the first step is handed over and read: ' + await all());
   ok(await quiet(), 'it waits the step\'s minutes and does not run on');
