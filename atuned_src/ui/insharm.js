@@ -402,7 +402,7 @@ function insHarmState(){
    nothing to isolate and the field plays. Page memory, like the rest of this
    file; a reload is ambient. The lasting off is still the interface sound
    switch, which this button does not touch or duplicate. Source AI's dim is
-   insHarmDuck, from ui/stksay.js, unchanged.
+   insHarmDuck, asked by sndHarmSync in ui/sound.js for every voice.
 
    NOT BUILT HERE, named so it is not mistaken for done: "when I zoom in...
    via stereo, the sound gets louder to the one I'm closest to." Nothing

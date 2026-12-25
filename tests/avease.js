@@ -21,7 +21,7 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   await p.evaluate(()=>{
    SHOW_RECS.length=0;   /* a worked example keeps no release; this one is to */
    window.rafs=requestAnimationFrame;
-   AVF.ov=null;loadP(1);AV.railOpen={};AV.sig='';
+   AVF.ov=null;loadP(1);SHOW_RECS.length=0;AV.railOpen={};AV.sig='';
    window.goAv=()=>{AV.sub='becoming';AV.whole=true;AV.seat=null;AV.face='story';setTab(TAB.INTAKE);renderAvatar();render();};
    window.rel=()=>{const q=relQueueOf(3).slice(0,3);q.forEach(n=>{for(let i=0;i<9;i++)relWrite(q,n,60);});compute();
     return rcptWrite(CURP,{id:relRunId(),pid:CURP.id,t:new Date().toISOString(),origin:'release',addr:q.map(n=>n.i),lines:3,said:3,put:0,fresh:0,halted:false,cq0:null,cq1:null,dq0:null,dq1:null,entry:null});};
@@ -72,7 +72,7 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
  ok(!same(B.mid,B.old,1e-5)&&!same(B.mid,B.neu,1e-5),'AWAY: and eases');
  ok(!B.on&&same(B.end,B.neu),'PRESS: a press lands the new picture at once');
  const C=await p.evaluate(()=>{const o={};const k=Object.keys(S.charge)[0];S.charge[k]=Math.min(10,(+S.charge[k]||0)+4);render();o.sl=!!AVX.ease;o.sS=snap();o.sT=truth();
-  const i=PEOPLE.findIndex(x=>(x.nm||x.name)==='Ana');loadP(i);goAv();render();o.pr=!!AVX.ease;o.pS=snap();o.pT=truth();return o;});
+  const i=PEOPLE.findIndex(x=>(x.nm||x.name)==='Ana');loadP(i);SHOW_RECS.length=0;goAv();render();o.pr=!!AVX.ease;o.pS=snap();o.pT=truth();return o;});
  ok(!C.sl&&same(C.sS,C.sT),'CUT: a slider changes the picture at once');ok(!C.pr&&same(C.pS,C.pT),'CUT: a profile changes the picture at once');
  ok(!p.errs.length,'no page error '+J(p.errs.slice(0,3)));
  const q=await open(true);

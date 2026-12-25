@@ -382,7 +382,12 @@ var ANAT=[
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
- {s:'Pulmonary branches of the vagus, at the tracheal bifurcation, T4 to T5', ids:[61], v:[[11.5,-2.6],[11.5,2.6]]},
+ /* 58, the pulmonary plexus, joined this place on 24 December. It stood on the
+    marma chart's Apastambha point, at collarbone height, about 17 cm above the
+    lungs' roots. The plexus is what those vagal branches and the sympathetic
+    ones form at the root of each lung (p.278 items 5 and 6, p.280 items 13
+    and 5), so it stands where they do. */
+ {s:'Pulmonary branches of the vagus and the pulmonary plexus they form, at the roots of the lungs beside the tracheal bifurcation, T4 to T5', ids:[61,58], v:[[11.5,-2.6],[11.5,2.6]]},
  /* 60, the pectoral nerves. p.207 labels the lateral pectoral nerves with
     pectoralis major (15) over the second rib (8) below the clavicle (6),
     and p.214 the medial ones at pectoralis minor (13). The second rib read
@@ -447,8 +452,6 @@ var ANAT=[
   ids:[65,66,67,71], c:['112.manya'], f:[[48.6,19.41],[51.4,19.41]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.98,31.03],[55.02,31.03]]},
- {s:'Apastambha, the bronchi: the pulmonary plexus',
-  ids:[58], c:['m.apastambha'], f:[[47.73,21.28],[52.27,21.28]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
     joined this place out of BMPROP that day. It comes out through the
     superficial inguinal ring beside the genital branch of the
