@@ -21,6 +21,18 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
+    {"name": "Close-out review", "about": "You, 25 December: The next couple of days, we have to close this out. Super strong", "status": "building", "since": "2026-12-25", "next": "Fold the findings into the build order", "who": "team", "items": [
+      {"n": "Speed and hardening", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Flows, gaps and a full QA walk", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "The whole, polish and what to cut", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Missed opportunities", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "The felt experience, and CQ", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Motion", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Sound", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "CQ checks its own conduct against the 21 laws", "s": "doing", "p": "On every line it says, and on every publish"},
+      {"n": "CQ waits through your pause", "s": "doing", "p": "So it does not talk over a person"},
+      {"n": "One build order for the whole team", "s": "doing", "p": "First draft published, BUILD-ORDER.md. The findings are folded in as they land"}
+    ]},
     {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Ritual by voice", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
       {"n": "Reads what kind of turn it is", "s": "done", "p": "Counted done 18 December"},
@@ -190,11 +202,11 @@
       {"n": "Left side, seven lights, Crown to Root", "s": "open"},
       {"n": "Named tabs with the liquid look", "s": "open"}
     ]},
-    {"name": "How the pages look", "about": "Changes to the Field, Body and Journal pages, the icons and the intro film", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Take the haze off the Journal dial, then the icon sheet", "who": "design", "items": [
+    {"name": "How the pages look", "about": "Changes to the Field, Body and Journal pages, the icons and the intro film", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The CQ mark, then the icon sheet", "who": "design", "items": [
       {"n": "Snow is the one look", "s": "done", "p": "605976a2b"},
       {"n": "Field shapes sit in front of the haze", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Body page, Front and Back side by side", "s": "pick", "p": "Ships as it is. You may still change it"},
-      {"n": "Haze round the Journal dial comes off", "s": "open", "p": "You asked 24 December"},
+      {"n": "Haze round the Journal dial comes off", "s": "done", "p": "bf688b9f8, live 25 December"},
       {"n": "The six reading icons", "s": "open", "p": "First sheet turned down 22 December, no new sheet yet"},
       {"n": "The CQ mark", "s": "open", "p": "Asked 22 December"},
       {"n": "A faster intro film", "s": "pick", "p": "Ships as it is. You may still change it"},
