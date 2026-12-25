@@ -148,7 +148,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
        arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
        still held to the ones CQ found, three checks down. */
-    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How many lines: 20, 40, 60, 80 or 100\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
+    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
     const b = await hub('20'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
     ok(/up to 20 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
 
