@@ -379,7 +379,7 @@ function kbtCss(){
  '.kbx-fp h1{font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.01em}',
  '.kbx-df{margin:12px 0 0;font-size:18px;line-height:28px;color:#57504A;max-width:700px}',
  '.kbx-df b{color:#1B1714;font-weight:600}',
- '.kbx-hero{position:relative;margin-top:14px;width:100%;aspect-ratio:664/248;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
+ '.kbx-hero{position:relative;margin-top:14px;width:100%;aspect-ratio:664/124;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
  '.kbx-hero svg{position:absolute;left:0;top:0;width:100%;height:100%}',
  '.kbx-tm{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr)}',
  '.kbx-tm>div{padding:0 22px;border-left:1px solid #E2DDD7}',
