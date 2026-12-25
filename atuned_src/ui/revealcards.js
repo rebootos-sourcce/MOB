@@ -113,13 +113,21 @@ var RV_SOLO=323;
    narrower and rewrapped every line in it as the card arrived. So the cards
    stand on a plate of the panel's own surface over its foot, and Insight is
    given that much more to scroll, so its last line can still be read. */
+var RV_ROOM=['padding-bottom','scroll-padding-bottom','height','min-height','overflow-y','box-sizing'];
 function rvFrame(on){
  document.body.classList.toggle('rvc-on',on);
  var rp=document.getElementById('rpanel'), rc=document.getElementById('rcol'), w=document.querySelector('.rvw');
  if(!rp||!rc)return null;
- if(!on){if(w)w.remove(); rp.style.removeProperty('padding-bottom'); rp.style.removeProperty('scroll-padding-bottom'); return null;}
+ if(!on){if(w)w.remove(); RV_ROOM.forEach(function(k){rp.style.removeProperty(k);}); return null;}
  if(!w){w=document.createElement('div'); w.className='rvw'; w.innerHTML='<div class="rvf"><div class="rvc-veil"><i></i></div><div class="rvc-div"></div></div>';}
  if(w.parentNode!==rc)rc.appendChild(w);
+ /* a panel is as tall as what is in it, so Ritual's ran off the foot of the
+    window with the card at the end of it, and Insight's grew by the room it was
+    given to scroll. While a card is up it ends with the page beside it. */
+ var up=rp.scrollTop; RV_ROOM.forEach(function(k){rp.style.removeProperty(k);});
+ var st=document.querySelector('.mid>.stage').getBoundingClientRect(), t=rp.getBoundingClientRect().top, h=Math.round(Math.min(rp.offsetHeight,st.bottom-t));
+ [['box-sizing','border-box'],['height',h+'px'],['min-height','0'],['overflow-y','auto']].forEach(function(x){rp.style.setProperty(x[0],x[1],'important');});
+ rp.scrollTop=up;
  var s=getComputedStyle(rp); w.querySelector('i').style.cssText='height:'+rp.clientHeight+'px;background:'+s.background;
  w.style.top=(rp.offsetTop+rp.clientTop)+'px'; w.style.height=rp.clientHeight+'px'; w.style.borderRadius=s.borderRadius;
  w.style.setProperty('--rvh',Math.round(rp.clientHeight*.66)+'px');
@@ -306,8 +314,8 @@ function rvCss(){
   '.rvc-nm{min-width:0}.rvc-h{display:block;overflow-wrap:anywhere}.rvc-nm small{display:block;font-size:13px;line-height:17px;font-weight:450;color:#57504A}',
   '.rvc-l,.rvc-q{margin:0;font-size:15px;line-height:21px;color:#1B1714;text-wrap:pretty}.rvc-q{padding-left:12px;border-left:2px solid var(--c);color:#57504A}',
   '.rvc-to{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}',
-  '.rvc-to button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:60px;padding:0 4px;border:1px solid rgba(27,23,20,.1);border-radius:8px;background:#fff;color:#1B1714;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer}',
-  '.rvc-to button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvc-to svg{color:#2F6E92;flex:none}',
+  '.rvc-to button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:60px;padding:6px 4px;border:1px solid rgba(27,23,20,.1);border-radius:8px;background:#fff;color:#1B1714;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer}',
+  '.rvc-to button{text-align:center}.rvc-to button span{max-width:100%;overflow-wrap:break-word}.rvc-to svg{color:#2F6E92;flex:none}',
   '.rvc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
   '.rvc-b button{min-height:44px;padding:0 8px;border-radius:10px;border:1px solid #1B1714;background:#1B1714;color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}',
   '.rvc-b .rvc-no{background:#fff;color:#1B1714;border-color:rgba(27,23,20,.1)}',

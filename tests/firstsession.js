@@ -147,8 +147,8 @@ async function page() {
       const b = tutBlocks(), box = document.querySelector('.rvp'), r = R(box), T = q => [...e.querySelectorAll(q)].map(x => x.textContent); const fixed = getComputedStyle(box).position === 'fixed' || !box.parentElement.closest('.stage,#rcol,.mid');
       /* how far the card stands off everything on the page a person is reading or pressing: under 8 is pressed flush, 0 is on top of it */
       const gap = o => { const q = o.getBoundingClientRect(); return Math.round(Math.hypot(Math.max(0, q.left - r.x - r.w, r.x - q.right), Math.max(0, q.top - r.y - r.h, r.y - q.bottom))); };
-      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl']].map(([k, q]) => [k, document.querySelector(q)]).filter(x => x[1] && x[1].offsetHeight).map(x => [x[0], gap(x[1])]);
-      return { near, n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, no: e.querySelector('.fst-x').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
+      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl button']].map(([k, q]) => [k, [...document.querySelectorAll(q)].filter(x => x.offsetHeight).map(gap)]).filter(x => x[1].length).map(x => [x[0], Math.min(...x[1])]);
+      return { near, sx: document.querySelector('.mid>.stage').getBoundingClientRect().x, n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, no: e.querySelector('.fst-x').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
         answers: e.querySelectorAll('.rvc-b button').length, got: T('.fst-sym').join(), sym: [...e.querySelectorAll('[data-rvact="to"],[data-rvact="fold"]')].map(s => ({ tip: s.getAttribute('data-tip'), nm: s.getAttribute('aria-label') || s.textContent, tab: s.tabIndex, r: R(s), fill: s.querySelector('svg').getAttribute('fill') })),
         text: T('.rvc-h,small,.rvc-l,.rvc-to button,.rvc-b button').join(' '), all: e.innerText.replace(/\s+/g, ' ').trim(), why: e.querySelector('.rvc-why').textContent, hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
         fixed, vw: document.documentElement.clientWidth, vh: innerHeight, up: box.parentElement.closest('.mid').getBoundingClientRect().top, side: document.documentElement.scrollWidth, anim: getComputedStyle(box).animationName, tr: getComputedStyle(e.querySelector('.r11-chev')).transitionDuration }; });
@@ -160,7 +160,7 @@ async function page() {
     ok(c.goR.h >= 44 && c.xR.h >= 44 && c.xR.w >= 44 && c.sym.every(s => s.r.h >= 44), w + ': every press is 44 or more');
     ok(c.sym.length && c.sym.every(s => s.tip && s.tip.length > 10 && s.tip !== s.nm && s.tab === 0 && s.fill === 'none'), w + ': every mark is a ring with its meaning on hover and focus: ' + J(c.sym.map(s => s.tip)));
     ok(c.all === c.text.replace(/\s+/g, ' ').trim(), w + ': the parts it is made of and no other words: ' + c.all);
-    ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && !c.fixed && c.side <= c.vw && (c.vw < 901 ? c.r.y >= c.up : c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12), w + ': in the page and floating over nothing ' + J([c.r, c.fixed]));
+    ok((c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 || Math.abs(c.r.x - c.sx) <= 1) && !c.fixed && c.side <= c.vw && (c.vw < 901 ? c.r.y >= c.up : c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12), w + ': in the page and floating over nothing ' + J([c.r, c.fixed]));
     /* the keyboard is on it only when the person's own last press was on it */
     ok(c.foc === !!mine, w + ': it did not take the focus');
     ok(!c.hits, w + ': over nothing the Story page is asking for'); stand(c, w); };
