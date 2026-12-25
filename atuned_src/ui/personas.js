@@ -750,17 +750,6 @@ function personaCQ(p){
   if(p.you){var o=document.createElement('option');o.value=i;o.textContent=pselName(p,false);
    sel.appendChild(o);}
   else ex.push({i:i,cq:personaCQ(p)});});
- /* THE TEST CASES ARE OURS AND NOT A STRANGER'S, 24 December. The first list a
-    new person opened on their phone was forty odd people they had never met,
-    under Test cases, and one press put somebody else's reading on every page.
-    They stay behind developer mode (devHome, ui/login.js), where the gates and
-    the team load them, and a person's list holds the person. With one name in
-    it the phone's loader opens a list of nothing to choose, so it goes too: the
-    door is taken away and not the menu emptied. The width rule that shows it on
-    a phone is an id rule in the shell, which is why this is important. */
- if(!devHome()){
-  var pw=$('pwrap'); if(pw)pw.style.setProperty('display','none','important');
-  return;}
  /* a tie keeps the roster order, so the sort is stable on every engine */
  ex.sort(function(a,b){return a.cq-b.cq||a.i-b.i;});
  var g=null, gt=null;
