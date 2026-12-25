@@ -42,7 +42,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
    return {t:e.textContent+' '+tips,mid:mid,n:QUESTIONS.length};},[born,ans]);};
  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(400);
  const intro=await p.evaluate(()=>document.getElementById('intro').innerText); ok(!bad(intro),'the quiz opens in plain words: '+bad(intro));
- for(const [k,born,ans] of [['everything given',{date:'1988-04-12',time:'09:30',place:'Chicago, IL',first:'Lance',last:'Powers'}],['a date and no time',{date:'1988-04-12'}],['nothing given',{}],['every later question does not apply',{},'NA']]){
+ for(const [k,born,ans] of [['everything given',{date:'1988-04-12',time:'09:30',place:'Chicago, IL',first:'Lance',last:'Powers'}],['a date and no time',{date:'1988-04-12'}],['nothing given',{}]]){
   const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
  const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
   if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});

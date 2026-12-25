@@ -46,7 +46,7 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statuspagefit-'));
   const b = await chromium.launch({executablePath: process.env.CHROME || chromium.executablePath()});
   try {
-    const write = (n, d) => { const f = path.join(dir, n); fs.writeFileSync(f, S.render(d, {build: 'abcdef0', when: '2026-12-24T12:00:00Z'})); return 'file://' + f; };
+    const write = (n, d) => { const f = path.join(dir, n); fs.writeFileSync(f, S.render(d, {build: 'abcdef0', when: '2026-12-24T12:00:00Z', steps: 28})); return 'file://' + f; };
     const url = write('status.html', data);
     const open = async (w, h, u, touch) => {
       const p = await b.newPage({viewport: {width: w, height: h}, hasTouch: !!touch, isMobile: !!touch});
