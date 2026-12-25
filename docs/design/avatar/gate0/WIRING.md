@@ -55,7 +55,7 @@
 | CQ reading today's quest and why | `questpage` 5. `srcPersonBrief` asks the quest's own card (`questBrief`): the name and the day. A paused quest is no line. Why is said only from `questWhy` |
 | A quest told to the CQ server | `questpage` 5. It rides in the notes that already go with a turn, under the same consent, and `funnel/privacy.html` names it. No story text and no level |
 | A ritual day marked done, named into the quest | `questpage` 3. `questNamed` from `ritLog` and `ritRelDone` |
-| A release, named into the quest | `questpage` 3. `questNamed` from `relCoolDown`, run for real. `ui/quickrelease.js` makes the same call after `rcptWrite`, and no gate runs that one to its end yet |
+| A release, named into the quest | `questpage` 3. `questNamed` from `relCoolDown`, run for real, and a whole quick release from Go to its end in `quick-release-browser` |
 | A challenge day, named into the quest | `questpage` 3. `questNamed` from `ritChalMark` |
 | A side quest shown when something finishes | `questpage` 4. `questDue`. Asked once, on no record until answered, a no is kept, never while the door to help is open |
 | The primary two shown to the person | `questpage` 7. From a real quiz link to the rail. A tie or no answers names nobody |
