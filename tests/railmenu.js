@@ -62,7 +62,10 @@
 async function railMenuGate(browser,FILE,ok,booted){
  const SWEEP=async pg=>pg.waitForTimeout(await pg.evaluate(()=>
   (typeof ENTER_SPAN==='number'?ENTER_SPAN:600)+9*(typeof ENTER_STAGGER==='number'?ENTER_STAGGER:62)+400));
- for(const [w,h] of [[1600,1000],[390,844]]){
+ /* CHANGED 25 December: the dials were drawn at 1600 until the approved Field of 19 December
+    (d5d8e0049) put its rows there, held by tests/fieldnight.js and tests/navpour.js. The dials are
+    drawn at 900 and under, so that is where they are measured. */
+ for(const [w,h] of [[900,1000],[390,844]]){
   const tag=w+': ', phone=w<600;
   const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:phone,hasTouch:phone});
   const pg=await ctx.newPage();
