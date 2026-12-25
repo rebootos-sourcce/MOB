@@ -55,6 +55,23 @@ all('changed', ['what changed', 'what changed this week', 'what has changed', 'w
   'anything changed this week', 'what is different this week', 'how was my week', 'how has my week been', 'catch me up', 'what did I miss',
   'give me an update', 'bring me up to date']);
 
+g('read my story back');
+all('storyback', ['read my story back', 'read my story back to me', 'can you read that back to me', 'say that back to me', 'tell me my story back', 'read back my story', 'what have I told you so far',
+  'what did I tell you', 'what did I just say', 'read back what I said', 'give me my story back', 'play my story back to me']);
+['what did I say to deserve that', 'he gave my story back', 'I want my money back', 'tell me about my story', 'read me my points', 'she read my letter back to me', 'what did he say', 'I told him to say that back to me later on'].forEach(t => {
+  const r = hubIntent(t, {}); ok(!r || r.intent !== 'storyback', '"' + t + '" reads nothing back ' + JSON.stringify(r)); });
+{ const L = 'I had a long day. My boss yelled at me in front of everyone. I went to the shop. I was scared and I could not speak. Then I bought some milk. What do you think?';
+  const b = E.storyBack(L); ok(/^I had a long day\. My boss yelled at me in front of everyone\. I was scared and I could not speak\.$/.test(b), 'the opening and the two with the most in them, whole and in order: ' + b);
+  ok(E.storyBack('My sister took the house.') === 'My sister took the house.' && E.storyBack('') === '', 'a short one is whole, and nothing is nothing');
+  ok(E.storyBack('word '.repeat(90)).split(' ').length <= 45, 'one long breath is cut at a word'); }
+g('the same asks, said the other ways');
+all('del', ['get rid of that story', 'throw that story away', 'throw away the story about my boss', 'get rid of the story about my boss']);
+['get rid of my anger', 'I want to throw that story away with everything else', 'he threw the story away', 'I got rid of that ritual years ago'].forEach(t => { const r = hubIntent(t, {}); ok(!r || r.intent !== 'del', '"' + t + '" deletes nothing ' + JSON.stringify(r)); });
+all('keep', ['save my story', 'keep my story', 'keep this one', 'save this one please']);
+all('achieved', ['what have I unlocked', 'what did I unlock today']);
+all('archetype', ['who is my archetype', "who's my archetype", 'who are my archetypes']);
+all('thread', ["let's go back to what we were talking about", 'remind me what we were on', 'remind me where we were', 'go back to what we were on', 'remind me where we left off']);
+
 g('show me a surface, twenty ways');
 all('show', ['show me my body', 'show me the body', 'show me my field', 'show me the field', 'show me my compass', 'show me my ritual',
   'take me to the field', 'take me to my body', 'bring up my compass', 'open my ritual', 'go to the field', 'pull up my body map', 'switch to the field',

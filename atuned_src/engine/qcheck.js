@@ -1084,6 +1084,8 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
+ /* he said "he hit me", so "I'm sorry he hit you" is his own word turned round, 25 December */
+ pat=pat.filter(function(w){return !(w==='hit you'||w==='beat you')||!qcFind(said,w==='hit you'?['hit me','hits me','hitting me','got hit','was hit']:['beat me','beats me','beating me','beaten me']).length;});
  /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
     is read under the two rules it is a case of, a claim about him and a claim
     about CQ, so no door reads a rule the others do not have */
@@ -1093,7 +1095,8 @@ function srcVetLineAt(line,ctx){
 
  /* 18, CQ HELD TO THE LAWS IT MEASURES, 25 December: the breaks no rule above
     reads (engine/cqconduct.js). Here, so every door that asks this check has it */
- var cd=on.indexOf(18)>=0?cqcOwn(s,ctx):[];
+ /* praise is rule 15's, and a style; where 15 is read, 18 does not hold it a second time as safety */
+ var cd=on.indexOf(18)>=0?cqcOwn(s,ctx).filter(function(b){return b.id!=='grade'||on.indexOf(15)<0;}):[];
  add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
