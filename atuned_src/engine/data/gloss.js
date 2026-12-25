@@ -168,7 +168,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
-'voice could not play':'Talking by voice did not work just now. Tap to try again, or use the keyboard.',
+'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
 'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */

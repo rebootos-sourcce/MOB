@@ -1589,9 +1589,9 @@ function relSecond(){
    and counted by engine/relhit.js (relHitPress below). fam is kept on each
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
-function relHits(r){
+function relHits(r,queue){
  var ids={}, H={sab:[],cx:[],hy:[]};
- (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
+ (queue||RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
  [['sab','sabs'],['cx','cxs'],['hy','hys']].forEach(function(t){
   var seen={};
   ((r&&r[t[1]])||[]).forEach(function(o){
@@ -1612,7 +1612,8 @@ function relHits(r){
    thought. */
 var RELHIT_SAY={hold:'Hold', hit:'Hit', reject:'Not a hit'};
 function relHitLive(){
- if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
+ /* RUN.hitOff: a Quick Release writes its run line and draws no Hit or Hold */
+ if(RUN.hitOff||!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
  return relHitSession(CURP,RUN.id);}
 function relHitSeg(id,nm,state){
  return '<span class="seg" role="group" aria-label="'+esc(nm)+', did it land">'
@@ -2603,7 +2604,7 @@ function relCoolDown(){
     is counted until the person presses Hit. In the same write as the release
     so a refused save restores the record without it, and no press can then
     be judged against a release the record does not hold. */
- RUN.hitx=null;
+ RUN.hitx=null; RUN.hitOff=false;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
   var _pats=[]; ['sab','cx','hy'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});

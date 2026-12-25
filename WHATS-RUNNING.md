@@ -4,6 +4,7 @@
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
+- **Quests, step 1:** a heavier story can no longer award Integrated, and a release run from Quick now counts toward it.
 - **Fixed and live:** the compass follows your profile. CQ stays still when you press its buttons, and the atmosphere is back. Each page has a pop-up. Quick sets you up before the first line, and Begin says why. Body wires and marks are back, and points moved to where their names say. Reward sounds play.
 - **Achievements is back on the front:** 15 of 17. The whole system you described is not there yet and is being checked against your plan.
 - **Still open from today:** one merged Journal and Imprints page, Add to bank with its cha-ching, a real CQ conversation and its rules review, calmer complex levels on the Body page.
