@@ -1,6 +1,6 @@
 {
   "about": [
-    "Raised 25 December, the pause: talkover 38 to 45 (a cough quiets CQ and only words end its line, red on 5cdd71c5a six ways), talkack 65 to 77 (a nod waits out the pause, and never answers a hurt or a sentence left open), ears 39 to 48 (the early ask, shipped switched off, and what it does when it is on) and talktest 31 to 32 (CQ's own lines in this talk, read). Read off green runs.",
+    "Raised 25 December: kbrail 156 to 209, the creative review: no film, so no tile, no plate and no TBD, every word inside the card from 1920 down to 360, the three terms stacked on a phone, and one film brings the tile back on its own law only. Read off a green run.",
     "Raised 25 December: anatomy 63 to 77, the 24 December limb ruling carried onto live at last (his words: if you get them placed, we can figure out what they are later on. Just get the accurate location): 58 at the lung roots, 84 on the back, the wider Neck box and the 44 limb points. 64 keeps the place 9cc026fff gave it. Read off a green run.",
     "Raised 25 December: imprints11 124 to 130, a room already drawn is kept: a second trip to the Field and the bank draws nothing, shows the same picture, and a page with no room carries none. Red on fefa07f31, which drew them again every time. Read off a green run.",
     "Raised 25 December: revisit 26 to 33, the short address: /quiz opens the quiz and keeps what followed it, and the pages beside it are answered as themselves. Red on fefa07f31. Read off a green run.",
@@ -407,6 +407,7 @@
     "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off.",
     "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine).",
   "Raised 24 December: storycq 119 to 139, talkheard 29 to 30 and cloudperf 14 to 22. Owner, typed: \"you'll still see that there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that.\" The new checks (storycq B23 and B24, the ruled-state sections in cloudperf and talkheard) were red on trunk. Nothing was lowered and nothing was let off.",
+    "Raised 25 December, the pause: talkover 38 to 45 (a cough quiets CQ and only words end its line, red on 5cdd71c5a six ways), talkack 65 to 77 (a nod waits out the pause, and never answers a hurt or a sentence left open), ears 39 to 48 (the early ask, shipped switched off, and what it does when it is on) and talktest 31 to 32 (CQ's own lines in this talk, read). Read off green runs.",
   "New 24 December: quickf 51 (Quick Release design F). Owner, typed: \"I think 2 minutes is the way to go. And when I click on the start, it'll show me like 2 minutes and then the number of patterns.\" Red on the commit before (29 of 39 that could run). Nothing was lowered.",
   "Raised 24 December: quickf 51 to 52: on a phone the ready card shows the time and the number of patterns. Red on the build before (the ring sat off the screen, as on trunk).",
     "Added 22 December, intro M (owner: \"Build intro M.\"): tests/introfilm.js, floor 56, read off a green local run (56 passed, 0 failed).",
@@ -588,7 +589,7 @@
     "guide": 90,
     "dashavatar": 68,
     "relvoice": 70,
-    "kbrail": 156,
+    "kbrail": 209,
     "imprints11": 130,
     "relflush": 25,
     "release2": 254,
