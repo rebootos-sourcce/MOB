@@ -36,10 +36,13 @@ function mjPlace(){
    It overrides, on this page, ASKED NOT PICKED (stRelModel): a tap takes an
    address out, where it used to take a tap to put it in. */
 function mjFeed(){
- if(!mjOn()||!CURP||showOnly())return;
+ if(!mjOn()||!CURP)return;
+ /* never one person's words in another's release: what was put in from them leaves with them */
+ if(STV.fedPid!==CURP.id){Object.keys(STV.fed||{}).forEach(function(i){if(STV.fed[i]===1)delete IMP_PICK[i];});
+  STV.fedPid=CURP.id; STV.fed={};}
+ if(showOnly())return;
  var f=stFound(), live=!!f.length&&(f!==STV.lastFound||STV.lastOpen===true);
  var ids=live?(f.named?f.slice(0,f.named):f).slice(0,ST_ASK_N).map(function(n){return n.i;}):[];
- if(STV.fedPid!==CURP.id){STV.fedPid=CURP.id; STV.fed={};}
  /* the three the page seeds when nothing is picked are the engine's guess,
     and what the person just said takes their place */
  if(ids.length&&STV.seedKey&&STV.seedKey===mjPickKey()){
@@ -56,7 +59,62 @@ function mjViewport(){
   s.setProperty('--mjvh',v.height+'px'); s.setProperty('--mjtop',v.offsetTop+'px');};
  v.addEventListener('resize',put); v.addEventListener('scroll',put); put();}
 addEventListener('keydown',function(e){
- if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); stType();}});
+ if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); mjDictCut(); stType();}});
+/* THE BOX AT THE FOOT, 25 December, his words over the first writing mode: "where's my keyboard area? Where I
+   can input text or use my voice and then hit enter to submit. I don't see that." One box, the mic and Done,
+   pinned under today's lines. Enter sends a line, Shift and Enter is a new line. Speaking fills the same box and
+   is read before it is sent: its own recogniser, never ST_TEXT, the shape ui/stksay.js uses.
+   What is typed and not yet sent is kept in the browser under this profile, so a close or a reload loses nothing. */
+var MJ_REC=null;
+function mjLineGet(){
+ try{var k=JSON.parse(localStorage.getItem('source.mjline')||'null'); return k&&CURP&&k.id===CURP.id?String(k.t):'';}catch(e){return '';}}
+function mjLineKeep(t){
+ JR3.line=t;
+ try{ if(t&&CURP&&!showOnly())localStorage.setItem('source.mjline',JSON.stringify({id:CURP.id,t:t}));
+  else localStorage.removeItem('source.mjline'); }
+ catch(e){status('What you typed could not be kept in this browser.','fail');}}
+function mjDictCut(){
+ var x=MJ_REC; if(!x)return; MJ_REC=null; x.onresult=x.onend=x.onerror=null;
+ try{ if(typeof x.abort==='function')x.abort(); else x.stop(); }catch(e){}
+ var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','false');}
+function mjDict(){
+ if(MJ_REC){mjDictCut(); return;}
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR&&typeof earsCan==='function'&&earsCan()&&ST_EARS.cap)SR=earsShim;
+ if(!SR){status('This browser has no speech recognition. Typing works.','fail'); return;}
+ if(ST_LISTEN)stMic(); stkSayCut(); srcVoiceStop();
+ var rec; try{rec=new SR();}catch(e){status('The microphone did not start.','fail'); return;}
+ var box=document.getElementById('mjin'), base=box.value.replace(/\s+$/,'');
+ rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
+ rec.onresult=function(e){
+  var t=''; for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+  var el=document.getElementById('mjin'); if(!el)return;
+  el.value=(base?base+' ':'')+t.trim(); mjLineKeep(el.value);};
+ rec.onerror=function(e){ if(e&&e.error!=='aborted'&&e.error!=='no-speech')status('The microphone stopped.','fail'); };
+ rec.onend=function(){ if(MJ_REC===rec)mjDictCut(); };
+ MJ_REC=rec;
+ try{rec.start();}catch(e){MJ_REC=null; status('The microphone did not start.','fail'); return;}
+ var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','true');}
+/* true once nothing is left unsent */
+function mjSendLine(){
+ var el=document.getElementById('mjin'); if(!el)return true;
+ mjDictCut();
+ if(!el.value.trim())return true;
+ if(!j3Send(el.value))return false;
+ mjLineKeep(''); el=document.getElementById('mjin'); if(el)el.value='';
+ return true;}
+function mjBar(){
+ var d=document.createElement('div'); d.className='mj-bar';
+ d.innerHTML='<textarea id="mjin" rows="3" placeholder="Type here" aria-label="Type here"></textarea><div class="mj-barb">'
+  +'<button type="button" id="mjmic" aria-pressed="false" aria-label="Speak into the box" title="Speak into the box. Read it, then press Enter."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>'
+  +'<button type="button" id="mjdone" title="Send what is in the box and go back to today (Enter sends and stays).">Done</button></div>';
+ var el=d.querySelector('#mjin'); el.value=JR3.line||'';
+ el.oninput=function(){mjDictCut(); mjLineKeep(el.value);};
+ el.onkeydown=function(e){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault(); mjSendLine(); var n=document.getElementById('mjin'); if(n)n.focus();}};
+ requestAnimationFrame(function(){ var a=document.activeElement;
+  if(el.isConnected&&(!a||a===document.body||a.id==='sttext'||a.id==='sttype')){el.focus(); el.setSelectionRange(el.value.length,el.value.length);} });
+ return d;}
 function mjPickKey(){
  return Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).sort().join(',');}
 /* THE ONE SAVE, 25 December. He asked for it: "there's no like commit bank
@@ -85,7 +143,8 @@ function mjViewPaint(){
  document.body.classList.toggle('mjview',!!STV.mjView);}
 addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target:null; if(!t||!mjOn())return;
- if(t.closest('#mjdone')){if(STV.typed)stType(); return;}
+ if(t.closest('#mjmic')){mjDict(); return;}
+ if(t.closest('#mjdone')){if(mjSendLine()&&STV.typed)stType(); return;}
  if(t.closest('#mjview')){STV.mjView=!STV.mjView; mjViewPaint(); return;}
  if(t.closest('#strsetb')){STV.setOpen=!STV.setOpen; stRelPanel(); return;}
  var row=t.closest('#imprail [data-ig],#impsw [data-impsw]');
@@ -107,7 +166,7 @@ function mjCss(){
      symmetrical and clean it all up and just add some like pin lines".
      CQ with room round it and its two controls centred under it, a hairline,
      Bank over Vault, a hairline, the views. Every row is the view's row. */
-  '#mjcq{flex:0 0 auto;padding-top:8px}',
+  '#mjcq{flex:0 0 auto;padding-top:8px;position:relative}',
   '.mj-sep{display:none}',
   'body.mj .imps-rl{padding:8px 0}',
   'body.mj .mj-sep{display:flex;flex:1 1 0;min-height:24px;align-items:center}',
@@ -122,9 +181,14 @@ function mjCss(){
   'body.mj:not(.mjsafe) #mjcq #stsrc{display:none!important}',
   'body.mj #mjcq #stjr .st-glow{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:none;width:100%;order:1}',
   'body.mj #mjcq #stjr .st-uni{width:200px;height:200px;max-width:200px;flex:0 0 200px;margin:0}',
-  'body.mj #mjcq #stjr .st-hd{order:2;position:static;display:flex;justify-content:center;width:100%;margin:16px 0 0;padding:0;height:auto}',
-  'body.mj #mjcq #stjr .st-hdbtns{display:flex;flex-direction:row;justify-content:center;gap:16px}',
-  'body.mj #mjcq #stjr>*:not(.st-hd):not(.st-glow){order:3;width:100%}',
+  /* Talk stands in the column's upper right corner, clear of the circle, his words: "so we reclaim a little
+     bit of space back" */
+  'body.mj #mjcq #stjr .st-hd{position:absolute;top:8px;right:0;left:auto;display:flex;width:44px;height:44px;margin:0;padding:0}',
+  'body.mj #mjcq #stjr .st-hdbtns{display:flex}',
+  /* CQ'S FOUR SYMBOLS, his words: "the avatar thread and other buttons, what do you think about putting
+     those here too?" One row under the mic, spread across the column. */
+  'body.mj #mjcq #stjr>*:not(.st-hd):not(.st-glow){order:4;width:100%}',
+  'body.mj #mjcq #stjr>.st-qrl{order:3;position:static;display:flex;justify-content:space-evenly;align-items:center;width:100%;margin:16px 0 0;padding:0;transform:none}',
   '#mjview,.mj-set{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:600 15px/1 var(--sans);cursor:pointer;flex:none}',
   '#mjview svg,.mj-set svg{width:20px;height:20px;flex:none}',
   '#mjview{display:none}',
@@ -144,8 +208,7 @@ function mjCss(){
   'body.mj #j3host{display:flex!important;flex-direction:column;flex:none;color:#FFFFFF;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:16px}',
   'body.mj #j3host .j3-hd{padding:8px 0 12px;color:#FFFFFF;font-size:16px;min-height:44px}',
   'body.mj #j3host .mj-acts{display:flex;align-items:center;gap:12px;margin-left:auto}',
-  'body.mj #j3host #sttype,body.mj #j3host #mjdone{box-sizing:border-box;height:44px;min-width:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#FFFFFF;cursor:pointer;font:600 15px/1 var(--sans)}',
-  'body.mj #j3host #mjdone{padding:0 20px}',
+  'body.mj #j3host #sttype{box-sizing:border-box;height:44px;min-width:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#FFFFFF;cursor:pointer;font:600 15px/1 var(--sans)}',
   'body.mj #j3host #sttype[aria-expanded="true"]{background:#FFFFFF;color:#1B1714}',
   'body.mj #j3host #sttype svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}',
   'body.mj #j3host .j3-hd #stapply{margin:0;min-height:44px;min-width:150px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:#FFFFFF;color:#1B1714;border:0}',
@@ -165,10 +228,21 @@ function mjCss(){
   'body.mj #mjtype .j3-in{margin:8px 0 12px}',
   /* WRITING: the panel is one page to write on, the same size, and nothing outside it moves */
   'body.mj.mjwrite .imps-l{overflow:hidden;padding-bottom:24px}',
-  'body.mj.mjwrite #imp,body.mj.mjwrite #impvault,body.mj.mjwrite #j3host .st-colb,body.mj.mjwrite #mjtype .j3-in,body.mj.mjwrite #mjtype .j3-q{display:none!important}',
+  'body.mj.mjwrite #imp,body.mj.mjwrite #impvault,body.mj.mjwrite #mjtype{display:none!important}',
   'body.mj.mjwrite #j3host{flex:1 1 auto!important;min-height:0;border:0;padding-bottom:0}',
-  'body.mj.mjwrite #mjtype{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
-  'body.mj.mjwrite #mjtype .st-ed{flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;min-height:0;margin:0}',
+  'body.mj.mjwrite #j3host{display:flex;flex-direction:column}',
+  'body.mj.mjwrite #j3host .st-colb{flex:1 1 0!important;min-height:0;overflow-y:auto;order:1}',
+  'body.mj.mjwrite #j3host .j3-hd{order:0;flex:none}',
+  'body.mj .mj-plain{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font:400 17px/1.5 var(--sans)}',
+  'body.mj .mj-bar{order:2;flex:none;margin-top:12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:#F4F4F2;padding:12px}',
+  'body.mj .mj-bar textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;max-height:30vh;resize:none;border:0;background:transparent;color:#1B1714;font:400 18px/1.45 var(--sans);padding:4px;outline:0}',
+  'body.mj .mj-bar:focus-within{box-shadow:0 0 0 2px #7FB4D0}',
+  'body.mj .mj-barb{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}',
+  'body.mj #mjmic,body.mj #mjdone{box-sizing:border-box;height:44px;min-width:44px;margin:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #1B1714;cursor:pointer;font:600 15px/1 var(--sans)}',
+  'body.mj #mjmic{background:transparent;color:#1B1714}',
+  'body.mj #mjmic[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}',
+  'body.mj #mjmic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}',
+  'body.mj #mjdone{padding:0 24px;background:#1B1714;color:#FFFFFF}',
   '@media(max-width:1180px){',
   ' body.mj.mjwrite .mid #j3host,body.mj.mjwrite #j3host{position:fixed;left:0;right:0;top:var(--mjtop,0px);height:var(--mjvh,100dvh);z-index:80;box-sizing:border-box;border-radius:0;padding:12px 16px 16px;background:#252D31}',
   ' body.mj.mjwrite #strun{display:none}',

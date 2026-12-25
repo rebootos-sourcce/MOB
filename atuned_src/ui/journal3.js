@@ -224,9 +224,15 @@ function j3Plate(hd,box){
  hd.textContent='';
  var today=j3Today();
  var o='', seen={};
- if(!today.length)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
+ /* A LINE SENT FROM THE BOX IS ALWAYS SEEN, 25 December: a sentence the reading counted nothing in drew no card,
+    so pressing Enter on "she lied to me" emptied the box and showed nothing. It stands plain, with no tag. */
+ var plain='';
+ j3Sources().forEach(function(src){ if(src.ago)return;
+  (src.text.match(/[^.!?\n]+[.!?]*["\u201d\u2019)]*/g)||[]).forEach(function(x){ x=x.trim();
+   if(x.length>2&&!j3Read(x).ok)plain+='<div class="mj-plain">'+esc(x)+'</div>';});});
+ if(!today.length&&!plain)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
+ ST_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
 
 /* ============================================================
    SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the
@@ -500,11 +506,11 @@ function j3Wire(){
  var inp=document.getElementById('j3line');
  if(inp){
   inp.value=JR3.line||'';
-  inp.oninput=function(){JR3.line=inp.value;};
+  inp.oninput=function(){mjLineKeep(inp.value);};
   inp.onkeydown=function(e){
-   if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(j3Send(inp.value)){inp.value='';JR3.line='';} } };}
+   if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); if(j3Send(inp.value)){inp.value='';mjLineKeep('');} } };}
  var go=document.getElementById('j3go');
- if(go)go.onclick=function(){var i=document.getElementById('j3line'); if(i&&j3Send(i.value)){i.value='';JR3.line='';i.focus();}};
+ if(go)go.onclick=function(){var i=document.getElementById('j3line'); if(i&&j3Send(i.value)){i.value='';mjLineKeep('');i.focus();}};
  var mic=document.getElementById('j3mic');
  if(mic)mic.onclick=function(){ if(typeof stMic==='function')stMic(); };
  var tk=document.getElementById('j3talk');
@@ -519,14 +525,16 @@ function j3Mount(){
  var hd=document.createElement('div'); hd.className='j3-hd';
  hd.innerHTML='<span>Today</span>';
  /* the keyboard stands here, beside Add to bank, and not by CQ, 25 December: pressed, the whole panel is one
-    writing area (body.mjwrite, ui/discovermerge.js) and Done brings the list back */
+    writing page (body.mjwrite, ui/discovermerge.js): the lines, and a box at the foot */
  var acts=document.createElement('span'); acts.className='mj-acts';
  var key=document.querySelector('#stjr #sttype'), bank=c.querySelector('#stapply');
  if(key)acts.appendChild(key);
  if(bank)acts.appendChild(bank);
- if(STV.typed)acts.insertAdjacentHTML('beforeend','<button type="button" id="mjdone" title="Back to today. What you wrote is kept.">Done</button>');
  hd.appendChild(acts);
- h.appendChild(hd); h.appendChild(j3TypeBox()); h.appendChild(c); j3Wire(); }
+ JR3.line=mjLineGet()||'';
+ h.appendChild(hd); h.appendChild(j3TypeBox()); h.appendChild(c);
+ if(STV.typed)h.appendChild(mjBar()); else mjDictCut();
+ j3Wire(); }
 /* TYPING IS IN THE CENTRE, 25 December, so the circle beside it never moves: the box the keyboard opens and the
    one line to write on are moved here out of CQ's column, and the line stands whether the keyboard is open or not. */
 function j3TypeBox(){

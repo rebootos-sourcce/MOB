@@ -7774,6 +7774,7 @@ var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
    ui/release.js, which loads after this file and is read only at a press) */
 function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
 function stRelModel(){
+ if(typeof mjFeed==='function')mjFeed();
  var r=compute(), bySq=function(a,b){return b.sq-a.sq;};
  /* THE AVATAR ORDERS THIS TOO, AVS4, 17 November: "have Source attach what
     I'm tagging to my releases, so that it can prioritise those releases". The
@@ -7977,7 +7978,9 @@ function stQrLaunch(){
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
     that would not open is one of those (STV.novoice sets STV.chat false), so on a phone without one the
     row never came. Only the dashboard and the door to help are without it. */
- if(STV.dash||STV.crisis)return '';
+ /* and on the Journal too since it is one page with Imprints, 25 December:
+    CQ stands there, so its four symbols do */
+ if(STV.crisis)return '';
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -8106,7 +8109,6 @@ function stRelPanel(){
     never stands on another page. */
  if(!mjOn()){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
  stToneDefault();
- mjFeed();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the

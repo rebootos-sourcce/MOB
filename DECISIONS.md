@@ -10,6 +10,17 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The Journal and Imprints are one page. "Build merged page" (25 December)
+
+His words, after the mockup: "Build merged page". One frame: CQ, the bank and vault and the views on the left, today's lines over the bank in the middle, the release on the right. Story stays its own page. `tests/discovermerge.js` holds it.
+
+- OVERRIDDEN: the 27 November split of Discover into Journal and Imprints. `TAB.IMPRINTS` keeps its integer and folds onto the Journal.
+- OVERRIDDEN on this page only: asked, not picked (5 December). What was said today is already chosen in Release, so Release now then Begin is two presses. Each can be taken out.
+- Nothing is kept without a yes. "Add to bank" keeps today's story, says so only once the browser has it, and plays a small coin sound.
+- Talk is in the left column's upper right corner. CQ's four symbols sit under CQ.
+- The keyboard button turns the middle into the day's lines over a box that says "Type here", with the mic and Done. Enter sends, Shift and Enter is a new line, speech fills the box to be read first.
+- Hidden, not removed: the Journal's left rail of counts, the Generate and Imprints buttons, Complex to Supercomplex (under Saboteur), the run's settings (behind Settings).
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."

@@ -605,6 +605,8 @@ jobs:
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
           # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
           - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
+          # The Journal and Imprints as one page, 25 December, "Build merged page" (tests/discovermerge.js). Real Chromium.
+          - { gate: discovermerge, timeout: 20, command: node tests/discovermerge.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.

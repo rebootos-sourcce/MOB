@@ -71,9 +71,6 @@ function impViewN(IX,live){
   sab:(r.sabs||[]).length, cx:(r.cxs||[]).length, hy:(r.hys||[]).length, sup:(r.sups||[]).length,
   mask:(r.maskRing||[]).filter(function(m){return m.w>0;}).length,
   expression:r.unread?0:exprRead().length, /* the list has a length on a blank record too, and that is ours and not theirs */ hubs:hubs, all:live.length};}
-/* the way in, on an empty page, and never while the door to help is open. The
-   press is the start doors' own ([data-start], ui/component.js) */
-function impTell(t){return typeof stSafe==='function'&&stSafe()?'':'<button type="button" class="btn pri ip-tell" data-start="story" style="min-height:44px">'+t+'</button>';}
 function impRailHtml(IX,live){
  var N=impViewN(IX,live), rows=[];
  function num(n){return n?String(n):'\u2013';}
@@ -448,7 +445,11 @@ function impPickSync(){
     IMP_PICK={}; a.forEach(function(i){if(BY[i]&&BY[i].cf)IMP_PICK[i]=true;});
     if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
    return;}}
- var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ /* what today's words put in is not the person's own choice and is not kept
+    (mjFeed): it comes back with the words */
+ var fed=(typeof STV!=='undefined'&&STV.fed)||{};
+ var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k]&&fed[k]!==1;}).map(Number));
+ if(s==='[]'&&Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k]&&fed[k]===1;}))return;
  if(s!=='[]')IMP_PICK_RAN=false; else if(IMP_PICK_RAN)s='';
  try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
   /* nothing was ever picked and nothing is: no list, so the seed still runs */
@@ -533,22 +534,12 @@ function impRender(){
  if(!live.length&&!ghosts.length){
   /* "Nothing held. Write in the box and it gathers here." is the product
      talking to itself. A person says: I have not written anything yet. */
-  /* AND IT SAID SO TO A PERSON WHO HAD JUST WRITTEN. This branch asked what is
-     live, which is an address at 4 or over on either side, and never asked
-     whether anything had been written. applyStory lands 0.35 of what it reads,
-     so a first sixty word story on a blank record usually leaves every address
-     under 4, and the panel answered the commit with "You have not written
-     anything yet". A false empty state, in the minute after the first commit.
-
-     The record is the witness: every commit pushes onto CURP.story.entries.
-     The line says what is true whatever happened since. Undo takes the charge
-     back and leaves the entry, so "your story sits below the line" would be
-     false after an undo, and "nothing reaches the line" is true either way. */
-  var wrote=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
-  h+=wrote
-   ? '<div class="ip-none">You told '+wrote+(wrote===1?' story':' stories')
-     +'. Nothing in '+(wrote===1?'it':'them')+' is strong enough to show here yet.</div>'+impTell('Tell another story')
-   : '<div class="ip-none">Tell a story and it is collected here.</div>'+impTell('Tell a story');
+  /* ONE QUIET LINE, NO BUTTON, 25 December, his words over "Tell a story and
+     it is collected here" and its big button: "What's that junk?" The mic,
+     CQ's symbols and the keyboard are on the same page. It says "Nothing yet."
+     to a blank record and to one whose stories are all under the line, so it
+     claims nothing about which. */
+  h+='<div class="ip-none">Nothing yet.</div>';
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -604,7 +595,7 @@ function impRender(){
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
-  if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
+  if(!ents.length) h+='<div class="ip-none">Nothing yet.</div>';
   /* WHAT A RELEASE ALREADY SPOKE TO SAYS SO, 25 December, from the walk after a
      first release: the page read the same before and after it. A line whose
      pattern has a receipt newer than its sentence is a ring with a tick. */

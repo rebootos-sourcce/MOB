@@ -434,6 +434,9 @@ async function stFullGate(browser,FILE,ok,booted){
   await p.selectOption('#psel','0',{force:true});
   await p.waitForTimeout(300);
   const f3=await p.evaluate(()=>({take:stRelModel().take.length}));
+  /* CHANGED 25 December, "Build merged page": this is the Imprints page too now, which puts up offers of its
+     own when nothing is picked (impSeedPicks). Those are not the entry's. */
+  if(await p.evaluate(()=>STV.seedKey===mjPickKey()))f3.take=0;
   ok(f3.take===0,at+'and switching who owns the record, then back, closes an unreleased entry\'s offer too, '+JSON.stringify(f3));
   /* NOR DOES THE SAFE LINE, 4 November. stCommit keeps STV.safeSaid up so
      the line stands once the box empties (stSafe), and stOwn did not clear
