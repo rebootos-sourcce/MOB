@@ -47,6 +47,7 @@ The team's picks, for his correction: the card sits at the foot of the right pan
 - Story threads: CQ picks one up and asks about it in his own words (`87755d3f0`, whose own run was cancelled by a newer push; `ab6b10a9e` contains it and is green). It now also hears a feeling a person names (`be7b2d448`).
 - The first session: "Tell your first story", then First story, First release (draft name) and First run, with a what comes next step after each. `tests/firstsession.js` passed on trunk, 170 of 170.
 - Avatar and Ritual setup by talking, from the Story page.
+- The sniffer (the word reader behind the Journal's left rail and CQ's talk) hears loose everyday language and can reach all 108 body addresses; it reached 41 before. On lines it had never seen it caught 89 of 225 heavy ones, up from 36, and wrongly read 12 of 100 quiet ones, up from 5. What it guesses is scored and never said as a place, and a guessed feeling never goes to the AI. Goes live with this note, nobody has tried it yet.
 - The Body page, Front and Back side by side, with its clean-up (`e11f71206`).
 - A talk log kept on the device (`360952411`). On trunk 50 of its 51 checks pass here. The one that fails: "notes are named, and their text is not copied out". It needs a look before he leans on it.
 - Release sizes 20 to 100 in minutes, the big Quick Release that always starts, and the Field on a phone. The board still said being built; they were on trunk.

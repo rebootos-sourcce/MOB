@@ -563,7 +563,7 @@ function insightEvidence(p){
   Object.keys(at).forEach(function(i){
    var x=at[i], words=[];
    marks.forEach(function(m){
-    if(!m||m.neg||m.other||m.coh||m.question||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;
+    if(!m||m.neg||m.other||m.coh||m.question||m.guess||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;
     var w=String(e.text.slice(m.s,m.e)).trim().toLowerCase();
     if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);});
    if(!words.length&&!x.yes)return;
