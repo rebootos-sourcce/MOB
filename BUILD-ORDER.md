@@ -149,6 +149,7 @@ Nothing was deleted. Each is on the board's backlog.
 - From the nightly test: the seven unused tests, the Journal marks test.
 - From the morning run: anything not already built, such as asking CQ to start it.
 - The film tile until there is a film, the loop drawn as a ring, one name for the guide on every page.
+- CQ's good news line (`CQG_LIGHT`) stays off. It would still allow a joke on some sad lines. The fix is `cqgGlad` in `engine/cqguide.js`, and turning it on also needs a real model run.
 - One shared set of eight times and five curves for all motion, page change motion, and new particles on the Field.
 - Fewer choices on each page. Slower pages with 60 stories, and work done on pages where nothing moves, wait too. Two parts come before the freeze: the left groups folded on an empty page, and whole button names at 1280 wide.
 
