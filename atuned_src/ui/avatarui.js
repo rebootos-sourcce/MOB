@@ -144,7 +144,7 @@
    ============================================================ */
 var AV={sel:null, area:null, arch:null, trace:null, q:null,
  watch:null, sig:'', pc:{}, pp:{}, seat:null, whole:true, railOpen:null, face:'story', tag:null, tagOpen:false, tagQ:'',
- ask:{}, drafts:{}, edit:null, ruleRun:null,
+ ask:{}, drafts:{}, edit:null, ruleRun:null, br:null, subav:null,
  /* the Source AI corner's answers this session, keyed seat|question, the
     questions passed over in silence, and the Heard rows a person said No to.
     None is on the record: a Heard row reaches the record only through its
@@ -969,7 +969,7 @@ function avFigWant(){
    another seat does not follow it there */
 function avPickSeat(k){
  var A=AV_AREAS.filter(function(x){return x.k===k;})[0]; if(!A)return;
- AV.seat=A.b; AV.whole=false; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ AV.seat=A.b; AV.whole=false; AV.br=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  /* a new selection reads from its first page (BATCH A) */
  if(AVS.last!==A.b)AVS.pg=0; AVS.last=A.b;
  renderAvatar();}
@@ -2609,7 +2609,7 @@ function avrOff(st){
  (typeof avRows==='function'?avRows():[]).forEach(function(x){
   if(x.gap&&!x.gap.clear){var b=avSeatOf(x); if(b)off[b]=1;}});
  return off;}
-function avRailRow(st,k,sel,off){
+function avRailRow(st,k,sel,off,lit,dim){
  var A=AV_OF[k], whole=k==='whole', open=!!avRailOpen()[k];
  var nm=whole?'Whole':A.nm, ic=whole?AV_IC.person:AV_IC[A.k];
  var tipT=nm, tip=whole?(typeof WHOLE_MEANS==='string'?WHOLE_MEANS:'')
@@ -2617,7 +2617,7 @@ function avRailRow(st,k,sel,off){
  var body=open?avRailBody(st,k):'';
  /* a point is coloured only while something held there is not passing */
  var col=(!whole&&off&&off[k])?seatCol(k):'#1B1714';
- return '<div class="avr-g'+(open?' avr-open':'')+'">'
+ return '<div class="avr-g'+(open?' avr-open':'')+(lit&&lit[k]?' avr-lit':'')+(dim&&dim[k]?' avr-dim':'')+'">'
   +'<button type="button" class="avr-r'+(sel===k?' avr-on':'')+'" data-avrow="'+esc(k)+'"'+(whole?'':' data-avsat="'+A.k+'"')
   +' aria-expanded="'+open+'"'+(sel===k?' aria-current="true"':'')+' style="--c:'+col+'"'
   +' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'">'
@@ -2636,6 +2636,31 @@ function avLaysRailHTML(){
  /* BATCH A, 21 December, owner: "Energy, org, energy body in the left-hand menu. Put them all in the same row." One
     segmented row of three, the site's .seg track (head.html), each still its own switch. */
  return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+b('ebody','')+'</div></div>';}
+/* THE RAIL GROUPS, R14 item 7 (21 December): Sub-Avatars under the layers, then Becoming and Releasing, then Whole and the seven
+   seats. Nothing here is typed. The three sub-avatars are the engine's ARCH (the owner's word for the third is Leader, the
+   engine's is Ruler, so the tile reads Leader and reads Ruler's seats); a press lights the seats the engine ties to it, its own
+   seat and, while the saboteur it runs is running (avArchThreads), that saboteur's seats. Becoming and Releasing carry their
+   counts, challenges taken on (avrChals) and pairs not yet clear (avBecomingNow), and a dash where there is none; a press
+   quietens the seats that have none. A seat or Whole pressed clears it. They are the Avatar home's only (head.html). */
+var AV_SUBAV=[['Warrior','Warrior'],['Creator','Creator'],['Leader','Ruler']];
+function avSubSeats(st,nm){
+ var a=avArchByName(nm); if(!a)return [];
+ var out=[a.b];
+ if(avArchThreads(st,a).sab)(a.sabS||[]).forEach(function(b){if(out.indexOf(b)<0)out.push(b);});
+ return out;}
+function avRailCounts(){
+ var b=0; AV_AREAS.forEach(function(A){b+=avrChals(A.b).filter(function(c){return c.taken;}).length;});
+ var B=avBecomingNow(); return {becoming:b, releasing:(B.used||0)+((B.left&&B.left.nostart)||0)};}
+function avGroupsHTML(){
+ var C=avRailCounts();
+ var br=function(k,nm,col){var on=AV.br===k;
+  return '<button type="button" class="avr-md'+(on?' avr-on':'')+'" data-avbr="'+k+'" aria-pressed="'+on+'" style="--c:'+col+'">'
+   +'<span>'+nm+'</span><b class="avr-chip">'+(C[k]||'-')+'</b></button>';};
+ return '<div class="avr-grp" role="group" aria-label="Sub-Avatars"><div class="avr-gh">Sub-Avatars</div><div class="avr-trio">'
+  +AV_SUBAV.map(function(s){var a=avArchByName(s[1]), on=AV.subav===s[0];
+   return '<button type="button" class="avr-sub'+(on?' avr-on':'')+'" data-avsubav="'+s[0]+'" aria-pressed="'+on+'" style="--c:'+seatCol(a.b)+'"'
+    +' data-tip-t="'+s[0]+'" data-tip="'+esc(a.v.charAt(0).toUpperCase()+a.v.slice(1)+'.')+'">'+avArchIc(a)+'<span>'+s[0]+'</span></button>';}).join('')
+  +'</div></div><div class="avr-brs" role="group" aria-label="Becoming and Releasing">'+br('becoming','Becoming','#2A7A5C')+br('releasing','Releasing','#6E5490')+'</div>';}
 function avTileOn(k){
  var iq=AV.sub==='becoming'&&AV.face==='iq';
  return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
@@ -2653,9 +2678,11 @@ function avRailHTML(st){
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
- var off=avrOff(st);
- return h+avLaysRailHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
-  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off);}).join('')+'</div>';}
+ var off=avrOff(st), lit={}, dim={};
+ AV_SUBAV.forEach(function(s){if(AV.subav===s[0])avSubSeats(st,s[1]).forEach(function(b){lit[b]=1;});});
+ if(AV.br)AV_AREAS.forEach(function(A){dim[A.b]=AV.br==='becoming'?!avrChals(A.b).some(function(c){return c.taken;}):!off[A.b];});
+ return h+avLaysRailHTML()+avGroupsHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off,lit,dim)
+  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off,lit,dim);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
  /* the intake host goes home before the paint, which would otherwise take it
@@ -2693,7 +2720,7 @@ function avRailMotion(el,prev){
   else{var old=prev[k]; old.classList.remove('avr-in'); g.appendChild(old);
    old.style.setProperty('--avr-h',old.scrollHeight+'px'); old.classList.add('avr-out'); done(old,'avr-out',true);}});}
 function avPickWhole(){
- AV.whole=true; AV.seat=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ AV.whole=true; AV.seat=null; AV.br=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  if(AVS.last!=='whole')AVS.pg=0; AVS.last='whole';
  renderAvatar();}
 /* one press on a layer's switch: the layer is kept in the browser's store (a way of looking, never the record), the page paints
@@ -2704,8 +2731,14 @@ function avLayToggle(el){
  ov[k]=!avLayOn(k); avFigSave(ov); renderAvatar();
  if(typeof envStagePaint==='function')envStagePaint();
  var f=document.querySelector('#avrail [data-avlay="'+k+'"]'); if(f)f.focus();}
+/* one press on a sub-avatar, or on Becoming or Releasing: the same again lets it go, and focus stays on the button */
+function avGroupPress(el){
+ var at=el.hasAttribute('data-avsubav')?'data-avsubav':'data-avbr', k=el.getAttribute(at), f=at==='data-avbr'?'br':'subav';
+ AV[f]=AV[f]===k?null:k; renderAvatar();
+ var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
  if(t.dataset.avtile==='avatar'){
@@ -3217,7 +3250,7 @@ function renderAvatar(only){
  var who=S.who+'|'+(CURP&&CURP.id);
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null; AV.whole=true; AV.graphOpen=false;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
-  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.bpart=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
+  AV.br=null; AV.subav=null; AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.bpart=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
   AV.rail='rel'; AV.pane='fig';
   /* the saboteur picked in the Mask section is one person's too */
   if(typeof AVMK!=='undefined'){AVMK.sab=null; AVMK.hov=null;}
