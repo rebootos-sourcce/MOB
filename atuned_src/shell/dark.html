@@ -45,8 +45,6 @@ body.snow.snowdark{color-scheme:dark;
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
-/* a child pattern stands further off its ground than a plain one: pressed darker on paper, lighter here with dark ink on it (tests/design.js). Colour names, because the build gives every hex its dark twin */
-body.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 78%,white);color:black}
 body.snowdark.tab-imprints .imps-l,body.snowdark .r9-cc{--tw-raise:#3D4C54; --tw-dim:#C3C9CC}
 /* the tone's pill: its own hertz colour laid into slate where Snow lays it into
    paper, and its word lifted toward the ink where Snow's is deepened */
@@ -54,6 +52,9 @@ html body.snow.snowdark #rpanel #insharm:not([aria-pressed=true]){
  background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 20%,#1A2023)!important;
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 55%,#1A2023)!important;
  color:color-mix(in srgb,var(--hzl,var(--seat,#C3C9CC)) 45%,#ECEEEE)!important}
+/* a child pattern's pill: deeper than its neighbours on paper, so lighter than
+   them on slate, and either way it stands further off the ground */
+body.snow.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){--pk:#14191B!important;background-color:color-mix(in srgb,var(--pc,#52D7A4) 74%,white)}
 /* the treemaps: one colour a cell, pulled down to a dark plate so the light
    word on it reads the way the dark word reads on Snow's pale one */
 body.snowdark .ana-tm-fill{filter:brightness(.6)}
@@ -74,6 +75,9 @@ html body.snow.tab-energy #bmov .fb-b.bm-ovrow:not(.on):not(:hover){color:var(--
 html body.snow.tab-energy #bmregs .bm-pl{color:var(--tw-dim,#5A554F)}
 html body.snow .cs-n{color:var(--dim)}
 html body.snow #stvn{opacity:1}
+/* a picked pill and a child pill lost the clip the 44 point press area needs,
+   and stood 8 pixels taller than the rest of their row, in both looks */
+html body.snow.tab-imprints #imp .ip:is(.kid,.on){background-clip:padding-box!important}
 html body.snow #stleft .st-pl.j3t.dim{color:var(--dim)}
 html body.snow .ana-tm-v{opacity:.92}
 html body.snow:not(.snowdark) a.legal-a{color:#28607F}

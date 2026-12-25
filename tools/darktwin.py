@@ -62,7 +62,7 @@ KEEPWHITE=re.compile(r'\.rootb|\.j3-chip\.lt|\.j3-fc\.lt|\.ip-sh|\.tip\b|\.fb-v\
 # Source AI's round mark: a small dark lens with light drawn in it, on every look
 # and the films, which are a dark screen with a light glyph
 LENS=re.compile(r'#sumhello|\.sum-hello|\.kbx-vtile|\.kbx-vd\b')
-ROOM=re.compile(r'\.r9-(?:tile|tnm|tsub|trk|seg|bk)\b|\.fb-lt|\.nojs|\.chp')
+ROOM=re.compile(r'\.r9-(?:tile|tnm|tsub|trk|seg|bk)\b|\.fb-lt|\.nojs|\.ft-|\.chp')
 
 HEX=r'#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![0-9A-Fa-f\w])'
 COL=re.compile(HEX+r'|rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(?:,\s*[\d.]+\s*)?\)')
@@ -129,6 +129,13 @@ def text(c,sel):
         return None
     if h in TEXT: return sem(TEXT[h],c)
     if h=='FFFFFF' and not KEEPWHITE.search(sel): return sem('on-ink',c)
+    # a deep colour nobody has listed yet: a grey goes to the ink of its own
+    # depth, and a hue is lifted the way a drawn mark is. A near black nobody
+    # has listed is a word on a coloured block, and stays with its block
+    l=(max(r,g,b)+min(r,g,b))/510
+    if .17<=l<.46:
+        if max(r,g,b)-min(r,g,b)<=26: return sem('mid' if l<.36 else 'dim',c)
+        return drawn(c)
     return None
 art={}
 def drawn(c):

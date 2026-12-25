@@ -395,7 +395,7 @@ function kbtCss(){
  '.kbx-fp h1{font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.01em}',
  '.kbx-df{margin:12px 0 0;font-size:18px;line-height:28px;color:#57504A;max-width:700px}',
  '.kbx-df b{color:#1B1714;font-weight:600}',
- '.kbx-hero{position:relative;margin-top:14px;width:100%;aspect-ratio:664/248;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
+ '.kbx-hero{position:relative;margin-top:14px;width:100%;aspect-ratio:664/124;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
  '.kbx-hero svg{position:absolute;left:0;top:0;width:100%;height:100%}',
  '.kbx-tm{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr)}',
  '.kbx-tm>div{padding:0 22px;border-left:1px solid #E2DDD7}',
@@ -443,9 +443,9 @@ function kbtCss(){
  '.kbx.nofilm .kbx-card{display:flex;flex-direction:column}',
  '.kbx.nofilm .kbx-card>.kbx-p,.kbx.nofilm .kbx-card>.kbx-fp{flex:none}',
  '.kbx-card>.kbx-nx{position:static;flex:none;align-self:flex-end;margin:auto 24px 24px}',
- /* the picture is drawn 664 by 248 on its own dark ground: on the wide card the ground runs across and
-    the drawing keeps its height, so the three terms still open above the fold */
- '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:248px}.kbx-card>.kbx-nx{margin-right:48px}}',
+ /* the picture is drawn 664 by 124 on its own dark ground (half as tall since 25 December): on the wide
+    card the ground runs across and the drawing keeps its height */
+ '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:124px}.kbx-card>.kbx-nx{margin-right:48px}}',
  /* the closing line stops at its measure, so on the wide card Next stands beside it and the page still fits */
  '@container (min-width:1060px){.kbx-card>.kbx-fp+.kbx-nx{margin-top:-52px;position:relative}}',
  /* the right plate: the Insight plate, the Field's own values */
