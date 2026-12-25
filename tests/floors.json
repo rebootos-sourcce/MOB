@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 25 December: achclose 26 to 45, All seven centres and From the Field: each once, dated the day it happened, never for looking at a page, never a point. Red on bb7d42533.",
     "Raised 25 December: achclose 21 to 26, a missed day takes nothing off the streak, over 300 records walked a day at a time. Red on bb7d42533 (4 fail). engine keeps its count: its halving checks ask for the whole count now, one for one.",
     "Added 25 December: achclose, a new gate, tests/achclose.js, real Chromium, the last lines of the Achievements card: a milestone sounds the award once, after its save, and never on a refused save, with sound off or on Quiet; no award sounds over the first card or the tutorial, and it is heard with the card that names it. Red on bb7d42533.",
     "Raised 25 December: firstsession 170 to 184. The first-session card stands clear of the top bar, the storage notice, the talk, the typing line and the three symbols, with space, at 1600 and 390, and the ending is read again once the notice is up. Red on bb7d42533 at 390: the card stood over the bar and the notice, and over the talk at both widths (4 fail). Read off a green run.",
@@ -499,7 +500,7 @@
     "hubloop": 68,
     "talkjudge": 143,
     "storyname": 77,
-    "achclose": 26,
+    "achclose": 45,
     "firstsession": 184,
     "hubwants": 31,
     "questpage": 60,
