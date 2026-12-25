@@ -1063,7 +1063,8 @@ function iqHeroHtml(p,sc,r,scored,answered,total){
   +'<div class="iqa-ht"><span class="iqa-eye">Energetics</span>'
   +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(r.tier?esc(r.tier):left+' questions left'))+'</span>'
   +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')
-  +(r.tier&&left>0?', '+left+' question'+(left===1?'':'s')+' left':'')+'</span></div>'
+  /* nobody who came from the quiz is told that the whole page is still owed */
+  +(r.tier&&left>0&&answered?', '+left+' question'+(left===1?'':'s')+' left':'')+'</span></div>'
   +'<div class="iqa-tools">'+iqViewHtml()
   +'<button type="button" class="iqa-mb" id="iqmore" aria-expanded="'+IQ_MORE+'" aria-controls="iqmorep" '
   +'aria-label="Profile" title="Profile">'+iqSvg(IQ_IC.more)+'</button></div></header>';}

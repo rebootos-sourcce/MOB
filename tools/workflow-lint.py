@@ -328,6 +328,8 @@ BROWSER = {
     'firstsession': ('node tests/firstsession.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
+    'quizjoin': ('node tests/quizjoin.js', 20),
+    'relfelt': ('node tests/relfelt.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
     'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
