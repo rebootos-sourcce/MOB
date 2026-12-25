@@ -38,7 +38,9 @@
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -51,8 +53,12 @@
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -65,8 +71,13 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. 59's chart point stands close to
+    the midline, so without the two guides the line drew in toward it from
+    the neck to the loins; with them it keeps 72's distance at the stellate
+    ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
@@ -110,8 +121,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '

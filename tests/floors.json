@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: nervepath 25 (a floor it did not have; the gate read 17), owner ruling that the nerve connections be chart grade: the vagus, the sympathetic trunk and the pudendal nerve follow their courses off the plates. Read off a green run; the 8 new checks are all red on 0d19de3a9.",
     "Added 25 December: meridians 33, a new gate, tests/meridians.js, owner ruling on the meridians' accuracy (14 channels, 361 points computed from landmarks on the figure). Read off a green run; 32 of its 33 are red on 360952411.",
     "Added 24 December: bodyclean 16, a new gate, tests/bodyclean.js, owner rulings on the Body page (saboteurs on top, a 1px pin divider, a selected empty part turns dark, meridians inside the outline, Nerve paths as a row, one tile). Read off a green run; 13 of its 16 are red on 874b20539.",
     "Raised 24 December: bodyclean 16 to 20, owner rulings on the Body page (node rings dimmer than their points, the centre channel Root to Crown, the channels thinned where a centre holds more, a gate at 50 and over). All four red on 97eecab28.",
@@ -457,6 +458,7 @@
     "bodyrail": 267,
     "bodyclean": 20,
     "meridians": 33,
+    "nervepath": 25,
     "bodyglow": 101,
     "storycq": 119,
     "cqatmosphere": 171,
