@@ -133,6 +133,17 @@ export function invalidateAfter(p, id, by = 'guide') {
   return out;
 }
 
+// The recording is being replaced or thrown away. Everything timed against the
+// old take goes; typed titles and text stay, flagged out of date.
+export function newTake(p, by = 'owner') {
+  Object.assign(p, { words: null, wordsFrom: null, cuts: null, captions: null, chapters: null, clips: null, sound: null, bal: null, thumbs: [], thumb: 0, outs: {} });
+  const st = p.state.capture;
+  if (st && st.s === 'done') {
+    st.s = 'stale';
+    invalidateAfter(p, 'capture', by);
+  }
+}
+
 // Send a piece back down the chain. Owner only.
 export function kickBack(S, pieceId, toLane, note, by) {
   if (by !== 'owner') fail('Only the owner sends a piece back.');

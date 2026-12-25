@@ -208,3 +208,25 @@ test('a Build 1 save is carried forward without loss', () => {
   assert.deepEqual(S.rules.edit, ['tighter']);
   assert.equal(G.position(S.pieces.p1), 'setup');
 });
+
+test('a new take clears what was made from the old one and marks later work out of date', () => {
+  const { S, p } = setup();
+  ready(S, p);
+  G.approve(S, p.id, 'owner');
+  Object.assign(p, { words: [{ w: 'old' }], cuts: { list: [] }, captions: [], chapters: [], thumbs: ['t'], sound: {}, bal: {}, outs: { a: 1 }, titleA: 'Mine' });
+  G.newTake(p, 'owner');
+  for (const k of ['words', 'cuts', 'captions', 'chapters', 'clips', 'sound', 'bal']) assert.equal(p[k], null, k);
+  assert.deepEqual(p.thumbs, []);
+  assert.deepEqual(p.outs, {});
+  assert.equal(p.titleA, 'Mine');
+  assert.equal(p.approved, false);
+  assert.equal(G.position(p), 'capture');
+  for (const l of ['capture', 'edit', 'clips']) assert.equal(G.laneState(p, l), 'stale', l);
+});
+
+test('a first take marks nothing out of date', () => {
+  const { S, p } = setup();
+  runTo(S, p, 'setup');
+  G.newTake(p, 'owner');
+  assert.deepEqual(G.staleLanes(p), []);
+});

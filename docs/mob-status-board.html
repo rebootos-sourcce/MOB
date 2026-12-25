@@ -133,7 +133,7 @@ section{scroll-margin-top:76px;margin-top:28px}
   </section>
 
   <section id="order"><h2>Build order</h2><ol class="steps" id="steps"></ol></section>
-  <section id="agents"><h2>Agents working now</h2><div class="agents" id="agentlist"></div></section>
+  <section id="agents"><h2>Agents</h2><div class="agents" id="agentlist"></div></section>
   <section id="systems">
     <h2>Subsystems</h2>
     <p class="legend" aria-hidden="true"><span><i class="d f"></i>Done</span><span><i class="d h"></i>Partial</span><span><i class="d"></i>Not yet</span><span>Dots: built, tested, live</span></p>
@@ -145,56 +145,44 @@ section{scroll-margin-top:76px;margin-top:28px}
 <script>
 /* ── DATA: edit here. Score = 50% built + 25% tested + 25% live. b/t/l are 0, 0.5 or 1. ── */
 const BOARD = {
-  asOf: '25 Dec 2026',
+  asOf: '25 Dec 2026 · browser version',
   systems: [
-    { n: 1, name: 'Foundation', color: '--skyb', first: true, subs: [
-      ['Local database', 1, 1, .5], ['Device identity + auth', 1, 1, 0], ['Build + release pipeline', 1, 1, 1],
-      ['Settings + logs + diagnostics', 1, .5, .5], ['Recorder merged to main', 0, 0, 0] ] },
+    { n: 1, name: 'Look and screens', color: '--skyb', first: true, subs: [
+      ['Atuned look, all screens', 1, .5, 0], ['Phone layout', 1, .5, 0], ['Art director review', 1, .5, 0] ] },
     { n: 2, name: 'Capture', color: '--root', subs: [
-      ['Screen + camera record', 1, .5, .5], ['Encode MP4 / WebM', 1, .5, .5], ['System audio', 'later'], ['Background blur', 'later'] ] },
-    { n: 3, name: 'Edit', color: '--solar', subs: [
-      ['Transcription', 1, .5, 0], ['Cuts + trim + undo', 1, 1, 0], ['Render + clips + Studio Sound', 1, 0, 0], ['Edit by transcript', 'later'] ] },
-    { n: 4, name: 'Intelligence', color: '--crown', subs: [
-      ['Filler, silence, captions, energy, hashtags', 1, 1, .5], ['Wired into Edit + Production', 1, .5, .5],
-      ['Platform copy', 1, 0, 0], ['LLM connection', 'later'] ] },
-    { n: 5, name: 'Production', color: '--heart', subs: [
-      ['Title + description + chapters', 1, .5, .5], ['Export files', 1, 0, 0] ] },
-    { n: 6, name: 'Voice', color: '--eye', subs: [ ['Voice commands', 1, 1, 0], ['Wake word', .5, 0, 0] ] },
-    { n: 7, name: 'Cloud', color: '--throat', subs: [
-      ['Worker API', 1, 1, 0], ['R2 storage', 1, .5, 0], ['Share link', 1, 1, 0], ['Job processing', .5, .5, 0], ['Uploads over 100 MB', 0, 0, 0] ] },
-    { n: 8, name: 'Social', color: '--sacral', subs: [
-      ['YouTube', 0, 0, 0], ['TikTok', 'later'], ['LinkedIn', 'later'], ['X', 'later'], ['Instagram', 'later'], ['Analytics', 'later'] ] },
-    { n: 9, name: 'Interface look', color: '--ink', subs: [
-      ['Design direction locked', 1, 0, 0], ['Control panel restyle', 1, .5, 0], ['Bubble + recording bar restyle', 1, .5, 0], ['Art director review', 1, .5, 0] ] },
+      ['Camera + mic', 1, .5, 0], ['Screen + sound', 1, 0, 0], ['Bring in a file', 1, 0, 0], ['Disk-backed long takes', 0, 0, 0] ] },
+    { n: 3, name: 'Edit and render', color: '--solar', subs: [
+      ['Balance sound + picture', 1, .5, 0], ['Cuts, captions, chapters', 1, 1, 0], ['Render the file', 1, .5, 0], ['Transcribe on this machine', .5, 0, 0], ['Fast MP4 render', 0, 0, 0] ] },
+    { n: 4, name: 'Package and library', color: '--heart', subs: [
+      ['Titles, text, images', 1, .5, 0], ['Clips and shorts', 1, .5, 0], ['Review queue + send back', 1, 1, 0], ['Library file', 1, 1, 0] ] },
+    { n: 5, name: 'Virgil', color: '--crown', subs: [
+      ['Guide on fixed rules', 1, .5, 0], ['Push to talk', 1, 0, 0], ['Real AI model', 0, 0, 0] ] },
+    { n: 6, name: 'Hosting and cloud', color: '--throat', subs: [
+      ['Web address', 0, 0, 0], ['Share link Worker', 1, 1, 0] ] },
+    { n: 7, name: 'Publishing', color: '--sacral', subs: [
+      ['Download the package', 1, .5, 0], ['YouTube', 0, 0, 0], ['Other platforms', 'later'] ] },
   ],
   order: [
-    { n: 1, name: 'Lock the foundation', state: 'you', systems: [1] },
-    { n: 2, name: 'Cloud live', state: 'you', systems: [7] },
-    { n: 3, name: 'Large uploads', state: 'next', pct: 0 },
-    { n: 4, name: 'Job processing', state: 'next', pct: 38 },
-    { n: 5, name: 'YouTube publish', state: 'you', pct: 0 },
-    { n: 6, name: 'LLM connection', state: 'you', pct: 0 },
-    { n: 7, name: 'More platforms', state: 'you', pct: 0 },
+    { n: 1, name: 'A web address', state: 'you', pct: 0 },
+    { n: 2, name: 'Disk-backed recording', state: 'next', pct: 0 },
+    { n: 3, name: 'On-machine transcription', state: 'next', pct: 25 },
+    { n: 4, name: 'Fast MP4 render', state: 'next', pct: 0 },
+    { n: 5, name: 'Virgil on a real model', state: 'you', pct: 0 },
+    { n: 6, name: 'Personas + lookbook', state: 'you', pct: 0 },
+    { n: 7, name: 'Publishing', state: 'you', pct: 0 },
   ],
   agents: [
-    { name: 'Database tests', module: 'Foundation', state: 'done' },
-    { name: 'Settings + logs tests', module: 'Foundation', state: 'done' },
-    { name: 'Security advisories', module: 'Foundation', state: 'done' },
-    { name: 'Interface restyle', module: 'Interface look', state: 'done' },
-    { name: 'Art director review', module: 'Interface look', state: 'done' },
+    { name: 'Browser restyle', module: 'Look and screens', state: 'done' },
+    { name: 'Art director review', module: 'Look and screens', state: 'done' },
   ],
   health: [
-    ['Tests passing', 208, 'good'], ['Tests failing', 0, 'good'], ['Release build', 87, ''], ['Workers deployed', 0, 'bad'],
-    ['Security advisories', 5, 'bad'], ['Uncommitted files', 27, 'bad'], ['Ahead of main', 50, ''], ['Behind main', 5744, 'bad'],
+    ['Browser tests passing', 32, 'good'], ['Tests failing', 0, 'good'], ['Web addresses', 0, 'bad'], ['Proven live', 0, 'bad'],
   ],
   questions: [
-    [1, 'Turn on R2?', 'Cost', 2], [2, 'Recorder: merge to main or keep separate?', 'Decision', 1], [3, 'Commit the work so far?', 'Decision', 1],
-    [4, 'Direct-to-R2 for files over 100 MB?', 'Decision', 3], [5, 'Google OAuth client for YouTube?', 'Access', 5],
-    [6, 'Paid LLM for titles + descriptions?', 'Cost', 6], [7, 'Bundle the Onest font in the app?', 'Decision', 0],
-    [8, 'Code signing certificate?', 'Cost', 0], [9, 'X paid API + Instagram business account?', 'Cost', 7],
+    [1, 'Host it at a web address?', 'Account', 1], [2, 'AI provider and monthly cap?', 'Cost', 5],
+    [3, 'Which platform first?', 'Decision', 7], [4, 'Bundle the Onest font?', 'Decision', 0], [5, 'The product name?', 'Decision', 0],
   ],
 };
-
 /* ── render ── */
 (function () {
   const $ = (id) => document.getElementById(id);

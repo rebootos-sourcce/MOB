@@ -2,6 +2,18 @@
 
 Owner rulings for this product, newest first. Lance's words are quoted exactly.
 
+## The product is browser first, and takes the Atüned program look (25 December 2026)
+
+His words, typed: "I thought this whole thing was going to be HTML first, so browser-based."
+
+Asked whether to switch to the browser version and give it the Atüned look first, he answered: "Restyle browser version".
+
+On where the look comes from, his words, by voice: "Only use the attune.world slash attune. You know, the main program." And not the funnel: "just don't use the funnel art direction."
+
+- The browser build in `studio/` is the product being built. The look is locked in `docs/mob-design-direction.md`.
+- Reading, not his words: the desktop app in `recorder/` gets no new feature work for now. Its tested routines still feed the browser build.
+- Not ruled: the product's name, mark and sounds.
+
 ## "You've got it" is not a fixed phrase (24 December 2026)
 
 Question put to him: is "you've got it" one word for everything, or given lane by lane?
