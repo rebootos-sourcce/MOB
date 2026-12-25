@@ -168,6 +168,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
+'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',

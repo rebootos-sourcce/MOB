@@ -17,6 +17,8 @@
      SPOKEN    each press asks the voice for CQ's answer
      ONCE      CQ's question is never on the screen twice
      AIR       the atmosphere behind CQ is lit, on a person with no reading and on one with one
+     ALWAYS    the four symbols are there: at rest, with the keyboard open, with no microphone and while typing
+     MASK      no "words hidden" mark on the talk page
    ============================================================ */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -31,7 +33,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 const TA = fs.readFileSync(path.join(__dirname, 'talkack.js'), 'utf8');
 const wav = eval(TA.slice(TA.indexOf('const wav = ') + 12, TA.indexOf('const CORS')).replace(/;\s*$/, ''));
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
-const BUTTONS = [['#stcd-avatar', 'avatar'], ['#stqrlaunch', 'release'], ['#stcd-ritual', 'ritual']];
+const BUTTONS = [['#stcd-avatar', 'avatar'], ['#stqrlaunch', 'release'], ['#stcd-ritual', 'ritual'], ['#stcd-thread', 'thread']];
 const SIZES = [[1600, 1000], [1366, 768], [390, 844]];
 
 /* where everything a person can press is, where CQ is, which text fields are seen and which words are on the page */
@@ -138,6 +140,20 @@ async function press(p, sel) {
       ok(new Set(z).size === z.length, 'ONCE ' + T + nm + ', no line twice: ' + JSON.stringify(z));
     }
     await p.cx.close(); await q.cx.close();
+  }
+  for (const [W, H] of SIZES) {
+    console.log('\n=== ' + W + ', always there');
+    const p = await open(browser, W, H, 'snow', true, '');
+    const four = () => p.evaluate(ids => ids.every(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.right <= innerWidth; }), BUTTONS.map(b => b[0]));
+    ok(await four(), 'ALWAYS ' + W + ': four symbols at rest');
+    await p.click('#stkey'); await p.waitForTimeout(500); ok(await four(), 'ALWAYS ' + W + ': four with the keyboard open');
+    await p.evaluate(() => { HUB.typing = false; STV.novoice = true; STV.chat = false; stRender(); }); await p.waitForTimeout(500);
+    ok(await four(), 'ALWAYS ' + W + ': four when the microphone would not open');
+    await p.evaluate(() => { STV.novoice = false; STV.chat = true; STV.typed = true; stRender(); }); await p.waitForTimeout(500);
+    ok(await four(), 'ALWAYS ' + W + ': four while typing the entry');
+    await p.evaluate(() => { STV.typed = false; ST_TEXT = 'He called me a f*** idiot'; stRender(); }); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => maskedRuns(ST_TEXT).length > 0 && !document.getElementById('stmask')), 'MASK ' + W + ': a word is hidden and no mark stands beside the symbols');
+    await p.cx.close();
   }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');

@@ -13,7 +13,8 @@
           number is the number drawn.
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
      BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
-     BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest. */
+     BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest.
+     BC14 to BC16: a pattern level is one rope on a quiet figure, and everything comes back. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -247,23 +248,41 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const gate=PMBANDS.map(m=>({k:m.k,load:bmSeatLoad(m.b),g:Math.round(c.sum(m.yp,6,16,-7,7)-bare.sum(m.yp,6,16,-7,7))}));
   const q={out,gate,clear:mid('throat','eye'),choked:mid('solar','heart'),all:Array.from(c.px).reduce((s,v,i)=>(s+v*(i%97+1))%1000000007,0)};
   __hueBack(); return q;},name);
- let ana, tom;
- await t('BC9: the chain is brightest where a centre holds least, in the order of the chips, for two people differently',async()=>{
-  ana=await chain('Ana'); tom=await chain('Tomas');
-  const s=ana.out.slice().sort((a,b)=>a.load-b.load); let bad=0;
-  s.forEach((a,i)=>s.slice(i+1).forEach(b=>{if(b.load>a.load+1&&b.b>a.b*1.08)bad++;}));
-  const diff=ana.out.filter((a,i)=>Math.abs(a.b-tom.out[i].b)>a.b*.15).length;
-  return {ok:bad===0&&s[0].b>0&&s[s.length-1].b<s[0].b*.5&&ana.clear>ana.choked*1.6&&ana.all!==tom.all&&diff>=2,
-   got:{bad,diff,clear:ana.clear,choked:ana.choked,ana:s.map(x=>[x.k,x.load,x.b]),tom:tom.out.map(x=>[x.k,x.load,x.b])}};});
- await t('BC10: a gate stands at every centre holding 50 or over and nowhere else, with no number or word on the figure',async()=>{
-  const q=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Ana'));setTab(TAB.ENERGY);
+ /* CHANGED 25 December, owner ruling: "Right now they're just lines, but what about if they're impaired?" Each stretch
+    wears its centre's step, the five the page names in words (BMFLOW): smooth, ragged, ragged and broken, or stopped
+    at a gate. It was brightness and width off the load, with a gate at 50 */
+ const read=name=>pg.evaluate(name=>{
+  loadP(PEOPLE.findIndex(x=>x.nm===name));setTab(TAB.ENERGY);
+  const spine=window.bmDrawSpine, line=window.bmLine; let inS=false, pts=[], dash=[];
+  window.bmDrawSpine=function(){inS=true;try{return spine.apply(this,arguments);}finally{inS=false;}};
+  window.bmLine=function(g,P){if(inS){pts=pts.concat(P);dash.push([P,g.getLineDash().length]);}return line.apply(this,arguments);};
+  __set(['nadi']); window.bmDrawSpine=spine; window.bmLine=line;
+  bmAct(1); const px=1/BM.pa.cam.z, ox=50+bmVX(1), L=bmSeatCol(), C=bmChan(L);
+  const seats=C.map((m,i)=>{const P=pts.filter(q=>bmChanOf(C,q[1])===i);
+   return {step:bmFlowStep(L[i].pass),k:m.k,dev:+Math.max(0,...P.map(q=>Math.abs(q[0]-ox)/px)).toFixed(1),
+    over:P.filter(q=>Math.abs(q[1]-m.cut)<(BMGAP-3)*px).length,
+    dashed:dash.some(d=>d[1]&&bmChanOf(C,d[0][d[0].length>>1][1])===i)};});
+  /* what the gates alone put beside the channel at each break */
+  __white(); const c=__chan(), gates=window.bmDrawGates; window.bmDrawGates=function(){}; const bare=__chan(); window.bmDrawGates=gates;
+  bmAct(1); const gate=C.map(m=>c.sum(m.cut,9,16,-8,8)-bare.sum(m.cut,9,16,-8,8)>300);
+  __hueBack(); return {seats,gate};},name);
+ let gor, tom;
+ await t('BC9: a stretch is smooth where its centre is open, ragged where impaired, stopped where blocked, as the words say',async()=>{
+  gor=await read('Gordon'); tom=await read('Tomas');
+  const all=gor.seats.concat(tom.seats), steps=new Set(all.map(x=>x.step));
+  const bad=all.filter(x=>x.step==='open'?x.dev>.5||x.dashed:x.step==='blocked'?x.over>0:x.dev<1.2||(x.step==='heavily impaired')!==x.dashed);
+  return {ok:!bad.length&&steps.has('blocked')&&steps.size>=3&&JSON.stringify(gor.seats)!==JSON.stringify(tom.seats),
+   got:{bad,gor:gor.seats,tom:tom.seats}};});
+ await t('BC10: a gate stands at every blocked centre and nowhere else, with no number or word on the figure',async()=>{
+  const q=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);
    const g=BM.ctx, f=g.fillText, st=g.strokeText, was=window.bmDrawFlow; let inF=false,words=0;
    window.bmDrawFlow=function(){inF=true;try{return was.apply(this,arguments);}finally{inF=false;}};
    g.fillText=function(){if(inF)words++;return f.apply(g,arguments);}; g.strokeText=function(){if(inF)words++;return st.apply(g,arguments);};
    __set(['flow','nadi']); g.fillText=f;g.strokeText=st;window.bmDrawFlow=was;
    return {words,tip:BMOVL.nadi.tip};});
-  const gates=ana.gate.filter(x=>x.g>500).map(x=>x.k), heavy=ana.gate.filter(x=>x.load>=50).map(x=>x.k);
-  return {ok:heavy.length>0&&gates.join()===heavy.join()&&q.words===0&&/holds more/.test(q.tip)&&!/\u2014/.test(q.tip),got:{gates,heavy,words:q.words,px:ana.gate}};});
+  const want=r=>r.seats.map(x=>x.step==='blocked');
+  return {ok:gor.gate.join()===want(gor).join()&&tom.gate.join()===want(tom).join()&&gor.gate.some(x=>x)&&q.words===0&&/blocked/.test(q.tip)&&!/\u2014/.test(q.tip),
+   got:{gor:gor.gate,tom:tom.gate,words:q.words}};});
  /* BC11 to BC13, 25 December, his words: "On the body page, we have lost a lot of our visual language ... saboteurs,
     complexes, hypercomplexes, something is broken ... The location nodes aren't connected by their wires". Every example
     person: each layer draws, a saboteur's cable runs through its own places, and the faint wires draw at rest */
@@ -297,6 +316,31 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    let lit=0; for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)lit++;
    return {wired,paths:BMG.npath.length,lit};});
   return {ok:q.paths>20&&q.wired>=q.paths&&q.lit>500,got:q};});
+ /* BC14 to BC16, 25 December, his words: "how do I make that also visually interesting like the saboteurs?" and "it
+    becomes overly busy". A level on: one pattern whole, one thread a saboteur, the rest of the page quiet */
+ const rope=()=>pg.evaluate(()=>{
+  loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();
+  const sabsUnder=o=>o.kind==='sab'?1:(o.parts||[]).reduce((s,q)=>s+sabsUnder(q),0);
+  const out={};
+  for(const [k,f] of [['cx','cxs'],['hy','hys'],['sup','sups']]){
+   __set(['addr','flow']); ['cx','hy','sup'].forEach(j=>BM.ov.on[j]=0); bmOvToggle(k); BM.ropeMs=0; bmDraw(.016);
+   const M=BM.marks[k], whole=M.filter(m=>m.whole), top=BM.r[f].slice().sort((a,b)=>b.w-a.w)[0];
+   out[k]={whole:[...new Set(whole.map(m=>m.nm))],top:top.nm,threads:whole.length?whole[0].threads:0,sabs:sabsUnder(top),
+    marks:M.filter(m=>!m.whole).length,flow:BM.marks.flow.length,wires:BM.marks.npath.length,flowKept:!!BM.ov.on.flow};}
+  bmOvToggle('cx'); out.one=['cx','hy','sup'].filter(j=>BM.ov.on[j]); bmDraw(.016);
+  const h=BM.hubs.filter(x=>x.k==='cx'&&x.o.nm!==out.cx.top)[0]; PMPICK=h.o; bmDraw(.016);
+  out.tapped={want:h.o.nm,got:[...new Set(BM.marks.cx.filter(m=>m.whole).map(m=>m.nm))]}; rdClose();
+  bmOvToggle('cx'); bmDraw(.016); out.back={q:!!BM.q,flow:BM.marks.flow.length,wires:BM.marks.npath.length};
+  return out;});
+ let ro;
+ await t('BC14: a level on draws its heaviest whole, one thread a saboteur, the others as small marks',async()=>{
+  ro=await rope(); const L=['cx','hy','sup'].map(k=>ro[k]);
+  return {ok:L.every(x=>x.whole.length===1&&x.whole[0]===x.top&&x.threads===x.sabs&&x.threads>1)&&ro.cx.marks>0&&ro.one.join()==='cx'
+    &&ro.tapped.got.join()===ro.tapped.want,got:ro};});
+ await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
+  {ok:['cx','hy','sup'].every(k=>ro[k].flow===0&&ro[k].wires===0&&ro[k].flowKept),got:ro}));
+ await t('BC16: putting the level down brings everything back',async()=>(
+  {ok:!ro.back.q&&ro.back.flow>0&&ro.back.wires>20,got:ro.back}));
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await ctx.close();
 

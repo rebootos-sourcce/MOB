@@ -301,6 +301,10 @@ jobs:
       # 3rd Eye first. Node only, against the engine just built.
       - name: the cascade, parent to child only
         run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
+      # 25 December: the formula's three parts add to 100, a release never
+      # lowers what gets through, and unsaid reads null. Node only.
+      - name: the formula's three parts
+        run: node tests/formula.js 2>&1 | tee "$RUNNER_TEMP/gates/formula.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's
@@ -712,6 +716,8 @@ jobs:
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
           - { gate: soundroute, timeout: 20, command: node tests/soundroute.js }
+          # the yes sounds, 25 December: the schedule, held on heavy moments and under CQ, never on a refused save (tests/earcon.js)
+          - { gate: earcon, timeout: 20, command: node tests/earcon.js }
           # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes

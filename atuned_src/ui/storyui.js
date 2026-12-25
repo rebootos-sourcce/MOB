@@ -830,7 +830,8 @@ function stRender(){
   /* THE MARK ALONE ON EVERY VIEW, 18 November: the Dashboard still printed
      the count and the word ("1 word hidden") beside it, the paragraph sized
      habit he struck on the mini view. Symbol first, the sentence behind it. */
-  +((STV.typed||dashTB)?'':stMaskHtml(true))
+  /* and not beside CQ's symbols on the talk page: he did not like "3 words hidden" standing there, 25 December */
+  +((STV.typed||dashTB||STV.chat)?'':stMaskHtml(true))
   /* WHAT WAS READ AND NOT COUNTED, said under the box it is in, S5 of the 9
      October sniffer audit. A word said with a no and a word about someone
      else are drawn set aside in the sentence, and an exclusion nobody can
@@ -2083,7 +2084,9 @@ function stCommit(){
   +' They are on Imprints, ready to release.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
- if(!safe&&typeof sfx==='function')sfx('kept');
+ /* nor for a loss told: nothing chimes on it, or right after it */
+ if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
+ else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
 /* ============================================================
@@ -4591,7 +4594,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound","voiceReady","voiceFreed"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -7969,10 +7972,11 @@ function stReframeDraft(){
    panel says so plainly, as a disclosure about the person's own data, not a
    caption about the screen. */
 function stQrLaunch(){
- /* Only where the orb conversation is actually up: STV.chat is the orb view,
-    and the box doors (crisis, novoice forced box, the type door) all set
-    STV.chat false or STV.typed true, where there is no orb to sit under. */
- if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
+ /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
+    not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
+    that would not open is one of those (STV.novoice sets STV.chat false), so on a phone without one the
+    row never came. Only the dashboard and the door to help are without it. */
+ if(STV.dash||STV.crisis)return '';
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -7996,6 +8000,10 @@ function stQrLaunch(){
   +ring+'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg></button>'
   +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask CQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
   +ring+'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></button>'
+  /* and the fourth, his list: "Avatar, release, ritual, thread. That would work." One line that doubles
+     back, with the open end ringed: where the talk was left */
+  +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask CQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
+  +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
@@ -10245,7 +10253,11 @@ function stSrcSpeak(line,o){
      crisis line is never dropped for this, the door to help is not
      optional. */
   if(talking()){if(!canHold()){drop('talkedOver');return;}
+   /* the voice is made and waits on him: the timing readout's pause stage,
+      25 December, so his pause is never read as a slow voice request */
+   if(peerTicket)srcTimingMark('voiceReady',peerTicket.timing);
    hold(function(){land(r);},function(why){drop(why);}); return;}
+  if(peerTicket)srcTimingMark('voiceFreed',peerTicket.timing);
   /* a line the device speaks lets the acknowledgement finish first (below),
      so "Yeah." is heard whole and the say-back follows it */
   /* THE NOD IS NOT CUT, 21 December: a reply that arrived while "Okay." was

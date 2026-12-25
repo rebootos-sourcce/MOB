@@ -5,6 +5,12 @@ real Chromium, not a DOM stub. A stub resolves elements by id regardless of tree
 position, so it reports green on a broken document, and it cannot see CSS at all.
 Both of those have shipped regressions before.
 
+## The formula gate
+
+`node tests/formula.js`, headless, after `BUILD-engine.sh`: the three parts of
+`formulaRead` add to 100, a release never lowers what gets through, and unsaid
+reads null.
+
 ## The engine gate
 
 No browser, no DOM, no renderers. It requires `engine.js` and asserts the
@@ -503,6 +509,7 @@ binds `localStorage`.
                                worked example, a refused save reported. Holds the
                                Summary's percent and words-twice defects too. Fails
                                on the build from before it. Read the count off the run.
+    node tests/earcon.js       the yes sounds: schedule, held moments, real saves
     node tests/sound.js        the fittings, ui/sound.js: every sound rendered
                                offline under its ceiling and its cap, silent
                                off, under Quiet, before a press and inside a

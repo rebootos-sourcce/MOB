@@ -285,10 +285,10 @@ function questRail(){
 /* ---------------- the one writer ----------------
    Every press lands here. Nothing says it is saved before the save has
    landed, and one that did not leaves the record as it was (questKeep). */
-function questSave(make,said){
+function questSave(make,said,yes){
  if(!avOwn()){status('A worked example. Nothing here is saved.','fail'); return false;}
  var r=make(CURP), k=questKeep(CURP,r);
- if(k.saved){if(said)status(said); return true;}
+ if(k.saved){if(said)status(said); if(yes&&typeof sfxYes==='function')sfxYes(yes[0],yes[1]); return true;}
  if(k.same)return true;
  status(r.ok?'That did not save. Nothing changed.':'Nothing changed. '+String(k.err).charAt(0).toUpperCase()+String(k.err).slice(1)+'.','fail'); return false;}
 var QST_ME={by:'person'};
@@ -303,16 +303,16 @@ var QST_DO={
  turn:function(run,q){
   var due=questWaiting(), side=questDef(q).kind==='side';
   if(questSave(function(p){return questTurnDown(p,q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
- did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.');},
+ did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
  stop:function(id){questSave(function(p){return questCancel(p,id,QST_ME);},'Stopped. The days you kept stay on your record.');},
- finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.');},
+ finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.',['challenge','q:'+id]);},
  plan:function(id,yes){questSave(function(p){return questAnswer(p,id,yes==='1',QST_ME);},yes==='1'?'Changed.':'Left as it was.');},
  landed:function(id,yes){var on=yes==='1';
   if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
   if(!on)status('Not yet.');
-  else if(typeof sfx==='function')sfx('done');},
+  else if(typeof sfxYes==='function')sfxYes('ritual','landed:'+id);},
  notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}

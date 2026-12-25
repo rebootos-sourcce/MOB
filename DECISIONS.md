@@ -10,6 +10,32 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Intention is who you want to become, not rituals kept (25 December)
+
+Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
+
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+
+## The safety check reads more phrasings (25 December)
+
+Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
+
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
+
+## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
+
+His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
+
+What holds: the first press of the avatar button welcomes ("Welcome to setting up your avatar. You've chosen to become the very best version of yourself. Congratulations.") and never says nothing is set up. CQ asks who they want to become, then what is holding them back, again and again until they say there is no more. Nothing is kept without a yes. It closes by saying the avatar is under Play, then Avatar, and that they can keep asking. `ui/hubsetup.js`, `tests/hubsetup.js`.
+
+OVERRIDDEN in part, the 20 December removal of the who-you-are-becoming and releasing header from the Avatar page, on his words "that's going to then populate the avatar page." The old header stays off. One read only block under the figure shows both answers (`avSetHTML`, `ui/avatarui.js`).
+
+What reaches release, through existing paths only: the sentence of what holds them back orders the avatar's release queue when a known pattern is heard in it (`avatarMarks`, `engine/avatar.js`). It adds no charge and marks no body place. Nothing else exists for a sentence with no story behind it.
+
+**The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."
@@ -18,7 +44,9 @@ What holds, and `tests/cqpress.js` fails on anything else: a press moves no pixe
 
 OVERRIDDEN by this, for these three symbols only: a press with Talk off being answered on screen (24 December, a CQ you can read), and a setup question opening the typing line and standing on a card (24 December). The keyboard button still opens the text screen, and a waiting setup question is there.
 
-**The team's picks, his to change.** Where sound cannot play, CQ's one line stands in the empty space between the circle and the symbols for 12 seconds. A person with no reading now sees one resting cloud (they had none, so the circle was bare black); it claims no number. This replaces "no reading, no nebula" (22 and 25 December).
+And later the same day: "Avatar, release, ritual, thread. That would work." and "the buttons are there sometimes, and then sometimes they're not, and they should always be there." The symbols are four, each makes CQ talk about that thing, and they stand on the Story page in every state but the dashboard and the door to help. He did not like a "3 words hidden" label beside a button, so that mark is off the talk page (it stays on the typed box).
+
+**The team's picks, his to change.** A press does not switch the microphone on; answering aloud is the Talk button. Where sound cannot play, CQ's one line stands in the empty space between the circle and the symbols for 12 seconds. A person with no reading now sees one resting cloud (they had none, so the circle was bare black); it claims no number. This replaces "no reading, no nebula" (22 and 25 December).
 
 ## A finished quest is a mark beside its archetype (25 December)
 
@@ -102,6 +130,16 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **A finished morning is a kept day** on the one streak, the way a kept challenge already is, so nobody is asked "Keep this for your mornings?". A Quick Release run to its end now marks the ritual that carries its place, as the full release did.
 - **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
+## Two awards for every named pattern (25 December)
+
+His words: "Both. I think it's both because I think the discovery of one is part of the like, holy crap, look what you found. People pleaser. All right, now you get to like earn another badge. For helping like integrate it into your being."
+
+Every named saboteur, complex and hyper complex has Found and Integrated. Found is the reading naming it. Integrated uses no new line: a release after it was found ran through it, and the reading no longer forms it. Both are kept for good. The award sound plays for each. A Quick Release does not yet write which patterns it ran through, so it cannot integrate one. A build from before today refuses a record that holds these and keeps it on disk, unread.
+
+## The count ladders are on the page (25 December)
+
+His words: "They haven't got all the achievements." His Points and Achievements TDD, section 10, lists rituals at 1, 5, 10, 25, 50 and 100, journal days at 1, 10, 30, 50 and 100, and days practised at 3, 7, 14, 30, 60 and 90. An earlier team pass built only some rungs. All are built now. The names are drafts, his to change. Nothing else in the TDD was added: the rest does not say what earns it. A build from before today refuses a record that holds one of the new keys and keeps it on disk, unread.
 
 ## Nothing comes off the streak, and three achievement picks (25 December)
 
