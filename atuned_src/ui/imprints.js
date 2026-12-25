@@ -374,7 +374,7 @@ function impStoryPlan(ents){
  var items=[]; ents.slice().reverse().forEach(function(e){impEntryLinks(e).forEach(function(g){
   var c=g.nodes.map(function(n,ix){return {n:n,s:impWordScore(n,g.row.marks),ix:ix};})
    .sort(function(a,b){return b.s-a.s||a.ix-b.ix;});
-  items.push({row:g.row,c:c,top:c.length?c[0].s:0,ord:items.length,pick:[]});});});
+  items.push({row:g.row,t:e.t,c:c,top:c.length?c[0].s:0,ord:items.length,pick:[]});});});
  var shown={}, sets={};
  items.slice().sort(function(a,b){return b.top-a.top||a.ord-b.ord;}).forEach(function(it){
   var fresh=it.c.filter(function(x){return !shown[x.n.i];}), take=fresh.slice(0,IMP_QL_N);
@@ -418,6 +418,7 @@ function impPhoneCss(){
   +'body.tab-imprints #imps #strel .st-rlmid{flex:0 0 auto;overflow:visible}'
   /* and a slider is a finger tall, its line where it was */
   +'body.tab-imprints #strel .r11-sl input[type=range]{height:44px;top:-11px}}';
+ s.textContent+='body.tab-imprints #imp .ip.ip-ql.rel:not(.on){background:transparent;color:#F4F1EC;box-shadow:inset 0 0 0 1.5px var(--pc)}.ip-rk{vertical-align:-3px;margin-right:7px}';
  document.head.appendChild(s);}
 /* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
    person who had chosen what to release and reloaded, or pressed Back and
@@ -426,13 +427,16 @@ function impPhoneCss(){
    and never a word, and read back once per record. An empty list is a choice
    too, so it stops the seed; a list naming nothing this body holds is
    dropped. A worked example keeps nothing. A store that refuses says nothing
-   here, because nothing on the page claimed the picks were saved. */
-var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+   here, because nothing on the page claimed the picks were saved.
+   A LIST A RELEASE EMPTIED IS NOT THAT CHOICE. It was stored as one, so the
+   next open offered nothing and Release was off for good. The list is blanked
+   instead, and the next open offers three more. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null, IMP_PICK_RAN=false;
 function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
 function impPickSync(){
  if(!impPickOn())return;
  if(IMP_PICK_FOR!==CURP.id){
-  IMP_PICK_FOR=CURP.id;
+  IMP_PICK_FOR=CURP.id; IMP_PICK_RAN=false;
   /* a pick already made for this record in this visit wins over the stored list */
   if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
    var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
@@ -441,6 +445,7 @@ function impPickSync(){
     if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
    return;}}
  var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ if(s!=='[]')IMP_PICK_RAN=false; else if(IMP_PICK_RAN)s='';
  try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
   /* nothing was ever picked and nothing is: no list, so the seed still runs */
   if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
@@ -596,14 +601,19 @@ function impRender(){
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
   if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
-  var plan=impStoryPlan(ents), tn=0;
+  /* WHAT A RELEASE ALREADY SPOKE TO SAYS SO, 25 December, from the walk after a
+     first release: the page read the same before and after it. A line whose
+     pattern has a receipt newer than its sentence is a ring with a tick. */
+  var plan=impStoryPlan(ents), tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
+  var relOf=function(n,t){return rcs.some(function(r){return Date.parse(r.t)>=Date.parse(t)&&(r.addr||[]).indexOf(n.i)>=0;});};
   plan.forEach(function(g){
    nG++;
    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
    g.pick.forEach(function(n){
-    var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
-    h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
-     +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+    var on=!!IMP_PICK[n.i], pn=impPlain(n.k), rel=relOf(n,g.t);
+    h+='<button class="ip ip-ql'+(on?' on':'')+(rel?' rel':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+     +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. '+(rel?'Released. Press to release it again.':'Press to add it to the release.'))+'">'
+     +(rel?'<svg class="ip-rk" width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Released." fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/></svg>':'')
      +esc(impSayLine(n,(tn++%2)?'that':'this'))+'</button>';});
    h+='</div>';});
   if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
