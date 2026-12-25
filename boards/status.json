@@ -21,7 +21,7 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
-    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Publish the wider listening fix, then finish the baseline", "who": "team", "items": [
+    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Ritual by voice", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
       {"n": "Reads what kind of turn it is", "s": "done", "p": "Counted done 18 December"},
       {"n": "Checks every claim against evidence", "s": "done", "p": "claims test green 23 December"},
@@ -34,8 +34,8 @@
       {"n": "The server accepts the model's replies", "s": "done", "p": "Server bcc9e384"},
       {"n": "Warm greeting, one question at a time", "s": "done", "p": "bff8aad02 and cb64d4ff0"},
       {"n": "Lines checked before they are said", "s": "done", "p": "srclinepage test green 23 December"},
-      {"n": "A measured baseline of how it talks", "s": "doing", "p": "26 of 34 plain asks answered without the model, 3 more with a stand in one"},
-      {"n": "Reply speed measured on a real phone", "s": "pick", "p": "Ships as it is. One talk log from your phone confirms it, optional"},
+      {"n": "A measured baseline of how it talks", "s": "done", "p": "a49e567a5, live. 181 passed, 0 failed on every publish. 31 of 34 plain asks need no model. 0 of 160 lines ask two questions"},
+      {"n": "Reply speed measured on a real phone", "s": "pick", "p": "The saved talk log now opens with the reply time of each turn. One from your phone gives the number, optional"},
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
       {"n": "Hears you right, speech to text by ElevenLabs", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
@@ -260,12 +260,12 @@
       {"n": "CQ carries you through the first session", "s": "doing", "p": "On a side copy"},
       {"n": "Quiz to first side quest, joined up", "s": "doing", "p": "On a side copy"}
     ]},
-    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "status": "building", "since": "2026-12-25", "next": "Wire the guide into the talk", "who": "team", "items": [
+    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "status": "live", "since": "2026-12-25", "items": [
       {"n": "The spec written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
       {"n": "The new voice rule written into the rules", "s": "done", "p": "bb6550fa5, in the published rules on your yes"},
-      {"n": "The guide in what CQ is told to do", "s": "doing", "p": "App half 78cff2e5f, nothing you can see yet. The server half is step 1 on your list"},
-      {"n": "Exam lines for the guide", "s": "doing", "p": "20 written, 18 wait until the talk uses the guide"},
-      {"n": "Tried in a real talk", "s": "open", "p": "Once the guide is in the talk"}
+      {"n": "The guide in what CQ is told to do", "s": "done", "p": "1b2cc3556, live in the app. The server half is step 1 on your list"},
+      {"n": "Exam lines for the guide", "s": "done", "p": "a49e567a5, live. Run in the exam on every publish"},
+      {"n": "Tried in a real talk", "s": "pick", "p": "Live. Yours to try, in the validation list"}
     ]},
     {"name": "Cards that appear from nothing", "about": "You, 25 December: Like a panel reveals itself that was previously invisible", "status": "building", "since": "2026-12-25", "next": "Build it at 0.9 seconds and publish", "who": "team", "items": [
       {"n": "The fuller card, what it is and what it joins", "s": "doing", "p": "The pick of the team. It sits at the foot of the right panel"},
