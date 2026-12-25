@@ -256,7 +256,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    window.bmCalm=()=>false; performance.now=()=>t;
    const arc=g.arc.bind(g), st=g.stroke.bind(g); let r=0; g.arc=(x,y,R,a,b)=>{r=R;arc(x,y,R,a,b);}; let L=null; g.stroke=()=>{if(L)L.push([r,g.lineWidth]);st();};
    const at=(pass,ms)=>{t=ms;L=[];bmDrawWell(g,50,{b:'Heart',y:50,pass:pass},1);const o=L.slice(0,-1).sort((a,b)=>a[0]-b[0]);L=null;return o;};
-   const loose=at(.7,100), tight=at(.1,100), later=at(.7,400);
+   const loose=at(.7,100), tight=at(.1,100), later=at(.7,1200) /* each ring takes one eased step, so it is read mid step */;
    window.bmCalm=()=>true; const s1=JSON.stringify(at(.4,0)), s2=JSON.stringify(at(.4,900)); window.bmCalm=calm; delete performance.now;
    const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
    return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});

@@ -33,7 +33,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
     pressed:[...b.querySelectorAll('button[data-side]')].map(e=>e.getAttribute('aria-pressed')).join(),
     lead:q('.ins2-lead').textContent,text:q('.ins2-txt').textContent,
     lean:lean?{mk:parseFloat(q('.ins2-mk').style.left),txt:lean.textContent,aria:lean.getAttribute('aria-label'),mk0:box('.ins2-mk'),mid:box('.ins2-mid')}:null,
-    pos:box('.ins2-pos'),neg:box('.ins2-neg'),disc:box('.ins2-disc'),nmPx:parseFloat(getComputedStyle(q('.ins2-nm')).fontSize),
+    pos:box('.ins2-pos'),neg:box('.ins2-neg'),markW:parseFloat(getComputedStyle(q('.ins2-art')).width),hue:b.style.getPropertyValue('--c').toLowerCase(),art:[...b.querySelectorAll('.ins2-art path')].map(e=>e.getAttribute('d')).join('|'),tones:[...b.querySelectorAll('.ins2-art path')].map((e,i)=>getComputedStyle(e)[i<2?'fill':'stroke']),pill:document.getElementById('rpanel').style.getPropertyValue('--hzm'),nmPx:parseFloat(getComputedStyle(q('.ins2-nm')).fontSize),
     leadPx:parseFloat(getComputedStyle(q('.ins2-lead')).fontSize),parts:document.querySelectorAll('#inspath .ich-parts .ich-r').length,
     chain:document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length,rel:!!document.getElementById('bRel'),
     under:document.getElementById('inspath').getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1,
@@ -55,10 +55,14 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   ok(a.lean&&Math.abs(a.lean.mk-lean*100)<0.01,sab+': the marker is saboteur/(saboteur+archetype), '+(a.lean&&a.lean.mk)+' against '+lean*100);
   ok(a.lean&&(lean>0.5)===(a.lean.mk0.x+a.lean.mk0.w/2>a.lean.mid.x+a.lean.mid.w/2),sab+': the marker sits on the side the figures say');
   ok(a.lean&&!/\d/.test(a.lean.txt+a.lean.aria),sab+': no number on the bar, '+(a.lean&&a.lean.aria));
-  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=40&&Math.round(a.disc.w)===44&&Math.round(a.lean.mk0.w)===10&&Math.abs(a.nmPx-19*1.07)<0.01&&Math.abs(a.leadPx-19*1.07)<0.01&&!a.cut,
-   sab+': the comp measures, two tabs on one line, 44 disc, 10 marker, 19 name and lead at the rail scale, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
+  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=40&&a.markW===44&&Math.round(a.lean.mk0.w)===10&&Math.abs(a.nmPx-19*1.07)<0.01&&Math.abs(a.leadPx-19*1.07)<0.01&&!a.cut,
+   sab+': the comp measures, two tabs on one line, 44 mark, 10 marker, 19 name and lead at the rail scale, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
   ok(a.parts>0&&a.chain>0&&a.rel&&a.under,sab+': Parts, Chain and Release stand underneath, '+JSON.stringify([a.parts,a.chain,a.rel,a.under]));
   await pg.click('#insight .ins2-neg'); const b=await read();
+  /* 25 December, owner: "we want to use the symbolic icons with the monochromatic colors ... Right now these are all gold". Each side its
+     own drawing in its own seat's hue, three tones of it, and the pill in the same hue */
+  const own=await pg.evaluate(([s,a])=>{const c=insColFor({kind:'sab',nm:s},computeSeen()),d=seatCol(ARCH.find(x=>x.nm===a).b);return {neg:c.toLowerCase(),pos:d.toLowerCase(),negP:insHzFamily(c)[1],posP:insHzFamily(d)[1]};},[sab,arch]);
+  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&[a,b].every(x=>new Set(x.tones).size===3)&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, three tones of its own hue, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
   ok(b.pressed==='false,true'&&b.names.join()===sab&&b.beats.join('|')===e.neg.join('|'),sab+': a tap on the saboteur tab names it and says its four beats, '+b.lead);
   await pg.evaluate(()=>render()); ok((await read()).pressed==='false,true',sab+': a repaint keeps the side that was opened');
   await pg.click('#insight .ins2-pos'); const c=await read();
@@ -107,6 +111,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
   const o={p:(document.querySelector('.ins2-txt p')||{}).className,said:insPairPages(insSelNow(),computeSeen())[0].paras[0].segs[0].text};insPairOwn=keep;return o;});
  ok(own.p==='ins2-own'&&!/redid it myself/.test(own.said),'their own entry comes first on the page and is not spoken, '+JSON.stringify(own).slice(0,160));
+ const drawn=await pg.evaluate(()=>{const v=Object.values(PAIR_ART);return {n:v.length,uniq:new Set(v.map(x=>x[2])).size,miss:Object.keys(SEAQ_SAY.arch).concat(Object.keys(SEAQ_SAY.sab)).filter(k=>!PAIR_ART[k]||PAIR_ART[k].length!==3)};});
+ ok(drawn.uniq===drawn.n&&!drawn.miss.length,'every archetype and saboteur with a reading has its own drawing, '+JSON.stringify(drawn));
  const safe=await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD);
   const real=insCtx; insCtx=function(){const c=real();c.safe=true;return c;};
   pick('Victim'); const out={pair:!!document.querySelector('#insight .ins2'),paged:!!document.querySelector('#insight #insrd .ins-pg')};
