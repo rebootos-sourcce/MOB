@@ -173,7 +173,7 @@ function bmDrawPoints(g,v){
  L.forEach(function(m,i){
   if(bmDrawOn(L.length-1-i)<.999)return;
   var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],v);
-  g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
+  g.beginPath();g.arc(at[0],at[1],BMPT*(2.9+.9*own),0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
 /* CHANGED 25 December, owner ruling, his words: "Do we have a better way of representing the Ida, Pingala, and

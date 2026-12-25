@@ -761,7 +761,7 @@ function insP1Pattern(o,r,ev){
  /* THE NAME COMES THIRD, for something the person has just seen */
  cl.push(insClause(insSeg('The name for this is '+base+'.',[path],'mine'),0));
  if(o.kind==='sab'&&o.unnamed)
-  cl.push(insClause(insSeg('The library has no name for this cluster, so it is named for its point and its feeling.',
+  cl.push(insClause(insSeg('This name is ours. It is taken from what these patterns do together.',
    [path+'.unnamed'],'mine'),1));
  if(over){
   cl.push(insClause(insSeg('It is a good thing pushed past where it helps.',['FAM_POLE'],'model'),0));
@@ -1679,7 +1679,7 @@ function insightRead(sel,r,g,o){
     kind with no personal layer at all. The legacy keys are unchanged. */
  var quoted=paras.some(function(p){return p&&p.segs.some(function(s){return s.kind==='quote';});});
  var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
- return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
+ return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,from:sel.kind==='sab'?sabFrom(sel.nm):'',fig:fig,
   over:!!(obj&&obj.over),pair:c0?[c0.opp,c0.nm]:null},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
 /* THE WHOLE PERSON, FOR THE AVATAR PAGE'S FIRST TWO LAYERS, 25 December. The page opened on "Born under a Pisces sun with
    Aquarius rising. What is running now is Weaver through Explorer", and his answer was "you basically just said 2 sentences

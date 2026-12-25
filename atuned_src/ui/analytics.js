@@ -705,7 +705,7 @@ function anaPatRow(o){
   /* a percent in the pattern's own colour; overshot is said in words */
   +crBadge(b,pct('chain',o.w)||0,{size:'sm',raw:fmtPct('chain',o.w),color:b?seatCol(b):'var(--accent)',
     title:o.nm+', '+K[1].toLowerCase()+(o.over?', overshot':'')})
-  +'<span>'+esc(o.nm)+'</span><em>'+unp(K[0],K[1].toLowerCase()+(o.over?', overshot':''))+'</em></button>';}
+  +'<span>'+esc(o.nm)+'</span><em>'+unp(K[0],K[1].toLowerCase()+(o.over?', overshot':''))+(o.kind==='sab'&&sabFrom(o.nm)?' \u00b7 '+esc(sabFrom(o.nm)):'')+'</em></button>';}
 function anaAddrRows(list,max){
  max=max||10;
  return '<div class="ad-rows">'+list.slice(0,max).map(function(n){return addrRow(n,{ana:true});}).join('')

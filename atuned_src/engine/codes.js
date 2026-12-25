@@ -71,10 +71,11 @@ function codeIndexOf(t){
  /* inferred clusters: every seat and emotion core.js can build a name for,
     whether or not today's node map makes one. live says whether it does. */
  t.CODE_EMOTION.forEach(function(e){var noun=t.INFER_NOUN[e]||e;
-  t.BANDS.forEach(function(b){var c='S.'+t.B2K[b]+'.'+e, nm=b+' '+noun;
-   put(c,'cluster',nm,{seat:b,emotion:e}); ix.cluster[codeKey(nm)]=c; named(nm,c);});
-  var d='S.diffuse.'+e, dn='Diffuse '+noun;
-  put(d,'cluster',dn,{seat:null,emotion:e}); ix.cluster[codeKey(dn)]=d; named(dn,d);});
+  t.BANDS.forEach(function(b){var c='S.'+t.B2K[b]+'.'+e, old=b+' '+noun, nm=inferNm(old);
+   /* the rule's name still finds the code: a record written before 25 December holds it */
+   put(c,'cluster',nm,{seat:b,emotion:e}); ix.cluster[codeKey(nm)]=c; named(nm,c); if(old!==nm)named(old,c);});
+  var d='S.diffuse.'+e, dold='Diffuse '+noun, dn=inferNm(dold);
+  put(d,'cluster',dn,{seat:null,emotion:e}); ix.cluster[codeKey(dn)]=d; named(dn,d); if(dold!==dn)named(dold,d);});
  /* the two field clusters, 11 December (core.js, THE FOUR FIELD ANCHORS ENTER
     THE CHAIN): one per side, at the field band itself and with no emotion,
     because the anchors hold no charge of their own. S.field.above and

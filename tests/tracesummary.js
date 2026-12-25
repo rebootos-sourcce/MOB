@@ -259,8 +259,8 @@ function suite(E,ok,g){
     is exactly the branch that pluralized "child" as "childs" before this
     file's traceSummaryClause learned the real plural. Named so a future
     change cannot silently drop the one fixture that actually exercises it. */
- const striker=(graphs.Sofia.reading.cxs||[]).find(c=>/Striker/.test(c.nm));
- ok(!!striker,'Sofia’s real reading still pairs a Striker complex with neither saboteur carrying a card (the fixture this gate was written against)');
+ const striker=(graphs.Sofia.reading.cxs||[]).find(c=>/^(Entitled|One-Upper|God Wrestler|Rival)( overshot)? \+ (Entitled|One-Upper|God Wrestler|Rival)( overshot)?$/.test(c.nm));
+ ok(!!striker,'Sofia’s real reading still pairs a complex of two of our own Anger saboteurs (the Strikers, renamed 25 December) with neither saboteur carrying a card (the fixture this gate was written against)');
  if(striker){
   const r=E.traceSummary(graphs.Sofia.g,'complex:'+striker.nm);
   ok(r.ok&&has(r.summary,'the real children, but none carries further content on file'),
