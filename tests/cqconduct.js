@@ -132,7 +132,7 @@ const worst = [];
 fixed.forEach(f => { const a = AFTER.filter(x => x[0].test(f.line))[0], r = E.cqConduct(f.line, a ? a[1] : {}); rs.push(r); if (!r.ok) { worst.push(f); ok(false, f.at + ' "' + f.line + '" breaks ' + say(r)); } });
 const files = [...new Set(fixed.map(f => f.at.split(':')[0]))];
 ok(fixed.length >= 450 && files.length >= 12, fixed.length + ' lines read off ' + files.length + ' files, so the reader is not blind');
-ok(['Hey. What’s going on?', 'What’s going on?', 'Got it.', 'Who are you becoming?', 'Nothing is deleted yet. Is that a yes or a no?', 'Starting.'].filter(x => fixed.some(f => f.line === x)).length >= 5, 'and it holds the greeting, a hearing, a naming, a delete and a start');
+ok(['Hey. What’s going on?', 'What’s going on?', 'Got it.', 'Who do you want to become?', 'Nothing is deleted yet. Is that a yes or a no?', 'Starting.'].filter(x => fixed.some(f => f.line === x)).length >= 5, 'and it holds the greeting, a hearing, a naming, a delete and a start');
 ok(!worst.length, 'none breaks a law' + (worst.length ? ': ' + worst.length + ' do' : ''));
 /* the reader against a planted line, in a copy of the source */
 const plant = L.strings("function hubPlant(){\n return 'You should calm down.';}\nvar SRC_X=['It\\'s '+n+' now.',/don't/.test(a)?'Plain one.':''];\n").map(s => s.v);

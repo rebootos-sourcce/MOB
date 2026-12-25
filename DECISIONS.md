@@ -16,6 +16,10 @@ Asked "is true intention who you want to become, rather than how many rituals yo
 
 What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
 
+## The safety check reads more phrasings (25 December)
+
+Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
+
 ## A thread goes off meaning, and the words only add (25 December)
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
