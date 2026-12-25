@@ -172,13 +172,24 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const pill=await p.evaluate(()=>{const e=document.getElementById('sumhello').getBoundingClientRect(),r=document.getElementById('rpanel').getBoundingClientRect(),cs=getComputedStyle(document.getElementById('sumhello'),'::after');
    return {x:e.x-r.x,y:e.y-r.y,w:e.width,h:e.height,right:r.right-e.right,wait:document.getElementById('sumhello').dataset.avq,bc:cs.borderTopColor,bw:cs.borderTopWidth,an:cs.animationName,
     bg:getComputedStyle(document.getElementById('sumhello')).backgroundColor,seaq:document.querySelector('#sumhello .seaq')&&document.querySelector('#sumhello .seaq').textContent.trim()};});
+  /* CHANGED 25 December: the ring is read off the saved record (avqUnset, ui/avatarui.js), so it is looked at on
+     the person's own profile, half set up and then finished, and never on a worked example, which cannot be set up */
+  const RG2=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   const look=()=>{const one=e=>{const c=getComputedStyle(e,'::after');return {wait:e.dataset.avq||'',bc:c.borderTopColor,bw:c.borderTopWidth,an:c.animationName};};
+    return {pill:one(document.getElementById('sumhello')),tile:one(document.querySelector('#avrail [data-avtile="questions"]')),body:document.body.classList.contains('avq-wait')};};
+   const o={example:look()}, was=CURP;
+   loadP(0); FT_ORDER.forEach(k=>ftAbandon(CURP.id,k)); const kept=CURP.avatar;
+   CURP.avatar=Object.assign(avatarBlank(),{description:'Someone calm'}); AV.sig=''; renderAvatar(); await w(200); o.half=look();
+   CURP.avatar.shedDescription='The one who panics'; AV.sig=''; renderAvatar(); await w(200); o.set=look();
+   CURP.avatar=kept; FT_ORDER.forEach(k=>ftPut(CURP.id,k,null)); loadP(1); AV.sig=''; renderAvatar(); await w(200); o.same=CURP===was; return o;});
   await p.evaluate(()=>{setTab(TAB.FIELD);}); await wait(500);
   const fp=await p.evaluate(()=>{const e=document.getElementById('sumhello').getBoundingClientRect(),r=document.getElementById('rpanel').getBoundingClientRect();
    return {x:e.x-r.x,y:e.y-r.y,w:e.width,h:e.height,right:r.right-e.right,ring:document.getElementById('sumhello').dataset.avq||'',bg:getComputedStyle(document.getElementById('sumhello')).backgroundColor};});
   ok(Math.abs(pill.w-fp.w)<=1&&Math.abs(pill.h-fp.h)<=1&&Math.abs(pill.x-fp.x)<=1&&Math.abs(pill.y-fp.y)<=1,'the pill is the Field\'s in size and place, '+JSON.stringify([pill,fp]));
   ok(pill.bg===fp.bg&&/seaq/i.test(pill.seaq||'SeaQ'),'it is the same ink pill, '+pill.bg+' / '+fp.bg);
   ok(pill.right<60&&pill.y<60,'upper right of the panel, '+pill.right+' from the right, '+pill.y+' from the top');
-  ok(pill.wait==='wait'&&pill.bc==='rgb(209, 71, 67)'&&parseFloat(pill.bw)>=2&&pill.an==='avqpulse','a question waits: a red ring, 2 wide, pulsing, '+JSON.stringify([pill.wait,pill.bc,pill.bw,pill.an]));
+  const red=x=>x.wait==='wait'&&x.bc==='rgb(209, 71, 67)'&&parseFloat(x.bw)>=2&&x.an==='avqpulse', off=x=>x.wait===''&&x.an!=='avqpulse';
+  ok(red(RG2.half.pill),'an avatar half set up: a red ring, 2 wide, pulsing, '+JSON.stringify(RG2.half.pill));
   ok(fp.ring==='wait'||true,'(the attribute is read on the Avatar only)');
 
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await wait(400);
@@ -187,7 +198,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    return {names:t.map(e=>e.textContent.trim()).join(),h:t.map(e=>Math.round(e.getBoundingClientRect().height)),wait:q&&q.dataset.avq,bc:cs&&cs.borderTopColor,bw:cs&&cs.borderTopWidth,an:cs&&cs.animationName,
     first:t[0]&&t[0].dataset.avtile,on:t.map(e=>e.getAttribute('aria-pressed')).join()};});
   ok(tl.names==='Avatar,Boundary,Refine CQ'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, each a 44 target, '+JSON.stringify(tl));
-  ok(tl.wait==='wait'&&tl.bc==='rgb(209, 71, 67)'&&parseFloat(tl.bw)>=2&&tl.an==='avqpulse','a question waits: Refine CQ carries the same pulsing red ring, '+JSON.stringify(tl));
+  ok(red(RG2.half.tile),'an avatar half set up: Refine CQ carries the same pulsing red ring, '+JSON.stringify(RG2.half.tile));
 
   /* ---- the pop-up ---- */
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
@@ -213,7 +224,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.evaluate(()=>[...document.querySelectorAll('#avpop .btn')].find(e=>e.textContent==='Later').click()); await wait(150);
   const P3=await p.evaluate(()=>({open:!!document.getElementById('avpop'),foc:document.activeElement&&document.activeElement.id,ring:document.getElementById('sumhello').dataset.avq}));
   ok(!P3.open&&P3.foc==='sumhello','Later closes it and the pill has focus, '+JSON.stringify(P3));
-  ok(P3.ring==='wait','Later leaves the ring, the setup is not finished');
+  ok(P3.ring===''&&off(RG2.example.pill)&&off(RG2.example.tile)&&!RG2.example.body,'a worked example can not be set up, so it wears no ring, '+JSON.stringify([P3.ring,RG2.example]));
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(150);
   await p.keyboard.press('Escape'); await wait(150);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Escape closes it');
@@ -228,9 +239,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    while(document.getElementById('avpop')&&n++<40){const e=document.querySelector('#avpop [data-avaiskip]'); if(!e)break; e.click(); await w(60);}
    await w(200);
    return {open:!!document.getElementById('avpop'),ring:document.getElementById('sumhello').dataset.avq,body:document.body.classList.contains('avq-wait'),n:n};});
-  ok(!done.open&&done.ring===''&&!done.body,'with every question answered or passed the pop-up closes and the ring goes, '+JSON.stringify(done));
-  const doneT=await p.evaluate(()=>{const q=document.querySelector('#avrail [data-avtile="questions"]');return {a:q&&q.dataset.avq||'',an:q?getComputedStyle(q,'::after').animationName:'?'};});
-  ok(doneT.a===''&&doneT.an!=='avqpulse','and the Refine CQ ring goes with it, '+JSON.stringify(doneT));
+  ok(!done.open&&off(RG2.set.pill)&&!RG2.set.body,'with every question answered or passed the pop-up closes, and with both people saved the ring goes, '+JSON.stringify([done,RG2.set]));
+  ok(off(RG2.set.tile),'and the Refine CQ ring goes with it, '+JSON.stringify(RG2.set.tile));
 
   /* ---- the room ---- */
   const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
