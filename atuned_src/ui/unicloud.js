@@ -95,6 +95,12 @@
    unmounted by watching body.className, since nothing else in this file
    needs to be told when a tab changes.
 
+   OFF EVERYWHERE SINCE 24 DECEMBER. Owner, typed, with a screenshot of his Journal: "you'll still see that
+   there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that." The
+   cloud mounts nowhere, at rest, while he talks, or when a line lands. CLOUD_ON below is the one switch: true
+   brings back the Journal mount described above. The code is kept, and so are its gates, which force it on
+   through window.UNICLOUD_TEST_ON, a seam nothing in the product sets.
+
    REAL SIGNALS, NOT STAND-INS. uCQ/uDQ read live every frame from
    window.Uni.getCoherence()/getDQ(), both already public (ui/uni.js). The
    pulse's origin reads the real #srcface circle's own live bounding box,
@@ -131,6 +137,9 @@ function hostEl(){
  return document.getElementById(c.contains('st-full')?'stjr':'stage');
 }
 var canvas=null, gl=null, mounted=false, raf=0;
+/* THE ONE SWITCH, off by the owner's ruling of 24 December (see the header). */
+var CLOUD_ON=false;
+function cloudOn(){ return CLOUD_ON||window.UNICLOUD_TEST_ON===true; }
 var prog=null, posLoc=-1, uniforms={};
 var blitProg=null, blitPosLoc=-1, blitUniforms={};
 var fbo=null, fboTex=null, lowW=1, lowH=1, usingHalfRes=false, sizedW=0, sizedH=0;
@@ -634,7 +643,7 @@ function removeCanvas(){
 }
 
 function mount(){
- if(mounted||compileFailed)return;
+ if(!cloudOn()||mounted||compileFailed)return;
  var host=hostEl();
  if(!host)return;
  canvas=document.createElement('canvas');
