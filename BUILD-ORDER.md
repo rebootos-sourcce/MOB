@@ -14,11 +14,11 @@ Skeleton, 25 December. It is written from `boards/status.json`, the open lines, 
 
 ## Why it was slow
 
-Four files were open in three or more builders' copies at once on 25 December. Each of those is a merge somebody has to do by hand, and a rebuild after it.
+Three source files were open in three or more builders' copies at once on 25 December. Each of those is a merge somebody has to do by hand, and a rebuild after it.
 
 | File | Copies open at once | Owner from now |
 |---|---|---|
-| `ui/avatarui.js` | 5: dark look, Insight, close lines, Avatar fixes, and a test repair | Avatar lane |
+| `ui/avatarui.js` | 4: dark look, Insight, close lines, Avatar fixes | Avatar lane |
 | `ui/quickrelease.js` | 3: the 18 faults, dark look, morning ritual | Release lane |
 | `ui/imprints.js` | 3: the 18 faults, dark look, the phone and re-read pass | Release lane |
 | `ui/release.js`, `ui/rit9.js` | 2: the 18 faults, morning ritual | Release lane |

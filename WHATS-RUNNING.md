@@ -8,7 +8,7 @@
 - **4 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
-- **The close-out review started** at about 07:35 UTC: seven seats looking, one building. `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in three to five copies at once, and that was the waiting.
+- **The close-out review started** at about 07:35 UTC: seven seats looking, one building. `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in two to four copies at once, and that was the waiting.
 - **CQ as a guide is live in the app** (`1b2cc3556`, `a49e567a5`). The server half still waits for his yes. Its wider browser tests were still running when it shipped.
 - **How CQ talks is measured on every publish:** 181 checks passed, 31 of 34 plain asks answered with no model, and 0 of 160 lines ask two questions.
 - **CQ listening:** seven lines hold for his words and miss some other wordings ("Shut up, dude." got a question back). They count as live and done. The wider fix publishes as an improvement.
