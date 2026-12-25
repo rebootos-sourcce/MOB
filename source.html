@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1382 062767c76 2026-12-25 06:14"><head><meta charset="utf-8">
+<html lang="en" data-build="v1383 eb8235a92 2026-12-25 07:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12579,7 +12579,8 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
  .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
  .qpop-card .qpop-rows svg{margin:0}
- .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
+ /* left and top go back to nothing: the desktop place still moved a relative ring off a phone, time and count with it */
+ .qpop-card .qpop-ring{position:relative;left:0;top:0;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
 svg.gl path{stroke:none}
@@ -162584,5 +162585,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013055703"></div>
+<div id="eof" hidden data-len="013055838"></div>
 </body></html>
