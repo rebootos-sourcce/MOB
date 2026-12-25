@@ -70,7 +70,9 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
   /* his second talk that day. What each still waits on is in WAIT, below */
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
-  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole'];
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
+  /* CQ as a guide, the rows the page keeps without asking for a guide line. The rest wait, below */
+  'guide_shut_up_is_silence', 'guide_level_is_theirs'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
