@@ -198,6 +198,47 @@ const body = async browser => {
     await p.cx.close();
   }
 
+  g('THE INTENTION · who they want to become is one field, and it lasts');
+  {
+    const p = await open(browser);
+    await press(p, 'stcd-avatar'); await type(p, 'yes'); await type(p, BE); await type(p, 'yes'); await type(p, 'not now');
+    ok((await av(p))[2] === BE, 'kept as said, in avatar.description');
+    const back = await p.evaluate(() => { const o = JSON.parse(JSON.stringify(CURP)); const v = validateProfile(o); return v.ok && v.profile.avatar.description; });
+    ok(back === BE, 'it goes out and comes back through the import boundary: ' + J(back));
+    let s = await type(p, 'change who I want to become'); ok(s === 'Who do you want to become?', 'changed by those words: ' + J(s));
+    await type(p, 'Someone who finishes'); ok((await av(p))[2] === BE, 'not before the yes');
+    await type(p, 'yes'); ok((await av(p))[2] === 'Someone who finishes', 'and changed on it');
+    await type(p, 'not now'); await p.close();
+    const q = await open(browser, { cx: p.cx });
+    ok((await av(q))[2] === 'Someone who finishes', 'and it is there after a reload');
+    await q.cx.close();
+  }
+
+  g('THE THREAD SYMBOL · welcomes, asks, keeps only on a yes, offers what is open');
+  {
+    const p = await open(browser);
+    const rows = () => p.evaluate(() => thrLive(CURP.id, Date.now()).map(r => r.p));
+    let s = await press(p, 'stcd-thread');
+    ok(/^This is where we find your story threads\./.test(s) && /What's been on your mind this week\?$/.test(s), 'the first press welcomes and asks: ' + J(s));
+    s = await type(p, 'my boss went through my report'); ok(s === 'Take me to one time it happened. Where were you?', 'the first rung: ' + J(s));
+    s = await type(p, "at my desk and I thought I'm not good enough for this job"); ok(/^You said ".+"\. What did you mean by that\?$/.test(s), 'their words are asked about, never read: ' + J(s));
+    s = await type(p, 'that I will be found out'); ok(s === 'And what did you do?', J(s));
+    await type(p, 'I stayed late and said nothing to anyone'); await type(p, 'that I wanted help with it');
+    s = await type(p, 'ok');
+    for (let i = 0; i < 4 && !/keep that as a thread/.test(s); i++) s = await type(p, 'it has stopped me asking for the next job');
+    ok(/^You said ".+"\. Do you want me to keep that as a thread\?$/.test(s), 'the keep is asked: ' + J(s));
+    ok((await rows()).length === 0, 'and nothing is kept before the yes');
+    s = await type(p, 'yes'); ok(/^Kept\./.test(s) && (await rows()).length === 1, 'kept on the yes: ' + J([s, await rows()]));
+    s = await type(p, 'leave it'); ok(s === 'Okay. We can leave it there.', J(s));
+    s = await press(p, 'stcd-thread'); ok(/^Last time you were on ".+"\. Start there\?$/.test(s), 'pressed again it offers what is open: ' + J(s));
+    s = await type(p, 'yes'); ok(s === "What's happened with it since?", 'and talks from there: ' + J(s));
+    await press(p, 'stcd-thread'); s = await type(p, 'not now');
+    ok(/^Okay\. I'll leave that one for a week\./.test(s), 'not now rests that one: ' + J(s));
+    s = await press(p, 'stcd-thread'); ok(/^Nothing's waiting\. .+\?$/.test(s), 'with none waiting it asks a deep question: ' + J(s));
+    ok(!p.errs.length && (await p.evaluate(() => window.__held)) === 0, 'every line passed the line check, no page error: ' + J([p.errs, await p.evaluate(() => window.__held)]));
+    await p.cx.close();
+  }
+
   g('THE RITUAL · a blank profile, practice, days and time, typed');
   {
     const p = await open(browser);

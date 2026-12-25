@@ -204,6 +204,7 @@ ui/hubdel.js
 ui/questui.js
 ui/hubsetup.js
 ui/hubmore.js
+ui/hubthread.js
 ui/catchui.js
 ui/accountability.js
 ui/ritstage.js
