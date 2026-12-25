@@ -23,6 +23,21 @@ His words: "we know that CQ needs to be at 100 coherence. We know that it needs 
 What holds. The rules that stop CQ engaging, following up and pulling a thread are reviewed first, line by line, with him. No limit or checker is switched off before that review. The review keeps his standing rulings in view: one question at a time, never states a plan, no advice to see a doctor, nothing kept without a yes, guesses never said back, a body place or feeling only if named or agreed, warm and not stern, within the 21 laws.
 
 Open: which rules go. That is his call, from the table.
+## A thread goes off meaning, and the words only add (25 December)
+
+His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
+
+## The avatar is set up with CQ: who you want to become, then what holds you back (25 December)
+
+His words: "It's both, right? Who you want to become, and then the harder part, like the honest part, what's holding you back? Because this is the purpose of the software... for the avatar, you're already that person. It's these negative conditionings that are holding you back. And so the job is to surface them all and then integrate the charge so that you can become that version of yourself."
+
+What holds: the first press of the avatar button welcomes ("Welcome to setting up your avatar. You've chosen to become the very best version of yourself. Congratulations.") and never says nothing is set up. CQ asks who they want to become, then what is holding them back, again and again until they say there is no more. Nothing is kept without a yes. It closes by saying the avatar is under Play, then Avatar, and that they can keep asking. `ui/hubsetup.js`, `tests/hubsetup.js`.
+
+OVERRIDDEN in part, the 20 December removal of the who-you-are-becoming and releasing header from the Avatar page, on his words "that's going to then populate the avatar page." The old header stays off. One read only block under the figure shows both answers (`avSetHTML`, `ui/avatarui.js`).
+
+What reaches release, through existing paths only: the sentence of what holds them back orders the avatar's release queue when a known pattern is heard in it (`avatarMarks`, `engine/avatar.js`). It adds no charge and marks no body place. Nothing else exists for a sentence with no story behind it.
+
+**The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
 
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
