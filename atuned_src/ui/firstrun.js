@@ -193,7 +193,7 @@ function tutOpen(force){
  if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
  addEventListener('keydown',tutKey,true);
  document.addEventListener('click',tutPress,true);
- addEventListener('resize',tutPlace);
+ atuResize(tutPlace);
  /* the stage moves under a card when the Talk circle's caption grows or the
     lens is placed late, so the spot is asked again a moment after it opens */
  TUT.t=setTimeout(tutPlace,400);
@@ -203,7 +203,7 @@ function tutClose(how){
  TUT.open=false; clearTimeout(TUT.t);
  removeEventListener('keydown',tutKey,true);
  document.removeEventListener('click',tutPress,true);
- removeEventListener('resize',tutPlace);
+ atuResizeOff(tutPlace);
  var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
  /* focus goes back to where it was, unless that was a control the card's own
@@ -236,5 +236,7 @@ function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- if(++TUT.tries>100){ TUT.armed=false; return; }
+ /* THE DOOR DOES NOT SPEND THE MINUTE, 24 December: the count ran behind the sign
+    up card, so anybody who took a minute to make an account never saw this */
+ if(!(typeof LOGIN!=='undefined'&&LOGIN.open)&&++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}

@@ -2135,6 +2135,8 @@ function marksOf(t,p){
    origin:h.origin||null, originWho:h.originWho||null,
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
+  /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
+  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -2199,6 +2201,10 @@ function storySay(text,p){
  text=String(text||'');
  var marks=marksOf(text,p);
  if(!marks.length)return [];
+ /* A PLACE WE GUESSED IS NOT SAID, 25 December, owner: "Yikes, did you just judge
+    me?" A saying keeps its seat only when they named that place in this text.
+    The colour and the score stay. */
+ var said=marks.some(function(m){return m.guess;})?srcPlaceSaid(text).seats:{};
  var nm=normMap(text), by={}, out=[];
  marks.forEach(function(m){
   if(m.at==null||m.neg||m.other||m.question||m.coh)return;
@@ -2218,7 +2224,7 @@ function storySay(text,p){
   if(!row){row=by[key]={s:rs,e:re,text:text.slice(rs,re),marks:[]}; out.push(row);}
   if(!row.marks.some(function(x){return x.s===m.s&&x.e===m.e;}))
    row.marks.push({s:m.s,e:m.e,word:text.slice(m.s,m.e),
-    fet:m.fet||null,charge:m.charge||null,seat:m.seat||null,band:m.bn||null});});
+    fet:m.fet||null,charge:m.charge||null,seat:(m.guess&&!said[m.seat]?null:m.seat)||null,band:m.bn||null});});
  out.sort(function(a,b){return a.s-b.s;});
  out.forEach(function(r){r.marks.sort(function(a,b){return a.s-b.s;});});
  return out;}

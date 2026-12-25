@@ -700,7 +700,7 @@ function secGo(sec){
   if(typeof sfx==='function')sfx('tap');
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
- addEventListener('resize',secAlign);
+ atuResize(secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -906,14 +906,14 @@ function capD(){
   b.addEventListener('mouseenter',function(){$('capA').innerHTML='<b>'+a.nm+'</b>, '+a.v;});
   b.addEventListener('mouseleave',capA);
   b.addEventListener('click',function(e){if(notYours('change the archetype'))return;
-   var k=S.arcs.indexOf(i);
+   archPickFrom(); var k=S.arcs.indexOf(i);
    if(e.shiftKey){if(k>=0){if(S.arcs.length>1)S.arcs.splice(k,1);}else S.arcs.push(i);}
    else if(pair[1]==='a1'){S.arcs=[i].concat(S.arcs.filter(function(x){return x!==i;}).slice(0,3));}
-   else {S.arcs=[S.arcs[0]].concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
+   else {S.arcs=S.arcs.slice(0,1).concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
    buildSoul();S.pin=null;syncSoul();saveYou();render();
    railPick(b,'arch');});
   $(pair[0]).appendChild(b);});});
-function capA(){$('capA').innerHTML=S.arcs.map(function(i){
+function capA(){$('capA').innerHTML=archMine().map(function(i){
  return '<b>'+ARCH[i].nm+'</b>';}).join(' + ');}
 /* ============================================================
    THE RAGGED TAIL IN THE LEFT RAIL, AND WHAT IT WAS COSTING.
@@ -1002,7 +1002,7 @@ function fitGrid(el){
 function fitGrids(){
  document.querySelectorAll('.g6,.gdom').forEach(fitGrid);}
 (function(){
- addEventListener('resize',fitGrids);
+ atuResize(fitGrids);
  /* measured after layout and not during it, the same way paintTabEdge learned
     to. Called straight after the buttons are appended it reads the grid at a
     width the rail has not settled on yet. */
@@ -1010,15 +1010,16 @@ function fitGrids(){
  if(typeof requestAnimationFrame==='function')
   requestAnimationFrame(function(){requestAnimationFrame(fitGrids);});})();
 function syncSoul(){
+ var mine=archMine();
  $('doms').querySelectorAll('.ib').forEach(function(x,j){
   x.setAttribute('aria-pressed',j===S.doms[0]);
   if(S.doms.indexOf(j)>0)x.dataset.r='2';else delete x.dataset.r;});
  $('ar1').querySelectorAll('.ib').forEach(function(b,i){
-  b.setAttribute('aria-pressed',i===S.arcs[0]);
-  if(S.arcs.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
+  b.setAttribute('aria-pressed',i===mine[0]);
+  if(mine.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
  $('ar2').querySelectorAll('.ib').forEach(function(b,i){
   b.setAttribute('aria-pressed',false);
-  if(S.arcs.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
+  if(mine.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
  var lit=rootsLit(), nlit=0;
  $('roots').querySelectorAll('button').forEach(function(b){
   var on=S.roots.indexOf(b.dataset.r)>=0;
@@ -1375,7 +1376,7 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
+  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, and for your daily reading. '
   +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
@@ -1675,7 +1676,7 @@ function paintTabEdge(){
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
- addEventListener('resize',paintTabEdge);
+ atuResize(paintTabEdge);
  /* measured after layout, not during it. Called straight after the tabs are
     appended it read the strip at its unconstrained width and reported there
     was nothing past the edge on a window where Summary was off it. */

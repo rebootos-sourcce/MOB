@@ -42,6 +42,7 @@ engine/data/recdepth.js
 engine/data/recdepth_scoped.js
 engine/data/depthkeys.js
 engine/data/codes.js
+engine/data/quests.js
 engine/data/safe.js
 engine/data/everyday.js
 engine/pct.js
@@ -123,14 +124,23 @@ engine/sabseed.js
 engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
+engine/firstturn.js
+engine/join.js
+engine/quest.js
 engine/relex.js
 engine/cqplug.js
+engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
+engine/hubsetup.js
 engine/threads.js
+engine/pluck.js
+engine/mirror.js
+engine/storyname.js
 engine/catch.js
 engine/data/funnelquiz.js
+ui/resizegate.js
 ui/component.js
 ui/sound.js
 ui/insharm.js
@@ -161,6 +171,7 @@ ui/summary.js
 ui/daily.js
 ui/analytics.js
 ui/avdials.js
+ui/mirrorday.js
 ui/avatarui.js
 ui/avmask.js
 ui/avharm.js
@@ -171,6 +182,7 @@ ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/hubdel.js
+ui/hubsetup.js
 ui/catchui.js
 ui/accountability.js
 ui/ritstage.js
@@ -209,6 +221,7 @@ ui/practitioner.js
 ui/praclive.js
 ui/guide.js
 ui/personas.js
+ui/twotabs.js
 ui/rootsum.js
 ui/loopread.js
 ui/railtiles.js
@@ -220,6 +233,7 @@ ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
 ui/firstrun.js
+ui/firstturn.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js

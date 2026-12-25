@@ -445,7 +445,7 @@ function avMarksNow(){
   AV_MK.M=avatarMarks(av,parseStory,typeof readSeat==='function'?readSeat:null);}
  return AV_MK.M;}
 function avRank(list){return avatarRank(list,avMarksNow());}
-function avWhyNow(n){return avatarWhy(n,avMarksNow());}
+function avWhyNow(n){return n&&n.story?null:avatarWhy(n,avMarksNow());}
 /* the words for why an address is first, from the tag or seat that put it
    there. One sentence, read on hover and by a screen reader. */
 function avWhySay(w){
@@ -458,10 +458,32 @@ function avWhySay(w){
 /* THE WHOLE AVATAR'S RELEASE, AVS4: every address the avatar pulls that still
    carries charge, in the order the instruction sets. This is what the page
    shows a person their tags did, and what one press runs. */
+/* AND THE STORIES THEY KEPT, 24 December. This listed only what the person
+   tagged on the avatar, so a story saved a minute ago was nowhere in what is
+   ready to release and "how is my avatar" said nothing was queued. A story is
+   one row, called by its own opening phrase (engine/storyname.js), weighing
+   what its heaviest address still carries, so it takes its place by the same
+   two rules as every other row. On a tie it goes before the address inside it.
+   It leaves on its receipt or when nothing it reached is carrying. A story
+   whose words may not be quoted has no name to be offered by and is not here. */
+function avStories(){
+ var es=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]; if(!es.length)return [];
+ var rc=typeof rcptOf==='function'?rcptOf(CURP.id,false):[], out=[];
+ /* parsed once a session, like every other reader of the entries, and the name with it */
+ var C=parseCacheFor(CURP);
+ es.forEach(function(e){
+  if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
+  var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
+  if(!nm)return;
+  var seen={}, L=parseStoryEntryCached(e,C,CURP.soul).imprints.map(function(im){return BY[im.node];})
+   .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
+   .sort(function(a,b){return b.sq-a.sq;});
+  if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
+ return out.reverse();}
 var AV_FIRST=6;
 function avQueueAll(every){
  var M=avMarksNow();
- var r=avatarRank(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;}),M);
+ var r=avatarRank(avStories().concat(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;})),M);
  return every?r:r.slice(0,AV_FIRST);}
 function avMinutes(q){
  if(!q.length||!CURP||typeof meterPlanWhole!=='function'||typeof relBudget!=='function')return null;
@@ -1456,7 +1478,7 @@ function avFirstHTML(st){
  var any=av&&(((av.pairs||[]).length>0)||Object.keys(av.tags||{}).some(function(b){
   var t=av.tags[b]; return t&&Array.isArray(t.add)&&t.add.length>0;}));
  if(!any||st.r.unread)return '';
- var Q=st.first, out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
+ var Q=st.first.filter(function(n){return !n.story;}), out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
  if(!Q.length)return out+'<p class="av-p">Nothing held.</p></section>';
  out+='<div class="avq-list">'+Q.map(function(n){
   var w=avWhyNow(n), lab=w&&w.t?avTagNm(w.t):(AV_OF[n.b]?AV_OF[n.b].nm:n.b);
@@ -2786,9 +2808,9 @@ function avsPsycho(r){
  var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'.';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
- s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
+ s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
  return s;}
 
@@ -2857,6 +2879,7 @@ function avdyP1(r){
   if(elRoot)run+=elRoot===rootNow?', and the blueprint agrees.':', while the blueprint says '+avdyBold(elRoot)+', so these differ.';
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
+ else if(rootNow&&archTied())slots.push({pri:1,req:1,v:['What is running now is '+avdyBold(rootNow)+'. '+ARCH_TIED]});
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
  if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
@@ -2937,7 +2960,9 @@ function avsRead(st){
   /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
   var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
   return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
- var day=avsDaily(r);
+ /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), and where there is none, the one
+    this file writes itself: signed out, server off, slow, or a reply that failed its check */
+ var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, day=ai||avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
  P.push({k:'celestial',paras:[avsCelestial()]});
@@ -3020,7 +3045,7 @@ function avsSumHTML(st){
   +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
-  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
  if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -3052,6 +3077,7 @@ function avsPanePaint(){
  /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
   cqTalkPress();};});
+ if(typeof mirrorDayWire==='function')mirrorDayWire(host);
  avsMore();
  avqRing(st);
  if(old){host.classList.add('avs-xf'); host.appendChild(old);
@@ -3454,25 +3480,32 @@ function avShedForm(){
   +'placeholder="Who you are releasing, in your words">'+esc(av.shedDescription||'')+'</textarea></label>'
   +'<div class="avi-act"><button type="button" class="btn pri" data-avshedsave>Save</button>'
   +'<button type="button" class="btn" data-avshedcancel>Cancel</button></div></div>';}
+/* THE TWO SAVES OF THE HEADER, out of the buttons' handlers on 24 December, so
+   CQ's setup in the talk (ui/hubsetup.js) is saved by the page's own writer
+   and refused at the page's own length. True only when it was kept. */
+function avShedPut(v){
+ /* the same refusal the boundary gives, said before anything is written */
+ var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.');}
+function avIdPut(v){
+ var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.');}
 function avIdBind(host){
  host.querySelectorAll('[data-avshededit]').forEach(function(el){el.onclick=function(){
   AV.shedEdit=true; AV.idEdit=false; renderAvatar(); var f=host.querySelector('[data-avshed="shedName"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avshedcancel]').forEach(function(el){el.onclick=function(){AV.shedEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avshedsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avshed]').forEach(function(f){v[f.dataset.avshed]=String(f.value||'').trim();});
-  /* the same refusal the boundary gives, said before anything is written */
-  var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.')){
+  if(avShedPut(v)){
    AV.shedEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avidedit]').forEach(function(el){el.onclick=function(){
   AV.idEdit=true; AV.shedEdit=false; renderAvatar(); var f=host.querySelector('[data-avid="name"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avidcancel]').forEach(function(el){el.onclick=function(){AV.idEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avidsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avid]').forEach(function(f){v[f.dataset.avid]=String(f.value||'').trim();});
-  var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
+  if(avIdPut(v)){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
   var k=el.dataset.avrev, ch=k==='changed';
@@ -4187,7 +4220,9 @@ function avCqChals(){
  if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
  if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
- return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ /* the first of one list, the same for everybody, so it is not called
+    suggested: a suggestion has a reason from this record behind it */
+ return {facts:null,say:'You have taken on no challenge yet. The first ones are '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);
@@ -4195,6 +4230,8 @@ function avCqRelease(seat){
  if(!n)return {facts:null,say:'Nothing is queued for the avatar at '+at+'.'};
  var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
   .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
+ /* the facts go to the model, so a story is its feeling there and its words only here */
+ if(n.story)return {facts:{releasing:storyFeelNoun(n.cf)},say:'At '+at+', the avatar is releasing '+hubStoryNm(n.text)+'. That is because you kept it. Not released yet.'};
  return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',

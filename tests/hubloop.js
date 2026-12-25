@@ -119,7 +119,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   g('KEEP · never in a release, under the safety line, or out of a story');
   {
     await own('keeprun'); await turn('My boss shouted at me and I was furious.');
-    const r = await p.evaluate(() => { qpgRun('I am furious at my boss', null, null, 25); const open = RUN.open, hit = hubTry("I'm done"), kind = HUB.armed && HUB.armed.kind; relClose(); return { open, hit, kind }; });
+    const r = await p.evaluate(() => { qpgRun('I am furious at my boss', null, null, 20); const open = RUN.open, hit = hubTry("I'm done"), kind = HUB.armed && HUB.armed.kind; relClose(); return { open, hit, kind }; });
     ok(r.open && !r.hit && !r.kind, 'with a release open the words are not taken: ' + JSON.stringify(r));
     const q = await p.evaluate(() => { const was = stSafe; stSafe = () => true; const hit = hubTry('save this'), kind = HUB.armed && HUB.armed.kind; stSafe = was; return { hit, kind }; });
     ok(!q.hit && !q.kind, 'nor while the safety line is up: ' + JSON.stringify(q));
@@ -143,10 +143,13 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(o && o.q === 'Release it?' && await armed() === 'offer' && sent.length === k, 'the yes is answered with Release it? and no model: ' + JSON.stringify([o, await armed()]));
     ok(await p.evaluate(() => /yes$/.test(ST_TEXT) && stPlacedNow().length > 0), 'and the place he agreed to is still kept');
     await p.evaluate(() => { stRender(); render(); }); ok((await rowNow()).q === 'Release it?' && await p.evaluate(() => SRC_CHAT.filter(r => r.q === 'Release it?').length) === 1, 'a repaint does not ask it again');
-    const a = await hub('yes'), names = await p.evaluate(ids => hubNames(ids), f.ids);
-    ok(a.line === 'That\'s ' + names + '. How many lines: 25, 50 or 100?', 'the yes asks how many, of that pattern: ' + a.line);
-    const b = await hub('25'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
-    ok(/up to 25 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
+    const a = await hub('yes'), names = await p.evaluate(ids => ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')).filter(k => k !== BY[ids[0]].cf.toLowerCase()), f.ids);
+    /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
+       arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
+       still held to the ones CQ found, three checks down. */
+    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How many lines: 20, 40, 60, 80 or 100\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
+    const b = await hub('20'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
+    ok(/up to 20 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
 
     g('RECEIPT · it holds the story it came from');
     const c = await hub('yes');
@@ -159,7 +162,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   }
   {
     await own('mine'); await p.evaluate(() => { CURP.story.entries.push({ t: '2026-12-20T09:00:00.000Z', text: 'My boss humiliated me and I was furious and ashamed.', imprints: 2, bands: {} }); });
-    const l1 = await hub('quick release on the boss thing, 25 lines'), l2 = await hub('yes');
+    const l1 = await hub('quick release on the boss thing, 20 lines'), l2 = await hub('yes');
     const r = await p.evaluate(async () => { for (let i = 0; i < 400 && !rcptOf(CURP.id, false).length; i++) await new Promise(z => setTimeout(z, 100)); return { e: (rcptOf(CURP.id, false)[0] || {}).entry, n: CURP.story.entries.length }; });
     ok(r.e === '2026-12-20T09:00:00.000Z' && r.n === 1, 'a release of a saved story names that one and writes no other: ' + JSON.stringify([r, l1.line, l2.line]));
   }
@@ -171,9 +174,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   }
   {
     await fit('offer4'); const r = await line('not really'); ok(!r || r.q !== 'Release it?', 'a no to the fit is offered nothing: ' + JSON.stringify(r));
-    await fit('offer5'); await line('yes'); await hub('yes'); await hub('25'); const n = await hub('no');
+    await fit('offer5'); await line('yes'); await hub('yes'); await hub('20'); const n = await hub('no');
     ok(n.line === 'Okay. Nothing has started.' && await p.evaluate(() => !(RUN.qrReady && RUN.qrReady.going) && !CURP.story.entries.length), 'a no at Start starts nothing and keeps nothing: ' + JSON.stringify(n));
-    await fit('offer6'); await line('yes'); await hub('release it'); await hub('25'); await p.evaluate(() => { window.SAVE = pSave; pSave = function () { return false; }; });
+    await fit('offer6'); await line('yes'); await hub('release it'); await hub('20'); await p.evaluate(() => { window.SAVE = pSave; pSave = function () { return false; }; });
     const x = await hub('yes'); const s = await p.evaluate(() => { pSave = window.SAVE; return { going: !!(RUN.qrReady && RUN.qrReady.going), said: /My boss/.test(ST_TEXT) }; });
     ok(/didn't save/.test(x.line) && !s.going && s.said, 'a story the browser would not keep starts no run and keeps his words: ' + JSON.stringify([x.line, s]));
   }
@@ -187,12 +190,16 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   for (const early of [false, true]) {
     await own('mine'); await p.evaluate(slow => { REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, slow ? 400 : 10);
       thrRecord(CURP.id, [{ id: 'tdad', p: 'the dad thing' }], { now: Date.now() - 864e5, own: true }); }, early);
-    await turn('My boss shouted at me and I was furious.');
-    /* the page writes the thread as it asks the model, and a busy machine can lose
-       that ask, so it is written here by the page's own function when it was */
-    await p.evaluate(() => { if (!SRC_THR.pin) srcThrRecord(ST_TEXT, ST_TEXT, 'person', { names: [], emails: [], ids: [] }); });
-    const w0 = await hub('What were we on?');
-    await hub('quick release on the boss thing, 25 lines'); const y = await hub('yes');
+    /* CHANGED 24 December: a thread is written when the person answers CQ, so CQ asks and he does (srcThrSettle).
+       The page notes the phrase as it asks the model, and a busy machine can lose that ask, so when it was lost
+       the page's own function notes it here, and CQ's question is put on the talk */
+    reply = 'What did he say to you?'; await turn('My boss shouted at me and I was furious.');
+    await p.evaluate(() => { if (!SRC_THR.pin) srcThrRecord(ST_TEXT, ST_TEXT, 'person', { names: [], emails: [], ids: [] });
+      const l = SRC_CHAT[SRC_CHAT.length - 1]; if (!/\?/.test(l.q || '')) SRC_CHAT.push({ w: 'src', q: 'What did he say to you?', key: '' }); });
+    const heard = await p.evaluate(() => thrLive(CURP.id, Date.now()).map(x => x.p)), w00 = await hub('What were we on?');
+    ok(heard.join() === 'the dad thing' && /the boss thing/.test(w00.line), 'one turn writes no thread, and what we are on is still the talk in hand: ' + JSON.stringify([heard, w00.line]));
+    await turn('He said I was too slow and I was furious.'); const w0 = await hub('What were we on?');
+    await hub('quick release on the boss thing, 20 lines'); const y = await hub('yes');
     const r = await p.evaluate(async early => { const id = CURP.id;
       if (early) { /* the cross, with a few lines heard */ await new Promise(z => setTimeout(z, 6000)); const x = document.getElementById('relx'); if (x) x.click(); }
       for (let i = 0; i < 300 && !rcptOf(id, false).length; i++) await new Promise(z => setTimeout(z, 100));
@@ -211,7 +218,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       return rcptWrite({ id: o.pid || CURP.id }, { id: 'release_' + crypto.randomUUID(), pid: o.pid || CURP.id, t: d.toISOString(), origin: 'quick', addr: o.addr || [a], lines: 12, said: 12, put: 0, fresh: 1, halted: !!o.halted, cq0: null, cq1: null, dq0: null, dq1: null, entry: o.entry ? d.toISOString() : null }); }, [id, o || {}]);
     const hello = () => p.evaluate(() => { SRC_OPENED = false; SRC_THR.pending = null; SRC_THR.awaiting = null; return srcSayNow(); });
     const heard = () => p.evaluate(() => { const o = SRC_THR.pending; if (o) thrBacked(o.pid, o.back, Date.now(), true); });
-    const back = /^Hey\. Last time you released resentment\. How is it now\?$/;
+    /* by the feeling, 24 December: an address can be a flaw, so no address is said */
+    const back = /^Hey\. Last time you released anger\. How is it now\?$/;
     await own('back1'); const w = await R('r1'); const a = await hello();
     ok(w.ok && back.test(a), 'three days later CQ asks: ' + JSON.stringify([w, a]));
     ok(await hello() === a, 'drawing it does not spend it'); await heard();
@@ -226,10 +234,10 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await own('back6'); await R('r6', { days: 40 }); ok(!/released/.test(await hello()), 'nor one past thirty days');
     await own('back7'); await R('r7', { entry: 'My mum died last year and I was full of resentment.' }); ok(!/released/.test(await hello()), 'nor one that came out of a loss');
     await own('back8'); await R('r8'); const s = await p.evaluate(() => { const was = stSafe; stSafe = () => true; SRC_OPENED = false; SRC_THR.pending = null; const o = srcThrOffer(); stSafe = was; return o; }); ok(s === null, 'nor under the safety line');
-    await own('back9'); await R('r9', { addr: [36, 37, 38, 39] }); const m = await hello(), nm = await p.evaluate(() => hubNames([36]));
+    await own('back9'); await R('r9', { addr: [1, 2, 6, 36] }); const m = await hello(), nm = await p.evaluate(() => hubFeels([1]));
     ok(m === 'Hey. Last time you released ' + nm + '. How is it now?', 'a release of many asks about one: ' + m);
-    const b = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); CURP.story.entries.push({ t: d.toISOString(), text: 'My boss shouted at me and I was furious.', bands: {}, imprints: 1 }); const x = traceReturnCheck(CURP, rcptOf(CURP.id, false), new Date().toISOString()).filter(r => r.state === 'came_back').map(r => r.addr); return { x, nm: hubNames(x.length > 3 ? x.slice(0, 1) : x) }; });
-    ok(b.x.length > 0 && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
+    const b = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); CURP.story.entries.push({ t: d.toISOString(), text: 'My boss shouted at me and I was furious.', bands: {}, imprints: 1 }); const x = traceReturnCheck(CURP, rcptOf(CURP.id, false), new Date().toISOString()).filter(r => r.state === 'came_back').map(r => r.addr); return { x, nm: hubFeels(x.length > 3 ? x.slice(0, 1) : x) }; });
+    ok(b.x.length > 0 && b.nm !== nm && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
     /* the answer, through the turn a person sends */
     await own('back10'); await R('r10'); await hello(); await heard(); await p.evaluate(() => { SRC_OPENED = true; SRC_THR.awaiting = SRC_THR.pending; });
     await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].backNo }));

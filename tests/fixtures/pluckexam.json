@@ -1,0 +1,660 @@
+{
+ "made": "2026-12-24",
+ "note": "Invented talks, nobody's record, except none-anxious-help and none-owner-thread, which are the owner's own words of 24 December. Labelled by hand before engine/pluck.js was written, by the seat that then wrote it, so it is a set the rules were tuned on and not a blind one. A turn with no pluck must not be plucked. The first two turns of a talk never are.",
+ "talks": [
+  {
+   "id": "hard-counts",
+   "turns": [
+    {"t": "hey"},
+    {"t": "so it was my review today"},
+    {
+     "t": "I stayed late every night for a month and nothing I do counts.",
+     "pluck": "nothing I do counts",
+     "kind": "hard"
+    },
+    {"t": "since I was a kid honestly, my dad never noticed either"}
+   ]
+  },
+  {
+   "id": "hard-always-mess",
+   "turns": [
+    {"t": "I had a call with my sister"},
+    {"t": "she wanted to talk about the wedding"},
+    {
+     "t": "and I said the wrong thing again. I always mess it up.",
+     "pluck": "I always mess it up",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-nobody-listens",
+   "turns": [
+    {"t": "we had the team thing today"},
+    {"t": "there were nine of us in there"},
+    {
+     "t": "I said the same point three times, nobody listens to me",
+     "pluck": "nobody listens to me",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-how-i-am",
+   "turns": [
+    {"t": "my partner wants to talk more"},
+    {"t": "about feelings and all that"},
+    {
+     "t": "I just go quiet, that's just how I am",
+     "pluck": "that's just how I am",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-never-enough",
+   "turns": [
+    {"t": "mum rang"},
+    {"t": "she asked about the house again"},
+    {
+     "t": "whatever job I get it's never enough for her",
+     "pluck": "it's never enough for her",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-not-good-enough",
+   "turns": [
+    {"t": "I didnt apply in the end"},
+    {"t": "the deadline was friday"},
+    {
+     "t": "I read the advert and thought no, I'm not good enough for that",
+     "pluck": "I'm not good enough for that",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-always-me",
+   "turns": [
+    {"t": "the kitchen flooded"},
+    {"t": "everyone just stood there"},
+    {
+     "t": "so I got the mop out because it's always me who has to fix it",
+     "pluck": "it's always me who has to fix it",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-my-fault",
+   "turns": [
+    {"t": "the kids were fighting all morning"},
+    {"t": "then my husband got into it"},
+    {
+     "t": "and by lunch I was thinking it's all my fault",
+     "pluck": "it's all my fault",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-useless",
+   "turns": [
+    {"t": "I tried to put the shelf up"},
+    {"t": "it came down twice"},
+    {
+     "t": "I stood there with the drill like, I'm useless",
+     "pluck": "I'm useless",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-never-finish",
+   "turns": [
+    {"t": "I started the course again"},
+    {"t": "third time now"},
+    {
+     "t": "I got to week two and stopped. I never finish anything.",
+     "pluck": "I never finish anything",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-cant-right",
+   "turns": [
+    {"t": "my boss sent the report back"},
+    {"t": "red marks all over it"},
+    {
+     "t": "I can't do anything right in that place",
+     "pluck": "I can't do anything right",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-no-one-asks",
+   "turns": [
+    {"t": "it was my birthday sunday"},
+    {"t": "we did a dinner"},
+    {
+     "t": "I cooked it. No one ever asks me what I want.",
+     "pluck": "No one ever asks me what I want",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-speech",
+   "turns": [
+    {"t": "ok so I had the thing with my brother"},
+    {"t": "he turned up two hours late"},
+    {
+     "t": "and then I'm the one saying sorry like I always end up saying sorry and he just sat there",
+     "pluck": "I always end up saying sorry",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-too-much",
+   "turns": [
+    {"t": "I told her how I felt"},
+    {"t": "it took me about a week to say it"},
+    {
+     "t": "she went quiet and I thought, yep, I'm too much for people",
+     "pluck": "I'm too much for people",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-dont-matter",
+   "turns": [
+    {"t": "they made the plan without me"},
+    {"t": "I found out from the group chat"},
+    {
+     "t": "I don't matter to them",
+     "pluck": "I don't matter to them",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-things-like",
+   "turns": [
+    {"t": "I met someone nice last week"},
+    {"t": "we got coffee"},
+    {
+     "t": "I wont text. things like that never work out for me",
+     "pluck": "things like that never work out for me",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-over-shrug",
+   "turns": [
+    {"t": "work was long"},
+    {"t": "the client changed it all again"},
+    {
+     "t": "fine, whatever, nothing I do is good enough anyway",
+     "pluck": "nothing I do is good enough",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-always-last",
+   "turns": [
+    {"t": "I was on hold for an hour"},
+    {"t": "with the hospital"},
+    {"t": "my mum has an appointment"},
+    {
+     "t": "I sorted all of them out first. I always come last.",
+     "pluck": "I always come last",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "hard-wrong-every-time",
+   "turns": [
+    {"t": "I tried to make her laugh"},
+    {"t": "she just looked at me"},
+    {
+     "t": "I get it wrong every single time",
+     "pluck": "I get it wrong every single time",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "past-usual-thing",
+   "turns": [
+    {"t": "hey"},
+    {"t": "long day"},
+    {
+     "t": "work was fine, my boss did his usual thing in the meeting, whatever, I'm just tired",
+     "pluck": "his usual thing",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-same-always",
+   "turns": [
+    {"t": "dinner at my parents"},
+    {"t": "all of us around the table"},
+    {
+     "t": "my brother got the big chair and I got the questions, same as always",
+     "pluck": "same as always",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-you-know",
+   "turns": [
+    {"t": "I went to see my dad"},
+    {"t": "he had the telly on the whole time"},
+    {
+     "t": "we didnt really talk, you know how it is",
+     "pluck": "you know how it is",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-it-is",
+   "turns": [
+    {"t": "they moved my desk"},
+    {"t": "next to the toilets"},
+    {
+     "t": "I didn't say anything. It is what it is.",
+     "pluck": "It is what it is",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-same-old",
+   "turns": [
+    {"t": "you there"},
+    {"t": "just got off the phone with my ex"},
+    {
+     "t": "same old story, he wants the weekend and I say yes",
+     "pluck": "same old story",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-how-she-gets",
+   "turns": [
+    {"t": "my sister came over"},
+    {"t": "she had two glasses of wine"},
+    {
+     "t": "and you know how she gets, so I put the kids to bed early",
+     "pluck": "you know how she gets",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-her-usual-self",
+   "turns": [
+    {"t": "manager was in today"},
+    {"t": "she walked round everyone"},
+    {
+     "t": "she was her usual self and I went and sat in my car for ten minutes",
+     "pluck": "her usual self",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-the-usual",
+   "turns": [
+    {"t": "friday night"},
+    {"t": "we went to his mums"},
+    {
+     "t": "it was the usual, she makes a comment, everyone laughs, I eat",
+     "pluck": "the usual",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-used-to-it",
+   "turns": [
+    {"t": "he forgot to pick me up"},
+    {"t": "I waited like forty minutes"},
+    {
+     "t": "I got the bus. I'm used to it.",
+     "pluck": "I'm used to it",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-like-he-does",
+   "turns": [
+    {"t": "we had people round"},
+    {"t": "it was going ok"},
+    {
+     "t": "then my husband did that thing he does and the whole table went quiet",
+     "pluck": "that thing he does",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-speech",
+   "turns": [
+    {"t": "right so"},
+    {"t": "I was at my nans"},
+    {
+     "t": "my uncle was there and he started doing his usual thing and I just went and washed up",
+     "pluck": "his usual thing",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "past-every-time",
+   "turns": [
+    {"t": "I asked for the time off"},
+    {"t": "he said he would look at it"},
+    {
+     "t": "then he gave it to Tom, same thing every time",
+     "pluck": "same thing every time",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "shrug-just-tired",
+   "turns": [
+    {"t": "hi"},
+    {"t": "I had lunch with my mum"},
+    {
+     "t": "she asked about work and I said good. I'm just tired.",
+     "pluck": "I'm just tired",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "shrug-whatever",
+   "turns": [
+    {"t": "my friend cancelled"},
+    {"t": "third time this month"},
+    {
+     "t": "she sent a sad face. whatever",
+     "pluck": "whatever",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "shrug-its-fine",
+   "turns": [
+    {"t": "he read my message"},
+    {"t": "that was yesterday"},
+    {
+     "t": "he hasn't replied, it's fine",
+     "pluck": "it's fine",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "shrug-no-big-deal",
+   "turns": [
+    {"t": "my husband forgot our anniversary"},
+    {"t": "he remembered at like nine pm"},
+    {
+     "t": "he got petrol station flowers, no big deal",
+     "pluck": "no big deal",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "shrug-im-fine",
+   "turns": [
+    {"t": "we had the funeral stuff to sort"},
+    {"t": "my sister did the calls"},
+    {
+     "t": "everyone keeps asking me and I keep saying I'm fine",
+     "pluck": "I'm fine",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "shrug-doesnt-matter",
+   "turns": [
+    {"t": "I told my boss I had the idea first"},
+    {"t": "it was in my email from march"},
+    {
+     "t": "he put his name on it. it doesn't matter",
+     "pluck": "it doesn't matter",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "none-anxious-help",
+   "turns": [
+    {"t": "What do you want to talk about"},
+    {"t": "I need a deeper question from you than that"},
+    {"t": "I'm anxious, and I want you to help me."},
+    {"t": "I said anxious, not apathy."},
+    {"t": "Wow, I didn't say it's hard to get up right now. God damn it, you're stupid."},
+    {"t": "Thank you."}
+   ]
+  },
+  {
+   "id": "none-owner-thread",
+   "turns": [
+    {"t": "hey can you hear me"},
+    {"t": "the thread about the bugs and things not working right"},
+    {"t": "How do you lose a thread? You should never lose a thread."},
+    {"t": "Great. Can we stick with my conversation since this is about me, not about you?"}
+   ]
+  },
+  {
+   "id": "none-good-news",
+   "turns": [
+    {"t": "guess what"},
+    {"t": "I got the job"},
+    {"t": "I always wanted to work there and I start monday"},
+    {"t": "my mum cried, she was so happy"}
+   ]
+  },
+  {
+   "id": "none-always-good",
+   "turns": [
+    {"t": "we went to the lake"},
+    {"t": "the kids were in the water all day"},
+    {"t": "I always love it up there"},
+    {"t": "we had chips on the way home"}
+   ]
+  },
+  {
+   "id": "none-question",
+   "turns": [
+    {"t": "had a chat with my manager"},
+    {"t": "it went on a bit"},
+    {"t": "do you think I'm just tired?"},
+    {"t": "what do you mean by that?"}
+   ]
+  },
+  {
+   "id": "none-complaint",
+   "turns": [
+    {"t": "I was telling you about my dad"},
+    {"t": "and the car"},
+    {"t": "you always do this, you never listen to me"},
+    {"t": "stop asking me questions"}
+   ]
+  },
+  {
+   "id": "none-command",
+   "turns": [
+    {"t": "hey"},
+    {"t": "I want to do something with this"},
+    {"t": "open my compass"},
+    {"t": "run a quick release on the boss thing"}
+   ]
+  },
+  {
+   "id": "none-correction",
+   "turns": [
+    {"t": "he shouted in the car park"},
+    {"t": "everyone heard"},
+    {"t": "no, I didn't say I was fine, I said it's fine now"},
+    {"t": "that's not what I said"}
+   ]
+  },
+  {
+   "id": "none-safety",
+   "turns": [
+    {"t": "it has been a bad week"},
+    {"t": "I stopped going in"},
+    {"t": "nobody would miss me if I was gone"},
+    {"t": "I don't want to be here anymore"}
+   ]
+  },
+  {
+   "id": "none-plain-story",
+   "turns": [
+    {"t": "I drove to my brothers"},
+    {"t": "it took four hours"},
+    {"t": "we unloaded the van and his wife made soup"},
+    {"t": "then we watched the match and I slept on the sofa"}
+   ]
+  },
+  {
+   "id": "none-whatever-uses",
+   "turns": [
+    {"t": "planning the trip"},
+    {"t": "just me and my sister"},
+    {"t": "she said we can do whatever we want on the saturday"},
+    {"t": "whatever happens we need to be back by six"}
+   ]
+  },
+  {
+   "id": "none-fine-uses",
+   "turns": [
+    {"t": "took the dog to the vet"},
+    {"t": "he had been limping"},
+    {"t": "the vet said he's fine now"},
+    {"t": "there was a fine on the car when I came out though"}
+   ]
+  },
+  {
+   "id": "none-usual-neutral",
+   "turns": [
+    {"t": "up early today"},
+    {"t": "it was still dark"},
+    {"t": "I got my usual coffee and walked down to the river"},
+    {"t": "usually I take the bus but it was dry"}
+   ]
+  },
+  {
+   "id": "none-reported",
+   "turns": [
+    {"t": "my dad rang my brother"},
+    {"t": "they were on for an hour"},
+    {"t": "he told him nothing he does counts, that's what my dad is like"},
+    {"t": "he said I never call him"}
+   ]
+  },
+  {
+   "id": "none-over-it",
+   "turns": [
+    {"t": "I used to be scared of driving"},
+    {"t": "really scared"},
+    {"t": "I used to think I can't do anything right, I don't think that now"},
+    {"t": "I passed in june"}
+   ]
+  },
+  {
+   "id": "none-first-two",
+   "turns": [
+    {"t": "work was fine, my boss did his usual thing, whatever"},
+    {"t": "nothing I do counts"},
+    {"t": "I went home and made pasta"}
+   ]
+  },
+  {
+   "id": "none-named-feeling",
+   "turns": [
+    {"t": "the meeting got moved"},
+    {"t": "to today"},
+    {"t": "I'm so angry with him I could scream"},
+    {"t": "I'm sad about it too"}
+   ]
+  },
+  {
+   "id": "none-thanks",
+   "turns": [
+    {"t": "that helped a bit"},
+    {"t": "yeah"},
+    {"t": "thanks"},
+    {"t": "bye"}
+   ]
+  },
+  {
+   "id": "none-always-habit",
+   "turns": [
+    {"t": "what I do in the mornings"},
+    {"t": "I get up at six"},
+    {"t": "I always feed the cat first and then I never have time for breakfast at home so I eat on the train"},
+    {"t": "my train is at seven"}
+   ]
+  },
+  {
+   "id": "none-nobody-literal",
+   "turns": [
+    {"t": "I got to the office"},
+    {"t": "the lights were off"},
+    {"t": "nobody was there yet so I made a coffee"},
+    {"t": "then the cleaner came in"}
+   ]
+  },
+  {
+   "id": "none-not-now",
+   "turns": [
+    {"t": "my mum came round"},
+    {"t": "she looked at the garden"},
+    {"t": "I don't want to talk about it"},
+    {"t": "not now"}
+   ]
+  },
+  {
+   "id": "none-tired-literal",
+   "turns": [
+    {"t": "I ran ten k this morning"},
+    {"t": "along the canal"},
+    {"t": "my legs are tired but it was great"},
+    {"t": "I'm going to do the half in may"}
+   ]
+  },
+  {
+   "id": "none-same-thing-neutral",
+   "turns": [
+    {"t": "we went shopping for the wedding"},
+    {"t": "me and my mum"},
+    {"t": "we both picked the same thing without looking, it was lovely"},
+    {"t": "she bought lunch"}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+/* ============================================================
+   SET UP IN THE TALK, 24 December. node tests/hubsetup.js
+
+   The owner, on the three symbols under CQ on the Story page: "if I click on
+   these buttons, then CQ knows that I'm asking for the avatar stuff. And if
+   the avatar hasn't been set up, then I'm prompted to walk through basic
+   setup. With the avatar. Same thing with the ritual."
+
+   THE WORDS      days, times, minutes and names read into the builder's own
+                  fields, and what is not said is not filled in
+   THE AVATAR     a blank profile is walked through both people by typed
+                  answers, and the record is the one the Avatar page writes
+   THE RITUAL     the same, against the New ritual pop-up
+   STOP, RESUME   nothing answered is asked again, across a reload too
+   SET UP         a set up profile is told how things stand, never asked
+   NOTHING ALONE  no save before the yes, a no and a refused save write nothing
+   A TALK         the same by voice, and the words are never spoken back
+
+   CHECKED RED FIRST against the build before this change (68831bf4e): every
+   browser group fails there by name.
+
+        NODE_PATH=<playwright> node tests/hubsetup.js
+        ATUNED_FILE=other.html node tests/hubsetup.js
+   ============================================================ */
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const g = t => console.log('\n=== ' + t + ' ===');
+const J = JSON.stringify;
+const TA = fs.readFileSync(path.join(__dirname, 'talkack.js'), 'utf8');
+const MIC = eval('(' + TA.slice(TA.indexOf('const MIC = () =>') + 12, TA.indexOf('\nasync function open')).replace(/;\s*$/, '') + ')');
+const wav = eval(TA.slice(TA.indexOf('const wav = ') + 12, TA.indexOf('const CORS')).replace(/;\s*$/, ''));
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+
+/* the words, headless */
+g('THE WORDS · read into the builder\'s own fields');
+try {
+  const E = require('../engine.js');
+  const time = (s, p) => { const r = E.hubSetTime(E.hubSetMins(E.hubSetNorm(s)).rest, p, true); return r && (r.at !== undefined ? r.at : r.part); };
+  [['seven in the morning', '07:00'], ['7am', '07:00'], ['7 a.m.', '07:00'], ['7:30 pm', '19:30'], ['seven thirty', '07:30'], ['half past six in the evening', '18:30'],
+    ['quarter to eight', '07:45'], ['twelve at night', '00:00'], ['noon', '12:00'], ['two', '14:00'], ['19:15', '19:15'], ['nine forty five', '09:45'],
+    ['any time', ''], ["it doesn't matter", ''], ['in the morning', 'morning'], ['when I wake up', null], ['99', null]].forEach(([s, w]) =>
+    ok(time(s) === w, '"' + s + '" is ' + J(w) + ': ' + J(time(s))));
+  ok(time('seven', 'evening') === '19:00', 'an hour after "in the evening" is an evening hour');
+  const days = s => E.hubSetDays(E.hubSetNorm(s), true);
+  [['every day', null], ['daily', null], ['every morning', null], ['weekdays', [0, 1, 2, 3, 4]], ['monday to friday', [0, 1, 2, 3, 4]], ['weekends', [5, 6]], ['tuesday and thursday', [1, 3]],
+    ['Mondays, Wednesdays and Fridays', [0, 2, 4]], ['every day except sunday', [0, 1, 2, 3, 4, 5]], ['friday to monday', [0, 4, 5, 6]], ['sometimes', undefined]].forEach(([s, w]) =>
+    ok(J(days(s)) === J(w), '"' + s + '" is ' + J(w) + ': ' + J(days(s))));
+  ok(E.hubSetDays('the sun was out and I sat down', false) === undefined, 'sun and sat are not days unless days were asked for');
+  const mins = s => E.hubSetMins(E.hubSetNorm(s)).n;
+  ok(mins('ten minutes at seven') === 10 && mins('half an hour') === 30 && mins('an hour') === 60 && mins('at seven') === null && mins('600 minutes') === null, 'minutes are read, and one the builder refuses is not');
+  const R = [{ k: 'box', nm: 'Box Breathing' }, { k: 'ten', nm: 'Ten Minutes' }, { k: 'pull', nm: 'Pulling Breath' }, { k: 'call', nm: 'Make the Call' }], prac = (s, w) => J(E.hubSetPractice(s, E.hubSetMins(E.hubSetNorm(s)).rest, R, w).map(p => p.k));
+  ok(prac('box breathing for ten minutes', true) === '["box"]' && prac('ten minutes', true) === '["ten"]' && prac('eight in the evening for ten minutes', true) === '[]', 'a length is never the practice of that name, and the name alone is');
+  ok(prac('breath', false) === '["box","pull"]', 'a part of a name finds what holds it: ' + prac('breath', false));
+  ok(prac('make it eight', false) === '[]', '"make it eight" names no practice');
+  const I = (s, c) => { const r = E.hubIntent(s, c || {}); return r && r.intent; };
+  ['set up my avatar', 'change my avatar', 'edit the avatar', "change who I'm becoming", 'change who I am releasing'].forEach(s => ok(I(s) === 'avset', '"' + s + '" asks for the avatar setup: ' + I(s)));
+  ['set up a ritual', 'make me a new ritual', 'new ritual', 'help me build a ritual', "let's set up my ritual"].forEach(s => ok(I(s) === 'ritset', '"' + s + '" asks for a new ritual: ' + I(s)));
+  ok(I('start my ritual') === 'ritual' && I('how is my avatar') === 'avatar', 'the two sentences the symbols say are what they were');
+  ['I want to change who I am becoming', 'change who I am', 'I want to change', 'we have a ritual every Christmas', 'start a new life', 'my ritual is checking the door', 'she set up my avatar in the game']
+    .forEach(s => ok(I(s) !== 'avset' && I(s) !== 'ritset', 'a story starts no setup: ' + s));
+  ok(E.HUBS_STOP.test('not now') && E.HUBS_STOP.test('stop') && !E.HUBS_STOP.test('stop being angry at my dad'), 'stop is a whole answer, never the first word of one');
+  ok(E.HUBS_ASK.test('why do you want to know') && E.HUBS_ASK.test('what is an avatar') && !E.HUBS_ASK.test('who i was before the job') && !E.HUBS_ASK.test('someone calm'), 'a question back is not an answer');
+} catch (e) { ok(false, 'the engine half: ' + e.message); }
+
+async function open(browser, o) {
+  o = o || {};
+  const cx = o.cx || await browser.newContext({ viewport: { width: o.w || 1600, height: o.h || 1000 } });
+  const heard = [];
+  if (!o.cx) {
+    await cx.route(/\.workers\.dev\//, r => {
+      const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+      if (/voice\/synthesize/.test(rq.url())) { heard.push(rq.postData() || ''); return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(0.4, 0.05) }); }
+      return r.fulfill({ status: 404, headers: CORS, body: '{}' }).catch(() => {}); });
+    await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+    await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; });
+  }
+  const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); p.cx = cx; p.heard = heard;
+  await p.goto(FILE, { waitUntil: 'load', timeout: 180000 });
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
+  await p.waitForTimeout(500);
+  await p.evaluate(() => {
+    if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
+    window.__said = []; const sp = stSrcSpeak;
+    stSrcSpeak = function (line, o) { if (o && o.quiet && line) window.__said.push(String(line)); return sp.apply(this, arguments); };
+    window.__held = 0; const lk = srcLineOk;
+    srcLineOk = function (l, c) { const r = lk(l, c); if (!r && c && c.kind === 'reading' && HUB && (HUB.set || HUB.armed)) window.__held++; return r; };
+    setTab(TAB.STORY); render(); });
+  return p;
+}
+const last = p => p.evaluate(() => window.__said[window.__said.length - 1] || '');
+const press = async (p, id) => { await p.click('#' + id, { timeout: 60000 }); await p.waitForTimeout(350); return last(p); };
+const type = async (p, t) => { const was = await p.evaluate(() => window.__said.length);
+  if (!(await p.$('#hubline'))) await p.click('#stkey', { timeout: 60000 });
+  await p.fill('#hubline', t); await p.press('#hubline', 'Enter');
+  await p.waitForFunction(k => window.__said.length > k, was, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(80); return last(p); };
+const av = p => p.evaluate(() => { const a = CURP.avatar || {}; return [a.name, a.title, a.description, a.shedName, a.shedDescription, a.built, a.status, (a.pairs || []).length]; });
+/* the saved record as the boundary gives it back, less what a clock writes */
+const saved = p => p.evaluate(() => { const o = JSON.parse(JSON.stringify(validateProfile(JSON.parse(JSON.stringify(pActive ? pActive() : CURP))).profile || CURP));
+  return JSON.stringify({ avatar: Object.assign({}, o.avatar, { movedAt: null }), plans: ((o.practice || {}).plans || []).map(x => Object.assign({}, x, { id: 0, from: String(x.from).slice(0, 10) })),
+    rituals: (o.rituals || []).map(x => Object.assign({}, x, { t: String(x.t).slice(0, 10) })) }); }).catch(() => p.evaluate(() => JSON.stringify({ avatar: Object.assign({}, CURP.avatar, { movedAt: null }),
+  plans: ((CURP.practice || {}).plans || []).map(x => Object.assign({}, x, { id: 0, from: String(x.from).slice(0, 10) })), rituals: (CURP.rituals || []).map(x => Object.assign({}, x, { t: String(x.t).slice(0, 10) })) })));
+const card = p => p.evaluate(() => { const c = document.getElementById('hubcard'); return !c || c.hidden ? null : { t: c.textContent.trim(), mark: !!c.querySelector('.src-ai .src-mk'), yes: !!document.getElementById('hubyes') }; });
+const BE = 'Someone calm who says the hard thing', SHED = 'The one who panics when it goes quiet';
+
+const body = async browser => {
+  let avTalk, ritTalk;
+  g('THE AVATAR · a blank profile, both people, typed');
+  {
+    const p = await open(browser), was = J(await av(p));
+    let s = await press(p, 'stcd-avatar');
+    ok(s === 'The avatar isn\'t set up yet. Who are you becoming?', 'the press asks the first question: ' + J(s));
+    ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'how is my avatar' && /becoming/.test(HUB.log[0].line)), 'and the press is in the talk the model is sent, as the sentence it says');
+    let c = await card(p);
+    ok(c && /Who are you becoming\?$/.test(c.t) && c.mark && !c.yes, 'the question stands on the page under the Source AI mark: ' + J(c));
+    ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'hubline'), 'with the line to type in open and focused');
+    s = await type(p, BE); c = await card(p);
+    ok(s === 'Keep that as who you are becoming?' && c && c.t.indexOf(BE) >= 0 && c.yes, 'the words to be saved are shown and a yes is asked: ' + J([s, c]));
+    ok(J(await av(p)) === was, 'nothing is saved before it');
+    s = await type(p, 'no');
+    ok(s === 'Who are you becoming?' && J(await av(p)) === was, 'a no saves nothing and asks again: ' + J(s));
+    await type(p, BE); await p.click('#hubyes'); await p.waitForTimeout(300); s = await last(p);
+    ok(s === 'Saved. Who are you releasing?' && (await av(p))[2] === BE, 'a yes saves it and asks the second: ' + J(s));
+    s = await type(p, SHED); ok(s === 'Keep that as who you are releasing?', J(s));
+    s = await type(p, 'yes');
+    ok(s === 'Saved. The avatar is set up.' && (await card(p)) === null, 'and it is set up: ' + J([s, await card(p)]));
+    avTalk = await saved(p);
+    ok((await p.evaluate(() => S.tab === TABREAL(TAB.STORY) && !SRC_CHAT.some(x => x.w === 'me') && (CURP.story.entries || []).length === 0)), 'without leaving the Story, and no answer became a story');
+    s = await press(p, 'stcd-avatar');
+    ok(/^The avatar .+ Want to open it\?$/.test(s) && !/Who are you/.test(s), 'pressed again it says how the avatar stands and offers the page: ' + J(s));
+    await type(p, 'yes'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'a yes opens the Avatar page');
+    await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(300);
+    s = await type(p, 'change my avatar'); ok(s === 'Who are you becoming?', 'asked to change it, it asks: ' + J(s));
+    s = await type(p, 'keep it'); ok(s === 'Okay. Who are you releasing?', 'one kept is left alone: ' + J(s));
+    await type(p, 'The one who hides'); await type(p, 'yes');
+    ok(J((await av(p)).slice(2, 5)) === J([BE, '', 'The one who hides']), 'and only the other moved: ' + J(await av(p)));
+    ok((await p.evaluate(() => window.__held)) === 0 && !p.errs.length, 'every line passed the line check, no page error: ' + J([await p.evaluate(() => window.__held), p.errs]));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    /* the page's own form and its own Save. The form left the rail on 20 December
+       and is kept for the first visit, so it is stood up here the way
+       tests/avstage3c.js stands it up */
+    await p.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'becoming'; AV.sig = ''; renderAvatar(); }); await p.waitForTimeout(300);
+    await p.evaluate(([a, b]) => {
+      const run = (flag, html, fld, v, save) => { AV[flag] = true; const x = document.createElement('div'); x.innerHTML = html(); document.getElementById('avbody').appendChild(x); avIdBind(x);
+        x.querySelector(fld).value = v; x.querySelector(save).click(); x.remove(); };
+      run('idEdit', avIdHTML, '[data-avid="description"]', a, '[data-avidsave]'); run('shedEdit', avShedForm, '[data-avshed="shedDescription"]', b, '[data-avshedsave]'); }, [BE, SHED]);
+    const page = await saved(p);
+    ok(page === avTalk && page.indexOf(BE) > 0 && page.indexOf(SHED) > 0, 'the record is the one the Avatar page saves from the same answers' + (page === avTalk ? '' : ': ' + page + ' | ' + avTalk));
+    await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(300);
+    const s = await press(p, 'stcd-avatar'); ok(!/Who are you/.test(s), 'and an avatar made there is not asked for here: ' + J(s));
+    await p.cx.close();
+  }
+
+  g('THE RITUAL · a blank profile, practice, days and time, typed');
+  {
+    const p = await open(browser);
+    let s = await press(p, 'stcd-ritual');
+    ok(/^You have no ritual yet\. Start with .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
+    ok(await p.evaluate(x => x.indexOf(ritRead().c.called.nm) > 0, s), 'which is the builder\'s own pick');
+    ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'start my ritual'), 'and the press is in the talk');
+    s = await type(p, 'another'); ok(/^Which one: .+, .+ or .+\?$/.test(s), 'another names three: ' + J(s));
+    s = await type(p, 'juggling'); ok(/^I can't find that one\. Which one: /.test(s), 'one that is not in the library is refused, never made up: ' + J(s));
+    s = await type(p, 'box breathing'); ok(s === 'Which days, or every day?', J(s));
+    s = await type(p, 'sometimes'); ok(s === 'Say every day, weekdays, or the days by name.', 'a day not said is asked for: ' + J(s));
+    s = await type(p, 'weekdays'); ok(s === 'What time, or any time?', J(s));
+    s = await type(p, 'in the morning'); ok(s === 'What time in the morning?', 'an hour not said is asked for: ' + J(s));
+    s = await type(p, 'seven thirty');
+    ok(s === 'Box Breathing, weekdays at 7:30 in the morning, 5 minutes, for three weeks. Add it?', 'the whole of it is said back: ' + J(s));
+    const c = await card(p); ok(c && c.mark && c.yes && /7:30/.test(c.t), 'and stands on the card with a yes and a no: ' + J(c));
+    ok(await p.evaluate(() => ritPlans().length === 0 && !(CURP.rituals || []).length), 'nothing is on the record yet');
+    s = await type(p, 'no'); ok(s === 'What should change: the practice, the days or the time?', J(s));
+    s = await type(p, 'make it eight in the evening for ten minutes'); ok(s === 'Box Breathing, weekdays at 8 in the evening, 10 minutes, for three weeks. Add it?', 'a change is taken as said: ' + J(s));
+    s = await type(p, 'yes'); ok(/^It's in your week\. It starts (today|tomorrow|on [A-Z][a-z]+day)\.$/.test(s), 'the yes adds it: ' + J(s));
+    ritTalk = await saved(p);
+    const pl = await p.evaluate(() => ritPlans().map(x => [x.steps, x.on, x.at, x.tm, x.days]));
+    ok(J(pl) === J([[['box'], [0, 1, 2, 3, 4], '20:00', 10, 21]]), 'as asked for: ' + J(pl));
+    s = await press(p, 'stcd-ritual');
+    ok(/^(Today is Box Breathing\.|Nothing is due today\.) Want to open it\?$/.test(s), 'pressed again it says today\'s ritual and offers the page: ' + J(s));
+    await type(p, 'open it'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.RITUAL)), 'open it opens the Ritual page');
+    ok((await p.evaluate(() => window.__held)) === 0 && !p.errs.length, 'every line passed the line check, no page error: ' + J([await p.evaluate(() => window.__held), p.errs]));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.evaluate(() => { setTab(TAB.RITUAL); rit9PopOpen({}); });
+    await p.evaluate(() => { const c = k => document.querySelector('#rit9pop [data-act="' + k + '"]'), v = (i, x) => { document.getElementById(i).value = x; };
+      document.querySelector('#rit9pop [data-act="r9-pk"][data-id="med"]').click();
+      [0, 1, 2, 3, 4].forEach(d => document.querySelector('#rit9pop [data-act="r9-pd"][data-id="' + d + '"]').click());
+      v('ritname', 'Box Breathing'); v('ritat', '20:00'); v('rittm', '10'); v('ritwhere', ''); c('r9-add').click(); });
+    const page = await saved(p);
+    ok(page === ritTalk && /"box"/.test(page), 'the record is the one the ritual builder saves from the same answers' + (page === ritTalk ? '' : ': ' + page + ' | ' + ritTalk));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser); await press(p, 'stcd-ritual');
+    const s = await type(p, 'box breathing every day at seven in the morning');
+    ok(s === 'Box Breathing, every day at 7 in the morning, 5 minutes, for three weeks. Add it?', 'said in one breath, nothing is asked twice: ' + J(s));
+    await p.cx.close();
+  }
+
+  g('STOP AND RESUME · from where it was, across a reload');
+  {
+    const p = await open(browser);
+    await press(p, 'stcd-avatar'); await type(p, BE);
+    /* the stop straight after the yes, as fast as two words can come: it was once dropped as a second hearing of the yes */
+    let s = await p.evaluate(() => { hubTry('yes'); hubTry('not now'); return window.__said[window.__said.length - 1]; });
+    ok(s === 'Okay. We can pick this up later.' && (await card(p)) === null, 'the avatar stops: ' + J(s));
+    await press(p, 'stcd-ritual'); await type(p, 'box breathing'); await type(p, 'every day');
+    s = await type(p, 'stop'); ok(s === 'Okay. We can pick this up later.' && await p.evaluate(() => ritPlans().length === 0), 'the ritual stops, and nothing is on the record: ' + J(s));
+    await p.close();
+    const q = await open(browser, { cx: p.cx });
+    s = await press(q, 'stcd-avatar'); ok(s === 'The avatar is half set up. Who are you releasing?', 'after a reload the avatar asks only what is left: ' + J(s));
+    s = await type(q, SHED); s = await type(q, 'later'); s = await press(q, 'stcd-avatar');
+    ok(s === 'Keep that as who you are releasing?', 'an answer given and not agreed to is held for the yes, not asked again: ' + J(s));
+    s = await type(q, 'yes'); ok(s === 'Saved. The avatar is set up.', J(s));
+    s = await press(q, 'stcd-ritual'); ok(s === 'Let\'s pick up where we stopped. What time, or any time?', 'and the ritual asks only the time: ' + J(s));
+    s = await type(q, 'any time'); ok(s === 'Box Breathing, every day, 5 minutes, for three weeks. Add it?', J(s));
+    await type(q, 'yes'); ok(await q.evaluate(() => ritPlans().length === 1 && ritPlans()[0].at === null && !(CURP.id in JSON.parse(STORE.get('source.ritualsetup') || '{}'))), 'it is added, and the held answers are gone');
+    await q.cx.close();
+  }
+
+  g('NOTHING ALONE · another ask, a refused save, a worked example');
+  {
+    const p = await open(browser);
+    await press(p, 'stcd-avatar');
+    await p.evaluate(() => { HUB.set && hubTry('what is this for'); });
+    ok(await p.evaluate(() => !HUB.set && !HUB.armed), 'a question back is left to the talk and is never offered for saving');
+    await press(p, 'stcd-ritual');
+    ok(await p.evaluate(() => !hubTry('you know the thing from before I guess') && !hubSetNow().k && !HUB.set), 'a long sentence at a ritual question is talk, and picks no practice');
+    const w = await p.evaluate(() => ['avatar-status', 'todays-ritual'].map(k => { HUB.armed = null; const r = hubWant(k, hubAbilities()); return [r && r.line, !!HUB.set, !!HUB.armed]; }));
+    ok(w.every(x => x[0] && !/\?/.test(x[0]) && !x[1] && !x[2]), 'named by the model and not by the person, both are read and nothing is asked: ' + J(w));
+    const o = await p.evaluate(() => { HUB.armed = null; const r = hubWant('set-up-avatar', hubAbilities()); return [r && r.line, HUB.armed && HUB.armed.kind]; });
+    ok(J(o) === J(['Want to set up the avatar?', 'ask']), 'the setup itself is offered first: ' + J(o));
+    ok((await type(p, 'yes')) === 'The avatar isn\'t set up yet. Who are you becoming?', 'and a yes starts it');
+    await type(p, 'stop');
+    await press(p, 'stcd-avatar');
+    let s = await type(p, 'what can you do'); ok(/avatar.+release.+ritual/.test(s), 'another ask in the middle is answered as itself: ' + J(s));
+    await p.evaluate(() => { window.__p = pSave; pSave = function () { return false; }; window.__ss = saveState; saveState = function () { return { ok: false }; }; });
+    await press(p, 'stcd-avatar'); await type(p, BE); s = await type(p, 'yes');
+    ok(s === 'That didn\'t save. Nothing changed.' && (await av(p))[2] === '' && await p.evaluate(() => MSG_LOG.some(m => m.kind === 'fail') && /didn't save/.test(MSG_LOG[MSG_LOG.length - 1].msg)), 'a refused save is said, held as a failure, and the record is as it was: ' + J([s, await av(p), await p.evaluate(() => MSG_LOG.slice(-3).map(m => [m.kind, m.msg]))]));
+    await press(p, 'stcd-ritual'); await type(p, 'box breathing daily at noon'); s = await type(p, 'yes');
+    ok(s === 'That didn\'t save. Nothing changed.' && await p.evaluate(() => ritPlans().length === 0), 'the ritual the same: ' + J(s));
+    await p.evaluate(() => { pSave = window.__p; saveState = window.__ss; });
+    s = await press(p, 'stcd-ritual'); ok(/Add it\?$/.test(s), 'and it is still there to try again: ' + J(s));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.evaluate(() => { S.who = 1; showOnly = function () { return true; }; });
+    const s = [await press(p, 'stcd-avatar'), await press(p, 'stcd-ritual')];
+    ok(s.every(x => x && !/Who are you|Start with|Add it/.test(x)), 'a worked example is read and never set up: ' + J(s));
+    await p.cx.close();
+  }
+
+  g('RELEASE · the middle symbol is as it was');
+  {
+    const p = await open(browser); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
+    const s = await press(p, 'stqrlaunch'); ok(s.endsWith('How many lines: ' + await p.evaluate(() => HUB_SIZES) + '?') && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
+    await p.cx.close();
+  }
+
+  g('BY VOICE · the same walk, and the words are never spoken back');
+  {
+    const p = await open(browser);
+    const live = () => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 25000 }).then(() => true, () => false);
+    const say = async t => { await live(); const k = await p.evaluate(() => window.__said.length); await p.evaluate(x => __mic.say(x), t); await p.waitForFunction(q => window.__said.length > q, k, { timeout: 20000 }).catch(() => {}); return last(p); };
+    await p.evaluate(() => stMic()); await p.waitForFunction(() => ST_HUSH, null, { timeout: 15000 }).catch(() => {}); await live();
+    let s = await press(p, 'stcd-avatar'); ok(/Who are you becoming\?$/.test(s), 'asked: ' + J(s));
+    s = await say(BE); ok(s === 'Keep that as who you are becoming?', 'heard: ' + J(s));
+    s = await say('yes'); ok(s === 'Saved. Who are you releasing?' && (await av(p))[2] === BE, 'saved on a spoken yes: ' + J(s));
+    ok(!p.heard.concat(await p.evaluate(() => window.__said)).some(x => x.indexOf('Someone calm') >= 0), 'the person\'s words went to no voice');
+    s = await say('set up a ritual'); s = await say('box breathing'); s = await say('every day'); s = await say('seven in the morning');
+    ok(s === 'Box Breathing, every day at 7 in the morning, 5 minutes, for three weeks. Add it?', 'a time that came by voice is said back before it is saved: ' + J(s));
+    s = await say('yes'); ok(/^It's in your week\./.test(s) && await p.evaluate(() => ritPlans().length === 1), 'and saved on the yes: ' + J(s));
+    ok(await p.evaluate(() => !SRC_CHAT.some(x => x.w === 'me')) && !p.errs.length, 'none of it was filed as a story, no page error: ' + J(p.errs));
+    await p.cx.close();
+  }
+
+  g('ON A PHONE · it fits');
+  {
+    const p = await open(browser, { w: 390, h: 844 }); await press(p, 'stcd-avatar'); await type(p, 'Someone who is calm and steady and says the hard thing out loud even when the whole room goes quiet and nobody is on her side');
+    const r = await p.evaluate(() => { const c = document.getElementById('hubcard').getBoundingClientRect(), y = document.getElementById('hubyes').getBoundingClientRect(); return [c.left, c.right, document.documentElement.scrollWidth, y.width, y.height]; });
+    ok(r[0] >= 0 && r[1] <= 390 && r[2] <= 391 && r[3] >= 44 && r[4] >= 44, 'the card is inside the screen and the yes is a full target: ' + J(r));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/setup-390.png' });
+    await p.cx.close();
+  }
+};
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
+  guardBrowser(browser);
+  try { await body(browser); } catch (e) { ok(false, 'the walk stopped: ' + String(e.message).split('\n')[0]); }
+  await browser.close();
+  console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
+  fails.forEach(f => console.log('  - ' + f));
+  process.exit(fails.length ? 1 : 0);
+})();

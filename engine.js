@@ -13896,6 +13896,79 @@ const CODE_UNMAPPED=[
 const CODE_RETIRED=[
  ['mob','saboteur','Superior','2026-10-22',"retired from SAB_LIB at commit 41009c04. No source of the owner's defines it, TULA carries the idea as Entitlement on the saboteurs Narcissism is made of, all three of its addresses belong to canon rows, and it fired with Aggressor on 88 per cent of the fields where either fired"]];
 /* ============================================================
+   QUESTS AND STARTER KITS, THE DEFINITIONS. 24 December.
+
+   A definition is what a quest is. A person's go at one is on their record
+   under practice.quests and names a definition by id and version (engine/
+   quest.js), so a row here is never edited once a person could have taken it
+   on: a change is a new row with the next version, and the run keeps showing
+   the version it was accepted under. id is identity and never renumbers.
+
+   EVERY ROW BELOW IS A SAMPLE. The owner, 24 December: "Just get the logic
+   and the system set up, and we'll figure out what the content is later on."
+   Each carries placeholder:true, and each string says sample in its own
+   words, so a row that is shown cannot be taken for the real thing.
+
+   QUEST_PLACEHOLDER_ON IS THE ONE SWITCH, and every reader asks it. On: the
+   samples show, by his word the same day (asked "Should the placeholder quest
+   text show on the live site so you can check the wiring there?": "Yes.").
+   Off: no sample is shown, offered or read back by anything. It goes off
+   before the alpha opens on 4 January unless real rows have replaced these.
+
+   levels: how big the person chose to go. time is minutes a day, how is how
+   hard in plain words, practices the day's steps. A level is picked by the
+   person and by nothing else. pats are codes (engine/data/codes.js), arch the
+   twelve's own. after is what a side quest appears on the completion of.
+   ============================================================ */
+var QUEST_PLACEHOLDER_ON=true;
+var QUEST_DEFS=[
+ {id:'QU001', v:1, kind:'main', placeholder:true, from:'curated',
+  title:'Sample quest: stand in your truth',
+  intention:'Sample intention: do the thing you said you would do, today.',
+  arch:['AR03'], pats:['S01'], days:21,
+  levels:[
+   {n:1, time:5, how:'Sample level: light', practices:[
+    {k:'release', say:'Sample release: one thing you put off today.'},
+    {k:'challenge', say:'Sample challenge: do one small thing you said you would.'}]},
+   {n:2, time:10, how:'Sample level: steady', practices:[
+    {k:'release', say:'Sample release: one thing you put off today.'},
+    {k:'reframe', say:'Sample reframe: the same thing, said as already done.'},
+    {k:'challenge', say:'Sample challenge: do it at the hour you said, with no deal made.'}]},
+   {n:3, time:20, how:'Sample level: hard', practices:[
+    {k:'release', say:'Sample release: the thing you have put off longest.'},
+    {k:'reframe', say:'Sample reframe: the same thing, said as already done.'},
+    {k:'practice', say:'Sample practice: sit with it for five minutes.'},
+    {k:'challenge', say:'Sample challenge: finish the one you would rather trade away.'}]}],
+  evidence:{days:21}, after:null},
+ {id:'QU002', v:1, kind:'side', placeholder:true, from:'curated',
+  title:'Sample side quest: do it again',
+  intention:'Sample intention: do the same thing on three days.',
+  arch:['AR03'], pats:['S01'], days:3,
+  levels:[{n:1, time:5, how:'Sample level: light', practices:[
+    {k:'challenge', say:'Sample challenge: do it again, the same way.'}]}],
+  evidence:{days:3}, after:{on:'release'}},
+ {id:'QU003', v:1, kind:'side', placeholder:true, from:'curated',
+  title:'Sample side quest: tell one person',
+  intention:'Sample intention: tell one person what changed.',
+  arch:['AR03','AR02'], pats:[], days:1,
+  levels:[{n:1, time:10, how:'Sample level: light', practices:[
+    {k:'challenge', say:'Sample challenge: tell one person what changed.'}]}],
+  evidence:{days:1}, after:{on:'quest'}}];
+/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code, in ARCH's order. */
+var ARCH_KITS=[
+ {a:'AR01', v:1, placeholder:true, purpose:'Sample purpose for the Warrior.', gift:'Sample gift for the Warrior.', shadow:'Sample shadow for the Warrior.', belief:'Sample limiting belief for the Warrior.', truth:'Sample embodied truth for the Warrior.', practice:'Sample practice for the Warrior.', challenge:'Sample challenge for the Warrior.'},
+ {a:'AR02', v:1, placeholder:true, purpose:'Sample purpose for the Sage.', gift:'Sample gift for the Sage.', shadow:'Sample shadow for the Sage.', belief:'Sample limiting belief for the Sage.', truth:'Sample embodied truth for the Sage.', practice:'Sample practice for the Sage.', challenge:'Sample challenge for the Sage.'},
+ {a:'AR03', v:1, placeholder:true, purpose:'Sample purpose for the Rebel.', gift:'Sample gift for the Rebel.', shadow:'Sample shadow for the Rebel.', belief:'Sample limiting belief for the Rebel.', truth:'Sample embodied truth for the Rebel.', practice:'Sample practice for the Rebel.', challenge:'Sample challenge for the Rebel.'},
+ {a:'AR04', v:1, placeholder:true, purpose:'Sample purpose for the Caregiver.', gift:'Sample gift for the Caregiver.', shadow:'Sample shadow for the Caregiver.', belief:'Sample limiting belief for the Caregiver.', truth:'Sample embodied truth for the Caregiver.', practice:'Sample practice for the Caregiver.', challenge:'Sample challenge for the Caregiver.'},
+ {a:'AR05', v:1, placeholder:true, purpose:'Sample purpose for the Creator.', gift:'Sample gift for the Creator.', shadow:'Sample shadow for the Creator.', belief:'Sample limiting belief for the Creator.', truth:'Sample embodied truth for the Creator.', practice:'Sample practice for the Creator.', challenge:'Sample challenge for the Creator.'},
+ {a:'AR06', v:1, placeholder:true, purpose:'Sample purpose for the Magician.', gift:'Sample gift for the Magician.', shadow:'Sample shadow for the Magician.', belief:'Sample limiting belief for the Magician.', truth:'Sample embodied truth for the Magician.', practice:'Sample practice for the Magician.', challenge:'Sample challenge for the Magician.'},
+ {a:'AR07', v:1, placeholder:true, purpose:'Sample purpose for the Ruler.', gift:'Sample gift for the Ruler.', shadow:'Sample shadow for the Ruler.', belief:'Sample limiting belief for the Ruler.', truth:'Sample embodied truth for the Ruler.', practice:'Sample practice for the Ruler.', challenge:'Sample challenge for the Ruler.'},
+ {a:'AR08', v:1, placeholder:true, purpose:'Sample purpose for the Explorer.', gift:'Sample gift for the Explorer.', shadow:'Sample shadow for the Explorer.', belief:'Sample limiting belief for the Explorer.', truth:'Sample embodied truth for the Explorer.', practice:'Sample practice for the Explorer.', challenge:'Sample challenge for the Explorer.'},
+ {a:'AR09', v:1, placeholder:true, purpose:'Sample purpose for the Lover.', gift:'Sample gift for the Lover.', shadow:'Sample shadow for the Lover.', belief:'Sample limiting belief for the Lover.', truth:'Sample embodied truth for the Lover.', practice:'Sample practice for the Lover.', challenge:'Sample challenge for the Lover.'},
+ {a:'AR10', v:1, placeholder:true, purpose:'Sample purpose for the Jester.', gift:'Sample gift for the Jester.', shadow:'Sample shadow for the Jester.', belief:'Sample limiting belief for the Jester.', truth:'Sample embodied truth for the Jester.', practice:'Sample practice for the Jester.', challenge:'Sample challenge for the Jester.'},
+ {a:'AR11', v:1, placeholder:true, purpose:'Sample purpose for the Everyman.', gift:'Sample gift for the Everyman.', shadow:'Sample shadow for the Everyman.', belief:'Sample limiting belief for the Everyman.', truth:'Sample embodied truth for the Everyman.', practice:'Sample practice for the Everyman.', challenge:'Sample challenge for the Everyman.'},
+ {a:'AR12', v:1, placeholder:true, purpose:'Sample purpose for the Innocent.', gift:'Sample gift for the Innocent.', shadow:'Sample shadow for the Innocent.', belief:'Sample limiting belief for the Innocent.', truth:'Sample embodied truth for the Innocent.', practice:'Sample practice for the Innocent.', challenge:'Sample challenge for the Innocent.'}];
+/* ============================================================
    THE WORDS THAT STOP A RELEASE, 17 October. A closed list, and the one
    table that turns the behaviour off.
 
@@ -14051,299 +14124,6 @@ var SAFE_WORK=['book','books','novel','novels','film','films','movie','movies','
  'video','videos','scene','chapter','lecture','class','course','study','report'];
 var SAFE_TOPIC=['suicide','suicidal','self harm','self harming'];
 var SAFE_ABOUT=['about','on','regarding'];
-/* ============================================================
-   EVERYDAY TALK, 24 December. The owner: "Is it fine tuned to find all the
-   patterns across the body? Is it fuzzy, where people may use different
-   language, even though they mean the same thing?" Measured before this: 67
-   of the 108 body addresses could not be reached by any sentence at all, and
-   one heavy line in three was heard.
-
-   DATA ONLY. engine/sniff.js reads it (everyScan) and says how. Nothing here
-   is a word about a person: a row says which address a saying points at, the
-   address is scored and never named to them (every imprint it makes is marked
-   inferred, which is the flag a renderer already asks before it prints a
-   name). No row is a health claim.
-
-   A ROW IS [address, amount, why, [sayings]], or [feeling@seat, ...] where a saying
-   names a feeling plainly and points at no one address. The address (1 to 108) fixes the
-   seat and the child emotion, both read off NODES, never typed here. Amount is
-   on LEX's own 12 to 28 curve: 14 a mild saying, 18 plain, 22 strong, 26 a
-   blow. HOW A SAYING IS WRITTEN, one word at a time, matched on word stems, so
-   one saying carries every tense:
-     word      that word in any ending: cheat is cheats, cheated, cheating
-     =word     that word and no other ending of it
-     a|b       either word
-     word?     may be missing
-     I ME MY   the writer. THEY HIM HIS anybody else: he, a name, my sister
-     NO        any no: not, never, dont, wont, wasnt. cant is written cant
-     ..        up to four words in between, in the same sentence
-     ^ $       the saying opens, or closes, its part of the sentence
-   Small words nobody would miss (a, the, just, really, so, even, have, been)
-   are stepped over in the text and must not be written in a saying.
-
-   WHERE THIS STOPS. A list hears what somebody thought to write down. The
-   held back lines (tests/sniffbody.js) say how far it carries, and the answer
-   is some of the way and no further. Do not add rows to raise that number:
-   add one when a real saying is missed and it stands for a family.
-   ============================================================ */
-var EVERY=[
- /* root */
- [1,22,'the body reacting to a threat',['I NO dare','knee|leg go when','I run and NO look back','I run .. NO think','I go cold','blood run cold','cant move for fear','eggshell','creep ME out','scare|scared to .. open|answer|go|tell','~I hide in|under|behind','shit|crap MY|myself','wet myself','hair stand|stood up','THEY lock ME|door on','~THEY follow ME','too scared to','I NO feel safe','find something on scan','scan .. find something','think .. bad news','I lock door behind','frighten life out of','fear for MY']],
- [2,20,'wanting not to be seen',['cant stand anyone see ME','floor|ground .. open|swallow','swallow ME up','~I go bright? red','want to disappear|vanish','I feel two? inch tall','I feel this small','~I keep MY head down','cover MY face','cant look THEY|anyone in eye','cant look at myself','die of embarrassment','I feel dirty','fool of myself','I cringe','NO want anyone|people to know','look at ME like I be dirt|nothing']],
- [3,20,'taking the weight of what happened',['~I should have be there','cant make it up to','make it up to HIM','~all on ME','~be MY fault','bring it on myself','~I should have =known|=stopped|=helped|=called','I should have say something','I should have do more|something','if I have only','if only I have','~I let HIM|everyone|everybody down','I ruin|spoil .. for','I owe HIM apology','I NO there for HIM|when','I feel responsible']],
- [4,18,'keeping hold so that nothing slips',['everything fall apart','if I NO .. nobody will','if I NO hold|do|stay on','have to know where','if I NO do it','I cant let go of control','I have to be in control|charge','have to do everything myself','one hold it|everything together']],
- [5,18,'not being sure of a place with someone',['check THEY still love|want|like','NO fit in','NO feel like I fit','I NO belong','NO feel like I belong','THEY go to leave ME','scare THEY will leave','THEY will get bored of ME','need HIM to tell ME','what if THEY leave|stop','NO part of family|group','clingy']],
- [6,18,'things keep being done to them',['why .. always happen to ME','why ME','why be it always ME','walk all over ME','use ME as|like doormat','doormat','nothing I can do about','NO catch break','typical ME','just MY luck','story of MY life','THEY always win','good thing NO happen to ME']],
- [7,20,'not enough to live on',['NO enough money','NO enough to cover|pay|live|go','scare to spend','skint','broke until|till|again','I owe .. grand|thousand|hundred|pound|dollar|bank','in debt','into debt','MY debt','~card .. decline','~cant afford','cant pay','cant make rent','borrow money','bailiff','overdrawn','overdraft','bill .. pile|come|stack','~rent .. go up','NO food in','choose between heat|food|eat','live paycheck|payday','one bill away','NO open bank','behind on rent|mortgage|bill','nothing to show for it','fight|argue about money','spend it all','lose MY house|home|flat','put shopping back','maths on mortgage','repossess']],
- [8,16,'being owed for time put in',['after everything|all I put in','THEY owe ME','I should get first','I be here longest|longer','what I be owe','it be mine by right']],
- [9,18,'holding on to things',['cant throw .. out|away','THEY move MY thing|stuff','cant get rid of HIS|MY','cant part with','~go through MY thing|stuff|bag|room','~take MY thing|stuff']],
- [10,18,'no fuel to start',['cant get out of bed','cant get out of','NO leave bed|house|flat','cant be bother','cant be arse','~lie|stay in bed till|until|all','~stare at ceiling|wall','NO energy','NO get off sofa|couch','NO shower|wash|dress','everything be effort','I be =shattered|=wiped|=spent','drag myself','cant face it|today|work|people','struggle to get up']],
- [11,16,'holding against a change',['NO want .. to change','I put off','keep put it off','NO ready to let|move|leave','scare of change','~cant move on','I dig MY heel','why cant thing stay|be','everything be change']],
- [12,18,'a check that has to be done',['~have to check .. time|twice|again|lock|door|over','check .. lock|door|oven|stove .. again|time','if I NO count','have to count|touch|wash','three time or','keep wash MY hand|=wash MY hand again|until|till','~cant leave until|till I','~keep check','something bad will|go happen','have to do it in order']],
- [13,20,'not being in the room',['like I be NO real|here|there','I be NO real','feel like I be watch','watch .. from outside','outside MY body','happen to somebody|someone else','I be mile away','on other side of glass','NO feel real','I feel far away','feel nothing','feel numb','ungrounded','I float|drift through','cant feel anything','I be NO all here']],
- [14,18,'something to not have to think',['so I NO have to think|feel','to take MY mind off','NO want to think about','drink .. forget','to forget about it','switch MY brain off','anything to NO think','scroll for hour|all','~lose myself in','to block it out','numb it','hide in work|toilet|bathroom','drown it out']],
- [15,24,'a sudden flood of alarm',['cant breathe','have heart attack','heart race|pound|thump','heart .. mile a?|minute','cant calm down','have to get out of there','cant catch MY breath','I be go to pass out|faint','I panic','panic and','room .. spin','chest .. tight','out of nowhere .. scare|shake','I think I be die']],
- [16,24,'the whole of it giving way',['I fall apart|pieces','fall to pieces|bits','cant hold it together','NO hold it together','MY life|world .. crash|collapse|fall|end|over','I break down','everything come crash','lose everything','I crumble','I hit rock? bottom','hit rock bottom','leg go from under','I be =mess','cant cope','in bits','NO get through this|next|week']],
- /* sacral */
- [17,20,'a thing that will not be put down',['say one drink','~finish bottle','cant stop smoke|drink|eat|gamble|scroll|buy|spend|use','~one more and','I be on wagon|bender','fall off wagon','I relapse','drink again','~I be hook on','eat whole thing|packet|pack|tub','hide bottle|drink|receipt|empties','~I need .. drink','cant get through .. without drink|smoke|wine','sneak out for','back on drink|drugs']],
- [18,14,'wanting with nothing else in it',['only see HIM for one','only want HIM for','cant stop look at .. women|men|girls|guys','undress .. eye','only one thing on MY mind','want HIM body']],
- [19,18,'wanting what somebody else has',['THEY get everything hand','get everything hand to','get hand everything','should have be ME','it be alright|all? right for some','~must be nice','~must be nice to','some people get|have all','THEY get all luck','jealous of MY|HIS|own|people|everyone','why do|be HIM get|have','why do|should THEY get','THEY get it all','land on HIS feet','silver spoon','what THEY have be what','everything THEY touch','THEY always get what','and I get nothing','I want what THEY have']],
- [20,18,'watching somebody they fear losing',['~go through HIS phone|message|bag|pocket','~check HIS phone|message|location','~who be THEY text|message|with|talk','hate when THEY talk|speak|look|laugh','THEY flirt','THEY spend more time with','~I be|get jealous','make ME jealous','NO like .. talk to HIM','why be THEY with','pick HIM over ME','choose HIM over ME']],
- [21,18,'living through somebody else',['NO know who I be without','if THEY be upset|sad|angry then? I be','cant be on MY own','cant live without','NO function without','nothing without HIM','need HIM to be okay|happy|alright','I lose myself in HIM','whole life revolve around','be whole world']],
- [22,16,'hiding a want',['~NO tell anyone what I','feel dirty for want','ashamed .. want|like','NO let anyone know I like','something wrong with ME for want','too much for HIM','NO meant to|suppose want','embarrass to say what I like']],
- [23,16,'using closeness to feel wanted',['sleep with .. feel wanted|better|something','go home with stranger|somebody|someone','sleep around','sleep with anyone','sleep with people','one night stand','so I feel want','wake up next to stranger']],
- [24,16,'keeping pleasure at a distance',['NO let HIM touch ME','cant stand HIM touch','cant relax and enjoy','~NO enjoy anything|it','NO want to be touch','~cant enjoy','flinch when THEY touch','NO let myself enjoy','NO touch each other','sleep in spare room','separate bed|room','nothing excite','~NO look forward to anything|it','NO do anything now|anymore|fun']],
- [25,18,'a feeling used as a lever',['if I cry THEY','THEY make ME feel guilty|bad','THEY guilt trip','guilt trip','THEY threaten to leave','THEY use it against','THEY play victim','THEY turn on tear|waterworks','THEY hold .. over ME','THEY sulk','THEY blackmail','THEY punish ME','so THEY feel bad']],
- [26,18,'small things landing hard',['take everything to heart','take it personal','one comment and','one word and','MY day be ruin','too sensitive','every little thing get|hurt|upset','I be raw','skin be thin','thin skin','everything get to ME','NO take joke','NO know what to do when .. nice','cant take present|help|gift','THEY nice|kind to ME','give|gave present back','rather do it myself than','NO let anyone help|pay|give|do','cant accept help','cant let anyone pay|help','cant ask for help','hate ask for help']],
- [27,14,'living in a picture of another life',['day|time daydream','daydream about','~imagine we','imagine .. different|life|other','make up scenario','live in MY head','pretend I be fine|okay|someone|happy','pretend .. life|job|we','~wish I live']],
- [28,14,'a person put on a pedestal',['barely know HIM and','hardly know HIM and','THEY cant do anything? wrong','think sun shine','fall for HIM hard|fast|already','on pedestal']],
- [29,18,'a mind that keeps going back',['cant get HIM|it out of MY head','out of MY head','~check HIS page|profile|instagram|story|facebook','cant stop think about|of','~think about HIM all|every|constantly','~keep go back to','think about nothing else','on MY mind all|constantly','look .. up online every','check MY phone every','~I keep look at HIS']],
- [30,16,'feeling bad for something good',['cant sit down without','feel bad when I buy|rest|eat|enjoy|spend|have','feel guilty for|when .. rest|enjoy|buy|day|relax|sit|nice','feel bad for enjoy|laugh|be happy','NO deserve treat|break|rest|holiday','cant treat myself','I have to earn it']],
- [31,18,'other people deciding their worth',['need people|HIM|everyone to like','want people|HIM|everyone to like','cant decide until','ask everyone what I should','what will people think','what people think of','care what people|everyone|THEY think','want HIM to be proud','THEY NO say THEY be proud','THEY NO proud of','NO once say .. proud','~try to impress','want HIS approval','NO good enough for HIM','keep everyone happy','if I say no THEY']],
- [32,18,'feeling spilling over',['cry at drop','all come pour|flood|out of ME','in flood','bawl MY eye','cry MY eye','burst into tear','cant stop cry','NO control MY emotion','emotions all over','I be all over place','lose it completely','laugh to scream|cry','I explode']],
- /* solar */
- [33,14,'a head held high at a cost',['NO go to beg','I NO beg','rather struggle|die than ask','NO give HIM satisfaction','NO let HIM see ME cry','too proud','NO admit I be','swallow MY pride','hurt MY pride']],
- [34,14,'knowing better than the room',['know better than any|all|them|everyone','lost without ME','I be cleverest|smartest|best one','nobody know .. better than ME','~I could do HIS job']],
- [35,18,'measuring against somebody',['cant bear .. do better','THEY do better than ME','cant stand lose','~start after ME','promote over|before|instead|ahead','pass over for','~THEY get MY job|promotion|desk|place','~get promoted and','~give MY job|desk|role','younger than ME and','THEY get picked|chosen over']],
- [36,22,'anger in the body',['fist through','make MY blood boil','blood .. boil','see red','want to hit|punch|strangle|throttle|slap|kill|scream','could have throw|kill|punch|strangle|hit|scream','wind ME up','under MY skin','~drive ME mad|crazy|insane|nuts','drive ME up wall','~get on MY nerve','do MY head in','piss ME off','piss off|at','livid','fume','lose it with|at','lose MY rag|shit','have it up to here','up to here with','how dare','who the hell do|be','make ME so? angry|mad','I snap at|and|$','screw ME over','fuck ME over','take piss','THEY rip into ME','~what =joke','NO have right to','hate the? way THEY','~sick of be','THEY be .. asshole|arsehole|bastard|prick|cunt|dick|twat','asshole|arsehole|bastard|prick','throw|smash|slam|kick door|phone|plate|glass|chair|wall|laptop','throw it at|across','steam come out','~I scream at','~swear at|swore','so do with']],
- [37,16,'somebody found wanting',['what kind of .. do','who do that','make ME roll MY eye','roll MY eye','people like that','how can anyone|people|you|somebody','call herself|himself|themselves mother|father|friend','THEY should be ashamed','NO shame','what sort of person']],
- [38,18,'a due that did not come',['I deserve better','I deserve more','I earn it and','give it to someone|somebody|HIM else?','be NO fair','so unfair','NO fair that','~should be mine','~I be promise','NO what I sign up','THEY NO give ME credit']],
- [39,16,'pushing back at an order',['nobody tell ME what','NO tell ME what to do','NO let HIM tell ME|boss','THEY tell ME what to do','just because THEY say','tell ME how to run|live|raise','boss ME about|around','THEY tell ME to smile|quiet|shut|calm','who be THEY to tell','NO be tell']],
- [40,18,'not being allowed a mistake',['if it NO perfect','have to be perfect','be perfect or','rewrite it|the email|every','redo it|the email|the whole|work|everything','have to get it right','cant make mistake','one mistake and','NO room for mistake','still NO right','NO finish .. start','check it over and','start again from scratch']],
- [41,16,'making it happen by pressing',['push and push','~until|till THEY say|agree|give','if it kill ME','force myself|HIM to','make myself do|go|eat|get','~I have to push','work sixty|seventy|all hour','~work myself into','NO day off','~NO take day off','NO stop work','burn candle']],
- [42,16,'no give when things move',['MY way or','cant cope when .. change','cant handle change|when','have to be do MY|same|right','NO like change|surprise|it when','stuck in MY way','if plan change','that be how it have to']],
- [43,20,'a score that is still open',['NO forgive HIM','cant forgive HIM','NO forget what THEY','~I do all work|housework|cooking','~THEY take credit','take credit for','~take MY idea|credit','THEY steal MY idea|money|work|job|credit|life|childhood','hold it against','still make ME mad|angry','still angry|mad|bitter about','under bus','throw ME under','~after all THEY do to','THEY get away with','NO even say sorry','THEY NO apologise|apologize|sorry','THEY can go to hell','can go to hell','talk down to ME','NO even say thank','~THEY use ME','THEY move goalpost','take ME for granted','THEY only call|ring|text|come|want when|if']],
- [44,20,'feeling not worth it',['NO deserve HIM|any|it|this|that|love|nice','NO go to be good enough','NO good enough','NO be good enough','too good for ME','why would anyone','nobody would want','waste of space','I be NO worth','people like ME NO','NO amount to','never amount','~I be too old|fat|stupid|ugly|broken|much','wait for THEY to realise|realize','THEY could do better than ME','be NO confident','NO believe in myself','I feel invisible|small','I be mistake','I be nothing']],
- [45,20,'tomorrow already going wrong',['~what if I|THEY|it .. go|leave|lose|die|find|fail|fall|wrong|NO','cant stop think about','~up all night','run through .. head','~NO sleep','lie|lay awake','bad feeling about','other shoe','could go wrong','go to go wrong','sick with worry','worry sick','NO switch off','cant switch off','cant relax','mind NO shut|stop','head NO shut|stop','dread','butterfly in','toss and turn','~something bad','I be brace','on edge','~worry about','what be I go to do','NO know what|how .. go to do','freak out','wait for test|scan|biopsy|blood result']],
- [46,20,'turning on themselves',['I be so? stupid|thick|dumb|useless|pathetic|disgusting|fat|ugly','beat myself up over|about it','beat myself up','~kick myself','NO get anything right','cant do anything right','what be wrong with ME','something wrong with ME','I hate myself','I be such .. idiot|failure|loser|mess|disappointment|joke','I be failure|fraud|loser|idiot|=joke|disappointment|imposter','like total|complete? loser|failure|idiot|fraud','~I mess .. up','~I screw .. up','I fuck .. up','~I blow it','I always mess|ruin|fail|lose|pick|get|end|choose','I NO finish anything|what','~I fail','how could I be so','I hate the? way I look','hate MY body|face','should have know better','I be bad|terrible|rubbish|hopeless with|at','kind of person who ruin|fail|break|let|lose','find ME out','I embarrass myself','~I make fool']],
- [47,16,'having to come out on top',['last word','cant let HIM win','~NO let HIM win','argue until|till','NO back down','NO let it go','~have to win','prove HIM wrong']],
- [48,14,'looking down to stay up',['beneath ME','NO mix with','above that','surround by idiot','I be better than','NO in MY league','waste MY time on']],
- /* heart */
- [49,24,'wanting harm to come',['hope THEY rot|die|suffer|burn|choke','cant stand sight','want HIM to suffer|pay|hurt','hate HIS gut','I hate HIM$','I NO want to see HIM again','dead to ME','want revenge','get HIM back for what','glad THEY be dead']],
- [50,18,'love held back as an answer',['silent treatment','give HIM cold','NO speak|talk to HIM for|since|in|anymore','~we NO speak|talk','NO speak in|for .. year|month|week|day','~NO say word to','NO speak in|for','go quiet for','~I do everything for|around|here|while','~while I clean|cook|iron|tidy','~while I do everything|it|all','~THEY just sit there','THEY NO lift finger','~THEY NO help','THEY NO even ask|notice','I be one who do|have|pay']],
- [51,20,'no mercy for themselves',['cant forgive myself','NO forgive myself','terrible|bad|awful|horrible|rubbish mother|mum|mom|father|dad|parent|friend|wife|husband|daughter|son','bad person','I be monster','never forgive myself','I fail MY','I hurt HIM and','if I have call|stay|be|go|say|know|keep|listen|stop']],
- [52,26,'trust broken by somebody close',['go behind MY back','behind MY back','~tell everyone MY|what I','cheat on ME','THEY cheat on','THEY cheat$','THEY be cheat','have affair','~see someone|somebody else','THEY sleep with someone|HIM','~find message|text|receipt|letter from|on|in','~find .. on HIS phone','THEY read MY message|diary|text|phone|email|letter|journal','stab ME in','stab in back','THEY betray','marry MY ex|best|friend|sister|brother','with MY best friend','I trust HIM and','break HIS promise','~THEY promise .. and|but','THEY tell ME THEY would|will never','~THEY show other','turn on ME','~out of blue','~come out of nowhere','NO see it coming','cant believe THEY would|do|say|leave','cant believe what THEY','~find out from','~find out THEY','THEY have be lie']],
- [53,22,'nobody there',['nobody I can call|talk','NO have anyone','NO have anybody','nobody to call|talk|tell','~eat .. alone|on MY own','spend .. alone|on MY own','on MY own again','weekend on MY own','house be so|too quiet|empty','house feel empty|quiet','go home to empty','THEY go and I','~nobody .. ask|call|come|text|ring|visit','nobody talk|speak to ME','~NO text ME? back','~NO call ME? back','~THEY NO call|text|ring|reply|answer|message ME|once|for|until|all','THEY NO call|text|ring|reply|answer$','~go to voicemail','feel so? alone','feel invisible','~NO say word','~nobody say good|word|anything|hello','~sit there .. alone','miss HIM','homesick','low|down at moment','~bit low','NO great place','NO in good place','rough|hard|shit|awful|terrible day|week|month|year']],
- [54,18,'giving until there is nothing left',['put everyone else first','~put HIM first','give up everything for','give up MY job|career|life|dream|friend','I sacrifice','sacrifice everything','after everything I','nobody ask how I','NO ask how I','I look after everyone|everybody','NO time for myself','give and give','do three|two people|person job','I give .. year of MY','I give THEY everything']],
- [55,22,'reaching for somebody gone',['give anything to|for','~one more day|hour|time with','still set HIS place','keep expect HIM','expect HIM to walk|come|ring|call','wish THEY be|could here|come|back','NO without HIM','first christmas|birthday|year|summer without|since','~without mum|mom|dad|mam','still wear HIS','~HIS side of bed','still .. smell','still have HIS voicemail|message|number','cant delete HIS','NO get to say goodbye|bye','NO say goodbye','THEY would have be','would have be HIS','~NO there to see']],
- [56,20,'shut so nothing gets in',['NO let anyone|people|anybody|HIM in','NO go through that again','push people|everyone|HIM away','arm length','keep people out','MY guard up','put up wall','wall up','build wall','bounce off','NO let myself feel','NO get close to','rather be on MY own than','learn NO to need|trust','~NO need anyone|anybody','NO let HIM get close','~NO talk about it','~NO tell anyone that|about|what|how','I NO tell anyone$','keep it to myself']],
- [57,14,'giving with a bill attached',['after all I do','so THEY owe','only help so|because','THEY will owe ME','remind HIM what I','NO after what I do for','least THEY could do']],
- [58,18,'waiting for what was hoped',['think THEY would at least|care|call|come|stay|change|help|be','THEY forget ME|who','forget MY birthday|anniversary|name','THEY could at least','at least THEY could','THEY say THEY would .. but|and THEY','~THEY promise','~THEY NO show|turn up','stand ME up','~THEY be suppose|mean to love|protect|be|help|look|care|come|call','I wait and? .. THEY|nobody','I wait for hour|HIM','~let ME down','~THEY NO come','I expect more']],
- [59,18,'the cause put on somebody',['all HIS fault','be HIS fault','if it NO for HIM','all because of HIM','happen because of HIM','THEY ruin MY life|christmas|wedding|birthday|day|childhood','THEY ruin everything','THEY make ME do|this','look what THEY do to|make ME','THEY do this to ME','THEY be reason','blame HIM','THEY cost ME']],
- [60,18,'love that is only a picture',['smile for photo|camera|picture','say THEY love ME but|and','~NO show it','NO love HIM anymore','go through motion','all for =show','it be for =show','keep up appearance','for sake of kid|children','perfect family','NO mean it when','stay for kid|children','look happy but','feel like flatmate|roommate','just pretend to|we']],
- [61,24,'being left out or left',['~NO invite','~NO ask ME to|if','~THEY leave ME','~leave ME for|at|there|behind','~THEY leave when I','THEY leave us','walk out on ME|us','~THEY walk out on|after|when|halfway|last|$','dump ME','be|get dumped','want divorce','THEY pack HIS bag and|$','HIS stuff|things be go|gone','~NO want ME','THEY NO want to know','~NO on list','~NO pick|choose|chose ME','pick .. last|over ME','go|carry|do .. without ME','THEY block ME','THEY ignore ME','talk about ME like','NO one that people','~kick ME out','~throw ME out','NO want to be|see|marry|speak .. ME','~turn ME down','THEY hate ME','NO get job','let ME go$','let ME go from|today|yesterday|after','give ME notice','fire ME','I get|be =fired|=sacked','get =fired|=sacked on|from|after|today','get|be =laid off','lose MY job','make redundant','redundant','~walk past ME','THEY hang up on|$','put phone down on','~laugh at ME','THEY NO care$','THEY NO care about ME|MY','THEY NO care if|what|how I','THEY give ME away','string ME along','cold shoulder','=left out','everyone else be|get|have pick|ask|invite|choose']],
- [62,20,'a loss not looked at',['~NO be in HIS room','NO go in HIS room','throw myself into','NO cry since|at|when|yet','cant look at photo|picture|HIS','cant talk about HIM','cant say HIS name','NO visit grave','I be fine .. since','NO deal with it','NO sink in','NO sunk in','HIS ash|thing still','keep busy so']],
- [63,16,'being needed as the proof',['I be always one who','one who fix','if THEY NO need ME','everyone rely|depend on ME','NO cope without ME','what be I for','THEY all need ME','nobody else will do']],
- /* throat */
- [64,18,'a life kept hidden',['tell HIM I be at','THEY live double','double life','live lie','keep it from HIM','~THEY NO know about ME|it','THEY NO know I owe|lose|spend|drink|smoke|gamble|quit|see','MY wife|husband|mum|mom|dad|boss|partner|kid NO know$','~I delete HIS|message|text|photo|history','~hide it from','behind HIS back','cover MY track','NO want HIM to find out','if THEY find out','I hide the? bottle|bill|letter|receipt|money|phone|scale|bruise','~I hide it']],
- [65,18,'words held back',['I NO =say anything$','~NO say word','bite MY tongue','NO speak up','cant speak','I stay quiet','~I keep quiet','keep MY mouth','~NO tell HIM how|what|I','~cant tell HIM','wish I have say','~want to say .. but','too scare to say','lump in MY throat','nobody listen','~NO listen to ME','NO let ME speak','if I speak up','NO have voice','MY opinion|say NO matter','NO|nobody ask ME what I want']],
- [66,18,'a yes that was a no',['~I say yes when','~cant say no','~NO say no','NO able to say no','~go along with','keep peace','laugh at HIS joke','to make HIM happy','agree with HIM just','NO want to upset|disappoint|rock|bother','rock boat','make myself small','I say sorry even|when|for everything','always apologise|apologize','THEY call .. night .. pick up']],
- [67,18,'saying what is not so',['lie to MY face','THEY be liar','~make up some|story|excuse','I lie to|about','I be lie','NO be honest with','THEY NO tell ME truth','swear THEY NO','~say I be fine','tell HIM I be fine|ok|okay','~find bottle']],
- [68,14,'not letting the other finish',['talk over people|HIM|everyone','~NO let ME finish','NO let HIM finish','~cut ME off','butt in','~cant get word in','finish MY sentence']],
- [69,18,'a life held up against others',['everyone MY age','everybody MY age','so? far? behind everyone|others|everybody|MY','everyone else move on','everyone else have|get .. and I','~all MY friend be|have|get .. and I','by MY age','MY brother|sister|cousin be doctor|surgeon|lawyer|married','only one in|without|who .. family|without|NO','compare myself','slow one','NO clever|pretty|smart|good as','look at HIS life','HIS life on|look','what have I do with MY','~should be .. by now','THEY be .. golden child','golden child','THEY be favourite|favorite','favourite|favorite child','THEY always take .. side','why cant you be like','NO like MY brother|sister']],
- [70,14,'a reason ready',['NO MY fault','I have be go to .. but','~NO have choice','THEY make ME do it','be NO really MY','always .. excuse','~any excuse']],
- [71,16,'a face for other people',['brave face','~different person at|when|with','put on face|smile|act|show','paint on smile','fake smile|it','wear mask','nobody know .. really','on outside','smile and nod','act like nothing|everything|I','pretend .. fine|okay|happy|nothing']],
- [72,16,'having to be right',['admit I be right','prove HIM|I wrong|right','~I tell HIM so','I be right and','~told you so','want HIM to say .. wrong|right|sorry']],
- [73,16,'talking that will not slow',['cant stop talk','talk mile|hundred|nineteen','~talk too much|fast','word .. fall|pour out','~NO shut up','message|text|call HIM twenty|ten|thirty|again|over']],
- [74,16,'talk that goes round it',['make joke of it','~joke about it','laugh it off','~change subject','NO talk about|mention HIM|it|what','brush it off','say it be nothing','nobody mention','act like it NO happen','anyway I be fine','~NO want to talk','I be fine I dont']],
- [75,18,'faith used on them',['tell ME .. god plan','NO enough faith|if','if I have more faith','use bible|scripture|god','THEY say .. manifest','universe .. lesson','live in sin','tell ME .. be sin','in god name']],
- /* third eye */
- [76,16,'a story told to get by',['convince myself','tell myself it|THEY|I','kid myself','fool myself','lie to myself','in denial','NO want to see it','pretend it NO','believe what I want']],
- [77,16,'expecting the worst of people',['everyone|people be out for','out for themselves','~nothing change','nothing ever go|work|be','NO go to change','what be point in|of try|bother','why bother','THEY be all same','men|women|people always? leave|lie|cheat|let','people let you','you cant rely|trust people|anyone|anybody|men|women','cant rely on','^ typical $','^ yeah right','thanks for nothing']],
- [78,18,'trust that will not settle',['NO believe word|HIM|anything|what','wait for catch','too good to be','~what be catch','~NO trust HIM|anyone|anybody|people|it|men|women','cant trust','what do THEY want from ME','what be THEY after','something NO add','THEY hide something','THEY be up to','be THEY tell ME truth']],
- [79,20,'a watch that never stands down',['where I can see door','listen for HIS|the? car|key|step|foot|door','hear HIS key|step|foot|car|voice','look over MY shoulder','~jump every|when','jump at noise|sound|shadow','sleep with light|one|door|phone','cant sit with MY back','~scan room','every time phone|door|bell','NO let MY guard','check HIS mood','waiting for HIM to turn|show|come|kick|explode','HIM go to turn|show up']],
- [80,14,'one rule with no room',['only one right way','raise to NO question','NO question it','~that be just how it','rule be rule','with us or','NO allow to question|ask|think','because bible|book say']],
- [81,18,'thinking that locks up',['round in circle','~round and round','~cant make up MY mind','~cant decide','go over and over','go over it','over and over in','over analyse|analyze','read into','mind go blank','MY head be mess|all','head round it','every possible','cant take it in','NO remember rest|day','all blur','NO process it','~NO believe .. hear|see|say','I just stand there','~in shock','gobsmack','I be reel','knock ME for|sideways','NO speak|word when|come','feel stun','everything go quiet|slow','out of body']],
- [82,16,'a fault seen in the other place',['accuse ME','think I be problem','blame ME for','THEY say it be MY','THEY put it on ME','turn it round|around on','make out I be','THEY be one with problem','like I be one who','point finger']],
- [83,20,'sure that eyes are on them',['~all talk about ME','talk about ME behind','people|everyone watch ME','~everyone stare|look at','people stare','~all look at ME','out to get','against ME','THEY know something','go quiet when I','laugh at ME behind','read MY message']],
- [84,20,'no longer sure what is real',['twist everything|MY|what','make ME think I be','think|feel like? I be go crazy|mad|insane','~lose MY mind','cant tell what be real','NO know what be real','THEY say it NO happen','rewrite history','THEY deny it','make ME out to','NO remember it like']],
- [85,18,'not trusting their own read',['NO know|sure if I can trust','NO trust myself','second guess','NO know if I can do|cope|trust|go','NO know if I should have','doubt myself','~do I do right','what if I be wrong','should I have say|do|know','~NO know what to do|think|say','question everything']],
- [86,14,'a picture the day did not match',['think .. would fix|change|different','suppose to be different|happy|best','NO how I|it imagine|picture|suppose','NO meant to be like','NO turn out how|like I|we','if I just love','happy ever after','NO what I expect|picture|plan','in ideal']],
- [87,16,'not having seen it',['should have see it','~fall for it','fall for .. again','I ignore|miss|see|should .. red flag','how do I NO see|know','I believe HIM and|when|again|every','I be so naive','take ME for fool|ride','always pick|choose|attract wrong|bad|same','give HIM another chance','keep go back to HIM','take HIM back again|and']],
- /* crown */
- [88,20,'prayer with no answer',['pray and nothing','pray .. NO answer|work|help','where be god','NO hear MY prayer','god NO listen|there|care|answer','NO sure I believe','lose MY faith','if there be god','be there god','nobody up there']],
- [89,12,'standing above needing',['NO need god','NO need help from anyone','MY own god','NO bigger than ME','I make MY own rule']],
- [90,14,'being further on than others',['more awake|evolve|spiritual','NO on MY level','NO do the? work','low vibration','I be past that']],
- [91,22,'nothing holding it up',['~what be point','NO see point','none of it mean|matter','nothing matter','nothing mean anything','NO matter anymore','NO reason to','all pointless','what be it all for','be this it','MY life be? NO go anywhere']],
- [92,14,'practice used to step over it',['meditate so','meditate instead','love and light','good vibe only','just need to manifest','raise MY vibration','spiritual instead','retreat instead']],
- [93,14,'making themselves small out loud',['say it be nothing','put myself down','play it down','be nobody|nothing special|really','anyone could|can have? do','just get lucky','be only luck']],
- [94,16,'waiting on a nod',['how many like','check MY like','nobody like MY','NO like MY post|photo','need HIM to tell|say|notice','~want HIM to notice','tell ME I be do','want recognition','~NO notice what I','~nobody notice']],
- [95,16,'carrying other people out',['have to save HIM|everyone','cant let HIM fail','everyone come to ME','everybody come to ME','with HIS problem','try to fix HIM|everyone|people|it','if I NO help','NO save HIM','keep bail','I rescue HIM|everyone']],
- [96,18,'a sentence passed',['THEY go to hell','will go to hell','burn in hell','get what come','what THEY deserve','NO forgiveness for','THEY be evil','THEY be toxic','so toxic','THEY be creep','nasty piece|to|about']],
- [97,14,'being set apart',['NO like other|everyone|them','nobody get ME','nobody understand','NO understand ME','THEY NO get it|ME','I be different from','odd one out','black sheep','difficult one','weird one','NO one know what it']],
- [98,20,'too stained to be loved',['god NO want','god NO love|forgive','cant go back to church','too far gone','NO worthy','I be sinner','NO forgive .. god','beyond save|help']],
- [99,14,'answering to nobody',['NO answer to anyone|anybody|HIM','NO bow','NO kneel','NO apologise|apologize for','watch ME try','what THEY go to do about']],
- [100,16,'turning from what is known',['NO want to know','NO want to hear','rather NO know','put MY head in sand','head in sand','~I ignore it','~NO open letter|post|envelope|email|app','~it be NO true','~cant be true']],
- [101,18,'walking away from faith',['stop go to church|mass|temple|mosque','NO pray anymore','stop pray','NO believe in god|anything|it anymore?','leave church','turn MY back on god','~NO go to church']],
- [102,18,'afraid of being punished',['god .. punish','be punish','be this punishment','punish for','god be angry','I be go to hell','will be judge','strike ME down','pay for what I do']],
- [103,20,'anger at God',['how could god','why do god','why would god','god take','THEY take HIM too|from ME soon?','scream|shout at sky|god','angry at|with god','hate god','what have I do to deserve','why would HIM do this to']],
- [104,20,'having lost who they are',['forget who I be','~NO know who I be','NO recognise|recognize myself|ME','lose sight of','~use to be somebody|someone|fun|happy|so','use to have dream','I be shell of|now','NO feel like myself|ME','lose myself','who be I']],
- [105,16,'a good thing turned away',['find something wrong with','cant take compliment','~NO take compliment','NO believe .. compliment|nice','it will NO last','NO deserve happy|good','wait for it to end|go','too good to last','ruin good','feel nothing when .. won|win|award|good','~compliment and','cant accept']],
- [106,16,'one against all',['rather be leave alone','leave ME alone','ME against world','NO need people','people be exhaust','hate people','everyone be against','want nothing to do with']],
- [107,18,'staying at the edge',['edge of room','THEY would NO want ME','THEY NO want ME there','~I NO go because I','I NO go to party|wedding|thing','make excuse NO to','~sit by myself|on MY own','NO include ME','I cancel again|last|everything','NO leave house|flat','stay away so','better without ME','I be burden','be burden']],
- [108,16,'no arriving',['~cant sit still','NO enough for ME','I be NO enough','it be =never enough','=never enough need|want','always need next|more','NO be content','cant switch off|settle','something missing','be this all','want more and','NO satisfied','cant slow down']]
-,
- /* said plainly enough to name a feeling, and pointing at no one address */
- ['Disgust@sacral',20,'the body turning from something',['THEY make ME sick','vile','disgust ME','turn MY stomach','make ME want to? throw|be sick','want to throw up','skin crawl','sicken','I feel gross','gross ME out','be gross out','give ME ick','taste in MY mouth','cant bear to look','cant be in same room','NO want to be in same','cant stand HIM','scrub myself','scrub MY','feel dirty after|about','feel contaminated|unclean']],
- ['Apathy@crown',18,'no longer minding',['NO care anymore','NO care about anything','past care','give up try|on|with','~I give up','^ whatever $','it be what it be','same as always|usual|ever','NO feel like do anything','what difference do it','cant bring myself to care','I be|feel =bored|=apathetic']],
- ['Fear@root',20,'fear, in plain words',['=threatened','=horrified','=persecuted','THEY =terrify|=terrifies|=frighten|=intimidate|=intimidates ME','make ME scared|afraid|nervous']],
- ['Shame@solar',18,'smallness, in plain words',['feel|make =inferior|=insignificant|=vulnerable|=weak|=small','I be =inferior|=insignificant|=weak']],
- ['Shock@eye',22,'the mind not catching up',['I be|feel =stunned|=shocked','leave ME speechless','lost for word','jaw drop|hit','floor ME','pull rug','bolt from','NO expect that|it at','hit ME like','bombshell']],
- ['Sad@heart',20,'low, in plain words',['I be crestfallen','heart sink','heart ache','break MY heart','feel so? low|blue|rubbish|down','cry myself to sleep','wind out of MY sail','feel like spare','=disappointed','=victimized','wish thing be different','I be shattered by']],
- ['Anger@solar',20,'anger, in plain words',['last straw','spit feather','throw it back in MY','rub MY nose','hang ME out|hung','hang out to dry','see|saw red','bite HIS head off','at end of MY rope|tether','test MY patience','how many time do I have to','=indignant|=infuriated']],
- ['Anticipation@solar',18,'braced, in plain words',['bag of nerve','bundle of nerve','hang by thread','head above water','weight of world','at MY wit end','wit end','pin and needle','on pin','bite MY nail','NO settle until|till','so much to do','too much on MY plate|mind','I be|feel =pressured|=rushed']]
-];
-
-/* FEELING ONLY. A saying already read, whose seat was known and whose child
-   emotion was guessed from the seat, so "I feel nothing" was filed as anger.
-   The key is LEX's or PHRASES' own, the child emotion is what the words say.
-   Same seat, same amount: only the guess is replaced. */
-var EVERY_FET={
- Apathy:['felt nothing','feel nothing','feeling nothing','numb to','whats the point','what is the point','running on empty',
-  'on autopilot','going through the motions','get through the day','just want to get through','one foot in front','no energy left','fed up',
-  'pointless','no point','see no point','dont see the point','cant see the point','no purpose','purposeless','aimless','meaningless','nothing matters','resigned'],
- Anticipation:['cant stop','cannot stop','keep checking','kept checking','cant switch off','overthinking',
-  'racing thoughts','going over it','knot in my stomach','knots in my stomach','stomach in knots','stomach dropped','pit of my stomach',
-  'overwhelmed','overwhelming','swamped','overloaded','snowed under','going under','cant keep up','cannot keep up','too much to handle',
-  'cant cope','cannot cope','couldnt cope','could not cope','cant think straight','couldnt think straight'],
- Shame:['not good enough','never good enough','dont feel good enough','never felt good enough','never feel good enough','too much for','mortified','disgraced','exposed','unlovable','inadequacy',
-  'criticised','criticized','told me off','made me feel small','feel judged','felt judged','feeling judged','being judged','judged by','judging me',
-  'put me down','puts me down','belittled','belittling','shamed','insulted','laughed at','mocked','mocking me','ridiculed','teased','bullied','bully','bullying',
-  'made fun of','make fun of','makes fun of','picked on','humiliating'],
- Disgust:['disgusting','nauseous','nausea','nauseated','queasy','feel sick','felt sick','feeling sick','sick to my stomach'],
- Sad:['rough day','bad day','hard day','tough day','awful day','horrible day','terrible day','shitty day','worst day','falling apart','fell apart',
-  'had a breakdown','nervous breakdown','mental breakdown','ignored','feel invisible','felt invisible','feeling invisible','im invisible','i am invisible',
-  'dont feel seen','never felt seen','drowning'],
- Anger:['talks over','talking over','talked over','interrupted','cut me off','cuts me off'],
- Fear:['dont trust','do not trust','cannot trust','cant trust']};
-
-/* HOW MUCH, in words the lexicon's own degree table does not hold. Same use. */
-var EVERY_MOD={'a bit':0.6,'a tad':0.6,'a little bit':0.6,incredibly:1.8,insanely:1.8,seriously:1.6,super:1.6,terribly:1.7,
- fucking:1.3,bloody:1.6,unbelievably:1.8,ridiculously:1.7,horribly:1.7,'so fucking':1.35,'so bloody':1.7};
-
-/* ORDINARY THINGS. A weight word or a saying whose first plain word after it is
-   one of these is about a biscuit, a printer or the stairs, and reads nothing:
-   "sick of this song", "gave up on the crossword", "shaking from the coffee".
-   No person, no money, no home, no illness and no word a person could be hurt
-   through is on this list, and a word that could go either way is left off. */
-var EVERY_ORDINARY=('advert balloon balloons barbecue bean beans biscuit biscuits bread breakfast broccoli bulb bulbs bus cake cakes cheese chess chips chocolate '
- +'coffee cold cooking crisps crossword curry curtains cushion cushions dessert dishwasher draught eggs film fish football game gardening glue goose gym '
- +'hat heat hill hoover hoovering housework ironing jeans jigsaw jumper kettle key keys ladder leftovers lego marmite maths maps match meetings microwave milk mushrooms '
- +'olives onions oven packaging paint paperwork parking parsnips party pasta photo peas pizza plate plates playlist popcorn pothole potholes printer pub pudding puzzle '
- +'queue queueing queues quiz quote rain rollercoaster run salad sandwich sausages scarf shed shoes shoelace shopping show sofa song songs soup spade sprouts stairs starter '
- +'stereo sugar sunburn supermarket sweets swim tango tap tea telly tile tiles toast toaster toilet traffic tune tv tyre umbrella update updates vacuuming veg '
- +'vegetables walk wallpaper washing weather weeds wifi wind winter').split(' ');
-/* A GLAD SENTENCE. With one of these in it, a saying that names no feeling is
-   not read; a feeling she names still is, so a mixed line keeps both sides. */
-var EVERY_GLAD=['lovely','loved it','love it','loved every','bliss','heaven','happy tears','in a good way','in stitches','best day','best night','well done','brilliant fun','so much fun','worth it','good news','all clear','cant wait','routine'];
-
-/* PLAIN USES. A feeling word beside one of these is about a thing and is not a
-   feeling, so it reads nothing: a phone that died, tight jeans, dying for a
-   coffee. [the word as typed, words before it, words after it]. */
-var EVERY_THING=[
- ['dying',[],['for','to see','to know','to meet','to try','to go','to get','to tell','to show','to hear','to ask']],
- ['died',['phone','battery','laptop','car','engine','tablet','plant','plants','wifi','torch','signal','boiler','kettle','telly','tv','computer'],[]],
- ['dead',['phone','battery','laptop','car','engine'],['battery','batteries','end','line','heat','easy','good','simple']],
- ['smashed',[],['it','avocado','potatoes','burger','patty']],
- ['tight',['jeans','shoes'],['jeans','fit','shoes','trousers','dress','schedule','budget','deadline','space','squeeze','corner','top','shirt','lid','turn']],
- ['shock',[],['absorber','absorbers','horror']],
- ['shocks',[],['need','are']],
- ['sad',[],['clown','song','songs','film','movie','ending','book','story']],
- ['hungry',['im','am','was','so','are','were','get','got','getting','bit','really','always','you','we','he','she','they','pretty','not'],[]],
- ['cried',['laughed until we','laughed until i','laughed till we','laughed till i','laughed so hard i','laughed so much i'],[]],
- ['starving',['im','am','was','absolutely','were'],[]],
- ['guilty',[],['of buying','of eating','of watching','pleasure','pleasures']],
- ['empty',['the','an','half','nearly','almost'],['fridge','bottle','bottles','tank','box','boxes','cup','glass','seat','seats','plate','bin','slot','page','packet','street','streets','train','bus','bins','dishwasher']],
- ['flat',['the','a','my','our','his','her','new','rented','their','this','tiny','two','bed'],['tyre','tire','screen','battery','white','pack','whites']],
- ['blank',['a','the'],['page','sheet','cheque','check','canvas','cd']],
- ['cold',['the','a'],['water','beer','drink','weather','snap','front','call','brew']],
- ['lost',['i','we','he','she','they','ive'],['my keys','my wallet','the remote','my glasses','the game','a sock','my phone','my umbrella']],
- ['hurt',[],['the feelings of nobody']],
- ['crushed',[],['garlic','ice','velvet','chilli','tomatoes','biscuits']],
- ['frozen',['the','a','some','of'],['peas','pizza','food','chips','yoghurt','yogurt','berries','fish','veg','aisle','section','shoulder']],
- ['shaking',[],['the bottle','the tin','the box']],
- ['hate',[],['mushrooms','olives','marmite','coriander']],
- ['craving',[],['pizza','chocolate','a coffee','chips','crisps','sushi','a curry','ice cream','something sweet']],
- ['restless',[],['leg','legs']],
- ['screaming',[],['deal','deals']],
- ['hit',['a','big','biggest','the','smash'],['song','single','show','the gym','the shops','the road','the sales','the button','the target','snooze']],
- ['left',['turn','turned','go','on','my','the'],['turn','lane','hand','side','luggage','over','foot','early','work at','for work','the house at']]];
-
-/* SPELLING. What a phone, a tired thumb or a microphone turns a word into,
-   when the slip is a real word or too short for the one letter rule in
-   engine/sniff.js. typed: meant. */
-var EVERY_SPELL={greif:'grief',greive:'grieve',angrey:'angry',angery:'angry',lonley:'lonely',lonly:'lonely',
- scarred:'scared',scard:'scared',afriad:'afraid',affraid:'afraid',asshamed:'ashamed',ashmed:'ashamed',guity:'guilty',
- gulity:'guilty',giulty:'guilty',anxous:'anxious',anxios:'anxious',anxiuos:'anxious',nervus:'nervous',stupit:'stupid',
- stuipd:'stupid',usless:'useless',uselss:'useless',hopless:'hopeless',jelous:'jealous',jelious:'jealous',
- worred:'worried',worryed:'worried',tierd:'tired',exausted:'exhausted',exhuasted:'exhausted',
- embarased:'embarrassed',embarassed:'embarrassed',embarrased:'embarrassed',humilated:'humiliated',
- betryed:'betrayed',beleive:'believe',beleived:'believed',cheeted:'cheated',lieing:'lying',
- cryed:'cried',balling:'bawling',freind:'friend',freinds:'friends',noone:'nobody',alot:'lots',definately:'definitely',
- wierd:'weird',fustrated:'frustrated',frustated:'frustrated',releived:'relieved',disapointed:'disappointed',
- dissapointed:'disappointed',overwelmed:'overwhelmed',overwhelemed:'overwhelmed',depresed:'depressed',
- heartborken:'heartbroken',abandonded:'abandoned',lonelyness:'loneliness',resentfull:'resentful',
- terrifed:'terrified',terified:'terrified',furius:'furious',shoked:'shocked',panicing:'panicking'};
-
-/* WORDS THE ONE LETTER RULE MUST LEAVE ALONE. A long word one letter away from
-   a word the sniffer knows, and a real word in its own right. Made by checking
-   every known word of seven letters or more against an English word list, kept
-   here because the engine may not read a file. */
-var EVERY_REAL=('creatives accuser accuses assholes bastards belittle betrayer braising braking braving breakups bullies calling carving cheater '
- +'confidant confidants consent contend contents contest context convent crashed crating cravings created criticises '
- +'criticize criticizes crusher crushes crushing crusted deceive deceiver deflated deleted deplete depletes depresses '
- +'deserter deserved disgrace disgraces disgusts dismisses divorcee downing drainer dreamed dreamer dreaming droning '
- +'drooning drowsing embarrasses engaged evaporate exclude excludes exposes fatigued fattened flatten flattered flatters '
- +'flinches frazzles frustrate frustrations griever gruelling homeless hopefuls horribly horrifies humiliate humiliates '
- +'hunting hurling hurtling ignores infuriate infuriates inspire inspires insulated insulting interior interrupt '
- +'intimated invalidate invalidates irrigated irritates isolate isolates laugher manipulate manipulates meltdowns '
- +'miscarriages miserably molester morning neglects negotiators nightmares outrage outsider ponding pouncing pressure '
- +'pressures provoke regress reigned reigning rejecter relented relenting relieving relining renting repenting replacing '
- +'replying repulse reseated resending resetting reviving revolved revolver revolving ridicule ruination rusting scammed '
- +'sceptical scouted scouting screamer setting settler settles shading shallowed shaming shaping sharing sharpening '
- +'shaving shedding shooting shorted shotting slammer slapped slapping slashed slimmed smashes snaking snipping soaking '
- +'soaping sobbings spammed spitting spoofed spooned spouted spouting sprouting staking stamped stashed straggling '
- +'streamed streaming stresses subbing surprised surprises suspicions swallower swapped swapping tensions terribly '
- +'thickened thrusting tracked trebled tremble trucked trussing undervalue undervalues victimise victimised weeding '
- +'wheezing widower windowed withdraw withdraws worrier worries wounder wrenched yelping').split(' ');
-
-/* ENDINGS of a word the lexicon already holds, when the reading is the same:
-   its seat, amount and feeling are the listed word's own. A list and not a
-   rule, for the reason the fold in engine/lexicon.js gives: "crushing" is as
-   often good news as bad and "interesting" is not an ending of anything felt. */
-var EVERY_FORMS={exhausted:'exhausting',petrified:'petrifying',cheated:'cheats',deceived:'deceiving',betrayed:'betraying',
- mortified:'mortifying',dread:'dreads dreading',paralyzed:'paralyzing',paralysed:'paralysing',numb:'numbing',
- hate:'hates hated hating',abandoned:'abandons',ignored:'ignoring',insecurity:'insecurities',anger:'angers angered',
- fear:'fears feared fearing',worry:'worries',stressed:'stressing',abuse:'abuses abusing',
- molested:'molesting',rape:'raping',annoyed:'annoying annoys',irritated:'irritating irritates',frustrated:'frustrates',
- enraged:'enraging',infuriated:'infuriating infuriates',ridiculed:'ridiculing ridicules',insulted:'insulting insults',
- mocked:'mocks',bully:'bullies',disgusted:'disgusts',revolted:'revolting',sickened:'sickening',vomited:'vomiting',
- upset:'upsets upsetting',grieve:'grieves',depressed:'depressing',devastated:'devastating',excluded:'excluding excludes',
- neglected:'neglecting neglects',manipulated:'manipulating manipulates',horrified:'horrifying',threatened:'threatening',
- disappointed:'disappointing',nightmare:'nightmares',blamed:'blames blaming',accused:'accuses accusing',
- panicked:'panicking panics',frightened:'frightens',scared:'scares scaring',embarrassed:'embarrasses',
- misery:'miseries',humiliated:'humiliating humiliates',overwhelmed:'overwhelms',despair:'despairs despaired',
- screaming:'screamed screams'};
 /* ============================================================
    THE PERCENT. One formula and one table for every score, weight and measure
    a person reads, so that "6.2" becomes "62%" by one rule everywhere and not
@@ -17940,7 +17720,7 @@ const DARC=360/19;
    module exists, reading the self report rather than throwing. */
 function affinity(){
  const A=S.archSelf;
- if(A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every((v,i)=>v===S.arcs[i])){
+ if(archSelfOn()){
   const ex=typeof archExprAll==='function'?archExprAll():null;
   const adj=A.vals.map((v,i)=>ex&&ex[i]!==null?v*ex[i]:v);
   const mx=Math.max(...adj);
@@ -18917,6 +18697,12 @@ function compute(){
  const af=affinity();
  let pi=0;af.forEach((v,i)=>{if(v>af[pi])pi=i;});
  let si=(pi+1)%12;af.forEach((v,i)=>{if(i!==pi&&v>af[si])si=i;});
+ /* a scan for the highest hands a tie to whoever stands first in ARCH, so a
+    self report names only what it singles out (archLead, engine/archseed.js).
+    -1 is nobody, and ARCH[-1] is what every reader already guards. The
+    blueprint's own lobes are a pick and are left as they were. */
+ if(typeof archSelfOn==='function'&&archSelfOn()){
+  const L=S.archSelf.vals.some(v=>v>0)?archLead(af):[]; pi=L.length?L[0]:-1; si=L.length>1?L[1]:-1;}
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
@@ -20673,6 +20459,8 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
+ /* a kept story is pulled as hard as the address in it that is pulled hardest */
+ if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -23987,7 +23775,7 @@ function insParasArch(sel,r,o){
  var a=ARCH[ai], ex=archExpr(ai), lead=ai===r.pi, cl1=[], cl2=[], cl3=[];
  cl1.push(insClause(insSeg(a.nm+' is an archetype, one way the soul shows itself.',['ARCH.'+a.nm+'.nm'],'model'),0));
  cl1.push(insClause(insSeg(lead?'It is your primary, how the soul expresses.'
-  :'It is not your primary'+(ARCH[r.pi]?'. '+ARCH[r.pi].nm+' is.':'.'),['r.pi'],'mine'),0));
+  :ARCH[r.pi]?'It is not your primary. '+ARCH[r.pi].nm+' is.':ARCH_TIED,['r.pi'],'mine'),0));
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],''),1));
  /* ARCH names it Rebel and the eighteen name it Outlaw, the card's own join */
@@ -25288,7 +25076,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
+  dark:r.darkB, tier:r.tier, arch:(ARCH[r.pi]||{}).nm||'', lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -25368,7 +25156,7 @@ var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
    STORE and not the binding, so an outside caller cannot assign to it. */
 /* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
    is forgotten: bytes another store held are not this one's history */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; STORE_PAST=[]; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -25453,7 +25241,7 @@ function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
- STORE_SEEN=txt; STORE_SEEN_SET=true;
+ storeSeen(txt,true);
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -25488,27 +25276,8 @@ var SAVE_OK=true, SAVE_ERR=null;
 /* what this tab last read from or wrote to the key. Unset until the store is
    first read, so a tab that never read has no base to merge against. */
 var STORE_SEEN=null, STORE_SEEN_SET=false;
-/* fold each stored record's meter into the record in hand with the same id.
-   Bytes that do not parse, a list that is not one, a record this tab does not
-   hold: each leaves the record in hand as it was, which is the write as it
-   always was. */
-function storeMergeMeters(prior,seen){
- var disk, base=[];
- try{ disk=JSON.parse(prior); }catch(e){ return 0; }
- if(!Array.isArray(disk))return 0;
- try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
- var byId=function(list,id){ for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i]; return null; };
- var n=0;
- PROFILES.forEach(function(p){
-  if(!p||!p.id||!p.meter)return;
-  var q=byId(disk,p.id); if(!q||!q.meter||typeof q.meter!=='object')return;
-  if(JSON.stringify(q.meter)===JSON.stringify(p.meter))return;
-  var z=byId(base,p.id);
-  /* written into the meter in hand, never a new object in its place */
-  var m=meterMerge(p.meter,q.meter,z&&z.meter);
-  Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
-  Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
- return n;}
+/* why the last join was refused, in words, or null (storeJoin, engine/join.js) */
+var JOIN_WHY=null;
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -25521,12 +25290,20 @@ function pPersist(){
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
- /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
-    in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
-    then: when the disk still holds what this tab last saw there is nobody
-    else's work to keep, and a single tab saves exactly what it saved before. */
+ /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so what it holds is
+    joined in before this write replaces it (storeJoin, engine/join.js). It was
+    the meter alone until 24 December, and a story, a ritual day and every
+    challenge day the other tab had kept went with the write. Only then: when
+    the disk still holds what this tab last saw there is nobody else's work to
+    keep, and a single tab saves exactly what it saved before. A join that
+    cannot be made safely is a save that did not happen, and says so. */
+ var joined=null, seenWas=STORE_SEEN; JOIN_WHY=null;
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
-  storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+  joined=storeJoin(prior,STORE_SEEN);
+  if(!joined.ok){ SAVE_OK=false; SAVE_ERR='OtherTab'; JOIN_WHY=joined.why;
+   if(JOIN_HOST)try{JOIN_HOST({refused:joined.why});}catch(e){}
+   return false; }
+  STORE_SEEN=prior;}
  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
     in hand only, and never on a worked example. A settle that cannot apply
     leaves the receipts as they were and the save goes on, because a point
@@ -25543,7 +25320,11 @@ function pPersist(){
     if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
- var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
+ /* AND THE OTHER TAB'S ROWS GO BACK OUT WITH THEM. A refused write that left
+    them in memory, or left this tab believing it had seen them, had the next
+    save read them as rows this tab took off. */
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}
+  if(joined){joined.back(); STORE_SEEN=seenWas;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -25572,9 +25353,11 @@ function pPersist(){
    restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  SAVE_OK=true; SAVE_ERR=null;
+  if(joined)storeSeen(prior,true); storeSeen(payload);
   /* counted only once the write is on the disk, and in its own guard: a count
      that throws must not turn a save that landed into one that failed */
+  if(joined&&joined.moved&&JOIN_HOST)try{JOIN_HOST({saved:true});}catch(e){}
   if(pgOwn&&typeof ACT_HOST==='function')try{
    var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
    if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
@@ -25617,6 +25400,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
+ if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -25662,6 +25446,7 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
+  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -30186,13 +29971,14 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&k!=='quests'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
  /* the challenge done days, kept only once written (chalRows above) */
  if(o.chal!==undefined&&o.chal!==null)
   P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
+ if(o.quests!==undefined&&o.quests!==null)practiceQuestsCheck(errs,path+'.quests',o.quests,P);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -30214,6 +30000,26 @@ function practiceValidate(errs,o,base){
    return prObj(errs,p2,x,PR_LOG_SPEC);}).filter(Boolean);}
  prCross(errs,P,path);
  return P;}
+
+/* QUESTS, THE HOME, AND THE BUILD THAT KEEPS WHAT IT DOES NOT KNOW, 24
+   December. A later build writes a person's quests here, beside the goals,
+   plans and days they point at. A key this boundary does not name refuses the
+   whole record, so a build one version behind would have shut a person out of
+   their own record. This carries the object through as it was found, every
+   byte of it, and writes none. It is held to three things only: that it is an
+   object, that nothing in it at any depth is an account, payment or session
+   field (PR_NEVER), and a ceiling, over which it is refused and never cut.
+   What this build does know of a quest is questsWhy's to hold (engine/
+   quest.js), which refuses by name and takes nothing out. */
+var PR_QUESTS_MAX=262144;
+function practiceQuestsCheck(errs,path,v,P){
+ if(typeof v!=='object'||Array.isArray(v)){errs.push(path+' is not an object'); return;}
+ var txt=JSON.stringify(v), bad={};
+ if(txt.length>PR_QUESTS_MAX){errs.push(path+' holds '+txt.length+' characters, more than '+PR_QUESTS_MAX); return;}
+ P.quests=JSON.parse(txt,function(k,x){if(!Array.isArray(this)&&PR_NEVER.indexOf(k)>=0)bad[k]=1; return x;});
+ Object.keys(bad).forEach(function(k){errs.push(path+' may not carry '+k
+  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});
+ if(typeof questsWhy==='function')questsWhy(errs,path,P.quests);}
 
 /* the indexes the cross checks and the actions both read */
 function prIndex(P){
@@ -33182,21 +32988,7 @@ function normMap(t){
     phrase at the very end still closes on a space, because the first of the two
     was always the real one. */
  if(!prev){s+=' '; map.push(t.length);}
- return normSpell(s,map);}
-/* THE SPELLING, 24 December, see everySpell. Here and nowhere else, because
-   every offset in the engine is an offset into this copy. A corrected word
-   keeps its first and last raw letter, so a mark still covers exactly what was
-   typed. */
-function normSpell(s,map){
- var ws=s.split(' '), hit=false, i;
- var to=ws.map(function(w){var r=w?everySpell(w):w; if(r!==w)hit=true; return r;});
- if(!hit)return {s:s,map:map};
- var out=[], at=0;
- for(i=0;i<ws.length;i++){
-  var a=ws[i].length, b=to[i].length;
-  for(var k=0;k<b;k++)out.push(map[at+(a===b?k:k===b-1?a-1:Math.min(k,a-1))]);
-  at+=a; if(i<ws.length-1){out.push(map[at]); at++;}}
- return {s:to.join(' '),map:out};}
+ return {s:s,map:map};}
 /* ============================================================
    WORDS DICTATION HID BEHIND STARS. Round QR, 3 October: his own dictated
    story on the Journal arrived as "I used to just ******* hate" and "I was
@@ -33369,25 +33161,6 @@ function wsAt(ws,v){
  var lo=0, hi=ws.length;
  while(lo<hi){var mid=(lo+hi)>>1; if(ws[mid].at<v)lo=mid+1; else hi=mid;}
  return lo;}
-/* what stands before a word: 0 when a no in front is not a denial, the no when
-   one further off is, null when there is nothing to say */
-var NEG_STEP=wordSet('really that so very even all actually at being be been feeling feel a the bit i im am was exactly particularly overly especially to or any too');
-function everyFrame(ws,i,floor){
- var b=[], j=i-1, c=ws[i]?ws[i].c:-1;
- for(;j>=0&&b.length<8&&ws[j].c===c&&ws[j].at>=Math.max(floor,0);j--)b.push(ws[j]);
- var w=function(k){return b[k]?b[k].w:'';};
- if(/^(just|only|merely|simply)$/.test(w(0))&&SRC_NEG.indexOf(w(1))>=0)return 0;
- if(w(0)==='to'&&w(1)==='not'&&/^(try|trying|tried|tries)$/.test(w(2)))return 0;
- if(/^(neither|nor)$/.test(w(0)))return b[0];
- if(/^(being|feeling)$/.test(w(0))&&/^(done|stopped|stop|without)$/.test(w(1)))return b[1];
- for(var k=0;k<b.length;k++){
-  if(SRC_NEG.indexOf(b[k].w)>=0){
-   if(k<2)return null;
-   return NEG_NOT_DENY.indexOf(w(k-1))>=0?null:b[k];}
-  if(/^(think|say|believe|mean|suppose)$/.test(b[k].w)&&/^(dont|didnt|wouldnt|not|never)$/.test(w(k+1)))return b[k+1];
-  if(b[k].w==='neither')return b[k];
-  if(!NEG_STEP[b[k].w]&&!(ws[i-1]&&b.slice(0,k).some(function(x){return x.w==='or'||x.w==='nor';})))return null;}
- return null;}
 function sniffDeny(t,nm,hits){
  var ws=null, cuts=[];
  hits.forEach(function(h){
@@ -33401,13 +33174,7 @@ function sniffDeny(t,nm,hits){
      cuts.push({at:ws[i].at,end:ws[i+1].at+1+ws[i+1].w.length});}
   var f=clauseFloor(t,nm,h.at);
   cuts.forEach(function(c){if(c.at<h.at&&c.end<=h.at&&c.end>f)f=c.end;});
-  /* 24 December. The two word window is still srcNegated's. Around it: "trying
-     not to cry" is crying and "not just angry" is anger, so neither is a no,
-     and a no that sits further off but governs the word, "not really that
-     angry", "I don't think I'm angry", is one. */
-  var fr=everyFrame(ws,wsAt(ws,h.at),f);
-  if(fr===0||(!fr&&!srcNegated(nm.s,h.at,f)))return;
-  if(fr){h.neg=true; h.negw=fr.w; h.negAt=fr.at; return;}
+  if(!srcNegated(nm.s,h.at,f))return;
   /* the last two words before the hit and inside its clause. This was a
      filter over every word in the entry, once per denied hit, the third
      place SZA9 grew with the square of an entry. ws is in order of at, so
@@ -33620,15 +33387,7 @@ function whoOpens(ws,k){return k===0||ws[k-1].g!==ws[k].g||WHO_OPEN.indexOf(ws[k
    in its own comma group, names the writer (WHO_ME's object forms, me and
    myself, the only two that can sit there), the hit is the writer's
    whoever did the humiliating, and the backward scan below never runs. */
-var WHO_DONE_TO=['humiliated','embarrassed','shamed',
- /* 24 December: the rest of the same family, each a thing done TO somebody.
-    Shouted, yelled, screamed and lied stay out: those are the doer's, by the
-    S2 ruling, until he rules otherwise. */
- 'humiliates','embarrasses','ignored','ignores','ignoring','rejected','rejects','abandoned','abandons','betrayed','betrays',
- 'betraying','cheated','deceived','manipulated','manipulates','bullied','bullies','belittled','patronised','patronized','insulted','insults',
- 'mocked','mocks','ridiculed','ridicules','teased','excluded','excludes','neglected','neglects','dismissed','criticised','criticized',
- 'threatened','frightened','frightens','terrified','hurt','hurts','crushed','devastated','disrespected','conned','tricked',
- 'gaslighted','invalidated','undervalued','deserted','interrupted','upset','upsets','disappointed','annoys','disgusts','infuriates','irritates'];
+var WHO_DONE_TO=['humiliated','embarrassed','shamed'];
 function whoDoneToMe(ws,i){
  var nx=ws[i+1];
  return WHO_DONE_TO.indexOf(ws[i].w)>=0&&!!nx&&nx.g===ws[i].g&&(nx.w==='me'||nx.w==='myself');}
@@ -33720,8 +33479,6 @@ function sniffReceivedMake(t,nm,hits){
  ws.forEach(function(w,i){
   var row=RECV_ACT[w.w]; if(!row||taken[w.at])return;
   var who=recvPerson(ws,i); if(!who)return;
-  /* done to somebody else, "his dad left them", is not the writer's */
-  if(ws[i+1]&&ws[i+1].g===w.g&&/^(him|them|her)$/.test(ws[i+1].w))return;
   made.push({t:w.w,kind:'word',band:row[0],amt:row[1],fet:null,at:w.at,received:true,who:who.w});});
  RECV_ECHO.forEach(function(ph){
   var at=nm.s.indexOf(ph);
@@ -33749,10 +33506,7 @@ function sniffReceivedPromote(t,nm,hits){
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
-  if(h.received||h.own)return;
-  /* a saying with the me already in it, "left me for", "hit me", is about the me */
-  if(h.kind!=='adj'&&/ (for|out|down|small|back)$/.test(h.t)&&/\bme\b/.test(h.t)&&!h.neg)return;
-  if(h.theirs){h.other=true; h.whoAt=h.at; h.who='them'; return;}
+  if(h.received)return;
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
   var q=whoQuestion(t,ws,i);
@@ -33837,339 +33591,6 @@ function originWhole(p){
    count[h.originCat]++;
    hits.push({t:h.t,who:h.originWho,fet:h.fet,charge:h.charge,cat:h.originCat,at:e.t});});});
  return {count:count,hits:hits};}
-/* ============================================================
-   EVERYDAY TALK, 24 December. engine/data/everyday.js holds the sayings and
-   says what a row is; this is the one place they are matched. The owner asked
-   whether the sniffer finds "all the patterns across the body" and whether it
-   is "fuzzy". Measured before it: 41 of the 108 addresses could be reached,
-   because a word could only name a seat and a seat always handed its charge to
-   its first four addresses.
-
-   FOUR THINGS, each small and each inspectable:
-     endings   everyStem folds a word to its stem, so one saying carries every
-               tense. A stem is only ever compared inside a saying of several
-               words or against a list, never let loose on the lexicon: LEX's
-               own note on why a stemmer is the wrong instrument there stands.
-     sayings   everyScan matches a row over the words as spoken, stepping over
-               small words, in one sentence.
-     spelling  everySpell, called by normMap, so there is still one copy of the
-               text and one set of offsets.
-     things    everyPlain drops a feeling word that is about a thing.
-
-   WHAT A SAYING MAY CLAIM. The person did not say the address and did not say
-   the feeling, so every imprint made here is inferred, which is the flag that
-   already keeps a name off the page. A word that names its own feeling always
-   outranks a saying around it. */
-var EVERY_IRR={am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',has:'have',had:'have',having:'have',
- did:'do',does:'do',done:'do',doing:'do',could:'can',went:'go',gone:'go',goes:'go',going:'go',got:'get',gotten:'get',getting:'get',
- gives:'give',gave:'give',given:'give',giving:'give',took:'take',taken:'take',made:'make',said:'say',told:'tell',
- left:'leave',felt:'feel',kept:'keep',lost:'lose',losing:'lose',found:'find',thought:'think',knew:'know',known:'know',saw:'see',
- seen:'see',came:'come',coming:'come',ran:'run',running:'run',fell:'fall',fallen:'fall',broke:'break',broken:'break',spoke:'speak',spoken:'speak',
- slept:'sleep',woke:'wake',ate:'eat',eaten:'eat',drank:'drink',drunk:'drink',threw:'throw',thrown:'throw',
- hid:'hide',hidden:'hide',hiding:'hide',held:'hold',stood:'stand',sat:'sit',sitting:'sit',lay:'lie',laid:'lie',lied:'lie',lying:'lie',lies:'lie',
- bit:'bite',biting:'bite',bitten:'bite',blew:'blow',blown:'blow',bought:'buy',brought:'bring',began:'begin',chose:'choose',chosen:'choose',dug:'dig',digging:'dig',
- drove:'drive',driven:'drive',driving:'drive',forgot:'forget',forgotten:'forget',forgetting:'forget',forgave:'forgive',forgiven:'forgive',
- hung:'hang',heard:'hear',led:'lead',lent:'lend',meant:'mean',met:'meet',paid:'pay',rang:'ring',rung:'ring',sent:'send',
- shook:'shake',shaken:'shake',shot:'shoot',sold:'sell',stole:'steal',stolen:'steal',stuck:'stick',swore:'swear',sworn:'swear',
- taught:'teach',tore:'tear',torn:'tear',wore:'wear',worn:'wear',won:'win',winning:'win',wrote:'write',written:'write',writing:'write',rewrote:'rewrite',redid:'redo',
- beat:'beat',beaten:'beat',beating:'beat',hitting:'hit',hits:'hit',putting:'put',puts:'put',cutting:'cut',letting:'let',lets:'let',stopped:'stop',stopping:'stop',
- shitting:'shit',setting:'set',getaway:'get',women:'women',men:'men',kids:'kid',children:'children',knees:'knee',died:'die',dying:'die',dies:'die',
- crying:'cry',cried:'cry',cries:'cry',trying:'try',tried:'try',tries:'try',yes:'yes',this:'this',his:'his',us:'us',its:'it',was_:'be',less:'less',
- always:'always',guess:'guess',boss:'boss',mess:'mess',messes:'mess',messed:'mess',messing:'mess',needs:'need',need:'need',nothing:'nothing',something:'something',anything:'anything',
- everything:'everything',thing:'thing',things:'thing',king:'king',ring:'ring',bring:'bring',sing:'sing',morning:'morning',evening:'evening',during:'during',
- wedding:'wedding',weddings:'wedding',red:'red',bed:'bed',beds:'bed',speed:'speed',hundred:'hundred',feed:'feed',jumped:'jump',seeing:'see',agreed:'agree',agrees:'agree',
- texted:'text',texting:'text',better:'better',redundant:'redundant',flat:'flat',bothered:'bother',arsed:'arse',mum:'mum',news:'news',christmas:'christmas',
- bills:'bill',bus:'bus',alas:'alas',gas:'gas',plus:'plus',versus:'versus',across:'across',unless:'unless',success:'success',perhaps:'perhaps'};
-var EVERY_STEM=Object.create(null);
-function everyStem(w){
- if(EVERY_STEM[w]!==undefined)return EVERY_STEM[w];
- var o=w, irr=Object.prototype.hasOwnProperty.call(EVERY_IRR,w)?EVERY_IRR[w]:null, r;
- if(irr)r=irr;
- else{
-  r=w;
-  if(r.length>4&&/ies$/.test(r))r=r.slice(0,-3)+'y';
-  else if(r.length>4&&/ied$/.test(r))r=r.slice(0,-3)+'y';
-  else if(r.length>4&&/(ss|x|z|ch|sh)es$/.test(r))r=r.slice(0,-2);
-  else if(r.length>3&&/[^su]s$/.test(r))r=r.slice(0,-1);
-  if(r.length>4&&/ing$/.test(r)&&/[aeiouy]/.test(r.slice(0,-3)))r=r.slice(0,-3);
-  else if(r.length>3&&/ed$/.test(r)&&/[aeiouy]/.test(r.slice(0,-2)))r=r.slice(0,-2);
-  if(r!==w&&/([bdfgklmnprtz])\1$/.test(r)&&!/(ll|ss|zz|ff)$/.test(r))r=r.slice(0,-1);
-  /* a silent e goes from both sides, so hope, hoping and hoped meet */
-  if(r.length>3&&/[^aeiou]e$/.test(r))r=r.slice(0,-1);}
- if(irr&&r.length>3&&/[^aeiou]e$/.test(r))r=r.slice(0,-1);
- EVERY_STEM[o]=r; return r;}
-/* one spoken word can be two: cant is can and not */
-var EVERY_SPLIT={im:'i be',ive:'i have',id:'i would',youre:'you be',youve:'you have',hes:'he be',shes:'she be',theyre:'they be',
- theyve:'they have',theyd:'they would',weve:'we have',whos:'who be',its:'it be',thats:'that be',theres:'there be',whats:'what be',
- heres:'here be',everyones:'everyone be',everybodys:'everyone be',nobodys:'nobody be',everybody:'everyone',somebody:'someone',anybody:'anyone',
- cant:'can not',cannot:'can not',couldnt:'can not',dont:'do not',doesnt:'do not',didnt:'do not',wont:'will not',wouldnt:'would not',
- havent:'have not',hasnt:'have not',hadnt:'have not',isnt:'be not',wasnt:'be not',arent:'be not',werent:'be not',aint:'be not',
- shouldnt:'should not',shouldve:'should have',couldve:'can have',wouldve:'would have',gonna:'go to',wanna:'want to',gotta:'have to',gotten:'get',
- mom:'mum',mam:'mum',mummy:'mum',mother:'mum',father:'dad',daddy:'dad',realise:'realize',recognise:'recognize',ok:'okay',alright:'okay'};
-var EVERY_SKIP=wordSet('a an the just really so very actually always still even ever completely totally absolutely literally fucking bloody '
- +'honestly only also kinda basically probably maybe then again now too have do will would keep pretty quite been like s fucking damn proper right');
-function wordSet(s){var o=Object.create(null); s.split(' ').forEach(function(w){o[w]=1;}); return o;}
-var EVERY_CLASS={
- I:wordSet('i we'), ME:wordSet('me us myself ourselves'), MY:wordSet('my our mine'),
- HIS:wordSet('his her their hers theirs'), NO:wordSet('not never no hardly barely without')};
-var EVERY_THEY=wordSet('he she they you someone people everyone anyone who'), EVERY_HIM=wordSet('him her them someone people anyone everyone');
-var EVERY_KIN=wordSet('mum dad boss manager teacher coach friend colleague coworker mate neighbour neighbor landlord uncle aunt cousin stepdad '
- +'stepmum stepmom husband wife partner boyfriend girlfriend fiance ex brother sister son daughter kid kids child children parents nan gran grandad '
- +'grandma grandpa man woman guy guys girl girls boy men women family team doctor nurse client customer lads bloke lad lodger flatmate roommate twin baby');
-/* a word that names a feeling, but is said of anything: a saying around it
-   knows better than it does */
-var EVERY_SOFT=wordSet('hate hates hated hurt blank outside apart froze busy critical weak flat empty sick tight tired cold');
-/* the spoken words of a text as stems, each knowing which word it came from */
-function everyTokens(t,ws){
- var out=[];
- ws.forEach(function(w,i){
-  var raw=t.slice(w.s,w.e), apos=/['\u2018\u2019]/.test(raw), x=w.w, parts=null;
-  if(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,x))parts=EVERY_SPLIT[x].split(' ');
-  else if(apos&&/^(ill|hell|shell|theyll|itll|youll|well)$/.test(x))parts=[x.slice(0,-2),'will'];
-  else if(apos&&/^(were|hed|shed|wed)$/.test(x))parts=x==='were'?['we','be']:[x.slice(0,-1),'would'];
-  else if(apos&&/s$/.test(x)&&x.length>2)parts=[x.slice(0,-1),'s'];
-  else if(x==='no'&&ws[i+1]&&ws[i+1].w==='one'&&ws[i+1].g===w.g)parts=['nobody'];
-  else if(x==='one'&&ws[i-1]&&ws[i-1].w==='no'&&ws[i-1].g===w.g)return;
-  (parts||[x]).forEach(function(p){
-   var name=!parts||parts[1]==='s'?/^[A-Z][a-z]+$/.test(raw.replace(/['\u2018\u2019]s?$/,''))&&p!=='s'&&!whoKnown(p):false;
-   out.push({w:p, st:everyStem(p), i:i, c:w.c, g:w.g, ing:/ing$/.test(p), name:name});});});
- return out;}
-/* a saying, read once into tokens: {o:[options], q:may be missing, gap} */
-function everyCompile(s){
- var toks=[];
- s.split(' ').forEach(function(p){
-  if(p==='..'){toks.push({gap:4});return;}
-  if(p==='^'||p==='$'){toks.push({edge:p});return;}
-  var edge=null; if(p.length>1&&/\$$/.test(p)){edge='$';p=p.slice(0,-1);}
-  var q=/\?$/.test(p); if(q)p=p.slice(0,-1);
-  if(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,p)){
-   EVERY_SPLIT[p].split(' ').forEach(function(x){if(x!=='do'&&x!=='have'&&x!=='will')toks.push(x==='not'?{o:['NO']}:x==='i'?{o:['I']}:{o:[everyStem(x)]});});return;}
-  toks.push({o:p.split('|').map(function(x){x=x.replace(/\?$/,''); return /^[A-Z]+$|^=/.test(x)?x
-   :everyStem(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,x)&&EVERY_SPLIT[x].indexOf(' ')<0?EVERY_SPLIT[x]:x);}), q:q});
-  if(edge)toks.push({edge:edge});});
- return toks;}
-Object.keys(EVERY_MOD).forEach(function(k){if(LEXMOD[k]===undefined)LEXMOD[k]=EVERY_MOD[k];});
-var EVERY_IDX=null;
-/* drop the compiled rows, for a gate that empties the table and puts it back */
-function everyReset(){EVERY_IDX=null;SCAN_MEMO_RESET();}
-/* the rows, filed under every word they may open on, so a text only tries the
-   sayings its own words could start */
-function everyIndex(){
- if(EVERY_IDX)return EVERY_IDX;
- var by=Object.create(null), rows=[];
- EVERY.forEach(function(r){
-  var n=typeof r[0]==='number'?NODES[r[0]-1]:null, fs=n?null:String(r[0]).split('@');
-  if(n?(n.i!==r[0]||!n.cf||!B2K[n.b]):(CHARGES.indexOf(fs[0])<0||!K2BAND[fs[1]]))return;
-  r[3].forEach(function(s){
-   var weak=s.charAt(0)==='~'; if(weak)s=s.slice(1);
-   var tk=everyCompile(s), flat=JSON.stringify(tk);
-   rows.push({need:tk.filter(function(k){return k.o&&!k.q&&!k.o.some(function(o){return /^[A-Z]+$/.test(o);});}).map(function(k){return k.o;}), a:r[0], band:n?B2K[n.b]:fs[1], fet:n?n.cf:fs[0], amt:r[1], s:s, weak:weak, tk:tk,
-    me:/"(I|ME|MY)"|myself/.test(flat), they:/"(THEY|HIM|HIS)"|nobody|everyon/.test(flat)});});});
- rows.forEach(function(r){
-  for(var i=0;i<r.tk.length;i++){
-   var k=r.tk[i]; if(k.edge)continue;
-   k.o.forEach(function(o){(by[o]=by[o]||[]).push(r);});
-   if(!k.q)break;}});
- EVERY_IDX={by:by,rows:rows}; return EVERY_IDX;}
-/* does this option hold at token j, and where does it end */
-function everyOpt(o,T,j){
- var x=T[j]; if(!x)return -1;
- if(EVERY_CLASS[o])return EVERY_CLASS[o][x.w]?j+1:-1;
- if(o==='THEY'||o==='HIM'){
-  if((o==='THEY'?EVERY_THEY:EVERY_HIM)[x.w])return j+1;
-  var k=j; if((EVERY_CLASS.MY[x.w]||EVERY_CLASS.HIS[x.w]||x.w==='the'||x.w==='a')&&T[j+1]&&T[j+1].c===x.c)k=j+1;
-  if(T[k].name||EVERY_KIN[T[k].w])return T[k+1]&&T[k+1].w==='s'&&T[k+1].i===T[k].i?k+2:k+1;
-  return -1;}
- if(o.charAt(0)==='=')return x.w===o.slice(1)?j+1:-1;
- return x.st===o||x.w===o?j+1:-1;}
-function everyMatch(tk,pi,T,j,c,start){
- while(pi<tk.length&&tk[pi].edge){
-  if(tk[pi].edge==='$'&&T[j]&&T[j].c===c&&T[j].g===T[j-1].g)return -1;
-  if(tk[pi].edge==='^'&&j>0&&T[j-1].g===T[j].g)return -1;
-  pi++;}
- if(pi>=tk.length)return j;
- var p=tk[pi], n, r;
- if(p.gap){
-  for(n=0;n<=p.gap;n++){r=everyMatch(tk,pi+1,T,j+n,c,start); if(r>=0)return r; if(!T[j+n]||T[j+n].c!==c)break;}
-  return -1;}
- if(p.q){r=everyMatch(tk,pi+1,T,j,c,start); if(r>=0&&!(T[j]&&p.o.some(function(o){return everyOpt(o,T,j)>=0;})))return r;}
- var x=T[j]; if(!x||x.c!==c)return -1;
- for(var i=0;i<p.o.length;i++){
-  n=everyOpt(p.o[i],T,j);
-  if(n>=0){r=everyMatch(tk,pi+1,T,n,c,start); if(r>=0)return r;}}
- /* step over a small word, never before the saying has opened. Being is only
-    stepped over ahead of a doing word, "i am losing it", because "i was
-    robbed" and "i robbed" are not one saying. */
- if(j>start&&(EVERY_SKIP[x.w]||(x.st==='be'&&T[j+1]&&(T[j+1].ing||EVERY_SKIP[T[j+1].w]||EVERY_CLASS.NO[T[j+1].w]))))return everyMatch(tk,pi,T,j+1,c,start);
- return -1;}
-/* every saying in a text, longest first, none overlapping another */
-function everyScan(t,nm){
- var ws=wordsOf(t,nm), T=everyTokens(t,ws), idx=everyIndex(), found=[], have=Object.create(null), can;
- /* a saying whose plain words are not all in the text is never tried */
- T.forEach(function(x){have[x.st]=1;have[x.w]=1;have['='+x.w]=1;});
- can=new Set(idx.rows.filter(function(r){return r.need.every(function(o){return o.some(function(w){return have[w];});});}));
- if(!can.size)return [];
- for(var j=0;j<T.length;j++){
-  var keys=[T[j].st], seen=new Set();
-  if(T[j].w!==T[j].st)keys.push(T[j].w);
-  keys.push('='+T[j].w);
-  Object.keys(EVERY_CLASS).forEach(function(k){if(EVERY_CLASS[k][T[j].w])keys.push(k);});
-  if(everyOpt('THEY',T,j)>=0)keys.push('THEY');
-  if(everyOpt('HIM',T,j)>=0)keys.push('HIM');
-  keys.forEach(function(k){(idx.by[k]||[]).forEach(function(r){
-   if(!can.has(r)||seen.has(r))return; seen.add(r);
-   var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
-   found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
- found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
- var out=[];
- found.forEach(function(f){
-  if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
-  /* a thing one other person did to another is theirs, S2 */
-  if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)
-   if(/^(him|them|each)$/.test(T[q].w)){f.theirs=true;}}
-  /* and what is done to the writer is the writer's, whoever did it: the me
-     may come just after the saying, "they didn't ask me" */
-  for(q=f.e;q<f.e+3&&T[q]&&T[q].c===T[f.j].c;q++)if(EVERY_CLASS.ME[T[q].w]||EVERY_CLASS.MY[T[q].w])f.mine=true;
-  /* "you feel useless when nobody calls": whose it is is not said, so the
-     saying is not read and the asking is left to the words that are */
-  if(!f.r.me&&!f.mine){var you=false, me=false;
-   T.forEach(function(x,q){if(x.c!==T[f.j].c)return; if(EVERY_CLASS.I[x.w]||EVERY_CLASS.ME[x.w]||EVERY_CLASS.MY[x.w])me=true; else if(q<f.j&&/^(you|youre|youve|youd)$/.test(x.w))you=true;});
-   if(you&&!me)return;}
-  out.push(f);});
- return out.map(function(f){
-  var at=ws[f.a].at, end=ws[f.b].at+1+ws[f.b].w.length;
-  return {t:nm.s.slice(at+1,end), kind:'phrase', band:f.r.band, amt:f.r.amt, label:null, fet:f.r.fet, at:at,
-   every:f.r.a, say:f.r.s, own:!!f.mine||(!f.theirs&&(f.r.me||f.r.they)), theirs:!!f.theirs&&!f.mine, weak:f.r.weak};});}
-/* into the scan. A word that names its own feeling keeps its reading and the
-   saying around it stands down; every other hit inside a saying gives way to
-   it, the way a phrase has always outranked its words. */
-function sniffEvery(t,nm,hits){
- var src=nm.s;
- everyScan(t,nm).forEach(function(h){
-  var a=h.at, b=h.at+h.t.length, over=hits.filter(function(o){return o.at<b&&a<o.at+String(o.t).length;});
-  if(over.length&&over.every(function(o){return o.kind==='adj'&&CHG2FET[o.charge]===h.fet;})){hits.push(h);return;}
-  /* a body sensation keeps its own reading: "my heart was pounding" is moved to
-     the heart by the place she named, not to the address of the saying */
-  if(over.some(function(o){return SOMA_SENSE.indexOf(o.t)>=0;}))return;
-  if(over.some(function(o){return o.every||(o.band!=='coherent'&&(o.kind==='adj'||o.fet||ADJ2CHG[o.t])&&!EVERY_SOFT[o.t]);}))return;
-  /* the lexicon's own idiom, as long as this one or longer, keeps the words and
-     its seat, and takes the address when the two agree on the seat */
-  var held=over.filter(function(o){return o.t.indexOf(' ')>0&&String(o.t).length>=h.t.length;})[0];
-  /* the same words and the same feeling, and the saying knows the address */
-  if(held&&held.t===h.t&&held.fet===h.fet&&over.length===1)held=null;
-  if(held){if(held.band===h.band&&!held.fet){held.every=h.every;held.fet=h.fet;held.say=h.say;held.lex=true;}return;}
-  /* lex says one of the lexicon's own words is inside it, which the line check
-     (qcheck.js) still reads as a feeling named; an everyday saying names none */
-  if(over.length)h.lex=true;
-  over.forEach(function(o){hits.splice(hits.indexOf(o),1);});
-  /* the degree word, in front of the saying or inside it */
-  var best=0,bw=null; Object.keys(LEXMOD).forEach(function(m){
-   if(LEXMOD[m]>best&&(src.slice(0,a+1).slice(-(m.length+2))===' '+m+' '||(' '+h.t+' ').indexOf(' '+m+' ')>=0)){best=LEXMOD[m];bw=m;}});
-  if(bw&&h.t.indexOf(bw)<0){h.mod=best;h.modw=bw;h.modAt=a-bw.length;}
-  if(bw)h.amt=h.amt*best;
-  hits.push(h);});
- hits.forEach(function(h){
-  if(h.every||h.fet||h.kind==='adj'||ADJ2CHG[h.t])return;
-  Object.keys(EVERY_FET).forEach(function(f){if(EVERY_FET[f].indexOf(h.t)>=0)h.cueFet=f;});});
- hits.sort(function(x,y){return x.at-y.at;});}
-/* an ending of a word already held, EVERY_FORMS: the held word's own reading,
-   both halves, never where something is already read */
-var EVERY_FORM_OF=null;
-function everyForms(t,nm,hits){
- var own=Object.prototype.hasOwnProperty, f=EVERY_FORM_OF, src=nm.s, at=0;
- if(!f){f=EVERY_FORM_OF=Object.create(null);
-  Object.keys(EVERY_FORMS).forEach(function(k){EVERY_FORMS[k].split(' ').forEach(function(x){
-   if(!own.call(LEX,x)&&!own.call(ADJ2CHG,x))f[x]=k;});});}
- src.trim().split(' ').forEach(function(w){
-  var a=at; at+=w.length+1;
-  var k=f[w]; if(!k||hits.some(function(h){return h.at<a+1+w.length&&a<h.at+String(h.t).length;}))return;
-  var L=own.call(LEX,k)?LEX[k]:null;
-  if(L)hits.push({t:w,kind:'word',band:L[LEX_SEAT],amt:L[LEX_AMT],fet:L[LEX_FET]||null,at:a,form:k});
-  if(own.call(ADJ2CHG,k))hits.push({t:w,kind:'adj',charge:ADJ2CHG[k],at:a,form:k});});}
-/* a feeling word that is about a thing, EVERY_THING */
-function everyPlain(nm,hits){
- var src=nm.s;
- EVERY_THING.forEach(function(r){
-  if(src.indexOf(' '+r[0]+' ')<0)return;
-  for(var i=hits.length-1;i>=0;i--){
-   var h=hits[i]; if(h.t!==r[0])continue;
-   var bef=src.slice(0,h.at+1), aft=src.slice(h.at+h.t.length+1);
-   if(r[1].some(function(w){return bef.slice(-(w.length+2))===' '+w+' ';})||
-    r[2].some(function(w){return aft.indexOf(' '+w+' ')===0;}))hits.splice(i,1);}});}
-/* A SAYING THAT GOES BOTH WAYS, marked ~ in the data. "He left me." on its own
-   is the story. "He left me in charge of the barbecue" is a barbecue. So one of
-   these is read only when its sentence says little else, one plain word at most,
-   or when another weight sits in the same sentence. */
-var EVERY_REST=wordSet('i me my he she they him her his their them we us it its a an the to of in on at for and but so or that this is was be been am are im ive hes shes theyre with up out off from as had have has do did does not just all when if then there here you your by about into over than what who how some any very really again back were would will never always today yesterday tonight now still even once ever');
-function everyBare(t,nm,hits){
- if(!hits.some(function(h){return h.weak;}))return;
- var ws=wordsOf(t,nm);
- for(var i=hits.length-1;i>=0;i--){
-  var h=hits[i]; if(!h.weak)continue;
-  var a=h.at, b=a+h.t.length, w=ws[wsAt(ws,a)]; if(!w)continue;
-  var rest=ws.filter(function(x){return x.c===w.c&&(x.at<a||x.at>=b)&&!EVERY_REST[x.w];}).length;
-  if(rest<=1)continue;
-  if(hits.some(function(o){var q=o!==h&&o.band!=='coherent'?ws[wsAt(ws,o.at)]:null;return q&&q.c===w.c&&!o.weak;}))continue;
-  hits.splice(i,1);}}
-/* A FEELING THEY NAMED LEADS. "I lie awake scared": scared is theirs, the saying
-   is a reading, so in one sentence a saying weighs less than the word they
-   named it with. */
-function everyUnder(t,nm,hits){
- var ws=null, top={};
- function c(h){ws=ws||wordsOf(t,nm); var w=ws[wsAt(ws,h.at)]; return w?w.c:-1;}
- if(!hits.some(function(h){return h.every;})||hits.every(function(h){return h.every;}))return;
- hits.forEach(function(h){
-  if(h.every||h.band==='coherent'||!(h.amt>0)||!(h.fet||ADJ2CHG[h.t]))return;
-  var k=c(h); if(!top[k]||h.amt>top[k])top[k]=h.amt;});
- hits.forEach(function(h){if(!h.every)return; var k=c(h); if(top[k]&&h.amt>top[k]*0.9)h.amt=Math.round(top[k]*9)/10;});}
-var EVERY_ORD=null, EVERY_STEP=null;
-function everyOrdinary(t,nm,hits){
- if(!hits.length)return;
- if(!EVERY_ORD){EVERY_ORD=wordSet(EVERY_ORDINARY.join(' '));
-  EVERY_STEP=wordSet('at of to about a an the my our his her their this that these those some any with from after on over for in by off up out no much new old big last whole another so more how which all it');}
- var ws=wordsOf(t,nm), glad=null;
- for(var i=hits.length-1;i>=0;i--){
-  var h=hits[i], j=wsAt(ws,h.at+String(h.t).length), k; if(h.band==='coherent')continue;
-  if(!ws[j])continue;
-  /* wsAt lands on the hit's own last word or on the one after it */
-  k=ws[j].at<h.at+h.t.length?j+1:j;
-  for(var n=0;n<5&&ws[k]&&ws[k].c===ws[j].c;n++,k++){if(!EVERY_STEP[ws[k].w])break;}
-  if(ws[k]&&ws[k].c===ws[j].c&&n<5&&EVERY_ORD[ws[k].w]&&!(ws[k-1]&&/^(and|but|then)$/.test(ws[k-1].w))){hits.splice(i,1);continue;}
-  if(h.every&&!h.lex){
-   if(glad===null)glad=EVERY_GLAD.filter(function(w){return nm.s.indexOf(' '+w+' ')>=0;});
-   if(glad.length&&glad.some(function(w){var a=nm.s.indexOf(' '+w+' '), q=wsAt(ws,a+1);
-    return ws[q]&&ws[q].c===ws[j].c;}))hits.splice(i,1);}}}
-/* THE SPELLING, called by normMap on each word. EVERY_SPELL is exact. The one
-   letter rule: a word of seven letters or more that nobody knows, one letter
-   from exactly one word the lexicon holds, with the same first letter, is that
-   word. Real words that would be caught are refused by name in EVERY_REAL. */
-var EVERY_SPL=null;
-function everyNear(a,b){
- var la=a.length, lb=b.length, i=0, j=0;
- if(la===lb){
-  while(i<la&&a.charAt(i)===b.charAt(i))i++;
-  if(a.slice(i+1)===b.slice(i+1))return true;
-  return a.charAt(i)===b.charAt(i+1)&&a.charAt(i+1)===b.charAt(i)&&a.slice(i+2)===b.slice(i+2);}
- if(la>lb){var x=a;a=b;b=x;la=a.length;lb=b.length;}
- if(lb-la!==1)return false;
- while(i<la&&a.charAt(i)===b.charAt(i))i++;
- return a.slice(i)===b.slice(i+1);}
-function everySpell(w){
- if(Object.prototype.hasOwnProperty.call(EVERY_SPELL,w))return EVERY_SPELL[w];
- if(w.length<7)return w;
- if(!EVERY_SPL){
-  EVERY_SPL={memo:Object.create(null),n:0,known:Object.create(null),long:[]};
-  Object.keys(LEX).concat(Object.keys(ADJ2CHG)).forEach(function(k){
-   k.split(' ').forEach(function(x){EVERY_SPL.known[x]=1;});
-   if(k.length>=7&&k.indexOf(' ')<0&&EVERY_SPL.long.indexOf(k)<0)EVERY_SPL.long.push(k);});
-  EVERY_REAL.forEach(function(x){EVERY_SPL.known[x]=1;});}
- var m=EVERY_SPL.memo; if(m[w]!==undefined)return m[w];
- var r=w;
- if(!EVERY_SPL.known[w]){
-  var c=EVERY_SPL.long.filter(function(k){return k.charAt(0)===w.charAt(0)&&Math.abs(k.length-w.length)<2&&everyNear(w,k);});
-  if(c.length===1)r=c[0];}
- if(EVERY_SPL.n++>4000){EVERY_SPL.memo=m=Object.create(null);EVERY_SPL.n=0;}
- m[w]=r; return r;}
 /* THE PLAIN IDIOM, P2-3, see LEXPLAIN in the lexicon. Each span is a plain
    idiom's own words, as {at, len} in nm.s: at is its leading space and len
    its length, the same addressing every hit uses. The follower must be the
@@ -34213,7 +33634,6 @@ function plainSpans(t,nm){
    readers set fields on the hits they are given (neg, other, mod, place), and
    a caller that wrote on the stored objects would change the answer the next
    caller gets. */
-var SCAN_KEYS={sig:'',keys:[]};
 var SCAN_KEEP=8;
 var SCAN_MEMO={sig:'',map:new Map()};
 function SCAN_MEMO_RESET(){SCAN_MEMO={sig:'',map:new Map()};}
@@ -34248,14 +33668,9 @@ function scanStoryRaw(text){
    while(at>=0){ if(!inPlain(at,w.length))hits.push({t:w,kind:'phrase',band:band,amt:amt,label:label,at:at});
     at=src.indexOf(' '+w+' ',at+1); }});});
  /* multi-word LEX entries next, then single words */
- /* the sorted list is kept for as long as the table is the size it was, by the
-    same fingerprint the memo above uses. Sorting it again for every scan was
-    most of a scan, and paid for the everyday sayings below twice over. */
- var sig=scanSig();
- if(SCAN_KEYS.sig!==sig)SCAN_KEYS={sig:sig,keys:Object.keys(LEX).sort(function(a,b){return b.length-a.length;})
-  .map(function(w){return [w,' '+w+' '];})};
- SCAN_KEYS.keys.forEach(function(kp){
-  var w=kp[0], at=src.indexOf(kp[1]);
+ var keys=Object.keys(LEX).sort(function(a,b){return b.length-a.length;});
+ keys.forEach(function(w){
+  var at=src.indexOf(' '+w+' ');
   while(at>=0){
    /* The window was t.length+2. A match of ' w ' occupies [at, at+len+2), but
       its trailing space IS the next word's leading space, so the next word
@@ -34359,14 +33774,6 @@ function scanStoryRaw(text){
   var enx=src.slice(hits[ei].at+7).trim().split(' ')[0];
   if(EMPTY_PLACE.indexOf(enx)>=0)hits.splice(ei,1);}
  sniffReceivedMake(text,nm,hits);
- /* EVERYDAY TALK, 24 December: a feeling word about a thing goes, then the
-    sayings land. Before the denial, so a saying is denied by the same rule. */
- everyForms(text,nm,hits);
- everyPlain(nm,hits);
- sniffEvery(text,nm,hits);
- everyBare(text,nm,hits);
- everyUnder(text,nm,hits);
- everyOrdinary(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
     word; parseStory decides what counts. */
@@ -34634,23 +34041,6 @@ function storyPlace(p,placed){
    if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
    seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
  return Object.assign({},p,{imprints:imprints, bands:bands});}
-/* WHERE A SAYING LANDS. On its own address, on the scale and under the cap of
-   ten every seat has, whatever is left of it once the person's own words are
-   counted. Always inferred: the place is scored and not told. A cueFet word has
-   no address, so its charge is spread the way an unstated seat's is, over the
-   first four addresses of that feeling at its seat. */
-function everyLand(cues,byBand,imprints){
- cues.forEach(function(h){
-  var bn=K2BAND[h.band]; if(!bn)return;
-  var room=10-Math.min(10,(byBand[h.band]||0)/3), amt=Math.min(room,h.amt/3), f=h.every?h.fet:h.cueFet;
-  byBand[h.band]=(byBand[h.band]||0)+h.amt;
-  if(amt<=0)return;
-  var at=typeof h.every==='number'?[NODES[h.every-1]]:W.filter(function(n){return n.b===bn&&n.cf===f;}).slice(0,4);
-  if(!at.length)at=[W.filter(function(n){return n.b===bn;})[0]];
-  at.forEach(function(n){
-   var x=Math.round(amt/at.length*10)/10, old=imprints.filter(function(im){return im.cue&&im.node===n.i&&im.fetter===f;})[0];
-   if(old){old.amt=Math.round((old.amt+x)*10)/10;return;}
-   imprints.push({node:n.i,name:n.k,band:bn,fetter:f,inferred:true,cue:true,amt:x,from:h.band});});});}
 function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
@@ -34669,23 +34059,10 @@ function parseStory(text,verdicts){
  if(dpl.length)all=all.filter(function(h){return !dpl.some(function(x){return x.at===h.at&&x.t===h.t;});});
  if(verdicts&&verdicts.length)all=storyVerdictHits(all,verdicts);
  all.forEach(function(h){(h.neg?denied:h.other?others:hits).push(h);});
- hits.forEach(function(h){if(h.charge){ byChg[h.charge]=(byChg[h.charge]||0)+1; }});
- var wanted={}; Object.keys(byChg).forEach(function(c){var f=CHG2FET[c]; if(f)wanted[f]=true;});
- /* A SAYING CARRIES ITS OWN ADDRESS, 24 December, and is landed after the seats
-    are read (everyLand, below), so nothing it says can move what the person's
-    own feeling words do at that seat. A word whose feeling was only ever
-    guessed from its seat (cueFet, EVERY_FET) joins them when its own sentence
-    names no feeling; when it names one, the person's own naming still decides.
-    The sentence and not the entry, 24 December: the journal reads a sentence
-    alone and the talk reads the whole page, and "I can't switch off" must be
-    the same thing in both. */
- var cueWs=hits.some(function(h){return h.cueFet;})?wordsOf(text,normMap(text)):null;
- function cueSent(h){var w=cueWs&&cueWs[wsAt(cueWs,h.at)]; return w?w.c:-1;}
- var cueSaid={}; if(cueWs)hits.forEach(function(h){
-  if(!h.every&&h.at!=null&&(h.kind==='adj'?CHG2FET[h.charge]:h.fet||ADJ2CHG[h.t])&&h.band!=='coherent')cueSaid[cueSent(h)]=1;});
- var cues=hits.filter(function(h){return h.every||(h.cueFet&&!cueSaid[cueSent(h)]);});
  hits.forEach(function(h){
-  if(h.band&&h.band!=='coherent'&&cues.indexOf(h)<0){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }});
+  if(h.band&&h.band!=='coherent'){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }
+  if(h.charge){ byChg[h.charge]=(byChg[h.charge]||0)+1; }});
+ var wanted={}; Object.keys(byChg).forEach(function(c){var f=CHG2FET[c]; if(f)wanted[f]=true;});
  /* a word that names its own fetter is as named as an adjective that maps to
     one, so it counts toward what its seat wants (wantK, below) and stops the
     reading there being inferred. */
@@ -34714,7 +34091,7 @@ function parseStory(text,verdicts){
  var statedAt={}, ownAt={}, adjAt={};
  hits.forEach(function(h){ if(h.kind==='adj'&&h.charge&&CHG2FET[h.charge])adjAt[h.at]=CHG2FET[h.charge]; });
  hits.forEach(function(h){
-  if(!h.band||h.band==='coherent'||h.every)return;
+  if(!h.band||h.band==='coherent')return;
   if(h.fet){
    var sa=statedAt[h.band]=statedAt[h.band]||{};
    sa[h.fet]=(sa[h.fet]||0)+Math.abs(h.amt||0);}
@@ -34853,7 +34230,6 @@ function parseStory(text,verdicts){
        when this is true. */
     inferred:!named,
     amt:Math.round(share*10)/10, from:k});});});
- everyLand(cues,byBand,imprints);
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
@@ -35643,8 +35019,7 @@ function lexCanonJSON(v){
  return JSON.stringify(v===undefined?null:v);}
 function lexVersion(){
  var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN,
-  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT,
-  EVERY,EVERY_FET,EVERY_THING,EVERY_ORDINARY,EVERY_GLAD,EVERY_MOD,EVERY_SPELL,EVERY_REAL,EVERY_FORMS]
+  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT]
   .map(lexCanonJSON).join('|');
  var h=0x811c9dc5;
  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0;}
@@ -36406,11 +35781,6 @@ function storyLightRead(text){
    var back=storyLightWords(src,at,4,-1), near=back.slice(0,2);
    if(near.some(function(w){return LIGHT_NEG.indexOf(w)>=0;}))return;
    if(back.some(function(w){return w==='miss'||w==='missed'||w==='missing'||w==='wish'||w==='used';}))return;
-   /* 24 December: "laughing at me", "never said he was proud" and "supposed to
-      be happy" name a good thing that did not happen */
-   if(/^laughing$/.test(k)&&nx==='at')return;
-   if(/ (never|didnt|didnt ever) (said|told|say|tell) /.test(' '+storyLightWords(src,at,5,-1).reverse().join(' ')+' '))return;
-   if(/ (supposed to|should|ought to) (be|feel|have been) $/.test(' '+storyLightWords(src,at,4,-1).reverse().join(' ')+' '))return;
    /* whose laugh: a third person's, beside a betrayal in the same sentence, is not a
       good thing said. "laughed with" is the writer's own and never struck. */
    if(LIGHT_LAUGH.indexOf(k)>=0&&nx!=='with'){
@@ -37097,20 +36467,26 @@ var SRC_TELL_ASKS=2;
 var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
-function srcPlaceTell(text,turns,asked){
+/* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
+   another, the place is still offered and that sentence is not said (last is that turn). */
+function srcTellHis(last,fetter){
+ var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
+ return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
+function srcPlaceTell(text,turns,asked,last){
  var t=String(text||'');
  if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
- ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
- var w=SRC_SEAT_NOUN[top.band];
- var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
+ /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
+    judgment". It went on to read out up to three addresses at the seat, and
+    for anger those are Pride, Arrogance and Competition, which is a verdict on
+    the person they were read to. They are still what the release works on. */
+ var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+storyFeelNoun(top.fetter)+' there. ':'')+'Does that fit?';
  SRC_TOLD_LINES[line]=1;
- /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ /* ids are the patterns at that place, never said, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
@@ -40127,7 +39503,7 @@ var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
  if(++QC_READ_N>400){QC_READ={}; QC_READ_N=1;}
- return (QC_READ[bare]=storyHits(parseStory(bare)).filter(function(h){return !h.every||h.lex;}).map(function(h){return String(h.t).trim();}));}
+ return (QC_READ[bare]=storyHits(parseStory(bare)).map(function(h){return String(h.t).trim();}));}
 var QC_SAID_T=null, QC_SAID_S='';
 function qcSaid(text){ if(text!==QC_SAID_T){QC_SAID_T=text; QC_SAID_S=normMap(text).s;} return QC_SAID_S; }
 var QC_ASKW=['what','where','when','who','how','which','why','is','are','do','does','did','can',
@@ -40948,7 +40324,12 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
- add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
+ /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
+    is read under the two rules it is a case of, a claim about him and a claim
+    about CQ, so no door reads a rule the others do not have */
+ var lu=kind==='friend'&&ctx.last?lucHold(bare,ctx):null;
+ if(lu&&lu.n===11){var c11=checks.filter(function(c){return c.n===11;})[0]; c11.ok=false; c11.why=(c11.why?c11.why+'; ':'')+lu.why;}
+ add(17,SRC_LINE_RULE[17],!pat.length&&!(lu&&lu.n===17),lu&&lu.n===17?lu.why:'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
@@ -41586,11 +40967,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -41650,6 +41031,9 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
+    CQ never walks a person through a first session they have had */
+ if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -41963,7 +41347,8 @@ var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1',
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
  // Never serialize a provisional or local-history-derived reply.
- if(!row||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
+ /* a turn the microphone was not sure of, or that he took back, is not his word */
+ if(!row||row.mis||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
@@ -42018,6 +41403,7 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
  for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
   var r=chat[k]; if(!r)continue;
+  if(r.w==='me'&&r.mis){pending=[];continue;}
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
    var u=srcTalkTurn(r,who);
@@ -42183,6 +41569,8 @@ function srcRecoveryAct(o){
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
  var process=srcRecoveryProcessAct(t);if(process)return process;
+ /* "I said anxious, not apathy", "how did you lose the thread" (engine/srclucid.js) */
+ var lu=lucRead(t,o.prev);if(lu.act)return lu.act;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
@@ -43298,7 +42686,8 @@ function converge(name,r,sp){
  else differ.push('birth element points '+e.root+', your domain runs '+rootNow);
  var archNow=(ARCH[r.pi]||{}).nm||'';
  if(LP2ARCH[e.lp]===archNow) agree.push('life path '+e.lp+' and your first archetype both read '+archNow);
- else differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else if(archNow) differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else open.push('your first archetype, because your answers do not single one out');
  var initiating=(e.sunMode==='cardinal');
  /* benign is null while CQ is still filling. A missing direction is a gap,
     for the reason given below for the design type, and scoring it as the
@@ -44327,6 +43716,11 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
+/* the earliest stamp in a list of dated rows, or null when none is dated */
+function markFirstAt(rows){
+ var t=null;
+ (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
+ return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -44368,6 +43762,20 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
+ /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
+    person did and nothing named it: the nearest marks were Ten addresses and
+    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
+    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
+    It reads the ground a release opened, the record address.first is paid off
+    (engine/progress.js), so a run stopped early counts for the lines it said:
+    the record keeps no mark of a run that was cut short, and the person was
+    told to stop whenever they like. */
+ {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
+  to:'Run one release. Stop whenever you like.',
+  d:'You ran your first release, at your own pace.',
+  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
+  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -44382,6 +43790,9 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
+  /* on is the moment it happened, when the record holds it (achMarkSource,
+     engine/achieve.js), so the receipt carries that day and never a guess */
+  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -44652,40 +44063,25 @@ function ladderRitKey(x){
    practised, so it ranks with done; only done===false ranks below */
 function ladderRitDone(x){return !!x&&x.done!==false;}
 function ladderKeep(had,came,now){
- var kept=JSON.parse(JSON.stringify(came||{}));
- var mine=(had&&Array.isArray(had.rituals))?had.rituals:[];
- var theirs=Array.isArray(kept.rituals)?kept.rituals:[];
- /* TWO IDENTICAL ENTRIES ON ONE SIDE ARE TWO ENTRIES. The first cut keyed
-    the union on the entry alone, so a side carrying the same ten minutes twice
-    at one stamp came out with one, and the sweep in tests/engine.js 27e caught
-    seven counts of 1800 falling below the higher side. Each entry is keyed by
-    which copy of itself it is on its own side, so the union keeps the larger
-    multiplicity and never folds one side's own record. */
- var at={}, out=[];
- [theirs,JSON.parse(JSON.stringify(mine))].forEach(function(side){
-  var nth={};
-  side.forEach(function(x){
-   if(!x||typeof x!=='object')return;
-   var b=ladderRitKey(x), k=b+'#'+(nth[b]=(nth[b]||0)+1);
-   if(at[k]===undefined){at[k]=out.length; out.push(x); return;}
-   if(!ladderRitDone(out[at[k]])&&ladderRitDone(x))out[at[k]]=x;});});
- /* oldest first, the order every writer appends in; an unreadable stamp
-    keeps its place at the front rather than being dropped, and the boundary
-    refuses it by name on the way in, as it would have anyway */
- kept.rituals=out.map(function(x,i){var ms=Date.parse(x.t); return {x:x, ms:isNaN(ms)?-Infinity:ms, i:i};})
-  .sort(function(a,b){return a.ms-b.ms||a.i-b.i;}).map(function(o){return o.x;});
- var hm=(had&&had.meter&&typeof had.meter==='object')?had.meter:null;
- if(hm){
-  if(!kept.meter||typeof kept.meter!=='object')kept.meter={};
-  var km=kept.meter, seen={}, u=[];
-  (Array.isArray(km.unique)?km.unique:[]).concat(Array.isArray(hm.unique)?hm.unique:[])
-   .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
-  km.unique=u;
-  if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
- /* and every receipt either copy holds (ca-15), so a copy that came
-    without them never takes a mark back */
- if(had&&had.achieve&&typeof achMerge==='function'){
-  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
+ var h=(had&&typeof had==='object')?had:{}, kept;
+ /* ONE JOIN FOR TABS AND FOR DEVICES, 24 December (recJoin, engine/join.js).
+    This carried the rituals, the ground and the receipts and nothing else, so
+    a pull still took off every challenge day, plan and point the incoming
+    copy lacked. There is no base here, so a row either side holds is kept.
+
+    The stories and the snapshots stay the incoming copy's: two devices' axes
+    do not add without a base, so a story carried over would be words with no
+    weight. syncAtRisk below counts them and the caller holds the pull. */
+ if(came&&typeof came==='object'&&typeof h.id==='string'&&h.id===came.id){
+  kept=recJoin(h,came,null);
+  ['story','history'].forEach(function(k){if(came[k]===undefined)delete kept[k]; else kept[k]=jnCopy(came[k]);});
+ }else{
+  /* another id is another record, opened beside this one and not over it, so
+     only the tallies of acts cross, as they always have */
+  kept=jnCopy(came||{});
+  ['rituals','meter','achieve'].forEach(function(k){
+   var v=jnVal(jnCopy(h[k]),kept[k],undefined,JN_TREE.kids[k],{base:false, late:'theirs'});
+   if(v!==undefined)kept[k]=jnCopy(v);});}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});
@@ -46557,6 +45953,8 @@ function profDelete(id){
     delete, the profile is already gone, and the threads are only ever offered
     for a profile that is on the list. */
  if(typeof thrForget==='function')thrForget(p.id);
+ /* and the daily reading kept for it (engine/mirror.js), 24 December */
+ if(typeof mirrorForget==='function')mirrorForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 /* ============================================================
    THE CODES, the door. 23 October. The tables are engine/data/codes.js.
@@ -48686,7 +48084,6 @@ if(typeof module!=='undefined'&&module.exports){
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
   /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
-                  EVERY:EVERY, everyScan:everyScan, everyReset:everyReset,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
                   sniffWho:sniffWho, whoOf:whoOf, WHO_ME:WHO_ME, WHO_SUBJ:WHO_SUBJ, WHO_POSS:WHO_POSS,
@@ -50938,7 +50335,7 @@ function qrPools(text,mode,override,n){
  var rank=set.cards.map(function(c,i){
   var o={}, s=0; qrTokens(c).forEach(function(w){if(tok[w]&&!o[w]){o[w]=1;s++;}});
   return {i:i,s:s};}).sort(function(a,b){return b.s-a.s||a.i-b.i;}).map(function(r){return r.i;});
- var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
+ var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, W={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
  rank.forEach(function(i){var r=notes[i];if(r[5]!==false)Q[r[1]].push(i);});
  ['m','f'].forEach(function(p){
   for(var b=0;b<5;b++){
@@ -50966,8 +50363,14 @@ function qrPools(text,mode,override,n){
    .map(function(r){return {s:r[4],from:'canon'};});
   QR_SET_TH[set.id].forEach(function(t){C3_TRIG[t][p].forEach(function(s){tg.push({s:s,from:'rules'});});});
   var seen={};
-  T[p]=tg.filter(function(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;});});
- return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T,
+  function fresh(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;}
+  T[p]=tg.filter(fresh);
+  /* THE OTHER THEMES' TRIGGERS, 24 December. The body place was what told a state said by six addresses apart,
+     and the 22 December ruling took it out, so a pattern's own six to ten triggers ran out at a dose of a hundred
+     and the run was refused. The same table's other themes, same pole, are said once the pattern's own are spent. */
+  var wd=[]; Object.keys(C3_TRIG).forEach(function(t){if(QR_SET_TH[set.id].indexOf(t)<0)C3_TRIG[t][p].forEach(function(s){wd.push({s:s,from:'rules'});});});
+  W[p]=wd.filter(fresh);});
+ return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T, W:W,
   spans:qrSpans(text,mode), promoted:promoted, embodyKey:ek, embody:QR_EMBODY[ek]};}
 
 /* a key, read without CHAN, which is the UI's: i:Llimit:line */
@@ -51044,19 +50447,16 @@ function qrCompose(request,opts){
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
   /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
   var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
-  var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
-  /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
-  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
-  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
-  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
-  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
-   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
-   var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
+  /* THE RETRY ORDER, FIXED, each the same every time: every trigger of the pattern's own, from a start the pass
+     picks, then every trigger of the other themes, then the pool's next state word and the same again, round the
+     whole pool. With no degree word and no body place the trigger is the only thing that tells a repeated state
+     word apart, so all of them are tried before the word moves. */
+  var X=P.W[p], TN=T.length+X.length;
+  for(var a0=0;a0<TN*L;a0++){
+   var ts=a0%TN, trig, from; e=S[(k+off+Math.floor(a0/TN))%L];
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
-   else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
-   var ii=(h+is)%ids.length;
+   else{var tx=ts<T.length?T[(h*7+ts)%T.length]:X[(h*7+ts-T.length)%X.length];trig=tx.s;from=tx.from;}
    /* the modifier is read from the pass where this word was first said on
       this side, plus the wrap, so a word the pool brings round again is
       always one intensity word on from the first time. (h+wrap) said the
@@ -51073,8 +50473,7 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   /* the seat's own places first, then the pole's other places once those are used up */
-   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   var tag=trig;
    if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
@@ -51176,6 +50575,15 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* THEN THE OTHER BANDS' FRAMES, 24 December, the same pole and the same state, plain, before any time word: a
+     gentle peak puts a hundred passes in two bands, and one band's four frames cannot answer them all. */
+  for(var g=1;g<4;g++){var G=QR_TFRAME[p][(Math.min(b,3)+g)%4];
+   for(var f4=0;f4<G.length;f4++){
+    var t4=G[(h+f4)%G.length].replace('#',s.s);
+    if(!fits(t4,true))continue;
+    take(t4);
+    return {tail:t4,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+     parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:G[(h+f4)%G.length]}}};}}
   /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
   var TW=['now','again','still'];
   for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
@@ -51589,8 +50997,34 @@ function archSeedValid(a){
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
  return errs;}
 
+/* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
+   sort puts equal answers in ARCH's order, so twelve blanks came out as
+   Warrior, then Sage, and CQ said "Your first archetype is Warrior" as if the
+   person had told it. A place is held only by a strength above every one after
+   it, and the list stops at the first tie: a tie at the top names nobody, a
+   tie under a clear first leaves the first standing alone. Up to four, the
+   width the seed writes. */
+function archLead(vals){
+ var o=vals.map(function(v,i){return i;}).sort(function(a,b){return vals[b]-vals[a];}), n=0;
+ while(n<4&&vals[o[n]]>0&&vals[o[n]]-vals[o[n+1]]>1e-9)n++;
+ return o.slice(0,n);}
+/* is the pick in S still the one the self report wrote (affinity, core.js) */
+function archSelfOn(){
+ var A=S.archSelf;
+ return !!A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every(function(v,i){return v===S.arcs[i];});}
+/* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
+   was picked. A self report is what it singles out and no more, read off the
+   answers and not off the order, so a record saved before this goes quiet too. */
+function archMine(){return archSelfOn()?archLead(S.archSelf.vals):(S.arcs||[]).slice();}
+/* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
+   sort put in it, and a press beside them would have carried them in. */
+function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
+/* answered, and nothing singled out: the one case with a sentence of its own */
+function archTied(){return archSelfOn()&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+var ARCH_TIED='Your answers do not single out one archetype.';
+
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -52578,6 +52012,21 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
+   written on the save and nobody knew: First story landed in silence. The save
+   calls this after the disk has taken it and never before, so what a person is
+   shown is what the record holds. keys are the marks this save dated to
+   today; one written undated was earned some other day and is not news. It
+   answers every landed save, with no keys on most, because choosing an act moves a
+   person on and earns nothing. A host that throws never costs the save. */
+var ACH_HOST=null;
+function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
+function achTold(p,held){
+ if(!ACH_HOST||!p)return;
+ try{
+  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
+  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
+ catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -52874,6 +52323,12 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
+     person's first save has no receipts yet, so their First story, told that
+     minute, was written undated like one told last year; and First release,
+     added today, would have been dated today on a record that released months
+     ago. on answers the day it happened, and only that day is stamped. */
+  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -52881,21 +52336,15 @@ ACH_SOURCES.push(achMarkSource);
    while that day is still a day practised */
 ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
 ACH_EVIDENCE.pday=function(p,id,now){return pracDays(p,now).indexOf(+id.slice(5))>=0;};
-/* TWO COPIES OF ONE RECORD, MERGED, keep every receipt either holds
-   (ladderKeep, engine/ladder.js, when a remote copy replaces the device's).
-   The incoming copy wins a key both hold and what was taken on; the high
-   mark is the higher. A merge that would not pass the boundary keeps the
-   incoming copy as it came. */
+/* TWO COPIES OF ONE RECORD'S RECEIPTS, by the one join every copy goes through
+   (JN_TREE, engine/join.js): every receipt either holds, the higher high mark,
+   and of two presses on one challenge the later by its own stamp. A merge that
+   would not pass the boundary keeps the incoming copy as it came. */
 function achMerge(had,came){
  if(!had)return came;
  var errs=[], a=achValidate(errs,had,'had'), b=came?achValidate(errs,came,'came'):achBlank();
  if(errs.length)return came;
- var keys={}; b.marks.forEach(function(x){keys[x.k]=1;});
- var out={v:ACH_V, marks:b.marks.concat(a.marks.filter(function(x){return !keys[x.k];}))};
- if(a.hi!==undefined||b.hi!==undefined)out.hi=Math.max(a.hi||0,b.hi||0);
- if(a.enrol||b.enrol){var ids={}; (b.enrol||[]).forEach(function(x){ids[x.id]=1;});
-  out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
- var v=achValidate(errs,out,'achieve');
+ var v=achValidate(errs,jnVal(a,b,undefined,JN_TREE.kids.achieve,{base:false, late:'theirs'}),'achieve');
  return errs.length?came:v;}
 /* ============================================================
    AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT, ca-16. A challenge ends at
@@ -52947,6 +52396,1029 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
  achMaintenance:achMaintenance});
+/* ============================================================
+   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
+   achievement as a full core loop experience? Or first three achievements?"
+   and "I want to make sure that all the schema, foundation, logic systems,
+   information architecture, that everything's wired and connected."
+
+   WHY THIS EXISTS. Every part of a first session was built and nothing said
+   what came next: a story was kept in silence, a finished release named no
+   achievement of its own, and a person who had done both was left standing.
+   This file answers one question, off the record and nothing else: where is
+   this person in their first turn of discover, play, flow and embody, and
+   what is the one next step.
+
+   IT STORES NOTHING. The turn is read each time from what is already there:
+   the stories, the ground released, the ritual plans, the ritual days, and
+   the receipts of the three achievements (engine/achieve.js), so a story
+   deleted later never sends a person back to the start. There is no saved
+   step to go stale and no new field to cross the boundary.
+
+   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
+   a person who marked a ritual before they told a story is read as having done
+   the one and not the other. The next step is the first quarter of the loop
+   they have not done.
+
+   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
+   and embody is doing it, one act and not two, so flow has no achievement
+   of its own. A finished turn answers no next step, for ever, which is what
+   keeps this away from a person who went round long ago.
+
+   WHO CALLS WHAT. firstNext is the one next step (the card in
+   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
+   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
+   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
+   is what the signal test and the observer test call when they end.
+
+   Pure and host free; the caller passes the moment.
+   ============================================================ */
+var FIRST_STEPS=[
+ /* q the quarter, k the step's own name, mark the achievement that closes it */
+ {q:'discover', k:'story', mark:'told'},
+ {q:'play', k:'release', mark:'released'},
+ {q:'flow', k:'act', mark:null},
+ {q:'embody', k:'do', mark:'first'}];
+/* the achievements of the turn, in loop order */
+var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
+/* the ritual a person has chosen and can do today: the newest plan on the
+   record not stopped, started, and not run out. Null when there is none. */
+function firstPlan(p,today){
+ var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
+ L.forEach(function(x){
+  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
+  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
+  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
+ return best;}
+/* the whole read: what each quarter holds, where the person is, the one next
+   step, and whether the turn is closed. A worked example is nobody's first
+   session and is answered with nothing to do. */
+function firstRead(p,now){
+ now=now||Date.now();
+ var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
+ if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
+ var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
+ try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
+ MARKS.forEach(function(m){
+  if(FIRST_MARKS.indexOf(m.k)<0)return;
+  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
+ FIRST_STEPS.forEach(function(x){
+  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
+ out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
+ if(out.closed)return out;
+ var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
+ out.at=n.q; out.next={k:n.k, q:n.q};
+ /* the act to do is named by the plan's own id, so whoever draws it marks that one */
+ if(n.k==='do'&&plan)out.next.plan=plan.id;
+ return out;}
+/* the one next step of the first turn, {k, q}, or null once it is closed */
+function firstNext(p,now){return firstRead(p,now).next;}
+/* has this person been once round the loop */
+function firstClosed(p,now){return firstRead(p,now).closed;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
+ firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
+/* ============================================================
+   ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
+
+   THE DEFECT THIS ENDS. pPersist writes the whole record list, and only the
+   meter was read back off the disk first (TWO TABS, ONE METER, engine/
+   schema.js). So with the app open in two tabs, a second tab that only
+   renamed the person wrote over everything the first had saved: a story, a
+   ritual day, twenty one challenge days, the challenge itself and three
+   points were gone, and both saves answered saved. Reproduced twice.
+
+   recJoin(mine, theirs, base) is the record both copies imply. base is what
+   this tab last saw on the disk, so the join is three way: what either side
+   changed since is kept, and what one side took off stays off. A device pull
+   has no base (ladderKeep, engine/ladder.js), and then nothing is read as
+   taken off: a row either side holds is kept.
+
+   THE RULES, in one tree (JN_TREE), and a field with no rule of its own is
+   joined key by key:
+     a list      is joined by its rows' own ids, never by position
+     a receipt   and a log line only ever add
+     a number    the story, the release and the gates add to (an axis, an
+                 address, a tally) is theirs plus what this side moved it by,
+                 because applyStory adds and storyTakeBack subtracts exactly
+                 what was added. The later write alone would keep the words
+                 of the other tab's story and lose its weight
+     one value   changed on both sides goes to the later change
+   Pure: it reads its arguments and writes none of them. No browser.
+   ============================================================ */
+function jnObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function jnCopy(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
+/* the same value whatever order its keys were written in, with a missing key
+   and an undefined one the same, which is what a trip through the disk does */
+function jnSame(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a))return a.length===b.length&&a.every(function(x,i){return jnSame(x,b[i]);});
+ return Object.keys(a).every(function(k){return jnSame(a[k],b[k]);})
+  &&Object.keys(b).every(function(k){return b[k]===undefined||a[k]!==undefined;});}
+function jnMs(t){var n=typeof t==='string'?Date.parse(t):NaN; return isNaN(n)?null:n;}
+/* c is {base, late}: whether there is a base to read, and which side wrote
+   last. One value, whole: the side that changed it, or the later of two. */
+function jnPick(x,y,z,c,at){
+ if(jnSame(x,y))return x;
+ if(c.base){if(jnSame(x,z))return y; if(jnSame(y,z))return x;}
+ else {if(x===undefined||x===null||x==='')return y; if(y===undefined||y===null||y==='')return x;}
+ var a=at&&x?jnMs(at(x)):null, b=at&&y?jnMs(at(y)):null;
+ if(a!==null&&b!==null&&a!==b)return a>b?x:y;
+ return c.late==='mine'?x:y;}
+function jnVal(x,y,z,node,c){
+ if(typeof node==='function')return node(x,y,z,c);
+ if(!jnObj(x)||!jnObj(y))return jnPick(x,y,z,c);
+ var o={}, keys={}, Z=jnObj(z)?z:{};
+ Object.keys(x).concat(Object.keys(y)).forEach(function(k){keys[k]=1;});
+ Object.keys(keys).forEach(function(k){
+  var v=jnVal(x[k],y[k],Z[k],node&&((node.kids&&node.kids[k])||node.each),c);
+  if(v!==undefined)o[k]=v;});
+ return o;}
+/* A NUMBER BOTH SIDES ADD TO. Without a base there is no telling what each
+   moved it by, so it is one value like any other. */
+function jnMoved(hi){return function(x,y,z,c){
+ if(!c.base||(typeof x!=='number'&&typeof y!=='number'))return jnPick(x,y,z,c);
+ var n=(+y||0)+(+x||0)-(+z||0);
+ if(x===undefined&&y===undefined)return undefined;
+ if(jnSame(x,z))return y; if(jnSame(y,z))return x;
+ return Math.abs(n)<1e-9?0:Math.max(0,Math.min(hi,n));};}
+/* ids for a list, each with which copy of itself it is, so two rows that say
+   the same thing on one side stay two */
+function jnKeyed(list,id){
+ var n={};
+ return (Array.isArray(list)?list:[]).map(function(r){
+  var b=String(id(r)); n[b]=(n[b]||0)+1; return {k:b+'#'+n[b], r:r};});}
+/* A LIST OF ROWS. o.id names a row. o.row joins a row both sides hold, o.at
+   dates it for the later change, o.grow never takes a row off, o.gone lets a
+   removal win over an edit, o.two keeps both when the two sides wrote a
+   different new row under one id, o.sort orders what comes out. */
+function jnList(o){return function(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var X=jnKeyed(x,o.id), Y=jnKeyed(y,o.id), Z=c.base?jnKeyed(z,o.id):null, b={}, was={}, has={}, out=[];
+ Y.forEach(function(e){b[e.k]=e.r;}); (Z||[]).forEach(function(e){was[e.k]=e.r;});
+ /* one side holds it. Not in the base: that side added it. In the base: the
+    other took it off, and an edit made after that still stands */
+ var alone=function(e,side){return !Z||o.grow||was[e.k]===undefined
+  ||(!o.gone&&!jnSame(e.r,was[e.k])&&c.late===side);};
+ X.forEach(function(e){
+  has[e.k]=1;
+  var t=b[e.k];
+  if(t===undefined){if(alone(e,'mine'))out.push(e.r); return;}
+  if(o.two&&Z&&was[e.k]===undefined&&!o.two(e.r,t)){out.push(e.r); out.push(t); return;}
+  out.push(o.row?jnVal(e.r,t,was[e.k],o.row,c):jnPick(e.r,t,was[e.k],c,o.at));});
+ Y.forEach(function(e){if(!has[e.k]&&alone(e,'theirs'))out.push(e.r);});
+ return o.sort?jnSort(out,o.sort):out;};}
+/* least first, and rows with one key in the order they came */
+function jnSort(list,at){
+ return list.map(function(r,i){return {r:r, i:i, m:at(r)};})
+  .sort(function(a,b){return a.m<b.m?-1:a.m>b.m?1:a.i-b.i;}).map(function(e){return e.r;});}
+/* a list of plain values that is a set: words, day numbers, names */
+function jnSet(sort,cap){var f=jnList({id:function(v){return v;}});
+ return function(x,y,z,c){
+  if(x===undefined&&y===undefined)return undefined;
+  var o=f(x,y,z,c); if(sort)o.sort(function(a,b){return a-b;});
+  return cap&&o.length>cap()?o.slice(-cap()):o;};}
+/* three corners, three rounds: a list whose place is its meaning */
+function jnPlaces(x,y,z,c){
+ if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length)return jnPick(x,y,z,c);
+ return x.map(function(v,i){return jnPick(v,y[i],Array.isArray(z)?z[i]:undefined,c);});}
+/* A NUMBERED LOG. Append only, so nothing is taken off: the lines both sides
+   hold, then each side's own in the order it wrote them, woven by date. The
+   number is a line's place in this list, so it is written again. */
+function jnLog(fix){return function(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var id=function(r){var q=Object.assign({},r); delete q.seq;
+  return JSON.stringify(Object.keys(q).sort().map(function(k){return [k,q[k]];}));};
+ var X=jnKeyed(x,id), Y=jnKeyed(y,id), inX={}, inY={};
+ X.forEach(function(e){inX[e.k]=1;}); Y.forEach(function(e){inY[e.k]=1;});
+ var out=X.filter(function(e){return inY[e.k];}).map(function(e){return e.r;});
+ var a=X.filter(function(e){return !inY[e.k];}), b=Y.filter(function(e){return !inX[e.k];}), i=0, j=0;
+ while(i<a.length||j<b.length)
+  out.push(j>=b.length||(i<a.length&&(jnMs(a[i].r.at)||0)<=(jnMs(b[j].r.at)||0))?a[i++].r:b[j++].r);
+ out=out.map(jnCopy); if(fix)out=fix(out,c);
+ out.forEach(function(r,n){r.seq=n+1;});
+ return out;};}
+/* a pattern judged in both tabs was judged twice, one after the other, so the
+   second line starts from where the first left it (rhReplay, engine/relhit.js) */
+function jnHits(log){
+ var at={}, ran={};
+ return log.filter(function(e){
+  if(e.kind==='execute'){if(ran[e.sid])return false; ran[e.sid]=1; return true;}
+  if(e.kind==='decide'){var k=e.sid+'|'+e.pat; e.from=at[k]||'shown'; at[k]=e.to;}
+  return true;});}
+/* one aim a day and one answer to it (dlyEvValid, engine/daily.js): of two
+   written in two tabs the later stands, where the first one stood */
+function jnAims(log){
+ var at={}, out=[];
+ log.forEach(function(e){
+  if(e.type!=='aim_set'&&e.type!=='aim_answer'){out.push(e); return;}
+  var k=e.type+'|'+e.sid;
+  if(at[k]===undefined){at[k]=out.length; out.push(e);} else out[at[k]]=e;});
+ return out;}
+/* CHALLENGE DAYS, by challenge and by day. A row with no day left is no row
+   (chalToggle, engine/practice.js), so a missing row is an empty one here:
+   read as a row taken off, it took the other tab's day off with it. */
+function jnChal(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var by=function(l){var o={}; (Array.isArray(l)?l:[]).forEach(function(r){if(r&&Array.isArray(r.did))o[r.id]=r.did;}); return o;};
+ var X=by(x), Y=by(y), Z=by(z), ids={}, days=jnSet(true,function(){return CHAL_DID_CAP;});
+ Object.keys(X).concat(Object.keys(Y)).forEach(function(k){ids[k]=1;});
+ return Object.keys(ids).map(function(k){return {id:k, did:days(X[k]||[],Y[k]||[],Z[k]||[],c)};})
+  .filter(function(r){return r.did.length;});}
+/* a ritual day: marked done on either side is done, the higher number
+   (ladderKeep), unless this side or the other took the mark off since */
+function jnRitual(x,y,z,c){
+ if(c.base&&(jnSame(x,z)||jnSame(y,z)))return jnPick(x,y,z,c);
+ return ladderRitDone(y)||!ladderRitDone(x)?y:x;}
+/* the releases since a law was answered. Two counts on one answer add; two
+   answers are two readings and the later one's count goes with it */
+function jnWork(x,y,z,c){
+ if(!c.base||!x||!y||x.on!==y.on||(z&&z.on!==x.on)||jnSame(x,z)||jnSame(y,z))return jnPick(x,y,z,c);
+ return {n:Math.max(0,x.n+y.n-(z?z.n:0)), on:x.on};}
+/* THE SOUL IS ONE PICK, compared as a pick. A save writes the names beside
+   the numbers (saveProfile), so a tab that touched nothing differed from the
+   disk and its old pick won over the new one. */
+function jnSoul(x,y,z,c){
+ var s=function(v){return v&&{d:v.doms,a:v.arcs,r:v.roots};};
+ var r=jnPick(s(x),s(y),s(z),c);
+ return jnSame(r,s(x))?x:y;}
+/* meterMerge owns the meter; the two ledgers beside the heavy marks
+   (engine/relstate.js) came after it and it copied this side's alone */
+function jnMeter(x,y,z,c){
+ if(!x||!y)return x||y;
+ if(jnSame(x,y)&&!c.base)return x;
+ var Z=c.base&&jnObj(z)?z:null, m=meterMerge(x,y,Z);
+ if(x.said||y.said){
+  var said={}, S=x.said||{}, T=y.said||{};
+  Object.keys(S).concat(Object.keys(T)).forEach(function(k){
+   var a=saidNum(S[k]), b=saidNum(T[k]); 
+   if(a===null||b===null){said[k]=a!==null?S[k]:T[k]; return;}
+   /* fifty positions, past what a bitwise or can hold in this language */
+   var v=0; for(var i=0;i<LINES_PER_CH;i++)if(saidBit(a,i)||saidBit(b,i))v+=Math.pow(2,i);
+   said[k]=v.toString(16);});
+  m.said=said;}
+ var H=jnVal(x.heavyOf||{},y.heavyOf||{},(Z&&Z.heavyOf)||{},{each:jnPick},c);
+ Object.keys(H).forEach(function(k){if((m.heavy.indexOf(k)>=0)===!!H[k].off||m.unique.indexOf(k)<0)delete H[k];});
+ if(Object.keys(H).length)m.heavyOf=H; else delete m.heavyOf;
+ return m;}
+var jnBy=function(k){return function(r){return r&&r[k];};};
+/* a row's moment, and a row with no readable one keeps its place at the front */
+var jnWhen=function(k){return function(r){var m=jnMs(r&&r[k]); return m===null?-Infinity:m;};};
+var jnIded=jnList({id:jnBy('id'), at:function(r){return r.updated_at||r.timestamp;}});
+/* QUESTS (engine/quest.js), the rule docs/design/avatar/gate0/WIRING.md asks
+   for. A run is a list of dated steps that only grows and where it stands is
+   read off them, so two tabs that each wrote a step are one run with both:
+   runs by id, steps by id, nothing taken off. A list from a later build has a
+   shape this one does not know, and is taken whole from one side. */
+var JN_QUESTS={kids:{runs:jnList({id:jnBy('id'), grow:true,
+ row:{kids:{def:jnPick, steps:jnList({id:jnBy('id'), grow:true, sort:jnWhen('at')})}}})}};
+function jnQuests(x,y,z,c){
+ return x&&y&&x.v===1&&y.v===1?jnVal(x,y,z,JN_QUESTS,c):jnPick(x,y,z,c);}
+var JN_TREE={kids:{
+ id:function(x){return x;}, created:function(x,y){return x||y;},
+ v:function(x,y){return Math.max(+x||0,+y||0);},
+ updated:function(x,y){return (jnMs(x)||0)>=(jnMs(y)||0)?x:y;},
+ soul:jnSoul, archSeed:jnPick, sabSeed:jnPick, seed:jnPick, plan:jnPick,
+ axes:{each:{each:jnMoved(10)}}, addr:{each:jnMoved(10)},
+ gates:{each:{each:jnMoved(1e6)}}, work:{each:jnWork}, meter:jnMeter,
+ story:{kids:{entries:jnList({id:jnBy('t'), sort:jnWhen('t'), gone:true,
+  /* a story is its stamp. Two tabs that kept two at one moment wrote two */
+  two:function(a,b){return a.text===b.text;},
+  row:{kids:{asked:jnList({id:function(r){return r.k+'|'+r.seat;}}),
+   verdicts:jnList({id:jnBy('seat')}), placed:jnList({id:jnBy('seat')}),
+   bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
+ rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
+ history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
+ timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
+ intake:{kids:{done:jnSet(), rounds:jnPlaces,
+  reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
+ avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
+ purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
+ trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
+  edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
+ summaries:{kids:{days:jnList({id:jnBy('id'), sort:jnBy('d'), grow:true,
+  /* a sealed day is never replaced: of two, the one sealed first */
+  row:function(x,y){return (jnMs(x.t)||0)<=(jnMs(y.t)||0)?x:y;}}), events:jnLog(jnAims)}},
+ journey:{kids:{walk:function(x,y,z,c){return jnPick(x,y,z,c,jnBy('at'));}, gift:jnPick, log:jnLog()}},
+ relhit:{kids:{log:jnLog(jnHits)}},
+ practice:{kids:{goals:jnIded, behavior_objectives:jnIded, protocol_steps:jnIded, rituals:jnIded,
+  practice_events:jnIded, evidence:jnIded, outcomes:jnIded,
+  protocols:jnList({id:function(r){return r.id+'@'+r.version;}, at:jnBy('updated_at')}),
+  log:jnLog(), chal:jnChal, quests:jnQuests,
+  plans:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true)}}}),
+  sched:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true), ans:jnList({id:jnBy('d')})}}})}},
+ achieve:{kids:{hi:function(x,y){return x===undefined&&y===undefined?undefined:Math.max(x||0,y||0);},
+  /* a receipt both sides wrote is one receipt, and the dated one says more */
+  marks:jnList({id:jnBy('k'), grow:true, row:function(x,y){return y.at===null&&x.at!==null?x:y;}}),
+  /* and the later press on a challenge stands, by its own stamp: an older on
+     used to beat a newer paused because it came in second */
+  enrol:jnList({id:jnBy('id'), at:jnBy('t')})}},
+ progress:{kids:{credits:jnList({id:jnBy('id'), grow:true, row:function(x,y){return y;}})}}}};
+/* WHERE TWO JOINED FIELDS HAVE TO AGREE WITH EACH OTHER, the same agreements
+   validateProfile holds them to. Nothing a person wrote is dropped here. */
+function jnAgree(p){
+ if(p.story&&!p.story.draft)delete p.story.draftVerdicts;
+ if(p.work&&p.meter&&Array.isArray(p.meter.unique)){
+  var at={}; p.meter.unique.forEach(function(k){var n=BY[+String(k).split(':')[0]]; if(n&&n.b)at[n.b]=(at[n.b]||0)+1;});
+  /* one line opened in both tabs is one line, and was counted in each */
+  SI.forEach(function(l){var w=p.work[l.nm]; if(w&&w.n>(at[l.b]||0))p.work[l.nm]={n:at[l.b]||0, on:w.on};});}
+ if(p.avatar&&p.avatar.load0&&Array.isArray(p.avatar.pairs))Object.keys(p.avatar.load0).forEach(function(k){
+  if(!p.avatar.pairs.some(function(q){return q&&q.id===k;}))delete p.avatar.load0[k];});
+ if(p.journey&&p.journey.gift&&typeof journeyGiftSync==='function')journeyGiftSync(p);
+ return p;}
+/* late is the side that wrote last, 'mine' or 'theirs', and is read off the
+   two records' own stamps when the caller does not know better */
+function recJoin(mine,theirs,base,late){
+ var x=jnCopy(mine), y=jnCopy(theirs), z=jnObj(base)?jnCopy(base):undefined;
+ if(!jnObj(x)||!jnObj(y))return x||y;
+ var L=late||((jnMs(x.updated)||0)>(jnMs(y.updated)||0)?'mine':'theirs');
+ return jnAgree(jnCopy(jnVal(x,y,z,JN_TREE,{base:!!z, late:L})));}
+
+/* ---------------- into the record in hand ---------------- */
+/* WRITTEN INTO THE RECORD, NEVER A NEW ONE IN ITS PLACE. Callers hold the
+   record, its lists and the story they just pushed, so each object and each
+   untouched row keeps its identity. Every object changed is noted in undo as
+   it stood, and joinBack puts them back: a refused write must leave memory
+   exactly as it was, or the next save would read the other tab's rows as
+   rows this one took off. */
+function joinInto(dst,src,undo){
+ var note=function(o){undo.push({o:o, was:Array.isArray(o)?o.slice():Object.assign({},o)});};
+ if(Array.isArray(dst)){
+  if(jnSame(dst,src))return;
+  note(dst);
+  var free=dst.slice();
+  var rows=src.map(function(r){
+   if(!r||typeof r!=='object')return r;
+   for(var i=0;i<free.length;i++)if(jnSame(free[i],r))return free.splice(i,1)[0];
+   return r;});
+  dst.length=0; rows.forEach(function(r){dst.push(r);});
+  return;}
+ var noted=false, own=function(){if(!noted){note(dst); noted=true;}};
+ Object.keys(dst).forEach(function(k){if(src[k]===undefined&&dst[k]!==undefined){own(); delete dst[k];}});
+ Object.keys(src).forEach(function(k){
+  if(jnSame(dst[k],src[k]))return;
+  if((jnObj(dst[k])&&jnObj(src[k]))||(Array.isArray(dst[k])&&Array.isArray(src[k])))joinInto(dst[k],src[k],undo);
+  else{own(); dst[k]=src[k];}});}
+function joinBack(undo){
+ for(var i=undo.length-1;i>=0;i--){
+  var o=undo[i].o, w=undo[i].was;
+  if(Array.isArray(o)){o.length=0; w.forEach(function(r){o.push(r);});}
+  else{Object.keys(o).forEach(function(k){delete o[k];}); Object.keys(w).forEach(function(k){o[k]=w[k];});}}}
+
+/* THE STORE'S LIST, JOINED INTO THE LIST IN HAND. prior is the disk now and
+   seen the disk as this tab last knew it. Answers {ok, moved, back} with
+   back() to undo it, or {ok:false, why} having changed nothing: another tab's
+   record this build cannot read, or two copies whose join would not load. A
+   write over either would lose one of them, so the caller does not write.
+
+   A record only the disk holds is one another tab made, and it is taken on.
+   One this tab holds unchanged and the disk no longer does was deleted there
+   and goes here too, unless it is the one open in front of the person. */
+function storeJoin(prior,seen,late){
+ var none={ok:true, moved:false, back:function(){}}, disk, base=[];
+ try{ disk=JSON.parse(prior); }catch(e){ return {ok:false, why:'the saved copy does not parse'}; }
+ if(!Array.isArray(disk))return {ok:false, why:'the saved copy is not a list of profiles'};
+ try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
+ var by=function(l,id){for(var i=0;i<l.length;i++)if(l[i]&&l[i].id===id)return l[i]; return null;};
+ var read=function(o){if(!o)return null; try{var v=validateProfile(o,{stored:true}); return v.ok?v.profile:null;}catch(e){return null;}};
+ /* the working state is ahead of the record between saves (a slider, a run
+    under way), and the join reloads it from the record, so it is put on the
+    record first. The stamp is not a save's, so it is not moved. */
+ var live=!!(CURP&&CURP.id&&S.rec===CURP.id&&PROFILES.indexOf(CURP)>=0), undo=[], jobs=[], why=null;
+ var own=live&&by(disk,CURP.id)&&!jnSame(by(disk,CURP.id),by(base,CURP.id));
+ if(own){var up=CURP.updated, sv=CURP.v; saveProfile(CURP); CURP.updated=up; CURP.v=sv;}
+ var add=[], keep=[], drop=[];
+ disk.forEach(function(q){
+  var z=q&&by(base,q.id);
+  /* every copy under the id: for a moment an account pull holds two, the one
+     it brought and the one it is about to take out (profileSyncImport) */
+  var held=q&&typeof q.id==='string'?PROFILES.filter(function(p){return p&&p.id===q.id;}):[];
+  if(jnSame(q,z)||why)return;
+  if(held.length){
+   var t=read(q); if(!t){why='another tab saved this profile in a form this one cannot read'; return;}
+   var zz=read(z), ans=function(r){return (r&&r.intake&&r.intake.answers)||{};};
+   held.forEach(function(p){
+    var n=recJoin(p,t,zz,late||'mine');
+    /* a record that would not load is never the price of a join. One that
+       would not have loaded before it is this tab's own business, as it was */
+    if(!read(n)&&read(p)){why='the two copies of this profile do not fit together'; return;}
+    if(!jnSame(n,p))jobs.push({p:p, n:n, laws:!jnSame(ans(p),ans(zz))&&!jnSame(ans(t),ans(zz))});});
+   return;}
+  if(z||base.some(function(r){return jnSame(r,q);})||STORE_KEPT.some(function(r){return jnSame(r,q);}))return;
+  var a=read(q); if(a)add.push(a); else keep.push(q);});
+ if(why)return {ok:false, why:why};
+ if(live)PROFILES.forEach(function(p){
+  if(p===CURP||!p||!p.id||by(disk,p.id))return;
+  var z=by(base,p.id); if(z&&(jnSame(p,z)||jnSame(p,read(z))))drop.push(p);});
+ if(!jobs.length&&!add.length&&!keep.length&&!drop.length)return none;
+ jobs.forEach(function(j){joinInto(j.p,j.n,undo);});
+ if(add.length||drop.length){
+  undo.push({o:PROFILES, was:PROFILES.slice()});
+  drop.forEach(function(p){PROFILES.splice(PROFILES.indexOf(p),1);}); add.forEach(function(p){PROFILES.push(p);});}
+ if(keep.length){undo.push({o:STORE_KEPT, was:STORE_KEPT.slice()}); keep.forEach(function(q){STORE_KEPT.push(q);});}
+ var mine=live?jobs.filter(function(j){return j.p===CURP;})[0]:null;
+ if(mine){
+  /* two tabs answered two questions of one law: the law is read off all of
+     its answers, the same read the Intake makes on every open */
+  if(mine.laws){
+   undo.push({o:CURP.laws, was:Object.assign({},CURP.laws)}); undo.push({o:CURP.intake, was:Object.assign({},CURP.intake)});
+   iqApply(CURP);}
+  loadProfile(CURP);}
+ return {ok:true, moved:true, back:function(){joinBack(undo); if(mine)loadProfile(CURP);}};}
+
+/* ANOTHER TAB SAVED AND THIS ONE WAS TOLD (ui/twotabs.js). The same join, into
+   memory and with nothing written, so the page in front of the person is not
+   the old one until they happen to press save. Never while a worked example
+   is in front of them, whose scratch record is not on the list. */
+function storePull(wrote,over){
+ if(!STORE_BOUND||!STORE_SEEN_SET)return {ok:true, moved:false};
+ var now; try{ now=STORE.get(PKEY); }catch(e){ return {ok:false, why:'it could not be read'}; }
+ if(now===STORE_SEEN)return storeHeal(wrote,over);
+ if(now===null||now===undefined)return {ok:true, moved:false};
+ var j=storeJoin(now,STORE_SEEN,'theirs');
+ if(j.ok)storeSeen(now,true);
+ return {ok:j.ok, moved:!!j.moved, why:j.why||null};}
+/* A WRITE THIS TAB NEVER SAW, AND WROTE OVER. Two tabs can be two processes,
+   and each reads its own copy of the store until word of the other's write
+   reaches it. Measured on a loaded machine, 24 December: a save a moment after
+   the other tab's read the old bytes, joined nothing, and the other tab's
+   change was gone. The word still arrives (wrote), after the fact, so the join
+   is made then and written. Only the tab whose bytes are on the disk does it,
+   or two tabs would each add the same weight.
+
+   STORE_PAST is what this tab has read and written since it last read another
+   tab's bytes, first to last: any of them is behind both copies. The one the
+   other tab wrote over is the closest when it is there to be named. */
+var STORE_PAST=[];
+function storeSeen(txt,theirs){
+ if(theirs)STORE_PAST=[];
+ STORE_PAST.push(txt); if(STORE_PAST.length>6)STORE_PAST.splice(1,1);
+ STORE_SEEN=txt; STORE_SEEN_SET=true;}
+function storeStamp(txt){
+ try{ return Math.max.apply(null,JSON.parse(txt).map(function(p){return jnMs(p&&p.updated)||0;}).concat([0])); }catch(e){ return 0; }}
+function storeHeal(wrote,over){
+ var none={ok:true, moved:false};
+ if(typeof wrote!=='string'||!STORE_PAST.length||STORE_PAST.indexOf(wrote)>=0)return none;
+ /* word of a write that was already read inside a later one */
+ if(storeStamp(wrote)<=storeStamp(STORE_PAST[0]))return none;
+ var j=storeJoin(wrote,STORE_PAST.indexOf(over)>=0?over:STORE_PAST[0],'mine');
+ if(!j.ok||!j.moved)return {ok:j.ok, moved:false, why:j.why||null};
+ if(!pPersist()){j.back(); return {ok:false, moved:false, why:'it could not be written'};}
+ /* both are behind what is on the disk now, so neither is heard again */
+ storeSeen(wrote,true); storeSeen(STORE.get(PKEY));
+ return {ok:true, moved:true};}
+/* the host's seat, bound the way bindActs is: a save that brought another
+   tab's work in says so, and the host redraws what it is showing */
+var JOIN_HOST=null;
+function bindJoin(fn){ JOIN_HOST=(typeof fn==='function')?fn:null; return !!JOIN_HOST; }
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ recJoin:recJoin, storeJoin:storeJoin, storePull:storePull, bindJoin:bindJoin,
+ joinWhy:function(){return JOIN_WHY;}});
+/* ============================================================
+   QUESTS, AND HOW AN ARCHETYPE STANDS TO A PERSON. 24 December, owner: "Just
+   get the logic and the system set up."
+
+   A quest is a definition (engine/data/quests.js) and a person's run at it.
+   The run is on the record beside the practices, practice.quests:
+
+     {v:1, runs:[{id, q, qv, by, def?, steps:[{id, at, act, by, ...}]}]}
+
+   WHAT IS STORED IS WHAT HAPPENED, and nothing else. A run is a list of dated
+   steps that only grows. Where it stands, its level, the day it is on, its
+   pauses and its edits are all read off that list (questState), so no state
+   is stored that a second tab could overwrite and none that could disagree
+   with the steps. A step's id is worked out from what it is, so the same act
+   sent twice is one step, and two copies of a record join by id.
+
+   THE PLAN IS THE PRACTICE STORE'S. Taking a quest on writes a goal, one
+   behavior and a protocol there through practiceDo, under ids worked out from
+   the run's, so a run holds no second copy of a plan and an earlier version
+   is never written over (rule 11, engine/practice.js).
+
+   A DAY IS A REFERENCE. A did step names a record that exists already, a
+   ritual day, a practice event, a release receipt, a challenge day or a piece
+   of evidence. It pays nothing. Points and CQ read those records and never
+   this list: a quest is not a challenge row, because the challenge list pays
+   by itself (chalPoints).
+
+   WHO MAY DO WHAT is QUEST_BY and the boundary holds it too. Only the person
+   accepts, declines, picks a level, pauses, finishes or says it is lived. CQ
+   and a rule may offer a quest and may propose a change, and a change waits
+   for a yes. There is no path by which either moves a level.
+
+   FINISHED IS NOT LIVED. completed says the days were kept. Whether it shows
+   up in the person's life is unknown until they say, and nothing sets it for
+   them.
+
+   Every writer here is pure: it answers the next practice object or the
+   reasons it will not, and says nothing is saved. questKeep is the one that
+   saves, and says so only when the write landed. No browser.
+   ============================================================ */
+var QUEST_V=1;
+var QUEST_WHO=['person','cq','rule'];
+/* every act this build knows and who may do it */
+var QUEST_BY={offered:QUEST_WHO, proposed:QUEST_WHO, did:['person','rule'],
+ accepted:['person'], started:['person'], declined:['person'], level:['person'], paused:['person'],
+ resumed:['person'], plan_yes:['person'], plan_no:['person'], corrected:['person'],
+ completed:['person'], cancelled:['person'], lived_said:['person'], lived_yes:['person'], lived_no:['person']};
+/* what each act may follow, and where it leaves the run. to null moves nothing */
+var QUEST_FLOW={accepted:{from:['offered'],to:'accepted'}, declined:{from:['offered'],to:'declined'},
+ started:{from:['accepted'],to:'active'}, paused:{from:['active'],to:'paused'}, resumed:{from:['paused'],to:'active'},
+ completed:{from:['active','paused'],to:'completed'}, cancelled:{from:['accepted','active','paused'],to:'cancelled'},
+ level:{from:['accepted','active','paused'],to:null}, proposed:{from:['accepted','active','paused'],to:null},
+ plan_yes:{from:['accepted','active','paused'],to:null}, plan_no:{from:['accepted','active','paused'],to:null},
+ did:{from:['active','paused','completed'],to:null}, corrected:{from:['offered','accepted','active','paused','completed'],to:null},
+ lived_said:{from:['active','paused','completed'],to:null}, lived_yes:{from:['active','paused','completed'],to:null},
+ lived_no:{from:['active','paused','completed'],to:null}};
+/* steps stamped at one moment, in the order they can only have happened */
+var QUEST_FIRST={offered:-3, accepted:-2, started:-1};
+var QUEST_OPEN=['offered','accepted','active','paused'];
+var QUEST_KINDS=['main','side'];
+var QUEST_STEP={release:'release', reframe:'reframe', practice:'behavior', challenge:'real_world_action'};
+var QUEST_ONCE=['accepted','started','declined','completed','cancelled'];
+var QUEST_REF=['ritual','event','release','challenge','evidence'];
+var QUEST_PAT=['saboteur','structure','family','pole','emotion','address'];
+var QUEST_ID=/^[A-Za-z0-9_.-]{1,40}$/, QUEST_DEF_KEYS=['id','v','kind','placeholder','from','title','intention',
+ 'arch','pats','days','levels','evidence','after'];
+
+function qsObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+function qsCopy(x){return JSON.parse(JSON.stringify(x));}
+function qsInt(x,lo,hi){return typeof x==='number'&&x%1===0&&x>=lo&&x<=hi;}
+function qsWord(x,max){return typeof x==='string'&&x.trim().length>0&&x.length<=max;}
+
+/* ---------------- a definition ---------------- */
+/* what is wrong with one, by name. The same check for a row written here and
+   for one CQ writes, which travels on its own run. A reward is not a field:
+   what a side quest gives is not decided, so a row that names one is refused
+   like any other key nobody declared. */
+function questDefWhy(d){
+ if(!qsObj(d))return ['a quest is not an object'];
+ var e=[], at='quest '+String(d.id);
+ Object.keys(d).forEach(function(k){if(QUEST_DEF_KEYS.indexOf(k)<0)e.push(at+' may not carry '+k);});
+ if(typeof d.id!=='string'||!QUEST_ID.test(d.id))e.push(at+' has no id');
+ if(!qsInt(d.v,1,10000))e.push(at+' has no version');
+ if(QUEST_KINDS.indexOf(d.kind)<0)e.push(at+' is not main or side');
+ if(d.from!=='curated'&&d.from!=='generated')e.push(at+' does not say whether it is curated or generated');
+ if(d.placeholder!==undefined&&typeof d.placeholder!=='boolean')e.push(at+'.placeholder is not true or false');
+ if(!qsWord(d.title,120))e.push(at+' has no title');
+ if(!qsWord(d.intention,400))e.push(at+' has no intention');
+ if(!qsInt(d.days,1,365))e.push(at+'.days is not a number of days');
+ if(!Array.isArray(d.arch)||!d.arch.length||!d.arch.every(function(a,i){return questArch(a)===a&&d.arch.indexOf(a)===i;}))
+  e.push(at+'.arch is not a list of archetype codes');
+ if(!Array.isArray(d.pats)||!d.pats.every(function(a,i){return !!questPat(a)&&d.pats.indexOf(a)===i;}))
+  e.push(at+'.pats is not a list of pattern codes');
+ if(!Array.isArray(d.levels)||!d.levels.length||d.levels.length>9)e.push(at+' has no levels to preview');
+ else d.levels.forEach(function(l,i){
+  var q=at+'.levels['+i+']';
+  if(!qsObj(l)||l.n!==i+1){e.push(q+' is not level '+(i+1)); return;}
+  if(!qsInt(l.time,1,1440))e.push(q+' does not say how long it takes');
+  if(!qsWord(l.how,80))e.push(q+' does not say how hard it is');
+  if(!Array.isArray(l.practices)||!l.practices.length||l.practices.length>12)e.push(q+' has no practices');
+  else l.practices.forEach(function(x,j){var w=questStepWhy(x); if(w)e.push(q+'.practices['+j+'] '+w);});});
+ if(!qsObj(d.evidence)||!qsInt(d.evidence.days,1,qsInt(d.days,1,365)?d.days:365))e.push(at+' does not say how many kept days finish it');
+ if(d.kind==='side'?!(qsObj(d.after)&&Object.prototype.hasOwnProperty.call(QUEST_AFTER,d.after.on)):d.after!=null)
+  e.push(at+(d.kind==='side'?' is a side quest and names no completion it appears on':' is a main quest and names a completion'));
+ return e;}
+/* one practice of a level or of a proposed change */
+function questStepWhy(x){
+ if(!qsObj(x))return 'is not a practice';
+ var bad=Object.keys(x).filter(function(k){return ['k','say','practice'].indexOf(k)<0;});
+ if(bad.length)return 'may not carry '+bad.join(', ');
+ if(!Object.prototype.hasOwnProperty.call(QUEST_STEP,x.k))return 'is not one of '+Object.keys(QUEST_STEP).join(', ');
+ if(!qsWord(x.say,500))return 'has no words';
+ if(x.practice!==undefined&&!RIT_STEP[x.practice])return 'names no practice in the library';
+ return null;}
+/* THE ONE SWITCH, asked by every reader and every writer of a row */
+function questShows(row){return !!row&&(row.placeholder!==true||QUEST_PLACEHOLDER_ON===true);}
+function questDef(id,v){
+ var L=QUEST_DEFS.filter(function(d){return d.id===id&&(v===undefined||d.v===v);});
+ return L.length?L.reduce(function(a,b){return b.v>a.v?b:a;}):null;}
+/* the newest version of each, as a picker shows them, levels and all */
+function questList(kind){
+ var ids={}; QUEST_DEFS.forEach(function(d){if(!kind||d.kind===kind)ids[d.id]=1;});
+ return Object.keys(ids).map(function(id){return questDef(id);}).filter(questShows).map(qsCopy);}
+function questRunDef(run){return run?(run.def||questDef(run.q,run.qv)):null;}
+/* an archetype by code or by name, to its code */
+function questArch(a){
+ for(var i=0;i<CODE_ARCH.length;i++)if(CODE_ARCH[i][0]===a||CODE_ARCH[i][1]===a)return CODE_ARCH[i][0];
+ return null;}
+function questArchNm(c){var r=CODE_ARCH.filter(function(x){return x[0]===c;})[0]; return r?r[1]:null;}
+function questPat(c){
+ var k=typeof c==='string'?codeKind(c):null; return k&&QUEST_PAT.indexOf(k)>=0?{id:c, nm:codeName(c), kind:k}:null;}
+function archKit(a){
+ var c=questArch(a), k=ARCH_KITS.filter(function(x){return x.a===c;})[0];
+ return questShows(k)?qsCopy(k):null;}
+
+/* ---------------- the boundary ----------------
+   Called by practiceQuestsCheck (engine/practice.js), which has already copied
+   the object through. This adds the rules this build knows for v 1 and takes
+   nothing out: a key or an act it does not know belongs to a later build and
+   stays as it was. A quest the table does not hold loads and reads as past. */
+function questsWhy(errs,path,o){
+ if(!qsInt(o.v,1,1e6)){errs.push(path+'.v is not a version'); return;}
+ if(o.v>QUEST_V)return;
+ if(o.runs===undefined)return;
+ if(!Array.isArray(o.runs)){errs.push(path+'.runs is not a list'); return;}
+ var seen={};
+ o.runs.forEach(function(r,i){
+  var p=path+'.runs['+i+']';
+  if(!qsObj(r)){errs.push(p+' is not a quest'); return;}
+  if(typeof r.id!=='string'||!QUEST_ID.test(r.id)){errs.push(p+'.id is not an id'); return;}
+  if(seen[r.id])errs.push(p+' repeats the id '+r.id); seen[r.id]=1;
+  if(typeof r.q!=='string'||!QUEST_ID.test(r.q))errs.push(p+'.q names no quest');
+  if(!qsInt(r.qv,1,10000))errs.push(p+'.qv is not a version');
+  if(QUEST_WHO.indexOf(r.by)<0)errs.push(p+'.by is not one of '+QUEST_WHO.join(', '));
+  if(r.def!==undefined)questDefWhy(r.def).forEach(function(w){errs.push(p+'.def: '+w);});
+  if(!Array.isArray(r.steps)||!r.steps.length){errs.push(p+'.steps is not a list of steps'); return;}
+  var ids={};
+  r.steps.forEach(function(s,j){
+   var q=p+'.steps['+j+']';
+   if(!qsObj(s)){errs.push(q+' is not a step'); return;}
+   if(typeof s.id!=='string'||!s.id||s.id.length>160)errs.push(q+'.id is not an id');
+   else {if(ids[s.id])errs.push(q+' repeats the id '+s.id); ids[s.id]=1;}
+   if(typeof s.at!=='string'||isNaN(Date.parse(s.at)))errs.push(q+'.at is not a date');
+   if(typeof s.act!=='string'||!s.act){errs.push(q+'.act is not an act'); return;}
+   if(!Object.prototype.hasOwnProperty.call(QUEST_BY,s.act))return;
+   if(QUEST_BY[s.act].indexOf(s.by)<0)errs.push(q+' is '+s.act+' by '+JSON.stringify(s.by)+', and only '+QUEST_BY[s.act].join(' or ')+' may do that');
+   if((s.act==='level'||s.act==='accepted')&&!qsInt(s.level,1,9))errs.push(q+'.level is not a level');
+   if(s.act==='proposed'&&!qsInt(s.ver,1,10000))errs.push(q+'.ver is not a plan version');
+   if(s.act==='corrected'&&!(s.scope==='quest'&&typeof s.about==='string'))errs.push(q+' is a correction that is not about this quest');
+   if(s.act==='did'&&!(qsObj(s.ref)&&QUEST_REF.indexOf(s.ref.kind)>=0&&typeof s.ref.id==='string'&&typeof s.on==='string'&&!isNaN(Date.parse(s.on))))
+    errs.push(q+' names no record it was done in');});});}
+
+/* ---------------- where a run stands ---------------- */
+function questRuns(p){
+ var Q=p&&p.practice&&p.practice.quests;
+ return Q&&Q.v===QUEST_V&&Array.isArray(Q.runs)?Q.runs:[];}
+function questRun(p,id){return questRuns(p).filter(function(r){return r.id===id;})[0]||null;}
+/* THE ONE READ OF THE STEPS. A step that does not follow from where the run
+   stands moves nothing, so two tabs that both pressed pause joined into one
+   list still read as one pause. */
+function questState(run){
+ var o={status:null, level:null, embodiment:'unknown', pauses:[], edits:[], refs:[], corrections:[], proposal:null,
+  offeredAt:null, acceptedAt:null, endedAt:null};
+ if(!run||!Array.isArray(run.steps))return o;
+ run.steps.map(function(s,i){return {s:s,i:i,t:Date.parse(s.at)};})
+  .sort(function(a,b){return a.t-b.t||(QUEST_FIRST[a.s.act]||0)-(QUEST_FIRST[b.s.act]||0)||a.i-b.i;}).forEach(function(x){
+  var s=x.s, F=QUEST_FLOW[s.act];
+  if(s.act==='offered'){if(!o.status){o.status='offered'; o.offeredAt=s.at;} return;}
+  if(!F||F.from.indexOf(o.status)<0)return;
+  if(F.to)o.status=F.to;
+  if(s.act==='accepted'){o.level=s.level; o.acceptedAt=s.at;}
+  else if(s.act==='level'){o.edits.push({at:s.at, what:'level', from:o.level, to:s.level}); o.level=s.level; o.proposal=null;}
+  else if(s.act==='proposed')o.proposal={ver:s.ver, by:s.by, at:s.at};
+  else if(s.act==='plan_yes'||s.act==='plan_no'){
+   if(o.proposal&&s.act==='plan_yes')o.edits.push({at:s.at, what:'plan', to:o.proposal.ver, by:o.proposal.by});
+   o.proposal=null;}
+  else if(s.act==='paused')o.pauses.push({from:s.at, to:null});
+  else if(s.act==='resumed')o.pauses[o.pauses.length-1].to=s.at;
+  else if(s.act==='did')o.refs.push({kind:s.ref.kind, id:s.ref.id, on:s.on});
+  else if(s.act==='corrected'){if(o.corrections.indexOf(s.about)<0)o.corrections.push(s.about);}
+  else if(s.act==='lived_said')o.embodiment=o.embodiment==='confirmed'?'confirmed':'reported';
+  else if(s.act==='lived_yes')o.embodiment='confirmed';
+  else if(s.act==='lived_no')o.embodiment='unknown';
+  if(['completed','cancelled','declined'].indexOf(o.status)>=0&&!o.endedAt)o.endedAt=s.at;});
+ return o;}
+/* the runs of one kind that hold its place, first taken on first. One main
+   and one side; a second can only come from two tabs, and the first stands. */
+function questActive(p,kind){
+ return questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.s.status==='active'&&x.d&&x.d.kind===(kind||'main');})
+  .sort(function(a,b){return Date.parse(a.s.acceptedAt)-Date.parse(b.s.acceptedAt)||(a.r.id<b.r.id?-1:1);})
+  .map(function(x){return x.r;});}
+
+/* A REFERENCE, FOLLOWED TO THE RECORD IT NAMES. Answers {found, day, addr},
+   and found false when the record is gone, taken back or was never done. A
+   release receipt is kept beside the record and does not travel with an export
+   (engine/capture.js), so one that is not on this device keeps the day the
+   step says and is marked away. */
+function questRef(p,ref,on){
+ var P=(p&&p.practice)||{}, no={found:false, day:null, away:false, addr:[]};
+ var yes=function(t,addr){return {found:true, day:typeof t==='number'?t:pracDay(t), at:typeof t==='number'?null:t, away:false, addr:addr||[]};};
+ var by=function(L){return (L||[]).filter(function(x){return x&&x.id===ref.id;})[0];};
+ if(ref.kind==='ritual'){var r=((p&&p.rituals)||[]).filter(function(x){return x&&x.t===ref.id&&x.done!==false;})[0]; return r?yes(r.t):no;}
+ if(ref.kind==='event'){var e=by(P.practice_events); return e&&e.status==='completed'?yes(e.completed_at):no;}
+ if(ref.kind==='evidence'){var v=by(P.evidence); return v?yes(v.timestamp,v.addrs):no;}
+ if(ref.kind==='challenge'){var m=/^(ch:.+)@(\d+)$/.exec(ref.id);
+  return m&&chalRows(p).some(function(c){return c.id===m[1]&&c.did.indexOf(+m[2])>=0;})?yes(+m[2]):no;}
+ if(ref.kind==='release'){
+  var c=rcptOf(p&&p.id,true).filter(function(x){return x.id===ref.id;})[0];
+  if(c)return c.undone?no:yes(c.t,c.addr);
+  return on?{found:true, day:pracDay(on), at:on, away:true, addr:[]}:no;}
+ return no;}
+/* every record a run names, each once, with what it bears on. One action is
+   one row however many archetypes the quest is about. */
+function questEvidence(p,runId){
+ var run=questRun(p,runId), d=questRunDef(run), s=questState(run); if(!d||!questShows(d))return [];
+ return s.refs.map(function(r){
+  var x=questRef(p,r,r.on);
+  return {kind:r.kind, id:r.id, day:x.day, found:x.found, away:x.away, addr:x.addr,
+   arch:questKeepOf(d.arch,s), pats:questKeepOf(d.pats,s)};});}
+function questKeepOf(list,s){return list.filter(function(c){return s.corrections.indexOf(c)<0;});}
+/* the days kept inside a run, off the records it names. A day not kept costs
+   nothing, as a challenge's does not (engine/practice.js). */
+function questDays(p,run,now){
+ var today=pracDay(now||Date.now()), seen={}, out=[];
+ questState(run).refs.forEach(function(r){
+  var x=questRef(p,r,r.on); if(!x.found||!pracSoon(x.day,today)||seen[x.day])return;
+  seen[x.day]=1; out.push(x.day);});
+ return out.sort(function(a,b){return a-b;});}
+
+/* ---------------- the writers, pure ---------------- */
+function qsNo(why){return {ok:false, errs:Array.isArray(why)?why:[why]};}
+function qsIso(now){return new Date(now===undefined||now===null?Date.now():now).toISOString();}
+function questGoalId(id){return 'qg:'+id;}
+function questBehId(id){return 'qb:'+id;}
+function questPlanId(id){return 'qp:'+id;}
+/* a practice object with this run in it, held to the boundary an import meets */
+function questWrite(P,run,step){
+ var Q=qsCopy(P);
+ if(!Q.quests)Q.quests={v:QUEST_V, runs:[]};
+ if(!Array.isArray(Q.quests.runs))Q.quests.runs=[];
+ var at=-1; Q.quests.runs.forEach(function(r,i){if(r.id===run.id)at=i;});
+ if(at<0)Q.quests.runs.push(run); else Q.quests.runs[at]=run;
+ var errs=[], V=practiceValidate(errs,Q,'practice');
+ return errs.length?qsNo(errs):{ok:true, same:false, practice:V, run:run.id, step:step};}
+function questSame(p,run){return {ok:true, same:true, practice:qsP(p), run:run.id, step:null};}
+function qsP(p){return p.practice||practiceBlank();}
+function questNewer(p){return !p||typeof p!=='object'?'there is no record to write to'
+ :p.practice&&p.practice.quests&&p.practice.quests.v>QUEST_V?'these quests were written by a newer version of the app':null;}
+/* ONE ACT ON ONE RUN. Finds the run, holds who may do it and what it may
+   follow, answers same when it has been done already, and hands a copy and a
+   step to fill. o is {by, now, cmd}; cmd is the caller's own id for the press,
+   so a command said twice, or sent again after a dropped reply, is one step
+   even when the run has moved on since. A step is never dated before the one
+   it follows, so a device whose clock is behind cannot write a yes that reads
+   as coming before its own offer. */
+function questAct(p,id,act,o,already,fill){
+ o=o||{};
+ var no=questNewer(p); if(no)return qsNo(no);
+ if(QUEST_BY[act].indexOf(o.by)<0)return qsNo('only '+QUEST_BY[act].join(' or ')+' may do that');
+ var run=questRun(p,id); if(!run)return qsNo('no quest is '+id);
+ var d=questRunDef(run); if(!d||!questShows(d))return qsNo('that quest is not one this version shows');
+ var s=questState(run), sid=o.cmd?act+':'+o.cmd:act;
+ if(run.steps.some(function(x){return x.id===sid;})||(already&&already(s)))return questSame(p,run);
+ if(QUEST_FLOW[act].from.indexOf(s.status)<0)return qsNo('this quest is '+s.status+', so it cannot be '+act.replace('_',' '));
+ var ms=run.steps.reduce(function(m,x){return Math.max(m,Date.parse(x.at));},Date.parse(qsIso(o.now))), t=qsIso(ms);
+ /* an act that can happen more than once, with no id of its own, is dated */
+ if(!o.cmd&&QUEST_ONCE.indexOf(act)<0){sid=act+':'+ms;
+  for(var n=2;run.steps.some(function(x){return x.id===sid;});n++)sid=act+':'+ms+'.'+n;}
+ var c={P:qsP(p), d:d, s:s, run:qsCopy(run), t:t, step:{id:sid, at:t, act:act, by:o.by}};
+ if(fill){var w=fill(c); if(w)return qsNo(w);}
+ c.run.steps.push(c.step); if(c.then)c.run.steps.push(c.then);
+ return questWrite(c.P,c.run,c.step);}
+/* a practice action inside one of these, its refusal carried up by name */
+function questDo(ctx,act,a){
+ var r=practiceDo(ctx.P,act,a,ctx.t); if(!r.ok)return r.errs; ctx.P=r.P; return null;}
+function questPlanSteps(run,tag,list){
+ return list.map(function(x,i){var s={id:('qs:'+run.id+':'+tag+':'+(i+1)).slice(0,64), type:QUEST_STEP[x.k], instruction:x.say};
+  if(x.practice)s.practice=x.practice; return s;});}
+function questLevelOf(d,n){return d.levels.filter(function(l){return l.n===n;})[0]||null;}
+
+/* AN OFFER. It enrols nobody and writes no goal and no plan. A run's id is the
+   quest and which go this is, so the same offer made in two tabs is one offer,
+   and taking a finished quest on again is a second run with its own day 1. An
+   offer already waiting, or a run under way, is answered and not made again. */
+function questOffer(p,q,o){
+ o=o||{};
+ var no=questNewer(p); if(no)return qsNo(no);
+ if(QUEST_BY.offered.indexOf(o.by)<0)return qsNo('an offer says who made it: '+QUEST_WHO.join(', '));
+ var own=qsObj(q), d=own?q:questDef(q); if(!d)return qsNo('no quest is '+String(q));
+ var why=questDefWhy(d); if(why.length)return qsNo(why);
+ if(own&&d.from!=='generated')return qsNo('a quest handed in whole is a generated one');
+ if(!questShows(d))return qsNo('that quest is not one this version shows');
+ var mine=questRuns(p).filter(function(r){return r.q===d.id;});
+ var open=mine.filter(function(r){return QUEST_OPEN.indexOf(questState(r).status)>=0
+  ||(o.after&&r.steps.some(function(s){return s.act==='offered'&&s.after&&s.after.on===o.after.on&&s.after.id===o.after.id;}));})[0];
+ if(open)return questSame(p,open);
+ var step={id:'offered', at:qsIso(o.now), act:'offered', by:o.by}; if(o.after)step.after={on:String(o.after.on), id:String(o.after.id)};
+ var run={id:d.id+'.'+(mine.length+1), q:d.id, qv:d.v, by:o.by, steps:[step]}; if(own)run.def=qsCopy(d);
+ return questWrite(qsP(p),run,step);}
+/* THE PERSON'S YES, at the level they picked. One main quest at a time and one
+   side quest beside it. o.start false says yes for later. */
+function questFull(p,d,id){
+ var a=questActive(p,d.kind).filter(function(r){return r.id!==id;})[0];
+ return a?'one '+d.kind+' quest at a time, and '+a.id+' is under way':null;}
+function questAccept(p,id,o){
+ o=o||{};
+ return questAct(p,id,'accepted',o,function(s){return !!s.acceptedAt;},function(c){
+  var L=questLevelOf(c.d,o.level), w=o.start===false?null:questFull(p,c.d,id);
+  if(!L)return 'pick a level first, one of '+c.d.levels.map(function(l){return l.n;}).join(', ');
+  if(w)return w;
+  c.step.level=L.n;
+  if(o.start!==false)c.then={id:'started', at:c.t, act:'started', by:o.by};
+  var g=questGoalId(id), b=questBehId(id);
+  return questDo(c,'goal_create',{id:g, title:c.d.title, description:c.d.intention, start_at:c.t})
+   ||questDo(c,'behavior_define',{id:b, goal_id:g, behavior:c.d.title})
+   ||questDo(c,'protocol_add',{id:questPlanId(id), class:'custom', objective_id:b,
+    target_patterns:c.d.pats.filter(function(x){return codeKind(x)==='address';}).map(function(x){return 'addr:'+x;}),
+    schedule:{cadence:'daily'}, steps:questPlanSteps(c.run,'1',L.practices)});});}
+function questStart(p,id,o){
+ return questAct(p,id,'started',o,function(s){return s.status==='active';},function(c){return questFull(p,c.d,id);});}
+function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';});}
+/* THE LEVEL, the person's and nobody else's. Any time the quest is open. The
+   plan becomes that level's practices as a new version; the version before it,
+   and every record done under it, stay. A change still waiting for an answer
+   was a change to the plan being replaced, so it is turned down with it. */
+function questSetLevel(p,id,level,o){
+ return questAct(p,id,'level',o,function(s){return s.level===level;},function(c){
+  var L=questLevelOf(c.d,level); if(!L)return 'no level is '+String(level);
+  c.step.level=L.n;
+  return (c.s.proposal?questDo(c,'protocol_reject',{id:questPlanId(id)}):null)
+   ||questDo(c,'protocol_revise',{id:questPlanId(id), set:{steps:questPlanSteps(c.run,questNextVer(c),L.practices)}});});}
+function questNextVer(c){var e=prProto(c.P,questPlanId(c.run.id)); return (e?e.latest.version:0)+1;}
+function questPause(p,id,o){
+ return questAct(p,id,'paused',o,function(s){return s.status==='paused';},function(c){return questDo(c,'goal_status',{id:questGoalId(id),to:'paused'});});}
+function questResume(p,id,o){
+ return questAct(p,id,'resumed',o,function(s){return s.status==='active';},function(c){
+  return questFull(p,c.d,id)||questDo(c,'goal_status',{id:questGoalId(id),to:'active'});});}
+/* A CHANGE TO THE PLAN, proposed and never applied. Whoever asks for it, it
+   lands as a proposed version and the plan in force stays in force until the
+   person says yes. It takes practices and nothing else: a level is not
+   something anybody proposes. */
+function questAdapt(p,id,change,o){
+ return questAct(p,id,'proposed',o,null,function(c){
+  if(!qsObj(change)||Object.keys(change).some(function(k){return k!=='practices'&&k!=='why';}))
+   return 'a change carries practices and why, and nothing else. A level is the person\'s to pick';
+  if(!Array.isArray(change.practices)||!change.practices.length||change.practices.length>12)return 'a change carries the practices it proposes';
+  var bad=change.practices.map(questStepWhy).filter(Boolean)[0]; if(bad)return 'a proposed practice '+bad;
+  if(change.why!==undefined&&!qsWord(change.why,400))return 'why is not a line of words';
+  if(c.s.proposal)return 'one change is already waiting for an answer';
+  c.step.ver=questNextVer(c); if(change.why)c.step.why=change.why;
+  return questDo(c,'protocol_revise',{id:questPlanId(id), generated_by:{system:c.step.by},
+   set:{steps:questPlanSteps(c.run,c.step.ver,change.practices)}});});}
+function questAnswer(p,id,yes,o){
+ if(typeof yes!=='boolean')return qsNo('the answer is yes or no');
+ return questAct(p,id,yes?'plan_yes':'plan_no',o,null,function(c){
+  if(!c.s.proposal)return 'no change is waiting for an answer';
+  return questDo(c,yes?'protocol_accept':'protocol_reject',{id:questPlanId(id)});});}
+/* A RECORD DONE INSIDE THE QUEST. The record is written first by whatever
+   writes it today and this only names it: a record that is not there, was
+   taken back, or is from before the quest was taken on, is refused. */
+function questDid(p,id,ref,o){
+ if(!qsObj(ref)||QUEST_REF.indexOf(ref.kind)<0||typeof ref.id!=='string')return qsNo('a done practice names a record: '+QUEST_REF.join(', '));
+ return questAct(p,id,'did',Object.assign({},o,{cmd:ref.kind+':'+ref.id}),null,function(c){
+  if(c.s.status!=='active')return 'this quest is '+c.s.status+', so nothing is counted into it';
+  var x=questRef(p,ref); if(!x.found)return 'no record of that is on this device';
+  if(x.day<pracDay(c.s.acceptedAt))return 'that was done before this quest was taken on';
+  c.step.ref={kind:ref.kind, id:ref.id}; c.step.on=x.at||c.t; return null;});}
+/* FINISHED, by the person, once the days the quest asks for are kept. It says
+   nothing about whether it is lived. */
+function questComplete(p,id,o){
+ return questAct(p,id,'completed',o,function(s){return s.status==='completed';},function(c){
+  var n=questDays(p,c.run,o&&o.now).length, m=c.d.evidence.days;
+  if(n<m)return 'this quest is finished at '+m+' kept days, and '+n+' are kept';
+  return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
+function questCancel(p,id,o){
+ return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
+  return questDo(c,'goal_status',{id:questGoalId(id),to:'abandoned'});});}
+/* "THAT IS NOT ME", about one archetype or pattern this quest names. It holds
+   for this quest and nothing wider: the rest of the record is not touched, and
+   a wider correction is the person's to make where that thing is kept. */
+function questCorrect(p,id,about,o){
+ o=o||{};
+ if(o.scope!==undefined&&o.scope!=='quest')return qsNo('a correction here is about this quest only');
+ return questAct(p,id,'corrected',Object.assign({cmd:about},o),function(s){return s.corrections.indexOf(about)>=0;},function(c){
+  if(c.d.arch.concat(c.d.pats).indexOf(about)<0)return 'this quest does not name '+String(about);
+  c.step.about=about; c.step.scope='quest'; return null;});}
+/* IS IT LIVED. reported is the person bringing it up; confirmed is their yes
+   when asked. Neither is ever worked out. */
+function questReportLived(p,id,o){
+ return questAct(p,id,'lived_said',o,function(s){return s.embodiment!=='unknown';});}
+function confirmEmbodiment(p,id,yes,o){
+ if(typeof yes!=='boolean')return qsNo('the answer is yes or not yet');
+ return questAct(p,id,yes?'lived_yes':'lived_no',o,function(s){return s.embodiment===(yes?'confirmed':'unknown');});}
+
+/* THE ONE THAT SAVES. Takes what a writer above answered, puts it on the
+   record and writes the record once. saved is true only when the write
+   landed; a refused one puts the record back as it stood and says why. */
+function questKeep(p,res){
+ if(!res||!res.ok)return {ok:false, saved:false, err:res&&res.errs?res.errs[0]:'there is nothing to save'};
+ if(res.same)return {ok:true, saved:false, same:true, run:res.run};
+ if(p!==CURP)return {ok:false, saved:false, err:'that is not the open record'};
+ var held=p.practice; p.practice=res.practice;
+ if(!pSave()){p.practice=held; return {ok:false, saved:false, err:SAVE_ERR||'error'};}
+ return {ok:true, saved:true, same:false, run:res.run};}
+
+/* ---------------- a side quest appearing ----------------
+   A side quest appears when something is finished. The caller says what just
+   was, {on, id}, and this checks the record holds it. Each appears once: one
+   turned down, or already taken on, does not come back. What it gives is not
+   decided, so nothing here gives anything. */
+var QUEST_AFTER={
+ quest:function(p,id){var r=questRun(p,id), d=questRunDef(r); return !!d&&d.kind==='main'&&questState(r).status==='completed';},
+ release:function(p,id){return questRef(p,{kind:'release',id:id}).found;},
+ ritual:function(p,id){return questRef(p,{kind:'ritual',id:id}).found;},
+ challenge:function(p,id){return chalRows(p).some(function(r){return r.id===id&&chalLevel(r)>=chalLevels();});}};
+function questAppears(p,done){
+ if(!p||!qsObj(done)||!Object.prototype.hasOwnProperty.call(QUEST_AFTER,done.on)||!QUEST_AFTER[done.on](p,done.id))return [];
+ return questList('side').filter(function(d){
+  return d.after.on===done.on&&!questRuns(p).some(function(r){return r.q===d.id;});});}
+
+/* ---------------- the readers ---------------- */
+/* TODAY, for the quest under way: o.kind side reads the one beside it. n is
+   the day they are on, one past the days kept and never past m, so a missed
+   or a paused day costs nothing. */
+function questToday(p,o){
+ o=o||{};
+ var run=questActive(p,o.kind)[0], d=questRunDef(run); if(!d||!questShows(d))return null;
+ var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
+ var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
+ var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
+  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null};}):[];};
+ return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
+  duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
+  arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
+  n:Math.min(d.days,days.length+(kept?0:1)), m:d.days, kept:days.length, need:d.evidence.days, today:kept,
+  practices:steps(e&&e.accepted), waiting:s.proposal?{ver:s.proposal.ver, by:s.proposal.by, practices:steps(e&&e.latest)}:null,
+  embodiment:s.embodiment};}
+/* WHY THIS QUEST, off the person's own record: q a run or a quest. Each row
+   ties one archetype or pattern to what holds it up. Nothing on the record
+   means an empty list, and a surface with an empty list gives no reason. */
+function questWhy(p,q,reading){
+ var run=questRun(p,q), d=run?questRunDef(run):questDef(q); if(!d||!questShows(d))return [];
+ var s=questState(run), out=[], two=primaryTwo(p).two, g=questGraph(p,reading);
+ questKeepOf(d.arch,s).forEach(function(a){
+  two.forEach(function(t){if(t.id===a)out.push({kind:'archetype', id:a, nm:t.nm, from:'answers', value:t.value, of:t.of, addr:[], stories:[]});});
+  archetypeHeldBy(p,a,reading,g).held.forEach(function(h){
+   if(h.type==='saboteur'&&h.via.indexOf('primary_saboteur')>=0)
+    out.push(Object.assign({kind:'archetype', id:a, nm:questArchNm(a), from:'stack', holds:h.nm},questUnder(g,'saboteur:'+h.nm)));});});
+ questKeepOf(d.pats,s).forEach(function(c){
+  var x=questPat(c), u; if(!x||!g)return;
+  var keys=x.kind==='address'?['pattern:'+c]:x.kind==='emotion'?['pattern:fetter:'+x.nm]
+   :g.nodes.filter(function(n){return QUEST_RUNGS.indexOf(n.type)>=0&&n.id===x.nm;}).map(function(n){return traceKey(n.type,n.id);});
+  keys.forEach(function(k){u=questUnder(g,k);
+   if(u.stories.length||u.addr.length&&x.kind!=='address')out.push(Object.assign({kind:'pattern', id:c, nm:x.nm, from:u.stories.length?'story':'stack'},u));});});
+ return out;}
+var QUEST_RUNGS=['saboteur','complex','hyper_complex','super_complex'];
+function questGraph(p,reading){
+ try{return traceFromRecord(p,p&&p.practice?practiceTraceIntents(p.practice):[],reading);}catch(e){return null;}}
+function questUnder(g,key){
+ var k=g?traceDescendants(g,key):[];
+ return {addr:k.filter(function(x){return /^pattern:[0-9]+$/.test(x);}).map(function(x){return +x.slice(8);}).sort(function(a,b){return a-b;}),
+  stories:k.filter(function(x){return x.indexOf('story:')===0;}).map(function(x){return x.slice(6);})};}
+
+/* ---------------- the twelve, and one person ---------------- */
+/* THE PRIMARY TWO, off the answers and nothing else. The quiz's twelve
+   strengths (archSeed.vals) when there are any, or else the person's own one
+   to five ratings (avatar.arch); the two scales are never mixed, and a rating
+   is an answer and never a quest's level. A name is given only when it stands
+   clear of the next one down, so a tie names nobody at that place or below it
+   and a blank names nobody at all. All twelve stay present; this says which
+   two to sharpen, not which two a person is. */
+function primaryTwo(p){
+ var seed=p&&p.archSeed&&Array.isArray(p.archSeed.vals)?p.archSeed.vals:null, own=(p&&p.avatar&&p.avatar.arch)||{};
+ var rows=ARCH.map(function(a,i){return {id:questArch(a.nm), nm:a.nm, value:seed?seed[i]:own[a.nm]};})
+  .filter(function(x){return typeof x.value==='number'&&x.value>0;}).sort(function(a,b){return b.value-a.value;});
+ var from=!rows.length?null:seed?'quiz':'ratings', two=[], tied=[];
+ for(var i=0;i<2&&i<rows.length;i++){
+  var next=rows[i+1]; if(next&&next.value===rows[i].value){
+   tied=rows.filter(function(x){return x.value===rows[i].value;}).map(function(x){return x.id;}); break;}
+  two.push({id:rows[i].id, nm:rows[i].nm, from:from, value:rows[i].value, of:seed?1:5, next:next?next.value:0});}
+ return {from:from, two:two, tied:tied};}
+/* WHAT IN THIS PERSON'S STACK BEARS ON AN ARCHETYPE, bottom up: fetter,
+   saboteur, complex, hyper-complex, super complex, as the reading made them.
+   Two links the tables already carry, and via says which: the archetype's own
+   primary saboteur (ARCH18), when it is running, with what it stands on and
+   what is built on it; and the seat, the mask worn over the point the
+   archetype sits at, when this reading climbed that far. No link is an empty
+   list. reading is this record's own, handed in, as loopRead takes it. */
+function archetypeHeldBy(p,a,reading,graph){
+ var c=questArch(a), nm=questArchNm(c), out={id:c, nm:nm, held:[]}; if(!c)return out;
+ var g=graph===undefined?questGraph(p,reading):graph; if(!g)return out;
+ var by={}, order=['fetter'].concat(QUEST_RUNGS), has={};
+ g.nodes.forEach(function(n){has[traceKey(n.type,n.id)]=n;});
+ var put=function(type,id,via,addr){
+  var k=type+':'+id, x=by[k]||(by[k]={type:type, nm:id, via:[], addr:[]});
+  if(x.via.indexOf(via)<0)x.via.push(via);
+  if(addr&&x.addr.indexOf(addr)<0)x.addr.push(addr);};
+ var take=function(k,via){
+  var m=/^pattern:([0-9]+)$/.exec(k), n=has[k];
+  if(m){if(BY[+m[1]]&&BY[+m[1]].cf)put('fetter',BY[+m[1]].cf,via,+m[1]);}
+  else if(n&&QUEST_RUNGS.indexOf(n.type)>=0)put(n.type,n.id,via);};
+ var d=archDomainOf(nm), row=ARCH18.filter(function(x){return x[0]===((d&&d.upstream)||nm);})[0];
+ var sab=row?traceKey('saboteur',row[1]):null;
+ if(sab&&has[sab]){
+  take(sab,'primary_saboteur');
+  traceDescendants(g,sab).forEach(function(k){take(k,'primary_saboteur');});
+  g.nodes.forEach(function(n){var k=traceKey(n.type,n.id);
+   if(QUEST_RUNGS.indexOf(n.type)>0&&traceDescendants(g,k).indexOf(sab)>=0)take(k,'primary_saboteur');});}
+ var seat=traceKey('archetype',nm);
+ if(has[seat])traceDescendants(g,seat).forEach(function(k){take(k,'seat');});
+ out.held=Object.keys(by).map(function(k){return by[k];})
+  .sort(function(x,y){return order.indexOf(x.type)-order.indexOf(y.type)||(x.nm<y.nm?-1:1);});
+ return out;}
+if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
+ QUEST_DEFS:QUEST_DEFS, ARCH_KITS:ARCH_KITS, QUEST_BY:QUEST_BY,
+ questSamples:function(on){var was=QUEST_PLACEHOLDER_ON; if(on!==undefined)QUEST_PLACEHOLDER_ON=on; return was;},
+ questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, archKit:archKit,
+ questRuns:questRuns, questRun:questRun, questState:questState, questActive:questActive, questEvidence:questEvidence, questDays:questDays,
+ questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
+ questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
+ questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questToday:questToday, questWhy:questWhy,
+ primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
@@ -53145,11 +53617,365 @@ function cqRun(it){
  return r&&typeof r==='object'?r:{say:r||''};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk,cqNets:cqNets});
 /* ============================================================
+   WHAT HE JUST SAID, READ BEFORE CQ ANSWERS. 24 December, off the owner's
+   recorded talk ("It needs to be fixed"). He said "I'm anxious" and CQ asked
+   about apathy; he asked how it lost the thread and got two sentences about
+   CQ; he asked for a deeper question and was asked what he meant.
+
+     lucRead      one turn: the feeling he named, the words he took back,
+                  whether he is correcting CQ, complaining, or asking to go
+                  deeper
+     lucNamed     the hard feeling he named in this turn, and the aim it gives
+     lucHold      why a written reply to that turn may not be said, or ''
+     lucLine      what is said instead: his own word and one question
+     lucDoubt     two hearings of one sentence, and whether they differ in
+                  meaning
+
+   No model. Every list is short and typed, because a held reply costs one
+   plain question and a wrong one costs the conversation. A miss falls through
+   to what CQ did before. No browser. hostfree.py holds it.
+   ============================================================ */
+/* one row a feeling: the words that describe a person, then the names of it */
+var LUC_FEEL=[
+ ['anxious nervous worried worrying uneasy panicked panicking stressed','anxiety worry panic stress'],
+ ['afraid scared terrified frightened fearful','fear terror'],['anticipating','anticipation'],
+ ['angry furious mad pissed enraged annoyed irritated','anger rage fury irritation'],['frustrated','frustration'],
+ ['sad unhappy heartbroken depressed miserable','sadness misery depression'],['grieving','grief'],
+ ['ashamed embarrassed humiliated','shame embarrassment humiliation'],['guilty','guilt'],['disgusted','disgust'],
+ ['apathetic numb','apathy numbness'],['lonely','loneliness'],['jealous envious','jealousy envy'],['resentful','resentment'],
+ ['hopeless','hopelessness despair'],['helpless powerless','helplessness'],['overwhelmed','overwhelm'],
+ ['happy joyful','joy happiness'],['excited','excitement'],['proud','pride'],['relieved','relief']], LUC_WORD=null;
+function lucFam(w){
+ if(!LUC_WORD){LUC_WORD={}; LUC_FEEL.forEach(function(r,i){r.forEach(function(s,k){s.split(' ').forEach(function(x){LUC_WORD[x]={f:i,noun:k===1};});});});}
+ return LUC_WORD.hasOwnProperty(w)?LUC_WORD[w]:null;}
+/* WHAT HE CALLS IT, 24 December, his own words that night: "You should automatically
+   know that it was a thread to pull on... Any negative impression." and "Hesitant
+   is a negative impression." These are words a person says about themselves that
+   also mean ordinary things (a small flat, a stupid phone), so each is read only
+   where the sentence says it of a person: how is f after a feel word alone ("I
+   felt small", never "when I was small"), b after a feel word or a form of be,
+   get or being. The words on one row are one feeling in its own forms and
+   nothing else, because CQ never trades his word for a different one. v marks a
+   verdict, which CQ never says back flat: "You said you were stupid". No body
+   place hangs off any of them. */
+var LUC_HURT=[
+ ['f','small'],['f','tiny'],['b','rejected|rejection'],['b','hesitant|hesitating|hesitation|hesitated|hesitate'],['b','unwanted'],['b','hurt'],
+ ['bv','stupid'],['bv','dumb'],['bv','foolish'],['bv','like a fool'],['bv','like an idiot'],['bv','pathetic'],['bv','useless'],['bv','worthless'],['bv','weak'],
+ ['bv','like a failure'],['bv','like a loser'],['bv','like a coward'],['bv','like a joke'],['bv','inadequate'],['bv','inferior'],['bv','not good enough|not enough'],
+ ['b','invisible'],['b','ignored'],['b','unseen'],['b','unheard'],['b','dismissed'],['b','excluded'],['b','left out'],['b','overlooked'],['b','brushed off'],['b','pushed away'],
+ ['b','let down'],['b','unloved'],['b','abandoned'],['b','betrayed'],['b','judged'],['b','criticized|criticised'],['b','mocked'],['b','belittled'],['b','disrespected'],['b','unappreciated'],
+ ['b','intimidated'],['b','insecure'],['f','awkward'],['b','out of place'],['f','uncomfortable'],['f','exposed'],['f','used'],['f','lost'],['f','stuck'],['f','trapped'],['f','empty'],
+ ['f','broken'],['f','alone'],['b','disappointed'],['b','discouraged'],['b','defeated'],['b','upset'],['b','unsure']], LUC_HURTN=100, LUC_HURTI=null;
+var LUC_ADV=/^(?:so|really|very|just|pretty|kind|sort|of|a|bit|little|quite|too|still|all|completely|totally|always|honestly|even|more|like|extremely|super|kinda|suddenly|again|being)$/;
+var LUC_FELT=/^(?:feel|felt|feeling|feels)$/, LUC_BE=/^(?:am|i'm|im|was|be|being|been|got|get|getting|were|are|you're|is|he's|she's|they're)$/;
+var LUC_NOTME=/^(?:he|she|they|it|who|his|her|their|him|them|he's|she's|they're|it's|that|this|which|there|everything|something|nothing|we|people|everyone|someone|somebody|nobody)$/;
+var LUC_GOOD=/^(?:happy|joyful|joy|happiness|excited|excitement|proud|pride|relieved|relief|anticipating|anticipation)$/;
+/* each of them in one clause: {w, f, at, n, self, vb, v, bare} */
+function lucHurts(ws){
+ var out=[];
+ if(!LUC_HURTI){LUC_HURTI={}; LUC_HURT.forEach(function(r,i){r[1].split('|').forEach(function(x){var k=x.split(' '); (LUC_HURTI[k[0]]=LUC_HURTI[k[0]]||[]).push({k:k,f:LUC_HURTN+i,how:r[0]});});});}
+ for(var i=0;i<ws.length;i++)(LUC_HURTI.hasOwnProperty(ws[i])?LUC_HURTI[ws[i]]:[]).forEach(function(h){
+  if(h.k.some(function(x,n){return ws[i+n]!==x;}))return;
+  var w=h.k.join(' '), n=h.k.length, aft=ws[i+n]||'', j=i-1, x={w:w,f:h.f,noun:/ion$/.test(w),no:false,other:false,self:false,v:h.how.length>1,vb:'',bare:false,at:i,n:n};
+  if(w==='hurt'&&/^(?:my|his|her|their|the|in|on|at|playing|myself|him|them|you)$/.test(aft)&&!(aft==='my'&&ws[i+2]==='feelings'))return;
+  if(w==='used'&&aft==='to'||/^(?:stupid|dumb)$/.test(w)&&/^(?:tired|busy|drunk|late|early|hungry|hot|cold|expensive|long)$/.test(aft))return;
+  /* what somebody else called him is theirs: "my mother told me I was weak" */
+  if(/\b(?:told|tells|telling|called|calls) me (?:that )?(?:i|i'm|a|so|how)\b|\b(?:he|she|they) (?:said|says|thinks|thought) (?:that )?(?:i|i'm)\b/.test(ws.slice(0,i).join(' '))&&!LUC_FELT.test(ws[i-1])&&!LUC_FELT.test(ws[i-2]||''))return;
+  /* the word on its own, or the word being talked about: "Hesitant is a negative impression", "I said hesitant" */
+  if(w==='hesitated'||w==='hesitate')x.vb=w;
+  else if(w==='hurt'&&/^(?:that|it|this)$/.test(ws[i-1]==='really'||ws[i-1]==='just'?ws[i-2]:ws[i-1])&&(!aft||aft==='me'&&!ws[i+2])&&i<=2){x.self=true; x.vb='hurt'; out.push(x); return;}
+  else{
+   for(;;){
+    while(j>=0&&LUC_ADV.test(ws[j])&&!(ws[j]==='being'))j--;
+    if(j>0&&/^(?:and|or)$/.test(ws[j])&&(lucFam(ws[j-1])||LUC_HURTI.hasOwnProperty(ws[j-1])||/^(?:out|down|off|away|loved)$/.test(ws[j-1])))j-=/^(?:out|down|off|away)$/.test(ws[j-1])?3:2; else break;}
+   if(j<0){if(aft&&!/^(?:is|was|by|and|because|again|i)$/.test(aft))return; x.self=x.bare=true; out.push(x); return;}
+   if(ws[j]==='said'&&/^i$/.test(ws[j-1]||'')){x.self=x.bare=true; out.push(x); return;}
+   if(x.noun){if(!/^(?:the|my|of|a|that|this)$/.test(ws[j]))return; x.bare=true;}
+   else if(!LUC_FELT.test(ws[j])&&!(w==='hesitating'&&/^(?:kept|keep|started)$/.test(ws[j]))&&!(h.how.charAt(0)==='b'&&LUC_BE.test(ws[j])))return;
+   if(w==='hurt'&&/^(?:got|get|getting)$/.test(ws[j]))return;
+   x.vb=ws[j];}
+  if(/^i'?m$/.test(x.vb))x.self=true;
+  else if(!/^(?:you're|he's|she's|they're)$/.test(x.vb)){
+   var s=x.vb===w?i-1:j-1;
+   while(s>=0&&/^(?:just|really|always|never|still|then|even|also|kind|of|sort|and|or|to|not|don't|didn't|ever|have|had|been|have)$/.test(ws[s]))s--;
+   if(s<0){if(x.noun||x.vb==='being'||x.vb==='feeling'||x.vb==='getting'||x.vb==='felt'||x.noun)x.self=true; else return;}
+   /* "the room felt small", "my flat feels small": the thing before the word is what it is said of */
+   else if(!/^(?:i|i've|i'd|me|you|you've|myself)$/.test(ws[s])&&!/ing$/.test(x.vb)&&!x.noun&&(LUC_NOTME.test(ws[s])||/^(?:the|my|a|an|his|her|their|our|your|this|that|its)$/.test(ws[s-1]||'')))return;
+   else for(;s>=0;s--){
+    if(/^(?:i|i'm|im|i've|i'd|me|myself)$/.test(ws[s])||(ws[s]==='my'&&s===i-1)){x.self=true; break;}
+    if(/^(?:you|you're|you've|your)$/.test(ws[s]))break;
+    if(LUC_NOTME.test(ws[s])&&!(ws[s]==='that'||ws[s]==='it'||ws[s]==='this'))return;}
+   if(s<0&&x.noun)x.self=true; else if(s<0&&!x.self&&!/ing$/.test(x.vb))return;}
+  else if(x.vb!=="you're")return;
+  if(x.vb==='feel'&&ws[j-1]==='me'&&ws[j-2]==='made'){x.made=true;}
+  x.no=ws.slice(Math.max(0,i-4),i).some(function(z){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(z);});
+  out.push(x);});
+ return out.filter(function(x){return !out.some(function(y){return y!==x&&y.n>x.n&&y.at<=x.at&&y.at+y.n>=x.at+x.n;});});}
+function lucNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');}
+function lucWords(t){return lucNorm(t).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);}
+/* the feelings in a turn: whose, and whether he turned it down ("not apathy").
+   "My boss was angry" is about the boss: the nearest person before the word decides. */
+function lucFeel(text){
+ var out=[];
+ lucNorm(text).split(/[.!?;,]+|\bbut\b/).forEach(function(part){
+  var ws=lucWords(part), here=[];
+  ws.forEach(function(w,i){
+   var f=lucFam(w); if(!f)return;
+   var other=false, no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
+   for(var j=i-1;j>=0;j--){
+    if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
+    if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
+   here.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other,at:i,n:1});});
+  out=out.concat(here.concat(lucHurts(ws)).sort(function(a,b){return a.at-b.at;}));});
+ return out;}
+var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
+var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
+function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
+var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
+var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* prev is CQ's line before this turn, when there is one: "I didn't say I was
+   tired" is a correction when CQ just said tired, and a story when it did not */
+function lucRead(text,prev){
+ var out={act:'',how:false,deep:false,said:'',denied:[],feel:[]}, t=lucNorm(text).trim();
+ if(!t||/^'/.test(t)||/\b(?:said|told|asked) me (?:that |to )/.test(t))return out;
+ t.split(/[.!?;]+\s*/).forEach(function(c){
+  c=c.trim().replace(LUC_LEAD,'').trim(); if(!c)return;
+  var m;
+  if((m=/^i (?:didn't|did not|never|don't think i) (?:say|said)\b ?(.*)$/.exec(c))){
+   var tail=m[1].replace(/ (?:right now|now|today|at all)$/,'').replace(/^that (?=\w)/,''), core=lucCore(tail), p=prev==null?null:lucWords(prev);
+   if(/^(?:that|it|this)?$/.test(tail)||(!/^(?:anything|nothing|much|a word|goodbye|sorry|to |it to )/.test(tail)&&(/^(?:it's|it is|i'm|i am)\b/.test(tail)||(p?core.some(function(w){return p.indexOf(w)>=0;}):/^(?:i|it|my|the)\b/.test(tail))))){
+    out.act='correct'; out.denied=out.denied.concat(core);}
+   return;}
+  if(c.split(' ').length<=12&&(m=/^i (?:said|meant) (.+?),? (?:and )?not (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[1]); out.denied=out.denied.concat(lucCore(m[2])); return;}
+  if(c.split(' ').length<=12&&(m=/^not (.+?), i (?:said|meant) (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[2]); out.denied=out.denied.concat(lucCore(m[1])); return;}
+  if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
+  if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
+  if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(LUC_DEEP.test(c))out.deep=true;});
+ var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
+ out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;
+ return out;}
+function lucTrim(s){return String(s||'').replace(/[,.!? ]+$/,'').trim();}
+/* a word he took back, or two of them side by side, said again by CQ */
+function lucDenied(line,denied){
+ if(!denied||!denied.length)return false;
+ var ws=lucCore(line);
+ if(denied.length===1)return ws.indexOf(denied[0])>=0;
+ for(var i=0;i+1<denied.length;i++){var k=ws.indexOf(denied[i]); while(k>=0){if(ws[k+1]===denied[i+1])return true; k=ws.indexOf(denied[i],k+1);}}
+ return false;}
+/* ONE SENTENCE ABOUT CQ AT MOST. Read on every reply for what is plainly an
+   account of its own failure, and on every first person sentence when he has
+   just corrected it or complained: that turn is about him. */
+var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
+var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
+var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
+function lucSelf(line,fix){
+ var ss=(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')).match(/[^.!?]+/g)||[]);
+ if(ss.some(function(x){return LUC_LOST.test(x)||(fix&&LUC_VOW.test(x));}))return true;
+ return ss.filter(function(x){return LUC_SELF.test(x)||(fix&&/\b(?:i|i'm|i've|i'd|my)\b/.test(x));}).length>1;}
+/* WORDS HE NEVER SAID. "You were talking about getting angry at the beavers":
+   a sentence that tells him what he said is held when under half of what it
+   puts in his mouth is anywhere in his own words. Stems of four letters, so
+   "worked" stands on "working". */
+function lucPut(line,text){
+ var own={}; lucWords(text).forEach(function(w){own[w.slice(0,4)]=1;});
+ return (lucNorm(line).match(/[^.!?]+[.!?]*/g)||[]).some(function(x){
+  if(/\?\s*$/.test(x))return false;
+  var m=/\byou (?:were (?:just )?(?:talking|telling me|saying|speaking)|(?:just )?(?:said|mentioned|told me|brought up))\b(?: about| that)?(.*)$/.exec(x); if(!m)return false;
+  var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:about|something|earlier|before|here|there|when|what|then|get|getting|got|going)$/.test(w);});
+  return ws.length>0&&ws.filter(function(w){return own[w.slice(0,4)];}).length*2<ws.length;});}
+/* ctx: {last, prev, text}. Pure. Answers {n, why} or null: 17 is a claim about
+   him nothing backs, 11 is CQ talking about itself (SRC_LINE_RULE). */
+function lucHold(line,ctx){
+ var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
+ (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
+ /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
+ lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
+ if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
+ /* and what he took back earlier in this talk stays taken back, unless he says it himself */
+ if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};
+ if(rd.act&&lucDenied(line,rd.denied))return {n:17,why:'says again what he said he did not say'};
+ if(ctx.text&&lucPut(line,ctx.text))return {n:17,why:'puts words in his mouth'};
+ /* he named a feeling and the reply talks about CQ and asks him nothing */
+ if(!rd.act&&!/\?/.test(line)&&lucNamed(ctx.last,ctx.prev)&&/\b(?:i|i'm|i'll|i've|i'd)\b/.test(lucNorm(line).replace(/\bi(?:'m| am) (?:so |really )?sorry\b/g,'')))return {n:11,why:'he named a feeling and this answers about itself'};
+ if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
+ if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};
+ return null;}
+/* THE LAYERS, IN HIS ORDER: what it meant to him, what he wanted, what it cost
+   him, the first time. ask is said, hint is what the model is aimed at. */
+var LUC_LAYER=[{ask:'What did that mean to you?',hint:'what it meant to them'},{ask:'What did you want instead?',hint:'what they wanted'},
+ {ask:'What did it cost you?',hint:'what it cost them'},{ask:'When was the first time?',hint:'the first time it happened'}];
+/* the last thing HE told it: his newest statement, never a question, a
+   correction, a complaint or a request, as one short clause of his own words */
+function lucLast(turns){
+ for(var i=0;i<(turns||[]).length;i++){
+  var t=String(turns[i]||'').replace(/\s+/g,' ').trim(), r=lucRead(t); if(r.act||r.deep||!t)continue;
+  var ss=(t.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x)&&!/^\s*(?:what|how|why|when|where|who|can|could|do|does|did|is|are|tell|show|open|ask|hey|hello|hi|thanks|thank)\b/i.test(x)&&(lucCore(x).length>1||lucFeel(x).some(function(f){return f.self&&!f.no;}));});
+  if(!ss.length)continue;
+  var c=ss[ss.length-1].replace(/[.!?\s]+$/,'').trim();
+  if(c.split(' ').length>14){var ps=c.split(/,\s+|\s+(?:because|and then|but)\s+/).filter(function(x){return x.split(' ').length>=3;}); c=ps[ps.length-1]||c;}
+  return {t:t,c:c.split(' ').length>14?'':c,feel:r.feel};}
+ return null;}
+function lucCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function lucFeelAsks(x){
+ var w=x.w; if(x.f>=LUC_HURTN)return lucHurtAsks(x).hold;
+ return x.noun?['What is the '+w+' about?','When did the '+w+' start?','What were you doing when the '+w+' came?']:
+  ['What are you '+w+' about?','When did you start feeling '+w+'?','What were you doing when you got '+w+'?'];}
+/* A HARD FEELING HE NAMED IN THIS TURN, or null: {w, x, q, hint}. w is his own
+   word, q the stretch of the turn it is in, hint what the model is aimed at,
+   ahead of any other angle. "I just don't know if I could talk to her" names no
+   feeling, and it is the thing to ask about, so it comes back with w empty and
+   the doubt in q. Good news is not in here, and nor is a word he turned down. */
+var LUC_DOUBT=/\bi(?:'m| am)? (?:just |really |honestly |still )*(?:don't know|not sure) (?:if|whether) (i (?:could|can|should|dare)\b(?: [a-z']+){1,7})/;
+var LUC_YOU={i:'you',me:'you',my:'your',myself:'yourself',am:'are',"i'm":"you're","i've":"you've","i'd":"you'd",was:'were'};
+function lucYou(q){return String(q).split(' ').map(function(w,i,a){return w==='was'&&a[i-1]!=='i'?w:LUC_YOU[w]||w;}).join(' ').replace(/'/g,'\u2019');}
+function lucNamed(text,prev){
+ var rd=lucRead(text,prev), fs=rd.feel.filter(function(x){return !LUC_GOOD.test(x.w);}), x=fs[fs.length-1];
+ if(x){
+  var low=lucNorm(text), q=x.vb&&x.vb!==x.w&&!x.bare?x.vb.replace(/^i'?m$/,"i'm")+' ':'', at=q?new RegExp('\\b'+q.trim()+"(?: [a-z']+){0,4}? "+x.w+'\\b').exec(low):null;
+  return {w:x.w,x:x,q:at?at[0]:x.w,hint:'the moment behind their own word, '+x.w};}
+ if(rd.act||/\?/.test(text))return null;
+ var m=LUC_DOUBT.exec(lucNorm(text).replace(/[.!;].*$/,function(z){return z.replace(/^./,' .');}))||LUC_DOUBT.exec(lucNorm(text));
+ if(!m)return null;
+ var d=m[1].replace(/ (?:right now|anymore|any more|and|but|so|because).*$/,'');
+ return {w:'',x:null,q:m[0].slice(0,m[0].indexOf(m[1]))+d,hint:'not knowing if '+lucYou(d).replace(/\byour\b/g,'their').replace(/\byou\b/g,'they')};}
+/* ONE STEP DEEPER INTO THAT MOMENT. now is the tense he said it in. The ones in
+   hold carry his word, for a turn where it was not handed back on its own. */
+function lucHurtAsks(x,out){
+ var w=x.w, hes=/^hesit/.test(w), now=!x.made&&/^(?:feel|feels|am|i'm|im|feeling|get|getting)$/.test(x.vb), when=/^feel/.test(x.vb)?'when that comes':'when that happens', being=x.vb==='being', as=/^(?:felt|feel|feeling|feels)$/.test(x.vb)||!x.vb||x.bare||x.v?'felt '+w:'were '+w;
+ if(hes)return {plain:[now?'What do you think would happen?':'What did you think would happen?',now?'What do you want to do?':'What did you want to do?'],
+  hold:[/ing$|ed$/.test(w)?'What were you hesitating about?':w==='hesitate'||x.noun?'What was the hesitation about?':'What are you hesitant about?','What did you think would happen when you hesitated?']};
+ if(being)return {plain:['What do you picture happening?','What would you tell yourself?'],hold:['What do you picture when you think about being '+w+'?','When were you last '+w+'?']};
+ if(x.noun)return {plain:['What did you tell yourself right then?','What did you want to happen?'],hold:['What did you tell yourself after the '+w+'?','When did you first know the '+w+'?']};
+ if(w==='hurt'&&x.vb==='hurt')return {plain:['Which part stays with you?','What did you tell yourself right then?'],hold:['Which part hurt the most?','What did you want when it hurt?']};
+ if(now)return {plain:['What do you tell yourself '+(x.v?'then':when)+'?','What brings that on?'],hold:['What makes you feel '+w+'?','What do you tell yourself when you feel '+w+'?','When did you first feel '+w+'?']};
+ return {plain:['What did you tell yourself '+(out?'on the way':'right then')+'?','What did you want to do?'],hold:['What did you tell yourself when you '+as+'?','What did you want when you '+as+'?','When did you first feel '+w+'?']};}
+/* his word handed back once, turned round to him: "You felt small.", "Rejected.",
+   and with the thing he did just before it, "You walked away and felt small." */
+function lucEcho(text,n){
+ var x=n.x, w=x.w, ss=(lucNorm(text).match(/[^.!?;,]+/g)||[]).map(function(z){return z.trim().replace(LUC_LEAD,'').trim();}), me='';
+ if(x.vb==='hurt')return {l:'That hurt.',out:false};
+ if(x.v&&!LUC_FELT.test(x.vb))return {l:x.bare?'You said '+w+'.':'You said you'+(/^(?:am|i'?m)$/.test(x.vb)?'\u2019re ':' were ')+w+'.',out:false};
+ if(x.bare||x.vb==='being'||x.vb==='feeling'||/^get/.test(x.vb)||x.noun)return {l:lucCap(w)+'.',out:false};
+ if(x.vb===w)return {l:'You hesitated.',out:false};
+ if(x.made)return {l:'You felt '+w+'.',out:false};
+ if(/^(?:am|i'?m)$/.test(x.vb))return {l:'You\u2019re '+w+'.',out:false};
+ if(/^(?:kept|keep|started)$/.test(x.vb))return {l:'You '+x.vb+' '+w+'.',out:false};
+ var vb=x.vb==='was'?'were':x.vb==='been'?'have been':x.vb==='felt'||x.vb==='feel'||x.vb==='got'?x.vb:'feel';
+ var k=ss.map(function(z){return (' '+z+' ').indexOf(' '+w+' ')>=0;}).lastIndexOf(true), did=/^i ([a-z]+(?: [a-z]+){0,2})$/.exec(ss[k-1]||''), same=/^i ([a-z]+(?: [a-z]+){0,2}) and (?:i )?(?:just )?felt /.exec(ss[k]||'');
+ me=vb==='felt'?((did||same||[])[1]||''):'';
+ if(!/^(?:[a-z]+ed|left|went|ran|sat|froze|drove|stood|hung up|shut up|gave up|came home)\b/.test(me)||/\b(?:me|my|i|not|and|you|to|that|it|he|she|him|her|them)\b|^(?:felt|said|need|wanted|liked|loved|tried|used|hesitated)\b/.test(me))me='';
+ return {l:'You '+(me?me+' and ':'')+vb+' '+w+'.',out:/^(?:walked (?:away|out|off|home)|left|went home|drove (?:off|home|away)|ran (?:off|away))$/.test(me)};}
+/* THE LINE THAT STANDS IN FOR A HELD REPLY, never a stock one. o: {text, prev,
+   turns (his earlier turns, newest first), said (CQ's lines), quiet (he asked
+   for no questions)}. Answers lines to try, best first.
+
+   WARM, AND ONE BREATH: "Oh, anxious. Got it. What are you anxious about?" and
+   never "Anxious. Go on." (the owner on 20 December: "a bit stern"). His words
+   are handed back at most one turn in four; between those the question alone
+   shows it heard. A correction always gets his word back, that is the repair. */
+function lucLine(o){
+ var rd=lucRead(o.text,o.prev), all=(o.said||[]), said=all.join('\n'), echo=all.slice(-3).some(function(l){return /[\u201c"]|^(?:oh, )?[a-z]+\. /i.test(l);});
+ var fresh=function(a){var b=a.filter(function(q){return said.indexOf(q)<0;}); return b.length?b:a;}, with_=function(l,a){return a.map(function(q){return (l?l+' ':'')+q;});};
+ var x=rd.feel[rd.feel.length-1], own=lucLast(o.turns), lead='', back=x?x.w:rd.said;
+ if(rd.act==='correct')lead=back?'Oh, '+back+'. Got it.':'Oh, okay, you didn\u2019t say that.';
+ else if(rd.how)lead='Sorry, I got ahead of you.';
+ else if(rd.act)lead='Yeah, fair. This is about you.';
+ /* A HARD FEELING IS ANSWERED BEFORE ANYTHING ELSE, his word once and one step
+    deeper. The words that stood here first ("anxious") keep the lines they had. */
+ var nm=lucNamed(o.text,o.prev), hurt=nm&&nm.x&&nm.x.f>=LUC_HURTN;
+ if(hurt){
+  var bk=lucEcho(o.text,nm), hq=lucHurtAsks(nm.x,bk.out), plain=fresh(hq.plain), hold=fresh(hq.hold);
+  if(o.quiet)return [rd.act==='complain'?lead+' '+bk.l:bk.l+' I hear you.'];
+  if(rd.act==='correct')return with_(lead,plain);
+  if(rd.act)return with_(lead,hold);
+  return said.indexOf(bk.l)>=0?hold:with_(bk.l,plain);}
+ if(nm&&!nm.x&&!o.quiet&&!rd.act&&!rd.deep){
+  var db=lucYou(nm.q.replace(/^(i(?:'m)?) (?:(?:just|really|honestly|still) )*/,'$1 ').replace(/^(.*\bi (?:could|can|should|dare)\b).*$/,'$1')); db=lucCap(db)+'.';
+  return said.indexOf(db)>=0?fresh(['What do you think would happen?','What stops you?']):with_(db,fresh(['What do you think would happen?','What stops you?']));}
+ if(o.quiet)return [lead||(x&&!echo?lucCap(x.w)+'. I hear you.':'I hear you.')];
+ if(x)return with_(lead||(echo?'':lucCap(x.w)+'.'),fresh(lucFeelAsks(x)));
+ if(rd.said)return [lead+' What happened?'];
+ var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own;
+ if(!lead&&!rd.deep&&!here)lead='I don\u2019t know that one.';
+ if(!src)return rd.act?[lead+' What do you want to talk about?']:rd.deep?['What matters most to you about today?']:[];
+ if(rd.act&&src.feel.length&&!src.feel.some(function(f){return rd.off[f.f];}))return with_(lead,fresh(lucFeelAsks(src.feel[src.feel.length-1])));
+ var q=fresh((here?['What happened next?','What was that like?']:[]).concat(LUC_LAYER.map(function(l){return l.ask;})));
+ /* an earlier thing has to be named or "that" means nothing; the thing he said a second ago does not */
+ if(echo&&!here&&rd.act)q=fresh(['What matters most in it for you?','What do you want to stay on?','What happened after that?']);
+ else if(src.c&&(!here||!echo))q=with_('You said \u201c'+src.c+'.\u201d',q);
+ return with_(lead,q);}
+/* the aim of a deeper turn: n is how many layers he has been taken down so far */
+function lucAim(turns,n){
+ var own=lucLast(turns), l=LUC_LAYER[(n||0)%LUC_LAYER.length];
+ return l.hint+(own&&own.c?', about this, in their own words: '+own.c:'');}
+
+/* TWO HEARINGS OF ONE SENTENCE. alts is [{t, c}], the browser's own list, best
+   first, c its score or 0 when it gave none. A score of 0 says nothing and is
+   never read as a low one. asked is CQ's last line: the hearing that uses its
+   words is the one that answers it. */
+var LUC_LOW=0.5, LUC_CLOSE=0.15, LUC_SHAKY=0.75;
+function lucDiff(a,b){
+ var A=lucWords(a), B=lucWords(b), i=0; while(i<A.length&&i<B.length&&A[i]===B[i])i++;
+ var x=A.length, y=B.length; while(x>i&&y>i&&A[x-1]===B[y-1]){x--;y--;}
+ var p=A.slice(i,x), q=B.slice(i,y), flat=function(w){return w.join('').replace(/'/g,'').replace(/(?:ing|ed|es|s)$/,'');};
+ var fill=function(w){return w.filter(function(z){return !/^(?:a|an|the|um|uh|oh|well|like|just|so|and)$/.test(z);});};
+ if(flat(fill(p))===flat(fill(q)))return null;
+ var pre=i>0&&(p.length<=1&&q.length<=1)&&(p.concat(q).some(function(z){return z.length<=3;})||!p.length||!q.length)?[A[i-1]]:[];
+ return {a:pre.concat(p).join(' '),b:pre.concat(q).join(' '),aw:p,bw:q};}
+function lucDoubt(alts,asked){
+ var m=alts&&alts[0]; if(!m||!String(m.t||'').trim())return null;
+ var c=typeof m.c==='number'?m.c:0, low=c>0&&c<LUC_LOW, ask=lucWords(asked), hit=function(ws){return ws.some(function(w){return ask.indexOf(w)>=0;});};
+ for(var i=1;i<alts.length;i++){
+  var o=alts[i], oc=typeof o.c==='number'?o.c:0; if(!String(o.t||'').trim())continue;
+  if(!(low||(c>0&&(oc>0?c-oc<=LUC_CLOSE:c<LUC_SHAKY))))continue;
+  var d=lucDiff(m.t,o.t); if(!d)continue;
+  var ha=hit(d.aw), hb=hit(d.bw);
+  if(ha&&!hb)return {low:low,alt:low?o.t:''};
+  if(hb&&!ha)return {low:low,pick:o.t,alt:low?m.t:''};
+  var q=(lucCap(d.a)+', or '+d.b+'?').replace(/\bi\b/g,'I');
+  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
+ return low?{low:true,alt:''}:null;}
+/* his answer to "Get at, or get up?": the sentence it settles, or '' */
+function lucDoubtAnswer(text,d){
+ var t=lucWords(text).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' '); if(!t||!d)return '';
+ var is=function(p,ws,full){return t===p||t===ws.join(' ')||t===lucWords(full).join(' ');};
+ if(is(d.a,d.aw,d.ta)||/^first(?: one)?$/.test(t))return d.ta;
+ if(is(d.b,d.bw,d.tb)||/^(?:second|last|other)(?: one)?$/.test(t))return d.tb;
+ return '';}
+/* two hearings of one sentence, side by side: case and punctuation aside, and with
+   loose, the ways one phrase is written */
+function lucHeard(t,loose){
+ var v=String(t||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(loose)v=v.replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to').replace(/\bkinda\b/g,'kind of').replace(/\bcannot\b/g,"can't").replace(/\bcan not\b/g,"can't")
+  .replace(/n't\b/g,' not').replace(/\bca not\b/g,'can not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\b(it|that|what|he|she|there|who)'s\b/g,'$1 is');
+ return v;}
+/* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
+   ledger (engine/threads.js), so it is never picked up or offered again */
+function lucForget(pid,test,own){
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+/* which of his earlier turns a correction takes back: the one that holds the
+   words he now says he did not say, or the last one when he says CQ has it wrong */
+function lucTaken(text,prev,turns){
+ var rd=lucRead(text,prev), out=[]; if(rd.act!=='correct'&&!/^\W*(?:no[, ]+)?(?:i meant\b|actually,? i (?:meant|said)\b|that(?:'s| is) not what i (?:said|meant)\b)/i.test(lucNorm(text)))return out;
+ if(rd.denied.length)(turns||[]).forEach(function(t,i){if(lucDenied(t,rd.denied))out.push(i);});
+ else if((turns||[]).length&&!rd.said)out.push(0);
+ return out;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+/* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
-   Only what the quick release needs: the three run sizes, and reading a
+   Only what the quick release needs: the run sizes, and reading a
    number a person said. No browser. hostfree.py holds it.
    ============================================================ */
-var CQ_SIZES=[25,50,100];
+/* THE RUN SIZES, 24 December, his words: "20 is the minimum, 100 is the maximum",
+   replacing 25, 50 and 100. The 10 he named with them is the free tier's ten new
+   patterns a week (engine/plan.js), not a size, so every plan has every size. The
+   one list: REL_DOSES (ui/release.js) is this array, because the page, the run and
+   CQ each kept their own copy and a change to one left the others refusing it. */
+var CQ_SIZES=[20,40,60,80,100];
 var CQ_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 var CQ_TENS=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 var CQ_NUMRX='(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:'+CQ_TENS.join('|')+')(?: (?:'+CQ_ONES.slice(1,10).join('|')+'))?|(?:'+CQ_ONES.join('|')+'))';
@@ -53449,6 +54275,9 @@ cqPlug({id:'cq',asks:[
  {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
+/* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
+   with the aim this sets and never by "what do you mean by that" */
+cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
@@ -53618,6 +54447,123 @@ function hubDelNth(t){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubDel:hubDel,hubDelHint:hubDelHint,hubDelHas:hubDelHas,hubDelAnswer:hubDelAnswer,hubDelBack:hubDelBack,hubDelNth:hubDelNth});}
 /* ============================================================
+   SET UP IN THE TALK: THE EARS, 24 December. The owner, on the three symbols
+   under CQ: "if the avatar hasn't been set up, then I'm prompted to walk
+   through basic setup ... Same thing with the ritual." This says what a
+   person's words ask to have set up, and reads an answer into the fields the
+   ritual builder already has. ui/hubsetup.js asks, shows and saves.
+
+   NOTHING IS GUESSED INTO A FIELD. A day or a time that is not in the words
+   comes back as null, and the question is asked again. An hour with no
+   morning or evening on it takes the likelier half of the day (five to eleven
+   is morning, one to four is afternoon), and the half is said back before
+   anything is saved, so a wrong one is heard and not stored.
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+/* asking for the setup itself, by the app's own word for the thing. "Change
+   who I am" is how a story says it, so only the page's own phrase counts, and
+   never as a wish. */
+var HUBS_AV=/^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
+var HUBS_WHO=/^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+var HUBS_RIT=/^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
+function hubSetAskAv(t,raw){
+ if(HUBS_AV.test(t))return {arg:''};
+ var m=HUBS_WHO.exec(t);
+ return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
+cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
+cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* stopping, read whole, so "stop being angry" is still an answer */
+var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
+var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
+/* a question back is not an answer. It goes on to the talk, and the setup
+   waits to be picked up, rather than "why do you ask" being offered for
+   saving as who somebody is becoming */
+var HUBS_ASK=/^(?:(?:what|why|how|who|where|when|which) (?:do|does|did|is|are|am|was|were|can|could|should|would|will|if|about)|(?:can|could|do|does|did|should|would|will|are|is|have) (?:you|i|it|we|they|this|that|the))\b/;
+var HUBS_KEEP=/^(?:same|the same|keep it|keep that|leave that|no change|it is the same|still the same)$/;
+/* number words to digits, and the ways a clock is said to hh:mm */
+var HUBS_N={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,
+ fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60};
+function hubSetNorm(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\b([ap])\.\s?m\b\.?/g,'$1m')
+  .replace(/[^a-z0-9':]+/g,' ').replace(/\s+/g,' ').trim();
+ t=t.replace(/\b(twenty|thirty|forty|fifty) (one|two|three|four|five|six|seven|eight|nine)\b/g,function(m,a,b){return HUBS_N[a]+HUBS_N[b];})
+  .replace(/\b[a-z]+\b/g,function(w){return HUBS_N.hasOwnProperty(w)?HUBS_N[w]:w;});
+ return t.replace(/\b(half|quarter) (past|to) (\d{1,2})\b/g,function(m,p,d,h){
+  return d==='past'?h+(p==='half'?':30':':15'):((+h+11)%12||12)+(p==='half'?':30':':45');});}
+/* how long, in minutes, and the words with it taken out so the figure is
+   never read again as an hour of the day */
+function hubSetMins(t){
+ var n=null, out=t.replace(/\b(?:for )?(?:(?:a |an )?(half) (?:an )?hour|(?:an|1) (hour)|(\d{1,3}) ?min(?:ute)?s?)\b/,function(m,half,hour,d){
+  n=half?30:hour?60:+d; return ' ';});
+ return {n:n!==null&&n>=1&&n<=240?n:null,rest:out.replace(/\s+/g,' ').trim()};}
+var HUBS_PART=/\b(morning|afternoon|evening|night|tonight)s?\b/;
+/* {at:'HH:MM'}, {at:''} for no set time, {part:'morning'} when the hour is
+   still missing, or null. loose is the time question itself, where a bare
+   "seven" is an hour; anywhere else the words have to say it is a time. */
+function hubSetTime(t,part,loose){
+ if(loose&&/^(?:any ?time|whenever|no time|no set time|it (?:doesn't|does not) matter|(?:doesn't|does not) matter|i (?:don't|do not) (?:care|mind)|none|no)\b/.test(t))return {at:''};
+ if(/\b(?:noon|midday)\b/.test(t))return {at:'12:00'};
+ if(/\bmidnight\b/.test(t))return {at:'00:00'};
+ var pm=HUBS_PART.exec(t), p=pm?pm[1].replace('tonight','night'):(part||'');
+ var m=/\b(?:(at|around|about) )?(\d{1,2})(?:(:| )([0-5]\d))?(?: ?(am|pm|o'clock)\b)?/.exec(t);
+ if(m&&!loose&&!m[1]&&m[3]!==':'&&!m[5]&&!pm)m=null;
+ if(!m)return pm?{part:p}:null;
+ var h=+m[2], mi=m[4]||'00';
+ if(h>23)return null;
+ if(h<=12){
+  if(m[5]==='am'||(m[5]!=='pm'&&p==='morning'))h=h%12;
+  else if(m[5]==='pm'||p==='afternoon'||p==='evening')h=h%12+12;
+  else if(p==='night')h=h===12?0:h<5?h:h+12;
+  else if(h>=1&&h<=4)h+=12;}
+ return {at:('0'+h).slice(-2)+':'+mi};}
+/* the days as the builder keeps them, Monday 0: null is every day, a list is
+   those days, undefined is nothing said */
+var HUBS_DAY=['mon(?:day)?','tue(?:s|sday)?','wed(?:nesday)?','thu(?:r|rs|rsday)?','fri(?:day)?','sat(?:urday)?','sun(?:day)?'];
+var HUBS_DAYF=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+function hubSetDays(t,loose){
+ var L=loose?HUBS_DAY:HUBS_DAYF, one='(?:'+L.join('|')+')s?', on=[], i;
+ var idx=function(w){for(var k=0;k<7;k++)if(new RegExp('^(?:'+L[k]+')s?$').test(w))return k; return -1;};
+ var rg=new RegExp('\\b('+one+') (?:to|through|thru|till|until) ('+one+')\\b').exec(t);
+ if(rg)for(i=idx(rg[1]);;i=(i+1)%7){on.push(i); if(i===idx(rg[2]))break;}
+ if(/\bweekdays?\b|\bduring the week\b|\bwork ?days?\b/.test(t))on=on.concat([0,1,2,3,4]);
+ if(/\bweekends?\b/.test(t))on=on.concat([5,6]);
+ var but=/\b(?:every ?day|daily) (?:but|except)(?: for)?(?: on)? (.+)$/.exec(t);
+ (but?but[1]:t).split(' ').forEach(function(w){var k=idx(w); if(k>=0)on.push(k);});
+ on=on.filter(function(d,k){return on.indexOf(d)===k;}).sort();
+ if(but&&on.length)on=[0,1,2,3,4,5,6].filter(function(d){return on.indexOf(d)<0;});
+ if(on.length)return on.length===7?null:on;
+ return /\b(?:every ?day|daily|each day|all week|all 7|7 days|every (?:single day|morning|evening|night|afternoon))\b/.test(t)?null:undefined;}
+/* A PRACTICE BY ITS NAME. rows is the builder's own list. Every word of the
+   name is that practice; some of them is the ones that hold the most of it,
+   so "breathing" is a short list to choose from and never a pick. The words
+   come with the minutes already taken out, because "for ten minutes" was read
+   as the practice called Ten Minutes and swapped the one that was chosen;
+   that one is picked by an answer that is its name and nothing else. */
+var HUBS_PLAIN=/^(?:the|a|an|practice|technique|ritual|point|line|one|two|it|want|something|this|make|do|take|start|try|my|to|for)$/;
+function hubSetPractice(said,rest,rows,whole){
+ var best=0, hit=[], t=hubSetNorm(rest), own=rows.filter(function(p){return hubSetNorm(p.nm)===hubSetNorm(said);});
+ if(own.length)return own.slice(0,1);
+ rows.forEach(function(p){
+  var w=hubSetNorm(p.nm).split(' ').filter(function(x){return !HUBS_PLAIN.test(x);}), n=w.filter(function(x){return hubDelHas(t,x);}).length, s=n/(w.length||1);
+  if(!n||(whole&&s<1))return;
+  if(s>best){best=s; hit=[];}
+  if(s===best)hit.push(p);});
+ return hit;}
+/* "07:30" said as a person says it */
+function hubSetSayAt(at){
+ var h=+at.slice(0,2), m=at.slice(3), n=(h%12||12)+(m==='00'?'':':'+m);
+ return at==='12:00'?'noon':at==='00:00'?'midnight':n+(h<12?' in the morning':h<17?' in the afternoon':h<21?' in the evening':' at night');}
+function hubSetSayDays(on){
+ if(!on)return 'every day';
+ if(on.join()==='0,1,2,3,4')return 'weekdays';
+ if(on.join()==='5,6')return 'weekends';
+ var nm=on.map(function(d){return HUBS_DAYF[d].charAt(0).toUpperCase()+HUBS_DAYF[d].slice(1);});
+ return 'on '+(nm.length<2?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
+  hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK});}
+/* ============================================================
    THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
    person left off: "picking up the thread is good." The hub spec (docs/
    cq-hub/FINAL-CQ-HUB-SPEC.md section 2, Memory) and the curiosity
@@ -53667,13 +54613,17 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d,k,w,s}], offered:'yyyy-mm-dd'|'', at:ms,
    back, backNo}}}. back is the last release a later day asked about, backNo
    when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
    out (thrQuiet): a row said again after its n or d is a row they raised.
+   k is how it was said and w the role it was about, each one word off a closed
+   list, and s the time stamp of the journal entry it was told in, which is that
+   entry's identity. A release names the same stamp on its receipt, so whether a
+   thread has been released is read off the receipts and never kept here.
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -53740,7 +54690,23 @@ function thrFromSpot(sp){
   w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
   return w?'the part where you '+w:'';}
  return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+/* HOW IT WAS SAID, a closed list: who and did are srcSpot's, hard, past and
+   shrug are the pluck's (engine/pluck.js). The role is one of the words
+   srcSpot listens for, so a name can never be one. */
+var THR_HOW=['who','did','hard','past','shrug'];
+function thrRole(sp){
+ var w=String(sp&&sp.kind==='who'&&sp.words||'').toLowerCase().trim().split(/\s+/).pop();
+ return SRC_SPOT_WHO.indexOf(w)>=0?w:'';}
+/* what a row may take of k, w and s, and the names of the ones refused. The
+   thread is still kept: one bad field is not a reason to forget where a person
+   was, and the caller is told which. */
+function thrExtra(it,left){
+ var o={};
+ if(it.k!=null&&it.k!==''){if(THR_HOW.indexOf(it.k)>=0)o.k=it.k; else left.push('k');}
+ if(it.w!=null&&it.w!==''){if(SRC_SPOT_WHO.indexOf(it.w)>=0)o.w=it.w; else left.push('w');}
+ if(it.s!=null&&it.s!==''){if(capIso(it.s))o.s=it.s; else left.push('s');}
+ return o;}
+/* THE WRITE. items is [{p,a,loss,k,w,s}], newest first as the caller sees them. Rows
    past three in one turn are dropped, a phrase already in the ledger moves to
    the front with the new angle and the new time, expired rows go, and the
    whole is cut to twelve. o.own false is a worked example: nothing is
@@ -53749,7 +54715,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[], left=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -53771,6 +54737,10 @@ function thrRecord(pid,items,o){
   seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
+  /* how a story was opened and who it was about are said once, at its start */
+  var ex=thrExtra(it,left);
+  if(!row.k){if(ex.k)row.k=ex.k; if(ex.w)row.w=ex.w;}
+  if(ex.s)row.s=ex.s;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* the only row that goes is the one just rewritten, and a loss flag once set
@@ -53779,7 +54749,7 @@ function thrRecord(pid,items,o){
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
    phrase from whoever was named in the turn, so a story that went boss, then
    husband, then dad became three threads, and each later offer picked up one
@@ -53874,6 +54844,13 @@ function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:fa
 function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
 /* DROP IT, for one row, with no end date. Only the person can pick it up. */
 function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
+/* THE STORY A THREAD WAS TOLD IN, written when that story is kept and not
+   before: ids are the rows this talk opened, iso the entry's own stamp. */
+function thrStory(pid,ids,iso,own){
+ if(!Array.isArray(ids)||!ids.length)return {ok:false,err:'Nothing'};
+ if(!capIso(iso))return {ok:false,err:'NotADate'};
+ var n=0,w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id&&ids.indexOf(r.id)>=0){r.s=iso; n++;}});});
+ return w.ok?{ok:true,rows:n}:w;}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
    spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
@@ -53925,15 +54902,713 @@ function thrForget(pid){
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
    the answer is a sentence and not a list, and one they said not now to is
-   named only when nothing else is open. */
-function thrWhere(pid,now){
+   named only when nothing else is open. now2 is the phrase the talk is on and
+   has not written yet, held in page memory by the caller: what they are talking
+   about this minute comes before anything from another day. */
+function thrWhere(pid,now,now2){
+ if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+/* ============================================================
+   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
+   ocean of questions. So the threads is really about plucking on something
+   that it hears in someone's register, negative register, and going, 'Hey,
+   well, what is that? Let's follow this.' In an inquisitive way." And, 19
+   December: "We don't hammer a person with threads."
+
+   Reads one turn and answers with at most one phrase out of it, letter for
+   letter, and the one question asked about it. Rules, no score. Three kinds,
+   in this order:
+
+     hard   what a person says against themselves or as fixed fact:
+            "nothing I do counts", "I always mess it up", "nobody listens to
+            me", "that's just how I am"
+     past   what they said and stepped past: "his usual thing", "same as
+            always", "you know how it is", "it is what it is"
+            and a feeling they name about themselves: "felt small", "rejected",
+            "hesitating", and the doubt with no name, "don't know if I could
+            talk to her" (24 December, the owner: "You should automatically
+            know that it was a thread to pull on... Any negative impression.").
+            Read by lucNamed and asked by lucLine (engine/srclucid.js), so one
+            feeling has one reader and one voice. It goes first
+            and is filed as hard
+     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
+
+   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
+   did not mean, in their own voice; a missed one costs nothing, because the
+   turn goes to the reply model exactly as before. So every pattern is closed:
+   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
+   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
+   it being quiet" are not read. What this cannot see: a hard line in words no
+   list here holds, sarcasm, and whose voice a line is in when the turn does
+   not say.
+
+   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
+   turn that answers, and the page gives that to thrRecord. The state is page
+   memory, made here and held by the caller. Pure. No browser.
+   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
+   ============================================================ */
+var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
+/* what may stand straight after a phrase: the end, a mark, or one of these */
+var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
+var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
+var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
+/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
+   up to PLUCK_WORDS words, for the few that need what comes after them */
+var PLUCK_HARD=[
+ [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
+ [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
+ [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
+ [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
+ [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
+ [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
+ [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
+ [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
+ [/\bnothing(?:'s| is) ever going to change\b/,'said'],
+ [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
+ [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
+ [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
+ [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
+ [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
+ [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
+ [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
+ [/\bit's always (?:me|my fault)\b/,'last',1],
+ [/\bi'm always the one (?:who|that)\b/,'last',1],
+ [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
+ [/\bi always end up [a-z]+ing\b/,'last',1],
+ [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
+ [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
+ [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
+ [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
+ [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
+ [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
+var PLUCK_PAST=[
+ [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
+ [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
+ [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
+ [/\byou know what (?:he|she)'s like\b/,'know'],
+ [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
+ [/\bit is what it is\b/,'is'],
+ [/\bthe usual\b/,'same'],
+ [/\bi'm used to it(?: by now)?\b/,'usedto']];
+var PLUCK_SHRUG=[
+ [/\bwhatever\b/,'there'],
+ [/\b(?:it's|it was|i'm) fine\b/,'fine'],
+ [/\bi'm (?:just|only) tired\b/,'tired'],
+ [/\b(?:no|not a) big deal\b/,'like'],
+ [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
+ [/\bit(?:'s| was) nothing\b/,'like']];
+
+/* someone else, by a word that stands for one or by who they are to them */
+var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
+/* good news, and a nice thing said fondly: neither is plucked */
+var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
+var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
+/* a turn that carries this much is answered by the reply model or the door,
+   and never by a rule with a question in it */
+var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
+/* a feeling named straight out is worth more than the shrug beside it */
+var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
+var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
+var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
+
+function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
+/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
+   these is a turn that is about the talk, or already has an answer. */
+function pluckHold(text,ctx){
+ ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
+ if(!t)return 'empty';
+ if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
+ if(ctx.mis)return 'misheard';
+ if(pluckNo(text))return 'no';
+ if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
+    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
+ if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
+ if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
+    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
+ /* you, said to SeaQ. "you know" and "you guys" are not */
+ if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
+ if(PLUCK_GOOD.test(t))return 'good';
+ if(srcAct(text))return 'talk';
+ try{if(hubIntent(text,{}))return 'command';}catch(e){}
+ return '';}
+/* "not now" and its kind, said about being asked, whatever else is going on */
+function pluckNo(text){
+ var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
+  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
+/* the clause the phrase sits in, back to the last full stop */
+function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
+/* whose line it is, and whether it is taken back in the same breath */
+function pluckTheirs(low,at,end){
+ var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
+ while((m=re.exec(b)))last=m;
+ if(last&&last[1]!=='i'&&last[1]!=='and'){
+  /* "she went quiet and I thought" is caught by last being the I; after
+     somebody else's saying, only a fresh I starts the person's own clause */
+  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
+ if(/\b(?:(?:was|been|got|were) told|used to|no longer|i(?:'ve)? stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
+ if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
+ if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
+ if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
+ return true;}
+/* every place a list matches, each as {at,end,form,kind}, or nothing */
+function pluckHits(low,list,kind){
+ var out=[];
+ list.forEach(function(r){
+  var re=new RegExp(r[0].source,'g'), m;
+  while((m=re.exec(low))){
+   var at=m.index, end=at+m[0].length;
+   if(r[3]&&r[3].test(m[0]))continue;
+   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
+    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
+    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
+   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
+   var q=low.slice(at,end);
+   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
+   out.push({at:at,end:end,form:r[1],kind:kind});}});
+ /* the later one, and of two that start together the longer */
+ return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
+/* THE FEELING THEY NAMED, as a hit, or null. Only the words of LUC_HURT and a
+   doubt about facing somebody: "I'm anxious" is answered by CQ on the turn it
+   is said (lucLine) and needs no pluck, and "I don't know if I can park there"
+   is about parking. A line that already holds a fixed fact is that one. */
+var PLUCK_FACE=/\b(?:talk|speak|say|tell|ask|face|see|call|ring|text|meet|trust|forgive|go through|do (?:it|this|that)|walk in|walk up)\b/;
+function pluckFelt(raw,low){
+ var n=typeof lucNamed==='function'?lucNamed(raw):null; if(!n||(n.x?n.x.f<LUC_HURTN:!PLUCK_FACE.test(n.q)))return null;
+ var q=n.x&&!/^fe/.test(n.q)?n.w:n.q, at=low.lastIndexOf(q), end=at+q.length;
+ if(!n.x)q=q.replace(/^i(?:'m)? (?:(?:just|really|honestly|still) )*/,''), at=low.lastIndexOf(q), end=at+q.length;
+ if(at<0||q.length>THR_PHRASE||q.split(' ').length>PLUCK_WORDS)return null;
+ return {at:at,end:end,form:'felt',kind:'hard'};}
+/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
+   cq}, cq SeaQ's last line. */
+function pluckFind(text,ctx){
+ ctx=ctx||{}; var raw=String(text==null?'':text);
+ if(pluckHold(raw,ctx))return null;
+ var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
+ var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
+ var felt=pluckFelt(raw,low);
+ if(felt&&pluckTheirs(low,felt.at,felt.end)&&!(pick&&pick.at<felt.end&&felt.at<pick.end))pick=felt;
+ if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* the usual, as a thing that happened and not a coffee */
+  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
+ if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
+  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
+  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
+  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
+  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
+  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
+ if(!pick)return null;
+ var quote=raw.slice(pick.at,pick.end);
+ /* word for word, or not at all, and never a number or an address */
+ if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
+ var out={quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};
+ if(pick===felt)out.asks=lucLine({text:raw,prev:ctx.cq||'',said:[],turns:[]});
+ return out;}
+
+/* THE QUESTION. Their words, turned round to them, then one short question in
+   plain talk: what happened, how it goes, how long. No because, no name for a
+   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
+   them flat ("you're not good enough") open on "You said". */
+var PLUCK_ASK={
+ since:['{q}. When did that start?'],
+ last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
+ who:['{q}. Who comes to mind first?','{q}. When did that start?'],
+ said:['You said {l}. When did you first think that?'],
+ fault:['You said {l}. What happened just before that?'],
+ am:['{q}. Has it always been that way?'],
+ thing:['{q}. What is that?','{q}. What does that look like?'],
+ same:['{q}. How does it go?'],
+ know:['{k}. How is that for you?'],
+ is:['It is what it is. What is it, for you?'],
+ usedto:['You said {l}. How long has it been like that?'],
+ there:['Whatever. What happened there?'],
+ fine:['Fine. Fine how?'],
+ tired:['Just tired. Tired how?'],
+ like:['{q}. What was it like?']};
+var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
+function pluckTurned(q){
+ return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
+function pluckLine(pk,n){
+ if(!pk)return '';
+ if(pk.asks)return pk.asks[(n||0)%pk.asks.length]||'';
+ var f=PLUCK_ASK[pk.form]; if(!f)return '';
+ var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
+ l=l.charAt(0).toLowerCase()+l.slice(1);
+ return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
+
+/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
+   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
+   asked not to be asked, or SeaQ has just asked twice; follow when a thread
+   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
+   with its line when this turn is plucked, kept the phrase when this turn
+   answered the last one, end why the last one was let go. */
+function pluckStep(state,text,ctx){
+ ctx=ctx||{};
+ var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
+ s.used=s.used.slice(); s.n++;
+ var why=pluckHold(text,ctx);
+ if(s.wait){
+  var w=s.wait; s.wait=null;
+  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
+     correction throws the phrase away; a question, a complaint, a command, a
+     new subject or a bare yeah is no answer. A change of subject nobody
+     marks ("so the car broke down") is not something a rule can hear. */
+  if(why==='no'){s.shut=true; out.end='no';}
+  else if(why&&why!=='good')out.end=why;
+  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
+  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
+  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
+  return out;}
+ if(why==='no')s.shut=true;
+ if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
+ if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
+ var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
+ pk.line=pluckLine(pk,s.count);
+ s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
+ out.pluck=pk; return out;}
+/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
+   pluck only if it asks and carries a word of the phrase; if not, the next
+   turn is not an answer to it. */
+var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
+function pluckAsked(line,quote){
+ var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
+ return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+/* ============================================================
+   THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
+
+   The owner was asked "Should the AI on our server read a person's whole
+   record, stories included, to write about them?" and said: "Yeah, do it for
+   now." (DECISIONS.md, 24 December). This is slice 1 of the mirror design:
+   what is read, how it is labelled, and the check on what comes back.
+
+   mirrorRead(p,o)      every row of the picture, worked out fresh, never saved
+   mirrorView(rows)     the same rows inside the budget, in the shape sent
+   mirrorCheck(j,v,a)   is this reply true to those rows. One fault drops it all
+   mirrorAlive(cites,rows) does what a kept reading stands on still exist
+
+   WHERE A ROW CAME FROM IS PART OF THE ROW. from is one of
+     told      the person's own words
+     record    something they did in the app, or an answer they gave
+     computed  worked out from their answers or their birth data
+     guess     the engine read it in a story and they have not agreed. It is
+               sent so the model does not contradict it, and may never be
+               stated or cited: mirrorCheck drops a reply that does.
+
+   A BODY PLACE HAS ITS OWN LABEL, on every row that names one. place is
+     said      their own words named it
+     agreed    they answered yes to it
+     map       the app's map puts it there and they never did
+   A place marked map is sent, so the model can see which feelings sit
+   together, and a reply that says one is dropped. A place turned down is not
+   sent at all, nor is a feeling turned down with it (srcBriefDeclined).
+
+   NEVER IN A ROW: surname, email, birth date, time or place, an account or
+   profile code, a payment, another profile, a story the safety check holds.
+   Email addresses, phone numbers and the person's own surname are cut out of
+   the story text by the same strip the talk uses (srcModelStrip). The names of
+   other people a person wrote about are NOT cut, and the Privacy page says so.
+
+   What this cannot catch is stated where it is decided, at mirrorCheck.
+   Pure given the loaded profile. No browser. hostfree.py holds it.
+   ============================================================ */
+/* the whole view as JSON, in characters. About 10,000 tokens at the very
+   most; a typical record is a third of it. Stories are kept inside theirs. */
+var MIRROR_MAX=40000, MIRROR_STORIES=30000, MIRROR_STORY=6000, MIRROR_ITEMS=150;
+var MIRROR_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MIRROR_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MIRROR_TABS=['sky','pattern','body','energy'];
+function mirrorDate(t){var d=new Date(t); return isNaN(d.getTime())?'':MIRROR_DAY[d.getDay()]+' '+d.getDate()+' '+MIRROR_MON[d.getMonth()];}
+/* WHICH BODY PLACES ARE THEIRS. rows are the entries, oldest first. Answers
+   {seat key: 'said' or 'agreed'}. A no or a correction takes a seat out
+   whatever was said before it, and a later yes puts it back (evCarried reads
+   the last answer). entry.placed is their own answer to "Where do you feel
+   it?". A place word in a sentence about somebody else is not told apart:
+   "her chest" counts as said, and that is the known miss. Pure. */
+function mirrorPlaces(rows){
+ var out={}, no=evCarried(rows||[]), last={};
+ (rows||[]).forEach(function(e){
+  if(!e)return;
+  var s=e.text?srcPlaceSaid(e.text).seats:{}; Object.keys(s).forEach(function(k){out[k]='said';});
+  (Array.isArray(e.placed)?e.placed:[]).forEach(function(x){if(x&&K2BAND[x.at])out[x.at]='said'; else if(x&&K2BAND[x.seat])out[x.seat]='said';});
+  (Array.isArray(e.verdicts)?e.verdicts:[]).forEach(function(v){if(v&&K2BAND[v.seat])last[v.seat]=v.v;});});
+ Object.keys(last).forEach(function(k){if(last[k]==='yes'&&!out[k])out[k]='agreed';});
+ Object.keys(no).forEach(function(k){delete out[k];});
+ return out;}
+/* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
+   past false is the person's own no to using their entries: no story, no
+   thread and no reading of one is in the picture. */
+function mirrorRead(p,o){
+ o=o||{}; var r=o.r||compute(), now=o.now||Date.now(), out=[], n={};
+ if(!p||!r||r.unread)return out;
+ var who=o.who||srcModelWho(p,null);
+ var T=function(f){try{f();}catch(e){}};
+ var cut=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text.replace(/\s+/g,' ').trim(),max);};
+ var add=function(k,from,t,x){if(!t)return; n[k]=(n[k]||0)+1;
+  var row={id:k+n[k], k:k, from:from, t:t}; if(x)Object.keys(x).forEach(function(q){if(x[q])row[q]=x[q];}); out.push(row);};
+ var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
+ var es=o.past===false?[]:all, no=srcBriefDeclined(all), mine=mirrorPlaces(all);
+ var off=function(b){return !!no.seats[B2K[b]];}, pl=function(b){return mine[B2K[b]]||'map';};
+ T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
+  if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});
+ T(function(){var s=spiritualOf(bornAsBirth(p)); if(!s)return;
+  if(s.sun)add('sky','computed','Born with the sun in '+s.sun+(s.sunEl?', '+(/^[aeiou]/i.test(s.sunEl)?'an ':'a ')+String(s.sunEl).toLowerCase()+' sign':'')+'.');
+  if(s.moon)add('sky','computed','Born with the moon in '+s.moon+'.');
+  if(s.rising)add('sky','computed',s.rising+' was rising when they were born.');
+  if(s.chinese)add('sky','computed','Their Chinese year is the '+(s.celem?s.celem+' ':'')+s.chinese+'.');
+  if(s.lp)add('sky','computed','Their life path is '+s.lp+'.');});
+ T(function(){var k=o.stack||{};
+  if(k.roots&&k.roots.length)add('root','computed','Their root is '+k.roots.join(' and ')+'.');
+  if(k.doms&&k.doms.length)add('domain','told','The part of life they lead from is '+k.doms.join(' and ')+'.');
+  (k.arcs||[]).forEach(function(a,i){add('arch','told',(i?'Their second':'Their first')+' archetype is '+a+'.');});
+  if(o.mask)add('mask','told','The mask they wear most is '+o.mask+'.');});
+ T(function(){((p.practice&&p.practice.goals)||[]).forEach(function(g){if(g&&g.title&&g.status!=='archived')add('wants','told',cut(g.title,200),{q:1});});});
+ T(function(){((p.avatar&&p.avatar.pairs)||[]).slice(0,8).forEach(function(x){if(x&&x.be&&String(x.be).trim())add('becoming','told',cut(x.be,200),{q:1});});});
+ T(function(){var u=p.purpose||{}, s=function(a){return (a||[]).map(function(x){return cut(x,120);}).filter(Boolean);};
+  s(u.soul).forEach(function(x){add('herefor','told',x,{q:1});}); s(u.ego).forEach(function(x){add('egowants','told',x,{q:1});});});
+ /* the stories: newest first, then the ones that carry the most. id order is
+    the order sent, so st1 is always the newest */
+ T(function(){
+  var heavy=function(e){var b=e.bands||{}; return Object.keys(b).reduce(function(a,k){return a+(+b[k]||0);},0);};
+  var a=es.slice().sort(function(x,y){return Date.parse(y.t)-Date.parse(x.t);}), first=a.slice(0,3);
+  first.concat(a.slice(3).sort(function(x,y){return heavy(y)-heavy(x);})).forEach(function(e){
+   var t=cut(e.text,MIRROR_STORY); if(!t)return;
+   add('story','told',t,{on:mirrorDate(e.t),at:Date.parse(e.t)||0,src:String(e.t),q:1});
+   var id='story'+n.story, seen={};
+   if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
+    if(!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
+    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
+ T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
+   var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
+   (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});
+   if(!names.length||!at)return;
+   add('release','record','They released '+names.slice(0,4).join(', ')+(names.length>4?' and more':'')+'.',{on:mirrorDate(at),at:at,src:String(x.t)});});});
+ T(function(){if(o.past===false)return; thrLive(p.id,now).filter(function(x){return !x.loss;}).slice(0,6).forEach(function(x){add('thread','told',cut(x.p,60),{on:mirrorDate(x.t),at:x.t,q:1});});});
+ /* a law is called the lowest only when it is, alone: two that tie have none */
+ T(function(){var LV=SI.filter(function(l){return insLawRead(l.nm);}).map(function(l){return S.law[l.nm];}).sort(function(a,b){return a-b;}), lone=LV.length>1&&LV[0]<LV[1]?LV[0]:null;
+  SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
+   add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
+ /* the heaviest addresses: the feeling, the child emotion it runs on, and the
+    nerve or plexus it is mapped to. One seat turned down is left out whole. */
+ T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
+   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
+ /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
+    above carry the crown's load and the two below the root's (FIELD_SEAT,
+    core.js), so the row says what they follow and never a figure of its own. */
+ T(function(){FIELD.forEach(function(f){var up=f.b==='Field-Above', v=+f.sq||0;
+   add('field','computed',f.k+', one of the two points '+(up?'above':'below')+' the body, is '+(v>=4?'loaded':v>0?'lightly loaded':'quiet')+'.');});});
+ T(function(){(r.sabs||[]).filter(function(s){return s&&s.nm;}).slice().sort(function(a,b){return (b.w||0)-(a.w||0);}).slice(0,6).forEach(function(s,i){
+   var up=[], x=s, g=0; while(g++<4&&(x=insUp(x,r))&&x.nm)up.push(x.nm);
+   add('pattern','computed',s.nm+' is running'+(i?'':' the loudest')+(up.length?'. Above it sits '+up.join(', and above that '):'')+'.');});});
+ T(function(){mirrorChanged(o.prev,mirrorSnap(p,{r:r,now:now})).forEach(function(t){add('change','record',t,{on:o.prev&&o.prev.at?mirrorDate(o.prev.at):''});});});
+ return out;}
+function mirrorSeat(b){return {Crown:'the crown','3rd Eye':'the third eye',Throat:'the throat',Heart:'the heart',Solar:'the solar plexus',Sacral:'the sacral',Root:'the root'}[b]||String(b||'');}
+/* what the next reading is compared with: words and counts, no text of theirs */
+function mirrorSnap(p,o){
+ o=o||{}; var r=o.r||compute(), L={}, es=((p.story&&p.story.entries)||[]);
+ SI.forEach(function(l){if(insLawRead(l.nm))L[l.nm]=insLawWord(S.law[l.nm]);});
+ var h=W.filter(function(w){return w.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0], s=(r.sabs||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);})[0];
+ return {at:o.now||Date.now(), stories:es.length, releases:rcptOf(p.id).length, laws:L, top:h?h.k:'', pattern:s&&s.nm||''};}
+function mirrorChanged(a,b){
+ var out=[]; if(!a||!b||!a.laws)return out;
+ var ds=b.stories-a.stories, dr=b.releases-a.releases;
+ if(ds>0)out.push('Since the last reading they wrote '+(ds===1?'one new story':'new stories')+'.');
+ if(dr>0)out.push('Since the last reading they finished '+(dr===1?'one release':'more than one release')+'.');
+ Object.keys(b.laws).forEach(function(k){if(out.length<8&&a.laws[k]&&a.laws[k]!==b.laws[k])out.push('Since the last reading '+k+' went from '+a.laws[k]+' to '+b.laws[k]+'.');});
+ if(a.top&&b.top&&a.top!==b.top)out.push('Since the last reading the heaviest feeling went from '+a.top+' to '+b.top+'.');
+ if(a.pattern&&b.pattern&&a.pattern!==b.pattern)out.push('Since the last reading the loudest pattern went from '+a.pattern+' to '+b.pattern+'.');
+ if(!out.length)out.push('Nothing in their record moved since the last reading.');
+ return out;}
+/* INSIDE THE BUDGET. The facts are small and are all kept. Stories are taken in
+   the order mirrorRead put them until theirs is spent, and a story is sent
+   whole up to MIRROR_STORY or not at all past the budget. A guess about a
+   story that was left out goes with it. */
+function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
+function mirrorView(rows){
+ var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
+ var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
+ facts.forEach(function(x){used+=len(x);});
+ (rows||[]).forEach(function(x){
+  if(x.k==='story'){var l=len(x); if(st+l>MIRROR_STORIES||used+l>MIRROR_MAX||keep.length>=40){gone[x.id]=1; return;} st+=l; used+=l; keep.push(x); return;}
+  if(x.k==='read'){var g=len(x); if(gone[x.t.split(' ')[0]]||used+g>MIRROR_MAX||keep.length>=40)return; used+=g; keep.push(x); return;}
+  if(facts.indexOf(x)>=0)keep.push(x);});
+ /* over the cap on facts alone is a record this was never measured on: the
+    tail goes rather than the send being refused */
+ while(used>MIRROR_MAX&&keep.length>2)used-=len(keep.pop());
+ return keep;}
+/* what makes today's reading stale before tomorrow: a story, a release, a
+   birth date, who they said they are, or what they want. A hash, so what is
+   kept beside the reading holds none of their words. */
+function mirrorPrint(rows,p){
+ var s=(rows||[]).filter(function(x){return /^(name|sky|root|domain|arch|wants|becoming|herefor|egowants|story|release)$/.test(x.k);}).map(function(x){return x.k+'|'+(x.src||'')+'|'+x.t;}).join('\n'), h=5381;
+ for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
+ return h.toString(36)+'.'+s.length;}
+
+/* ---- THE CHECK ----
+   The server is asked for a true line and the model may still write a false
+   one, so the page proves what can be proved and drops the whole reply on one
+   fault. A dropped good reading costs the reading the app writes itself; a
+   shown false one costs the person's trust in all of it. So every rule here is
+   set to miss toward dropping.
+
+   WHAT IT CANNOT CATCH, said plainly: a sentence made of true words in a false
+   order ("you snapped because" is caught, "you snapped and then slept" is
+   not), and a true but dull join. Those are read by a person, not a rule. */
+var MIRROR_LINE=240, MIRROR_PART=200;
+var MIRROR_SCAFFOLD=' they their them when were born with sign was rising year path life root part lead from archetype first second mask wear most released more running loudest above that sits below lowest heaviest mapped which runs points point body lightly loaded quiet since last reading wrote finished went one the and nothing record moved working open shut story stories release releases new law reads ';
+var MIRROR_PEOPLE='mother mum mom father dad parent parents brother sister son daughter child children kid kids baby husband wife partner boyfriend girlfriend ex boss manager colleague coworker friend friends teacher doctor uncle aunt cousin grandmother grandfather grandma grandpa nan neighbour neighbor family team client'.split(' ');
+var MIRROR_FEEL='fear afraid scared terror shame ashamed guilt guilty anger angry rage furious grief grieving sad sadness sorrow disgust apathy numb pride proud desire lonely loneliness alone anxious anxiety worry worried panic hurt jealous envy resentment resentful hopeless helpless worthless depressed trauma love joy happy calm peace relief tired exhausted'.split(' ');
+var MIRROR_STATE='open opened shut closed narrow working quiet loaded heaviest loudest lowest highest strongest weakest biggest rose risen fell fallen dropped higher lower lighter heavier released finished moved changed new'.split(' ');
+var MIRROR_START=' a an the your you it its that this these those there here when while on in at of for from by with under over above below behind before after since and but so yet or both neither nothing something someone one two three what where who how as if not no then now today each every still again once twice most more less all another same only part half between inside i\u2019m ';
+var MIRROR_NUM='two three four five six seven eight nine ten eleven twelve dozen hundred thousand twice thrice'.split(' ');
+/* THE WORDS A SENTENCE MAY JOIN WITH. Everything else it says outside a quote
+   has to be in a note it cites, and one word may not be: that is what stops
+   "You slammed the door", which holds no name, no feeling and no day and is
+   still made up. The one is slack for a plain verb nobody listed. A thing they
+   are said to have DONE has no slack at all (MIRROR_DID). */
+var MIRROR_JOIN=' speak speaks speaking take takes taking cost costs keep keeps kept sit sits sitting hold holds holding held stay stays stayed come comes came back return returns returned carry carries carrying pull pulls push pushes turn turns show shows line lines match matches agree agrees differ differs disagree meet meets join joins follow follows land lands leave leaves left start starts starting stop stops end ends move moves begin begins count counts name names answer answers ask asks want wants say says read reads sound sounds look looks like need needs give gives given get gets put puts let lets go goes set sets wait waits belong belongs reach reaches rest rests '
+ +'same side sides day days time times word words story stories entry entries feeling feelings pattern patterns law laws point points place places note notes record avatar body field part parts thing things way ways page chart sky birth root domain archetype mask nerve weight charge pressure heavy light loud quietly plain clear full empty near far deep long short old small big hard soft slow fast whole own next last first second third later early late together apart alone around across along against underneath beneath beside behind ahead inside outside without through toward towards during since until already always never often sometimes only just even yet almost nearly also instead rather far much many few several any every each other others another both either neither nobody everybody everyone anyone someone anything everything something nothing somewhere anywhere nowhere here there now once maybe perhaps still what which who whose whom that this these those than then them they their theirs his her hers him she he you your yours yourself me my mine we our us it its itself is are was were be been being am do does did done doing have has had having can could would should will shall may might must not no nor and or but if as at by for from in into of off on onto out over per to up upon via with within about above after again before below between down under while where when why how so too very more most less least enough own such all some one ones the a an ';
+var MIRROR_DID=/\byou(?:'ve| have| had| did| both| then| just| also| still| never| always| even| once| finally| almost)*\s+([a-z']+)/g;
+var MIRROR_DO=' wrote write said say told tell released release finished carry hold keep named name called set want wanted put gave felt feel have had were was do did and in on at to with the a when while your it that '
+ +'came come go went back again first last still both ';
+function mirrorNew(ws,has,nm){
+ return ws.filter(function(w,i){w=w.replace(/'(t|re|ve|ll|d|m)$/,''); return w.length>2&&!/^\d+$/.test(w)&&ws.indexOf(w)===i&&!has[mirrorStem(w)]&&w!==nm&&MIRROR_JOIN.indexOf(' '+w+' ')<0&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&MIRROR_START.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});}
+var MIRROR_NOT=[
+ [/[\u2014\u2013!?\[\]{}<>*_#|~`\u2018]|\.\.\.|\u2026|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u,'a mark a reading never carries'],
+ [/%|\bper ?cent\b|\bscored?\b|\bout of\b|\b(cq|dq|sq)\b/i,'a figure'],
+ [/\byou(?:'re| are)\b(?!\s+\w+ing\b)/i,'tells them what they are'],
+ [/\b(you(?:'ll| will)|will (be|come|bring|find|feel|get)|going to|gonna|soon)\b/i,'a prediction'],
+ [/\b(you (should|need to|must|have to|ought|could|can|might)|try to|make sure|remember to|let yourself|allow yourself|be gentle|be kind|it'?s ok(ay)?|it is ok(ay)?|give yourself|take care)\b/i,'advice or comfort'],
+ [/\b(doctor|therap\w*|counsell?\w*|psycholog\w*|psychiatr\w*|professional|clinic\w*|medical\w*|medication|diagnos\w*|disorder|symptom\w*|syndrome|hospital|treatment|seek help|get help)\b/i,'a medical word'],
+ [/\b(universe|cosmic|destiny|destined|manifest\w*|abundance|vibrations?|energies|journey|embrace|align\w*|meant to|trust the|the stars|healing|unlock|transform\w*|powerful|beautiful|amazing|brave|strong enough|well done|proud of)\b/i,'horoscope filler or praise'],
+ [/\b(because|which is why|that'?s why|that is why|caused?|so that|in order to|due to|makes? you)\b/i,'gives a reason']];
+function mirrorFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
+function mirrorWords(t){return mirrorFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
+function mirrorStem(w){return w.length>4?w.replace(/(ing|ed|es|s)$/,''):w;}
+/* one sentence against the rows it says it stands on. Answers '' when it
+   holds, else the fault in plain words */
+function mirrorSay(o,view,max,lo,hi){
+ if(!o||typeof o!=='object'||typeof o.text!=='string'||!Array.isArray(o.uses))return 'not in the shape asked for';
+ var t=o.text.trim(), by={}, c, i, why='';
+ if(!t||t.length>max)return 'empty or too long';
+ view.forEach(function(x){by[x.id]=x;});
+ var ids=o.uses.filter(function(x,k){return o.uses.indexOf(x)===k;});
+ if(ids.length<lo||ids.length>hi)return 'cites '+ids.length+' notes';
+ for(i=0;i<ids.length;i++){c=by[ids[i]]; if(!c)return 'cites a note that was not sent'; if(c.from==='guess')return 'states a guess';}
+ var cited=ids.map(function(x){return by[x];}), told=cited.filter(function(x){return x.from==='told';});
+ /* 1. their words are their words, letter for letter, whole words, in a cited row */
+ var f=mirrorFold(t), quotes=[], bad='', from={};
+ if((f.match(/"/g)||[]).length%2)return 'an open quotation mark';
+ var bare=f.replace(/"([^"]*)"/g,function(_,q){quotes.push(q.trim().replace(/[.,;:]+$/,'')); return ' \u00a7 ';});
+ quotes.forEach(function(q){
+  if(/[\[\]]/.test(q)){bad='quotes a gap where something was cut out'; return;}
+  if(q.split(' ').length<2&&q.length<4){bad='quotes too little'; return;}
+  var hit=told.filter(function(x){var s=mirrorFold(x.t).toLowerCase(), k=q.toLowerCase(), at=s.indexOf(k);
+   while(at>=0){if(!/[a-z0-9]/.test(s.charAt(at-1)||' ')&&!/[a-z0-9]/.test(s.charAt(at+k.length)||' '))return true; at=s.indexOf(k,at+1);} return false;});
+  hit.forEach(function(x){from[x.id]=1;}); hit=hit.length;
+  if(!hit)bad='quotes words they did not write';});
+ if(bad)return bad;
+ if(!quotes.length&&/\byou('ve| have)?( just| once| also| still| often| always)? (wrote|write|said|say|told|tell|called|call|described|mentioned|named|admitted|asked)\b/i.test(bare))return 'says they said something and does not quote it';
+ /* 2. the words no reading carries */
+ for(i=0;i<MIRROR_NOT.length;i++)if(MIRROR_NOT[i][0].test(bare))return MIRROR_NOT[i][1];
+ if(srcNoDoctor(t)!==t)return 'sends them to a doctor';
+ /* 3. every risky word is in a row it cites: a person, a feeling, a state, a
+    number, a day, a name of anything, a body place */
+ var ev=cited.map(function(x){return mirrorFold(x.t)+' '+(x.on||'');}).join(' '), has={}, hasRaw=' '+mirrorWords(ev).join(' ')+' ';
+ mirrorWords(ev).forEach(function(w){has[mirrorStem(w)]=1;});
+ var nm=view.filter(function(x){return x.k==='name';})[0],
+  /* "two days" over two dated notes counts what it cites, and is not a figure */
+  ws=mirrorWords(ids.length===2?bare.replace(/\btwo (days|stories|entries|things|notes)\b/gi,'$1'):bare);
+ var risky=[[MIRROR_PEOPLE,'a person'],[MIRROR_FEEL,'a feeling'],[MIRROR_STATE,'a state'],[MIRROR_NUM,'a number'],
+  [MIRROR_DAY.concat(MIRROR_MON.filter(function(m){return m!=='May'&&m!=='March';})).map(function(x){return x.toLowerCase();}).concat(['yesterday','tomorrow','tonight','morning','evening','night','week','month','weekend']),'a day']];
+ risky.forEach(function(R){ws.forEach(function(w){if(!why&&(R[0].indexOf(w)>=0||R[0].indexOf(w.replace(/s$/,''))>=0)&&!has[mirrorStem(w)]&&!has[mirrorStem(w.replace(/s$/,''))])why=R[1]+' the notes do not give: '+w;});});
+ if(why)return why;
+ var fresh=mirrorNew(ws,has,nm?nm.t.toLowerCase():''), low=bare.toLowerCase(), m; MIRROR_DID.lastIndex=0;
+ if(fresh.length>1)return 'says what no note says: '+fresh.join(', ');
+ while((m=MIRROR_DID.exec(low)))if(!has[mirrorStem(m[1])]&&MIRROR_DO.indexOf(' '+m[1]+' ')<0)return 'says they did something no note says: '+m[1];
+ var dates=cited.map(function(x){return (x.on||'')+' '+(/^(sky|story|release|thread|wants|becoming)$/.test(x.k)?x.t:'');}).join(' ');
+ (bare.match(/\d+/g)||[]).forEach(function(d){if(!new RegExp('(^|\\D)'+d+'(\\D|$)').test(dates))why='a figure the notes do not give as a date: '+d;});
+ if(why)return why;
+ /* a capital inside a sentence is a name, and a first word nobody would start
+    a plain sentence with is one too */
+ bare.split(/[.:;]\s*/).forEach(function(s){
+  s.trim().split(/\s+/).forEach(function(w,k){
+   var raw=w.replace(/^[^A-Za-z\u00c0-\u024f]+|[^A-Za-z\u00c0-\u024f']+$/g,'').replace(/'s?$/,''), l=raw.toLowerCase();
+   if(!raw||!/^[A-Z\u00c0-\u00de]/.test(raw)||raw==='I'||(nm&&l===nm.t.toLowerCase()))return;
+   if(!k&&(MIRROR_START+MIRROR_JOIN).indexOf(' '+l+' ')>=0)return;
+   if(!mirrorWords(l).every(function(x){return hasRaw.indexOf(' '+x+' ')>=0||has[mirrorStem(x)];}))why='a name the notes do not give: '+raw;});});
+ if(why)return why;
+ /* 4. a body place only where the person put it. Words of a row marked map do
+    not count as evidence for a place, their own words always do */
+ var okPlace=normMap(cited.filter(function(x){return x.from==='told'||x.place==='said'||x.place==='agreed';}).map(function(x){return x.t;}).join(' ')).s;
+ var nb=' '+normMap(bare).s.trim()+' ', pw=qcPlaces().concat(['crown','sacral','heart','root','throat','spine','nerve','plexus','vagus','ganglion']);
+ var skyRoot=cited.some(function(x){return x.k==='root';});
+ pw.forEach(function(w){var k=normMap(w).s.trim();
+  if(why||nb.indexOf(' '+k+' ')<0||(' '+okPlace.trim()+' ').indexOf(' '+k+' ')>=0||(w==='root'&&skyRoot))return;
+  why='a body place they never named: '+w;});
+ if(why)return why;
+ cited.forEach(function(x){if(x.place==='map'&&!why){var m=/mapped to the (.+?) at /.exec(x.t); if(m&&nb.indexOf(' '+normMap(m[1]).s.trim()+' ')>=0)why='a nerve they never named';}});
+ if(why)return why;
+ /* 5. every row it cites is really in the sentence. A story by a quote or a
+    word of it, a fact by the word that makes it that fact */
+ var mineW={}; mirrorWords(f).forEach(function(w){mineW[mirrorStem(w)]=1;});
+ cited.forEach(function(x){
+  if(from[x.id])return;
+  var own=mirrorWords(x.t+' '+(x.k==='release'?x.on||'':'')).filter(function(w){return w.length>2&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});
+  if(x.k==='field')own=own.concat(['above','below']);
+  if(!own.length)own=mirrorWords(x.t);
+  if(!own.some(function(w){return mineW[mirrorStem(w)];}))why='cites '+x.id+' and says nothing from it';});
+ return why;}
+/* the whole reply. {ok, why, day:{line,do,parts}} */
+function mirrorCheck(j,view,actions){
+ var no=function(w){return {ok:false, why:w, day:null};};
+ if(!j||typeof j!=='object'||Array.isArray(j)||!j.line||!Array.isArray(j.parts))return no('not in the shape asked for');
+ var by={}; (view||[]).forEach(function(x){by[x.id]=x;});
+ var ctx={kind:'model', text:view.filter(function(x){return x.from!=='guess'&&x.place!=='map';}).map(function(x){return x.t;}).join(' \n')};
+ var one=function(o,max,lo,hi){var w=mirrorSay(o,view,max,lo,hi); if(w)return w;
+  var v=srcVetLine(o.text.trim(),ctx); return v.ok?'':'the line check: '+v.fails.map(function(x){return x.rule;}).join(', ');};
+ var w=one(j.line,MIRROR_LINE,2,2); if(w)return no('line: '+w);
+ var a=by[j.line.uses[0]], b=by[j.line.uses[1]];
+ /* two facts of one kind are not a join, unless both are things that happened
+    or things they said */
+ if(a.k===b.k&&a.k!=='story')return no('line: joins two notes of one kind');
+ if(!(actions||[]).some(function(x){return x.id===j.do;}))return no('an action the app did not offer');
+ if(j.parts.length>MIRROR_TABS.length)return no('too many parts');
+ var tabs={}, said=[mirrorFold(j.line.text).toLowerCase()], parts=[];
+ for(var i=0;i<j.parts.length;i++){var p=j.parts[i];
+  if(!p||MIRROR_TABS.indexOf(p.tab)<0||tabs[p.tab])return no('a part for no tab');
+  w=one(p,MIRROR_PART,1,3); if(w)return no(p.tab+': '+w);
+  var f=mirrorFold(p.text).toLowerCase(); if(said.indexOf(f)>=0)return no(p.tab+': says a line twice');
+  said.push(f); tabs[p.tab]=1; parts.push({tab:p.tab,text:p.text.trim(),uses:p.uses.slice()});}
+ return {ok:true, why:'', day:{line:{text:j.line.text.trim(),uses:j.line.uses.slice()}, do:j.do, parts:parts}};}
+/* A KEPT READING STANDS ONLY WHILE ITS SOURCES DO. cites is what mirrorCites
+   kept when it landed; a story or release deleted since, words edited since,
+   or a place or feeling turned down since, and the reading is not shown. */
+function mirrorCites(day,view){
+ var by={}, out=[], seen={}; view.forEach(function(x){by[x.id]=x;});
+ [day.line].concat(day.parts).forEach(function(p){p.uses.forEach(function(id){var x=by[id]; if(!x||seen[id])return; seen[id]=1;
+  out.push({k:x.k, src:x.src||'', seat:x.place&&x.place!=='map'?x.seat:'', h:mirrorPrint([{k:'story',t:x.t,src:x.src}])});});});
+ return out;}
+function mirrorAlive(cites,rows){
+ var KEEP=/^(story|release|wants|becoming|herefor|egowants|thread)$/;
+ return (cites||[]).every(function(c){
+  if(KEEP.test(c.k))return rows.some(function(x){return x.k===c.k&&mirrorPrint([{k:'story',t:x.t,src:x.src}])===c.h;});
+  if(c.seat)return rows.some(function(x){return x.seat===c.seat&&x.place!=='map';});
+  return true;});}
+/* ---- WHAT IS KEPT, in this browser under its own key, one object a profile:
+   {day, print, read, cites, acts, prev, snap, tries, at}. Never on the record
+   and never in p.summaries, so an exported or synced record carries none of
+   it, and it goes when the profile goes (profDelete). day is the person's own
+   date. tries counts every send of that day, a failed one too, because three
+   a day is a ceiling on what leaves and not on what comes back. ---- */
+var MIRROR_KEY=PKEY+'.mirror', MIRROR_A_DAY=3, MIRROR_GAP_MS=10*6e4;
+function mirrorAll(){try{var t=STORE.get(MIRROR_KEY),o=t?JSON.parse(t):null; if(o&&typeof o==='object'&&o.by&&typeof o.by==='object')return o;}catch(e){} return {by:{}};}
+function mirrorKept(pid){var x=pid&&mirrorAll().by[pid]; return x&&typeof x==='object'?x:null;}
+function mirrorKeep(pid,x){
+ if(!STORE_BOUND||!pid)return false;
+ var a=mirrorAll(); if(x===null)delete a.by[pid]; else a.by[pid]=x;
+ try{var t=JSON.stringify(a); STORE.set(MIRROR_KEY,t); return STORE.get(MIRROR_KEY)===t;}catch(e){return false;}}
+function mirrorForget(pid){return mirrorKept(pid)?mirrorKeep(pid,null):true;}
+/* MAY A READING BE ASKED FOR NOW. One for the day; again only when the record
+   moved in a way that matters (mirrorPrint); three sends a day at most and ten
+   minutes between them. Pure. */
+function mirrorDue(k,day,print,now){
+ if(!k||k.day!==day)return !k||!(now-k.at<MIRROR_GAP_MS&&now>=k.at)||!k.tries;
+ if(k.read&&k.print===print)return false;
+ return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
+  mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
+  MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
+/* ============================================================
+   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
+   sniffing for all the negative impressions... Without judgment. It's just
+   capturing the stories so they can serve those stories up as a release."
+
+   A story was named by the addresses its words reached, and an address is
+   often named for a flaw, so "My wife's having an affair" was handed back as
+   "deceit, lying and excuse", which reads as a charge against the person who
+   told it. Measured over a labelled set, 90 of 115 catches came back that
+   way. So a story is called by the person's own words, the phrase it opened
+   with, and beside it the feeling word they said. The addresses stay as what
+   the release works on inside. They stop being the title.
+
+   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
+   that is in the text exactly as typed, cut and never reworded, and an empty
+   string when there is nothing fit to say: a safety entry, a number, an at
+   sign. The caller then names the story by its day.
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var STN_MAX=48;
+/* the small words a mouth starts on, which are not the story. The second list
+   goes only with its comma: "No one cares" without its first word says the
+   opposite */
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+/* a cut never ends on a word that is waiting for the next one */
+var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
+function stnCut(s){
+ if(s.length<=STN_MAX)return s;
+ /* one character past the cap, so a phrase that ends exactly on it is kept whole */
+ var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
+ while((m=rx.exec(c)))if(m.index>=16)at=m.index;
+ if(at<0)at=c.lastIndexOf(' ');
+ c=c.slice(0,at>0?at:STN_MAX);
+ for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
+ return c.replace(/[\s,;:-]+$/,'');}
+/* the sentences a story could be called by, in the order they were said */
+function stnSentences(text){
+ return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
+  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
+  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
+  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
+/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
+   the story, so the first sentence with a person, a deed or any weight in it
+   is taken first, then the first of three words or more. */
+function storyOpen(text){
+ if(srcSafe(String(text==null?'':text)))return '';
+ var L=stnSentences(text);
+ var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
+  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
+ return stnCut(one);}
+/* THE FEELING THEY SAID, in their word. A word counts only when it names a
+   feeling itself (it states one, or the adjective table does), never the
+   feeling guessed for a place the words reached, and a word said with a no is
+   already out of hits. A correction they typed is what they agreed to, so it
+   goes first. */
+function storyFelt(text,verdicts){
+ var t=String(text==null?'':text); if(srcSafe(t))return '';
+ var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
+ if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
+ var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
+ /* a feeling already inside the phrase is not said twice */
+ if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
+ return h.length?h[0].t.trim():'';}
+/* the feeling of an address as a noun, for a release nobody named a story for */
+function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
+/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
+   person's own words wherever a line goes to the model, because a sentence
+   from an earlier entry leaves the device only on the grant for it. */
+function storyThing(text){
+ var t=String(text==null?'':text);
+ return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
+/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
+   time and stored nowhere. A run that was ended early leaves the story in,
+   because part of it was not reached. */
+function storyReleased(entry,receipts){
+ return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

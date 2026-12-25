@@ -242,6 +242,7 @@ function hitPress(h,e){
   else S.doms=[h.j];
   buildSoul();syncSoul();saveYou();said();render();return;}
  if(h.k==='arch'){if(notYours('change the archetype')){said();return;}
+  archPickFrom();
   if(e.shiftKey){var k2=S.arcs.indexOf(h.j);
    if(k2>=0){if(S.arcs.length>1)S.arcs.splice(k2,1);}else S.arcs.push(h.j);}
   else S.arcs=[h.j].concat(S.arcs.filter(function(z){return z!==h.j;}).slice(0,3));
@@ -1689,6 +1690,7 @@ function render(){
 /* ---- the loop ---- */
 let last=0;
 function loop(ts){
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when

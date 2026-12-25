@@ -140,6 +140,11 @@ jobs:
         run: node tools/cqexam.js --gate 2>&1 | tee "$RUNNER_TEMP/gates/cqexam.log"
       - name: CQ's exam floor
         run: node tools/floors.js cqexam
+      # the pluck's sixty talks, 24 December: headless, about a second. One wrong pick stops the publish.
+      - name: the pluck, sixty invented talks
+        run: node tests/pluck.js 2>&1 | tee "$RUNNER_TEMP/gates/pluck.log"
+      - name: the pluck's floor
+        run: node tools/floors.js pluck
       # Staged exactly as deploy.yml's "stage the site" step does; the lint holds the two equal.
       - name: stage the site
         run: |

@@ -12176,6 +12176,23 @@ console.log('\nARCH SELF · TA9: the twelve self-reported strengths are the star
  const z=blankProfile('zero'); archSeedApply(z,new Array(12).fill(0)); loadProfile(z);
  ok(same(affinity(),blue(z.soul.arcs)),'twelve zeros, an empty quiz, leave the blueprint answering rather than naming '+ARCH[0].nm+' first on nothing');
 
+ /* A TIE NAMES NOBODY, 24 December. The sort put equal answers in ARCH's order
+    and every reader took the first of it, so twelve blanks were a Warrior. */
+ const {archMine,archTied,converge,snapshot}=E;
+ const read=(vs,saved)=>{const p=blankProfile('tie');
+  if(saved)Object.assign(p,{archSeed:{at:'2026-12-01T00:00:00.000Z',vals:vs,order:[0,1,2,3]}}),p.soul.arcs=[0,1,2,3]; else archSeedApply(p,vs);
+  loadProfile(p); const r=compute(); return {pi:r.pi,si:r.si,mine:archMine?archMine():S.arcs.slice(),tied:!!archTied&&archTied(),snap:snapshot(p).arch};};
+ const flat=read(new Array(12).fill(.5)), blank=read(new Array(12).fill(0)), old=read(new Array(12).fill(.5),true), oldBlank=read(new Array(12).fill(0),true);
+ ok([flat,old].every(x=>x.pi===-1&&x.si===-1&&x.mine.length===0&&x.tied&&x.snap===''),'twelve equal answers name nobody, on a new record and on one already saved: '+JSON.stringify([flat,old]));
+ ok([blank,oldBlank].every(x=>x.pi===-1&&x.mine.length===0&&!x.tied&&x.snap===''),'twelve blanks name nobody and are not called a tie: '+JSON.stringify([blank,oldBlank]));
+ const at=o=>ARCH.map((x,i)=>o[i]===undefined?.1:o[i]);
+ const two=read(at({4:.9,7:.9})), one=read(at({4:.9,7:.6,9:.6})), clear=read(at({4:.9,7:.6}));
+ ok(two.pi===-1&&two.mine.length===0,'two tied at the top name nobody: '+JSON.stringify(two));
+ ok(one.pi===4&&one.si===-1&&one.mine.join()==='4'&&one.snap===ARCH[4].nm,'a clear first over a tie is named alone: '+JSON.stringify(one));
+ ok(clear.pi===4&&clear.si===7&&clear.mine.join()==='4,7','the control, a clear first and second, both named: '+JSON.stringify(clear));
+ const hand=blankProfile('hand'); archSeedApply(hand,new Array(12).fill(.5)); loadProfile(hand); S.arcs=[5]; E.buildSoul();
+ ok((archMine?archMine():[]).join()==='5'&&compute().pi>=0,'and a pick made by hand after a tie is the person\'s');
+
  /* refused by name, never repaired */
  const bad=(seed,word)=>{const b=blankProfile('bad'); b.archSeed=seed;
   const w=validateProfile(JSON.parse(JSON.stringify(b)));

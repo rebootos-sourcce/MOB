@@ -345,6 +345,10 @@ jobs:
       # catches failing.
       - name: the smarter conversation layer, the device half
         run: node tests/srctalk2.js 2>&1 | tee "$RUNNER_TEMP/gates/srctalk2.log"
+      # 24 December, an alpha must fix: a save in one tab wrote over what
+      # another had kept. The join (engine/join.js), headless.
+      - name: one record held in two tabs loses nothing
+        run: node tests/twotabs.js 2>&1 | tee "$RUNNER_TEMP/gates/twotabs.log"
       - name: CQAI-007 model reply safety and style boundary
         run: node tests/cqai007.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai007.log"
       - name: CQAI-008 shared Source identity
@@ -531,6 +535,10 @@ jobs:
           # resize, and eases to half rate while a reply is pending. Real
           # Chromium; a real GPU's name is set by an init script.
           - { gate: cloudperf, timeout: 20, command: node tests/cloudperf.js }
+          # 24 December (tests/resizeonce.js): thirty resize events in one
+          # frame redraw each surface once, never thirty times and never not
+          # at all, and the wheel is not blank on any frame of a drag.
+          - { gate: resizeonce, timeout: 20, command: node tests/resizeonce.js }
           # 20 December: the Avatar and the Intake are drawn where they are
           # seen, not into hidden hosts at boot, and are drawn in full the
           # first time each tab is opened (tests/bootlazy.js).
@@ -642,12 +650,21 @@ jobs:
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
           - { gate: hubdel, timeout: 20, command: node tests/hubdel.js }
+          # set up in the talk, 24 December, owner ruling (tests/hubsetup.js): the avatar and the ritual are set up from the Story's symbols, one question at a time, saved only on a yes
+          - { gate: hubsetup, timeout: 20, command: node tests/hubsetup.js }
           # CQ's exam and the notes it is given, 24 December (CQ design, D8): the six talks and the 34 plain asks
           # with a stand in model (tools/cqexam.js --gate never reaches a live one), and two people in one browser,
           # neither told the other's release (tests/personbrief.js, nightly until now).
           # CQ knows what it did, 24 December (CQ design D4): what the hub said and did is in the model's next turn, from the receipt
           - { gate: hubtalk, timeout: 20, command: node tests/hubtalk.js }
+          # the pluck, 24 December: SeaQ asks about a phrase they stepped past, in their words, at most one turn in four (engine/pluck.js)
+          - { gate: pluck, timeout: 20, command: node tests/pluck.js }
+          - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
+          # from talk to release, 24 December: a saved talk is found, named in the person's words, and in the release list until its receipt lands
+          - { gate: storyname, timeout: 20, command: node tests/storyname.js }
+          # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
+          - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
@@ -912,6 +929,10 @@ jobs:
           - { gate: sniffbody, timeout: 20, command: node tests/sniffbody.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
+          # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte
+          - { gate: quest, timeout: 20, command: node tests/quest.js }
+          # and the whole chain, one made up person from the questionnaire to a quest finished
+          - { gate: questwire, timeout: 20, command: node tests/questwire.js }
           # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js, in gates-browser since 24 December), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           # ADDED 22 December, CQ listening (tests/listening.js): old entries, asking, split sentences, echo, restarts, the silent mic.
           - { gate: listening, timeout: 20, command: node tests/listening.js }
@@ -922,6 +943,8 @@ jobs:
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }
+          # ADDED 24 December, two tabs of the real page on one store (tests/twotabspage.js).
+          - { gate: twotabspage, timeout: 20, command: node tests/twotabspage.js }
           # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
           - { gate: compass, timeout: 20, command: node tests/compass.js }
           # ADDED 21 December, night QA of the phone and the stuck tooltip (tests/phone390.js).

@@ -140,6 +140,26 @@ ok(E.EVERY&&loud.length===0,'a saying never names a place or a feeling to the pe
 ok((E.EVERY||[]).every(r=>typeof r[2]==='string'&&r[2].length>6),'and every row says why it is there');
 ok((E.EVERY||[]).every(r=>typeof r[0]==='string'||(r[0]>=1&&r[0]<=108&&node(r[0]).i===r[0])),'and every row stands on a real address');
 
+/* HIS RULING, 24 December: "Yikes, did you just judge me?" A guess is scored in
+   silence. Every fixture line that only a saying read, through the three doors
+   its place or its feeling could leave by. */
+g('A GUESS STAYS A GUESS');
+const only=[];
+FX.body.forEach(r=>r.slice(1).forEach(t=>{const h=E.parseStory(t).hits.filter(x=>x.band!=='coherent');
+ if(h.length&&h.every(x=>x.every&&!x.lex))only.push(t);}));
+ok(only.length>100,'lines only a saying read, enough to test on: '+only.length);
+const said=t=>E.srcPlaceSaid(t).seats;
+const told=only.filter(t=>E.storySay(t,E.parseStory(t)).some(r=>r.marks.some(m=>m.seat&&!said(t)[m.seat])));
+ok(told.length===0,'no hover names a body place they did not name: '+told.length+' '+JSON.stringify(told.slice(0,3)));
+const T0='2026-12-20T10:00:00.000Z', prof=t=>{const p=E.blankProfile('x'); p.id='sb1'; p.story={entries:[{t:T0,text:t}]}; return p;};
+const R0={sabs:[],unread:false}, gone=t=>E.mirrorRead(prof(t),{now:Date.parse('2026-12-21T10:00:00Z'),r:R0,who:{}}).filter(x=>x.k==='read');
+const sent=only.filter(t=>gone(t).length);
+ok(sent.length===0,'and no guessed feeling is in what the daily reading sends to the AI: '+sent.length+' '+JSON.stringify(sent.slice(0,3)));
+ok(gone('I was furious with him.').length>0,'while a feeling they named still is, so this can go red');
+const land=only.filter(t=>Object.keys(E.insightEvidence(prof(t)).by).length);
+ok(land.length===0,'and Insight never says their words landed somewhere on a saying alone: '+land.length+' '+JSON.stringify(land.slice(0,3)));
+ok(Object.keys(E.insightEvidence(prof('I was furious with him.')).by).length>0,'while it still does on a feeling they named');
+
 /* BITES */
 g('BITES');
 if(E.EVERY&&E.everyReset){

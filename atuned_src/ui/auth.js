@@ -488,14 +488,17 @@ function authProfileSync(){
      it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
-  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
+  /* off the record as it is now and not as it was when the request left: a day
+     marked while the answer was on its way was replaced by the pull */
+  var here=local; try{ if(CURP&&CURP.id===local.id)here=JSON.parse(JSON.stringify(CURP)); }catch(e){}
+  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(here,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
   /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
      holds under the same id is replaced by a pull, so what it has that the
      incoming copy lacks is counted first (syncAtRisk) and the pull is held
      while anything would go. A copy under another id replaces nothing. */
   var same=remote&&remote.id===local.id;
-  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(here,remote):null;
   var held=function(){
    return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
   var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};
@@ -1671,6 +1674,9 @@ function authTalkState(){
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
    briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
+      this revision is ever sent a record */
+   dayReady:b.dayRevision===MIRROR_REVISION,
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
@@ -1727,9 +1733,16 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
+    An older server ignores it and reads the same words from the hint. */
+ if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ /* 24 December: he asked to go deeper; and the microphone was unsure of these
+    words, with the other hearing when it gave one. Older servers ignore both. */
+ if(more&&more.deeper)b.deeper=true;
+ if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
@@ -1792,6 +1805,18 @@ function authReleaseWrite(body,abortSignal){
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
+/* THE DAILY READING, 24 December (ui/mirrorday.js, engine/mirror.js), after the owner's "Yeah, do it for
+   now" to the AI on our server reading a person's whole record (DECISIONS.md, 24 December). Signed in, as
+   the written release is, because the daily cap is per account. The body is the six keys the server reads
+   and it refuses any other. The server gives the model twenty seconds. Resolves, never rejects. */
+var AUTH_DAY_WAIT_MS=24000;
+function authDayRead(body){
+ var s=authSession();
+ if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
+ return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
+  return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
