@@ -23,6 +23,10 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   const st=()=>p.evaluate(()=>{const q=document.getElementById('relendq'); return {ph:RUN.phase,open:RUN.open,paused:!!RUN.paused,u:CURP.meter.unique.length,q:q?q.textContent:null,
    fit:q?[].every.call(q.querySelectorAll('button'),e=>{const r=e.getBoundingClientRect(),c=e.closest('.rel-card').getBoundingClientRect();return r.height>=44&&r.left>=c.left&&r.right<=c.right&&r.bottom<=c.bottom-8;}):null,
    pill:(()=>{const e=document.getElementById('relstop')||document.getElementById('relqrstop');return e?e.getBoundingClientRect().height>0:null;})(),foc:document.activeElement&&document.activeElement.id};});
+  /* 0. the repeat mark stands clear of the words, on every line it is drawn on */
+  await start(2,3,0); const rp=[]; for(let k=0;k<5;k++){rp.push(await p.evaluate(()=>{const e=document.querySelector('#rel .rel-cr-i[data-d="0"]'); if(!e)return null; const m=e.querySelector('.rel-cr-m'),t=e.querySelector('.rel-cr-t'); if(!m||!t)return null; const q=m.getBoundingClientRect(),g=document.createRange(); g.selectNodeContents(t);
+    return {on:[].some.call(g.getClientRects(),r=>r.width&&r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-3&&r.bottom>q.top+3),w:q.width,say:t.textContent.trim().slice(0,40),in:q.bottom<=(document.getElementById('relft')||{getBoundingClientRect(){return {top:9999};}}).getBoundingClientRect().top};})); await p.evaluate(()=>{clearTimeout(RUN.timer); relAdvance();}); await p.waitForTimeout(350);}
+  await shot('repeat'); const seenR=rp.filter(Boolean); ok(seenR.length>0&&seenR.every(x=>!x.on&&x.w>=44&&x.in),at+'the repeat mark covers no word of the line and stays above the clocks '+JSON.stringify(seenR));
   /* 1. Escape asks */
   await start(2,3,1); const u0=(await st()).u;
   await p.keyboard.press('Escape'); await p.waitForTimeout(150); const a1=await st(); await shot('ask');
@@ -38,6 +42,9 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   /* 2. the rest, and 3. one count */
   const r1=await p.evaluate(()=>{const e=document.getElementById('relrest'); const r=e&&e.getBoundingClientRect(); return {rest:relResting(),t:e&&e.textContent,h:r&&r.height,cl:RUN.tally.said+RUN.tally.put,all:RUN.tally.of+RUN.tally.putOf,say:COOLING[0]};});
   await shot('rest');
+  const br=await p.evaluate(()=>{const e=document.querySelector('#rel .rel-sd'); if(!e)return null; const c=getComputedStyle(e,'::before'); return {n:c.animationName,d:c.animationDuration,t:c.animationDirection};});
+  await p.emulateMedia({reducedMotion:'reduce'}); const br2=await p.evaluate(()=>{const e=document.querySelector('#rel .rel-sd'); return e?getComputedStyle(e,'::before').animationName:null;}); await p.emulateMedia({reducedMotion:'no-preference'});
+  ok(br&&br.n==='relRest'&&br.d==='5s'&&br.t==='alternate'&&br2==='none',at+'the rest breathes, five seconds each way, and stands still for reduced motion '+JSON.stringify([br,br2]));
   ok(r1.rest&&r1.t==='Skip the rest'&&r1.h>=44,at+'the rest offers Skip '+JSON.stringify(r1));
   if(r1.t)await p.click('#relrest'); await p.waitForTimeout(300); await shot('results-early');
   const r2=await p.evaluate(()=>{const q=s=>{const e=document.querySelector('#rel '+s);return e?e.textContent:'';}; return {ph:document.querySelector('#rel .rel-card')&&document.querySelector('#rel .rel-card').getAttribute('data-ph'),

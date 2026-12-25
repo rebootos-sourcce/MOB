@@ -47,6 +47,17 @@ Use a private window so you arrive as a new person: in Chrome, the three dots at
 26. Open the Privacy and Terms pages. They read whole.
 27. Send feedback from inside the app. It says it was sent.
 28. On your phone open atuned.world/atuned. The first card clears the top bar, the release screen fits, and Quick has a way out.
+29. iPhone only: press anything, then talk to CQ. It hears you. (Not confirmed yet: nobody has tried it on a real iPhone.)
+
+## Optional, by ear
+
+- Watch the intro film, then press a tab at the same volume. The film is no jolt. (Being fixed now.)
+- Laptop speakers, in the evening: you can hear a tab press, and it does not annoy you by the tenth.
+- Talk to CQ while Listen is on. You can make out every word.
+- Cough while CQ speaks. It carries on. (Being fixed now.)
+- Rest to the end of the five minutes with your eyes closed. The end does not startle you. (Being fixed now.)
+- Listen on headphones, then on speakers. It holds steady.
+- CQ sounds as loud as the voice in a release.
 
 ## Not ready to validate yet
 

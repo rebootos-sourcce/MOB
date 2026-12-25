@@ -1024,6 +1024,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
  qrResultsKeep(res,post,queue,plan,st,obs,r);
+ /* AND THE DAY'S RITUAL IS KEPT, 25 December: relCoolDown's own rule (ritRelDone), which this copy of it never had, so a ritual's release run from Quick left the ritual unmarked */
+ if(obs.phase==='complete')ritRelDone(queue.map(function(n){return n.i;}));
  return {ok:true,status:'committed',added:r.added};}
 /* the figures relResults reads, on RUN, after the save and never before it.
    What changed is asked on the card unless CQ is running this one, who asks it
