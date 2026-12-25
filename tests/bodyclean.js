@@ -86,14 +86,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   return {ok:q.lit>1000&&q.out===0,got:q};});
  await t('BC4: no end dots, no halo, one hairline a line, and the tooltip says the number drawn',async()=>{
   const q=await pg.evaluate(()=>{
-   const g=BM.ctx, was=window.bmDrawMer, arc=g.arc, stroke=g.stroke; let inM=false,arcs=0,strokes=[0,0],widest=0;
+   /* CHANGED 25 December, the meridians are computed from their points (tests/meridians.js): 14 channels, one stroke a
+      channel a figure, so the number said is held to the number of different channels stroked */
+   const g=BM.ctx, was=window.bmDrawMer, one=window.bmDrawMerChan, arc=g.arc, stroke=g.stroke; let inM=false,arcs=0,strokes=[0,0],widest=0,at='';
+   const chans=new Set(); window.bmDrawMerChan=function(c,v,h){at=h.code;return one.apply(this,arguments);};
    window.bmDrawMer=function(c,v){inM=v+1;try{return was.apply(this,arguments);}finally{inM=false;}};
    g.arc=function(){if(inM)arcs++;return arc.apply(g,arguments);};
-   g.stroke=function(){if(inM){strokes[inM-1]++;widest=Math.max(widest,g.lineWidth*BM.pa.cam.z);}return stroke.apply(g,arguments);};
-   __set(['mer']); window.bmDrawMer=was; g.arc=arc; g.stroke=stroke;
+   g.stroke=function(){if(inM){chans.add(at);strokes[inM-1]++;widest=Math.max(widest,g.lineWidth*BM.pa.cam.z);}return stroke.apply(g,arguments);};
+   __set(['mer']); window.bmDrawMer=was; window.bmDrawMerChan=one; g.arc=arc; g.stroke=stroke;
    const said=(BMOVL.mer.tip.match(/\b\d+\b/)||[])[0];
-   /* each line is drawn on the left and mirrored on the right: the lines on one side of the body */
-   return {arcs,strokes,widest:+widest.toFixed(2),said:+said,drawn:(strokes[0]+strokes[1])/2,tip:BMOVL.mer.tip};});
+   return {arcs,strokes,widest:+widest.toFixed(2),said:+said,drawn:chans.size,tip:BMOVL.mer.tip};});
   return {ok:q.arcs===0&&q.widest<=1&&q.drawn>0&&q.said===q.drawn,got:q};});
  await t('BC4: meridians are under every other layer, and a node pixel wins over a meridian pixel',async()=>{
   const q=await pg.evaluate(()=>{

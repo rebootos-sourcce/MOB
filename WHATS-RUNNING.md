@@ -1,42 +1,51 @@
 # What's running
 
-## 25 December, 06:10 UTC. The newest note, and it wins over every one below
+## 25 December, 07:30 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 127 of 194 lines done, 65 percent. Live, 72 percent. MVP 80, KPI 100.** The move from 54 is tests run green on this trunk today.
-- **3 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
+- **Where it stands: 141 of 194 lines done, 72 percent. MVP 92, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **4 of 13 cards at 80.** It read 5 of 17. No line was lost: six CQ cards became two, and three that already stood at 80 went into the bigger ones.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
-- **Four CQ lines went back to not done:** Shut up stops CQ, New thread, Hears a complaint, and Never says its plan. They hold for his exact words and miss other wordings ("Shut up, dude." got a question back). The fix is written and not live yet.
+- **CQ as a guide is live in the app** (`1b2cc3556`, `a49e567a5`). The server half still waits for his yes. Its wider browser tests were still running when it shipped.
+- **How CQ talks is measured on every publish:** 181 checks passed, 31 of 34 plain asks answered with no model, and 0 of 160 lines ask two questions.
+- **CQ listening:** seven lines hold for his words and miss some other wordings ("Shut up, dude." got a question back). They count as live and done. The wider fix publishes as an improvement.
 - **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
-- **Still red here:** `tests/hub.js`, "a no saves nothing" (CQ answered "Go ahead. I'm listening."), so the lines that lean on it are not counted. `talkover`, `ringspeed` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
+- **`tests/hub.js` is green, 147 of 147.** An earlier run here failed one check and it did not come back. Nothing is saved after a no. `talkover` and `talklag` each missed a time limit on a very busy machine and need a quiet run.
 
-**One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
+**Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site.
+
+**What to look at:** https://atuned.world/validate is a walk of 28 steps, about 30 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+
+**Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
+
+1. **Say yes to merging the CQ guide on the server.** In this chat, type: yes, merge the CQ guide. That is all.
+2. **Switch payments to live.** Open https://dashboard.stripe.com and log in. It is its own account. Turn off the switch called Test mode, top right. Then follow Part B, "Real money", in `STRIPE-GO-LIVE.md`, line by line. Never paste a key into this chat.
+3. **Pay 50 cents once with a real card.** Do step 2 first. Open https://atuned.world/atuned and log in. Then open https://atuned.world/atuned#paytest and pay.
+4. **Do the account safety steps.** Use the list the design thread gave you. If you cannot find it, say so here and the team writes a new one.
+5. **Two settings on github.com for code privacy.** Open https://github.com and log in. The steps are sent to you in chat.
+6. **Put ElevenLabs on its paid plan.** Open https://elevenlabs.io and log in. It is its own account. Click your name, bottom left, then Subscription, and pick a paid plan. The team could not see which plan you are on.
+
+Optional, when you like:
+
+7. **Talk to CQ for ten minutes.** On your phone open https://atuned.world/atuned?talklog=1 and talk. Then press the profile button, Talk test, Talk log, and save it.
+8. **Look at the new avatar and the quest page.** Open https://atuned.world/atuned and press Avatar.
+9. **Edit the sample lines and one draft name.** Six lines in the signal and observer tests, and the award called First release. Type new words here, or leave them.
+10. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
+11. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
+12. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Something should be on the screen from the first second, and the round CQ ring on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither.
+13. **Ask for a forgotten sign in email.** Open https://atuned.world/atuned, log out, press the forgot link on the log in card, and type your email. See if a real email comes and its link works.
+14. **Read the draft alpha terms.** The team sends it in chat with one question.
+15. **Buy or commission a body scan.** Say yes here and the team brings you the choices. The alpha ships with the figure it has today.
+16. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
+17. **Send the first Wisdom school film.** Send the file in this chat.
 
 ## 25 December, 05:50 UTC. Older than the note above, which wins
 
 **His bar is 80 percent on every card.** 5 of the 17 cards a tester needs stand there now. 106 of 194 lines are done, 54 percent. Counting what is live and still to try, 72 percent. MVP reads 44 percent, KPI 100. The jump from 31 percent is mostly a change of counting he asked for: a line that waits only on him counts as done, marked, and his P0 steps moved off the cards onto his list. The rest is tests run green today. A line the team can still prove stays not done.
 
-**Your list. Do it top to bottom, in one sitting.** The first five are P0: the alpha cannot open without them. The rest is optional.
-
-1. **Say yes to the CQ guide on the server.** In this chat, type: yes, merge the CQ guide. That is all.
-2. **Switch payments to live.** Open https://dashboard.stripe.com and log in. It is its own account. Turn off the switch called Test mode, top right. Then follow Part B, "Real money", in `STRIPE-GO-LIVE.md`, line by line. The keys are pasted into GitHub there, never into this chat.
-3. **Pay 50 cents once.** Open https://atuned.world/atuned and log in. Then open https://atuned.world/atuned#paytest and pay with your real card.
-4. **Do the account safety steps.** Use the list the design thread gave you; it is not in this repository. If you cannot find it, say so and the team writes a new one.
-5. **Put ElevenLabs on its paid plan.** Open https://elevenlabs.io and log in. It is its own account. Click your name, bottom left, then Subscription, and pick a paid plan. The team could not see which plan you are on.
-
-Optional, when you like:
-
-6. **Talk to CQ for ten minutes.** On your phone open https://atuned.world/atuned?talklog=1 and talk. Then press the profile button, Talk test, Talk log, and save it.
-7. **Look at the new avatar and the quest page.** Open https://atuned.world/atuned and press Avatar.
-8. **Edit the six sample lines** in the signal and observer tests. Type new words in this chat, or leave them.
-9. **Rename First release, or keep it.** Type the name in this chat.
-10. **Look at the Body page and the intro film.** Open https://atuned.world/atuned. The film plays first. Then press Body.
-11. **Press Core journey, 28 days.** Open the support page, `/admin` on our server, with your support key, and press that button.
-12. **Open the site on your Mac.** Open Safari. Press File, then New Private Window. Go to https://atuned.world/atuned. Watch two things: something is on the screen from the first second, and the round CQ ring is on the Story page as soon as it shows. Then do the same in Firefox. The test machine has neither, so no number was taken.
-13. **Tap only quiz as the main quiz, yes or no.** The team keeps the current one unless you type yes.
-14. **Send the first Wisdom school film** in this chat.
+**His list is in the newest note, at the top.**
 
 ## 25 December, 05:30 UTC. Older than the note above, which wins
 

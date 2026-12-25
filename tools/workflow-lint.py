@@ -429,6 +429,8 @@ BROWSER = {
     'bodyglow':      ('node tests/bodyglow.js', 20),
 # The Body page clean-up, 24 December (tests/bodyclean.js).
     'bodyclean':     ('node tests/bodyclean.js', 20),
+# The meridians computed from their points, 25 December (tests/meridians.js).
+    'meridians':     ('node tests/meridians.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
