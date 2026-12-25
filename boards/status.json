@@ -14,6 +14,7 @@
     {"n": "Look at the Body page and the intro film", "why": "Front and Back sit side by side now"},
     {"n": "Press Core journey, 28 days", "why": "On the support page. It shows the first counts"},
     {"n": "Open the site on your Mac", "why": "In Safari, then Firefox: a new private window, atuned.world/atuned. Is something always on screen, and the CQ ring there at once"},
+    {"n": "Ask for a forgotten sign in email", "why": "Log out, press the forgot link, and see if a real email comes and its link works"},
     {"n": "Buy or commission a body scan", "why": "The alpha ships with the figure it has today. A real, fit person, relaxed"},
     {"n": "Tap only quiz as the main quiz, yes or no", "why": "The team keeps the current one unless you say yes"},
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
@@ -37,9 +38,9 @@
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
       {"n": "Hears you right, speech to text by ElevenLabs", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
-      {"n": "Takes a correction in one breath", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
-      {"n": "Never talks about itself", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
-      {"n": "Never puts words in your mouth", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
+      {"n": "Takes a correction in one breath", "s": "try", "p": "Holds for your exact words, misses other wordings like No, I said anxious. The fix is written and publishing"},
+      {"n": "Never talks about itself", "s": "try", "p": "Holds for your exact words, misses other wordings like As an AI, I can't feel that. The fix is written and publishing"},
+      {"n": "Never puts words in your mouth", "s": "try", "p": "Holds for your exact words, misses other wordings like So you never forgave her. The fix is written and publishing"},
       {"n": "Ten good ordinary minutes, with you", "s": "pick", "p": "Ships without it. Ten minutes from you is on your list, optional"},
       {"n": "Your talk is in the exam before every publish", "s": "done", "p": "bb7d42533, green on every publish since"},
       {"n": "Never names a place or feeling you did not", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
@@ -69,7 +70,7 @@
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Finish the longer memory for CQ", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
-      {"n": "CQ knows what it did", "s": "try", "p": "0cc7afa05"},
+      {"n": "CQ knows what it did", "s": "done", "p": "0cc7afa05, live, hubtalk test 16 passed, 0 failed, 25 December"},
       {"n": "Notes are labelled, a guess is never a fact", "s": "done", "p": "cc9c61bd4, live. personbrief test green 25 December"},
       {"n": "Keeps the talk when asked", "s": "done", "p": "a41843d41, live. hubintent test green 25 December"},
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
@@ -87,12 +88,12 @@
       {"n": "Hands your story back, then goes quiet", "s": "open", "p": "Fifth step of the SeaQ plan"},
       {"n": "Offers a release once, after a real yes", "s": "done", "p": "dd31c7ed4, live. hubloop test green 25 December"},
       {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
-      {"n": "Stories named in your words, not as flaws", "s": "try", "p": "3e32af5e7, live by the green publish of fee6e0390"},
-      {"n": "A saved talk of two turns can be released", "s": "try", "p": "3b599f458, live by the green publish of fee6e0390"}
+      {"n": "Stories named in your words, not as flaws", "s": "try", "p": "3e32af5e7, live. Its test is out of date and being repaired. Not counted until it is green"},
+      {"n": "A saved talk of two turns can be released", "s": "try", "p": "3b599f458, live. Its test is out of date and being repaired. Not counted until it is green"}
     ]},
-    {"name": "The ring while the app loads", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Measure it in Safari and Firefox", "who": "team", "items": [
+    {"name": "The ring while the app loads", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Measure it in Safari and Firefox", "who": "team", "items": [
       {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
-      {"n": "The ring stands while the app loads", "s": "try", "p": "1a342f3c4, live. It stands during the wait, held by the ringspeed test"},
+      {"n": "The ring stands while the app loads", "s": "done", "p": "1a342f3c4, live, ringspeed test 40 passed, 0 failed on a clean run, 25 December"},
       {"n": "Checked in Safari and Firefox", "s": "open", "p": "Not measured yet"},
       {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"}
     ]},
@@ -111,18 +112,18 @@
       {"n": "Quiz ends on your score and a plain summary", "s": "done", "p": "ff103c815, live. funnel test green 25 December"},
       {"n": "Make an account without the quiz", "s": "done", "p": "nodoor test green 25 December"},
       {"n": "Sign in", "s": "done", "p": "You signed in on the live site 21 December"},
-      {"n": "The forgotten sign in email arrives", "s": "try", "p": "Built and tested on the server. The team still has to see one real email arrive"},
+      {"n": "The forgotten sign in email arrives", "s": "try", "p": "The server half is tested: one link, works once, then expires. The app half and a real email are not"},
       {"n": "First visit lands on Story", "s": "done", "p": "cba92f690, live. firstrun test green 25 December"},
       {"n": "Three step welcome card", "s": "done", "p": "cba92f690, live. firstrun test green 25 December"},
       {"n": "Tell a story and save it", "s": "done", "p": "You used it live 22 December"},
-      {"n": "CQ starts a quick release on your yes", "s": "done", "p": "1d33d8180, live. hubintent test green 25 December"},
+      {"n": "CQ starts a quick release on your yes", "s": "done", "p": "1d33d8180, live, hub test 147 passed, 0 failed, 25 December"},
       {"n": "A release runs to its end", "s": "done", "p": "You ran one live 22 December"},
       {"n": "Release lines written from your own story", "s": "done", "p": "06eb02bab, live. releasewrite test green 25 December"},
       {"n": "What you released leaves the list", "s": "done", "p": "5b8ac415f, live. relflush test green 25 December"},
-      {"n": "Delete a saved story", "s": "done", "p": "3d41e5e9b, live. storydelete test green 25 December"},
-      {"n": "A big Quick Release always starts", "s": "try", "p": "47f4d1cdd, live. If it cannot fill, it is set smaller and says so"},
+      {"n": "Delete a saved story", "s": "done", "p": "3d41e5e9b, live, storydelete test 40 of 40, 25 December"},
+      {"n": "A big Quick Release always starts", "s": "done", "p": "47f4d1cdd, live, quick-release-compose test 20689 passed, 0 failed, 25 December"},
       {"n": "The Field shows every reading on a phone", "s": "done", "p": "e69891285, live. phone390 test green 25 December"},
-      {"n": "New release sizes, 20 to 100, in minutes", "s": "try", "p": "6ff820784, live. Every plan has every size"},
+      {"n": "New release sizes, 20 to 100, in minutes", "s": "done", "p": "6ff820784, live, quick-release-compose test 20689 passed, 0 failed, 25 December"},
       {"n": "A practitioner sees only what you allow", "s": "done", "p": "0ce41adfd, live. practitioner test green 25 December"},
       {"n": "Prices on the page match the server", "s": "done", "p": "Server check passed 24 December"},
       {"n": "Checkout page opens", "s": "done", "p": "Server check passed 24 December"},
@@ -163,7 +164,7 @@
       {"n": "Core journey defined and counted", "s": "done", "p": "Server 1dd122fc, 24 December"},
       {"n": "The app sends each step", "s": "done", "p": "d1d5e3d56, live 24 December, held by the actcount test"},
       {"n": "KPI register on trunk", "s": "done", "p": "MOB d1d5e3d56, 24 December"},
-      {"n": "Totals page, last 28 days", "s": "pick", "p": "Server 1dd122fc, ships as it is. Your press is on your list, optional"}
+      {"n": "Totals page, last 28 days", "s": "done", "p": "Server 1dd122fc. Totals matched 9 of 9 in a local run, 25 December. That run is a script, not a server test yet"}
     ]},
     {"name": "KPI for the beta", "about": "You, 24 December: Move that key into our KPI for beta, not for alpha", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
@@ -174,7 +175,7 @@
       {"n": "Tied or blank answers never name an archetype", "s": "done", "p": "d237a47ba, live by the green publish of 063886e5f, its engine checks pass 25 December"},
       {"n": "No body place goes to the AI unless you named it", "s": "done", "p": "845f1be17, live, personbrief test green 25 December"},
       {"n": "A no to a release keeps nothing", "s": "open", "p": "Small. It still writes a thread today. The talk fixes it waited for are merged"},
-      {"n": "No reason, no Suggested on a challenge", "s": "try", "p": "869919a85, live. The word is gone until your record gives a reason"},
+      {"n": "No reason, no Suggested on a challenge", "s": "done", "p": "869919a85, live, hub test 147 passed, 0 failed, 25 December"},
       {"n": "The setup ring reads your saved record", "s": "open", "p": "Small. It forgets on a reload. After the Story page setup is live"},
       {"n": "The four Quick Release tests run again", "s": "done", "p": "47f4d1cdd, all four green 24 December"}
     ]},
@@ -333,7 +334,7 @@
       {"n": "Archetype reveal on a pattern match", "s": "done", "p": "4e51ab88c, live, achclose test green 25 December. The two come from the quiz answers, not from story patterns"},
       {"n": "Field and Body pages count toward awards", "s": "done", "p": "e6dd72a9d, live, achclose test green 25 December"},
       {"n": "Nothing comes off the streak for a missed day", "s": "done", "p": "dfacd4baa, live. achclose test green 25 December"},
-      {"n": "First morning", "s": "doing", "p": "The count is in the app, with no screen yet. It comes with the morning audio ritual"}
+      {"n": "First morning", "s": "doing", "p": "Live at baf0b707c, and it cannot be earned until the morning run has a screen"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "status": "building", "next": "Publish the dark twin", "who": "team", "since": "2026-12-25", "items": [
       {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
@@ -366,7 +367,7 @@
       {"n": "Your record follows you to a second device", "s": "open", "p": "Built. Off for the alpha on purpose"}
     ]},
     {"name": "Wisdom school films", "about": "The pop-ups are live. The first film comes from you", "status": "held", "next": "Send the first film", "who": "owner", "items": [
-      {"n": "The film pop-ups", "s": "pick", "p": "Ships saying TBD until a film exists"},
+      {"n": "The film pop-ups", "s": "done", "p": "kbrail test 156 passed, 0 failed, 25 December. The check that a film never opens by itself is not published yet"},
       {"n": "The first film", "s": "open"}
     ]},
     {"name": "Accounts", "about": "Sign in, paid tiers, reminders and practitioners. You, 25 December: pivotal to our product", "status": "live", "items": [
