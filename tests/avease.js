@@ -21,15 +21,16 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   await p.evaluate(()=>{
    SHOW_RECS.length=0;   /* a worked example keeps no release; this one is to */
    window.rafs=requestAnimationFrame;
+   AVF.ov=null;loadP(1);AV.railOpen={};AV.sig='';
    window.goAv=()=>{AV.sub='becoming';AV.whole=true;AV.seat=null;AV.face='story';setTab(TAB.INTAKE);renderAvatar();render();};
    window.rel=()=>{const q=relQueueOf(3).slice(0,3);q.forEach(n=>{for(let i=0;i<9;i++)relWrite(q,n,60);});compute();
     return rcptWrite(CURP,{id:relRunId(),pid:CURP.id,t:new Date().toISOString(),origin:'release',addr:q.map(n=>n.i),lines:3,said:3,put:0,fresh:0,halted:false,cq0:null,cq1:null,dq0:null,dq1:null,entry:null});};
    window.snap=()=>{const P=AVX.P;return {w:P.aura.weights.slice(),l:P.aura.level,V:P.torus.V,vit:P.vit,s:P.torus.s.slice()};};
    window.truth=()=>{const r=computeSeen(),d=stageRead(r);return {w:d.aura.weights.slice(),l:d.aura.level,V:d.torus.V,vit:+r.X,s:d.torus.s.slice()};};
    /* the loop is stopped so only the test's hand moves the clock */
-   window.requestAnimationFrame=f=>window.freeze?1:window.rafs.call(window,f);
+   window.requestAnimationFrame=f=>window.freeze?1:rafs.call(window,f);
    goAv();});
-  await p.waitForFunction(()=>window.AVX&&AVX.geo,null,{polling:200});
+  await p.waitForFunction(()=>typeof AVX!=='undefined'&&!!AVX.geo,null,{polling:200});
   return p;};
  const J=JSON.stringify,same=(a,c,t=1e-9)=>[a.l-c.l,a.V-c.V,a.vit-c.vit].concat(a.w.map((x,i)=>x-c.w[i]),a.s.map((x,i)=>x-c.s[i])).every(d=>Math.abs(d)<=t);
  const p=await open(false);
