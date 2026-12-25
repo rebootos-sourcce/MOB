@@ -506,7 +506,7 @@ if(typeof module!=='undefined'&&module.exports){
                   RELLINE_GRACE_MS:RELLINE_GRACE_MS, RELLINE_WINDOW_MS:RELLINE_WINDOW_MS,
                   relLineHear:relLineHear, relLineBind:relLineBind,
   /* the spoken check after the rest: one reply mapped onto RV_ANSWERS */
-                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear,
+                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear, relFelt:relFelt, relFeltSay:relFeltSay, relFeltMove:relFeltMove,
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,

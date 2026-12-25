@@ -691,6 +691,10 @@ jobs:
           - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
+          # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept
+          - { gate: quizjoin, timeout: 20, command: node tests/quizjoin.js }
+          # the answer to What changed, 25 December: lighter, better, the same, worse, I don't know, in their own words, with no score said back and no move claimed
+          - { gate: relfelt, timeout: 20, command: node tests/relfelt.js }
           # then and now, 25 December: the avatar answers in the person's words and only what the record holds, two archetypes offered back, and the quiz introduces SeaQ
           - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
