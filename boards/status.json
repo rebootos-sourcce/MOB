@@ -155,7 +155,7 @@
       {"n": "A symbol plays, then what you unlocked", "s": "doing", "p": "You approved the motion and both sounds. Being built. Gold on the left, green on the right"},
       {"n": "Page pop-ups, redesigned", "s": "doing", "p": "The creative director has it. One page is shown to you first"},
       {"n": "Boundary, drawn well", "s": "doing", "p": "The creative director has it. Six sides, five terms each"},
-      {"n": "Refine CQ is a talk", "s": "open", "p": "One question at a time, in the center, carrying on from the quiz"},
+      {"n": "Refine CQ is a talk", "s": "doing", "p": "A builder has it. One question at a time, in the center, carrying on from the quiz"},
       {"n": "Refine questions inside a ritual", "s": "open", "p": "After the talk is built"},
       {"n": "The free patterns screen", "s": "done", "p": "Evened out, live 26 December. A new look follows with the page pop-ups"},
       {"n": "The login, redesigned", "s": "doing", "p": "The creative director has it. You see it first"},
@@ -170,7 +170,7 @@
       {"n": "Journal and Imprints merged into one page", "s": "done", "p": "fec091d81, live 25 December. Imprints is off the bar"},
       {"n": "Add to bank, with a cha-ching", "s": "done", "p": "fec091d81, live 25 December. Plays after the line is saved"},
       {"n": "Reward sounds when something is saved", "s": "done", "p": "a28ff3bf5, live. earcon 21 passed, 0 failed, 25 December"},
-      {"n": "CQ holds a real conversation", "s": "doing", "p": "Real run 75 of 90. Five weak talks are being fixed, then tried again on the real AI"},
+      {"n": "CQ holds a real conversation", "s": "doing", "p": "Real run 75 of 90. The weak talks were fixed and tried again, four are still weak"},
       {"n": "The rules that stop CQ following up, reviewed", "s": "done", "p": "Reviewed, and the fixes from it are live"}
     ]},
     {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "Finish the passes, then one full smoke test", "who": "team", "items": [
@@ -182,7 +182,7 @@
       {"n": "Performance pass", "s": "done", "p": "Live. A still figure on the Avatar page uses about 60 percent less work. A breathing one is no faster"},
       {"n": "A saved story survives a browser crash", "s": "done", "p": "Live 26 December, with releases, points and badges. A crash in the same instant can still lose one"},
       {"n": "SeaQ on the Insight panel talks in place", "s": "doing", "p": "Real test 26 December: questions never reached the real SeaQ. That is fixed and live. Better answers are being built"},
-      {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "Same fault, fixed and live. 7 of 12 test talks good on both pages, 5 not yet"},
+      {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "8 of 12 test talks good on both pages. Four are still weak, and one is being fixed now"},
       {"n": "Journal rows change the middle, and are wider", "s": "done", "p": "Seen on the live site, 26 December"},
       {"n": "The opening moves on by itself", "s": "done", "p": "Live 26 December"},
       {"n": "Gaps pass, every done tried again", "s": "doing", "p": "182 of 330 tried: 96 true, 3 not true and fixed, 83 need a person, a microphone or an account. The rest are being tried now"},
