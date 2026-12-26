@@ -7122,6 +7122,10 @@ function xwRows(){
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
+ /* the seven together, a team pick on 26 December: read off the seven seals
+    above and stored nowhere, since a seal part is never taken back */
+ out.push({id:'seal:all', label:'legacy mark', kind:'seal', nm:'Seven seals', seat:null, recipe:null,
+  gate:{kind:'seals', of:BANDS.map(function(b){return 'seal:'+b;})}, src:'the seven band seals'});
  if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){
   out.push({id:xwSabId(k), label:'challenge', kind:'saboteur', nm:k, seat:null, recipe:null,
    gate:{kind:'days'}, src:'SABDEF.'+k, code:SABDEF[k].c});});
@@ -54827,6 +54831,10 @@ function achievementsRead(p,o){
   else if(r.kind==='mark'){
    if(live===null){live={}; achMarkLive(p,now).forEach(function(m){live[m.k]=1;});}
    if(live[r.id.slice(5)]||achHas(p,r.id))t.state='earned';}
+  else if(r.kind==='seal'&&r.gate.kind==='seals'){
+   /* after the seven, which xwRows lists first */
+   var got=out.filter(function(x){return r.gate.of.indexOf(x.id)>=0&&x.state==='earned';}).length;
+   if(got===r.gate.of.length)t.state='earned'; else if(got)t.state='active';}
   else if(r.kind==='seal'){
    var whole=function(sid){var d=seals[sid.slice(6)]; return !!(d&&d.rel&&d.rit&&d.aff);};
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
