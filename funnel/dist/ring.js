@@ -9364,7 +9364,10 @@ var HUB_QUESTACT = /^(pause|resume|restart|continue|unpause|stop|end|quit|cancel
 var HUB_QUESTLV = /^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD = /^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
 function hubQuestAct(w) { return function (t) { var m = HUB_QUESTACT.exec(t); return m && w.indexOf(m[1]) >= 0 ? { arg: '' } : null; }; }
-cqPlug({ id: 'quest', asks: [{ name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
+var HUB_WORKON = [/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|start|focus on|tackle|release|begin)(?: (?:first|next|now|today|here))*$/,
+/^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
+/^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
+cqPlug({ id: 'quest', asks: [{ name: 'workon', kind: 'read', net: 'what-to-work-on', words: HUB_WORKON }, { name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
 { name: 'questshow', kind: 'read', net: 'choose-a-quest', offer: 'Want to see your quest page?', words: [HUB_QUESTSHOW] },
 { name: 'questpause', kind: 'job', net: 'pause-quest', offer: 'Want to pause your quest?', words: hubQuestAct(['pause']) },
 { name: 'questresume', kind: 'job', net: 'resume-quest', offer: 'Want to start your quest again?', words: hubQuestAct(['resume', 'restart', 'continue', 'unpause']) },

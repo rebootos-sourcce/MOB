@@ -1947,6 +1947,9 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .qz3-tool[aria-pressed="true"]{background:var(--panel)}
 #qz3-open,#qz3-ask,#qz3-pause,#qz3-safe{align-items:center;text-align:center}
 #qz3 .intro-top{position:static}
+#qz3-show{align-items:center}
+#qz3-sound[hidden]{display:none}
+#qz3-showbox video,#qz3-showbox img{display:block;width:auto;height:auto;max-width:100%;max-height:min(820px,76vh);aspect-ratio:36/41;border-radius:12px;background:#fff}
 .qz3-face{position:relative;width:min(340px,70vw,42vh);aspect-ratio:1;border-radius:50%;flex:none}
 .qz3-face[hidden]{display:none}
 .qz3-face img,.qz3-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
@@ -2028,6 +2031,13 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
  <div id="qz3-pause" class="qz3-pane" hidden>
   <p class="qz3-line" id="qz3-pauseline"></p>
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
+ </div>
+ <div id="qz3-show" class="qz3-pane" hidden>
+  <div id="qz3-showbox"></div>
+  <div class="qz3-ctl">
+   <button class="btn" id="qz3-skip" type="button">Skip</button>
+   <button class="btn" id="qz3-sound" type="button" hidden>Sound off</button>
+  </div>
  </div>
  <div id="qz3-safe" class="qz3-pane" hidden>
   <p class="qz3-line" id="qz3-safeline"></p>
@@ -7238,7 +7248,7 @@ if (/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|a
 return { k: 'again' };
 if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
-if (/^(resume|continue|carry on|go on)$/.test(t))
+if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
@@ -11191,7 +11201,10 @@ var HUB_QUESTACT = /^(pause|resume|restart|continue|unpause|stop|end|quit|cancel
 var HUB_QUESTLV = /^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD = /^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
 function hubQuestAct(w) { return function (t) { var m = HUB_QUESTACT.exec(t); return m && w.indexOf(m[1]) >= 0 ? { arg: '' } : null; }; }
-cqPlug({ id: 'quest', asks: [{ name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
+var HUB_WORKON = [/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|start|focus on|tackle|release|begin)(?: (?:first|next|now|today|here))*$/,
+/^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
+/^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
+cqPlug({ id: 'quest', asks: [{ name: 'workon', kind: 'read', net: 'what-to-work-on', words: HUB_WORKON }, { name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
 { name: 'questshow', kind: 'read', net: 'choose-a-quest', offer: 'Want to see your quest page?', words: [HUB_QUESTSHOW] },
 { name: 'questpause', kind: 'job', net: 'pause-quest', offer: 'Want to pause your quest?', words: hubQuestAct(['pause']) },
 { name: 'questresume', kind: 'job', net: 'resume-quest', offer: 'Want to start your quest again?', words: hubQuestAct(['resume', 'restart', 'continue', 'unpause']) },
@@ -12984,12 +12997,10 @@ function wireResultsInteractions(r){
   return false; }
  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute})); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
- function show(pane){ st.on=pane; ['open','ask','pause','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane); }
+ function show(pane){ st.on=pane; ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane); }
  function note(t){ $('qz3-say').textContent=t||''; }
  /* HER RING, 25 December. The app's own circle and its answer calls
-    (SrcFace.answer), in ring.js beside this page, fetched only here and after
-    it. Until it lands, or if it never does, the still picture stands. A law
-    lights its own mark, an archetype or a feeling the light inside. No
+    (SrcFace.answer) from ring.js; the still stands until it lands. No
     saboteur: nothing here asks a yes to one. */
  var KINDS={L:'law',A:'arch',E:'feeling'}, rings=[];
  function ring(f,a,b,o){ try{ var r=window.SrcFace&&SrcFace.answer; if(r&&r[f]){ var ok=r[f](a,b,o); if(b!==undefined)rings.push([f,a,b,ok]); } }catch(e){} }
@@ -13012,7 +13023,7 @@ function wireResultsInteractions(r){
  /* ---- the ears ---- */
  function deaf(){ var r=rec; rec=null; if(r){ r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){} } ring('hear',false); }
  function listen(){
-  if(!want||rec||clip||!SR||(st.on!=='ask'))return;
+  if(!want||rec||clip||!SR||(st.on!=='ask'&&st.on!=='show'))return;
   var r=rec=new SR(); r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
   r.onresult=function(ev){ netFails=0; for(var i=ev.resultIndex;i<ev.results.length;i++){ var x=ev.results[i];
     if(x.isFinal)hear(x[0].transcript); else ring('word'); } };
@@ -13023,6 +13034,9 @@ function wireResultsInteractions(r){
  function noMic(){ want=false; deaf(); keys(true); note(F.MIC_NO); }
  function keys(on){ typed=on; $('qz3-type').hidden=!on; $('qz3-key').setAttribute('aria-pressed',String(on)); if(on&&st.on==='ask')$('qz3-num').focus(); }
  function hear(text){
+  /* over a clip only a skip and the safety stop are heard */
+  if(st.on==='show'){ if(srcSafe(text)){ var s=showing&&showing.n; if(s){ var v=vids[s]; if(v){ v.onerror=v.onended=null; try{v.pause();}catch(e){} } showing=null; } safe(); return; }
+   var k=qzHeard(text); if(k&&k.k==='go'&&showing)done(showing.n); return; }
   if(st.on!=='ask')return;
   /* the same stop the app puts on typed and spoken words (srcSafe) */
   if(srcSafe(text)){ safe(); return; }
@@ -13045,9 +13059,50 @@ function wireResultsInteractions(r){
   $('qz3-num').value=''; keys(typed);
   if(rec&&!$('qz3-say').textContent)note('Listening.');
  }
+ /* THE THREE SHOWS: an example person after answers 12, 24 and 36, fetched
+    three questions ahead, always skippable, passed over if it will not play;
+    reduced motion gets the last frame, which carries its caption. */
+ var SHOWS={12:1,24:2,36:3}, vids={}, showing=null, shows=[];
+ var SAYS={1:'An example person, not you. They say one thing that is bothering them and let it go. A small change.',
+  2:'They did it again, many times. Each one is small. That is what adds up.',
+  3:'The same example person, with a daily practice and a challenge, little by little.'};
+ var calm=function(){ return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; };
+ function file(n){ return 'show/part'+n+(n===3?(st.mute?'-silent':'-sound'):'')+'.mp4'; }
+ function clipFor(n){
+  if(vids[n])return vids[n];
+  var v=vids[n]=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto';
+  v.muted=n!==3||st.mute; v.setAttribute('aria-label',SAYS[n]); v.poster='show/part'+n+'.webp'; v.src=file(n); return v; }
+ function near(i){ if(calm())return; for(var at in SHOWS) if(i>=at-3&&i<+at) clipFor(SHOWS[at]); }
+ function play(n,i){
+  deaf(); var box=$('qz3-showbox'); box.textContent='';
+  showing={n:n,i:i}; shows.push(n); $('qz3-beat').hidden=true; show('show');
+  $('qz3-skip').textContent=calm()?'Continue':'Skip';
+  var snd=$('qz3-sound'); snd.hidden=true;
+  if(calm()){ var m=document.createElement('img'); m.alt=SAYS[n]; m.onerror=function(){done(n);}; m.src='show/part'+n+'.webp'; box.appendChild(m); listen(); return; }
+  var v=clipFor(n); box.appendChild(v);
+  var lost=function(){ done(n); };
+  v.onerror=lost; v.onended=function(){ timer=setTimeout(lost,600); }; v.onplaying=function(){ clearTimeout(timer); };
+  /* eight seconds with nothing on the screen is a clip that did not load */
+  timer=setTimeout(lost,8000);
+  if(n===3){ snd.hidden=false; snd.textContent=v.muted?'Sound on':'Sound off'; }
+  var p=v.play();
+  if(p&&p.then)p.then(function(){ if(v.muted)listen(); },function(){
+   if(!showing||showing.n!==n)return;
+   /* a browser that will not start sound by itself still plays it silent */
+   if(!v.muted){ v.muted=true; snd.textContent='Sound on'; var q=v.play(); if(q&&q.then)q.then(listen,lost); }
+   else lost(); });
+  else if(v.muted)listen(); }
+ function done(n){
+  if(!showing||showing.n!==n)return;
+  var i=showing.i; showing=null; clearTimeout(timer);
+  var v=vids[n]; if(v){ v.onerror=v.onended=v.onplaying=null; try{v.pause();}catch(e){} }
+  $('qz3-showbox').textContent=''; deaf(); go(i); }
  function go(i){
   clearTimeout(timer); st.at=i; save(); note('');
   if(i>=N){ end(); return; }
+  var s=SHOWS[i];
+  if(s&&typeof st.v[i]!=='number'&&!st.beats['show'+s]){ st.beats['show'+s]=true; play(s,i); return; }
+  near(i);
   /* a beat stands above the question the first time past its item */
   var key=BEAT[i];
   if(key&&typeof st.v[i]!=='number'&&!st.beats[key]){ st.beats[key]=true; paint(); st.beating=true;
@@ -13139,8 +13194,11 @@ function wireResultsInteractions(r){
    $('qz3-num').value=''; answer(+t,'tap',st.at); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
+  $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });
+  $('qz3-sound').addEventListener('click',function(){ var v=showing&&vids[showing.n]; if(!v)return;
+   v.muted=!v.muted; st.mute=v.muted; save(); this.textContent=v.muted?'Sound on':'Sound off'; if(v.muted)listen(); else deaf(); });
   $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); if(st.mute&&clip){clip.pause();clip=null;listen();} });
-  window.QZ3={state:st, rings:rings, order:order};
+  window.QZ3={state:st, rings:rings, shows:shows, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
