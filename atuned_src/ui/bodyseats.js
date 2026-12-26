@@ -346,7 +346,7 @@ function bmDrawWell(g,ox,m,u){
 /* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
    before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
- if(!BM.bar)return;
+ if(!BM.body)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v);
  bmTf(g);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
