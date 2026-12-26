@@ -30,6 +30,7 @@ engine/data/sabcard.js
 engine/data/hcxcard.js
 engine/data/cxcard.js
 engine/data/kbsay.js
+engine/data/sabsign.js
 engine/data/cards.js
 engine/data/qrcanon.js
 engine/data/intakemore.js

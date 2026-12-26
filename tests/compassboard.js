@@ -101,11 +101,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const row=document.querySelector('#clrail .cs-r.open'), d=row.querySelector('.tg-dn'), u=row.querySelector('.tg-up');
    return {i:i,pair:!!u&&!!d&&!!row.querySelector('.tg-pin')&&document.querySelectorAll('#clrail .tg').length===1,
     held:!!held[9],red:d.classList.contains('held'),bd:(d.querySelector('.tg-bd')||{}).textContent||'',
-    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,
+    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,fill:getComputedStyle(d).backgroundColor,
     board:CBOARD.state().circles.filter(c=>c.held).length};});
   let t=await tag();
   ok(t.pair,'B5: the unfurled row carries the two marks joined by the pin, and only it');
-  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(143, 42, 36)' /* CHANGED 25 December, owner ruling: the shadow wears the Release card's red */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
+  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(255, 255, 255)'&&t.fill==='rgb(200, 50, 47)' /* CHANGED 25 December, owner ruling "solid red ... flat": the shadow wears the Release card's solid red, its ring is white */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
   await press(p,'#clrail .tg-dn');
   ok(await p.evaluate(()=>(CBOARD.state().answering||[]).indexOf(9)>=0),'B5: pressing the opposite lights the tied circle on the board');
   const none=await p.evaluate(async()=>{const T=csStations(), i=T.findIndex(s=>{const q=csPole(s);return q&&!csTies(q.dn).length;});
@@ -136,7 +136,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
   ok(d.levels===3,'B6: Level 1, 2 and 3, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
-  ok(d.red==='rgb(244, 215, 212)'&&d.grn==='rgb(211, 235, 222)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
+  /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
+  ok(d.red==='rgb(200, 50, 47)'&&d.grn==='rgb(0, 121, 79)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
   ok(d.seal==='Release,Ritual,Affirm'&&d.laws===d.wantLaws&&d.laws.length>0,'B6: the seal\'s three parts and the laws to affirm, '+d.seal+' / '+d.laws);
   ok(d.rit===d.wantRit&&d.rit===3&&d.prac===d.wantPrac&&d.prac>0,'B6: the three rituals and the teacher\'s practices, '+d.rit+' and '+d.prac);
   ok(/worked example/.test(d.note)&&d.presses===0,'B6: a worked example is offered no press that would write to it, '+d.presses);
@@ -370,6 +371,28 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(await low.evaluate(()=>{const row=document.querySelector('#clrail .cs-r.open'), r=row.getBoundingClientRect();
     const hit=document.elementFromPoint(r.left+30,r.top+10); return !!hit&&row.contains(hit);}),'B12: at 1280 by 620 the list has that row in view');
   await low.context().close();});
+
+ /* B13. The owner, 26 December: "Limbo's expression, keep it", and a side quest is "a little offshoot, like an enclave". */
+ await section('B13',async()=>{
+  const c=await open(1600,900);
+  const stand=async q=>{await person(c,'Ana'); await c.evaluate(q=>{setTab(TAB.ENERGY);const l0=Object.assign({},S.law);let lo=-10,hi=10;
+    for(let n=0;n<26;n++){const m=(lo+hi)/2;SINAMES.forEach(l=>S.law[l]=Math.max(0,Math.min(10,l0[l]+m)));if(cqSum()<q)lo=m;else hi=m;}
+    setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(3600);
+   return c.evaluate(()=>{const s=CBOARD.state(),L=s.limbo;return {cq:s.cq,lit:L&&L.lit,side:L&&L.side,from:L&&L.from,to:L&&L.to,pocket:L&&L.pocket,S:s.S,
+    near:L&&Math.min(...s.stations.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1])),...s.circles.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1]))),
+    off:L&&Math.min(...s.road.map(r=>Math.hypot(r[2]-L.pocket[0],r[3]-L.pocket[1]))),ats:s.stations.map(z=>z.at).join()};});};
+  const mid=await stand(50), hi=await stand(75), lo=await stand(25);
+  ok([[mid,50],[hi,75],[lo,25]].every(z=>Math.abs(z[0].cq-z[1])<1),'B13: the person really stands at 50, 75 and 25, '+[mid.cq,hi.cq,lo.cq].map(z=>z.toFixed(1)).join());
+  ok(mid.lit&&mid.side,'B13: at 50 limbo is lit and its side quest is there, '+JSON.stringify(mid));
+  ok(!hi.lit&&!lo.lit&&hi.side,'B13: at 75 and at 25 it rests, '+[hi.cq,hi.lit,lo.cq,lo.lit].join());
+  ok(mid.from<mid.to&&mid.ats===hi.ats&&mid.ats===lo.ats,'B13: it is a stretch of the road and moves no station number');
+  ok([mid,hi,lo].every(z=>z.near>36&&z.off>24),'B13: the pocket stands clear of every mark and off the road, '+[mid,hi,lo].map(z=>z.near.toFixed(0)+'/'+z.off.toFixed(0)).join(' '));
+  await stand(50);
+  await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
+  ok(await c.evaluate(()=>CONE.circle===1),'B13: pressing Limbo opens circle 1');
+  await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
+  ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
+  await c.context().close();});
 
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();

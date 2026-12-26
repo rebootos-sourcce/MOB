@@ -102,8 +102,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    if(!u||!d)return null; const un=getComputedStyle(u.querySelector('.tg-n')), dn=getComputedStyle(d.querySelector('.tg-n'));
    return {up:un.borderTopColor,upS:un.borderTopStyle,dn:dn.borderTopColor,dnS:dn.borderTopStyle,held:d.classList.contains('held'),pin:!!document.querySelector('#clrail .tg-pin'),
     round:un.borderRadius==='50%'&&dn.borderRadius==='50%',svgs:u.querySelectorAll('svg path').length+d.querySelectorAll('svg path').length};});
-  /* CHANGED 25 December, owner ruling: "a red and green opposite": both rings are the Take on and Release cards' inks */
-  ok(fl&&fl.up==='rgb(18, 92, 64)'&&fl.upS==='solid'&&fl.dn==='rgb(143, 42, 36)'&&fl.dnS===(fl.held?'solid':'dashed')&&fl.pin&&fl.round&&fl.svgs>=2,
+  /* CHANGED 25 December, owner rulings: "a red and green opposite", then "solid red or solid green, flat": both rings are the Take on and Release cards' ink, which is white on the solid fill */
+  ok(fl&&fl.up==='rgb(255, 255, 255)'&&fl.upS==='solid'&&fl.dn==='rgb(255, 255, 255)'&&fl.dnS===(fl.held?'solid':'dashed')&&fl.pin&&fl.round&&fl.svgs>=2,
    'CP3: '+tag+'the two tags are round marks joined by the pin line, the virtue green, its opposite red, its ring solid when held and dashed when not, '+JSON.stringify(fl));
   /* CP4 */
   const PL=await pg.evaluate(()=>{

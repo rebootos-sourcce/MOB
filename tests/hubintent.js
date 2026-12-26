@@ -269,9 +269,9 @@ PAGES.forEach(T => ['open ' + T.nm, 'show me the ' + T.nm + ' page', 'take me to
   ok(at && (at.k === T.k || at.nm === T.nm), '"' + t + '" is that page: ' + JSON.stringify(r)); }));
 all('show', ['open the wisdom school', 'open achievements', 'open settings', 'show me my journal', 'I want to open my settings', 'show me my achievements', 'open my badges']);
 ['open the pod bay doors', 'open the door', 'show me the money', 'take me to the hospital', 'go to the games', "let's go to the games", 'I want to go to settings'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'not a page, or not asked for as one: "' + t + '"'));
 /* the journal by voice, asked for with the quiz's pop-ups, 25 December: it is its own page now, so it opens by name */
 ['open the journal', 'open my journal', 'take me to my journal'].forEach(t => { const r = hubIntent(t, {}), at = r && r.intent === 'show' && E.hubPageOf(r.arg); ok(at && at.nm === 'Journal', '"' + t + '" is the Journal page: ' + JSON.stringify(r)); });
-  ok(hubIntent(t, {}) === null, 'not a page, or not asked for as one: "' + t + '"'));
 
 g('two hundred story lines with those words in them start nothing');
 const LINES = require('./fixtures/cqstories.json').lines;
