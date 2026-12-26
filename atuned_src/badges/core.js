@@ -212,3 +212,5 @@ return {alpha:function(a,fn){var k=AL;AL*=a;if(AL>.004)fn();AL=k;},on:function(c
 var LOOP=10,RESTLOOP=false; /* the switch: true once the owner says yes */
 function loopV(s){var v=restV();v.loop=((s/LOOP)%1+1)%1;return v;}
 function loopO(s){if(!RESTLOOP)return restO();return {v:loopV(s),gap:1,rims:0,next:-1,world:1};}
+/* the pictures' brush, handed to the other drawer that uses it (ui/laws13.js) */
+if(typeof BADGEART==='object'&&BADGEART){HAND.SEAT=SEAT;BADGEART.hand=HAND;}
