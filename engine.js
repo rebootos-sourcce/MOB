@@ -3921,6 +3921,7 @@ function onFirstRead(o,k,make){
 const DESCENT=[
  {nm:'Narcissism', kind:'complex', empathy:'selective',
   d:'Grandiose entitlement; the self-appointed arbiter. Personal situations are interpreted through status, exceptionalism, entitlement, and the need to preserve a superior self-image.',
+  say:{as:'Being the center', shows:'Praise gets pulled in. A correction lands like an attack.', starts:'Somebody else gets the credit.', back:'Say one thing they did well, and add nothing after it.'},
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The complex name and core description are explicitly source-defined in this DESCENT registry. The detailed behavioral template is a research-informed expansion, not a clinical diagnosis.',
    behavior:'May overstate personal importance or achievements, expect special treatment, seek admiration, discount other perspectives, or respond defensively to criticism. Vulnerable shame or humiliation may sit beneath grandiosity; presentation can vary by context.',
@@ -3941,6 +3942,7 @@ const DESCENT=[
  {nm:'Machiavellianism',kind:'hyper complex', empathy:'suppressed',
   d:'The narcissistic stack plus active suppression of empathy. Feeling right has become more important than feeling connected.',
   gate:'Malignancy begins where harm to others becomes instrumental.',
+  say:{as:'Steering people', shows:'Each person is told a different piece of the story.', starts:'Wanting a result and not trusting others to agree to it.', back:'Say the goal to everyone it touches. Leave them room to say no.'},
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The higher-order placement and brief description are explicitly source-defined in this DESCENT registry. Detailed behavior and opposite are research-informed expansions, not diagnoses.',
    behavior:'May use strategic impression management, selective disclosure, deception, cynical assumptions, or a hold over other people to pursue an outcome. Empathy may be used instrumentally rather than to guide care; research does not support treating every person with this trait as identical.',
@@ -3975,6 +3977,7 @@ const DESCENT=[
     rides an edge the chain already produces. */
  {nm:'Sociopathy', kind:'hyper complex', fam:'Predatory', empathy:'absent',
   d:'other people are read as terrain, and the move is made before it is felt',
+  say:{as:'Moving before feeling', shows:'The move is made before the cost to the other person is felt.', starts:'A useful move shows up.', back:'Write down what it costs them before acting.'},
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false,
    inferenceBasis:'The hyper-complex placement, the name Sociopathy, and the tie to the Predatory family are owner-ruled, 26 October 2026, as that family\'s own buildup, distinct from the Grandiosity-side Machiavellianism entry above. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed pass, not a clinical diagnosis. HCX_LIB\'s own bundle for this family, machiavellian and antisocial, pairs a subclinical trait construct with a clinical disorder category by formal status, an asymmetry pass A named rather than smoothed over. Pass B found a partial empirical bridge underneath that formal split, shared trait domains in the DSM-5 Alternative Model and a meta-analytic overlap between Machiavellianism and psychopathy measures, without resolving whether the bundle should still be split. Pass C independently confirmed the base-rate guard figure in impact and found that the overlap figure Pass B used was a single derived number where the same source actually carries two different, method-dependent estimates; the entry now states a range instead of one headline figure, so the empirical bridge is not overstated. Pass C also found and fixed a naming collision between the opposite and the product\'s own name. Pass D traced this entry\'s real wiring into compute()\'s chain, confirmed no fabricated parentage, and found that the content object below has no live renderer caller in the current build at all, and that the consent/sight/revocation scaffolding CLAUDE.md requires for any practitioner view of it does not exist yet.',
@@ -4029,7 +4032,8 @@ const DESCENT=[
   };});}},
  {nm:'Collapse', kind:'hyper complex', fam:'Collapse',
  d:'the structure gives way downward and stays down',
- get content(){return onFirstRead(this,'content',function(){return {
+ say:{as:'Going down and staying', shows:'The mood drops and stays down, even when good news comes.', starts:'A loss, a no, or a reply that never comes.', back:'Name one thing that is still true today. Do one small job.'},
+  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The family name, its one-line description and its point at the root are explicitly source-defined in HCX_LIB; the sub field\'s "depression · BPD · anxiety" is this product\'s own translation label naming three distinct DSM-5 categories, a mood disorder, a personality disorder and a category of anxiety disorders, and is not a claim that they are one clinical construct. The behavioral template below is a research-informed expansion built from literature on the three named conditions, their documented comorbidity, and their own internal structure, not a diagnosis of any of them.',
   behavior:'May show low mood, loss of interest, and fatigue that does not lift on its own, though a reanalysis of 3,703 outpatients found more than a thousand distinct symptom combinations meeting a clinical case definition of depression, so this is one picture among many rather than a fixed profile; may show a pervasive pattern of unstable mood, relationships, and self-image with impulsivity and a strong fear of abandonment, and where a depressive period sits inside this pattern specifically, a 35-study meta-analysis found it running with more anger, hostility, and self-criticism than depression on its own, though with high variation across the studies pooled, not simply a quieter version of the same low mood; may show excessive, hard-to-control worry about several areas of life most days, measured mainly through screening tools whose own factor structure is not settled in the literature. These are three different presentations, each internally variable in its own research base, and a field read as Collapse does not mean all three are present, or present at clinical severity, in any one person.',
@@ -4082,7 +4086,8 @@ const DESCENT=[
  };});}},
  {nm:'Unbending',kind:'hyper complex',fam:'Unbending',
  d:'nothing is allowed out of its cell, including you',
- get content(){return onFirstRead(this,'content',function(){return {
+ say:{as:'Holding rigid', shows:'One right way, for everyone. Rest waits until it is perfect.', starts:'A plan changes or a rule gets missed.', back:'Let one small thing be done another way, and leave it.'},
+  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false, inferenceBasis:'The hyper-complex placement and HCX_LIB\'s own d line are owner-ruled and reused verbatim, not rewritten. The family\'s own name moved from Rigidity to Unbending on 7 November 2026, his words: "change rigidity to stubborn. Or unbending. Probably better," and this entry\'s nm follows it, the same way Collapse, Sociopathy, Dysregulation and Dissociation already take their nm from their own family. HCX_LIB\'s sub line for this family, "OCPD · paranoia," bundles a real DSM-5/DSM-5-TR personality disorder (obsessive-compulsive personality disorder, Cluster C) with a lay, cross-condition word for suspicion rather than a second disorder; this repo\'s own nodes.js comment shows "paranoia" is being used in its hypervigilant, narrative-spinning behavioral sense (SABAUTH node 83), not as a claim that this family meets the criteria for the nearest real clinical term for that word, paranoid personality disorder, which is a different Cluster A disorder built on distrust rather than control. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed first pass, not a clinical diagnosis.',
   behavior:'May hold rigid rules, for self and others, about how a task must be done; may delay or block finishing a task by chasing a more perfect result; may work past the point of being useful rather than rest. These three are the best-supported part of the pattern: wanting things done exactly right, and keeping to order, track most clearly with being careful and dutiful at the narrow trait level, less clearly at the broad level. A second, separable thread is control that reaches into other people: treating a change from the plan as a threat to watch rather than an ordinary change, which in the research tracks with anger and annoyance more than with broad suspicion. That tracking is this family\'s own use of the word paranoia, a watchful stance toward risk, and is a different claim from the clinical disorder nearest that word. A third thread, struggling to hand tasks to others or let go of things unless the result matches their own standard exactly, is real in clinical writing but rests on the weakest-supported part of the pattern as measured (the "holding on tight" factor is repeatedly too thin and poor-fitting when the numbers are run), so it is named here with less certainty than the first two.',
   triggerMechanism:'A loss of control over a process, timeline or standard; an unplanned change; or facts that a rule was not followed as specified can read as a threat to the order the person is holding together, and the response is to tighten the rule or the watch rather than loosen it. Research on how this pattern is built finds this tightening response (the control-over-others side) tracking with anger and lashing out, while the perfect-it side tracks instead with low mood and blaming themselves, suggesting these are two different responses under one label rather than one single cause. This is one working idea either way, not a rule true for everyone, and not a claim about why any one person acts this way.',
@@ -4129,7 +4134,8 @@ const DESCENT=[
     screen exactly as before. */
  {nm:'Dysregulation', kind:'hyper complex', fam:'Dysregulation',
  d:'the swing overshoots at both ends and never settles at the middle',
- get content(){return onFirstRead(this,'content',function(){return {
+ say:{as:'Swinging', shows:'All night on a new thing, then a week unable to start.', starts:'Poor sleep, heavy pressure, or a job with no end.', back:'Say which end is running. Pick one step that fits either end.'},
+  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The hyper-complex placement, the name Dysregulation, and the sub line "bipolar · ADHD" are source-defined in HCX_LIB (engine/data/nodes.js), not separately owner-ruled the way Sociopathy was on 26 October. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed first pass, not a clinical diagnosis, and they describe a structural pattern, overshoot without settling, rather than either named disorder on its own. HCX_LIB bundles two distinct DSM-5-TR categories under one family name, a mood disorder and a neurodevelopmental disorder, from two different clinical chapters, and that bundling is addressed rather than assumed, in the pass A research finding below. Pass B went further and found the construct is not dimensionally uniform even within each half of the bundle: ADHD\u2019s own three presentations differ in whether a high or expansive pole exists at all, and bipolar disorder\u2019s own spectrum, from cyclothymic temperament through bipolar II to bipolar I, is itself an unresolved dimensional-versus-categorical question in the literature, not a settled single axis the way this entry\u2019s "overshoots at both ends" image implies. Pass C reviewed the wording above for deterministic or stigmatizing phrasing, for whether the proposed opposite is overclaimed as validated rather than an inferred coinage, and for whether any line reads as clinically labeling an individual rather than describing a pattern, and confirmed two of pass B\u2019s most load-bearing numeric claims against the published record; none of the three wording defects were found, and the numbers held up. Pass D traced the entry into the real engine, confirmed no fabricated edge, found that the gate this entry would sit behind asserts a harm-to-others lineage this research does not support, named concrete falsification signs, and stated the consent and trust boundary. See crosswalk, falsification and trustBoundary below, and the pass D finding.',
   behavior:'May show swings between high-energy, expansive or irritable stretches and low-energy, depleted or inattentive stretches, with difficulty holding a steady middle state. Can look like elevated mood, rapid or urgent speech, reduced need for sleep, or risky decisions at one end, and flat affect, exhaustion, trouble starting or finishing tasks, or low mood at the other. Two differently-shaped patterns sit inside this one family name, and nothing here assumes a person runs only one: a mood disorder\u2019s episodic shift, days to weeks of a distinct high or low that stands apart from the person\u2019s own baseline, and a neurodevelopmental disorder\u2019s more continuous pattern of inattention and or hyperactivity-impulsivity present since childhood, without that same episodic break from baseline. A swing between energy and flatness is not on its own evidence that either pattern is present. The two patterns are also not mirror images of one mechanism: a direct adult comparison (Richard-Lepouriel et al, 2016, Journal of Affective Disorders) found ADHD participants reporting higher emotional intensity than bipolar participants on one standard measure (the Affect Intensity Measure) and bipolar participants scoring higher than ADHD participants on a second, lability-focused measure (the Affective Lability Scale), so neither condition reliably owns the "high" pole or the "low" pole. The swing\u2019s shape also depends on which ADHD presentation is present: the combined presentation, by most prevalence estimates roughly half to three quarters of ADHD cases, fits a high and low swing picture, while the predominantly inattentive presentation, roughly a fifth to a third of cases, centers on attentional and energy depletion without a hyperactive or expansive pole at all. This entry\u2019s swing language may describe only part of the ADHD side of this family.',
@@ -4166,7 +4172,8 @@ const DESCENT=[
  };});}},
  {nm:'Dissociation',kind:'hyper complex', fam:'Dissociation',
  d:'the outline holds and there is nobody inside it',
- get content(){return onFirstRead(this,'content',function(){return {
+ say:{as:'Going absent', shows:'The words are right and nothing is felt while saying them.', starts:'A hard talk, before the feeling has finished.', back:'Stay one more minute. Find one place in the body and say what is there.'},
+  get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The hyper-complex name Dissociation, its d line ("the outline holds and there is nobody inside it"), its HCX_LIB sub correspondence ("schizoid \u00b7 withdrawal") and its tie to this family\u2019s own saboteur notes (Hyper-Rational, Escapist) are source-defined / owner-ruled, in engine/data/nodes.js. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed expansion across two passes (construct/source check, then dimension/evidence check), not a clinical diagnosis. HCX_LIB\u2019s own sub line bundles one accepted clinical category, schizoid personality disorder, with a lay descriptive word, withdrawal, that names no clinical category on its own; passes A and B below find that word closer in mechanism to depersonalization/derealization disorder than to avoidant personality disorder, and that finding is carried into the wording below rather than used to silently rename HCX_LIB\u2019s sub line, which stays the owner\u2019s call.',
   behavior:'May show little interest in forming or keeping close relationships and seem indifferent to praise or criticism, which dimensional personality research ties to low antagonism specifically, distinct from the fear-and-negative-affect profile that marks avoidant patterns. Separately, under load, a person may stay reasoned, accurate and outwardly composed while reporting that nothing felt present behind the response, as if watching it from outside, or may exit a conversation, task or relationship before an uncomfortable feeling has run its course. What is reported is an absence of felt experience at the time, not a demonstrated global absence of affect: a 2025 embodiment study found people scoring higher on this kind of detachment were not uniformly unreactive, some stayed responsive to specific high-arousal states, so "nobody inside it" describes what is noticed, not a settled fact about what is or is not happening underneath. These may not be the same person or the same mechanism, and this entry does not assume HCX_LIB\u2019s bundling of the two under one sub line is correct as written.',
@@ -4380,6 +4387,7 @@ const DESCENT=[
  {nm:'Psychopathy',kind:'super complex',pair:['Grandiosity','Predatory'], empathy:'structural',
   d:'The Grandiosity and Predatory hyper complexes running at once. Structural absence of the empathy feedback loop. The Machiavellian suppresses, so there is something to suppress. This does not suppress, because harm is always a neutral option.',
   refer:true,
+  say:{as:'No felt brake', shows:'Somebody will get hurt, and that does not stop the choice.', starts:'A choice where only another person pays.', back:'Write the limit down first. Let somebody else check it.'},
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The super-complex placement and core phrasing are explicitly source-defined in this DESCENT registry. The added behavioral template is research-informed and must not be used to diagnose an individual.',
    behavior:'The source model describes harm-related feedback as structurally unavailable or not constraining choice. In real-world research, psychopathy is a complex pattern with varied measures; do not infer it from a single action, conflict, or perceived lack of warmth.',
@@ -11498,6 +11506,8 @@ var FT_BEAT_MS=3000, FT_COUNT=10;
 var FT_BREATH={in_:3000, out:3200, more:400};
 var FT_LINES={
  signal:   {t:'The signal test', from:'JY'},
+ signalwhat:{t:'Think yes, then no, and feel each one.', from:'team'},
+ observerwhat:{t:'Find what in you is doing the noticing.', from:'team'},
  breaths:  {t:'Take ten deep breaths', from:'script'},
  longer:   {t:'Each exhale longer than the last', from:'JY'},
  grounded: {t:'Remind yourself that you\u2019re grounded', from:'JY'},
@@ -11528,7 +11538,7 @@ var FT_LINES={
    ms is one beat's length. mark is the symbol ui/firsttests.js draws. */
 var FT_TESTS={
  signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
-  {k:'open',    kind:'open',   h:'signal',   mark:'signal'},
+  {k:'open',    kind:'open',   h:'signal',   cue:'signalwhat', mark:'signal'},
   {k:'breaths', kind:'breath', h:'breaths',  cue:'longer', n:FT_COUNT, mark:'breath'},
   {k:'ground',  kind:'hold',   h:'grounded', ms:6000,  mark:'ground'},
   {k:'throat',  kind:'hold',   h:'throat',   ms:8000,  mark:'throat'},
@@ -11539,7 +11549,7 @@ var FT_TESTS={
   {k:'ask',     kind:'ask',    h:'differ',   mark:'signal'},
   {k:'end',     kind:'end',    h:'mindbody', mark:'signal'}]},
  observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[
-  {k:'open',    kind:'open', h:'observer', mark:'observer'},
+  {k:'open',    kind:'open', h:'observer', cue:'observerwhat', mark:'observer'},
   {k:'touch',   kind:'hold', h:'feeling',  cue:'notice', ms:10000, mark:'touch'},
   {k:'smell',   kind:'hold', h:'smelling', cue:'notice', ms:10000, mark:'smell'},
   {k:'taste',   kind:'hold', h:'tasting',  cue:'notice', ms:10000, mark:'taste'},
@@ -43359,8 +43369,9 @@ function srcPersonBrief(o,who,skip){
  /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
     what today's words name, three at the most, each kept on their own yes */
  var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
- if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
-  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
+ var mem=function(n){var r=mm.slice(0,n); return {w:r.reduce(function(a,x){return a.concat(x.w);},[]),
+  t:'You remember, from what they kept and released: '+r.map(function(x){return x.t;}).join('; ')+'. Never list this or open with it. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};};
+ if(mm.length)P.mem=mem(mm.length);
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -43378,6 +43389,9 @@ function srcPersonBrief(o,who,skip){
  var put=function(k,w,t){used+=lab(k)+1+t.length; open[srcBriefGroup(k)]=1; parts.push({k:k,g:srcBriefGroup(k),w:w,t:t});};
  var fit=function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
+  /* THE MEMORY SHRINKS BEFORE IT IS LOST, 26 December: three long rows that did not fit left all three out. The
+     rows come best first, so the last goes first */
+  if(k==='mem')for(var n=mm.length-1;n>0&&used+lab(k)+1+P[k].t.length>SRC_BRIEF_MAX;n--)P[k]=mem(n);
   if(used+lab(k)+1+P[k].t.length<=SRC_BRIEF_MAX)put(k,P[k].w,P[k].t);};
  SRC_BRIEF_ORDER.forEach(fit);
  /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
@@ -54884,6 +54898,36 @@ function achFetterReleased(p,nm){
  ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
   var i=String(k).split(':')[0]; if(BY[+i]&&BY[+i].cf===nm)seen[i]=1;});
  return Object.keys(seen).length;}
+/* WHAT WAS UNLOCKED, AND WHEN, 26 December. The hidden panel plays a badge's
+   symbol and names it, so it needs the day each earned one was won, and only
+   the record's own receipts say it: the mark's, the last level's, or the
+   latest of a seal's parts. No receipt, or an undated one, is history and is
+   never announced. UNLOCK_DAYS keeps an older record from opening one panel
+   after another for things done weeks ago (the team's pick) */
+var UNLOCK_DAYS=3;
+function achEarnedAt(p,t,rows){
+ var by={}; ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){if(x&&x.at)by[x.k]=Date.parse(x.at);});
+ var one=function(t){
+  if(t.kind==='seal'){
+   var of=((xwOf(t.id)||{gate:{}}).gate.of)||[], last=0;
+   var all=of.every(function(sid){
+    var got=sid.indexOf('seal:')===0
+     ?one({id:sid, kind:'seal'})
+     :ACH_PARTS.reduce(function(a,part){var x=by['seal:'+sid.slice(6)+':'+part]; return a&&x?Math.max(a,x):0;},1);
+    last=Math.max(last,got); return !!got;});
+   return all?last:0;}
+  if(t.label==='challenge')return by['lv:'+chalLevels(achRuleOf(p,t.id))+':'+t.id]||0;
+  return by[t.id]||0;};
+ return one(t);}
+/* the earned rows won in the last few days, oldest first. side is what it was:
+   gold for something let go, green for something done */
+function achUnlocks(p,now){
+ now=now||Date.now();
+ var rows=achievementsRead(p,{now:now}), least=pracDay(now)-UNLOCK_DAYS+1;
+ return rows.filter(function(t){return t.state==='earned';}).map(function(t){
+  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green'};})
+  .filter(function(x){return x.at&&pracDay(x.at)>=least;})
+  .sort(function(a,b){return a.at-b.at;});}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
    already marked is not written twice and answers same. */
 function achSealMark(p,k,part,now){
@@ -55228,7 +55272,7 @@ function achMaintenance(p,id){
  if(chalLevelKept(p,id)<chalLevels(achRuleOf(p,id)))return null;
  var r=xwOf(id);
  return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNLOCK_DAYS:UNLOCK_DAYS, achUnlocks:achUnlocks, achEarnedAt:achEarnedAt,
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the XW table reads that the contract never carried,
@@ -60179,10 +60223,10 @@ if(typeof module!=='undefined'&&module.exports){
    ledger row by ref, so a finished release or a "drop it" there is heeded here.
 
    HOW IT IS USED, lightly:
-     memOffer    the hello of a new day: the last thread, as a question
+     memReleased what they have released, read off the receipts each time
      memTouches  today's sentence beside a kept thread, as a question
      memBrief    what the reply model may be told, and only what today's words
-                 name: never the whole list
+                 name: never the whole list, newest and most used first
      memReply    holds a reply to it: the right word for who somebody is, a
                  name not said twice running, and nothing they had taken out
 
@@ -60221,7 +60265,7 @@ function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/
 /* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
    capital, so a person called Will is not every "will" in a story. */
 function memMark(k,p){
- var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
+ var s=k==='person'||k==='place'?'n|'+memFold(p):(k==='released'?'r|':'p|')+memWords(p).join(' '), h=5381;
  for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
  return h.toString(36);}
 function memBlank(){return {kept:[],no:[]};}
@@ -60308,7 +60352,10 @@ function memNo(p,x){
  if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
  p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
 function memDrop(p,id){
- var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
+ var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0];
+ /* a released feeling is not a kept row: taking it out leaves the mark, and the receipt stays the record it is */
+ if(!x&&p&&String(id).indexOf('r:')===0){x={id:id,k:'released',p:String(id).slice(2)}; memNo(p,x); return x;}
+ if(!x)return null;
  p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
 /* offered or asked and not taken up: that one thing is left alone for a week */
 function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
@@ -60316,21 +60363,23 @@ function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(functi
 function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
 
 /* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
-function memTold(text,p,last){
+function memTold(text,p,last,released){
  var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
  if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
  m=/^remember (?:that )?(.+)$/i.exec(t);
  if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
  m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
  if(!m)return null;
- var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
+ var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept.concat(released||[]);
  if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
  var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
   return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
  return hit.length===1?{do:'drop',id:hit[0].id}:null;}
-function memList(p){
- var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
- return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
+function memList(p,released){
+ var r=memOf(p).kept, q=released||[]; if(!r.length&&!q.length)return 'Nothing yet.';
+ var say=r.slice(0,3).map(function(x){return memSay(x)+'.';});
+ if(q.length)say.push('You released '+q.slice(0,3).map(function(x){return x.p;}).join(', ')+'.');
+ return say.join(' ')+(r.length>3||q.length>3?' The rest is in Settings, under Privacy.':'');}
 
 /* ---- slice 3: picking it up ---- */
 /* the ledger row of a thread, when it still has one: dropped, resting or let go
@@ -60339,18 +60388,34 @@ function memShut(x,rows,n){
  if(x.n&&n-x.n<MEM_REST)return true;
  var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
  return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
-/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
-   they said they want where no thread is open. One question with a way out of it
-   in the same breath, because he said "Let's choose a new thread" twice. name is
-   the first name for the greeting. Answers {row,line} or null; writes nothing. */
-function memOffer(p,now,o){
- o=o||{}; if(!p||o.said||o.spent)return null;
- var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
- var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
- if(!x)return null;
- var hi='Hey'+(o.name?', '+o.name:'')+'. ';
- return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
-  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
+/* NOTHING REMEMBERED OPENS A TALK, 26 December, on his order: she never recites it or opens with it. The hello of
+   a new day that asked about the last kept thread is gone; a kept thing is met only where their own words touch it. */
+
+/* ---- what they released ---- */
+/* WHAT THEY RELEASED, 26 December: the longer half of the memory. Only the last release reached a reply, so
+   anything let go before it was forgotten. It is read off the release receipts each time and never copied into
+   the record: a deleted profile takes its receipts with it, an undone release stops counting, and nothing worked
+   out is stored as fact. By the feeling and never the place, which can be a flaw. Stopped early is not released. */
+function memRelName(i){var q=BY[i]; return q&&q.cf?storyFeelNoun(q.cf):'';}
+function memReleased(p,receipts){
+ var by={};
+ (receipts||[]).forEach(function(r){
+  if(!r||r.undone||r.halted)return;
+  var t=Date.parse(r.t), seen={}; if(!isFinite(t))return;
+  (r.addr||[]).forEach(function(i){var nm=memRelName(i); if(!nm||seen[nm])return; seen[nm]=1;
+   var x=by[nm]||(by[nm]={id:'r:'+nm,k:'released',p:nm,t:0,uses:0}); x.uses++; if(t>x.t)x.t=t;});});
+ return memRank(Object.keys(by).map(function(k){return by[k];}).filter(function(x){return !memSaidNo(p,'released',x.p);}));}
+/* NEWEST AND MOST USED FIRST: a row's place by age plus its place by use; on a tie the more used, then the newer */
+function memRank(list){
+ var at=function(key){var s=list.slice().sort(function(a,b){return (b[key]||0)-(a[key]||0);}).map(function(x){return x[key]||0;});
+  return function(x){return s.indexOf(x[key]||0);};}, age=at('t'), use=at('uses');
+ return list.slice().sort(function(a,b){return age(a)+use(a)-age(b)-use(b)||(b.uses||0)-(a.uses||0)||b.t-a.t;});}
+/* how often their own writing comes back to a kept row */
+function memUses(x,texts){
+ var q=memWords(x.k==='person'||x.k==='place'?x.p:memTurn(x.p)).join(' ');
+ return (texts||[]).filter(function(t){return (' '+memWords(t).join(' ')+' ').indexOf(' '+q+' ')>=0;}).length;}
+function memDay(t){var d=new Date(t); return d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];}
+
 /* what a person says to that. yes, no (which is also "something else"), or '' for
    a turn that is simply the talk */
 function memAnswer(text){
@@ -60374,16 +60439,20 @@ function memTouches(p,text,now,o){
 
 /* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
    who they are, the place or the word for it, the want or thread by a word of
-   it. Answers [{t,w}], three at the most, in plain sentences. */
-function memBrief(p,talk){
- var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
- return memOf(p).kept.filter(function(x){
+   it, a release by its feeling. Newest and most used first, three at the most.
+   Answers [{t,w}] in plain sentences. o is {released: memReleased's rows, texts:
+   their own entries, read for use and never sent from here}. */
+function memBrief(p,talk,o){
+ o=o||{}; var words=memWords(talk), low=' '+words.join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
+ var kept=memOf(p).kept.filter(function(x){
   if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
   if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
   return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
- }).slice(0,3).map(function(x){
-  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
-   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
+ }).map(function(x){return Object.assign({},x,{uses:memUses(x,o.texts)});});
+ var gone=(o.released||[]).filter(function(x){var h=x.p.slice(0,5); return words.some(function(w){return w===x.p||h.length>3&&w.indexOf(h)===0;});});
+ return memRank(kept.concat(gone)).slice(0,3).map(function(x){
+  return {w:x.k==='person'||x.k==='place'||x.k==='released'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
+   x.k==='want'?'they want to '+x.p:x.k==='released'?'they have released '+x.p+(x.uses>1?' '+x.uses+' times, last':'')+' on '+memDay(x.t):'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
 /* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
    they said in this talk: what they raise themselves is theirs to raise. */
 function memHides(p,text,said){
@@ -60411,8 +60480,8 @@ function memReply(p,line,o){
  if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
  return s;}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
-  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
+ Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memReleased:memReleased,memRank:memRank,memRelName:memRelName,memFresh:memFresh,
+  memTold:memTold,memList:memList,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
 /* ============================================================
    ONE PICTURE OF THE PERSON, 25 December. The design is of 24 December: told,
    counted and guessed are kept apart, and every part of CQ reads the one.
@@ -60691,7 +60760,7 @@ function openedRead(p,now,o){
    reload, so the record does: p.secrets, one small row each, t when it was
    first drawn and a when it was answered. A record from before this has no
    list, which is a person who has been shown nothing. The host saves. */
-var SECRET_KINDS=['main','side','gold'], SECRET_MAX=60;
+var SECRET_KINDS=['main','side','gold','ach'], SECRET_MAX=200;
 function secretList(p){return p&&Array.isArray(p.secrets)?p.secrets:[];}
 function secretRow(p,id){return secretList(p).filter(function(r){return r.id===id;})[0]||null;}
 /* shown, and not answered since. An answered one that comes back, a quest
@@ -60727,7 +60796,8 @@ function secretAnswer(p,id,now){
    words  a story of theirs that a finished release worked, where the record
           moved lighter or they said it moved, and nothing says otherwise. A
           loss is never one.
-   badge  a mark or a level earned since they last looked at Achievements
+
+   A badge won is not one of these: it has a panel of its own (ui/unlock.js).
 
    Each is told once, one a day at the most, nothing on a first visit, and
    nothing older than two weeks, which is history and not news. */
@@ -60755,8 +60825,7 @@ function goldFound(p,now,seen){
  var push=function(id){var x=goldOf(p,id); if(x)out.push(x);};
  marks.forEach(function(m){
   var at=openedMs(m.at); if(at<least)return;
-  if(/^whole:sab:/.test(m.k))push('sab:'+m.k);
-  else if(/^(?:mark|lv):/.test(m.k)&&at>(seen||0))push('badge:'+m.k);});
+  if(/^whole:sab:/.test(m.k))push('sab:'+m.k);});
  var said={};
  ((p.practice&&p.practice.evidence)||[]).forEach(function(v){if(v&&v.metric===RV_METRIC&&v.session_id)said[v.session_id]=v.value;});
  rcptOf(p.id,false).forEach(function(r){

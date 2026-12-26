@@ -686,6 +686,7 @@ return v;
 const DESCENT = [
 { nm: 'Narcissism', kind: 'complex', empathy: 'selective',
 d: 'Grandiose entitlement; the self-appointed arbiter. Personal situations are interpreted through status, exceptionalism, entitlement, and the need to preserve a superior self-image.',
+say: { as: 'Being the center', shows: 'Praise gets pulled in. A correction lands like an attack.', starts: 'Somebody else gets the credit.', back: 'Say one thing they did well, and add nothing after it.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -710,6 +711,7 @@ researchPasses: [
 { nm: 'Machiavellianism', kind: 'hyper complex', empathy: 'suppressed',
 d: 'The narcissistic stack plus active suppression of empathy. Feeling right has become more important than feeling connected.',
 gate: 'Malignancy begins where harm to others becomes instrumental.',
+say: { as: 'Steering people', shows: 'Each person is told a different piece of the story.', starts: 'Wanting a result and not trusting others to agree to it.', back: 'Say the goal to everyone it touches. Leave them room to say no.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -733,6 +735,7 @@ researchPasses: [
 } },
 { nm: 'Sociopathy', kind: 'hyper complex', fam: 'Predatory', empathy: 'absent',
 d: 'other people are read as terrain, and the move is made before it is felt',
+say: { as: 'Moving before feeling', shows: 'The move is made before the cost to the other person is felt.', starts: 'A useful move shows up.', back: 'Write down what it costs them before acting.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -791,6 +794,7 @@ finding: 'descentHeld() ties this entry to compute()’s own chain strictly by n
 } },
 { nm: 'Collapse', kind: 'hyper complex', fam: 'Collapse',
 d: 'the structure gives way downward and stays down',
+say: { as: 'Going down and staying', shows: 'The mood drops and stays down, even when good news comes.', starts: 'A loss, a no, or a reply that never comes.', back: 'Name one thing that is still true today. Do one small job.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -848,6 +852,7 @@ finding: 'Confirmed the link is a name-only DESCENT correspondence to a real HCX
 } },
 { nm: 'Unbending', kind: 'hyper complex', fam: 'Unbending',
 d: 'nothing is allowed out of its cell, including you',
+say: { as: 'Holding rigid', shows: 'One right way, for everyone. Rest waits until it is perfect.', starts: 'A plan changes or a rule gets missed.', back: 'Let one small thing be done another way, and leave it.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -888,6 +893,7 @@ finding: 'fam:\'Rigidity\' is held exactly as Sociopathy\'s fam:\'Predatory\' al
 } },
 { nm: 'Dysregulation', kind: 'hyper complex', fam: 'Dysregulation',
 d: 'the swing overshoots at both ends and never settles at the middle',
+say: { as: 'Swinging', shows: 'All night on a new thing, then a week unable to start.', starts: 'Poor sleep, heavy pressure, or a job with no end.', back: 'Say which end is running. Pick one step that fits either end.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -929,6 +935,7 @@ finding: 'No fabricated edge: this entry is a DESCENT-table correspondence read 
 } },
 { nm: 'Dissociation', kind: 'hyper complex', fam: 'Dissociation',
 d: 'the outline holds and there is nobody inside it',
+say: { as: 'Going absent', shows: 'The words are right and nothing is felt while saying them.', starts: 'A hard talk, before the feeling has finished.', back: 'Stay one more minute. Find one place in the body and say what is there.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
@@ -1163,6 +1170,7 @@ reviewStatus: 'team-pick-21-november; open to the owner on the live app; no rese
 { nm: 'Psychopathy', kind: 'super complex', pair: ['Grandiosity', 'Predatory'], empathy: 'structural',
 d: 'The Grandiosity and Predatory hyper complexes running at once. Structural absence of the empathy feedback loop. The Machiavellian suppresses, so there is something to suppress. This does not suppress, because harm is always a neutral option.',
 refer: true,
+say: { as: 'No felt brake', shows: 'Somebody will get hurt, and that does not stop the choice.', starts: 'A choice where only another person pays.', back: 'Write the limit down first. Let somebody else check it.' },
 get content() {
 return onFirstRead(this, 'content', function () {
 return {
