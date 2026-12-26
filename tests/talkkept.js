@@ -125,7 +125,10 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
     const p = await open(browser, o); await quiet(p);
     if (o.text === '') for (let i = 0; i < 2; i++) { await talk(p); await p.waitForTimeout(2500); }
     await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 16000 }).catch(() => {});
-    const line = await told(p); ok(want.test(line), name + ': one short line on screen: ' + JSON.stringify(line));
+    const line = await told(p), shown = () => p.evaluate(() => { const e = document.querySelector('#stcant span'); return !!e && +getComputedStyle(e).opacity > 0; });
+    ok(want.test(line) && !(await shown()), name + ': a crossed microphone, and no sentence standing on the screen: ' + JSON.stringify(line));
+    await p.hover('#stcant').catch(() => {}); ok(await shown() && await p.evaluate(l => (document.getElementById('stcant') || { getAttribute: () => '' }).getAttribute('aria-label') === l, line), name + ': the sentence is on the mark, on hover and by name');
+    await p.mouse.move(1, 1); await p.click('#stcant').catch(() => {}); ok(await shown(), name + ': and on a tap');
     await p.waitForTimeout(600); ok(await p.evaluate(l => !!l && __said.indexOf(l) >= 0, line), name + ': and it is said aloud'); await p.cx.close();
   }
   g('SAFARI · one listener at a time');
