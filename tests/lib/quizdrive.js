@@ -56,9 +56,7 @@ async function walkV3(page, opts) {
     if (on === 'end') break;
     /* a clip may end or fail on its own between the look and the press */
     if (on === 'show') { await page.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); continue; }
-    if (await page.isHidden('#qz3-type')) await page.click('#qz3-key');
-    await page.fill('#qz3-num', String(valueOf(pressed)));
-    await page.press('#qz3-num', 'Enter');
+    await page.click('#qz3-nums button:nth-child(' + (Number(valueOf(pressed)) + 1) + ')');
     pressed++;
     if (opts.stopAfter && pressed >= opts.stopAfter) { await ready(); break; }
   }

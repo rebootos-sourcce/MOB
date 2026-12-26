@@ -109,8 +109,7 @@ SCRIPTS = {'quiz.html':  [('<script src="../engine.js"></script>', qeng, 'engine
 # at the bottom like every other page.
 PASSTHROUGH = {'product.html'}
 
-# her circle on the question screen (?quiz=3), beside the page and set by script:
-# inlined it would push the quiz page over its ceiling (tests/quizsize.js)
+# her circle as a file of its own too, for a cached page that still asks for it
 (here/'dist'/'cq-still.webp').write_bytes((here/'cq-still.webp').read_bytes())
 (here/'dist'/'show').mkdir(exist_ok=True)
 for f in sorted((here/'show').iterdir()): (here/'dist'/'show'/f.name).write_bytes(f.read_bytes())
@@ -151,6 +150,11 @@ for src in SRC:
     for a, b in OUT.items():
         h = h.replace('href="'+a+'"', 'href="'+b+'"')
     h = h.replace('href="'+APP[0]+'"', 'href="'+APP[1]+'"').replace('href="'+APP[0]+'?', 'href="'+APP[1]+'?')
+    if src == 'quiz.html':  # the start is drawn on every open, so its picture travels in the page
+        import base64
+        still = 'data:image/webp;base64,' + base64.b64encode((here/'cq-still.webp').read_bytes()).decode()
+        assert h.count('CQ_STILL="cq-still.webp"') == 1, 'quiz.html lost CQ_STILL'
+        h = h.replace('CQ_STILL="cq-still.webp"', 'CQ_STILL="'+still+'"')
     p = here/'dist'/OUT[src]
     p.write_text(h, encoding='utf-8')
     built[OUT[src]] = h

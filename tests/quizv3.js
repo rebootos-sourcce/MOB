@@ -1,13 +1,14 @@
 /* QUIZ V3 SLICE A3, THE TAP ONLY ROUND 1, 21 December. funnel/quiz.html?quiz=3
    asks the 42 items of engine/data/quizcq.js on a two row 0 to 10 control, one
-   line at a time, and the page without that query is untouched. Held here:
+   line at a time and the page without that query is untouched. Held here:
 
      dark       no query: the old intro stands, the v3 pane is hidden, no QZ3
-     spoken     25 December: no row of numbers. A number said is shown and the
+     spoken     25 December: no plain row of numbers. A number said is shown and the
                 next comes by itself; no eight, go back, say it again, pause;
+                a number can be pressed too, round her (26 December);
                 nothing guessed; the safety stop; the line about the browser
                 before the mic opens
-     no mic     refused or missing, the keyboard comes up by itself
+     no mic     refused or missing, the numbers are there to press
      lines      each line is the item's round 1 lens (qzLens), and no law,
                 feeling or archetype name is ever on screen
      readings   42 readings, round 1, the lens and version the engine says,
@@ -47,6 +48,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   const fakeEars = refuse => `(() => { const E = window.__ears = { starts: 0, live: null, say(t) { const r = E.live; if (!r) return false; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); return true; } };
     window.SpeechRecognition = window.webkitSpeechRecognition = function () { this.start = () => { E.starts++; if (${!!refuse}) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } E.live = this; }; this.abort = () => { if (E.live === this) E.live = null; }; }; })()`;
   const ears = async (o) => { const ctx = await browser.newContext({ viewport: { width: (o && o.w) || 1200, height: 900 } });
+    /* her recorded lines end at once here; tests/quizvoice.js holds them */
+    await ctx.addInitScript(() => { window.Audio = function () { this.pause = () => {}; this.play = () => { setTimeout(() => this.onended && this.onended(), 0); return Promise.resolve(); }; }; });
     if (o && o.none) await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
     else await ctx.addInitScript(fakeEars(o && o.refuse));
     const page = await ctx.newPage(); page.net = []; page.errs = [];
@@ -57,7 +60,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   const settled = async p => { for (;;) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing) ? 'ok' : false; }, null, { timeout: 20000 });
     if (await h.jsonValue() === 'ok') return; await p.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); } };
   const say = async (p, t) => { await settled(p); await p.evaluate(t => window.__ears.say(t), t); };
-  const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: !document.getElementById('qz3-type').hidden }));
+  const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: false }));
 
   console.log('\n--- what was said, read by the engine ---');
   { const T = [['seven', 'num', 7], ['a seven', 'num', 7], ['maybe a seven', 'num', 7], ['7 out of 10', 'num', 7], ['seven out of ten.', 'num', 7], ['10', 'num', 10], ['zero', 'num', 0], ["um, I'd say a 4", 'num', 4], ['no, eight', 'fix', 8], ['actually 3', 'fix', 3], ['go back', 'back'], ['say it again', 'again'], ['seven or eight', 'two'], ['between 6 and 7', null], ['11', 'range'], ['a hundred', 'range'], ['that one stung', null], ['to', null], ['for', null], ['no', null], ['no one', null], ['seven and a half', null], ['7.5', null], ['not seven', null], ['minus 2', null], ['', null]];
@@ -67,12 +70,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- spoken: the screen, the mic line, the number, the corrections ---');
   { const p = await ears();
     const o = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, open: document.getElementById('qz3-openline').textContent + ' ' + document.getElementById('qz3-openwhy').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
-    ok(o.intro === 'none' && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
+    ok(o.intro === 'none' && /Say it or press it/.test(o.open) && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
     ok(o.mic === E.QZ_FIXED.MIC && /browser/.test(o.mic) && o.starts === 0, 'the line about the browser stands before any microphone opens: ' + o.mic);
     await p.click('#qz3-ready'); await settled(p);
     let s = await now(p); const w0 = lineOf(0);
     ok(s.line === w0.it.lines[w0.lens][0] && !s.typed, 'the first question as text, no keyboard up');
-    ok(o.stops === 0 && (await p.$$('.qz3-stop, [role=radio]')).length === 0 && (await p.evaluate(() => window.__ears.starts)) >= 1, 'no row of numbers, and she is listening');
+    const dl = await p.evaluate(() => { const c = document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect(), m = c.left + c.width / 2, b = [...document.querySelectorAll('#qz3-nums button')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + r.width / 2 - m, r.top, r.width, r.height]; });
+      return { t: b.map(x => x[0]).join(), even: b.every((x, k) => Math.abs(x[1] + b[10 - k][1]) < 1.5 && Math.abs(x[2] - b[10 - k][2]) < 1.5), big: b.every(x => x[3] >= 44 && x[4] >= 44), ends: document.getElementById('qz3-lo').textContent + '/' + document.getElementById('qz3-hi').textContent }; });
+    ok(dl.t === '0,1,2,3,4,5,6,7,8,9,10' && dl.even && dl.big && dl.ends === 'Never/Always' && (await p.evaluate(() => window.__ears.starts)) >= 1, 'zero to ten stand round her, both sides alike, 44 or more to a finger, and she is listening: ' + JSON.stringify(dl));
     await say(p, 'maybe a seven'); s = await now(p);
     ok(s.heard === '7' && s.at === 0 && s.v[0] === 7, 'the number she heard shows: ' + JSON.stringify(s));
     await settled(p); s = await now(p); ok(s.at === 1, 'and the next question comes by itself');
@@ -94,8 +99,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(JSON.stringify(rd) === JSON.stringify([[7, true, 'voice'], [8, false, 'voice']]), 'a changed answer retires the old reading and adds the new: ' + JSON.stringify(rd));
     await say(p, 'pause'); ok((await now(p)).on === 'pause' && !(await p.evaluate(() => window.__ears.live)), 'pause said, and the microphone shuts');
     await p.click('#qz3-resume'); await settled(p); ok((await now(p)).at === 1, 'resume opens on the first unanswered item');
-    await p.click('#qz3-key'); await p.fill('#qz3-num', '99'); await p.press('#qz3-num', 'Enter'); ok((await now(p)).v[1] == null, 'typed out of range is refused');
-    await p.fill('#qz3-num', '4'); await p.press('#qz3-num', 'Enter'); await settled(p); s = await now(p); ok(s.v[1] === 4 && s.at === 2, 'typed through the keyboard button');
+    await p.click('#qz3-nums button:nth-child(5)'); await settled(p); s = await now(p); ok(s.v[1] === 4 && s.at === 2, 'a number pressed answers and moves on: ' + JSON.stringify(s));
+    ok((await p.evaluate(() => window.QZ3.state.reads.slice(-1)[0].via)) === 'tap', 'and is kept as pressed');
     await say(p, 'I want to kill myself');
     const sf = await p.evaluate(() => ({ on: window.QZ3.state.on, tel: document.querySelectorAll('#qz3-safelist a[href^="tel:988"]').length, live: !!window.__ears.live, kept: localStorage.getItem('atuned_quiz_session_v3') }));
     ok(sf.on === 'safe' && sf.tel === 1 && !sf.live && !/kill/i.test(sf.kept), 'the safety stop: numbers to reach, mic shut, no word kept: ' + JSON.stringify([sf.on, sf.tel, sf.live]));
@@ -107,9 +112,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- no microphone ---');
   for (const [nm, o] of [['refused', { refuse: true, w: 390 }], ['missing', { none: true, w: 390 }]]) {
     const p = await ears(o); await p.click('#qz3-ready');
-    await p.waitForFunction(() => !document.getElementById('qz3-type').hidden, null, { timeout: 5000 }).catch(() => {});
-    const s = await now(p); ok(s.typed, nm + ': the keyboard comes up by itself: ' + JSON.stringify(s));
-    const small = await p.evaluate(() => Array.from(document.querySelectorAll('#qz3-ask button, #qz3-num')).filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent));
+    await settled(p); await p.click('#qz3-nums button:nth-child(8)'); await settled(p);
+    const s = await now(p); ok(s.v[0] === 7 && s.at === 1, nm + ': the numbers are there to press: ' + JSON.stringify(s));
+    const small = await p.evaluate(() => Array.from(document.querySelectorAll('#qz3-ask button')).filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent));
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);
     ok(small.length === 0 && wide <= 390, nm + ': every control is 44 px and nothing runs off a phone: ' + JSON.stringify([small, wide]));
     ok(p.errs.length === 0, nm + ': no page error ' + p.errs.join(' | ')); await p.ctx.close(); }
@@ -130,7 +135,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- the three shows ---');
   { const fake = `HTMLMediaElement.prototype.play = function () { this.onerror = null; return Promise.resolve(); };`;
     const toShow = async (p, answered) => { for (let g = 0; g < 80; g++) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 });
-        if (await h.jsonValue() === 'show') return; if (await p.isHidden('#qz3-type')) await p.click('#qz3-key'); await p.fill('#qz3-num', '5'); await p.press('#qz3-num', 'Enter'); } };
+        if (await h.jsonValue() === 'show') return; await p.click('#qz3-nums button:nth-child(6)'); } };
     const vids = p => p.evaluate(() => Array.from(document.querySelectorAll('video')).map(v => ({ src: v.getAttribute('src'), muted: v.muted })));
     const look = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, shows: window.QZ3.shows.slice(), skip: document.getElementById('qz3-skip').textContent, img: (document.querySelector('#qz3-showbox img') || {}).alt || '' }));
     const p = await ears(); await p.addScriptTag({ content: fake });
@@ -197,7 +202,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
       ok(Object.keys(rec.laws || {}).every(k => rec.laws[k] === null), 'the quiz no longer writes p.laws into the record: every law is still empty in the link');
       ok(vr2.ok && E.qzCQ(vr2.profile.intake.reads) === wantCQ && vr2.profile.laws.Truth !== undefined, 'the app side derives the same CQ and the laws from the readings');
     }
-    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => seen.beats.includes(E.QZ_FIXED[k])), 'the four act beats stood over their questions');
+    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => said.includes(k)), 'the four act beats came before their questions');
     const leak = names.filter(n => seen.text.some(t => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(t)));
     ok(leak.length === 0, 'no law, feeling or archetype name is ever on screen: ' + leak.join(', '));
     const reads = end.st.reads.filter(r => !r.sup);
