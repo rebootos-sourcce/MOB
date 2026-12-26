@@ -1155,7 +1155,7 @@ function scopeFixture(source){
  h.profile(Q);a.push(!h.current());h.profile(P);
  env.sel={kind:'cx',nm:'Other'};a.push(!h.current());h.hold();a.push(env.cuts===1,state.fscope===null,state.fsel===null,state.mode==='');
  state.mode='field';state.phase='listen';env.sel={kind:'cx',nm:'C'};h.bind(env.sel);
- env.show=true;a.push(!h.current());env.show=false;a.push(h.current());
+ /* an example talks in place since 26 December, so it stays current */ env.show=true;a.push(h.current());env.show=false;a.push(h.current());
  P.updated='changed';a.push(!h.current());P.updated=null;a.push(h.current());
  S.rec='q';a.push(!h.current());S.rec='p';env.locked=true;a.push(!h.current());env.locked=false;a.push(h.current());
  S.charge={test:1};a.push(!h.current());delete S.charge;a.push(h.current());
