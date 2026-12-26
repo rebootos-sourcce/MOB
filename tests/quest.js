@@ -334,7 +334,8 @@ g('A15 · old challenge receipts, and the live milestone rule');
  q.practice=E.questOffer(q,'QU001',{by:'cq',now:day(21)}).practice; q.practice=E.questAccept(q,'QU001.1',ME(21,{level:1})).practice;
  const d=E.questDid(q,'QU001.1',{kind:'challenge',id:cid+'@'+E.pracDay(day(20))},ME(21)); no(d,'before this quest','a day kept before the quest is not counted into it');
  ok(pts>=2&&E.chalPoints(q)===pts&&row()===r0&&J(q.achieve)===J(v.profile.achieve),'the old receipt, its points and the row read the same with a quest beside it');
- ok(E.chalLevelOfDays(20)===0&&E.chalLevelOfDays(21)===1&&E.chalLevelOfDays(42)===2&&E.chalLevelOfDays(63)===3,'milestones are 21, 42 and 63 kept days');
+ /* five levels since 25 December (DECISIONS.md, "Five levels"); points are still paid at 21, 42 and 63 kept days */
+ ok([12,13,25,38,50,63].map(n=>E.chalLevelOfDays(n)).join()==='0,1,2,3,4,5'&&E.CHAL_PAY.join()==='21,42,63','levels at 13, 25, 38, 50 and 63 kept days, points at 21, 42 and 63');
 }
 
 g('A14 · a correction is about this quest and nothing wider');
