@@ -327,8 +327,8 @@
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
       {"n": "Every connection proven, with a wiring table", "s": "open", "p": "48 proven, 4 not connected yet. No builder on it right now"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
-      {"n": "Two hidden panels beside SeaQ", "s": "doing", "p": "Green, a mission, is live. Gold, something true about you, is being built"},
-      {"n": "Ask SeaQ to open the hidden panels", "s": "doing", "p": "Say it to SeaQ and page through them. Being built"},
+      {"n": "Two hidden panels beside SeaQ", "s": "done", "p": "Green is a mission, gold is something true about you. Live 26 December"},
+      {"n": "Ask SeaQ to open the hidden panels", "s": "done", "p": "Live 26 December. A real microphone is yours to try"},
       {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
       {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
       {"n": "Your first small act comes back tomorrow", "s": "done", "p": "It used to wait a week. Live 26 December"},
@@ -348,7 +348,7 @@
       {"n": "The observer test in Avatar onboarding", "s": "done", "p": "2198ae458, live. firsttests test green 25 December"},
       {"n": "The dead ends from the walk, all fixed", "s": "doing", "p": "The lines below are the list from the walk"},
       {"n": "A CQ you can read", "s": "done", "p": "4c9edfac7, live. talkread test green 25 December"},
-      {"n": "Staff test profiles hidden from new people", "s": "done", "p": "9fcf7bd07, live, test green 25 December"},
+      {"n": "Example people are offered to everyone", "s": "done", "p": "Your ruling, 25 December"},
       {"n": "Intake shows what the quiz measured", "s": "done", "p": "347a87d8b, live, test green 25 December"},
       {"n": "The score page names your Moon and Rising", "s": "done", "p": "c1470bc8d, live, test green 25 December"},
       {"n": "Quick has a way out on a phone", "s": "done", "p": "a7671a666, live, test green 25 December"},
@@ -528,7 +528,7 @@
       {"n": "Builds go only to named testers", "s": "open"},
       {"n": "Which judgements move to the server", "s": "open"}
     ]},
-    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "The square light blue pop-ups", "who": "team", "since": "2026-12-26", "items": [
+    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "partial", "next": "The square light blue pop-ups", "who": "team", "since": "2026-12-26", "items": [
       {"n": "Three missing path stories written", "s": "done", "p": "compass test green 23 December"},
       {"n": "Six state release drill on the descent", "s": "done", "p": "7b8742f56"},
       {"n": "Climb table moved into the rail", "s": "done", "p": "906d2ce75"},
@@ -544,7 +544,7 @@
       {"n": "Background matches the Body page", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Pop-up that points at the real board", "s": "done", "p": "Published 26 December. Shows the way down, limbo and the way up"},
       {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
-      {"n": "The same pop-up on the other pages", "s": "doing", "p": "All 15 are live, square and light blue. Six are getting a better picture"}
+      {"n": "The same pop-up on the other pages", "s": "done", "p": "All 15 are live, square and light blue, 26 December"}
     ]},
     {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},
