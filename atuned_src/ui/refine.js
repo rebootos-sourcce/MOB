@@ -17,14 +17,41 @@
    Intake page walks (iqBodyOrder). A person who did the funnel holds one of
    three per law and is asked the other two.
 
+   AND IT IS ANSWERED THE QUIZ'S WAY, the same day: "you should be able to
+   speak or press a number ... I like symmetry and space ... just
+   frictionless". Zero to ten stand round SeaQ like a clock (funnel/quiz.html),
+   the two ends say Never and Always, and after the first press the
+   microphone listens by itself. The circle is drawn first and nothing above
+   it changes, so it never moves.
+
    The state lives here and not in the page, because renderAvatar rewrites its
    host on every saved answer and an open microphone has to outlive that. */
 var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
- want:false, typed:false, armed:false, said:null, talking:false, rec:null, net:0, t:0};
+ want:false, off:false, pressed:false, more:false, focus:null, armed:false, said:null, talking:false, rec:null, net:0, t:0};
 /* how long a number stands before the next question, the quiz's own SHOW */
 var RQ_SHOW=1100;
-var RQ_KEYS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></svg>';
-var RQ_SCALE='Zero is never. Ten is always.';
+function rqIc(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
+var RQ_IC={back:'<path d="M14.5 6l-6 6 6 6"/>', skip:'<path d="M7 6l6 6-6 6M13 6l6 6-6 6"/>',
+ done:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ mic:'<path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM6 11a6 6 0 0012 0M12 17v3"/>',
+ voice:'<path d="M5 10v4h3l4 3.5v-11L8 10zM15.5 9.5a4 4 0 010 5"/>',
+ more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
+/* one quiet icon, its meaning on hover, tap and focus */
+var RQ_SAYS={'Go back':'To the question before.', 'Go back over them':'Read them again and change any.',
+ 'Listen':'Say your number.', 'Stop listening':'Shuts the microphone.',
+ 'Voice on':'SeaQ reads each question. Press for quiet.', 'Voice off':'Press to have each question read.',
+ 'Skip':'Leaves this one for later.', 'Done for now':'Closes the questions. Your answers are kept.', 'More':'Other ways to answer.'};
+function rqTool(k,say){
+ return '<button type="button" class="rq-ic" data-rq="'+k+'" aria-label="'+say+'" data-tip-t="'+say+'" data-tip="'+RQ_SAYS[say]+'">'+rqIc(RQ_IC[k])+'</button>';}
+function rqName(b,say){ if(!b)return; b.setAttribute('aria-label',say); b.setAttribute('data-tip-t',say); b.setAttribute('data-tip',RQ_SAYS[say]); }
+/* zero at seven o'clock round to ten at five, the quiz's own places */
+function rqDial(){
+ var h='';
+ for(var k=0;k<=10;k++){var a=(210+30*k)*Math.PI/180;
+  h+='<button type="button" class="rq-n" data-v="'+k+'" aria-pressed="false" style="left:'+(50+46*Math.sin(a)).toFixed(3)+'%;top:'+(50-46*Math.cos(a)).toFixed(3)+'%">'+k+'</button>';}
+ return '<div class="rq-dial"><div class="rq-face" aria-hidden="true"></div>'
+  +'<div class="rq-nums" role="group" aria-label="Your number, zero to ten">'+h+'</div>'
+  +'<span class="rq-lo">Never</span><span class="rq-hi">Always</span></div>';}
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
@@ -72,23 +99,18 @@ function rqPlan(){
 /* ---------------- the screen ---------------- */
 function rqHTML(){
  return '<section id="avcq" class="rq" aria-label="Refine CQ"><div class="rq-in">'
-  +'<div class="rq-face" aria-hidden="true"></div>'
-  +'<p class="rq-line" aria-live="polite"></p><p class="rq-scale"></p>'
-  +'<p class="rq-heard" aria-live="polite"></p><p class="rq-say" role="status"></p>'
-  +'<form class="rq-type" hidden><input id="rqnum" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="A number from zero to ten">'
-  +'<button type="submit" class="btn">Answer</button></form>'
-  +'<div class="rq-bar rq-answer"><button type="button" class="btn pri" data-rq="mic"></button>'
-  +'<button type="button" class="btn rq-kb" data-rq="keys" aria-label="Type a number" data-tip-t="Keyboard" data-tip="Type a number.">'+RQ_KEYS+'</button></div>'
-  +'<p class="rq-privacy"></p>'
+  +rqDial()
+  +'<div class="rq-q"><p class="rq-line" aria-live="polite"></p></div>'
+  +'<p class="rq-heard rq-sr" aria-live="polite"></p><p class="rq-say" role="status"></p>'
   +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button>'
   +'<button type="button" class="btn pri" data-rq="ritual">Add three a week to my rituals</button></div>'
-  +'<div class="rq-bar rq-tools"><button type="button" class="btn" data-rq="back">Go back</button>'
-  +'<button type="button" class="btn" data-rq="skip">Skip</button>'
-  +'<button type="button" class="btn" data-rq="voice"></button>'
-  +'<button type="button" class="btn" data-rq="done">Done for now</button></div>'
-  +'<div class="rq-bar rq-more"><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
+  +'<div class="rq-bar rq-tools">'+rqTool('back','Go back')+rqTool('mic','Listen')+rqTool('voice','Voice on')
+  +rqTool('skip','Skip')+rqTool('done','Done for now')+rqTool('more','More')+'</div>'
+  +'<div class="rq-bar rq-more" hidden><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
   +'<button type="button" class="rq-a" data-avqopen data-tip-t="In your own words" data-tip="Questions you answer in a sentence.">In your own words</button></div>'
-  +'</div></section>';}
+  +'<p class="rq-privacy"></p></div></section>';}
+/* SeaQ reads a question only where the app's own voice is already on */
+function rqAloud(){return !srcVoiceWhyNot()&&relAudioPrefs().voice!==false;}
 function rqPaint(){
  var h=document.getElementById('avcq'); if(!h)return;
  var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
@@ -96,26 +118,28 @@ function rqPaint(){
  var $q=function(s){return h.querySelector(s);};
  $q('.rq-line').textContent=q?q.q:RQ.set?'That is your three.':open?'Some are still open.':'That is every question.';
  if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
- $q('.rq-scale').textContent=q?RQ_SCALE:'';
  var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
- $q('.rq-heard').textContent=held==null?'':String(Math.round(held));
+ held=held==null?null:Math.round(held);
+ $q('.rq-heard').textContent=held==null?'':String(held);
+ /* the circle stays where it is at the end too: only its numbers go */
+ $q('.rq-dial').classList.toggle('rq-off',!q);
+ h.querySelectorAll('.rq-n').forEach(function(b){
+  b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- $q('.rq-type').hidden=!q||!RQ.typed||ex;
- $q('.rq-answer').hidden=!q||ex;
  var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
- mic.hidden=!sr; mic.textContent=RQ.want?'Stop listening':'Answer by voice'; mic.setAttribute('aria-pressed',String(RQ.want));
- $q('[data-rq="keys"]').setAttribute('aria-pressed',String(RQ.typed));
- /* said before the microphone opens, the quiz's own line */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.want?QZ_FIXED.MIC:'';
+ mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
+ /* the quiz's own line, said once: before the first press, which opens the microphone */
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
  var back=$q('[data-rq="back"]'), at=q?rqList().indexOf(a):rqList().length;
- back.disabled=at<=0; back.textContent=q?'Go back':'Go back over them';
+ back.disabled=at<=0; rqName(back,q?'Go back':'Go back over them');
  $q('[data-rq="skip"]').hidden=!q;
- var v=$q('[data-rq="voice"]');
- v.hidden=!!srcVoiceWhyNot(); v.textContent=devGet('rqquiet')===true?'Voice off':'Voice on';
- v.setAttribute('aria-pressed',String(devGet('rqquiet')!==true));
+ var v=$q('[data-rq="voice"]'), quiet=devGet('rqquiet')===true;
+ v.hidden=!rqAloud(); v.setAttribute('aria-pressed',String(!quiet)); rqName(v,quiet?'Voice off':'Voice on');
+ $q('.rq-more').hidden=!RQ.more;
+ $q('[data-rq="more"]').setAttribute('aria-expanded',String(RQ.more));
  /* the door to the written-answer questions stands only while one waits */
  $q('[data-avqopen]').hidden=!avqWaiting();}
 /* called after every paint of the Avatar that drew the talk */
@@ -124,29 +148,28 @@ function rqBind(host){
  if(!h){rqLeave(); return;}
  rqNow();
  h.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){rqPress(b.getAttribute('data-rq'));};});
- h.querySelector('.rq-type').onsubmit=function(e){e.preventDefault(); rqTyped();};
- if(RQ.typed)h.querySelector('#rqnum').value='';
+ h.querySelectorAll('.rq-n').forEach(function(b){b.onclick=function(){rqTap(+b.getAttribute('data-v'));};});
  rqPaint();
  var face=h.querySelector('.rq-face');
  if(window.SrcFace&&SrcFace.mount(face)){SrcFace.sync(compute()); SrcFace.refit();}
  if(RQ.armed)rqAsk();
- if(RQ.typed&&RQ.focus){var i=h.querySelector('#rqnum'); if(i)i.focus({preventScroll:true});}}
+ if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
 function rqArm(three){
- RQ.set=null; RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+ RQ.set=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(three===true){rqNow(); RQ.set=rqThree(); RQ.at=RQ.set[0];}
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
  if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
  clearTimeout(RQ.t);
- RQ.armed=false; RQ.want=false; RQ.typed=false; RQ.heard=null; RQ.said=null; RQ.focus=false;
+ RQ.armed=false; RQ.want=false; RQ.heard=null; RQ.said=null; RQ.focus=null;
  rqDeaf(); rqHush();
  if(window.SrcFace)SrcFace.pause();}
 
 /* ---------------- her voice and the ears ---------------- */
 function rqHush(){ if(RQ.talking){RQ.talking=false; srcVoiceStop();} }
 function rqSpeak(text){
- if(devGet('rqquiet')===true||srcVoiceWhyNot()){rqListen(); return;}
+ if(devGet('rqquiet')===true||!rqAloud()){rqListen(); return;}
  /* the microphone is shut while she talks, so she never answers herself */
  rqDeaf(); rqHush(); RQ.talking=true;
  var n=RQ.n=(RQ.n||0)+1;
@@ -171,7 +194,7 @@ function rqListen(){
  r.onend=function(){ if(RQ.rec===r){RQ.rec=null; setTimeout(rqListen,250);} };
  try{r.start();}catch(e){rqNoMic();}}
 function rqNoMic(){
- RQ.want=false; rqDeaf(); RQ.typed=true; RQ.note=QZ_FIXED.MIC_NO; rqPaint();}
+ RQ.want=false; RQ.off=true; rqDeaf(); RQ.note='The microphone is off. Press a number instead.'; rqPaint();}
 function rqHear(text){
  /* the same stop the app puts on typed and spoken words */
  if(srcSafe(text)){RQ.want=false; rqDeaf(); rqHush(); rqPaint(); crisisOpen(); return;}
@@ -179,7 +202,7 @@ function rqHear(text){
  var h=qzHeard(text);
  if(h&&h.k==='back'){rqBack(); return;}
  if(h&&h.k==='again'){RQ.said=null; rqAsk(); return;}
- if(h&&h.k==='pause'){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(h&&h.k==='pause'){RQ.want=false; RQ.off=true; rqDeaf(); rqPaint(); return;}
  if(h&&h.k==='go'){rqSkip(); return;}
  if(h&&h.k==='fix'){rqAnswer(h.v,RQ.heard!=null||RQ.last==null?RQ.at:RQ.last); return;}
  if(h&&h.k==='num'){ if(RQ.heard==null)rqAnswer(h.v,RQ.at); return; }
@@ -195,7 +218,6 @@ function rqMiss(say){
 function rqGo(a){
  clearTimeout(RQ.t); RQ.at=a; RQ.heard=null; RQ.note='';
  rqPaint();
- var i=document.getElementById('rqnum'); if(i)i.value='';
  if(a!=null&&RQ.armed)rqAsk(); else if(a==null){rqDeaf();}}
 function rqSkip(){
  var a=RQ.at; if(a==null)return;
@@ -231,25 +253,24 @@ function rqAnswer(v,a){
  render(); rqPaint();
  if(!here)return;
  clearTimeout(RQ.t); RQ.t=setTimeout(function(){if(RQ.at===a)rqOnward(a);},RQ_SHOW);}
-function rqTyped(){
- var i=document.getElementById('rqnum'); if(!i||RQ.heard!=null)return;
- var t=i.value.trim();
- if(!/^(10|[0-9])$/.test(t)){RQ.note=QZ_FIXED.ASK_RANGE; rqPaint(); i.focus(); return;}
- RQ.armed=true; RQ.focus=true; rqHush(); i.value='';
- rqAnswer(+t,RQ.at);}
+/* a number round the circle. The first one also opens the microphone, unless
+   the person has shut it: from there a number can be said or pressed */
+function rqTap(v){
+ if(RQ.at==null)return;
+ RQ.armed=true; RQ.pressed=true; rqHush();
+ if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
+ rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
  if(k==='done'){rqClose(); return;}
  if(k==='ritual'){rqPlan(); return;}
  if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
  RQ.armed=true;
+ if(k==='more'){RQ.more=!RQ.more; rqPaint(); return;}
  if(k==='mic'){
-  RQ.want=!RQ.want; RQ.note='';
+  RQ.want=!RQ.want; RQ.off=!RQ.want; RQ.pressed=true; RQ.note='';
   if(!RQ.want){rqDeaf(); rqPaint(); return;}
   rqPaint(); if(!RQ.talking)rqAsk(); return;}
- if(k==='keys'){
-  RQ.typed=!RQ.typed; RQ.focus=RQ.typed; rqPaint();
-  var i=document.getElementById('rqnum'); if(RQ.typed&&i)i.focus();
-  return;}
  if(k==='voice'){
   var quiet=devGet('rqquiet')!==true; devSet('rqquiet',quiet);
   if(quiet){rqHush(); rqListen();}else{RQ.said=null; rqAsk();}
@@ -270,8 +291,8 @@ document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!rqOn()||AVS.popen||CRISIS.open)return;
  if(document.querySelector('[aria-modal="true"]:not([hidden])'))return;
  e.stopPropagation();
- if(RQ.typed){RQ.typed=false; RQ.focus=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="keys"]'); if(k)k.focus(); return;}
- if(RQ.want){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(RQ.more){RQ.more=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="more"]'); if(k)k.focus(); return;}
+ if(RQ.want){RQ.want=false; RQ.off=true; rqDeaf(); rqPaint(); return;}
  rqClose();});
 /* one microphone at a time: SeaQ's own talk and the written questions take it */
 document.addEventListener('click',function(e){
