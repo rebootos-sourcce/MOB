@@ -153,10 +153,12 @@ function irRung(type,id,label,r,selKey,kid){
  var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null, n=null;
  var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
  if(type==='pattern'){n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
- else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
+ else if(k){glyph=(k==='sab'&&sabSign(id))||CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
   press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
  else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
  else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
+ var own=type==='mask'?MASKS:type==='archetype'?ARCH:type==='domain'?DOMAINS:null;
+ if(own)own.forEach(function(x){if(x.nm===label&&x.ic)glyph=x.ic;});
  var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
  var nm='<span class="ich-nm">'+esc(label)+'</span>';
  /* THE ROW'S OWN PERCENT, requirement 3 of the 5 December unify brief. His
