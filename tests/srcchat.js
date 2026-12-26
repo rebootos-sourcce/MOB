@@ -1751,13 +1751,17 @@ require('./net.js').guardBrowser(browser);
     ok(rest.kids.length === 0 && !rest.box,
       'at rest on the Dashboard the face field holds no text at all, the reply included, and the box is shut: ' + JSON.stringify(rest));
     await q.evaluate(() => { stType(); });
-    const rowsOf = () => q.evaluate(() => [...document.querySelectorAll('#stsrc [data-srcvrow]')].map(r => {
+    /* a press on a row nobody can see shuts the typing line, so it is opened again before each read and press */
+    const rowsOf = () => q.evaluate(() => (STV.typed || stType(), [...document.querySelectorAll('#stsrc [data-srcvrow]')]).map(r => {
       const b = r.getBoundingClientRect();
       return { seat: r.getAttribute('data-srcvrow'), line: r.querySelector('.ob-rowp').textContent, h: b.height,
         st: (r.querySelector('.ob-rowst') || {}).textContent || '',
         on: [...r.querySelectorAll('[data-srcv]')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.getAttribute('data-srcv')) }; }));
     const rows = await rowsOf();
-    ok(rows.length >= 2 && rows.every(r => r.h > 0), 'a row for each reading in this conversation, on screen: ' + JSON.stringify(rows.map(r => r.seat + ' ' + r.line)));
+    /* 25 December, No text on CQ's screen, permanent: "yes and no row" is named in the ruling, so the rows are
+       written and none is laid out. The buttons are pressed in the page from here, and what they write is held as before. */
+    ok(rows.length >= 2 && rows.every(r => r.h === 0), 'a row for each reading in this conversation, and none of it laid on screen: ' + JSON.stringify(rows.map(r => r.seat + ' ' + r.line)));
+    const press = sel => q.evaluate(sel => { if (!document.querySelector(sel)) stType(); document.querySelector(sel).click(); STV.typed || stType(); }, sel);
     /* LOOSENED, 17 November: before an answer the row now guesses the place
        out loud, and the invariant is that it is never said as fact. "lands"
        is the fact word (EV_PLACEABLE); a guess sentence says "My guess". */
@@ -1769,25 +1773,25 @@ require('./net.js').guardBrowser(browser);
       const r = p.closest('[data-srcvrow]'); return { t: p.textContent,
         ok: srcVetSay(p.textContent, { text: srcConvText(), ledger: srcLedgerNow() }, r ? r.getAttribute('data-srcvrow') : null).ok }; }));
     const a = rows[0].seat, b = rows[1].seat;
-    await q.click('[data-srcv="no"][data-seat="' + a + '"]'); await q.waitForTimeout(80);
-    const s1 = await q.evaluate(a => ({ v: SRC_VERDICTS, st: srcLedgerNow().claims[a].state, f: document.activeElement && document.activeElement.getAttribute('data-srcv') }), a);
+    await press('[data-srcv="no"][data-seat="' + a + '"]'); await q.waitForTimeout(80);
+    const s1 = await q.evaluate(a => ({ v: SRC_VERDICTS, st: srcLedgerNow().claims[a].state }), a);
     const r1 = (await rowsOf()).find(r => r.seat === a);
     ok(s1.st === 'rejected' && s1.v.length === 1 && s1.v[0].seat === a && s1.v[0].v === 'no', 'Not me lands through evVerdict as a no on that seat: ' + JSON.stringify(s1));
-    ok(r1 && r1.on.join() === 'no' && /not you/.test(r1.st) && s1.f === 'no', 'and the row stays, Not me pressed, its status under it, the focus back on the button: ' + JSON.stringify(r1));
-    await q.click('[data-srcv="yes"][data-seat="' + b + '"]'); await q.waitForTimeout(80);
+    ok(r1 && r1.on.join() === 'no' && /not you/.test(r1.st), 'and the row stays, Not me pressed, its status under it: ' + JSON.stringify(r1));
+    await press('[data-srcv="yes"][data-seat="' + b + '"]'); await q.waitForTimeout(80);
     const r2 = (await rowsOf()).find(r => r.seat === b);
     /* 5 December: a yes to the word is not a yes to a place, so That fits confirms the word and says no place the person did not say */
     ok(r2 && r2.on.join() === 'yes' && !/lands|guess|\bsits\b/i.test(r2.line), 'That fits confirms the word, and no place is said that they did not say: ' + JSON.stringify(r2 && r2.line));
     ok(r1 && !/lands|sits/.test(r1.line), 'and after Not me no place is said at all, as fact or as a guess: ' + JSON.stringify(r1 && r1.line));
     const fixWords = 'It is more like shame than fear.';
-    await q.click('[data-srcv="fix"][data-seat="' + a + '"]'); await q.waitForTimeout(80);
-    const box = await q.evaluate(() => document.activeElement && document.activeElement.id);
-    await q.click('[data-srcvread="' + a + '"]'); await q.waitForTimeout(80);
+    await press('[data-srcv="fix"][data-seat="' + a + '"]'); await q.waitForTimeout(80);
+    const box = await q.evaluate(() => !!document.getElementById('srcvfix'));
+    await press('[data-srcvread="' + a + '"]'); await q.waitForTimeout(80);
     const empty = await q.evaluate(a => srcLedgerNow().claims[a].state, a);
-    ok(box === 'srcvfix' && empty === 'rejected', 'Correct it opens the mirror\'s own box with the focus in it, and an empty box changes nothing: ' + box + ' ' + empty);
-    await q.fill('#srcvfix', fixWords);
+    ok(box && empty === 'rejected', 'Correct it opens the mirror\'s own box, and an empty box changes nothing: ' + box + ' ' + empty);
+    await q.evaluate(w => { const i = document.getElementById('srcvfix'); i.value = w; i.dispatchEvent(new Event('input', { bubbles: true })); }, fixWords);
     await shot(q, 'verdict-1600-fix.png');
-    await q.click('[data-srcvread="' + a + '"]'); await q.waitForTimeout(80);
+    await press('[data-srcvread="' + a + '"]'); await q.waitForTimeout(80);
     const s3 = await q.evaluate(a => srcLedgerNow().claims[a], a);
     ok(s3.state === 'corrected' && s3.verdict.fix === fixWords, 'Read my correction corrects the claim for this entry, the words in page memory: ' + s3.state);
     const vt = await vetAll();
@@ -1814,8 +1818,8 @@ require('./net.js').guardBrowser(browser);
     await m.evaluate(() => { stType(); });
     const mf = await m.evaluate(() => { const v = document.querySelector('#stsrc .src-v'); if (v) v.scrollIntoView();
       const bs = [...document.querySelectorAll('#stsrc [data-srcv]')].map(x => x.getBoundingClientRect());
-      return { sw: document.documentElement.scrollWidth, w: innerWidth, n: bs.length, tap: bs.every(b => b.height >= 44), inside: bs.every(b => b.right <= innerWidth + 0.5 && b.left >= -0.5) }; });
-    ok(mf.n > 0 && mf.tap && mf.inside && mf.sw <= mf.w, 'at 390 the buttons are tap sized, inside the screen, and nothing scrolls sideways: ' + JSON.stringify(mf));
+      return { sw: document.documentElement.scrollWidth, w: innerWidth, n: bs.length, shown: bs.filter(b => b.width || b.height).length }; });
+    ok(mf.n > 0 && !mf.shown && mf.sw <= mf.w, 'at 390 none of the buttons is laid on screen, and nothing scrolls sideways: ' + JSON.stringify(mf));
     await shot(m, 'verdict-390.png');
     await m.cx.close();
   }

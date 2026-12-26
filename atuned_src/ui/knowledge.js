@@ -545,7 +545,7 @@ function kbpCss(){
   /* the icons hold NODE_STRIKE's own colour at a true neutral reading and
      mix toward --dim as a reading commits to the other pole, set per icon
      by poleDualBar's own inline style, never by a class here. */
-  '.kbp2-ic{width:17px;height:17px;flex:0 0 auto;transition:color .2s}',
+  '.kbp2-ic{width:17px;height:17px;flex:0 0 auto;transition:color .2s var(--ease-move)}',
   '.kbp2-lg .kbp2-ic{width:21px;height:21px}',
   '.kbp2-bar{position:relative;flex:1 1 auto;height:20px;min-width:40px;border-radius:5px;',
   ' background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}',

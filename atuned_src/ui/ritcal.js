@@ -174,11 +174,6 @@ function ritSugDrop(i){
  var ok=ritMoreWrite(function(m){if(m.gone.indexOf(key)<0)m.gone.push(key);},null);
  if(ok){RIT.sgGone={key:key, nm:x.p.nm}; ritRender();}
  return ok;}
-function ritSugBack(){
- var g=RIT.sgGone; if(!g)return false;
- var ok=ritMoreWrite(function(m){m.gone=m.gone.filter(function(k){return k!==g.key;});},'Put back.');
- if(ok){RIT.sgGone=null; ritRender();}
- return ok;}
 function ritSugAll(){
  return ritMoreWrite(function(m){m.gone=[];},'Every dismissed practice is back on the list.');}
 /* a saved one starts the way a suggestion does, through ritStartPlan, and
@@ -247,22 +242,6 @@ function ritSugToward(x){
  return {opp:cf.opp, nm:cf.nm, k:n.k, b:n.b};}
 function ritCfWord(nm){return nm==='Sad'?'sadness':String(nm||'').toLowerCase();}
 
-/* ---------------- the saved shelf ----------------
-   NAMED SAVED, SV16. The card's press became Save on his word ("Instead of
-   saying save for later, just do save"), and a shelf still called Saved for
-   later under a press called Save says one act in two wordings. Everything on
-   a shelf of things not started is for later, so the two words carried
-   nothing. Ruled by the narrative director, 5 November. */
-function ritSavedHtml(){
- var m=ritMore(); if(!m.save.length)return '';
- return '<div class="rv-sec rv-saved"><div class="rv-hd"><span class="rv-h">Saved</span></div>'
-  +'<p class="rv-mean">Suggestions you kept without starting. Add one when you are ready; it runs each day for a week.</p>'
-  +'<ul class="rv-svl">'+m.save.map(function(s,i){var p=ritPr(s.k), col=s.b?seatCol(s.b):'var(--accent)';
-   return '<li class="rv-sv1" style="--c:'+col+'"><span class="rv-svt"><span class="rv-sgn">'+esc(p.nm)+'</span>'
-    +'<span class="rv-sgm">'+p.min+' min'+(s.rel!=null&&BY[s.rel]?', for '+esc(String(BY[s.rel].k).toLowerCase()):'')+'</span></span>'
-    +'<span class="rv-sva"><button type="button" class="btn" data-act="sv-rm" data-i="'+i+'" aria-label="Remove '+esc(p.nm)+' from Saved">Remove</button>'
-    +'<button type="button" class="btn pri" data-act="sv-add" data-i="'+i+'" aria-label="Add '+esc(p.nm)+' to practice">Add</button></span></li>';}).join('')
-  +'</ul></div>';}
 
 /* ---------------- the day's affirmations and challenges ---------------- */
 function ritHash(s){var h=0; s=String(s); for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return (h>>>0).toString(36);}
@@ -511,64 +490,6 @@ function ritWeekDay(d,st){
     one place). Every reader of a day goes through here, so the week, a day's
     list, a block's pop-up and a drag all index the same list. */
  return (typeof ritWeekBlocks==='function')?ritWeekBlocks(out,d,st):out;}
-function ritWeekCalHtml(st){
- var today=st.today, lo=ritWkMin(st);
- RIT.wk=Math.max(lo,Math.min(RIT_WK_AHEAD,RIT.wk|0));
- /* the week opens on its Sunday, ritWc (ui/ritual.js), SV24 */
- var sun=today-ritWc(today)+7*RIT.wk, first=ritDateOf(sun), last=ritDateOf(sun+6);
- var fmt=function(dt){return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
- var range=fmt(first)+' to '+fmt(last);
- var nav='<div class="rv-wkn">'
-  +'<button type="button" class="rv-ib" data-act="wk" data-d="-1" aria-label="Week before"'+(RIT.wk<=lo?' disabled':'')+'>'+ritIc('back')+'</button>'
-  +'<span class="rv-wkr" aria-live="polite">'+esc(range)+'</span>'
-  +'<button type="button" class="rv-ib" data-act="wk" data-d="1" aria-label="Week after"'+(RIT.wk>=RIT_WK_AHEAD?' disabled':'')+'>'+ritIc('fwd')+'</button>'
-  /* a person who has cycled away gets one press back to now. It is drawn only
-     while away, so on this week it is not a control that does nothing. */
-  +(RIT.wk?'<button type="button" class="btn rv-wk0" data-act="wk" data-d="0">This week</button>':'')+'</div>';
- /* THE WEEK HOLDS TODAY or it does not, and only a week that holds it sets
-    the other six back: on a week cycled away no day is the one to look at */
- var hasNow=today>=sun&&today<=sun+6;
- var days='<ol class="rv-wkg'+(hasNow?' rv-wkg-now':'')+'" aria-label="'+esc(range)+'">'+[0,1,2,3,4,5,6].map(function(i){
-  var d=sun+i, dt=ritDateOf(d), segs=ritWeekDay(d,st);
-  /* MORE THAN THREE IS TWO AND A +N, never four squeezed into three slots:
-     a day can carry rituals, and each is its own sash, so a heavy day would
-     otherwise grow its cell and the grid would stop being a grid */
-  var show=segs.length>RIT_SASH_MAX?segs.slice(0,RIT_SASH_MAX-1):segs, rest=segs.slice(show.length);
-  var list=segs.length?'<ul class="rv-wdl">'+show.map(function(s,k){return '<li>'+ritSashHtml(s,d,k)+'</li>';}).join('')
-    +(rest.length?'<li>'+ritSashMoreHtml(rest,d)+'</li>':'')+'</ul>'
-   /* a day with nothing on it is the house dash, COPY.md Value, and never a
-      sentence: seven Nothing on this day lines would be the week's loudest
-      text on the emptiest week */
-   :'<span class="rv-wd0" aria-label="Nothing set">–</span>';
-  /* THE DAY ITSELF IS A PRESS, SV19, his words: "If I select a day of the
-     week, I don't [get what I expect]." Measured on main before this: a sash
-     opened its ritual's sheet and a heavy day's +N opened the day's list, but
-     the weekday and the date, the part a person reads as the day, were a span
-     and did nothing, and an empty day was a dash with nothing behind it. So
-     the head of every column is a button that opens that day in the sheet,
-     the same ritDayOpen the +N uses: every ritual on it, each opening its own
-     sheet, or Nothing set. It writes nothing, so it repaints nothing. */
-  var dnm=dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  /* the day key on the column is the drop target's identity, ui/ritbank.js */
-  return '<li class="rv-wd1'+(d===today?' rv-now':'')+(d<today?' rv-past':'')+'" data-d="'+d+'">'
-   +'<button type="button" class="rv-wdh" data-act="wday" data-d="'+d+'"'+(d===today?' aria-current="date"':'')
-   +' aria-label="'+esc(dnm+(segs.length?', '+segs.length+(segs.length===1?' ritual':' rituals'):', nothing set'))+'">'
-   +'<span>'+RIT_WDN[RIT_WCOL[i]]+'</span><b>'+dt.getDate()+'</b></button>'+list+'</li>';}).join('')+'</ol>';
- return '<section class="rv-sec rv-week"><div class="rv-hd"><span class="rv-h">Week</span>'+nav+'</div>'
-  +(typeof ritKindKeyHtml==='function'?ritKindKeyHtml():'')+days
-  /* NOTHING ACTIVE AND THE BUILDER FOLDED SHUT: the New ritual press the
-     Today list carried for that one case lives here now, under the week it
-     fills. shell/head.html shows rv-addx only while the left column is shut. */
-  +(st.act.length?'':'<div class="rv-acts rv-addx"><button type="button" class="btn pri" data-act="add">'+ritIc('plus')+'New ritual</button></div>')
-  /* Planned, the word the Record and the thirty days beside it use for the
-     same state: the grid this replaced said Set, a second word for one thing
-     on one page */
-  /* NO KEY UNDER THE WEEK, 18 November, his words: "everything beneath
-     that, where it says done, planned, missed ... that can go away". Each
-     sash already says its state on its press (RIT_DAY_SAY, the tooltip and
-     the accessible name), so the key was the same three words a second time.
-     The key under Success over time stays: its hatch has no press to say it. */
-  +'</section>';}
 
 /* ---------------- a sash ----------------
    THE DAY'S RITUALS ARE SASHES, SV17, 5 November. He looked at the week this
@@ -601,32 +522,6 @@ function ritSashWord(s){return s.st==='plan'?'Planned':RIT_DAY_SAY[s.st];}
 function ritSashSeat(s){return s.sc?s.b:ritSeat(s.p||s.x);}
 function ritSashGlyph(b){
  return b&&SEATGLYPH[b]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+SEATGLYPH[b]+'</svg>':'';}
-function ritSashHtml(s,d,k){
- var at=s.at||(s.p&&s.p.at)||(s.sc&&s.sc.at)||'', K=(typeof ritKind==='function')?ritKind(s.kind):null;
- var say=s.nm+', '+(K?K.nm.toLowerCase()+', ':'')+RIT_DAY_SAY[s.st]+(at?', at '+at:'');
- /* A BLOCK AND NOT A SASH, 21 November, his words: "the actions ... as
-    blocks under the days of the week, sorted by the action color or type."
-    SV17's 44 pixel height and its three states stay; the fill is the kind's
-    colour, the kind's mark leads, the name follows on one line (it hides
-    under a narrow column, the container rule in ritWeekCss), and the seat's
-    mark moves to the right edge, small, so where in the body is still on it.
-    The kind and the state are on the press, the unpack rule. */
- return '<button type="button" class="rv-wch rv-blk rv-wch-'+s.st+'" data-act="wsash" data-d="'+d+'" data-i="'+k+'" data-nm="'+esc(s.nm)+'"'
-  +(s.kind?' data-kind="'+s.kind+'"':'')
-  +' style="--c:'+s.col+'" aria-label="'+esc(say)+'" data-tip-t="'+esc(s.nm)+'" data-tip="'+esc((K?K.nm+'. ':'')+RIT_DAY_SAY[s.st]+(at?', at '+at:'')+'.')+'">'
-  +(K?ritKindIc(s.kind):'')+'<span class="rv-bn">'+esc(s.nm)+'</span>'
-  +(s.st==='done'?'<svg viewBox="0 0 24 24" class="rv-bs" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':
-   (function(b){return b&&SEATGLYPH[b]?'<svg viewBox="0 0 24 24" class="rv-bs" aria-hidden="true">'+SEATGLYPH[b]+'</svg>':'';})(ritSashSeat(s)))
-  +'</button>';}
-/* the rest of a heavy day, one sash that names how many and opens the day's
-   list. It carries what it holds for a screen reader, and for the gate, which
-   reads a day's rituals off the sashes and has to see these too. */
-function ritSashMoreHtml(rest,d){
- var say=rest.map(function(s){return s.nm+', '+RIT_DAY_SAY[s.st];});
- return '<button type="button" class="rv-wch rv-wmore" data-act="wday" data-d="'+d+'"'
-  +' data-more="'+esc(rest.map(function(s){return s.nm+'|'+s.st;}).join(';'))+'"'
-  +' aria-label="'+esc(rest.length+' more: '+say.join('; '))+'" data-tip-t="'+rest.length+' more" data-tip="'+esc(say.join('. ')+'.')+'">'
-  +'+'+rest.length+'</button>';}
 
 /* ---------------- the sheet a sash opens ----------------
    What Due today carried and the tile's line carried, in one place one press
@@ -701,16 +596,6 @@ function ritSashSheet(s,d,st){
  else if(s.x)acts+='<button type="button" class="btn" data-sh="del-entry" data-i="'+s.i+'">Delete</button>';
  acts+='<button type="button" class="btn rv-shx" data-sh="close">Close</button>';
  return out+'<div class="sh-act rv-sha">'+acts+'</div></div>';}
-/* a heavy day's list: every ritual on it, each a row that opens its own sheet */
-function ritDaySheet(d,st){
- var segs=ritWeekDay(d,st);
- return '<div class="rv-sh"><div class="rv-shh"><span class="rv-sht"><span class="sh-h plain">'+esc(ritDayName(d,st.today))+'</span></span></div>'
-  +(segs.length?'':'<p class="rv-empty">Nothing set.</p>')
-  +'<ul class="rv-shl">'+segs.map(function(s,k){
-   return '<li><button type="button" class="rv-shr" data-sh="sash" data-d="'+d+'" data-i="'+k+'" style="--c:'+s.col+'">'
-    +'<span class="rv-wch rv-wch-'+s.st+'" aria-hidden="true">'+ritSashGlyph(ritSashSeat(s))+'</span>'
-    +'<span class="rv-shrn">'+esc(s.nm)+'</span><span class="rv-shs">'+esc(ritSashWord(s))+'</span></button></li>';}).join('')+'</ul>'
-  +'<div class="sh-act rv-sha"><button type="button" class="btn rv-shx" data-sh="close">Close</button></div></div>';}
 function ritSashOpen(d,i){
  var st=ritRead(), s=ritWeekDay(d,st)[i]; if(!s||typeof sheetOpen!=='function')return false;
  /* an affirmation or challenge block opens its own pop-up, ui/ritbank.js */
@@ -718,9 +603,6 @@ function ritSashOpen(d,i){
  /* through the bank's one opener, 21 November, so the block's pop-up has
     RIT.pop like every other and its Timer and Stop reach ritBankAct */
  return ritBankOpen({t:'blk', d:d, nm:s.nm});}
-function ritDayOpen(d){
- if(typeof sheetOpen!=='function')return false;
- ritCalCss(); sheetOpen(ritDaySheet(d,ritRead())); ritSheetWire(); return true;}
 /* a press in the sheet does its one thing through the page's own writers and
    then redraws the sheet from a fresh read, so the ring a person pressed
    shows what the record now holds. A sash is found again by its name: a
