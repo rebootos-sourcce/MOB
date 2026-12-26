@@ -6364,3 +6364,13 @@ held tone, and "the two ears are equally loud" for each note.
 His words: "the secret panels don't make their height any taller than 'CQ'."
 Every state is capped at the black circle as drawn, read live, and sits inside
 it. It closes up to fit and never cuts a word. This replaces the typed 444.
+
+## Body map and Compass cleanup: the team's picks, 26 December
+
+His words: "those you should be building." Each pick is open to his correction.
+
+- **Blueprint** keeps meaning the pattern a person started with. The four modes under the nine circles are headed "The four modes at the floor".
+- **Mask** means the developmental mask only. The reading's unused second field of that name is gone, and the glossary's Ego line says armor.
+- **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
+- **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
+- **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.

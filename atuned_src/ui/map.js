@@ -1489,20 +1489,8 @@ function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){re
    does. figure.js cites both. bmPlaces still reads this table, so a row
    put back draws exactly as these did. */
 var BMPROP=[];
-/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
-   he answered "C, definitely": both, the far one faint). Inside the skull is
-   head, drawn on the front. The back is what is reached from behind: the
-   back chart's own points, the tailbone, and the roots, cord and lumbar
-   plexus that lie against the spine. Both is the top of the shoulder. */
-/* 84, the greater occipital nerve, joined the back on 24 December: it is a
-   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
-   rule was drawing it on the face. So BMBACK is asked before that rule.
-   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
-function bmView(id){var n=BY[id];
- if(BMBACK.indexOf(id)>=0)return 'back';
- if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
- return BMBOTH.indexOf(id)>=0?'both':'front';}
+/* bmView, the list of which figure each address is drawn on, moved to
+   engine/data/figure.js on 26 December with the address record. */
 /* EVERY PLACE, derived the way the spec's generator derives it
    (proto/body-map-spec/gen.js), so a measurement moved in ANAT moves here
    too. Checked against the prototype's own 110 places before it went in: the
