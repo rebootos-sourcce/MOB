@@ -271,7 +271,7 @@ const booted=async p=>{try{await p.waitForFunction(
   try{
   const k=await pg.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), v=(id,n)=>document.getElementById(id).style.getPropertyValue(n);
    let draws=0; const d0=EnvFX.draw; EnvFX.draw=function(){draws++; return d0.apply(this,arguments);};
-   const trip=async()=>{setTab(TAB.FIELD); await w(700); const f=v('stage','--envimg'); setTab(TAB.COMPASS); await w(300); const off=v('stage','--envimg')+v('impsl','--impenv');
+   const trip=async()=>{setTab(TAB.FIELD); await w(700); const f=v('stage','--envimg'); setTab(TAB.KNOW) /* CHANGED 25 December, owner ruling: the Compass has a room now */; await w(300); const off=v('stage','--envimg')+v('impsl','--impenv');
     setTab(TAB.IMPRINTS); await w(700); return {f,off,b:v('impsl','--impenv')};};
    await trip(); draws=0; const two=await trip(), again=draws;
    ENVSTILL.length=0; draws=0; const three=await trip(); EnvFX.draw=d0;

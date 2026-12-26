@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Say bank to keep a line in rotation (25 December)
+
+The owner: "They choose to keep it. They can say keep. I think that's or bank or something like that... There's a voice command. It's somewhere in the software... that should also be added to the pop up, the tutorial pop up for the release." And: "Like say bank if you feel strong resistance and want to keep this in rotation."
+
+What holds: while a release plays and the microphone is open, "bank", "bank it", "keep" and "keep it" bank the line being heard, as heavy and hit already did. Whole phrase only, same clarity floor, and a line that holds the word is the narrator's echo. A banked line comes round again and the bank sound answers it. Nobody is ever asked to keep anything. The Journal and Body cards say "Say bank if you feel strong resistance and want to keep it in rotation.", or "Tap the line ..." when Voice is off or the microphone is refused. The run listens by default: Voice is on unless turned off, and the browser asks for the microphone once, at Begin.
+
+Since the same day a Generate or Quick session keeps it too, by voice or tap, with the same mark, sound and bank, and the Quick card says the words. The mark keeps the words that were on screen; the line comes round again in a later run as that pattern's own line.
+
 ## The thread symbol asks, and keeps only on a yes (25 December)
 
 The owner: "if I press the threads button, threads should use deep CQ questions to surface threads ... maybe I can set up my threads, or maybe it will pull one of its threads, and then we can just talk from there." The press welcomes and asks, or offers a kept thread. A thread carries no weight on the record, so the one offered is the newest (the team's pick). A follow up asks what they meant by their own words and reads nothing into them. A yes writes through the talk's own path (srcPluckKeep, then srcThrKeep). What is noticed today is the lists in engine/pluck.js and a named feeling; words on no list are not noticed, and the questions go on without them. Nothing is drawn on CQ's screen.
@@ -6153,3 +6161,7 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 - A Found made before today has no weight. It is refused while any of its feelings sits above its own range. A hyper complex has no weight and keeps the older rule.
 - A badge already given wrongly stays on the record. The only window is from 18:04 UTC on 25 December, when pattern badges went live, to this publish: a record needs a full release through the pattern and then a heavier story inside those hours. The records are on people's own devices, so they cannot be counted from here.
 - Quick Release now writes the run line, so a pattern finished from Quick can be Integrated. Its card still draws no Hit or Hold.
+
+## The Compass stands on the same ground as the Field and the Body. Ruled 25 December.
+
+The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6802 e8361d5f 2026-12-25 22:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v6852 5be4fa49 2026-12-26 00:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3250,8 +3250,10 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
 #insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,var(--tw-on-ink,#fff))}
 #insight .ins2-art path:nth-child(2){fill:var(--cl)}
+#insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+#insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:var(--tw-mid,#57504A)}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
@@ -3259,7 +3261,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-fill{top:6px;height:2px;background:var(--c)}
 #insight .ins2-mid{left:50%;top:3px;width:1px;height:8px;margin-left:-.5px;background:var(--tw-ink-fill,#1B1714);opacity:.45}
 #insight .ins2-mk{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
-#insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
+#insight .ins2-txt p{margin:0 0 10px;font-size:17px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
 #insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
 #insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
 #insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
@@ -12997,9 +12999,9 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
-/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
-html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
-html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:transparent!important}
+/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
@@ -13183,8 +13185,10 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2 .ins2-tab{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
-:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
+/* rule 322: the reading is 17, the same as every other reading */
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:17px}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
@@ -13397,7 +13401,8 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg-pin{flex-basis:6px;min-width:6px}
 .tg-up .tg-n,.tg-dn .tg-n{border:1.5px solid var(--k);background:transparent;color:var(--k)}
 .tg-dn:not(.held) .tg-n{border-style:dashed}
-.tg-dn.held .tg-n{background:var(--tw-raise,#fff)}
+.tg-dn.held .tg-n{background:var(--tw-raise,#fff);color:#C8322F}
+.tg-dn .tg-bd{background:var(--tw-raise,#fff);color:var(--tw-art-a3211f,#A3211F);box-shadow:0 0 0 1.5px #C8322F}
 .cp{display:flex;flex-direction:column;min-height:0;color:var(--tw-ink,#1B1714);padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:var(--tw-mid,#57504A)}
@@ -13439,16 +13444,17 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c{background:var(--tw-raise,#fff);border:1px solid var(--tw-line-d9d5d0,#D9D5D0);border-radius:12px;padding:11px 12px;box-sizing:border-box}
 .cp-c.lock{background:var(--tw-veil-ffffff-45,rgba(255,255,255,.45));border-color:var(--tw-hair-10,rgba(27,23,20,.10))}
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:var(--tw-dim,#6F675F)}
-.cp-c.cp-red,.tg button.tg-dn{--k:var(--tw-art-8f2a24,#8F2A24);background:var(--tw-plate-f4d7d4,#F4D7D4);border-color:var(--tw-line-d89c96,#D89C96)}
-.cp-c.cp-grn,.tg button.tg-up{--k:var(--tw-art-125c40,#125C40);background:var(--tw-plate-d3ebde,#D3EBDE);border-color:var(--tw-line-8fc2a9,#8FC2A9)}
-.cp-c.cp-red.lock{background:var(--tw-plate-f4e3e5,#F4E3E5);border-color:var(--tw-line-e2bfbb,#E2BFBB)}
-.cp-c.cp-grn.lock{background:var(--tw-plate-e0efe7,#E0EFE7);border-color:var(--tw-line-b6d6c6,#B6D6C6)}
+/* SOLID AND FLAT, 25 December, his words: "The becoming release cards are too pastel... solid red or solid green, flat."
+   White words on both; locked keeps the same fill, its lock is said by the levels above. */
+.cp-c.cp-red,.cp-c.cp-red.lock,.tg button.tg-dn{--k:#fff;background:#C8322F;border-color:#C8322F;color:#fff}
+.cp-c.cp-grn,.cp-c.cp-grn.lock,.tg button.tg-up{--k:#fff;background:#00794F;border-color:#00794F;color:#fff}
+.cp-c.cp-red .cp-x,.cp-c.cp-grn .cp-x{color:#fff}
 .cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
-.cp-red .cp-s,.cp-grn .cp-s{color:var(--tw-mid,#4A433E)}
+.cp-red .cp-s,.cp-grn .cp-s{color:#fff}
 .cp-red .cp-ar,.cp-grn .cp-ar{background:transparent;border:1.5px solid var(--k);color:var(--k)}
 .cp-red .cp-arw,.cp-grn .cp-arw{color:var(--k)}
 .cp-of{display:flex;gap:4px;align-items:center}
-.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.28}
+.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.45}
 .cp-of i.on{opacity:1}
 .cp-x{margin-top:3px;min-height:42px;font-size:15px;line-height:21px;text-wrap:pretty}
 .cp-r{display:flex;align-items:center;gap:10px}
@@ -14492,7 +14498,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-125c40:#6CDCB2;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-8f2a24:#DE817B;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-8fc2a9:#497660;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b6d6c6:#385B49;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d89c96:#694440;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2bfbb:#533633;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3ebde:#21342A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e0efe7:#213329;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4d7d4:#332321;--tw-plate-f4e3e5:#332123;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-125c40:#125C40;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-8f2a24:#8F2A24;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef3f5:#242A2E;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -24674,9 +24680,313 @@ sab:{
  "hyper achiever":["You finished it. You felt good for about an hour.",
   "Doing things well is how you know where you stand. It's worked, too. Look what you've built.",
   "But the bill comes back tomorrow, and rest starts to feel like losing ground.",
-  "If nobody was counting, what would you do with this afternoon?"]}};
+  "If nobody was counting, what would you do with this afternoon?"],
+ "negotiator":["You're already working out what you'd take for it.",
+  "Nobody's made an offer yet, and you have a second number ready. If wanting things out loud ever went badly for you, trading is a safer way to ask.",
+  "But you give away the part you wanted before anyone pushes back. Then it's a fair deal, and you don't like it.",
+  "What did you want before you started bargaining?"],
+ "perfectionist":["It's done. You just haven't told anyone, because of that one corner.",
+  "If it's flawless, nobody can get to you through it. That's a good reason to sand it one more time.",
+  "Meanwhile it sits in a drawer, and all anyone hears is that you're working on something.",
+  "Who could you show it to today, corner and all?"],
+ "deflector":["Somebody said something true, and you had a joke ready.",
+  "It's quick, like a hand coming up in front of your face. If being seen ever got used against you, that hand makes sense.",
+  "They still said it, though. And from the outside it looks like it bounced off.",
+  "What did they say that you stepped around?"],
+ "dramatizer":["It was a four. By the time you told it, it was a nine.",
+  "It isn't a lie. It felt like a nine. And if a four ever got ignored, turning it up is how you got heard.",
+  "Now people wait for you to finish instead of leaning in, and the real one gets missed.",
+  "What's the small, true version of it?"],
+ "worrywart":["You've already lived through it three times, and it hasn't happened.",
+  "Worrying feels like doing something. If you've rehearsed it, it can't catch you flat.",
+  "But your body can't tell a rehearsal from the real thing. It's been paying full price.",
+  "Which part of it is happening today?"],
+ "loner":["You said you were fine on your own, and you went home early.",
+  "Being alone is quiet, and nobody there can let you down. Some of that is rest, and you've earned it.",
+  "Some of it is a door you closed so you'd never find out who would have knocked.",
+  "Who would you want to hear from tonight?"],
+ "people pleaser":["You checked their face before you answered.",
+  "You can feel a room shift before anyone in it says a word. If somebody's mood ever ran the house, you learned to read it early.",
+  "So you give the answer they want, and your own goes back in your pocket.",
+  "What was your answer before you looked up?"],
+ "skeptic":["They told you something good, and you went looking for the catch.",
+  "Checking is how you keep your feet on the ground. It's saved you from a few things.",
+  "But the good ones get the same treatment as the bad ones, and after a while they stop coming to you.",
+  "What would be enough proof for you?"],
+ "dreamer":["You've got the whole thing worked out in your head, and it's beautiful there.",
+  "Nothing can go wrong with it while it's an idea. That's a nice place to be when the day in front of you is grey.",
+  "It's still only in your head, though, and another month went by.",
+  "What's the first piece of it you could touch today?"],
+ "procrastinator":["You cleaned the kitchen. The thing you sat down to do is still there.",
+  "That isn't laziness. Starting means finding out how it goes, and tomorrow hasn't judged you yet.",
+  "But you don't get the rest either. You spend the whole day standing next to it.",
+  "What might you find out if you start?"],
+ "imposter":["They said you did well, and you started working out how you'd fooled them.",
+  "If you keep moving the bar, nobody can catch you being proud too soon. It's a strange kind of safe.",
+  "So the good work piles up and none of it counts. You're still waiting for the tap on the shoulder.",
+  "Which piece of proof do you keep throwing out?"],
+ "aggressor":["You went in hard, and it was over before you'd decided to.",
+  "Going first means nobody gets to go first on you. If soft ever got you hurt, that's a fair trade.",
+  "It works. People move. They also stop telling you things.",
+  "What were you protecting right before you went in?"],
+ "martyr":["You did it all again, and you said it was no trouble.",
+  "Carrying it for everyone is how you know you matter here. And you carry it well.",
+  "But you've been keeping count, and they don't know there's a bill.",
+  "What would you ask for if you said it out loud?"],
+ "cynic":["You called it before it happened, and you were right.",
+  "If you don't expect much, nobody gets to disappoint you. That's good armour, if you once believed in something and it cost you.",
+  "The trouble with armour is it keeps the good stuff out too.",
+  "What do you still hope for, even a little?"],
+ "manipulator":["You didn't ask for it. You set things up so they'd offer.",
+  "Asking straight means they can say no to your face. If a no ever came down hard, going round the side makes sense.",
+  "It gets you the thing. It doesn't get you the feeling of being given it.",
+  "What would you say if you just asked?"],
+ "overthinker":["You've looked at it from every side, and you know less than when you started.",
+  "Thinking feels safer than choosing, because nothing is final yet. You can't get it wrong while it's open.",
+  "Your body has been waiting on an answer this whole time, and it's tired.",
+  "What did you know in the first five seconds?"],
+ "escapist":["It got loud in there, so you left. Maybe only in your head.",
+  "Getting out is how you get a breath. When something's too much, a way out is worth having.",
+  "But it's all still sitting there when you come back, and it got a little bigger without you.",
+  "What was happening right before you left?"],
+ "nihilist":["Somebody got excited about something, and you thought, what's the point.",
+  "If nothing matters, nothing can be taken from you. That's a hard floor, but it holds.",
+  "It's cold down there, though. And the people you love can't tell that they're the exception.",
+  "What's one small thing you'd miss?"],
+ "innocent":["You didn't see it coming, and a part of you did.",
+  "Believing the best keeps the world a place you can walk around in. It's kind, and it's easier on you too.",
+  "But then somebody else ends up telling you the thing you'd already noticed.",
+  "What did you notice and decide not to say?"],
+ "pessimist":["It went well, and you're waiting for the other half of it.",
+  "If you brace early, the fall is shorter. You'd call that planning.",
+  "But you're braced on the good days too, so you don't get those either.",
+  "What went right this week that you didn't count?"],
+ "catastrophizer":["They didn't text back, and in two minutes you were at the worst of it.",
+  "Your mind goes straight to the end, so at least it can't catch you out. That's fast thinking, pointed at the dark.",
+  "Your body believes it. Heart going, hands cold, and nothing has happened yet.",
+  "What do you know for sure right now?"],
+ "enabler":["You covered for them again, and told yourself it was easier.",
+  "It is easier, today. You love them, and you can see how hard it would land.",
+  "So they don't feel the weight of it, and you do.",
+  "What would they find out if you didn't step in this once?"],
+ "control freak":["You walked in and started moving the chairs.",
+  "When you've arranged it, you know what's coming. If things ever came apart around you, holding them in place is how you stayed upright.",
+  "It takes both hands, though, and it takes all day. And nobody else knows where anything goes.",
+  "What happens if you let it sit for one day?"],
+ "seducer":["They turned toward you, and for a second you felt awake.",
+  "Being wanted is warm, and it works fast. It fills the room when you feel flat.",
+  "Then they're close, and you've already started looking past them.",
+  "What do you want from them once you've got their attention?"],
+ "rival":["They got the thing. You smiled, and something in your stomach turned over.",
+  "It stings because you want it too. That's useful. It's pointing at something you haven't said out loud.",
+  "But you spend the day watching their road, and yours doesn't get any longer.",
+  "What do they have that you want for yourself?"],
+ "one upper":["They told you their story, and you had a bigger one.",
+  "You weren't trying to take it from them. You wanted in, and a good story is a fast way through the door.",
+  "They close up, though, and you end up ahead and on your own.",
+  "What could you have asked them instead?"],
+ "heartbroken":["A song came on, and you were right back there.",
+  "You're still reaching for them. It's this big because it was real, and letting go can feel like saying it wasn't.",
+  "So your chest stays shut around it, and nobody new gets in either.",
+  "What do you miss that you haven't said out loud?"],
+ "indispensable":["They managed without you, and you didn't love finding that out.",
+  "If they need you, they won't leave. Being useful is a way to be close without anyone looking at you too hard.",
+  "But they thank you for the help, and they still don't know you.",
+  "Who could you be close to without fixing anything?"],
+ "spin doctor":["You told it a little differently than it happened.",
+  "It went smoother that way. If the plain truth ever blew up on you, a better version feels like good manners.",
+  "Now you get to remember which version they have. And the real one is still sitting in your throat.",
+  "What's the one line you left out?"],
+ "god wrestler":["You looked up and said, are you serious.",
+  "You want an answer from whoever's running this. That's an honest fight, and you only fight with something you half believe is there.",
+  "But your fists are up at everything bigger than you, including the help.",
+  "If somebody up there was listening, what would you say?"],
+ "lost soul":["You're doing all the things, and you can't remember what they're for.",
+  "When the light you steered by goes out, going quiet makes sense. You're still walking, and that takes something.",
+  "But every direction looks the same from here, so you've stopped picking one.",
+  "When did you last feel like you were in the right place?"],
+ "hijacked":["You watched yourself do it. You weren't the one driving.",
+  "When it's too much at once, your body takes over and gets you through. It's old, it's quick, and it's on your side.",
+  "Then you come back, and you clean up after something you didn't choose.",
+  "What's the last thing you remember before it took over?"],
+ "entitled":["You did your part, and you're still waiting for yours.",
+  "Wanting it to be fair isn't greedy. If you came up short before, keeping track makes sense.",
+  "But the anger sits there like money you can't spend. They don't know they owe you.",
+  "What do you feel you're owed, said plainly?"],
+ "fixated":["It hasn't happened yet, and you're already leaning into it.",
+  "Your whole body is tilted forward, ready for it. If you look away it might slip.",
+  "But you can't put it down, so you miss the room you're standing in.",
+  "What's here right now that you haven't looked at?"],
+ "raw nerve":["The door shut, and you jumped.",
+  "It's all coming in at full volume. Wide open like that, you catch things other people miss.",
+  "You also get hit by all of it, the good news too, before you know what it is.",
+  "What's one sound you could turn down today?"],
+ "rescuer":["Your own stuff was sitting there, and you picked up theirs.",
+  "Their problem has edges. You can get your arms around it, and it feels good to help.",
+  "Yours is still on the floor where you left it. And they didn't ask.",
+  "What were you about to deal with before you went to help?"],
+ "never enough":["You hit the number, and the number moved.",
+  "If you keep measuring, maybe somebody finally says it passes. That's a long time to hold your breath.",
+  "There isn't anyone at the end of it with a stamp. It's you, checking again.",
+  "Who are you waiting to hear it from?"],
+ "untethered":["You're here, and you're also about three feet above it.",
+  "Up there it's quiet, and nothing lands. When it's heavy down here, floating is a decent idea.",
+  "But people talk to you and you answer from far away. They can tell.",
+  "What can you feel under your feet right now?"],
+ "uprooted":["The floor doesn't feel like it's going to hold.",
+  "So you stay ready to move. If the ground ever went out from under you, not trusting it is just good sense.",
+  "But you haven't unpacked. You can't rest somewhere you're already leaving.",
+  "What's one thing around you that has held?"]},
+/* a good thing run long, by the feeling it took the place of: the same four beats, and nothing here to release */
+long:{
+ "Fear":["Nothing's wrong, and nothing's new either.",
+  "You know how to keep a thing steady. People feel safe around you, and that's not a small thing.",
+  "But the thing you wanted to try is still waiting for a day with no risk in it, and that day isn't coming.",
+  "What would you try this week if it could go a little wrong?"],
+ "Anger":["That called for a firm word, and you gave it a soft one.",
+  "Staying calm takes work, and yours is real. People can breathe around it.",
+  "But calm can slide into letting it go, and they still don't know it bothered you.",
+  "What did you let slide that still bothers you?"],
+ "Shame":["They told you something hard, and you had the answer before they finished.",
+  "You know what you're worth. That's solid ground, and nobody handed it to you.",
+  "But when it's all solid, nothing gets in, even the useful part.",
+  "Which part of what they said was true?"],
+ "Disgust":["You let it be. Then you let the next thing be, too.",
+  "Taking people as they are is a gift, and they feel it from you.",
+  "But you're living with things now that you wouldn't have picked.",
+  "What have you been putting up with that you'd like to send back?"],
+ "Apathy":["There's something new and shiny, and you're already halfway over there.",
+  "You've got spark, and people catch it from you.",
+  "The dull job is still on the table, though. It's been there a while.",
+  "What's the boring thing you keep dancing around?"],
+ "Shock":["They came in with big news, and you said, okay.",
+  "Not much knocks you over. People lean on that.",
+  "But they can't tell if it reached you, so next time they might tell somebody else.",
+  "What moved you this week, even a little?"],
+ "Sad":["You said it was all good, and you meant it, mostly.",
+  "Being happy isn't an act. You let the light in, and it's good for everyone near you.",
+  "But somebody close to you is having a hard day, and they don't want to be the one who spoils it.",
+  "Who might want your company while they're sad?"],
+ "Surprise":["You had a plan for it before it got here.",
+  "Being ready is how you stay on your feet. Not much gets past you.",
+  "It also means nothing gets to delight you, because you saw it coming.",
+  "When did something last catch you out in a good way?"],
+ "Anticipation":["You're right here, and nobody knows what's happening on Thursday.",
+  "You can sit in a moment and let it be enough. Most people can't do that for five minutes.",
+  "But the thing that wanted a plan didn't get one, and it's getting close.",
+  "What's coming up that could use ten minutes of thought?"]}};
 
 try{window.__at&&window.__at('engine/data/kbsay.js');}catch(e){}
+/* THE SABOTEUR SIGNS, 25 December. One per saboteur, in the Engine, so every page draws the same one. His words on the
+   filled set they replace: "They're not symbolically meaningful ... a triangle is a symbol of fire ... it's got to be
+   something like really clean and simple, but not corporate computer graphic looking."
+   THE LANGUAGE, taken from the app's own marks (SEATGLYPH, SI, GATEGLYPH): one line, no fill, a 24 box, plain geometry
+   that means something. The dot is the person. A triangle up is fire, a triangle down is earth, a ring is the whole
+   self, a square is control, a level line is the ground or a boundary, a bowl is the vessel, a crescent is the moon.
+   What the saboteur does is what happens between them. The words over each row are its reading and are not shown. */
+const SAB_SIGN={
+/* Aggressor: fire driven through a line */
+'aggressor':'M12 2.5L19.5 20L4.5 20zM1.8 10.5h4.6M17.6 10.5h4.6',
+/* Avoider: a path that turns back before it touches */
+'avoider':'M20.5 3.5v17M3 7.5h8a4.5 4.5 0 0 1 0 9H3',
+/* Catastrophizer: one spark, seen as a bigger and bigger fire */
+'catastrophizer':'M12 2.5L21.5 20L2.5 20zM12 10L17 20L7 20zM11.25 17a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Control Freak: you, boxed in, and boxed in again */
+'control freak':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M5.3 5.3L18.7 5.3L18.7 18.7L5.3 18.7zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Cynic: the sun, already under the horizon */
+'cynic':'M2.5 9h19M5.5 9a6.5 6.5 0 0 0 13 0M12 18.5V21.5M5.6 16.4l-1.9 2M18.4 16.4l1.9 2',
+/* Deflector: it strikes the shield and goes elsewhere */
+'deflector':'M7 2.5a15 15 0 0 1 0 19M21 4.5L12 12l9 7.5M3.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Dramatizer: a ripple told as a storm */
+'dramatizer':'M1.8 12c.8-1.6 1.6-1.6 2.4 0s1.7 3 2.7 0 2-5.5 3.4 0 2.6 9 4.3 0 2.5-13.5 4 0c.5 4.5 1.3 7.5 3 8',
+/* Dreamer: carried by the moon, never reaching the ground */
+'dreamer':'M4 5.5a8 8 0 0 0 16 0a9.7 9.7 0 0 1-16 0zM4 21h16M11.25 5.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Enabler: holding up what needs to fall */
+'enabler':'M4.5 3.5L19.5 3.5L12 15zM4.5 14.5a7.8 7.8 0 0 0 15 0',
+/* Entitled: everything is pointed at you */
+'entitled':'M8 2L12 6.5L16 2M8 22L12 17.5L16 22M2 8L6.5 12L2 16M22 8L17.5 12L22 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Escapist: the ring is open and you are already gone */
+'escapist':'M18.73 10.93A8 8 0 1 1 13.07 5.27M19.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Fixated: the world narrowed to one point */
+'fixated':'M12 2L22 12L12 22L2 12zM12 7L17 12L12 17L7 12zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* God Wrestler: fire pushing against the sky */
+'god wrestler':'M1.86 10.78A10.5 10.5 0 0 1 22.14 10.78M12 7L18 21L6 21z',
+/* Heartbroken: a heart, split down the middle */
+'heartbroken':'M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8 2.3c0 5.7-8 10.7-8 10.7zM12 7.5l-2.2 3.5 4 2.5L12 20.5',
+/* Hijacked: fire took your seat; you are outside */
+'hijacked':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 6.5L16.5 15L7.5 15zM19.75 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Achiever: peak over peak, and no summit */
+'hyper achiever':'M4 9.5L12 2.5L20 9.5M5.5 15L12 9.3L18.5 15M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Rational: the mind, cut off from the vessel */
+'hyper rational':'M7.5 2L16.5 2L16.5 11L7.5 11zM2.5 14.5h19M6.5 18a5.5 4 0 0 0 11 0',
+/* Hyper-Vigilant: on guard in every direction at once */
+'hyper vigilant':'M8 6.5L12 2L16 6.5M8 17.5L12 22L16 17.5M6.5 8L2 12L6.5 16M17.5 8L22 12L17.5 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Imposter: a small self in a very large one */
+'imposter':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M8.5 18a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
+/* Indispensable: the keystone: take it out and it all falls */
+'indispensable':'M3.5 21.5V13a8.5 8.5 0 0 1 5.3-7.9M20.5 21.5V13a8.5 8.5 0 0 0-5.3-7.9M8.7 2.2L15.3 2.2L13.7 8.8L10.3 8.8z',
+/* Innocent: a seed that has not opened */
+'innocent':'M12 2.5c5.5 5 5.5 11 0 16-5.5-5-5.5-11 0-16zM5 21.5h14M12 18.5v3',
+/* Judge: the sword, hung over you */
+'judge':'M12 1.8v14.7M7.5 6h9M12 16.5l-1.6-2.5M12 16.5l1.6-2.5M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Loner: safe under the dome, and alone in it */
+'loner':'M3.5 19.5a8.5 10.5 0 0 1 17 0zM1.5 19.5h21M11.25 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Lost Soul: no ring to come home to */
+'lost soul':'M16.75 3.77A9.5 9.5 0 0 1 20.93 15.25M15.25 20.93A9.5 9.5 0 0 1 5.89 19.28M2.5 12A9.5 9.5 0 0 1 7.25 3.77M14.25 9.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Manipulator: one hand above, every thread below */
+'manipulator':'M10 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.9 5.7L5 16.5M12 6v10.5M13.1 5.7L19 16.5M4.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M18.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Martyr: the cross, picked up and carried */
+'martyr':'M3.5 4h17M12 4v17.5M3.5 4a8.5 8.5 0 0 0 17 0',
+/* Micromanager: a hand on every corner */
+'micromanager':'M3.5 3.5L20.5 3.5L20.5 20.5L3.5 20.5zM3.5 3.5L10.3 10.3M20.5 3.5L13.7 10.3M3.5 20.5L10.3 13.7M20.5 20.5L13.7 13.7M9.6 12a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0',
+/* Negotiator: two sides of you, always in talks */
+'negotiator':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 2.5a4.75 4.75 0 0 1 0 9.5a4.75 4.75 0 0 0 0 9.5',
+/* Never Enough: a cup with no floor */
+'never enough':'M4 4h16M4.8 4l4 13M19.2 4l-4 13M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Nihilist: a fire with the ground taken away */
+'nihilist':'M4.5 15.5L12 3L19.5 15.5M2.5 20.5h5M16.5 20.5h5',
+/* One-Upper: your peak, and one that has to be higher */
+'one upper':'M7.5 11L13 20.5L2 20.5zM14.5 2.5L22 20.5L7 20.5z',
+/* Overthinker: round and round, and never out */
+'overthinker':'M12 12c-2-3.3-4-5-6-5a5 5 0 0 0 0 10c2 0 4-1.7 6-5s4-5 6-5a5 5 0 0 1 0 10c-2 0-4-1.7-6-5zM5.75 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* People-Pleaser: taking the shape other people leave */
+'people pleaser':'M4 3a13 13 0 0 1 0 18M20 3a13 13 0 0 0 0 18M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Perfectionist: a full circle, and all you see is the gap */
+'perfectionist':'M15.37 4.66A9 9 0 1 1 8.63 4.66M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pessimist: every road already goes down */
+'pessimist':'M4 14.5L12 21.5L20 14.5M5.5 9L12 14.7L18.5 9M11.25 5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pleaser: the cup, held out to someone else */
+'pleaser':'M4.5 8.5a7.5 7.5 0 0 0 15 0zM12 16v5M8 21.5h8M11.25 4.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Procrastinator: standing at the first step */
+'procrastinator':'M2 20h9.5V7H22M5.75 16.3a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Raw Nerve: the skin is open and it all gets in */
+'raw nerve':'M14.39 5.42A7 7 0 0 1 18.89 13.22M16.5 17.36A7 7 0 0 1 7.5 17.36M5.11 13.22A7 7 0 0 1 9.61 5.42M12 1.8v7M20.8 17l-6-3.4M3.2 17l6-3.4M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rescuer: the shepherd's crook, reaching for the one */
+'rescuer':'M7 21.8V8.5a5.25 5.25 0 0 1 10.5 0V11M16.75 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Restless: it lands, and it is already leaving */
+'restless':'M1.8 18c1.2-9 4.8-9 6 0 1.2-9 4.8-9 6 0 1.2-9 4.6-9.5 6.2-5M20.25 8a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rival: two blades, one prize */
+'rival':'M4 21L18 3.5M20 21L6 3.5M4.5 15l4.5 4M19.5 15L15 19M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Seducer: the moon, with fire in its arms */
+'seducer':'M14 2.5a9.6 9.6 0 1 0 0 19a11.5 11.5 0 0 1 0-19zM18 8L21.5 15.5L14.5 15.5z',
+/* Skeptic: nothing crosses the line until it is proven */
+'skeptic':'M2 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M17.5 3v18M20.45 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Spin Doctor: a straight line, given a twist */
+'spin doctor':'M1.8 18.5H9c5.5 0 8-4 8-8a5 5 0 0 0-10 0c0 4 2.5 8 8 8h7.2',
+/* Stickler: one straight track, and no leaving it */
+'stickler':'M2 7.5h20M2 16.5h20M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Untethered: the line is cut */
+'untethered':'M6.5 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12 13c-1.8 1.3 1.8 2.2 0 3.7M5 21.5h14',
+/* Uprooted: roots that no longer reach the ground */
+'uprooted':'M12 1.8c4 3.5 4 8 0 11-4-3-4-7.5 0-11zM12 12.8v4.7M12 12.8c-.3 2.4-2 3.5-4.5 4M12 12.8c.3 2.4 2 3.5 4.5 4M2.5 21.8h19',
+/* Victim: the whole earth, resting on you */
+'victim':'M3 2.5L21 2.5L12 17zM6.7 8.5h10.6M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Worrywart: one thought, winding outward */
+'worrywart':'M12.6 12L12.67 12.11L12.71 12.23L12.74 12.37L12.73 12.53L12.69 12.69L12.62 12.85L12.51 13L12.37 13.14L12.2 13.26L12 13.35L11.78 13.41L11.54 13.43L11.28 13.4L11.03 13.33L10.78 13.22L10.54 13.06L10.33 12.85L10.15 12.6L10 12.32L9.9 12L9.85 11.66L9.86 11.3L9.93 10.94L10.06 10.59L10.25 10.25L10.5 9.94L10.81 9.66L11.17 9.43L11.57 9.26L12 9.15L12.46 9.11L12.93 9.15L13.4 9.26L13.85 9.45L14.28 9.72L14.67 10.06L15.01 10.47L15.28 10.93L15.48 11.45L15.6 12L15.63 12.57L15.57 13.16L15.41 13.74L15.16 14.29L14.81 14.81L14.38 15.28L13.87 15.68L13.3 15.99L12.67 16.22L12 16.35L11.31 16.37L10.61 16.28L9.92 16.08L9.27 15.76L8.66 15.34L8.12 14.82L7.66 14.21L7.29 13.53L7.04 12.79L6.9 12L6.89 11.19L7.01 10.38L7.26 9.58L7.63 8.83L8.13 8.13L8.74 7.51L9.45 6.99L10.24 6.58L11.1 6.3L12 6.15L12.93 6.15L13.85 6.29L14.76 6.59L15.61 7.02L16.4 7.6L17.1 8.3L17.68 9.11L18.13 10.01L18.44 10.98L18.6 12L18.59 13.04L18.42 14.09L18.08 15.1L17.58 16.06L16.93 16.93L16.14 17.7L15.23 18.35L14.22 18.85L13.14 19.19L12 19.35L10.84 19.33L9.68 19.13L8.56 18.75L7.5 18.19L6.54 17.46L5.69 16.58L4.98 15.58L4.44 14.46L4.07 13.26L3.9 12L3.93 10.72L4.15 9.45L4.58 8.22L5.2 7.06L6.01 6.01L6.97 5.08L8.08 4.32L9.31 3.73L10.63 3.33L12 3.15L13.4 3.18L14.78 3.44L16.12 3.91L17.38 4.6L18.52 5.48L19.52 6.53L20.35 7.74L20.99 9.08L21.41 10.51L21.6 12'};
+/* the sign for a saboteur's name, however it is written, or '' */
+function sabSign(nm){return SAB_SIGN[String(nm||'').toLowerCase().replace(/ overshot$/,'').replace(/-/g,' ')]||'';}
+
+try{window.__at&&window.__at('engine/data/sabsign.js');}catch(e){}
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
@@ -26436,10 +26746,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
@@ -31030,7 +31346,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -34499,6 +34817,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -34608,7 +34935,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -44784,10 +45111,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
@@ -48700,6 +49032,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -64570,7 +64939,7 @@ try{window.__at&&window.__at('engine/relwrite.js');}catch(e){}
    ============================================================ */
 if(typeof module!=='undefined'&&module.exports){
  module.exports={
-  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
+  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, SAB_SIGN:SAB_SIGN, sabSign:sabSign, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
                   APC:APC, APC_REL:APC_REL, APC_EMB:APC_EMB,
                   SABDEF:SABDEF, SABCARD:SABCARD, HCXCARD:HCXCARD, ADDR_SAY:ADDR_SAY, INFER_SAY:INFER_SAY, addrSay:addrSay, DOMDEF:DOMDEF, GLOSS:GLOSS, HARM:HARM,
                   PATTERN96:PATTERN96, PATTERN96_BY_LAYER:PATTERN96_BY_LAYER, RESEARCHANCHOR:RESEARCHANCHOR,
@@ -64831,7 +65200,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -66721,7 +67090,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -66762,6 +67134,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}
@@ -67818,11 +68193,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 try{window.__at&&window.__at('engine/archseed.js');}catch(e){}
 
@@ -71608,11 +71996,18 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+var HUB_LAWSAY=/^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM=/^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+/* a law of nature by name; any other "law of" is left to the wisdom school */
+function hubAskLaw(t){var m=/^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c=m&&lawNamed(m[1]); return c?{arg:c}:null;}
 cqPlug({id:'record',asks:[
  /* only while the surgery is open: these are ordinary words any other time */
  {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
  {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
  {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ /* a law is named only when it is asked for (engine/lawsee.js) */
+ {name:'lawsay',kind:'read',words:[HUB_LAWSAY]},{name:'lawwhat',kind:'read',words:hubAskLaw},
+ {name:'lawfrom',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_LAWFROM.test(t)?{arg:''}:null;}},
  {name:'sabs',kind:'read',also:true,words:HUB_SABS},
  {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
@@ -77868,6 +78263,17 @@ function sfxVary(x,o){
  if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
   if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
  return Object.assign({},x,{parts:parts});}
+/* THE BANK SOUND FOR A LINE BANKED BY VOICE, 25 December (relLvHeard,
+   ui/release.js). Not through sfxYes: its cap is three a day and its hold
+   covers every moment a voice is speaking, which is the whole of a run, so
+   the word was heard and answered with nothing. The person's sound switch
+   and quiet still rule, and sndOut ducks it under the narrator. */
+function earBank(){
+ if(sfxWhy(true))return false;
+ var ac=sfxCtx(); if(!ac)return false;
+ try{ var x=SFX_BY.bank, end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
+  SFX_PLAYED++; SFX_ROW={k:x.k}; sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000); return true;
+ }catch(e){ return false; }}
 var SFX_YES_STATE=null;
 function sfxYes(act,item,room){
  /* said whether or not the sound may play: the switch and the day's caps are the chime's */
@@ -82660,8 +83066,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
        the element's real currentTime over its real duration, weighted by
        the ledger's own per word lengths and pauses. It follows the real
        audio and never runs ahead of it, but it is placed, not reported.
-    c  The 21 rim marks are the laws, as the amplified file drew them, and
-       no story lights one law over another: nothing in the engine links a
+    c  The 21 rim marks are the laws, clockwise in answer.order(). A person's own
+       answer to a law lights its mark (answer, below). No story lights one law over another: nothing in the engine links a
        story to a single law. What moves them is the file's own sweep, the
        beat reaching the rim, and coherence, which is read from the law
        answers. The file also carried a per law tickE that nothing ever
@@ -82968,6 +83374,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
+  if(anN()&&AN.who!==S.who) anClear();
   /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
      only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
   if(FOG.who!==S.who||(CQ==null&&FOG.read)){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
@@ -83095,8 +83502,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   let q=0; const n=Math.min(1024,VX.buf.length), z=VX.buf.length; for(let i=z-n;i<z;i++) q+=VX.buf[i]*VX.buf[i];
   return clamp((Math.sqrt(q/n)-0.008)/0.06,0,1); }
  function voxStep(pn,dt,t,RM){
-  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=lisOn&&!thinking&&!speaking;
+  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=(lisOn||AN.hear)&&!thinking&&!speaking;
   let push=0;
+  if(mic&&AN.word){ push=1; VX.heard=VX.snd=AN.word; } AN.word=0;
   if(mic){ if(words&&words!==VX.live){ push=1; VX.heard=VX.snd=pn; } VX.live=words;
    if(VX.heard&&pn-VX.heard<90) push=1;   /* a word is a push of 90 ms, whatever the frame rate */
    const l=vxLoud(); if(l>0.25&&VX.heard) VX.snd=pn; push=Math.max(push,l);
@@ -83596,9 +84004,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   wordE*=Math.exp(-dt/0.18); rimE*=Math.exp(-dt/0.55);
   /* SOURCE AI IS ON: the breath, see lisOn above */
   if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
-  lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
+  lisE+=((lisOn||AN.hear?1:0)-lisE)*(1-Math.exp(-dt/0.35));
   thinkE+=((thinking?SRC_THINK_LVL:0)-thinkE)*(1-Math.exp(-dt/0.30));
-  actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
+  actE=RM?((lisOn||AN.hear||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
   voxStep(pn,dt,t,RM);
@@ -83800,8 +84208,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    if(!p.rim && wr>=R*1.06){ p.rim=true; if(!p.dub){ rimE=Math.max(rimE,p.amp*(0.45+0.55*hiE)); if(!RM) rimWaves.push({t0:now,amp:p.amp}); } }
   }
 
-  /* ---- rim: 21 law ticks (gap c, above: nothing here names one law) ---- */
+  /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
   const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
+  const anTicks=AN.law.size?anOrder():null;
   for(let i=0;i<21;i++){
    const ang=(i/21)*TAU-PI/2; const major=i%3===0;
    const scan=RM?0:Math.pow(Math.max(0,Math.cos(ang+PI/2-t*0.42)),24);
@@ -83816,6 +84225,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
    ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
+   if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
   /* the four field anchors, two above the body and two below */
   [-6,6].forEach(off=>{[0,180].forEach(bs=>{
@@ -83841,6 +84251,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
 
   /* ---- positions ---- */
   const P={}; addrs.forEach(a=>{ const q=pos(a); P[a.i]=q; a.lx=q.x; a.ly=q.y; a.la=q.ang; });
+  const anLit=anInner(P,ringBase,cx,cy,U,t,pn);
 
   /* ---- high coherence lattice: each address bound to its nearest neighbour one seat out ---- */
   if(hiE>0.01){
@@ -83985,8 +84396,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    /* a lit mark holds near 1.35, but on its own clock, so none of them are in step */
    const hold=(isLit&&!RM)?0.04*Math.sin(t*1.7+a.i)*clamp((cyclePos-560)/300,0,1)*fadeOut:0;
    /* the breath, see lisOn: deeper on a heavier address, and a kick a word while she speaks */
-   const ab=actE*attR[a.ring]*(0.45+0.55*charge);
-   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK);
+   const ab=actE*attR[a.ring]*(0.45+0.55*charge), an=anLit[a.i]||0;
+   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK)*(1+0.35*an);
    /* the raw charge lands with mass: 1.5 across by 0.7 along the radius, recovering on the overshoot curve */
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
@@ -83998,7 +84409,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
-   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
+   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE+0.3*an)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK+0.35*an)*A;
    if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
@@ -84205,7 +84616,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP||anBusy(pn);
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
@@ -84214,6 +84625,154 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      moment there is, so it keeps the 20. */
   nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
+
+ /* ============================================================
+    HER RING ANSWERS BACK, 25 December. His words: "if a person's answering
+    something of their other laws... she has those 21 bars around the ring.
+    They should animate or do something... To show that it's listening to
+    her", then "the elements are already there". So nothing new is drawn
+    round her and the circle does not move: the 21 rim marks, her own points,
+    her rings and her saboteur trace are what light.
+
+      SrcFace.answer.law(name, 0..10)   that law's own mark, in its seat's colour, as long
+                                        as the number
+      SrcFace.answer.order()            the laws clockwise from the top: SINAMES taken seat
+                                        by seat, Root to Crown
+      SrcFace.answer.arch(name, 0..10)  an archetype: the points of its seat, spread
+                                        from one side, wider for a higher number
+      SrcFace.answer.feeling(name, 0..10)  the same for a child feeling, from top or bottom
+      SrcFace.answer.saboteur(name)     one they said yes to: her trace over its addresses
+      SrcFace.answer.hear(on), word()   she shows she is hearing
+      SrcFace.answer.clear()
+
+    null (or false for a saboteur) takes one back. {quiet:true} places it with
+    no travel, for putting saved answers back. Nothing is drawn or changed
+    until one of these is called. A low number is a short mark in the same
+    colour and light as a high one, never a warning. Reduced motion places the
+    end state.
+
+    THE LAWS' MOVE IS THE ONE HE APPROVED, the clip of 25 December, and is
+    not to be redesigned without him: a light leaves the centre on a smooth
+    step, the mark grows from the rim on the ease out, and the last one said
+    stands full while the others breathe. The first three take 900ms and
+    600ms, so it can be followed, and each after them 260ms and 200ms. The
+    inner answers are quieter, 420ms and 420ms. Taking one back is 200ms on
+    the ease in. */
+ const AN_GO=0.42, AN_GROW=0.42, AN_OUT=0.2;
+ const AN_COL=['255,120,116','240,170,104','238,210,120','116,232,190','116,212,244','150,172,255','200,160,250'];  // the seats' light, Root to Crown
+const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,word:0,who:null,hot:null};
+ const lawSeat=nm=>SEATNM.indexOf((SI.filter(l=>l.nm===nm)[0]||{}).b);
+ const anOrder=()=>SINAMES.slice().sort((a,b)=>lawSeat(a)-lawSeat(b));
+ const anN=()=>AN.law.size+AN.arch.size+AN.feel.size+AN.sab.size;
+ const anLen=v=>v==null?0:0.01+0.012*v;             // of R, inward from the rim
+ const anSpan=v=>v==null?0:(10+7*v)*PI/180;         // half the arc of a seat's points
+ const anAge=(m,pn)=>RM||m.quiet?99:(pn-m.t0)/1000;
+ /* where a value stands this frame: from what it was to what was said */
+ function anNow(m,pn,size,ease){ const a=anAge(m,pn);
+  if(m.v==null) return mix(m.from,0,EIN(clamp(a/AN_OUT,0,1)));
+  return a<m.go?m.from:mix(m.from,size(m.v),ease(clamp((a-m.go)/m.grow,0,1))); }
+ function anSet(map,key,v,size,opts,more){
+  const pn=performance.now(), old=map.get(key);
+  if(v==null&&!old) return true;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  const from=old?(old.len||0):0, quiet=!!(opts&&opts.quiet);
+  if(v==null&&(still()||quiet)) map.delete(key);
+  else map.set(key,Object.assign({v:v==null?null:clamp(+v,0,10),from,len:still()||quiet?size(v):from,t0:pn,quiet,go:AN_GO,grow:AN_GROW},more));
+  wake(); return true; }
+ const anNum=v=>v==null||(v!==''&&isFinite(+v));
+ function anLaw(nm,v,opts){ if(SINAMES.indexOf(nm)<0||!anNum(v)) return false;
+  const slow=[...AN.law.keys()].filter(k=>k!==nm).length<3;
+  anSet(AN.law,nm,v,anLen,opts,slow?{go:0.9,grow:0.6}:{go:0.26,grow:0.2});
+  if(v!=null&&!(opts&&opts.quiet)) AN.hot=nm; return true; }
+ /* two archetypes can share a seat: the first takes the right side of its ring and the next the left.
+    Feelings take the top and the bottom, so the two sets do not land on one another */
+ function anSeat(map,rows,seatOf,home,nm,v,opts){
+  const row=rows.filter(r=>r.nm===nm)[0]; if(!row||!anNum(v)) return false;
+  const ring=SEATNM.indexOf(seatOf(row)); if(ring<0) return false;
+  const k=rows.filter(r=>seatOf(r)===seatOf(row)).indexOf(row);
+  return anSet(map,nm,v,anSpan,opts,{ring,home:home+(k%2)*PI}); }
+ const anArch=(nm,v,opts)=>anSeat(AN.arch,ARCH,r=>r.b,0,nm,v,opts);
+ const anFeel=(nm,v,opts)=>anSeat(AN.feel,CHILD,r=>r.seat,-PI/2,nm,v,opts);
+ /* the addresses the reading already holds for it, or else the library's own */
+ function anSab(nm,on,opts){
+  const key=KB_KEY(String(nm||'')), got=CH.sabs.filter(x=>KB_KEY(x.nm)===key)[0], row=SAB_LIB_BY[key];
+  if(on===false||on===null){ AN.sab.delete(key); wake(); return true; }
+  const ids=(got&&got.parts.length?got.parts:row?row.nids:[]).filter(i=>byI[i]);
+  if(!ids.length) return false;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  AN.sab.set(key,{nm:got?got.nm:row.nm,ids,t0:performance.now(),quiet:!!(opts&&opts.quiet)});
+  wake(); return true; }
+ function anClear(){ AN.law.clear(); AN.arch.clear(); AN.feel.clear(); AN.sab.clear(); AN.hot=null; wake(); }
+ /* anything still travelling or growing wants every frame */
+ function anBusy(pn){ if(!anN()||RM) return false;
+  for(const map of [AN.law,AN.arch,AN.feel]) for(const m of map.values()) if(!m.quiet&&pn-m.t0<(m.go+m.grow+0.1)*1000) return true;
+  for(const m of AN.sab.values()) if(!m.quiet&&pn-m.t0<4000) return true;
+  return false; }
+ /* the light on its way out from the centre, a head and a short tail */
+ function anFly(a,go,x0,y0,x1,y1,halo,K,soft){
+  if(a<=0||a>=go) return;
+  const u=a/go, e=u*u*(3-2*u);
+  for(let g=9;g>=0;g--){ const uu=clamp(e-g*0.022,0,1);
+   blit(lx,g?halo:HOT,mix(x0,x1,uu),mix(y0,y1,uu),(g?10+14*(1-g/10):15)*K,(g?0.2*(1-g/10):0.95)*soft); }
+ }
+ function anMark(nm,cx,cy,c0,s0,R,U,t,pn){
+  const m=AN.law.get(nm); if(!m) return;
+  const a=anAge(m,pn), K=Math.max(U,0.4), ring=lawSeat(nm), col=AN_COL[ring];
+  if(m.v==null&&a>=AN_OUT){ AN.law.delete(nm); return; }
+  const len=m.len=anNow(m,pn,anLen,easeOut), tip=R*(1.045-len);
+  if(m.v!=null) anFly(a,m.go,cx,cy,cx+c0*R*1.03,cy+s0*R*1.03,HALO[ring],K,1);
+  if(len<=0) return;
+  const fl=AN.hot===nm?1:RM?0.6:0.55+0.12*Math.sin(t*1.1+SINAMES.indexOf(nm));
+  lx.globalAlpha=1; lx.lineCap='round';
+  [[5,0.16],[1.7,0.95]].forEach(([w,al])=>{ lx.beginPath(); lx.moveTo(cx+c0*tip,cy+s0*tip); lx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); lx.strokeStyle=`rgba(${col},${al*(0.55+0.45*fl)})`; lx.lineWidth=w*K; lx.stroke(); });
+  lx.lineCap='butt';
+  blit(lx,HOT,cx+c0*tip,cy+s0*tip,(7+9*fl)*K,0.6*fl);
+ }
+ /* archetypes, feelings and saboteurs: in the light inside the ring. Returns how much each
+    address is lit, which the address loop adds to her own points */
+ function anInner(P,ringBase,cx,cy,U,t,pn){
+  const lit={}, K=Math.max(U,0.4); if(!anN()) return lit;
+  const apart=(x,y)=>Math.abs(((x-y)%TAU+TAU+PI)%TAU-PI);
+  [AN.arch,AN.feel].forEach(map=>map.forEach((m,nm)=>{
+   const a=anAge(m,pn), rr=ringBase[m.ring];
+   if(m.v==null&&a>=AN_OUT){ map.delete(nm); return; }
+   const span=m.len=anNow(m,pn,anSpan,easeOut);
+   if(m.v!=null) anFly(a,m.go,cx,cy,cx+Math.cos(m.home)*rr,cy+Math.sin(m.home)*rr,HALO[m.ring],K,0.6);
+   if(span<=0) return;
+   ringList[m.ring].forEach(q=>{ const p=P[q.i]; const w=clamp((span-apart(p.ang,m.home))/0.18+0.5,0,1); if(w>(lit[q.i]||0)) lit[q.i]=w; });
+   const c=rgb(SEATCOL[m.ring]).join(',');
+   const near=m.ring===0?2:1;   // the innermost ring lies under the seed of life and needs more to be seen
+   [[5,0.07],[1.4,0.34]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,rr,m.home-span,m.home+span); lx.lineCap='round'; lx.strokeStyle=`rgba(${c},${al*near})`; lx.lineWidth=w*near*K; lx.stroke(); });
+   lx.lineCap='butt'; }));
+  AN.sab.forEach(m=>{
+   const a=anAge(m,pn), pts=m.ids.filter(i=>P[i]); if(!pts.length) return;
+   const first=P[pts[0]], ringOf=i=>byI[i].ring;
+   anFly(a,AN_GO,cx,cy,first.x,first.y,HALO[ringOf(pts[0])],K,0.6);
+   if(a<AN_GO) return;
+   const calm=RM?1:clamp((a-AN_GO-2.4)/1.2,0,1);
+   pts.forEach(i=>{ lit[i]=Math.max(lit[i]||0,mix(1,0.8,calm)); });
+   const bz=(p0,c,p1,u)=>{ const v=1-u; return {x:v*v*p0.x+2*v*u*c.x+u*u*p1.x, y:v*v*p0.y+2*v*u*c.y+u*u*p1.y}; };
+   /* a chain through its addresses, one address lights the point where it sits */
+   for(let k=0;k+1<pts.length||k===0;k++){
+    const i0=pts[k], i1=pts[k+1]!==undefined?pts[k+1]:pts[k], p0=P[i0], p1=P[i1];
+    const c={x:(p0.x+p1.x)/2+(cx-(p0.x+p1.x)/2)*0.22, y:(p0.y+p1.y)/2+(cy-(p0.y+p1.y)/2)*0.22};
+    const rev=RM||m.quiet?1:easeOut((a-AN_GO-k*0.09)/0.52); if(rev<=0) continue;
+    const q0=rgb(SEATCOL[ringOf(i0)]);
+    [[4,0.06],[1.2,mix(0.5,0.34,calm)]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); for(let j=0;j<=32;j++){ const q=bz(p0,c,p1,j/32*rev); j?lx.lineTo(q.x,q.y):lx.moveTo(q.x,q.y); } lx.strokeStyle=`rgba(${Math.min(255,q0[0]+70)},${Math.min(255,q0[1]+60)},${Math.min(255,q0[2]+50)},${al})`; lx.lineWidth=w*K; lx.stroke(); });
+    if(!RM&&rev>0.98&&i0!==i1){ const ph=(pn-m.t0)/1000*0.22+k*0.37, u=easeInOut(ph%1), q=Math.floor(ph)%2?bz(p0,c,p1,1-u):bz(p0,c,p1,u);
+     blit(lx,HOT,q.x,q.y,9*K,mix(0.6,0.35,calm)); blit(lx,HALO[ringOf(i0)],q.x,q.y,24*K,mix(0.2,0.12,calm)); }
+    blit(lx,HOT,p0.x,p0.y,10*K,0.35); blit(lx,HOT,p1.x,p1.y,10*K,0.35*rev);
+   } });
+  return lit;
+ }
+ function anState(){
+  const seats=map=>[...map].map(([nm,m])=>({nm,v:m.v,seat:SEATNM[m.ring],span:m.len}));
+  return {hear:AN.hear,hot:AN.hot,busy:anBusy(performance.now()),
+   laws:[...AN.law].map(([nm,m])=>({nm,v:m.v,tick:anOrder().indexOf(nm),seat:SEATNM[lawSeat(nm)],colour:SEATCOL[lawSeat(nm)],len:m.len,go:m.go,grow:m.grow})),
+   arch:seats(AN.arch), feel:seats(AN.feel), sabs:[...AN.sab.values()].map(m=>({nm:m.nm,ids:m.ids.slice()}))};
+ }
+ const ANSWER={order:anOrder,law:anLaw,arch:anArch,feeling:anFeel,saboteur:anSab,clear:anClear,state:anState,
+  hear:on=>{ AN.hear=!!on; wake(); return AN.hear; }, word:()=>{ AN.word=performance.now(); wake(); }};
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
     stage, and anything that renders the Journal underneath it in the
@@ -84416,7 +84975,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
@@ -111180,8 +111739,11 @@ function sumStoryParts(r){
  var loud=[].concat(r.sups,r.hys,r.cxs,r.sabs).sort(function(a,b){return b.w-a.w;})[0];
  var seats=flSeats(), stop=null;
  seats.slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
- var arch=(ARCH[r.pi]||{}).nm||'';
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'';
+ /* only what was picked or answered is said to be running (stackSet) */
+ var set=stackSet();
+ var arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
+ var rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'';
+ var tied=archTied()?' '+ARCH_TIED:'';
  var lean=leanRead(r);
  var p=[];
 
@@ -111223,7 +111785,8 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
+   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
+   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
@@ -111235,12 +111798,13 @@ function sumStoryParts(r){
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
      ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>');
+     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
-   +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
+   +'Date, time and place would put it in.'
+   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+     +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
@@ -116536,10 +117100,11 @@ function avsCelestial(){
  if(e.lp)p.push('Life path '+sumB(String(e.lp),null,'life path')+(e.lpMean?', the one who '+esc(e.lpMean):'')+'.');
  return p.join(' ');}
 function avsPsycho(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
+ if(!rootNow)return '';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'.'+(archTied()?' '+ARCH_TIED:''));
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
  s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
@@ -116600,7 +117165,7 @@ function avdyFit(slots){
  })(0,0,0);
  return best?best.p.filter(Boolean).join(' '):'';}
 function avdyP1(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'', B=null, C=null, e=null, elRoot='';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'', B=null, C=null, e=null, elRoot='';
  try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
  var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
  if(sp&&sp.sun){
@@ -121771,7 +122336,7 @@ function relPick(nodeIds,from){
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
- RUN.heavy={};RUN.look=false;RUN.books={};
+ RUN.heavy={};RUN.qrSaid={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
   ?(REL_DOSES.indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
@@ -123113,7 +123678,7 @@ function relLvRow(){
     is a disclosure and stays reachable, first in the name's tip, on hover and
     tap, beside how to use it. */
  return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
-  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
+  'Your browser\'s speech service hears the microphone while the run plays. Say bank to keep the line you are hearing in rotation. Keep, heavy or hit do the same. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -123148,6 +123713,8 @@ function relLvStart(){
    if(seq!==REL_LV.seq)return;}};
  rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
+  /* the page tip stops offering a word nobody is listening for (ui/pagepop.js) */
+  if(code==='not-allowed')REL_LV.denied=true;
   relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
    :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
  rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
@@ -123179,7 +123746,7 @@ function relLvHeard(text,conf){
  /* a mark belongs to a line being read: none is marked in the rest or the close */
  if(RUN.phase!=='run'&&!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended))return;
  var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
- var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
+ var b=relLineBind(now,c,p,RUN.phase==='run'||(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)?RUN.id:null);
  if(!b.ok){
   if(b.kind==='ambiguous'&&typeof status==='function')status('Heard '+h.word+', but not which line, so nothing was marked. Tap the line.');
   return;}
@@ -123187,7 +123754,9 @@ function relLvHeard(text,conf){
  if(RUN.heavy[k])return;
  RUN.heavy[k]='bank';
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
- if(relToneOn()&&typeof earKeep==='function')earKeep();
+ /* heard, quietly: the bank sound, under the sound switch. It was earKeep
+    under the tone switch, off by default, so a spoken mark made no sound */
+ if(!(typeof earBank==='function'&&earBank())&&relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
 /* ============================================================
    SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
@@ -123784,7 +124353,10 @@ function relQuickJournal(i,p){
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
-  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:RUN.heavy||{},
+  /* the words of the banked lines only, so a reload keeps the marks */
+  said:Object.keys(RUN.heavy||{}).reduce(function(o,k){o[k]=(RUN.qrSaid||{})[k];return o;},{}),
+  storyT:RUN.storyT||null}));}catch(e){}}
 function relResumeQuick(j){
  RUN.quickLimit=j.plan.length; RUN.phase='idle';
  var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
@@ -123826,7 +124398,7 @@ function relResume(){
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
- RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy; RUN.qrSaid=j.said||{};
  if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
@@ -124131,6 +124703,17 @@ function relHeavyMarks(){
    var st=relStepAt(at,ip[1]);
    if(!key||!st||seen[key])return; seen[key]=1;
    out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* THE SAME MARKS FOR A QUICK RUN, whose plan is the list of keys and whose
+   lines were written for this run, so the words come off what was painted.
+   Only a key the settlement reached: an End before an address opens nothing */
+function relQuickMarks(plan,reached){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).forEach(function(k){
+  var ip=k.split(':').map(Number), base=plan[ip[0]], x=(RUN.qrSaid||{})[k];
+  if(!base||reached.indexOf(base)<0||typeof x!=='string')return;
+  var key=meterPosKey(base,ip[1]); if(!key||seen[key])return; seen[key]=1;
+  out.push({key:key, x:x, sid:RUN.id||null, pile:relPileOf(RUN.heavy[k])});});
  return out;}
 /* the position keys behind the marks, in the same order, for a reader that
    wants the keys and not the words */
@@ -125013,11 +125596,11 @@ function relCss(){
   '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
   /* the host paints the ordinary list whole, the heavy marks and the bank's
      Submit and Recycle with it. Nothing binds them in this session (heavy
-     marks go to the record, and this session writes none), so a control
-     that does nothing is not drawn; the mark column keeps its width so the
-     line stays on the centre */
+     marks go to the record with the settlement), so the bank's Submit is not
+     drawn, and the mark column shows only on a line that was banked; it keeps
+     its width either way so the line stays on the centre */
   '.rel-qr .rel-bk{display:none}',
-  '.rel-qr .rel-cr-m{visibility:hidden}',
+  '.rel-qr .rel-cr-i[aria-pressed="false"] .rel-cr-m{visibility:hidden}',
   /* THE READINGS CLEAR THE CONTROLS, round QR. At 1600 by 1000 the list took
      400 pixels and the row of readings under it sat at 886 to 939 with the
      pinned controls from 924, so the numbers he reads for change, DQ and
@@ -125860,6 +126443,13 @@ function relReviewedHost(handle,surface,clock,sound){
   var row=surface.querySelector('[data-relh="'+ticket.idx+':'+ticket.pass+'"]');
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
+  /* BANK IN A QUICK RUN, 25 December: a session said or tapped "bank" and
+     marked nothing. The rows were never bound, and the ear never heard which
+     line was up, so every word bound as late. Both are told on each paint,
+     because the list is built new each time, and the words are kept for the
+     mark the settlement writes (relQuickMarks) */
+  native(ticket,function(){relCarBind(); relLvLine(view.st);});
+  (RUN.qrSaid||(RUN.qrSaid={}))[ticket.idx+':'+ticket.pass]=view.st.text;
   var stamp=++generation;
   if(!hold(stamp,ticket,view.ms))return false;
   /* THE SOUND, after the line is on screen and its reading clock is set, so a
@@ -128153,6 +128743,15 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
   if(queue.length){var line=relHitExecute(CURP,runId,pats);
    if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
+  /* THE BANKED LINES, IN THE SAME SAVE, as relCoolDown keeps them: the
+     position goes on the said ledger first, because a second pass says a
+     line that was never a plan key, and then the mark with its words */
+  var marks=relQuickMarks(plan,st.keys);
+  if(marks.length){
+   meterSaidMark(CURP,marks.map(function(m){return m.key;}));
+   var kept=meterHeavyMark(CURP,marks);
+   if(kept.refused.length&&typeof status==='function')status(kept.refused.length+(kept.refused.length===1?' heavy mark was':' heavy marks were')+' not kept.','fail');
+   res.log.forEach(function(x){x.heavy=marks.filter(function(m){return +m.key.split(':')[0]===x.node;}).map(function(m){return m.x;});});}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so
@@ -131402,10 +132001,10 @@ function hubTop(){
 /* THE SURGERY IS OPEN from the answer that started it until the person says
    something that is not about it (engine/surgery.js). HUB.surg holds the
    address and how far down they have gone, in memory only. */
-var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs)$/;
+var HUB_SURG_MS=15*60*1000, HUB_SURG_IN=/^(?:surgdeep|surgfit|surgtone|heaviest|sabs|lawsay|lawfrom)$/;
 function hubSurgOn(){var s=HUB.surg; return !!(s&&CURP&&s.pid===CURP.id&&Date.now()-s.at<HUB_SURG_MS);}
 function hubSurgRead(at){return surgeryRead(CURP,computeSeen(),at);}
-function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,step:0}:null;}
+function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:null;}
 /* their own words are read to them and are not sent on in the talk (hubHush) */
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
@@ -131424,8 +132023,16 @@ function hubSabs(){
 function hubSurgDeep(){
  var s=HUB.surg, x=hubSurgOn()?hubSurgRead(s.i):null, L=surgeryLayers(x);
  if(!x){HUB.surg=null; return 'That spot is not carrying charge now. Ask what is weighing on you to look again.';}
- var one=L[Math.min(s.step,L.length-1)];
- s.step++; s.at=Date.now(); hubSurgSaid(x);
+ /* what they have just told in this talk outranks their saved stories, and
+    nothing hard just told gets a law at all */
+ var told=SRC_CHAT.filter(function(c){return c.w==='me'&&String(c.t).split(/\s+/).length>5;}).slice(-6).map(function(c){return c.t;}), lc=lawSee(told);
+ if(affHard())L=L.filter(function(l){return l.k!=='law';});
+ else if(lc&&!s.seen.law){var at=L.map(function(l){return l.k;}).indexOf('law'), row={k:'law',law:lc,say:lawSay(lc,told)};
+  if(at>=0)L[at]=row; else L.splice(L.length-1,0,row);}
+ /* by name and not by count: the law row can come or go between two turns */
+ var one=L.filter(function(l){return !s.seen[l.k];})[0]||L[L.length-1];
+ s.seen[one.k]=1; s.at=Date.now(); hubSurgSaid(x);
+ if(one.law)HUB.law={c:one.law,pid:CURP.id,at:Date.now()};
  if(one.k==='end')HUB.surg=null;
  return one.say;}
 function hubSurgTone(){
@@ -131436,6 +132043,13 @@ function hubSurgFit(a){
  if(a==='yes'){if(HUB.surg)HUB.surg.at=Date.now(); return 'Okay. Say go deeper for the next layer.';}
  HUB.surg=null;
  return 'Okay, then leave it. The map is worked out, and you know better. What does fit?';}
+/* THE LAW BY NAME, only when asked */
+function hubLawSay(){
+ var l=HUB.law; if(!l||l.pid!==CURP.id||Date.now()-l.at>HUB_SURG_MS)return 'I have not pointed at one. You can ask me about one by name, like the law of rhythm.';
+ if(HUB.surg)HUB.surg.at=Date.now();
+ return 'People often call it '+LAWSEE[l.c].nm+'. '+LAWSEE[l.c].means;}
+function hubLawWhat(c){HUB.law={c:c,pid:CURP.id,at:Date.now()}; return 'It says this. '+LAWSEE[c].means;}
+function hubLawFrom(){return 'It is a teaching from the book, The Mechanics of Being. It is not proven physics.';}
 /* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
    sits below the ones left out: laws that all tied still gave three "lowest",
    the first three on the list. */
@@ -131855,7 +132469,7 @@ cqPlug({id:'release',job:{
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
-cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
@@ -137460,6 +138074,12 @@ var EnvFX=(function(){
    the person's own CQ and DQ, and a record nobody has read draws at 50, the
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
+/* AND THE COMPASS, 25 December. The owner asked why the Field, the Body and the Compass stood on different
+   colours at the same score "when they are all derived from the same technology and number", and said yes to
+   matching. The Compass was not in this list and its board painted a ground of its own: two corner lights in
+   the darkest seat's colour, so at 20 it read olive and red where the Body read deep red. It takes this room
+   at the Body's full strength (the road's plate darkens its own inside), centred like the Body's, and the
+   board paints no ground (ui/compassboard.js). */
 /* THE LAST EIGHT STILLS ARE KEPT, 25 December. Every return to a page drew the same picture again and
    encoded it again, and leaving threw it away. The picture is a pure function of o at time 0, so the
    whole of o is its name. Eight, because each is held as text and a window being dragged makes many. */
@@ -137478,7 +138098,7 @@ function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{
@@ -137486,7 +138106,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
@@ -141846,6 +142466,9 @@ function csWire(){
    if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csPage(CONE.csPg+(e.key==='ArrowRight'?1:-1));
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
+ /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
+ if(k==='limbo'){csCircle(1); return;}
+ if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});
@@ -142256,7 +142879,7 @@ var CBOARD=(function(){
 
  /* ---------- state of the piece ---------- */
  var P=null,cv,g,host=null,face,hits,btns={},S1=1,DPR=1,WP=1100,HP=944,OX=0,OY=0,STK=false;
- var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[];
+ var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL='';
  /* what each person's board last drew, so a change that really happened to the record can be played once */
  var MEM={};
  var DRAW=2.3,sounded=false;
@@ -142268,24 +142891,11 @@ var CBOARD=(function(){
  function glow(x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,A(col,a));gr.addColorStop(.4,A(col,a*.35));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
  function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
 
- /* ---------- 1. the air: the same wash the Field paints (ui/wheel.js drawAura), from this person's CQ and DQ ---------- */
- var AIR={cv:null,key:null};
- function air(t){
-  var key=Math.round(t*12)+'|'+P.key+'|'+Math.round(P.cq)+'|'+Math.round(P.dq)+'|'+WP+'x'+HP;
-  if(AIR.key===key){g.drawImage(AIR.cv,0,0,WP,HP);return;}
-  if(!AIR.cv){AIR.cv=document.createElement('canvas');}
-  var half=.5;if(AIR.cv.width!==Math.round(WP*half)||AIR.cv.height!==Math.round(HP*half)){AIR.cv.width=Math.round(WP*half);AIR.cv.height=Math.round(HP*half);}
-  var main=g;g=AIR.cv.getContext('2d');g.setTransform(half,0,0,half,0,0);t=Math.round(t*12)/12;
-  g.fillStyle='#0B0F12';g.fillRect(0,0,WP,HP);
-  var dens=cl(P.dq/100,0,1),reach=.20+.38*P.cq/100,big=Math.max(WP,HP);
-  var rate=.09*(.6+1.8*dens),swing=.03+.06*dens,ph=t*rate*8;
-  var cx=OX+CX*S1,cy=OY+CY*S1;
-  var rg=function(x,y,rad,col,a0,a1){var gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,A(col,a0));if(a1!==undefined)gr.addColorStop(.34,A(col,a1));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(0,0,WP,HP);};
-  rg(cx,cy,big*(reach+.12),P.hue,.52*P.rad,.19*P.rad);
-  var warm=hx3(P.benign===false?PAL.Root:PAL.Heart),lead=hx3(PAL[P.dark]);
-  [[.13+Math.sin(ph)*swing,.19+Math.cos(ph*.8)*swing],[.87+Math.cos(ph*.7)*swing,.25+Math.sin(ph)*swing],[.09,.83+Math.sin(ph*.6)*swing],[.91,.79+Math.cos(ph*.9)*swing]].forEach(function(xy,i){
-   rg(xy[0]*WP,xy[1]*HP,big*(.28+dens*.36),i%2?warm:lead,.07+.34*dens);});
-  g=main;AIR.key=key;g.drawImage(AIR.cv,0,0,WP,HP);}
+ /* ---------- 1. no air ---------- */
+ /* This painted an opaque wash under the board, lit at the corners by the darkest seat's colour, so the
+    Compass stood on olive and red while the Field and the Body stood on the room the same number draws. The
+    owner, 25 December, said yes to matching. The canvas stays clear now and the ground is the stage's own
+    still (envStagePaint, ui/envfx.js), which also ends a full ground redraw twelve times a second. */
 
  /* ---------- 2. the plate and the courts ---------- */
  function plate(){
@@ -142519,8 +143129,8 @@ var CBOARD=(function(){
  function pill(x,y,text,kind,a){
   g.save();g.globalAlpha=a===undefined?1:a;var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz;
   rr(x-w/2,y-h/2,w,h,h/2);g.fillStyle=kind==='you'?'#FFFFFF':kind==='gate'?'#8CCBE8':'rgba(9,14,17,.95)';g.fill();
-  if(kind==='word'){g.lineWidth=1;g.strokeStyle='rgba(214,232,240,.5)';g.stroke();}
-  g.fillStyle=kind==='word'?'#F1EDE6':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
+  if(kind==='word'||kind==='side'){g.lineWidth=1;g.strokeStyle=kind==='side'?'rgba(98,226,176,.7)':'rgba(214,232,240,.5)';g.stroke();}
+  g.fillStyle=kind==='word'?'#F1EDE6':kind==='side'?'#8FF0CB':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
  /* words are 15 board units, and never under 11 px on a small screen */
  function FZ(){return Math.max(15,11/S1);}
  function place(x,y,text,prefer){var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz,best=null,bn=1e9;
@@ -142538,6 +143148,10 @@ var CBOARD=(function(){
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
+  /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
+  if(LB){USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
  /* ---------- the sounding : choose a station and light walks the road from You to it, past every gate between ---------- */
@@ -142551,6 +143165,44 @@ var CBOARD=(function(){
   if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
    if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
 
+ /* ---------- limbo, and the pocket beside it ----------
+    The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
+    again. The climb is the road itself; the way back is a thin dashed line beside it with three small lights
+    drifting down it. A side quest is "a little offshoot, like an enclave": a short branch into a pocket in the
+    corner, in and back out at the same place, skipping nothing. Lit only for somebody standing in the band; at rest
+    for everybody else. A drawing: no score, no gate and no station's number is read from here or moved by it. */
+ var LB=null;
+ /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
+ function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
+  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
+ function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
+ /* a quest of the person's own, waiting for an answer or under way */
+ function sideMine(){try{return !!(avOwn()&&(questWaiting()||questActive(CURP,'side').length));}catch(e){return false;}}
+ function limbo(t,al){
+  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
+  for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
+  var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
+  function at(d){var lo=0,hi=N;while(hi-lo>1){var m=(lo+hi)>>1;if(len[m]<=d)lo=m;else hi=m;}var w=(d-len[lo])/Math.max(.001,len[hi]-len[lo]);return [dn[lo][0]+(dn[hi][0]-dn[lo][0])*w,dn[lo][1]+(dn[hi][1]-dn[lo][1])*w];}
+  g.save();g.globalAlpha=al*(lit?1:.45);
+  g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
+  if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
+  /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
+  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  if(side){
+   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
+   path(br,15,A(G,.13));path(br,2.4,A(G,.8));
+   if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
+   disc(E[0],E[1],17,'rgba(9,28,22,.96)');ring(E[0],E[1],17,mine?2.6:2,'rgba(98,226,176,.95)');
+   g.beginPath();for(k=0;k<8;k++){var an=k*Math.PI/4-Math.PI/2,rad=k%2?3:8;g[k?'lineTo':'moveTo'](E[0]+Math.cos(an)*rad,E[1]+Math.sin(an)*rad);}g.closePath();g.fillStyle='rgba(150,240,204,1)';g.fill();
+   if((lit||mine)&&!still){v=(t*.16)%1;q=bz(v<.42?v/.42:v<.58?1:(1-v)/.42);if(v<.42||v>.58){glow(q[0],q[1],14,[120,235,190],.7);disc(q[0],q[1],3.6,'rgba(214,255,238,1)');}}}
+  g.restore();
+  var w0=T.at(a+L*.13);LB={lit:lit,a:a,b:b,side:side,mine:side&&mine,E:E,at:[w0.x,w0.y]};}
+
  /* ---------- the frame ---------- */
  function frame(t){
   if(!P)return;
@@ -142560,7 +143212,6 @@ var CBOARD=(function(){
   if(youAnim&&!still){var v=EMOVE((t-youAnim.t0)/youAnim.d);youS=youAnim.from+(P.you-youAnim.from)*v;trailTo=youS;if(v>=1)youAnim=null;}
   else youAnim=null;
   g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,WP,HP);
-  air(still?0:t);
   bendStep(t);
   g.save();g.translate(OX,OY);g.scale(S1,S1);
   g.globalAlpha=intro?EOUT(it/.38):1;
@@ -142573,6 +143224,7 @@ var CBOARD=(function(){
   if(!ans&&!P.unread)sounding(t,youS);
   thresholds(t,trailTo);
   gates(t,trailTo);
+  if(wa>0)limbo(t,wa);
   stations(t,trailTo,intro?it:undefined);
   wells(t,trailTo,intro?it:undefined);
   arrival(t);
@@ -142617,6 +143269,8 @@ var CBOARD=(function(){
    b.onpointerenter=b.onfocus=function(){hoverI=s.i;poke();};b.onpointerleave=b.onblur=function(){if(hoverI===s.i)hoverI=-1;poke();};});
   P.circles.forEach(function(c){var b=mkBtn('c'+c.c,'data-circ',c.c);
    b.onpointerenter=b.onfocus=function(){hoverC=c.c;poke();};b.onpointerleave=b.onblur=function(){if(hoverC===c.c)hoverC=0;poke();};});
+  [['limbo'],['side']].forEach(function(k){k=k[0];var b=mkBtn(k,'data-cl',k);
+   b.onpointerenter=b.onfocus=function(){hoverL=k;poke();};b.onpointerleave=b.onblur=function(){if(hoverL===k)hoverL='';poke();};});
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
@@ -142628,6 +143282,10 @@ var CBOARD=(function(){
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
+  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
+  setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
+  setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   var no=iqNoCq();if(no)setA(o,'data-iqgo','');else o.removeAttribute('data-iqgo');
   setA(o,'data-tip',no?'Not read yet. Press to answer the questions.':'Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -142636,6 +143294,7 @@ var CBOARD=(function(){
  function placeHits(){if(!btns.src)return;var k=KS();
   P.sts.forEach(function(s){put(btns['s'+s.i],s.x,s.y,17*k);});
   P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);});
+  if(LB){put(btns.limbo,(LB.lab||LB.at)[0],(LB.lab||LB.at)[1],14);btns.side.hidden=!LB.side;put(btns.side,LB.E[0],LB.E[1],17*k);}
   put(btns.src,CX,CY,FR);}
 
  /* ---------- running ---------- */
@@ -142714,6 +143373,7 @@ var CBOARD=(function(){
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
    circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m,mass:c.mass,massNow:c.massNow,x0:c.x0,y0:c.y0,x:c.x,y:c.y};}),
    stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s,mass:s.mass,massNow:s.massNow,x0:s.x0,y0:s.y0,x:s.x,y:s.y,drawnR:s.rd,drawnA:s.al,size:17*KS()};}),
+   limbo:LB?{lit:LB.lit,side:LB.side,mine:LB.mine,at:LB.at,pocket:LB.E,from:LB.a,to:LB.b}:null,
    gain:BEND.gain,road:raw.map(function(p,i){return [p[0],p[1],b[i][0],b[i][1]];}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
    face:!!(face&&face.querySelector('#srcface')),faceBox:face?face.style.cssText:'',S:S1,size:[WP,HP],
@@ -142786,44 +143446,9 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
-/* a drawing each, 25 December: thirty three of them wore one triangle. Stroke
-   only, the ring style. The triangle stays as the group's mark and the
-   fallback for a name the table does not carry */
-var ACH_SAB_GL={
- 'negotiator':'M4 8h13l-3-3 M20 16H7l3 3',
- 'micromanager':'M4 4h16v16H4z M4 9.3h16 M4 14.6h16 M9.3 4v16 M14.6 4v16',
- 'victim':'M7 15a4 4 0 010-8 5 5 0 019-1 4.5 4.5 0 011 9z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',
- 'perfectionist':'M12 3l8 6-8 12-8-12z M4 9h16 M9 9l3 12 3-12',
- 'pleaser':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 14q4 4 8 0 M9 9h.01 M15 9h.01',
- 'hyper achiever':'M3 20h5v-5h5v-5h5V4 M15 6l3-3 3 3',
- 'hyper rational':'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
- 'hyper vigilant':'M2 12q10-9 20 0-10 9-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M12 2v3 M5 4l2 3 M19 4l-2 3',
- 'restless':'M3 12l3-6 4 12 4-12 4 12 3-6',
- 'stickler':'M3 8h18v8H3z M7 8v3 M11 8v4 M15 8v3 M19 8v4',
- 'judge':'M13 4l6 6 M9 8l6 6 M15 6l-4 4 M12 12l-8 8 M13 20h8',
- 'deflector':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M20 3l-6 6 5 1',
- 'dramatizer':'M4 4h16v8a8 8 0 01-16 0z M8 9h.01 M16 9h.01 M9 16q3-3 6 0',
- 'worrywart':'M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 8',
- 'loner':'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M7 20v-3a5 5 0 0110 0v3 M2 12h1 M21 12h1',
- 'people pleaser':'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M16 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M3 19a5 5 0 0110 0 M11 19a5 5 0 0110 0',
- 'skeptic':'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0 -12 M14.5 14.5L20 20 M8.5 8.5a1.8 1.8 0 113 1.3q-1 .7-1 1.7 M10.5 13.8h.01',
- 'dreamer':'M17 15a8 8 0 01-9-11 8.5 8.5 0 1011 11z M17 4v4 M15 6h4',
- 'procrastinator':'M6 3h12 M6 21h12 M7 3c0 5 5 6 5 9s-5 4-5 9 M17 3c0 5-5 6-5 9s5 4 5 9',
- 'imposter':'M3 8q4-3 9 0 5-3 9 0v4q-1 5-5 5-3 0-4-3-1 3-4 3-4 0-5-5z M7 11h2 M15 11h2',
- 'aggressor':'M12 2l2.5 6 6.5-2-3.5 6 3.5 6-6.5-2-2.5 6-2.5-6L3 18l3.5-6L3 6l6.5 2z',
- 'martyr':'M12 9v12 M7 13h10 M12 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0 -5',
- 'cynic':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 15q4-1 8-3 M7.5 8.5l3 1.5 M16.5 8l-3 1',
- 'manipulator':'M6 3h12 M8 3v9 M16 3v9 M8 12l4 3 4-3 M12 15v2 M12 17.5a2 2 0 1 0 0 4 2 2 0 1 0 0 -4',
- 'overthinker':'M9 4a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M15 5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0 -10',
- 'escapist':'M4 3h9v18H4z M10 12h11 M17 8l4 4-4 4',
- 'avoider':'M20 5c-9 0-9 7-9 14 M7 15l4 4 4-4 M4 4l5 5 M9 4L4 9',
- 'nihilist':'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0 -16 M5 19L19 5',
- 'innocent':'M12 20v-8 M12 12c-5 0-7-3-7-7 5 0 7 3 7 7z M12 14c4 0 7-2 7-6-5 0-7 2-7 6z M7 20h10',
- 'pessimist':'M3 6l6 7 4-4 8 9 M15 18h6v-6',
- 'catastrophizer':'M13 2L4 14h6l-1 8 11-13h-7z M3 4l2 2 M21 19l-2-2',
- 'enabler':'M3 15h4l4 2h5a2 2 0 000-4h-4 M11 21l10-5 M3 20h5l3 1 M13 3a3 3 0 1 0 0 6 3 3 0 1 0 0 -6',
- 'control freak':'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 017 0V11 M12 15v3'};
-function achSabIc(nm){return ACH_SAB_GL[String(nm||'').toLowerCase().replace(/-/g,' ')]||ACH_SAB_IC;}
+/* a saboteur wears its own sign, SAB_SIGN in the Engine, the one the Insight panel draws. The triangle stays as the
+   group's mark and the fallback for a name the table does not carry */
+function achSabIc(nm){return sabSign(nm)||ACH_SAB_IC;}
 var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
@@ -154085,7 +154710,7 @@ function accDisplay(){
     over the one switch for all of them (ui/pagepop.js, ui/guide.js) */
  if(typeof PP_PAGES!=='undefined')
   h+=accGroup('Page tips',accTog('All tips and screen guides','acguides',guideOn())
-   +Object.keys(PP_PAGES).map(function(g){
+   +Object.keys(PP_PAGES).filter(function(g){return g!=='story';}).map(function(g){
      return accTog(PP_PAGES[g].nm,'acpp-'+g,pagePopOn(g)); }).join(''));
  return h;}
 
@@ -158903,6 +159528,18 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    address carries pops=1, the tutorial's own posture (tour=1).
    pagePopSeenAll() turns every page off for a gate that comes in another way.
    ============================================================ */
+/* THE BOARD CARD, 25 December, on the first look at three round close ups cut
+   out of the page: "I'm not quite sure what I'm looking at because the elements
+   don't look like they point to anything on the board. And it's not really
+   describing what the compass is about." So an entry with a board says first
+   what the page is FOR, shows the page's own board whole, and puts each number
+   ON the thing it names, with a line of light to its words. Entries without a
+   board keep the older card until theirs is built.
+
+   An entry: why is what the page is for. crop is what of #stage to show (a
+   selector, or none for all of it). pts are [finder, name, sentence]; a finder
+   answers with the thing's place in window pixels, or nothing, and then there
+   is no mark for that sentence. */
 /* one entry a page: its name, why a person is here, and three steps of a
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
@@ -158920,18 +159557,19 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'Everything that is running you, on one wheel. Find the loudest thing first.',steps:[
-  ['#cv','Press a dot. Each dot is a place in your body. Bright ones hold the most.'],
-  ['#rpanel','Read on the right how it shows up in your day.'],
-  ['#frows','Check the bars. CQ is how well what you mean and what you do line up.']]},
- emap:{nm:'Body',why:'Stress sits in places. Find yours and let that spot go. This is not a doctor\u2019s check.',steps:[
-  ['#bmregs','Press a body part, like Head.'],
-  ['#rpanel','Read what often shows up there, and the habit under it.'],
-  ['#rpanel','Press Write about it, or Run the protocol here.']]},
- cone:{nm:'Compass',why:'Grow one good quality at a time, and become a steadier you.',steps:[
-  ['.cb-hit','Press station 1, Non-Harm.'],
-  ['#rpanel','Read what to drop and what to try for 21 days.'],
-  ['#clrail','A lock means that station is not open yet.']]},
+ field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true},pts:[
+  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.'],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.'],
+  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.']]},
+ emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{},pts:[
+  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.'],
+  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.'],
+  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.']]},
+ /* limbo, the forty to sixty where most people swing, has no lane on the board
+    yet, so it has no mark here until it does */
+ cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.'],
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.']]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -158968,6 +159606,24 @@ var PP_PAGES={
   ['.kb-t,#games','Pick The letting go run or The match.'],
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
+/* THE BANK WORD, 25 December: "that should also be added to the pop up, the
+   tutorial pop up for the release." On the pages whose release is the ordinary
+   run, the one that takes a mark: Release now on the Journal page (Imprints
+   is folded onto it), the Body map, and Quick, whose sessions keep the same
+   mark since that day.
+   With the microphone off or refused it says tap, so no card promises a word
+   nobody is listening for. */
+var PP_BANK={journal:1, emap:1, quickpg:1};
+var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
+function ppMicOn(){
+ return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
+function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* a permission refused on an earlier visit is only known by asking */
+function ppBankAsk(el){
+ var q=navigator.permissions&&navigator.permissions.query;
+ if(!q)return;
+ q.call(navigator.permissions,{name:'microphone'}).then(function(st){
+  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -158977,7 +159633,7 @@ function ppPage(k){
  return String(k).split('.')[0]; }
 /* mem is what has been shown since the app opened; off is only what the store
    would not keep */
-var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}, off:{}};
+var PP={open:false, key:'', at:'', t:0, watch:0, raf:0, later:0, pairs:[], back:null, mem:{}, off:{}};
 function pagePopKey(){
  if(!PP_PAGES||typeof guideKey!=='function')return '';
  var k=guideKey(); return PP_PAGES[ppPage(k)]?k:''; }
@@ -159060,6 +159716,191 @@ function ppPic(q,n){
   out+=ppRect(m,'pp-hl')+'<circle class="pp-dot" cx="'+Math.round(cx)+'" cy="'+Math.round(cy)+'" r="'+Math.round(rad)+'"/>'
    +'<text class="pp-n" x="'+Math.round(cx)+'" y="'+Math.round(cy)+'" dy=".36em" font-size="'+Math.round(rad*1.3)+'">'+n+'</text>'; }
  return '<svg class="pp-pic" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+out+'</svg>'; }
+/* ---------- where a thing is, in window pixels ---------- */
+/* the Compass frame with its gate, whole, off the board's own margins */
+function ppFrame(){
+ var c=document.querySelector('.cb-cv'), st=(typeof CBOARD!=='undefined')?CBOARD.state():null; if(!c||!st)return null;
+ var r=c.getBoundingClientRect(), m=st.margin, pad=10;
+ return {x:r.left+m[0]-pad,y:r.top+m[1]-pad,w:r.width-m[0]-m[2]+2*pad,h:r.height-m[1]-m[3]+2*pad}; }
+function ppMid(q){
+ var e=document.querySelector(q); if(!e)return null;
+ var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null; }
+/* the wheel without the empty canvas round it, to its outermost ring */
+function ppRing(){
+ var r=cv.getBoundingClientRect(), m=0;
+ (typeof HIT!=='undefined'?HIT:[]).forEach(function(h){ if(h.r1>m)m=h.r1; });
+ if(!m||!r.width)return null;
+ var k=r.width/CW, x=r.left+CX*k, y=r.top+CY*r.height/CH, a=m*k+18;
+ var x0=Math.max(r.left,x-a), y0=Math.max(r.top,y-a);
+ return {x:x0,y:y0,w:Math.min(r.right,x+a)-x0,h:Math.min(r.bottom,y+a)-y0}; }
+/* a part of the wheel, off the targets the wheel itself recorded when it drew:
+   an arc's middle, or a point. The one furthest to the right is taken, on the
+   side the words are on, so its line does not cross the wheel */
+function ppWheel(hits,kind){
+ var r=cv.getBoundingClientRect(), best=null;
+ (hits||[]).forEach(function(h){
+  if(h.k!==kind)return;
+  var x=h.x, y=h.y;
+  if(h.a0!==undefined){ var a=(h.a0+h.a1)/2, m=(h.r0+h.r1)/2; x=h.cx+Math.cos(a)*m; y=h.cy+Math.sin(a)*m; }
+  /* the ring's mark sits high on the right and the body's low, so their two
+     lines and the middle one never cross */
+  var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
+  if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
+ return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*.8:0}:null; }
+/* the address on the Body's figure nearest a height, front (0) or back (1),
+   through the figure's own camera */
+function ppBody(v,y){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return null;
+ var r=c.getBoundingClientRect(), best=null, d=1e9;
+ /* a phone shows one figure, so both marks go on the one that is up */
+ if(!bmTwin())v=bmPanViews(0)[0];
+ BMG.places.forEach(function(p){
+  if(bmTwin()&&!bmSolidOn(p,v))return;
+  var at=bmAt(p,v), k=Math.abs(at[1]-y)+Math.abs(at[0]-50)*.4;
+  if(k<d){ d=k; best=bmW2S(at[0]+bmVX(v),at[1]); }});
+ if(!best||!r.width)return null;
+ var x=r.left+best[0], yy=r.top+best[1];
+ return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
+
+/* ---------- THE EXAMPLE, WITHOUT LOADING HER OR HIM ---------- */
+/* A new record's wheel is rings and nothing on them, which explains nothing. So
+   it is drawn once from a worked example and copied off, and the person's own
+   field is put back before the browser paints anything. The swap is pracRead's
+   (ui/practitioner.js), never loadP: CURP is not moved, the picker is not
+   moved and nothing is saved. */
+var PP_EX=3;
+function ppAsExample(fn){
+ var p=PEOPLE[PP_EX];
+ var was={dom:S.dom,a1:S.a1,a2:S.a2,doms:S.doms,arcs:S.arcs,roots:S.roots,rec:S.rec,addr:S.addr,pin:S.pin},
+  ch={},rep={},law={},un={},seed={},lr=LAW_REC;
+ CHARGES.forEach(function(c){ch[c]=S.charge[c];rep[c]=S.replace[c];});
+ SINAMES.forEach(function(l){law[l]=S.law[l];un[l]=LAW_UNSET[l];seed[l]=LAW_SEED[l];});
+ try{
+  S.addr={}; S.pin=null; S.dom=p.dom;S.a1=p.a1;S.a2=p.a2;
+  S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2]; S.roots=p.roots?p.roots.slice():[];
+  buildSoul();
+  CHARGES.forEach(function(c){S.charge[c]=(p.c&&p.c[c]!==undefined)?p.c[c]:0; S.replace[c]=(p.rep&&p.rep[c])||0;});
+  var LS=lawsFor(p);
+  SINAMES.forEach(function(l){S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:LAW_DEFAULT); LAW_UNSET[l]=false; LAW_SEED[l]=S.law[l];});
+  return fn(computeSeen());
+ }finally{
+  Object.keys(was).forEach(function(k){S[k]=was[k];});
+  CHARGES.forEach(function(c){S.charge[c]=ch[c];S.replace[c]=rep[c];});
+  SINAMES.forEach(function(l){S.law[l]=law[l];LAW_UNSET[l]=un[l];LAW_SEED[l]=seed[l];});
+  LAW_REC=lr; buildSoul(); compute(); }}
+/* the example's wheel as a still picture, and where its parts are on it */
+function ppExampleWheel(){
+ if(typeof fviewOn==='function'&&fviewOn())return null;
+ if(!computeSeen().unread)return null;
+ var disp=W.map(function(n){return n.disp;});
+ try{
+  return ppAsExample(function(r){
+   W.forEach(function(n){n.disp=n.sq;}); DRAW_SIG=null; draw(r);
+   var c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
+   c.getContext('2d').drawImage(cv,0,0);
+   return {cv:c,hits:HIT.slice()}; });
+ }finally{
+  W.forEach(function(n,i){n.disp=disp[i];}); DRAW_SIG=null; draw(computeSeen()); }}
+
+/* ---------- THE BOARD: the page's own, copied live ---------- */
+/* A copy of what is on the screen, never a drawing of it. Elements are copied
+   with the look they have computed and with no id, class, role or handler, so
+   nothing in the app can find or press a copy and a screen reader never meets
+   it. Canvases are copied as canvases and repainted from the live ones. */
+var PP_CSS=('display position top left right bottom width height min-width min-height max-width max-height margin padding box-sizing'
+ +' flex-direction flex-wrap flex-grow flex-shrink flex-basis grid-template-columns grid-template-rows grid-column grid-row gap align-items align-self justify-content order'
+ +' overflow background-color background-image background-size background-position background-repeat border-top border-right border-bottom border-left border-radius box-shadow'
+ +' color font-family font-size font-weight line-height letter-spacing text-align white-space opacity visibility transform transform-origin z-index'
+ +' fill fill-opacity stroke stroke-width stroke-opacity stroke-dasharray stroke-linecap stroke-linejoin filter mix-blend-mode').split(' ');
+var PP_SWAP={BUTTON:'div',A:'div',INPUT:'div',SELECT:'div',TEXTAREA:'div',LABEL:'div',SUMMARY:'div',DETAILS:'div',FORM:'div'};
+var PP_SVGNS='http://www.w3.org/2000/svg';
+function ppCopy(n,z,pairs){
+ if(n.nodeType===3)return document.createTextNode(n.nodeValue);
+ if(n.nodeType!==1||/^(SCRIPT|STYLE|AUDIO|VIDEO|IFRAME)$/i.test(n.nodeName))return null;
+ var cs=getComputedStyle(n); if(cs.display==='none'||cs.opacity==='0')return null;
+ var svg=n.namespaceURI===PP_SVGNS, e;
+ if(n.nodeName==='CANVAS'){
+  e=document.createElement('canvas');
+  var k=Math.min(1,n.clientWidth*z*Math.min(2,window.devicePixelRatio||1)/(n.width||1));
+  e.width=Math.max(1,Math.round(n.width*k)); e.height=Math.max(1,Math.round(n.height*k)); pairs.push([n,e]); }
+ else if(svg){
+  e=document.createElementNS(PP_SVGNS,n.nodeName);
+  Array.prototype.forEach.call(n.attributes,function(a){
+   if(!/^(id|class|style|role|tabindex|title|on|data-|aria-)/i.test(a.name))e.setAttributeNS(a.namespaceURI,a.name,a.value); }); }
+ else{ e=document.createElement(PP_SWAP[n.nodeName]||n.nodeName.toLowerCase());
+  if(n.nodeName==='IMG')e.src=n.src; }
+ var css='';
+ for(var i=0;i<PP_CSS.length;i++){ var v=cs.getPropertyValue(PP_CSS[i]); if(v)css+=PP_CSS[i]+':'+v+';'; }
+ e.setAttribute('style',css+'transition:none;animation:none;pointer-events:none');
+ if(n.nodeName!=='CANVAS')for(var c=n.firstChild;c;c=c.nextSibling){ var k2=ppCopy(c,z,pairs); if(k2)e.appendChild(k2); }
+ return e; }
+/* what of the stage the board shows, in window pixels */
+function ppCrop(q){
+ if(typeof q==='function'){ var f=q(); if(f)return f; q=''; }
+ var st=document.getElementById('stage'); if(!st)return null;
+ var s=st.getBoundingClientRect(); if(!s.width||!s.height)return null;
+ if(!q)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ document.querySelectorAll(q).forEach(function(e){ var r=e.getBoundingClientRect(); if(!r.width)return;
+  x0=Math.min(x0,r.left); y0=Math.min(y0,r.top); x1=Math.max(x1,r.right); y1=Math.max(y1,r.bottom); });
+ if(x1<x0)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var pad=16; x0=Math.max(s.left,x0-pad); y0=Math.max(s.top,y0-pad);
+ return {x:x0,y:y0,w:Math.min(s.right,x1+pad)-x0,h:Math.min(s.bottom,y1+pad)-y0}; }
+/* the copy is put into box at the size it has room for */
+function ppBoard(box,w,maxW,maxH){
+ var R=ppCrop(w.board.crop); if(!R)return false;
+ var z=Math.min(maxW/R.w,maxH/R.h,1), st=document.getElementById('stage'), s=st.getBoundingClientRect();
+ var ex=w.board.wheel?ppExampleWheel():null, pairs=[], pts=[];
+ box.style.width=Math.round(R.w*z)+'px'; box.style.height=Math.round(R.h*z)+'px';
+ var world=document.createElement('div');
+ world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
+ var ground='';
+ for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
+ box.style.background=ground||'#1b2126';
+ /* the Field's board is the wheel's canvas alone, the controls laid over its
+    corners are not part of it */
+ if(w.board.wheel){
+  var c=cv.getBoundingClientRect(), pic=ex?ex.cv:ppCopy(cv,z,pairs); if(!pic)return false;
+  pic.style.cssText='position:absolute;left:'+(c.left-s.left)+'px;top:'+(c.top-s.top)+'px;width:'+c.width+'px;height:'+c.height+'px';
+  world.appendChild(pic); }
+ else{
+  var copy=ppCopy(st,z,pairs); if(!copy)return false;
+  copy.style.position='absolute'; copy.style.left='0'; copy.style.top='0'; copy.style.margin='0';
+  copy.style.width=s.width+'px'; copy.style.height=s.height+'px';
+  world.appendChild(copy); }
+ box.appendChild(world);
+ var hits=ex?ex.hits:(typeof HIT!=='undefined'?HIT:[]);
+ w.pts.forEach(function(x){
+  var q=x[0](hits);
+  pts.push(q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null); });
+ return {pairs:pairs,pts:pts,example:!!ex}; }
+function ppBlit(){
+ PP.pairs.forEach(function(q){
+  if(!q[0].width||!q[0].height)return;
+  var g=q[1].getContext('2d'); g.clearRect(0,0,q[1].width,q[1].height); g.drawImage(q[0],0,0,q[1].width,q[1].height); }); }
+/* thirty a second while the card is up, and nothing once it is down. Held
+   still, it is painted when it opens and once more after the page has settled */
+function ppRun(){
+ ppBlit();
+ if(!PP.pairs.length)return;
+ if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
+ var odd=0;
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
+/* a number on the thing, and a line of light from it to its words */
+var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+function ppWire(h,pts){
+ var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
+ var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
+ pts.forEach(function(q,i){
+  if(!q)return;
+  var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
+  mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
+  mark.innerHTML='<i>'+(i+1)+'</i>'; main.appendChild(mark);
+  if(!beside)return;
+  var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
+  var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
+  lines+='<path d="'+d+'" stroke="'+PP_HUE[i]+'"/><path class="pp-spark" pathLength="100" d="'+d+'" style="animation-delay:'+(i*.9)+'s"/>'; });
+ if(lines)main.insertAdjacentHTML('beforeend','<svg class="pp-wires" aria-hidden="true" width="'+m.width+'" height="'+m.height+'">'+lines+'</svg>'); }
 function ppCss(){
  if(document.getElementById('pp-css'))return;
  var st=document.createElement('style'); st.id='pp-css';
@@ -159098,7 +159939,36 @@ function ppCss(){
   '.pp-x:hover{color:var(--ink)}',
   '.pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (prefers-reduced-motion:reduce){.pp{transition:none}}',
-  'body.rm .pp,body.quiet .pp{transition:none}'].join('\n');
+  'body.rm .pp,body.quiet .pp{transition:none}',
+  /* the board card is dark in both themes: the boards are dark pictures */
+  '.pp-card.pp-wide{max-width:1040px;width:auto;background:#0b0f13;color:#eef3f5;border-color:#2b3942;gap:16px}',
+  '.pp-wide h2{font-size:28px;color:#eef3f5;margin:0 0 4px}',
+  '.pp-wide .pp-why{color:#eef3f5;font-size:18px}',
+  '.pp-wide .pp-hd{padding-right:48px}',
+  '.pp-wide .pp-x{color:#c9d6dc}.pp-wide .pp-x:hover{color:var(--tw-on-ink,#fff)}',
+  '.pp-wide button:focus-visible{outline-color:var(--tw-line-eef3f5,#eef3f5)}',
+  '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
+  '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
+  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
+  '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
+  '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
+  '.pp-wide .pp-steps{display:flex;flex-direction:column;gap:32px;width:272px;flex:0 0 272px}',
+  '.pp-wide .pp-steps li{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;align-items:start}',
+  '.pp-steps li b{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 14px/28px var(--sans);text-align:center}',
+  '.pp-steps li strong{font:600 17px/1.4 var(--sans);color:#eef3f5}',
+  '.pp-steps li span{font-size:15px;line-height:1.45;color:#b6c5cc}',
+  '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
+  ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
+  '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
+  '.pp-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
+  '.pp-wires path{fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}',
+  '.pp-wires .pp-spark{stroke:var(--tw-on-ink,#fff);stroke-width:3;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 2.7s linear infinite;filter:drop-shadow(0 0 5px #9fdcf5)}',
+  '@keyframes pp-run{to{stroke-dashoffset:-94}}',
+  '@keyframes pp-beat{50%{box-shadow:0 0 26px var(--c),inset 0 0 14px var(--c)}}',
+  '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:22px}.pp-wide .pp-why{font-size:16px}',
+  ' .pp-main{flex-direction:column;gap:16px}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:12px}}',
+  '@media (prefers-reduced-motion:reduce){.pp-mark,.pp-spark{animation:none!important}.pp-spark{display:none}}',
+  'body.rm .pp-mark,body.quiet .pp-mark{animation:none}body.rm .pp-spark,body.quiet .pp-spark{display:none}'].join('\n');
  document.head.appendChild(st);}
 /* open the card for the page on show. asked is the top bar circle's press,
    which is not held to the once or to the list above */
@@ -159109,18 +159979,31 @@ function pagePopOpen(asked){
  var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
  h.id='pgpop'; h.className='pp';
  h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
- h.innerHTML='<div class="pp-card">'
+ var wide=!!w.board, phone=innerWidth<720;
+ h.innerHTML='<div class="pp-card'+(wide?' pp-wide':'')+'">'
   +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-  +'<div class="pp-hd"><span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
+  +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
-  +'<ol class="pp-steps">'+w.steps.map(function(x,i){
-    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong>'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+   :'<ol class="pp-steps">'+w.steps.map(function(x,i){
+    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
+  +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
   +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ PP.pairs=[];
+ if(wide){
+  var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
+  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
+  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppRun();
+   if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
+  else box.style.display='none';
+  h.querySelector('.pp-card').scrollTop=0; }
+ var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
   var g=ppPage(PP.key); pagePopClose(true);
@@ -159138,6 +160021,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[];
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
@@ -159158,6 +160042,9 @@ function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
  if(ppDoor()){ PP.t=setTimeout(ppTry,600); return; }
+ /* STORY NEVER OPENS ONE BY ITSELF. His ruling: no text ever pops up there.
+    The top bar circle, which a person presses, still answers */
+ if(PP.at==='story')return;
  if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy())return;
  /* a visit is spent once the card is up, however it comes down */
  pagePopOpen(false);}
@@ -166224,7 +167111,7 @@ function insFit(){
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 /* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
    monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
+   archetypes (a saboteur wears its sign, SAB_SIGN), in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
    middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
 var PAIR_ART={
 /* the shield that is already moving forward */
@@ -166250,27 +167137,7 @@ Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2
 /* one of the room */
 Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
 /* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
-/* every square of it, and the one being checked again */
-micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
-/* the smile, with a side in shadow */
-pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
-/* the rule laid along it */
-stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
-/* the head as a machine */
-'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
-/* the way round the thing, never through it */
-avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
-/* the sweep that never stops */
-'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
-/* the same weather, again */
-victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
-/* each hop shorter than the last */
-restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
-/* the gavel, already down */
-judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
-/* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2']};
+Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3']};
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -166278,7 +167145,8 @@ function insPairInk(box,side){
  var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
  [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
 function insPairMark(p,side){
- var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
+ if(side==='neg'){var g=sabSign(p.key); return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
+ var a=PAIR_ART[p.nm]; if(!a)return '';
  return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
@@ -166291,30 +167159,41 @@ function insPairOf(sel,r,ctx){
   var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
   if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex};});
- if(!best)return null;
+ if(!best)return insSoloOf(sel,r);
  if(!SEAQ_SAY.arch[best.nm]||!SEAQ_SAY.sab[best.key])return null;
  best.own=insPairOwn(best.sab,r);
  var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
+/* ONE ON ITS OWN, 25 December: a saboteur no archetype pairs with, a good thing run long, or an archetype whose saboteur is not
+   running, in the same panel and the same voice, with no tabs and no lean because there is no other side to turn to. Before this
+   it read "This is a picture, not your own days yet. A release is available for it. Leaving it costs nothing." */
+function insSoloOf(sel,r){
+ if(sel.kind==='arch'){var i=ARCH.map(function(a){return a.nm;}).indexOf(sel.nm);
+  return i>=0&&SEAQ_SAY.arch[sel.nm]?{solo:'pos',i:i,nm:sel.nm,seat:ARCH[i].b,own:'',lean:null}:null;}
+ var o=insFind(r,'sab',sel.nm); if(!o)return null;
+ var key=KB_KEY(insBase(o)), f=o.over?insFets(o).filter(function(c){return (S.replace[c.nm]||0)>0;})[0]:null;
+ var say=o.over?f&&SEAQ_SAY.long[f.nm]:SEAQ_SAY.sab[key]; if(!say)return null;
+ return {solo:'neg',sab:o.nm,label:insBase(o),kd:o.over?'Saboteur, overshot':'Saboteur',key:key,say:say,own:insPairOwn(o.nm,r),lean:null};}
+function insPairSide(p){return p.solo||INS_SIDE;}
 /* the person's own entry, where one is linked to this saboteur, on the page and never in the voice */
 function insPairOwn(nm,r){
  var ev=insEvFor(insCtx(),r,insOwnIds({kind:'sab',nm:nm},r)); return ev&&ev.length?insEvQuote(ev[0]).text:'';}
 /* the open side's words, the lead first, the question last: what the panel draws is what the voice says (ui/stksay.js) */
-function insPairWords(p,side){return (side==='neg'?SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
+function insPairWords(p,side){return (side==='neg'?p.say||SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
 function insPairText(p,side){
  var w=insPairWords(p,side);
  return (side==='neg'&&p.own?'<p class="ins2-own">'+esc(p.own)+'</p>':'')
   +w.map(function(t,i){return '<p'+(i===0?' class="ins2-lead"':i===w.length-1?' class="ins2-ask"':'')+'>'+esc(t)+'</p>';}).join('');}
 /* the one that is open: its mark, its name, and for a saboteur whose name it is */
 function insPairHead(p,side){
- var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
- return insPairMark(p,side)+'<span class="ins2-nm">'+esc(nm)+'</span>'
+ var neg=side==='neg', nm=neg?p.label||p.sab:p.nm, from=neg?sabFrom(nm):'';
+ return insPairMark(p,side)+'<span class="ins2-nm">'+(p.solo?'<small class="ins2-kd">'+(neg?p.kd:'Archetype')+'</small>':'')+esc(nm)+'</span>'
   +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
  var p=insPairOf(sel,r,insCtx()); if(!p)return null;
- return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,INS_SIDE).join(' '),speak:true}]}]}];}
+ return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,insPairSide(p)).join(' '),speak:true}]}]}];}
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
@@ -166327,11 +167206,11 @@ function insPairHtml(p){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
- var c=insPairCol(p,INS_SIDE), f=insHzFamily(c)||[c,c,c];
- return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'"><div class="ins2-pair">'
-  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
-  +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
-  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
+ var sd=insPairSide(p), c=insPairCol(p,sd), f=insHzFamily(c)||[c,c,c];
+ return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'">'+(p.solo?'':'<div class="ins2-pair">'
+  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>')+bar
+  +'<div class="ins2-hd">'+insPairHead(p,sd)+'</div>'
+  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,sd)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
  INS_SIDE=side; insPairInk(box,side);
@@ -166406,7 +167285,8 @@ function railInsight(r){
   var held=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#insight .ins2 button[data-side]');
   held=held&&held.getAttribute('data-side');
   host.innerHTML=insBackHtml(r)+insPairHtml(pair);
-  if(held)host.querySelector('.ins2 button[data-side="'+held+'"]').focus({preventScroll:true});
+  /* one on its own has no tabs to hand the cursor back to */
+  var back=held&&host.querySelector('.ins2 button[data-side="'+held+'"]'); if(back)back.focus({preventScroll:true});
   INS_SUBS=[]; INS_SCRS=[]; INS_FLAT=[]; insPagerPut();
   if(slot)slot.innerHTML=insightAudioSlot(out,r); return;}
  host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
@@ -168137,13 +169017,15 @@ function sumStackHtml(r){
   :ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
  /* ROOT: the one the sun gives at birth, then every root the chosen domains
     sit under, then any the person added, each once */
- var roots=ssRoots(sp);
+ var roots=stackSet().dom?ssRoots(sp):[sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  rows.push(roots.length
   ?ssBar('Root',ssSvg(glyphPath(ROOTGLYPH[roots[0]])),esc(roots.join(', ')),
     roots.map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ')||roots.join(', ')+'.')
   :ssBar('Root',ssSvg(glyphPath(ROOTGLYPH.Architect)),SS_DASH,'The root is the part of the blueprint your sun element and your domains sit under.','not chosen'));
  /* DOMAIN */
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];});
+ /* the blank's own domain and archetypes are not chosen ones (stackSet) */
+ var set=stackSet();
+ var doms=set.dom?(S.doms||[]).filter(function(i){return DOMAINS[i];}):[];
  rows.push(doms.length
   ?ssBar('Domain',ssSvg(glyphPath(DOMAINS[doms[0]].ic)),esc(doms.map(function(i){return DOMAINS[i].nm;}).join(', ')),
     doms.map(function(i){return DOMAINS[i].nm+'. '+DOMAINS[i].d;}).join(' '))
@@ -168151,7 +169033,7 @@ function sumStackHtml(r){
  /* THE TWO ARCHETYPES, the only bars that fill. The figure is how fully each
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
-  var i=archMine()[x[1]], A=ARCH[i];
+  var i=set.arc?archMine()[x[1]]:undefined, A=ARCH[i];
   if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';
@@ -168248,8 +169130,8 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine();
+ var set=stackSet(), domSet=ex||set.dom, arcSet=ex||set.arc;
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
@@ -169620,6 +170502,8 @@ function render(){
      per cent benign for somebody who had answered no law at all. */
   if(r.malig===null){$('pol').innerHTML='<div class="bmnote">Coherence is still filling, '
    +'so there is no split to show.</div>'; return;}
+  if(leanRead(r).read===false){$('pol').innerHTML='<div class="bmnote">Nothing held has been '
+   +'read yet, so there is no split to show.</div>'; return;}
   $('pol').innerHTML='<div class="bmrow"><span class="bmk">Positive</span>'
    +'<span class="bmbar"><i style="width:'+ben.toFixed(0)+'%;background:'+PAL.Heart+'"></i></span>'
    /* fmtPct('lean'), 17 October, percent phase 2: a share of nought is the
@@ -169678,6 +170562,7 @@ function render(){
    band:sw.sw?[(L.ben||0)-sw.hi,(L.ben||0)-sw.lo]:null};
   var n=Math.round(L.cues||0);
   var lean=r.unread?'Nothing read yet, so there is no lean to show.'
+   :!read&&r.felt===false?'Nothing held has been read yet, so there is no lean to show.'
    :!read?'Coherence is still filling, so there is no lean to show.'
    :(L.ben>L.mal?'It leans positive':L.mal>L.ben?'It leans negative':'It is even')
     +', and the mark on the line shows where you sit. '
@@ -169868,21 +170753,23 @@ function render(){
      product (a product is the same number in any order), ported in
      compute.js's seatRows() beside pass/held so this row reads the one
      canonical table rather than a second copy of its own arithmetic. */
-  var f=r.unread?0:r.flow, lo=$('keylo'); if(!lo)return;
-  var nr=r.unread?' Not read yet.':'';
+  /* no charge read yet is not full flow or full vitality (r.felt) */
+  var gap=r.unread||r.felt===false;
+  var f=gap?0:r.flow, lo=$('keylo'); if(!lo)return;
+  var nr=gap?' Not read yet.':'';
   var seatPass=rbSeatPass(r.seats), seatHeld=rbSeatHeld(r.seats), seatNames=rbSeatNames();
   /* THE WORST CHOKE, NAMED, 15 November, his words: "I don't understand
      what that is trying to tell me" of a bare "3%". rbBlock already finds
      the held seat passing least; this just says it in words instead of
      leaving it to a hover. */
-  var blockAt=r.unread?-1:rbBlock(seatPass,seatHeld);
-  var flowCopy=r.unread?nr:(' How much of what starts at the root gets to the crown. Each point holding '
+  var blockAt=gap?-1:rbBlock(seatPass,seatHeld);
+  var flowCopy=gap?nr:(' How much of what starts at the root gets to the crown. Each point holding '
    +'charge lets less through, and the losses multiply.'
    +(blockAt>=0?(' '+seatNames[blockAt]+' lets the least through right now, '+fmtPct('flow',seatPass[blockAt],{})+'.'):''));
   /* each bar fills pct(kind) and prints fmtPct(kind), 17 October, percent
      phase 2: they filled X*100 and printed X.toFixed(2), so vitality was drawn
      as 17 and read as 0.17. One figure now, the registry's. */
-  var u={unread:r.unread};
+  var u={unread:r.unread}, g={unread:gap};
   /* DQ LEADS THE AMOUNTS, 30 October, r1: it is a figure out of a hundred
      from none, so it fills from the left end like the five under it, in the
      root seat's red, and a rise in it is the one move here that is a cost
@@ -169924,16 +170811,16 @@ function render(){
      writes into #keytop, still from this same read so the two can never
      disagree with each other about one person's own numbers. */
   var top=$('keytop');
-  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
-    {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',gap?0:pct('vitality',r.X),fmtPct('vitality',r.X,g),
+    {unread:gap,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
-    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
+    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
-    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
-  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
-    {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
+    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')})
+   +rbOrb('xyz','Radiance',gap?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,g),
+    {unread:gap,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,g),
+    {unread:gap,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
@@ -170506,5 +171393,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013731434"></div>
+<div id="eof" hidden data-len="013799397"></div>
 </body></html>

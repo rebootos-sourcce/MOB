@@ -121,13 +121,15 @@ function sumStackHtml(r){
   :ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
  /* ROOT: the one the sun gives at birth, then every root the chosen domains
     sit under, then any the person added, each once */
- var roots=ssRoots(sp);
+ var roots=stackSet().dom?ssRoots(sp):[sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  rows.push(roots.length
   ?ssBar('Root',ssSvg(glyphPath(ROOTGLYPH[roots[0]])),esc(roots.join(', ')),
     roots.map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ')||roots.join(', ')+'.')
   :ssBar('Root',ssSvg(glyphPath(ROOTGLYPH.Architect)),SS_DASH,'The root is the part of the blueprint your sun element and your domains sit under.','not chosen'));
  /* DOMAIN */
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];});
+ /* the blank's own domain and archetypes are not chosen ones (stackSet) */
+ var set=stackSet();
+ var doms=set.dom?(S.doms||[]).filter(function(i){return DOMAINS[i];}):[];
  rows.push(doms.length
   ?ssBar('Domain',ssSvg(glyphPath(DOMAINS[doms[0]].ic)),esc(doms.map(function(i){return DOMAINS[i].nm;}).join(', ')),
     doms.map(function(i){return DOMAINS[i].nm+'. '+DOMAINS[i].d;}).join(' '))
@@ -135,7 +137,7 @@ function sumStackHtml(r){
  /* THE TWO ARCHETYPES, the only bars that fill. The figure is how fully each
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
-  var i=archMine()[x[1]], A=ARCH[i];
+  var i=set.arc?archMine()[x[1]]:undefined, A=ARCH[i];
   if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';

@@ -219,8 +219,21 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}

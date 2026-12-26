@@ -2658,10 +2658,12 @@ stays: ['As a kid, it\'s the night before your birthday. Picturing it now, how l
 } }
 ];
 const QZ_FIXED = {
-OPEN: 'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
-OPEN_TAP: 'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
-MIC: 'Your browser will ask for the mic. Only the number is kept.',
-MIC_NO: 'Tap works the same.',
+OPEN: 'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+OPEN_WHY: 'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+MIC: 'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+MIC_NO: 'Type the number instead. It works the same.',
+ASK_TWO: 'I heard two numbers. Which one?',
+ASK_RANGE: 'Zero to ten.',
 OPEN_BACK: 'Picking up where you left off.',
 PAUSE: 'Paused. Pick up when you like.',
 B_LAWS: 'First, what you do when it counts. Zero means never. Ten means always.',
@@ -2726,6 +2728,28 @@ if (QZ_ITEMS[i].id === id)
 return QZ_ITEMS[i];
 return null;
 }
+const CRISIS_LINES = [
+{ k: '988', nm: 'Suicide and Crisis Lifeline', go: [['Call 988', 'tel:988', true], ['Text 988', 'sms:988']],
+say: '988, Suicide and Crisis Lifeline. Call or text, any hour. A trained person answers.' },
+{ k: '741741', nm: 'Crisis Text Line', go: [['Text 741741', 'sms:741741?&body=HOME']],
+say: '741741, Crisis Text Line. Text the word home. A trained person writes back.' },
+{ k: '911', nm: 'police, fire or an ambulance', go: [['Call 911', 'tel:911']],
+say: '911, police, fire or an ambulance. If you are in danger now.' }
+];
+const CRISIS_SAY = {
+open: 'Is this a crisis?',
+h: 'Tell me about it.',
+q: 'Do you need to reach someone right now, or would you like to talk it through?',
+reach: 'Reach someone now',
+talk: 'Talk it through',
+close: 'Close',
+journal: 'Talk it through opens your journal. No person reads it.',
+quiz: 'Talk it through opens the story box on this page. This page sends nothing anywhere.',
+where: '988 also works in Canada. Elsewhere, call your local emergency number.',
+story: 'It is always a story. Write what is happening, or what happened.',
+entry: 'It is saved. If you want a person now, 988 answers by call or text, any hour.',
+entryNow: 'If you want a person now, 988 answers by call or text, any hour.'
+};
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -3523,7 +3547,7 @@ accountability: leanChan({ ch: 'accountability', shown: 'acc', lack: 'accLack' }
 frame: { self: LEANMIX.self, other: LEANMIX.other, rawLack: LEANMIX.rawLack,
 admit: leanAdmit(LEANMIX.self + LEANMIX.acc, LEANMIX.other),
 read: known && (LEANMIX.self + LEANMIX.acc) > 0 } };
-var fieldKnown = !!r && r.malig !== null && r.malig !== undefined;
+var fieldKnown = !!r && r.malig !== null && r.malig !== undefined && r.felt !== false;
 out.read = fieldKnown;
 if (!tot)
 return out;
@@ -4403,6 +4427,8 @@ const _lr = lawRec();
 const measured = SI.filter(function (l) { return _lr && _lr.laws && _lr.laws[l.nm] != null; }).length;
 const under = W.filter(function (n) { return n.sq > 0 && n.sq < 4; }).length;
 const unread = (loaded.length === 0 && measured === 0 && under === 0);
+const felt = W.some(function (n) { return n.sq > 0; }) || !!(_lr && (((_lr.story || {}).entries || []).length
+|| ((_lr.meter || {}).lines > 0) || Object.keys(_lr.addr || {}).length));
 const benign = complete ? CQ >= 50 : null;
 const malig = complete ? (benign ? 0 : Math.round((50 - CQ) / 50 * 100)) : null;
 const open = 1 / (1 + Math.max(0, DQ) / 14);
@@ -4448,7 +4474,7 @@ const seatsRow = seatRows();
 const flow = seatsRow.reduce((a, s) => a * s.pass, 1);
 return { loaded, carrying, heaviest: carrying[0] || null,
 sabs, cxs, hys, sups, psychopathy, inferno, maskRing, DQ, lawSQ, SQ, PULL, EX, Rz, vf: _vf, SQm, poleMean, JQ, excess,
-FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
+FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, felt, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
 outward, organized, gov,
 INTENT, said: _ir.said, did: _ir.did, becoming: becomingRead(lawRec()),
 will, drag, mask, darkB, darkV, root, rootsIn, weakL, balance: balance() };
@@ -5091,6 +5117,64 @@ Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
 if (n < 21)
 return null;
 return Math.round(sum / 210 * 100);
+}
+var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+function qzHeardNum(t) {
+var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
+.replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
+var words = s.split(/\s+/).filter(Boolean), got = [], over = false;
+for (var i = 0; i < words.length; i++) {
+var w = words[i], n = QZ_NUMW.indexOf(w);
+if (n < 0 && /^\d{1,3}$/.test(w))
+n = +w;
+if (n > 10 || /^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)) {
+over = true;
+continue;
+}
+if (n >= 0) {
+if (got.indexOf(n) < 0)
+got.push(n);
+continue;
+}
+if (w === 'or' || w === 'and' || w === 'to') {
+if (got.length && i < words.length - 1) {
+got.push(-1);
+continue;
+}
+return null;
+}
+if (QZ_FILL.indexOf(w) < 0)
+return null;
+}
+if (over)
+return { k: 'range' };
+var nums = got.filter(function (x) { return x >= 0; });
+if (got.length !== nums.length)
+return nums.length > 1 ? { k: 'two' } : null;
+if (nums.length > 1)
+return { k: 'two' };
+return nums.length ? { k: 'num', v: nums[0] } : null;
+}
+function qzHeard(text) {
+var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
+.replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+if (!t || t === 'no one')
+return null;
+if (/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))
+return { k: 'back' };
+if (/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))
+return { k: 'again' };
+if (/^(pause|stop|hold on|wait)$/.test(t))
+return { k: 'pause' };
+if (/^(resume|continue|carry on|go on)$/.test(t))
+return { k: 'go' };
+var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+if (fix) {
+var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+}
+return qzHeardNum(t);
 }
 function qzSlots(reads) {
 var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
@@ -8230,6 +8314,42 @@ var s = seatField().filter(function (x) { return x.seat === a.b; })[0];
 return s ? clamp(1 - s.mean, 0, 1) : null;
 }
 function archExprAll() { return ARCH.map(function (a, i) { return archExpr(i); }); }
+var LAWSEE = {
+E01: { nm: 'all is one', also: ['oneness'], notice: 'They feel cut off and alone with it.', rx: /\b(?:on my own|all alone|by myself|cut off|just me|no one else|left out|so alone)\b/gi,
+own: /\bi(?:'m| am)\b[^.!?]{0,60}\b(?:on my own|by myself|all alone)\b/i, see: 'You said you are doing this on your own.', ask: ['Who else is in this with you?', 'Where do you feel joined to people, even a little?'], means: 'Nothing runs on its own. What happens in one place is felt in the others.' },
+E02: { nm: 'motion', also: ['all is motion', 'vibration'], notice: 'They say nothing moves.', rx: /\b(?:stuck|nothing (?:ever )?changes|frozen|can'?t move|going nowhere|numb)\b/gi,
+own: /\bi(?:'m| am| feel) (?:so |really |completely |totally )?stuck\b/i, see: 'Stuck was your word.', ask: ['What is the smallest thing that did move this week?', 'If it could move one step, which way would it go?'], means: 'Nothing holds perfectly still. Even a stuck thing is moving a little.' },
+E03: { nm: 'polarity', also: [], notice: 'Only one end of it is spoken of.', rx: /\b(?:always|never|everything|completely|totally|only ever|not once)\b/gi,
+ask: ['What is the other side of that?', 'When was it a bit the opposite, even once?'], means: 'Every side has another side. You feel one because the other exists.' },
+E04: { nm: 'all fields correspond', also: [], notice: 'The same shape shows up at work, at home or in the body.', rx: /\b(?:at home too|at work too|same (?:thing )?(?:at|with)|everywhere|with everyone|it happens with)\b/gi,
+own: /\b(?:at home too|at work too|it happens everywhere)\b/i, see: 'More than one place, you said.', ask: ['Where else does this happen?', 'What does your body do when it happens?'], means: 'The same shape repeats at home, at work and in the body.' },
+E05: { nm: 'attraction', also: ['like fields attract'], notice: 'The same kind of person or scene keeps turning up.', rx: /\b(?:same kind of|(?:always|keep) end(?:ing)? up|same type of|keeps happening to me)\b/gi,
+own: /\bsame (?:kind|type) of\b/i, see: 'The same kind of thing again, in your words.', ask: ['What feels familiar about it?', 'What were you hoping for when it started?'], means: 'Things that match tend to find each other.' },
+E06: { nm: 'inspired action', also: [], notice: 'They are forcing it.', rx: /\b(?:forc(?:e|ed|ing)|push(?:ing)? (?:myself|through|hard)|mak(?:e|ing) myself|drag(?:ging)? myself)\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:force|forcing|push|pushing) (?:myself|through)\b/i, see: 'Pushing yourself, you said.', ask: ['What part of it would you do even if nobody asked?', 'Which bit of it feels easy to start?'], means: 'A move that comes from real interest goes further than a forced one.' },
+E07: { nm: 'transmutation', also: [], notice: 'There is heat or pressure in it.', rx: /\b(?:angry|furious|pressure|frustrat\w*|boiling|fed up|wound up)\b/gi,
+own: /\bi(?:'m| am| feel| get) (?:so |really |very )?angry\b/i, see: 'Angry was the word you used.', ask: ['What could that heat be for?', 'When it cools, what is it usually turning into?'], means: 'Energy does not just vanish. It turns into something else.' },
+E08: { nm: 'cause and effect', also: ['cause & effect'], notice: 'One thing sets off the next.', rx: /\b(?:so then|which led|led to|because of|after that|and then|set(?:s)? (?:me )?off)\b/gi,
+ask: ['What did it lead to?', 'What happened right before it?'], means: 'What you do sets something moving, and it shows up later.' },
+E09: { nm: 'compensation', also: [], notice: 'One side works extra to make up for another.', rx: /\b(?:make up for|making up for|over ?work\w*|give and give|work(?:ing)? (?:twice|extra))\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:make|making) up for\b/i, see: 'You told me you are making up for something.', ask: ['What is all that extra work carrying for you?', 'What gets less when that gets more?'], means: 'When one side gets pushed too far, something pushes back to even it out.' },
+E10: { nm: 'potential', also: [], notice: 'They want something that has had no first move.', rx: /\b(?:i wish|some ?day|one day|haven'?t started|keep thinking about (?:starting|doing)|i could be)\b/gi,
+own: /\bi wish\b/i, see: 'There is something you wish for.', ask: ['What do you picture when it goes well?', 'What would the first small move be?'], means: 'A thing can be possible long before it happens. It needs a first move.' },
+E11: { nm: 'relativity', also: [], notice: 'They measure it against something.', rx: /\b(?:compared (?:to|with)|better than me|worse than|ahead of me|behind everyone|everyone else (?:is|has|can))\b/gi,
+own: /\bcompared (?:to|with)\b/i, see: 'You set it beside something else just now.', ask: ['Compared with who, or with what?', 'How did it look a year ago?'], means: 'Big and small, good and bad, all depend on what you hold it next to.' },
+E12: { nm: 'rhythm', also: [], notice: 'A swing that repeats.', rx: /\b(?:again|every (?:time|week|night|month|morning|sunday|few)|keeps? (?:coming|happening)|comes? back|on and off|up and down|cycle)\b/gi,
+own: /\b(?:it|this) (?:comes?|came|keeps? coming) back\b/i, see: 'It comes back, you said.', ask: ['What usually comes right before it?', 'What happens when it swings back the other way?'], means: 'Things swing out and swing back. Fighting the swing tends to make it harder.' },
+E13: { nm: 'gender', also: ['give and receive'], notice: 'All pushing and no taking in.', rx: /\b(?:do (?:it all|everything)|can'?t ask (?:for )?help|never (?:rest|stop)|have to be the strong one|no time to stop)\b/gi,
+own: /\bi (?:have to|need to|must) be the strong one\b/i, see: 'The strong one. You said you have to be.', ask: ['Where do you get to take something in?', 'What might happen if you waited a bit?'], means: 'Making something takes both a push and room to receive. One alone runs dry.' }
+};
+var LAWSEE_ORDER = ['E04', 'E05', 'E09', 'E13', 'E11', 'E06', 'E10', 'E12', 'E02', 'E07', 'E01', 'E08', 'E03'];
+function lawNamed(s) {
+var w = String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\s+/g, ' ').trim().replace(/^correspondence$/, 'all fields correspond');
+return LAWSEE_ORDER.filter(function (c) {
+var r = LAWSEE[c];
+return [r.nm].concat(r.also).some(function (x) { return x.replace(/&/g, 'and') === w; });
+})[0] || null;
+}
 var SHOW_RECS = [], SHOW_REPLAY = 0, SHOW_SAY = null, SHOW_LAST = null, SHOW_N = 0;
 function showOnly(rec) {
 var r = arguments.length ? rec : ((typeof CURP !== 'undefined') ? CURP : null);
@@ -8952,10 +9072,15 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', net: 'avatar-status', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
+var HUB_LAWSAY = /^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM = /^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+function hubAskLaw(t) { var m = /^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c = m && lawNamed(m[1]); return c ? { arg: c } : null; }
 cqPlug({ id: 'record', asks: [
 { name: 'surgdeep', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && (HUB_DEEP.test(t) || lucRead(raw).deep) ? { arg: '' } : null; } },
 { name: 'surgfit', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_FITS.test(t) ? { arg: 'yes' } : ctx.surg && HUB_NOFIT.test(t) ? { arg: 'no' } : null; } },
 { name: 'surgtone', kind: 'read', words: [HUB_TONE] },
+{ name: 'lawsay', kind: 'read', words: [HUB_LAWSAY] }, { name: 'lawwhat', kind: 'read', words: hubAskLaw },
+{ name: 'lawfrom', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_LAWFROM.test(t) ? { arg: '' } : null; } },
 { name: 'sabs', kind: 'read', also: true, words: HUB_SABS },
 { name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY.concat(HUB_HEAVYX) }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
 { name: 'cq', kind: 'read', net: 'cq-score', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', net: 'dq-score', also: true, words: HUB_DQ },
@@ -9367,5 +9492,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }

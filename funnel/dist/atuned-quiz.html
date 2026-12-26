@@ -1945,13 +1945,18 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .qz3-bar{display:flex;justify-content:space-between;gap:12px}
 .qz3-tool{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);padding:0 16px;font-size:14px;cursor:pointer}
 .qz3-tool[aria-pressed="true"]{background:var(--panel)}
-.qz3-stops{display:flex;flex-direction:column;gap:12px}
-.qz3-row{display:flex;justify-content:space-between;gap:8px}
-.qz3-stop{flex:1 1 0;min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink);font-size:16px;cursor:pointer}
-.qz3-stop:hover{border-color:var(--accent)}
-.qz3-stop[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.qz3-trail{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
-.qz3-tr{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer}
+#qz3-open,#qz3-ask,#qz3-pause,#qz3-safe{align-items:center;text-align:center}
+#qz3 .intro-top{position:static}
+.qz3-face{width:min(340px,70vw,42vh);aspect-ratio:1;border-radius:50%}
+.qz3-small{font-size:14px;color:var(--ink);opacity:.75;margin:0;min-height:1.5em}
+.qz3-heard{font-size:44px;font-weight:600;color:var(--ink);margin:0;min-height:56px;line-height:56px}
+#qz3-type{display:flex;gap:8px}
+#qz3-type[hidden]{display:none}
+#qz3-num{width:88px;min-height:44px;text-align:center;font:600 20px inherit;border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink)}
+#qz3-safelist{display:flex;flex-direction:column;gap:12px}
+#qz3-safelist a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin:0 4px;border-radius:999px;border:1px solid var(--edge-2);color:var(--ink)}
+.qz3-tool{display:inline-flex;align-items:center;justify-content:center}
+.qz3-tool[hidden]{display:none}
 .qz3-ring{width:min(260px,70vw);margin:0 auto}
 .qz3-ring svg{width:100%;height:auto;display:block}
 .qz3-ring .tk{stroke:var(--edge-2);stroke-width:3;stroke-linecap:round;transition:stroke .5s}
@@ -1997,22 +2002,34 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 <section id="qz3" hidden aria-label="Quiz">
  <div class="intro-top"><a class="wm" href="atuned-funnel.html" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px">AT<span class="um">u</span>NED<span class="dot"> &middot;</span></a></div>
  <div id="qz3-open" class="qz3-pane">
+  <img class="qz3-face" alt="SeaQ" hidden>
   <p class="qz3-line" id="qz3-openline"></p>
+  <p class="qz3-line" id="qz3-openwhy"></p>
+  <p class="qz3-small" id="qz3-micline"></p>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
-  <div class="qz3-bar">
-   <button class="qz3-tool" id="qz3-stop" type="button" aria-label="Pause">Pause</button>
-   <button class="qz3-tool" id="qz3-mute" type="button" aria-pressed="false" aria-label="Sound off">Sound off</button>
-  </div>
-  <p class="qz3-line" id="qz3-beat" hidden></p>
+  <img class="qz3-face" alt="SeaQ" hidden>
+  <p class="qz3-small" id="qz3-beat" hidden></p>
   <p class="qz3-line" id="qz3-line"></p>
-  <div class="qz3-stops" id="qz3-stops" role="radiogroup" aria-labelledby="qz3-line"></div>
-  <div class="qz3-trail" id="qz3-trail" aria-label="Your last answers"></div>
+  <p class="qz3-heard" id="qz3-heard" aria-live="polite"></p>
+  <p class="qz3-small" id="qz3-say" role="status"></p>
+  <form id="qz3-type" hidden><input id="qz3-num" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Your number, zero to ten"><button class="qz3-tool" type="submit">Done</button></form>
+  <div class="qz3-bar">
+   <button class="qz3-tool" id="qz3-back" type="button">Back</button>
+   <button class="qz3-tool" id="qz3-key" type="button" aria-pressed="false" aria-label="Type the number" title="Type the number"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></button>
+   <button class="qz3-tool" id="qz3-stop" type="button">Pause</button>
+   <button class="qz3-tool" id="qz3-mute" type="button" aria-pressed="false" hidden>Sound off</button>
+  </div>
  </div>
  <div id="qz3-pause" class="qz3-pane" hidden>
   <p class="qz3-line" id="qz3-pauseline"></p>
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
+ </div>
+ <div id="qz3-safe" class="qz3-pane" hidden>
+  <p class="qz3-line" id="qz3-safeline"></p>
+  <div id="qz3-safelist"></div>
+  <button class="btn primary" id="qz3-safeback" type="button">Back to the questions</button>
  </div>
  <div id="qz3-end" class="qz3-pane" hidden>
   <div id="qz3-ring" class="qz3-ring" role="img" aria-label="Your 42 answers, closed into a ring"></div>
@@ -4708,10 +4725,12 @@ stays: ['As a kid, it\'s the night before your birthday. Picturing it now, how l
 } }
 ];
 const QZ_FIXED = {
-OPEN: 'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
-OPEN_TAP: 'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
-MIC: 'Your browser will ask for the mic. Only the number is kept.',
-MIC_NO: 'Tap works the same.',
+OPEN: 'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+OPEN_WHY: 'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+MIC: 'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+MIC_NO: 'Type the number instead. It works the same.',
+ASK_TWO: 'I heard two numbers. Which one?',
+ASK_RANGE: 'Zero to ten.',
 OPEN_BACK: 'Picking up where you left off.',
 PAUSE: 'Paused. Pick up when you like.',
 B_LAWS: 'First, what you do when it counts. Zero means never. Ten means always.',
@@ -4776,6 +4795,28 @@ if (QZ_ITEMS[i].id === id)
 return QZ_ITEMS[i];
 return null;
 }
+const CRISIS_LINES = [
+{ k: '988', nm: 'Suicide and Crisis Lifeline', go: [['Call 988', 'tel:988', true], ['Text 988', 'sms:988']],
+say: '988, Suicide and Crisis Lifeline. Call or text, any hour. A trained person answers.' },
+{ k: '741741', nm: 'Crisis Text Line', go: [['Text 741741', 'sms:741741?&body=HOME']],
+say: '741741, Crisis Text Line. Text the word home. A trained person writes back.' },
+{ k: '911', nm: 'police, fire or an ambulance', go: [['Call 911', 'tel:911']],
+say: '911, police, fire or an ambulance. If you are in danger now.' }
+];
+const CRISIS_SAY = {
+open: 'Is this a crisis?',
+h: 'Tell me about it.',
+q: 'Do you need to reach someone right now, or would you like to talk it through?',
+reach: 'Reach someone now',
+talk: 'Talk it through',
+close: 'Close',
+journal: 'Talk it through opens your journal. No person reads it.',
+quiz: 'Talk it through opens the story box on this page. This page sends nothing anywhere.',
+where: '988 also works in Canada. Elsewhere, call your local emergency number.',
+story: 'It is always a story. Write what is happening, or what happened.',
+entry: 'It is saved. If you want a person now, 988 answers by call or text, any hour.',
+entryNow: 'If you want a person now, 988 answers by call or text, any hour.'
+};
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -5573,7 +5614,7 @@ accountability: leanChan({ ch: 'accountability', shown: 'acc', lack: 'accLack' }
 frame: { self: LEANMIX.self, other: LEANMIX.other, rawLack: LEANMIX.rawLack,
 admit: leanAdmit(LEANMIX.self + LEANMIX.acc, LEANMIX.other),
 read: known && (LEANMIX.self + LEANMIX.acc) > 0 } };
-var fieldKnown = !!r && r.malig !== null && r.malig !== undefined;
+var fieldKnown = !!r && r.malig !== null && r.malig !== undefined && r.felt !== false;
 out.read = fieldKnown;
 if (!tot)
 return out;
@@ -6453,6 +6494,8 @@ const _lr = lawRec();
 const measured = SI.filter(function (l) { return _lr && _lr.laws && _lr.laws[l.nm] != null; }).length;
 const under = W.filter(function (n) { return n.sq > 0 && n.sq < 4; }).length;
 const unread = (loaded.length === 0 && measured === 0 && under === 0);
+const felt = W.some(function (n) { return n.sq > 0; }) || !!(_lr && (((_lr.story || {}).entries || []).length
+|| ((_lr.meter || {}).lines > 0) || Object.keys(_lr.addr || {}).length));
 const benign = complete ? CQ >= 50 : null;
 const malig = complete ? (benign ? 0 : Math.round((50 - CQ) / 50 * 100)) : null;
 const open = 1 / (1 + Math.max(0, DQ) / 14);
@@ -6498,7 +6541,7 @@ const seatsRow = seatRows();
 const flow = seatsRow.reduce((a, s) => a * s.pass, 1);
 return { loaded, carrying, heaviest: carrying[0] || null,
 sabs, cxs, hys, sups, psychopathy, inferno, maskRing, DQ, lawSQ, SQ, PULL, EX, Rz, vf: _vf, SQm, poleMean, JQ, excess,
-FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
+FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, felt, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
 outward, organized, gov,
 INTENT, said: _ir.said, did: _ir.did, becoming: becomingRead(lawRec()),
 will, drag, mask, darkB, darkV, root, rootsIn, weakL, balance: balance() };
@@ -7141,6 +7184,64 @@ Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
 if (n < 21)
 return null;
 return Math.round(sum / 210 * 100);
+}
+var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+function qzHeardNum(t) {
+var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
+.replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
+var words = s.split(/\s+/).filter(Boolean), got = [], over = false;
+for (var i = 0; i < words.length; i++) {
+var w = words[i], n = QZ_NUMW.indexOf(w);
+if (n < 0 && /^\d{1,3}$/.test(w))
+n = +w;
+if (n > 10 || /^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)) {
+over = true;
+continue;
+}
+if (n >= 0) {
+if (got.indexOf(n) < 0)
+got.push(n);
+continue;
+}
+if (w === 'or' || w === 'and' || w === 'to') {
+if (got.length && i < words.length - 1) {
+got.push(-1);
+continue;
+}
+return null;
+}
+if (QZ_FILL.indexOf(w) < 0)
+return null;
+}
+if (over)
+return { k: 'range' };
+var nums = got.filter(function (x) { return x >= 0; });
+if (got.length !== nums.length)
+return nums.length > 1 ? { k: 'two' } : null;
+if (nums.length > 1)
+return { k: 'two' };
+return nums.length ? { k: 'num', v: nums[0] } : null;
+}
+function qzHeard(text) {
+var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
+.replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
+if (!t || t === 'no one')
+return null;
+if (/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))
+return { k: 'back' };
+if (/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))
+return { k: 'again' };
+if (/^(pause|stop|hold on|wait)$/.test(t))
+return { k: 'pause' };
+if (/^(resume|continue|carry on|go on)$/.test(t))
+return { k: 'go' };
+var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+if (fix) {
+var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+}
+return qzHeardNum(t);
 }
 function qzSlots(reads) {
 var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
@@ -10280,6 +10381,42 @@ var s = seatField().filter(function (x) { return x.seat === a.b; })[0];
 return s ? clamp(1 - s.mean, 0, 1) : null;
 }
 function archExprAll() { return ARCH.map(function (a, i) { return archExpr(i); }); }
+var LAWSEE = {
+E01: { nm: 'all is one', also: ['oneness'], notice: 'They feel cut off and alone with it.', rx: /\b(?:on my own|all alone|by myself|cut off|just me|no one else|left out|so alone)\b/gi,
+own: /\bi(?:'m| am)\b[^.!?]{0,60}\b(?:on my own|by myself|all alone)\b/i, see: 'You said you are doing this on your own.', ask: ['Who else is in this with you?', 'Where do you feel joined to people, even a little?'], means: 'Nothing runs on its own. What happens in one place is felt in the others.' },
+E02: { nm: 'motion', also: ['all is motion', 'vibration'], notice: 'They say nothing moves.', rx: /\b(?:stuck|nothing (?:ever )?changes|frozen|can'?t move|going nowhere|numb)\b/gi,
+own: /\bi(?:'m| am| feel) (?:so |really |completely |totally )?stuck\b/i, see: 'Stuck was your word.', ask: ['What is the smallest thing that did move this week?', 'If it could move one step, which way would it go?'], means: 'Nothing holds perfectly still. Even a stuck thing is moving a little.' },
+E03: { nm: 'polarity', also: [], notice: 'Only one end of it is spoken of.', rx: /\b(?:always|never|everything|completely|totally|only ever|not once)\b/gi,
+ask: ['What is the other side of that?', 'When was it a bit the opposite, even once?'], means: 'Every side has another side. You feel one because the other exists.' },
+E04: { nm: 'all fields correspond', also: [], notice: 'The same shape shows up at work, at home or in the body.', rx: /\b(?:at home too|at work too|same (?:thing )?(?:at|with)|everywhere|with everyone|it happens with)\b/gi,
+own: /\b(?:at home too|at work too|it happens everywhere)\b/i, see: 'More than one place, you said.', ask: ['Where else does this happen?', 'What does your body do when it happens?'], means: 'The same shape repeats at home, at work and in the body.' },
+E05: { nm: 'attraction', also: ['like fields attract'], notice: 'The same kind of person or scene keeps turning up.', rx: /\b(?:same kind of|(?:always|keep) end(?:ing)? up|same type of|keeps happening to me)\b/gi,
+own: /\bsame (?:kind|type) of\b/i, see: 'The same kind of thing again, in your words.', ask: ['What feels familiar about it?', 'What were you hoping for when it started?'], means: 'Things that match tend to find each other.' },
+E06: { nm: 'inspired action', also: [], notice: 'They are forcing it.', rx: /\b(?:forc(?:e|ed|ing)|push(?:ing)? (?:myself|through|hard)|mak(?:e|ing) myself|drag(?:ging)? myself)\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:force|forcing|push|pushing) (?:myself|through)\b/i, see: 'Pushing yourself, you said.', ask: ['What part of it would you do even if nobody asked?', 'Which bit of it feels easy to start?'], means: 'A move that comes from real interest goes further than a forced one.' },
+E07: { nm: 'transmutation', also: [], notice: 'There is heat or pressure in it.', rx: /\b(?:angry|furious|pressure|frustrat\w*|boiling|fed up|wound up)\b/gi,
+own: /\bi(?:'m| am| feel| get) (?:so |really |very )?angry\b/i, see: 'Angry was the word you used.', ask: ['What could that heat be for?', 'When it cools, what is it usually turning into?'], means: 'Energy does not just vanish. It turns into something else.' },
+E08: { nm: 'cause and effect', also: ['cause & effect'], notice: 'One thing sets off the next.', rx: /\b(?:so then|which led|led to|because of|after that|and then|set(?:s)? (?:me )?off)\b/gi,
+ask: ['What did it lead to?', 'What happened right before it?'], means: 'What you do sets something moving, and it shows up later.' },
+E09: { nm: 'compensation', also: [], notice: 'One side works extra to make up for another.', rx: /\b(?:make up for|making up for|over ?work\w*|give and give|work(?:ing)? (?:twice|extra))\b/gi,
+own: /\bi(?:'m| am)? (?:\w+ ){0,3}?(?:make|making) up for\b/i, see: 'You told me you are making up for something.', ask: ['What is all that extra work carrying for you?', 'What gets less when that gets more?'], means: 'When one side gets pushed too far, something pushes back to even it out.' },
+E10: { nm: 'potential', also: [], notice: 'They want something that has had no first move.', rx: /\b(?:i wish|some ?day|one day|haven'?t started|keep thinking about (?:starting|doing)|i could be)\b/gi,
+own: /\bi wish\b/i, see: 'There is something you wish for.', ask: ['What do you picture when it goes well?', 'What would the first small move be?'], means: 'A thing can be possible long before it happens. It needs a first move.' },
+E11: { nm: 'relativity', also: [], notice: 'They measure it against something.', rx: /\b(?:compared (?:to|with)|better than me|worse than|ahead of me|behind everyone|everyone else (?:is|has|can))\b/gi,
+own: /\bcompared (?:to|with)\b/i, see: 'You set it beside something else just now.', ask: ['Compared with who, or with what?', 'How did it look a year ago?'], means: 'Big and small, good and bad, all depend on what you hold it next to.' },
+E12: { nm: 'rhythm', also: [], notice: 'A swing that repeats.', rx: /\b(?:again|every (?:time|week|night|month|morning|sunday|few)|keeps? (?:coming|happening)|comes? back|on and off|up and down|cycle)\b/gi,
+own: /\b(?:it|this) (?:comes?|came|keeps? coming) back\b/i, see: 'It comes back, you said.', ask: ['What usually comes right before it?', 'What happens when it swings back the other way?'], means: 'Things swing out and swing back. Fighting the swing tends to make it harder.' },
+E13: { nm: 'gender', also: ['give and receive'], notice: 'All pushing and no taking in.', rx: /\b(?:do (?:it all|everything)|can'?t ask (?:for )?help|never (?:rest|stop)|have to be the strong one|no time to stop)\b/gi,
+own: /\bi (?:have to|need to|must) be the strong one\b/i, see: 'The strong one. You said you have to be.', ask: ['Where do you get to take something in?', 'What might happen if you waited a bit?'], means: 'Making something takes both a push and room to receive. One alone runs dry.' }
+};
+var LAWSEE_ORDER = ['E04', 'E05', 'E09', 'E13', 'E11', 'E06', 'E10', 'E12', 'E02', 'E07', 'E01', 'E08', 'E03'];
+function lawNamed(s) {
+var w = String(s || '').toLowerCase().replace(/&/g, 'and').replace(/\s+/g, ' ').trim().replace(/^correspondence$/, 'all fields correspond');
+return LAWSEE_ORDER.filter(function (c) {
+var r = LAWSEE[c];
+return [r.nm].concat(r.also).some(function (x) { return x.replace(/&/g, 'and') === w; });
+})[0] || null;
+}
 var SHOW_RECS = [], SHOW_REPLAY = 0, SHOW_SAY = null, SHOW_LAST = null, SHOW_N = 0;
 function showOnly(rec) {
 var r = arguments.length ? rec : ((typeof CURP !== 'undefined') ? CURP : null);
@@ -11002,10 +11139,15 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', net: 'avatar-status', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
+var HUB_LAWSAY = /^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM = /^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+function hubAskLaw(t) { var m = /^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c = m && lawNamed(m[1]); return c ? { arg: c } : null; }
 cqPlug({ id: 'record', asks: [
 { name: 'surgdeep', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && (HUB_DEEP.test(t) || lucRead(raw).deep) ? { arg: '' } : null; } },
 { name: 'surgfit', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_FITS.test(t) ? { arg: 'yes' } : ctx.surg && HUB_NOFIT.test(t) ? { arg: 'no' } : null; } },
 { name: 'surgtone', kind: 'read', words: [HUB_TONE] },
+{ name: 'lawsay', kind: 'read', words: [HUB_LAWSAY] }, { name: 'lawwhat', kind: 'read', words: hubAskLaw },
+{ name: 'lawfrom', kind: 'read', words: function (t, raw, ctx) { return ctx.surg && HUB_LAWFROM.test(t) ? { arg: '' } : null; } },
 { name: 'sabs', kind: 'read', also: true, words: HUB_SABS },
 { name: 'heaviest', kind: 'read', net: 'heaviest-pattern', also: true, words: HUB_HEAVY.concat(HUB_HEAVYX) }, { name: 'changed', kind: 'read', net: 'what-changed', also: true, words: HUB_CHANGED },
 { name: 'cq', kind: 'read', net: 'cq-score', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', net: 'dq-score', also: true, words: HUB_DQ },
@@ -11417,7 +11559,7 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
 
 </script>
@@ -12791,94 +12933,135 @@ function wireResultsInteractions(r){
 
 <script>
 /* ============================================================
-   QUIZ V3, SLICE A3 (QUIZ_V3_SPEC_FINAL), 21 December. Dark behind ?quiz=3: the
-   page without that query is exactly what it was, and this block does nothing.
+   QUIZ V3, ANSWERED OUT LOUD, 25 December. Dark behind ?quiz=3: the page
+   without that query is exactly what it was, and this block does nothing.
 
-   WHAT IT IS. Round 1 of the 42 items in engine/data/quizcq.js, tap only. One
-   line at a time, answered on a two row 0 to 10 control; the lens each line
-   carries is qzLens(kind, index, 1), written on the reading and never
-   re-derived. No audio, no dial, no voice, no law, feeling or archetype name
-   on screen (the item's nm is never read here), and no result: the reveal is
-   slice A4.
+   WHAT IT IS. Round 1 of the 42 items in engine/data/quizcq.js. SeaQ asks, the
+   line stands as text, and the person says a number from zero to ten. The row
+   of eleven buttons is gone, his words: "I don't want the 0 to 10. I want them
+   to actually engage with the CQ." What was heard shows for a moment and the
+   next question comes by itself. "No, eight" changes it, "go back" returns,
+   "say it again" repeats. The keyboard button is for anyone who cannot or will
+   not talk, and it opens by itself when the microphone is refused or missing.
+   A number that was not heard clearly is asked again and never guessed
+   (qzHeard, engine/quizresult.js).
 
-   WHAT IT KEEPS, AND WHERE. Readings are events: {item, ver, lens, round, v,
-   at, via, sup}. Going back to an answer and changing it marks the old
-   reading sup and adds the new one; nothing is overwritten. Held on this
-   device only under atuned_quiz_session_v3, with mute and tap mode: numbers
-   and ids, never a word a person said, because nothing here is said. Nothing
-   leaves the page.
+   WHOSE EARS AND WHOSE VOICE. The listening is the browser's own recogniser:
+   free, no sign in, no server of ours, and it is said before the microphone
+   opens. Her voice is recorded clips and never the browser's voice: a line
+   plays when its id is in QZ_CLIPS and is shown as text otherwise.
 
-   WHY THE ARITHMETIC IS NOT HERE. This writes numbers and says nothing about
-   them. The record, the CQ and the merge are A4 and the engine's.
+   WHAT IT KEEPS. Readings are events: {item, ver, lens, round, v, at, via,
+   sup}. A changed answer marks the old reading sup and adds one. Held on this
+   device only under atuned_quiz_session_v3: numbers and ids. What was said is
+   read for a number and for the safety stop, and dropped.
    ============================================================ */
 (function(){
  if(!/[?&]quiz=3(?:&|$)/.test(location.search)) return;
  if(typeof QZ_ITEMS==='undefined'||typeof qzLens==='undefined') return;
  var KEY='atuned_quiz_session_v3', ITEMS=QZ_ITEMS, N=ITEMS.length, F=QZ_FIXED;
+ /* the ids of the lines that have been recorded, voice/<id>.mp3. None yet. */
+ var CLIPS=[];
+ var SHOW=1100, BEATMS=1600;
  var $=function(id){return document.getElementById(id);};
  var idx={L:0,A:0,E:0}, order=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
  /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
  var BEAT={0:'B_LAWS',11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
- var st={at:0, v:[], reads:[], mute:false, beats:{}};
- var timer=null;
+ var st={at:0, v:[], reads:[], mute:false, beats:{}, last:-1, on:'open'};
+ var timer=null, SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, want=false, typed=false, clip=null, netFails=0;
  function now(){ return new Date().toISOString(); }
  function load(){
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
    if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.v=o.v.map(function(x){return (typeof x==='number'&&x%1===0&&x>=0&&x<=10)?x:null;}); st.reads=o.reads; st.mute=o.mute===true; return true; } }catch(e){}
   return false; }
- function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute,tap:true})); }catch(e){} }
+ function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute})); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
- function show(pane){ ['open','ask','pause','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); }
- function build(){
-  var box=$('qz3-stops'); box.innerHTML='';
-  [[0,5],[6,10]].forEach(function(r){
-   var row=document.createElement('div'); row.className='qz3-row';
-   for(var v=r[0];v<=r[1];v++){
-    var b=document.createElement('button'); b.type='button'; b.className='qz3-stop'; b.textContent=v;
-    b.setAttribute('role','radio'); b.setAttribute('aria-checked','false'); b.setAttribute('data-v',v);
-    b.addEventListener('click',function(e){ answer(+e.currentTarget.getAttribute('data-v')); });
-    row.appendChild(b); }
-   box.appendChild(row); });
- }
- function trail(){
-  var t=$('qz3-trail'); t.innerHTML=''; var cur=order[st.at]; if(!cur) return;
-  var kind=cur.it.kind, from=st.at-1, got=[];
-  /* the last five answered items of this act, newest last */
-  for(var i=from;i>=0&&got.length<5;i--){ if(order[i].it.kind!==kind) break; if(typeof st.v[i]==='number') got.unshift(i); }
-  got.forEach(function(i){ var b=document.createElement('button'); b.type='button'; b.className='qz3-tr'; b.textContent=st.v[i];
-   b.setAttribute('data-i',i); b.setAttribute('aria-label','Change answer, '+st.v[i]);
-   b.addEventListener('click',function(){ go(i); }); t.appendChild(b); });
- }
+ function show(pane){ st.on=pane; ['open','ask','pause','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); }
+ function note(t){ $('qz3-say').textContent=t||''; }
+ /* her ring, where the face is on this page (SrcFace.answer). It is not yet. */
+ function ring(f,a,b){ try{ var r=window.SrcFace&&SrcFace.answer; if(r&&r[f])r[f](a,b); }catch(e){} }
+ /* ---- her lines, in order; one not recorded is skipped and stays as text ---- */
+ function voice(){
+  var ids=(st.pre||[]).concat([].slice.call(arguments)).filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
+  if(clip){ try{clip.pause();}catch(e){} clip=null; }
+  if(st.mute||!ids.length){ listen(); return; }
+  $('qz3-mute').hidden=false;
+  /* the microphone is shut while she talks, so she never answers herself */
+  deaf();
+  (function play(n){
+   if(n>=ids.length){ clip=null; listen(); return; }
+   var a=clip=new Audio('voice/'+ids[n]+'.mp3');
+   var done=function(){ if(clip===a)play(n+1); };
+   a.onended=done; a.onerror=done; var p=a.play(); if(p&&p.catch)p.catch(done); })(0); }
+ function say(key){ note(F[key]); voice(key); }
+ /* ---- the ears ---- */
+ function deaf(){ var r=rec; rec=null; if(r){ r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){} } ring('hear',false); }
+ function listen(){
+  if(!want||rec||clip||!SR||(st.on!=='ask'))return;
+  var r=rec=new SR(); r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
+  r.onresult=function(ev){ netFails=0; for(var i=ev.resultIndex;i<ev.results.length;i++){ var x=ev.results[i];
+    if(x.isFinal)hear(x[0].transcript); else ring('word'); } };
+  r.onerror=function(ev){ var e=ev&&ev.error;
+   if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported'||(e==='network'&&++netFails>2))noMic(); };
+  r.onend=function(){ if(rec===r){ rec=null; setTimeout(listen,250); } };
+  try{ r.start(); ring('hear',true); if(!$('qz3-say').textContent)note('Listening.'); }catch(e){ rec=null; noMic(); } }
+ function noMic(){ want=false; deaf(); keys(true); note(F.MIC_NO); }
+ function keys(on){ typed=on; $('qz3-type').hidden=!on; $('qz3-key').setAttribute('aria-pressed',String(on)); if(on&&st.on==='ask')$('qz3-num').focus(); }
+ function hear(text){
+  if(st.on!=='ask')return;
+  /* the same stop the app puts on typed and spoken words (srcSafe) */
+  if(srcSafe(text)){ safe(); return; }
+  var h=qzHeard(text), cur=order[st.at]; if(!cur)return;
+  if(h&&h.k==='back'){ back(); return; }
+  if(h&&h.k==='again'){ note(''); paint(); voice(qid(st.at)); return; }
+  if(h&&h.k==='pause'){ pause(); return; }
+  if(st.beating||(h&&h.k==='go'))return;
+  if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
+  if(h&&h.k==='num'){ answer(h.v,'voice',st.at); return; }
+  say(h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT'); }
+ function qid(i){ return 'q_'+order[i].it.id+'_'+order[i].lens; }
  function paint(){
   var cur=order[st.at]; if(!cur){ end(); return; }
-  show('ask');
+  show('ask'); st.showing=false; st.beating=false;
   $('qz3-line').textContent=cur.it.lines[cur.lens][0];
   $('qz3-line').setAttribute('data-item',cur.it.id); $('qz3-line').setAttribute('data-lens',cur.lens);
-  $('qz3-stops').querySelectorAll('.qz3-stop').forEach(function(b){ b.setAttribute('aria-checked', String(typeof st.v[st.at]==='number'&&+b.getAttribute('data-v')===st.v[st.at])); });
-  $('qz3-mute').setAttribute('aria-pressed',String(st.mute));
-  trail();
+  $('qz3-heard').textContent=typeof st.v[st.at]==='number'?String(st.v[st.at]):'';
+  $('qz3-back').disabled=st.at===0;
+  $('qz3-num').value=''; keys(typed);
+  if(rec&&!$('qz3-say').textContent)note('Listening.');
  }
- function beat(key,then){
-  var el=$('qz3-beat'); if(!key||st.beats[key]){ then(); return; }
-  st.beats[key]=true; el.textContent=F[key]; el.hidden=false;
-  clearTimeout(timer); timer=setTimeout(function(){ el.hidden=true; then(); },1200); }
  function go(i){
-  clearTimeout(timer); st.at=i; save();
+  clearTimeout(timer); st.at=i; save(); note('');
   if(i>=N){ end(); return; }
-  /* a beat draws only on the way forward, the first time past its item */
-  if(BEAT[i]&&typeof st.v[i]!=='number'){ show('ask'); $('qz3-line').textContent=''; $('qz3-stops').hidden=true; $('qz3-trail').hidden=true; $('qz3-trail').innerHTML='';
-   beat(BEAT[i],function(){ $('qz3-stops').hidden=false; $('qz3-trail').hidden=false; paint(); }); }
-  else paint(); }
- function answer(v){
+  /* a beat stands above the question the first time past its item */
+  var key=BEAT[i];
+  if(key&&typeof st.v[i]!=='number'&&!st.beats[key]){ st.beats[key]=true; paint(); st.beating=true;
+   $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
+   timer=setTimeout(paint,BEATMS); }
+  else{ $('qz3-beat').hidden=true; paint(); voice(qid(i)); } }
+ function back(){ var i=(st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; go(Math.max(0,i)); }
+ function answer(v,via,i){
   if(!(v%1===0&&v>=0&&v<=10)) return;
-  var cur=order[st.at]; if(!cur) return;
+  var cur=order[i]; if(!cur) return;
   /* a changed answer retires the old reading, it never edits it */
-  st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
-  st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:'tap', sup:false});
-  st.v[st.at]=v; save(); paint();
-  clearTimeout(timer);
-  var next=st.at+1; timer=setTimeout(function(){ go(next>=N?N:Math.max(next,0)); },320);
+  if(st.v[i]!==v){
+   st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
+   st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false});
+   st.v[i]=v; save(); if(cur.it.kind==='L')ring('law',cur.it.nm,v); }
+  st.last=i; note('');
+  /* a correction to the one before leaves this question where it stands */
+  if(i!==st.at){ note('Changed the one before to '+v+'.'); return; }
+  $('qz3-heard').textContent=String(v); st.showing=true;
+  clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },SHOW);
  }
+ function safe(){
+  clearTimeout(timer); deaf(); save(); show('safe');
+  $('qz3-safeline').textContent=CRISIS_SAY.q.replace(/,? or would you like to talk it through\?/,'?');
+  var box=$('qz3-safelist'); box.textContent='';
+  var el=function(tag,cls,text){ var x=document.createElement(tag); if(cls)x.className=cls; if(text)x.textContent=text; return x; };
+  CRISIS_LINES.forEach(function(l){ var d=el('div'); d.appendChild(el('p','qz3-small',l.say));
+   l.go.forEach(function(g){ var a=el('a','',g[0]); a.setAttribute('href',g[1]); d.appendChild(a); }); box.appendChild(d); });
+  box.appendChild(el('p','qz3-small',CRISIS_SAY.where)); }
  /* THE REVEAL, 21 December (slice A4): shape first, number second, never an
     empty reveal. The ring of 42 ticks closes, 600 ms later the CQ fades in once
     as a whole number (it never counts up), then the closing line, the two
@@ -12896,7 +13079,7 @@ function wireResultsInteractions(r){
   return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(buf){
    return String(base).split('#')[0]+'#r='+linkWrap(new Uint8Array(buf)); }); }
  function end(){
-  show('end'); document.documentElement.setAttribute('data-qz3','done');
+  want=false; deaf(); show('end'); document.documentElement.setAttribute('data-qz3','done');
   var live=st.reads.filter(function(r){return !r.sup;}), cq=qzCQ(live), sl=qzSlots(live);
   var ring=$('qz3-ring'); ring.innerHTML=''; ring.appendChild(ringSvg()); ring.classList.remove('closed');
   var n=$('qz3-cq'); n.classList.remove('in'); n.textContent=cq===null?'':String(cq); n.hidden=cq===null;
@@ -12916,17 +13099,28 @@ function wireResultsInteractions(r){
    packLink(a.href,rec).then(function(u){ a.href=u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled'); $('qz3-recnote').textContent=''; },
     function(){ a.hidden=true; $('qz3-recnote').textContent='This browser cannot pack the answers into a link.'; });
   },st.fast?0:600); }
- function pause(){ clearTimeout(timer); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
+ function pause(){ clearTimeout(timer); deaf(); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
  function boot(){
   $('intro').style.display='none'; var s=$('qz3'); s.hidden=false;
-  build();
-  var had=load(); var first=firstOpen();
-  $('qz3-openline').textContent=had&&first<N&&first>0?F.OPEN_BACK:F.OPEN_TAP;
+  /* her circle, the app's own picture of it, beside the page */
+  s.querySelectorAll('.qz3-face').forEach(function(m){ m.onload=function(){m.hidden=false;}; m.src='cq-still.webp'; });
+  var had=load(); var first=firstOpen(), from=first<N?first:N;
+  $('qz3-openline').textContent=had&&first<N&&first>0?F.OPEN_BACK:F.OPEN;
+  $('qz3-openwhy').textContent=had&&first<N&&first>0?'':F.OPEN_WHY;
+  $('qz3-micline').textContent=SR?F.MIC:F.MIC_NO;
+  if(!SR)typed=true;
   show('open');
-  $('qz3-ready').addEventListener('click',function(){ go(first<N?first:N); });
+  $('qz3-ready').addEventListener('click',function(){ want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN','OPEN_WHY']; go(from); });
   $('qz3-stop').addEventListener('click',pause);
+  $('qz3-back').addEventListener('click',back);
+  $('qz3-key').addEventListener('click',function(){ keys(!typed); });
+  $('qz3-type').addEventListener('submit',function(e){ e.preventDefault(); var t=$('qz3-num').value.trim();
+   if(st.beating)return;
+   if(!/^(10|[0-9])$/.test(t)){ say('ASK_RANGE'); return; }
+   $('qz3-num').value=''; answer(+t,'tap',st.at); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
-  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); });
+  $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
+  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); if(st.mute&&clip){clip.pause();clip=null;listen();} });
   window.QZ3={state:st, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();

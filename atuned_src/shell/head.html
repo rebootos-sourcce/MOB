@@ -3250,8 +3250,10 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
 #insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,#fff)}
 #insight .ins2-art path:nth-child(2){fill:var(--cl)}
+#insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+#insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:#57504A}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
@@ -3259,7 +3261,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-fill{top:6px;height:2px;background:var(--c)}
 #insight .ins2-mid{left:50%;top:3px;width:1px;height:8px;margin-left:-.5px;background:#1B1714;opacity:.45}
 #insight .ins2-mk{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
-#insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
+#insight .ins2-txt p{margin:0 0 10px;font-size:17px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
 #insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
 #insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
 #insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
@@ -12997,9 +12999,9 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
-/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
-html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
-html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:transparent!important}
+/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
@@ -13183,8 +13185,10 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2 .ins2-tab{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
-:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
+/* rule 322: the reading is 17, the same as every other reading */
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:17px}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
@@ -13397,7 +13401,8 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg-pin{flex-basis:6px;min-width:6px}
 .tg-up .tg-n,.tg-dn .tg-n{border:1.5px solid var(--k);background:transparent;color:var(--k)}
 .tg-dn:not(.held) .tg-n{border-style:dashed}
-.tg-dn.held .tg-n{background:#fff}
+.tg-dn.held .tg-n{background:#fff;color:#C8322F}
+.tg-dn .tg-bd{background:#fff;color:#A3211F;box-shadow:0 0 0 1.5px #C8322F}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714;padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
@@ -13439,16 +13444,17 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c{background:#fff;border:1px solid #D9D5D0;border-radius:12px;padding:11px 12px;box-sizing:border-box}
 .cp-c.lock{background:rgba(255,255,255,.45);border-color:rgba(27,23,20,.10)}
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
-.cp-c.cp-red,.tg button.tg-dn{--k:#8F2A24;background:#F4D7D4;border-color:#D89C96}
-.cp-c.cp-grn,.tg button.tg-up{--k:#125C40;background:#D3EBDE;border-color:#8FC2A9}
-.cp-c.cp-red.lock{background:#F4E3E5;border-color:#E2BFBB}
-.cp-c.cp-grn.lock{background:#E0EFE7;border-color:#B6D6C6}
+/* SOLID AND FLAT, 25 December, his words: "The becoming release cards are too pastel... solid red or solid green, flat."
+   White words on both; locked keeps the same fill, its lock is said by the levels above. */
+.cp-c.cp-red,.cp-c.cp-red.lock,.tg button.tg-dn{--k:#fff;background:#C8322F;border-color:#C8322F;color:#fff}
+.cp-c.cp-grn,.cp-c.cp-grn.lock,.tg button.tg-up{--k:#fff;background:#00794F;border-color:#00794F;color:#fff}
+.cp-c.cp-red .cp-x,.cp-c.cp-grn .cp-x{color:#fff}
 .cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
-.cp-red .cp-s,.cp-grn .cp-s{color:#4A433E}
+.cp-red .cp-s,.cp-grn .cp-s{color:#fff}
 .cp-red .cp-ar,.cp-grn .cp-ar{background:transparent;border:1.5px solid var(--k);color:var(--k)}
 .cp-red .cp-arw,.cp-grn .cp-arw{color:var(--k)}
 .cp-of{display:flex;gap:4px;align-items:center}
-.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.28}
+.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.45}
 .cp-of i.on{opacity:1}
 .cp-x{margin-top:3px;min-height:42px;font-size:15px;line-height:21px;text-wrap:pretty}
 .cp-r{display:flex;align-items:center;gap:10px}

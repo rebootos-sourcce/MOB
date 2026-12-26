@@ -43,23 +43,21 @@ async function walkOld(page, opts) {
   }
   return { steps, pressed, fell, reached };
 }
+/* typed through the keyboard button, 25 December: the row of eleven is gone
+   and the 42 are said out loud (tests/quizv3.js drives the voice). */
 async function walkV3(page, opts) {
   opts = opts || {};
   const valueOf = typeof opts.values === 'function' ? opts.values : (opts.values ? (i => opts.values[i]) : (i => (i * 7 + 3) % 11));
+  const ready = () => page.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'end' ? 'end' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 }).then(h => h.jsonValue());
   await page.click('#qz3-ready');
   let pressed = 0;
-  for (let i = 0; i < 60; i++) {
-    const open = await page.evaluate(() => { const l = document.getElementById('qz3-line'); const a = document.getElementById('qz3-ask'); return !a.hidden && !!l.textContent; });
-    if (!open) {
-      const done = await page.evaluate(() => !document.getElementById('qz3-end').hidden);
-      if (done) break;
-      await page.waitForTimeout(150); continue;
-    }
-    const v = valueOf(pressed);
-    await page.click('#qz3-stops .qz3-stop[data-v="' + v + '"]');
+  while (pressed < 60) {
+    if (await ready() === 'end') break;
+    if (await page.isHidden('#qz3-type')) await page.click('#qz3-key');
+    await page.fill('#qz3-num', String(valueOf(pressed)));
+    await page.press('#qz3-num', 'Enter');
     pressed++;
-    await page.waitForTimeout(opts.settle == null ? 360 : opts.settle);
-    if (opts.stopAfter && pressed >= opts.stopAfter) break;
+    if (opts.stopAfter && pressed >= opts.stopAfter) { await ready(); break; }
   }
   return { pressed };
 }

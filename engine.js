@@ -8323,7 +8323,309 @@ sab:{
  "hyper achiever":["You finished it. You felt good for about an hour.",
   "Doing things well is how you know where you stand. It's worked, too. Look what you've built.",
   "But the bill comes back tomorrow, and rest starts to feel like losing ground.",
-  "If nobody was counting, what would you do with this afternoon?"]}};
+  "If nobody was counting, what would you do with this afternoon?"],
+ "negotiator":["You're already working out what you'd take for it.",
+  "Nobody's made an offer yet, and you have a second number ready. If wanting things out loud ever went badly for you, trading is a safer way to ask.",
+  "But you give away the part you wanted before anyone pushes back. Then it's a fair deal, and you don't like it.",
+  "What did you want before you started bargaining?"],
+ "perfectionist":["It's done. You just haven't told anyone, because of that one corner.",
+  "If it's flawless, nobody can get to you through it. That's a good reason to sand it one more time.",
+  "Meanwhile it sits in a drawer, and all anyone hears is that you're working on something.",
+  "Who could you show it to today, corner and all?"],
+ "deflector":["Somebody said something true, and you had a joke ready.",
+  "It's quick, like a hand coming up in front of your face. If being seen ever got used against you, that hand makes sense.",
+  "They still said it, though. And from the outside it looks like it bounced off.",
+  "What did they say that you stepped around?"],
+ "dramatizer":["It was a four. By the time you told it, it was a nine.",
+  "It isn't a lie. It felt like a nine. And if a four ever got ignored, turning it up is how you got heard.",
+  "Now people wait for you to finish instead of leaning in, and the real one gets missed.",
+  "What's the small, true version of it?"],
+ "worrywart":["You've already lived through it three times, and it hasn't happened.",
+  "Worrying feels like doing something. If you've rehearsed it, it can't catch you flat.",
+  "But your body can't tell a rehearsal from the real thing. It's been paying full price.",
+  "Which part of it is happening today?"],
+ "loner":["You said you were fine on your own, and you went home early.",
+  "Being alone is quiet, and nobody there can let you down. Some of that is rest, and you've earned it.",
+  "Some of it is a door you closed so you'd never find out who would have knocked.",
+  "Who would you want to hear from tonight?"],
+ "people pleaser":["You checked their face before you answered.",
+  "You can feel a room shift before anyone in it says a word. If somebody's mood ever ran the house, you learned to read it early.",
+  "So you give the answer they want, and your own goes back in your pocket.",
+  "What was your answer before you looked up?"],
+ "skeptic":["They told you something good, and you went looking for the catch.",
+  "Checking is how you keep your feet on the ground. It's saved you from a few things.",
+  "But the good ones get the same treatment as the bad ones, and after a while they stop coming to you.",
+  "What would be enough proof for you?"],
+ "dreamer":["You've got the whole thing worked out in your head, and it's beautiful there.",
+  "Nothing can go wrong with it while it's an idea. That's a nice place to be when the day in front of you is grey.",
+  "It's still only in your head, though, and another month went by.",
+  "What's the first piece of it you could touch today?"],
+ "procrastinator":["You cleaned the kitchen. The thing you sat down to do is still there.",
+  "That isn't laziness. Starting means finding out how it goes, and tomorrow hasn't judged you yet.",
+  "But you don't get the rest either. You spend the whole day standing next to it.",
+  "What might you find out if you start?"],
+ "imposter":["They said you did well, and you started working out how you'd fooled them.",
+  "If you keep moving the bar, nobody can catch you being proud too soon. It's a strange kind of safe.",
+  "So the good work piles up and none of it counts. You're still waiting for the tap on the shoulder.",
+  "Which piece of proof do you keep throwing out?"],
+ "aggressor":["You went in hard, and it was over before you'd decided to.",
+  "Going first means nobody gets to go first on you. If soft ever got you hurt, that's a fair trade.",
+  "It works. People move. They also stop telling you things.",
+  "What were you protecting right before you went in?"],
+ "martyr":["You did it all again, and you said it was no trouble.",
+  "Carrying it for everyone is how you know you matter here. And you carry it well.",
+  "But you've been keeping count, and they don't know there's a bill.",
+  "What would you ask for if you said it out loud?"],
+ "cynic":["You called it before it happened, and you were right.",
+  "If you don't expect much, nobody gets to disappoint you. That's good armour, if you once believed in something and it cost you.",
+  "The trouble with armour is it keeps the good stuff out too.",
+  "What do you still hope for, even a little?"],
+ "manipulator":["You didn't ask for it. You set things up so they'd offer.",
+  "Asking straight means they can say no to your face. If a no ever came down hard, going round the side makes sense.",
+  "It gets you the thing. It doesn't get you the feeling of being given it.",
+  "What would you say if you just asked?"],
+ "overthinker":["You've looked at it from every side, and you know less than when you started.",
+  "Thinking feels safer than choosing, because nothing is final yet. You can't get it wrong while it's open.",
+  "Your body has been waiting on an answer this whole time, and it's tired.",
+  "What did you know in the first five seconds?"],
+ "escapist":["It got loud in there, so you left. Maybe only in your head.",
+  "Getting out is how you get a breath. When something's too much, a way out is worth having.",
+  "But it's all still sitting there when you come back, and it got a little bigger without you.",
+  "What was happening right before you left?"],
+ "nihilist":["Somebody got excited about something, and you thought, what's the point.",
+  "If nothing matters, nothing can be taken from you. That's a hard floor, but it holds.",
+  "It's cold down there, though. And the people you love can't tell that they're the exception.",
+  "What's one small thing you'd miss?"],
+ "innocent":["You didn't see it coming, and a part of you did.",
+  "Believing the best keeps the world a place you can walk around in. It's kind, and it's easier on you too.",
+  "But then somebody else ends up telling you the thing you'd already noticed.",
+  "What did you notice and decide not to say?"],
+ "pessimist":["It went well, and you're waiting for the other half of it.",
+  "If you brace early, the fall is shorter. You'd call that planning.",
+  "But you're braced on the good days too, so you don't get those either.",
+  "What went right this week that you didn't count?"],
+ "catastrophizer":["They didn't text back, and in two minutes you were at the worst of it.",
+  "Your mind goes straight to the end, so at least it can't catch you out. That's fast thinking, pointed at the dark.",
+  "Your body believes it. Heart going, hands cold, and nothing has happened yet.",
+  "What do you know for sure right now?"],
+ "enabler":["You covered for them again, and told yourself it was easier.",
+  "It is easier, today. You love them, and you can see how hard it would land.",
+  "So they don't feel the weight of it, and you do.",
+  "What would they find out if you didn't step in this once?"],
+ "control freak":["You walked in and started moving the chairs.",
+  "When you've arranged it, you know what's coming. If things ever came apart around you, holding them in place is how you stayed upright.",
+  "It takes both hands, though, and it takes all day. And nobody else knows where anything goes.",
+  "What happens if you let it sit for one day?"],
+ "seducer":["They turned toward you, and for a second you felt awake.",
+  "Being wanted is warm, and it works fast. It fills the room when you feel flat.",
+  "Then they're close, and you've already started looking past them.",
+  "What do you want from them once you've got their attention?"],
+ "rival":["They got the thing. You smiled, and something in your stomach turned over.",
+  "It stings because you want it too. That's useful. It's pointing at something you haven't said out loud.",
+  "But you spend the day watching their road, and yours doesn't get any longer.",
+  "What do they have that you want for yourself?"],
+ "one upper":["They told you their story, and you had a bigger one.",
+  "You weren't trying to take it from them. You wanted in, and a good story is a fast way through the door.",
+  "They close up, though, and you end up ahead and on your own.",
+  "What could you have asked them instead?"],
+ "heartbroken":["A song came on, and you were right back there.",
+  "You're still reaching for them. It's this big because it was real, and letting go can feel like saying it wasn't.",
+  "So your chest stays shut around it, and nobody new gets in either.",
+  "What do you miss that you haven't said out loud?"],
+ "indispensable":["They managed without you, and you didn't love finding that out.",
+  "If they need you, they won't leave. Being useful is a way to be close without anyone looking at you too hard.",
+  "But they thank you for the help, and they still don't know you.",
+  "Who could you be close to without fixing anything?"],
+ "spin doctor":["You told it a little differently than it happened.",
+  "It went smoother that way. If the plain truth ever blew up on you, a better version feels like good manners.",
+  "Now you get to remember which version they have. And the real one is still sitting in your throat.",
+  "What's the one line you left out?"],
+ "god wrestler":["You looked up and said, are you serious.",
+  "You want an answer from whoever's running this. That's an honest fight, and you only fight with something you half believe is there.",
+  "But your fists are up at everything bigger than you, including the help.",
+  "If somebody up there was listening, what would you say?"],
+ "lost soul":["You're doing all the things, and you can't remember what they're for.",
+  "When the light you steered by goes out, going quiet makes sense. You're still walking, and that takes something.",
+  "But every direction looks the same from here, so you've stopped picking one.",
+  "When did you last feel like you were in the right place?"],
+ "hijacked":["You watched yourself do it. You weren't the one driving.",
+  "When it's too much at once, your body takes over and gets you through. It's old, it's quick, and it's on your side.",
+  "Then you come back, and you clean up after something you didn't choose.",
+  "What's the last thing you remember before it took over?"],
+ "entitled":["You did your part, and you're still waiting for yours.",
+  "Wanting it to be fair isn't greedy. If you came up short before, keeping track makes sense.",
+  "But the anger sits there like money you can't spend. They don't know they owe you.",
+  "What do you feel you're owed, said plainly?"],
+ "fixated":["It hasn't happened yet, and you're already leaning into it.",
+  "Your whole body is tilted forward, ready for it. If you look away it might slip.",
+  "But you can't put it down, so you miss the room you're standing in.",
+  "What's here right now that you haven't looked at?"],
+ "raw nerve":["The door shut, and you jumped.",
+  "It's all coming in at full volume. Wide open like that, you catch things other people miss.",
+  "You also get hit by all of it, the good news too, before you know what it is.",
+  "What's one sound you could turn down today?"],
+ "rescuer":["Your own stuff was sitting there, and you picked up theirs.",
+  "Their problem has edges. You can get your arms around it, and it feels good to help.",
+  "Yours is still on the floor where you left it. And they didn't ask.",
+  "What were you about to deal with before you went to help?"],
+ "never enough":["You hit the number, and the number moved.",
+  "If you keep measuring, maybe somebody finally says it passes. That's a long time to hold your breath.",
+  "There isn't anyone at the end of it with a stamp. It's you, checking again.",
+  "Who are you waiting to hear it from?"],
+ "untethered":["You're here, and you're also about three feet above it.",
+  "Up there it's quiet, and nothing lands. When it's heavy down here, floating is a decent idea.",
+  "But people talk to you and you answer from far away. They can tell.",
+  "What can you feel under your feet right now?"],
+ "uprooted":["The floor doesn't feel like it's going to hold.",
+  "So you stay ready to move. If the ground ever went out from under you, not trusting it is just good sense.",
+  "But you haven't unpacked. You can't rest somewhere you're already leaving.",
+  "What's one thing around you that has held?"]},
+/* a good thing run long, by the feeling it took the place of: the same four beats, and nothing here to release */
+long:{
+ "Fear":["Nothing's wrong, and nothing's new either.",
+  "You know how to keep a thing steady. People feel safe around you, and that's not a small thing.",
+  "But the thing you wanted to try is still waiting for a day with no risk in it, and that day isn't coming.",
+  "What would you try this week if it could go a little wrong?"],
+ "Anger":["That called for a firm word, and you gave it a soft one.",
+  "Staying calm takes work, and yours is real. People can breathe around it.",
+  "But calm can slide into letting it go, and they still don't know it bothered you.",
+  "What did you let slide that still bothers you?"],
+ "Shame":["They told you something hard, and you had the answer before they finished.",
+  "You know what you're worth. That's solid ground, and nobody handed it to you.",
+  "But when it's all solid, nothing gets in, even the useful part.",
+  "Which part of what they said was true?"],
+ "Disgust":["You let it be. Then you let the next thing be, too.",
+  "Taking people as they are is a gift, and they feel it from you.",
+  "But you're living with things now that you wouldn't have picked.",
+  "What have you been putting up with that you'd like to send back?"],
+ "Apathy":["There's something new and shiny, and you're already halfway over there.",
+  "You've got spark, and people catch it from you.",
+  "The dull job is still on the table, though. It's been there a while.",
+  "What's the boring thing you keep dancing around?"],
+ "Shock":["They came in with big news, and you said, okay.",
+  "Not much knocks you over. People lean on that.",
+  "But they can't tell if it reached you, so next time they might tell somebody else.",
+  "What moved you this week, even a little?"],
+ "Sad":["You said it was all good, and you meant it, mostly.",
+  "Being happy isn't an act. You let the light in, and it's good for everyone near you.",
+  "But somebody close to you is having a hard day, and they don't want to be the one who spoils it.",
+  "Who might want your company while they're sad?"],
+ "Surprise":["You had a plan for it before it got here.",
+  "Being ready is how you stay on your feet. Not much gets past you.",
+  "It also means nothing gets to delight you, because you saw it coming.",
+  "When did something last catch you out in a good way?"],
+ "Anticipation":["You're right here, and nobody knows what's happening on Thursday.",
+  "You can sit in a moment and let it be enough. Most people can't do that for five minutes.",
+  "But the thing that wanted a plan didn't get one, and it's getting close.",
+  "What's coming up that could use ten minutes of thought?"]}};
+/* THE SABOTEUR SIGNS, 25 December. One per saboteur, in the Engine, so every page draws the same one. His words on the
+   filled set they replace: "They're not symbolically meaningful ... a triangle is a symbol of fire ... it's got to be
+   something like really clean and simple, but not corporate computer graphic looking."
+   THE LANGUAGE, taken from the app's own marks (SEATGLYPH, SI, GATEGLYPH): one line, no fill, a 24 box, plain geometry
+   that means something. The dot is the person. A triangle up is fire, a triangle down is earth, a ring is the whole
+   self, a square is control, a level line is the ground or a boundary, a bowl is the vessel, a crescent is the moon.
+   What the saboteur does is what happens between them. The words over each row are its reading and are not shown. */
+const SAB_SIGN={
+/* Aggressor: fire driven through a line */
+'aggressor':'M12 2.5L19.5 20L4.5 20zM1.8 10.5h4.6M17.6 10.5h4.6',
+/* Avoider: a path that turns back before it touches */
+'avoider':'M20.5 3.5v17M3 7.5h8a4.5 4.5 0 0 1 0 9H3',
+/* Catastrophizer: one spark, seen as a bigger and bigger fire */
+'catastrophizer':'M12 2.5L21.5 20L2.5 20zM12 10L17 20L7 20zM11.25 17a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Control Freak: you, boxed in, and boxed in again */
+'control freak':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M5.3 5.3L18.7 5.3L18.7 18.7L5.3 18.7zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Cynic: the sun, already under the horizon */
+'cynic':'M2.5 9h19M5.5 9a6.5 6.5 0 0 0 13 0M12 18.5V21.5M5.6 16.4l-1.9 2M18.4 16.4l1.9 2',
+/* Deflector: it strikes the shield and goes elsewhere */
+'deflector':'M7 2.5a15 15 0 0 1 0 19M21 4.5L12 12l9 7.5M3.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Dramatizer: a ripple told as a storm */
+'dramatizer':'M1.8 12c.8-1.6 1.6-1.6 2.4 0s1.7 3 2.7 0 2-5.5 3.4 0 2.6 9 4.3 0 2.5-13.5 4 0c.5 4.5 1.3 7.5 3 8',
+/* Dreamer: carried by the moon, never reaching the ground */
+'dreamer':'M4 5.5a8 8 0 0 0 16 0a9.7 9.7 0 0 1-16 0zM4 21h16M11.25 5.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Enabler: holding up what needs to fall */
+'enabler':'M4.5 3.5L19.5 3.5L12 15zM4.5 14.5a7.8 7.8 0 0 0 15 0',
+/* Entitled: everything is pointed at you */
+'entitled':'M8 2L12 6.5L16 2M8 22L12 17.5L16 22M2 8L6.5 12L2 16M22 8L17.5 12L22 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Escapist: the ring is open and you are already gone */
+'escapist':'M18.73 10.93A8 8 0 1 1 13.07 5.27M19.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Fixated: the world narrowed to one point */
+'fixated':'M12 2L22 12L12 22L2 12zM12 7L17 12L12 17L7 12zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* God Wrestler: fire pushing against the sky */
+'god wrestler':'M1.86 10.78A10.5 10.5 0 0 1 22.14 10.78M12 7L18 21L6 21z',
+/* Heartbroken: a heart, split down the middle */
+'heartbroken':'M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8 2.3c0 5.7-8 10.7-8 10.7zM12 7.5l-2.2 3.5 4 2.5L12 20.5',
+/* Hijacked: fire took your seat; you are outside */
+'hijacked':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 6.5L16.5 15L7.5 15zM19.75 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Achiever: peak over peak, and no summit */
+'hyper achiever':'M4 9.5L12 2.5L20 9.5M5.5 15L12 9.3L18.5 15M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Rational: the mind, cut off from the vessel */
+'hyper rational':'M7.5 2L16.5 2L16.5 11L7.5 11zM2.5 14.5h19M6.5 18a5.5 4 0 0 0 11 0',
+/* Hyper-Vigilant: on guard in every direction at once */
+'hyper vigilant':'M8 6.5L12 2L16 6.5M8 17.5L12 22L16 17.5M6.5 8L2 12L6.5 16M17.5 8L22 12L17.5 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Imposter: a small self in a very large one */
+'imposter':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M8.5 18a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
+/* Indispensable: the keystone: take it out and it all falls */
+'indispensable':'M3.5 21.5V13a8.5 8.5 0 0 1 5.3-7.9M20.5 21.5V13a8.5 8.5 0 0 0-5.3-7.9M8.7 2.2L15.3 2.2L13.7 8.8L10.3 8.8z',
+/* Innocent: a seed that has not opened */
+'innocent':'M12 2.5c5.5 5 5.5 11 0 16-5.5-5-5.5-11 0-16zM5 21.5h14M12 18.5v3',
+/* Judge: the sword, hung over you */
+'judge':'M12 1.8v14.7M7.5 6h9M12 16.5l-1.6-2.5M12 16.5l1.6-2.5M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Loner: safe under the dome, and alone in it */
+'loner':'M3.5 19.5a8.5 10.5 0 0 1 17 0zM1.5 19.5h21M11.25 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Lost Soul: no ring to come home to */
+'lost soul':'M16.75 3.77A9.5 9.5 0 0 1 20.93 15.25M15.25 20.93A9.5 9.5 0 0 1 5.89 19.28M2.5 12A9.5 9.5 0 0 1 7.25 3.77M14.25 9.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Manipulator: one hand above, every thread below */
+'manipulator':'M10 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.9 5.7L5 16.5M12 6v10.5M13.1 5.7L19 16.5M4.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M18.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Martyr: the cross, picked up and carried */
+'martyr':'M3.5 4h17M12 4v17.5M3.5 4a8.5 8.5 0 0 0 17 0',
+/* Micromanager: a hand on every corner */
+'micromanager':'M3.5 3.5L20.5 3.5L20.5 20.5L3.5 20.5zM3.5 3.5L10.3 10.3M20.5 3.5L13.7 10.3M3.5 20.5L10.3 13.7M20.5 20.5L13.7 13.7M9.6 12a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0',
+/* Negotiator: two sides of you, always in talks */
+'negotiator':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 2.5a4.75 4.75 0 0 1 0 9.5a4.75 4.75 0 0 0 0 9.5',
+/* Never Enough: a cup with no floor */
+'never enough':'M4 4h16M4.8 4l4 13M19.2 4l-4 13M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Nihilist: a fire with the ground taken away */
+'nihilist':'M4.5 15.5L12 3L19.5 15.5M2.5 20.5h5M16.5 20.5h5',
+/* One-Upper: your peak, and one that has to be higher */
+'one upper':'M7.5 11L13 20.5L2 20.5zM14.5 2.5L22 20.5L7 20.5z',
+/* Overthinker: round and round, and never out */
+'overthinker':'M12 12c-2-3.3-4-5-6-5a5 5 0 0 0 0 10c2 0 4-1.7 6-5s4-5 6-5a5 5 0 0 1 0 10c-2 0-4-1.7-6-5zM5.75 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* People-Pleaser: taking the shape other people leave */
+'people pleaser':'M4 3a13 13 0 0 1 0 18M20 3a13 13 0 0 0 0 18M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Perfectionist: a full circle, and all you see is the gap */
+'perfectionist':'M15.37 4.66A9 9 0 1 1 8.63 4.66M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pessimist: every road already goes down */
+'pessimist':'M4 14.5L12 21.5L20 14.5M5.5 9L12 14.7L18.5 9M11.25 5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pleaser: the cup, held out to someone else */
+'pleaser':'M4.5 8.5a7.5 7.5 0 0 0 15 0zM12 16v5M8 21.5h8M11.25 4.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Procrastinator: standing at the first step */
+'procrastinator':'M2 20h9.5V7H22M5.75 16.3a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Raw Nerve: the skin is open and it all gets in */
+'raw nerve':'M14.39 5.42A7 7 0 0 1 18.89 13.22M16.5 17.36A7 7 0 0 1 7.5 17.36M5.11 13.22A7 7 0 0 1 9.61 5.42M12 1.8v7M20.8 17l-6-3.4M3.2 17l6-3.4M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rescuer: the shepherd's crook, reaching for the one */
+'rescuer':'M7 21.8V8.5a5.25 5.25 0 0 1 10.5 0V11M16.75 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Restless: it lands, and it is already leaving */
+'restless':'M1.8 18c1.2-9 4.8-9 6 0 1.2-9 4.8-9 6 0 1.2-9 4.6-9.5 6.2-5M20.25 8a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rival: two blades, one prize */
+'rival':'M4 21L18 3.5M20 21L6 3.5M4.5 15l4.5 4M19.5 15L15 19M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Seducer: the moon, with fire in its arms */
+'seducer':'M14 2.5a9.6 9.6 0 1 0 0 19a11.5 11.5 0 0 1 0-19zM18 8L21.5 15.5L14.5 15.5z',
+/* Skeptic: nothing crosses the line until it is proven */
+'skeptic':'M2 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M17.5 3v18M20.45 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Spin Doctor: a straight line, given a twist */
+'spin doctor':'M1.8 18.5H9c5.5 0 8-4 8-8a5 5 0 0 0-10 0c0 4 2.5 8 8 8h7.2',
+/* Stickler: one straight track, and no leaving it */
+'stickler':'M2 7.5h20M2 16.5h20M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Untethered: the line is cut */
+'untethered':'M6.5 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12 13c-1.8 1.3 1.8 2.2 0 3.7M5 21.5h14',
+/* Uprooted: roots that no longer reach the ground */
+'uprooted':'M12 1.8c4 3.5 4 8 0 11-4-3-4-7.5 0-11zM12 12.8v4.7M12 12.8c-.3 2.4-2 3.5-4.5 4M12 12.8c.3 2.4 2 3.5 4.5 4M2.5 21.8h19',
+/* Victim: the whole earth, resting on you */
+'victim':'M3 2.5L21 2.5L12 17zM6.7 8.5h10.6M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Worrywart: one thought, winding outward */
+'worrywart':'M12.6 12L12.67 12.11L12.71 12.23L12.74 12.37L12.73 12.53L12.69 12.69L12.62 12.85L12.51 13L12.37 13.14L12.2 13.26L12 13.35L11.78 13.41L11.54 13.43L11.28 13.4L11.03 13.33L10.78 13.22L10.54 13.06L10.33 12.85L10.15 12.6L10 12.32L9.9 12L9.85 11.66L9.86 11.3L9.93 10.94L10.06 10.59L10.25 10.25L10.5 9.94L10.81 9.66L11.17 9.43L11.57 9.26L12 9.15L12.46 9.11L12.93 9.15L13.4 9.26L13.85 9.45L14.28 9.72L14.67 10.06L15.01 10.47L15.28 10.93L15.48 11.45L15.6 12L15.63 12.57L15.57 13.16L15.41 13.74L15.16 14.29L14.81 14.81L14.38 15.28L13.87 15.68L13.3 15.99L12.67 16.22L12 16.35L11.31 16.37L10.61 16.28L9.92 16.08L9.27 15.76L8.66 15.34L8.12 14.82L7.66 14.21L7.29 13.53L7.04 12.79L6.9 12L6.89 11.19L7.01 10.38L7.26 9.58L7.63 8.83L8.13 8.13L8.74 7.51L9.45 6.99L10.24 6.58L11.1 6.3L12 6.15L12.93 6.15L13.85 6.29L14.76 6.59L15.61 7.02L16.4 7.6L17.1 8.3L17.68 9.11L18.13 10.01L18.44 10.98L18.6 12L18.59 13.04L18.42 14.09L18.08 15.1L17.58 16.06L16.93 16.93L16.14 17.7L15.23 18.35L14.22 18.85L13.14 19.19L12 19.35L10.84 19.33L9.68 19.13L8.56 18.75L7.5 18.19L6.54 17.46L5.69 16.58L4.98 15.58L4.44 14.46L4.07 13.26L3.9 12L3.93 10.72L4.15 9.45L4.58 8.22L5.2 7.06L6.01 6.01L6.97 5.08L8.08 4.32L9.31 3.73L10.63 3.33L12 3.15L13.4 3.18L14.78 3.44L16.12 3.91L17.38 4.6L18.52 5.48L19.52 6.53L20.35 7.74L20.99 9.08L21.41 10.51L21.6 12'};
+/* the sign for a saboteur's name, however it is written, or '' */
+function sabSign(nm){return SAB_SIGN[String(nm||'').toLowerCase().replace(/ overshot$/,'').replace(/-/g,' ')]||'';}
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
@@ -10077,10 +10379,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
@@ -16029,7 +16337,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -19490,6 +19800,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -19599,7 +19918,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -29755,10 +30074,15 @@ function relHitVoice(p,a,now){
    The whole utterance must be the command, and heard at or above
    RELHIT_VOICE_FLOOR, the same floor and the same rule as the finished
    card: "this is heavy" holds heavy and is not a mark. */
-const RELLINE_PHRASES={heavy:['heavy','hit'], pause:['pause','stop']};
+/* BANK, 25 December. His words: "They can say keep. I think that's or bank
+   or something like that", and "say bank if you feel strong resistance and
+   want to keep this in rotation." The run heard only heavy and hit, so the
+   word a person reached for marked nothing. bank, bank it, keep and keep it
+   are the same mark, the bank pile a tap gives; heavy and hit still work. */
+const RELLINE_PHRASES={heavy:['bank','bank it','keep','keep it','heavy','hit'], pause:['pause','stop']};
 /* the stem a narrated word is compared by: a word of the line that starts
    with the stem of what was heard means the line could have said it */
-const RELLINE_STEM={heavy:'heav', hit:'hit', pause:'paus', stop:'stop'};
+const RELLINE_STEM={heavy:'heav', 'bank':'bank', 'bank it':'bank', 'keep':'keep', 'keep it':'keep', hit:'hit', pause:'paus', stop:'stop'};
 /* WHICH LINE A HEARD WORD MARKS. A recogniser hands in its final some time
    after the word ended, and at the speed the list runs that is often after
    the next line has begun. A word that lands inside RELLINE_GRACE_MS of a
@@ -33649,6 +33973,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -49617,7 +49978,7 @@ function relwCount(card){
    ============================================================ */
 if(typeof module!=='undefined'&&module.exports){
  module.exports={
-  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
+  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, SAB_SIGN:SAB_SIGN, sabSign:sabSign, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
                   APC:APC, APC_REL:APC_REL, APC_EMB:APC_EMB,
                   SABDEF:SABDEF, SABCARD:SABCARD, HCXCARD:HCXCARD, ADDR_SAY:ADDR_SAY, INFER_SAY:INFER_SAY, addrSay:addrSay, DOMDEF:DOMDEF, GLOSS:GLOSS, HARM:HARM,
                   PATTERN96:PATTERN96, PATTERN96_BY_LAYER:PATTERN96_BY_LAYER, RESEARCHANCHOR:RESEARCHANCHOR,
@@ -49878,7 +50239,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -51982,7 +52343,10 @@ function surgeryRead(p,r,at){
  if(sp){var o=rootOverlap(sp,numerologyOf(p.name,p)), a=o&&o.agree&&o.agree[0];
   if(a)birth=String(a.t).toLowerCase();}
  var av=(p&&p.avatar)||{}, hz=seatHz(seat);
+ /* the law their last few stories show, if one does (engine/lawsee.js) */
+ var told=((p&&p.story&&p.story.entries)||[]).slice(-3).map(function(e){return (e&&e.text)||'';}), lc=lawSee(told);
  return {i:n.i, src:src,
+  law:lc?{v:lc,src:'story',say:lawSay(lc,told)}:null,
   becoming:surgRow(surgQuote(av.description||av.name||av.title),'answers'),
   holding:surgRow(surgQuote(av.shedDescription||av.shedName),'answers'),
   pattern:surgRow(surgName(n.k).toLowerCase(),src),
@@ -52023,6 +52387,9 @@ function surgeryLayers(x){
  if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
+ /* the fourth layer: a plain observation where their words hold one, and one
+    question out of a law that is not named (25 December) */
+ if(x.law)out.push({k:'law',law:x.law.v,say:x.law.say});
  if(x.birth)out.push({k:'birth',say:'Your birth date adds one thing. Old systems that read it meet on '+x.birth.v+'. That is their claim, and nothing in your body was measured for it.'});
  if(x.holding){var q='Is this spot part of it?', s=surgKeep('You said this holds you back: \u201c'+x.holding.v+'\u201d. ',q);
   if(s!==q)out.push({k:'holding',say:s});}
@@ -53071,11 +53438,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 /* ============================================================
    THE SABOTEUR SELF REPORT. Ruled 11 November, his words, verbatim, asked
@@ -56833,11 +57213,18 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+var HUB_LAWSAY=/^(?:(?:which|what) law is (?:that|this|it|at work(?: here)?)|what is that law(?: called)?)$/;
+var HUB_LAWFROM=/^(?:where does (?:that|this|that law) come from|who says(?: that)?|is (?:that|this) (?:science|proven|true))$/;
+/* a law of nature by name; any other "law of" is left to the wisdom school */
+function hubAskLaw(t){var m=/^(?:what is|what about|tell me about|explain) the law of ([a-z& ]+)$/.exec(t), c=m&&lawNamed(m[1]); return c?{arg:c}:null;}
 cqPlug({id:'record',asks:[
  /* only while the surgery is open: these are ordinary words any other time */
  {name:'surgdeep',kind:'read',words:function(t,raw,ctx){return ctx.surg&&(HUB_DEEP.test(t)||lucRead(raw).deep)?{arg:''}:null;}},
  {name:'surgfit',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_FITS.test(t)?{arg:'yes'}:ctx.surg&&HUB_NOFIT.test(t)?{arg:'no'}:null;}},
  {name:'surgtone',kind:'read',words:[HUB_TONE]},
+ /* a law is named only when it is asked for (engine/lawsee.js) */
+ {name:'lawsay',kind:'read',words:[HUB_LAWSAY]},{name:'lawwhat',kind:'read',words:hubAskLaw},
+ {name:'lawfrom',kind:'read',words:function(t,raw,ctx){return ctx.surg&&HUB_LAWFROM.test(t)?{arg:''}:null;}},
  {name:'sabs',kind:'read',also:true,words:HUB_SABS},
  {name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY.concat(HUB_HEAVYX)},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
  {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},

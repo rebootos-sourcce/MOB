@@ -561,7 +561,7 @@ function insFit(){
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 /* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
    monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
+   archetypes (a saboteur wears its sign, SAB_SIGN), in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
    middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
 var PAIR_ART={
 /* the shield that is already moving forward */
@@ -587,27 +587,7 @@ Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2
 /* one of the room */
 Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
 /* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
-/* every square of it, and the one being checked again */
-micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
-/* the smile, with a side in shadow */
-pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
-/* the rule laid along it */
-stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
-/* the head as a machine */
-'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
-/* the way round the thing, never through it */
-avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
-/* the sweep that never stops */
-'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
-/* the same weather, again */
-victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
-/* each hop shorter than the last */
-restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
-/* the gavel, already down */
-judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
-/* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2']};
+Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3']};
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -615,7 +595,8 @@ function insPairInk(box,side){
  var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
  [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
 function insPairMark(p,side){
- var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
+ if(side==='neg'){var g=sabSign(p.key); return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
+ var a=PAIR_ART[p.nm]; if(!a)return '';
  return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
@@ -628,30 +609,41 @@ function insPairOf(sel,r,ctx){
   var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
   if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex};});
- if(!best)return null;
+ if(!best)return insSoloOf(sel,r);
  if(!SEAQ_SAY.arch[best.nm]||!SEAQ_SAY.sab[best.key])return null;
  best.own=insPairOwn(best.sab,r);
  var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
+/* ONE ON ITS OWN, 25 December: a saboteur no archetype pairs with, a good thing run long, or an archetype whose saboteur is not
+   running, in the same panel and the same voice, with no tabs and no lean because there is no other side to turn to. Before this
+   it read "This is a picture, not your own days yet. A release is available for it. Leaving it costs nothing." */
+function insSoloOf(sel,r){
+ if(sel.kind==='arch'){var i=ARCH.map(function(a){return a.nm;}).indexOf(sel.nm);
+  return i>=0&&SEAQ_SAY.arch[sel.nm]?{solo:'pos',i:i,nm:sel.nm,seat:ARCH[i].b,own:'',lean:null}:null;}
+ var o=insFind(r,'sab',sel.nm); if(!o)return null;
+ var key=KB_KEY(insBase(o)), f=o.over?insFets(o).filter(function(c){return (S.replace[c.nm]||0)>0;})[0]:null;
+ var say=o.over?f&&SEAQ_SAY.long[f.nm]:SEAQ_SAY.sab[key]; if(!say)return null;
+ return {solo:'neg',sab:o.nm,label:insBase(o),kd:o.over?'Saboteur, overshot':'Saboteur',key:key,say:say,own:insPairOwn(o.nm,r),lean:null};}
+function insPairSide(p){return p.solo||INS_SIDE;}
 /* the person's own entry, where one is linked to this saboteur, on the page and never in the voice */
 function insPairOwn(nm,r){
  var ev=insEvFor(insCtx(),r,insOwnIds({kind:'sab',nm:nm},r)); return ev&&ev.length?insEvQuote(ev[0]).text:'';}
 /* the open side's words, the lead first, the question last: what the panel draws is what the voice says (ui/stksay.js) */
-function insPairWords(p,side){return (side==='neg'?SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
+function insPairWords(p,side){return (side==='neg'?p.say||SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
 function insPairText(p,side){
  var w=insPairWords(p,side);
  return (side==='neg'&&p.own?'<p class="ins2-own">'+esc(p.own)+'</p>':'')
   +w.map(function(t,i){return '<p'+(i===0?' class="ins2-lead"':i===w.length-1?' class="ins2-ask"':'')+'>'+esc(t)+'</p>';}).join('');}
 /* the one that is open: its mark, its name, and for a saboteur whose name it is */
 function insPairHead(p,side){
- var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
- return insPairMark(p,side)+'<span class="ins2-nm">'+esc(nm)+'</span>'
+ var neg=side==='neg', nm=neg?p.label||p.sab:p.nm, from=neg?sabFrom(nm):'';
+ return insPairMark(p,side)+'<span class="ins2-nm">'+(p.solo?'<small class="ins2-kd">'+(neg?p.kd:'Archetype')+'</small>':'')+esc(nm)+'</span>'
   +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
  var p=insPairOf(sel,r,insCtx()); if(!p)return null;
- return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,INS_SIDE).join(' '),speak:true}]}]}];}
+ return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,insPairSide(p)).join(' '),speak:true}]}]}];}
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
@@ -664,11 +656,11 @@ function insPairHtml(p){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
- var c=insPairCol(p,INS_SIDE), f=insHzFamily(c)||[c,c,c];
- return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'"><div class="ins2-pair">'
-  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
-  +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
-  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
+ var sd=insPairSide(p), c=insPairCol(p,sd), f=insHzFamily(c)||[c,c,c];
+ return '<div class="ins2" style="--c:'+c+';--cd:'+f[0]+';--cm:'+f[1]+';--cl:'+f[2]+'">'+(p.solo?'':'<div class="ins2-pair">'
+  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>')+bar
+  +'<div class="ins2-hd">'+insPairHead(p,sd)+'</div>'
+  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,sd)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
  INS_SIDE=side; insPairInk(box,side);
@@ -743,7 +735,8 @@ function railInsight(r){
   var held=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#insight .ins2 button[data-side]');
   held=held&&held.getAttribute('data-side');
   host.innerHTML=insBackHtml(r)+insPairHtml(pair);
-  if(held)host.querySelector('.ins2 button[data-side="'+held+'"]').focus({preventScroll:true});
+  /* one on its own has no tabs to hand the cursor back to */
+  var back=held&&host.querySelector('.ins2 button[data-side="'+held+'"]'); if(back)back.focus({preventScroll:true});
   INS_SUBS=[]; INS_SCRS=[]; INS_FLAT=[]; insPagerPut();
   if(slot)slot.innerHTML=insightAudioSlot(out,r); return;}
  host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
