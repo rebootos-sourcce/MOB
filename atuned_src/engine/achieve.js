@@ -456,6 +456,10 @@ function achievementsRead(p,o){
   else if(r.kind==='mark'){
    if(live===null){live={}; achMarkLive(p,now).forEach(function(m){live[m.k]=1;});}
    if(live[r.id.slice(5)]||achHas(p,r.id))t.state='earned';}
+  else if(r.kind==='seal'&&r.gate.kind==='seals'){
+   /* after the seven, which xwRows lists first */
+   var got=out.filter(function(x){return r.gate.of.indexOf(x.id)>=0&&x.state==='earned';}).length;
+   if(got===r.gate.of.length)t.state='earned'; else if(got)t.state='active';}
   else if(r.kind==='seal'){
    var whole=function(sid){var d=seals[sid.slice(6)]; return !!(d&&d.rel&&d.rit&&d.aff);};
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';

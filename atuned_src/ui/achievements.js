@@ -77,6 +77,8 @@ function achBandAt(q){
 function achBandOf(t){
  if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
+ /* the seven together has no seat of its own: it stands at the top */
+ if(t.id==='seal:all')return BANDS[BANDS.length-1];
  if(t.kind==='mark'||t.kind==='seal')return BANDS.indexOf(t.seat)>=0?t.seat:null;
  return null;}
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
@@ -163,7 +165,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-orb">'+achRing(t)
   /* a target with a drawn picture shows its newest earned window in place of
      the glyph (ui/badgeart.js); one without keeps what it showed */
-  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-d="52" aria-hidden="true"></canvas>'
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="52" aria-hidden="true"></canvas>'
    :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
     +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
@@ -176,6 +178,31 @@ var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, wh
    the top, this many across and one on a phone, and has no second circle in
    its seat row below. */
 var ACH_BANNER_COLS=3;
+/* how a single is drawn: earned, begun, or not yet */
+function achPicState(t){return t.state==='earned'?'lit':t.state==='active'?'next':'later';}
+/* which of the seven seals read as earned, Root first */
+function achSealFlags(){var R=achRows(); return BANDS.map(function(b){return R.some(function(t){return t.id==='seal:'+b&&t.state==='earned';})?1:0;});}
+/* ONE PLAIN LINE ON EVERY OPENED BADGE, what it is and how it is earned, said
+   from what the engine checks. He was not sure what the seals were */
+function achList(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:String(a[0]||'');}
+function achHowLine(t){
+ if(t.id==='seal:all')return 'Seven seals. Earn all seven seals.';
+ if(t.kind==='seal'){var of=((xwOf(t.id)||{gate:{}}).gate.of||[]).map(function(s){return climbNameOf(s.slice(6));});
+  return t.nm+'. Finish '+(of.length===1?'this challenge':'these '+['','','two','three','four','five'][of.length]+' challenges')+' on the Compass: '+achList(of)+'.';}
+ if(t.label==='challenge'){var at=chalAt(achRuleOf(CURP,t.id));
+  if(t.kind==='station')return achName(t)+', a challenge. A light comes at '+achList(at)+' days you did it, not in a row.';
+  return achName(t)+', a '+t.kind+'. Earned when you have done its challenge on '+at[at.length-1]+' days, not in a row.';}
+ if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.nm+'. '+m.to:'';}
+ return '';}
+function achHowHtml(t){var s=achHowLine(t); return s?'<p class="cl-p ach-how">'+esc(s)+'</p>':'';}
+/* what stands under a seal's line: each challenge and its three parts, or
+   for the seven together, each seal */
+function achSealList(t){
+ var of=(xwOf(t.id)||{gate:{}}).gate.of||[], rows;
+ if(t.id==='seal:all'){var f=achSealFlags(); rows=BANDS.map(function(b,i){return '<li><b>'+esc(b)+' seal</b>: '+(f[i]?'earned':'not yet')+'</li>';});}
+ else{var S_=achSeals(CURP); rows=of.map(function(sid){var k=sid.slice(6), d=S_[k]||{}, third=compassLawsOf(k).length?'Affirm':'Hold it';
+   return '<li><b>'+esc(climbNameOf(k))+'</b>: '+[['rel','Release'],['rit','Ritual'],['aff',third]].map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', ')+'</li>';});}
+ return '<ul class="cl-ul ach-parts">'+rows.join('')+'</ul>';}
 function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
    record held before receipts were dated */
@@ -213,9 +240,7 @@ function achBanCss(){
   +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
   +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
-  /* a picture tile dims as a glyph does (head.html): without these an
-     active target read as fully earned */
-  +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
+  +'.ach-big{display:flex;justify-content:center;margin:8px 0}.bdg-card{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:1;border-radius:var(--r)}'
   +'@media (max-width:600px){.ach-ban{flex-basis:100%}}';
  document.head.appendChild(s);}
 /* in the order the pictures are listed. The match and pulse marks the circles
@@ -275,9 +300,10 @@ function achRender(){
   btn.onclick=function(){
    if(BADGEART.playing()===id){BADGEART.end(); return;}
    achPress(id); if(lv>=5)BADGEART.play(id);};});
- host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
+ host.querySelectorAll('.ach-pic').forEach(function(c){var f=c.getAttribute('data-c'); BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'),c.getAttribute('data-st'),f?f.split('').map(Number):null);});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
-  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
+  /* a pressed single takes its one turn in the card, when it is earned */
+  btn.onclick=function(){achPress(btn.getAttribute('data-id')); BADGEART.play('card');};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){
   btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});
  host.querySelectorAll('[data-won]').forEach(function(btn){
@@ -400,7 +426,9 @@ function achPress(id){
   clWire(k,again);}
  else{
   if(typeof rdShell==='function')rdShell(achCardHtml(t));
-  achWire(t,again);}
+  achWire(t,again);
+  var big=document.querySelector('#rdrill .ach-big');
+  if(big)BADGEART.card(big,CURP.id+':'+id,id,t.state==='earned',id==='seal:all'?achSealFlags():null);}
  achRender();}
 /* what earned it, read back off the record (achWhy, ca-10): every receipt
    this target holds, dated where the record can say, and whether the days
@@ -410,9 +438,6 @@ function achWhyHtml(t){
  var keys=[];
  if(t.label==='challenge')for(var l=1;l<=CHAL_LEVELS;l++)keys.push('lv:'+l+':'+t.id);
  else if(t.kind==='mark'||t.label==='pattern')keys.push(t.id);
- else if(t.kind==='seal'){var r=xwOf(t.id);
-  ((r&&r.gate&&r.gate.of)||[]).forEach(function(sid){
-   (typeof ACH_PARTS!=='undefined'?ACH_PARTS:[]).forEach(function(pt){keys.push('seal:'+sid.slice(6)+':'+pt);});});}
  var now=Date.now(), rows=[];
  keys.forEach(function(k){var w=achWhy(CURP,k,now); if(!w.receipt)return;
   var on=w.rows.filter(function(x){return x.status==='present';}).length, gone=w.rows.filter(function(x){return x.status==='removed';}).length;
@@ -420,7 +445,7 @@ function achWhyHtml(t){
   var what=achWhyName(k);
   rows.push('<li><b>'+esc(what)+'</b>, '+esc(when)
    +(gone&&!on?'. What earned it has come off the record since; it stays earned.':'')+'</li>');});
- return '<div class="cl-sec">What earned it</div>'
+ return (t.kind==='station'?achHowHtml(t):'')+'<div class="cl-sec">What earned it</div>'
   +(rows.length?'<ul class="cl-ul ach-why">'+rows.join('')+'</ul>'
    :'<p class="cl-note ach-why">Nothing earned on this one yet.</p>');}
 function achWhyName(k){
@@ -436,9 +461,12 @@ function achWhyName(k){
    action. Text here is in a drill the person opened, which is where a
    meaning may be printed (the 27 November ruling). */
 function achCardHtml(t){
- var col=achColOf(t), nm=achName(t), ic=t.kind==='seal'?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>';
- var H='<div class="cl-hd"><span class="cl-hic" style="color:'+col+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span>'
+ var col=achColOf(t), nm=achName(t), ic=t.kind==='seal'?cnSeatMark(BANDS.indexOf(achBandOf(t))):'<path d="'+esc(achIcon(t))+'"/>';
+ var pictured=BADGEART.has(t.id);
+ var H='<div class="cl-hd">'+(pictured?'':'<span class="cl-hic" style="color:'+col+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span>')
   +'<div><div class="sh-h plain">'+esc(nm)+'</div><div class="cl-sub">'+esc(ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state]+(t.level?', level '+t.level:'')+(t.sub==='paused'?', paused':'')+'.')+'</div></div></div>';
+ if(pictured)H+='<div class="ach-big" data-card="'+esc(t.id)+'"></div>';
+ H+=achHowHtml(t);
  var sec=function(h,body){return body?'<div class="cl-sec">'+esc(h)+'</div><p class="cl-p">'+esc(body)+'</p>':'';};
  var b='';
  if(t.kind==='saboteur'){var D=SABDEF[t.nm]||{};
@@ -446,16 +474,15 @@ function achCardHtml(t){
  else if(t.kind==='fetter'){var c=CHILD.filter(function(x){return x.nm===t.nm;})[0]||{}, C=CHALLENGE[t.nm]||{};
   b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
-  b+=t.state==='earned'?sec('What it means',m.d):sec('What it takes',m.to);}
+  if(t.state==='earned')b+=sec('What it means',m.d);}
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
  else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
- else if(t.kind==='seal'){var r=xwOf(t.id);
-  b+='<p class="cl-p">Closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.</p>'
-   +'<div class="cl-sec">On this turn</div>'+clList(((r&&r.gate&&r.gate.of)||[]).map(function(sid){return climbNameOf(sid.slice(6));}));}
+ else if(t.kind==='seal')b+=achSealList(t);
  if(t.label==='challenge'){
   if(typeof ritWeekCss==='function')ritWeekCss();
   b+='<div class="cl-sec">Levels</div><div class="cl-mks">'+ritLevelHtml(t.id.slice(3),col)+'</div>';}
- b+=achWhyHtml(t);
+ /* a seal's list already says what has been done */
+ if(t.kind!=='seal')b+=achWhyHtml(t);
  var a=achActHtml(t);
  return '<div class="cl-card ach-card">'+H+b+(a?'<div class="cl-mks">'+a+'</div>':'')+'</div>';}
 function achColOf(t){

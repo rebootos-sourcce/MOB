@@ -97,6 +97,10 @@ function xwRows(){
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
+ /* the seven together, a team pick on 26 December: read off the seven seals
+    above and stored nowhere, since a seal part is never taken back */
+ out.push({id:'seal:all', label:'legacy mark', kind:'seal', nm:'Seven seals', seat:null, recipe:null,
+  gate:{kind:'seals', of:BANDS.map(function(b){return 'seal:'+b;})}, src:'the seven band seals'});
  if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){
   out.push({id:xwSabId(k), label:'challenge', kind:'saboteur', nm:k, seat:null, recipe:null,
    gate:{kind:'days'}, src:'SABDEF.'+k, code:SABDEF[k].c});});

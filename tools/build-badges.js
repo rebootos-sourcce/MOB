@@ -24,6 +24,17 @@ ${ind(read('core.js'))}
  var MAKE={};
 `;
 for(const k of Object.keys(map))out+=` MAKE['${k}']=function(){\n${ind(read('p_'+k+'.js'))}\n };\n`;
+/* the singles, one window each: saboteurs, fetters, seals and marks. The
+   file's own key is the target it draws, so dropping a file in is all */
+const sdir=path.join(d,'singles'), singles=fs.existsSync(sdir)?fs.readdirSync(sdir).filter(f=>f.endsWith('.js')).sort():[];
+const ones=[];
+for(const f of singles){
+ const body=fs.readFileSync(path.join(sdir,f),'utf8').replace(/\s+$/,''), m=/\bpic\('([^']+)',\{nm:'((?:[^'\\]|\\.)*)'/.exec(body);
+ if(!m)throw new Error('build-badges: no picture named in singles/'+f);
+ const key=m[1], id=/^(seal:|mark:|ch:)/.test(key)?key:'ch:sab:'+key.replace(/\s+/g,'_');
+ ones.push({key:key,id:id,nm:m[2]});
+ out+=` MAKE['${key}']=function(){\n${ind(body)}\n };\n`;
+}
 out+=` var BK=(W0-48)/34;
  function full(c,W,H,key,o){backdrop(c,W,H);frame(c,W,H,(W-48)/34,PICS[key],o);}
  function restO(){return {v:restV(),gap:1,rims:0,next:-1,world:1};}
@@ -31,8 +42,21 @@ out+=` var BK=(W0-48)/34;
  function storyO(t){return {v:storyV(t),f:function(d){return storyV(Math.max(0,t-d));},gap:1,rims:0,next:-1,world:1};}
  function landO(k,s){return {v:landingV(k,s),f:function(d){return landingV(k,Math.max(0,s-d));},gap:0,rims:1,next:k,hud:k,world:1};}
  /* one picture in the shape ui/badgeart.js plays */
+ /* a single's window alone, filling a square: u is its one turn */
+ function big(c,W,key,v){g=c; var u=W/6; SM=false; GHOST=0; AL=1; PX=1/u; S=u/29;
+  c.save(); c.setTransform(1,0,0,1,0,0); c.fillStyle='#0B0F12'; c.fillRect(0,0,W,W); c.translate(-14*u,0); c.scale(u,u); PICS[key].draw(v); c.restore();}
+ function oneV(u,t,extra){var v=levelV(5,t); v.u=u; if(extra.c)v.c=extra.c; return v;}
  return function(key,nm){
   if(!PICS[key])MAKE[key]();
+  if(PICS[key].single){
+   var me={nm:nm,single:true,len:2.2,land:0,c:null,
+    level:function(n){return oneV(n>=5?1:0,3,me);},
+    story:function(t){return oneV(cl(t/2.2),t,me);},
+    loop:function(t){var v=oneV(1,3,me); v.loop=loopV(t).loop; return v;},
+    frame:function(c,W,H,v){big(c,W,key,v);},
+    /* state: lit earned, next begun, later not yet */
+    small:function(c,cx,cy,d,state){var p=PICS[key]; if(me.c){var dr=p.draw; p.draw=function(v){v.c=me.c; dr(v);}; small(c,p,2,cx,cy,d,state); p.draw=dr;} else small(c,p,2,cx,cy,d,state);}};
+   return me;}
   return {nm:nm,level:levelO,landing:landO,land:LAND,story:storyO,len:SLEN,loop:function(t){return {v:loopV(t),gap:1,rims:0,next:-1,world:1};},
    frame:function(c,W,H,o){full(c,W,H,key,o);},
    small:function(c,i,cx,cy,d,s){small(c,PICS[key],i,cx,cy,d,s);}};
@@ -42,6 +66,7 @@ out+=` var BK=(W0-48)/34;
 `;
 out=out.replace(' var BK=(W0-48)/34;\n','');
 for(const [k,v] of Object.entries(map))out+=`BADGEART.lazy('${v.id}','${v.nm}',function(){return badgeArtistOnce()('${k}','${v.nm}');});\n`;
+for(const o of ones)out+=`BADGEART.lazy('${o.id}','${o.nm}',function(){return badgeArtistOnce()('${o.key}','${o.nm}');});\n`;
 out+=`var BADGE_ARTIST=null;
 function badgeArtistOnce(){return BADGE_ARTIST||(BADGE_ARTIST=badgeArtist());}
 `;

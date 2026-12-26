@@ -75,10 +75,43 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
     for(let t=0;t<10;t+=.25){const s=performance.now(); BADGEART.frameFor('ch:st:OR',g,t); g.getImageData(0,0,1,1); P.push(performance.now()-s);} P.sort((a,b)=>a-b); return {p50:P[P.length>>1],p95:P[Math.floor(P.length*.95)]};});
   console.log('  '+tag+'frame time ms '+JSON.stringify(cost));
   /* every picture draws at five and names a real challenge */
-  const all=await p.evaluate(()=>BADGEART.ids().map(id=>{const x=document.createElement('canvas'); x.width=1600; x.height=560; const g=x.getContext('2d');
+  const all=await p.evaluate(()=>BADGEART.ids().filter(id=>/^ch:st:/.test(id)).map(id=>{const x=document.createElement('canvas'); x.width=1600; x.height=560; const g=x.getContext('2d');
     BADGEART.frameFor(id,g,12); const d=g.getImageData(0,0,1600,560).data; let s=0; for(let i=0;i<d.length;i+=64)if(d[i]+d[i+1]+d[i+2]>260)s++;
     return {id:id,nm:BADGEART.name(id),lit:s,row:!!achOne(id)};}));
   ok(all.length===14&&all.every(r=>r.row&&r.nm&&r.lit>50),tag+'every picture names a real challenge and draws: '+JSON.stringify(all));
+  /* THE SINGLES: saboteurs, fetters, seals and marks. A still 48 px picture
+     each, one line saying what it is, and its turn in the card */
+  await p.evaluate(()=>{loadP(0); CURP.achieve=achBlank(); CURP.achieve.marks.push({k:'mark:first',at:null,v:1,ev:['legacy']}); try{rdClose();}catch(e){} ACH.sel=null; setTab(TAB.RITUAL); render(); setTab(TAB.ACHIEVE); render();});
+  await p.waitForTimeout(600);
+  const sing=await p.evaluate(()=>{const T=[...document.querySelectorAll('#ach .ach-ic')], bare=T.filter(e=>!e.querySelector('.ach-pic')&&!/^(found|whole)$/.test(e.dataset.kind)).map(e=>e.dataset.id);
+    const ink=id=>{const c=document.querySelector('#ach .ach-ic[data-id="'+id+'"] .ach-pic'); if(!c)return 0; c.scrollIntoView(); BADGEART.tile(c,id,0,c.getAttribute('data-st')); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let s=0; for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>120)s++; return s;};
+    return {bare:bare,later:ink('ch:sab:judge'),mode:BADGEART.mode()};});
+  ok(!sing.bare.length&&sing.later>40&&sing.mode==='',tag+'every saboteur, fetter, seal and mark wears its picture, a not yet one still shows, and nothing moves '+JSON.stringify(sing));
+  const every=await p.evaluate(()=>BADGEART.ids().filter(id=>!/^ch:st:/.test(id)).map(id=>{const x=document.createElement('canvas'); x.width=x.height=640; const g=x.getContext('2d');
+    BADGEART.frameFor(id,g,3); const d=g.getImageData(0,0,640,640).data; let s=0; for(let i=0;i<d.length;i+=64)if(d[i]+d[i+1]+d[i+2]>200)s++; return {id:id,lit:s,row:!!achOne(id)};}).filter(r=>!r.row||r.lit<30));
+  ok(!every.length,tag+'every single names a real target and draws full size: '+JSON.stringify(every));
+  const open=async id=>{await p.locator('#ach .ach-ic[data-id="'+id+'"]').click(); await p.waitForTimeout(120);
+    return p.evaluate(()=>{const c=document.querySelector('#rdrill .ach-card'); return {m:BADGEART.playing(),mode:BADGEART.mode(),pic:!!(c&&c.querySelector('.bdg-card')),line:((c&&c.querySelector('.ach-how'))||{}).textContent||'',parts:c?[...c.querySelectorAll('.ach-parts li')].map(l=>l.textContent):[]};});};
+  const sab=await open('ch:sab:judge');
+  ok(sab.pic&&sab.mode===''&&/Judge, a saboteur\. Earned when/.test(sab.line),tag+'a not yet saboteur opens still, with its line '+JSON.stringify(sab));
+  const mk=await open('mark:first');
+  ok(mk.pic&&(W<600||mk.m==='card')&&mk.line==='First run. Mark one ritual done.',tag+'an earned mark takes its turn in the card '+JSON.stringify(mk));
+  if(W<600){ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'the card is below the page: the turn waits'); await p.locator('#rdrill .bdg-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); ok(await p.evaluate(()=>BADGEART.playing())==='card',tag+'and takes it when seen');}
+  await p.waitForTimeout(2600);
+  await p.locator('#rdrill .bdg-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  /* the whole picture, centred: it was painted at a banner's width once and
+     only a corner of it showed */
+  const fit=await p.evaluate(()=>{const c=document.querySelector('#rdrill .bdg-card'), d=c.getContext('2d').getImageData(0,0,640,640).data; let n=0,x=0,y=0;
+    for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>250){n++; x+=(i/4)%640; y+=(i/4)/640|0;} return {n:n,x:Math.round(x/n),y:Math.round(y/n)};});
+  ok(fit.n>300&&Math.abs(fit.x-320)<60&&Math.abs(fit.y-320)<90,tag+'the card shows the whole picture '+JSON.stringify(fit));
+  ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'one turn, then still');
+  const root=await open('seal:Root');
+  ok(root.line==='Root seal. Finish these four challenges on the Compass: Grounded Fire, Free Flow, Duty and Non Resistance.'&&root.parts.length===4&&/Release not done, Ritual not done, Hold it not done|Affirm not done/.test(root.parts.join()),tag+'the Root seal says what it takes and what is done '+JSON.stringify(root));
+  const sac=await open('seal:Sacral');
+  ok(sac.line==='Sacral seal. Finish this challenge on the Compass: Temperance.',tag+'one challenge reads as one '+sac.line);
+  const sv=await open('seal:all');
+  ok(sv.line==='Seven seals. Earn all seven seals.'&&sv.parts.length===7&&sv.pic,tag+'the seven together '+JSON.stringify(sv));
+  await p.evaluate(()=>{try{rdClose();}catch(e){}});
   /* the rest loop, switched on by hand: one timer, only while seen */
   const loop=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); render(); const c=document.querySelector('#ach .bdg-c[data-badge="ch:st:OR"]');
     BADGEART.play('ch:st:OR'); BADGEART.end(); c.scrollIntoView(); BADGEART.loop(true); await wait(400); const on=BADGEART.state();
