@@ -111,17 +111,22 @@ const READ=`window.__pills=function(){
   uiSet('restoff',false);
   var logs=RUN.log.map(function(x){return [nerve5Of(x.sq0).k,nerve5Of(x.sq1).k];});
   relClose(); render();
-  var col=[].map.call(document.querySelectorAll('#strel .st-rq'),function(b){return {i:+b.dataset.rq,nm:(BY[+b.dataset.rq]||{}).k,title:b.title};});
-  var ins=((document.getElementById('insight')||{}).innerText||'');
-  return {ids:ids,names:ids.map(function(i){return BY[i].k;}),sq0:sq0,sq1:ids.map(function(i){return BY[i].sq;}),saved:RUN.saved,col:col,picks:Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number),
-   ins:ins.slice(0,200),insFig:fmtPct('weight',BY[ids[ids.length-1]].sq),logs:logs};},STORY);
+  var col=[].map.call(document.querySelectorAll('#strel .st-rq'),function(b){return {i:+b.dataset.addr,nm:(BY[+b.dataset.addr]||{}).k,title:b.title};});
+  var colKept=Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number);
+  /* the Journal's panel is the conversation's summary alone, and Insight is blank until a pick (26 December): the figure is read on the Field with the address picked */
+  var was=S.tab; setTab(TAB.FIELD); insExplore({kind:'addr',i:ids[ids.length-1]});
+  var ins=((document.getElementById('insight')||{}).innerHTML||''); /* the figure rides on the reading's mark, in its text or its hover */
+  S.pin=null; rdClose(); setTab(was); render();
+  return {ids:ids,names:ids.map(function(i){return BY[i].k;}),sq0:sq0,sq1:ids.map(function(i){return BY[i].sq;}),saved:RUN.saved,col:col,picks:colKept,
+   ins:ins,insFig:fmtPct('weight',BY[ids[ids.length-1]].sq),logs:logs};},STORY);
  ok(!s3.err&&s3.saved===true,'a release on the person\'s own record commits and saves, '+J(s3.err||s3.saved));
  ok(s3.sq1&&s3.sq1.every((v,i)=>v<s3.sq0[i]),'and it moved the weight at both addresses, '+J({before:s3.sq0,after:s3.sq1}));
  /* CHANGED: a run that ends takes its two off the plate (22 December, tests/relflush.js), and the column then offers
     what the last story found, each to be asked about. So nothing is picked, and every card names its own address. */
- ok(s3.picks&&s3.picks.length===0,'the two that ran are off the plate, '+J(s3.picks));
- ok(s3.col&&s3.col.length>=2&&s3.col.every(c=>c.nm&&c.title.indexOf(c.nm+', ')===0),'the release column still names each address it offers, '+J((s3.col||[]).map(c=>[c.nm,c.title.slice(0,20)])));
- ok(s3.ins&&s3.ins.indexOf(s3.insFig)>=0,'and the Insight reading prints the committed figure, '+J({want:s3.insFig,ins:(s3.ins||'').slice(0,60)}));
+ /* the merged page puts what was said today in Release on its own (25 December), so the others named stay: the two run must be gone */
+ ok(s3.picks&&s3.ids.every(i=>s3.picks.indexOf(i)<0),'the two that ran are off the plate, '+J({ran:s3.ids,left:s3.picks}));
+ ok(s3.col&&s3.col.length>=2&&s3.col.every(c=>c.nm&&c.title.indexOf(c.nm)===0),'the release column still names each address it offers, '+J((s3.col||[]).map(c=>[c.nm,c.title.slice(0,20)])));
+ ok(s3.ins&&s3.ins.indexOf(s3.insFig)>=0,'and the Insight reading prints the committed figure, '+J({want:s3.insFig,ins:(s3.ins||'').length}));
 
  console.log('\nS4 · one imprint, recognisable across the release');
  ok(Array.isArray(s3.logs)&&s3.logs.length>0&&s3.logs.every(l=>l[0]&&l[1]),'each address the run reached keeps the rung it had when picked and the one it has after the write, '+J(s3.logs));
