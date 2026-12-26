@@ -7807,9 +7807,6 @@ var ST_OFF={};
    were given on, and how long that list may be (ASKED, NOT PICKED, in
    stRelModel) */
 var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
-/* the card's ceiling on times said, read off its own picks (REL_DOSES,
-   ui/release.js, which loads after this file and is read only at a press) */
-function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
 function stRelModel(){
  if(typeof mjFeed==='function')mjFeed();
  var r=compute(), bySq=function(a,b){return b.sq-a.sq;};
@@ -7938,13 +7935,6 @@ var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-
    Release, never 'rel', which #rel's own card owns (the A SEPARATE ID note
    in stRelPanel says why two copies of one id cannot share a document).
    ============================================================ */
-/* one cell: its ring icon and word as one header, the control under it */
-function stFld(ic,word,control){
- return '<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+control+'</label>';}
-function stSwFld(ic,word,name,id,on){
- return '<div class="st-relsws st-fld" title="'+name+'"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+accTog(name,id,on,'')+'</div>';}
-function stPaceFld(pre){
- return stFld('speed','Speed','<input type="number" id="'+pre+'pace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'">');}
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
@@ -7957,10 +7947,6 @@ function stToneDefault(){
  if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
   if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
-function stSoundFlds(pre){
- return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
-  +(stVoiceCan()?stSwFld('voice','Voice','Voice narration',pre+'voice',typeof relVoiceWanted==='function'&&relVoiceWanted()):'');}
-function stSoundN(){return (stToneCan()?1:0)+(stVoiceCan()?1:0);}
 /* the handlers, which were strpace's, strtone's and strvoice's own. Every
    Speed field on the page is the one RUN.pace, so a change to one sets the
    others in place rather than redrawing, which would take the focus off the

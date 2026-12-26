@@ -35,8 +35,6 @@ function pcRead(){
   if(!PC.has.notes){PC.has.notes=true; PC.notes={};}});}
 function pcNewServer(){return PC.has.groups||PC.has.sessions;}
 
-/* ---------------- who ---------------- */
-function pcNm(id){return pracPerson(id).nm;}
 function pcExId(name){var i=PEOPLE.findIndex(function(p){return p.nm===name;}); return i<0?null:'ex:'+i;}
 function pcExKey(id){return 'ex:'+PEOPLE[+id.slice(3)].nm;}
 function pcKind(ids){

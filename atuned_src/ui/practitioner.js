@@ -405,15 +405,6 @@ function pracTierWord(snap){return snap.unread||!snap.tier?'not read yet':snap.t
    so a note stays on the right client even after a rename. */
 function pracNotesAll(){var o=devGet('pracNotes'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
 function pracNotesFor(key){var l=pracNotesAll()[key]; return Array.isArray(l)?l:[];}
-function pracNoteAdd(key,text){
- text=(text||'').trim(); if(!text)return false;
- var o=pracNotesAll(), list=pracNotesFor(key).slice();
- list.push({t:new Date().toISOString(),text:text}); o[key]=list;
- var r=devSet('pracNotes',o);
- if(!r.ok){if(typeof status==='function')
-   status('The note was not saved. This browser would not keep it.','fail'); return false;}
- if(typeof status==='function')status('Note saved.','ok');
- return true;}
 /* ATTENTION FIRST, AND NEVER BY COHERENCE, 25 December. DECISIONS.md: "Group
    views sort by what needs attention, never by who is ahead." This sorted the
    lowest coherence first, which is a ranking of people by their number. What

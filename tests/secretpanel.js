@@ -99,6 +99,24 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); await p.click('.sxp [data-sx="take"]'); await gone(p);
         ok(await p.evaluate(() => questRuns(CURP).some(r => r.q === 'QU004' && questState(r).status !== 'declined')), 'Take it takes it');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+      (async () => {
+        /* THE GOLD ONE, on the left: a story told yesterday, released, and the record moved lighter */
+        const gold = async (w, h) => { const p = await open(w, h); await press(p); await own(p, false); await p.evaluate(() => {
+          questKeep(CURP, questTurnDown(CURP, questPickDef(CURP, 'Stickler'), { from: 'cq', by: 'person' }));
+          const t = new Date(Date.now() - 26 * 36e5).toISOString(); CURP.story.entries.push({ t, text: 'My boss shouted at me and I felt afraid. My throat closed up.', imprints: 1, bands: {} });
+          rcptWrite(CURP, { id: 'release_gold0001', pid: CURP.id, t: new Date(Date.now() - 25 * 36e5).toISOString(), origin: 'release', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: 5, dq1: 4, entry: t });
+          pSave(); setTab(TAB.STORY); render(); }); return p; };
+        const p = await gold(1440, 900); await up(p); await p.waitForTimeout(1500); let s = await see(p);
+        ok(s.stroke === '#8A6B24' && s.lines === 2 && s.sfx === 'secret', 'gold is two lines, after the chime: ' + JSON.stringify([s.stroke, s.lines, s.sfx]));
+        ok(s.text.length === 3 && /^\u201cMy boss shouted at me and I felt afraid/.test(s.text[0]) && s.text[1] === 'This is lighter now.' && s.text[2] === 'Show me', 'their words, one line, one press: ' + s.text.join('|'));
+        ok(s.w === 304 && s.h === 444 && await p.evaluate(() => { const a = document.querySelector('.sxp').getBoundingClientRect(), d = document.getElementById('srcface').getBoundingClientRect(); return a.right < (d.left + d.right) / 2; }), 'on the left, 304 by 444: ' + JSON.stringify([s.w, s.h]));
+        await p.click('.sxp [data-sx="show"]'); await p.waitForTimeout(1200);
+        ok(await p.evaluate(() => tabLit(S.tab) === TAB.REFLECT) && (await see(p)).panels === 0, 'Show me goes to the story');
+        await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(2500); s = await see(p); ok(!s.panels && !s.rings, 'told once');
+        await boot(p); await press(p); await p.waitForTimeout(3000); s = await see(p); ok(!s.panels && !s.rings, 'and once a day, over a reload');
+        const q = await gold(1280, 800); await up(q); await q.waitForTimeout(1500); s = await see(q);
+        ok(s.lines === 2 && s.inside && s.h === 368, 'at 1280 by 800, ring and panel: ' + JSON.stringify([s.lines, s.w, s.h]));
+        ok(!p.errs.length && !q.errs.length, 'no page error: ' + p.errs.concat(q.errs).join(' | ')); })(),
     ]);
   } catch (e) { ok(false, 'ran to the end: ' + e.message.slice(0, 300)); }
   await browser.close();
