@@ -237,7 +237,9 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     "Quick is going to the imprints page. If I click on the word quick, it takes me not to the
     quick release page." It is a page of its own, doorless like Settings (TABEXTRA below),
     host #quickpg, opened by the Quick item on the menu. */
- QUICK:19};
+ QUICK:19,
+ /* JOURNEY IS 20, APPENDED, on the same rule. */
+ JOURNEY:20};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -446,6 +448,10 @@ const TABDEF=[
     hover word, the plans and the Ritual's affirmation source. The numerology
     row stays Life path, which was never this tab's word. */
  {k:TAB.COMPASS, id:'cone',  nm:'Compass',   cls:'tab-compass', sec:'play'},
+ /* MEDITATIVE JOURNEYS, under Play, 26 December, his words: "these audio
+    journeys ... Place this under play". Integer 20, host #jrny,
+    ui/meditation.js. */
+ {k:TAB.JOURNEY, id:'jrny',  nm:'Meditative journeys', cls:'tab-journey', sec:'play'},
  /* THE MASKS HAVE THEIR OWN DOOR, AFTER COMPASS, in the order he gave. Round
     LE, his words, marked urgent: "the point cloud data and the masks should
     be under the play tab. It should go field intake compass mask
