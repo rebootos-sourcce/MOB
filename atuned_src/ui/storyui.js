@@ -640,7 +640,7 @@ function stRender(){
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
   +(show?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()+'</div>'
+    +stHelloHtml()+'</div>'+(STV.dash?'':stQrLaunch())  /* a worked example had no symbols; they are always there (25 December) */
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."

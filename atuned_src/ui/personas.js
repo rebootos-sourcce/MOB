@@ -776,7 +776,9 @@ $('psel').addEventListener('change',function(e){loadP(+e.target.value);});
   sel.dispatchEvent(new Event('change'));});
  document.addEventListener('click',function(){if(!menu.hidden)shut();});
  document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&!menu.hidden){shut();btn.focus();}});})();
+  if(e.key==='Escape'&&!menu.hidden){shut();
+   /* on a phone the circle is not drawn, the list was opened from the profile menu */
+   var back=btn.offsetParent?btn:$('profbtn'); if(back)back.focus();}});})();
 /* This set the flag and moved the dropdown and left CURP pointing at whichever
    reference case was loaded, so the next save wrote the person's own edit into
    that case's record. It repoints the record without reloading S, because the

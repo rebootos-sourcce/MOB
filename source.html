@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7008 30638fd6 2026-12-26 08:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7038 655ea4f1 2026-12-26 09:37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -870,11 +870,9 @@ body.snow{
    to the strip's layout, so the strip is still one row of tabs, and the ones
    outside the section leave it. Only once start up has written the section
    onto the bar: with no script the bar has no data-sec and every tab shows.
-   Above the phone width only; on a phone the main menu shows every group
-   under its heading, one press from anywhere. */
+   At every width since 26 December: the phone's slim row is this strip. */
 .tabgrp{display:contents}
 .tabgrp-hd{display:none}
-@media not all and (max-width:720px){
  .top[data-sec="discover"] #tabbar .tabgrp:not([data-sec="discover"]),
  .top[data-sec="play"] #tabbar .tabgrp:not([data-sec="play"]),
  .top[data-sec="flow"] #tabbar .tabgrp:not([data-sec="flow"]),
@@ -885,11 +883,11 @@ body.snow{
  /* A SECTION THAT IS ITS OWN DOOR SHOWS NO SECOND DOOR, 23 October. Discover
     opens the journal page itself (door:'section', engine/core.js), so the
     button under it would be Discover printed under Discover. It stays in the
-    markup, because on a phone it is the only way in, and because every route
+    markup, because every route
     that presses a tab by its integer still finds it. Not shown is not
     focusable, so the keyboard meets the section button once and not a second
     copy of it. */
- #tabbar .tabtop[data-door="section"]{display:none}}
+ #tabbar .tabtop[data-door="section"]{display:none}
 /* THE SECOND TIER IS A ROW OF ITS OWN, UNDER THE FIRST. KT in TASKS.md, his
    words: "the navigation was it keeps unnesting right that's not what I want
    I wanted to open up a secondary navigation underneath." The tabs sat on the
@@ -11569,9 +11567,9 @@ body.tab-settings .mid .col{display:none}
    earlier at the same specificity, .pol2's display and the dock's rings
    among them, and at equal weight the later rule is the one that holds.
    ============================================================ */
-/* above the phone width the strip still fits, so the fold, the main menu's
-   lighting and the loader circle do not exist there */
-.navtog,#pwrap{display:none}
+/* above the phone width the picker is in the bar, so the loader circle does
+   not exist there */
+#pwrap{display:none}
 
 /* THE NAMES ON ONE LINE. His words: "the names are really large on here too,
    they're wrapping onto a second line." The system picker set them in its own
@@ -11591,78 +11589,90 @@ body.tab-settings .mid .col{display:none}
 @media (pointer:coarse){button,[role=button]{-webkit-touch-callout:none;
  -webkit-user-select:none;user-select:none}}
 @media (max-width:720px){
- /* THE BAR IS TWO ROWS. The wordmark on the left, and on the right the
-    loader, help and the person, together, as he placed them: "the profile on
-    the upper right hand side, the kind of questionnaire help, whatever, right
-    next to that", and the loader "on a button next to help, circular, small,
-    just like the profile and the help button". Under them the folded tab. */
- .top{position:relative;gap:6px;row-gap:6px;padding:6px 10px}
- .top .brand{order:0}
+ /* THE BAR IS ONE LINE AND ONE SLIM ROW, 26 December, the owner: "navigation
+    can't be overwhelming and fill up the entire screen. It's got to be very
+    simple and very clean." The line is the logo and the profile, 52 tall with
+    the bar's hairline. Under it, 44 tall, the pages of the chosen section and
+    nothing else. The sections are thumb tabs fixed at the foot of the window.
+    Search, the guide and the loader are rows in the profile menu
+    (profMenuPhone, ui/account.js); their circles stay in the document and are
+    pressed from there. Nothing here may give .top a transform or a filter, or
+    the fixed tabs would be measured from the bar and not from the window. */
+ .top{position:relative;gap:6px;row-gap:0;padding:3px 10px}
+ html>body .app>.top{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;transform:none}
+ .top .brand{order:0;height:var(--tap)}
+ .top .brand .bs{display:none}
+ .top .brand .bn{top:0}
  .top .spacer{order:1}
- .top #pwrap{display:block;order:2;position:static}
+ .top #pwrap{display:contents}
  .top .srch{order:3}
  .top #profbtn{order:4}
- .top #ploadbtn,.top #srchbtn,.top #profbtn{width:var(--tap);height:var(--tap);
-  min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
- /* the loader's list hangs from the bar, under the first row, and is as wide
-    as the bar, so a name has the whole width before it is cut */
- .top .pload{top:calc(var(--tap) + 12px);left:8px;right:8px;min-width:0}
- /* the picker and its label leave the bar for the circle above */
+ .top #profbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
+ html>body .app>.top #ploadbtn,html>body .app>.top #guidebtn,
+ html>body .app>.top .srch:not(.open){display:none}
+ .top .pload{position:fixed!important;top:64px;left:8px;right:8px;min-width:0;z-index:60}
+ /* the picker and its label leave the bar for the menu */
  .top #psel{display:none}
- /* the strip is the main menu here, where the names are the point, so the
-    fold's toggle leaves and a folded strip opens with its names */
  .top .tabnames-i{display:none}
  .top .tabnames-i:not(:checked)~#tabbar .tabtop .n{position:static;width:auto;height:auto;
   overflow:visible;clip:auto;clip-path:none}
- 
- 
- 
- /* THE FOLDED BAR IS A TAB. The surface's name in the pressed tab's accent
-    and weight, on the strip's hairline, with the chevron saying it opens. */
- .top .navtog{display:flex;order:5;flex:1 1 100%;justify-content:space-between;
-  border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;
-  color:var(--accent);font-weight:500;padding:8px 11px}
- /* .n is also the product's figure class and sets ink on itself, so the name
-    takes the tab's accent explicitly or it reads as an unpressed tab */
- .top .navtog .n{color:inherit}
- .top .navtog .chev{width:12px;height:12px;opacity:.7;transition:transform var(--t-micro) var(--ease-out)}
- .top.navopen .navtog .chev{transform:rotate(180deg)}
- /* the strip itself is the menu's tabs, folded away until the bar opens,
-    then two to a row. !important because its display is written inline.
-    TWO, NOT THREE, 18 November. The Knowledge tab became Wisdom school, and
-    at three to a row its mark and name measured 111 pixels in a 115 pixel
-    cell at 390, two pixels from each edge where its neighbours keep 18 and
-    28. Two to a row gives every name its padding back, and Play and Embody
-    each hold four tabs, so both read as two even rows of two instead of
-    three and an orphan, in the same number of rows as before. */
- .top #tabbar{order:6;display:none!important}
- .top.navopen #tabbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
-  flex:1 1 100%;overflow:visible;border-bottom:0;mask-image:none;-webkit-mask-image:none}
- .top.navopen #tabbar .tabtop{justify-content:center}
- /* DISCOVER IS THE MENU'S FIRST LINE, 23 October. Its section is its door
-    (engine/core.js), and the phone has no section buttons, so the door
-    carries the section's word and mark itself, once, across the whole row and
-    with no heading over it, ahead of Play's heading and its tools. */
- .top.navopen #tabbar .tabtop[data-door="section"]{grid-column:1/-1}
- /* the sections are the main menu's headings here, KC, so every tab is one
-    press from anywhere; the first tier's own row leaves the phone bar */
- .top .secbar{display:none}
- .top.navopen #tabbar .tabgrp-hd{display:block;grid-column:1/-1;font-family:var(--num);
-  font-size:11px;color:var(--dim);padding:8px 2px 0}
- .top.navopen #tabbar .tabgrp:first-child .tabgrp-hd{padding-top:0}
- /* the folded bar names the section, quietly, then the surface */
- .top .navtog .navsec{display:flex;align-items:baseline;gap:9px}
- .top .navtog #navsec{color:var(--dim);font-weight:var(--w-text);font-size:13px}
- /* empty on a section that is its own door, Discover since 23 October, whose
-    word is in the surface's slot (secPaint, ui/panels.js); an empty item
-    would still take the row's gap */
- .top .navtog #navsec:empty{display:none}
- /* the search opens across the bar under the first row, where it has the
-    width a phone does not have beside the circles */
- .top .srch{position:static}
- .top .srch.open .srch-q{position:absolute;left:10px;right:10px;top:calc(var(--tap) + 12px);
-  width:auto;z-index:5}
- 
+ /* search opens across the top line, the field and its own button */
+ html>body .app>.top .srch.open{position:absolute;left:8px;right:8px;top:3px;z-index:55;
+  padding:0;background:var(--bg);border-radius:999px;justify-content:flex-end}
+ html>body .app>.top .srch.open .srch-q{position:static;flex:1 1 auto;width:auto;height:var(--tap);
+  font-size:16px;border-radius:999px}
+ html>body .app>.top .srch.open #srchbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
+ .pm-it[hidden]{display:none}
+ .pmenu{max-height:calc(100vh - 140px - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 140px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+ /* THE FIVE THUMB TABS. #secbar itself, Quick and the four sections with the
+    computer's marks, words, order and lit pill. Clients is in the profile
+    menu, so the fifth section's button is not drawn here. */
+ html>body .app>.top #secbar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:50;
+  display:flex;align-items:stretch;gap:2px;box-sizing:border-box;margin:0;border-radius:0;
+  height:calc(60px + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);
+  background:var(--bg);border-top:1px solid var(--edge)}
+ html>body .app>.top #secbar::after{display:none}
+ html>body .app>.top #secbar>.secb,html>body .app>.top #secbar>.qkb{flex:1 1 0;min-width:0;max-width:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:auto;min-height:52px;margin:3px 0 4px;padding:0;border:0;border-radius:14px;
+  visibility:visible;opacity:1;color:var(--mid);font-size:12px;line-height:16px;letter-spacing:0}
+ html>body .app>.top #secbar>[data-sec="practitioner"]{display:none!important}
+ html>body .app>.top #secbar svg{width:20px;height:20px;flex:0 0 auto}
+ html>body .app>.top #secbar .sn{font-size:12px;line-height:16px}
+ html>body .app>.top #secbar>[aria-pressed="true"]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
+ html>body .app>.top #secbar>[aria-pressed="true"] svg{stroke:var(--nav-on)}
+ /* THE SLIM ROW. The same strip as the computer's second row. */
+ html>body .app>.top #tabbar{order:9;flex:1 1 100%;position:static;height:var(--tap);margin:0;padding:0;
+  gap:4px!important;border:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+ html>body .app>.top[data-sub="0"] #tabbar{display:none!important}
+ /* a long row fades at whichever end has more past it */
+ html>body .app>.top #tabbar[data-start="0"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+ html>body .app>.top #tabbar[data-start="0"][data-end="1"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px);
+  mask-image:linear-gradient(90deg,transparent 0,#000 26px)}
+ html>body .app>.top #tabbar .tabtop{box-sizing:border-box;flex:1 0 auto;justify-content:center;gap:6px;
+  height:var(--tap);min-height:var(--tap);min-width:var(--tap);padding:0 12px;
+  border:solid transparent;border-width:4px 0;background-color:transparent;background-clip:padding-box;
+  border-radius:999px;box-shadow:none;color:var(--mid);font-size:13px}
+ html>body .app>.top #tabbar .tabtop .n{font-size:13px;line-height:18px}
+ html>body .app>.top #tabbar .tabtop::after{display:none}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"]{background-color:var(--nav-pill);color:var(--nav-on);font-weight:600}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"] .n{color:var(--nav-on);font-weight:600}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"] svg{stroke:var(--nav-on)}
+ html>body .app>.top #tabbar .tabtop:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+ /* NOTHING SITS UNDER THE TABS. The body is what scrolls here and the site's
+    foot line follows .app in it, so the room is the body's. */
+ html>body{padding-bottom:calc(61px + env(safe-area-inset-bottom,0px));
+  scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ html body.mj #strun{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ html body .atn{bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 100px)}
+ /* AND THEY LEAVE: while the on screen keyboard is up, under the intro film
+    and the loader, at the sign in door and the first welcome, and while a
+    release is running. */
+ html body:has(textarea:focus,input:focus:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=color]),[contenteditable]:not([contenteditable="false"]):focus) .app>.top #secbar,
+ html body:has(#boot,#login[style*="flex"],#ob[style*="flex"],#rel[style*="flex"]) .app>.top #secbar,
+ html body.rel-on .app>.top #secbar{display:none}
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's
     clearly causing a problem, on both of these right now it shows up in the
@@ -13912,15 +13922,10 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
    its rows' own height, each one a 44 pixel tap.
    QA-2 Quick: its phone rules are with the page's own, above (design F, 24 December).
-   QA-5 the menu's Quick door, #quickgo, sat in the section bar the phone hides, so Quick
-   had no door here (rules 227 and 235 make it the menu's first item). When the menu is open
-   the bar shows as one row of the menu with Quick alone in it. */
+   QA-5, Quick's door on a phone, is the first of the thumb tabs since 26 December. */
 @media (max-width:720px){
 html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
 html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
-html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 1 100%;height:auto;margin:0;padding:0;background:none;border-radius:0;box-sizing:border-box}
-html>body .app>.top.navopen .secbar .secb{display:none}
-html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
 html body.tab-energy #bmregs .bm-pt:hover{background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-42,rgba(27,23,20,.42));color:var(--tw-ink,#1B1714)}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:var(--tw-plate-eceff1,#ECEFF1)}
@@ -14559,7 +14564,6 @@ html body.snow .ana-tm-v{opacity:.92}
 html body.snow:not(.snowdark) a.legal-a{color:var(--tw-art-28607f,#28607F)}
 html body.snow:not(.snowdark) .chr-lead b{color:color-mix(in srgb,var(--lead) 42%,var(--tw-ink,#1B1714))}
 html body.snow:not(.snowdark) .chr-lead svg{stroke:color-mix(in srgb,var(--lead) 42%,var(--tw-ink,#1B1714))}
-html body.snow .top .navtog .chev{opacity:1}
 html body.snow:not(.snowdark) .ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
 html body.snow .ss-fill .ss-k{color:var(--mid)}
 /* the seat rings and the archetypes: a seat's own hue, deepened on paper and
@@ -14769,23 +14773,11 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
 
        Field is pressed here because Field is where the app opens.
        ============================================================ -->
-  <!-- THE NAVIGATION COLLAPSES ON A PHONE. GF in TASKS.md, 27 September, his
-       words: "Primary navigation, we're gonna want this to collapse" and
-       "Primary navigation needs to be in tabs, I think." At 390 the nine tabs
-       scrolled sideways in a strip that showed five, and the bar under them
-       ran to 240 pixels before the picture began. Folded, the bar is one tab
-       naming the surface a person is on; pressed, it opens the main menu,
-       which is this same #tabbar laid out as a grid of tabs with the lighting
-       under it. Hidden above the phone width, where the strip still fits.
-       The name is written here and repainted by setTab in ui/panels.js. -->
-  <!-- The folded bar says the section as well as the surface, KC: the section
-       in the quiet colour first, then the surface a person is on. Both are
-       repainted by setTab in ui/panels.js. -->
-  <button type="button" class="vt navtog" id="navtog" aria-expanded="false"
-   aria-controls="tabbar"><span class="navsec"><span id="navsec"></span><span
-   class="n" id="navnow">Discover</span></span>
-   <svg class="chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-    <path d="M6 9.5l6 5.5 6-5.5"/></svg></button>
+  <!-- ON A PHONE THIS SAME MARKUP IS THE NAVIGATION, 26 December. The five
+       buttons of #secbar are fixed at the foot of the window as thumb tabs,
+       and #tabbar is one slim row under the top line holding the chosen
+       section's pages (shell/head.html, THE PHONE). There is no second list
+       and no dropdown: what the computer draws is what the phone draws. -->
   <!-- AN ICON FOR EVERY TAB, AND THE NAMES FOLD. Round JZ, his words: "I want
        icons for avatar ritual story feel body compass knowledge game summary
        I want to be able to collapse those and open those back up." Rings and
@@ -72608,6 +72600,87 @@ if(typeof module!=='undefined'&&module.exports){
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
 /* ============================================================
+   WHAT SHOULD I CALL YOU. The owner, 22 December: "The AI should know my
+   fucking name ... just say your name because it is a friendly"
+   (DECISIONS.md). CQ was given the first name that day and nothing in the
+   app asked anybody for one. This reads the answer. ui/cqname.js asks.
+
+   IT KEEPS A NAME ONLY WHEN IT IS PLAINLY ONE. "I'm Lance" and "I'm tired"
+   are the same shape, so a list of the words people answer with is refused
+   outright, and whatever is left that does not look like a name (no capital,
+   an ending like -ed or -ing, a word that is also a name, like Hope) is
+   said back and asked about, never kept on its own. A wrong refusal costs
+   one question. A wrong name is said to them every day.
+
+   cqNameRead(words, asked) answers {name, sure}, {no:true} or null. asked
+   is true while the question is waiting; without it only "call me X" and
+   "my name is X" are read.
+   ============================================================ */
+var CQNAME_STOP=(
+ 'a about actually afraid again all alone already alright also am amazing an and angry annoyed anxious any anyone anything are around as ashamed asking at awake awful away '
++'back bad be because bed been before being best better big bit blah blank bored boring both broken burnt busy but bye '
++'call calm can cannot cant chill clear cold come confused cool could crap crazy cross cry '
++'dad dead dear depends did do doing done dont down drained dunno '
++'each early easy eight either else empty enough even ever everyone everything exam exhausted '
++'fab fair family far fat fear feel feeling fine first five flat four free friend frustrated fuck fucked fucking full fun funny furious '
++'getting glad go going gone good goodbye got grand great grief gross grumpy guess guilty '
++'had happy has hate have he headache hell hello help her here hers hey hi him his home honestly hot how hungry hurt hurting '
++'i if ill im in is it its ive '
++'job joking just '
++'keen kidding kind knackered know '
++'last later leave left less let life like little lol lonely long look lost lot love low lucky '
++'mad man mate maybe me mean meh mess mine mm mmm mom money more morning most much mum my myself '
++'nah name neither nervous never new next nice night nine no nobody none nope normal not nothing now numb '
++'odd of off ok okay old on one only open or other ouch our out over overwhelmed own '
++'pain panic pardon pass peaceful people perfect please pretty proud '
++'question quick quiet quit '
++'rather ready real really relaxed rest right rough rubbish '
++'sad safe said same say scared school see seven shattered she shit shut sick silly single six skip sleep sleepy slow so some someone something sometimes soon sore sorry start still stop story strange stressed struggling stuck stupid sure '
++'tea ten tense terrible than thank thanks that the their them then there these they thing think this those three through tired to today together told tomorrow tonight too two '
++'ugh uncertain under unsure up upset us useless '
++'very '
++'wait want was we weird well were what whatever when where which who why will with without wonderful work worried worse worst would wow wrong '
++'yeah year yep yes yesterday yet you your yours '
++'boss wife husband partner kid kids baby son daughter brother sister doctor nurse teacher student sir madam miss mister nobody stranger human person '
++'male female woman guy girl boy later anytime whenever maybe idiot loser crazy maniac captain king queen god '
++'taxi cab car phone email text call avatar release ritual journal dashboard body field compass mind heart').split(' ');
+/* also a name, so never kept without asking unless they said "call me" */
+var CQNAME_WORDS=('hope will may june april grace joy faith mark bill art rich sunny summer autumn rose lily ivy sage sky river rain hunter chase drew frank earnest ernest patience harmony melody angel star major justice honey candy precious').split(' ');
+var CQNAME_SUFFIX=/(?:ed|ing|ness|ly|tion|ful|less|ous|ive|able|ible|ment|ish|est)$/;
+var CQNAME_NO=/^(?:no+|nah|nope|skip(?: it| that| this)?|pass|no thanks?|no thank you|not now|not today|not really|i(?: would|'d|d)? rather not(?: say)?|rather not(?: say)?|i(?: do not| don't| dont) want to(?: say)?|(?:it )?(?:does not|doesn't|doesnt) matter|none of your business|never ?mind|nothing)$/i;
+var CQNAME_EXPLICIT=/^(?:(?:please|just|you (?:can|may)(?: just)?|can you|could you|i(?: would|'d|d) like (?:it if )?you(?: to)?) )?(?:call me|my name(?:'s| is)|the name(?:'s| is)) (.+)$/i;
+var CQNAME_ASKED=/^(?:(i'?m|i am|it'?s|it is|this is)(?: just| called)? |(?:name'?s|they call me|everyone calls me|people call me|i go by|go by|just(?: say)?|you can(?: just)? say) )(.+)$/i;
+function cqNameCap(w){return w.charAt(0).toUpperCase()+w.slice(1);}
+function cqNameRead(words,asked){
+ var t=String(words==null?'':words).replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim()
+  .replace(/[.!?,;:]+$/,'').replace(/^(?:(?:um+|uh+|er+|oh|hey|hi|hiya|hello|well|so|sure|yeah|yes)\b[,.!]? )+/i,'')
+  .replace(/^(?:hey|hi|hello)[,.!]? /i,'').trim();
+ if(!t||t.length>60)return null;
+ if(asked&&CQNAME_NO.test(t.replace(/,/g,'')))return {no:true};
+ var x=CQNAME_EXPLICIT.exec(t), explicit=!!x, frame='';
+ if(!x&&!asked)return null;
+ var rest=x?x[1]:t;
+ if(!x){var a=CQNAME_ASKED.exec(t); if(a){frame=a[1]?'im':'told'; rest=a[2];}}
+ rest=rest.replace(/,? (?:please|thanks|thank you|from now on|instead|is (?:fine|good|great)|will do|then|i guess|i think)$/i,'').trim();
+ var w=rest.split(' ');
+ if(w.length>2)return null;
+ for(var i=0;i<w.length;i++){
+  if(!/^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\-]{0,19}$/.test(w[i])||w[i].length<2)return null;
+  var lw=w[i].toLowerCase();
+  /* Will and May are words and names: capitalised, they are asked about */
+  if(CQNAME_STOP.indexOf(lw.replace(/'/g,''))>=0&&!(CQNAME_WORDS.indexOf(lw)>=0&&w[i].charAt(0)!==lw.charAt(0)))return null;}
+ var cap=w.every(function(s){return s.charAt(0)!==s.charAt(0).toLowerCase();}), low=w[0].toLowerCase();
+ var suffix=CQNAME_SUFFIX.test(low);
+ if(w.length>1&&!cap)return null;
+ /* "i'm knackered" is a state and is not even asked about */
+ if(frame==='im'&&suffix&&!cap)return null;
+ var sure=explicit?(cap||!suffix):(cap&&!suffix&&CQNAME_WORDS.indexOf(low)<0&&w.length<3);
+ return {name:cqNameCap(w[0]),sure:sure};}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{cqNameRead:cqNameRead});}
+
+try{window.__at&&window.__at('engine/cqname.js');}catch(e){}
+/* ============================================================
    THE RITUALS, ASKED FOR, THE HALF WITH NO SCREEN, 25 December. His words:
    "I should be able to ask CQ what my rituals are for the day, for the
    morning, and to provide the audiobooks for the rituals." And: "when I say
@@ -79056,7 +79129,7 @@ var ATM_MAP=[
     rather than falling through to the plain chip click below */
  {kind:'Energetics view key', sel:'[data-env][aria-pressed]', snd:'overlay', attr:'data-env', by:'cn', hover:true},
  {kind:'Compass point shell', sel:'[data-cnseat]', snd:'overlay', attr:'data-cnseat', by:'cs', hover:true},
- {kind:'Column, bar or menu fold', sel:'#lopen,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
+ {kind:'Column, bar or menu fold', sel:'#lopen,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
   snd:'air', hover:true},
  {kind:'Section header', sel:'.lsec-hd', snd:'click-light', hover:true},
  {kind:'Primary, destructive or upgrade button', sel:'.btn.pri,.btn.dgr,.st-go,.lk-go', snd:'click-heavy', hover:true},
@@ -101913,8 +101986,8 @@ var SRC_PASSED=false;
    named greeting still carries it and the voice still finds it (srcSpeak). */
 var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
- var w=(typeof CURP!=='undefined'&&CURP&&CURP.who)||{};
- var f=capName(String(w.first||'').trim().split(/\s+/)[0]);
+ var ask=cqNameQuestion(); if(ask)return ask;
+ var f=cqCallName();
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
 /* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
    thread is good." engine/threads.js keeps where a person left off, as one
@@ -104656,7 +104729,7 @@ function srcPersonBriefNow(who,userText,story){
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
  /* the first token of the profile's own name only (srcPersonBrief reads one
     token again, defensively), never who.last, an email or the account */
- T(function(){var all=ownName(CURP.name)||String((CURP.who&&CURP.who.first)||'').trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
+ T(function(){var f=cqCallName();if(f)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
     heaviest and the last release are the cards CQ answers from (ui/hub.js) */
@@ -109543,7 +109616,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN],
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -109683,12 +109756,14 @@ function stSrcSpeak(line,o){
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
- var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
+ var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
   var f0=fin;fin=function(played,why){
+   /* the name question, heard, is asked and not asked again (ui/cqname.js) */
+   if(played&&text===CQN_ASK){CQN.heard=CURP.id; cqNameSpend();}
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
@@ -122732,7 +122807,8 @@ function relHelloName(){
  /* a name this product gave the record is no one's name (ownName,
     engine/schema.js): a person from the quiz was greeted "Hello, Web." The
     first name they typed there is on the record and is used instead */
- n=ownName(n)||String((CURP&&CURP.who&&CURP.who.first)||'').trim();
+ /* what they asked to be called wins over the profile's name (ui/cqname.js) */
+ n=String((CURP&&CURP.who&&CURP.who.first)||'').trim()||ownName(n);
  if(!n)return '';
  return typeof capName==='function'?capName(n):n;}
 /* the dial the time sits alone inside: sixty ticks, a ring, an arc of what is
@@ -130221,18 +130297,14 @@ function qpgRun(raw,mkUse,box,total,pick){
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
-/* THE WAY OUT ON A PHONE, 24 December. The bar's second tier is taken off this
-   page, which on the computer leaves the sections above it. On a phone that tier
-   is the whole menu, so opening the menu on Quick showed Quick and nothing else
-   and only the logo left. The menu opens in full here now, and the page has a
-   Close, which goes back to the page before it. The rules are here because the
-   page is this file's. */
+/* THE WAY OUT ON A PHONE, 24 December. The page has a Close, which goes back
+   to the page before it. The rules are here because the page is this file's. */
 var QPG_FROM=null;
 function qpgCss(){
  if(document.getElementById('qpg-out-css'))return;
  var s=document.createElement('style'); s.id='qpg-out-css';
  s.textContent='#quickpg .qpg-x{display:none}'
-  +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
+  +'@media(max-width:720px){'
   +'#quickpg .qpg-x{grid-area:1/1;justify-self:end;align-self:center;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;box-sizing:border-box;'
   +'border:1px solid var(--tw-line-c3d0d8,#C3D0D8);border-radius:50%;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);cursor:pointer}'
   +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
@@ -130241,7 +130313,8 @@ function qpgCss(){
 function qpgClose(){
  var k=QPG_FROM; QPG_FROM=null;
  setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
- var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
+ /* on a phone the focus goes to the thumb tab of the page it went back to */
+ var t=matchMedia('(max-width:720px)').matches&&document.querySelector('#secbar .secb[aria-current]'); if(t)t.focus();}
 /* THE WORDS IN THE BOX OUTLIVE THE PAGE, 25 December: a reload or Back before
    Begin emptied it. Kept in this browser only, under the record on screen,
    until a session on them has run to its end or the box is emptied. A worked
@@ -133378,6 +133451,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* their name, asked once or said any time (ui/cqname.js) */
+ if(!armed&&cqNameTake(v))return true;
  /* what CQ has just named stands for one turn: this one reads it, and only an answer about it keeps it */
  var onTopic=hubOnTopic(); if(HUB.topic)HUB.topic.fresh=false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
@@ -133531,7 +133606,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!cqNameWants(v)&&k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -133767,6 +133842,86 @@ if(typeof document!=='undefined'){
   else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
+/* ============================================================
+   CQ ASKS WHAT TO CALL THEM, ONCE. engine/cqname.js has the ruling and reads
+   the answer. The question is the opener the first time there is no name, so
+   nothing is added to CQ's screen. It is spent when it was heard or they have
+   said something to it, and kept once for this browser, so it is never asked
+   on its own again. Not per profile: a blank record that was never saved gets
+   a new id on every load, and she asked again each time. A story told instead of an answer is a story.
+
+   THE VOICE NEVER GETS A NAME (ui/auth.js authVoiceText strips it), so a name
+   CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
+   the microphone on she asks for it again in a form that leaves no doubt.
+   ============================================================ */
+var CQN={out:null,done:null,heard:null,pend:null,mem:false};
+var CQN_ASK='Hey. What should I call you?';
+var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
+var CQN_KEY='source.cqname';
+function cqNameAsked(){
+ if(CQN.mem)return true;
+ try{return localStorage.getItem(CQN_KEY)==='1';}catch(e){return false;}}
+function cqNameSpend(){
+ CQN.mem=true;
+ try{localStorage.setItem(CQN_KEY,'1');}catch(e){}}
+/* the one first name CQ, the release greeting and the top bar all use */
+function cqCallName(p){
+ p=p||(typeof CURP!=='undefined'?CURP:null); if(!p)return '';
+ var f=String((p.who&&p.who.first)||'').trim()||ownName(p.name);
+ f=f.split(/[\s,]+/)[0];
+ return f&&SRC_MODEL_NOT_NAMES.indexOf(f.toLowerCase())<0?capName(f):'';}
+/* the opener's line while the question is theirs to answer, '' otherwise */
+function cqNameQuestion(){
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
+ if(CQN.done===CURP.id)return '';
+ if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
+ return CQN_ASK;}
+function cqNameWaiting(){return !!CURP&&CQN.out===CURP.id&&CQN.done!==CURP.id;}
+/* what these words would do to the name: null when they are not about it */
+function cqNameMeans(v){
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||HUB.story||HUB.armed||HUB.set||HUB.pressing)return null;
+ if(typeof stSafe==='function'&&stSafe()||typeof srcSafe==='function'&&srcSafe(v))return null;
+ if(CQN.pend&&CQN.pend.pid===CURP.id){
+  var s=String(v).replace(/[\u2018\u2019]/g,"'").trim().replace(/[.!?]+$/,'');
+  if(/^(?:yes|yeah|yep|yup|correct|that's (?:right|it|me)|thats (?:right|it|me)|right|it is|you did|you got it)(?:,? (?:please|thanks))?$/i.test(s))return {name:CQN.pend.name,sure:true,asked:true};
+  var fix=cqNameRead(s.replace(/^(?:no|nope|nah)\b[,.]? */i,''),true);
+  if(/^(?:no|nope|nah)\b/i.test(s))return fix&&fix.name?{name:fix.name,sure:true,asked:true}:{no:true};
+  return fix;}
+ var waiting=cqNameWaiting(), r=cqNameRead(v,waiting);
+ if(r)r.asked=waiting;
+ return r;}
+/* asked by the doors that only hand hub requests on. Words that are not about
+   the name end the question there: the story comes first */
+function cqNameWants(v){
+ if(cqNameMeans(v))return true;
+ cqNamePassed(); return false;}
+function cqNamePassed(){
+ CQN.pend=null;
+ if(!cqNameWaiting())return;
+ if(CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;})){CQN.done=CURP.id; cqNameSpend();}}
+function cqNameKeep(name){
+ var w=CURP.who||(CURP.who={}), was=w.first;
+ w.first=name;
+ if(!pSave()){w.first=was; status('Not saved. '+(SAVE_ERR||'Your browser refused the write.'),'fail'); return false;}
+ if(typeof pselOwnSync==='function')pselOwnSync();
+ return true;}
+/* one turn, from hubTake: true when it was about the name and is answered */
+function cqNameTake(v){
+ if(HUB.pressing)return false;
+ var r=cqNameMeans(v);
+ if(!r){cqNamePassed(); return false;}
+ var first=r.asked, had=cqCallName();
+ CQN.pend=null; CQN.done=CURP.id; cqNameSpend();
+ if(r.no){hubSay('That\u2019s fine. What\u2019s going on?','talk'); return true;}
+ if(!r.sure){
+  if(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN){CQN.done=null; hubSay(CQN_AGAIN,'talk');}
+  else{CQN.pend={pid:CURP.id,name:r.name}; hubSay('Did I get that right, '+r.name+'?','talk');}
+  return true;}
+ if(!cqNameKeep(r.name)){hubSay('I couldn\u2019t save that. Nothing has changed.','talk'); return true;}
+ hubSay(first&&!had?'Good to meet you, '+r.name+'. What\u2019s going on?':'Okay, '+r.name+'. I\u2019ll call you that.','talk');
+ return true;}
+
+try{window.__at&&window.__at('ui/cqname.js');}catch(e){}
 /* ============================================================
    THE RITUALS, ASKED FOR, ON SCREEN, 25 December. engine/ritsay.js has the
    words. This file has today's real list, the voice that reads it, the card
@@ -148257,7 +148412,11 @@ var LAWS13=(function(){
   /* it plays when it is seen, which on a phone may be after a scroll */
   st.want=quiet()?'':'solo'; st.vis=false; watch(); if(!window.IntersectionObserver)run('solo');}
  function again(){ if(st.mode==='flow'){rest(); return;} st.vis=true; run('solo');}
- return {mount:mount, toggle:toggle, again:again, moving:function(){return moving;},
+ /* the thirteen into another canvas, for the page card: before the first
+    second, or held still, the first law's own still */
+ function film(c){ if(!make())return null; var x=c.getContext('2d');
+  return function(t){ if(t<0||quiet()){art.still(x,0); return;} art.draw(x,Math.floor(t/art.len)%art.n,t%art.len,true); }; }
+ return {mount:mount, toggle:toggle, again:again, film:film, moving:function(){return moving;},
   /* what the test reads */
   state:function(){return {n:st.n,mode:st.mode,timer:!!st.raf};},
   art:make};
@@ -148550,9 +148709,11 @@ function achRender(){
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
- var grp=function(attr,nm,mark,col,list){
+ /* the plate is dark in both looks, so a seat's header mark wears the seat colour lifted for a dark ground
+    (PAL_TWIN): Snow's deep Crown violet read 1.82 to 1 on it, 26 December (tests/darktwin.js) */
+ var grp=function(attr,nm,mark,col,list,hm){
   return '<section class="ach-band" '+attr+' style="--c:'+col+'">'
-   +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
+   +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"'+(hm?' style="color:'+hm+'"':'')+'>'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var bans=achBanHtml(rows,M,pick);
@@ -148566,7 +148727,7 @@ function achRender(){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
    var m=M[t.id];
-   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));});
+   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}),PAL_TWIN[b]);});
  if(sab.length)h+=grp('data-grp="sab"','Saboteurs','<path d="'+ACH_SAB_IC+'"/>','var(--mid)',sab.sort(sort).map(function(t){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
@@ -153650,14 +153811,10 @@ function setTab(i){
  var lit=tabLit(i);
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- /* the folded bar on a phone names the surface, GF. Settings has no tab of
-    its own, so the folded bar says the button that opened it. */
- var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===lit;})[0];
-  nn.textContent=nT?nT.nm:(i===TAB.SETTINGS?'Profile':nn.textContent);}
  secPaint(i);
  /* the Quick item is a menu entry, not a section, so secPaint does not light it */
  var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  /* THE RAIL OPENS WHAT THE SURFACE IS ABOUT.
 
@@ -153859,8 +154016,7 @@ function tabLitPaint(){
  var k=tabLit(S.tab);
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===k);});
- var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===k;})[0]; if(nT)nn.textContent=nT.nm;}
+ phNavPaint();
  /* Story and Journal are one integer, so the lit door moves without secPaint */
  if(typeof NavPour!=='undefined')NavPour.sync();}
 /* ---- THE FIRST TIER, KC and KM in TASKS.md ----
@@ -153882,17 +154038,29 @@ function secPaint(i){
  if(sec){SEC_LAST[sec]=TABREAL(i); if(top)top.setAttribute('data-sec',sec);}
  document.querySelectorAll('#secbar .secb').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-sec')===sec);});
- /* A SECTION THAT IS ITS OWN DOOR IS NAMED ONCE, 23 October. The folded bar
-    on a phone reads the section quietly, then the surface in the pressed
-    tab's accent. Discover's surface is the section (door:'section',
-    engine/core.js), so its word goes in the surface's slot, where it reads
-    as the place a person is on, and the quiet slot is left empty rather than
-    printing Discover twice. head.html takes the empty slot out of the row. */
- var ns=$('navsec'); if(ns){var e=SECTIONS.filter(function(x){return x.k===sec;})[0];
-  var own=TABDEF.filter(function(T){return T.k===TABREAL(i);})[0];
-  ns.textContent=(e&&!(own&&own.door==='section'))?e.nm:'';}
  secAlign();
+ phNavPaint();
  if(typeof NavPour!=='undefined')NavPour.sync();}
+/* THE CHOSEN DOOR SAYS SO, AND THE PHONE'S SLIM ROW FOLLOWS IT, 26 December.
+   aria-current is written beside every pressed state. data-sub on the bar is
+   what shows the phone's second row (shell/head.html): only where the chosen
+   section has more than one page, so Flow, Quick, Settings and Clients show
+   none. A row too long for the screen, Embody's five, is scrolled sideways
+   until the chosen page is in it; the page itself never moves. */
+function phNavPaint(){
+ var top=document.querySelector('.top'), bar=$('tabbar'); if(!top||!bar)return;
+ var sec=SECOF(S.tab);
+ top.setAttribute('data-sub',sec&&TABDEF.filter(function(T){return T.sec===sec;}).length>1?'1':'0');
+ document.querySelectorAll('#secbar .secb,#quickgo,#tabbar .tabtop').forEach(function(b){
+  if(b.getAttribute('aria-pressed')==='true')b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');});
+ if(!window.matchMedia||!matchMedia('(max-width:720px)').matches)return;
+ var on=bar.querySelector('.tabtop[aria-pressed="true"]');
+ /* to the middle, so it lands clear of the fades and in the same place
+    however the row was last left; the first and last stop at their end */
+ if(on&&on.offsetWidth){var a=on.getBoundingClientRect(), r=bar.getBoundingClientRect();
+  bar.scrollLeft+=(a.left+a.width/2)-(r.left+r.width/2);}
+ paintTabEdge();}
 /* THE SECOND TIER STARTS UNDER THE FIRST, LETTER ON LETTER. KT, his words:
    "they start pixel for pixel, directly underneath like text-wise, font-wise,
    name-wise. Underneath the primary navigations. First letter as well. so
@@ -153951,6 +154119,8 @@ function secGo(sec){
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
  atuResize(secAlign);
+ atuResize(phNavPaint);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(phNavPaint);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -153983,7 +154153,8 @@ function secGo(sec){
   else set(!wrap.classList.contains('open'));});
  q.addEventListener('keydown',function(e){
   if(e.key==='Enter'){e.preventDefault();go();}
-  else if(e.key==='Escape'){e.stopPropagation();q.value='';set(false);btn.focus();}});
+  else if(e.key==='Escape'){e.stopPropagation();q.value='';set(false);
+   var back=btn.offsetParent?btn:$('profbtn'); if(back)back.focus();}});
  q.addEventListener('blur',function(){
   setTimeout(function(){if(!q.value.trim()&&document.activeElement!==btn)set(false);},120);});}());
 /* measured once the strip exists, and again whenever the window changes */
@@ -154043,22 +154214,6 @@ function setLighting(k,boot){
     S.theme, so this repaints only when something moved). */
  if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();
  if(!boot&&moved&&!lightKeep(k))status('This browser would not keep the choice. It lasts until you close the page.','fail');}
-/* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
-   The folded bar opens and closes the tabs and the lighting under them, the
-   class on .top is the whole state, and the head.html rules under the phone
-   width read it. A tab chosen closes it, because the surface it opens is the
-   thing a person wanted and the menu is in its way; a lighting chosen closes
-   it for the reason the bar's own lighting menu does, the result is behind
-   it. Escape closes it too, the same as every other menu here. */
-(function(){
- var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar');
- if(!top||!tog||!bar)return;
- function set(open){top.classList.toggle('navopen',open);
-  tog.setAttribute('aria-expanded',open?'true':'false');}
- tog.addEventListener('click',function(){set(!top.classList.contains('navopen'));});
- bar.addEventListener('click',function(e){if(e.target.closest('[data-tabk]'))set(false);});
-  document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&top.classList.contains('navopen')){set(false);tog.focus();}});})();
 /* ---- THE WORDMARK GOES HOME ----
    Home is where the app opens on the owner's ruling, and it is what clicking
    the name of the product asks for. It was the Field while the app opened
@@ -154633,6 +154788,9 @@ function recordLinkBoot(){
      states. tests/recordlink.js's exact-text check caught it. */
   var held=typeof authSession==='function'&&authSession();
   if(!held){ RECORD_LINK_JOIN=true; if(typeof loginRedraw==='function')loginRedraw(); }
+  /* the import reset the plan to Free, so a signed in person's plan is read again at once. It was read by
+     recordPlanTail, which left with the old wording of the line below, 26 December */
+  else if(typeof authPlanRead==='function')authPlanRead();
   /* PLAIN WORDS, 26 December. This line named the record ("Loaded Web
      reading") and told a person who had never had a plan that it was reset */
   recordLinkSay('Your answers are here.'+(held?'':' Create an account to keep them.')+(copied?' They were already on this device, so this is a second copy.':'')+still,
@@ -154965,7 +155123,8 @@ function uniHandBack(){
 function paintTabEdge(){
  var t=document.getElementById('tabbar'); if(!t)return;
  var more=t.scrollWidth-t.clientWidth-t.scrollLeft>2;
- t.setAttribute('data-end',more?'0':'1');}
+ t.setAttribute('data-end',more?'0':'1');
+ t.setAttribute('data-start',t.scrollLeft>2?'0':'1');}
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
@@ -158062,6 +158221,8 @@ function authVoiceText(text){
     spoken opener loses nothing it needs, "Hey." reads fine, and the screen
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
+ /* a name CQ is still asking about is not yet on the profile */
+ if(typeof CQN!=='undefined'&&CQN.pend)who.names.push(CQN.pend.name);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
 /* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
    (TALKFIX step 1.8; the six seconds first written here became nine, and
@@ -159532,7 +159693,7 @@ function accProfiles(){
    '<form id="acpform" class="ac-row ac-edit pf-edit" novalidate>'
    +'<label class="ac-rl" for="acpnm">Name</label>'
    +'<span class="pf-act"><input type="text" id="acpnm" autocomplete="off" spellcheck="false" '
-   +'value="'+esc(ownName(CURP.name))+'" placeholder="Your name">'
+   +'value="'+esc(ownName(CURP.name)||(CURP.who&&CURP.who.first)||'')+'" placeholder="Your name">'
    +'<button class="btn pri" id="acpsave" type="submit">Save</button></span></form>',
    'Every change saves as you go, under this name.');
  else h+=accGroup('This profile',
@@ -159622,6 +159783,8 @@ function accWhy(){
 function accProfSave(){
  var i=$('acpnm'); if(!i)return false;
  if(!profRename(i.value)){status('Not saved. '+accWhy(),'fail'); return false;}
+ /* a name changed here is what they are called from now on (ui/cqname.js) */
+ if(ownName(CURP.name)&&!cqNameKeep(CURP.name.split(/[\s,]+/)[0]))return false;
  status('Saved as '+CURP.name+'.','ok');
  accSwitched(); return true;}
 function accProfStart(){
@@ -160205,7 +160368,7 @@ function profMenu(){
    var x=document.getElementById('profmenu'); if(!x||x.hidden)return;
    if(e.key==='Escape'){profMenuShut(); var pb=document.getElementById('profbtn'); if(pb)pb.focus(); return;}
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    var it=[].slice.call(x.querySelectorAll('[role^=menuitem]')), i=it.indexOf(document.activeElement);
+    var it=[].slice.call(x.querySelectorAll('[role^=menuitem]:not([hidden])')), i=it.indexOf(document.activeElement);
     i=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length; it[i].focus(); e.preventDefault();}});}
  if(!m.hidden){profMenuShut(); return;}
  /* the same name the bar's chip prints, so the menu header never says You
@@ -160215,6 +160378,7 @@ function profMenu(){
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'
+  +profMenuPhone()
   +ACC_SECS.map(function(s){
    return '<button type="button" role="menuitem" class="pm-it" data-pms="'+s.k+'" style="--c:'+seatCol(s.b)+'">'
     +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true">'+s.ic+'</svg></span>'
@@ -160319,7 +160483,10 @@ function profMenu(){
  var gw=m.querySelector('[data-pmguide]');
  if(gw)gw.onclick=function(){
   var want=!guideOn();
-  guideSwitch(want); gw.setAttribute('aria-checked',want?'true':'false');};
+  guideSwitch(want); gw.setAttribute('aria-checked',want?'true':'false');
+  /* the phone's row for this screen's guide follows the switch at once */
+  var gr=m.querySelector('[data-pmph="guidebtn"]'), gb=document.getElementById('guidebtn');
+  if(gr)gr.hidden=!gb||gb.hidden;};
  /* the menu is drawn again with the switch, because the Clients row under it
     comes and goes with the mode, and the focus goes back to the switch so a
     keyboard is left where it pressed. What happened is said on the status
@@ -160356,10 +160523,35 @@ function profMenu(){
   if(typeof crisisOpen==='function')crisisOpen();};
  var o=m.querySelector('[data-pmout]');
  if(o)o.onclick=function(){profMenuShut(); if(typeof accSignOut==='function')accSignOut();};
+ profMenuPhoneWire(m);
  var r=b.getBoundingClientRect();
  m.style.top=(r.bottom+8)+'px'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
  m.hidden=false; b.setAttribute('aria-expanded','true'); b.setAttribute('aria-haspopup','menu');
- var f=m.querySelector('[role^=menuitem]'); if(f)f.focus();}
+ var f=m.querySelector('[role^=menuitem]:not([hidden])'); if(f)f.focus();}
+/* THE TOP LINE'S CIRCLES ARE ROWS HERE ON A PHONE, 26 December. The phone's
+   top line is the logo and the profile, so search, the screen guide and the
+   profile loader open from this menu. Each row presses the control the
+   computer draws, so there is one search, one guide and one loader. The guide
+   row is there when the guide's own circle would be. */
+function profMenuPhone(){
+ if(!window.matchMedia||!matchMedia('(max-width:720px)').matches)return '';
+ var gb=document.getElementById('guidebtn');
+ function row(k,nm,ic,off){return '<button type="button" role="menuitem" class="pm-it" data-pmph="'+k+'"'+(off?' hidden':'')+'>'
+  +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg></span><span>'+nm+'</span></button>';}
+ return row('srchbtn','Search the codex','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>')
+  +row('guidebtn','Guide to this screen','<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.7c-.8.4-1.1.9-1.1 1.7M12 17v.2"/>',!gb||gb.hidden)
+  +row('ploadbtn','Load a profile','<circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.4c0-3.2 2.5-5 5.6-5s5.6 1.8 5.6 5M15.4 5.4a3.2 3.2 0 0 1 0 6.1M17.6 14.6c1.9.6 3 2.2 3 4.8"/>')
+  +'<div class="pm-sep" role="separator"></div>';}
+function profMenuPhoneWire(m){
+ m.querySelectorAll('[data-pmph]').forEach(function(x){
+  x.onclick=function(e){
+   /* stopped here, or the loader's own outside-click listener shuts it again */
+   e.stopPropagation(); profMenuShut();
+   var pb=document.getElementById('profbtn'); if(pb)pb.focus();
+   var t=document.getElementById(x.getAttribute('data-pmph')); if(t)t.click();
+   if(x.getAttribute('data-pmph')==='ploadbtn'){
+    var f=document.querySelector('#pload .pl-i[aria-pressed="true"]')||document.querySelector('#pload .pl-i');
+    if(f)f.focus();}};});}
 function accSignOut(){
  if(ACC_BUSY||typeof authSignOut!=='function')return false;
  ACC_BUSY=true; accBusy(true);
@@ -161983,7 +162175,7 @@ function pracCss(){
  st.textContent=[
   /* one literal and not two: split across two, the voice gate read the first
      half as a figure's label standing over the second */
-  '@media not all and (max-width:720px){.top[data-sec="practitioner"] #tabbar .tabgrp:not([data-sec="practitioner"]){display:none}}',
+  '.top[data-sec="practitioner"] #tabbar .tabgrp:not([data-sec="practitioner"]){display:none}',
   /* LEFT RAIL: ONLY THE CLIENT LIST. Every other .lsec in #lpanel is built
      for the Field or the Ritual page and has no job here; #flownew is not
      a .lsec at all (ui/ritual.js owns it) and this rule still has to catch
@@ -164899,7 +165091,7 @@ var GUIDE={
   {q:'#avrail .avr-brs', ic:'up', nm:'Becoming and Releasing',
    say:'Challenges taken on and releases not yet clear; press one to fade the points that have none.'},
   {q:'#avrail .avr-seats', ic:'ring7', nm:'Whole and the seven points',
-   say:'Press one to read it and open or shut what is held there.'},
+   say:'Press one: it opens what is held there, and a second press shuts it.'},
   {q:'#avfig', ic:'circle', nm:'Your figure',
    say:'Press a point on the body to read it.'},
   {q:'#avbody .qst-door', ic:'gate', nm:'Quest',
@@ -165438,7 +165630,7 @@ var PP_PAGES={
  journal:{nm:'Journal',why:'See the beliefs inside your words, so you can let them go.',
   board:{units:true,clear:true,example:'page',when:function(){return !(((CURP.story||{}).entries)||[]).length;}},pts:[
   [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');},'Tell it','Write one thing that happened and press Enter. Or press the sound wave and say it.'],
-  [ppGentle,'What it found','Press Add to bank. The beliefs in your words show up here; press one to pick it.'],
+  [ppGentle,'What it found','Press Add to bank. The beliefs in your words show up here. A press picks one.'],
   [function(){return ppOne('#strun, #strshow',{narrow:300});},'Release','Press Release now, then say the short lines to let them go.']]},
  /* the Avatar's words and its points stand in the left column, so the board is
     the whole app row and not the stage alone */
@@ -165458,16 +165650,16 @@ var PP_PAGES={
   [function(){return ppBy('#qpg-go',0);},'Press the bolt','It opens your release. Press Begin, then say or think each line.',function(){return ppRects('#qpg-go');}]]},
  field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
   /* a press on a theme also makes it the person's own (hitPress), so it says pick */
-  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. A press picks one and says what it is.',function(H){return ppBand(H,'dom');}],
   [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
   [function(H){return ppWheel(H,'node');},'Your body','The ring of small blocks: each one is a spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
  /* the middle mark is on the seven down the middle, not on the figures: "Open or
     blocked" is a reading only they carry */
  emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Where it collects','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
-  [ppHeart,'Open or blocked','The seven down the middle: press one to see if the app reads it open or blocked.',ppSeven,
+  [function(){return ppBody(1,22);},'Where it collects','Press a dot: it says what often sits in that spot.',function(){return ppSpots(false);}],
+  [ppHeart,'Open or blocked','The seven down the middle. Press one: the app says if it reads open or blocked.',ppSeven,
    /* a record with no reading has no seven to press yet, so it is told when */
-   'The seven down the middle: after your first entry, press one to see if the app reads it open or blocked.'],
+   'The seven down the middle. After your first entry, the app says if each reads open or blocked.'],
   [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
@@ -165482,32 +165674,37 @@ var PP_PAGES={
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',
   board:{units:true,clear:true,example:'page',when:function(){return !(CURP.rituals||[]).length;}},pts:[
   [function(){return ppOne('#ritnew');},'New ritual','Press New ritual, pick something small and its days, then Add to my week.'],
-  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. Press one to see it.'],
+  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. A press opens it.'],
   [function(){return ppOne('.r9-kept',{narrow:300});},'Kept today','Done it today? Press Kept today.']]},
- know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',steps:[
-  ['#kbxl','Pick a law from the list.'],
-  ['#kbxc','Read what it says, and its opposite, so you can spot it.'],
-  ['#kbxc','Read the practice and try it today.']]},
- sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
+ know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});},'Pick a law','Press one: it opens with what it says and its opposite.'],
+  [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;},'Thirteen moving laws','Each law under Nature is drawn as it moves. Open one to watch it.'],
+  [function(){return ppPractice();},'Try it','Under each law is its practice. Do one today.']]},
+sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
   board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
   [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});},'Start at the top','Once your reading is complete, this bar shows how much of you gets through, how much is held and how much is not built yet.'],
-  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. Press one to see what it means.'],
+  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. A press says what each means.'],
   [function(){return ppOne('#sumtalkb');},'Ask about it','Press SeaQ to talk about anything on this page.',null,
    'After your first entry, press SeaQ to talk about anything on this page.']]},
- iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',steps:[
-  ['.iqp-stn,#iqp','Pick one of the seven points.'],
-  ['.iq-qc,.iqp-card','Answer for what you do, not what you wish. 0 is never, 10 is every time.'],
-  ['.iqp-next,#iqp','Press See your reading.']]},
- ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',steps:[
-  ['.ana-tm-cell','Press a box. A bigger box means more of it.'],
-  ['#rpanel','Read what it is and how it works.'],
-  ['.ana-tm-head','Try another group, like Masks: a face you put on to get through.']]},
- ach:{nm:'Achievements',why:'Proof of your work. See how far you have come.',steps:[
-  /* the banners stand above the circles now and pushed the first circle off the screen */
-  ['.ach-ban,.ach-ic','Find a lit one and press it.'],
-  ['#rpanel','Read what it means and what earned it.'],
-  ['#ach','Press a grey one to see what it takes.']]},
- prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
+ iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppOne('.iqp-rail',{narrow:440});},'Pick a point','Seven points, from the top of you to the bottom. Press one to answer its questions.'],
+  [function(){return ppOne('#iqp .iqp-q',{narrow:420})||ppOne('#iqp .iqp-card .iqp-hd',{narrow:420});},
+   function(){return document.querySelector('#iqp .iqp-q')?'Answer truly':'Your answers';},
+   function(){return document.querySelector('#iqp .iqp-q')?'Press a number for what you do, not what you wish. 0 is never, 10 is every time.':'This one is answered. The ring shows how much of it you have filled in.';}],
+  [function(){return ppOne('#iqp .iqp-steps',{narrow:420});},'Three ways','Each law is asked three ways: when it costs you, when nobody sees, and on an ordinary day.']]},
+ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',
+  board:{units:true,clear:true,example:'page'},pts:[
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);},'Press a box','A bigger box means more of it. A press says what it is.'],
+  [function(){return ppSome('#ana button.ana-tm-head',3,{col:true,narrow:340});},'Go to the biggest','Press a name, like Masks, the faces you put on to get through. It opens the biggest one under it.'],
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="law|"]',3);},'Your laws','The last card scores how well your words and actions match, law by law.']]},
+ach:{nm:'Achievements',why:'See the work you have done and how far you have come.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppOne('#ach .ach-ban');},'Banners','Each gains a light as you keep at its challenge. A press says what it takes.'],
+  [function(){return ppSome('#ach .ach-ic:not([data-id^="seal:"])',4);},'Circles','Each one is something to earn. Press it to see how.'],
+  [function(){return ppSome('#ach .ach-ic[data-id^="seal:"]',4);},'Seals','Finish the challenges at one point on the Compass to earn its seal.']]},
+prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
   ['#prlist','Send a person your invite link.'],
   ['.pr-client','Pick a name.'],
   ['#prac','Read what is running and what they practiced.']]},
@@ -165828,7 +166025,15 @@ function ppExample(kind,grab){
   var pick=typeof IMP_PICK!=='undefined'?[IMP_PICK,IMP_PICK_FOR,IMP_PICK_RAN]:null;
   /* the Journal draws no line to write on for an example, and the card's first
      mark is that line: the person's own page has it, so the picture does too */
+  /* held still while it is up: a box copied in the first frame of its arrival
+    showed up shifted out of its own band */
+  var cl=document.body.classList, moved=!cl.contains('rm'); cl.add('rm');
   var line=document.getElementById('j3line'), bar=line&&line.closest('.j3-in'), was=bar&&bar.cloneNode(true), lent=null;
+  /* the treemap morphs from its last layout to the next, so the example's
+     boxes were copied half way from the empty ones, and the person's own page
+     then morphed back with a fading outline for every box that shrank */
+  var forget=function(){ if(typeof ANA_TM_PREV==='object')Object.keys(ANA_TM_PREV).forEach(function(k){delete ANA_TM_PREV[k];}); };
+  forget();
   try{ return ppAsExample(function(){
     try{ CURP=ppExRec(PEOPLE[PP_EX]); S.who=PP_EX; ppPaint();
      var t=document.getElementById('mjtype'); if(was&&t&&!t.querySelector('.j3-in'))t.appendChild(lent=was);
@@ -165837,7 +166042,7 @@ function ppExample(kind,grab){
   finally{
    held.forEach(function(h){ Object.keys(h[0]).forEach(function(k){ if(!(k in h[1]))delete h[0][k]; }); Object.assign(h[0],h[1]); });
    if(pick){ IMP_PICK=pick[0]; IMP_PICK_FOR=pick[1]; IMP_PICK_RAN=pick[2]; }
-   ppPaint(); }}
+   forget(); ppPaint(); if(moved)cl.remove('rm'); }}
  if(kind==='body'){
   var paint=function(r){ renderMap(r); if(!BM.cv)return; BM.stillKey=''; BM.dirty=true; bmDraw(0); bmOverlay(); bmSeatPos(); };
   try{ return ppAsExample(function(r){ paint(r); return grab([]); }); }
@@ -165968,7 +166173,8 @@ function ppUnits(box,w,maxW,pairs,ex){
  /* over the picture, where it covers nothing */
  if(ex)box.insertAdjacentHTML('beforeend','<span class="pp-ex pp-exup">Example</span>');
  w.pts.forEach(function(x,i){
-  var u=x[0](); if(!u||!u.els.length){ pts[i]=null; return; }
+  var u=x[0](); if(!u||!(u.film||u.els&&u.els.length)){ pts[i]=null; return; }
+  if(u.film){ var f=ppFilm(box,u,i,D,PAD,GUT,n); if(f){ pts[i]=f; n++; }else pts[i]=null; return; }
   var was=u.els.map(function(e){return e.getAttribute('style');});
   if(u.narrow)u.els.forEach(function(e){ e.style.width=u.narrow+'px'; e.style.maxWidth=u.narrow+'px'; });
   var rs=u.els.map(function(e){var r=e.getBoundingClientRect(); return {w:u.cap?Math.min(r.width,u.cap):r.width,h:r.height};});
@@ -165985,11 +166191,37 @@ function ppUnits(box,w,maxW,pairs,ex){
    c.style.width=rs[j].w+'px'; c.style.height=rs[j].h+'px'; c.style.minWidth='0'; c.style.maxWidth=c.style.maxHeight='none';
    row.appendChild(c); });
   u.els.forEach(function(e,j){ if(was[j]===null)e.removeAttribute('style'); else e.setAttribute('style',was[j]); });
+  if(u.done)u.done();
   host.appendChild(row);
   host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(top-4).toFixed(1)+'" width="'+(W*z+8).toFixed(1)+'" height="'+(H*z+8).toFixed(1)+'" rx="14" stroke-width="3"/></g></svg>');
   box.appendChild(host); n++;
   pts[i]={x:D-GUT/2+4,y:host.offsetTop+bh/2,d:36}; });
  return n?pts:null; }
+/* A BAND THAT MOVES. The Knowledge base names the thirteen drawn laws, and a
+   still of one is not them: the same artist the law's own page uses plays all
+   thirteen into this canvas, each handing over to the next, and rests on the
+   first law's still under reduced motion */
+function ppFilm(box,u,i,D,PAD,GUT,n){
+ var W=D-PAD-GUT, H=Math.round(W*9/16), bh=H+2*PAD, host=document.createElement('div'), c=document.createElement('canvas');
+ var k=Math.min(2,window.devicePixelRatio||1); c.width=Math.round(W*k); c.height=Math.round(H*k);
+ var draw=u.film(c); if(!draw)return null;
+ host.setAttribute('data-band',i);
+ host.style.cssText='position:relative;overflow:hidden;width:'+D+'px;height:'+bh+'px;border-radius:12px;margin-top:'+(n?6:0)+'px;background:#0B0F12';
+ c.style.cssText='position:absolute;left:'+PAD+'px;top:'+PAD+'px;width:'+W+'px;height:'+H+'px';
+ host.appendChild(c);
+ host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(PAD-4)+'" width="'+(W+8)+'" height="'+(H+8)+'" rx="14" stroke-width="3"/></g></svg>');
+ box.appendChild(host);
+ PP.film=draw; draw(-1);
+ return {x:D-GUT/2+4,y:host.offsetTop+bh/2,d:36}; }
+/* a law's practice stands only on a law's own page, and the card usually opens
+   over the formula: one law is opened, copied and put back before a paint */
+function ppPractice(){
+ var at=function(){var a=document.querySelectorAll('#kbxc .kbx-pr'); return a.length?a[a.length-1]:null;};
+ var more={narrow:360}, e=at();
+ if(!e){ var was=[KBX.sel,KBX.open]; if(!kbxPick('E03'))return null; e=at();
+  more.done=function(){ KBX.sel=was[0]; KBX.open=was[1]; kbxPaint(); }; }
+ if(!e){ if(more.done)more.done(); return null; }
+ return Object.assign({els:[e]},more); }
 /* the things a band can be made of */
 function ppOne(q,more){
  var e=document.querySelector(q); if(!e||!e.getBoundingClientRect().width)return null;
@@ -166047,10 +166279,10 @@ function ppBlit(){
    still, it is painted when it opens and once more after the page has settled */
 function ppRun(){
  ppBlit();
- if(!PP.pairs.length)return;
+ if(!PP.pairs.length&&!PP.film)return;
  if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
- var odd=0;
- (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
+ var odd=0, t0=performance.now();
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1)){ ppBlit(); if(PP.film)PP.film((performance.now()-t0)/1000); } })(); }
 /* a letter on the thing, and a line of light from it to its words */
 /* a name or a sentence that depends on what the page holds */
 function ppStr(v){ return typeof v==='function'?v():v; }
@@ -166171,7 +166403,7 @@ function pagePopOpen(asked){
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
- PP.pairs=[];
+ PP.pairs=[]; PP.film=null;
  if(wide){
   var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
   var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(w.foot?40:0));
@@ -166197,7 +166429,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
- cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[];
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[]; PP.film=null;
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
@@ -166916,24 +167148,15 @@ function lawsFor(p){ return p.law || LAWSET[p.nm] || {_:LAW_DEFAULT}; }
    Profile. Printed as typed, because title casing a name is a claim about
    how the person spells it.
 
-   21 DECEMBER, THE ADDRESS SPEAKS WHEN THE RECORD HAS NO NAME. The owner
-   signed in for the first time, before any quiz, and the chip read Profile
-   over an account that had just said who it was: a blank record has no name
-   and nothing carried the account's into the label. Now a record with no
-   name falls back to the first word of the signed in address, capitalised
-   (lance@atuned.world reads Lance), and only that word, never the address,
-   so a screenshot still carries no email. An address with no letters up
-   front (a number) has no word and reads Profile. This is the one place the
-   chip's name is decided: the bar entry, the picker's list and the profile
-   menu header all read it. */
-function pselMailName(){
- var ses=(typeof authSession==='function')?authSession():null;
- var m=ses&&typeof ses.email==='string'?/^\s*([A-Za-z\u00C0-\u024F]+)/.exec(ses.email):null;
- return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():'';}
+   21 DECEMBER, THE ADDRESS SPEAKS WHEN THE RECORD HAS NO NAME, AND THAT IS
+   OVERRIDDEN, 26 December: CQ asks what to call them now (ui/cqname.js), so
+   the chip reads that name, or the profile's, or Profile. Never a piece of
+   the signed in address: it was a guess at a name, printed as theirs. */
 function pselOwnName(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  var nm=(own&&typeof own.name==='string')?own.name.trim():'';
- return ownName(nm)||pselMailName()||'Profile';}
+ var first=own&&own.who&&String(own.who.first||'').trim();
+ return (first?capName(first):ownName(nm))||'Profile';}
 /* and the bar's entry is rewritten when the name or the record under it
    changes: the list is built once, before the boot has pointed PROF_BY at the
    stored record, so without this a named record read Profile until the first
@@ -167020,7 +167243,9 @@ $('psel').addEventListener('change',function(e){loadP(+e.target.value);});
   sel.dispatchEvent(new Event('change'));});
  document.addEventListener('click',function(){if(!menu.hidden)shut();});
  document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&!menu.hidden){shut();btn.focus();}});})();
+  if(e.key==='Escape'&&!menu.hidden){shut();
+   /* on a phone the circle is not drawn, the list was opened from the profile menu */
+   var back=btn.offsetParent?btn:$('profbtn'); if(back)back.focus();}});})();
 /* This set the flag and moved the dropdown and left CURP pointing at whichever
    reference case was loaded, so the next save wrote the person's own edit into
    that case's record. It repoints the record without reloading S, because the
@@ -177601,5 +177826,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014356412"></div>
+<div id="eof" hidden data-len="014374325"></div>
 </body></html>

@@ -2125,14 +2125,14 @@ try{const cdp=await touchCtx.newCDPSession(touchPg);
     poles inside the core. */
  const bar=await touchPg.evaluate(()=>{const d=id=>getComputedStyle(document.getElementById(id)).display;
   const r=id=>document.getElementById(id).getBoundingClientRect();
-  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:document.getElementById('lightwrap')?d('lightwrap'):'none',
+  return {tabbar:d('tabbar'),navtog:!!document.getElementById('navtog'),secbar:getComputedStyle(document.getElementById('secbar')).position,
+   guide:!!document.getElementById('guidebtn')&&d('guidebtn')!=='none',loader:d('ploadbtn'),srch:d('srch'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:document.getElementById('lightwrap')?d('lightwrap'):'none',
    pol2:d('pol2'),poles:HIT.filter(h=>h.k==='pole').length,
-   together:Math.abs(r('ploadbtn').top-r('profbtn').top)<1&&r('ploadbtn').right<=r('srchbtn').left&&r('srchbtn').right<=r('profbtn').left,
-   round:['ploadbtn','srchbtn','profbtn'].every(id=>getComputedStyle(document.getElementById(id)).borderRadius==='50%'),
+   round:getComputedStyle(document.getElementById('profbtn')).borderRadius==='50%',
    lights:!document.getElementById('navthemes')};});
- ok(bar.tabbar==='none'&&bar.navtog!=='none'&&bar.psel==='none'&&bar.light==='none',
-  'on a phone the tabs fold to one, and the picker and the lighting menu leave the bar, '+JSON.stringify(bar));
- ok(bar.together&&bar.round,'the loader, search and the person sit together at the upper right, all three round');
+ ok(!bar.navtog&&bar.secbar==='fixed'&&bar.psel==='none'&&bar.light==='none',
+  'on a phone the sections are fixed thumb tabs with no dropdown, and the picker and the lighting menu leave the bar, '+JSON.stringify(bar));
+ ok(bar.loader==='none'&&bar.srch==='none'&&!bar.guide&&bar.round,'the loader, search and the guide leave the top line for the profile menu, and the person stays, round');
  ok(bar.lights,'and every lighting is in the main menu');
  ok(!bar.hist&&typeof undoPush==='undefined','undo is gone: no arrows in the bar and no function behind them');
  ok(bar.pol2==='none'&&bar.poles===2,'the poles are inside the core and the strip under the picture is gone, '+bar.poles+' poles');
@@ -3240,7 +3240,7 @@ try{const nav=await page.evaluate(async()=>{
    btn:[...document.querySelectorAll('.tabgrp[data-sec="discover"] .tabtop')].map(b=>b.getAttribute('data-tabk')+':'
     +b.querySelector('.n').textContent+':'+(b.getAttribute('data-door')||'')).join(','),
    home:typeof TABHOME==='undefined'?null:TABHOME,
-   story:[...document.querySelectorAll('#secbar .secb, #tabbar .tabtop, #navtog')].filter(b=>/\bstory\b/i.test(
+   story:[...document.querySelectorAll('#secbar .secb, #tabbar .tabtop')].filter(b=>/\bstory\b/i.test(
     b.textContent+' '+(b.getAttribute('title')||'')+' '+(b.getAttribute('aria-label')||''))).map(b=>b.textContent.trim())};
   out.placed={avatar:SECOF(TAB.INTAKE),summary:SECOF(TAB.SUMMARY),intake:SECOF(TAB.QUESTIONS),story:SECOF(TAB.STORY),
    know:SECOF(TAB.KNOW),ritual:SECOF(TAB.RITUAL),acct:SECOF(TAB.ACCOUNT),field:SECOF(TAB.FIELD),
