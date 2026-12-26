@@ -227,6 +227,7 @@ ui/cone.js
 ui/compassboard.js
 ui/badgeart.js
 ui/badge_liberation.js
+ui/badge_pics.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js

@@ -154,7 +154,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const lit=await p.evaluate(()=>{
   const q=id=>document.querySelector('#ach .ach-ic[data-id="'+id+'"]');
   const f=e=>e?{state:e.getAttribute('data-state'), on:e.querySelectorAll('.ach-seg.on').length,
-   op:+getComputedStyle(e.querySelector('.ach-gl')||e).opacity}:null;
+   op:+getComputedStyle(e.querySelector('.ach-gl,.ach-pic')||e).opacity}:null;
   return {ch:f(q('ch:st:CH')), il:f(q('ch:st:IL')), av:f(document.querySelector('#ach .ach-ic[data-state="available"]'))};});
  ok(lit.ch&&lit.ch.state==='active'&&lit.ch.on===2,'a challenge at level two is active with two segments lit: '+JSON.stringify(lit.ch));
  ok(lit.il&&lit.il.state==='earned'&&lit.il.on===LV,'one at the last level is earned with all '+LV+' lit: '+JSON.stringify(lit.il));

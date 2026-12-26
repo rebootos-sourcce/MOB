@@ -8,6 +8,9 @@
    frame(ctx, W, H, state) and small(ctx, i, x, y, d, lit). The state is the
    picture's own business, so one may draw five separate windows and another
    one scene across all five: frame() is handed the whole field.
+   A picture is registered by name and built the first time it is drawn, so
+   fourteen of them cost nothing at start. A finished picture may also rest on
+   a slow loop (loop(seconds)); that is off until the owner says yes.
    A picture that has no drawing yet keeps the glyph it had. Nothing here
    reads or writes the record; the level is handed in.
    ============================================================ */
@@ -31,7 +34,10 @@ var BADGEART=(function(){
   function sub(s0,s1){if(s1<=s0)return;var a=at(s0),b=at(s1),i=idx(s0);g.moveTo(a.x,a.y);for(;i<p.length&&len[i]<s1;i++)if(len[i]>s0)g.lineTo(p[i][0],p[i][1]);g.lineTo(b.x,b.y);}
   return {L:L,at:at,sub:sub,p:p};}
 
- var pics={};
+ var pics={}, later={};
+ function get(id){return pics[id]||(later[id]?(pics[id]=later[id].make()):null);}
+ /* THE REST LOOP'S SWITCH, off until the owner answers */
+ var LOOP_ON=false, seen_=true;
  function use(x){g=x; return x;}
  var kit={mixc:mixc,A:A,cl:cl,bez:bez,EOUT:EOUT,EMOVE:EMOVE,rnd:rnd,path:path,disc:disc,ring:ring,glow:glow,track:track,use:use};
  /* a phone is drawn smaller: a frame of the story cost about 22 ms here at
@@ -60,12 +66,22 @@ var BADGEART=(function(){
   }
   return t<P.pic.len?P.pic.story(Math.max(0,t)):null;}
  function stop(){ if(P.raf)cancelAnimationFrame(P.raf); P.raf=0; P.mode=''; }
- function rest(){ stop(); paint(P.pic.level(P.lv)); }
+ /* the loop draws only while the stage can be seen: off screen or in a hidden
+    tab the one timer is dropped, and coming back takes it up again */
+ function kick(){ if(P.mode==='loop'&&!P.raf&&seen_&&!document.hidden)P.raf=requestAnimationFrame(tick); }
+ function rest(){ stop(); paint(P.pic.level(P.lv));
+  if(LOOP_ON&&P.lv>=5&&P.pic.loop&&!still_()){P.mode='loop'; P.t0=performance.now(); P.last=0; kick();}}
  function tick(now){
   P.raf=0;
   if(!P.mode)return;
-  /* off the page, or the page asked for stillness since: end on the picture */
-  if(!P.canvas.isConnected||still_()){rest(); return;}
+  /* off the page, or the page asked for stillness since: end on the picture.
+     Not rest(), which would start the loop again on a canvas nobody has */
+  if(!P.canvas.isConnected||still_()){stop(); paint(P.pic.level(P.lv)); return;}
+  if(P.mode==='loop'){
+   if(!seen_||document.hidden)return;
+   /* never more than thirty frames a second */
+   if(now-P.last>=STEP-2){P.last=now; paint(P.pic.loop((now-P.t0)/1000));}
+   P.raf=requestAnimationFrame(tick); return;}
   if(now-P.last>=STEP-2){
    P.last=now;
    var s=at((now-P.t0)/1000);
@@ -78,17 +94,19 @@ var BADGEART=(function(){
  /* put picture id at level lv into host. seen is the level this person has
     already watched arrive: the pieces above it land now, once */
  function stage(host,key,id,lv,seen){
-  var pic=pics[id]; if(!pic||!host)return false;
+  var pic=get(id); if(!pic||!host)return false;
   lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
   if(!P.canvas){
    P.canvas=document.createElement('canvas'); P.canvas.width=W; P.canvas.height=H;
    P.canvas.className='bdg-c';
    /* a press ends what is playing; on a finished picture at rest it replays */
    P.canvas.onclick=function(){
-    if(P.mode){rest(); return;}
+    if(P.mode&&P.mode!=='loop'){rest(); return;}
     if(P.lv>=5){
      if(P.canvas.parentNode)P.canvas.parentNode.classList.add('bdg-open');
      play('story');}};
+   if(window.IntersectionObserver)new IntersectionObserver(function(es){seen_=es[es.length-1].isIntersecting; kick();}).observe(P.canvas);
+   document.addEventListener('visibilitychange',kick);
   }
   host.appendChild(P.canvas);
   if(P.key!==key+':'+id+':'+lv){
@@ -98,15 +116,19 @@ var BADGEART=(function(){
   return true;}
  /* one window at tile size: the newest earned, else the first, dim */
  function tile(c,id,lv){
-  var pic=pics[id]; if(!pic||!c)return;
+  var pic=get(id); if(!pic||!c)return;
   var r=Math.min(3,window.devicePixelRatio||1), d=+c.getAttribute('data-d')||52, x;
   c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
   lv=Math.max(0,Math.min(5,lv|0));
   pic.small(x,lv?lv-1:0,d/2,d/2,d-4,lv?'lit':'next');}
- return {kit:kit, add:function(id,p){pics[id]=p;}, has:function(id){return !!pics[id];},
-  name:function(id){return pics[id]?pics[id].nm:'';}, ids:function(){return Object.keys(pics);},
+ function names(){return Object.keys(later).concat(Object.keys(pics).filter(function(k){return !later[k];}));}
+ return {kit:kit, add:function(id,p){pics[id]=p;}, lazy:function(id,nm,make){later[id]={nm:nm,make:make};},
+  has:function(id){return !!(pics[id]||later[id]);},
+  name:function(id){return (pics[id]||later[id]||{}).nm||'';}, ids:names,
+  built:function(){return Object.keys(pics);},
+  loop:function(v){if(v!==undefined){LOOP_ON=!!v; if(P.pic)rest();} return LOOP_ON;},
   stage:stage, tile:tile, mode:function(){return P.mode;}, end:rest,
   /* what the gates read: the state, and one story frame at t seconds */
-  frameFor:function(id,x,t){pics[id].frame(x,W,H,pics[id].story(t));},
-  state:function(){return {key:P.key,mode:P.mode,lv:P.lv,from:P.from};}};
+  frameFor:function(id,x,t){var p=get(id); p.frame(x,W,H,p.story(t));},
+  state:function(){return {key:P.key,mode:P.mode,lv:P.lv,from:P.from,timer:!!P.raf};}};
 })();

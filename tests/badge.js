@@ -12,6 +12,7 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const cx=await b.newContext({viewport:{width:W,height:H}}), p=await cx.newPage(), errs=[], tag='@'+W+' ';
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL_); await p.waitForFunction(()=>isBooted(),null,{timeout:60000});
+  ok(await p.evaluate(()=>!BADGEART.built().length&&!BADGEART.loop()),tag+'no picture is built at start, and the rest loop is off');
   const show=(days,dated)=>p.evaluate(([days,dated])=>{loadP(0); const id='ch:st:OR', today=ritToday0();
     CURP.practice=CURP.practice||practiceBlank(); CURP.practice.chal=days?[{id:id,did:Array.from({length:days},(_,i)=>today-days+1+i)}]:[];
     CURP.achieve=achBlank();
@@ -51,11 +52,25 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const cost=await p.evaluate(()=>{BADGEART.end(); const c=document.querySelector('#ach .bdg-c'), x=c.getContext('2d'), P=[]; 
     for(let t=0;t<10;t+=.25){const s=performance.now(); BADGEART.frameFor('ch:st:OR',x,t); x.getImageData(0,0,1,1); P.push(performance.now()-s);} P.sort((a,b)=>a-b); return {p50:P[P.length>>1],p95:P[Math.floor(P.length*.95)]};});
   console.log('  '+tag+'frame time ms '+JSON.stringify(cost));
+  /* every picture: it draws at five, its tile draws, and one page shows each */
+  const all=await p.evaluate(()=>BADGEART.ids().map(id=>{const h=document.createElement('div'); document.body.appendChild(h);
+    const count=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let s=0; for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]>260)s++; return s;};
+    BADGEART.stage(h,'t',id,5,5); BADGEART.end(); const big=count(h.querySelector('canvas'));
+    const t=document.createElement('canvas'); t.setAttribute('data-d','52'); BADGEART.tile(t,id,5); const r={id:id,nm:BADGEART.name(id),big:big,tile:count(t),row:!!achOne(id)}; h.remove(); return r;}));
+  ok(all.length>=3&&all.every(r=>r.row&&r.nm&&r.big>300&&r.tile>5),tag+'every picture names a real challenge and draws: '+JSON.stringify(all));
+  /* the rest loop, switched on by hand: one timer, only while seen */
+  const loop=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); render(); const c=document.querySelector('#ach .bdg-c'); c.scrollIntoView();
+    BADGEART.loop(true); await wait(300); const on=BADGEART.state();
+    const h=document.querySelector('#ach .ach-st'); h.style.marginTop='4000px'; window.scrollTo(0,0); document.querySelectorAll('#ach, #ach *').forEach(e=>{e.scrollTop=0;}); await wait(500); const off=BADGEART.state();
+    h.style.marginTop=''; c.scrollIntoView(); await wait(500); const back=BADGEART.state();
+    BADGEART.loop(false); return {on:on,off:off,back:back,done:BADGEART.state()};});
+  ok(loop.on.mode==='loop'&&loop.on.timer&&!loop.off.timer&&loop.back.timer&&!loop.done.timer&&loop.done.mode==='',tag+'the loop runs only on screen and stops with the switch '+JSON.stringify(loop));
   await p.locator('#ach .ach-stn').click();
   ok(await p.evaluate(()=>/Liberation|Order|Level/.test((document.getElementById('rdrill')||{}).textContent||'')),tag+'the name opens its card');
   await p.emulateMedia({reducedMotion:'reduce'}); await p.reload(); await p.waitForFunction(()=>isBooted(),null,{timeout:60000});
   const s=await show(63,true);
   ok(s.st.mode==='',tag+'reduced motion: the finished picture, still '+JSON.stringify(s.st));
+  ok(await p.evaluate(()=>{BADGEART.loop(true); const m=BADGEART.mode(); BADGEART.loop(false); return m;})==='',tag+'and no loop under it');
   ok(!errs.length,tag+'no page error '+errs.join(' | '));
   await cx.close();
  }

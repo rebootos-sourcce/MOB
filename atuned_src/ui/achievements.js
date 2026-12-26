@@ -207,6 +207,9 @@ function achStageCss(){
   +'.bdg-c{display:block;width:100%;height:auto;cursor:pointer}'
   +'.ach-stn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
+  /* a picture tile dims as a glyph does (head.html): without these an
+     active target read as fully earned */
+  +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
   /* a phone's stage is 340 wide: a finished picture opens to 160 tall and is
      dragged sideways */
   +'@media (max-width:600px){.ach-stw.bdg-open .bdg-c{width:auto;height:160px}}';

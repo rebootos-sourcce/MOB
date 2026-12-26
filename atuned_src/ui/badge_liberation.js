@@ -10,7 +10,7 @@
    It keeps its own brush because its lines are built differently from the
    later pictures' and he approved how these look.
    ============================================================ */
-BADGEART.add('ch:st:OR',(function(K){
+BADGEART.lazy('ch:st:OR','Liberation',function(){return (function(K){
  var TAU=Math.PI*2,g=null,mixc=K.mixc,A=K.A,cl=K.cl,bez=K.bez,EOUT=K.EOUT,EMOVE=K.EMOVE,rnd=K.rnd,path=K.path,disc=K.disc,ring=K.ring,glow=K.glow,track=K.track;
  /* Liberation. One drawing on a 34 x 6 grid: five windows 6 wide, gaps of 1. */
  var SEAT=[[223,71,67],[220,144,68],[222,190,89],[82,215,164],[73,189,226],[119,145,239],[169,122,227]];
@@ -257,7 +257,7 @@ BADGEART.add('ch:st:OR',(function(K){
     drawWall(w,col,2.3,(.94-k*.11)*(1-ramp(home,.72,1)));}
    if(tt>.3&&tt<1.5){[.1,.05].forEach(function(d,q){var T0=track(fly(two,[10,3],full,tt-d,br,-2.3));line(T0);stroke(px(1.6),A(col,.1+.1*q));});}
    var T=drawWall(fly(two,[10,3],full,tt,br,-2.3),col,2.3,.96-k*.1);
-   bead(T,0,BLUE,2.4,1);bead(T,T.L,BLUE,2.4,1);var nb=8+k*4;if(settle>0)for(var n=0;n<nb;n++)bead(T,((n+.5)/nb)*T.L,mixc(BLUE,WHITE,.4*settle),(1.5+.4*s.br)*settle,.8);
+   bead(T,0,BLUE,2.4,1);bead(T,T.L,BLUE,2.4,1);var nb=8+k*4;if(settle>0)for(var n=0;n<nb;n++)bead(T,(((n+.5+(s.loop||0)*(k===1?-1:k===0?1:2))/nb)%1+1)%1*T.L,mixc(BLUE,WHITE,.4*settle),(1.5+.4*s.br)*settle,.8);
   });
   /* the five broken pieces fly last and click onto the outer circle */
   for(var i=0;i<5;i++){var tau=s.turn-.75-i*.08,q=shard(i,s),m=IO(cl(tau/1.25)),an=-2.5+i*.6+(i>2?.75:0),R=3.25*br,
@@ -267,7 +267,7 @@ BADGEART.add('ch:st:OR',(function(K){
   /* a fine tick ring turns a little and locks */
   var ap=ramp(s.turn,1.45,2.4,BACK),al=ramp(s.turn,1.45,1.75);
   if(al>0){var rot=(1-ap)*.7;g.save();g.translate(SUN[0],SUN[1]);g.rotate(rot);
-   for(var j=0;j<72;j++){var an2=j*TAU/72,dd=Math.abs(Math.atan2(Math.sin(an2+rot-GAPA),Math.cos(an2+rot-GAPA)));if(dd<.26)continue;var l=j%6?.07:.17,R2=3.08*br;g.beginPath();g.moveTo(Math.cos(an2)*R2,Math.sin(an2)*R2);g.lineTo(Math.cos(an2)*(R2+l),Math.sin(an2)*(R2+l));stroke(px(.9),A(BLUE,.34*al));}
+   for(var j=0;j<72;j++){var an2=(j+(s.loop||0)*-6)*TAU/72,dd=Math.abs(Math.atan2(Math.sin(an2+rot-GAPA),Math.cos(an2+rot-GAPA)));if(dd<.26)continue;var l=j%6?.07:.17,R2=3.08*br;g.beginPath();g.moveTo(Math.cos(an2)*R2,Math.sin(an2)*R2);g.lineTo(Math.cos(an2)*(R2+l),Math.sin(an2)*(R2+l));stroke(px(.9),A(BLUE,.34*al));}
    g.restore();
    var flash=Math.max(0,1-Math.abs(s.turn-2.35)/.22);if(flash>0){ring(31,1.8,3.08,px(1.4),A(mixc(BLUE,WHITE,.6),.7*flash),GAPA+.3,GAPA+TAU-.3);}}
  }
@@ -341,7 +341,7 @@ BADGEART.add('ch:st:OR',(function(K){
    var put=function(al,path,rule){if(al<=0)return;g.save();g.beginPath();path();g.clip(rule||'nonzero');g.globalAlpha=al;g.setTransform(1,0,0,1,0,0);g.drawImage(LAYER,0,0);g.restore();};
    put(s.world,function(){for(var i=0;i<5;i++)circ(i);});
    put(s.gap*s.world,function(){g.rect(-8,-8,50,22);for(var i=0;i<5;i++)circ(i);},'evenodd');
-   waveDraw(s);turnDraw(s);
+   waveDraw(s);turnDraw(s);runDraw(s);
    if(s.rims>0)for(i=0;i<5;i++){var ra=s.rims*s.world;if(s.L[i]>.5){ring(CX[i],3,3+px(2),px(1),A(BLUE,.24*ra));ring(CX[i],3,3-px(.6),px(1.7),A(mixc(BLUE,WHITE,.12),.95*ra));}
     else{var n2=i===s.next;ring(CX[i],3,3-px(1),px(n2?2:1.2),A(BLUE,(n2?.6:.25)*ra));}}
    s.hud.forEach(function(h){hud(h,s);});
@@ -380,12 +380,27 @@ BADGEART.add('ch:st:OR',(function(K){
   ring(cx,cy,d/2-.8,state==='later'?1:1.5,A(BLUE,state==='lit'?.95:state==='next'?.6:.25));
  }
 
+ /* ---- the resting loop: one easy beat and a glide, light along the seven lines, the rings turning. s.loop 0..1 ---- */
+ var LOOP=10;
+ function loopState(t){var L=((t/LOOP)%1+1)%1,q=L*LOOP,s=rest();s.loop=L;
+  s.br=.5-.5*Math.cos(TAU*L);
+  /* wind up, the down stroke, the recover, then a long glide. The body answers late. */
+  s.lift=kf(q,[[0,1],[.55,1.09,IO],[1.25,.5,IN],[2.3,1.05,IO],[3.2,1,IO],[6.6,.965,IO],[10,1,IO]]);
+  s.bdy=kf(q,[[0,0],[.75,.04,IO],[1.55,-.11,EOUT],[2.75,.035,IO],[3.8,0,IO],[6.8,.03,IO],[10,0,IO]]);
+  return s;}
+ function runDraw(s){if(s.loop===undefined)return;g.save();g.globalCompositeOperation='lighter';
+  STR.forEach(function(st){var p=(s.loop+st.k*.045)%1,a=sAtX(st.T,15),b=sAtX(st.T,30.4),len=(b-a)*.2,head=a+(b-a+len)*p,s0=Math.max(a,head-len),s1=Math.min(b,head),env=Math.min(1,p*5,(1-p)*5);
+   if(s1-s0<.1)return;var P=st.T.at(s0),Q=st.T.at(s1),gr=g.createLinearGradient(P.x,P.y,Q.x,Q.y+.001),c=mixc(st.col,WHITE,.55);gr.addColorStop(0,A(c,0));gr.addColorStop(1,A(c,.6*env));
+   [[px(7),.25],[px(2.2),.8]].forEach(function(w){line(st.T,s0,s1);g.globalAlpha=w[1];g.lineWidth=w[0];g.strokeStyle=gr;g.lineCap='round';g.stroke();});g.globalAlpha=1;});
+  g.restore();}
+
  return {nm:'Liberation',
   level:function(n){return n>=5?rest():done(blank(),n);},
   /* piece k (0..4) arriving, p seconds in */
   landing:landing, land:LAND,
   story:story, len:SLEN,
+  loop:loopState,
   frame:function(ctx,W,H,s){backdrop(ctx,W,H);frame(ctx,W,H,(W-48)/34,s);},
   /* one window at tile size */
   small:small};
-})(BADGEART.kit));
+})(BADGEART.kit);});

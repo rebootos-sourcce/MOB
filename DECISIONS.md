@@ -20,6 +20,16 @@ His words: "Let's do 5." And on the Liberation master: "Liberation animation, fu
 - The four other pictures first drawn were turned down and are not shipped. A challenge with no picture keeps what it showed.
 - Open: the other 13 pictures.
 
+Later the same night. The owner approved Liberation, Grounded Fire and
+Compassion and the look for the rest ("I like the liberation, grounded fire,
+compassion. Let's run with those."). The pictures turned down above were the
+first drawings, not these. Grounded Fire and Compassion are in. A picture is
+its file in atuned_src/badges/ and one row of badges.json; it is built the
+first time it is drawn. The rest loop he asked about ("What if I want to see
+these animations loop over and over again?") is built and switched off until
+he answers.
+
+
 ## Say bank to keep a line in rotation (25 December)
 
 The owner: "They choose to keep it. They can say keep. I think that's or bank or something like that... There's a voice command. It's somewhere in the software... that should also be added to the pop up, the tutorial pop up for the release." And: "Like say bank if you feel strong resistance and want to keep this in rotation."
