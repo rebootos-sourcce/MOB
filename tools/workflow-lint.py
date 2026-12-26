@@ -385,6 +385,8 @@ BROWSER = {
     'revealcardspage': ('node tests/revealcardspage.js', 20),
 # the secret panel on the Story page, 26 December: nothing until something waits, then ring, chime and panel (tests/secretpanel.js).
     'secretpanel': ('node tests/secretpanel.js', 20),
+    # a law under 4 is a red light on SeaQ's circle, and brings a quest with four answers (tests/redquest.js).
+    'redquest': ('node tests/redquest.js', 20),
     # a badge unlocked in the hidden panel: sides, height, one sound, both answers kept (tests/unlock.js).
     'unlock': ('node tests/unlock.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).

@@ -288,7 +288,9 @@ function rvAnswer(c,yes,act){
  RV.sel=null; if(yes)RV.shut=null;
  if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose(); fhDrop();} return;}
  if(c.k==='side'&&c.pick){
-  var said=questSabAnswer({def:c.def, pick:c.pick},yes?'now':act==='mid'?'later':'no');
+  /* the card's "Add to my ritual" writes the ritual, as the panel's does */
+  if(act==='mid'){var put=questRight({def:c.def, pick:c.pick},'ritual'); status(put.said,put.ok?undefined:'fail'); return;}
+  var said=questSabAnswer({def:c.def, pick:c.pick},yes?'now':'no');
   /* a release opens over the page and says itself */
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
