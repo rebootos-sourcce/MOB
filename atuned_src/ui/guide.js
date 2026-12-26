@@ -209,7 +209,7 @@ var GUIDE={
   {q:'#flowleft .r9-sec[aria-label="Library"]', ic:'book', nm:'Library',
    say:'Every practice, by kind. Press one to start a new ritual of that kind.'},
   {q:'#rit .r9-tiles', ic:'tiles', nm:'Challenge levels',
-   say:'Each challenge is three levels of 21 days. A level lights when its days are kept.'},
+   say:'Each challenge is five levels over 63 kept days. A level lights when its days are kept.'},
   {q:'#rit .r9-grid', ic:'week', nm:'Week',
    say:'A column a day, Sunday to Saturday. Each block is one thing to do, coloured by its kind.'},
   {q:'#flowside .r9-acs', ic:'run', nm:'Streak and missed',

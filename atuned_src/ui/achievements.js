@@ -161,12 +161,76 @@ function achIcHtml(t,col,o){
  return '<button type="button" class="'+cls+'" data-id="'+esc(t.id)+'" data-kind="'+t.kind+'" data-state="'+t.state+'"'
   +' style="--c:'+col+'" aria-label="'+esc(nm+'. '+tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
   +'<span class="ach-orb">'+achRing(t)
-  +'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
-  +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg></span>'
+  /* a target with a drawn picture shows its newest earned window in place of
+     the glyph (ui/badgeart.js); one without keeps what it showed */
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-d="52" aria-hidden="true"></canvas>'
+   :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
+    +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
 var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
+/* ---------- the banners, 25 December ----------
+   His words: "I just want to see 2 side by side... Or maybe even 3 side by
+   side", then "3 side by side." Every challenge with a picture is a banner at
+   the top, this many across and one on a phone, and has no second circle in
+   its seat row below. */
+var ACH_BANNER_COLS=3;
+function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
+/* when level L of a target was earned: an ISO stamp, or null for a level the
+   record held before receipts were dated */
+function achLvAt(id,L){
+ var m=((CURP&&CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x.k==='lv:'+L+':'+id;})[0];
+ return m?m.at:null;}
+/* the level this browser has already shown arriving. A device with no memory
+   plays only a newest level that was earned by a press; old ones never play.
+   It is view state, so it lives in the browser store and never the record */
+function achSeen(id,lv){
+ var k='source.badge:'+CURP.id+':'+id, v=null;
+ try{v=STORE.get(k);}catch(e){}
+ var seen=(typeof v==='string'&&/^[0-5]$/.test(v))?+v:(lv&&achLvAt(id,lv)?lv-1:lv);
+ try{STORE.set(k,String(lv));}catch(e){}
+ return seen;}
+function achStageTip(t){
+ var lv=Math.min(CHAL_LEVELS,t.level||0), at=chalAt(achRuleOf(CURP,t.id)), when=lv?achLvAt(t.id,lv):null;
+ var s=lv?'Level '+lv+'.':'Not started.';
+ if(when)s+=' Earned '+achDate(Date.parse(when))+'.';
+ if(lv<at.length)s+=' Level '+(lv+1)+' at '+at[lv]+' kept days.';
+ return s;}
+function achBanCss(){
+ if(document.getElementById('achbncss'))return;
+ var s=document.createElement('style'); s.id='achbncss';
+ /* flex and not a grid, so a last row that is not full sits in the middle */
+ s.textContent='.ach-bans{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:0 0 24px}'
+  +'.ach-ban{flex:0 0 calc((100% - '+((ACH_BANNER_COLS-1)*20)+'px)/'+ACH_BANNER_COLS+');min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer}'
+  +'.ach-stw{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0B0F12;aspect-ratio:1600/560}'
+  +'.ach-ban.match .ach-stw{border-color:var(--c)}'
+  +'.ach-ban.pulse .ach-stw{box-shadow:0 0 0 2px var(--c)}'
+  +'.ach-ban.sel .ach-stw{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}'
+  /* the press belongs to the button. The canvas is kept and moved into each
+     new markup, so as a target it stayed in the page after the rewrite, read
+     as a press outside the card, and closed the card it had just opened */
+  +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
+  +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
+  +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
+  /* a picture tile dims as a glyph does (head.html): without these an
+     active target read as fully earned */
+  +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
+  +'@media (max-width:600px){.ach-ban{flex-basis:100%}}';
+ document.head.appendChild(s);}
+/* in the order the pictures are listed. The match and pulse marks the circles
+   carried come with them, or the reading's one recommendation would vanish */
+function achBanHtml(rows,M,pick){
+ var list=[];
+ BADGEART.ids().forEach(function(id){var t=rows.filter(function(r){return r.id===id&&achIsBanner(r);})[0]; if(t)list.push(t);});
+ if(!list.length)return '';
+ achBanCss();
+ return '<div class="ach-bans">'+list.map(function(t){
+  var nm=BADGEART.name(t.id), tip=achStageTip(t), col=t.seat?seatCol(t.seat):'var(--mid)';
+  return '<button type="button" class="ach-ban'+(M[t.id]?' match':'')+(pick===t.id?' pulse':'')+(ACH.sel===t.id?' sel':'')+'"'
+   +' data-id="'+esc(t.id)+'" data-state="'+t.state+'" style="--c:'+col+'" aria-label="'+esc(nm+'. '+achTip(t)+' '+tip)+'"'
+   +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'"><span class="ach-stw"></span>'
+   +'<span class="ach-stn" data-say="name">'+esc(nm)+'</span></button>';}).join('')+'</div>';}
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -177,6 +241,7 @@ function achRender(){
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
  var by={}, sab=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
+  if(achIsBanner(t))return;
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
@@ -185,7 +250,8 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">'+achTwoHtml()+achWonHtml();
+ var bans=achBanHtml(rows,M,pick);
+ var h='<div class="ach">'+bans+achTwoHtml()+achWonHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -200,6 +266,16 @@ function achRender(){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
+ host.querySelectorAll('.ach-ban').forEach(function(btn){
+  var id=btn.getAttribute('data-id'), t=rows.filter(function(r){return r.id===id;})[0];
+  var lv=Math.min(CHAL_LEVELS,t.level||0);
+  BADGEART.banner(btn.querySelector('.ach-stw'),CURP.id+':'+id,id,lv,achSeen(id,lv));
+  /* the card opens as it did from the name; a finished one also plays where
+     it is, and a press on the one playing ends it */
+  btn.onclick=function(){
+   if(BADGEART.playing()===id){BADGEART.end(); return;}
+   achPress(id); if(lv>=5)BADGEART.play(id);};});
+ host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){

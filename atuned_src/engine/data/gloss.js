@@ -253,7 +253,7 @@ var UNPACK_BASE={
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ 'challenge:level':'A level comes at 13, 25, 38, 50 and 63 days you did the challenge, not in a row, and your coherence gains a point at 21, 42 and 63 of them.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
  'story':'A story is something that happened, told in your own words.',

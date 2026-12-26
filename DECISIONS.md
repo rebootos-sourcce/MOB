@@ -10,6 +10,32 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Five levels, and Liberation is the first badge picture (25 December)
+
+His words: "Let's do 5." And on the Liberation master: "Liberation animation, fucking rad as fuck. Go do the rest. Yeah, make the rest like that. ... Yes, make the rest like the liberation badge. And then fill them all in and add it to the achievements. And get that motherfucker uploaded."
+
+- **Ruling 248 (three levels of 21 days) is OVERRIDDEN.** A challenge has five levels at 13, 25, 38, 50 and 63 kept days, not in a row (`CHAL_RULES` row 3, `engine/practice.js`).
+- **The score does not move.** Coherence points and credits are still three, at 21, 42 and 63 kept days (`CHAL_PAY`). Nobody loses a level: 21 days was 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete.
+- Liberation is drawn on the Achievements page and in its tile (`ui/badgeart.js`, `ui/badge_liberation.js`). A level earned by a press lands once; the story follows the fifth; old levels never play; still under reduced motion and Quiet.
+- The four other pictures first drawn were turned down and are not shipped. A challenge with no picture keeps what it showed.
+- Open: the other 13 pictures.
+
+Later the same night. The owner approved Liberation, Grounded Fire and
+Compassion and the look for the rest ("I like the liberation, grounded fire,
+compassion. Let's run with those."). The pictures turned down above were the
+first drawings, not these. Grounded Fire and Compassion are in. A picture is
+its file in atuned_src/badges/ and one row of badges.json; it is built the
+first time it is drawn. The rest loop he asked about ("What if I want to see
+these animations loop over and over again?") is built and switched off until
+he answers.
+All fourteen challenge pictures are in. The page keeps one big panel: the
+challenge pressed last, else the one the person is on.
+
+Replaced the same night: "3 side by side." Every challenge is a banner, three
+across and one on a phone, and has no second circle in its seat row. A press
+opens its card, and a finished one plays where it is. One moves at a time.
+
+
 ## Say bank to keep a line in rotation (25 December)
 
 The owner: "They choose to keep it. They can say keep. I think that's or bank or something like that... There's a voice command. It's somewhere in the software... that should also be added to the pop up, the tutorial pop up for the release." And: "Like say bank if you feel strong resistance and want to keep this in rotation."
@@ -6165,3 +6191,13 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 ## The Compass stands on the same ground as the Field and the Body. Ruled 25 December.
 
 The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
+
+## "What should I work on?" is answered from real releases (26 December)
+
+Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing, starts nothing and moves no page, so a side quest stays the small branch off the road that it is.
+
+- Every number is a release run on a copy, through the same writers a release uses, and the shared reading is put back.
+- A percent only shows where the weight it was found at was saved, and only on a saboteur, never on an archetype.
+- The bite is cut to the patterns left. With none left it is ground already opened, which is free.
+- She asks no question yet. Nothing is there to take a yes until slice 3.
+- Which saboteurs sit under each archetype is the team's draft, for the owner to correct.

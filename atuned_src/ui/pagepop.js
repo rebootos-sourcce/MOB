@@ -35,6 +35,20 @@
    address carries pops=1, the tutorial's own posture (tour=1).
    pagePopSeenAll() turns every page off for a gate that comes in another way.
    ============================================================ */
+/* THE BOARD CARD, 25 December, on the first look at three round close ups cut
+   out of the page: "I'm not quite sure what I'm looking at because the elements
+   don't look like they point to anything on the board. And it's not really
+   describing what the compass is about." So an entry with a board says first
+   what the page is FOR, shows the page's own board whole, and puts each number
+   ON the thing it names, with a line of light to its words. Entries without a
+   board keep the older card until theirs is built.
+
+   An entry: why is what the page is for. crop is what of #stage to show (a
+   selector, or none for all of it). pts are [finder, name, sentence]; a finder
+   answers with the thing's place in window pixels, or nothing, and then there
+   is no mark for that sentence. A fourth answer is what the words name, as
+   shapes in window pixels, and those light in turn: "let the thing named light
+   up whole, not one circle". */
 /* one entry a page: its name, why a person is here, and three steps of a
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
@@ -52,18 +66,22 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'Everything that is running you, on one wheel. Find the loudest thing first.',steps:[
-  ['#cv','Press a dot. Each dot is a place in your body. Bright ones hold the most.'],
-  ['#rpanel','Read on the right how it shows up in your day.'],
-  ['#frows','Check the bars. CQ is how well what you mean and what you do line up.']]},
- emap:{nm:'Body',why:'Stress sits in places. Find yours and let that spot go. This is not a doctor\u2019s check.',steps:[
-  ['#bmregs','Press a body part, like Head.'],
-  ['#rpanel','Read what often shows up there, and the habit under it.'],
-  ['#rpanel','Press Write about it, or Run the protocol here.']]},
- cone:{nm:'Compass',why:'Grow one good quality at a time, and become a steadier you.',steps:[
-  ['.cb-hit','Press station 1, Non-Harm.'],
-  ['#rpanel','Read what to drop and what to try for 21 days.'],
-  ['#clrail','A lock means that station is not open yet.']]},
+ field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
+  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.',function(H){return ppBand(H,'core');}],
+  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.',function(H){return ppBand(H,'node');}]]},
+ emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{example:'body'},pts:[
+  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.',function(){return ppSpots(false);}],
+  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.',ppSides],
+  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
+ /* down, the middle, up: "we know the contraction, that's the descent. We know
+    the expansion, that's the ascent. And we know that limbo is what keeps a
+    character oscillating." */
+ cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame,example:'compass'},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.',function(){return ppRoad(0,1);}],
+  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','The middle. You climb, slip back and climb again.',function(){
+    var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.',function(){return ppRoad(1,3);}]]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -127,7 +145,7 @@ function ppPage(k){
  return String(k).split('.')[0]; }
 /* mem is what has been shown since the app opened; off is only what the store
    would not keep */
-var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}, off:{}};
+var PP={open:false, key:'', at:'', t:0, watch:0, raf:0, later:0, pairs:[], back:null, mem:{}, off:{}};
 function pagePopKey(){
  if(!PP_PAGES||typeof guideKey!=='function')return '';
  var k=guideKey(); return PP_PAGES[ppPage(k)]?k:''; }
@@ -210,6 +228,244 @@ function ppPic(q,n){
   out+=ppRect(m,'pp-hl')+'<circle class="pp-dot" cx="'+Math.round(cx)+'" cy="'+Math.round(cy)+'" r="'+Math.round(rad)+'"/>'
    +'<text class="pp-n" x="'+Math.round(cx)+'" y="'+Math.round(cy)+'" dy=".36em" font-size="'+Math.round(rad*1.3)+'">'+n+'</text>'; }
  return '<svg class="pp-pic" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+out+'</svg>'; }
+/* ---------- where a thing is, in window pixels ---------- */
+/* the Compass frame with its gate, whole, off the board's own margins */
+function ppFrame(){
+ var c=document.querySelector('.cb-cv'), st=(typeof CBOARD!=='undefined')?CBOARD.state():null; if(!c||!st)return null;
+ var r=c.getBoundingClientRect(), m=st.margin, pad=10;
+ return {x:r.left+m[0]-pad,y:r.top+m[1]-pad,w:r.width-m[0]-m[2]+2*pad,h:r.height-m[1]-m[3]+2*pad}; }
+function ppMid(q){
+ var e=document.querySelector(q); if(!e)return null;
+ var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null; }
+/* the wheel without the empty canvas round it, to its outermost ring */
+function ppRing(){
+ var r=cv.getBoundingClientRect(), m=0;
+ (typeof HIT!=='undefined'?HIT:[]).forEach(function(h){ if(h.r1>m)m=h.r1; });
+ if(!m||!r.width)return null;
+ var k=r.width/CW, x=r.left+CX*k, y=r.top+CY*r.height/CH, a=m*k+18;
+ var x0=Math.max(r.left,x-a), y0=Math.max(r.top,y-a);
+ return {x:x0,y:y0,w:Math.min(r.right,x+a)-x0,h:Math.min(r.bottom,y+a)-y0}; }
+/* a part of the wheel, off the targets the wheel itself recorded when it drew:
+   an arc's middle, or a point. The one furthest to the right is taken, on the
+   side the words are on, so its line does not cross the wheel */
+function ppWheel(hits,kind){
+ var r=cv.getBoundingClientRect(), best=null;
+ (hits||[]).forEach(function(h){
+  if(h.k!==kind)return;
+  var x=h.x, y=h.y;
+  if(h.a0!==undefined){ var a=(h.a0+h.a1)/2, m=(h.r0+h.r1)/2; x=h.cx+Math.cos(a)*m; y=h.cy+Math.sin(a)*m; }
+  /* the ring's mark sits high on the right and the body's low, so their two
+     lines and the middle one never cross */
+  var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
+  if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
+ return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*.8:0}:null; }
+/* the address on the Body's figure nearest a height, front (0) or back (1),
+   through the figure's own camera */
+function ppBody(v,y){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return null;
+ var r=c.getBoundingClientRect(), best=null, d=1e9;
+ /* a phone shows one figure, so both marks go on the one that is up */
+ if(!bmTwin())v=bmPanViews(0)[0];
+ BMG.places.forEach(function(p){
+  if(bmTwin()&&!bmSolidOn(p,v))return;
+  var at=bmAt(p,v), k=Math.abs(at[1]-y)+Math.abs(at[0]-50)*.4;
+  if(k<d){ d=k; best=bmW2S(at[0]+bmVX(v),at[1]); }});
+ if(!best||!r.width)return null;
+ var x=r.left+best[0], yy=r.top+best[1];
+ return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
+
+/* ---------- what the words name, as shapes of light ---------- */
+/* a run of the Compass road's own turns: the first is the nine circles, the
+   next two are the stations */
+function ppRoad(a,b){
+ var t=(typeof CBOARD!=='undefined')?CBOARD.turns():null; if(!t)return '';
+ return t.slice(a,b).map(function(x){return '<path d="'+x.d+'" stroke-width="'+x.w.toFixed(1)+'"/>';}).join(''); }
+/* a whole ring of the wheel, or its middle */
+function ppBand(hits,kind){
+ var r=cv.getBoundingClientRect(), k=r.width/CW, ky=r.height/CH, lo=1e9, hi=0, core=null;
+ (hits||[]).forEach(function(h){ if(h.k!==kind)return; if(h.r1!==undefined){ lo=Math.min(lo,h.r0); hi=Math.max(hi,h.r1); } else core=h; });
+ var cx=(r.left+CX*k).toFixed(1), cy=(r.top+CY*ky).toFixed(1);
+ if(kind==='core')return core?'<circle class="pp-fill" cx="'+cx+'" cy="'+cy+'" r="'+(core.rad*k*.8).toFixed(1)+'"/>':'';
+ return hi?'<circle cx="'+cx+'" cy="'+cy+'" r="'+((lo+hi)/2*k).toFixed(1)+'" stroke-width="'+((hi-lo)*k).toFixed(1)+'"/>':''; }
+/* the Body's addresses as they stand on the figure; held is only those the
+   record is carrying something at, however little */
+function ppSpots(held){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG)return '';
+ var r=c.getBoundingClientRect(), out='';
+ bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
+  BMG.places.forEach(function(p){
+   if(bmTwin()&&!bmSolidOn(p,v))return;
+   if(held&&!p.ids.some(function(id){return BY[id]&&BY[id].sq>0;}))return;
+   var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
+   out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
+ return out; }
+/* a light behind each figure that is up */
+function ppSides(){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return '';
+ var r=c.getBoundingClientRect(), out='';
+ bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
+  var top=bmW2S(50+bmVX(v),3), low=bmW2S(50+bmVX(v),97), h=(low[1]-top[1])/2;
+  out+='<ellipse cx="'+(r.left+top[0]).toFixed(1)+'" cy="'+(r.top+top[1]+h).toFixed(1)+'" rx="'+(h*.42).toFixed(1)+'" ry="'+h.toFixed(1)+'" stroke-width="3"/>'; });
+ return out; }
+/* one after the other, three seconds each, then a rest. Held still, all of it
+   shows at once and quietly */
+function ppLight(h,n){
+ var still=typeof rbStill==='function'&&rbStill(), slot=3000, T=slot*(n+1);
+ var els=h.querySelectorAll('.pp-lit g, .pp-steps li strong');
+ Array.prototype.forEach.call(els,function(e){
+  var i=+e.getAttribute('data-l'), word=e.nodeName==='STRONG', off=word?{color:'#eef3f5'}:{opacity:0}, on=word?{color:PP_HUE[i]}:{opacity:1};
+  if(still||!e.animate){ if(!word)e.style.opacity=.55; return; }
+  e.animate([Object.assign({offset:0},off),Object.assign({offset:700/T},on),Object.assign({offset:(slot-500)/T},on),Object.assign({offset:(slot+300)/T},off),Object.assign({offset:1},off)],
+   {duration:T,iterations:Infinity,delay:i*slot,fill:'backwards'}); }); }
+
+/* ---------- THE EXAMPLE, WITHOUT LOADING HER OR HIM ---------- */
+/* A new record's wheel is rings and nothing on them, which explains nothing. So
+   it is drawn once from a worked example and copied off, and the person's own
+   field is put back before the browser paints anything. The swap is pracRead's
+   (ui/practitioner.js), never loadP: CURP is not moved, the picker is not
+   moved and nothing is saved. */
+var PP_EX=3;
+function ppAsExample(fn){
+ var p=PEOPLE[PP_EX];
+ var was={dom:S.dom,a1:S.a1,a2:S.a2,doms:S.doms,arcs:S.arcs,roots:S.roots,rec:S.rec,addr:S.addr,pin:S.pin},
+  ch={},rep={},law={},un={},seed={},lr=LAW_REC;
+ CHARGES.forEach(function(c){ch[c]=S.charge[c];rep[c]=S.replace[c];});
+ SINAMES.forEach(function(l){law[l]=S.law[l];un[l]=LAW_UNSET[l];seed[l]=LAW_SEED[l];});
+ try{
+  S.addr={}; S.pin=null; S.dom=p.dom;S.a1=p.a1;S.a2=p.a2;
+  S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2]; S.roots=p.roots?p.roots.slice():[];
+  buildSoul();
+  CHARGES.forEach(function(c){S.charge[c]=(p.c&&p.c[c]!==undefined)?p.c[c]:0; S.replace[c]=(p.rep&&p.rep[c])||0;});
+  var LS=lawsFor(p);
+  SINAMES.forEach(function(l){S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:LAW_DEFAULT); LAW_UNSET[l]=false; LAW_SEED[l]=S.law[l];});
+  return fn(computeSeen());
+ }finally{
+  Object.keys(was).forEach(function(k){S[k]=was[k];});
+  CHARGES.forEach(function(c){S.charge[c]=ch[c];S.replace[c]=rep[c];});
+  SINAMES.forEach(function(l){S.law[l]=law[l];LAW_UNSET[l]=un[l];LAW_SEED[l]=seed[l];});
+  LAW_REC=lr; buildSoul(); compute(); }}
+/* A board with nothing on it is drawn from the example, copied off, and put
+   back, all before the browser paints. grab takes the copy while the example
+   is on the board. Each kind draws through that page's own renderer */
+function ppExample(kind,grab){
+ if(kind==='wheel'){
+  if(typeof fviewOn==='function'&&fviewOn())return grab(HIT);
+  var disp=W.map(function(n){return n.disp;});
+  try{ return ppAsExample(function(r){ W.forEach(function(n){n.disp=n.sq;}); DRAW_SIG=null; draw(r); return grab(HIT.slice()); }); }
+  finally{ W.forEach(function(n,i){n.disp=disp[i];}); DRAW_SIG=null; draw(computeSeen()); }}
+ if(kind==='body'){
+  var paint=function(r){ renderMap(r); if(!BM.cv)return; BM.stillKey=''; BM.dirty=true; bmDraw(0); bmOverlay(); bmSeatPos(); };
+  try{ return ppAsExample(function(r){ paint(r); return grab([]); }); }
+  finally{ paint(computeSeen()); }}
+ var cb=document.querySelector('.cb-cv'), host=cb&&cb.parentNode; if(!host)return grab([]);
+ /* the board is held still for both draws, so nothing opens, walks or clears
+    because an example passed through it */
+ var rm=document.body.classList, had=rm.contains('rm'), cs=CONE.cs, circ=CONE.circle;
+ var sync=function(){ CBOARD.sync(host,host.clientWidth,host.clientHeight,innerWidth<900); };
+ rm.add('rm');
+ try{ return ppAsExample(function(){ sync(); return grab([]); }); }
+ finally{ CONE.cs=cs; CONE.circle=circ; sync(); if(!had){ rm.remove('rm'); sync(); } }}
+
+/* ---------- THE BOARD: the page's own, copied live ---------- */
+/* A copy of what is on the screen, never a drawing of it. Elements are copied
+   with the look they have computed and with no id, class, role or handler, so
+   nothing in the app can find or press a copy and a screen reader never meets
+   it. Canvases are copied as canvases and repainted from the live ones. */
+var PP_CSS=('display position top left right bottom width height min-width min-height max-width max-height margin padding box-sizing'
+ +' flex-direction flex-wrap flex-grow flex-shrink flex-basis grid-template-columns grid-template-rows grid-column grid-row gap align-items align-self justify-content order'
+ +' overflow background-color background-image background-size background-position background-repeat border-top border-right border-bottom border-left border-radius box-shadow'
+ +' color font-family font-size font-weight line-height letter-spacing text-align white-space opacity visibility transform transform-origin z-index'
+ +' fill fill-opacity stroke stroke-width stroke-opacity stroke-dasharray stroke-linecap stroke-linejoin filter mix-blend-mode').split(' ');
+var PP_SWAP={BUTTON:'div',A:'div',INPUT:'div',SELECT:'div',TEXTAREA:'div',LABEL:'div',SUMMARY:'div',DETAILS:'div',FORM:'div'};
+var PP_SVGNS='http://www.w3.org/2000/svg';
+function ppCopy(n,z,pairs){
+ if(n.nodeType===3)return document.createTextNode(n.nodeValue);
+ if(n.nodeType!==1||/^(SCRIPT|STYLE|AUDIO|VIDEO|IFRAME)$/i.test(n.nodeName))return null;
+ var cs=getComputedStyle(n); if(cs.display==='none'||cs.opacity==='0')return null;
+ var svg=n.namespaceURI===PP_SVGNS, e;
+ if(n.nodeName==='CANVAS'){
+  e=document.createElement('canvas');
+  var k=Math.min(1,n.clientWidth*z*Math.min(2,window.devicePixelRatio||1)/(n.width||1));
+  e.width=Math.max(1,Math.round(n.width*k)); e.height=Math.max(1,Math.round(n.height*k)); pairs.push([n,e]); }
+ else if(svg){
+  e=document.createElementNS(PP_SVGNS,n.nodeName);
+  Array.prototype.forEach.call(n.attributes,function(a){
+   if(!/^(id|class|style|role|tabindex|title|on|data-|aria-)/i.test(a.name))e.setAttributeNS(a.namespaceURI,a.name,a.value); }); }
+ else{ e=document.createElement(PP_SWAP[n.nodeName]||n.nodeName.toLowerCase());
+  if(n.nodeName==='IMG')e.src=n.src; }
+ var css='';
+ for(var i=0;i<PP_CSS.length;i++){ var v=cs.getPropertyValue(PP_CSS[i]); if(v)css+=PP_CSS[i]+':'+v+';'; }
+ e.setAttribute('style',css+'transition:none;animation:none;pointer-events:none');
+ if(n.nodeName!=='CANVAS')for(var c=n.firstChild;c;c=c.nextSibling){ var k2=ppCopy(c,z,pairs); if(k2)e.appendChild(k2); }
+ return e; }
+/* what of the stage the board shows, in window pixels */
+function ppCrop(q){
+ if(typeof q==='function'){ var f=q(); if(f)return f; q=''; }
+ var st=document.getElementById('stage'); if(!st)return null;
+ var s=st.getBoundingClientRect(); if(!s.width||!s.height)return null;
+ if(!q)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ document.querySelectorAll(q).forEach(function(e){ var r=e.getBoundingClientRect(); if(!r.width)return;
+  x0=Math.min(x0,r.left); y0=Math.min(y0,r.top); x1=Math.max(x1,r.right); y1=Math.max(y1,r.bottom); });
+ if(x1<x0)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var pad=16; x0=Math.max(s.left,x0-pad); y0=Math.max(s.top,y0-pad);
+ return {x:x0,y:y0,w:Math.min(s.right,x1+pad)-x0,h:Math.min(s.bottom,y1+pad)-y0}; }
+/* the copy is put into box at the size it has room for */
+function ppBoard(box,w,maxW,maxH){
+ var st=document.getElementById('stage'); if(!st)return false;
+ var ex=!!(w.board.example&&computeSeen().unread);
+ var grab=function(hits){
+  var R=ppCrop(w.board.crop); if(!R)return false;
+  var z=Math.min(maxW/R.w,maxH/R.h,1), s=st.getBoundingClientRect(), pairs=[];
+  var world=document.createElement('div');
+  world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
+  /* the Field's board is the wheel's canvas alone, the controls laid over its
+     corners are not part of it */
+  var node=w.board.wheel?cv:st, at=node.getBoundingClientRect(), copy=ppCopy(node,z,pairs); if(!copy)return false;
+  copy.style.position='absolute'; copy.style.left=(at.left-s.left)+'px'; copy.style.top=(at.top-s.top)+'px'; copy.style.margin='0';
+  copy.style.width=at.width+'px'; copy.style.height=at.height+'px';
+  world.appendChild(copy);
+  var ground='';
+  for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
+  box.style.background=ground||'#1b2126';
+  box.style.width=Math.round(R.w*z)+'px'; box.style.height=Math.round(R.h*z)+'px';
+  box.appendChild(world);
+  var pts=w.pts.map(function(x){
+   var q=x[0](hits);
+   return q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null; });
+  var lit=w.pts.map(function(x,i){ var d=x[3]?x[3](hits):''; return d?'<g data-l="'+i+'" style="color:'+PP_HUE[i]+'">'+d+'</g>':''; }).join('');
+  box.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="'+[R.x,R.y,R.w,R.h].join(' ')+'" preserveAspectRatio="none" aria-hidden="true">'+lit+'</svg>');
+  /* an example's copy is a still: its live canvases go back to the person's own */
+  if(ex){ PP.pairs=pairs; ppBlit(); pairs=[]; }
+  return {pairs:pairs,pts:pts,example:ex}; };
+ return ex?ppExample(w.board.example,grab):grab(typeof HIT!=='undefined'?HIT:[]); }
+function ppBlit(){
+ PP.pairs.forEach(function(q){
+  if(!q[0].width||!q[0].height)return;
+  var g=q[1].getContext('2d'); g.clearRect(0,0,q[1].width,q[1].height); g.drawImage(q[0],0,0,q[1].width,q[1].height); }); }
+/* thirty a second while the card is up, and nothing once it is down. Held
+   still, it is painted when it opens and once more after the page has settled */
+function ppRun(){
+ ppBlit();
+ if(!PP.pairs.length)return;
+ if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
+ var odd=0;
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
+/* a number on the thing, and a line of light from it to its words */
+var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+function ppWire(h,pts){
+ var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
+ var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
+ pts.forEach(function(q,i){
+  if(!q)return;
+  var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
+  mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
+  mark.innerHTML='<i>'+(i+1)+'</i>'; main.appendChild(mark);
+  if(!beside)return;
+  var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
+  var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
+  lines+='<path d="'+d+'" stroke="'+PP_HUE[i]+'"/><path class="pp-spark" pathLength="100" d="'+d+'" style="animation-delay:'+(i*.9)+'s"/>'; });
+ if(lines)main.insertAdjacentHTML('beforeend','<svg class="pp-wires" aria-hidden="true" width="'+m.width+'" height="'+m.height+'">'+lines+'</svg>'); }
 function ppCss(){
  if(document.getElementById('pp-css'))return;
  var st=document.createElement('style'); st.id='pp-css';
@@ -248,7 +504,39 @@ function ppCss(){
   '.pp-x:hover{color:var(--ink)}',
   '.pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (prefers-reduced-motion:reduce){.pp{transition:none}}',
-  'body.rm .pp,body.quiet .pp{transition:none}'].join('\n');
+  'body.rm .pp,body.quiet .pp{transition:none}',
+  /* the board card is dark in both themes: the boards are dark pictures */
+  '.pp-card.pp-wide{max-width:1040px;width:auto;background:#0b0f13;color:#eef3f5;border-color:#2b3942;gap:16px}',
+  '.pp-wide h2{font-size:28px;color:#eef3f5;margin:0 0 4px}',
+  '.pp-wide .pp-why{color:#eef3f5;font-size:18px}',
+  '.pp-wide .pp-hd{padding-right:48px}',
+  '.pp-wide .pp-x{color:#c9d6dc}.pp-wide .pp-x:hover{color:#fff}',
+  '.pp-wide button:focus-visible{outline-color:#eef3f5}',
+  '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
+  '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
+  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
+  '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
+  '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
+  '.pp-wide .pp-steps{display:flex;flex-direction:column;gap:32px;width:272px;flex:0 0 272px}',
+  '.pp-wide .pp-steps li{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;align-items:start}',
+  '.pp-steps li b{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 14px/28px var(--sans);text-align:center}',
+  '.pp-steps li strong{font:600 17px/1.4 var(--sans);color:#eef3f5}',
+  '.pp-steps li span{font-size:15px;line-height:1.45;color:#b6c5cc}',
+  '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
+  ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
+  '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
+  '.pp-lit{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}',
+  '.pp-lit g{opacity:0;fill:none;stroke:currentColor;stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor)}',
+  '.pp-lit .pp-fill{fill:currentColor;fill-opacity:.55;stroke:none}',
+  '.pp-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
+  '.pp-wires path{fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}',
+  '.pp-wires .pp-spark{stroke:#fff;stroke-width:3;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 2.7s linear infinite;filter:drop-shadow(0 0 5px #9fdcf5)}',
+  '@keyframes pp-run{to{stroke-dashoffset:-94}}',
+  '@keyframes pp-beat{50%{box-shadow:0 0 26px var(--c),inset 0 0 14px var(--c)}}',
+  '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:22px}.pp-wide .pp-why{font-size:16px}',
+  ' .pp-main{flex-direction:column;gap:16px}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:12px}}',
+  '@media (prefers-reduced-motion:reduce){.pp-mark,.pp-spark{animation:none!important}.pp-spark{display:none}}',
+  'body.rm .pp-mark,body.quiet .pp-mark{animation:none}body.rm .pp-spark,body.quiet .pp-spark{display:none}'].join('\n');
  document.head.appendChild(st);}
 /* open the card for the page on show. asked is the top bar circle's press,
    which is not held to the once or to the list above */
@@ -259,12 +547,15 @@ function pagePopOpen(asked){
  var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
  h.id='pgpop'; h.className='pp';
  h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
- h.innerHTML='<div class="pp-card">'
+ var wide=!!w.board, phone=innerWidth<720;
+ h.innerHTML='<div class="pp-card'+(wide?' pp-wide':'')+'">'
   +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-  +'<div class="pp-hd"><span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
+  +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
-  +'<ol class="pp-steps">'+w.steps.map(function(x,i){
-    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+   :'<ol class="pp-steps">'+w.steps.map(function(x,i){
+    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
   +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
@@ -272,6 +563,14 @@ function pagePopOpen(asked){
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ PP.pairs=[];
+ if(wide){
+  var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
+  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
+  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppLight(h,w.pts.length); ppRun();
+   if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
+  else box.style.display='none';
+  h.querySelector('.pp-card').scrollTop=0; }
  var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
@@ -290,6 +589,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[];
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
@@ -310,6 +610,9 @@ function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
  if(ppDoor()){ PP.t=setTimeout(ppTry,600); return; }
+ /* STORY NEVER OPENS ONE BY ITSELF. His ruling: no text ever pops up there.
+    The top bar circle, which a person presses, still answers */
+ if(PP.at==='story')return;
  if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy())return;
  /* a visit is spent once the card is up, however it comes down */
  pagePopOpen(false);}

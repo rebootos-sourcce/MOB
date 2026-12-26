@@ -4958,15 +4958,10 @@ function prKeysOnly(errs, path, x, keys) {
 Object.keys(x).forEach(function (k) { if (keys.indexOf(k) < 0)
 errs.push(path + ' may not carry ' + k); });
 }
-var CHAL_RULES = [null, [7, 14, 21, 28, 42], [21, 42, 63]];
-var CHAL_RULE = 2;
-var CHAL_REPLACED = { 1: 2 };
-function chalRuleOf(rule) {
-var r = CHAL_REPLACED[rule] || rule;
-return Array.isArray(CHAL_RULES[r]) ? r : CHAL_RULE;
-}
-function chalAt(rule) { return CHAL_RULES[chalRuleOf(rule)]; }
-function chalLevelOfDays(n, rule) { return chalAt(rule).filter(function (x) { return n >= x; }).length; }
+var CHAL_RULES = [null, [7, 14, 21, 28, 42], [21, 42, 63], [13, 25, 38, 50, 63]];
+var CHAL_PAY = [21, 42, 63];
+var CHAL_PAID_RULE = 1;
+function chalPayLevel(n) { return CHAL_PAY.filter(function (x) { return n >= x; }).length; }
 var CHAL_DID_CAP = 366;
 var CHAL_KEYS = ['id', 'did'];
 function practiceChalCheck(errs, path, r) {
@@ -4990,20 +4985,19 @@ if (!Array.isArray(a))
 return [];
 return a.filter(function (r) { var e = []; practiceChalCheck(e, 'chal', r); return !e.length; });
 }
-function chalLevel(r, rule) { return r && Array.isArray(r.did) ? chalLevelOfDays(r.did.length, rule) : 0; }
 function chalPaid(p, id) {
 var hi = 0;
 ((p && p.achieve && p.achieve.marks) || []).forEach(function (x) {
 var m = x && typeof x.k === 'string' && /^lv:([1-9]):(ch:.+)$/.exec(x.k);
 if (!m || m[2] !== id)
 return;
-if (!(Number.isInteger(x.v) && Array.isArray(CHAL_RULES[x.v]) && chalRuleOf(x.v) !== x.v))
+if (x.v !== CHAL_PAID_RULE)
 return;
 hi = Math.max(hi, Math.min(+m[1], CHAL_RULES[x.v].length));
 });
 return hi;
 }
-function chalPoints(p) { return chalRows(p).reduce(function (t, r) { return t + Math.max(chalLevel(r), chalPaid(p, r.id)); }, 0); }
+function chalPoints(p) { return chalRows(p).reduce(function (t, r) { return t + Math.max(chalPayLevel(r.did.length), chalPaid(p, r.id)); }, 0); }
 function iqScore(p) {
 if (!p || !p.intake || !p.intake.answers)
 return {};
@@ -5111,6 +5105,13 @@ out[it.nm] = v;
 });
 return out;
 }
+function qzAskOrder() {
+var seat = function (nm) { return BANDS.indexOf((SI.filter(function (l) { return l.nm === nm; })[0] || {}).b); };
+var at = QZ_ITEMS.map(function (x, i) { return i; });
+return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
+.sort(function (a, b) { return seat(QZ_ITEMS[a].nm) - seat(QZ_ITEMS[b].nm) || SINAMES.indexOf(QZ_ITEMS[a].nm) - SINAMES.indexOf(QZ_ITEMS[b].nm); })
+.concat(at.filter(function (i) { return QZ_ITEMS[i].kind !== 'L'; }));
+}
 function qzCQ(reads) {
 var laws = qzLaws(reads), n = 0, sum = 0;
 Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
@@ -5167,7 +5168,7 @@ if (/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|a
 return { k: 'again' };
 if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
-if (/^(resume|continue|carry on|go on)$/.test(t))
+if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
@@ -9120,7 +9121,10 @@ var HUB_QUESTACT = /^(pause|resume|restart|continue|unpause|stop|end|quit|cancel
 var HUB_QUESTLV = /^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD = /^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
 function hubQuestAct(w) { return function (t) { var m = HUB_QUESTACT.exec(t); return m && w.indexOf(m[1]) >= 0 ? { arg: '' } : null; }; }
-cqPlug({ id: 'quest', asks: [{ name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
+var HUB_WORKON = [/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|start|focus on|tackle|release|begin)(?: (?:first|next|now|today|here))*$/,
+/^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
+/^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
+cqPlug({ id: 'quest', asks: [{ name: 'workon', kind: 'read', net: 'what-to-work-on', words: HUB_WORKON }, { name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
 { name: 'questshow', kind: 'read', net: 'choose-a-quest', offer: 'Want to see your quest page?', words: [HUB_QUESTSHOW] },
 { name: 'questpause', kind: 'job', net: 'pause-quest', offer: 'Want to pause your quest?', words: hubQuestAct(['pause']) },
 { name: 'questresume', kind: 'job', net: 'resume-quest', offer: 'Want to start your quest again?', words: hubQuestAct(['resume', 'restart', 'continue', 'unpause']) },
@@ -9492,5 +9496,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }

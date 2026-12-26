@@ -133,6 +133,7 @@ engine/achieve.js
 engine/firstturn.js
 engine/join.js
 engine/quest.js
+engine/questpick.js
 engine/firstthen.js
 engine/relfelt.js
 engine/relex.js
@@ -173,6 +174,7 @@ ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
 ui/map.js
+ui/bodydial.js
 ui/bodyseats.js
 ui/meridians.js
 ui/mapshelf.js
@@ -225,6 +227,9 @@ ui/rit9.js
 ui/affirmui.js
 ui/cone.js
 ui/compassboard.js
+ui/badgeart.js
+ui/badge_liberation.js
+ui/badge_pics.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
