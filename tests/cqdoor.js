@@ -98,7 +98,9 @@ const REFUSAL=/Open your own profile|does not work|doesn.t work|cannot speak|Not
   if(!has){ await pg.cx.close(); continue; }
   await pg.click('#sumhello',{force:true}); await pg.waitForTimeout(900);
   const s=await state(pg);
-  ok(s.want&&s.listen&&s.starts>=1,'CQ1 '+t+': a press starts Talk, listening on and the recogniser started, '+JSON.stringify(s));
+  /* 26 December, the owner: the ring on the panel talks about that panel in place and never goes to the story page */
+  const y=await pg.evaluate(t=>({mode:STK_SAY.mode,phase:STK_SAY.phase,stayed:S.tab===TAB[t]}),t);
+  ok(y.mode==='field'&&y.phase!=='idle'&&y.stayed,'CQ1 '+t+': a press has SeaQ talk about this panel, on the page it was pressed on, '+JSON.stringify(y));
   ok(pg.voiced.length>=1,'CQ1 '+t+': the greeting went to the voice, '+JSON.stringify(pg.voiced));
   ok(!s.modal,'CQ2 '+t+': no pop-up or modal');
   ok(!REFUSAL.test(s.status)&&s.kind!=='fail','CQ2 '+t+': no refusal or failure line, '+JSON.stringify([s.status,s.kind]));
@@ -125,9 +127,10 @@ const REFUSAL=/Open your own profile|does not work|doesn.t work|cannot speak|Not
  {
   const pg=await open(b,{none:true});
   await pg.evaluate(()=>{ for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15')loadP(i);
-   setTabHeld(TAB.FIELD); status(''); });
-  await pg.waitForTimeout(300);
-  await pg.click('#sumhello',{force:true}); await pg.waitForTimeout(600);
+   setTabHeld(TAB.STORY); render(); status(''); });
+  await pg.waitForTimeout(600);
+  /* the panel's own ring talks in place since 26 December, so CQ's screen's Talk is pressed here */
+  await pg.click('#strtalk'); await pg.waitForTimeout(600);
   const s=await state(pg);
   /* "No text on CQ's screen" (25 December, DECISIONS.md) retired the written line: the Talk circle wears the
      mark instead, and the mark's meaning is reached by hover */
