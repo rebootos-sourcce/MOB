@@ -289,13 +289,15 @@ function sumStoryParts(r){
    the end, in the same words, then the laws, the ways of moving, the childhood
    pulls and the one thing to do first. */
 function sumQuiz(reads){
- var f=qzFull(reads), p=[esc(qzLight(reads).join(' '))];
- var list=function(g,mark){ var n=g.names.map(mark); if(g.more)n.push('more at the same number');
-  return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
+ var f=qzFull(reads);
+ /* the lowest habit is said once, under what to do first */
+ var said=qzLight(reads).filter(function(l){return !(f.first&&l===QZ_LIGHT[f.first][1]);});
+ var p=said.length?[esc(said.join(' '))]:[];
+ var list=function(g,mark){ var n=g.names.map(mark);  return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
  var law=function(nm){ var l=SI.filter(function(x){return x.nm===nm;})[0]; return seatB(nm,l&&l.b,nm,'law'); };
  var laws=[];
- if(f.strong.names.length)laws.push('Your strongest laws: '+list(f.strong,law)+'.');
- if(f.low.names.length)laws.push('Your lowest: '+list(f.low,law)+'.');
+ if(f.strong.names.length)laws.push((f.strong.more?'Among your strongest laws: ':'Your strongest laws: ')+list(f.strong,law)+'.');
+ if(f.low.names.length)laws.push((f.low.more?'Among your lowest: ':'Your lowest: ')+list(f.low,law)+'.');
  if(laws.length)p.push(laws.join('<br>'));
  if(f.arch.names.length)p.push('You leaned toward '+list(f.arch,function(nm){
   var a=ARCH.filter(function(x){return x.nm===nm;})[0]; return 'the '+archB(nm)+' ('+esc(a.d.charAt(0).toLowerCase()+a.d.slice(1).replace(/\.$/,''))+')'; })+'.');

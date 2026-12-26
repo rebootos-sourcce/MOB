@@ -1589,8 +1589,11 @@ const GOLDC=()=>hx(LIGHT()?'#2F6E92':'#7EB8D4');
    against Dark was the same picture. Vibrancy was the entire point of the
    lighting and it was not delivered. One ternary, and it is the same ladder
    seatCol uses so the two cannot drift apart again. */
+/* 26 December, the card's "Field and Body agree on colour": the Field's window is dark, and its canvas was painting
+   seats in the deep inks made for paper. While the Field paints (drawSolid, ui/wheel.js) a seat is the Body's colour */
+var FIELD_PAINT=false;
 function bc(b){
- const P = LIGHT() ? PAL_LIGHT : PAL_FIELD;
+ const P = (LIGHT()&&!FIELD_PAINT) ? PAL_LIGHT : PAL;
  return hx(P[b]);}
 /* A PATTERN'S PAINT ON A CANVAS, 27 November, his words: "Colour Field
    saboteurs by charge, not first address." The seat its charge sits in,

@@ -500,12 +500,10 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     g('B16 · the rim on the Journal\'s Full view, none on a phone');
     const p = await open(browser, 1440, 900);
     await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(1500);
-    const j = await p.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null; return { full: document.body.classList.contains('st-full'), on: r ? r.on : 'no rim()' }; });
-    /* OVERRIDDEN 21 December, the Journal round 3 (rule 284, "Let's ship it"): the approved comp's CQ in the
-       Journal is the same instrument as the Story's, rim and all, on a white room with no bezel under it. This
-       line asserted no rim on Full; the comp has one, so it asserts the rim is on, and tests/journal3.js holds
-       the rest of the page. */
-    ok(j.full && j.on === true, 'B16: the Journal Full view carries the same rim as the Story face (round 3 comp), ' + JSON.stringify(j));
+    const j = await p.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null, cv = document.getElementById('srcface'); return { full: document.body.classList.contains('st-full'), on: r ? r.on : 'no rim()', w: cv ? cv.clientWidth : 0 }; });
+    /* OVERRIDDEN 25 December, "Build merged page" (DECISIONS.md): Journal and Imprints are one page and CQ is the small
+       face in its left column, which has no rim, as a phone's has none. It asserted the round 3 comp's full face, rim on. */
+    ok(j.full && j.on === false && j.w > 0 && j.w <= 240, 'B16: the merged Journal page carries CQ as the small face in its column, no rim, ' + JSON.stringify(j));
     errs.push(...p.errs); await p.cx.close();
     const q = await open(browser, 390, 844); await q.waitForTimeout(800);
     const m = await q.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null, cv = document.getElementById('srcface'); return { on: r ? r.on : 'no rim()', rf: r ? r.rf : null, w: cv.clientWidth, h: cv.clientHeight }; });

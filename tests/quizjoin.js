@@ -66,10 +66,12 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     const href = await p.getAttribute('#qz3-account', 'href');
     await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p); await join(p);
     /* THE WHOLE WAY, from the last answer: no press after the account is made,
-       and every line CQ said is on the page they land on */
+       and what CQ said is on the page they land on: the strong line as said,
+       the weak habit once, under what to do first */
     const land = await p.evaluate(() => ({ sum: S.tab === TAB.SUMMARY, open: LOGIN.open, shown: !!(document.getElementById('sumbody') || {}).offsetParent, text: (document.getElementById('sumbody') || {}).innerText || '' }));
     ok(land.sum && land.shown && !land.open, t + 'the account lands on the Summary page: ' + JSON.stringify([land.sum, land.shown, land.open, await p.evaluate(() => [S.tab, RECORD_LINK_LANDED, STORE.get(TAB_LANDED_KEY), CURP.name, (CURP.intake.reads || []).length, CURP.intake.reads[0] && CURP.intake.reads[0].round, MSG_LOG.map(m => m.msg)])]));
-    ok(/^You said .+You said /.test(heard) && land.text.replace(/\s+/g, ' ').includes(heard), t + 'what she said at the end is in the complete summary: ' + heard);
+    { const m = heard.match(/^(You said .+?\.) You said (.+) comes less often\./), text = land.text.replace(/\s+/g, ' ');
+      ok(!!m && text.includes(m[1]) && text.includes('this was hard: ' + m[2] + '.') && text.split(m[2]).length === 2, t + 'what she said at the end is in the complete summary, the weak habit once: ' + heard); }
     const read = () => p.evaluate(() => { setTab(TAB.SUM); render(); const r = compute(), q = id => (document.getElementById(id) || {}).textContent || '';
       return { sum: q('sumbody'), rail: q('sumstackl'), top: q('keytop'), flow: q('keylo'), split: q('pol'), lean: (document.getElementById('polbar') || { getAttribute: () => '' }).getAttribute('data-tip') || '', cq: r.CQ, felt: r.felt }; });
     let s = await read();
@@ -94,7 +96,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       const x = await p.evaluate(() => { const b = document.getElementById('sumbody'), ps = Array.from(b.querySelectorAll('.s-p')).map(e => e.innerText.replace(/\s+/g, ' ').trim()), f = qzFull(CURP.intake.reads), r = compute();
         return { ps, f, text: ps.join(' | '), sabs: r.sabs.filter(s => s.named).map(s => s.nm), tip: Array.from(document.querySelectorAll('[role=tooltip]')).filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0').map(e => e.textContent) }; });
       seen.push(x);
-      ok(/^You said /.test(x.ps[0]) && /^Your strongest laws: /.test(x.ps[1]) && /Your lowest: /.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
+      ok(/^You said .*most of the time\.$/.test(x.ps[0]) && !/comes less often|same number/.test(x.text) && /^(Among your|Your) strongest laws: /.test(x.ps[1]) && /(Among your|Your) lowest: /i.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
       ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n === 'Sad' ? 'sadness' : n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
       ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
       ok(!/no birth data|Nothing is held|No avatar|saboteur/i.test(x.text) && /^Add your birth date and who you want to become/.test(x.ps[x.ps.length - 1]) && !x.sabs.length, t + 'what is missing is one last invitation, and no saboteur: ' + x.ps.slice(-1));

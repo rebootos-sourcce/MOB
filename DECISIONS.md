@@ -6252,3 +6252,11 @@ His words, when the narrative team and the reader stand-ins were asked to review
 From the release moment plan, "Telling is met quietly, letting go is met
 fully": a shape found in a story no longer plays the win sound, and no award
 card opens on a loss, the safety line or while the microphone is open.
+
+## One saved release, one account of what changed (26 December)
+
+Plan: "One saved release is one event: the same shape changes on the disc you
+are looking at... nothing is shown that did not change in your record." The
+run now raises that one event (engine/relevent.js), read from the two
+readings already made either side of the write. It adds no detector and never
+reads or writes CQ.
