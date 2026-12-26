@@ -62,8 +62,14 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     const p = await ctx(w), t = 'the 42 question quiz at ' + w + ': ';
     await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p);
     await p.waitForSelector('#qz3-account[data-ready="1"]');
+    const heard = await p.textContent('#qz3-endline');
     const href = await p.getAttribute('#qz3-account', 'href');
     await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p); await join(p);
+    /* THE WHOLE WAY, from the last answer: no press after the account is made,
+       and every line CQ said is on the page they land on */
+    const land = await p.evaluate(() => ({ sum: S.tab === TAB.SUMMARY, open: LOGIN.open, shown: !!(document.getElementById('sumbody') || {}).offsetParent, text: (document.getElementById('sumbody') || {}).innerText || '' }));
+    ok(land.sum && land.shown && !land.open, t + 'the account lands on the Summary page: ' + JSON.stringify([land.sum, land.shown, land.open, await p.evaluate(() => [S.tab, RECORD_LINK_LANDED, STORE.get(TAB_LANDED_KEY), CURP.name, (CURP.intake.reads || []).length, CURP.intake.reads[0] && CURP.intake.reads[0].round, MSG_LOG.map(m => m.msg)])]));
+    ok(/^You said .+You said /.test(heard) && land.text.replace(/\s+/g, ' ').includes(heard), t + 'what she said at the end is in the complete summary: ' + heard);
     const read = () => p.evaluate(() => { setTab(TAB.SUM); render(); const r = compute(), q = id => (document.getElementById(id) || {}).textContent || '';
       return { sum: q('sumbody'), rail: q('sumstackl'), top: q('keytop'), flow: q('keylo'), split: q('pol'), lean: (document.getElementById('polbar') || { getAttribute: () => '' }).getAttribute('data-tip') || '', cq: r.CQ, felt: r.felt }; });
     let s = await read();

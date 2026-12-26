@@ -10379,6 +10379,42 @@ const QZ_ITEMS=[
 /* THE FIXED LINES, by key: the opening, the beats between acts, the
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
+/* THE LIGHT SUMMARY, 25 December. His words: "Get your complete summary, and
+   see what's running you." Two lines at the end of the spoken questions, one
+   law held strongly and one to look at, each a fixed line so it can be
+   recorded once. [strong, to look at]. Every line starts "You said", because
+   a number they said is all it stands on. qzLight picks; the Summary page
+   prints the same lines. */
+const QZ_LIGHT={};
+[
+ ['Truth','you give the honest answer','the honest answer'],
+ ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
+ ['Justice','you say whose work it was','saying whose work it was'],
+ ['Unity','you stop and help a stranger','stopping to help a stranger'],
+ ['Awareness','you put the phone down at night','putting the phone down at night'],
+ ['Nature','you go with it when plans get wrecked','going with it when plans get wrecked'],
+ ['Presence','you stay with a friend with your phone down','staying with a friend with your phone down'],
+ ['Humility','you check before you dig in on being right','checking before you dig in on being right'],
+ ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
+ ['Compassion','you show kindness to someone you do not like','kindness to someone you do not like'],
+ ['Forgiveness','you put it down overnight when let down','putting it down overnight when let down'],
+ ['Generosity','you give when someone asks for a few dollars','giving when someone asks for a few dollars'],
+ ['Aesthetic Beauty','you do a job over until it is done well','doing a job over until it is done well'],
+ ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
+ ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
+ ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
+ ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
+ ['Temperance','you stop when your plate is clean','stopping when your plate is clean'],
+ ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
+ ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
+ ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
+].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+const QZ_LIGHT_SAY={
+ FLAT:'You gave every one the same number, so nothing stands out yet.',
+ MID:'Your numbers sit close to the middle, so nothing stands out yet.',
+ NONE:'There are not enough answers yet to say anything true.',
+ ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
+ MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
@@ -33951,6 +33987,24 @@ function qzAskOrder(){
  return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
   .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
   .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
+/* WHAT THE LIGHT SUMMARY SAYS, from the answers alone: the highest law when it
+   is 7 or more, the lowest when it is 4 or less, the first asked on a tie.
+   Numbers all alike, or all in the middle, name no law. Five answers is the
+   fewest that says anything. */
+function qzLight(reads){
+ var laws=qzLaws(reads), names=qzAskOrder().map(function(i){return QZ_ITEMS[i];})
+  .filter(function(x){return x.kind==='L'&&typeof laws[x.nm]==='number';}).map(function(x){return x.nm;});
+ if(names.length<5)return [QZ_LIGHT_SAY.NONE];
+ var hi=names[0], lo=names[0];
+ names.forEach(function(n){ if(laws[n]>laws[hi])hi=n; if(laws[n]<laws[lo])lo=n; });
+ if(laws[hi]===laws[lo])return [QZ_LIGHT_SAY.FLAT];
+ var out=[];
+ if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
+ if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
+ return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* answers from the spoken quiz carry a round; the app's own intake carries none */
+function qzFromQuiz(reads){
+ return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -50265,7 +50319,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6893 7cec93ed 2026-12-26 01:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v6907 2bf2e71c 2026-12-26 01:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26747,6 +26747,42 @@ const QZ_ITEMS=[
 /* THE FIXED LINES, by key: the opening, the beats between acts, the
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
+/* THE LIGHT SUMMARY, 25 December. His words: "Get your complete summary, and
+   see what's running you." Two lines at the end of the spoken questions, one
+   law held strongly and one to look at, each a fixed line so it can be
+   recorded once. [strong, to look at]. Every line starts "You said", because
+   a number they said is all it stands on. qzLight picks; the Summary page
+   prints the same lines. */
+const QZ_LIGHT={};
+[
+ ['Truth','you give the honest answer','the honest answer'],
+ ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
+ ['Justice','you say whose work it was','saying whose work it was'],
+ ['Unity','you stop and help a stranger','stopping to help a stranger'],
+ ['Awareness','you put the phone down at night','putting the phone down at night'],
+ ['Nature','you go with it when plans get wrecked','going with it when plans get wrecked'],
+ ['Presence','you stay with a friend with your phone down','staying with a friend with your phone down'],
+ ['Humility','you check before you dig in on being right','checking before you dig in on being right'],
+ ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
+ ['Compassion','you show kindness to someone you do not like','kindness to someone you do not like'],
+ ['Forgiveness','you put it down overnight when let down','putting it down overnight when let down'],
+ ['Generosity','you give when someone asks for a few dollars','giving when someone asks for a few dollars'],
+ ['Aesthetic Beauty','you do a job over until it is done well','doing a job over until it is done well'],
+ ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
+ ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
+ ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
+ ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
+ ['Temperance','you stop when your plate is clean','stopping when your plate is clean'],
+ ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
+ ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
+ ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
+].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+const QZ_LIGHT_SAY={
+ FLAT:'You gave every one the same number, so nothing stands out yet.',
+ MID:'Your numbers sit close to the middle, so nothing stands out yet.',
+ NONE:'There are not enough answers yet to say anything true.',
+ ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
+ MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
@@ -49011,6 +49047,24 @@ function qzAskOrder(){
  return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
   .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
   .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
+/* WHAT THE LIGHT SUMMARY SAYS, from the answers alone: the highest law when it
+   is 7 or more, the lowest when it is 4 or less, the first asked on a tie.
+   Numbers all alike, or all in the middle, name no law. Five answers is the
+   fewest that says anything. */
+function qzLight(reads){
+ var laws=qzLaws(reads), names=qzAskOrder().map(function(i){return QZ_ITEMS[i];})
+  .filter(function(x){return x.kind==='L'&&typeof laws[x.nm]==='number';}).map(function(x){return x.nm;});
+ if(names.length<5)return [QZ_LIGHT_SAY.NONE];
+ var hi=names[0], lo=names[0];
+ names.forEach(function(n){ if(laws[n]>laws[hi])hi=n; if(laws[n]<laws[lo])lo=n; });
+ if(laws[hi]===laws[lo])return [QZ_LIGHT_SAY.FLAT];
+ var out=[];
+ if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
+ if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
+ return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* answers from the spoken quiz carry a round; the app's own intake carries none */
+function qzFromQuiz(reads){
+ return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -65227,7 +65281,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -112297,6 +112351,11 @@ function sumStoryParts(r){
  var lean=leanRead(r);
  var p=[];
 
+ /* FIRST, FOR SOMEBODY FROM THE SPOKEN QUIZ: the lines CQ said at the end of
+    the questions, from the same function, so what they heard is here. */
+ var reads=CURP&&CURP.intake&&CURP.intake.reads;
+ if(qzFromQuiz(reads))p.push(esc(qzLight(reads).join(' ')));
+
  /* ONE. the spiritual into the psychological.
 
     ROUND PO, UNPACK EVERY SYMBOL. His words: "The blueprint you were born on
@@ -143965,8 +144024,8 @@ try{window.__at&&window.__at('ui/compassboard.js');}catch(e){}
    BADGE PICTURES, the shared half, 25 December. A badge is five windows on
    one road: a level lights a window, and after the fifth the whole picture
    moves once. Here is the brush every picture can borrow, the list of
-   pictures, and the player that puts one on the Achievements stage and in
-   its tile. A picture is its own file (ui/badge_liberation.js the first) and
+   pictures, and the player that draws the banners on the Achievements page
+   and moves one at a time. A picture is its own file (ui/badge_liberation.js the first) and
    answers six things: nm, level(n), landing(k, seconds), story(seconds),
    frame(ctx, W, H, state) and small(ctx, i, x, y, d, lit). The state is the
    picture's own business, so one may draw five separate windows and another
@@ -144000,83 +144059,102 @@ var BADGEART=(function(){
  var pics={}, later={};
  function get(id){return pics[id]||(later[id]?(pics[id]=later[id].make()):null);}
  /* THE REST LOOP'S SWITCH, off until the owner answers */
- var LOOP_ON=false, seen_=true;
+ var LOOP_ON=false;
  function use(x){g=x; return x;}
  var kit={mixc:mixc,A:A,cl:cl,bez:bez,EOUT:EOUT,EMOVE:EMOVE,rnd:rnd,path:path,disc:disc,ring:ring,glow:glow,track:track,use:use};
  /* a phone is drawn smaller: a frame of the story cost about 22 ms here at
     1600 wide, and a phone has a third of the pixels to show and less to
     draw them with */
  var SMALL=window.innerWidth<=600, W=SMALL?960:1600, H=SMALL?336:560, STEP=1000/30;
- /* ONE STAGE CANVAS, KEPT. The Achievements page rewrites its whole markup on
-    every press, and a canvas made there would start its piece landing again
-    each time a person pressed a tile. The node lives here and is moved into
-    the new markup. */
- var P={key:'',canvas:null,pic:null,lv:0,from:0,t0:0,mode:'',raf:0,last:0};
- function paint(state){var x=P.canvas.getContext('2d'); P.pic.frame(x,W,H,state);}
+ /* ONE CANVAS PER BANNER, KEPT, AND ONE THING MOVING. The Achievements page
+    rewrites its whole markup on every press, and a canvas made there would be
+    drawn again each time and would drop a story in the middle. The nodes live
+    here and are moved into the new markup. A banner at rest is a still, drawn
+    once when it first comes near the screen; one player moves one of them. */
+ var C={}, P={e:null,t0:0,mode:'',raf:0,last:0};
+ function paint(e,state){e.pic.frame(e.canvas.getContext('2d'),W,H,state);}
  function still_(){return typeof rbStill==='function'&&rbStill();}
- /* what the stage shows t seconds after its show began, or null when done */
- function at(t){
+ function still(e){paint(e,e.pic.level(e.lv)); e.drawn=true;}
+ /* what the banner shows t seconds after its show began, or null when done */
+ function at(e,t){
   /* a frame's own timestamp can be a little before the moment the show was
      started, and a time under nought asked for piece minus one, which threw
-     inside a gradient and left the stage frozen */
+     inside a gradient and left the picture frozen */
   t=Math.max(0,t);
-  var n=P.lv-P.from, i;
+  var n=e.lv-e.from, i;
   if(P.mode==='land'){
-   i=Math.floor(t/P.pic.land);
-   if(i<n)return P.pic.landing(P.from+i,t-i*P.pic.land);
-   t-=n*P.pic.land;
-   if(P.lv<5)return null;
+   i=Math.floor(t/e.pic.land);
+   if(i<n)return e.pic.landing(e.from+i,t-i*e.pic.land);
+   t-=n*e.pic.land;
+   if(e.lv<5)return null;
   }
-  return t<P.pic.len?P.pic.story(Math.max(0,t)):null;}
- function stop(){ if(P.raf)cancelAnimationFrame(P.raf); P.raf=0; P.mode=''; }
- /* the loop draws only while the stage can be seen: off screen or in a hidden
-    tab the one timer is dropped, and coming back takes it up again */
- function kick(){ if(P.mode==='loop'&&!P.raf&&seen_&&!document.hidden)P.raf=requestAnimationFrame(tick); }
- function rest(){ stop(); paint(P.pic.level(P.lv));
-  if(LOOP_ON&&P.lv>=5&&P.pic.loop&&!still_()){P.mode='loop'; P.t0=performance.now(); P.last=0; kick();}}
+  return t<e.pic.len?e.pic.story(Math.max(0,t)):null;}
+ function stop(){
+  if(P.raf)cancelAnimationFrame(P.raf); P.raf=0;
+  /* cut off or finished, a landing has been shown: it does not queue again */
+  if(P.mode==='land'&&P.e)P.e.from=P.e.lv;
+  P.mode='';}
+ /* the loop draws only while its banner can be seen: off screen or in a
+    hidden tab the one timer is dropped, and coming back takes it up again */
+ function kick(){ if(P.mode==='loop'&&!P.raf&&P.e.vis&&!document.hidden)P.raf=requestAnimationFrame(tick); }
+ function rest(){
+  stop(); var e=P.e; if(!e)return; still(e);
+  if(LOOP_ON&&e.lv>=5&&e.pic.loop&&!still_()){P.mode='loop'; P.t0=performance.now(); P.last=0; kick();}}
+ /* a level earned by a press lands once, when its banner is first seen and
+    nothing else is moving */
+ function next(){
+  if(P.mode&&P.mode!=='loop')return;
+  for(var k in C){var e=C[k]; if(e.vis&&e.from<e.lv&&e.canvas.isConnected){run(e,'land'); return;}}}
  function tick(now){
   P.raf=0;
-  if(!P.mode)return;
+  var e=P.e; if(!P.mode||!e)return;
   /* off the page, or the page asked for stillness since: end on the picture.
-     Not rest(), which would start the loop again on a canvas nobody has */
-  if(!P.canvas.isConnected||still_()){stop(); paint(P.pic.level(P.lv)); return;}
+     Not rest(), which would start the loop again */
+  if(!e.canvas.isConnected||still_()){stop(); still(e); return;}
   if(P.mode==='loop'){
-   if(!seen_||document.hidden)return;
+   if(!e.vis||document.hidden)return;
    /* never more than thirty frames a second */
-   if(now-P.last>=STEP-2){P.last=now; paint(P.pic.loop((now-P.t0)/1000));}
+   if(now-P.last>=STEP-2){P.last=now; paint(e,e.pic.loop((now-P.t0)/1000));}
    P.raf=requestAnimationFrame(tick); return;}
   if(now-P.last>=STEP-2){
    P.last=now;
-   var s=at((now-P.t0)/1000);
-   if(!s){rest(); return;}
-   paint(s);}
+   var s=at(e,(now-P.t0)/1000);
+   if(!s){rest(); next(); return;}
+   if(e.vis)paint(e,s);}
   P.raf=requestAnimationFrame(tick);}
- function play(mode){
-  stop(); if(still_()){paint(P.pic.level(P.lv)); return;}
+ function run(e,mode){
+  if(P.e&&P.e!==e){stop(); still(P.e);} else stop();
+  P.e=e; if(still_()){e.from=e.lv; still(e); return;}
+  if(mode==='land')paint(e,e.pic.level(e.from));
   P.mode=mode; P.t0=performance.now(); P.last=0; P.raf=requestAnimationFrame(tick);}
- /* put picture id at level lv into host. seen is the level this person has
-    already watched arrive: the pieces above it land now, once */
- function stage(host,key,id,lv,seen){
+ function seenNow(e,v){
+  e.vis=v; if(!v)return;
+  if(!e.drawn){ if(e.from<e.lv&&!still_()){paint(e,e.pic.level(e.from)); e.drawn=true;} else {e.from=e.lv; still(e);} }
+  kick(); next();}
+ var IO=null;
+ function watch(e){
+  if(!window.IntersectionObserver){seenNow(e,true); return;}
+  if(!IO){
+   IO=new IntersectionObserver(function(es){es.forEach(function(x){var e=x.target._bdg; if(e&&C[e.id]===e)seenNow(e,x.isIntersecting);});},{rootMargin:'120px'});
+   document.addEventListener('visibilitychange',kick);}
+  IO.observe(e.canvas);}
+ /* put the banner of picture id at level lv into host. seen is the level this
+    person has already watched arrive: the pieces above it land once */
+ function banner(host,key,id,lv,seen){
   var pic=get(id); if(!pic||!host)return false;
   lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
-  if(!P.canvas){
-   P.canvas=document.createElement('canvas'); P.canvas.width=W; P.canvas.height=H;
-   P.canvas.className='bdg-c';
-   /* a press ends what is playing; on a finished picture at rest it replays */
-   P.canvas.onclick=function(){
-    if(P.mode&&P.mode!=='loop'){rest(); return;}
-    if(P.lv>=5){
-     if(P.canvas.parentNode)P.canvas.parentNode.classList.add('bdg-open');
-     play('story');}};
-   if(window.IntersectionObserver)new IntersectionObserver(function(es){seen_=es[es.length-1].isIntersecting; kick();}).observe(P.canvas);
-   document.addEventListener('visibilitychange',kick);
-  }
-  host.appendChild(P.canvas);
-  if(P.key!==key+':'+id+':'+lv){
-   P.key=key+':'+id+':'+lv; P.pic=pic; P.lv=lv; P.from=seen;
-   if(seen<lv&&!still_()){paint(pic.level(seen)); play('land');}
-   else rest();}
+  var e=C[id];
+  if(!e||e.key!==key+':'+lv){
+   if(e){ if(IO)IO.unobserve(e.canvas); if(P.e===e){stop(); P.e=null;} }
+   var c=document.createElement('canvas'); c.width=W; c.height=H; c.className='bdg-c';
+   c.setAttribute('data-badge',id); c.setAttribute('data-lv',lv);
+   e=C[id]={id:id,key:key+':'+lv,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false};
+   c._bdg=e; host.appendChild(c); watch(e);}
+  else host.appendChild(e.canvas);
   return true;}
+ /* a finished banner's story, in place; whatever was moving rests first */
+ function play(id){var e=C[id]; if(!e||e.lv<5)return false; run(e,'story'); return true;}
+ function end(){ if(P.e&&P.mode&&P.mode!=='loop'){rest(); next();} }
  /* one window at tile size: the newest earned, else the first, dim */
  function tile(c,id,lv){
   var pic=get(id); if(!pic||!c)return;
@@ -144089,11 +144167,17 @@ var BADGEART=(function(){
   has:function(id){return !!(pics[id]||later[id]);},
   name:function(id){return (pics[id]||later[id]||{}).nm||'';}, ids:names,
   built:function(){return Object.keys(pics);},
-  loop:function(v){if(v!==undefined){LOOP_ON=!!v; if(P.pic)rest();} return LOOP_ON;},
-  stage:stage, tile:tile, mode:function(){return P.mode;}, end:rest,
-  /* what the gates read: the state, and one story frame at t seconds */
-  frameFor:function(id,x,t){var p=get(id); p.frame(x,W,H,p.story(t));},
-  state:function(){return {key:P.key,mode:P.mode,lv:P.lv,from:P.from,timer:!!P.raf};}};
+  loop:function(v){if(v!==undefined){LOOP_ON=!!v;
+     if(!P.e)for(var k in C)if(C[k].vis&&C[k].lv>=5){P.e=C[k]; break;}
+     rest();} return LOOP_ON;},
+  banner:banner, play:play, tile:tile, mode:function(){return P.mode;}, end:end,
+  /* a story only: a press on a banner whose new piece is still landing must
+     open its card, not merely cut the landing */
+  playing:function(){return P.mode==='story'?P.e.id:'';},
+  /* what the gates read: the player, one banner, and one story frame */
+  state:function(){return {on:P.e?P.e.id:'',mode:P.mode,timer:!!P.raf};},
+  one:function(id){var e=C[id]; return e?{lv:e.lv,from:e.from,vis:e.vis,drawn:e.drawn}:null;},
+  frameFor:function(id,x,t){var p=get(id); p.frame(x,W,H,p.story(t));}};
 })();
 
 try{window.__at&&window.__at('ui/badgeart.js');}catch(e){}
@@ -145090,6 +145174,64 @@ function badgeArtist(){
   hero:function(){return [-99,-99,0];}});
  })();
  };
+ MAKE['temperance']=function(){
+ /* temperance */
+ (function(){
+ var SEATS=SEAT,RED=SEAT[0],ORG=SEAT[1],YEL=SEAT[2],GRN=SEAT[3],BLU=SEAT[4],IND=SEAT[5],VIO=SEAT[6],HK=HAND,io=HK.io,out=HK.out,back=HK.back,rm=HK.rm,mix=HK.tint,bz=HK.bz,cr=HK.cr,track=HK.track,xf=HK.xf,br=HK.br,S=HK.S,C=HK.C,E=HK.E,rays=HK.rays,wave=HK.wave,glow=HK.glow,dot=HK.dot,circ=HK.circ,hair=HK.hair,dial=HK.dial,dust=HK.dust;
+ var NM='Temperance',COL=ORG,W=mix(ORG,[255,255,255],.6);
+ /* the moth, seen from above. flap 1 wide, 0 folded */
+ function moth(x,y,s,a,flap,o){o=o||{};var al=o.a===undefined?1:o.a,q=o.q===undefined?1:o.q,c=o.col||ORG,g_=.18+.82*flap;
+  var f=function(p){return xf(bz(p),x,y,a,s);};[-1,1].forEach(function(d){var k=d*g_;
+   br(f([[k*14,-50],[k*90,-200],[k*230,-220],[k*250,-120]]).concat(f([[k*250,-120],[k*260,-40],[k*140,0],[k*16,-6]])),8,c,{a:al,q:q,t:'even'});
+   br(f([[k*16,0],[k*130,0],[k*210,70],[k*170,140]]).concat(f([[k*170,140],[k*120,200],[k*40,120],[k*10,40]])),6,c,{a:al,q:q,t:'even'});
+   if(!SM)br(f([[k*40,-50],[k*100,-110],[k*160,-150],[k*200,-150]]),2.6,W,{a:al*.8,q:q});if(!SM)br(f([[k*34,30],[k*80,50],[k*110,80],[k*128,116]]),2.4,W,{a:al*.7,q:q});
+   br(f([[d*8,-92],[d*30,-160],[d*80,-190],[d*130,-184]]),3.4,W,{a:al,q:q,t:'head'});
+   if(!SM)[0,1,2].forEach(function(i){br(f([[d*(40+i*26),-150-i*13],[d*(38+i*26),-162-i*13],[d*(36+i*27),-170-i*13],[d*(30+i*28),-180-i*12]]),2,c,{a:al*q});});});
+  br(f([[0,-90],[30,-50],[22,60],[0,130]]),5,W,{a:al,q:q});br(f([[0,-90],[-30,-50],[-22,60],[0,130]]),5,c,{a:al,q:q});var h=f([[0,-86],[0,-86],[0,-86],[0,-86]])[0];dot(h[0],h[1],9*s,W,al*q,4);}
+ function lamp(x,y,s,t,q){q=q===undefined?1:q;var f=function(p){return xf(bz(p),x,y,0,s);},k=1+.05*Math.sin(t*7)+.05*HK.w(2);glow(x,y,330*s*k,ORG,.55*q);
+  br(f([[-60,70],[-110,10],[-90,-90],[0,-100]]),7,ORG,{q:q});br(f([[0,-100],[90,-90],[110,10],[60,70]]),7,ORG,{q:q});br(f([[-70,74],[-20,86],[20,86],[70,74]]),7,W,{q:q});br(f([[-56,104],[-16,114],[16,114],[56,104]]),5,ORG,{q:q});
+  br(f([[0,50],[-40,30],[-20,-10],[0,-46]]),5,W,{q:q});br(f([[0,-46],[20,-10],[40,30],[0,50]]),5,W,{q:q});dot(x,y+18*s,12*s,W,q,8);}
+ function sparks(x,y,k,n){if(k<=0||k>=1)return;for(var i=0;i<n;i++){var a=i*TAU/n+i,r=40+k*(150+(i%3)*50);br([[x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6],[x+Math.cos(a)*r,y+Math.sin(a)*r+k*k*60]],4,W,{t:'head',a:1-k});}}
+ function flight(pts,q){C(pts,2.6,ORG,{a:.45,q:q,t:'mid'});}
+ var FR=[
+  function(p,t,hw){lamp(200,-90,1,t,rm(p,0,.3));var u=io(rm(p,.1,.75)),x=-330+390*u,y=250-260*u+Math.sin(u*12)*30*(1-u);flight([[-hw,200],[-380,300],[-200,100],[x-60,y+40]],u);moth(x,y,.72,.9,Math.abs(Math.cos(t*9+u*16)),{q:rm(p,0,.25)});sparks(100,-40,rm(p,.72,1),9);},
+  function(p,t,hw){lamp(-190,-70,1.05,t,rm(p,0,.25));var u=rm(p,.15,1),b=Math.sin(u*Math.PI),x=260-330*b,y=60-90*b;flight([[hw,-250],[260,-200],[0,-60],[x,y]],rm(p,.2,.6));moth(x,y,.78,-1.2+u*.5,Math.abs(Math.cos(t*10+u*20)),{});sparks(-60,-40,rm(p,.55,.95),11);
+    [[90,220],[180,160],[40,300]].forEach(function(e,i){var k=rm(p,.6+i*.08,1);br([[e[0],e[1]+k*80],[e[0]+14,e[1]+30+k*80]],4,ORG,{a:k*(1-k*.4),t:'head'});});},
+  function(p,t,hw){lamp(230,-40,.9,t,1);var u=out(rm(p,.1,.6)),x=40-260*u,y=-40+40*u+Math.sin(t*3)*10;moth(x,y,.85,1.3-.2*u,Math.abs(Math.cos(t*5)),{});var k=rm(p,.55,.9);br([[x+170,150],[230,150]],3,W,{a:k,q:k,t:'even'});[x+170,230].forEach(function(X){br([[X,124],[X,176]],3,W,{a:k});});for(var i=1;i<6;i++){var X=x+170+(230-x-170)*i/6;br([[X,140],[X,160]],2,ORG,{a:k});}},
+  function(p,t,hw){lamp(0,0,.95,t,1);var u=rm(p,0,1),a=-2.6+u*4.6+t*.3;for(var i=0;i<36;i+=1){var b0=a-i*.12;if(i*.12>u*4.6)break;br(circ(0,0,310,b0-.07,b0),4,ORG,{a:.9*(1-i/40),t:'even'});}moth(Math.cos(a)*310,Math.sin(a)*310,.55,a+Math.PI,Math.abs(Math.cos(t*6+u*9)),{});dial(0,0,310,ORG,.2*rm(p,.6,1),48,0);},
+  function(p,t,hw){var u=io(rm(p,.1,.7));lamp(230,-130,.82,t,1);S([[-hw,330],[-300,250],[-60,290],[60,200]],6,ORG,{q:rm(p,0,.4),t:'even'});S([[-190,268],[-70,150],[140,130],[260,190]],5,ORG,{q:rm(p,.1,.5)});S([[-190,268],[-60,330],[140,310],[260,190]],5,ORG,{q:rm(p,.1,.5)});S([[-190,268],[-30,230],[90,210],[200,194]],2.4,W,{a:.7,q:rm(p,.2,.6)});
+    moth(-10,100-190*(1-u)+Math.sin(t*1.6)*3,.72,.35*(1-u)+.1,(1-u)*.8+.05,{});}
+ ];
+ /* the moth of the finished picture: two wing pairs apart, a body, two feathered antennae */
+ function mothBig(x,y,s,a,flap){var f=function(p){return xf(bz(p),x,y,a,s);},k=.72+.28*flap;
+  [-1,1].forEach(function(d){var w=d*k;
+   var up=f([[w*16,-42],[w*70,-150],[w*190,-190],[w*236,-132]]).concat(f([[w*236,-132],[w*230,-66],[w*130,-28],[w*18,-10]]));
+   var lo=f([[w*18,22],[w*90,20],[w*160,66],[w*140,130]]).concat(f([[w*140,130],[w*96,168],[w*38,120],[w*12,52]]));
+   HK.solid(up);HK.solid(lo);br(up,6.4,W,{t:'even'});br(lo,5,ORG,{t:'even'});br(f([[w*26,-34],[w*84,-90],[w*140,-120],[w*188,-128]]),2.4,ORG,{a:.9});
+   var an=bz([[d*10,-86],[d*26,-140],[d*56,-188],[d*108,-214]]);br(xf(an,x,y,a,s),3,W,{t:'even'});[7,13,19,25].forEach(function(i){var v=an[i];br(xf([v,[v[0]+d*4,v[1]-24]],x,y,a,s),2.2,ORG,{t:'head'});br(xf([v,[v[0]+d*24,v[1]+6]],x,y,a,s),2.2,ORG,{t:'head'});});});
+  var body=f([[0,-84],[28,-46],[20,62],[0,128]]).concat(f([[0,128],[-20,62],[-28,-46],[0,-84]]));HK.solid(body);br(body,5,W,{t:'even'});
+  [6,36,66].forEach(function(yy,i){br(f([[-14+i*2,yy],[-5,yy+8],[5,yy+8],[14-i*2,yy]]),2.4,ORG,{});});var h=xf([[0,-72]],x,y,a,s)[0];dot(h[0],h[1],8,W,1,5);}
+ /* the turn: seen from above, every circle it flew is a petal, and the lamp is the heart of the flower */
+ function FIN(u,t){var cx=1200,cy=420,i,grow=io(rm(u,0,.7)),bloom=io(rm(u,.35,.95)),L=HK.O.loop;
+  glow(cx,cy,800,ORG,.2+.2*bloom+.03*HK.w(1));
+  for(i=0;i<7;i++){var a=-Math.PI/2+i*TAU/7,col=mix(ORG,SEATS[i],bloom),k=io(rm(u,i*.055,.45+i*.055)),br_=1+.022*HK.w(2,i/7);
+   var P=function(ex,ey){return [cx+Math.cos(a)*ex*br_-Math.sin(a)*ey*br_,cy+Math.sin(a)*ex*br_+Math.cos(a)*ey*br_];};
+   br(bz([P(70,0),P(200,-190),P(390,-130),P(392,0)]).concat(bz([P(392,0),P(390,130),P(200,190),P(70,0)])),7,col,{q:k,t:'even',a:.95});
+   br(bz([P(100,0),P(200,-90),P(300,-70),P(310,0)]).concat(bz([P(310,0),P(300,70),P(200,90),P(100,0)])),3,col,{q:k,t:'even',a:.6*bloom});
+   br([P(90,0),P(180,6),P(240,0)],2.4,W,{a:.6*bloom,t:'head'});var v=P(420,0);dot(v[0],v[1],6,col,bloom);}
+  /* the old flight, outside the flower, as fine dashed rings */
+  [470,540].forEach(function(r,n){for(i=0;i<48;i++){var a0=i*TAU/48+(n?-1:1)*(HK.O.loop||0)*TAU/48*2;br(circ(cx,cy,r,a0,a0+.07),2.4-n,ORG,{a:(.5-n*.22)*bloom});}});
+  [-1,1].forEach(function(d){S([[cx+d*560,cy],[cx+d*760,cy-70*d],[cx+d*950,cy+70*d],[cx+d*1180,cy]],3,ORG,{a:.5*bloom,q:bloom,t:'head'});for(i=0;i<5;i++)dot(cx+d*(640+i*120),cy+Math.sin(i*2+d)*130,3+(i%2)*2,SEATS[(i+(d>0?2:0))%7],rm(u,.6+i*.05,.9)*(.6+.4*HK.w(1,i/5)),4);});
+  lamp(cx,cy-18,.82,t,1);
+  /* it rests clear of the flower, between two petals, and only hovers */
+  var an=-Math.PI/2+1.5*TAU/7,R=640*grow+200*(1-grow),hx=cx+Math.cos(an)*R+HK.w(1)*10,hy=cy+Math.sin(an)*R*.86+HK.w(2,.2)*9;
+  mothBig(hx,hy,.78,-.62,L===null?1:.6+.4*Math.abs(Math.cos(TAU*L*5)));}
+
+ pic('temperance',{nm:NM,col:COL,ghost:1,
+  draw:function(v){HK.windows(v,COL,FR);HK.sheet(v,COL,FIN);},
+  hero:function(){return [-99,-99,0];}});
+ })();
+ };
  MAKE['nature']=function(){
  /* nature */
  (function(){
@@ -145240,55 +145382,6 @@ function badgeArtist(){
   hero:function(){return [-99,-99,0];}});
  })();
  };
- MAKE['nonresistance']=function(){
- /* nonresistance */
- (function(){
- var SEATS=SEAT,RED=SEAT[0],ORG=SEAT[1],YEL=SEAT[2],GRN=SEAT[3],BLU=SEAT[4],IND=SEAT[5],VIO=SEAT[6],HK=HAND,io=HK.io,out=HK.out,back=HK.back,rm=HK.rm,mix=HK.tint,bz=HK.bz,cr=HK.cr,track=HK.track,xf=HK.xf,br=HK.br,S=HK.S,C=HK.C,E=HK.E,rays=HK.rays,wave=HK.wave,glow=HK.glow,dot=HK.dot,circ=HK.circ,hair=HK.hair,dial=HK.dial,dust=HK.dust;
- var NM='Non Resistance',COL=[170,192,255],W=[234,240,255];
- /* the kite: a diamond with a cross spar, nose at local -y */
- function kite(x,y,s,a,o){o=o||{};var f=function(p){return xf(p,x,y,a,s);},q=o.q===undefined?1:o.q,al=o.a===undefined?1:o.a;
-  var l=f(bz([[0,-190],[-40,-130],[-100,-84],[-140,-50]]).concat(bz([[-140,-50],[-90,20],[-40,100],[0,200]]))),r=f(bz([[0,-190],[40,-130],[100,-84],[140,-50]]).concat(bz([[140,-50],[90,20],[40,100],[0,200]])));
-  HK.solid(l.concat(r.slice().reverse()),'#0D1020');br(l,8*s,COL,{a:al,q:q,t:'even'});br(r,8*s,COL,{a:al,q:q,t:'even'});br(f(bz([[0,-186],[0,-60],[0,70],[0,196]])),3.4*s,W,{a:al,q:q});br(f(bz([[-136,-50],[-60,-82],[60,-82],[136,-50]])),3.4*s,W,{a:al,q:q});
-  var e=f([[0,-56]])[0];dot(e[0],e[1],11*s,W,al*q,5);return {tail:f([[0,200]])[0],tie:f([[0,-20]])[0]};}
- function ribbon(x,y,len,ang,t,o){o=o||{};var p=[],i;for(i=0;i<=40;i++){var s=i/40,w=Math.sin(s*9-t*6)*(34*s)*(o.am===undefined?1:o.am);p.push([x+Math.cos(ang)*len*s-Math.sin(ang)*w,y+Math.sin(ang)*len*s+Math.cos(ang)*w]);}br(p,4,W,{t:'head',q:o.q,a:o.a});
-  [.3,.55,.8].forEach(function(k){var v=p[Math.round(k*40)];br([[v[0]-18,v[1]-12],[v[0],v[1]],[v[0]+18,v[1]+12]],4,COL,{a:o.a});br([[v[0]-18,v[1]+12],[v[0],v[1]],[v[0]+18,v[1]-12]],4,COL,{a:o.a});});}
- function wind(t,hw,k,n,slant){for(var i=0;i<n;i++){var y=-380+i*760/n,x=-hw+((t*700+i*347)%(2*hw));br([[x,y],[x+130,y+slant*.5],[x+260,y+slant]],2.8,COL,{a:.5*k,t:'head'});}}
- function cord(pts,o){C(pts,2.8,W,o);}
- var FR=[
-  function(p,t,hw){wind(t,hw,rm(p,0,.4),9,60);var j=Math.sin(t*19)*8*rm(p,.4,.7),k=kite(60+j,-70,.85,2.5+Math.sin(t*15)*.04,{q:rm(p,0,.45)});ribbon(k.tail[0],k.tail[1],300,-.9,t,{q:rm(p,.3,.7),am:1.4});cord([k.tie,[-120,180],[-300,430]],{});},
-  function(p,t,hw){wind(t,hw,1,12,90);var u=rm(p,.2,.8),k=kite(150,-150,.72,2.2+Math.sin(t*17)*.06,{});ribbon(k.tail[0],k.tail[1],260,-1.1,t,{am:1.5});cord([k.tie,[-60,80],[-190,190]],{});
-    /* the hand that will not give line */
-    [0,1,2,3].forEach(function(i){S([[-330,170+i*34],[-260,150+i*36],[-200,160+i*36],[-168,196+i*30]],7,i%2?COL:W,{});});S([[-hw,300],[-460,300],[-360,290],[-300,270]],8,COL,{});S([[-300,150],[-250,110],[-190,130],[-170,180]],7,W,{});
-    for(var i=0;i<9;i++){var a=i*TAU/9+t*3,r=30+60*((t*2+i*.3)%1);br([[-170+Math.cos(a)*r*.5,192+Math.sin(a)*r*.5],[-170+Math.cos(a)*r,192+Math.sin(a)*r]],4,[255,170,110],{t:'head',a:u});}},
-  function(p,t,hw){var u=io(rm(p,.2,.8)),gap=70*u;[-1,0,1].forEach(function(i){C([[-hw,230+i*30],[-260,90+i*22],[-30-gap*.5,0+i*8]],7-Math.abs(i)*2,W,{t:'even'});C([[30+gap*.5,0-i*8],[260,-90-i*22],[hw,-230-i*30]],7-Math.abs(i)*2,COL,{t:'even'});});
-    if(u<.95)S([[-40,0],[-14,-4],[14,4],[40,0]],3,W,{a:1-u});[[-1,-1],[-.3,-1],[.5,-1],[1,1],[.2,1],[-.6,1]].forEach(function(d,i){var r=40+120*u;br([[d[0]*40,d[1]*30],[d[0]*r+Math.sin(t*3+i)*12,d[1]*r]],3,i%2?W:COL,{t:'head',a:u*(1-u*.3)});});glow(0,0,240,[255,170,110],.4*(1-u));},
-  function(p,t,hw){var u=back(rm(p,.2,.85));wind(t,hw,1-.4*u,9,60-200*u);var k=kite(0,-30-30*u,.95,2.4-2.1*u,{});ribbon(k.tail[0],k.tail[1],300,2.5-1.0*Math.min(1,u),t,{am:1.2-.5*u});cord([k.tie,[-120,200-40*u],[-160,430]],{a:1-u*.7});dial(0,-50,300,COL,.3*rm(p,.6,1),60,(1-u)*2);},
-  function(p,t,hw){var u=io(rm(p,.1,.95)),x=-190+330*u,y=250-440*u;C([[-hw,330],[-260,310],[-80,200],[x-60,y+170],[x-20,y+90]],3,COL,{a:.5,t:'head'});[0,1,2].forEach(function(i){C([[-hw,60+i*90],[-200,80+i*80],[80,-20+i*70],[260,-160+i*50],[hw*.7,-380+i*40]],3,COL,{a:.4,q:rm(p,.1+i*.1,.8+i*.1),t:'mid'});});var k=kite(x,y,.82,.55+Math.sin(t*2)*.05,{});ribbon(k.tail[0],k.tail[1],280,2.35,t*.6,{am:.8});}
- ];
- FR.crop=[[1.2,20,-40],[1.2,0,-20],null,[1.45,0,30],[1.45,80,-120]];
- /* the turn: the storm was its tail all along, and the kite is what holds the sky still */
- function FIN(u,t){var cx=1200,ky=250,i,calm=io(rm(u,.1,.75)),rise=io(rm(u,0,.6)),col=rm(u,.3,.85),ph=HK.ph(),L=HK.O.loop;
-  var y=470-(470-ky)*rise;
-  glow(cx,y,760,COL,.2+.14*calm+.02*HK.w(1));
-  /* seven storm lines. Wild at first; then each is a strand of one tail, flowing out of the kite */
-  for(i=0;i<7;i++){var p=[],j,d=i%2?1:-1,n=Math.floor(i/2)+1,end=i===6?0:1;
-    for(j=0;j<=140;j++){var s=j/140,wx=-60+2520*s,wy=130+i*100+Math.sin(s*23+i*2.1+t*4)*70+Math.sin(s*51+i)*30;
-      var tx,ty;if(i===6){tx=cx+Math.sin(s*7-ph+1)*70*s;ty=y+200+s*470;}else{var reach=1150-n*70;tx=cx+d*(Math.pow(s,.9)*reach);ty=y+200+Math.sin(Math.PI*Math.min(1,s*1.5))*(40+n*46)-s*s*(520-n*150)+Math.sin(s*(7+n)-ph-n*.9)*24*s;}
-      p.push([wx+(tx-wx)*calm,wy+(ty-wy)*calm]);}
-    br(p,3+3.4*calm,mix(COL,SEATS[i],col),{t:calm>.5?'head':'mid',a:.55+.4*calm,q:rm(u,0,.25)});
-    if(calm>.6&&i<6){[.34,.62].forEach(function(at){var v=p[Math.round(at*140)],z=16*rm(calm,.6,1),c=mix(COL,SEATS[i],col);br([[v[0]-z,v[1]-z],[v[0],v[1]],[v[0]+z,v[1]+z]],4,c,{});br([[v[0]-z,v[1]+z],[v[0],v[1]],[v[0]+z,v[1]-z]],4,c,{});});}}
-  /* the sky it holds: still rings, and calm water under it */
-  [230,300].forEach(function(r,k){br(E(cx,y,r,r,Math.PI*.5+.5,Math.PI*2.5-.5),2-k*.6,COL,{a:(.4-k*.18)*calm,t:'even'});});dial(cx,y,370,COL,.2*calm,120,t*.008);
-  for(i=0;i<26;i++){var sx=(i*293)%2400,sy=(i*71)%380;if(Math.abs(sx-cx)<330)continue;dot(sx,sy,2.4,W,rm(u,.65,1)*(.4+.4*Math.abs(Math.sin(i+ph/2))),3);}
-  [0,1,2].forEach(function(n){br([[cx-700+n*200,776+n*24],[cx,776+n*24],[cx+700-n*200,776+n*24]],2.4,COL,{a:(.55-n*.14)*calm});});
-  var bob=8*HK.w(1),tilt=.035*HK.w(1,.25),k=kite(cx,y+bob,1.05,(1-rise)*2.4+tilt,{});
-  cord([k.tie,[cx+26+HK.w(1,.5)*16,600],[cx-4,780]],{a:.55*calm});dot(cx-4,780,7,W,calm,5);}
-
- pic('nonresistance',{nm:NM,col:COL,ghost:1,
-  draw:function(v){HK.windows(v,COL,FR);HK.sheet(v,COL,FIN);},
-  hero:function(){return [-99,-99,0];}});
- })();
- };
  MAKE['freeflow']=function(){
  /* freeflow */
  (function(){
@@ -145405,60 +145498,51 @@ function badgeArtist(){
   hero:function(){return [-99,-99,0];}});
  })();
  };
- MAKE['temperance']=function(){
- /* temperance */
+ MAKE['nonresistance']=function(){
+ /* nonresistance */
  (function(){
  var SEATS=SEAT,RED=SEAT[0],ORG=SEAT[1],YEL=SEAT[2],GRN=SEAT[3],BLU=SEAT[4],IND=SEAT[5],VIO=SEAT[6],HK=HAND,io=HK.io,out=HK.out,back=HK.back,rm=HK.rm,mix=HK.tint,bz=HK.bz,cr=HK.cr,track=HK.track,xf=HK.xf,br=HK.br,S=HK.S,C=HK.C,E=HK.E,rays=HK.rays,wave=HK.wave,glow=HK.glow,dot=HK.dot,circ=HK.circ,hair=HK.hair,dial=HK.dial,dust=HK.dust;
- var NM='Temperance',COL=ORG,W=mix(ORG,[255,255,255],.6);
- /* the moth, seen from above. flap 1 wide, 0 folded */
- function moth(x,y,s,a,flap,o){o=o||{};var al=o.a===undefined?1:o.a,q=o.q===undefined?1:o.q,c=o.col||ORG,g_=.18+.82*flap;
-  var f=function(p){return xf(bz(p),x,y,a,s);};[-1,1].forEach(function(d){var k=d*g_;
-   br(f([[k*14,-50],[k*90,-200],[k*230,-220],[k*250,-120]]).concat(f([[k*250,-120],[k*260,-40],[k*140,0],[k*16,-6]])),8,c,{a:al,q:q,t:'even'});
-   br(f([[k*16,0],[k*130,0],[k*210,70],[k*170,140]]).concat(f([[k*170,140],[k*120,200],[k*40,120],[k*10,40]])),6,c,{a:al,q:q,t:'even'});
-   if(!SM)br(f([[k*40,-50],[k*100,-110],[k*160,-150],[k*200,-150]]),2.6,W,{a:al*.8,q:q});if(!SM)br(f([[k*34,30],[k*80,50],[k*110,80],[k*128,116]]),2.4,W,{a:al*.7,q:q});
-   br(f([[d*8,-92],[d*30,-160],[d*80,-190],[d*130,-184]]),3.4,W,{a:al,q:q,t:'head'});
-   if(!SM)[0,1,2].forEach(function(i){br(f([[d*(40+i*26),-150-i*13],[d*(38+i*26),-162-i*13],[d*(36+i*27),-170-i*13],[d*(30+i*28),-180-i*12]]),2,c,{a:al*q});});});
-  br(f([[0,-90],[30,-50],[22,60],[0,130]]),5,W,{a:al,q:q});br(f([[0,-90],[-30,-50],[-22,60],[0,130]]),5,c,{a:al,q:q});var h=f([[0,-86],[0,-86],[0,-86],[0,-86]])[0];dot(h[0],h[1],9*s,W,al*q,4);}
- function lamp(x,y,s,t,q){q=q===undefined?1:q;var f=function(p){return xf(bz(p),x,y,0,s);},k=1+.05*Math.sin(t*7)+.05*HK.w(2);glow(x,y,330*s*k,ORG,.55*q);
-  br(f([[-60,70],[-110,10],[-90,-90],[0,-100]]),7,ORG,{q:q});br(f([[0,-100],[90,-90],[110,10],[60,70]]),7,ORG,{q:q});br(f([[-70,74],[-20,86],[20,86],[70,74]]),7,W,{q:q});br(f([[-56,104],[-16,114],[16,114],[56,104]]),5,ORG,{q:q});
-  br(f([[0,50],[-40,30],[-20,-10],[0,-46]]),5,W,{q:q});br(f([[0,-46],[20,-10],[40,30],[0,50]]),5,W,{q:q});dot(x,y+18*s,12*s,W,q,8);}
- function sparks(x,y,k,n){if(k<=0||k>=1)return;for(var i=0;i<n;i++){var a=i*TAU/n+i,r=40+k*(150+(i%3)*50);br([[x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6],[x+Math.cos(a)*r,y+Math.sin(a)*r+k*k*60]],4,W,{t:'head',a:1-k});}}
- function flight(pts,q){C(pts,2.6,ORG,{a:.45,q:q,t:'mid'});}
+ var NM='Non Resistance',COL=[170,192,255],W=[234,240,255];
+ /* the kite: a diamond with a cross spar, nose at local -y */
+ function kite(x,y,s,a,o){o=o||{};var f=function(p){return xf(p,x,y,a,s);},q=o.q===undefined?1:o.q,al=o.a===undefined?1:o.a;
+  var l=f(bz([[0,-190],[-40,-130],[-100,-84],[-140,-50]]).concat(bz([[-140,-50],[-90,20],[-40,100],[0,200]]))),r=f(bz([[0,-190],[40,-130],[100,-84],[140,-50]]).concat(bz([[140,-50],[90,20],[40,100],[0,200]])));
+  HK.solid(l.concat(r.slice().reverse()),'#0D1020');br(l,8*s,COL,{a:al,q:q,t:'even'});br(r,8*s,COL,{a:al,q:q,t:'even'});br(f(bz([[0,-186],[0,-60],[0,70],[0,196]])),3.4*s,W,{a:al,q:q});br(f(bz([[-136,-50],[-60,-82],[60,-82],[136,-50]])),3.4*s,W,{a:al,q:q});
+  var e=f([[0,-56]])[0];dot(e[0],e[1],11*s,W,al*q,5);return {tail:f([[0,200]])[0],tie:f([[0,-20]])[0]};}
+ function ribbon(x,y,len,ang,t,o){o=o||{};var p=[],i;for(i=0;i<=40;i++){var s=i/40,w=Math.sin(s*9-t*6)*(34*s)*(o.am===undefined?1:o.am);p.push([x+Math.cos(ang)*len*s-Math.sin(ang)*w,y+Math.sin(ang)*len*s+Math.cos(ang)*w]);}br(p,4,W,{t:'head',q:o.q,a:o.a});
+  [.3,.55,.8].forEach(function(k){var v=p[Math.round(k*40)];br([[v[0]-18,v[1]-12],[v[0],v[1]],[v[0]+18,v[1]+12]],4,COL,{a:o.a});br([[v[0]-18,v[1]+12],[v[0],v[1]],[v[0]+18,v[1]-12]],4,COL,{a:o.a});});}
+ function wind(t,hw,k,n,slant){for(var i=0;i<n;i++){var y=-380+i*760/n,x=-hw+((t*700+i*347)%(2*hw));br([[x,y],[x+130,y+slant*.5],[x+260,y+slant]],2.8,COL,{a:.5*k,t:'head'});}}
+ function cord(pts,o){C(pts,2.8,W,o);}
  var FR=[
-  function(p,t,hw){lamp(200,-90,1,t,rm(p,0,.3));var u=io(rm(p,.1,.75)),x=-330+390*u,y=250-260*u+Math.sin(u*12)*30*(1-u);flight([[-hw,200],[-380,300],[-200,100],[x-60,y+40]],u);moth(x,y,.72,.9,Math.abs(Math.cos(t*9+u*16)),{q:rm(p,0,.25)});sparks(100,-40,rm(p,.72,1),9);},
-  function(p,t,hw){lamp(-190,-70,1.05,t,rm(p,0,.25));var u=rm(p,.15,1),b=Math.sin(u*Math.PI),x=260-330*b,y=60-90*b;flight([[hw,-250],[260,-200],[0,-60],[x,y]],rm(p,.2,.6));moth(x,y,.78,-1.2+u*.5,Math.abs(Math.cos(t*10+u*20)),{});sparks(-60,-40,rm(p,.55,.95),11);
-    [[90,220],[180,160],[40,300]].forEach(function(e,i){var k=rm(p,.6+i*.08,1);br([[e[0],e[1]+k*80],[e[0]+14,e[1]+30+k*80]],4,ORG,{a:k*(1-k*.4),t:'head'});});},
-  function(p,t,hw){lamp(230,-40,.9,t,1);var u=out(rm(p,.1,.6)),x=40-260*u,y=-40+40*u+Math.sin(t*3)*10;moth(x,y,.85,1.3-.2*u,Math.abs(Math.cos(t*5)),{});var k=rm(p,.55,.9);br([[x+170,150],[230,150]],3,W,{a:k,q:k,t:'even'});[x+170,230].forEach(function(X){br([[X,124],[X,176]],3,W,{a:k});});for(var i=1;i<6;i++){var X=x+170+(230-x-170)*i/6;br([[X,140],[X,160]],2,ORG,{a:k});}},
-  function(p,t,hw){lamp(0,0,.95,t,1);var u=rm(p,0,1),a=-2.6+u*4.6+t*.3;for(var i=0;i<36;i+=1){var b0=a-i*.12;if(i*.12>u*4.6)break;br(circ(0,0,310,b0-.07,b0),4,ORG,{a:.9*(1-i/40),t:'even'});}moth(Math.cos(a)*310,Math.sin(a)*310,.55,a+Math.PI,Math.abs(Math.cos(t*6+u*9)),{});dial(0,0,310,ORG,.2*rm(p,.6,1),48,0);},
-  function(p,t,hw){var u=io(rm(p,.1,.7));lamp(230,-130,.82,t,1);S([[-hw,330],[-300,250],[-60,290],[60,200]],6,ORG,{q:rm(p,0,.4),t:'even'});S([[-190,268],[-70,150],[140,130],[260,190]],5,ORG,{q:rm(p,.1,.5)});S([[-190,268],[-60,330],[140,310],[260,190]],5,ORG,{q:rm(p,.1,.5)});S([[-190,268],[-30,230],[90,210],[200,194]],2.4,W,{a:.7,q:rm(p,.2,.6)});
-    moth(-10,100-190*(1-u)+Math.sin(t*1.6)*3,.72,.35*(1-u)+.1,(1-u)*.8+.05,{});}
+  function(p,t,hw){wind(t,hw,rm(p,0,.4),9,60);var j=Math.sin(t*19)*8*rm(p,.4,.7),k=kite(60+j,-70,.85,2.5+Math.sin(t*15)*.04,{q:rm(p,0,.45)});ribbon(k.tail[0],k.tail[1],300,-.9,t,{q:rm(p,.3,.7),am:1.4});cord([k.tie,[-120,180],[-300,430]],{});},
+  function(p,t,hw){wind(t,hw,1,12,90);var u=rm(p,.2,.8),k=kite(150,-150,.72,2.2+Math.sin(t*17)*.06,{});ribbon(k.tail[0],k.tail[1],260,-1.1,t,{am:1.5});cord([k.tie,[-60,80],[-190,190]],{});
+    /* the hand that will not give line */
+    [0,1,2,3].forEach(function(i){S([[-330,170+i*34],[-260,150+i*36],[-200,160+i*36],[-168,196+i*30]],7,i%2?COL:W,{});});S([[-hw,300],[-460,300],[-360,290],[-300,270]],8,COL,{});S([[-300,150],[-250,110],[-190,130],[-170,180]],7,W,{});
+    for(var i=0;i<9;i++){var a=i*TAU/9+t*3,r=30+60*((t*2+i*.3)%1);br([[-170+Math.cos(a)*r*.5,192+Math.sin(a)*r*.5],[-170+Math.cos(a)*r,192+Math.sin(a)*r]],4,[255,170,110],{t:'head',a:u});}},
+  function(p,t,hw){var u=io(rm(p,.2,.8)),gap=70*u;[-1,0,1].forEach(function(i){C([[-hw,230+i*30],[-260,90+i*22],[-30-gap*.5,0+i*8]],7-Math.abs(i)*2,W,{t:'even'});C([[30+gap*.5,0-i*8],[260,-90-i*22],[hw,-230-i*30]],7-Math.abs(i)*2,COL,{t:'even'});});
+    if(u<.95)S([[-40,0],[-14,-4],[14,4],[40,0]],3,W,{a:1-u});[[-1,-1],[-.3,-1],[.5,-1],[1,1],[.2,1],[-.6,1]].forEach(function(d,i){var r=40+120*u;br([[d[0]*40,d[1]*30],[d[0]*r+Math.sin(t*3+i)*12,d[1]*r]],3,i%2?W:COL,{t:'head',a:u*(1-u*.3)});});glow(0,0,240,[255,170,110],.4*(1-u));},
+  function(p,t,hw){var u=back(rm(p,.2,.85));wind(t,hw,1-.4*u,9,60-200*u);var k=kite(0,-30-30*u,.95,2.4-2.1*u,{});ribbon(k.tail[0],k.tail[1],300,2.5-1.0*Math.min(1,u),t,{am:1.2-.5*u});cord([k.tie,[-120,200-40*u],[-160,430]],{a:1-u*.7});dial(0,-50,300,COL,.3*rm(p,.6,1),60,(1-u)*2);},
+  function(p,t,hw){var u=io(rm(p,.1,.95)),x=-190+330*u,y=250-440*u;C([[-hw,330],[-260,310],[-80,200],[x-60,y+170],[x-20,y+90]],3,COL,{a:.5,t:'head'});[0,1,2].forEach(function(i){C([[-hw,60+i*90],[-200,80+i*80],[80,-20+i*70],[260,-160+i*50],[hw*.7,-380+i*40]],3,COL,{a:.4,q:rm(p,.1+i*.1,.8+i*.1),t:'mid'});});var k=kite(x,y,.82,.55+Math.sin(t*2)*.05,{});ribbon(k.tail[0],k.tail[1],280,2.35,t*.6,{am:.8});}
  ];
- /* the moth of the finished picture: two wing pairs apart, a body, two feathered antennae */
- function mothBig(x,y,s,a,flap){var f=function(p){return xf(bz(p),x,y,a,s);},k=.72+.28*flap;
-  [-1,1].forEach(function(d){var w=d*k;
-   var up=f([[w*16,-42],[w*70,-150],[w*190,-190],[w*236,-132]]).concat(f([[w*236,-132],[w*230,-66],[w*130,-28],[w*18,-10]]));
-   var lo=f([[w*18,22],[w*90,20],[w*160,66],[w*140,130]]).concat(f([[w*140,130],[w*96,168],[w*38,120],[w*12,52]]));
-   HK.solid(up);HK.solid(lo);br(up,6.4,W,{t:'even'});br(lo,5,ORG,{t:'even'});br(f([[w*26,-34],[w*84,-90],[w*140,-120],[w*188,-128]]),2.4,ORG,{a:.9});
-   var an=bz([[d*10,-86],[d*26,-140],[d*56,-188],[d*108,-214]]);br(xf(an,x,y,a,s),3,W,{t:'even'});[7,13,19,25].forEach(function(i){var v=an[i];br(xf([v,[v[0]+d*4,v[1]-24]],x,y,a,s),2.2,ORG,{t:'head'});br(xf([v,[v[0]+d*24,v[1]+6]],x,y,a,s),2.2,ORG,{t:'head'});});});
-  var body=f([[0,-84],[28,-46],[20,62],[0,128]]).concat(f([[0,128],[-20,62],[-28,-46],[0,-84]]));HK.solid(body);br(body,5,W,{t:'even'});
-  [6,36,66].forEach(function(yy,i){br(f([[-14+i*2,yy],[-5,yy+8],[5,yy+8],[14-i*2,yy]]),2.4,ORG,{});});var h=xf([[0,-72]],x,y,a,s)[0];dot(h[0],h[1],8,W,1,5);}
- /* the turn: seen from above, every circle it flew is a petal, and the lamp is the heart of the flower */
- function FIN(u,t){var cx=1200,cy=420,i,grow=io(rm(u,0,.7)),bloom=io(rm(u,.35,.95)),L=HK.O.loop;
-  glow(cx,cy,800,ORG,.2+.2*bloom+.03*HK.w(1));
-  for(i=0;i<7;i++){var a=-Math.PI/2+i*TAU/7,col=mix(ORG,SEATS[i],bloom),k=io(rm(u,i*.055,.45+i*.055)),br_=1+.022*HK.w(2,i/7);
-   var P=function(ex,ey){return [cx+Math.cos(a)*ex*br_-Math.sin(a)*ey*br_,cy+Math.sin(a)*ex*br_+Math.cos(a)*ey*br_];};
-   br(bz([P(70,0),P(200,-190),P(390,-130),P(392,0)]).concat(bz([P(392,0),P(390,130),P(200,190),P(70,0)])),7,col,{q:k,t:'even',a:.95});
-   br(bz([P(100,0),P(200,-90),P(300,-70),P(310,0)]).concat(bz([P(310,0),P(300,70),P(200,90),P(100,0)])),3,col,{q:k,t:'even',a:.6*bloom});
-   br([P(90,0),P(180,6),P(240,0)],2.4,W,{a:.6*bloom,t:'head'});var v=P(420,0);dot(v[0],v[1],6,col,bloom);}
-  /* the old flight, outside the flower, as fine dashed rings */
-  [470,540].forEach(function(r,n){for(i=0;i<48;i++){var a0=i*TAU/48+(n?-1:1)*(HK.O.loop||0)*TAU/48*2;br(circ(cx,cy,r,a0,a0+.07),2.4-n,ORG,{a:(.5-n*.22)*bloom});}});
-  [-1,1].forEach(function(d){S([[cx+d*560,cy],[cx+d*760,cy-70*d],[cx+d*950,cy+70*d],[cx+d*1180,cy]],3,ORG,{a:.5*bloom,q:bloom,t:'head'});for(i=0;i<5;i++)dot(cx+d*(640+i*120),cy+Math.sin(i*2+d)*130,3+(i%2)*2,SEATS[(i+(d>0?2:0))%7],rm(u,.6+i*.05,.9)*(.6+.4*HK.w(1,i/5)),4);});
-  lamp(cx,cy-18,.82,t,1);
-  /* it rests clear of the flower, between two petals, and only hovers */
-  var an=-Math.PI/2+1.5*TAU/7,R=640*grow+200*(1-grow),hx=cx+Math.cos(an)*R+HK.w(1)*10,hy=cy+Math.sin(an)*R*.86+HK.w(2,.2)*9;
-  mothBig(hx,hy,.78,-.62,L===null?1:.6+.4*Math.abs(Math.cos(TAU*L*5)));}
+ FR.crop=[[1.2,20,-40],[1.2,0,-20],null,[1.45,0,30],[1.45,80,-120]];
+ /* the turn: the storm was its tail all along, and the kite is what holds the sky still */
+ function FIN(u,t){var cx=1200,ky=250,i,calm=io(rm(u,.1,.75)),rise=io(rm(u,0,.6)),col=rm(u,.3,.85),ph=HK.ph(),L=HK.O.loop;
+  var y=470-(470-ky)*rise;
+  glow(cx,y,760,COL,.2+.14*calm+.02*HK.w(1));
+  /* seven storm lines. Wild at first; then each is a strand of one tail, flowing out of the kite */
+  for(i=0;i<7;i++){var p=[],j,d=i%2?1:-1,n=Math.floor(i/2)+1,end=i===6?0:1;
+    for(j=0;j<=140;j++){var s=j/140,wx=-60+2520*s,wy=130+i*100+Math.sin(s*23+i*2.1+t*4)*70+Math.sin(s*51+i)*30;
+      var tx,ty;if(i===6){tx=cx+Math.sin(s*7-ph+1)*70*s;ty=y+200+s*470;}else{var reach=1150-n*70;tx=cx+d*(Math.pow(s,.9)*reach);ty=y+200+Math.sin(Math.PI*Math.min(1,s*1.5))*(40+n*46)-s*s*(520-n*150)+Math.sin(s*(7+n)-ph-n*.9)*24*s;}
+      p.push([wx+(tx-wx)*calm,wy+(ty-wy)*calm]);}
+    br(p,3+3.4*calm,mix(COL,SEATS[i],col),{t:calm>.5?'head':'mid',a:.55+.4*calm,q:rm(u,0,.25)});
+    if(calm>.6&&i<6){[.34,.62].forEach(function(at){var v=p[Math.round(at*140)],z=16*rm(calm,.6,1),c=mix(COL,SEATS[i],col);br([[v[0]-z,v[1]-z],[v[0],v[1]],[v[0]+z,v[1]+z]],4,c,{});br([[v[0]-z,v[1]+z],[v[0],v[1]],[v[0]+z,v[1]-z]],4,c,{});});}}
+  /* the sky it holds: still rings, and calm water under it */
+  [230,300].forEach(function(r,k){br(E(cx,y,r,r,Math.PI*.5+.5,Math.PI*2.5-.5),2-k*.6,COL,{a:(.4-k*.18)*calm,t:'even'});});dial(cx,y,370,COL,.2*calm,120,t*.008);
+  for(i=0;i<26;i++){var sx=(i*293)%2400,sy=(i*71)%380;if(Math.abs(sx-cx)<330)continue;dot(sx,sy,2.4,W,rm(u,.65,1)*(.4+.4*Math.abs(Math.sin(i+ph/2))),3);}
+  [0,1,2].forEach(function(n){br([[cx-700+n*200,776+n*24],[cx,776+n*24],[cx+700-n*200,776+n*24]],2.4,COL,{a:(.55-n*.14)*calm});});
+  var bob=8*HK.w(1),tilt=.035*HK.w(1,.25),k=kite(cx,y+bob,1.05,(1-rise)*2.4+tilt,{});
+  cord([k.tie,[cx+26+HK.w(1,.5)*16,600],[cx-4,780]],{a:.55*calm});dot(cx-4,780,7,W,calm,5);}
 
- pic('temperance',{nm:NM,col:COL,ghost:1,
+ pic('nonresistance',{nm:NM,col:COL,ghost:1,
   draw:function(v){HK.windows(v,COL,FR);HK.sheet(v,COL,FIN);},
   hero:function(){return [-99,-99,0];}});
  })();
@@ -145483,13 +145567,13 @@ BADGEART.lazy('ch:st:PO','Responsibility',function(){return badgeArtistOnce()('r
 BADGEART.lazy('ch:st:TU','Truth',function(){return badgeArtistOnce()('truth','Truth');});
 BADGEART.lazy('ch:st:PE','Humility',function(){return badgeArtistOnce()('humility','Humility');});
 BADGEART.lazy('ch:st:RE','Transmutation',function(){return badgeArtistOnce()('transmutation','Transmutation');});
+BADGEART.lazy('ch:st:DE','Temperance',function(){return badgeArtistOnce()('temperance','Temperance');});
 BADGEART.lazy('ch:st:NA','Nature',function(){return badgeArtistOnce()('nature','Nature');});
 BADGEART.lazy('ch:st:IL','Forgiveness',function(){return badgeArtistOnce()('forgiveness','Forgiveness');});
 BADGEART.lazy('ch:st:SA','Clarity',function(){return badgeArtistOnce()('clarity','Clarity');});
-BADGEART.lazy('ch:st:HO','Non Resistance',function(){return badgeArtistOnce()('nonresistance','Non Resistance');});
 BADGEART.lazy('ch:st:FL','Free Flow',function(){return badgeArtistOnce()('freeflow','Free Flow');});
 BADGEART.lazy('ch:st:AL','Duty',function(){return badgeArtistOnce()('duty','Duty');});
-BADGEART.lazy('ch:st:DE','Temperance',function(){return badgeArtistOnce()('temperance','Temperance');});
+BADGEART.lazy('ch:st:HO','Non Resistance',function(){return badgeArtistOnce()('nonresistance','Non Resistance');});
 var BADGE_ARTIST=null;
 function badgeArtistOnce(){return BADGE_ARTIST||(BADGE_ARTIST=badgeArtist());}
 
@@ -145666,17 +145750,13 @@ function achIcHtml(t,col,o){
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
 var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
-/* ---------- the stage: one picture above the grid, 25 December ----------
-   the picture of the target pressed, else the first one drawn. Never a row
-   of them: one moving picture on a screen. */
-function achStagePick(rows){
- /* with nothing pressed, the challenge the person is on: the latest kept day */
- var on=chalRows(CURP).filter(function(r){return r.did.length;}).sort(function(a,b){return Math.max.apply(null,b.did)-Math.max.apply(null,a.did);}).map(function(r){return r.id;});
- var want=[ACH.sel, achLastGet()].concat(on, BADGEART.ids());
- for(var i=0;i<want.length;i++){
-  if(!want[i]||!BADGEART.has(want[i]))continue;
-  var t=rows.filter(function(r){return r.id===want[i];})[0]; if(t)return t;}
- return null;}
+/* ---------- the banners, 25 December ----------
+   His words: "I just want to see 2 side by side... Or maybe even 3 side by
+   side", then "3 side by side." Every challenge with a picture is a banner at
+   the top, this many across and one on a phone, and has no second circle in
+   its seat row below. */
+var ACH_BANNER_COLS=3;
+function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
    record held before receipts were dated */
 function achLvAt(id,L){
@@ -145697,27 +145777,40 @@ function achStageTip(t){
  if(when)s+=' Earned '+achDate(Date.parse(when))+'.';
  if(lv<at.length)s+=' Level '+(lv+1)+' at '+at[lv]+' kept days.';
  return s;}
-function achStageCss(){
- if(document.getElementById('achstcss'))return;
- var s=document.createElement('style'); s.id='achstcss';
- s.textContent='.ach-st{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 20px}'
-  +'.ach-stw{width:100%;max-width:1200px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#0B0F12}'
-  +'.bdg-c{display:block;width:100%;height:auto;cursor:pointer}'
-  +'.ach-stn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}'
+function achBanCss(){
+ if(document.getElementById('achbncss'))return;
+ var s=document.createElement('style'); s.id='achbncss';
+ /* flex and not a grid, so a last row that is not full sits in the middle */
+ s.textContent='.ach-bans{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:0 0 24px}'
+  +'.ach-ban{flex:0 0 calc((100% - '+((ACH_BANNER_COLS-1)*20)+'px)/'+ACH_BANNER_COLS+');min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer}'
+  +'.ach-stw{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0B0F12;aspect-ratio:1600/560}'
+  +'.ach-ban.match .ach-stw{border-color:var(--c)}'
+  +'.ach-ban.pulse .ach-stw{box-shadow:0 0 0 2px var(--c)}'
+  +'.ach-ban.sel .ach-stw{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}'
+  /* the press belongs to the button. The canvas is kept and moved into each
+     new markup, so as a target it stayed in the page after the rewrite, read
+     as a press outside the card, and closed the card it had just opened */
+  +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
+  +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
   /* a picture tile dims as a glyph does (head.html): without these an
      active target read as fully earned */
   +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
-  /* a phone's stage is 340 wide: a finished picture opens to 160 tall and is
-     dragged sideways */
-  +'@media (max-width:600px){.ach-stw.bdg-open .bdg-c{width:auto;height:160px}}';
+  +'@media (max-width:600px){.ach-ban{flex-basis:100%}}';
  document.head.appendChild(s);}
-function achStageHtml(t){
- if(!t)return '';
- achStageCss();
- var nm=BADGEART.name(t.id), tip=achStageTip(t);
- return '<div class="ach-st"><div class="ach-stw" role="img" aria-label="'+esc(nm+'. '+tip)+'"></div>'
-  +'<button type="button" class="ach-stn" data-stage="'+esc(t.id)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'" data-say="name">'+esc(nm)+'</button></div>';}
+/* in the order the pictures are listed. The match and pulse marks the circles
+   carried come with them, or the reading's one recommendation would vanish */
+function achBanHtml(rows,M,pick){
+ var list=[];
+ BADGEART.ids().forEach(function(id){var t=rows.filter(function(r){return r.id===id&&achIsBanner(r);})[0]; if(t)list.push(t);});
+ if(!list.length)return '';
+ achBanCss();
+ return '<div class="ach-bans">'+list.map(function(t){
+  var nm=BADGEART.name(t.id), tip=achStageTip(t), col=t.seat?seatCol(t.seat):'var(--mid)';
+  return '<button type="button" class="ach-ban'+(M[t.id]?' match':'')+(pick===t.id?' pulse':'')+(ACH.sel===t.id?' sel':'')+'"'
+   +' data-id="'+esc(t.id)+'" data-state="'+t.state+'" style="--c:'+col+'" aria-label="'+esc(nm+'. '+achTip(t)+' '+tip)+'"'
+   +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'"><span class="ach-stw"></span>'
+   +'<span class="ach-stn" data-say="name">'+esc(nm)+'</span></button>';}).join('')+'</div>';}
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -145728,6 +145821,7 @@ function achRender(){
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
  var by={}, sab=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
+  if(achIsBanner(t))return;
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
@@ -145736,8 +145830,8 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var shown=achStagePick(rows);
- var h='<div class="ach">'+achStageHtml(shown)+achTwoHtml()+achWonHtml();
+ var bans=achBanHtml(rows,M,pick);
+ var h='<div class="ach">'+bans+achTwoHtml()+achWonHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -145752,9 +145846,15 @@ function achRender(){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
- if(shown){var lv=Math.min(CHAL_LEVELS,shown.level||0);
-  BADGEART.stage(host.querySelector('.ach-stw'),CURP.id,shown.id,lv,achSeen(shown.id,lv));
-  host.querySelector('[data-stage]').onclick=function(){achPress(shown.id);};}
+ host.querySelectorAll('.ach-ban').forEach(function(btn){
+  var id=btn.getAttribute('data-id'), t=rows.filter(function(r){return r.id===id;})[0];
+  var lv=Math.min(CHAL_LEVELS,t.level||0);
+  BADGEART.banner(btn.querySelector('.ach-stw'),CURP.id+':'+id,id,lv,achSeen(id,lv));
+  /* the card opens as it did from the name; a finished one also plays where
+     it is, and a press on the one playing ends it */
+  btn.onclick=function(){
+   if(BADGEART.playing()===id){BADGEART.end(); return;}
+   achPress(id); if(lv>=5)BADGEART.play(id);};});
  host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
@@ -167013,8 +167113,11 @@ function loginGo(){ loginSubmit('signin'); }
 function loginDashOverride(){
  if(typeof RECORD_LINK_LANDED==='undefined'||!RECORD_LINK_LANDED)return false;
  RECORD_LINK_LANDED=false;
- if(typeof setTab==='function')setTab(TAB.STORY);
- if(typeof STV!=='undefined')STV.dash=true;
+ /* THE SPOKEN QUIZ ENDS ON THE COMPLETE SUMMARY, 25 December: "Get your
+    complete summary" is what the button before this one promised. */
+ var quiz=typeof CURP!=='undefined'&&CURP&&CURP.intake&&qzFromQuiz(CURP.intake.reads);
+ if(typeof setTab==='function')setTab(quiz?TAB.SUMMARY:TAB.STORY);
+ if(!quiz&&typeof STV!=='undefined')STV.dash=true;
  if(typeof render==='function')render();
  return true;}
 function loginSubmit(route){
@@ -173615,5 +173718,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014012292"></div>
+<div id="eof" hidden data-len="014019542"></div>
 </body></html>

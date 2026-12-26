@@ -108,6 +108,11 @@ function sumStoryParts(r){
  var lean=leanRead(r);
  var p=[];
 
+ /* FIRST, FOR SOMEBODY FROM THE SPOKEN QUIZ: the lines CQ said at the end of
+    the questions, from the same function, so what they heard is here. */
+ var reads=CURP&&CURP.intake&&CURP.intake.reads;
+ if(qzFromQuiz(reads))p.push(esc(qzLight(reads).join(' ')));
+
  /* ONE. the spiritual into the psychological.
 
     ROUND PO, UNPACK EVERY SYMBOL. His words: "The blueprint you were born on
