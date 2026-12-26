@@ -31,6 +31,10 @@ he answers.
 All fourteen challenge pictures are in. The page keeps one big panel: the
 challenge pressed last, else the one the person is on.
 
+Replaced the same night: "3 side by side." Every challenge is a banner, three
+across and one on a phone, and has no second circle in its seat row. A press
+opens its card, and a finished one plays where it is. One moves at a time.
+
 
 ## Say bank to keep a line in rotation (25 December)
 
