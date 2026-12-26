@@ -1,0 +1,68 @@
+/* ============================================================
+   THE GREEN RING, 26 December. The owner: "does CQ notify the user when
+   there's a new quest? Like there's a ring turn green when a new quest has
+   arrived." Nothing did: only the Quest door on the Avatar page showed one.
+
+   SeaQ's button turns green on every page while a quest waits for an answer.
+   WHEN is questWaiting's answer (ui/questui.js) and no rule of its own. The
+   first press says the quest where the person is and asks, by voice, so no
+   page is changed and no words are drawn. Yes takes it and no turns it down,
+   by the same writers the quest page uses. Anything short of a no leaves it
+   waiting. Asked once a visit: after that the ring stays green and the button
+   goes back to talking about the page.
+   ============================================================ */
+var QRING={told:''};
+var QRING_TIP='A new quest is here. Press to hear it.';
+function questRingDue(){
+ try{return typeof questWaiting==='function'&&typeof CURP!=='undefined'&&CURP?questWaiting():null;}catch(e){return null;}}
+function questRingKey(x){return CURP.id+'|'+x.def.id;}
+function questRingPaint(){
+ var x=questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
+ document.querySelectorAll('.sum-hello').forEach(function(b){
+  if(!x){
+   if(!b.hasAttribute('data-quest'))return;
+   b.removeAttribute('data-quest'); b.setAttribute('aria-label','SeaQ'); fieldSayHelloPaint(); return;}
+  b.setAttribute('data-quest',ask?'new':'told');
+  if(!ask){b.setAttribute('aria-label','SeaQ. A quest is waiting.'); return;}
+  if(/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
+  b.setAttribute('aria-label','SeaQ. '+QRING_TIP); b.setAttribute('data-tip',QRING_TIP);});}
+function questRingSpeak(said,ask){
+ var out=fieldSayChunks(said);
+ if(ask)out=out.concat('Do you wish to take it?');
+ stkSaySpeak(out,!!ask);}
+function questRingPress(){
+ var x=questRingDue(); if(!x||QRING.told===questRingKey(x))return false;
+ QRING.told=questRingKey(x); fieldSayHelloPaint(); questRingPaint();
+ if(srcVoiceWhyNot()){QST_DO.open(); return true;}
+ stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='quest|'+x.def.id; fieldSayBind(null); STK_SAY.quest=x.def.id;
+ questRingSpeak('You have a new quest. '+x.def.title+'. '+x.def.intention,true);
+ return true;}
+function questRingHeard(text){
+ var x=questRingDue(), t=lucNorm(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), L, k;
+ if(!x){stkSayIdle(); return;}
+ L=x.def.levels[0];
+ if(HUB_YES.test(t)||/^(?:yes |yeah |ok |sure )?(?:i do|i'll take it|ill take it|i will take it|take it|i want it|let's do it|lets do it)$/.test(t)){
+  k=questKeep(CURP,questTake(CURP,x.def.id,L.n,{by:'person',from:'rule',after:x.after}));
+  questPaint(); questRingPaint();
+  questRingEnd(k.ok?'It\'s on. Day 1 is today. '+L.practices[0].say:'That didn\'t save. Nothing changed.'); return;}
+ if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
+  k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
+  questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
+ if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+ questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
+function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
+if(typeof document!=='undefined'){
+ var qringCss=document.createElement('style'); qringCss.id='qring-css';
+ qringCss.textContent=[
+  '.sum-hello[data-quest]:not(#_):not(#__){box-shadow:0 0 0 3px #2FB584!important;border-radius:50%}',
+  '.sum-hello[data-quest=new]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
+  '@keyframes qringin{0%,100%{box-shadow:0 0 0 3px #2FB584}45%{box-shadow:0 0 0 7px rgba(47,181,132,.35)}}',
+  'body.quiet .sum-hello[data-quest]:not(#_):not(#__),body.rm .sum-hello[data-quest]:not(#_):not(#__){animation:none}',
+  '@media (prefers-reduced-motion:reduce){.sum-hello[data-quest]:not(#_):not(#__){animation:none}}'
+ ].join('\n');
+ document.head.appendChild(qringCss);
+ /* ahead of the thread mark's press and the rail's own */
+ window.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.sum-hello[data-quest=new]'):null;
+  if(!b||/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
+  if(questRingPress()){e.preventDefault(); e.stopImmediatePropagation();}},true);}
