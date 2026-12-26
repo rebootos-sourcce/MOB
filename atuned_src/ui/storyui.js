@@ -9470,7 +9470,10 @@ function stMic(asked){
  if(asked===true)return;
  /* and words a reload brought back are what she raises first, aloud */
  var held=typeof hubHeldDue==='function'?hubHeldDue():'';
- if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard}); else stSrcSpeak(null,{rest:true});}
+ if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
+ /* the first press ever on this device says the Story welcome (ppHello,
+    ui/pagepop.js): the page shows no text, so it is heard */
+ else{ var hi=typeof ppHello==='function'?ppHello():''; stSrcSpeak(null,hi?{rest:true,kind:'reading',hello:hi,onPlay:ppHelloHeard}:{rest:true}); }}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -10181,7 +10184,7 @@ function stSrcSpeak(line,o){
  var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
- var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
+ var text=String(line==null?(o.hello&&!stSafe()?o.hello:srcSayNow()):line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held

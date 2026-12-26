@@ -1109,6 +1109,8 @@ jobs:
           - { gate: insight2, timeout: 20, command: node tests/insight2.js }
           # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
           - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
+          # ADDED 26 December, the Summary as a newspaper front page (tests/frontpage.js): every sentence kept, no number added, nothing overlapping.
+          - { gate: frontpage, timeout: 20, command: node tests/frontpage.js }
           # ADDED 25 December, Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js): no beige, the dark stage, the shared Insight plate, no rail scroll.
           - { gate: embodyskin, timeout: 20, command: node tests/embodyskin.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection

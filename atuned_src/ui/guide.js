@@ -445,7 +445,7 @@ function guideBtn(){
  b.hidden=true;
  /* the circle brings the page's own card back (ui/pagepop.js), whose Show me
     is the ringed guide; a page with a guide and no card opens the guide */
- b.onclick=function(){ if(GD.open)guideShut(); else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
+ b.onclick=function(){ if(GD.open)guideShut(); else if(typeof ppStorySay==='function'&&ppStorySay())return; else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
  s.parentNode.insertBefore(b,s);
  return b;}
 function guidePaint(){

@@ -1114,6 +1114,9 @@ function railTop(r){
    checked it; with percent phase 2 it printed "CQ 89%" and functional's
    "no percentage is printed off the defaults anywhere" caught it on a blank
    profile. A change of person takes the readout down and empties it. */
+/* the tab the last redraw drew for, so the redraw that ends setTab can be told
+   from one on a page already standing */
+var RENDER_TAB=null;
 var PROBE_WHO=null;
 function probeForWho(){
  var who=((typeof CURP!=='undefined'&&CURP&&CURP.id)||'')+':'+S.who;
@@ -1687,15 +1690,19 @@ function render(){
  else if(S.tab===TAB.SUMMARY){sumRender();}
  else if(S.tab===TAB.ANALYTICS)anaRender();
  /* Achievements repaints on a profile change, a save and a closed card, the
-    last of which is how its pulse comes back (ui/achievements.js) */
- else if(S.tab===TAB.ACHIEVE&&typeof achRender==='function')achRender();
+    last of which is how its pulse comes back (ui/achievements.js). NOT ON
+    ARRIVAL, 26 December: setTab has achEnter draw the page and then ends here,
+    so every opening built all of it twice. An empty host still draws. */
+ else if(S.tab===TAB.ACHIEVE&&typeof achRender==='function'){var ah=$('ach');
+  if(RENDER_TAB===S.tab||!(ah&&ah.firstChild))achRender();}
  /* a release, an undo and a profile change all move what the Story's
     release column offers and what its vault holds, and none of them passes
     through the Story's own code. Without this the vault read nought after a
     run until the tab was left and entered again. */
  else if(S.tab===TAB.STORY&&typeof stFieldPaint==='function'){stFieldPaint(stMoved);
   /* and the bank and the release, which are on this page now (mjPlace) */
-  if(mjOn())stImpsRender();}}
+  if(mjOn())stImpsRender();}
+ RENDER_TAB=S.tab;}
  /* RITUAL, KNOWLEDGE AND GAMES HAD NO DISPATCH ANYWHERE FOR A PROFILE
     SWITCH, found by the profile-switch-audit workflow 14 November: sit on
     one of these three and switch profiles, and the whole tab kept showing

@@ -1038,6 +1038,7 @@ function avFigMount(st,light){
     ground and takes the layers off, and only the points are drawn at full
     strength, because only they are that date. The team's pick, open. */
  var at=(typeof avhStage==='function')?avhStage(st):st;
+ avBadges(slot);
  el.classList.toggle('was',!!at.past);
  el.querySelector('.avf-pts').innerHTML=avFigPts(at);
  if(light)return;
@@ -1046,6 +1047,86 @@ function avFigMount(st,light){
  if(typeof BMVIEW!=='undefined'&&BMVIEW.avfig)BMVIEW.avfig.on.masks=(!at.past&&avFigWant().indexOf('masks')>=0)?1:0;
  if(typeof bmRender==='function')bmRender(st.r,el.querySelector('#avfig'));
  avFigScene(st);}
+/* ---------------- the seven becoming badges, 26 December ----------------
+   His words: "we need 7 icons to the right of the characters. So the body goes
+   left. And then we have 7 icons of becoming on the right. It's like the
+   visible achievement badges."
+
+   THE BADGES ARE THE ACHIEVEMENTS PAGE'S OWN: its rows (achRows), its seat
+   (achBandOf), its pictures (BADGEART.tile) and its ring (achRing). One a
+   seat: the highest the person has earned there, a seal over a teacher over a
+   feeling over a mark, lit in the seat's colour; with none earned, the seat's
+   next one in that page's own order, dim. No number and no sentence: the name
+   is the badge's label. A press picks the seat, as its point does.
+
+   BESIDE THE FIGURE over 720 px, crown to root down its height, the figure
+   moved left to 36 percent of the stage and each badge tied to its point by
+   the Body's pill line. 720 px and under, one row under the figure. */
+var AVBG_RANK={seal:3, station:2, fetter:1, mark:0}, AVBG_MAX=84;
+function avBadgePick(rows,b){
+ var L=rows.filter(function(t){return t.id!=='seal:all'&&BADGEART.has(t.id)&&achBandOf(t)===b;});
+ var at=function(t){return t.kind==='station'?POLE_UNLOCK[t.id.slice(6)]:rows.indexOf(t);};
+ var won=L.filter(function(t){return t.state==='earned';}).sort(function(x,y){return AVBG_RANK[x.kind]-AVBG_RANK[y.kind]||at(x)-at(y);});
+ if(won.length)return won[won.length-1];
+ var next=L.slice().sort(function(x,y){return (x.state!=='active')-(y.state!=='active')||ACH_KIND_ORDER[x.kind]-ACH_KIND_ORDER[y.kind]||at(x)-at(y);});
+ return next[0]||null;}
+function avBadges(slot){
+ var half=slot.closest('.avs-fighalf'); if(!half||typeof BADGEART==='undefined')return;
+ var old=half.querySelector('.avbg'); if(old)old.remove();
+ var rows=achRows(); if(!rows.length)return;
+ achBanCss();
+ var box=document.createElement('div'); box.className='avbg';
+ var P=BANDS.slice().reverse().map(function(b){return {b:b,t:avBadgePick(rows,b)};}).filter(function(x){return x.t;});
+ box.innerHTML='<svg class="avbg-l" aria-hidden="true">'+P.map(function(x){
+   return '<polyline data-avbl="'+esc(x.b)+'" style="stroke:'+seatCol(x.b)+'"/>';}).join('')+'</svg>'
+  +P.map(function(x){var t=x.t,nm=BADGEART.name(t.id),won=t.state==='earned';
+   return '<button type="button" class="avbg-b" data-avbadge="'+esc(x.b)+'" data-id="'+esc(t.id)+'" data-state="'+t.state+'"'
+    +' aria-pressed="'+(AV.seat===x.b&&!AV.whole)+'" aria-label="'+esc(nm)+'" data-tip-t="'+esc(nm)+'" style="--c:'+seatCol(x.b)+'">'
+    +'<span class="avbg-o">'+achRing(Object.assign({},t,{level:won?t.level:0}))+'<canvas class="avbg-pic" aria-hidden="true"></canvas></span></button>';}).join('');
+ half.appendChild(box);
+ box.querySelectorAll('.avbg-b').forEach(function(btn){
+  btn.onclick=function(){var b=btn.getAttribute('data-avbadge');
+   avPickSeat(AV_OF[b].k);
+   var f=document.querySelector('#avbody [data-avbadge="'+b+'"]'); if(f)f.focus();};});
+ avBadgePlace();}
+/* where the figure, its Quest door and the badges stand. Read off the stage, so it follows every paint and resize */
+function avBadgePlace(){
+ var box=document.querySelector('#avbody .avbg'), st=document.getElementById('stage'); if(!box||!st)return;
+ var half=box.parentNode, fig=half.querySelector('.avb-fig'), door=document.querySelector('#avbody .qst-door');
+ var sr=st.getBoundingClientRect(); if(!fig||!sr.width)return;
+ var narrow=window.innerWidth<=720, btns=box.querySelectorAll('.avbg-b'), d;
+ fig.style.left=''; fig.style.maxWidth=''; if(door)door.style.left='';
+ if(narrow)d=40;
+ var fr=fig.getBoundingClientRect();
+ if(!narrow){
+  /* a figure taller than the stage would put the root badge under its edge: it is held to what shows, over the door */
+  var up=document.getElementById('avbody').parentNode.scrollTop||0, top0=fr.top+up;
+  if(top0+fr.height>sr.bottom){fig.style.maxWidth=Math.max(240,Math.floor((sr.bottom-top0-62)*.75))+'px';fr=fig.getBoundingClientRect();}
+  fig.style.left=Math.round(sr.left+sr.width*.36-(fr.left+fr.width/2))+'px'; fr=fig.getBoundingClientRect();
+  if(door){var dr=door.getBoundingClientRect(); door.style.left=Math.round(door.offsetLeft+fr.left+fr.width/2-(dr.left+dr.width/2))+'px';}}
+ var hr=half.getBoundingClientRect(), H=fr.height, W=fr.width;
+ /* the figure's own heights in the well, bmOneTop's sum in px */
+ var yOf=function(y){return H/2+(H-BM_FIT_PAD)*(y-BM_FIT_Y)/BM_FIT_H;};
+ var top=yOf(2.04), step=(yOf(AV_FEET_W)-top)/7, bx=Math.min(sr.width*.30, sr.right-(fr.left+W/2)-AVBG_MAX/2-12);
+ if(!narrow){d=Math.max(44,Math.min(AVBG_MAX,Math.floor(step-6)));
+  /* and clear of a tool that stands to the figure's right (Observer, on a new record) */
+  Array.prototype.forEach.call(document.querySelectorAll('#stage .ftl'),function(e){var q=e.getBoundingClientRect();
+   if(q.width&&q.left>fr.left+W/2)bx=Math.max(bx,q.right+10+d/2-(fr.left+W/2));});}
+ box.classList.toggle('row',narrow);
+ var x0=fr.left-hr.left+W/2, y0=fr.top-hr.top;
+ var svg=box.querySelector('.avbg-l');
+ Array.prototype.forEach.call(btns,function(btn,i){
+  var b=btn.getAttribute('data-avbadge'), c=btn.querySelector('.avbg-pic'), by=y0+top+(i+.5)*step;
+  btn.style.cssText='--c:'+seatCol(b)+(narrow?'':';left:'+Math.round(x0+bx-d/2)+'px;top:'+Math.round(by-d/2)+'px;width:'+d+'px;height:'+d+'px');
+  var pic=narrow?d-4:d-12;
+  if(c.getAttribute('data-d')!==String(pic)){
+   var t=achRows().filter(function(r){return r.id===btn.getAttribute('data-id');})[0];
+   if(t){c.setAttribute('data-d',pic); c.style.width=c.style.height=pic+'px';
+    var won=t.state==='earned';
+    BADGEART.tile(c,t.id,won?(t.level||5):0,won?'lit':achPicState(t),null);}}
+  var line=svg.querySelector('[data-avbl="'+b+'"]'), yp=PMBANDS.filter(function(p){return p.b===b;})[0];
+  if(line&&yp){var py=y0+yOf(yp.yp), ex=x0+bx-d/2;
+   line.setAttribute('points',narrow?'':[ex-2,by,ex-24,py,x0+7,py].map(function(v){return Math.round(v)+.5;}).join(' '));}});}
 /* THE LAYERS ARE CHCLOUD'S SCENE, the Character page's torus of round PE,
    built at 5dcb45d8 and still on main. What is taken from it, and what is
    not, is in the commit: the scene, its torus, its point cloud body, its
@@ -2016,6 +2097,20 @@ var AV_CSS=[
  '.avb-fig{position:relative;width:100%;max-width:min(100%,calc((100vh - 230px)*.75));aspect-ratio:3/4}',
  '.avb-fig .avh-figslot{position:absolute;inset:0}',
  '.avb-fig .avf{border-radius:0;background:transparent!important}',
+ /* the seven badges, avBadges: the tokens are the stage's dark ones, on every lighting */
+ '#avbody .avs-fighalf{position:relative}',
+ '.avbg{position:absolute;inset:0;pointer-events:none;z-index:3}',
+ '.avbg-l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.24}',
+ '.avbg-b{position:absolute;pointer-events:auto;display:grid;place-items:center;padding:0;border:1.5px solid transparent;border-radius:50%;background:transparent;cursor:pointer;--edge-2:rgba(239,237,232,.2)}',
+ '.avbg-b[data-state="earned"]{border-color:var(--c)}',
+ '.avbg-b[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}',
+ '.avbg-b:focus-visible{outline:2px solid #EFEDE8;outline-offset:2px}',
+ '.avbg-o{position:relative;display:grid;place-items:center;width:100%;height:100%}',
+ '.avbg-pic{display:block;border-radius:50%;pointer-events:none}',
+ '.avbg.row{position:static;display:flex;justify-content:center;align-items:center;gap:4px;width:100%;margin-top:4px;margin-bottom:56px;flex:0 0 auto}',
+ '.avbg.row .avbg-l{display:none}',
+ '.avbg.row .avbg-b{position:relative;width:44px;height:44px;flex:0 0 44px}',
+ '@media (max-width:720px){#avbody .avs-fighalf{display:flex;flex-direction:column;align-items:center}#avbody .avs-fighalf .avb-fig{max-width:min(100%,calc((100vh - 420px) * .75));min-width:240px}}',
  '#avbody .avs-hd1{display:flex;justify-content:center}',
  '.avsm-save{display:flex;justify-content:center;padding-top:12px}',
  '.avsm-save .btn{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap)}',
@@ -2109,13 +2204,11 @@ var AV_CSS=[
  'body.rm .avf-aura,body.quiet .avf-aura{transition:none}',
  '.avf-ov{position:absolute;inset:0;pointer-events:none}',
  '.avf-pts{position:absolute;inset:0}',
- /* a point is a ring: the stroke mixes from the lens grey toward the seat's
-    colour by what has cleared (--q), the selected one takes the full colour
-    and a second, fainter ring. Dotted on a reading nobody has made. */
- '.avf-pt{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;cursor:pointer;'
-  +'border:1.4px solid color-mix(in srgb,var(--c) var(--q),var(--dim))}',
- '.avf-pt.unread{border-style:dotted;border-color:var(--dim)}',
- '.avf-pt.on{border-width:2px;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 24%,transparent),0 0 14px 2px color-mix(in srgb,var(--c) 40%,transparent)}',
+ /* CHANGED 26 December, owner ruling: "node points... need to migrate over to the avatar". The figure draws the Body's
+    own points, so a seat's ring here is only what takes the press: nothing shows until the seat is chosen or the mask
+    links to it, and then one thin ring in its colour */
+ '.avf-pt{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;cursor:pointer;border:1px solid transparent}',
+ '.avf-pt.on{border-color:color-mix(in srgb,var(--c) 70%,transparent)}',
  /* the Layers ring in the ring's top right corner, and its card of three
     switches under it. Each switch is 44 pixels tall and keeps its size when
     locked (ui/lock.js greys it and puts the padlock on its corner). */
@@ -2340,11 +2433,6 @@ var AV_CSS=[
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),#E8EDEF 50%)}',
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
  '}',
- /* the figure's front light (#avnf, ui/avstagefx.js) stands at 6, over the
-    whole page at 5, and is blended by screen, so it washed out the words on
-    this panel's right half. While the panel is open it goes behind with the
-    rest of the light */
- '#stage:has(.avcq) #avnf{z-index:4!important}',
  '.avq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
  '.avq-row .btn{min-height:44px}',
  '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',

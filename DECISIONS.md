@@ -24,6 +24,28 @@ Right of SeaQ and a green ring: something to do. Left and a gold ring: something
 true about them. Nothing at all until then; ring, chime, a beat, then the panel
 draws itself, and only when it is quiet (ui/secret.js).
 
+## Page pop-ups are square, blue, and say why (26 December)
+
+His words: "the pop-ups are pretty sterile right now. I want to make them
+square. And about 30% bigger. And I want the content to be more representative
+of what you're supposed to do on each of the pages and like the purpose of the
+page itself. Right now, it's instructional, but it doesn't say the why. So the
+kind of like panel, insight panel blue, color scheme, I think works better."
+Then on size: "I don't want to fill the screen perfectly. I just want it to be
+a square. You can have it about 15% off away, 15% from the top and bottom
+edge." And: "You haven't told me anything before I actually know what I'm
+looking at." "This is not a doctor's check. Get rid of that."
+
+So: a square 70 in a hundred of the window's height (never under 600 on a
+computer), in the Insight panel's paper. What the page is for comes first, then
+what a person is looking at, then three lettered marks. The picture is the
+page's own and plays once. A line runs from a mark to its words only where it
+crosses no figure and no board. This overrides the dark board card of 25
+December and the 1100 size first asked for the same day. The words are the
+team's (ui/pagepop.js, PP_WORDS). Team's changes to them: "Run the protocol
+here" is "Let this go" on the button; the Ritual mark reads "Mark it kept",
+because "Keep it" is one of his own objections in the voice gate.
+
 ## A finished badge plays once and freezes (26 December)
 
 His words, typed: "Plays once and freezes unless a person's mouse is over it."

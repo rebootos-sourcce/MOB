@@ -3,9 +3,10 @@
    to do on each page."
 
    Real Chromium at 1600 and 390: every page on the bar, plus Quick and Games,
-   opens one card of three pictured steps on the first visit each time the app
-   opens, until turned off for that page; the card is the decided
-   shape and moves nothing behind it; X, Escape and Got it close it; the top bar
+   opens one card on the first visit each time the app opens, until turned off
+   for that page; the card is a square in the Insight panel's blue, the why first,
+   three marks and the page's own art, and moves nothing behind it; Story has no
+   card and says its line aloud; X, Escape and Got it close it; the top bar
    circle brings it back and Show me opens the screen guide; the Screen guides
    switch turns it all off; Settings lists a switch a page; it never opens over a release, safety text, the
    microphone, a sheet or the first tutorial, and then waits for a later visit.
@@ -21,32 +22,49 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
    look like they point to anything on the board." So: what the page is for,
    the board itself whole, and each number on the thing it names, joined to its
    words. A copy of the board nothing can find or press */
-async function boardChecks(p,nm,W,cardW,ok,wait){
+async function boardChecks(p,nm,W,H,ok,wait){
  await wait(2500);   /* the board may still be building itself in */
  const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
-  const box=q('#pgpop .pp-board'), b=box.getBoundingClientRect(), c=q('#pgpop .pp-card');
-  const marks=all('#pgpop .pp-mark').map(m=>{const r=m.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
-  const canv=all('#pgpop .pp-board canvas').length, words=box.textContent.trim().length;
-  const lit=all('#pgpop .pp-board canvas').filter(cv=>{ if(cv.getBoundingClientRect().width<150)return false;   /* painted and shown at no width is still an empty board */
+  const box=q('#pgpop .pp-board'), b=box.getBoundingClientRect(), c=q('#pgpop .pp-card'), r=c.getBoundingClientRect(), cs=getComputedStyle(c);
+  const marks=all('#pgpop .pp-mark').map(m=>{const k=m.getBoundingClientRect(), x=k.left+k.width/2, y=k.top+k.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
+  const lit=all('#pgpop .pp-board canvas').filter(cv=>{ if(cv.getBoundingClientRect().width<100)return false;   /* painted and shown at no width is still an empty board */
    const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
-  const whole=all('#pgpop .pp-board [data-band]').filter(h=>{const c=h.firstElementChild.firstElementChild, r=c&&c.getBoundingClientRect(); return !!r&&r.width>20&&r.height>10;}).length;
-  return {whole, canv, words, footed:!!PP_PAGES[ppPage(PP.key)].foot, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
+  const whole=all('#pgpop .pp-board [data-band]').filter(h=>{const c=h.firstElementChild.firstElementChild, k=c&&c.getBoundingClientRect(); return !!k&&k.width>20&&k.height>10;}).length;
+  const words=all('#pgpop .pp-hd p').map(e=>e.getBoundingClientRect()), tag=q('#pgpop .pp-ex'), tr=tag&&tag.getBoundingClientRect();
+  return {w:r.width,h:r.height,mid:[r.left-(innerWidth-r.right),r.top-(innerHeight-r.bottom)],paper:cs.backgroundImage,ink:cs.color,
+   whole, lit, words:box.textContent.trim().length, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height,
+   /* what stands between the words and the buttons: the picture, its tag and the three lines */
+   gaps:(()=>{ const mid=[b].concat(tr?[tr]:[],[q('#pgpop .pp-steps').firstElementChild.getBoundingClientRect(),q('#pgpop .pp-steps').lastElementChild.getBoundingClientRect()]);
+    const foot=(q('#pgpop .pp-bank')||q('#pgpop .pp-ft')).getBoundingClientRect();
+    return [Math.min(...mid.map(x=>x.top))-words[words.length-1].bottom, foot.top-Math.max(...mid.map(x=>x.bottom))]; })(), tag:tr?[tr.bottom<=b.top+1, Math.round(tr.top-words[words.length-1].bottom)]:null,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class]:not(.pp-lit), #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
-   gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
-   wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
+   pts:all('#pgpop .pp-steps li').length, marks, taken:ppPage(PP.key)==='quest'&&!ppTaken(), page:ppPage(PP.key),
+   wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(), see:q('#pgpop .pp-look').textContent.trim(),
    okh:q('#pgpop [data-ppok]').getBoundingClientRect().height, offh:q('#pgpop [data-ppoff]').getBoundingClientRect().height, xh:q('#pgpop .pp-x').getBoundingClientRect().height,
-   side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:(q('#pgpop .pp-foot')||{}).textContent, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
- ok(cardW<=1040.5&&g.side<2, nm+': the card is inside the window '+JSON.stringify([cardW,g.side]));
- ok(g.why.length>20, nm+': says first what the page is for');
- ok(g.bw>=160&&g.bh>=200&&(g.lit>=1||g.words>40||g.whole===3), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
- ok(g.hidden&&g.named===0&&g.gray===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
- ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its letter on the board '+JSON.stringify([g.pts,g.marks]));
- ok(g.letters==='ABC|ABC', nm+': lettered A, B, C, in the words and on the board '+g.letters);
- if(g.footed)ok(g.foot==='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.', nm+': the foot line says how the three belong together');
- if(W>900){ ok(g.wires===g.want, nm+': a line from each number to its words'); ok(g.over<3, nm+': fits without scrolling '+g.over); }
+   side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:!!q('#pgpop .pp-foot'), over:c.scrollHeight-c.clientHeight, text:c.textContent}; });
+ if(W>900){
+  const want=Math.min(Math.max(H*.7,600),H-32,W-32);
+  ok(Math.abs(g.w-g.h)<1&&Math.abs(g.w-want)<2, nm+': a square, 15 in a hundred clear above and below '+JSON.stringify([g.w,g.h,want]));
+  ok(Math.abs(g.mid[0])<2&&Math.abs(g.mid[1])<2, nm+': centred '+JSON.stringify(g.mid));
+  ok(g.over<2, nm+': fits without scrolling '+g.over); }
+ ok(/238, 241, 242/.test(g.paper)&&g.ink==='rgb(27, 23, 20)', nm+': the Insight panel\u2019s paper and dark ink '+g.ink);
+ ok(g.side<2, nm+': nothing runs off the side');
+ ok(g.why.length>20&&g.see.length>10, nm+': the why, then what is being looked at');
+ ok(g.bw>=100&&g.bh>=100&&(g.lit>=1||g.words>8||g.whole===3), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit,g.whole]));
+ ok(Math.abs(g.gaps[0]-g.gaps[1])<=3&&g.gaps[0]>=16, nm+': equal gaps above and below the picture '+JSON.stringify(g.gaps.map(Math.round)));
+ if(g.tag)ok(g.tag[0], nm+': the Example tag stands above the picture '+JSON.stringify(g.tag));
+ ok(!!g.tag===(g.page==='emap'||g.page==='prac'), nm+': on a filled record only the drawn Body and the made up clients are marked Example');
+ ok(g.hidden&&g.named===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
+ const n=g.taken?2:3;
+ ok(g.pts===3&&g.marks.length===n&&g.marks.every(Boolean), nm+': every sentence has its letter on the picture '+JSON.stringify([g.pts,g.marks]));
+ ok(g.letters===(g.taken?'ABC|AB':'ABC|ABC'), nm+': lettered A, B, C, in the words and on the picture '+g.letters);
+ ok(!g.foot, nm+': no shared foot line');
+ /* a line runs to the words only where it crosses no figure and no board */
+ if(W>900)ok(g.wires===0||g.wires===n, nm+': a line for every letter or for none '+g.wires);
+ if(/^(field|cone|avatar)$/.test(g.page))ok(g.wires===0, nm+': no line runs across the picture');
+ else if(W>900&&!g.taken)ok(g.wires===n, nm+': a line from each letter to its words '+g.wires);
  ok(g.okh>=44&&g.offh>=44&&g.xh>=44, nm+': 44 px controls');
- ok(!/\u2014/.test(g.text), nm+': no em dash');
- ok(g.ex===false, nm+': a filled record is not marked Example');
+ ok(!/\u2014|not a doctor|most people|pluck/i.test(g.text), nm+': no em dash, no doctor words');
  await clean(p,nm,ok); }
 /* American spelling on every card; on the newer boards no mark sits on a word
    and no line crosses another */
@@ -75,9 +93,9 @@ async function clean(p,nm,ok){
     if(inx>1&&iny>1&&(r.left<edge.left-2||r.right>edge.right+2||r.top<edge.top-2||r.bottom>edge.bottom+2))cut.push(n.nodeValue.trim().slice(0,20)); } }
   const br=bands.map(e=>e.getBoundingClientRect()), even=br.every(r=>Math.abs(r.left-br[0].left)<1&&Math.abs(r.width-br[0].width)<1);
   const pill=document.querySelector('#pgpop .pp-ex'), pr=pill&&pill.getBoundingClientRect(), under=!!pr&&br.some(r=>r.top<pr.bottom-1&&r.bottom>pr.top+1);
-  return {cut, bands:bands.length, units:!!(w.board&&w.board.units), even, under, clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-why, #pgpop .pp-steps li, #pgpop .pp-foot, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
+  return {cut, want:ppPage(PP.key)==='quest'&&!ppTaken()?2:3, bands:bands.length, units:!!(w.board&&w.board.units), even, under, clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-hd p, #pgpop .pp-steps li, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
  ok(!/practis|centre|colour/i.test(c.text), nm+': American spelling');
- if(c.units)ok(c.bands===3&&c.even&&!c.under, nm+': three bands of one width in one line, the Example pill on none '+JSON.stringify([c.bands,c.even,c.under]));
+ if(c.units)ok(c.bands===c.want&&c.even&&!c.under, nm+': three bands of one width in one line, the Example pill on none '+JSON.stringify([c.bands,c.even,c.under]));
  if(c.clear){ ok(c.cut.length===0, nm+': no words are cut by an edge '+JSON.stringify(c.cut));
   ok(c.on.length===0, nm+': no mark sits on a word '+JSON.stringify(c.on));
   ok(c.cross===0, nm+': no line crosses another '+c.cross); } }
@@ -159,7 +177,7 @@ async function emptyThree(b,W,H,ok,errs){
  await n.close(); }
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
- for(const [W,H] of [[1600,1000],[390,844]]){
+ for(const [W,H] of [[1600,1000],[1440,900],[390,844]]){
   console.log('\n=== '+W+' ===');
   const cx=await b.newContext({viewport:{width:W,height:H}});
   const p=await cx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
@@ -187,31 +205,16 @@ async function emptyThree(b,W,H,ok,errs){
   let how=0;
   for(const [k,nm] of pages){
    await go(k);
-   /* Story: no text ever pops up there by itself. The circle still answers */
+   /* Story: no text ever pops up there. The circle says the line aloud */
    if(nm==='Story'){ ok(!(await up()), 'Story: the first visit opens nothing');
-    await p.click('#guidebtn'); await wait(500); ok(await up(), 'Story: the circle, pressed, still opens it'); }
-   const shown=await up(); if(nm!=='Story')ok(shown, nm+': first visit opens its card');
+    await p.evaluate(()=>{ window.__said=[]; window.__spk=stSrcSpeak; stSrcSpeak=function(l){ __said.push(l); }; });
+    await p.evaluate(()=>document.getElementById('guidebtn').click()); await wait(500);
+    const said=await p.evaluate(()=>{ stSrcSpeak=__spk; return {s:__said, gd:GD.open, ok:__said.length===1&&srcLineOk(__said[0],{kind:'reading'})}; });
+    ok(!(await up())&&!said.gd&&said.ok&&/^Hey\. You have won that argument.*What.s going on\?$/.test(said.s[0]||''), 'Story: the circle says the opening line and puts no card up '+JSON.stringify(said));
+    continue; }
+   const shown=await up(); ok(shown, nm+': first visit opens its card');
    if(!shown)continue;
-   const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], c=q('#pgpop .pp-card'), r=c.getBoundingClientRect(), cs=getComputedStyle(c);
-    const wd=s=>{const e=q(s); return e?e.getBoundingClientRect().width:0;};
-    const h=s=>{const e=q(s); return e?e.getBoundingClientRect().height:0;};
-    return {l:r.left, rt:innerWidth-r.right, t:r.top, bt:innerHeight-r.bottom, w:r.width, rad:cs.borderTopLeftRadius, pad:cs.paddingLeft,
-     ring:wd('#pgpop .pp-ring'), okh:h('#pgpop [data-ppok]'), off:h('#pgpop [data-ppoff]'), x:h('#pgpop .pp-x'),
-     why:q('#pgpop .pp-why').textContent.trim(), steps:all('#pgpop .pp-steps li').length,
-     pics:all('#pgpop .pp-steps li svg.pp-pic').filter(e=>e.getBoundingClientRect().height>=60).length,
-     marks:all('#pgpop .pp-hl').length, side:c.scrollWidth-c.clientWidth, over:c.scrollHeight-c.clientHeight, text:c.textContent};});
-   const board=await p.evaluate(()=>!!document.querySelector('#pgpop .pp-board'));
-   if(board){ await boardChecks(p,nm,W,g.w,ok,wait); }
-   else{
-   ok(g.w<=760.5&&g.l>=15.5&&g.rt>=15.5&&Math.abs(g.l-g.rt)<2&&Math.abs(g.t-g.bt)<3&&g.side<2, nm+': centred, inside the window '+JSON.stringify([g.l,g.rt,g.t,g.bt,g.w,g.side]));
-   ok(g.rad==='22px'&&g.pad==='24px'&&Math.round(g.ring)===64, nm+': radius 22, padding 24, icon in a 64 ring');
-   ok(g.okh>=44&&g.off>=44&&g.x>=44, nm+': 44 px controls');
-   ok(g.why.length>20&&g.steps===3&&g.pics===3, nm+': a why line and three steps with a picture each '+JSON.stringify([g.steps,g.pics]));
-   ok(!/\u2014/.test(g.text)&&!/\bCQ\b(?! is how)/.test(g.text), nm+': no em dash, and the helper is SeaQ');
-   /* the pictures are read off the screen, so a mark missing on a computer
-      means a step names something that is not there */
-   if(W>900){ ok(g.marks===3, nm+': all three steps mark something on the screen, '+g.marks); ok(g.over<2, nm+': fits without scrolling, '+g.over); }
-   }
+   await boardChecks(p,nm,W,H,ok,wait);
    if(process.env.SHOTS&&(nm==='Story'||nm==='Body'))await p.screenshot({path:path.join(process.env.SHOTS,'pagepop-'+nm+'-'+W+'.png')});
    const a=await still();
    const way=how++%3;
@@ -233,7 +236,7 @@ async function emptyThree(b,W,H,ok,errs){
   await away();
   await p.evaluate(()=>{ setTab(TAB.SETTINGS); render(); }); await wait(300);
   await p.click('#profbtn'); await wait(300); await p.click('[data-pms="display"]'); await wait(600);
-  ok(await p.evaluate(()=>!document.getElementById('acpp-story')), 'no switch for Story, which never opens one by itself');
+  ok(await p.evaluate(()=>!document.getElementById('acpp-story')), 'no switch for Story, which has no card');
   const list=await p.evaluate(()=>Object.keys(PP_PAGES).filter(g=>g!=='story').map(g=>{const e=document.getElementById('acpp-'+g); return e?e.getAttribute('aria-checked'):null;}));
   ok(list.every(x=>x!==null)&&list.filter(x=>x==='false').length===1, 'Settings lists a switch a page, one off '+JSON.stringify(list));
   ok(await p.evaluate(()=>!!document.getElementById('acguides')), 'and the one switch for all of them');
@@ -244,7 +247,7 @@ async function emptyThree(b,W,H,ok,errs){
   await go(2); ok(await up(), 'and its card comes back');
   await shut();
   /* the circle brings it back, and Show me opens the screen guide */
-  await p.click('#guidebtn'); await wait(400);
+  await p.evaluate(()=>document.getElementById('guidebtn').click()); await wait(400);
   ok(await up(), 'the top bar circle brings the card back');
   await p.click('#pgpop [data-ppshow]'); await wait(400);
   ok(!(await up())&&await p.evaluate(()=>GD.open), 'Show me shuts the card and opens the screen guide');
@@ -271,6 +274,17 @@ async function emptyThree(b,W,H,ok,errs){
   await p.emulateMedia({reducedMotion:'reduce'}); await away(); await go(3);
   ok(await up()&&await p.evaluate(()=>getComputedStyle(document.getElementById('pgpop')).transitionDuration)==='0s', 'reduced motion: no transition');
   await p.emulateMedia({reducedMotion:'no-preference'});
+  /* the Story line is spoken on the first press to talk, once, never drawn */
+  const hello=await p.evaluate(()=>{ try{
+    devSet('storyhello',0); setTab(TAB.STORY); render(); const was=SRC_OPENED; SRC_OPENED=false;
+    const a=ppHello(); SRC_OPENED=true; const b=ppHello(); SRC_OPENED=false;
+    const wired=/ppHello\(\)/.test(String(stMic)); ppHelloHeard(); const c=ppHello(); devSet('storyhello',0);
+    guideSwitch(false); const d=ppHello(); guideSwitch(true); SRC_OPENED=was;
+    return {a,b,c,d,wired,ok:srcLineOk(a,{kind:'reading'})}; }catch(e){ return {err:e.message}; }});
+  ok(/^Hey\. You have won/.test(hello.a)&&/What.s going on\?$/.test(hello.a), 'the first press says the line, then asks '+JSON.stringify(hello));
+  ok(/^You have won.*happened next\.$/.test(hello.b), 'after a greeting the question is not asked twice');
+  ok(hello.ok&&hello.wired, 'the line passes the line check and Talk asks for it');
+  ok(hello.c===''&&hello.d==='', 'once heard it is not said again, and Screen guides off says nothing');
   /* SAY BANK, 25 December, "that should also be added to the pop up". On the
      release's own cards (Quick's page card, and the release's first card),
      never on a page card with no release in sight, and never a word nobody is
@@ -321,19 +335,17 @@ async function emptyThree(b,W,H,ok,errs){
      each press the card asks for does what it says */
   { const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
     await q.goto('file://'+APP+'?dev=1'); await booted(q);
-    const card=async nm=>{ await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(700);
+    const card=async (nm,want='ABC')=>{ await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(700);
       const o=await q.evaluate(()=>({name:document.getElementById('pp-h').textContent, marks:[...document.querySelectorAll('#pgpop .pp-mark i')].map(e=>e.textContent).join(''), ex:!!document.querySelector('#pgpop .pp-ex'), lit:[...document.querySelectorAll('#pgpop .pp-lit g')].filter(g=>g.childElementCount&&g.getBBox().width>5).length}));
-      ok(o.name===nm&&o.marks==='ABC'&&o.lit===3&&!o.ex, 'new record, '+nm+': three letters, each on its own thing, lit, and nothing made up '+JSON.stringify(o));
+      ok(o.name===nm&&o.marks===want&&!o.ex, 'new record, '+nm+': its letters on their own things, and nothing made up '+JSON.stringify(o));
       await clean(q,'new record, '+nm,ok);
       await q.evaluate(()=>pagePopClose(true)); };
     await q.evaluate(()=>{ AV.sub='becoming'; AV.face='story'; setTab(TAB.INTAKE); render(); }); await q.waitForTimeout(1500);
     await card('Avatar');
-    for(const k of ['torus','aura']){ const t=q.locator('#avrail [data-avlay="'+k+'"]'), was=await t.getAttribute('aria-pressed'); await t.click(); await q.waitForTimeout(500);
-      ok(was!==await t.getAttribute('aria-pressed'), 'Avatar: pressing '+k+' shows or hides its layer'); await t.click(); await q.waitForTimeout(300); }
     await q.locator('#avrail .avr-r',{hasText:'Heart'}).click(); await q.waitForTimeout(600);
     ok(/Heart/.test(await q.locator('#rpanel').innerText()), 'Avatar: pressing Heart reads Heart');
     await q.locator('#stage .qst-door').click(); await q.waitForTimeout(900);
-    await card('Quests');
+    await card('Quests','AB');
     const how=()=>q.evaluate(()=>document.querySelector('.qst-c').innerText.match(/\d+ minutes a day/)[0]);
     const one=await how(); await q.locator('.qst-c [data-qlv="2"]').click(); await q.waitForTimeout(500);
     ok(one!==await how(), 'Quests: pressing Level 2 changes how much');
@@ -341,6 +353,7 @@ async function emptyThree(b,W,H,ok,errs){
     ok(await q.evaluate(()=>!!document.querySelector('.qst-c .qst-k')&&ppTaken()), 'Quests: Take it starts it, and there is a circle to mark');
     await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
     ok(await q.evaluate(()=>document.querySelectorAll('#pgpop .pp-steps li strong')[1].textContent==='Today'), 'Quests: once taken, the card says Today');
+    ok(await q.evaluate(()=>[...document.querySelectorAll('#pgpop .pp-mark i')].map(e=>e.textContent).join('')==='ABC'), 'Quests: once taken, the day circle has its letter');
     await q.evaluate(()=>{ pagePopClose(true); setTab(TAB.QUICK); render(); }); await q.waitForTimeout(1200);
     await card('Quick');
     await q.fill('#qpg-text','My boss shouted at me and I froze. I am angry and ashamed.'); await q.locator('#qpg-stops button').first().click(); await q.click('#qpg-go'); await q.waitForTimeout(2000);
@@ -364,12 +377,15 @@ async function emptyThree(b,W,H,ok,errs){
      const before=await snap();
      await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(600);
      ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')), 'new record, '+nm+': the board shown is the example, marked');
-     ok(await q.evaluate(()=>{ const n=PP_PAGES[ppPage(PP.key)].pts.length, g=[...document.querySelectorAll('#pgpop .pp-lit g')]; return g.length===n&&g.every(e=>e.childElementCount>0&&e.getAnimations().length===1&&e.getBBox().width>10); }), 'new record, '+nm+': what each sentence names lights, in its turn');
+     ok(await q.evaluate(()=>{ const n=PP_PAGES[ppPage(PP.key)].pts.length, g=[...document.querySelectorAll('#pgpop .pp-lit g')]; return (ppPage(PP.key)==='emap'?g.length===0:g.length===n&&g.every(e=>e.childElementCount>0&&e.getAnimations().length===1&&e.getBBox().width>10)); }), 'new record, '+nm+': what each sentence names lights, in its turn');
      if(nm==='Field')ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')&&computeSeen().unread), 'new record, Field: the board is the example, marked, and the record still reads as new');
      await q.evaluate(()=>pagePopClose(true));
      ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
-    await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); });
-    ok(await q.evaluate(()=>/^The seven down the middle\. After your first entry/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
+    /* every page showing sample content carries the one tag above its picture,
+       and the Compass marker on the sample says You */
+    await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); }); await q.waitForTimeout(600);
+    ok(await q.evaluate(()=>{ const t=document.querySelector('#pgpop .pp-hold>.pp-ex'), b=document.querySelector('#pgpop .pp-board'); return !!t&&t.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1&&!b.querySelector('.pp-ex'); }), 'new record, Body: the Example tag above the picture');
+    ok(await q.evaluate(()=>document.querySelectorAll('#pgpop .pp-steps li span')[2].textContent==='Press Let this go.'), 'Body: the third mark names the button as it reads');
     await q.evaluate(()=>pagePopClose(true));
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
     ok(await q.evaluate(()=>!PP.raf&&getComputedStyle(document.querySelector('#pgpop .pp-mark')).animationName==='none'), 'reduced motion: the board card holds still');

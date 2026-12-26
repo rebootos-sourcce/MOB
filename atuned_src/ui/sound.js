@@ -76,9 +76,18 @@ function bedOn(ac,out,carrier,beat,gain,fadeS){
  gi.gain.linearRampToValueAtTime(gain,enter+(fadeS||8));
  m.connect(gi); gi.connect(userGain); userGain.connect(go); go.connect(out);
  userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
- function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
-  o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat,glide:null};
+ /* THE SPEAKER SETTING REACHES THE BED TOO, 26 December. On speakers the two
+    ears met in the air and the release tone stopped and started six times a
+    second, ten under a reframe. It takes Listen's own mix (sndEarMix, under
+    HEADPHONES OR SPEAKERS below). Set here and not ramped, unlike sndEars, so
+    that for headphones the output is sample for sample what it was. */
+ var eL=ac.createGain(), eR=ac.createGain();
+ var x=sndEarMix(sndSpk(ac)).map(function(v,i){
+  var g=ac.createGain(); g.gain.setValueAtTime(v,t);
+  (i<2?eL:eR).connect(g); g.connect(m,0,i%2); return g;});
+ function ear(f,e){var o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(f,t); o.connect(e); o.start(t); return o;}
+ BED={ac:ac,go:go,userGain:userGain,x:x,l:ear(carrier-beat/2,eL),r:ear(carrier+beat/2,eR),c:carrier,b:beat,glide:null};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
@@ -182,6 +191,8 @@ function bedFollow(carrier,beat,fadeS,glideS){
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
  bedOn(ac,sndOut(ac),carrier,beat,BED_GAIN,fadeS);
+ /* a Mac's own speakers are known by name, as for Listen (sndLook) */
+ sndLook().then(function(){ if(typeof insSpkPaint==='function')insSpkPaint(); });
  return true;}
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
@@ -2069,7 +2080,8 @@ function sndEars(ac,eL,eR,bus){
   g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
   (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
 function sndEarsRemix(){
- SFX_BLOOM_LIVE.forEach(function(e){
+ var beds=BED_RETIRING.concat(BED_TAIL?[BED_TAIL.b]:[],BED?[BED]:[]);
+ SFX_BLOOM_LIVE.concat(beds).forEach(function(e){
   var m=sndEarMix(sndSpk(e.ac));
   (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
 function sndSpkSet(on){
