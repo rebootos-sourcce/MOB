@@ -313,6 +313,42 @@ const QZ_ITEMS=[
 /* THE FIXED LINES, by key: the opening, the beats between acts, the
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
+/* THE LIGHT SUMMARY, 25 December. His words: "Get your complete summary, and
+   see what's running you." Two lines at the end of the spoken questions, one
+   law held strongly and one to look at, each a fixed line so it can be
+   recorded once. [strong, to look at]. Every line starts "You said", because
+   a number they said is all it stands on. qzLight picks; the Summary page
+   prints the same lines. */
+const QZ_LIGHT={};
+[
+ ['Truth','you give the honest answer','the honest answer'],
+ ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
+ ['Justice','you say whose work it was','saying whose work it was'],
+ ['Unity','you stop and help a stranger','stopping to help a stranger'],
+ ['Awareness','you put the phone down at night','putting the phone down at night'],
+ ['Nature','you go with it when plans get wrecked','going with it when plans get wrecked'],
+ ['Presence','you stay with a friend with your phone down','staying with a friend with your phone down'],
+ ['Humility','you check before you dig in on being right','checking before you dig in on being right'],
+ ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
+ ['Compassion','you show kindness to someone you do not like','kindness to someone you do not like'],
+ ['Forgiveness','you put it down overnight when let down','putting it down overnight when let down'],
+ ['Generosity','you give when someone asks for a few dollars','giving when someone asks for a few dollars'],
+ ['Aesthetic Beauty','you do a job over until it is done well','doing a job over until it is done well'],
+ ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
+ ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
+ ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
+ ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
+ ['Temperance','you stop when your plate is clean','stopping when your plate is clean'],
+ ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
+ ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
+ ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
+].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+const QZ_LIGHT_SAY={
+ FLAT:'You gave every one the same number, so nothing stands out yet.',
+ MID:'Your numbers sit close to the middle, so nothing stands out yet.',
+ NONE:'There are not enough answers yet to say anything true.',
+ ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
+ MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
