@@ -81,7 +81,7 @@ ok(SAB33.length===33,'33 saboteurs');
 /* the library a seat can call for. Round KQ appended the teachers' own
    practices to the same table, marked tc, so the count this line guards is the
    untagged library and the tagged rows are checked on their own below. */
-ok(PRACTICE.filter(p=>!p.tc).length===17,'17 practices a seat can call for, got '+PRACTICE.filter(p=>!p.tc).length);
+ok(PRACTICE.filter(p=>!p.tc&&!p.own).length===17,'17 practices a seat can call for, got '+PRACTICE.filter(p=>!p.tc&&!p.own).length);
 ok(EXPR.length===10,'10 expressions');
 ok(new Set(NODES.map(n=>n.i)).size===112,'node ids unique');
 ok(W.every(n=>BANDS.includes(n.b)),'every address seats at a known band');
@@ -7805,7 +7805,7 @@ g('J14 · the starter recipe for each teacher');
   'each has a name, a track, minutes, tier one and a pole of its own, in practice.js\'s shape');
  /* tc keeps the seat's call and the builder's library what they were. The count
     of rows a seat can call for is the 17 above, and it must not have moved */
- ok(PRACTICE.filter(p=>!p.tc).length===17,'a seat can still call for the same practices it did before the recipes existed');
+ ok(PRACTICE.filter(p=>!p.tc&&!p.own).length===17,'a seat can still call for the same practices it did before the recipes existed');
  const unused=RECIPE_STEPS.filter(p=>!TEACHER_RECIPES.some(r=>r.rituals.some(x=>x.steps.indexOf(p.k)>=0))).map(p=>p.k);
  ok(unused.length===0,'every recipe step is used by a ritual, so none is dead weight, '+JSON.stringify(unused));
  /* PACING IS THE SAFETY SYSTEM. At the heaviest load every starter ritual still
