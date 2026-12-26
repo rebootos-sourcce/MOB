@@ -20,6 +20,8 @@ const path = require('path');
 const E = require(path.resolve(process.env.ENGINE || 'engine.js'));
 let P = 0, F = 0; const ok = (c, m) => { if (c) P++; else { F++; console.log('  FAIL  ' + m); } };
 const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || path.join('funnel', 'quiz.html'));
+/* the built page, where ring.js lies beside it */
+const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.html');
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -32,7 +34,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     page.ctx = ctx; return page;
   };
   const names = E.QZ_ITEMS.map(i => i.nm);
-  const lineOf = (i) => { const o = []; const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { o.push({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }); }); return o[i]; };
+  const lineOf = (i) => { const o = []; const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { o.push({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }); }); return o[E.qzAskOrder()[i]]; };
 
   console.log('\n--- dark: no query, nothing changes ---');
   { const p = await open('');
@@ -50,7 +52,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     const page = await ctx.newPage(); page.net = []; page.errs = [];
     page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
     page.on('pageerror', e => page.errs.push(String(e)));
-    await page.goto(URL + '?quiz=3', { waitUntil: 'load' }); page.ctx = ctx; return page; };
+    await page.goto(DIST + '?quiz=3', { waitUntil: 'load' }); await page.waitForFunction(() => !!window.SrcFace, null, { timeout: 20000 }).catch(() => {}); page.ctx = ctx; return page; };
   const settled = p => p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing); }, null, { timeout: 20000 });
   const say = async (p, t) => { await settled(p); await p.evaluate(t => window.__ears.say(t), t); };
   const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: !document.getElementById('qz3-type').hidden }));
@@ -81,8 +83,12 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     const held = await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(window.QZ3.state) + document.body.innerText);
     ok(!/stung|that one|twelve|seven or/i.test(held), 'what was said that was not a number is kept nowhere and shown nowhere: ' + (held.match(/.{0,30}(stung|twelve|seven or).{0,30}/i) || [''])[0]);
     await say(p, 'say it again'); s = await now(p); ok(s.at === 1 && s.line === lineOf(1).it.lines[lineOf(1).lens][0], 'say it again keeps the question');
-    await say(p, 'go back'); s = await now(p); ok(s.at === 0 && s.heard === '8', 'go back returns, with the answer showing: ' + JSON.stringify(s));
-    const rd = await p.evaluate(() => window.QZ3.state.reads.filter(r => r.item === 'L01').map(r => [r.v, r.sup, r.via]));
+    await settled(p);
+    const r1 = await p.evaluate(() => ({ live: !!document.querySelector('#qz3-ask .qz3-face.live canvas'), laws: window.SrcFace.answer.state().laws.map(l => [l.nm, l.v]) }));
+    ok(r1.live && r1.laws.length === 1 && r1.laws[0][1] === 8, 'her own circle stands there and the first law is lit at the number said: ' + JSON.stringify(r1));
+    await say(p, 'go back'); s = await now(p);
+    ok((await p.evaluate(() => window.SrcFace.answer.state().laws.filter(l => l.v !== null).length)) === 0, 'go back takes the mark away'); ok(s.at === 0 && s.heard === '8', 'go back returns, with the answer showing: ' + JSON.stringify(s));
+    const rd = await p.evaluate(id => window.QZ3.state.reads.filter(r => r.item === id).map(r => [r.v, r.sup, r.via]), lineOf(0).it.id);
     ok(JSON.stringify(rd) === JSON.stringify([[7, true, 'voice'], [8, false, 'voice']]), 'a changed answer retires the old reading and adds the new: ' + JSON.stringify(rd));
     await say(p, 'pause'); ok((await now(p)).on === 'pause' && !(await p.evaluate(() => window.__ears.live)), 'pause said, and the microphone shuts');
     await p.click('#qz3-resume'); await settled(p); ok((await now(p)).at === 1, 'resume opens on the first unanswered item');
@@ -116,6 +122,11 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
       await p.evaluate(t => window.__ears.say(t), String((i * 7 + 3) % 11)); }
     await p.waitForFunction(() => window.QZ3.state.on === 'end'); await p.waitForTimeout(1200);
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
+    const rg = await p.evaluate(() => ({ log: window.QZ3.rings.filter(r => r[2] !== null), order: window.SrcFace.answer.order(), left: window.SrcFace.answer.state() }));
+    const lit = k => rg.log.filter(r => r[0] === k && r[3] === true);
+    ok(rg.log.length === 42 && lit('law').length === 21 && lit('arch').length + lit('feeling').length === 21 && !rg.log.some(r => r[0] === 'saboteur'), 'her ring took all 42, and no saboteur: ' + JSON.stringify(rg.log.filter(r => !r[3])));
+    ok(JSON.stringify(rg.log.slice(0, 21).map(r => r[1])) === JSON.stringify(rg.order), 'the laws are asked round her circle: ' + rg.log.slice(0, 7).map(r => r[1]).join());
+    ok(!rg.left.laws.length && !rg.left.arch.length && !rg.left.feel.length, 'and it is cleared at the end');
     ok(end.end && end.line === E.QZ_FIXED.CLOSE, 'the 42nd answer lands on the closing line');
     const rv = await p.evaluate(() => ({ ticks: document.querySelectorAll('#qz3-ring .tk').length, cq: document.getElementById('qz3-cq').textContent, cqIn: document.getElementById('qz3-cq').classList.contains('in'), s1: document.getElementById('qz3-slot1').hidden ? '' : document.getElementById('qz3-slot1').textContent, s2: document.getElementById('qz3-slot2').hidden ? '' : document.getElementById('qz3-slot2').textContent, su: document.getElementById('qz3-signup').textContent, btn: document.getElementById('qz3-account').textContent, ready: document.getElementById('qz3-account').getAttribute('data-ready'), href: document.getElementById('qz3-account').href, btns: Array.from(document.querySelectorAll('#qz3-end .btn.primary')).filter(b => !b.hidden).length, unp: document.getElementById('qz3-cqunp').hidden }));
     const live42 = end.st.reads.filter(r => !r.sup), wantCQ = E.qzCQ(live42), sl = E.qzSlots(live42);
@@ -145,7 +156,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     ok(leak.length === 0, 'no law, feeling or archetype name is ever on screen: ' + leak.join(', '));
     const reads = end.st.reads.filter(r => !r.sup);
     ok(reads.length === 42 && reads.every(r => r.round === 1 && r.via === 'voice' && r.sup === false), '42 live readings, round 1, said: ' + reads.length);
-    let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach((it, i) => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
+    let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const i = E.qzAskOrder().indexOf(E.QZ_ITEMS.indexOf(it)), r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
     ok(lensOk, 'each reading carries its item, the engine\'s lens and version, and the number said');
     const prof = JSON.parse(JSON.stringify(E.saveProfile(E.blankProfile('q3'))));
     prof.intake.reads = end.st.reads; prof.intake.rounds = [new Date().toISOString(), null, null];

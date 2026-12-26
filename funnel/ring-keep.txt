@@ -1,0 +1,3 @@
+# what her ring (ui/srcface.js, ui/envfx.js) reaches in the engine, for dist/ring.js
+ARCH B2K BANDS CHILD K2BAND KB_KEY S SAB_LIB_BY SI SINAMES TAB TAU W
+cqSuff mirrorSeatWords normMap parseStory srcSafe unpackOf compute

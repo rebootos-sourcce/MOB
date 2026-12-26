@@ -226,6 +226,8 @@ ui/rit9.js
 ui/affirmui.js
 ui/cone.js
 ui/compassboard.js
+ui/badgeart.js
+ui/badge_liberation.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
