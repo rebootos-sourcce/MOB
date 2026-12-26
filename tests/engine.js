@@ -14997,6 +14997,30 @@ g('a step under an earned one is earned, 26 December');
   ok(L.slice(1).every(k=>Q.find(r=>r.id==='mark:'+k).state!=='earned'),'and the bottom rung '+L[0]+' earns nothing above it');});
 }
 
+g('one saved release, one account of what changed (release moment, slice 3)');
+{
+ const {relEventRead,compute,loadProfile,blankProfile,S}=E;
+ const sab=(nm,w,over)=>({nm,w,over:!!over});
+ const pre={CQ:40,sabs:[sab('judge',6),sab('victim',5),sab('avoider',4),sab('martyr',3)],cxs:[{nm:'judge + victim',w:5}],hys:[]};
+ const post={CQ:40,sabs:[sab('judge',4),sab('avoider',4),sab('martyr',9,true),sab('cynic',3)],cxs:[],hys:[]};
+ const log=[{node:3,sq0:5,sq1:3.5},{node:4,sq0:5,sq1:5},{node:9,sq0:4,sq1:4.5}];
+ const keep=JSON.stringify([pre,post,log]);
+ const ev=relEventRead({id:'r1',pre,post,log,aimed:['judge','victim']});
+ ok(JSON.stringify(ev.places)==='[{"i":3,"from":5,"to":3.5}]'&&ev.left===1.5,'only the places that fell are released, and by how much: '+JSON.stringify(ev.places)+' '+ev.left);
+ ok(JSON.stringify(ev.sab.gone)==='["victim"]','the one that stopped forming: '+JSON.stringify(ev.sab));
+ ok(ev.sab.lighter.length===1&&ev.sab.lighter[0].nm==='judge'&&ev.sab.lighter[0].from===6&&ev.sab.lighter[0].to===4,'the one that got lighter, from and to');
+ ok(JSON.stringify(ev.sab.new)==='["cynic"]','a new one is said too, never hidden');
+ ok(ev.sab.heavier.length===1&&ev.sab.heavier[0].nm==='martyr','one that grew past its range is heavier, never gone');
+ ok(JSON.stringify(ev.cx.gone)==='["judge + victim"]'&&JSON.stringify(ev.aimed)==='["judge","victim"]'&&ev.id==='r1','the complex that parted, what was aimed at, and whose run');
+ ok(JSON.stringify([pre,post,log])===keep,'the two readings are read and never written');
+ ok(!('CQ' in ev)&&!('cq' in ev),'and the event carries no score of its own');
+ const p=blankProfile('ev'); loadProfile(p); const before=compute();
+ relEventRead({id:'r2',pre:before,post:before,log:[]});
+ ok(compute().CQ===before.CQ,'reading an event leaves CQ as compute answers it');
+ const none=relEventRead({id:'r3',pre:before,post:before,log:[]});
+ ok(!none.places.length&&none.left===0&&!none.sab.gone.length&&!none.sab.lighter.length,'nothing changed reads as nothing');
+}
+
 g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');
 {
  const {achSettle,achApply,achWhy,ladderRead,ladderKeep,achMerge,blankProfile,pImport,pSave,bindStore,PKEY,pracDay}=E;
