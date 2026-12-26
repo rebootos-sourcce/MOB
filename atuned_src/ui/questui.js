@@ -92,8 +92,15 @@ function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
    release, or the side quest a completion brought. The main one waits while
    the first session's card is up or owed, so two next steps are never asked
    at once. */
+/* who said "not now" to the main quest since the page was opened: no quest is
+   put to them again in this visit, the side one comes next time */
+var QST_RESTED={};
+function questRestMain(x){
+ QST_RESTED[CURP.id]=true;
+ if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
+ if(x&&x.pick&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
