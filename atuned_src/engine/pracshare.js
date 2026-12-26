@@ -110,7 +110,8 @@ var PRS_SHAPE={
   rituals:PRS_ARR(PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),band:PRS_STR(20),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),
    tm:PRS_NUL(PRS_INT(1,600)),days:PRS_INT(0,3650),active:PRS_BOOL},['steps','active']),60)},['v','loop','days']),
  ritual:PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),tm:PRS_NUL(PRS_INT(1,600)),
-  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600)},['steps'])};
+  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600),when:PRS_NUL(PRS_STR(10))},['steps']),
+ release:PRS_OBJ({order:PRS_ARR(PRS_STR(20),4),why:PRS_STR(600)},['order'])};
 function pracShapeCheck(spec,v,at,errs){
  if(v===null||v===undefined){if(!spec.nul)errs.push(at+' is required'); return;}
  if(spec.t==='str'){if(typeof v!=='string')errs.push(at+' must be text'); else if(v.length>spec.max)errs.push(at+' is longer than '+spec.max+' characters'); return;}
@@ -147,5 +148,15 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);
+  if(p.when&&['morning','midday','evening'].indexOf(p.when)<0)e.push('ritual.when is no time of day: '+p.when);}
+ return e;}
+/* a proposed release order: one to four of the seven, none twice */
+function pracReleaseCheck(p){
+ var e=[]; pracShapeCheck(PRS_SHAPE.release,p,'release',e);
+ if(!e.length){
+  if(!p.order.length)e.push('release.order needs at least one point');
+  p.order.forEach(function(b,i){
+   if(BANDS.indexOf(b)<0)e.push('release.order['+i+'] is no point: '+b);
+   else if(p.order.indexOf(b)!==i)e.push('release.order names '+b+' twice');});}
  return e;}
