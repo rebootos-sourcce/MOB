@@ -103,7 +103,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     layer alone at 1920, four frames read off its own canvases. Less cloud: fewer pixels carry any light. More line: far
     more of the lit pixels stand on a sharp step. Its own way: every light is drawn as a line, not a soft sprite. Softer
     edge (Ana, whose distorted chain stacked a ridge): the brightest pixel at the two sides of each row is fainter.
-    On the build before: lit 65,000, line share .35, sprites 730 a frame, Ana's edge 157. */
+    On the build before: lit 65,000, line share .35, sprites 730 a frame, Ana's edge 157.
+    CHANGED 26 December, owner ruling ("clean wire animated and less visual effecty"): one canvas of vector strokes; the
+    lines are bezier and straight strokes, so the count is of strokes, and nothing is stamped or blended. */
  await part('field',async()=>{
   const {pg,ctx}=await open(1920,1080); const M={};
   for(const who of ['Sofia','Ana']){
@@ -113,13 +115,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     try{localStorage.removeItem('atuned-avatar-layers-2');}catch(e){}
     AVF.ov=null; loadP(PEOPLE.findIndex(x=>x.nm===who)); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(2500);
     if(avLayOn('aura')){document.querySelector('#avrail [data-avlay="aura"]').click(); await w(1500);}
-    window.requestAnimationFrame=()=>0; await w(300); AVX.gov=0;
-    const P=CanvasRenderingContext2D.prototype,q=P.quadraticCurveTo,di=P.drawImage; let nq=0,nd=0,lit=0,line=0,es=0,en=0;
+    window.requestAnimationFrame=()=>0; await w(300);
+    const P=CanvasRenderingContext2D.prototype,q=P.stroke,di=P.drawImage; let nq=0,nd=0,lit=0,line=0,es=0,en=0;
     for(let f=0;f<4;f++){
-     P.quadraticCurveTo=function(){nq++;return q.apply(this,arguments);}; P.drawImage=function(){nd++;return di.apply(this,arguments);};
-     AVX.step(.7); P.quadraticCurveTo=q; P.drawImage=di;
-     const a=document.getElementById('avsf'),b=document.getElementById('avnf'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;
-     const g=c.getContext('2d');g.drawImage(a,0,0);g.globalCompositeOperation='lighter';g.drawImage(b,0,0);
+     P.stroke=function(){nq++;return q.apply(this,arguments);}; P.drawImage=function(){nd++;return di.apply(this,arguments);};
+     AVX.step(.7); P.stroke=q; P.drawImage=di;
+     const a=document.getElementById('avsf'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;
+     const g=c.getContext('2d');g.drawImage(a,0,0);
      const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;
      for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const i=(y*W+x)*4,A=d[i+3]; if(A>2)lit++; if(Math.max(Math.abs(A-d[i-4+3]),Math.abs(A-d[i+4+3]))>14)line++;}
      for(let y=Math.round(H*.12);y<H*.88;y+=3){let x0=-1,x1=-1; for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>6){if(x0<0)x0=x;x1=x;}
@@ -131,7 +133,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(s.torus&&!s.aura&&a.torus&&!a.aura,'5: the Energy layer is measured alone, '+JSON.stringify([s,a]));
   ok(s.lit<52000&&a.lit<62000,'5: less cloud, the lit pixels of the field, '+s.lit+' and '+a.lit);
   ok(s.share>.6&&a.share>.55,'5: the lines read as lines, the share of lit pixels on a sharp step, '+s.share+' and '+a.share);
-  ok(s.vectors>=400&&s.images<40,'5: the lights are lines along their way and no soft sprite is stamped, '+s.vectors+' strokes and '+s.images+' images a frame');
+  ok(s.vectors>=28&&s.images===0,'5: the lights are lines along their way and no soft sprite is stamped, '+s.vectors+' strokes and '+s.images+' images a frame');
   ok(a.edge<120,'5: softer at the edge, '+a.edge);
   await ctx.close();
  });
