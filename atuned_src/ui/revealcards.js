@@ -151,7 +151,10 @@ function rvMount(P){
   /* taller than the page beside the circle: they go under it, as on a phone */
   if(h>room&&qr&&qr.offsetWidth)return rvMount({k:'under', el:qr});
   el.style.left=Math.round((d.x+d.r+r.right)/2-r.left-st.clientLeft-RV_SOLO/2)+'px';
-  el.style.top=Math.max(16,Math.round(d.y-r.top-st.clientTop-h/2))+'px';}
+  /* and below the talk button, which a tall card ran under on a short window */
+  var x=(d.x+d.r+r.right)/2-RV_SOLO/2, k=document.getElementById('strtalk'), b=k&&k.getBoundingClientRect(),
+   least=b&&b.width&&b.left<x+RV_SOLO+8&&b.right>x-8?Math.round(b.bottom-r.top-st.clientTop+12):16;
+  el.style.top=Math.max(least,Math.round(d.y-r.top-st.clientTop-h/2))+'px';}
 }
 /* NOTHING NEW IS NOTHING AT ALL, his correction the same day: "I mean like
    fucking invisible", "I didn't even know there was text there". So there is
@@ -199,6 +202,8 @@ function rvSoon(){
  if(RV.q)return; RV.q=true;
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
 function rvPaint(){
+ /* the secret panel looks after this has decided what else is up (ui/secret.js) */
+ sxSoon();
  if(typeof isBooted!=='function'||!isBooted()){clearTimeout(RV.t); RV.t=setTimeout(rvSoon,300); return;}
  var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
@@ -207,7 +212,10 @@ function rvPaint(){
  /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
     age: the first session's, then what they told before today, then a ritual
     run out, then a quest. Every other page keeps the stack in its panel. */
- if(S.tab===TABREAL(TAB.STORY))L=L.slice().sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
+    (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
+    that panel either while it is open. */
+ if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so

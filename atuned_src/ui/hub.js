@@ -1121,7 +1121,7 @@ function hubMornWhy(){
  return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
-var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox';
+var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';

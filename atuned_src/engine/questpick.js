@@ -256,6 +256,9 @@ function questSabDue(p,now){
  if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
  if(questRuns(p).some(function(r){var d=questRunDef(r);
   return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
+ /* ONE NO RESTS THE QUESTION FOR A DAY, or the next saboteur walks in behind
+    the one just turned down */
+ if(questPickRuns(p).some(function(x){return x.s.status==='declined'&&now-Date.parse(x.s.endedAt)<DAY_MS;}))return null;
  var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
  var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
  var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;

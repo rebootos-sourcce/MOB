@@ -10,6 +10,20 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The secret panels on the Story page (26 December)
+
+His words, typed: "it's like a secret panel that gets revealed when something
+special happens ... Not pops up, but just is revealed." "ultra clean ... ultra
+minimalist ... like you've just been handed this like secret mission." "the
+pinstripe should go all the way around. And should be gold ... drop the opacity
+by 50%." "Yes, soften the opacity by another 20%, and then go ahead and get
+those things in." "maybe we add a little command if I talk to Ask CQ, like show
+me my secrets. The panel will open. And you can cycle through."
+
+Right of SeaQ and a green ring: something to do. Left and a gold ring: something
+true about them. Nothing at all until then; ring, chime, a beat, then the panel
+draws itself, and only when it is quiet (ui/secret.js).
+
 ## A finished badge plays once and freezes (26 December)
 
 His words, typed: "Plays once and freezes unless a person's mouse is over it."

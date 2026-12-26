@@ -11,7 +11,7 @@
    waiting. Asked once a visit: after that the ring stays green and the button
    goes back to talking about the page.
    ============================================================ */
-var QRING={told:'',on:false};
+var QRING={told:''};
 var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
 function questRingDue(){
@@ -19,8 +19,9 @@ function questRingDue(){
 function questRingKey(x){return CURP.id+'|'+x.def.id;}
 function questRingPaint(){
  var x=questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
- /* SeaQ's own circle on the Story page wears it too (ui/srcface.js) */
- if(QRING.on!==!!x){QRING.on=!!x; if(window.SrcFace&&SrcFace.wake)SrcFace.wake();}
+ /* on the Story page the ring is the secret panel's own (ui/secret.js). It was
+    drawn on the face's canvas inside a 400 pixel size test, so at 1280 by 800
+    there was no ring at all */
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!x){
    if(!b.hasAttribute('data-quest'))return;

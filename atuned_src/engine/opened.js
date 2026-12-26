@@ -80,6 +80,28 @@ function openedRead(p,now,o){
  /* o.all: the page keeps the ones already on it, so it is given every one and
     holds to the same three itself */
  return {cards:o.all?L:L.slice(0,OPENED_MAX), more:Math.max(0,L.length-OPENED_MAX)};}
+/* ---------------- the secret panels ----------------
+   What the Story page's two hidden panels (ui/secret.js) have shown this
+   person. A panel opens by itself once, and nothing remembered that across a
+   reload, so the record does: p.secrets, one small row each, t when it was
+   first drawn and a when it was answered. A record from before this has no
+   list, which is a person who has been shown nothing. The host saves. */
+var SECRET_KINDS=['main','side','gold'], SECRET_MAX=60;
+function secretList(p){return p&&Array.isArray(p.secrets)?p.secrets:[];}
+function secretRow(p,id){return secretList(p).filter(function(r){return r.id===id;})[0]||null;}
+/* shown, and not answered since. An answered one that comes back, a quest
+   rested seven days, is a new telling and takes a new row. */
+function secretSeen(p,id){var r=secretRow(p,id); return !!r&&!r.a;}
+function secretShow(p,row,now){
+ if(secretSeen(p,row.id))return false;
+ var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
+  n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
+ return true;}
+function secretAnswer(p,id,now){
+ var r=secretRow(p,id); if(!r||r.a)return false;
+ r.a=new Date(now||Date.now()).toISOString(); return true;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});

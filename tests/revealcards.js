@@ -109,6 +109,15 @@ else {
   ok(ids(p, { first: { at: NOW } }).join() === 'first,release:pm0,release:pm1' && read(p, { first: { at: NOW } }).more === 2, 'the first session\'s step takes its place by its own moment');
   ok(ids(p, { first: { at: NOW - 5.5 * H } })[1] === 'first', 'and is not put on top of a newer thing');
 
+  g('WHAT THE SECRET PANEL HAS SHOWN');
+  let z = fresh('Mere');
+  ok(E.secretList(z).length === 0 && !E.secretSeen(z, 'q:QU004'), 'an old record has been shown nothing');
+  ok(E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'Keep your word to yourself', l: 'A line.' }, NOW) && !E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'x', l: '' }, NOW) && E.secretSeen(z, 'q:QU004'), 'shown once, and only once');
+  const round = E.validateProfile(JSON.parse(J(z)));
+  ok(round.ok && J((round.p || round.profile).secrets) === J(z.secrets), 'it goes out and comes back byte for byte');
+  ok(!E.validateProfile(Object.assign(JSON.parse(J(z)), { secrets: [{ id: 'q', k: 'other', t: iso(NOW), n: '', l: '' }] })).ok, 'a kind this build does not know is refused');
+  ok(E.secretAnswer(z, 'q:QU004', NOW) && !E.secretSeen(z, 'q:QU004') && E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'again', l: '' }, NOW) && E.secretList(z).length === 1, 'answered and back again is one row, told anew');
+
   g('NO FAKES');
   ok(E.openedRitual(p, NOW) === null && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');
   if (E.showMark) { const s = E.showMark(E.pImport(J(p))) || null; ok(!s || !ids(s).length, 'a worked example has nothing open'); }

@@ -53,8 +53,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(s.q === 'new' && /47, 181, 132/.test(s.shadow) && s.anim === 'qringin', 'a waiting quest turns the ring green: ' + s.shadow);
         ok(s.tip === 'A new quest is here. Press to hear it.' && /new quest/.test(s.label), 'and the hover says so: ' + s.tip);
         for (const t of ['FIELD', 'RITUAL', 'KNOW']) { await p.evaluate(t => { setTab(TAB[t]); render(); }, t); s = await see(p); ok(s.q === 'new', 'green on ' + t); }
-        const green = () => p.evaluate(async () => { setTab(TAB.STORY); render(); await new Promise(r => setTimeout(r, 1500)); const c = document.getElementById('srcface'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let g = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 47) < 14 && Math.abs(d[i + 1] - 181) < 14 && Math.abs(d[i + 2] - 132) < 14 && d[i + 3] > 200) g++; return g; });
-        const lit = await green(); ok(lit > 500, 'and round SeaQ on the Story page: ' + lit + ' green dots');
+        /* on the Story page the ring is the secret panel's (ui/secret.js, tests/secretpanel.js) */
+        const green = () => p.evaluate(async () => { setTab(TAB.STORY); render(); await new Promise(r => setTimeout(r, 2000)); return document.querySelectorAll('svg.sxr circle[stroke="#2FB584"]').length; });
+        const lit = await green(); ok(lit === 1, 'and round SeaQ on the Story page: ' + lit + ' ring');
         await p.evaluate(() => { setTab(TAB.KNOW); render(); }); s = await see(p);
         const at = s.tab; await press(p); s = await see(p);
         ok(s.tab === at && /^You have a new quest\. Slay the Stickler\. You.re one release from taking the Stickler.s power away\./.test(s.said.join(' ')) && /Do you want to run a side quest\?$/.test(s.said.join(' ')) && s.phase === 'listen', 'a press says it where they are and asks: ' + s.said.join(' ').slice(0, 90));
@@ -62,7 +63,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.evaluate(() => fieldSayHeard('what is that')); s = await see(p); ok((await runs(p)).length === 0 && /Do you want to run a side quest\?$/.test(s.said.join(' ')), 'anything else is answered by the line and the ask again');
         await p.evaluate(() => fieldSayHeard('add it to my ritual')); await p.waitForTimeout(100); s = await see(p);
         ok((await runs(p)).join() === 'accepted' && /Saved in your rituals/.test(s.said.join(' ')), 'add to my ritual saves it: ' + (await runs(p)).join() + ' ' + s.said.slice(-2).join(' '));
-        ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off < 50, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+        ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off === 0, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(); await bring(p); await press(p);
         await p.evaluate(() => fieldSayHeard('stop')); let s = await see(p);
@@ -84,10 +85,10 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         const p = await open(); let s = await see(p); ok(!s.q, 'a new person, no release: no ring');
         await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); FS.up = true; FS.pid = CURP.id; render(); });
         s = await see(p); ok(!s.q, 'the first visit card is still up: no quest is put beside it');
-        await p.evaluate(() => { fsClose(); setTab(TAB.STORY); render(); }); await p.waitForTimeout(2500); s = await see(p);
-        const card = () => p.evaluate(() => [...document.querySelectorAll('.rvp [data-rv]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-        let c = await card(); ok(s.q === 'new', 'one release and the card gone: the ring is green, ' + s.q);
-        ok(c.length === 1 && /Main quest/.test(c[0]) && /Keep your word to yourself/.test(c[0]) && !/Side quest/.test(c[0]), 'one card, and it says Main quest: ' + (c[0] || '').slice(0, 70));
+        await p.evaluate(() => { fsClose(); setTab(TAB.STORY); render(); }); await p.waitForSelector('.sxp', { timeout: 15000 });
+        const c = await p.evaluate(() => [...document.querySelectorAll('.sxp, .rvp [data-rv]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+        ok(c.length === 1 && /Main quest/.test(c[0]) && /Keep your word to yourself/.test(c[0]) && !/Side quest/.test(c[0]), 'the panel, once, and it says Main quest: ' + (c[0] || '').slice(0, 70));
+        await p.evaluate(() => { setTab(TAB.FIELD); render(); }); s = await see(p); ok(s.q === 'new', 'one release and the card gone: the ring is green, ' + s.q);
         const main = () => p.evaluate(() => questRuns(CURP).filter(r => r.q === 'QU004').map(r => questState(r).status));
         await press(p); s = await see(p); ok(/^You have a new quest\. Keep your word to yourself\./.test(s.said.join(' ')), 'SeaQ says it: ' + s.said.join(' ').slice(0, 60));
         await p.evaluate(() => fieldSayHeard('not now')); ok((await main()).length === 0 && (await see(p)).q === 'told', 'not now waits');

@@ -723,6 +723,8 @@ jobs:
           # the cards that open, 25 December: what may open one, once, after the save (tests/revealcards.js), and the card itself on the page, its place, its answers and its marks (tests/revealcardspage.js)
           - { gate: revealcards, timeout: 5, command: node tests/revealcards.js }
           - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
+          # the secret panel, 26 December: nothing until something waits, the ring, the chime, the panel and its answers (tests/secretpanel.js)
+          - { gate: secretpanel, timeout: 20, command: node tests/secretpanel.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
           # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept

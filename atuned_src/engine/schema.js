@@ -1836,6 +1836,15 @@ function validateProfile(o,ctx){
     upgrading somebody who did not, and only one of them gets reported. A
     status this build does not know is kept as written and read as pending by
     planState, which grants nothing: an unknown state must not open a door. */
+ /* what the secret panels have shown (engine/opened.js). Absent is a record
+    that has been shown nothing. A row that is not one is refused by name. */
+ if(o.secrets!==undefined){
+  var day=function(v){return typeof v==='string'&&!isNaN(new Date(v).getTime());};
+  if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
+    return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
+     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; return x;});
+  else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
    if(PLAN_BY[o.plan.tier])p.plan.tier=o.plan.tier;
