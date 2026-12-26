@@ -1167,6 +1167,8 @@ jobs:
           # out the crown, down the wall, in under the feet, one loop in 6.5 / V seconds, still under reduced motion), and
           # the Auric bands are twice as deep with a soft gaussian edge, the dominant seat glowing most.
           - { gate: avfield, timeout: 20, command: node tests/avfield.js }
+          # no work that shows nothing, 26 December: the blank figure layer, one glow build, one Compass layout, no :has() on an inline style
+          - { gate: idlework, timeout: 20, command: node tests/idlework.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

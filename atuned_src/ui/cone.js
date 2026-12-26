@@ -1582,7 +1582,8 @@ function coneOpen(inTab){
    b.addEventListener('click',function(e){e.stopPropagation();z[4]();});
    zg.appendChild(b);});
   hz.appendChild(zg);}
- coneZoomPaint(); coneTone();
+ /* the canvas is laid out once, below: coneZoomPaint would lay it out first for a budget not yet read */
+ CONE.zb=coneZBud(); coneZoomPaint(); coneTone();
  if(keepFocus){var kb=h.querySelector('[data-cn="'+keepFocus+'"]'); if(kb)kb.focus();}
  /* THE PANES SHARE THE STAGE WITH THE COLUMNS, and a column that opens or
     shuts changes the pane's width with no window resize to say so. The pane
@@ -1593,7 +1594,10 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
+  /* an observer answers once as it starts watching, with the box just laid out below: only a box that moved
+     lays the canvas out again */
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(L){var t=L[L.length-1].target;
+   if(CONE.open&&t.clientWidth+'x'+t.clientHeight!==CONE.roBox){CONE.roBox=t.clientWidth+'x'+t.clientHeight;atuFrame(coneLayout);}});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -1631,6 +1635,7 @@ function coneOpen(inTab){
    var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});}}
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  coneLayout(); coneTick();
+ CONE.roBox=cw?cw.clientWidth+'x'+cw.clientHeight:'';
  var x=document.getElementById('conex'); if(x)x.onclick=coneClose;
  /* the ladder's one control opens the builder that already exists. It does not
     write a ritual of its own: two places that can put a day on the record is
