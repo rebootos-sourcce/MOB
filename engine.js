@@ -56175,7 +56175,10 @@ function questAccept(p,id,o){
     schedule:{cadence:'daily'}, steps:questPlanSteps(c.run,'1',L.practices)});});}
 function questStart(p,id,o){
  return questAct(p,id,'started',o,function(s){return s.status==='active';},function(c){return questFull(p,c.d,id);});}
-function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';});}
+/* gone is Delete, 26 December: the step keeps it, so the light that offered it
+   never does again (questPickMine) */
+function questGone(o){return function(c){if(o&&o.gone)c.step.gone=true; return null;};}
+function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';},questGone(o));}
 /* THE LEVEL, the person's and nobody else's. Any time the quest is open. The
    plan becomes that level's practices as a new version; the version before it,
    and every record done under it, stay. A change still waiting for an answer
@@ -56233,6 +56236,7 @@ function questComplete(p,id,o){
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
+  questGone(o)(c);
   return questDo(c,'goal_status',{id:questGoalId(id),to:'abandoned'});});}
 /* "THAT IS NOT ME", about one archetype or pattern this quest names. It holds
    for this quest and nothing wider: the rest of the record is not touched, and
@@ -56322,7 +56326,7 @@ function questTake(p,q,level,o){
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now});}
+ return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now, gone:o.gone});}
 /* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
    evidence and then named by the quest, the way any other record is. A
    release is not said, it is run, and its receipt is what counts. */
@@ -56686,13 +56690,28 @@ function questPickOpen(p,nm){
 /* what is under way, and what a no is still resting: a week, and a month after
    a second no, both read off the dated no already on the record */
 function questPickMine(p,now){
- var t=now||Date.now(), started=[], no={}, resting=[];
+ var t=now||Date.now(), started=[], no={}, resting=[], gone=[];
  questPickRuns(p).forEach(function(x){
   var nm=questPickNm(x.d);
+  if(x.r.steps.some(function(s){return s.gone===true;}))gone.push(nm);
   if(QP_LIVE.indexOf(x.s.status)>=0)started.push(nm);
   if(x.s.status==='declined'){var n=no[nm]||(no[nm]={n:0, at:0}); n.n++; n.at=Math.max(n.at,Date.parse(x.s.endedAt));}});
  Object.keys(no).forEach(function(nm){if(t-no[nm].at<(no[nm].n>1?30:7)*DAY_MS)resting.push(nm);});
- return {started:started, resting:resting};}
+ /* DELETE IS FOR GOOD, 26 December: a week's rest is a no, and a delete is
+    not that. It is marked on its own step (questTurnDown, questCancel) */
+ return {started:started, resting:resting.concat(gone), gone:gone};}
+/* ONE SIDE QUEST AT A TIME, AND A DAY'S QUIET AFTER ONE IS PUT AWAY. One
+   waiting, saved or under way holds the place; after a no or a delete the
+   question rests a day, or the next one walks in behind the one just
+   answered */
+function questSideRests(p,now){
+ var t=now||Date.now();
+ return questRuns(p).some(function(r){
+  var d=questRunDef(r); if(!d||d.kind!=='side')return false;
+  var s=questState(r);
+  if(['offered','accepted','active','paused'].indexOf(s.status)>=0)return true;
+  var at=(s.status==='declined'||s.status==='cancelled')&&(questPickIs(d)||questLawIs(d))?s.endedAt:null;
+  return !!at&&t-Date.parse(at)<DAY_MS;});}
 /* a side quest waiting or under way, which is what lights the Compass pocket */
 function questSideMine(p){
  return questRuns(p).some(function(r){var d=questRunDef(r);
@@ -56742,20 +56761,18 @@ function questSabDue(p,now){
  now=now||Date.now();
  var rc=rcptOf(p.id,false).filter(function(c){return !c.halted;}).map(function(c){return c.id;}).pop();
  if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
- if(questRuns(p).some(function(r){var d=questRunDef(r);
-  return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
- /* ONE NO RESTS THE QUESTION FOR A DAY, or the next saboteur walks in behind
-    the one just turned down */
- if(questPickRuns(p).some(function(x){return x.s.status==='declined'&&now-Date.parse(x.s.endedAt)<DAY_MS;}))return null;
+ if(questSideRests(p,now))return null;
  var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
  var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
  var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;
  /* compute() ran inside the pick, so the stamp is taken again off what it left */
  QP_DUE={k:questSabStamp(p,now,rc), v:out}; return out;}
-/* the one quest waiting to be asked: the main one first, else their saboteur */
+/* the one quest waiting to be asked: the main one first, then a red light's,
+   else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
+ /* a red light comes before a saboteur's (engine/redlight.js) */
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questLawDue(p,now)||questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
@@ -56788,6 +56805,79 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_
  questPickRead:questPickRead,questPickPct:questPickPct,
  questPickDef:questPickDef,questPickOpen:questPickOpen,questPickMine:questPickMine,questPickYes:questPickYes,questPickClosed:questPickClosed,
  questPickReached:questPickReached,questSabDue:questSabDue,questNow:questNow,questSabLine:questSabLine,questPickNm:questPickNm,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
+/* ============================================================
+   A RED LIGHT BRINGS A QUEST, 26 December. The owner: "if a light goes red,
+   then that gives a new quest." "the user can accept it or save it, or like
+   add it to the ritual queue." "Or delete it."
+
+   A LIGHT THAT CAN GO RED IS A LAW'S. SeaQ's circle lights laws, archetypes
+   and feelings, and only a law holds a figure that can be low: the person's
+   own answer, nought to ten. An archetype carries no meter (his ruling, 24
+   December, "no progress meter on each") and a feeling's figure is weight,
+   where high is the heavy end, so neither is ever red.
+
+   RED IS UNDER 4. His own scale: "Four to six is oscillating, five is
+   average" (DECISIONS.md, "One CQ"). Under four is below that band. A law
+   never answered is not measured and is never red. The figure is the law as
+   CQ reads it (lawNow), so releases and challenge levels can lift one out.
+
+   The quest is a side quest made for the person, like a saboteur's, carried
+   whole on its own run: no table row and no new key, so a build from before
+   this one loads it. No browser. The safety stop is the screen's to hold
+   (questCalm, ui/questui.js): nothing here can see it.
+   ============================================================ */
+var LIGHT_RED=4;
+var QL_ID='QL.';
+/* the red laws, lowest first, ties in the table's own order. A worked
+   example is nobody's record */
+function lightsRed(p){
+ if(!p||!p.laws||(typeof showOnly==='function'&&showOnly(p)))return [];
+ var mine=lawRec()===p;
+ return SINAMES.map(function(nm,i){
+   if(p.laws[nm]==null)return null;
+   var v=+(mine?lawNow(nm):p.laws[nm]).toFixed(1);
+   return v<LIGHT_RED?{nm:nm, v:v, i:i}:null;})
+  .filter(Boolean).sort(function(a,b){return a.v-b.v||a.i-b.i;}).map(function(x){return x.nm;});}
+function questLawIs(d){return !!d&&String(d.id).indexOf(QL_ID)===0;}
+function questLawNm(d){return String(d.title).replace(/^Practice /,'');}
+/* a quest has to name an archetype (questDefWhy, and every build before this
+   one refuses a record whose quest names none), so it carries their first as a
+   saboteur's does, and no screen prints it on a law's quest */
+function questLawDef(p,nm){
+ var two=primaryTwo(p).two;
+ return {id:QL_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_'), v:1, kind:'side', from:'generated', title:'Practice '+nm,
+  intention:'You put '+nm+' low. Practice it once a day, in one small way.',
+  arch:[questArch(two.length?two[0].nm:ARCH[0].nm)], pats:[], days:7,
+  levels:[{n:1, time:5, how:'One small act', practices:[{k:'challenge', say:'Practice '+nm+' once today, in one small way.'}]}],
+  evidence:{days:7}, after:{on:'release'}};}
+/* ASKED ONCE A LAW. Any run of its quest on the record, taken, saved or
+   deleted, and that light never offers again. The rest is the side quests'
+   own: after a release run to its end, so the main quest has been put first
+   (questDue), one side quest at a time, and a day's quiet after a save or a
+   delete (questSideRests, engine/questpick.js) */
+function questLawDue(p,now){
+ var red=lightsRed(p); if(!red.length)return null;
+ if(!rcptOf(p.id,false).some(function(c){return !c.halted;})||questSideRests(p,now))return null;
+ var had={}; questRuns(p).forEach(function(r){had[r.q]=1;});
+ for(var i=0;i<red.length;i++){
+  var d=questLawDef(p,red[i]);
+  /* said not now to SeaQ's ring, it waits its seven days like the main one */
+  if(!had[d.id])return questRested(p,d.id,now)?null:{def:d, red:red[i], after:null};}
+ return null;}
+/* THE FOUR ANSWERS, SAID. One reader for the panel on the Story page and for
+   SeaQ's ring, so a way of saying one is a way of saying it in both. t is
+   lowercase words with the punctuation gone. A bare yes is the caller's */
+var QUEST_SAID=[
+ ['take',/^(?:start(?: it| that| the quest)?|take (?:it|that|the quest)|begin(?: it)?|i'll take it|ill take it|i will take it|i want it|i do|let'?s do it|let'?s start(?: it)?)$/],
+ ['save',/^(?:save(?: it| that| this| the quest)?(?: for later)?|keep (?:it|that)(?: for later)?|hold on ?to (?:it|that))$/],
+ ['ritual',/^(?:(?:add|put) (?:(?:it|that|this|the quest) )?(?:to|in|on|into) (?:my |the )?(?:ritual(?:s| queue)?|queue)|make (?:it|that) a ritual)$/],
+ ['delete',/^(?:delete(?: it| that| the quest)?|remove (?:it|that|the quest)|get rid of (?:it|that)|(?:bin|trash) (?:it|that))$/]];
+function questSaid(t){
+ var w=String(t||'').replace(/^(?:(?:yes|yeah|ok|okay|sure|please|now) )+/,'').replace(/ please$/,'');
+ var hit=QUEST_SAID.filter(function(x){return x[1].test(w);})[0];
+ return hit?hit[0]:'';}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{LIGHT_RED:LIGHT_RED, lightsRed:lightsRed,
+ questLawDef:questLawDef, questLawDue:questLawDue, questLawIs:questLawIs, questLawNm:questLawNm, questSaid:questSaid});
 /* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
@@ -60750,7 +60840,8 @@ function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(
    reader, so the card and that page hold one offer and an answer in either
    ends both. A side quest is their saboteur (engine/questpick.js). */
 function openedSide(p,now){
- var due=questNow(p,now); if(!due)return null;
+ /* a red light's quest has no card: it is the light's, on SeaQ's circle */
+ var due=questNow(p,now); if(!due||due.red)return null;
  var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
  var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
  return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
