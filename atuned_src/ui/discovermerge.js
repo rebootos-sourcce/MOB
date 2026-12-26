@@ -66,6 +66,14 @@ addEventListener('keydown',function(e){
    is read before it is sent: its own recogniser, never ST_TEXT, the shape ui/stksay.js uses.
    What is typed and not yet sent is kept in the browser under this profile, so a close or a reload loses nothing. */
 var MJ_REC=null;
+/* THAT FITS, NOT ME AND NOT QUITE, ON THE JOURNAL'S TEXT SCREEN, 26 December. #stsrc stands down under the circle on
+   this page, and the three went with it, so nothing here could turn a reading down. The ruling that hides them
+   (No text on CQ's screen, 25 December) names the Story page. They stand over the box while the keyboard is open,
+   and only one copy is drawn: srcPaint leaves them out of #stsrc here. */
+function mjVerPaint(){
+ var h=document.getElementById('mjver'); if(!h)return;
+ var o=mjOn()&&STV.typed?srcVerdictHtml():'';
+ if(h._o===o)return; h._o=o; h.innerHTML=o; srcVerdictWire(h);}
 function mjLineGet(){
  try{var k=JSON.parse(localStorage.getItem('source.mjline')||'null'); return k&&CURP&&k.id===CURP.id?String(k.t):'';}catch(e){return '';}}
 function mjLineKeep(t){
@@ -255,6 +263,8 @@ function mjCss(){
   'body.mj.mjwrite #j3host .st-colb{flex:1 1 0!important;min-height:0;overflow-y:auto;order:1}',
   'body.mj.mjwrite #j3host .j3-hd{order:0;flex:none}',
   'body.mj .mj-plain{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#F6F6F3;font:400 17px/1.5 var(--sans)}',
+  'body.mj #mjver{order:1;flex:0 1 auto;min-height:0;max-height:38%;overflow-y:auto}',
+  'body.mj #mjver:empty{display:none}',
   'body.mj .mj-bar{order:2;flex:none;margin-top:12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:#F4F4F2;padding:12px}',
   'body.mj .mj-bar textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;max-height:30vh;resize:none;border:0;background:transparent;color:#1B1714;font:400 18px/1.45 var(--sans);padding:4px;outline:0}',
   'body.mj .mj-bar:focus-within{box-shadow:0 0 0 2px #7FB4D0}',
@@ -267,6 +277,9 @@ function mjCss(){
   '@media(max-width:1180px){',
   ' body.mj.mjwrite .mid #j3host,body.mj.mjwrite #j3host{position:fixed;left:0;right:0;top:var(--mjtop,0px);height:var(--mjvh,100dvh);z-index:80;box-sizing:border-box;border-radius:0;padding:12px 16px 16px;background:#252D31}',
   ' body.mj.mjwrite #strun{display:none}',
+  /* The writing page is a full screen, and #imps holds it at layer 5, under the bottom bar's 50. A tap anywhere
+     on the page let the bar paint over Done and Enter's keyboard class hid it again, so it came and went. */
+  ' body.mj.mjwrite #imps{z-index:60}',
   '}',
   'body.mj .r11-tgs[hidden]{display:none!important}',
   'body.mj #strel .r11-set .r11-sl+.r11-fr{border-top:1px solid rgba(27,23,20,.14);margin-top:12px;padding-top:12px}',

@@ -228,6 +228,20 @@ function layout(T, B, phone, stacked) {
     errs.push(...p.errs); await p.cx.close();
   });
 
+  g('F11 a draft the browser refuses is said');
+  await S('F11', async () => {
+    const p = await open(browser, 1280, 720);
+    const said = () => p.evaluate(() => MSG_LOG.filter(m => m.kind === 'fail' && /would not save/.test(m.msg)).length);
+    await p.evaluate(() => { loadP(0); pSave(); setTab(TAB.QUICK); render(); });
+    await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) {
+      if (String(k).indexOf('source.quickdraft.') === 0) throw new DOMException('full', 'QuotaExceededError'); return window.__set.call(this, k, v); }; });
+    await p.fill('#qpg-text', 'I was tense');
+    await p.type('#qpg-text', ' all day');
+    ok(await said() === 1 && (await p.inputValue('#qpg-text')) === 'I was tense all day', 'F11: a full store is reported once and the words stay in the box, ' + await said());
+    await p.evaluate(() => { Storage.prototype.setItem = window.__set; });
+    errs.push(...p.errs); await p.cx.close();
+  });
+
   ok(errs.length === 0, 'no console error on any page: ' + JSON.stringify(errs.slice(0, 3)));
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');

@@ -96,6 +96,8 @@ function secretShow(p,row,now){
  if(secretSeen(p,row.id))return false;
  var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
   n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ /* one they asked to see is not the day's one */
+ if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
 function secretAnswer(p,id,now){
@@ -157,7 +159,7 @@ function goldDue(p,now,o){
  var today=pracDay(now), before=function(t){return pracDay(t)<today;};
  var been=rcptOf(p.id,false).some(function(r){return before(r.t);})
   ||((p.story&&p.story.entries)||[]).some(function(e){return e&&before(e.t);});
- if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today;}))return null;
+ if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today&&!r.asked;}))return null;
  var L=goldFound(p,now,o.seen).filter(function(x){return !secretRow(p,x.id);});
  for(var i=0;i<L.length;i++){
   /* the reading is of the open record only */

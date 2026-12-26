@@ -3855,7 +3855,7 @@ function srcPaint(){
     safe row below is never gated, as before. */
  var boxOpen=STV.typed||!STV.chat;
  o=boxOpen?(reply+(ST_TEXT.trim()?(asideSentence?'<p class="src-aside">'+esc(asideSentence)+'</p>':'')+srcChainLine():'')
-  +(turn.move==='safe'?'':srcVerdictHtml())):'';
+  +(turn.move==='safe'||mjOn()?'':srcVerdictHtml())):'';
  if(turn.move==='safe')
   o+='<div class="st-crxrow" id="stsafe"><p class="st-mask st-crisis" role="note">'+esc(safeSay)+'</p>'
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
@@ -3882,6 +3882,7 @@ function srcPaint(){
      to a model. */
  h.innerHTML=o;
  srcVerdictWire(h);
+ mjVerPaint();
  SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);

@@ -1586,7 +1586,7 @@ require('./net.js').guardBrowser(browser);
     await q.evaluate(() => { STV.dash = true; srcReleaseOffer = () => null; stRender(); });
     const turn = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120);
       return q.evaluate(() => { const s = SRC_CHAT.filter(r => r.w === 'src').slice(-1)[0] || {};
-        stType(); const rows = [...document.querySelectorAll('#stsrc [data-srcvrow] .ob-rowp')].map(x => x.textContent);
+        stType(); const rows = [...document.querySelectorAll('#mjver [data-srcvrow] .ob-rowp')].map(x => x.textContent);
         return { q: s.q || '', key: s.key || '', rows: rows, all: SRC_CHAT.filter(r => r.w === 'src').map(r => r.q) }; }); };
     const WHERE = /Where do you feel it/, PLACE = /My guess|\bsits\b|lands|behind your stomach/;
     const t1 = await turn('I was furious at him.');
@@ -1752,15 +1752,15 @@ require('./net.js').guardBrowser(browser);
       'at rest on the Dashboard the face field holds no text at all, the reply included, and the box is shut: ' + JSON.stringify(rest));
     await q.evaluate(() => { stType(); });
     /* a press on a row nobody can see shuts the typing line, so it is opened again before each read and press */
-    const rowsOf = () => q.evaluate(() => (STV.typed || stType(), [...document.querySelectorAll('#stsrc [data-srcvrow]')]).map(r => {
+    const rowsOf = () => q.evaluate(() => (STV.typed || stType(), [...document.querySelectorAll('#mjver [data-srcvrow]')]).map(r => {
       const b = r.getBoundingClientRect();
       return { seat: r.getAttribute('data-srcvrow'), line: r.querySelector('.ob-rowp').textContent, h: b.height,
         st: (r.querySelector('.ob-rowst') || {}).textContent || '',
         on: [...r.querySelectorAll('[data-srcv]')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.getAttribute('data-srcv')) }; }));
     const rows = await rowsOf();
-    /* 25 December, No text on CQ's screen, permanent: "yes and no row" is named in the ruling, so the rows are
-       written and none is laid out. The buttons are pressed in the page from here, and what they write is held as before. */
-    ok(rows.length >= 2 && rows.every(r => r.h === 0), 'a row for each reading in this conversation, and none of it laid on screen: ' + JSON.stringify(rows.map(r => r.seat + ' ' + r.line)));
+    /* 26 December: the merged Journal hid these with #stsrc, so no reading there could be turned down. No text on
+       CQ's screen is about the Story page. On the Journal they stand over the box while the keyboard is open. */
+    ok(rows.length >= 2 && rows.every(r => r.h > 40), 'a row for each reading in this conversation, on screen over the box: ' + JSON.stringify(rows.map(r => r.seat + ' ' + r.h + ' ' + r.line)));
     const press = sel => q.evaluate(sel => { if (!document.querySelector(sel)) stType(); document.querySelector(sel).click(); STV.typed || stType(); }, sel);
     /* LOOSENED, 17 November: before an answer the row now guesses the place
        out loud, and the invariant is that it is never said as fact. "lands"
@@ -1769,7 +1769,7 @@ require('./net.js').guardBrowser(browser);
     ok(rows.every(r => !/lands|My guess|\bsits\b/.test(r.line) && /^You said “/.test(r.line)),
       'before an answer a row says the person\'s own words back and no place, guessed or flat: ' + JSON.stringify(rows.map(r => r.line)));
     ok(rows.some(r => /Does that sound like you\?$/.test(r.line)), 'and at least one row asks whether the word is theirs: ' + JSON.stringify(rows.map(r => r.line)));
-    const vetAll = () => q.evaluate(() => [...document.querySelectorAll('#stsrc .src-v p')].map(p => {
+    const vetAll = () => q.evaluate(() => [...document.querySelectorAll('#mjver .src-v p')].map(p => {
       const r = p.closest('[data-srcvrow]'); return { t: p.textContent,
         ok: srcVetSay(p.textContent, { text: srcConvText(), ledger: srcLedgerNow() }, r ? r.getAttribute('data-srcvrow') : null).ok }; }));
     const a = rows[0].seat, b = rows[1].seat;
@@ -1796,7 +1796,7 @@ require('./net.js').guardBrowser(browser);
     ok(s3.state === 'corrected' && s3.verdict.fix === fixWords, 'Read my correction corrects the claim for this entry, the words in page memory: ' + s3.state);
     const vt = await vetAll();
     ok(vt.length > 0 && vt.every(x => x.ok), 'every line the control shows passes srcVetSay: ' + JSON.stringify(vt.filter(x => !x.ok)));
-    const pageWords = await q.evaluate(() => document.getElementById('stsrc').textContent);
+    const pageWords = await q.evaluate(() => document.getElementById('stsrc').textContent + document.getElementById('mjver').textContent);
     ok(pageWords.indexOf(fixWords) < 0, 'and the correction is not quoted back: it is not in the entry, so point 3 would refuse it');
     await shot(q, 'verdict-1600.png');
     const kept = await q.evaluate(() => { stCommit(); const e = CURP.story.entries[CURP.story.entries.length - 1]; return { v: e.verdicts, all: JSON.stringify(e), left: SRC_VERDICTS.length }; });
@@ -1816,10 +1816,13 @@ require('./net.js').guardBrowser(browser);
     /* same door as the desktop leg above: the panel is behind the keyboard
        icon now, not standing open under the face */
     await m.evaluate(() => { stType(); });
-    const mf = await m.evaluate(() => { const v = document.querySelector('#stsrc .src-v'); if (v) v.scrollIntoView();
-      const bs = [...document.querySelectorAll('#stsrc [data-srcv]')].map(x => x.getBoundingClientRect());
+    const mf = await m.evaluate(() => { const v = document.querySelector('#mjver .src-v'); if (v) v.scrollIntoView();
+      const bs = [...document.querySelectorAll('#mjver [data-srcv]')].map(x => x.getBoundingClientRect());
       return { sw: document.documentElement.scrollWidth, w: innerWidth, n: bs.length, shown: bs.filter(b => b.width || b.height).length }; });
-    ok(mf.n > 0 && !mf.shown && mf.sw <= mf.w, 'at 390 none of the buttons is laid on screen, and nothing scrolls sideways: ' + JSON.stringify(mf));
+    ok(mf.n > 0 && mf.shown === mf.n && mf.sw <= mf.w, 'at 390 every button is laid on screen, and nothing scrolls sideways: ' + JSON.stringify(mf));
+    await m.evaluate(() => document.querySelector('#mjver [data-srcv="no"]').click()); await m.waitForTimeout(200);
+    ok(await m.evaluate(() => { const r = document.getElementById('mjdone').getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).id === 'mjdone'; }), 'and after a press the bottom bar does not cover Done');
     await shot(m, 'verdict-390.png');
     await m.cx.close();
   }
