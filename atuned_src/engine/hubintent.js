@@ -376,6 +376,14 @@ cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:
    whole turn has to be the order: "a new thread about my dad" names a subject
    and "that is not me" lands a verdict, so both stay. */
 var HUB_ASIDE=/^(?:(?:please|just|cq|seaq|ok|okay|no) )*(?:shut up|be quiet|quiet|stop|stop it|stop talking|stop asking(?: me)?(?: (?:questions|that|this))?|leave me alone|enough|that is enough|never mind|nevermind|drop it)(?: (?:now|please|cq|seaq|already))*$/;
+/* SMALL TALK IS NOT A STORY, 26 December. A tester's "yes" and "Can you help me let it go?" sat in the
+   Journal among the lines about being yelled at, and would have been kept as part of them. Read on the words
+   as said and not through hubNorm, which takes "can you" off the front as filler. */
+var HUB_SMALL=/^(?:(?:yes|yeah|yep|yup|no|nope|ok|okay|sure|thanks|thank you|hi|hello|hey|hmm|um|uh|alright|all right|please|cool|right|good|fine|cq|seaq)(?: |$))+$/;
+var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can|could|will|would) you (?:please )?help(?: me)?|help me|i need help|can you hear me|are you there|how are you|what can you do|what should i do)(?: (?:please|now|let it go|let this go|release it|release this|with this|with that|with it|out|here|today|cq|seaq))*$/;
+function hubSmall(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
 function hubAside(text){
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
@@ -445,4 +453,4 @@ function hubAskExplain(t,raw,ctx){
  return a?{arg:a.i,how:a.how}:null;}
 cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}

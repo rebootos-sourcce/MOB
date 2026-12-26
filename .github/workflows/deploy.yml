@@ -742,6 +742,7 @@ jobs:
           - { gate: cqfollow, timeout: 20, command: node tests/cqfollow.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
+          - { gate: keepoffer, timeout: 20, command: node tests/keepoffer.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)

@@ -262,6 +262,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     ok(await t.evaluate(() => !!RUN.open) && /accepted,started$/.test(acts(await disk(t))[0]), at + 'Run now opens the release and starts the quest');
     await t.evaluate(() => { RUN.dose = 1; RUN.phase = 'run'; RUN.idx = RUN.plan.length; relCoolDown(); relClose(); });
     ok(/did\/release/.test(acts(await disk(t))[0]), at + 'a release of its own places is counted: ' + acts(await disk(t))[0]);
+    ok(/\d+% done|Closed/.test((await row()).text), at + 'the row says so as the release closes, with no other press: ' + (await row()).text);
     await t.evaluate(() => { setTab(TAB.RITUAL); ritRender(); }); w = await row(); ok(/\d+% done|Closed/.test(w.text), at + 'and the row reads how far along: ' + w.text);
 
     await fresh('yes-now'); a = await say('what should I work on'); y = await say('yes');

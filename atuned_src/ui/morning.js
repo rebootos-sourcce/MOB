@@ -53,7 +53,7 @@ function mornWhy(){return mornLeft().length?'':mornField().held.length?'You rele
 function mornOpen(min){
  if(showRefuse('release'))return false;
  var left=mornLeft();
- if(!left.length){var w=mornWhy(); if(!mornField().held.length)setTab(TAB.STORY); status(w,'warn'); return false;}
+ if(!left.length){var w=mornWhy(); if(!mornField().held.length){setTab(TAB.STORY); w=hubMornWhy()||w;} status(w,'warn'); return false;}
  relPick(left.slice(0,1).map(function(x){return x.i;}));
  RUN.morn={min:MORN_MIN_DEF, dose:RUN.dose, read:!relVoiceCan()||relAudioPrefs().voice===false, rest:false, why:null, fresh:0, again:0};
  if(!mornLay(mornMin(min||+devGet('morning.min')))){relClose(); status('No patterns left, and nothing released yet to repeat.','warn'); return false;}
