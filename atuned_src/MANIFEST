@@ -173,6 +173,7 @@ ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
 ui/map.js
+ui/bodydial.js
 ui/bodyseats.js
 ui/meridians.js
 ui/mapshelf.js

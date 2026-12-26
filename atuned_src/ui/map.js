@@ -2819,10 +2819,11 @@ function bmFrame(now){
   c.x+=(T.x-c.x)*k;c.y+=(T.y-c.y)*k;c.z+=(T.z-c.z)*k;
   if(Math.abs(T.z-c.z)<T.z*0.002&&Math.abs(T.x-c.x)<0.02&&Math.abs(T.y-c.y)<0.02){Pf.cam={x:T.x,y:T.y,z:T.z};Pf.camT=null;}
   moving=true;}
+ if(bmDialStep(dt))BM.dirty=true;
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -3050,7 +3051,7 @@ function bmLimbFill(g,s,d,ch,col){
  g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
 /* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
 function bmLimbTip(q){var w=bmLimbLoad(q);
- return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'
+ return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'
   +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
@@ -3420,6 +3421,7 @@ function bmWire(){
    var Pm=BM.pan[D.pi];
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
+  if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
   var ss=e.target.closest?e.target.closest('[data-seat]'):null;
@@ -3447,6 +3449,7 @@ function bmWire(){
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
+  if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}
   BM.hoverLimb=null;BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
@@ -3454,6 +3457,7 @@ function bmWire(){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.moved)return;
+  if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
@@ -3478,7 +3482,7 @@ function bmWire(){
    bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));BM.dirty=true;return;}
   if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
- sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
+ sv.addEventListener('dblclick',function(e){var p=at(e);if(bmDialHit(p[0],p[1]))return;var pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
     "If I scroll on the body map, I can't frame it." The floor was 0.8 of the
     fitted view, about the pointer, and three rules met there: below the fit
@@ -4020,8 +4024,8 @@ function bmRegBar(){
   /* pressed again while it is the answer, its side goes down and only its
      side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(held[vn]===key&&k===key&&bmAnswering()){bmDropSide(vn);return;}
-   bmPartOpen(pt,vn,s||undefined);};});
+   if(held[vn]===key&&k===key&&bmAnswering()){bmDialClose();bmDropSide(vn);return;}
+   bmPartOpen(pt,vn,s||undefined);bmDialRail(pt,vn);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
     pixels down on its way to 4,563 */
@@ -4446,6 +4450,7 @@ function bmSeatPills(r){
    e.addEventListener('pointerenter',hot(key));e.addEventListener('pointerleave',hot(null));
    e.addEventListener('focus',hot(key));e.addEventListener('blur',hot(null));
    e.addEventListener('click',function(ev){
+    bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
  k.hidden=!F.length;}
@@ -4483,7 +4488,7 @@ function bmRender(r,host){
  if(BM.who!==who||BM.whoI!==S.who){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
-  BMG.masks.forEach(function(k){k.shown=null;});}
+  BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
