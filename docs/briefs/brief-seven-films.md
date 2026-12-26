@@ -13,12 +13,12 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 | Film | Person | Feeling | Inside | What it costs or hides |
 |---|---|---|---|---|
 | 1 | Maya | Anxiety | One knot | The feeling was there before the text. The text gave it something to hold. |
-| 2 | Daniel | Anger | A knot, and the body closing around it | The body moved first. The reason came after, to explain it. |
-| 3 | Amara | Shame | Two knots tied together, with a voice | Two old patterns tied themselves together and learned to talk like her. |
-| 4 | Thomas | Rejection | Two groups of knots that hold each other up | One says nobody’s coming. The other says it never works out. Each one proves the other right. |
-| 5 | Elena | Pain | Knots stacked all along the spine, pulling on one nerve | The pain is real. So is everything she’s holding around it. |
-| 6 | Rafael | Stuck | A hard shell, a folded nerve behind it, and a current that has stopped | The wall kept the grief out. It kept everything else out too. |
-| 7 | Leela | Numbness | All of it at once. The field pulls in and the signal turns to static. | Nothing is missing. The signal can’t get through. |
+| 2 | Daniel | Anger | Two feelings tied into one knot, and the muscle closing around it | The hurt and the anger tied together a long time ago. Now strangers get both. |
+| 3 | Amara | Shame | Two knots tied in a bow, with a voice | Two old habits tied themselves together and learned to talk like her. |
+| 4 | Thomas | Rejection | Two clusters that hold each other up, and the ribs closing around them | One says nobody’s coming. The other says it never works out. Each one proves the other right. |
+| 5 | Elena | Pain | Everything stacked on one nerve along her spine, and something keeping count | The pain is real. So is everything hanging on it. |
+| 6 | Rafael | Stuck | A wall that became his face, a folded nerve behind it, and a current that has stopped | He thought that face kept the grief out. It was keeping his dad in. |
+| 7 | Leela | Numbness | A face for every age, one over the other, and a signal that turns to static on its way to her hands | Nothing is missing. The signal can’t get through. |
 
 ## The pages, top to bottom
 
@@ -26,16 +26,16 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 
 | Page | On the page | Headline | Copy | Button | What they know by now |
 |---|---|---|---|---|---|
-| 1 | Film: Maya | It was about dinner. | Something is silently running you. It answered her text before she did. | Watch what it did to him | There is something in there, and it was there first. |
-| 2 | Film: Daniel | He was already shouting when he had the thought. | The anger got there first. The reason came after, to explain it. | Hear it talk | It lives in the body, and it’s faster than thinking. |
-| 3 | Film: Amara | It sounds exactly like her. | She spent all day getting fired in her head. It was a raise. | Meet two that work together | It has a voice, and you think it’s yours. |
-| 4 | Film: Thomas | One says nobody’s coming. The other says it never works out. | Each one proves the other right. So he stops answering. | See what it costs | They team up. |
-| 5 | Film: Elena | She’s home. She can’t get out of the car. | Her back went again. Nobody asked what she’s holding. | See what stops moving | It pulls on one nerve, all the way down. |
-| 6 | Film: Rafael | He’s fine. Ask him. | He built a wall so the grief couldn’t get in. Now nothing moves. | One more | The nerve folds, and the energy stops. |
-| 7 | Film: Leela | Everyone she loves is in the room. | She can’t feel any of it. Every pattern you just watched is in her at once. | Now take it away | Same lesson, eighty years. It reaches everything she does. |
-| 8 | All seven do the moment over | Same text. Same road. Same room. | Nothing around them changed. The pattern let go, and a choice showed up where it used to be. | Which one was you? | Choice comes back. All seven do the moment over. |
+| 1 | Film: Maya | It was about dinner. | Something is silently running you. It answered her text before she did. She’d call it being careful. | Watch what it did to him | There is something in there, and it was there first. |
+| 2 | Film: Daniel | He was already shouting when he had the thought. | A car cut him off, and a dinner table from years ago came with it. He’d tell you somebody has to teach these people. | Hear it talk | The story is old, and it’s faster than thinking. |
+| 3 | Film: Amara | It sounds exactly like her. | She spent all day getting fired in her head. She calls it being realistic. It was a raise. | Meet two that work together | It tells a story in your voice, so you believe it. |
+| 4 | Film: Thomas | One says nobody’s coming. The other says it never works out. | Each one proves the other right. He says he’s giving her space, and he leaves the phone face down. | See what it costs | A good excuse keeps the story going. He never checked. |
+| 5 | Film: Elena | She’s home. She can’t get out of the car. | She said yes before she decided to. It’s quicker if she does it. Now all of it hangs on one nerve. | See what stops moving | You say yes before you choose to, and your body carries it. |
+| 6 | Film: Rafael | He’s fine. Ask him. | He’s being strong for everybody. He put that face on as a boy, everyone thanked him for it, and behind it nothing moves. | One more | It becomes a mask, the body turns itself down behind it, and you think it’s you. |
+| 7 | Film: Leela | Everyone she loves is in the room. | She doesn’t want to spoil it. So she puts on one more face, at five, thirty, sixty and eighty, and it comes around again. | Now watch choice come back | Same story, same reaction, same excuse, for eighty years. Wear it long enough and people call it your character. |
+| 8 | All seven do the moment over | Same text. Same road. Same room. | This time there’s a pause, and then a question. The dark was always there. “Something’s in it” was the story. You find out by waiting a second and asking. | Which one was you? | Something happens, a story gets attached, and they live it out. Wait, ask, and choice comes back. All seven do the moment over. |
 | 9 | Seven faces | Which one was you? | Tap a face. We start there. | Start the quiz | You just told us where to look. |
-| 10 | SeaQ, on this same page | SeaQ asks. You answer. | 42 questions, out loud or typed. A short piece plays between them, after 12, 24 and 36. | Ready | Now it’s about you. |
+| 10 | SeaQ, on this same page | SeaQ asks. You answer. | 42 questions, out loud or typed. Take your time with each one. A short piece plays between them, after 12, 24 and 36. | Ready | Now it’s your turn to wait a second and look. |
 | 11 | Their own summary | You can see yours. You can let it go. | Two lines from their own answers: one thing they hold, one worth a look. The full summary waits inside. | Create account | You can see yours. You can let it go. |
 
 ## Look
@@ -205,8 +205,8 @@ Anger. Character approved. Animatic made.
 - **What happens:** A car cuts in front of him.
 - **What it tells them:** How dare they?
 - **What was real:** They missed their exit.
-- **What stays:** He leaves room and keeps driving. He is still annoyed. His grip is a little tight, and he notices it.
-- **Inside:** A knot, and the body closing around it
+- **What stays:** Another car noses in. He waits a second, wonders where they’re headed, and waves them in. He can be annoyed and still leave room.
+- **Inside:** Two feelings tied into one knot, and the muscle closing around it
 - **Place:** City bridge road at night, from inside an electric car. Wet asphalt, brake lights, teal dash light. Real parallax as he drives: guard rail fast, towers slow, moon still.
 - **Person:** Approved from the first round. Black T-shirt, ring pendant, seatbelt on in every shot.
 - **Arc:** Easy → Startle → Rage → Clamped → The real reason → Loosening → Steady
@@ -234,11 +234,11 @@ Shame. Character approved. Animatic made.
 
 - **Wants:** To be seen for how good she is.
 - **The old thing:** Being told once that she got lucky, and believing it.
-- **What happens:** “Meeting with HR. 4 pm.”
+- **What happens:** A pink note on her screen: “HR. 4 pm.”
 - **What it tells them:** They finally figured me out.
 - **What was real:** You’re getting a raise.
-- **What stays:** She says her idea out loud. The small voice clears its throat. She keeps talking.
-- **Inside:** Two knots tied together, with a voice
+- **What stays:** She says her idea out loud before any good news comes. A second note from HR lands. She lets it sit, then asks what it’s about.
+- **Inside:** Two knots tied in a bow, with a voice
 - **Place:** Brooklyn studio office, window on the bridge. Calendar, sticky notes, string lights, a pink flamingo, a mug that says STAY CALM. The light moves across the wall as the day goes by; everyone else moves at double speed.
 - **Person:** Approved from the first round. Red headscarf, denim jacket, gold hoops.
 - **Arc:** Sure → Drop → Shame → The pull → Hiding → Quiet → Pride
@@ -268,9 +268,9 @@ Rejection. Character approved. Animatic made.
 - **The old thing:** A long line of people who left early.
 - **What happens:** “Work ran late. Can we do Sunday?”
 - **What it tells them:** I’m not important to them.
-- **What was real:** “I was looking forward to it too, Dad.”
-- **What stays:** He writes back what he really feels. He sets the second plate in the cupboard, not in the sink.
-- **Inside:** Two groups of knots that hold each other up
+- **What was real:** “I was looking forward to it, Dad.”
+- **What stays:** He writes back what he really feels. She might run late Sunday. He lets that sit, asks how late, and says he’ll keep it warm.
+- **Inside:** Two clusters that hold each other up, and the ribs closing around them
 - **Place:** Farmhouse kitchen at night. One hanging lamp, green pots, copper, two places set. A windmill turning slowly past the window, stars that hold still.
 - **Person:** Approved from the first round. Grey hair, short beard, dark green sweater.
 - **Arc:** Warmth → Sting → Hurt → Joining → Shut → Thaw → Reaching
@@ -301,8 +301,8 @@ Pain. New. Needs casting art.
 - **What happens:** “Can you grab milk?”
 - **What it tells them:** I just need a minute.
 - **What was real:** Nobody is asking her to hold it.
-- **What stays:** She goes in without the milk. Her back still hurts, less. Her shoulders start to climb at the door. She feels it and lets them down.
-- **Inside:** Knots stacked all along the spine, pulling on one nerve
+- **What stays:** Her back still aches. She goes in with her hands empty. The kid asks about the milk. She takes a breath and asks if they need it tonight.
+- **Inside:** Everything stacked on one nerve along her spine, and something keeping count
 - **Place:** Suburban driveway after dark, seen from behind her car. One lit kitchen window with a child’s outline in it. Everything else is blue green. The window is the only warm thing in the film until the end.
 - **Person:** Forty-five, Mexican American. Thick dark hair twisted up hours ago, a big claw clip half falling out of it. Scrubs under a long dark cardigan, her badge turned backwards with a star sticker on it. She leans back, wrists hanging over the wheel. One eyelid sits a hair lower than the other.
 - **Arc:** Duty → Stop → Empty → Stalled → Drained → Moving → Home
@@ -333,8 +333,8 @@ Stuck. New. Needs casting art.
 - **What happens:** A voicemail from Dad. Eleven seconds. Never played.
 - **What it tells them:** I’m fine.
 - **What was real:** He misses him.
-- **What stays:** He cries, and he laughs at something his dad says. He puts the last chair away. His jaw sets again, for a second.
-- **Inside:** A hard shell, a folded nerve behind it, and a current that has stopped
+- **What stays:** He cries, and he laughs at something his dad says. Someone asks again if he’s okay. He takes a while, says “No,” and asks what his dad was like at nineteen.
+- **Inside:** A wall that became his face, a folded nerve behind it, and a current that has stopped
 - **Place:** Parish hall, late afternoon, after the funeral. Low sun through five tall windows, red chairs being stacked, one left out in the middle of the floor. Dust in the light.
 - **Person:** Nineteen, Filipino American. Tall, not filled out yet, black hair to the jaw. White shirt, sleeves rolled, his father’s black tie with his father’s knot still in it. A red chair hung on his shoulder like a bag. He looks straight at us, polite, ready to help.
 - **Arc:** In charge → Caught → Fine → The wall → Behind it → Cracking → Tears
@@ -364,9 +364,9 @@ Numbness. New. Needs casting art.
 - **The old thing:** All six of the others, a little at a time, since she was five. Same breath held, same lesson, never finished.
 - **What happens:** “Make a wish.”
 - **What it tells them:** What’s wrong with me?
-- **What was real:** It has been getting louder for so long that she turned everything down.
-- **What stays:** She blows out the candles and she is there for it. A tiny bit of static stays in the last note.
-- **Inside:** All of it at once. The field pulls in and the signal turns to static.
+- **What was real:** She was never missing. She was holding her breath until it was safe to be there.
+- **What stays:** She holds up a finger and the room waits. She asks the smallest one what they’d wish for, and blows the candles out herself. One comes back on, and she laughs.
+- **Inside:** A face for every age, one over the other, and a signal that turns to static on its way to her hands
 - **Place:** Living room, lights off for the cake. String lights, balloons, a ring of dark heads around one bright cake. When it takes her, the color leaves everything except the candle flames.
 - **Person:** Turning eighty, Indian American. Short white hair, big round glasses with candle flames in them, a plain bright yellow dress. One hand is up holding on a gold paper crown a child made her. A warm easy smile that doesn’t reach her lower eyelids.
 - **Arc:** Perfect → Nothing → Gone → The field → Static → Clear → Alive
