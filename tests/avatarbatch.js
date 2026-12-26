@@ -38,7 +38,7 @@ const {chromium}=require('playwright');const path=require('path');
      CENTRE     in Boundary the centre holds the drawing alone, filling the panel
      PARTS      the up triangle, the down triangle, the six corners and the six sides are each selectable, the selection is
                 drawn in its stroke, and the right rail reads that part and nothing else
-     CQ MOUNT   Refine CQ keeps the situations and the intake host in #avcq in the centre, not in the rail
+     CQ MOUNT   Refine CQ puts one question in #avcq in the centre, not in the rail (26 December)
    ============================================================ */
 const FILE=process.env.ATUNED_FILE||path.resolve('source.html');
 let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
@@ -250,10 +250,11 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(CP.col,'PARTS: the Spirit reading wears the Crown colour');
  /* Refine CQ */
  await p.click('#avrail [data-avtile="questions"]'); await wait(900);
- const R2=await rail(), Q=await p.evaluate(()=>({cq:!!document.querySelector('#avbody #avcq'),slot:!!document.querySelector('#avbody #avcq #avqslot'),dil:document.querySelectorAll('#avbody #avcq [data-avdil]').length>0,
-  inRail:!!document.querySelector('#avrail #avqslot,#avrail .avd,#avrail .avm-iq'),hero:!!document.getElementById('avfig')}));
+ const R2=await rail(), Q=await p.evaluate(()=>({cq:!!document.querySelector('#avbody #avcq .rq-line'),one:document.querySelectorAll('#avcq .rq-line').length===1,rows:[...document.querySelectorAll('#avcq .iq-n,#avcq [data-avdil],#avcq #iqbody')].length,
+  inRail:!!document.querySelector('#avrail #avcq,#avrail .rq'),hero:!!document.querySelector('#avbody .avs-stage')}));
  ok(R2.mode==='iq'&&R2.tiles==='avatar,purpose,questions'&&R2.tilesVis&&!R2.lays&&!R2.seg&&!R2.seats&&R2.rows===0&&!R2.bnd&&!R2.cq,'MODES: Refine CQ shows the three tiles and nothing under them, '+JSON.stringify(R2));
- ok(Q.cq&&Q.slot&&Q.dil&&!Q.inRail&&Q.hero,'CQ MOUNT: the situations and the intake host stand in #avcq in the centre, beside the unchanged figure, and none is left in the rail, '+JSON.stringify(Q));
+ /* CHANGED 26 December, owner: Refine CQ is a talk in the centre panel, one question, no rows */
+ ok(Q.cq&&Q.one&&Q.rows===0&&!Q.inRail&&!Q.hero,'CQ MOUNT: one question stands in the centre in place of the figure, no rows, and none of it in the rail, '+JSON.stringify(Q));
  /* and back to Avatar: the same nodes, drawn */
  await p.click('#avrail [data-avtile="avatar"]'); await wait(900);
  const R3=await rail(), K=await p.evaluate(()=>({seats:window.__seats===document.querySelector('#avrail .avr-seats').outerHTML,lays:window.__lays===document.querySelector('#avrail .avr-lays').outerHTML,tiles:window.__tiles===[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join(),t0:window.__tiles,t1:[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join()}));

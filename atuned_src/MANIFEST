@@ -203,6 +203,7 @@ ui/avatarui.js
 ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
+ui/refine.js
 ui/release.js
 ui/morning.js
 ui/quickrelease.js

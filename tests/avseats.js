@@ -199,20 +199,20 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  const Q=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   document.querySelector('[data-avtile="questions"]').click(); await w(200);
-  /* CHANGED 22 December, owner ruling: Avatar modes. Refine CQ leaves the rail with only its three tiles, so the intake host and the
-     situations stand in #avcq in the centre, and the rows are hidden (still there) while it is open. */
-  const o={on:document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'), inSlot:!!document.querySelector('#avbody #avcq #avqslot #iqbody'),
-   shown:vis(document.getElementById('iqbody')), rows:[...document.querySelectorAll('#avrail .avr-r')].filter(vis).length, sit:document.querySelectorAll('#avrail .avd-one').length};
-  /* a repaint while the questions stand must not take them away (round PP) */
-  renderAvatar(); await w(150);
-  o.kept=!!document.querySelector('#avbody #avcq #avqslot #iqbody')&&vis(document.getElementById('iqbody'));
+  /* CHANGED 26 December, owner: Refine CQ is a talk. One question stands in the centre's #avcq; the intake host stays home. */
+  const q=()=>document.querySelector('#avbody #avcq .rq-line');
+  const o={on:document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'), asked:!!q()&&q().textContent.length>10,
+   shown:vis(q()), rows:[...document.querySelectorAll('#avrail .avr-r')].filter(vis).length, sit:document.querySelectorAll('.avd-one,#avcq .iq-n').length};
+  /* a repaint while the question stands must not take it away (round PP) */
+  const was=q()&&q().textContent; renderAvatar(); await w(150);
+  o.kept=vis(q())&&q().textContent===was;
   document.querySelector('[data-avtile="questions"]').click(); await w(200);
-  o.off=document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'); o.home=document.getElementById('iqbody').parentNode.id; o.hidden=!vis(document.getElementById('iqbody'));
+  o.off=document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'); o.home=document.getElementById('iqbody').parentNode.id; o.hidden=!vis(document.getElementById('iqbody'))&&!document.getElementById('avcq');
   o.rowsBack=document.querySelectorAll('#avrail .avr-r').length;
   return o;});
- ok(Q.on==='true'&&Q.inSlot&&Q.shown&&Q.rows===0,'Questions opens the intake questions, now in the centre\'s #avcq (22 December, Avatar modes), '+JSON.stringify(Q));
- ok(Q.kept,'a repaint with the questions open does not take them away');
- ok(Q.off==='false'&&Q.home==='iq'&&Q.hidden&&Q.rowsBack===8,'a second press shuts them, the host goes home and the eight rows come back, '+JSON.stringify([Q.off,Q.home,Q.hidden,Q.rowsBack]));
+ ok(Q.on==='true'&&Q.asked&&Q.shown&&Q.rows===0&&Q.sit===0,'Refine CQ asks one question in the centre\'s #avcq (26 December), '+JSON.stringify(Q));
+ ok(Q.kept,'a repaint with the question open does not take it away');
+ ok(Q.off==='false'&&Q.home==='iq'&&Q.hidden&&Q.rowsBack===8,'a second press shuts it, the host stays home and the eight rows come back, '+JSON.stringify([Q.off,Q.home,Q.hidden,Q.rowsBack]));
 
  const B=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;

@@ -1566,59 +1566,6 @@ function avDetail(st,a){
   +(function(t){return t?'<p class="av-cmp">'+t+'</p>':'';})(avCompare(a,rt,st.r))+'</div>';
  return out;}
 
-/* ---------------- the intake questions, as situations ----------------
-   His, round JP: "with the laws of integrity questions, we want to ask them
-   moral questions. You see a beggar on the street, do you walk over them or
-   give them money? You see two kids fighting, do you choose sides or break it
-   up? We kind of want to mix it up so that we can pin down where a person is."
-
-   THE FORMAT. A situation is one framing of one law, answered by picking what
-   you would do. Each choice carries the value it writes, on the same eleven
-   point scale the framing is answered on, into the same slot of
-   CURP.intake.answers. So iqScore, iqApply and CQ read a situation exactly as
-   they read the number it replaces, and the list below it shows the framing
-   as answered. Nothing downstream learns a second shape.
-
-   Both are his two examples and both are the left framing, "when it costs you
-   something", because each costs the person something to do right: the money,
-   and walking into somebody else's fight. Which law each belongs to is ours
-   and is the first thing to overrule: the man asking for money is Generosity,
-   "give without a ledger"; the fight is Non-Harm, "take the option that costs
-   others least", which is what separates breaking it up from taking a side.
-
-   THIS IS A SECOND WRITER OF INTAKE ANSWERS, and that is a real cost, named
-   rather than hidden. The answer itself goes through iqAnswer (engine/
-   intake.js), the one write intakeui.js presses too, then iqApply, pSave,
-   syncLw. The two must move together until the situations
-   live in engine/intake.js beside Q3 and intakeui.js renders them, which is
-   the follow-up this block exists to make obvious. Sixty one framings are
-   still numbers. */
-var AV_DILEMMA=[
- {law:'Generosity', side:'left',
-  q:'A man outside the shop asks you for money. You have cash in your pocket.',
-  opts:[{t:'You give him some',v:10},{t:'You say sorry and keep walking',v:3},{t:'You walk past like he is not there',v:0}]},
- {law:'Non-Harm', side:'left',
-  q:'Two kids are fighting in the park, and one of them is getting hurt.',
-  opts:[{t:'You go over and break it up',v:10},{t:'You pick the side you think is right',v:3},{t:'You keep walking',v:0}]}];
-function avDilIdx(d){
- var li=-1; SI.forEach(function(l,i){if(l.nm===d.law)li=i;});
- var ti=-1; Q3.forEach(function(t,i){if(t.k===d.side)ti=i;});
- return (li<0||ti<0)?-1:li*3+ti;}
-function avDilHTML(){
- var A=(CURP&&CURP.intake&&CURP.intake.answers)||[];
- var out='<section class="avsit"><div class="avq-row"><div class="pm-eye">Situations</div>'
-  +(avqWaiting()?'<button type="button" class="btn" data-avqopen data-tip-t="Answer SeaQ" data-tip="Questions waiting.">Answer SeaQ</button>':'')+'</div>';
- AV_DILEMMA.forEach(function(d,j){
-  var idx=avDilIdx(d); if(idx<0)return;
-  var law=SI[Math.floor(idx/3)], v=A[idx];
-  out+='<div class="avd-one" style="--c:'+seatCol(law.b)+'"><p class="avd-q">'+esc(d.q)+'</p>'
-   +'<div class="avd-opts" role="group" aria-label="'+esc(d.q)+'">'+d.opts.map(function(o){
-    var on=v===o.v;
-    return '<button type="button" class="btn avd-o'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avdil="'+j+'" data-avdv="'+o.v+'">'
-     +esc(o.t)+'</button>';}).join('')+'</div>'
-   +'<p class="avd-law">'+esc(law.nm)+'</p></div>';});
- return out+'</section>';}
-
 /* ---------------- the subtabs ----------------
    His, round JP: "I want the becoming on its own subtab. I want the archetypes
    to be on its own subtab. And I want the intake questions to be on its own
@@ -1711,7 +1658,7 @@ function avSub(k){
  if(typeof avhStop==='function')avhStop('mode');
  /* and a drill in the Point section is the view's it was opened on */
  AV.drill=null;
- if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
+ if(k==='intake'){AV.sub='becoming'; AV.face='iq'; rqArm(); renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
  /* ONLY THE CENTRE PANEL SWITCHES, BATCH A: the rail stands and is not repainted. The questions face is the one case
@@ -1738,24 +1685,17 @@ function avShowIntake(){
  /* THE INTAKE PAGE HAS THE HOST WHILE IT IS OPEN, round OG. avRefresh runs on
     every render and would otherwise take it home and hide it. */
  if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
- var slot=document.getElementById('avqslot');
- var show=avHome()&&AV.face==='iq'&&!!slot;
- if(show&&iq.parentNode!==slot)slot.appendChild(iq);
- if(!show)avIqHome();
- iq.hidden=!show;}
-/* FOUR DOORS IN OTHER FILES OPEN THIS TAB TO ANSWER A QUESTION OR TYPE A BIRTH
-   DATE: the account sheet's #acgoiq, the worked example's #spgo, the root
-   summary's .rs-go and Summary's data-sout="iq". Each calls setTab and, two of
-   them, focuses #wdate on the next frame, which a browser refuses without a
-   word on a hidden field. Those files are other seats', so the press is caught
-   here on the way down, before their own handler runs, and the menu is turned
-   to the questions first. The honest version is those four calling
-   avSub('intake') themselves, and that is a named follow-up. */
+ /* the Avatar never shows the rows: Refine CQ is a talk (ui/refine.js) */
+ avIqHome(); iq.hidden=true;}
+/* A DOOR IN ANOTHER FILE OPENS THIS TAB TO ANSWER A QUESTION: Summary's
+   data-sout="iq". It calls setTab, so the press is caught here on the way
+   down, before its own handler runs, and the menu is turned to the talk
+   first. The doors that want the birth date go to the Intake page itself. */
 function avDoors(){
  if(AV.doors)return; AV.doors=true;
  document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest&&e.target.closest('#acgoiq,#spgo,.rs-go,[data-sout="iq"]');
-  if(t){AV.sub='becoming'; AV.face='iq';}},true);}
+  var t=e.target&&e.target.closest&&e.target.closest('[data-sout="iq"]');
+  if(t){AV.sub='becoming'; AV.face='iq'; rqArm();}},true);}
 
 /* ---------------- the look of rounds JP and KH ----------------
    THESE RULES BELONG IN shell/head.html BESIDE THE REST OF .av, and are here
@@ -2290,11 +2230,6 @@ var AV_CSS=[
  '.avc-fig span{font-size:13px;color:var(--dim)}',
  '.avc-fig b{font-family:var(--num);font-size:22px;font-weight:500;color:var(--ink)}',
  '.avc-how{font-size:14px;margin:0}',
- /* the situations, now in the menu's second face */
- /* named avsit and not avd: .avd is the Energy card's dial (head.html), and
-    inside #avbody the dial's rule won, so this list was drawn as a 44 pixel
-    button with both situations spilling out of it over the CQ ring */
- '.avsit{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}',
  /* WHAT TO DO TODAY IS ALWAYS IN SIGHT, 24 December. The day reading is taller
     than its plate under about 1080, and its last paragraph, the one thing to
     do, was the one that fell off the foot. It holds the foot now while the
@@ -2309,13 +2244,6 @@ var AV_CSS=[
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),#E8EDEF 50%)}',
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
  '}',
- '.avq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
- '.avq-row .btn{min-height:44px}',
- '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
- '.avd-q{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}',
- '.avd-opts{display:flex;flex-wrap:wrap;gap:8px}',
- '.avd-o.av-on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--panel-2))}',
- '.avd-law{font-size:12px;color:var(--dim);margin:10px 0 0}',
  '@media (max-width:980px){#avbody .av-archg{grid-template-columns:minmax(0,1fr)}}',
  '@media (max-width:600px){',
  ' .avs-sb{padding:0 12px;font-size:14px}.avs-subs{width:100%;justify-content:space-between}',
@@ -2717,16 +2645,15 @@ function avGroupPress(el){
  AV[f]=AV[f]===k?null:k; renderAvatar();
  var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
  if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
- if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
  if(t.dataset.avtile==='avatar'){
   /* the way home: Whole, and the day's reading on its first page */
   AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
-  /* the press is the questions face of the rail, as it was; the red ring says one waits, and Answer SeaQ in that face opens it */
-  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
+  /* the press starts the talk in the centre (ui/refine.js), and the same press again shuts it */
+  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
  avRailSet(k,!avRailOpen()[k]);
@@ -3231,7 +3158,7 @@ var AVS_ARRIVED='atuned-avatar-arrived';
    out twice: "I don't want a pop-up... have a conversation", 21 December, and
    "I don't want any pop ups there", 22 December. The questions are kept and
    opened by a press: Answer SeaQ, in Refine CQ, where the red ring points
-   (avDilHTML). tests/avatar2.js holds both halves. */
+   (ui/refine.js). tests/avatar2.js holds both halves. */
 /* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the
    questions pop-up and stopped the click, so the Avatar's CQ ring never reached
    the rail's own press (ui/inforail.js, fieldSayPress). The owner ruled the
@@ -3273,11 +3200,10 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st)+avSetHTML()+questDoorHTML();
-  /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
-     intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
-     list mount into (#avqslot is the answers list the intake draws into). */
-  if(AV.face==='iq')h+='<aside id="avcq" class="avm avm-iq avcq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
+  /* REFINE CQ IS A TALK, 26 December: it takes the centre on its own, the
+     figure and the cards stand down (ui/refine.js) */
+  if(AV.face==='iq')h+=rqHTML();
+  else h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
      cards were superseded and stale per the board's own tracking. Nothing
@@ -3321,6 +3247,7 @@ function renderAvatar(only){
  else avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st); questBind(host);
+ rqBind(host);
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -3338,7 +3265,7 @@ function renderAvatar(only){
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
- document.body.classList.toggle('avrender',avHome());
+ document.body.classList.toggle('avrender',avHome()&&!rqMode());
  var iqh=document.getElementById('iq');
  /* THE ROOM IS THE PERSON'S ATMOSPHERE, round 2: the stage's own ground is the
     Field's and the Body's still (envStagePaint, ui/envfx.js), so the seat glow
@@ -3440,7 +3367,6 @@ function avBind(host,st,rail){
  /* release first, AVS4: the avatar's own order, run as it stands */
  on('[data-avfirst]',function(){var q=st.first; if(!q.length)return;
   relOpen(q.map(function(n){return n.i;})); avWatch(null);});
- on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
  avIdBind(host); if(!rail)avPurBind(host);
  /* the boxes. The lit layer takes the text at once, because the textarea's
     own text is transparent and a layer that lagged would be a box that ate
@@ -3950,23 +3876,6 @@ function avRuleTick(b,quiet){
  if(!ok){status('Not saved. Storage is full or blocked, so this session will not survive a reload.','fail');return;}
  if(!quiet)status('Done today.');
  renderAvatar();}
-/* a situation answered: intakeui's own write, see the note on AV_DILEMMA */
-function avDilemma(j,v){
- var d=AV_DILEMMA[j]; if(!d)return;
- var idx=avDilIdx(d); if(idx<0)return;
- if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
- ixFill(CURP);
- /* the engine's own write, so a situation answered after the quiz outlives a
-    reload the way a number does; the whole intake is put back if the save is
-    refused, because the write also adds a reading */
- var was=JSON.stringify(CURP.intake);
- if(!iqAnswer(CURP,idx,v)){status('Not saved. That answer was not recorded.','fail');return;}
- iqApply(CURP); pSave();
- if(!statusSaved()){CURP.intake=JSON.parse(was); iqApply(CURP); return;}
- if(typeof syncLw==='function')syncLw();
- if(typeof renderIntake==='function')renderIntake();
- renderAvatar();
- if(typeof render==='function')render();}
 function avRate(n){
  var a=avArchByName(AV.arch); if(!a)return;
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
@@ -4046,7 +3955,7 @@ function avAiStep(key,said){
     was showing turned up nowhere a person could see. It turns the switch. */
  if(said)AV.rail='rel';
  AV.ask[b]=i+1;
- if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.whole=false; AV.face='story';}}
+ if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.whole=false; if(AV.face!=='iq')AV.face='story';}}
  renderAvatar();}
 function avAiBind(host){
  host.querySelectorAll('[data-avaisay]').forEach(function(el){el.onclick=function(){

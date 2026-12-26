@@ -156,5 +156,5 @@ function renderRootSum(){
      +rsMeans(x).map(function(m){return '<span class="rs-rm">'+esc(m)+'</span>';}).join('')+'</div>';}).join('')+'</div>';}
  el.innerHTML=h;
  var go=el.querySelector('.rs-go');
- if(go)go.onclick=function(){setTab(TAB.INTAKE);
+ if(go)go.onclick=function(){setTab(TAB.QUESTIONS); render();
   requestAnimationFrame(function(){var d=$('wdate'); if(d)d.focus();});};}

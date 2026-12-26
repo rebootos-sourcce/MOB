@@ -17,6 +17,7 @@
    kept on the record (p.secrets, k 'ach').
    ============================================================ */
 var UL={key:'', next:null};
+var UL_SOFT=.6;
 var UL_INK={gold:'#8A6B24', green:'#2FB584'};
 function ulPictured(id){return typeof BADGEART!=='undefined'&&BADGEART.has(id);}
 /* what the panel says. A fetter let go is named by what comes in its place,
@@ -131,6 +132,10 @@ function ulPanel(m,g,host,under){
    var dip=io(seg(t,T.lift,T.go))*(1-io(seg(t,T.go,T.go+.16))); py+=11*dip; st-=.032*dip;
    var mv=t<T.go?0:sp(t-T.go,12.5,.62), vel=t<T.go?0:(sp(t-T.go+.012,12.5,.62)-sp(t-T.go-.012,12.5,.62))/.024;
    py+=(lifted-mid)*mv; z*=mix(1,end,Math.min(1.03,mv)); st+=Math.max(-.05,Math.min(.075,vel*.011));
+   /* the owner, 26 December, motion and sound approved: "dial back the squash and
+      stretch a little bit ... on the main object. Not the little ball." At most
+      9 percent long and 6 wide, from 15 and 9. The overshoot and the seed stay */
+   st*=UL_SOFT;
    cv.style.transform='scale('+(S0*z*(1-st*.8))+','+(S0*z*(1+st))+')'; cv.style.top=py-116+'px';
    /* the picture's own story, and then it holds */
    if(!drawn){var bt=Math.min(2.2,Math.max(0,u-.1));

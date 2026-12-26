@@ -21,5 +21,16 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
  ok(f.signs.includes(f.rising)&&f.t.includes('Rising '+f.rising),'the Rising is a sign and is printed: '+f.rising);
  ok(!/undefined/.test(d.t)&&!d.rising,'a day with no time prints no rising sign and no undefined, Moon '+d.moon);
  ok(!/undefined/.test(n.t)&&!n.moon&&!n.rising,'with no birth details it prints neither');
+ /* A TIME WAS GIVEN AND THE PAGE ASKED FOR ONE. With a birth place outside the
+    list the clock cannot be placed, so on a day the Moon changes sign the page
+    said it needs the birth time. The day is found by asking the engine. */
+ const pf=await (await b.newContext()).newPage(); await pf.goto(FILE);
+ const day=await pf.evaluate(()=>{for(var i=1;i<=28;i++){var d='1988-04-'+String(i).padStart(2,'0');if(!moonSign({d:d,t:'09:30',p:'Hobart'}))return d;}});
+ await pf.close();
+ const moonLine=t=>(t.match(/Moon not read\.[^.]*\.(?: (?:It needs your birth place|Your birth place is[^.]*)\.)?/)||[''])[0];
+ const u=await read({date:day,time:'09:30',place:'Hobart, Australia'}), e=await read({date:day,time:'09:30'}), nt=await read({date:day});
+ ok(/your birth place is not one of the nine/i.test(moonLine(u.t))&&!/needs your birth time/.test(u.t),'a time and an unlisted place: the place is what is missing: '+moonLine(u.t));
+ ok(/needs your birth place/.test(moonLine(e.t))&&!/needs your birth time/.test(u.t+e.t),'a time and no place: it asks for the place: '+moonLine(e.t));
+ ok(/needs your birth time/.test(moonLine(nt.t)),'no time given: it asks for the time: '+moonLine(nt.t));
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
 })();

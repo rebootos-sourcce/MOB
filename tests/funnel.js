@@ -195,6 +195,29 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
         title: (document.title || '').trim()
       }));
       const pr = await page.evaluate(PROBE);
+      /* THE DOTS TOOK THE CLICK MEANT FOR TIERS. A dot is 5px to look at and
+         44 to press, and the lower half of that press lay over the footer's
+         links. Every point of every footer link has to land on that link, at
+         this size and on the shorter 1600x900 screen it was found on. */
+      if (p === 'index.html') {
+        for (const tall of (w === 1600 ? [hgt, 900] : [hgt])) {
+          await page.setViewportSize({ width: w, height: tall });
+          const under = await page.evaluate(() => {
+            const out = [];
+            document.querySelectorAll('footer.hint nav a').forEach(a => {
+              const r = a.getBoundingClientRect();
+              for (let x = r.left + 2; x < r.right; x += 6)
+                for (let y = r.top + 2; y < r.bottom; y += 4) {
+                  const e = document.elementFromPoint(x, y);
+                  if (!a.contains(e) && out.indexOf(a.textContent) < 0) out.push(a.textContent);
+                }
+            });
+            return out;
+          });
+          ok(under.length === 0, p + ' @' + w + 'x' + tall + ': another control takes the click on the footer link ' + under.join(', '));
+        }
+        await page.setViewportSize({ width: w, height: hgt });
+      }
 
       const tag = p + ' @' + w;
       /* 2. nothing leaves the machine */
