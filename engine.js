@@ -27831,6 +27831,15 @@ function validateProfile(o,ctx){
     upgrading somebody who did not, and only one of them gets reported. A
     status this build does not know is kept as written and read as pending by
     planState, which grants nothing: an unknown state must not open a door. */
+ /* what the secret panels have shown (engine/opened.js). Absent is a record
+    that has been shown nothing. A row that is not one is refused by name. */
+ if(o.secrets!==undefined){
+  var day=function(v){return typeof v==='string'&&!isNaN(new Date(v).getTime());};
+  if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
+    return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
+     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; return x;});
+  else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
    if(PLAN_BY[o.plan.tier])p.plan.tier=o.plan.tier;
@@ -55432,6 +55441,8 @@ var JN_TREE={kids:{
    verdicts:jnList({id:jnBy('seat')}), placed:jnList({id:jnBy('seat')}),
    bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
+ /* shown in either place is shown, and an answer in either stands */
+ secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x;}}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -55745,7 +55756,11 @@ function questDef(id,v){
 function questList(kind){
  var ids={}; QUEST_DEFS.forEach(function(d){if(!kind||d.kind===kind)ids[d.id]=1;});
  return Object.keys(ids).map(function(id){return questDef(id);}).filter(questShows).map(qsCopy);}
-function questRunDef(run){return run?(run.def||questDef(run.q,run.qv)):null;}
+/* a saboteur quest stored as "Close the X" is shown under its name of today,
+   on a copy, so the record is not rewritten */
+function questRunDef(run){
+ var d=run?(run.def||questDef(run.q,run.qv)):null;
+ return d&&/^QG\./.test(d.id)&&/^Close the /.test(d.title)?Object.assign({},d,{title:d.title.replace(/^Close/,'Slay')}):d;}
 /* an archetype by code or by name, to its code */
 function questArch(a){
  for(var i=0;i<CODE_ARCH.length;i++)if(CODE_ARCH[i][0]===a||CODE_ARCH[i][1]===a)return CODE_ARCH[i][0];
@@ -56071,8 +56086,20 @@ function questAppears(p,done){
    is kept without a yes, so an offer nobody has answered is not on the record.
    A side quest sits beside a main one, so it is a completion since a main quest
    was first taken on that brings one, and none is due while one is under way.
-   The answer is what is kept (questTake, questTurnDown), and either one ends it. */
+   The answer is what is kept (questTake, questTurnDown), and either one ends it.
+
+   AND THE MAIN QUEST IS OFFERED TO A PERSON WHO HAS NEVER BEEN ASKED, 26
+   December. A quest only ever waited once a main one had been taken on, and
+   nothing put the main one to anybody, so for a new person SeaQ's green ring
+   could never light and the quest sat behind a button on the Avatar page.
+   After a release run to its end it is offered. Any main run on the record,
+   a no included, means they have been asked. */
+function questFirst(p){
+ var d=questList('main')[0], r=rcptOf(p.id,false).filter(function(c){return !c.halted;})
+  .sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
+ return d&&r?[{def:d, after:{on:'release', id:r.id}}]:[];}
 function questDue(p){
+ if(!questRuns(p).some(function(r){var d=questRunDef(r); return d&&d.kind==='main';}))return questFirst(p);
  var mains=questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind==='main'&&x.s.acceptedAt;});
  if(!mains.length||questRuns(p).some(function(r){var d=questRunDef(r);
@@ -56261,7 +56288,7 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
- confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRunDef:questRunDef, questRead:questRead, questToday:questToday,
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}
 /* ============================================================
@@ -56429,7 +56456,7 @@ function questPick(p,o){
   ||out(3,best(all.filter(function(x){return x.left===1;})));
  if(hit)return hit;
  var word=intentionRead(p,now);
- if(word.said>=3&&word.did*2<word.said)return {ok:true, rule:4, said:word.said, did:word.did};
+ if(!o.sabOnly&&word.said>=3&&word.did*2<word.said)return {ok:true, rule:4, said:word.said, did:word.did};
  var two=primaryTwo(p).two;
  for(var i=0;i<two.length;i++){
   var names=[].concat.apply([],QP_UNDER[two[i].nm]||[]);
@@ -56443,12 +56470,13 @@ function questPick(p,o){
    new key, and a build from before this one loads it. */
 var QP_ID='QG.';
 function questPickIs(d){return !!d&&String(d.id).indexOf(QP_ID)===0;}
-function questPickNm(d){return String(d.title).replace(/^Close the /,'');}
+/* both names are read: a run taken before 26 December is stored as Close the */
+function questPickNm(d){return String(d.title).replace(/^(?:Close|Slay) the /,'');}
 function questPickDef(p,nm){
  var holds=function(a){return [].concat.apply([],QP_UNDER[a]||[]).indexOf(nm)>=0;};
  var arch=primaryTwo(p).two.map(function(x){return x.nm;}).filter(holds)[0]||Object.keys(QP_UNDER).filter(holds)[0]||ARCH[0].nm;
  var c=codeOf(nm,'saboteur');
- return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Close the '+nm,
+ return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Slay the '+nm,
   intention:'Release where it sits, a little at a time, until it stops forming.',
   arch:[questArch(arch)], pats:c&&c.ok?[c.code]:[], days:21,
   levels:[{n:1, time:5, how:'One small release', practices:[{k:'release', say:'Release where your '+nm+' sits.'}]}],
@@ -56496,6 +56524,51 @@ function questPickClosed(p,run){
  var y=run.steps.filter(function(s){return s.act==='accepted';})[0], w=achPatWeight('sab',nm);
  return !(y&&typeof y.w0==='number'&&w&&w.w>=y.w0);}
 
+/* ---------------- the side quest that is put to them ----------------
+   The owner, 26 December, of a card that read "Finish three small things": it
+   "needs to be specific", it needs to be "slay the negotiator, side quest".
+   So a side quest offered to a person names their own saboteur or there is no
+   offer at all: the written side quests (engine/data/quests.js) stay defined,
+   so a run of one still loads, and are never put to anybody again.
+
+   After a release run to its end, and only with no side quest under way or
+   saved. A no rests the name (questPickMine), and no `after` is written with
+   it: questOffer answers a second offer off one release with the first run,
+   so a yes after the rest would have met the declined one and failed.
+
+   THE PICK IS REAL RELEASES ON A COPY and the page asks on every paint, so it
+   is kept until something it reads has moved. */
+var QP_DUE={k:null, v:null};
+function questSabStamp(p,now,rc){
+ var sum=function(o){var n=0, k; for(k in o)n+=+o[k]||0; return n;};
+ return [p.id, pracDay(now), rc, sum(S.charge), sum(S.replace), (((p.meter||{}).unique)||[]).length,
+  questRuns(p).map(function(r){return r.id+':'+r.steps.length;}).join()].join('|');}
+function questSabDue(p,now){
+ now=now||Date.now();
+ var rc=rcptOf(p.id,false).filter(function(c){return !c.halted;}).map(function(c){return c.id;}).pop();
+ if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
+ if(questRuns(p).some(function(r){var d=questRunDef(r);
+  return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
+ /* ONE NO RESTS THE QUESTION FOR A DAY, or the next saboteur walks in behind
+    the one just turned down */
+ if(questPickRuns(p).some(function(x){return x.s.status==='declined'&&now-Date.parse(x.s.endedAt)<DAY_MS;}))return null;
+ var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
+ var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
+ var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;
+ /* compute() ran inside the pick, so the stamp is taken again off what it left */
+ QP_DUE={k:questSabStamp(p,now,rc), v:out}; return out;}
+/* the one quest waiting to be asked: the main one first, else their saboteur */
+function questNow(p,now){
+ var d=questDue(p)[0];
+ return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+/* one line, and only what the path says: how many releases until it stops
+   forming. Far off, it is not called close. */
+function questSabLine(x){
+ var nm=x.nm;
+ if(x.left===1)return 'You\u2019re one release from taking the '+nm+'\u2019s power away.';
+ if(x.left<=QP_FAR){var n=QP_COUNT[x.left]; return 'You\u2019re close. '+n.charAt(0).toUpperCase()+n.slice(1)+' small releases take the '+nm+'\u2019s power away.';}
+ return 'The '+nm+' is running right now. Start with one release.';}
+
 /* WHAT CQ SAYS. It names the pick and why, and only what a release would do.
    Then one question, and nothing happens until it is answered. */
 var QP_COUNT=['','one','two','three','four','five','six'];
@@ -56519,7 +56592,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_
  questPickOn:questPickOn,questPickPath:questPickPath,questPickRun:questPickRun,questPickPlaces:questPickPlaces,questPickSab:questPickSab,
  questPickRead:questPickRead,questPickPct:questPickPct,
  questPickDef:questPickDef,questPickOpen:questPickOpen,questPickMine:questPickMine,questPickYes:questPickYes,questPickClosed:questPickClosed,
- questPickReached:questPickReached,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
+ questPickReached:questPickReached,questSabDue:questSabDue,questNow:questNow,questSabLine:questSabLine,questPickNm:questPickNm,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
 /* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
@@ -60420,15 +60493,14 @@ function openedRitual(p,now){return null;}
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
 function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(n)?n:0;}
-/* THE SIDE QUEST THAT IS WAITING. questDue is the quest page's own reader, so
-   the card and that page hold one offer and an answer in either ends both. */
-function openedSide(p){
- var due=questDue(p)[0]; if(!due)return null;
- var a=due.after, rc=null, at=0;
- if(a.on==='release'){rc=rcptOf(p.id,false).filter(function(r){return r.id===a.id;})[0]||null; at=openedMs(rc&&rc.t);}
- else if(a.on==='ritual')at=openedMs(a.id);
- else if(a.on==='quest')at=openedMs(questState(questRun(p,a.id)).endedAt);
- return {k:'side', id:'side:'+due.def.id, at:at, def:due.def, after:a, rcpt:rc};}
+/* THE QUEST THAT IS WAITING, main or side. questNow is the quest page's own
+   reader, so the card and that page hold one offer and an answer in either
+   ends both. A side quest is their saboteur (engine/questpick.js). */
+function openedSide(p,now){
+ var due=questNow(p,now); if(!due)return null;
+ var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
+ var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
+ return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
 /* A RELEASE OUT OF A THREAD THE PERSON AGREED TO KEEP. CQ asked about one
    phrase, they said yes (a:'pluck'), and the story it was told in was saved,
    which is the only thing that writes s. Left out: a loss, which is never
@@ -60461,7 +60533,8 @@ function openedRead(p,now,o){
  if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return {cards:[],more:0};
  var L=[], T=function(f){try{[].concat(f()||[]).forEach(function(c){if(c)L.push(c);});}catch(e){}};
  T(function(){return o.first?Object.assign({k:'first',id:'first',at:now},o.first):null;});
- T(function(){return openedSide(p);});
+ /* the first session's own card is finished with before a main quest is put */
+ T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
@@ -60469,7 +60542,29 @@ function openedRead(p,now,o){
  /* o.all: the page keeps the ones already on it, so it is given every one and
     holds to the same three itself */
  return {cards:o.all?L:L.slice(0,OPENED_MAX), more:Math.max(0,L.length-OPENED_MAX)};}
+/* ---------------- the secret panels ----------------
+   What the Story page's two hidden panels (ui/secret.js) have shown this
+   person. A panel opens by itself once, and nothing remembered that across a
+   reload, so the record does: p.secrets, one small row each, t when it was
+   first drawn and a when it was answered. A record from before this has no
+   list, which is a person who has been shown nothing. The host saves. */
+var SECRET_KINDS=['main','side','gold'], SECRET_MAX=60;
+function secretList(p){return p&&Array.isArray(p.secrets)?p.secrets:[];}
+function secretRow(p,id){return secretList(p).filter(function(r){return r.id===id;})[0]||null;}
+/* shown, and not answered since. An answered one that comes back, a quest
+   rested seven days, is a new telling and takes a new row. */
+function secretSeen(p,id){var r=secretRow(p,id); return !!r&&!r.a;}
+function secretShow(p,row,now){
+ if(secretSeen(p,row.id))return false;
+ var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
+  n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
+ return true;}
+function secretAnswer(p,id,now){
+ var r=secretRow(p,id); if(!r||r.a)return false;
+ r.a=new Date(now||Date.now()).toISOString(); return true;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});
 /* ============================================================

@@ -32,16 +32,19 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
       window.stSrcSpeak = (t, o) => { __said.push(t); SRC_VOICE.seq++; setTimeout(() => { o.onPlay && o.onPlay(); setTimeout(() => o.onEnd && o.onEnd(true), 5); }, 5); };
       setTab(TAB.ENERGY); render(); });
     await p.waitForTimeout(200); return p; };
-  /* a main quest taken, then a release finished: what brings the side quest */
-  const bring = p => p.evaluate(() => {
-    questKeep(CURP, questTake(CURP, questList('main')[0].id, 1, { by: 'person' }));
-    window.__due = questDue; window.questDue = c => questRuns(c).some(r => r.q === 'QU005') ? [] : [{ def: questDef('QU005'), after: { on: 'release', id: 'r1' } }];
-    render(); });
+  /* their own saboteur: a sample's answers on the person's own record, one
+     release finished, and the main quest already turned down */
+  const own = p => p.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+    CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+    r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); render(); });
+  const receipt = (p, id) => p.evaluate(id => { rcptWrite(CURP, { id, pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); }, id);
+  const bring = async p => { await own(p); await receipt(p, 'release_first01'); await p.evaluate(() => { questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' })); setTab(TAB.ENERGY); render(); }); };
   const see = p => p.evaluate(async () => { await new Promise(r => setTimeout(r, 200));
     const b = [...document.querySelectorAll('.sum-hello')].filter(x => x.getClientRects().length)[0];
     return { q: b.getAttribute('data-quest'), tip: b.getAttribute('data-tip'), label: b.getAttribute('aria-label'), shadow: getComputedStyle(b).boxShadow, anim: getComputedStyle(b).animationName, tab: S.tab, said: __said.slice(), phase: STK_SAY.phase }; });
   const press = async p => { await p.evaluate(() => [...document.querySelectorAll('.sum-hello')].filter(x => x.getClientRects().length)[0].click()); await p.waitForFunction(() => STK_SAY.phase === 'listen' || STK_SAY.phase === 'idle', null, { timeout: 5000 }); };
-  const runs = p => p.evaluate(() => questRuns(CURP).filter(r => r.q === 'QU005').map(r => questState(r).status));
+  const runs = p => p.evaluate(() => questRuns(CURP).filter(r => /^QG/.test(r.q)).map(r => questState(r).status));
   try {
     await Promise.all([
       (async () => {
@@ -50,25 +53,50 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(s.q === 'new' && /47, 181, 132/.test(s.shadow) && s.anim === 'qringin', 'a waiting quest turns the ring green: ' + s.shadow);
         ok(s.tip === 'A new quest is here. Press to hear it.' && /new quest/.test(s.label), 'and the hover says so: ' + s.tip);
         for (const t of ['FIELD', 'RITUAL', 'KNOW']) { await p.evaluate(t => { setTab(TAB[t]); render(); }, t); s = await see(p); ok(s.q === 'new', 'green on ' + t); }
-        const green = () => p.evaluate(async () => { setTab(TAB.STORY); render(); await new Promise(r => setTimeout(r, 1500)); const c = document.getElementById('srcface'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let g = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 47) < 14 && Math.abs(d[i + 1] - 181) < 14 && Math.abs(d[i + 2] - 132) < 14 && d[i + 3] > 200) g++; return g; });
-        const lit = await green(); ok(lit > 500, 'and round SeaQ on the Story page: ' + lit + ' green dots');
+        /* on the Story page the ring is the secret panel's (ui/secret.js, tests/secretpanel.js) */
+        const green = () => p.evaluate(async () => { setTab(TAB.STORY); render(); await new Promise(r => setTimeout(r, 2000)); return document.querySelectorAll('svg.sxr circle[stroke="#2FB584"]').length; });
+        const lit = await green(); ok(lit === 1, 'and round SeaQ on the Story page: ' + lit + ' ring');
         await p.evaluate(() => { setTab(TAB.KNOW); render(); }); s = await see(p);
         const at = s.tab; await press(p); s = await see(p);
-        ok(s.tab === at && /^You have a new quest\. Finish three small things\./.test(s.said.join(' ')) && /Do you wish to take it\?$/.test(s.said.join(' ')) && s.phase === 'listen', 'a press says it where they are and asks: ' + s.said.join(' ').slice(0, 90));
+        ok(s.tab === at && /^You have a new quest\. Slay the Stickler\. You.re one release from taking the Stickler.s power away\./.test(s.said.join(' ')) && /Do you want to run a side quest\?$/.test(s.said.join(' ')) && s.phase === 'listen', 'a press says it where they are and asks: ' + s.said.join(' ').slice(0, 90));
         ok((await runs(p)).length === 0, 'nothing is kept before an answer');
-        await p.evaluate(() => fieldSayHeard('how long does it take')); s = await see(p); ok(/It takes about 5 minutes a day/.test(s.said.join(' ')) && (await runs(p)).length === 0, 'a question is answered and it asks again');
-        await p.evaluate(() => fieldSayHeard('Yes.')); await p.waitForTimeout(100); s = await see(p);
-        ok((await runs(p)).join() === 'active' && /It's on\. Day 1 is today\./.test(s.said.join(' ')), 'yes takes it: ' + (await runs(p)).join() + ' ' + s.said.slice(-3).join(' '));
-        ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off < 50, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+        await p.evaluate(() => fieldSayHeard('what is that')); s = await see(p); ok((await runs(p)).length === 0 && /Do you want to run a side quest\?$/.test(s.said.join(' ')), 'anything else is answered by the line and the ask again');
+        await p.evaluate(() => fieldSayHeard('add it to my ritual')); await p.waitForTimeout(100); s = await see(p);
+        ok((await runs(p)).join() === 'accepted' && /Saved in your rituals/.test(s.said.join(' ')), 'add to my ritual saves it: ' + (await runs(p)).join() + ' ' + s.said.slice(-2).join(' '));
+        ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off === 0, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(); await bring(p); await press(p);
-        await p.evaluate(() => fieldSayHeard('not now')); let s = await see(p);
-        ok((await runs(p)).length === 0 && s.q === 'told' && s.anim === 'none' && /wait for you/.test(s.said.join(' ')), 'later leaves it, the ring stays green and still: ' + JSON.stringify([s.q, s.anim]));
+        await p.evaluate(() => fieldSayHeard('stop')); let s = await see(p);
+        ok((await runs(p)).length === 0 && s.q === 'told' && s.anim === 'none' && /wait for you/.test(s.said.join(' ')), 'stop leaves it, the ring stays green and still: ' + JSON.stringify([s.q, s.anim]));
         await p.evaluate(() => { __said.length = 0; }); await press(p); s = await see(p);
         ok(s.said.length > 0 && !/new quest/.test(s.said.join(' ')), 'the next press talks about the page: ' + s.said.join(' ').slice(0, 60));
         await p.evaluate(() => { stkSayIdle(); QRING.told = ''; questRingPaint(); }); await press(p);
-        await p.evaluate(() => fieldSayHeard('no thanks')); s = await see(p);
-        ok((await runs(p)).join() === 'declined' && !s.q, 'no turns it down and the ring goes: ' + (await runs(p)).join());
+        await p.evaluate(() => fieldSayHeard('not now')); await p.waitForTimeout(100); s = await see(p);
+        ok((await runs(p)).join() === 'declined' && !s.q, 'not now rests it and the ring goes: ' + (await runs(p)).join());
+        ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+      (async () => {
+        const p = await open(); await bring(p); await press(p); await p.evaluate(() => fieldSayHeard('release it now')); await p.waitForTimeout(600);
+        const r = await p.evaluate(() => ({ open: RUN.open, sel: (RUN.plan || []).length, own: RUN.log }));
+        ok((await runs(p)).join() === 'active' && r.open, 'release it now takes it and opens the release on its places: ' + JSON.stringify([await runs(p), r.open, r.sel]));
+        ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+      (async () => {
+        /* A NEW PERSON, AND NOTHING STUBBED IN THE QUEST ENGINE. The ring could
+           never light for them: a quest only waited once a main one was taken */
+        const p = await open(); let s = await see(p); ok(!s.q, 'a new person, no release: no ring');
+        await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); FS.up = true; FS.pid = CURP.id; render(); });
+        s = await see(p); ok(!s.q, 'the first visit card is still up: no quest is put beside it');
+        await p.evaluate(() => { fsClose(); setTab(TAB.STORY); render(); }); await p.waitForSelector('.sxp', { timeout: 15000 });
+        const c = await p.evaluate(() => [...document.querySelectorAll('.sxp, .rvp [data-rv]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+        ok(c.length === 1 && /Main quest/.test(c[0]) && /Keep your word to yourself/.test(c[0]) && !/Side quest/.test(c[0]), 'the panel, once, and it says Main quest: ' + (c[0] || '').slice(0, 70));
+        await p.evaluate(() => { setTab(TAB.FIELD); render(); }); s = await see(p); ok(s.q === 'new', 'one release and the card gone: the ring is green, ' + s.q);
+        const main = () => p.evaluate(() => questRuns(CURP).filter(r => r.q === 'QU004').map(r => questState(r).status));
+        await press(p); s = await see(p); ok(/^You have a new quest\. Keep your word to yourself\./.test(s.said.join(' ')), 'SeaQ says it: ' + s.said.join(' ').slice(0, 60));
+        await p.evaluate(() => fieldSayHeard('not now')); ok((await main()).length === 0 && (await see(p)).q === 'told', 'not now waits');
+        await p.evaluate(() => { stkSayIdle(); QRING.told = ''; questRingPaint(); }); await press(p); await p.evaluate(() => fieldSayHeard('no')); await p.waitForTimeout(100);
+        s = await see(p); ok((await main()).join() === 'declined' && !s.q, 'no is final: ' + (await main()).join());
+        await p.evaluate(() => { rcptWrite(CURP, { id: 'release_second1', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[1].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); });
+        ok(!(await see(p)).q && (await p.evaluate(() => questDue(CURP).length)) === 0, 'and a later release does not bring it back');
+        await p.evaluate(() => { setTab(TAB.INTAKE); if (AV.sub !== 'quest') avSub('quest'); render(); }); ok(!/Do you wish to take it/.test(await p.evaluate(() => document.querySelector('[data-qcard="main"]').textContent)), 'nor does the quest page ask again');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(); await bring(p); await p.emulateMedia({ reducedMotion: 'reduce' }); let s = await see(p); ok(s.q === 'new' && s.anim === 'none', 'reduced motion, green and still');

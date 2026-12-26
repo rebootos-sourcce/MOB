@@ -600,6 +600,16 @@ var SFX=[
    {w:'sine',f:440,p2:2.76,g2:0.08,at:2,a:3,r:90,pk:0.06,lp:2400},
    {w:'noise',bp:3000,q:1.6,at:80,a:1,r:14,pk:0.045},
    {w:'sine',f:587,p2:2.76,g2:0.08,at:82,a:3,r:240,pk:0.075,lp:2400}]}];
+/* SECRET. A breath in, then one clear note: the chime of the Story page's
+   hidden panels (ui/secret.js), and nothing else may call it. Nothing else in
+   the set rises in loudness and then strikes, so it is known by the second
+   hearing. It is the one row longer than SFX_MAX_MS, settled with him on 26
+   December, so it carries its own length. */
+SFX.push({k:'secret', at:'a hidden panel on the Story page opening by itself', max:1350, long:true, ceil:0.12, gap:2000, buzz:[8,400,30],
+ parts:[{w:'sine',f:783.99,at:0,a:400,r:40,pk:0.038,lp:2600},
+  {w:'noise',bp:2400,bp1:3200,q:6,at:0,a:400,r:30,pk:0.030},
+  {w:'sine',f:1174.66,p2:2,g2:0.10,at:420,a:5,r:850,pk:0.070,lp:3200},
+  {w:'sine',f:783.99,at:420,a:8,r:700,pk:0.028,lp:2600}]});
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){
@@ -985,7 +995,7 @@ try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventLi
 var SFX_YES={richOneIn:5, voicings:{a:1, b:1.0595, c:0.9439},
  acts:{bank:{row:'bank', cap:3}, story:{row:'kept', cap:3},
   ritual:{row:'done'}, challenge:{row:'done', rich:true}}};
-var SFX_GOOD={kept:1,done:1,mark:1,bank:1};
+var SFX_GOOD={kept:1,done:1,mark:1,bank:1,secret:1};
 var SFX_HEAVY_UNTIL=0, SFX_HEAVY_MS=15000;
 /* a loss or the safety line was just kept: nothing chimes for a while, the
    award card's own cue included */
