@@ -31,15 +31,14 @@ function openedRitual(p,now){return null;}
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
 function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(n)?n:0;}
-/* THE SIDE QUEST THAT IS WAITING. questDue is the quest page's own reader, so
-   the card and that page hold one offer and an answer in either ends both. */
-function openedSide(p){
- var due=questDue(p)[0]; if(!due)return null;
- var a=due.after, rc=null, at=0;
- if(a.on==='release'){rc=rcptOf(p.id,false).filter(function(r){return r.id===a.id;})[0]||null; at=openedMs(rc&&rc.t);}
- else if(a.on==='ritual')at=openedMs(a.id);
- else if(a.on==='quest')at=openedMs(questState(questRun(p,a.id)).endedAt);
- return {k:'side', id:'side:'+due.def.id, at:at, def:due.def, after:a, rcpt:rc};}
+/* THE QUEST THAT IS WAITING, main or side. questNow is the quest page's own
+   reader, so the card and that page hold one offer and an answer in either
+   ends both. A side quest is their saboteur (engine/questpick.js). */
+function openedSide(p,now){
+ var due=questNow(p,now); if(!due)return null;
+ var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
+ var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
+ return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
 /* A RELEASE OUT OF A THREAD THE PERSON AGREED TO KEEP. CQ asked about one
    phrase, they said yes (a:'pluck'), and the story it was told in was saved,
    which is the only thing that writes s. Left out: a loss, which is never
@@ -72,7 +71,8 @@ function openedRead(p,now,o){
  if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return {cards:[],more:0};
  var L=[], T=function(f){try{[].concat(f()||[]).forEach(function(c){if(c)L.push(c);});}catch(e){}};
  T(function(){return o.first?Object.assign({k:'first',id:'first',at:now},o.first):null;});
- T(function(){return openedSide(p);});
+ /* the first session's own card is finished with before a main quest is put */
+ T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
@@ -80,6 +80,28 @@ function openedRead(p,now,o){
  /* o.all: the page keeps the ones already on it, so it is given every one and
     holds to the same three itself */
  return {cards:o.all?L:L.slice(0,OPENED_MAX), more:Math.max(0,L.length-OPENED_MAX)};}
+/* ---------------- the secret panels ----------------
+   What the Story page's two hidden panels (ui/secret.js) have shown this
+   person. A panel opens by itself once, and nothing remembered that across a
+   reload, so the record does: p.secrets, one small row each, t when it was
+   first drawn and a when it was answered. A record from before this has no
+   list, which is a person who has been shown nothing. The host saves. */
+var SECRET_KINDS=['main','side','gold'], SECRET_MAX=60;
+function secretList(p){return p&&Array.isArray(p.secrets)?p.secrets:[];}
+function secretRow(p,id){return secretList(p).filter(function(r){return r.id===id;})[0]||null;}
+/* shown, and not answered since. An answered one that comes back, a quest
+   rested seven days, is a new telling and takes a new row. */
+function secretSeen(p,id){var r=secretRow(p,id); return !!r&&!r.a;}
+function secretShow(p,row,now){
+ if(secretSeen(p,row.id))return false;
+ var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
+  n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
+ return true;}
+function secretAnswer(p,id,now){
+ var r=secretRow(p,id); if(!r||r.a)return false;
+ r.a=new Date(now||Date.now()).toISOString(); return true;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});

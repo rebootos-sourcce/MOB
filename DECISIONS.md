@@ -10,6 +10,20 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The secret panels on the Story page (26 December)
+
+His words, typed: "it's like a secret panel that gets revealed when something
+special happens ... Not pops up, but just is revealed." "ultra clean ... ultra
+minimalist ... like you've just been handed this like secret mission." "the
+pinstripe should go all the way around. And should be gold ... drop the opacity
+by 50%." "Yes, soften the opacity by another 20%, and then go ahead and get
+those things in." "maybe we add a little command if I talk to Ask CQ, like show
+me my secrets. The panel will open. And you can cycle through."
+
+Right of SeaQ and a green ring: something to do. Left and a gold ring: something
+true about them. Nothing at all until then; ring, chime, a beat, then the panel
+draws itself, and only when it is quiet (ui/secret.js).
+
 ## Page pop-ups are square, blue, and say why (26 December)
 
 His words: "the pop-ups are pretty sterile right now. I want to make them
@@ -6328,3 +6342,19 @@ the flight means something moved, and nobody said so. An aimed saboteur the
 engine says is gone, not only lighter, ends on its own badge picture. A press
 skips it. Motion off is one still. No number is shown: the vault has no
 picture yet.
+
+## The harmonizer is clip 1C, and Play is the same instrument (26 December)
+
+His words, after hearing the three: "For the audio, I like Harmonizer C. Wait,
+why are those other two for later?" It ships now and not after the alpha. It
+stands with "one system hooked up throughout", so Play on the Avatar is built
+from the same voice and room.
+
+Each note has its own left and right place, 396 and 417 on opposite sides, the
+soft room, and a drift of 3 dB each way over 23 to 45 seconds. Still one steady
+tone and no pulse. Built in `ui/instrument.js`.
+
+The room adds to some held notes and takes from others, by up to 6 dB as
+measured, and louder has to keep meaning more, so its gain at each note's pitch
+is worked out and divided out. This overrides the 24 December "no echo" on the
+held tone, and "the two ears are equally loud" for each note.

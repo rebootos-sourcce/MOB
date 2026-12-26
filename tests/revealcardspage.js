@@ -47,7 +47,9 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     await p.evaluate(() => { if (OB.open) obClose(); stSrcSpeak = function () { return false; }; FS.greeted[CURP.id] = true; fsHush(); setTab(TAB.INTAKE); render(); if (document.activeElement) document.activeElement.blur();
       const at = W.filter(x => x.cf)[0].i;
       window.T = {
-        quest: () => questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person', now: Date.now() - 9e6 })).ok,
+        /* a written side quest is never offered since 26 December, so the quest
+           card here is the main one, which waits for anybody never asked */
+        quest: () => !questRuns(CURP).length,
         rel: (id, t, entry) => { const r = rcptWrite(CURP, { id, pid: CURP.id, t: new Date(t).toISOString(), origin: 'release', addr: [at], lines: 3, said: 9, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: entry || null }); pSave(); return r.ok; },
         story: (t, text) => { const e = { t: new Date(t).toISOString(), text, imprints: 1, bands: {} }; CURP.story.entries.push(e); CURP.achieve = CURP.achieve || { v: 1, marks: [] }; return e; },
         thread: (id, ph, e) => { thrRecord(CURP.id, [{ id, p: ph, a: 'pluck', k: 'hard' }], { now: Date.now(), own: true }); thrStory(CURP.id, [id], e.t, true); pSave(); } }; });
@@ -69,7 +71,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     const ph = w < 901;
-    g('A SIDE QUEST at ' + w); let p = await open(w, h);
+    g('A QUEST at ' + w); let p = await open(w, h);
     const bare = () => p.evaluate(() => { const q = [...document.querySelectorAll('.rvp,.rvc-card,#fst,[data-rv],[id^="rv"]:not(style)')]; return { n: q.length, on: document.body.classList.contains('rvc-on') || document.body.classList.contains('rvc-under'), new: [...document.querySelectorAll('[aria-label="New"]')].length, kids: [...document.getElementById('rcol').children].map(e => e.id).join(), inl: document.getElementById('rpanel').getAttribute('style') || '' }; });
     const px = () => p.evaluate(() => { const e = document.getElementById('rcol').getBoundingClientRect(); return { x: Math.round(e.x), y: Math.round(e.y), width: Math.round(e.width), height: Math.round(e.height) }; }), pic = async () => { const b = await px(); return b.width && b.y >= 0 && b.y + b.height <= h ? (await p.screenshot({ clip: b, animations: 'disabled' })).toString('base64') : ''; };
     const frozen = () => p.evaluate(() => { const s = document.createElement('style'); s.id = 'stilltest'; s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(s); });
@@ -80,12 +82,12 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     const off = await p.evaluate(async P => { const d = await Promise.all(P.map(async b => { const m = new Image(); m.src = 'data:image/png;base64,' + b; await m.decode(); const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const x = c.getContext('2d'); x.drawImage(m, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; })); if (d[0].length !== d[1].length) return -1; let n = 0; for (let k = 0; k < d[0].length; k++) if (Math.abs(d[0][k] - d[1][k]) > 16) n++; return n; }, p0 && p1 ? [p0, p1] : []).catch(e => p0 === p1 ? 0 : String(e));
     ok(off === 0, 'and the panel is the same with this whole file switched off: ' + off); await shot(p, 'nothing-' + w);
     await p.cx.close(); p = await open(w, h);
-    ok(await p.evaluate(() => T.quest()), 'a quest is on'); await p.waitForTimeout(300); ok(!await look(p), 'and nothing has opened yet');
+    ok(await p.evaluate(() => T.quest()), 'no quest was ever asked'); await p.waitForTimeout(300); ok(!await look(p), 'and nothing has opened yet');
     await p.evaluate(() => { const e = T.story(Date.now() - 6e6, 'My boss shouted at me and I felt afraid. My throat closed up.'); T.rel('release_page0001', Date.now() - 5e6, e.t); }); await hush(p);
     ok(await wait(p), 'a release has landed and a card is there'); let c = await look(p); if (!c) { await p.cx.close(); continue; }
-    ok(c.cards.length === 1 && c.cards[0].open && c.cards[0].id === 'side:QU005' && /^Side quest/.test(c.cards[0].kind) && /3 days$/.test(c.cards[0].kind), 'the side quest, open, with its kind and its time: ' + J(c.cards[0]));
-    ok(c.lines.length === 3 && /^You just finished a release/.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
-    ok(c.btn.filter(b => b.act === 'to').map(b => b.nm).join('|').replace(/Story, [^|]+/, 'Story') === 'Story|Archetype, Warrior|Saboteur, Negotiator', 'it connects to the story, the archetype and the saboteur: ' + J(c.btn.map(b => b.nm)));
+    ok(c.cards.length === 1 && c.cards[0].open && c.cards[0].id === 'side:QU004' && /^Main quest/.test(c.cards[0].kind) && /21 days$/.test(c.cards[0].kind), 'the main quest, open, with its kind and its time: ' + J(c.cards[0]));
+    ok(c.lines.length === 3 && /^You mean to start/.test(c.lines[0]) && /^You finished releasing .*boss/.test(c.lines[1]) && c.lines[2] === 'Do you wish to take it?', 'what it is about, why it is here, and the question: ' + J(c.lines));
+    ok(c.btn.filter(b => b.act === 'to').map(b => b.nm).join('|').replace(/Story, [^|]+/, 'Story') === 'Story|Archetype, Rebel|Saboteur, Negotiator', 'it connects to the story, the archetype and the saboteur: ' + J(c.btn.map(b => b.nm)));
     ok(c.btn.every(b => b.h >= 44 && b.w >= 44) && c.btn.filter(b => b.act === 'to' || b.act === 'fold').every(b => b.tip.length > 10), 'every press is 44 or more, and every mark has its meaning');
     ok(!c.foc, 'it did not take the focus'); ok(!c.cut.length && c.side <= c.vw, 'no words are cut and nothing runs off the side: ' + J(c.cut));
     if (!ph) {
@@ -109,18 +111,19 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
 
     await press(p, 'to', 0); await p.waitForTimeout(500); ok(await p.evaluate(() => { const o = document.activeElement; return tabLit(S.tab) === TAB.REFLECT && o.classList.contains('j3-old') && /My boss/.test(o.textContent); }), 'the story mark lands on that story in the Journal');
     const again = async () => { await p.evaluate(() => { STV.dash = false; setTab(TAB.INTAKE); if (AV.sub === 'quest') avSub('quest'); render(); }); await wait(p); };
-    await again(); await press(p, 'to', 1); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.INTAKE && AV.sub === 'quest' && QST.open === 'Warrior' && !!document.querySelector('[data-qarch="Warrior"][aria-expanded="true"]')), 'the archetype mark opens the Warrior');
-    ok(await p.evaluate(() => /Do you wish to take it/.test((document.querySelector('[data-qcard="side"]') || {}).textContent || '')), 'where the quest page is holding the same offer');
+    await again(); await press(p, 'to', 1); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.INTAKE && AV.sub === 'quest' && QST.open === 'Rebel' && !!document.querySelector('[data-qarch="Rebel"][aria-expanded="true"]')), 'the archetype mark opens the Rebel');
+    ok(await p.evaluate(() => /Do you wish to take it/.test((document.querySelector('[data-qcard="main"]') || {}).textContent || '')), 'where the quest page is holding the same offer');
     await again(); await press(p, 'to', 2); await p.waitForTimeout(500); ok(await p.evaluate(() => { const t = document.body.innerText; return /Negotiator/.test(t); }), 'the saboteur mark opens the Negotiator'); await shot(p, 'sab-' + w);
     await p.evaluate(() => { if (typeof kbAnsHome === 'function') kbAnsHome(); }); await again();
     await p.evaluate(() => { window.SET = STORE.set; STORE.set = function () { throw new Error('full'); }; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok((await look(p) || { cards: [] }).cards.length === 1, 'a no the browser could not save leaves the card up');
-    await p.evaluate(() => { STORE.set = window.SET; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok(!await look(p) && await p.evaluate(() => questState(questRuns(CURP).filter(r => r.q === 'QU005')[0]).status === 'declined' && /QU005/.test(localStorage.getItem('source.profiles'))), 'No is on the record and the card is gone');
+    await p.evaluate(() => { STORE.set = window.SET; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok(!await look(p) && await p.evaluate(() => questState(questRuns(CURP).filter(r => r.q === 'QU004')[0]).status === 'declined' && /QU004/.test(localStorage.getItem('source.profiles'))), 'No is on the record and the card is gone');
     ok(await p.evaluate(() => !questWaiting()), 'and the quest page has nothing left to ask'); ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
 
     /* Story too: it has no right panel, so there the card brings its own ground */
     for (const on of ['INTAKE', 'STORY']) { g('IT MATERIALISES on ' + (on === 'STORY' ? 'Story' : 'Avatar') + ' at ' + w); p = await open(w, h); await p.evaluate(on => { setTab(TAB[on]); render(); T.quest(); FS.got = []; fsHush(); window.SEEN = []; const L = [];
       const f = () => { const m = document.querySelector('.rvm'), t = document.querySelector('.rvp .rvc-nm'); if (m && SEEN.length < 400) { const A = document.getAnimations().filter(a => a.id === 'rvm'); SEEN.push({ t: performance.now(), n: A.length, stroke: A.some(a => 'strokeDashoffset' in a.effect.getKeyframes()[0]), slide: A.some(a => /translate/.test(a.effect.getKeyframes()[0].transform || '') && a.effect.target.closest('.r11-sch')), ink: t ? +getComputedStyle(t).opacity : -1, foc: RV.el.contains(document.activeElement), hid: m.getAttribute('aria-hidden'), btn: !!document.querySelector('.rvp [data-rvact="go"],.rvp [data-open="0"] [data-rvact="fold"]') }); } requestAnimationFrame(f); }; f();
-      T.rel('release_page0009', Date.now() - 5e6); }, on); await wait(p);
+      /* Story has no quest card, the quest is the secret panel's there, so a release is drawn */
+      if (on === 'STORY') T.thread('plm', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); else T.rel('release_page0009', Date.now() - 5e6); }, on); await wait(p);
     const S0 = await p.evaluate(() => SEEN); ok(S0.length > 1 && S0.every(x => x.stroke && !x.slide) && S0[0].ink === 0, 'its lines are drawn first, its words are not there yet, and the card itself never travels: ' + J(S0.slice(0, 1)));
     /* a generous floor: this machine has no graphics card and eight other jobs. A real laptop is the test of how it looks. */
     const ms = S0.length ? S0[S0.length - 1].t - S0[0].t : 0; ok(S0.length >= 2 && ms > 300 && ms < 5000, 'drawn over ' + S0.length + ' frames in ' + Math.round(ms) + ' ms');
@@ -128,8 +131,8 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     ok(await p.evaluate(() => !document.querySelector('.rvm,.rvm-on,.rvc-hold,.rvp [pathLength]') && !document.getAnimations().some(a => a.id === 'rvm') && getComputedStyle(document.querySelector('.rvp .rvc-nm')).opacity === '1'), 'and when it is done nothing of the drawing is left'); await p.cx.close(); }
 
     g('YES FROM THE QUEST PAGE at ' + w); p = await open(w, h); await p.evaluate(() => { T.quest(); T.rel('release_page0002', Date.now() - 5e6); }); await hush(p); await wait(p);
-    await p.evaluate(() => { if (AV.sub !== 'quest') avSub('quest'); }); await p.waitForTimeout(400); await p.click('[data-qcard="side"] [data-qact="take"]'); await p.waitForTimeout(400); await still(p);
-    ok(!await look(p) && await p.evaluate(() => !!questActive(CURP, 'side')[0]), 'answered there, the card goes too'); await p.cx.close();
+    await p.evaluate(() => { if (AV.sub !== 'quest') avSub('quest'); }); await p.waitForTimeout(400); await p.click('[data-qcard="main"] [data-qact="take"]'); await p.waitForTimeout(400); await still(p);
+    ok(!await look(p) && await p.evaluate(() => !!questActive(CURP, 'main')[0]), 'answered there, the card goes too'); await p.cx.close();
 
     g('A RELEASE, AND THREE AT ONCE at ' + w); p = await open(w, h); await p.evaluate(t => { T.thread('pla', 'my throat closed up', T.story(Date.now() - 864e5 * 3, t)); }, FROZE); await hush(p);
     ok(await wait(p), 'a thread they agreed to keep has opened a release'); c = await look(p);
@@ -138,10 +141,10 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
       await press(p, 'to', 2); await p.waitForTimeout(500); ok(await p.evaluate(() => S.tab === TAB.ENERGY && PMPICK === 'throat'), 'the place mark opens the Throat on the Body page');
       await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); await wait(p);
       await p.evaluate(t => { T.quest(); T.rel('release_page0003', Date.now() - 6e4); T.thread('plb', 'the dog', T.story(Date.now() - 864e5, 'I was afraid of the dog.')); T.thread('plc', 'the exam', T.story(Date.now() - 864e5 * 2, 'I was angry about the exam.')); }); await hush(p); await p.waitForTimeout(200); await still(p); await p.waitForTimeout(300); c = await look(p);
-      ok(c.cards.length === 3 && c.cards.map(x => x.id).join() === 'release:pla,side:QU005,release:plb' && c.cards[0].open && !c.cards[1].open && !c.cards[2].open, 'three: the one being read stays put and open, the new ones come in under it, folded: ' + J(c.cards.map(x => [x.id, x.open])));
+      ok(c.cards.length === 3 && c.cards.map(x => x.id).join() === 'release:pla,side:QU004,release:plb' && c.cards[0].open && !c.cards[1].open && !c.cards[2].open, 'three: the one being read stays put and open, the new ones come in under it, folded: ' + J(c.cards.map(x => [x.id, x.open])));
       ok(c.cards.slice(1).every((x, i) => Math.abs(x.r.y - c.cards[i].r.b - 8) <= 1), 'even gaps between them'); if (!ph) ok(c.r.y - c.rp.y >= 180 && c.r.b <= c.rp.b + 1, 'and Insight is still above, ' + Math.round(c.r.y - c.rp.y) + ' high'); await shot(p, 'three-' + w);
       await p.click('.rvp [data-rv="release:plb"] [data-rvact="fold"]'); await p.waitForTimeout(400); c = await look(p); ok(c.cards.filter(x => x.open).map(x => x.id).join() === 'release:plb', 'opening one folds the other');
-      await press(p, 'no'); await p.waitForTimeout(200); await still(p); c = await look(p); ok(c.cards.map(x => x.id).join() === 'release:pla,side:QU005,release:plc' && !c.cards.some(x => x.open) && c.foc, 'Not now, the rest stay folded, the keyboard is on the next, and the one that was waiting comes in: ' + J([c.cards.map(x => [x.id, x.open]), c.foc]));
+      await press(p, 'no'); await p.waitForTimeout(200); await still(p); c = await look(p); ok(c.cards.map(x => x.id).join() === 'release:pla,side:QU004,release:plc' && !c.cards.some(x => x.open) && c.foc, 'Not now, the rest stay folded, the keyboard is on the next, and the one that was waiting comes in: ' + J([c.cards.map(x => [x.id, x.open]), c.foc]));
       ok(await p.evaluate(() => thrLive(CURP.id, Date.now()).some(r => r.id === 'plb') && CURP.story.entries.some(e => /dog/.test(e.text))), 'and the thread and its story are still kept');
       await p.click('.rvp [data-rv="release:pla"] [data-rvact="fold"]'); await p.waitForTimeout(300); await press(p, 'go'); await p.waitForTimeout(400);
       const r = await p.evaluate(() => ({ open: RUN.open, text: RUN.qrReady && RUN.qrReady.text, ids: RUN.qrReady && RUN.qrReady.ids, tie: RUN.storyT === CURP.story.entries[0].t, rc: rcptOf(CURP.id, false).length, going: !!(RUN.qrReady && RUN.qrReady.going) }));
@@ -153,7 +156,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     ok(!await look(p) && await p.evaluate(() => document.activeElement.id === 'typing'), 'it waits while they type'); await p.evaluate(() => { document.getElementById('typing').remove(); });
     try { await p.waitForSelector('.rvp', { timeout: 3000 }); } catch (e) {} c = await look(p); ok(c && c.anim === 'none' && !await p.evaluate(() => document.querySelector('.rvm') || document.getAnimations().some(a => a.id === 'rvm') || getComputedStyle(document.querySelector('.rvp .r11-sch')).animationName !== 'none'), 'then it is there, with no movement when they asked for none: ' + J(c && c.anim));
     ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rvp .r11-chev')).transitionDuration) === 0), 'and its arrow does not turn');
-    g('STORY at ' + w); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(500); c = await look(p);
+    g('STORY at ' + w); await p.evaluate(() => { T.thread('plq', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); setTab(TAB.STORY); render(); }); await p.waitForTimeout(500); c = await look(p);
     if (!ph) { ok(c && /rvc-solo/.test(c.cls) && c.r.r <= c.st.r - 15 && c.r.y >= c.st.y && c.r.b <= c.st.b, 'right of the circle and inside the frame: ' + J(c && [c.r, c.st]));
       ok(c && !await p.evaluate(() => { const r = document.querySelector('.rvp').getBoundingClientRect(); return tutHits({ left: r.left, top: r.top }, r.width, r.height, tutBlocks()); }), 'over nothing the page is asking for'); }
     else ok(c && /rvc-under/.test(c.cls) && c.pos === 'relative' && c.r.w > 300 && await p.evaluate(() => { const q = document.querySelector('.st-qrl').getBoundingClientRect(), r = document.querySelector('.rvp').getBoundingClientRect(); return r.top >= q.bottom; }), 'under the three symbols, in the page: ' + J(c && [c.cls, c.r]));
@@ -163,7 +166,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
   }
   { g('SHORT AND NARROW SCREENS'); for (const [w, h] of [[1600, 700], [1280, 800], [1024, 768]]) { const p = await open(w, h); await p.evaluate(() => { T.quest(); T.rel('release_page0005', Date.now() - 5e6); }); await hush(p); await wait(p); const c = await look(p);
     ok(c && c.side <= c.vw && (w > 1180 ? c.r.y - c.rp.y >= 150 && c.r.b <= c.rp.b + 1 : c.pos === 'relative' && c.r.y >= c.st.b - 1), w + ' by ' + h + ': Insight and the card share the panel, or the card is in the page: ' + J(c && [c.cls, c.rp.h, c.r, c.rc.h])); await shot(p, 'avatar-' + w + 'x' + h);
-    await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(400); const s = await look(p); ok(s && !await p.evaluate(() => { const r = document.querySelector('.rvp').getBoundingClientRect(); return tutHits({ left: r.left, top: r.top }, r.width, r.height, tutBlocks()); }), w + ' by ' + h + ' on Story: over nothing: ' + J(s && [s.cls, s.r])); await shot(p, 'story-' + w + 'x' + h); await p.cx.close(); } }
+    await p.evaluate(() => { T.thread('pls', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); setTab(TAB.STORY); render(); }); await p.waitForTimeout(1500); const s = await look(p); ok(s && !await p.evaluate(() => { const r = document.querySelector('.rvp').getBoundingClientRect(); return tutHits({ left: r.left, top: r.top }, r.width, r.height, tutBlocks()); }), w + ' by ' + h + ' on Story: over nothing: ' + J(s && [s.cls, s.r, await p.evaluate(() => { const b = tutBlocks(); return [b.disc, b.rs.map(r => [r.left, r.top, r.right, r.bottom].map(Math.round))]; })])); await shot(p, 'story-' + w + 'x' + h); await p.cx.close(); } }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   if (fails.length) { console.log(fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
