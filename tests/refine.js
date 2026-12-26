@@ -162,6 +162,38 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   ok(p.errs.length === 0, 'no page error, ' + p.errs.join(' | '));
   await p.cx.close();
 
+  console.log('\n=== three of them on a ritual ===');
+  p = await open(b, 1440, 900);
+  /* her own record, not a worked example, with every question answered */
+  await p.evaluate(() => { const o = JSON.parse(JSON.stringify(CURP)); o.id = 'rqown'; o.name = 'Zofia'; delete o.ex; delete o.example; delete o.showonly; o.rituals = [];
+    PROFILES.push(o); CURP = o; loadProfile(CURP); S.who = 0;
+    for (let i = 0; i < 63; i++) iqAnswer(CURP, i, i < 3 ? 2 : 6); iqApply(CURP); pSave(); setTab(TAB.INTAKE); AV.face = 'story'; renderAvatar(); });
+  await tile(p);
+  await p.click('#avcq [data-rq="ritual"]'); await wait(p, 600);
+  const plan = () => p.evaluate(() => ritPlans().filter(x => x.steps.join() === 'refine').map(x => x.on && x.on.length));
+  ok(JSON.stringify(await plan()) === '[1]' && (await see(p)).say === 'On your rituals, once a week.', 'the end offers it as a ritual, one day a week, ' + JSON.stringify([await plan(), (await see(p)).say]));
+  await p.click('#avcq [data-rq="ritual"]'); await wait(p);
+  ok((await plan()).length === 1 && (await see(p)).say === 'Already on your rituals.', 'and pressing again adds no second one');
+  await boot(p);
+  const kept = await p.evaluate(() => { const i = PROFILES.findIndex(x => x.id === 'rqown'); if (i < 0) return null; CURP = PROFILES[i]; loadProfile(CURP); S.who = 0; setTab(TAB.RITUAL); render();
+    return ritPlans().filter(x => x.steps.join() === 'refine').length; });
+  await wait(p, 600);
+  ok(kept === 1, 'it is on the record after a reload, ' + kept);
+  ok(await p.evaluate(() => !!document.querySelector('[data-act="r9-refine"]')), 'the ritual page carries the press to answer three');
+  await p.click('[data-act="r9-refine"]'); await wait(p, 700);
+  s = await see(p);
+  const three = await p.evaluate(() => RQ.set && RQ.set.slice());
+  ok(s.on && three && three.length === 3 && s.at === three[0] && three.every(a => s.A[a] === 2) && s.heard === '2',
+    'it opens the talk on three of the lowest, showing the answer held, ' + JSON.stringify([three, s.at, s.heard]));
+  await p.click('#avcq [data-rq="keys"]');
+  for (const v of ['4', '5', '6']) await type(p, v);
+  s = await see(p);
+  ok(s.q === 'That is your three.' && three.every((a, i) => s.A[a] === 4 + i), 'three answers are written and it stops at three, ' + JSON.stringify([s.q, three.map(a => s.A[a])]));
+  await p.click('#avcq [data-rq="done"]'); await wait(p, 600);
+  ok(await p.evaluate(() => S.tab === TAB.RITUAL), 'Done goes back to the ritual');
+  ok(p.errs.length === 0, 'no page error, ' + p.errs.join(' | '));
+  await p.cx.close();
+
   console.log('\n=== on a phone ===');
   p = await open(b, 390, 844);
   await p.emulateMedia({ reducedMotion: 'reduce' });
