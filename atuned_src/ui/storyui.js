@@ -1388,7 +1388,7 @@ function stTalkBtn(){
   +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
-  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'+earsMark(); }
 /* THE KEYBOARD ON THE RESTING STORY PAGE, 22 December. A UX review of 0c1ac6dd9
    found that in public, with no microphone or no wish to speak, a person could
    not operate CQ at all: the resting page had Talk and nothing to type with, and
