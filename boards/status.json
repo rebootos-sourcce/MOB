@@ -165,6 +165,8 @@
       {"n": "An archetype locks in, in the quiz", "s": "doing", "p": "Its symbol forms in the circle when you pick it. The animation director has it"},
       {"n": "A red light brings a quest", "s": "open", "p": "Right side panel. Start it, save it, add it to rituals, or delete it. Next free seat"},
       {"n": "Phone pages, more space", "s": "doing", "p": "Login, Account and the new screens. Even space, one line of text"},
+      {"n": "A dashboard for you", "s": "doing", "p": "Who came, from where, how far they got. Design written, server half and look being made"},
+      {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
@@ -448,7 +450,8 @@
       {"n": "Seat buttons at full tap size", "s": "done", "p": "f6706e601"},
       {"n": "The new avatar design", "s": "pick", "p": "25e789af7. Ships as it is. The figure from a real scan has its own card"}
     ]},
-    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "building", "since": "2026-12-25", "alpha": true, "next": "The new badge pictures", "who": "team", "items": [
+    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "live", "alpha": true,
+      "items": [
       {"n": "An Achievements door under Embody", "s": "done", "p": "achievements test green 23 December"},
       {"n": "The Achievements page, rings by seat", "s": "done", "p": "achievements test green 23 December"},
       {"n": "Press an icon for its meaning", "s": "done", "p": "achievements test green 23 December"},
@@ -465,7 +468,7 @@
       {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"},
       {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"},
       {"n": "Achievements mapped across the whole app", "s": "done", "p": "All 100 badges mapped, and each one has a picture"},
-      {"n": "The whole system you described", "s": "doing", "p": "Complexes, hyper complexes and quests are being drawn now. Masks have no finish line yet, so they wait"},
+      {"n": "The whole system you described", "s": "pick", "p": "Live 26 December. 23 complexes, 6 hyper complexes, first main and side quest. Masks have no finish line yet"},
       {"n": "Five levels for each challenge", "s": "done", "p": "Seen live 26 December by the builder. Scores unchanged"},
       {"n": "Liberation, five pieces that make one story", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Compassion and Grounded Fire, moving", "s": "done", "p": "Seen live 26 December"},
@@ -526,7 +529,11 @@
       {"n": "The thirteen universal laws, moving", "s": "done", "p": "In the Knowledge base, 26 December. You called it gold"},
       {"n": "The first film", "s": "open"}
     ]},
-    {"name": "Accounts", "about": "Sign in, paid tiers, reminders and practitioners. You, 25 December: pivotal to our product", "status": "live", "items": [
+    {"name": "Accounts", "about": "Sign in, paid tiers, reminders and practitioners. You, 25 December: pivotal to our product", "status": "building",
+      "next": "The new login and Account page, then the reset email", "who": "team", "since": "2026-12-26",
+      "items": [
+      {"n": "New login and Account page published", "s": "doing", "p": "You approved both. Tested, not published yet"},
+      {"n": "The forgotten sign in email arrives", "s": "open", "p": "The app asks for it. The mail service is not set up yet"},
       {"n": "Paid tiers, in test payments", "s": "done", "p": "Server check passed 24 December"},
       {"n": "Reminder pop up", "s": "done", "p": "remind test green 23 December"},
       {"n": "Badges keep the higher number", "s": "done", "p": "sync test green 23 December"},
