@@ -128,7 +128,7 @@ function pracLiveRead(){
  if(!plSignedIn()){PL.roster=null; return Promise.resolve(false);}
  return plCall('GET','/v1/prac/roster').then(function(r){
   if(!r.ok||!r.body){PL.roster={err:plWhy(r), off:plOff(r), grants:[], invites:[]}; return false;}
-  PL.roster=r.body; return true;});}
+  PL.roster=r.body; return pcRead().then(function(){return true;});});}
 /* the real list the account page and the empty state read. Live grants only:
    a pending one has not been said yes to, and an ended one sees nothing. */
 function pracLiveGrants(){return (PL.roster&&PL.roster.grants)||[];}
@@ -156,7 +156,7 @@ function plEnsureSnaps(){
   PL_ASKED[g.id]=true;
   plReadSnap(g.id).then(function(){PL_ASKED[g.id]=false; plRepaint();});});}
 function plOpen(gid,keep){
- PL.sel=gid; PL.write=false; renderPrac();
+ PL.sel=gid; PL.write=false; if(PC.notes[gid]&&!PC.notes[gid].wait)delete PC.notes[gid]; renderPrac();
  return Promise.all([
   plReadSnap(gid),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
@@ -270,6 +270,10 @@ var PL_ST={sent:['Sent',RIT_IC.arrow,'It is on their Ritual page as a suggestion
  withdrawn:['Withdrawn',RIT_IC.back,'You took it back.']};
 function plStChip(st){var w=PL_ST[st]||[st,RIT_IC.minus,''];
  return '<span class="pl-st"'+plTip(w[0],w[2])+'><svg viewBox="0 0 24 24" aria-hidden="true">'+w[1]+'</svg>'+w[0]+'</span>';}
+function plOrderRow(x,tail){
+ var o=x.order||[];
+ return '<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(SEATGLYPH._,o[0]?seatCol(o[0]):'var(--mid)')
+  +'<span>Release order<em>'+esc(o.join(', '))+(x.why?'. \u201c'+esc(x.why)+'\u201d':'')+'</em></span></span>'+(tail||'')+'</div>';}
 function plRitRow(p,tail){
  return '<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(SEATGLYPH[p.band]||SEATGLYPH._,p.band?seatCol(p.band):'var(--mid)')
   +'<span>'+esc(ritName(p.steps)||p.steps.join(', '))+'<em>'+esc(ritOften(p.on))+', '+(p.tm||ritMin(p.steps))+' min'
@@ -281,8 +285,8 @@ function plRitBody(g){
   :run?(run.map(function(x){return plRitRow(x);}).join('')||accRow('What they are running','nothing'))
   :accRow('What they are running','not published yet');
  var P=PL.props[g.id], sent=Array.isArray(P)?P.map(function(p){var x=p.payload||{steps:[]};
-   return plRitRow({steps:x.steps||[],on:x.on,tm:x.tm,band:x.band,why:x.why},
-    '<span class="pf-act">'+plStChip(p.status)+(p.status==='sent'?'<button class="btn" type="button" data-plw="'+esc(p.id)+'">Withdraw</button>':'')+'</span>');}).join('')
+   var tail='<span class="pf-act">'+plStChip(p.status)+(p.status==='sent'?'<button class="btn" type="button" data-plw="'+esc(p.id)+'">Withdraw</button>':'')+'</span>';
+   return p.kind==='release'?plOrderRow(x,tail):plRitRow({steps:x.steps||[],on:x.on,tm:x.tm,band:x.band,why:x.why},tail);}).join('')
   :P&&P.err?accRow('Sent by you',P.err):'';
  return '<h3 class="pr-h">Running now</h3>'+own
   +'<h3 class="pr-h">Sent by you</h3>'+(sent||accRow('Rituals you sent','none'));}
@@ -405,7 +409,7 @@ function pracMineRead(){
  if(!plSignedIn()){PL.mine=null; return Promise.resolve(false);}
  return plCall('GET','/v1/prac/mine').then(function(r){
   if(!r.ok||!r.body){PL.mine={err:plWhy(r), off:plOff(r), grants:[], proposals:[], invites:[]}; return false;}
-  PL.mine=r.body; return true;});}
+  PL.mine=r.body; return pcNotesIn().then(function(){return true;});});}
 function plMineGrants(){return (PL.mine&&PL.mine.grants)||[];}
 /* the count the account page's practitioner line and the privacy list read */
 function pracSightLive(){return plMineGrants().filter(function(g){return g.status==='active';});}
@@ -430,7 +434,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word, the seven assemblage points and whether you practised in the last 7 days</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -464,6 +468,7 @@ function plWhoRow(g){var L=plLay(), who=g.prac_label||'A practitioner';
  return '<div class="ac-grp"><div class="ac-gh" style="display:flex;gap:8px"><span>'+esc(who)+'</span><span style="margin-left:auto">Since '+esc(plDate(g.accepted_at))+'</span></div>'
   +'<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))+'<span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span></span><span class="ac-rv">always shared</span></div>'
   +sw('body','Body')+sw('field','Field')
+  +pcClientHtml(g.id)
   +'<div class="ac-row ac-act"><span class="ac-rl">Ends it at once. '+esc(who)+' is told it ended, not why.</span>'
   +'<button class="btn dgr" type="button" data-plend="'+esc(g.id)+'">Disconnect</button></div></div>';}
 /* C4, an ended connection, said once on each side until dismissed */
@@ -495,6 +500,7 @@ function pracPrivacyHtml(){
  return h;}
 function pracPrivacyWire(host){
  if(!host)return;
+ pcClientWire(host);
  var f=host.querySelector('#plmycode');
  if(f)f.onsubmit=function(e){e.preventDefault(); var tok=plTokenOf(($('plmyin')||{}).value);
   if(!tok){status('That is not a link or a code from a practitioner.','fail'); return;}
@@ -526,11 +532,15 @@ function pracPrivacyWire(host){
    is theirs from then on. The server is told after the record has it. */
 function pracRitHtml(){
  plEnsure('mine');
- var P=(PL.mine&&PL.mine.proposals)||[]; if(!P.length)return '';
- plCss();
+ var P=(PL.mine&&PL.mine.proposals)||[];
+ plCss(); pcCss();
+ var more=pcClientHtml()+pcOrderHtml();
+ if(!P.length)return more?'<div class="pl-sug">'+more+'</div>':'';
  var gs={}; plMineGrants().forEach(function(g){gs[g.id]=g;});
  return '<ul class="pl-sug">'+P.map(function(p){
-  var x=p.payload||{}, e=pracPropCheck(x), who=(gs[p.grant_id]&&gs[p.grant_id].prac_label)||'Your practitioner';
+  var who=(gs[p.grant_id]&&gs[p.grant_id].prac_label)||'Your practitioner';
+  if(p.kind==='release')return pcReleaseCard(p,who);
+  var x=p.payload||{}, e=pracPropCheck(x);
   var col=x.band?seatCol(x.band):seatCol('Throat');
   if(e.length)return '<li class="ac-grp"><div class="ac-row"><span class="ac-rl">A ritual from '+esc(who)+' could not be read here: '+esc(e.join('; '))+'.</span></div></li>';
   return '<li class="rv-sg1" style="--c:'+col+'"><div class="rv-sgh"><span class="rv-sgs" aria-hidden="true">'+plGl(ACC_SECS[0].ic,col)+'</span>'
@@ -538,11 +548,12 @@ function pracRitHtml(){
    +(x.why?'<p class="rv-sgd" style="color:var(--mid)">“'+esc(x.why)+'”</p>':'')
    +'<div class="rv-sgo"><span class="rv-sgc"'+plTip('From '+who,who+' wrote this for you. It is not in your practice unless you add it. They see whether you add it or say no, nothing else.')+'>'
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+ACC_SECS[0].ic+'</svg>From '+esc(who)+'</span>'
-   +'<span class="rv-sgc"><svg viewBox="0 0 24 24" aria-hidden="true">'+RIT_IC.cal+'</svg>'+esc(ritOften(x.on))+'</span></div>'
+   +'<span class="rv-sgc"><svg viewBox="0 0 24 24" aria-hidden="true">'+RIT_IC.cal+'</svg>'+esc(ritOften(x.on)+(x.when?', '+x.when:''))+'</span></div>'
    +'<div class="rv-sga"><button type="button" class="btn pri" data-plra="'+esc(p.id)+'">Add to practice</button>'
-   +'<button type="button" class="btn rv-sgq" data-plrd="'+esc(p.id)+'">Dismiss</button></div></li>';}).join('')+'</ul>';}
+   +'<button type="button" class="btn rv-sgq" data-plrd="'+esc(p.id)+'">Dismiss</button></div></li>';}).join('')+'</ul>'+(more?'<div class="pl-sug">'+more+'</div>':'');}
 function pracRitWire(host){
  if(!host)return;
+ pcClientWire(host);
  var find=function(id){return ((PL.mine&&PL.mine.proposals)||[]).filter(function(p){return p.id===id;})[0];};
  host.querySelectorAll('[data-plra]').forEach(function(b){b.onclick=function(){
   var p=find(b.getAttribute('data-plra')); if(!p)return; var x=p.payload;
@@ -551,7 +562,7 @@ function pracRitWire(host){
      answer that did not reach the server is said, and the next press of
      Add finds the steps already running and only wakes them */
   var ok=ritStartPlan({steps:x.steps.slice(), band:x.band||'', on:x.on?x.on.slice():null, tm:x.tm||null,
-   days:x.days||0, tags:x.band?[x.band]:[]},'Added to your practice.');
+   days:x.days||0, tags:x.band?[x.band]:[], when:x.when?x.when.charAt(0).toUpperCase()+x.when.slice(1):''},'Added to your practice.');
   if(!ok)return;
   plBusy(b,true);
   plCall('POST','/v1/prac/proposals/'+encodeURIComponent(p.id)+'/answer',{accept:true}).then(function(r){
@@ -602,7 +613,9 @@ function plSnapFor(g){
   try{L=pracClean(loopOf(CURP));}catch(e){L=null;}
   try{days=plDaysFor(CURP);}catch(e){days=[];}
   try{var t=ritToday0(); plans=ritPlans().map(function(p){var o=ritPlanShape(p); o.active=ritActive(p,t); return o;});}catch(e){plans=[];}}
- var s=pracShareBuild(r,g.sight,L,days,plans); s.scope_v=g.scope_v; return s;}
+ var s=pracShareBuild(r,g.sight,L,days,plans); s.scope_v=g.scope_v;
+ if(!PL.no7){try{s.active7=pcActive7();}catch(e){}}
+ return s;}
 function pracPublish(force){
  var live=pracSightLive();
  if(!live.length||!plSignedIn()||!CURP||!CURP.id||(typeof ritOwn==='function'&&!ritOwn()))return Promise.resolve(0);
@@ -610,7 +623,12 @@ function pracPublish(force){
  var sig=JSON.stringify(snaps.map(function(x){return [x.g.id,x.s];}));
  if(!force&&sig===PL.pubSig)return Promise.resolve(0);
  return Promise.all(snaps.map(function(x){
-  return plCall('PUT','/v1/prac/grants/'+encodeURIComponent(x.g.id)+'/snapshot',x.s).then(function(r){
+  var put=function(){return plCall('PUT','/v1/prac/grants/'+encodeURIComponent(x.g.id)+'/snapshot',x.s);};
+  return put().then(function(r){
+   /* a server from before active7 refuses the whole snapshot over it, so it is
+      sent again without, and not offered to that server again this visit */
+   if(!r.ok&&r.status===400&&/active7/.test((r.body&&r.body.error)||'')){PL.no7=true; delete x.s.active7; return put();}
+   return r;}).then(function(r){
    if(!r.ok&&force)status('Your practitioner’s copy was not updated: '+plWhy(r),'fail');
    return r.ok;});})).then(function(oks){
   if(oks.every(Boolean)){PL.pubSig=sig; PL.pubAt=Date.now();}
@@ -618,7 +636,9 @@ function pracPublish(force){
 /* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
    stayed in the page for whoever used this browser next, until a reload. */
 function pracLiveForget(){
- PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL_ASKED={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL_ASKED={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig=''; PL.notesIn={}; PL.no7=false;
+ pcForget();
+ Object.keys(PRAC_DRAFT).forEach(function(k){if(k.indexOf('g:')===0)delete PRAC_DRAFT[k];}); pcDraftsRead(); pcDraftsKeep();
  if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
  plRepaint();}
 function plRepaint(){

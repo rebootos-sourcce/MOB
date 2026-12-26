@@ -622,6 +622,84 @@ for(const z of [['Pacific/Auckland','2026-03-10T20:00:00Z','2026-03-11'],['Pacif
   ok(t.live===z[2],z[0]+': a real client\'s published days end today too, got '+t.live);
   ok(t.st==='scheduled'&&/st-scheduled/.test(t.cls)&&t.since==='practised today',z[0]+': today shows its own mark, not marked yet where there is none, '+JSON.stringify([t.st,t.since]));});}
 
+console.log('\n=== slice 2: notes, groups, a set time and drafts, on worked examples, on this device ===');
+await run('slice 2 examples',async()=>{
+ const ctx=await b.newContext({viewport:{width:1600,height:1000}}), q=await ctx.newPage(); const errs=[]; q.on('pageerror',e=>errs.push(String(e)));
+ const boot=async()=>{await q.waitForTimeout(3500); await q.evaluate(()=>{try{loginClose(); loginEnter();}catch(e){} pracSwitch(true); setTab(TAB.PRACTITIONER);
+  if(document.body.classList.contains('lshut'))document.getElementById('lopen').click();});
+  await q.waitForTimeout(500);};
+ await q.goto(FILE,{waitUntil:'load'}); await boot();
+ const hit=async sel=>{await q.click(sel,{timeout:3000}); await q.waitForTimeout(200);};
+ const ix=n=>q.evaluate(n=>PEOPLE.findIndex(x=>x.nm===n),n);
+ const ana=await ix('Ana'), derek=await ix('Derek'), sofia=await ix('Sofia');
+ await hit('[data-pri="'+ana+'"]');
+ await q.evaluate(()=>{const s=document.querySelector('[data-sec="prnotes"]'); if(s&&!s.classList.contains('open'))s.querySelector('.lsec-hd').click();});
+ await q.fill('#prnotetxt','Mine only.'); await hit('#prnoteform button[type=submit]');
+ await hit('[data-pcnv="shared"]'); await q.fill('#prnotetxt','For Ana.'); await hit('#prnoteform button[type=submit]');
+ const list=()=>q.evaluate(()=>[...document.querySelectorAll('#prnotes .pr-note-item')].map(e=>e.innerText.replace(/\s+/g,' ')).join('|'));
+ const sh=await list(); await hit('[data-pcnv="me"]'); const me=await list();
+ ok(/For Ana/.test(sh)&&!/Mine only/.test(sh)&&/Mine only/.test(me)&&!/For Ana/.test(me),'an example keeps Only me and Shared apart: '+me+' / '+sh);
+ await hit('[data-pcndel]');
+ ok(await list()==='','and a note can be deleted');
+ /* a group and a time */
+ await hit('[data-prtick="ex:'+ana+'"]'); await hit('[data-prtick="ex:'+derek+'"]');
+ await q.fill('#pcgname','Thursday circle'); await hit('#pcgform button');
+ await hit('[data-pri="'+sofia+'"]'); await hit('[data-pcg]');
+ const g=await q.evaluate(()=>({row:document.querySelector('[data-pcg]').innerText.replace(/\s+/g,' '), rows:[...document.querySelectorAll('.pr-many tbody th')].map(e=>e.firstChild.textContent).join()}));
+ ok(/Thursday circle/.test(g.row)&&/example/.test(g.row)&&g.rows.split(',').sort().join()==='Ana,Derek','a group of examples is kept under People and opens the many view for its people: '+JSON.stringify(g));
+ await hit('[data-prtick="ex:'+sofia+'"]'); await hit('[data-pcgkeep]');
+ ok(await q.evaluate(()=>/3/.test(document.querySelector('[data-pcg] .pr-num').textContent)),'it can be changed to the three now ticked');
+ await q.fill('#pctitle','Evening breath'); await q.selectOption('#pcstep','box'); await hit('#pctform button[type=submit]');
+ const card=await q.evaluate(()=>(document.querySelector('#prrail .pc-card')||{}).innerText||'');
+ ok(/Evening breath/.test(card)&&/Box Breathing/i.test(card)&&/example/.test(card)&&(card.match(/No answer yet/g)||[]).length===3,'a time set on this device, marked as an example, with no invented answer: '+card.replace(/\s+/g,' '));
+ await q.reload({waitUntil:'load'}); await boot(); await hit('[data-pcg]');
+ ok(await q.evaluate(()=>!!document.querySelector('#prrail .pc-card')),'the group and the time are still there after a reload');
+ await q.setViewportSize({width:390,height:844}); await q.waitForTimeout(800);
+ const phone=await q.evaluate(()=>{const all=[...document.querySelectorAll('#prrail input,#prrail select,#prrail button,#prrail textarea,[data-pcg]')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+  return {n:all.length, small:all.filter(r=>r.height<43.5||r.width<43.5).length, out:all.filter(r=>r.right>390.5||r.left<0).length};});
+ ok(phone.n>6&&!phone.small&&!phone.out,'at 390 every press is 44 px and on the screen: '+JSON.stringify(phone));
+ await q.setViewportSize({width:1600,height:1000}); await q.waitForTimeout(800);
+ await hit('[data-pccancel]');
+ ok(await q.evaluate(()=>!document.querySelector('[data-pccancel]')),'a time can be cancelled');
+ await hit('[data-pcgdel]'); await hit('[data-pcgdel]');
+ ok(await q.evaluate(()=>!document.querySelector('[data-pcg]')),'and the group deleted, on the second press');
+ /* drafts */
+ await hit('[data-pri="'+ana+'"]'); await hit('[data-predit]'); await hit('[data-prkind="rel"]'); await hit('[data-prmore]'); await hit('[data-prcard="Heart"]'); await hit('[data-prkind="rit"]'); await hit('[data-prcard]:not([aria-disabled])');
+ await q.fill('#prmsg','Hand on the chest.'); await q.waitForTimeout(200);
+ const before=await q.evaluate(()=>[...document.querySelectorAll('#prac button.pr-slot')].map(e=>e.getAttribute('aria-label')).join());
+ await q.reload({waitUntil:'load'}); await boot(); await hit('[data-pri="'+ana+'"]'); await hit('[data-predit]');
+ const after=await q.evaluate(()=>({w:[...document.querySelectorAll('#prac button.pr-slot')].map(e=>e.getAttribute('aria-label')).join(), m:(document.getElementById('prmsg')||{}).value}));
+ ok(before.split(',').length===2&&after.w===before&&after.m==='Hand on the chest.','what is on the wheel survives a reload: '+JSON.stringify(after));
+ ok(!errs.length,'no page errors '+errs.join(' ').slice(0,200));
+ /* the server without a route: signed in, one real client, each answer in turn */
+ for(const [name,answer] of [['404',{ok:false,status:404,body:{error:'no such route'}}],['501',{ok:false,status:501,body:{error:'not built'}}],['there',null]]){
+  const r=await q.evaluate(async answer=>{
+   const sight={summary:true,body:false,field:false};
+   const grant=n=>({id:'grt_'+n,key:n.toUpperCase(),status:'active',side:'prac',sight,scope_v:1,accepted_at:Date.now(),created_at:Date.now(),summary:null});
+   authSession=()=>({token:'t'});
+   authCall=async(m,p)=>{
+    if(p==='/v1/prac/roster')return {ok:true,status:200,body:{grants:[grant('aaa111'),grant('bbb222')],invites:[]}};
+    if(/snapshot$/.test(p))return {ok:true,status:200,body:{grant:grant('aaa111'),snapshot:null}};
+    if(/proposals$/.test(p))return {ok:true,status:200,body:{proposals:[]}};
+    if(answer)return answer;
+    if(/groups$/.test(p))return {ok:true,status:200,body:{groups:[]}};
+    if(/sessions$/.test(p))return {ok:true,status:200,body:{sessions:[]}};
+    if(/notes$/.test(p))return {ok:true,status:200,body:{notes:[]}};
+    return {ok:false,status:404,body:{error:'no such route'}};};
+   pracDeskReset(); PRAC_SEL=null; PL.sel=null; PC.has.notes=true; PC.notes={}; await pracLiveRead(); await plOpen('grt_aaa111');
+   await new Promise(r=>setTimeout(r,400));
+   const notes=document.querySelectorAll('[data-pcnv]').length;
+   PRAC_EDIT=true; PRAC_KIND='rit'; renderPrac();
+   const wheel={rel:document.querySelectorAll('[data-prkind]').length, time:!!document.querySelector('[data-prtime]')};
+   pracDeskReset(); PRAC_TICK={'g:grt_aaa111':true,'g:grt_bbb222':true}; renderPrac();
+   const many={line:!!document.getElementById('prline'), time:!!document.getElementById('pctform'), group:!!document.getElementById('pcgform')};
+   PRAC_TICK={}; renderPrac();
+   return {notes,wheel,many,err:/no such route|not built|switched on/i.test(document.getElementById('prrail').innerText)};},answer);
+  const on=!answer;
+  ok((r.notes===2)===on&&(r.wheel.rel===2)===on&&r.wheel.time===on&&r.many.line===on&&r.many.time===on&&r.many.group===on&&!r.err,
+   on?'where the server answers, the controls are offered: '+JSON.stringify(r):name+': no Shared, no release order, time, line or group, and no error: '+JSON.stringify(r));}
+ await ctx.close();});
+
 console.log('\n=== '+PASS+' passed, '+FAIL+' failed ===');
 await b.close();
 process.exit(FAIL?1:0);
