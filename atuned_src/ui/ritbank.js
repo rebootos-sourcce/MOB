@@ -249,64 +249,6 @@ function ritSugKind(x){
  var K=ritKind(ritKindOf(x));
  return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s color is its kind. '+K.says};}
 
-/* ---------------- the card ----------------
-   The Called for card's face. Since the D-4 grade of 20 November it is three
-   rows and three presses: the name as the headline with Add and Dismiss
-   beside it, then the track, the minutes, the two chips and the seats, then
-   the library's line. i is the card's place in RIT.sug, which is what every
-   press carries. A host other than Ritual sets RIT.sug to its own list and
-   wires the same data-act names (sug, sug-x, bank) to the same functions.
-   Save and the reasons are one press away, in the pop-up the name opens. */
-function ritBankCard(x,i,st){
- /* the look is injected with the first card, not with the first pop-up: the
-    name is a button now, and a button with no rule of its own is drawn by
-    the browser as a white box on every card until a pop-up has opened */
- ritBankCss();
- var K=ritSugKind(x);
- /* THE CARD IS SHORT, 21 November, his 18 November words: "Simplify them.
-    It just needs to be a little text and the buttons that I need to do ...
-    And if I click on it, then I got a pop-up that tells me information
-    about it." Its second row is the kind and the minutes, and nothing else:
-    Toward, the person's record with it, the seats and the library's line
-    moved into the pop-up the name opens (ritPopSug), nothing cut. The kind's
-    word is still the finger's grip for a drag onto a day. */
- var chips='<div class="rv-sgo"><span class="rv-sgk" data-grip="1"'+rvTip(K.nm,K.says)+'>'+ritKindIc(K.k)+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm">'+x.p.min+(x.p.min===1?' minute':' minutes')+'</span></div>';
- return '<li class="rv-sg1" style="--c:'+K.col+'" data-kind="'+K.k+'" data-drag="sug" data-i="'+i+'">'
-  /* THE NAME IS THE HEADLINE AND OPENS THE POP-UP. His words, D-4: "The text
-     is a headline, like a news headline. It is the thing that calls my
-     attention ... If I click the text, then it should give me the pop-up."
-     Days, a time and a repeat are set there, the reasons and Save are there,
-     and it is the keyboard's way to put the card on a day, the same thing a
-     drag onto the week does. */
-  /* A REFRAME CARD'S FACE IS THE REFRAME, 5 December: SRC_REFRAME's own
-     rule, its to is the face of a card and its line is that name's meaning
-     in the same place, so the line rides the name's hover and tap and is
-     the second reason in the pop-up. The practice's own name stays in the
-     accessible name, since that is what Add puts on the week. */
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc((x.re?x.re.to+', ':'')+x.p.nm)+': why, days, time and repeat"'
-   +(x.re?' data-tip-t="'+esc(x.re.to)+'" data-tip="'+esc(x.re.line)+'"':'')+'>'
-   +esc(x.re?x.re.to:x.p.nm)+'</button>'
-  /* GREEN ADDS, RED DISMISSES, D-4. His words: "Add is overwhelming, and the
-     dismiss is ineffectual ... Maybe just like a green or red button, so they
-     can either just press a green or press a red." Add was a 138 pixel pill
-     and Dismiss grey text pushed to the row's end, so the pair read as one
-     answer and an afterthought. They are two equal squares now, solid
-     --good and --bad, the theme's own tokens, with a stroked check and cross.
-     ADD WRITES AND OPENS NOTHING, "If I click on add, that should
-     automatically add it to my schedule, not give me the pop-up": the press
-     is ritBankAdd with the pop-up's own default, every day, any time, a week,
-     the span the accessible name says. Dismiss keeps Put back beside the
-     list. Save, round QX's third answer, is in the pop-up. */
-  +'<span class="rv-sga"><button type="button" class="rv-yes" data-act="sug" data-i="'+i+'" aria-label="Add '+esc(x.p.nm)+' to practice, every day, for a week"'
-   +' data-tip-t="Add" data-tip="Puts it on your week: every day, any time, for a week. Press the name to pick days and a time.">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>'
-  +'<button type="button" class="rv-no" data-act="sug-x" data-i="'+i+'" aria-label="Dismiss '+esc(x.p.nm)+'"'
-   /* "Takes it off Today", round SW: the card's own heading renamed
-      (ritstage.js), so its own tooltip reads the same word back */
-   +' data-tip-t="Dismiss" data-tip="Takes it off Today. Put back is offered in the same place.">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></span></div>'
-  +chips+'</li>';}
 
 /* ---------------- the schedule rows for affirmations and challenges ---------------- */
 /* THE OLD KEY, read once and emptied. The rows are on the record since 21
@@ -702,16 +644,6 @@ function ritDragSrc(el){
 function ritDayAt(x,y){
  var e=document.elementFromPoint(x,y), li=e&&e.closest&&e.closest('#rit .rv-wd1[data-d]');
  return li?+li.getAttribute('data-d'):null;}
-function ritDragDown(ev){
- if(ev.button>0||RIT_DRAG)return;
- var el=ev.target.closest&&ev.target.closest('[data-drag="sug"],#rit .rv-week button.rv-wch'); if(!el)return;
- /* a finger starts only on a grip or a block; a mouse anywhere but a press */
- if(ev.pointerType!=='mouse'){if(!ev.target.closest('[data-grip],.rv-wch'))return;}
- else if(el.getAttribute('data-drag')==='sug'&&ev.target.closest('button,a,input,[tabindex]'))return;
- RIT_DRAG={el:el, x0:ev.clientX, y0:ev.clientY, on:false, id:ev.pointerId, g:null, d:null};
- document.addEventListener('pointermove',ritDragMove);
- document.addEventListener('pointerup',ritDragUp);
- document.addEventListener('pointercancel',ritDragEnd);}
 function ritDragMove(ev){
  var D=RIT_DRAG; if(!D||ev.pointerId!==D.id)return;
  if(!D.on){if(Math.abs(ev.clientX-D.x0)+Math.abs(ev.clientY-D.y0)<RIT_DRAG_PX)return;
@@ -766,7 +698,6 @@ function ritDropOn(src,d){
     by its name, the rule ritSheetWire already keeps */
  if(ok){var k=-1; ritWeekDay(d,ritRead()).forEach(function(x,j){if(k<0&&x.nm===s.nm)k=j;}); if(k>=0)ritSashOpen(d,k);}
  return ok;}
-function ritBankDragWire(el){if(el)el.onpointerdown=ritDragDown;}
 
 /* ---------------- the look ---------------- */
 function ritBankCss(){

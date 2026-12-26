@@ -9,7 +9,7 @@
 
 ## 26 December, page pop-ups redone
 
-- **Being redone, then published:** every page pop-up. Square, the Insight panel's blue, why the page exists first, the page's own picture moving once. Story has none: SeaQ says its line aloud.
+- **Published, seen live:** every page pop-up. Square, the Insight panel's blue, why the page exists first, the page's own picture moving once. Story has none: SeaQ says its line aloud.
 
 ## 26 December, 08:40 UTC. Older than the note above, which wins
 

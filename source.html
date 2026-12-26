@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7181 03c9d921f 2026-12-26 13:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v7184 487d551e 2026-12-26 13:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -93446,11 +93446,6 @@ function bmChargeRebuild(){
    var c=cols[Sd[i]]||BMC.dim;
    d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255*BMCH.maxA*Math.pow(val/10,0.8);}
   g.putImageData(img,0,0);});}
-/* the heaviest single address on the figure, for the circle's ring and pill */
-function bmChargeTop(){
- var top=null;(BMG&&BMG.places||[]).forEach(function(p){p.ids.forEach(function(id){var n=BY[id];
-  if(n&&(n.sq||0)>0&&(!top||n.sq>top.sq))top=n;});});
- return top;}
 
 /* THE PRACTITIONER'S BORROWED HEAT, Phase 1 of the Practitioner rebuild. The
    real Body page shows one field, the loaded profile's, because bmChargeTop
@@ -93829,25 +93824,9 @@ function bmMaskHits(r){
    its shape at any zoom. BM.marks is what the last frame drew, for the gate. */
 var BMPX=1/8.6, BMHW={};
 function bmMark(k,nm,v,pts){if(BM.marks&&BM.marks[k])BM.marks[k].push({nm:nm,v:v,pts:pts});}
-/* how far the figure reaches either side of the midline at a height */
-function bmHalfW(v,y){var k=v+'|'+y.toFixed(1), h=BMHW[k];
- if(h!=null)return h;
- h=0; while(h<20&&bmIn(BMG,v,50+h+.2,y)&&bmIn(BMG,v,50-h-.2,y))h+=.2;
- return (BMHW[k]=h);}
-/* the seats a pattern is built on. Field-Below folds into Root and Field-Above into Crown */
-function bmSeatsOf(o){var n={},out=[];leaves(o).forEach(function(q){var b=FIELD_SEAT[q.b]||q.b;
-  if(PMYP[B2K[b]]==null)return; if(!n[b]){n[b]=0;out.push(b);} n[b]++;});
- out.sort(function(a,b){return PMYP[B2K[a]]-PMYP[B2K[b]];});
- return {list:out,n:n};}
-/* one seat for a pattern: where its charge sits, and where none of its addresses hold any (overshot), where most of
-   them are. Never none: a saboteur with no seat would be a saboteur the menu counts and the figure drops */
-function bmSeatOf(o){var p=patSeat(o); if(p&&PMYP[B2K[p]]!=null)return p;
- var q=bmSeatsOf(o), best=null; q.list.forEach(function(b){if(!best||q.n[b]>q.n[best])best=b;});
- return best||'Heart';}
 /* the figure a pattern is drawn on: the one that holds most of its places. Once, never a second copy */
 function bmFaceOf(o){var all=0,f=0;leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){all++;if(bmSolidOn(p,0))f++;});});
  return (!all||f*2>=all)?0:1;}
-function bmCover(){var on=BM.ov.on;return !!(on.sab||on.cx||on.hy||on.sup||on.masks);}
 
 /* ---------- the lines, off the real reading ----------
    A line is a saboteur compute() found at a weight of five or more, run
@@ -94543,8 +94522,6 @@ function bmDraw(dt){
   g.restore();}
  if(kept)Object.keys(kept).forEach(function(k){BM.ov.on[k]=kept[k];});
  if(!Q)BM.ropeKey=null;else if(bmArrive(Q)<1)BM.dirty=true;}
-/* both cameras, as one string, for a cache that depends on both */
-function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
  g.beginPath();var started=false;
  for(var i=0;i<P.length;i++){var p=P[i];if(p[2]<from)continue;if(p[2]>to)break;
@@ -95539,8 +95516,6 @@ function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
    the same shortening bmNm already does for "Back of X". */
 function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
  return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
-function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
- return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
  /* side by side both figures are up already: the switch turns the list of parts and nothing else */
  /* on the Body the side turns over in place: the camera does not travel past a second figure */
@@ -96547,8 +96522,6 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
  g.beginPath();g.arc(x,y,r,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],q.lift),q.l);g.lineWidth=q.w*px;g.stroke();
  if(sh){g.beginPath();g.arc(x,y,r+sh,0,BMTAU);g.strokeStyle=bmRgba(c,q.l);g.lineWidth=1.4*px;g.stroke();}
  if(hot){g.beginPath();g.arc(x,y,r+sh+4.5*px,0,BMTAU);g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4*px;g.stroke();}}
-/* how far below its centre a seat's ring and mark reach, world units */
-function bmSeatFoot(p,px){return bmGlowKey(p)==='open'?BMSEATR+.35:BMSEATR+bmMarkRad()*1.62*px+.1;}
 /* the hairline flow thread, seat to seat up the spine */
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
@@ -107879,9 +107852,6 @@ var ST_OFF={};
    were given on, and how long that list may be (ASKED, NOT PICKED, in
    stRelModel) */
 var ST_ASK={of:null, on:{}}, ST_ASK_N=4;
-/* the card's ceiling on times said, read off its own picks (REL_DOSES,
-   ui/release.js, which loads after this file and is read only at a press) */
-function stDoseMax(){return typeof REL_DOSES!=='undefined'?REL_DOSES[REL_DOSES.length-1]:LINES_PER_CH;}
 function stRelModel(){
  if(typeof mjFeed==='function')mjFeed();
  var r=compute(), bySq=function(a,b){return b.sq-a.sq;};
@@ -108010,13 +107980,6 @@ var ST_FLD_IC={speed:'<path d="M4.5 16a7.5 7.5 0 0 1 15 0"/><path d="M12 16l3.6-
    Release, never 'rel', which #rel's own card owns (the A SEPARATE ID note
    in stRelPanel says why two copies of one id cannot share a document).
    ============================================================ */
-/* one cell: its ring icon and word as one header, the control under it */
-function stFld(ic,word,control){
- return '<label class="rel-field st-fld"><span class="st-fldh"><svg viewBox="0 0 24 24" aria-hidden="true">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+control+'</label>';}
-function stSwFld(ic,word,name,id,on){
- return '<div class="st-relsws st-fld" title="'+name+'"><span class="st-fldh" aria-hidden="true"><svg viewBox="0 0 24 24">'+ST_FLD_IC[ic]+'</svg>'+word+'</span>'+accTog(name,id,on,'')+'</div>';}
-function stPaceFld(pre){
- return stFld('speed','Speed','<input type="number" id="'+pre+'pace" min="0.5" max="2" step="0.1" value="'+RUN.pace+'">');}
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
@@ -108029,10 +107992,6 @@ function stToneDefault(){
  if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
   if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
-function stSoundFlds(pre){
- return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
-  +(stVoiceCan()?stSwFld('voice','Voice','Voice narration',pre+'voice',typeof relVoiceWanted==='function'&&relVoiceWanted()):'');}
-function stSoundN(){return (stToneCan()?1:0)+(stVoiceCan()?1:0);}
 /* the handlers, which were strpace's, strtone's and strvoice's own. Every
    Speed field on the page is the one RUN.pace, so a change to one sets the
    others in place rather than redrawing, which would take the focus off the
@@ -115633,61 +115592,13 @@ function avdHex(h){h=String(h||'').replace('#','');
  return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(function(i){return parseInt(h.substr(i,2),16);}):null;}
 function avdMix(a,b,t){var x=avdHex(a), y=avdHex(b); if(!x||!y)return a;
  return '#'+x.map(function(v,i){var n=Math.round(v+(y[i]-v)*t).toString(16);return n.length<2?'0'+n:n;}).join('');}
-function avdHsl(hex){var c=avdHex(hex).map(function(v){return v/255;});
- var mx=Math.max.apply(null,c), mn=Math.min.apply(null,c), l=(mx+mn)/2, d=mx-mn, h=0, s=0;
- if(d){s=d/(1-Math.abs(2*l-1));
-  h=mx===c[0]?((c[1]-c[2])/d+6)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;}
- return [h*60,s,l];}
-function avdRgb(h,s,l){var C=(1-Math.abs(2*l-1))*s, X=C*(1-Math.abs((h/60)%2-1)), m=l-C/2, k=Math.floor(h/60)%6;
- var r=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][k];
- return '#'+r.map(function(v){var n=Math.round(Math.max(0,Math.min(1,v+m))*255).toString(16);return n.length<2?'0'+n:n;}).join('');}
-/* THE ARC'S RAMP, f a place on the ramp from 0 to 1. Round 3 ran from the
-   colour three quarters toward the ground, up to the colour itself at .55,
-   then toward white by up to a third. He asked for the end to be more
-   vibrant, and white is the opposite of vibrant: mixing toward it takes
-   saturation away while it adds light, which is why the end read paler and
-   not stronger. So the last stretch is built in HSL instead. Saturation
-   climbs most of the way to full, and lightness moves only a quarter of the
-   way toward a mid value, up for a dark hue and down for a pale one, so
-   Radiance's warm ink deepens toward gold rather than flaring to white and
-   each dial keeps its own hue at its brightest point. */
-function avdShade(col,bg,f){
- if(f<.55)return avdMix(avdMix(col,bg,.74),col,f/.55);
- var t=Math.min(1,(f-.55)/.45), q=avdHsl(col);
- var s=q[1]+(1-q[1])*.78*t, l=q[2]+(.62-q[2])*.26*t;
- return avdRgb(q[0],Math.min(1,s),Math.max(0,Math.min(1,l)));}
 
 /* ---------------- geometry ---------------- */
 /* the 270 degree track, radius 48 in a 120 box, starting at 135 degrees,
    round 3's own numbers */
 var AVD_R=48, AVD_C=2*Math.PI*AVD_R, AVD_L=AVD_C*.75;
-function avdPt(deg,r){var a=deg*Math.PI/180;r=r||AVD_R;return [60+r*Math.cos(a),60+r*Math.sin(a)];}
-function avdP(n){return (+n).toFixed(2);}
-/* the arc, painted once at the colours of the final reading and a little
-   past it. The motion reveals it through a mask rather than repainting it:
-   one attribute per frame instead of sixty paths. It runs past the reading
-   so the overshoot has arc to show, and each place on it takes the colour
-   round 3 gives it, the ramp topping out at .55 plus .45 of the reading, so a
-   full dial ends at its most vivid and a short one at nearer its own hue. */
-function avdArc(v,col,bg){
- var top=.55+.45*v, ext=Math.min(1,v*1.07+.02), n=Math.max(3,Math.ceil(72*ext)), out='';
- var p0=avdPt(135);
- out+='<circle cx="'+avdP(p0[0])+'" cy="'+avdP(p0[1])+'" r="3.5" fill="'+avdShade(col,bg,0)+'"/>';
- for(var k=0;k<n;k++){
-  var a0=135+270*ext*k/n, a1=Math.min(135+270*ext,135+270*ext*(k+1)/n+.6), m=ext*(k+.5)/n;
-  var A=avdPt(a0), B=avdPt(a1);
-  out+='<path d="M'+avdP(A[0])+' '+avdP(A[1])+' A'+AVD_R+' '+AVD_R+' 0 0 1 '+avdP(B[0])+' '+avdP(B[1])
-   +'" stroke="'+avdShade(col,bg,Math.min(1,v>0?top*m/v:0))+'"/>';}
- return out;}
 
 /* ---------------- the breath ---------------- */
-/* STUDY 1's BREATH, the shape and not a sine: an inhale of 38 percent of the
-   cycle, an exhale of 47 and a pause at the bottom of 15, the end-expiratory
-   pause a resting body actually takes */
-function avdBreath(p){p=((p%1)+1)%1;
- if(p<.38)return (1-Math.cos(Math.PI*p/.38))/2;
- if(p<.85)return (1+Math.cos(Math.PI*(p-.38)/.47))/2;
- return 0;}
 /* EACH DIAL ITS OWN BREATH, his note 1. Study 1 ran all four on one period,
    Vitality's, the rate engine/charfield.js charOscillation gives the Field's
    torus (Diane's 24 is 8.17 seconds a breath), and staggered only where each
@@ -115710,74 +115621,14 @@ function avdBreath(p){p=((p%1)+1)%1;
    enough that any two drift a whole breath out of phase inside a few
    minutes, and too little to notice as a rate of its own. */
 var AVD_ID=[1,1.035,.965,1.06];
-function avdPeriod(v,vit,i){
- var rv=charOscillation(vit).rate, ri=charOscillation(v).rate;
- var base=1000/rv;
- return i===0?base:base*Math.pow(rv/ri,.3)*AVD_ID[i];}
 
-/* ---------------- easing ---------------- */
-function avdClamp(v,a,b){return v<a?a:v>b?b:v;}
-function avdEo3(u){u=avdClamp(u,0,1);return 1-Math.pow(1-u,3);}
-function avdEio(u){u=avdClamp(u,0,1);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
-/* Study 1's overshoot: ease out to the peak at 70 percent of the time, then
-   settle on an ease in out. The peak is 3.5 percent of the travel, or 1.2
-   percent of the full scale if that is larger: at a 24 a true-scale 3.5
-   percent is under a degree and reads as nothing (exaggeration). */
-function avdOver(u,v){var pk=Math.max(1.035,1+.012/Math.max(v,.01));
- if(u<.7)return pk*avdEo3(u/.7);return pk-(pk-1)*avdEio((u-.7)/.3);}
-/* distance-scaled travel: 320ms plus 380ms for a full sweep */
-function avdTravel(v){return 320+380*v;}
 
 /* ---------------- markup ---------------- */
 var AVD_UID=0;
-function avdOne(r,d,i){
- var word=d[0], raw=r[d[1]], v=avdClamp((pct(d[3],raw)||0)/100,0,1), txt=fmtPct(d[3],raw,{});
- var col=d[4](), bg=avdTok('--bg','#0C0D12'), id='avd'+(AVD_UID++);
- var tc=avdMix(avdShade(col,bg,.55+.45*v),'#ffffff',.18), say=rbSay(word), p0=avdPt(135);
- /* the mask starts six degrees before the track so the round start cap,
-    which sits half behind 135 degrees, is never cut in two */
- var mk='<circle data-avdm cx="60" cy="60" r="'+AVD_R+'" fill="none" stroke="#fff" stroke-width="30"'
-  +' stroke-dasharray="0 '+avdP(AVD_C)+'" transform="rotate(129 60 60)"/>';
- return '<button type="button" class="avd" data-avd="'+i+'" style="--c:'+col+';--tc:'+tc+'"'
-  +' data-tip-t="'+esc(word)+'" data-tip="'+esc(say)+'" aria-label="'+esc(rbAria(word,txt,true,say,'').trim())+'">'
-  +'<span class="avd-g">'
-  /* layer 1, painted once: the face, the track and the arc through its mask */
-  +'<svg viewBox="0 0 120 120" aria-hidden="true"><defs>'
-   +'<radialGradient id="'+id+'f" cx=".5" cy=".38" r=".62"><stop offset="0" class="avd-f0"/><stop offset="1" class="avd-f1"/></radialGradient>'
-   +'<mask id="'+id+'k" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">'+mk+'</mask>'
-   +'<g id="'+id+'s" fill="none" stroke-width="7">'+avdArc(v,col,bg)+'</g></defs>'
-   +'<circle class="avd-face" cx="60" cy="60" r="40" fill="url(#'+id+'f)"/>'
-   +'<circle class="avd-trk" cx="60" cy="60" r="'+AVD_R+'" fill="none" stroke-width="7" stroke-linecap="round"'
-   +' stroke-dasharray="'+avdP(AVD_L)+' '+avdP(AVD_C)+'" transform="rotate(135 60 60)"/>'
-   +'<use href="#'+id+'s" mask="url(#'+id+'k)"/></svg>'
-  /* layer 2, the glow, moved only by opacity and scale so the compositor
-     carries the breath and nothing is repainted at rest */
-  +'<svg class="avd-glow" viewBox="0 0 120 120" aria-hidden="true"><defs>'
-   +'<filter id="'+id+'b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>'
-   +'<use href="#'+id+'s" filter="url(#'+id+'b)" mask="url(#'+id+'k)"/></svg>'
-  +'<span class="avd-mid" aria-hidden="true">'+rbIcon(d[2])+'<span class="avd-nm">'+esc(word)+'</span></span>'
-  /* the figure rides the tip: a wrapper turned to the tip's angle and the
-     pill turned back by as much, two transforms and no layout per frame */
-  +'<span class="avd-tw" aria-hidden="true"><span class="avd-v" style="left:'+avdP(p0[0]/1.2)+'%;top:'+avdP(p0[1]/1.2)+'%">'
-  +avdNum(txt)+'</span></span>'
-  +'</span></button>';}
 /* the figure and its percent sign, the sign set smaller as round 3 sets it.
    The unread dash has no sign. */
 function avdNum(t){t=String(t);return /%$/.test(t)?t.slice(0,-1)+'<small>%</small>':esc(t);}
-/* the card. Nothing on an unread record: a dial at a reading nobody has
-   entered is the "renders to somebody who has entered nothing" the Discover
-   ruling forbids, and avPotHTML, the other reading on this page, is silent
-   the same way. The corner is then empty, as it was before this. */
-function avDialsHTML(r){
- if(!r||r.unread||typeof charOscillation!=='function')return '';
- return '<section class="av-card avd-card" aria-label="Energy">'
-  /* the head carries its sentence from the meaning table, the way the
-     rail's two family heads do, so Energy is never a bare word */
-  +'<div class="avd-hd" tabindex="0" data-tip-t="Energy" data-tip="'+esc(rbSay('Energy'))+'">'+rbIcon('rad')+'<b>Energy</b></div>'
-  +'<div class="avd-grid">'+AVD_K.map(function(d,i){return avdOne(r,d,i);}).join('')+'</div></section>';}
 
-/* ---------------- the live dial ---------------- */
-function avdStill(){return typeof rbStill==='function'?rbStill():!!REDUCED;}
 function avdSetS(el,k,v){var c=el._avs||(el._avs={});if(c[k]===v)return;c[k]=v;el.style[k]=v;}
 function AvDial(el,v,txt,P){var s=this;s.el=el;s.val=v;s.txt=txt;s.P=P;s.f=0;
  s.m=el.querySelector('[data-avdm]');s.glow=el.querySelector('.avd-glow');
@@ -115799,87 +115650,7 @@ AvDial.prototype.end=function(){this.f=this.val;this.fill=null;this.sigh=0;
  this.arc(this.val);this.tip(this.val);this.num(this.val,true);
  avdSetS(this.glow,'opacity','0.550');avdSetS(this.glow,'transform','none');};
 
-/* FILL. Vitality, Awareness and Will 90ms apart in reading order after
-   Study 1's 90ms gather; Radiance is the three together, so it starts as
-   the three are settling, at 70 percent of the slowest one's travel */
-function avdStart(t0){
- var lastEnd=0;
- AVD.dials.forEach(function(d,i){var delay;
-  if(i<3){delay=i*90;lastEnd=Math.max(lastEnd,delay+90+avdTravel(d.val)*.7);}
-  else delay=lastEnd;
-  d.f=0;d.lastArc=-1;d.lastNum=null;d.fill={t0:t0+delay,dur:avdTravel(d.val)};
-  d.arc(0);d.tip(0);d.num(0);avdSetS(d.glow,'opacity','0');});
- avdKick();}
-function avdKick(){if(!AVD.raf&&AVD.vis&&!avdStill()){AVD.last=performance.now();AVD.raf=requestAnimationFrame(avdFrame);}}
-/* THE LOOP RUNS ONLY WHILE THE CARD CAN BE SEEN. The first cut ended it only
-   when the dials left the document, and a move to another tab does not take
-   them out: #avbody is hidden, not emptied, so the loop went on writing a
-   breath at sixty frames a second into a page nobody had open, measured
-   still running on the Field after leaving the Avatar. AVD.vis is the
-   observer's answer in avDialsBind, and a hidden host reads as not
-   intersecting. The breath is read off the clock and not counted in frames,
-   so coming back picks it up at the phase it would have reached. */
-function avdFrame(){AVD.raf=0;
- if(!AVD.dials.length||!AVD.dials[0].el.isConnected){AVD.dials=[];return;}
- if(!AVD.vis)return;
- if(avdStill()){AVD.dials.forEach(function(d){d.end();});return;}
- avdStep(performance.now());
- AVD.raf=requestAnimationFrame(avdFrame);}
-function avdStep(t){
- var dt=Math.min(64,Math.max(0,t-AVD.last)); AVD.last=t;
- AVD.dials.forEach(function(d){
-  if(d.fill){var F=d.fill;
-   if(t<F.t0){d.f=0;return;}
-   /* the gather is the first 90ms: the arc holds at the start, then goes */
-   var u=avdClamp((t-F.t0-90)/F.dur,0,1); d.f=d.val*avdOver(u,d.val);
-   d.arc(d.f); d.tip(d.f); d.num(d.f);
-   avdSetS(d.glow,'opacity',(.55*Math.min(1,d.f/Math.max(d.val,.01))).toFixed(3));
-   /* its breath starts where it lands, so the four are already apart */
-   if(u>=1){d.fill=null;d.f=d.val;d.t0=t;d.arc(d.val);d.tip(d.val);d.num(d.val,true);}
-   return;}
-  /* REST AND PRESS. Each dial takes as much of its own breath as its reading
-     holds; a press is a held inhale over 260ms, let go on a 900ms exhale */
-  if(d.down)d.sigh=Math.min(1,d.sigh+dt/260);else d.sigh=Math.max(0,d.sigh-dt/900);
-  var sg=d.down?avdEo3(d.sigh):avdEio(d.sigh), b=avdBreath((t-d.t0)/d.P+.13);
-  var amp=.3+.7*d.val, br=b*(1-sg)+1.6*sg;
-  avdSetS(d.glow,'opacity',(.42+.36*amp*br).toFixed(3));
-  var gs=1+.03*amp*br; avdSetS(d.glow,'transform',gs===1?'none':'scale('+gs.toFixed(4)+')');});}
 
-/* wired after every paint of the page. host is #avbody. */
-function avDialsBind(host,r){
- AVD.dials=[]; AVD.vis=false; AVD.wait=false; if(AVD.io){AVD.io.disconnect();AVD.io=null;}
- var els=[].slice.call(host.querySelectorAll('.avd[data-avd]')); if(!els.length)return;
- var vit=avdClamp((pct('vitality',r.X)||0)/100,0,1);
- AVD.dials=els.map(function(el,i){var d=AVD_K[i], raw=r[d[1]], v=avdClamp((pct(d[3],raw)||0)/100,0,1);
-  var D=new AvDial(el,v,fmtPct(d[3],raw,{}),avdPeriod(v,vit,i));
-  var dn=function(){if(D.down)return;D.down=true;el.classList.add('down');avdKick();};
-  var up=function(){if(!D.down)return;D.down=false;el.classList.remove('down');avdKick();};
-  el.addEventListener('pointerdown',function(e){if(e.button===0)dn();});
-  el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up);
-  el.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)dn();});
-  el.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')up();});
-  return D;});
- /* the fill plays once per reading per person; any other repaint lands on
-    the end state and breathes from there */
- var key=(CURP&&CURP.id)+'|'+AVD.dials.map(function(d){return d.txt;}).join(',');
- var fresh=AVD.played!==key; AVD.played=key;
- var t=performance.now();
- AVD.dials.forEach(function(d,i){d.end();d.t0=t+i*90;});
- /* reduced motion: the end state, no loop, and head.html takes the
-    transition off the press as well */
- if(avdStill())return;
- var card=host.querySelector('.avd-card');
- if(!card||!('IntersectionObserver' in window)){AVD.vis=true; if(fresh)avdStart(t+120); else avdKick(); return;}
- /* a fill due while the card is off screen (on a phone it is under the ring
-    and the Source AI card) starts when it arrives, so nobody scrolls down to
-    a fill that already happened unseen. The same observer pauses and
-    resumes the breath, avdFrame says why. */
- if(fresh){AVD.wait=true;
-  AVD.dials.forEach(function(d){d.arc(0);d.tip(0);d.num(0);avdSetS(d.glow,'opacity','0');});}
- AVD.io=new IntersectionObserver(function(es){es.forEach(function(e){
-  AVD.vis=e.isIntersecting; if(!AVD.vis)return;
-  if(AVD.wait){AVD.wait=false; avdStart(performance.now()+120);} else avdKick();});});
- AVD.io.observe(card);}
 
 try{window.__at&&window.__at('ui/avdials.js');}catch(e){}
 /* ============================================================
@@ -116478,18 +116249,6 @@ function avQueueAll(every){
  var M=avMarksNow();
  var r=avatarRank(avStories().concat(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;})),M);
  return every?r:r.slice(0,AV_FIRST);}
-function avMinutes(q){
- if(!q.length||!CURP||typeof meterPlanWhole!=='function'||typeof relBudget!=='function')return null;
- var cap=relBudget(); if(cap<=0)return 0;
- /* the release card plans whole addresses since 17 October (relPlan), so the
-    length printed here is read off the same planner or it names another run */
- var pl=meterPlanWhole(CURP,q.map(function(n){return n.i;}),CHAN.map(function(c){return c[0]+c[2];}),cap,
-  q.map(function(n){return n.sq;}));
- return pl.length*RUN.speed/60;}
-function avMinSay(m){
- if(m===null)return '';
- if(m===0)return 'Allowance spent';
- return m<1?'Under a minute':'About '+Math.round(m)+(Math.round(m)===1?' minute':' minutes');}
 
 /* ---------------- running ----------------
    The heaviest saboteurs compute() reads, one row a name, and which way
@@ -117008,23 +116767,6 @@ function avFigPts(st){
   /* data-avseat is the mask hero's link to this point (avmkLink, ui/avmask.js) */
   return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" data-avseat="'+esc(b.b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'+esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'" style="top:'+bmOneTop(b.yp)
    +';width:'+bmOneLen(d)+';height:'+bmOneLen(d)+';--c:'+col+';--q:'+Math.round(35+65*cl)+'%"></span>';}).join('');}
-/* the Layers ring and, when it is open, its three switches in a small card
-   under it, over the ring's top right corner. A card and not a column,
-   because a column of three 44 pixel switches down the corner runs into the
-   Love ring at 390 and a row along the top runs into Meaning, both measured
-   on the built page. */
-function avFigLaysHTML(){
- var ov=avFigOv(), u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
- return '<div class="avf-lays">'
-  +'<button type="button" class="avf-lb'+(AVF.open?' on':'')+'" data-avlays aria-expanded="'+AVF.open+'" aria-label="Layers"'
-  +' data-tip-t="Layers" data-tip="'+esc(u('layers'))+'">'+avSvg(AV_LAY_IC)+'</button>'
-  +(AVF.open?'<div class="avf-lm" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=!!ov[L.k];
-   return '<button type="button" class="avf-lt'+(on?' on':'')+'" data-avlay="'+L.k+'" aria-pressed="'+on+'"'
-    +' data-tip-t="'+esc(L.nm)+'" data-tip="'+esc(u(L.term))+'">'+avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';}).join('')+'</div>':'')
-  /* THE SIX MOVES STAND UNDER THE LAYERS RING, 11 December, his red pen:
-     "The 6 child icons go underneath the face icon." The Field's own #actbar,
-     lent here after the paint (avSixPlace), never a copy */
-  +'<div class="avf-six" id="avsix"></div></div>';}
 function avFigMount(st,light){
  if(!AV_FIG_SHOWN)return;
  var slot=document.querySelector('#avbody .avh-figslot'); if(!slot)return;
@@ -117357,69 +117099,6 @@ function avTagsOf(st,b){
  avFound(st,b).forEach(function(t){if(T.off.indexOf(t)<0)put(t,true);});
  T.add.forEach(function(t){put(t,false);});
  return out;}
-/* one box, in the journal's own two layers: the lit sentence behind, and a
-   transparent textarea in front carrying the caret. The sub label that said
-   who each box was for is gone with the rest of the prose, and the box has no
-   placeholder: the sample sentence that stood in it went, SV19, see AV_ASK. */
-function avBox(b,k,text){
- var A=AV_OF[b], rel=k==='notbe';
- return '<div class="avs-col"><div class="avs-lab"><b>'+(rel?'To release':'To embody')+'</b></div>'
-  +'<div class="st-ed avs-ed"><div class="st-hl" data-avhl="'+k+'" aria-hidden="true">'+avHL(text)+'\n</div>'
-  +'<textarea class="st-ta" data-avf="'+k+'" data-avs="'+b+'" maxlength="199" rows="3" spellcheck="false" '
-  +'aria-label="'+(rel?'To release':'To embody')+', '+A.nm+'">'
-  +esc(text)+'</textarea></div>'
-  +'<div class="av-live" data-avlive="'+k+'" role="status" aria-live="polite">'
-  +(rel?avLive(avHeard(text),{notbe:text}):avLiveBe(avDraft(b).notbe))+'</div></div>';}
-/* THE TWO BOXES LEFT THE MENU FOR EITHER SIDE OF THE RING. Round LO, his
-   words: "For the Becoming, our main graphic, I want centered, and I want two
-   columns. One left side for the person, the story of the story you no longer
-   wish to become, the thing holding the person back, and the right one is the
-   person you wish to become, to embody." The menu already carried exactly
-   that split, To release stacked over To embody beside the ring, so nothing
-   here is new copy: the two boxes move out to the ring's two sides. The
-   question heads the left, because what it asks for is the release line, and
-   the button that keeps the pair closes the right, because it reads both and
-   the embody box is the second one filled. What stays in the menu, the two
-   faces, the seat, the tags and the rule, sits centred under the ring.
-
-   So this returns the question, the left column and the right column, and
-   avHero lays them out. The question has its own cell over the left column
-   rather than a place inside it, so the two boxes stand level with each other
-   beside the ring's middle; measured the other way at 1600, the question
-   pushed the release box 70 pixels below the embody box.
-   The form was one wrapper with data-avform round both boxes and the button,
-   and the box's own input handler finds the button and the two live lines
-   through that wrapper. The wrapper cannot sit inside one column any more, so
-   avHero puts data-avform on the whole row while a pair is being written. */
-function avSides(st){
- var b=st.seat, x=st.bySeat[b], idx=(x&&AV.edit===x.i)?x.i:null;
- /* a written story: the two lines, lit. The tags carry what the sniffer found
-    in them and stay in the menu under the ring. The chips that sat under each
-    line said the same thing a second time and are folded into the tags. */
- if(x&&idx==null)return ['',
-  '<div class="avm-said"><div class="avs-lab"><b>To release</b></div><p class="avs-said">'+avHL(x.pair.notbe)+'</p></div>',
-  '<div class="avm-said"><div class="avs-lab"><b>To embody</b></div><p class="avs-said">'+avHL(x.pair.be)+'</p>'
-   +(typeof affDoorHtml==='function'?affDoorHtml('avatar','av:'+(x.pair.id||'')):'')+avDidHtml(b)+'</div>', ''];
- var d=avDraft(b);
- /* the question turns in place by one press on the arrow beside it. THE
-    BUTTON IS ITS OWN FOURTH SLOT, round LV. It used to close the embody
-    column, which put one box on the left and a box plus a button on the
-    right: the two sides read as a different weight, part of "everything
-    seems like it's all over the place". avHero now centres it under the
-    ring instead, one action for the whole row rather than a stray one
-    hanging off a single side. */
- /* THE QUESTION MOVED TO THE SOURCE AI CORNER, 21 November
-    (avatar-source-ai-corner). Source AI asks it now, top right, and the
-    person answers it there; the two boxes stay where they were. The first
-    slot is kept, empty, so avHero's shape does not change, and the corner
-    turns the same AV.ask index this cell did (avAiAt). */
- return [
-  '',
-  avBox(b,'notbe',d.notbe),
-  avBox(b,'be',d.be),
-  '<div class="av-act"><button type="button" class="btn pri" data-avadd="'+b+'"'
-  +(d.be.trim()&&d.notbe.trim()?'':' disabled')+'>'+(idx!=null?'Save the change':'Add to your avatar')+'</button>'
-  +(idx!=null?'<button type="button" class="btn" data-avcancel="'+b+'">Cancel</button>':'')+'</div>'];}
 /* THE STAGE AND THE WORK ROW, 6 December, his layout in his words: "the
    avatar and the masks are on the same center screen. The avatar silhouette
    is to the left, the masks are to the right."
@@ -117528,43 +117207,7 @@ function avLive(h,d){
 function avLiveBe(notbe){
  var P=avPoles(notbe);
  return P.length?avPoleTags(P):'';}
-/* A PAIR ON NO SEAT, which is only an older one the sniffer could not read.
-   It has no ring to be selected from, so it is listed under the hero where it
-   can still be read and taken off. */
-function avPairs(st){
- var loose=st.rows.filter(function(x){return !avSeatOf(x);});
- if(!loose.length)return '';
- return '<section class="av-card av-pairs"><div class="pm-eye">No point</div>'+loose.map(function(x){
-  return '<div class="av-pair"><span class="av-pair-ic">'+avSvg(AV_IC.person)+'</span>'
-   +'<span class="av-pair-t">'+esc(x.pair.be)+'</span>'
-   +'<button type="button" class="btn" data-avtake="'+x.i+'">Take it off</button></div>';}).join('')+'</section>';}
 
-/* ---------------- release first, AVS4 ----------------
-   What the person's tags and stories did, shown where they put them. The rows
-   are the addresses avQueueAll orders, the avatar's pull first and the charge
-   second, each in the node ring the Discover release draws, with the tag or
-   seat that put it there under its name and the whole reason on hover. One
-   press runs them, through relPick, the shipped door. No card at all until
-   the avatar carries a story or a tag, because there is no instruction yet;
-   once it does and nothing it names carries charge, the slot says nothing
-   held, the product's one wording for that state. */
-function avFirstHTML(st){
- var av=(CURP&&CURP.avatar)||null;
- var any=av&&(((av.pairs||[]).length>0)||Object.keys(av.tags||{}).some(function(b){
-  var t=av.tags[b]; return t&&Array.isArray(t.add)&&t.add.length>0;}));
- if(!any||st.r.unread)return '';
- var Q=st.first.filter(function(n){return !n.story;}), out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
- if(!Q.length)return out+'<p class="av-p">Nothing held.</p></section>';
- out+='<div class="avq-list">'+Q.map(function(n){
-  var w=avWhyNow(n), lab=w&&w.t?avTagNm(w.t):(AV_OF[n.b]?AV_OF[n.b].nm:n.b);
-  return '<div class="avq-one" style="--c:'+seatCol(n.b)+'" data-tip-t="'+esc(avTagNm(n.k))+'" data-tip="'+esc(avWhySay(w))+'" tabindex="0"'
-   +' aria-label="'+esc(avTagNm(n.k)+', '+(AV_THE[n.b]||n.b)+'. '+avWhySay(w))+'">'
-   +crNode(n,'sm',{raw:'',title:''})
-   +'<span class="avq-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(lab)+'</i></span></div>';}).join('')+'</div>';
- if(!showOnly()){var m=avMinutes(Q);
-  out+='<div class="av-act"><button type="button" class="btn pri av-go" data-avfirst="1">Release'
-   +(m!==null?'<small>'+avMinSay(m)+'</small>':'')+'</button></div>';}
- return out+'</section>';}
 
 /* ---------------- the cycles' own arc, kept for the Ritual page ----------------
    avRunHTML (Running), avRitHTML (Rituals) and avCycHTML (Cycles), the
@@ -117826,7 +117469,6 @@ function avSubsShown(){return AV_SUBS.filter(function(s){return s[0]!=='arch'||A
    the bar's Avatar door lands on it too (the bar's wiring, ui/panels.js). */
 /* the Avatar's own page: Becoming, and Becoming with Harmonics switched on */
 function avHome(){return AV.sub==='becoming'||AV.sub==='harm';}
-function avSubsPill(){return avSubsShown().filter(function(s){return s[0]!=='becoming';});}
 function avSub(k){
  /* a change of view takes a playing signature down, AVF-17: a sound keeps
     going only on the view that shows what it is */
@@ -118902,13 +118544,6 @@ var AVS_PAGES=[['running','In your day','What this looks like in a day.'],
  ['side','The other side','What is there when it lets go.'],
  ['wide','The bigger picture','The patterns, the body and the laws it sits in.'],
  ['sky','Your birth sky','What old systems claim about the day you were born. Nothing in your body was measured for it.']];
-function avsPlain(h){
- /* a reading's own markup with the meaning sentences set aside (they stay on
-    hover through the bold names) and its blocks run together */
- var d=document.createElement('div'); d.innerHTML=h;
- d.querySelectorAll('.s-un').forEach(function(e){e.parentNode.removeChild(e);});
- d.querySelectorAll('.s-blk').forEach(function(e){e.className='';});
- return d.innerHTML.replace(/\s+/g,' ').trim();}
 function avsLoud(r){
  return [].concat(r.sups||[],r.hys||[],r.cxs||[],r.sabs||[]).sort(function(a,b){return b.w-a.w;})[0]||null;}
 function avsSegs(sel,r){
@@ -119663,18 +119298,6 @@ function avIdHTML(){
    the way it reads a release line, so a fetter heard in it goes first in the
    release queue (AVS4). */
 var AVI_SHED='<circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/>';
-function avShedHTML(){
- var av=(CURP&&CURP.avatar)||avatarBlank(), own=avOwn();
- var nm=String(av.shedName||''), de=String(av.shedDescription||'');
- if(!nm&&!de){
-  if(!own)return '';
-  return '<div class="avi avi-shed"><button type="button" class="avi-add" data-avshededit aria-label="Name who you are releasing">'+avSvg(AVI_SHED)
-   +'<span>Who you are releasing</span></button></div>';}
- return '<div class="avi avi-shed"><span class="avi-main"><span class="avi-mk" aria-hidden="true">'+avSvg(AVI_SHED)+'</span>'
-  +'<span class="avi-t"><span class="avi-n"><b>'+esc(nm||'Unnamed')+'</b></span>'
-  +(de?'<span class="avi-d">'+esc(de)+'</span>':'')+'</span>'
-  +(own?'<button type="button" class="avi-pen" data-avshededit aria-label="Change who you are releasing" title="Change who you are releasing">'
-   +avSvg(AVI_PEN)+'</button>':'')+'</span></div>';}
 /* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page."
    CQ saved both halves and this page showed neither, because the header that printed them came off on 20
    December and avIdHTML and avShedHTML have had no caller since. That header stays off: this is one quiet block
@@ -119937,50 +119560,6 @@ function avPurBind(host){
     if(k){var n=document.querySelector('[data-avpk="'+k+'"]'); if(n)n.focus();}},0);};
   el.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault(); el.blur();}};});}
 
-/* ============================================================
-   MASKS, ON THE AVATAR PAGE, 21 November (avatar-boundary-masks-revived). His
-   words: "we're going to revive the masks, but we're going to move them to the
-   avatar page. So it'll be avatar, boundary, and masks." On 17 November he
-   held the Character page off the bar (TABEXTRA, engine/core.js), and the five
-   masks went with it, because that page was the only place that drew them.
-
-   RELOCATED, NOT REBUILT. Every piece here is the Character page's own, so the
-   two cannot disagree while both exist:
-     the roster  MASKS_READ (engine/data/canon.js), Professional left out there
-     the sign    chMaskSvg (ui/character.js), the one copy of the glyph, with
-                 its own gradient ids so the held page's host does not shadow it
-     the arc     CHC.maskLoad over S.charge divided by nine, renderCharacter's
-                 own arc to the digit, so a mask lit three quarters there is lit
-                 three quarters here
-     the pick    CURP.ui.chmask through chLast and uiSet, the Character page's
-                 "the user's last open", so either page opens on the same mask
-     the lock    none since his 3 December ruling, "The masks, let's have it open to everyone." (DECISIONS.md):
-                 it was lockSees('mask') and its own panel, ruled 1 October
-   What the section looks like in its new place is his to shape once it is
-   live. This puts it there, wired, and adds no reading of its own.
-
-   NO "READ THIS MASK" HERE, AND WHY. The first cut carried the Character
-   page's button, which calls chDrill, and chDrill writes into #rdrill inside
-   Selection. On this page Become replaces Selection (dashavatar holds it), so
-   the summary was written into a host with display none: measured 21
-   November, a 0 by 0 box holding the whole card. A press that changes nothing
-   a person can see is worse than no press, so it went. Giving that summary a
-   visible place on the Avatar is a layout call, his, with the rest of this
-   section's look.
-   ============================================================ */
-function avMaskPick(){
- var v=(typeof chLast==='function')?chLast():'';
- return MASKS_READ.filter(function(m){return m.nm===v;})[0]||MASKS_READ[0];}
-function avMaskLoad(m,unread){
- if(unread||typeof CHC==='undefined')return 0;
- var w={}; CHILD.forEach(function(c){w[c.nm]=+S.charge[c.nm]||0;});
- return Math.max(0,Math.min(1,CHC.maskLoad(m,w)/9));}
-/* the hover, symbol unpacked: where it is worn, what it does, and what the arc
-   round its sign is. A mask carrying nothing says so in words, never as 0%. */
-function avMaskTip(m,ld,unread){
- var p=pct('portion',ld);
- return chSentence('Worn over the '+chSeats(m))+' '+chSentence('It '+m.v)
-  +' The arc is the charge it carries: '+(unread?'nothing read yet.':(p?fmtPct('portion',ld)+' of the most it can.':'nothing yet.'));}
 /* avMasksHTML and avMasksBind, the Masks pill's row of five and its text
    card, are gone with the pill, 6 December: avMaskStage and avMkInHTML in
    ui/avmask.js draw the masks beside the figure and their detail in the
@@ -120209,19 +119788,6 @@ function avAiNow(st){
  var start=BANDS.indexOf(st.seat); if(start<0)start=0;
  for(var j=0;j<BANDS.length;j++){var b=BANDS[(start+j)%BANDS.length], a=avAiAt(b); if(a)return a;}
  return null;}
-function avAiHTML(st){
- var a=avAiNow(st), mk=(typeof srcMark==='function')?srcMark('SeaQ asks this. It is a question, never a reading.'):'';
- var head=function(x){return '<div class="avai-hd">'+mk+'<b>SeaQ</b>'+(x||'')+'</div>';};
- if(!a)return '<section class="av-card avai" aria-label="SeaQ">'+head()
-  +((typeof srcLineOk==='function'&&srcLineOk(AV_AI_DONE,{kind:'talk', text:'', ledger:null, target:null}))?'<p class="avai-q src-ai">'+esc(AV_AI_DONE)+'</p>':'')+'</section>';
- var A=AV_OF[a.b];
- return '<section class="av-card avai" aria-label="SeaQ" style="--c:'+seatCol(a.b)+'">'
-  +head('<span class="avai-half"><span class="avai-ic" aria-hidden="true">'+avSvg(AV_IC[A.k])+'</span>'
-  +esc(AV_AI_HALF[a.i]||'')+', at '+esc(A.nm)+'</span>')
-  +'<p class="avai-q src-ai" data-avaiq="'+a.b+'|'+a.i+'">'+esc(a.q)+'</p>'
-  +'<textarea class="avai-in" data-avaiin rows="1" maxlength="400" spellcheck="false" aria-label="Your answer to SeaQ"></textarea>'
-  +'<div class="av-act avai-act"><button type="button" class="btn pri" data-avaisay="'+a.b+'|'+a.i+'">Answer</button>'
-  +'<button type="button" class="btn" data-avaiskip="'+a.b+'|'+a.i+'">Pass</button></div></section>';}
 /* an answer, or a pass, moves the corner on: the next question at this
    point, and after its third the next point up, root to crown, which is
    also the ring the page selects, so the boxes beside the ring follow */
@@ -120293,61 +119859,7 @@ function avHeardRows(st){
    avatar's pull first and the charge second */
 function avBanked(){
  return avRank(W.filter(function(n){return n.cf&&n.sq>=4;}));}
-function avRelRail(st){
- var H=avHeardRows(st), B=avBanked(), out='';
- var seatNm=function(n){var A=AV_OF[n.b]; return A?A.nm:n.b;};
- out+='<div class="avr-grp"><div class="avr-gh"><span>Heard</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Heard" data-tip="What SeaQ heard in your answers. Nothing joins your bank until you say yes.">?</i></div>';
- out+=H.length?'<ul class="avr-list">'+H.map(function(h){var n=h.n;
-   return '<li class="avr-row avr-heard" style="--c:'+seatCol(n.b)+'" data-tip-t="'+esc(avTagNm(n.k))+'" data-tip="'+esc(h.why)+'">'
-    +'<span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(seatNm(n))+'</i></span>'
-    +(showOnly()?'':'<span class="avr-yn"><button type="button" class="btn avr-b" data-avhyes="'+n.i+'" aria-label="Yes, '+esc(avTagNm(n.k))+' is mine">Yes</button>'
-    +'<button type="button" class="btn avr-b" data-avhno="'+n.i+'" aria-label="No, not '+esc(avTagNm(n.k))+'">No</button></span>')+'</li>';}).join('')+'</ul>'
-  /* NO PLACE NAMED. This said "top right", which the corner is only while the
-     page is wider than 980 of its own container; with both rails open at 1600
-     it is under the ring, measured 21 November, so the line pointed at an empty
-     corner on the screen most people see. Source AI's own mark finds it. */
-  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer SeaQ\'s question.</p>';
- out+='</div><div class="avr-grp"><div class="avr-gh"><span>Banked</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Banked" data-tip="Patterns held in your body now, in the order your release runs them. One tap releases one.">?</i></div>';
- out+=B.length?'<ul class="avr-list">'+B.slice(0,8).map(function(n){
-   return '<li class="avr-row avr-bank" style="--c:'+seatCol(n.b)+'">'
-    +'<span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(seatNm(n))+'</i></span>'
-    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbrel="'+n.i+'" aria-label="Release '+esc(avTagNm(n.k))+'">Release</button>')+'</li>';}).join('')+'</ul>'
-  :'<p class="avr-none">Nothing held.</p>';
- return out+'</div>';}
 
-/* ============================================================
-   BECOME, THE RIGHT PANEL, 21 November (avatar-become-panel). What to add,
-   from what the person has already said is theirs, and nothing invented:
-     rituals  for each point a confirmed pattern sits at (a tag the person
-              put on, or a story still carrying), the practice ritFor calls
-              there, the same call the Ritual page makes. Add opens the
-              Ritual tab's own builder with that practice in it (ritOpen,
-              ui/ritual.js), the one writer of a ritual.
-     lines    affSources (engine/affirmgen.js) through affGather, the
-              person's own Become words and the replacement state CHILD
-              names as the opposite of each pattern they tagged, confirmed
-              only. Add opens the builder's own affirmation sheet on that
-              line (affOpen, ui/affirmui.js), which is how a line reaches a
-              ritual.
-   ============================================================ */
-function avBecRits(st){
- var av=(CURP&&CURP.avatar)||{}, tags=av.tags||{}, seats=[], load={};
- st.rows.forEach(function(x){if(x.gap&&!x.gap.clear&&seats.indexOf(x.gap.seat)<0){seats.push(x.gap.seat); load[x.gap.seat]=x.gap.load;}});
- BANDS.forEach(function(b){var t=tags[b];
-  if(t&&Array.isArray(t.add)&&t.add.length&&seats.indexOf(b)<0){seats.push(b); load[b]=0;}});
- seats.sort(function(a,b){return (load[b]||0)-(load[a]||0);});
- var seen={}, out=[];
- seats.forEach(function(b){
-  if(typeof ritFor!=='function')return;
-  var c=ritFor({darkB:b, DQ:st.r.DQ}); if(!c||!c.called)return;
-  var k=c.called.k; if(seen[k]){seen[k].at.push(b); return;}
-  out.push(seen[k]={p:c.called, at:[b]});});
- return out.slice(0,5);}
-function avBecLines(){
- if(typeof affGather!=='function')return [];
- return affGather({}).filter(function(x){return x.state==='confirmed'&&x.kind!=='typed';}).slice(0,6);}
 /* "I AM THE [QUALITY] THAT DISSOLVES [PATTERN]", 11 December, the 6
    December backlog: affThat (engine/affirmgen.js, AVF-10) was built and
    never placed. It belongs with Become's lines and not with sound, the
@@ -120362,30 +119874,6 @@ function avBecThat(){
  BANDS.forEach(function(b){var t=tags[b]; if(!t||!Array.isArray(t.add))return;
   t.add.forEach(function(nm){var x=affThat(nm); if(x&&!seen[x.line]){seen[x.line]=1; out.push(x);}});});
  return out.slice(0,AV_THAT_MAX);}
-function avBecRail(st){
- var R=avBecRits(st), L=avBecLines(), T=avBecThat(), out='';
- out+='<div class="avr-grp"><div class="avr-gh"><span>Rituals</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Rituals" data-tip="A practice for each point a pattern you confirmed sits at. Add opens the ritual builder with it in.">?</i></div>';
- out+=R.length?'<ul class="avr-list">'+R.map(function(x){var A=AV_OF[x.at[0]];
-   return '<li class="avr-row" style="--c:'+seatCol(x.at[0])+'" data-tip-t="'+esc(x.p.nm)+'" data-tip="'+esc(x.p.d||'')+'">'
-    +'<span class="avr-t"><b>'+esc(x.p.nm)+'</b><i>'+esc(x.at.map(function(b){return AV_OF[b]?AV_OF[b].nm:b;}).join(', '))
-    +', '+x.p.min+' min</i></span>'
-    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbrit="'+esc(x.p.k)+'" aria-label="Add '+esc(x.p.nm)+' to a ritual">Add</button>')+'</li>';}).join('')+'</ul>'
-  :'<p class="avr-none" data-say="empty">Say yes to a pattern under Heard, or write a story, and its practice shows here.</p>';
- out+='</div><div class="avr-grp"><div class="avr-gh"><span>Lines</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Lines" data-tip="Your own words, and the opposite of each pattern you tagged. Add turns one into lines for your ritual.">?</i></div>';
- out+=L.length?'<ul class="avr-list">'+L.map(function(x){
-   return '<li class="avr-row" style="--c:'+(x.b?seatCol(x.b):'var(--accent)')+'">'
-    +'<span class="avr-t"><b>'+esc(x.text)+'</b><i>'+esc((typeof AFF_KIND!=='undefined'&&AFF_KIND[x.kind])||x.kind)+'</i></span>'
-    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
-  :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
- out+='</div>';
- if(T.length)out+='<div class="avr-grp"><div class="avr-gh"><span>I am</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="I am" data-tip="The quality opposite each pattern you tagged, dissolving it. Add turns one into lines for your ritual.">?</i></div>'
-  +'<ul class="avr-list">'+T.map(function(x,i){
-   return '<li class="avr-row" style="--c:'+(x.b?seatCol(x.b):'var(--accent)')+'"><span class="avr-t"><b data-say="reading">'+esc(x.line)+'</b><i>'+esc(x.pattern)+'</i></span>'
-    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbthat="'+i+'" aria-label="Add '+esc(x.line)+'">Add</button>')+'</li>';}).join('')+'</ul></div>';
- return out;}
 /* THE RING SWITCH OVER RELEASE AND BECOME, AVF-33, 11 December (shell/
    body.html says why there is one section). Both lists are still painted on
    every paint, so a hidden one is never stale when it is switched to and
@@ -120554,26 +120042,6 @@ function avmkGeo(){
    col.byJ={}; col.forEach(function(p){p.c=cols.length; col.byJ[p.j]=p;});
    if(col.length)cols.push(col);}}
  return AVMK.geo={s:s, sl:sl, cols:cols};}
-/* one record per mask, because bmMaskRead memoises its reading on the
-   record it is handed; the places are shared and never written to */
-function avmkK(m){
- var G=avmkGeo(), k=AVMK.ks[m.nm];
- if(!k||k.m!==m)k=AVMK.ks[m.nm]={nm:m.nm, m:m, sl:G.sl, cols:G.cols, rd:null};
- return k;}
-function avmkRead(m,r){
- if(typeof bmMaskRead!=='function'||!r||r.unread)return {px:[], cl:[], loose:0, n:0, over:0, at:{}, wref:0, sid:{}};
- return bmMaskRead(avmkK(m),r);}
-function avmkPl(n,one,many){return n+' '+(n===1?one:many);}
-/* bmMaskRead hands a saboteur's colour as the rgb triple its canvas paints
-   with, and the svg and the rail want a colour string: the first cut wrote
-   the triple straight into stroke and border, which a browser drops, so the
-   frames and the row edges drew in nothing and the default grey */
-function avmkCol(c){return (c&&c.length===3&&typeof bmRgba==='function')?bmRgba(c,1):(c||'var(--edge-2)');}
-/* the story's own words. bmMaskRead keeps the entry's index and its time,
-   not its text, so the text is read off the record the index points at */
-function avmkText(s){
- var e=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries||[])[s.ei];
- return String((e&&e.text)||'').replace(/\s+/g,' ').trim();}
 /* the hero: the arc, the empty places faint, a lit place per story, and a
    frame round each saboteur's block in that saboteur's line colour, the
    Body patch's own three marks at hero size */
@@ -120622,105 +120090,6 @@ var AVMK_LIGHT='#F2E6C4';
    30. Under 10 the mask's own hue is gone into the ground and a carrying
    place reads as a hole and not as that mask's shadow. */
 var AVMK_MIXLO=10, AVMK_MIXHI=24;
-function avmkMix(s,ref){
- var t=(ref>0&&s&&s.w>0)?Math.max(0,Math.min(1,s.w/ref)):1;
- return (AVMK_MIXHI-(AVMK_MIXHI-AVMK_MIXLO)*t).toFixed(1)+'%';}
-function avmkHero(m,r,unread){
- var c=CHC.maskCols(m), ld=avMaskLoad(m,unread), rd=avmkRead(m,r), G=avmkGeo(), s=G.s;
- var R=26, C=2*Math.PI*R, id=m.nm.replace(/\W/g,'');
- var o='<svg class="avmk-hsvg" viewBox="0 0 60 60" aria-hidden="true"><defs>'
-  +'<linearGradient id="avmhlg'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'
-  /* ONE DECLARED LIGHT, upper left. This said it sat where the figure's
-     aura reads; the aura was moved here to match and moved back the same
-     day, because the aura is a reading and not a light (.avf-aura,
-     ui/avatarui.js), so the two no longer share a position and never
-     should. */
-  +'<radialGradient id="avmhrg'+id+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+AVMK_LIGHT+'" stop-opacity=".22"/><stop offset="1" stop-color="'+AVMK_LIGHT+'" stop-opacity="0"/></radialGradient></defs>'
-  /* the back disc on the stage's one disc ground (--av-disc, avHero), so
-     the hero and the figure's lens beside it are one lighting in Snow too */
-  +'<circle cx="30" cy="30" r="28.4" style="fill:var(--av-disc,var(--sunk))"/>'
-  +'<circle cx="30" cy="30" r="28.4" fill="url(#avmhrg'+id+')"/>'
-  +'<circle cx="30" cy="30" r="'+R+'" fill="none" stroke="url(#avmhlg'+id+')" stroke-width="1" opacity=".35"/>'
-  /* no arc at all when nothing is carried: a dash of nought with a round
-     cap still draws a dot at twelve o'clock, measured on a blank profile,
-     which reads as a charge of one */
-  +(ld?'<circle class="avmk-ld" cx="30" cy="30" r="'+R+'" fill="none" stroke="url(#avmhlg'+id+')" stroke-width="1.8" stroke-linecap="round" transform="rotate(-90 30 30)"'
-  +' stroke-dasharray="'+(C*ld).toFixed(2)+' '+C.toFixed(2)+'"/>':'');
- var gap=s*.16, w=s-gap, box={}, gone=avmkCleared(m,rd,unread);
- G.sl.forEach(function(p){var i=rd.at[p.q], lit=i!=null;
-  /* unread: a plain neutral place, nothing known yet. carrying: the mask's
-     own hue, the obstruction. otherwise (a real record, cleared or simply
-     never touched here): the shared light, showing through. */
-  var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+avmkMix(rd.px[i].s,rd.wref)+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
-  o+='<rect class="avmk-px'+(lit?' on':'')+(unread?' unread':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
-   +(lit?avmkAddrAttr(rd.px[i].s):'')+' style="fill:'+fill+'"/>';
-  var q=lit?rd.px[i].c:-1;
-  /* a block can run past the end of a band into the next, so a frame is
-     one per saboteur per band, never one box spanning the gap between */
-  if(q>=0){var key=q+'|'+p.band, b=box[key]||(box[key]={q:q, b:[1e9,1e9,-1e9,-1e9]});
-   b.b[0]=Math.min(b.b[0],p.x-s/2); b.b[1]=Math.min(b.b[1],p.y-s/2); b.b[2]=Math.max(b.b[2],p.x+s/2); b.b[3]=Math.max(b.b[3],p.y+s/2);}});
- Object.keys(box).forEach(function(key){var x=box[key], cl=rd.cl[x.q], on=AVMK.sab===cl.nm;
-  o+='<rect class="avmk-cl'+(on?' on':'')+'" data-avmkcl="'+esc(cl.nm)+'" x="'+(x.b[0]-.35).toFixed(3)+'" y="'+(x.b[1]-.35).toFixed(3)+'"'
-   +' width="'+(x.b[2]-x.b[0]+.7).toFixed(3)+'" height="'+(x.b[3]-x.b[1]+.7).toFixed(3)+'" style="stroke:'+avmkCol(cl.col)+'"/>';});
- /* the rims last, over the frames, so a place that cleared inside a block
-    is not drawn under that block's own outline */
- G.sl.forEach(function(p){if(!gone[p.q])return;
-  o+='<rect class="avmk-clr" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'" style="stroke:'+AVMK_LIGHT+'"/>';});
- return o+'</svg>';}
-/* THE PLACE AND THE BODY ARE ONE ADDRESS, AVF-28, 10 December. A lit place
-   is a story, and bmMaskRead already hands back the addresses that story
-   landed on under this mask (s.ids, keyed by the engine's own node id), so
-   the place carries those ids and the seats BY says they sit on. The figure
-   beside it has seven points, one per seat and not one per address
-   (avFigPts), so the link is drawn at the seat: a place lights the points of
-   the seats its story sits on, a point lights every place with a story on
-   its seat. The ids ride along so a later per address figure can match on
-   them without a second lookup. */
-function avmkAddrAttr(s){
- var ids=Object.keys(s&&s.ids||{}), seats=[];
- ids.forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
- /* and the story's own id, AVF-37, so a place can be matched to the same
-    story on the next paint wherever the re-centring has moved it */
- return (s&&s.id!=null?' data-avsid="'+esc(String(s.id))+'"':'')
-  +(ids.length?' data-avaddr="'+ids.join(' ')+'" data-avseat="'+esc(seats.join(' '))+'"':'');}
-/* THE MOMENT A PLACE CLEARS, AVF-32, 10 December. Nothing drew a story
-   leaving the shadow: a place simply went from the mask's hue to the light
-   on the next paint, which reads as a redraw and not as a release. Each
-   place that was carrying on the last paint of THIS mask, for THIS person,
-   and is not carrying now gets one rim in the light, once.
-
-   THREE WAYS IT COULD LIE, AND WHAT STOPS EACH. bmMaskRead centres the
-   blocks on every read, so a story ADDED can shift a block a column and
-   leave a place dark that nobody released; the rim therefore fires only
-   when a story that was under this mask before is under it no more. The
-   same centring means one story released can darken three places while two
-   others light, measured on Lance 15's Adult mask, so a rim on every place
-   that went dark drew three rims for one release; there is one rim per
-   story that left. And a first paint, a mask picked, a person changed or an
-   unread reading has no last paint to compare with, so it resets and never
-   fires. Reduced motion and Quiet draw no rim at all: the beat's end state
-   is the light the place already shows.
-
-   ON THAT STORY'S OWN SQUARE, AVF-37, 11 December. Until today a story was
-   matched across two paints by its entry index and its rim went to the
-   nearest place that had gone dark, because nothing said which square on
-   the last paint was which story once the blocks re-centred: the honest best
-   that reading allowed, and said so here. bmMaskRead carries the entry's own
-   id now (s.id, traceStoryIds, the time it was written), so the last paint
-   is remembered as id to square, a story that left is found by that id and
-   not by an index that moves when an entry before it goes (and not by the
-   squares drawn either: a story a new one pushed past the patch's room is
-   still under the mask, rd.sid, and is not a release), and its rim is
-   drawn on the square that story itself stood on. That square may hold a
-   neighbour by now, shifted in by the re-centring; the rim still marks
-   where the story that cleared was, which is the one thing it says. */
-function avmkCleared(m,rd,unread){
- var P=AVMK.prev, me=(typeof CURP!=='undefined')?CURP:null, out={}, at={};
- rd.px.forEach(function(x){if(x.s&&x.s.id!=null)at[x.s.id]=x.p.q;});
- if(!unread&&P&&P.nm===m.nm&&P.who===me&&!(typeof rbStill==='function'&&rbStill()))
-  Object.keys(P.at).forEach(function(id){if(!(id in (rd.sid||at)))out[P.at[id]]=1;});
- AVMK.prev=unread?null:{nm:m.nm, who:me, at:at};
- return out;}
 /* one seat list lit on both sides, or none. Matched on the space separated
    list each side carries, so a place on two seats lights both points */
 function avmkLink(seats){
@@ -120742,17 +120111,6 @@ function avmkLink(seats){
    saboteur once opened, which is where this belongs; defaulting that row
    open on arrival, so the quote shows without a click, is real and wanted
    but is its own small change, not folded in here. */
-/* the column of five and the hero, the right half of the Avatar's stage */
-function avMaskStage(st){
- if(typeof MASKS_READ==='undefined'||typeof chMaskSvg!=='function'||typeof CHC==='undefined')return '';
- /* A PAST FRAME IS NOT A READING OF THE MASKS, AVF-35. avhStage hands a
-    reading that kept seven clear shares and nothing per mask, and every read
-    below goes to the live charge (avMaskLoad reads S.charge, bmMaskRead reads
-    W), so at a past stop each would draw today under that date. It draws the
-    not-recorded grid instead, the unread look, and says why in its label. */
- var was=!!(st.r&&st.r.past);
- var unread=!st.r||!!st.r.unread||was, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
- return avmkHeroWrap(st,was,unread,pick,col,ld);}
 /* THREE GROUPINGS, ONE RENDERER, AVF-S4a (AVF-23's three), 11 December.
    Not superseded by AVF-30: the face aperture is the shape of one mask's
    places, and this is the order of the five signs. Begun on 6 December on
@@ -120766,62 +120124,6 @@ function avMaskStage(st){
    a release moved the numbers. The blind score the plan asked for needs
    people, so it is not claimed here. */
 var AVMK_GROUP='age';
-function avmkSeat(m){var ix=m.b.map(function(b){return BANDS.indexOf(b);}).filter(function(i){return i>=0;});
- return ix.length?ix.reduce(function(a,i){return a+i;},0)/ix.length:0;}
-function avmkOrder(kind,unread){
- var L=MASKS_READ.slice(), at=function(m){return MASKS_READ.indexOf(m);};
- if(kind==='body')L.sort(function(a,b){return avmkSeat(b)-avmkSeat(a)||at(a)-at(b);});
- else if(kind==='charge')L.sort(function(a,b){return avMaskLoad(b,unread)-avMaskLoad(a,unread)||at(a)-at(b);});
- return L;}
-/* the five signs, for the Mask section's picker */
-function avmkSigns(unread){
- var pick=avMaskPick();
- return '<div class="avmk-rail" role="group" aria-label="The five masks">'+avmkOrder(AVMK_GROUP,unread).map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
-  return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
-   +' aria-label="'+esc(maskSay(m.nm))+' mask" data-tip-t="'+esc(maskSay(m.nm))+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
-   +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('')+'</div>';}
-function avmkHeroWrap(st,was,unread,pick,col,ld){
- var R=was?null:st.r, rd=avmkRead(pick,R), p=unread?0:pct('portion',ld);
- var say=maskSay(pick.nm)+' mask. '+(was?'Not kept in this saved reading.':unread?'Nothing read yet.'
-  :(p?fmtPct('portion',ld)+' charged. ':'Carrying nothing. ')+(rd.n?avmkPl(rd.n,'story','stories')+' held here.':'No story has landed here yet.'));
- return '<section class="avmk2" aria-label="Masks" style="--c:'+col[0]+'">'
-  /* THE FIVE SIGNS ARE THE MASK SECTION'S PICKER since 11 December, his red
-     pen (avMkInHTML); the hero stays here and still names what is picked */
-  +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,R,unread)
-  +'<div class="avmk-cap"><b data-say="name">'+esc(maskSay(pick.nm))+'</b>'
-  +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div>'
-  +'</div>'
-  +'</section>';}
-function avMaskStageBind(host){
- /* the five signs and their look-on-hover left the stage for the Mask
-    section's picker, 11 December (avMkInPaint binds them there) */
- /* a frame pressed picks its saboteur in the rail. The frames are a pointer's
-    convenience, like the seven points on the figure: a block is a few places
-    wide, under any touch floor, so the rail's own rows are the controls */
- host.querySelectorAll('[data-avmkcl]').forEach(function(el){el.onclick=function(){
-  var nm=el.getAttribute('data-avmkcl'); AVMK.sab=AVMK.sab===nm?null:nm;
-  host.querySelectorAll('[data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
-  avMkInPaint(avState());};});
- /* the place under the pointer, read off the point and not off the place's
-    own events: a lit place sits under its saboteur's frame, whose fill takes
-    the pointer so the frame can be pressed, and a place's own enter never
-    fired inside a block. A paint drops every element the link was on, so it
-    starts clear rather than claiming a pointer it can no longer see. */
- AVMK.lk=null;
- var svg=host.querySelector('.avmk-hsvg');
- if(svg){
-  var under=function(e){var hit=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[];
-   for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px'))return hit[i].getAttribute('data-avseat')||null;
-   return null;};
-  svg.onpointermove=svg.onpointerdown=function(e){var b=under(e); if(b!==AVMK.lk)avmkLink(b);};
-  /* a press on a lit place opens its story in the Point section, AVF-S3a
-     (avPlaceDrill). Read off the point like the link, because the frame over
-     the place takes the press; the frame still picks its saboteur first */
-  svg.onclick=function(e){
-   var hit=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[];
-   for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px')&&hit[i].hasAttribute('data-avsid')){
-    if(typeof avPlaceDrill==='function')avPlaceDrill(hit[i].getAttribute('data-avsid')); return;}};
-  svg.onpointerleave=function(){if(AVMK.lk)avmkLink(null);};}}
 /* and the figure's points the other way, bound once by avFigEl on the lens
    it makes. The first cut bound it here, looking the lens up in #avbody, and
    found nothing on every paint: this runs inside avBind, after the stage's
@@ -120832,95 +120134,6 @@ function avmkLens(lens){
   var b=p?p.getAttribute('data-avseat'):null; if(b!==AVMK.lk)avmkLink(b);});
  lens.addEventListener('pointerleave',function(){if(AVMK.lk)avmkLink(null);});}
 
-/* ============================================================
-   THE MASK SECTION OF THE LEFT RAIL, the pertinent information for the
-   mask on screen: its sign, the points it is worn over, its charge, how
-   many stories it holds, and its saboteurs, each a row that opens to the
-   stories it is built from. The mask's own line, what it does, is the
-   name's hover and not a sentence on the rail, the unpack every symbol
-   ruling. A saboteur's stories are the person's own words, so they are a
-   reading about them and are printed.
-   ============================================================ */
-function avMkInHTML(st){
- if(typeof MASKS_READ==='undefined'||typeof CHC==='undefined')return '';
- var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
- /* the Mask section rewinds with the strip the way Point does (AVF-35), to
-    the not-recorded state, for the reason avMaskStage gives */
- if(typeof avhStage==='function')st=avhStage(st);
- var was=!!(st.r&&st.r.past);
- var unread=!st.r||!!st.r.unread||was, ld=avMaskLoad(m,unread), rd=avmkRead(m,was?null:st.r), c=CHC.maskCols(m), p=unread?0:pct('portion',ld);
- var val=function(term,label,v){
-  return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
- var seats=chSeats(m); seats=seats.charAt(0).toUpperCase()+seats.slice(1);
- var o='<div class="avin" style="--c:'+c[0]+'">'+avmkSigns(unread)
-  +'<div class="avin-hd"><span class="avin-sign" style="--mc1:'+c[0]+';--mc2:'+c[1]+'">'+chMaskSvg(m,'avmi',ld)+'</span>'
-  +'<span class="avin-t"><b tabindex="0" data-tip-t="'+esc(maskSay(m.nm))+'" data-tip="'+esc(chSentence('It '+m.v))+'">'+esc(maskSay(m.nm))+'</b><i data-say="value">'+esc(seats)+'</i></span></div>'
-  +'<div class="avin-vals">'
-  +val('mask charge','Charge',p?fmtPct('portion',ld).replace('%','<small>%</small>'):PCT_DASH)
-  +val('mask stories','Stories',unread?PCT_DASH:String(rd.n))
-  /* the table's own saboteur sentence: one word carries one meaning
-     everywhere (tests/unpack.js), and what a framed block is says itself
-     on the hero's frames */
-  +val('saboteur','Saboteurs',unread?PCT_DASH:String(rd.cl.length))
-  +'</div>';
- /* the empty state, or the saboteurs with the stories behind the one picked,
-    read off the same reading the hero drew so the rail and the squares
-    cannot name a different saboteur */
- var tail;
- if(unread||!rd.cl.length)tail='<p class="avr-none" data-say="empty">'
-  +(was?'Not kept in this saved reading.':unread?'Write a story and its charge shows here.':rd.n?'None of these stories runs a saboteur yet.':'No story has landed on this mask yet.')+'</p>';
- else{
-  var by={}; rd.px.forEach(function(x){if(x.c<0)return; (by[x.c]=by[x.c]||[]).push(x.s);});
-  /* RELEASE FROM THE SABOTEUR, AVF-29, 10 December. Pressing a block picked
-     its saboteur and showed its stories, and then the person had to go and
-     find those same addresses somewhere else to release them. The row opened
-     carries the release of exactly what it shows: the addresses its stories
-     landed on under this mask (bmMaskRead's own s.ids, still carrying, or the
-     story would not be lit), handed to relPick, the one route every other
-     Release button on this page takes. Here and not on the hero: the stage's
-     centre carries the name and the charge and nothing under them. */
-  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relOpen==='function';
-  tail='<ul class="avr-list avmk-sabs">'+rd.cl.map(function(cl,q){var on=AVMK.sab===cl.nm, S=by[q]||[];
-   return '<li><button type="button" class="avr-row avmk-sab'+(on?' on':'')+'" data-avmksab="'+esc(cl.nm)+'" aria-pressed="'+on+'" style="--c:'+avmkCol(cl.col)+'">'
-    +'<span class="avr-t"><b>'+esc(cl.nm)+'</b><i data-say="value">'+avmkPl(cl.all,'story','stories')+'</i></span></button>'
-    +(on&&S.length?'<ul class="avmk-st">'+S.slice(0,4).map(function(s){var t=avmkText(s);
-      return '<li data-say="reading">'+esc(t.length>140?t.slice(0,137)+'...':t)+'</li>';}).join('')+'</ul>'
-     +(rel?'<button type="button" class="btn avr-b avmk-rel" data-avmkrel="'+q+'" aria-label="Release the stories under '+esc(cl.nm)+'">Release</button>':''):'')
-    +'</li>';}).join('')+'</ul>';}
- return o+tail+'</div>';}
-/* the addresses under one saboteur on the mask on screen, read off the same
-   reading the rail printed, so the release runs what the row showed */
-function avmkSabIds(q){
- var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
- var rd=avmkRead(m,avState().r), ids=[];
- rd.px.forEach(function(x){if(x.c!==q)return;
-  Object.keys(x.s.ids).forEach(function(i){i=+i; if(ids.indexOf(i)<0)ids.push(i);});});
- return ids;}
-function avMkInPaint(st){
- var el=document.getElementById('avmkin'); if(!el)return;
- el.innerHTML=avMkInHTML(st);
- /* the picker, a press and not a look: hovering a sign here would repaint
-    the section under the pointer, the detached node defect the stage's own
-    hover note records. A past Harmonics stop refuses it (avhGuard), because
-    a pick writes CURP.ui. */
- if(typeof avhGuard==='function')avhGuard(el);
- el.querySelectorAll('[data-avmask]').forEach(function(b){b.onclick=function(){
-  var nm=b.dataset.avmask; if(!MASKS_READ.some(function(m){return m.nm===nm;}))return;
-  if(typeof CHV!=='undefined')CHV.pick=nm;
-  if(typeof uiSet==='function')uiSet('chmask',nm);
-  AVMK.hov=null; AVMK.sab=null; renderAvatar();
-  var f=document.querySelector('#avmkin [data-avmask="'+nm+'"]'); if(f)f.focus();};});
- AVMK.shown=(typeof MASKS_READ!=='undefined'&&AVMK.hov&&MASKS_READ.some(function(x){return x.nm===AVMK.hov;}))?AVMK.hov
-  :(typeof MASKS_READ!=='undefined'?avMaskPick().nm:null);
- el.querySelectorAll('[data-avmksab]').forEach(function(b){b.onclick=function(){
-  var nm=b.getAttribute('data-avmksab'); AVMK.sab=AVMK.sab===nm?null:nm;
-  document.querySelectorAll('#avbody [data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
-  avMkInPaint(avState());
-  var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});
- el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
-  var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
-  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.','warn'); return;}
-  relOpen(ids); if(typeof avWatch==='function')avWatch(null);};});}
 
 try{window.__at&&window.__at('ui/avmask.js');}catch(e){}
 /* ============================================================
@@ -131633,14 +130846,6 @@ function ritSteps(r){
    would leave a named tab showing an empty box. */
 function ritTab(){
  return typeof TAB!=='undefined'&&typeof S!=='undefined'&&S.tab===TAB.RITUAL;}
-/* acctTab is gone, round QF. Accountability had a tab of its own for one round
-   and is the right column of this page now, so there is no second Flow tab to
-   ask about: TAB.ACCOUNT is folded onto TAB.RITUAL in engine/core.js and
-   ritTab above answers for the whole of Flow. */
-function ritClose(){
- if(typeof TAB!=='undefined'&&typeof S!=='undefined'&&S.tab===TAB.RITUAL){
-  if(typeof setTab==='function'){setTab(TAB.SUMMARY);return;} }
- RIT.open=false;ritRender();}
 
 /* ---------------- whose record this is ----------------
    A worked example is a demonstration and not a record, so nothing on this
@@ -131945,17 +131150,6 @@ function ritStartPlan(q,msg){
    CURP.rituals.push(ritEntryOf({t:now, track:track, band:q.band, steps:steps,
     when:q.when, where:q.where, done:false}));
   return plans;},msg||'Started.');}
-function ritStart(c){
- var steps=ritDraft(); if(!steps.length)return;
- /* the builder carries a time since 20 November, the pop-up's own, and it is
-    checked the pop-up's way: 24:00 is refused by name and nothing is written */
- if(typeof ritAtCheck==='function'&&!ritAtCheck({at:RIT.at}))return;
- /* a tagged ritual is kept at the first seat it was tagged for, so its ring
-    carries the colour of the seat the person named and not the heaviest one */
- var ok=ritStartPlan(ritOnceOf({steps:steps, band:RIT.tags.length?RIT.tags[0]:(compute().unread?'':c.band), track:c.track,
-  days:RIT.days, when:RIT.when, where:RIT.where, tags:RIT.tags, on:RIT.on, tm:RIT.tm, at:RIT.at||null}));
- if(ok){RIT.sel={}; RIT.order=[]; RIT.when=''; RIT.where=''; RIT.add=false; RIT.all=false;
-  RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.from=null; RIT.at=''; RIT.rown=false; RIT.wp=null; RIT.days=7; ritRender();}}
 /* A RELEASE SCHEDULE. The practice the pattern's own seat calls for, every day
    for the span he named, carrying the place it is for, so the Active row can
    open the release on that place any day. The record holds practices and not
@@ -132172,29 +131366,6 @@ function ritComplexWire(redraw){
    if(typeof setTab==='function'&&typeof TAB!=='undefined')setTab(TAB.RITUAL); return;}
   if(ritRecipeAdd(cur)&&redraw)redraw();};
  sync();}
-function ritSaveEdit(){
- var steps=ritDraft(); if(!steps.length||!RIT.edit)return;
- if(typeof ritAtCheck==='function'&&!ritAtCheck({at:RIT.at}))return;
- var id=RIT.edit, today=ritToday0();
- var ok=ritWrite(function(plans){
-  var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
-  /* today's entry, if it is only set and not done, follows the edit, because
-     it was the plan for today and the plan just changed. A day already done
-     is history and is not rewritten. */
-  var e=ritEntryFor(p,today);
-  p.steps=steps; p.when=RIT.when||''; p.where=RIT.where||'';
-  /* the seat follows the tags only when there are tags. A teacher's ritual
-     carries the seat its axis is read at, and an edit that sets no tag must
-     not move it to wherever the heaviest charge sits today. */
-  p.tags=RIT.tags.length?RIT.tags.slice():null; if(RIT.tags.length)p.band=RIT.tags[0];
-  p.on=RIT.on?RIT.on.slice():null; p.tm=RIT.tm||null; p.at=RIT.at||null;
-  /* a span chosen while editing runs from today, not from the day the ritual
-     began, or a week chosen on a ritual five weeks old would end it */
-  if(RIT.days>=0)p.days=RIT.days?today-ritStart0(p)+RIT.days:0;
-  if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.when=p.when; e.x.where=p.where;}
-  return plans;},'Saved.');
- if(ok){RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.when=''; RIT.where=''; RIT.all=false;
-  RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.at=''; RIT.rown=false; RIT.wp=null; RIT.days=7;}}
 function ritEditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  RIT.edit=id; RIT.add=false; RIT.sel={}; RIT.order=p.steps.slice();
@@ -132774,8 +131945,6 @@ function ritDirty(){
    the time, Set days and which panel is open. */
 function ritRecurOf(){
  return {on:RIT.on, rep:RIT.days, own:!!RIT.rown, at:RIT.at||'', wp:RIT.wp||null};}
-function ritRecurPut(R){
- RIT.on=R.on; RIT.days=R.rep; RIT.rown=!!R.own; RIT.at=R.at; RIT.wp=R.wp;}
 /* a Once start: the dates lit inside the coming seven are the plan, from the
    first of them, which ritStartPlan already takes as fromDay. ritWhenSpan is
    the pop-up's own reading of the same answer. */
@@ -132792,44 +131961,6 @@ function ritDayName(day,today){
  if(day===today-1)return 'Yesterday';
  var off=new Date().getTimezoneOffset()*60000, d=new Date(day*DAY_MS+off+12*3600000);
  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
-function ritCalHtml(plans,today,empty){
- var now=new Date(), y=now.getFullYear(), m=now.getMonth()+RIT.mo;
- var first=new Date(y,m,1,12), yy=first.getFullYear(), mm=first.getMonth();
- var nd=new Date(yy,mm+1,0).getDate(), lead=first.getDay();
- var mon='<span class="rv-mon">'+first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</span>';
- var out='<div class="rv-cal"><div class="rv-calh">'
-  +(empty?mon:'<button type="button" class="rv-ib" data-act="mo" data-d="-1" aria-label="Month before">'+ritIc('back')+'</button>'
-   +mon+'<button type="button" class="rv-ib" data-act="mo" data-d="1" aria-label="Month after"'+(RIT.mo>=1?' disabled':'')+'>'+ritIc('fwd')+'</button>')
-  +'</div><div class="rv-grid">';
- RIT_WCOL.forEach(function(w){out+='<span class="rv-wd" aria-hidden="true">'+RIT_WD[w]+'</span>';});
- for(var i=0;i<lead;i++)out+='<span class="rv-blank"></span>';
- for(var d=1;d<=nd;d++){
-  var day=pracDay(new Date(yy,mm,d,12)), segs=ritDaySegs(day,plans,today);
-  var sel=RIT.day===day;
-  var doneN=segs.filter(function(s){return s.st==='done';}).length;
-  var tag=empty?'span':'button';
-  out+='<'+tag+(empty?'':' type="button"')+' class="rv-day'+(day===today?' rv-now':'')+(sel?' rv-sel':'')+(day>today?' rv-fut':'')
-   +'"'+(empty?' aria-hidden="true"':' data-act="day" data-d="'+day+'" aria-pressed="'+sel+'" aria-label="'+esc(ritDayName(day,today))+', '+d
-   +(segs.length?(doneN?', '+doneN+' done':', none done'):'')+'"')+'>'
-   +'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" class="rv-track" style="stroke-width:3.5"/>'
-   +ritArcs(20,20,15,segs,3.5)+'</svg><span>'+d+'</span></'+tag+'>';}
- out+='</div><div class="rv-key" aria-hidden="true">'
-  +'<span><i class="rv-k-done"></i>Done</span><span><i class="rv-k-plan"></i>Planned</span><span><i class="rv-k-miss"></i>Missed</span></div>';
- return out+'</div>';}
-/* one day read back: what it carried, marked done or not, and deletable */
-function ritDayRows(day,plans,today){
- var segs=ritDaySegs(day,plans,today), can=(day===today||day===today-1);
- if(!segs.length)return '<p class="rv-empty">Nothing on this day.</p>';
- return '<ul class="rv-days">'+segs.map(function(s){
-  var st=s.st==='done'?'Done':(s.st==='miss'?'Missed':'Planned');
-  var pid=s.p?s.p.id:(function(){var k=ritKey(s.x.steps);
-   var q=plans.filter(function(p){return ritKey(p.steps)===k;})[0]; return q?q.id:null;})();
-  return '<li class="rv-dr" style="--c:'+s.col+'"><i class="rv-dot rv-s-'+s.st+'"></i>'
-   +'<span class="rv-dn">'+esc(s.nm)+'</span><span class="rv-ds">'+st+'</span>'
-   +(can&&pid?'<button type="button" class="rv-ib" data-act="logday" data-id="'+pid+'" data-d="'+day+'" aria-pressed="'+(s.st==='done')
-     +'" aria-label="'+(s.st==='done'?'Take off':'Mark done')+'">'+ritIc('check')+'</button>':'')
-   +(s.x?'<button type="button" class="rv-ib" data-act="del-entry" data-i="'+s.i+'" aria-label="Delete this entry">'+ritIc('x')+'</button>':'')
-   +'</li>';}).join('')+'</ul>';}
 /* THE SAME RECORD AS A LIST, newest first, and the rituals that have ended,
    which can be started again. */
 function ritListHtml(plans,today){
@@ -132854,33 +131985,6 @@ function ritListHtml(plans,today){
  out+='</ul>';
  if(rows.length>RIT.hn)out+='<button type="button" class="rit-more" data-act="more">Show more</button>';
  return out;}
-function ritRecordHtml(plans,today){
- /* A DAY OPENS WHEN IT IS PRESSED. It used to open on today, and today's
-    rows repeated the Active list's own mark done controls one column over:
-    three more choices on the working screen, measured, for nothing new. */
- var sel=RIT.day;
- /* AN EMPTY RECORD IS A PICTURE AND NOT A CONTROL PANEL. On a first visit the
-    month is drawn so a person can see what will fill, and its arrows, its
-    view switch and its thirty days were thirty four things to press on a
-    record holding nothing. They arrive with the first entry. */
- var empty=!((CURP&&CURP.rituals)||[]).length&&!plans.length&&!RIT.gone;
- if(empty){RIT.view='month'; sel=null;}
- var out='<div class="rv-sec rv-rec"><div class="rv-hd"><span class="rv-h">Record</span>'
-  +(empty?'':'<div class="rv-seg" role="tablist" aria-label="Record view">'
-  +[['month','Month'],['list','List']].map(function(v){var on=RIT.view===v[0];
-   return '<button type="button" role="tab" aria-selected="'+on+'" class="rv-sg'+(on?' rv-on':'')+'" data-act="view" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')
-  +'</div>')+'</div>';
- /* Put back is offered where the delete was pressed. A delete from the Keep or
-    delete card offers it there, round QN, and not one column over. */
- if(RIT.gone&&RIT.goneAt!=='keep')out+='<div class="rv-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-act="putback">Put back</button></div>';
- if(RIT.view==='list')out+=ritListHtml(plans,today);
- else out+=ritCalHtml(plans,today,empty)
-  /* THE KEY UNDER THE MONTH IS THREE WORDS AND A DRAWING, and the drawing is
-     the part nobody can guess: a ring cut into pieces. Said once, in the same
-     place, as the unpack rule asks. */
-  +'<p class="rv-mean">Each ring is a day. Each piece of it is a ritual: solid is done, faint is planned, dashed is missed.</p>'
-  +(sel===null?'':'<div class="rv-dayh">'+esc(ritDayName(sel,today))+'</div>'+ritDayRows(sel,plans,today));
- return out+'</div>';}
 
 /* THE CENTRE PIECE. Round LT put six parts on this one card and measured 969
    pixels of content in 867. Round PO took three of them off it. Round QF names
@@ -132894,15 +131998,6 @@ function ritRecordHtml(plans,today){
 /* ROUND QN made the centre six cards in his slots, ui/ritstage.js. The chain
    and the Active list are two of the six; the becoming card is inside the
    Ongoing goal. The still layer sits first so it is behind everything. */
-/* THE LINE UNDER THE NAME IS CUT, 4 November, struck in red on a screenshot
-   of the live page with his words "things just to cut out". It read "A set of
-   practices you repeat on days you choose." The paragraph above gave it the
-   unpack rule's job, but the three columns already say what each is for and
-   the builder asks for the days, so it was the page reading its own heading
-   aloud, which is V1. Its style rule went with it. */
-function ritLayout(P){
- return P.live+'<div class="rv-pagehd"><span class="rv-pagenm">'+ritIc('ring','rv-nic')+'Ritual</span></div>'
-  +P.note+'<div class="rv-main">'+P.stage+'</div>';}
 
 /* WHAT BOTH TOOL SETS READ, and nothing they write. Pure: the builder's own
    opening on a first visit is not here, because it writes RIT.sel and a read
@@ -132913,29 +132008,11 @@ function ritRead(){
   :{streak:{run:0,best:0},ledger:{minutes:0},earned:[],next:null};
  return {r:r, c:c, today:today, plans:plans,
   act:plans.filter(function(p){return ritActive(p,today);}), L:L};}
-/* THE WORKED EXAMPLE LINE IS CUT, SV19, his words: "Get rid of Ana is worked
-   example, so nothing is saved." It printed under the page's name for every
-   example, and on the teacher and complex panels below. The profile picker
-   already reads "Ana, example", and a write on an example is still refused by
-   name, through status(), at the moment it is tried (ritWrite: "is a worked
-   example, so nothing was saved to it"), which is the one time it is news.
-   ritNote stays as the slot, empty, so P.note keeps its place in the layout. */
-function ritNote(){return '';}
 
 /* A MENU'S HEAD, one writer for both menus. It names what the column is for,
    and it leaves the right end free because each rail's fold control is pinned
    there, head.html beside .fl-hd. The meaning is said in the same place, which
    is the unpack rule: a word a person has to guess is a defect. */
-/* says may be empty, and then the head is its name alone, round RB: the two
-   menu heads on this page lost their lines to his "Get rid of all the
-   sec[ond] third tier text", and an empty span under the name would still
-   hold a line's height of nothing. */
-function flowHeadAt(id,nm,says,ic){
- var h=document.getElementById(id); if(!h)return;
- h.innerHTML='<span class="fl-nm">'+ritIc(ic)+esc(nm)+'</span>'+(says?'<span class="fl-says">'+esc(says)+'</span>':'');}
-/* the right menu's head, kept under its own name because the Compass, the
-   release and the gate all reach the Flow menu through it */
-function flowHead(nm,says,ic){flowHeadAt('flowhd',nm,says,ic);}
 
 /* ONE PAGE, THREE COLUMNS, round QF. Every paint writes all three, because a
    column that is only written on some paths is a column that goes stale: the
@@ -132989,190 +132066,7 @@ function ritRender(){
  if(left&&ritOwn()&&typeof pracRitHtml==='function'){left.insertAdjacentHTML('afterbegin',pracRitHtml());
   if(typeof pracRitWire==='function')pracRitWire(left);}}
 
-/* THE TELL IS ON THE PRESS, round QS. His words: "more show less tell if you
-   want tell you press on something to get information." Every part of this
-   page carried its meaning as a sentence under its heading, the unpack rule
-   (CLAUDE.md, round PO). The sentence is not cut: it moves onto the heading,
-   which becomes a carrier for the one tooltip, the shape the unpack rule
-   already accepts ("the term inside a carrier whose tooltip is that
-   sentence", tests/unpack.js). Hover on a desk, tap on a phone, focus from
-   the keyboard. The sentence stays in the document, folded, so nothing that
-   reads it loses it. Only the first sentence of a part moves: a second one is
-   advice tied to a state (Missed's "does not fit your days") and stays where
-   the state is. */
-function ritTell(root){
- if(!root)return;
- root.querySelectorAll('.rv-sec').forEach(function(sec){
-  var hd=sec.querySelector(':scope>.rv-hd'), h=hd&&hd.querySelector('.rv-h'), m=sec.querySelector(':scope>.rv-mean');
-  if(!h||!m||h.hasAttribute('data-tip'))return;
-  h.setAttribute('tabindex','0'); h.setAttribute('data-tip',m.textContent);
-  h.setAttribute('data-tip-t',h.textContent); h.classList.add('rv-hq'); m.classList.add('rv-told');});}
 
-/* the builder repaints its column on every press, so a press on the band
-   puts the keyboard back on the control that made it, found by what it does
-   and not by where it sits */
-function ritRefocus(a,v){
- var L=document.querySelector('.rv-build'); if(!L)return;
- var f=[].slice.call(L.querySelectorAll('[data-act="'+a+'"]')).filter(function(x){
-  return v==null||x.getAttribute('data-d')===v||x.getAttribute('data-v')===v;})[0];
- if(f&&f.focus)f.focus({preventScroll:true});}
-/* one listener on the host. Every control carries what it does in data-act,
-   so a layout that moves a control does not have to move its wiring. */
-function ritWire(h,c){
- h.onclick=function(ev){
-  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b||!h.contains(b)||b.disabled)return;
-  /* a dropdown answers on change, below; its click is only the list opening */
-  if(b.tagName==='SELECT')return;
-  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id');
-  /* the offer to put a deletion back lasts until the next thing that writes
-     or builds. Looking around the record does not spend it. */
-  if(['putback','view','day','mo','exp','more','hmore','hist','bars','wk','rng','wsash','wday','bank','aff-set','chal-set','miss-why','pgoal'].indexOf(a)<0)RIT.gone=null;
-  /* a dismissed suggestion's Put back lasts the same way, round QX */
-  if(['sug-back','wk','rng','exp','view','day','mo','hist','bars','wsash','wday','bank','aff-set','chal-set','miss-why','pgoal'].indexOf(a)<0)RIT.sgGone=null;
-  switch(a){
-   case 'go-story': if(typeof setTab==='function')setTab(TAB.STORY); return;
-   /* EDIT ON A MISSED RITUAL IS NOW ONE PRESS AND NO NAVIGATION, round QF.
-      While Accountability was a page of its own this went through
-      setTab(TAB.RITUAL) first and had to open the edit afterwards, because
-      setTab resets the builder. The tracker and the builder are two columns of
-      one page now, so the press opens the ritual in the left column where the
-      person is already looking. The ritbuild class brings that column to the
-      front on a phone, ritRender above. */
-   case 'miss-edit': ritEditOpen(id); return;
-   case 'go-bank':
-    /* the bank is the Imprints page since 27 November, and stBank opens it
-       on the bank side of its switch */
-    if(typeof stBank==='function')stBank(); return;
-   case 'add': RIT.add=true; RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.autoK=null;
-    if(c.called)ritPick(c.called.k); break;
-   /* the repeat band's presses, ritRecurAct in ui/ritbank.js, the same
-      function the pop-up's go through. The keyboard stays on the press that
-      was made, found again by what it does, because the column repaints. */
-   case 'rc-d': case 'rc-pop': case 'rc-any': {var R=ritRecurOf(), v=b.getAttribute(a==='rc-d'?'data-d':'data-v');
-    ritRecurAct(R,a,v); ritRecurPut(R); ritRender(); ritRefocus(a,v); return;}
-   case 'timer': ritTimer(id); return;
-   /* A PRESS ON THE AUTO PICKED KEY RETIRES IT, round SW. RIT.autoK marks a
-      key as "nobody has touched this yet", read by ritRender's own drafting
-      (so a silent pick does not move the phone column) and by ritSugHtml
-      (so the same practice still offers its card). The moment a person's own
-      press lands on that exact key, off or back on, it is no longer true of
-      either: this is now a choice someone made, the same as any other tile,
-      and treating it as the quiet one after that point would be the bug
-      FT4's "a pick brings it forward" caught, a manual re-pick of the exact
-      practice the page had already put there on its own not counting as a
-      pick at all. */
-   case 'pick': {var pk=b.getAttribute('data-k'); if(pk===RIT.autoK)RIT.autoK=null; ritPick(pk); break;}
-   case 'step-up': {var k=b.getAttribute('data-k'), d=ritDraft(), i=d.indexOf(k);
-    if(i>0){d.splice(i,1); d.splice(i-1,0,k); RIT.order=d;} break;}
-   case 'all': RIT.all=!RIT.all; break;
-   /* cancel empties the builder. Opened over another tab by the release, it
-      is the close as well, because there is a tab behind it to go back to. */
-   case 'cancel': RIT.add=false; RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.all=false; RIT.from=null;
-    RIT.tags=[]; RIT.on=null; RIT.tm=null;
-    /* AND THE THREE FIELDS, SV16. While Cancel shut the builder, a When, a
-       Where or a How long left behind was never seen. The builder stays open
-       now, so a Cancel that left them would be a press that cleared half the
-       card and stayed on screen, since ritDirty still counts them. */
-    RIT.when=''; RIT.where=''; RIT.days=7; RIT.at=''; RIT.rown=false; RIT.wp=null;
-    if(!ritTab()){ritClose();return;} break;
-   case 'save': if(RIT.edit)ritSaveEdit(); else ritStart(c); return;
-   case 'why': {var bc=ritBecoming(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
-   /* the release is its own surface and its own door. relPick is the one the
-      avatar and the Story page already use, and it refuses nothing here that
-      it would not refuse there. */
-   case 'rel': if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
-   case 'log': ritLog(id); return;
-   case 'logday': ritLog(id,+b.getAttribute('data-d')); return;
-   case 'exp': RIT.exp=RIT.exp===id?null:id; break;
-   case 'edit': ritEditOpen(id); return;
-   case 'stop': ritStop(id); return;
-   case 'del-plan': RIT.goneAt='record'; ritDelPlan(id); return;
-   case 'del-entry': RIT.goneAt='record'; ritDelEntry(+b.getAttribute('data-i')); return;
-   /* round QN, ui/ritstage.js and ui/accountability.js. Each goes through the
-      one writer, so a failed save says so and a worked example is refused. */
-   /* ADD WRITES, AND THROUGH THE BANK'S ONE WRITER, D-4, 20 November. This
-      called ritSugStart, a second writer beside ritBankAdd that the bank's
-      own header rules out: it skipped the join, so a practice already running
-      on Tuesday was replaced by an Add, and it said its result in words of
-      its own. It is ritBankAdd now with the pop-up's default, ritWhen0(null),
-      every day, any time, a week, which is the span Add always set. No sheet
-      opens: his words, "If I click on add, that should automatically add it
-      to my schedule, not give me the pop-up." The name is the pop-up. */
-   case 'sug': {var sx=(RIT.sug||[])[+b.getAttribute('data-i')]; if(sx)ritBankAdd(sx,ritWhen0(null)); return;}
-   /* round QX, ui/ritcal.js: the two other answers to a suggestion, the
-      saved shelf, the goals' three views, the span of the record, and the
-      day's affirmations and challenges. Every write goes through
-      ritMoreWrite, which refuses a worked example and says so on a failure. */
-   case 'sug-save': ritSugSave(+b.getAttribute('data-i')); return;
-   case 'sug-x': ritSugDrop(+b.getAttribute('data-i')); return;
-   case 'sug-back': ritSugBack(); return;
-   case 'sug-all': ritSugAll(); return;
-   case 'sv-add': ritSavedStart(+b.getAttribute('data-i')); return;
-   case 'sv-rm': ritSavedDrop(+b.getAttribute('data-i')); return;
-   /* the week's arrows, and This week, which is 0. ritWeekCalHtml keeps it
-      inside the record's first week and RIT_WK_AHEAD. */
-   case 'wk': {var wd0=+b.getAttribute('data-d'); RIT.wk=wd0?RIT.wk+wd0:0; break;}
-   /* a sash on the week opens its ritual in the sheet, and a day's +N opens
-      that day's list, SV17, ui/ritcal.js. Neither writes, so neither repaints
-      the page under the sheet. */
-   case 'wsash': ritSashOpen(+b.getAttribute('data-d'),+b.getAttribute('data-i')); return;
-   case 'wday': ritDayOpen(+b.getAttribute('data-d')); return;
-   case 'rng': RIT.span=b.getAttribute('data-v'); break;
-   case 'said': ritDayMark('said',id); return;
-   case 'did': ritDayMark('did',id); return;
-   /* the bank's pop-ups, 20 November, ui/ritbank.js. Opening one writes
-      nothing, so nothing repaints under it */
-   case 'bank': {var bx=(RIT.sug||[])[+b.getAttribute('data-i')]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
-   case 'aff-set': ritBankOpen({t:'aff'}); return;
-   /* the law of the week's name, ui/ritlaw.js. The law is pinned on the
-      press, so its third answer does not swap the pop-up to the next law */
-   case 'law-open': ritBankOpen({t:'law', li:+b.getAttribute('data-wlaw'), W:{}}); return;
-   case 'chal-set': ritBankOpen({t:'chal', id:id}); return;
-   /* the Goal tile's name, ui/ritweek.js */
-   case 'pgoal': ritBankOpen({t:'goal'}); return;
-   case 'miss-why': ritBankOpen({t:'chal', id:id, at:'why'}); return;
-   case 'keep': ritKeep(id); return;
-   case 'del-keep': RIT.goneAt='keep'; ritDelPlan(id); return;
-   case 'rot': acctRotate(+b.getAttribute('data-i')); return;
-   case 'hmore': RIT.hh+=6; break;
-   /* History opens and shuts in the right menu, SV19, ui/accountability.js */
-   case 'hist': RIT.histOpen=!RIT.histOpen; break;
-   /* Kept by point, round SW, shut at rest so a profile with several points
-      kept does not push Avatar past the foot of the rail (ui/ritcal.js,
-      ritSuccessHtml; RW14 in tests/ritweek.js) */
-   case 'bars': RIT.barsOpen=!RIT.barsOpen; break;
-   case 'go-avatar': if(typeof setTab==='function')setTab(TAB.INTAKE); return;
-   case 'putback': ritPutBack(); return;
-   case 'view': RIT.view=b.getAttribute('data-v'); break;
-   case 'mo': RIT.mo=Math.min(1,RIT.mo+(+b.getAttribute('data-d'))); RIT.day=null; break;
-   case 'day': {var dd=+b.getAttribute('data-d'); RIT.day=RIT.day===dd?null:dd; break;}
-   case 'more': RIT.hn+=40; break;
-   default: return;}
-  ritRender();};
- /* the two fields write to state on the way past rather than on render, so
-    the sentence under them updates as they are typed and nothing is lost when
-    the card redraws. */
- ['when','where'].forEach(function(k){
-  var el=document.getElementById('rit'+k); if(!el)return;
-  el.oninput=function(){RIT[k]=el.value;};
-  el.onchange=function(){RIT[k]=el.value; ritRender();};});
- /* the time, the same way, kept as typed and checked on Start, so a half
-    typed 07: is not refused while it is still being written */
- var at=document.getElementById('rv-at');
- if(at)at.oninput=at.onchange=function(){RIT.at=at.value.trim();};
- /* the three dropdowns: the timer, Repeat and For */
- h.onchange=function(ev){
-  var s=ev.target; if(!s||s.tagName!=='SELECT'||!h.contains(s))return;
-  var a=s.getAttribute('data-act');
-  if(a==='tm'){var t=+s.value; if(t>=1&&t<=RIT_TM_MAX&&Math.floor(t)===t)RIT.tm=t;}
-  /* the span of Success over time, one dropdown in the rail since 21
-     November; a value not in his ten is ignored, never stored */
-  else if(a==='rng'){if(RIT_RANGES.some(function(x){return x.k===s.value;}))RIT.span=s.value;}
-  else if(a==='rc-rep'||a==='rc-for'){var R=ritRecurOf(); ritRecurAct(R,a,s.value); ritRecurPut(R);}
-  else return;
-  ritRender(); ritRefocus(a,null);};
- /* a Called for card or a block dragged onto a day, ui/ritbank.js */
- if(typeof ritBankDragWire==='function')ritBankDragWire(h);}
 
 /* ---------------- the look ----------------
    Carried by this file and injected once, the way intakeui.js carries its own,
@@ -136605,8 +135499,6 @@ function catchLand(row,sent,raw){
  if(!r.ok){CATCH.n[r.why]=(CATCH.n[r.why]||0)+1; return null;}
  CATCH.n.ok++; CATCH.held.push({row:row,quote:r.quote,kind:r.kind,said:r.said,guess:r.guess,both:r.both});
  return r;}
-/* the newest words worth asking about, or '' */
-function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
  if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe()||hubKeepNoed())return '';
@@ -136939,15 +135831,6 @@ function acctHistHtml(st){
  return '<div class="rv-sec rv-hist"><div class="rv-hd"><span class="rv-h">Rituals</span></div>'
   +'<p class="rv-mean">Every ritual you have run, active first and then the most recent, with the days you kept it. '
   +'One that has ended goes back into rotation with one press, from today, for the span it ran last.</p>'+body+'</div>';}
-function acctRotate(i){
- var H=(RIT.hist||[])[i]; if(!H)return false;
- var p=H.plan, span=(p&&RIT_SPAN_D.indexOf(p.days)>=0)?p.days:7;
- var sp=RIT_SPANS.filter(function(s){return s.d===span;})[0];
- return ritStartPlan({steps:H.steps, band:p?p.band:H.band, track:p?p.track:'', days:span,
-  when:p?p.when:'', where:p?p.where:'', rel:(p&&p.rel!=null&&BY[p.rel])?p.rel:null,
-  tc:(p&&p.tc&&typeof becomingOf==='function'&&becomingOf(p.tc))?p.tc:null,
-  tags:p?p.tags:null, on:p?p.on:null, tm:p?p.tm:null},
-  'Back in rotation. '+H.nm+(span?', '+sp.say+' from today.':', with no end.'));}
 
 /* THE WHOLE COLUMN, AS ONE STRING, and ritRender writes it. It returns markup
    rather than painting a host of its own, because there is no host of its own
@@ -137154,185 +136037,6 @@ function ritSuggest(st){
   add(called.k,q.b,why,q.i);});
  return out;}
 function ritCap(s){s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1);}
-function ritSugHtml(st){
- /* a practice already picked in the builder above is that choice being made,
-    so it is not offered a second time underneath. A release schedule is tied
-    to a place and is a different choice, so it stays.
-    EXCEPT THE ONE ritRender PICKED FOR THE PERSON, round SW. RIT.autoK is
-    the key ritRender's own guard auto picked on a fresh open (ui/ritual.js),
-    never a choice the person made, and this list is exactly where they would
-    otherwise learn that practice exists and why: hiding its card the moment
-    it is auto picked would have made the very suggestion the fix exists to
-    put in front of them vanish from under it. Found as FT16's own regression,
-    a seat an avatar story lands on no longer offered because the practice
-    its track calls for happened to be what a fresh arrival had already
-    picked. A step the person themselves takes (any other key) still drops
-    its card, exactly as before. */
- /* ROUND QX: one saved for later or dismissed is not offered again here. A
-    saved one is under Saved for later; a dismissed one comes back with Put
-    back, or with Bring back dismissed at the foot of the list. */
- var MO=(typeof ritMore==='function')?ritMore():{save:[],gone:[]}, held={};
- MO.save.forEach(function(s){held[ritSugKey(s)]=1;}); MO.gone.forEach(function(k){held[k]=1;});
- var all0=ritSuggest(st), all=all0.filter(function(x){return !held[ritSugKey(x)];});
- var list=all.filter(function(x){return x.rel!=null||x.k===RIT.autoK||!RIT.sel[x.k];}); RIT.sug=list;
- var saved=(typeof ritSavedHtml==='function')?ritSavedHtml():'';
- var undo=RIT.sgGone?'<div class="rv-gone" role="status"><span>Dismissed '+esc(RIT.sgGone.nm)+'.</span>'
-  +'<button type="button" class="btn" data-act="sug-back">Put back</button></div>':'';
- var foot=(MO.gone.length&&!RIT.sgGone)?'<div class="rv-sgfoot"><button type="button" class="btn rv-sgq" data-act="sug-all">Bring back dismissed</button></div>':'';
- /* and when the builder holds every suggestion there is, the section says
-    nothing: "Nothing to suggest yet" under a builder holding the suggestion
-    would be untrue */
- /* the affirmations lead the list, ritAffCardHtml (ui/ritweek.js) says why */
- var aff=(typeof ritAffCardHtml==='function')?ritAffCardHtml(st):'';
- /* and the law of the week closes the list, ui/ritlaw.js. Like the
-    affirmations' row it is not in RIT.sug, and like it, it keeps the section
-    up when nothing else is called for. With it on the list a blank profile's
-    line is "Nothing else", because "Nothing called for yet" under a card
-    would be the contradiction SV16 took off this list. */
- var law=(typeof ritLawCardHtml==='function')?ritLawCardHtml(st):'';
- if(!list.length&&all.length&&!undo&&!aff&&!law)return saved;
- var body=!list.length?(aff||law?'<ul class="rv-sugl">'+aff+law+'</ul>':'')+'<p class="rv-empty" data-say="empty">'+(all0.length?'Nothing else called for. Each one is added, saved or dismissed.'
-   :law?'Nothing else called for yet. Record a story to fill it.':'Nothing called for yet. Record a story to fill it.')+'</p>'
-  /* THE CARD IS ritBankCard NOW, 20 November (ui/ritbank.js), so a Path or
-     Avatar host draws this same card and not its own. This is its only
-     caller: measured at D-4, neither page draws one yet. The rulings that
-     shaped it went with it: round QX's description, the toward chip and the
-     person's own record in place of a success rate nothing measures; round
-     QV's one visible line, and no empty paragraph for a practice with none;
-     round QS's reasons one press away, on the name's pop-up since D-4; and
-     his three, add, save and dismiss, with an accessible name that keeps the
-     span a press sets. The line under the heading said "Its mark is the
-     point" until D-4 took the mark off the card, a sentence about nothing. */
-  /* the law card goes LAST, after the practice cards: they are dragged onto
-     the week and sit under it so the drag is a short reach, and it is never
-     dragged. Ahead of them it pushed the first card a row further from the
-     week, which tests/ritweek.js RW8 measured as a drop that never landed. */
-  :'<ul class="rv-sugl">'+aff+list.map(function(x,i){return ritBankCard(x,i,st);}).join('')+law+'</ul>';
- /* CALLED FOR, NOT SUGGESTED, SV16. His words: "the suggested aren't
-    suggested, those are pulled from your ritual selectors. It's the stuff it
-    picks up based off your story." True of the code: every card is one of
-    the three reads above, and none is a guess. The narrative director ruled
-    the word: called for is already the house's word for a practice a seat
-    asks for (the builder's tile prints it, ritFor names it), and From your
-    story was not true of every card, since the field can carry charge from
-    the quiz. Where the cards come from is said in the line under it. */
- /* THE HEADING READS TODAY NOW, round SW, his words: "Where it says Called
-    For, change that to Today." Called for is still the house's own word for
-    why a card is on the list, still true of every card and still said in
-    the line under this heading and on the builder's own tile, so nothing
-    below this line changed; only the word a person reads at the top of the
-    card did. */
- return '<div class="rv-sec rv-sug rv-cfw"><div class="rv-hd"><span class="rv-h">Today</span></div>'
-  /* the law card's source is named only while there is one, so the line is
-     never true of a card that is not on the list */
-  +'<p class="rv-mean">Read from your story, your avatar\'s stories'+(law?', the places you hold the most charge and the laws your intake has not measured. ':' and the places you hold the most charge. ')
-  +'Each is the practice that point calls for at the charge you carry now. Its color is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
-/* ---------------- ritual to avatar ----------------
-   ROUND QS made this card a picture first. His words: "everything like the
-   rest of the app has to be visually symbolic ... more show less tell if you
-   want tell you press on something to get information."
-
-   THE HERO is the avatar's own percent complete, avState().overall, the
-   figure the Avatar page draws round its core and the one he called good
-   there ("And the percent complete, that's good", round HG). It is drawn as
-   cr() at its hero size, the CQ circle's own object, with the avatar's own
-   mark (AV_IC.person) inside. Nothing new is measured: the ring is how much of
-   what the avatar's stories carried has gone since they were written.
-
-   THE CYCLES beside it are unchanged: avCycles, the days kept turning the
-   avatar a seat at a time.
-
-   THE SEATS are tiles, one per seat an avatar story sits at, each a crBadge
-   with the Avatar page's own mark for that area (AV_IC) in the seat's colour,
-   its ring the area's percent complete (avState().areas). The line the person
-   wrote and the ritual that feeds the seat moved off the card and onto the
-   press, so the card at rest is seven marks and not seven paragraphs. A dot
-   under the mark is filled when an active ritual feeds the seat. */
-function ritAvHtml(st){
- var C=(typeof avCycles==='function')?avCycles(CURP):{days:0,cyc:[]};
- var cur=-1; C.cyc.forEach(function(c,i){if(cur<0&&!c.done)cur=i;});
- var names=['First','Second','Third'];
- var rings=C.cyc.map(function(c,i){
-  var s='<svg viewBox="0 0 40 40" aria-hidden="true">';
-  c.turns.forEach(function(f,t){var a0=t*120+3;
-   s+='<path class="rv-cy-t" d="'+avCycArc(1,a0,114)+'"/>';
-   if(f>0)s+='<path class="rv-cy-a" pathLength="1" d="'+avCycArc(f,a0,114)+'" style="--i:'+(i*3+t)+'"/>';});
-  if(c.done)s+='<path class="rv-cy-ok" d="M14 20.5l4 4 8-9"/>';
-  var turns=c.turns.filter(function(f){return f>=1;}).length;
-  return '<div class="rv-cy'+(i===cur?' rv-cur':'')+'" role="img" aria-label="'+names[i]+' cycle, '
-   +(c.done?'done':(turns?turns+(turns===1?' turn':' turns')+' done':'not started'))+'">'+s+'</svg><span>'+names[i]+'</span></div>';}).join('');
- var A0=(typeof avState==='function')?avState():null;
- var all=A0&&A0.overall!=null?A0.overall:null, pc=all===null?0:Math.round(all*100);
- /* NO FRACTIONS, 18 November: this row used to carry a literal denominator,
-    'Complete|XX%|100%', which ui/tip.js then printed as "Complete: XX% of
-    100%", a fraction made of a percent and its own scale repeated back. The
-    row is one part now, the percent alone; tip.js's own contract no longer
-    takes a third part at all (ui/tip.js build()). */
- var hero='<span class="rv-avhero"'+rvTip('Your avatar',
-   'Percent whole: how much of what your avatar\'s stories carried has gone since you wrote them. The same figure the Avatar page draws round its core.',
-   all===null?'':'Whole|'+fmtPct('complete',all),'Avatar')+'>'
-  +cr('Heart',pc,{size:'hero', hot:false, color:'var(--k)', glyph:(typeof AV_IC!=='undefined'?AV_IC.person:SEATGLYPH._), raw:fmtPct('complete',all)})
-  /* THE PERCENT IS NAMED, SV24, his words: "I want to see a percent
-     complete." It was wired, avState().overall in the ring's pill, and
-     nothing on the card said what the pill was: the word lived in the
-     tooltip and the card's own line is folded into its heading. So the ring
-     now carries its one word under it, the V17 label, the way the cycles
-     beside it say kept. The figure stays in the pill and is not printed a
-     second time. On Ana it is the dash, and correctly: cr prints a zero as
-     the dash, his ruling ("the hardest carrying zero percent. I don't want
-     that."), and her two stories have moved nothing, because a worked
-     example keeps no starting weight to measure against (avClosure). A
-     person whose stories have released reads a percent there. */
-  +'<span class="rv-avlab">Whole</span>'
-  +'</span>';
- /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding P11): this row
-    said "Kept: N days of 63 days for three cycles". The figure below still
-    says the plain count of days kept (V17, the Avatar card's own word for
-    it), unchanged; the tooltip's own number is the percent of the 63 days
-    three cycles take, through the portion kind (engine/pct.js), already
-    named there for exactly this shape: a count against its own total. */
- var cyc='<div class="rv-avc"'+rvTip('Cycles',
-   'Each day you keep a ritual turns your avatar one point, root to crown. Seven days make a turn, and three turns make a cycle.',
-   'Kept|'+fmtPct('portion',C.days/(AV_TURN*AV_TURNS*AV_CYCLES)),'Avatar')+'>'
-  +'<div class="rv-cys">'+rings+'</div>'
-  +'<div class="rv-avfig"><b>'+(C.days?C.days+'<small>'+(C.days===1?' day':' days')+'</small>':'–')+'</b><span>kept</span></div></div>';
- var rows=(typeof avRows==='function')?avRows():[], seat={};
- rows.forEach(function(x){if(x.gap&&x.gap.seat)seat[x.gap.seat]=x;});
- /* ALL SEVEN AREAS, SV24, his words: "make sure it's hooked up to the 7th
-    growth areas". There is no seventh area anywhere in the product; there
-    are seven, AV_AREAS (ui/avatarui.js), one a seat, the seven rings the
-    Avatar page draws. This list drew only the seats a story sat at, so Ana
-    showed Drive and Clarity and five areas were missing with nothing to say
-    they exist. Every area is a tile now, in BANDS order, and one with no
-    story is an empty ring with the dash and says so in its tooltip. */
- var seats=BANDS.filter(function(b){return typeof AV_OF!=='undefined'&&AV_OF[b];});
- var list='';
- /* "Your avatar has no stories yet." is cut, 4 November, struck in red on
-    the live page. The card's own line above already says it shows each seat
-    your avatar has a story at, so an empty list said it twice. The press
-    stays: it is the one route to writing the first story. */
- if(!rows.length)list='<div class="rv-acts"><button type="button" class="btn" data-act="go-avatar">Open the avatar</button></div>';
- else list='<ul class="rv-avl">'+seats.map(function(b,i){
-  var x=seat[b], A=(typeof AV_OF!=='undefined'&&AV_OF[b])||{nm:b,about:'',k:''};
-  var fed=st.act.filter(function(p){return p.band===b||p.tags.indexOf(b)>=0;});
-  var ar=A0&&A0.areas&&A0.areas[A.k], ap=ar&&ar.pct!=null?Math.round(ar.pct*100):null;
-  var said=!x?(fed.length?'Fed by '+fed.map(function(p){return ritName(p.steps);}).join(', ')+'.':'')
-   :x.gap.clear?'Clear at this point.'
-   :fed.length?'Fed by '+fed.map(function(p){return ritName(p.steps);}).join(', ')+'.':'No ritual at this point yet.';
-  return '<li class="rv-avs'+(fed.length?' rv-fed':'')+(x?'':' rv-avs0')+'" style="--c:'+seatCol(b)+';--i:'+i+'"'
-   +rvTip(A.nm+', at '+ritThe(b),(x?'"'+String(x.pair.be).replace(/^"+|"+$/g,'')+'" ':'No avatar story at this point yet. ')+said,
-    /* NO FRACTIONS, 18 November: same fix as the hero's Complete row above,
-       the row is the percent alone, never a percent over a literal 100%. */
-    ap===null?'':'Whole|'+fmtPct('complete',ar.pct),A.about)+'>'
-   +crBadge(b,ap||0,{size:'md', glyph:(typeof AV_IC!=='undefined'&&AV_IC[A.k])||SEATGLYPH[b], raw:ap===null?'–':fmtPct('complete',ar.pct)})
-   +'<span class="rv-avn">'+esc(A.nm)+'</span><i class="rv-avd" aria-hidden="true"></i></li>';}).join('')+'</ul>';
- /* THE HEADING IS AVATAR, SV19, his words: "Get rid of the word ritual too,
-    just have avatar." The hero's own label under its ring read Avatar as
-    well, and with the heading saying it the label was the word twice on one
-    card, so it went; the ring keeps its name in the tooltip. */
- return '<section class="rv-sec rv-c rv-c-av" data-slot="rail"><div class="rv-hd"><span class="rv-h">Avatar</span></div>'
-  +'<p class="rv-mean">Your avatar\'s percent whole, the cycles your kept days turn, and each point your avatar has a story at.</p>'
-  +'<div class="rv-avw">'+hero+cyc+'</div>'+list+'</section>';}
 
 /* ---------------- the ongoing goal ---------------- */
 /* THE HEADING IS GOAL NOW, 21 November, his words: "Change ongoing goal to
@@ -137418,30 +136122,6 @@ function ritSnapBefore(iso){
 
 /* ---------------- keep or delete ---------------- */
 var RIT_KEEP_AT=3;
-function ritKeepHtml(st){
- /* and only one that has begun, 20 November: a plan set to start on a day
-    ahead (ui/ritbank.js) with a short span is not ending, it has not started */
- var today=st.today, rows=st.act.filter(function(p){return p.days>0&&ritStart0(p)<=today&&ritStart0(p)+p.days-today<=RIT_KEEP_AT;});
- var body=(RIT.gone&&RIT.goneAt==='keep')?'<div class="rv-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-act="putback">Put back</button></div>':'';
- /* NOTHING ENDING IS NO CARD, SV19. It drew a half width card saying
-    Nothing ends in the next 3 days beside Did it work, an empty box holding
-    a whole column, and he asked for these stacked. The card arrives when a
-    ritual reaches its last three days, which is the one time it has a job,
-    and a Put back after a delete here keeps it on screen. */
- if(!rows.length&&!body)return '';
- if(!rows.length)body+='<p class="rv-empty">Nothing ends in the next '+RIT_KEEP_AT+' days.</p>';
- else body+='<ul class="rv-kpl">'+rows.map(function(p){var run=ritRunRead(p,today);
-  return '<li class="rv-kp1" style="--c:'+ritCol(p)+'"><span class="rv-kpt"><span class="rv-okn">'+esc(ritName(p.steps))+'</span>'
-   +'<span class="rv-okk">'+esc(ritLeft(p,today))+'. Kept '+acctDays(run.kept)+'.</span></span>'
-   +'<span class="rv-kpa"><button type="button" class="btn" data-act="del-keep" data-id="'+p.id+'" aria-label="Delete '+esc(ritName(p.steps))+'">Delete</button>'
-   +'<button type="button" class="btn pri" data-act="keep" data-id="'+p.id+'" aria-label="Keep '+esc(ritName(p.steps))+' a week more">Keep</button></span></li>';}).join('')+'</ul>';
- return '<section class="rv-sec rv-c rv-c-keep"><div class="rv-hd"><span class="rv-h">Keep or delete</span></div>'
-  +'<p class="rv-mean">A ritual comes here in its last '+RIT_KEEP_AT+' days. Keep runs it a week more from where it is. '
-  +'Delete takes it off and leaves the days you kept on the record. One with no end stays until you stop it.</p>'+body+'</section>';}
-function ritKeep(id){
- var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return false;
- return ritStartPlan({steps:p.steps, band:p.band, track:p.track, days:7, when:p.when, where:p.where,
-  rel:p.rel, tc:p.tc, tags:p.tags, on:p.on, tm:p.tm},'Kept. '+ritName(p.steps)+' runs a week more.');}
 
 /* ---------------- practice analytics ----------------
    GONE AS A CARD, round QX. Its two thirty day charts, kept by seat and
@@ -137450,19 +136130,6 @@ function ritKeep(id){
    A second drawing of the same days beside it would be one page saying a
    thing twice. */
 
-/* ---------------- the still layer behind the stage ---------------- */
-function ritLiveHtml(){
- var held=ritHeld(), by={};
- held.forEach(function(x){by[x.b]=(by[x.b]||0)+1;});
- var seats=BANDS.filter(function(b){return by[b];});
- var pools=seats.map(function(b,i){
-  var A=(typeof AV_OF!=='undefined'&&AV_OF[b])||{a:i*51};
-  var t=A.a*Math.PI/180, x=50+38*Math.cos(t), y=46+34*Math.sin(t), s=200+Math.min(by[b],8)*34;
-  return '<i class="rv-pool" style="--c:'+seatCol(b)+';--x:'+x.toFixed(1)+'%;--y:'+y.toFixed(1)+'%;--s:'+s+'px;--i:'+i+'"></i>';}).join('');
- /* nothing held is a quiet page and not an empty one: one pool of the
-    accent, centred, so the stage still breathes */
- if(!pools)pools='<i class="rv-pool rv-pool0" style="--c:var(--accent);--x:50%;--y:40%;--s:360px;--i:0"></i>';
- return '<div class="rv-live" aria-hidden="true">'+pools+'</div>';}
 
 /* the six, in his slots. Active today is the existing list and keeps its own
    heading, so the middle slot is the one a person already knows. */
@@ -137483,17 +136150,6 @@ function ritLiveHtml(){
    which is what shipped, and it is done because this is his current word; the
    PR says so. It sits under Today: the week, what is due today, then what the
    days are for. Avatar was not named this round and stays in the right menu. */
-/* THE CENTRE, 21 November, approved: the top row of the Goal and the
-   challenges, the week of blocks coloured by kind, Called for as short cards
-   right under the week so a drag onto a day is a short reach, then Keep or
-   delete while a ritual ends. The Today card is gone (ui/ritcal.js lists
-   where each of its controls went), the Goal card is the top row's first
-   tile and its pop-up, and Success over time moved under Accountability in
-   the right rail, merged with the thirty days (ui/accountability.js). The
-   grid keeps the name rv-six: the gates, the shot tool and the phone order
-   find the stage by it. */
-function ritStageHtml(st,P){
- return '<div class="rv-six">'+ritTopHtml(st)+ritWeekCalHtml(st)+P.sug+ritKeepHtml(st)+'</div>';}
 
 function ritStageCss(){
  if(document.getElementById('rit2-css'))return;
@@ -137904,11 +136560,6 @@ function ritSugDrop(i){
  var ok=ritMoreWrite(function(m){if(m.gone.indexOf(key)<0)m.gone.push(key);},null);
  if(ok){RIT.sgGone={key:key, nm:x.p.nm}; ritRender();}
  return ok;}
-function ritSugBack(){
- var g=RIT.sgGone; if(!g)return false;
- var ok=ritMoreWrite(function(m){m.gone=m.gone.filter(function(k){return k!==g.key;});},'Put back.');
- if(ok){RIT.sgGone=null; ritRender();}
- return ok;}
 function ritSugAll(){
  return ritMoreWrite(function(m){m.gone=[];},'Every dismissed practice is back on the list.');}
 /* a saved one starts the way a suggestion does, through ritStartPlan, and
@@ -137977,22 +136628,6 @@ function ritSugToward(x){
  return {opp:cf.opp, nm:cf.nm, k:n.k, b:n.b};}
 function ritCfWord(nm){return nm==='Sad'?'sadness':String(nm||'').toLowerCase();}
 
-/* ---------------- the saved shelf ----------------
-   NAMED SAVED, SV16. The card's press became Save on his word ("Instead of
-   saying save for later, just do save"), and a shelf still called Saved for
-   later under a press called Save says one act in two wordings. Everything on
-   a shelf of things not started is for later, so the two words carried
-   nothing. Ruled by the narrative director, 5 November. */
-function ritSavedHtml(){
- var m=ritMore(); if(!m.save.length)return '';
- return '<div class="rv-sec rv-saved"><div class="rv-hd"><span class="rv-h">Saved</span></div>'
-  +'<p class="rv-mean">Suggestions you kept without starting. Add one when you are ready; it runs each day for a week.</p>'
-  +'<ul class="rv-svl">'+m.save.map(function(s,i){var p=ritPr(s.k), col=s.b?seatCol(s.b):'var(--accent)';
-   return '<li class="rv-sv1" style="--c:'+col+'"><span class="rv-svt"><span class="rv-sgn">'+esc(p.nm)+'</span>'
-    +'<span class="rv-sgm">'+p.min+' min'+(s.rel!=null&&BY[s.rel]?', for '+esc(String(BY[s.rel].k).toLowerCase()):'')+'</span></span>'
-    +'<span class="rv-sva"><button type="button" class="btn" data-act="sv-rm" data-i="'+i+'" aria-label="Remove '+esc(p.nm)+' from Saved">Remove</button>'
-    +'<button type="button" class="btn pri" data-act="sv-add" data-i="'+i+'" aria-label="Add '+esc(p.nm)+' to practice">Add</button></span></li>';}).join('')
-  +'</ul></div>';}
 
 /* ---------------- the day's affirmations and challenges ---------------- */
 function ritHash(s){var h=0; s=String(s); for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0; return (h>>>0).toString(36);}
@@ -138241,64 +136876,6 @@ function ritWeekDay(d,st){
     one place). Every reader of a day goes through here, so the week, a day's
     list, a block's pop-up and a drag all index the same list. */
  return (typeof ritWeekBlocks==='function')?ritWeekBlocks(out,d,st):out;}
-function ritWeekCalHtml(st){
- var today=st.today, lo=ritWkMin(st);
- RIT.wk=Math.max(lo,Math.min(RIT_WK_AHEAD,RIT.wk|0));
- /* the week opens on its Sunday, ritWc (ui/ritual.js), SV24 */
- var sun=today-ritWc(today)+7*RIT.wk, first=ritDateOf(sun), last=ritDateOf(sun+6);
- var fmt=function(dt){return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
- var range=fmt(first)+' to '+fmt(last);
- var nav='<div class="rv-wkn">'
-  +'<button type="button" class="rv-ib" data-act="wk" data-d="-1" aria-label="Week before"'+(RIT.wk<=lo?' disabled':'')+'>'+ritIc('back')+'</button>'
-  +'<span class="rv-wkr" aria-live="polite">'+esc(range)+'</span>'
-  +'<button type="button" class="rv-ib" data-act="wk" data-d="1" aria-label="Week after"'+(RIT.wk>=RIT_WK_AHEAD?' disabled':'')+'>'+ritIc('fwd')+'</button>'
-  /* a person who has cycled away gets one press back to now. It is drawn only
-     while away, so on this week it is not a control that does nothing. */
-  +(RIT.wk?'<button type="button" class="btn rv-wk0" data-act="wk" data-d="0">This week</button>':'')+'</div>';
- /* THE WEEK HOLDS TODAY or it does not, and only a week that holds it sets
-    the other six back: on a week cycled away no day is the one to look at */
- var hasNow=today>=sun&&today<=sun+6;
- var days='<ol class="rv-wkg'+(hasNow?' rv-wkg-now':'')+'" aria-label="'+esc(range)+'">'+[0,1,2,3,4,5,6].map(function(i){
-  var d=sun+i, dt=ritDateOf(d), segs=ritWeekDay(d,st);
-  /* MORE THAN THREE IS TWO AND A +N, never four squeezed into three slots:
-     a day can carry rituals, and each is its own sash, so a heavy day would
-     otherwise grow its cell and the grid would stop being a grid */
-  var show=segs.length>RIT_SASH_MAX?segs.slice(0,RIT_SASH_MAX-1):segs, rest=segs.slice(show.length);
-  var list=segs.length?'<ul class="rv-wdl">'+show.map(function(s,k){return '<li>'+ritSashHtml(s,d,k)+'</li>';}).join('')
-    +(rest.length?'<li>'+ritSashMoreHtml(rest,d)+'</li>':'')+'</ul>'
-   /* a day with nothing on it is the house dash, COPY.md Value, and never a
-      sentence: seven Nothing on this day lines would be the week's loudest
-      text on the emptiest week */
-   :'<span class="rv-wd0" aria-label="Nothing set">–</span>';
-  /* THE DAY ITSELF IS A PRESS, SV19, his words: "If I select a day of the
-     week, I don't [get what I expect]." Measured on main before this: a sash
-     opened its ritual's sheet and a heavy day's +N opened the day's list, but
-     the weekday and the date, the part a person reads as the day, were a span
-     and did nothing, and an empty day was a dash with nothing behind it. So
-     the head of every column is a button that opens that day in the sheet,
-     the same ritDayOpen the +N uses: every ritual on it, each opening its own
-     sheet, or Nothing set. It writes nothing, so it repaints nothing. */
-  var dnm=dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  /* the day key on the column is the drop target's identity, ui/ritbank.js */
-  return '<li class="rv-wd1'+(d===today?' rv-now':'')+(d<today?' rv-past':'')+'" data-d="'+d+'">'
-   +'<button type="button" class="rv-wdh" data-act="wday" data-d="'+d+'"'+(d===today?' aria-current="date"':'')
-   +' aria-label="'+esc(dnm+(segs.length?', '+segs.length+(segs.length===1?' ritual':' rituals'):', nothing set'))+'">'
-   +'<span>'+RIT_WDN[RIT_WCOL[i]]+'</span><b>'+dt.getDate()+'</b></button>'+list+'</li>';}).join('')+'</ol>';
- return '<section class="rv-sec rv-week"><div class="rv-hd"><span class="rv-h">Week</span>'+nav+'</div>'
-  +(typeof ritKindKeyHtml==='function'?ritKindKeyHtml():'')+days
-  /* NOTHING ACTIVE AND THE BUILDER FOLDED SHUT: the New ritual press the
-     Today list carried for that one case lives here now, under the week it
-     fills. shell/head.html shows rv-addx only while the left column is shut. */
-  +(st.act.length?'':'<div class="rv-acts rv-addx"><button type="button" class="btn pri" data-act="add">'+ritIc('plus')+'New ritual</button></div>')
-  /* Planned, the word the Record and the thirty days beside it use for the
-     same state: the grid this replaced said Set, a second word for one thing
-     on one page */
-  /* NO KEY UNDER THE WEEK, 18 November, his words: "everything beneath
-     that, where it says done, planned, missed ... that can go away". Each
-     sash already says its state on its press (RIT_DAY_SAY, the tooltip and
-     the accessible name), so the key was the same three words a second time.
-     The key under Success over time stays: its hatch has no press to say it. */
-  +'</section>';}
 
 /* ---------------- a sash ----------------
    THE DAY'S RITUALS ARE SASHES, SV17, 5 November. He looked at the week this
@@ -138331,32 +136908,6 @@ function ritSashWord(s){return s.st==='plan'?'Planned':RIT_DAY_SAY[s.st];}
 function ritSashSeat(s){return s.sc?s.b:ritSeat(s.p||s.x);}
 function ritSashGlyph(b){
  return b&&SEATGLYPH[b]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+SEATGLYPH[b]+'</svg>':'';}
-function ritSashHtml(s,d,k){
- var at=s.at||(s.p&&s.p.at)||(s.sc&&s.sc.at)||'', K=(typeof ritKind==='function')?ritKind(s.kind):null;
- var say=s.nm+', '+(K?K.nm.toLowerCase()+', ':'')+RIT_DAY_SAY[s.st]+(at?', at '+at:'');
- /* A BLOCK AND NOT A SASH, 21 November, his words: "the actions ... as
-    blocks under the days of the week, sorted by the action color or type."
-    SV17's 44 pixel height and its three states stay; the fill is the kind's
-    colour, the kind's mark leads, the name follows on one line (it hides
-    under a narrow column, the container rule in ritWeekCss), and the seat's
-    mark moves to the right edge, small, so where in the body is still on it.
-    The kind and the state are on the press, the unpack rule. */
- return '<button type="button" class="rv-wch rv-blk rv-wch-'+s.st+'" data-act="wsash" data-d="'+d+'" data-i="'+k+'" data-nm="'+esc(s.nm)+'"'
-  +(s.kind?' data-kind="'+s.kind+'"':'')
-  +' style="--c:'+s.col+'" aria-label="'+esc(say)+'" data-tip-t="'+esc(s.nm)+'" data-tip="'+esc((K?K.nm+'. ':'')+RIT_DAY_SAY[s.st]+(at?', at '+at:'')+'.')+'">'
-  +(K?ritKindIc(s.kind):'')+'<span class="rv-bn">'+esc(s.nm)+'</span>'
-  +(s.st==='done'?'<svg viewBox="0 0 24 24" class="rv-bs" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':
-   (function(b){return b&&SEATGLYPH[b]?'<svg viewBox="0 0 24 24" class="rv-bs" aria-hidden="true">'+SEATGLYPH[b]+'</svg>':'';})(ritSashSeat(s)))
-  +'</button>';}
-/* the rest of a heavy day, one sash that names how many and opens the day's
-   list. It carries what it holds for a screen reader, and for the gate, which
-   reads a day's rituals off the sashes and has to see these too. */
-function ritSashMoreHtml(rest,d){
- var say=rest.map(function(s){return s.nm+', '+RIT_DAY_SAY[s.st];});
- return '<button type="button" class="rv-wch rv-wmore" data-act="wday" data-d="'+d+'"'
-  +' data-more="'+esc(rest.map(function(s){return s.nm+'|'+s.st;}).join(';'))+'"'
-  +' aria-label="'+esc(rest.length+' more: '+say.join('; '))+'" data-tip-t="'+rest.length+' more" data-tip="'+esc(say.join('. ')+'.')+'">'
-  +'+'+rest.length+'</button>';}
 
 /* ---------------- the sheet a sash opens ----------------
    What Due today carried and the tile's line carried, in one place one press
@@ -138431,16 +136982,6 @@ function ritSashSheet(s,d,st){
  else if(s.x)acts+='<button type="button" class="btn" data-sh="del-entry" data-i="'+s.i+'">Delete</button>';
  acts+='<button type="button" class="btn rv-shx" data-sh="close">Close</button>';
  return out+'<div class="sh-act rv-sha">'+acts+'</div></div>';}
-/* a heavy day's list: every ritual on it, each a row that opens its own sheet */
-function ritDaySheet(d,st){
- var segs=ritWeekDay(d,st);
- return '<div class="rv-sh"><div class="rv-shh"><span class="rv-sht"><span class="sh-h plain">'+esc(ritDayName(d,st.today))+'</span></span></div>'
-  +(segs.length?'':'<p class="rv-empty">Nothing set.</p>')
-  +'<ul class="rv-shl">'+segs.map(function(s,k){
-   return '<li><button type="button" class="rv-shr" data-sh="sash" data-d="'+d+'" data-i="'+k+'" style="--c:'+s.col+'">'
-    +'<span class="rv-wch rv-wch-'+s.st+'" aria-hidden="true">'+ritSashGlyph(ritSashSeat(s))+'</span>'
-    +'<span class="rv-shrn">'+esc(s.nm)+'</span><span class="rv-shs">'+esc(ritSashWord(s))+'</span></button></li>';}).join('')+'</ul>'
-  +'<div class="sh-act rv-sha"><button type="button" class="btn rv-shx" data-sh="close">Close</button></div></div>';}
 function ritSashOpen(d,i){
  var st=ritRead(), s=ritWeekDay(d,st)[i]; if(!s||typeof sheetOpen!=='function')return false;
  /* an affirmation or challenge block opens its own pop-up, ui/ritbank.js */
@@ -138448,9 +136989,6 @@ function ritSashOpen(d,i){
  /* through the bank's one opener, 21 November, so the block's pop-up has
     RIT.pop like every other and its Timer and Stop reach ritBankAct */
  return ritBankOpen({t:'blk', d:d, nm:s.nm});}
-function ritDayOpen(d){
- if(typeof sheetOpen!=='function')return false;
- ritCalCss(); sheetOpen(ritDaySheet(d,ritRead())); ritSheetWire(); return true;}
 /* a press in the sheet does its one thing through the page's own writers and
    then redraws the sheet from a fresh read, so the ring a person pressed
    shows what the record now holds. A sash is found again by its name: a
@@ -139112,64 +137650,6 @@ function ritSugKind(x){
  var K=ritKind(ritKindOf(x));
  return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s color is its kind. '+K.says};}
 
-/* ---------------- the card ----------------
-   The Called for card's face. Since the D-4 grade of 20 November it is three
-   rows and three presses: the name as the headline with Add and Dismiss
-   beside it, then the track, the minutes, the two chips and the seats, then
-   the library's line. i is the card's place in RIT.sug, which is what every
-   press carries. A host other than Ritual sets RIT.sug to its own list and
-   wires the same data-act names (sug, sug-x, bank) to the same functions.
-   Save and the reasons are one press away, in the pop-up the name opens. */
-function ritBankCard(x,i,st){
- /* the look is injected with the first card, not with the first pop-up: the
-    name is a button now, and a button with no rule of its own is drawn by
-    the browser as a white box on every card until a pop-up has opened */
- ritBankCss();
- var K=ritSugKind(x);
- /* THE CARD IS SHORT, 21 November, his 18 November words: "Simplify them.
-    It just needs to be a little text and the buttons that I need to do ...
-    And if I click on it, then I got a pop-up that tells me information
-    about it." Its second row is the kind and the minutes, and nothing else:
-    Toward, the person's record with it, the seats and the library's line
-    moved into the pop-up the name opens (ritPopSug), nothing cut. The kind's
-    word is still the finger's grip for a drag onto a day. */
- var chips='<div class="rv-sgo"><span class="rv-sgk" data-grip="1"'+rvTip(K.nm,K.says)+'>'+ritKindIc(K.k)+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm">'+x.p.min+(x.p.min===1?' minute':' minutes')+'</span></div>';
- return '<li class="rv-sg1" style="--c:'+K.col+'" data-kind="'+K.k+'" data-drag="sug" data-i="'+i+'">'
-  /* THE NAME IS THE HEADLINE AND OPENS THE POP-UP. His words, D-4: "The text
-     is a headline, like a news headline. It is the thing that calls my
-     attention ... If I click the text, then it should give me the pop-up."
-     Days, a time and a repeat are set there, the reasons and Save are there,
-     and it is the keyboard's way to put the card on a day, the same thing a
-     drag onto the week does. */
-  /* A REFRAME CARD'S FACE IS THE REFRAME, 5 December: SRC_REFRAME's own
-     rule, its to is the face of a card and its line is that name's meaning
-     in the same place, so the line rides the name's hover and tap and is
-     the second reason in the pop-up. The practice's own name stays in the
-     accessible name, since that is what Add puts on the week. */
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc((x.re?x.re.to+', ':'')+x.p.nm)+': why, days, time and repeat"'
-   +(x.re?' data-tip-t="'+esc(x.re.to)+'" data-tip="'+esc(x.re.line)+'"':'')+'>'
-   +esc(x.re?x.re.to:x.p.nm)+'</button>'
-  /* GREEN ADDS, RED DISMISSES, D-4. His words: "Add is overwhelming, and the
-     dismiss is ineffectual ... Maybe just like a green or red button, so they
-     can either just press a green or press a red." Add was a 138 pixel pill
-     and Dismiss grey text pushed to the row's end, so the pair read as one
-     answer and an afterthought. They are two equal squares now, solid
-     --good and --bad, the theme's own tokens, with a stroked check and cross.
-     ADD WRITES AND OPENS NOTHING, "If I click on add, that should
-     automatically add it to my schedule, not give me the pop-up": the press
-     is ritBankAdd with the pop-up's own default, every day, any time, a week,
-     the span the accessible name says. Dismiss keeps Put back beside the
-     list. Save, round QX's third answer, is in the pop-up. */
-  +'<span class="rv-sga"><button type="button" class="rv-yes" data-act="sug" data-i="'+i+'" aria-label="Add '+esc(x.p.nm)+' to practice, every day, for a week"'
-   +' data-tip-t="Add" data-tip="Puts it on your week: every day, any time, for a week. Press the name to pick days and a time.">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>'
-  +'<button type="button" class="rv-no" data-act="sug-x" data-i="'+i+'" aria-label="Dismiss '+esc(x.p.nm)+'"'
-   /* "Takes it off Today", round SW: the card's own heading renamed
-      (ritstage.js), so its own tooltip reads the same word back */
-   +' data-tip-t="Dismiss" data-tip="Takes it off Today. Put back is offered in the same place.">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></span></div>'
-  +chips+'</li>';}
 
 /* ---------------- the schedule rows for affirmations and challenges ---------------- */
 /* THE OLD KEY, read once and emptied. The rows are on the record since 21
@@ -139565,16 +138045,6 @@ function ritDragSrc(el){
 function ritDayAt(x,y){
  var e=document.elementFromPoint(x,y), li=e&&e.closest&&e.closest('#rit .rv-wd1[data-d]');
  return li?+li.getAttribute('data-d'):null;}
-function ritDragDown(ev){
- if(ev.button>0||RIT_DRAG)return;
- var el=ev.target.closest&&ev.target.closest('[data-drag="sug"],#rit .rv-week button.rv-wch'); if(!el)return;
- /* a finger starts only on a grip or a block; a mouse anywhere but a press */
- if(ev.pointerType!=='mouse'){if(!ev.target.closest('[data-grip],.rv-wch'))return;}
- else if(el.getAttribute('data-drag')==='sug'&&ev.target.closest('button,a,input,[tabindex]'))return;
- RIT_DRAG={el:el, x0:ev.clientX, y0:ev.clientY, on:false, id:ev.pointerId, g:null, d:null};
- document.addEventListener('pointermove',ritDragMove);
- document.addEventListener('pointerup',ritDragUp);
- document.addEventListener('pointercancel',ritDragEnd);}
 function ritDragMove(ev){
  var D=RIT_DRAG; if(!D||ev.pointerId!==D.id)return;
  if(!D.on){if(Math.abs(ev.clientX-D.x0)+Math.abs(ev.clientY-D.y0)<RIT_DRAG_PX)return;
@@ -139629,7 +138099,6 @@ function ritDropOn(src,d){
     by its name, the rule ritSheetWire already keeps */
  if(ok){var k=-1; ritWeekDay(d,ritRead()).forEach(function(x,j){if(k<0&&x.nm===s.nm)k=j;}); if(k>=0)ritSashOpen(d,k);}
  return ok;}
-function ritBankDragWire(el){if(el)el.onpointerdown=ritDragDown;}
 
 /* ---------------- the look ---------------- */
 function ritBankCss(){
@@ -139872,12 +138341,6 @@ function ritKindChip(k){
  var K=ritKind(k);
  return '<span class="rv-kch" style="--c:'+ritKindCol(K.k)+'"'+rvTip(K.nm,K.says)+' role="img" aria-label="'+esc(K.nm+'. '+K.says)+'">'
   +ritKindIc(K.k)+'<span>'+esc(K.nm)+'</span></span>';}
-/* the key for the four, in the Week's head. It replaces nothing: the Done,
-   Planned, Missed key went on 18 November, and a block's state is on its
-   press. Each word is its own carrier. */
-function ritKindKeyHtml(){
- return '<div class="rv-kkey" role="group" aria-label="Kinds">'+RIT_KINDS.filter(function(K){return K.week!==false;})
-  .map(function(K){return ritKindChip(K.k);}).join('')+'</div>';}
 /* A DAY'S BLOCKS IN KIND ORDER, Affirmation, Action, Meditation, Release, so
    the colours line up in rows across the week the way he drew them; inside a
    kind a set time comes before any time, then the order they were read. Each
@@ -139901,91 +138364,7 @@ function ritWeekBlocks(segs,d,st){
 var RIT_TOP_SAY={
  goal:'Who your avatar is becoming, and what is held in the way.',
  chal:'One act against a pattern your reading shows running.'};
-function ritTopHtml(st){
- var C=ritChallenge(st), tiles=[ritGoalTile(st)].concat(C.map(function(c){return ritChalTile(c,st);}));
- /* ALWAYS FOUR, round SW, his words: "At the very top, I want 4 fields
-    always consistent." ritChallenge offers at most three, and fewer than
-    that on a light reading, which used to centre the row on however many it
-    had (auto-fit, ritWeekCss below) and leave an asymmetric gap down one
-    side on every profile but the heaviest, the symmetry ruling by name:
-    nothing is laid out pressed to one edge with empty space answering to
-    nobody. A missing slot is padded with its own honest empty state, never
-    an invented challenge: no data, a dash, and the real reason on hover. */
- while(tiles.length<4)tiles.push(ritChalEmptyTile());
- return '<section class="rv-sec rv-top" aria-label="Goal and challenges"><div class="rv-ttls">'+tiles.join('')+'</div></section>';}
-/* THE FOURTH SLOT WHEN NOTHING FILLS IT. Dimmed, because it is not a thing
-   a person can act on, only a seat waiting for a pattern a heavier reading
-   would name; the dash is the house's own mark for nothing measured
-   (COPY.md Value), and the meaning rides the header's tooltip, never a
-   pasted sentence, the same unpack rule every other tile on this row keeps. */
-function ritChalEmptyTile(){
- return '<div class="rv-ttl rv-tchal rv-tempty" style="--c:var(--dim)">'
-  +ritTileHead('Challenge','Opens when your reading shows another pattern running.',ritKindIc('act','rv-tic'))
-  +'<span class="rv-tnm" aria-label="Challenge: none running">–</span><span class="rv-tact"></span></div>';}
-function ritTileHead(nm,says,ic){
- return '<span class="rv-tlab"'+rvTip(nm,says)+'>'+ic+esc(nm)+'</span>';}
-function ritGoalTile(st){
- var bc=ritBecoming(), pairs=(CURP&&CURP.avatar&&CURP.avatar.pairs)||[], last=null;
- for(var i=pairs.length-1;i>=0;i--)if(pairs[i]&&pairs[i].be&&String(pairs[i].be).trim()){last=pairs[i];break;}
- var head=function(col,glyph){return ritTileHead('Goal',RIT_TOP_SAY.goal,glyph||ritIc('ring','rv-tic'));};
- /* nothing read and no avatar line: the one press is the way in */
- if(!bc&&!last){
-  if(st.r.unread)return '<div class="rv-ttl rv-tgoal" style="--c:var(--accent)">'+head()
-   +'<span class="rv-tnm" data-say="value">Not read yet</span><span class="rv-tact"><button type="button" class="btn pri" data-act="go-story">Write a story</button></span></div>';
-  return '<div class="rv-ttl rv-tgoal" style="--c:var(--accent)">'+head()
-   +'<button type="button" class="rv-tnm rv-tpr" data-act="pgoal" aria-label="Goal: none written yet. Open">–</button><span class="rv-tact"></span></div>';}
- var be=String((bc?bc.be:last.be)||'').trim().replace(/^"+|"+$/g,''), iam=ritIAm(be)||be;
- var seat=bc?bc.seat:'', col=seat?seatCol(seat):'var(--accent)';
- var on=bc&&st.act.some(function(p){return p.rel===bc.n.i;});
- var glyph=seat&&SEATGLYPH[seat]?'<svg viewBox="0 0 24 24" class="rv-tic" aria-hidden="true">'+SEATGLYPH[seat]+'</svg>':null;
- /* the line is the person's own and is quoted, never marked as Source AI's */
- return '<div class="rv-ttl rv-tgoal" style="--c:'+col+'">'+head(col,glyph)
-  +'<button type="button" class="rv-tnm rv-tpr" data-act="pgoal" aria-label="'+esc('Goal: '+iam+'. Open')+'">'+esc(iam)+'</button>'
-  +'<span class="rv-tact">'+(!bc?'':on?'<span class="rv-tsub">Release active</span>'
-   :'<button type="button" class="btn pri" data-act="why" data-d="7" aria-label="'+esc('Release '+String(bc.n.k).toLowerCase()+', each day for a week')+'">Release</button>')+'</span></div>';}
-/* five words or fewer on a tile, the rest on the press */
-function ritChalName(nm){var w=String(nm||'').split(/\s+/); return w.length>5?w.slice(0,5).join(' ')+'…':String(nm||'');}
-function ritChalTile(c,st){
- var M=st._mo=st._mo||ritMore(), on=ritDayOn(M.did,st.today,c.id), col=c.b?seatCol(c.b):'var(--accent)';
- var r=typeof ritSchedOf==='function'?ritSchedOf('ch:'+c.id):null, off=r&&ritMissOffer(r,st);
- return '<div class="rv-ttl rv-tchal'+(on?' rv-on':'')+'" style="--c:'+col+'">'
-  +ritTileHead('Challenge',RIT_TOP_SAY.chal,ritKindIc('act','rv-tic'))
-  +'<button type="button" class="rv-tnm rv-tpr" data-act="chal-set" data-id="'+esc('ch:'+c.id)+'" aria-label="'+esc(c.nm+'. Open')+'">'+esc(ritChalName(c.nm))+'</button>'
-  /* THE DID TICK RIDES THE TILE as well as the pop-up: it was on the Today
-     list's row, and that list is gone. The same press and writer. */
-  +'<span class="rv-tact"><button type="button" class="rv-log rv-ttick" data-act="did" data-id="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="'
-  +esc(on?'Done today. Press to take it off':'Mark done today: '+c.nm)+'">'+ritTickHtml(on,col)+'</button>'
-  /* IF I MISS stays the one neutral press, on the tile now (ritMissOfferHtml's
-     rule), and opens the challenge with the why question first */
-  +(off?'<button type="button" class="rv-mof" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'">'+ritIc('ring')+'Why?</button>'
-   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span>'
-  /* THE FIVE LEVELS, ruled 3 December: where the challenge stands, read off
-     its done days on the record (ritLevelHtml, ui/ritcal.js). Their own row
-     under the tick: the first cut put them in the tick's row, and at 1600 the
-     rings pushed "Not yet today" onto three lines and against the tile's
-     edge, the pressed up look the 16 November spacing ruling rules out. */
-  +ritLevelHtml(c.id,col)+'</div>';}
 
-/* ---------------- the affirmations' way in ----------------
-   The Today card carried the affirmations and the clock that set their days,
-   and it is gone. Their said rings live in their pop-up (ritPopAff, ui/
-   ritbank.js), and a pop-up needs a door: before the set is on the week
-   there is no block to press. So the set leads Called for, in the card's own
-   shape and classes, the Affirmation kind's colour and word, its name the
-   press that opens the pop-up. It is not a second Called for card: it has no
-   Add and no Dismiss, because the set is not a practice to start or turn
-   down, and it is not dragged, because its days are set in its pop-up. It
-   is not an rv-sg1 either: every reader of a card takes its place in that
-   list as its place in RIT.sug, and this row is not in RIT.sug. Lit
-   once the set is on the week, the rule the old clock kept. */
-function ritAffCardHtml(st){
- var A=ritAffirm(st); if(!A.length)return '';
- var on=!!ritSchedOf('aff'), K=ritKind('aff');
- return '<li class="rv-affc'+(on?' rv-on':'')+'" style="--c:'+ritKindCol('aff')+'" data-kind="aff">'
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko'+(on?' rv-on':'')+'" data-act="aff-set" aria-label="'
-  +esc('Affirmations, '+(on?'on your week. Say them, change the days':'not on your week yet. Say them, set the days'))+'">Affirmations</button></div>'
-  +'<div class="rv-sgo"><span class="rv-sgk"'+rvTip(K.nm,K.says)+'>'+ritKindIc('aff')+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm" data-say="value">'+(on?esc(ritOften(ritSchedOf('aff').on)):'Not on your week yet')+'</span></div></li>';}
 
 /* ---------------- the look ---------------- */
 function ritWeekCss(){
@@ -140184,26 +138563,6 @@ function ritLawLeft(W,g){
  var left=3-g;
  return g?left+(left===1?' question left':' questions left'):'This week\'s law, 3 questions';}
 
-/* ---------------- the card ----------------
-   Last in Called for, after the practice cards (ritSugHtml says why), in
-   the affirmations' row's shape and classes (ritAffCardHtml, ui/ritweek.js)
-   for the same reasons: it is not a practice to add or dismiss, so it has no green and no red, and it is not
-   in RIT.sug, whose readers take a card's place in that list as its index.
-   Symbol first: the law's own ring from the Intake page (iqLawBadge), its
-   segments lit as its answers land. Its name is the headline and the press,
-   and the second row is the kind and how far, nothing else. Lit once the
-   week's law is measured, the rule the affirmations' row keeps. */
-function ritLawCardHtml(st){
- var W=ritLawOf(CURP); if(!W)return '';
- if(typeof iqArtCss==='function')iqArtCss();
- ritLawCss();
- var l=SI[W.li], s=iqScore(CURP)[l.nm], g=iqGot(CURP,W.li), K=ritKind('msr');
- return '<li class="rv-affc rv-lawc'+(W.done?' rv-on':'')+'" style="--c:'+ritKindCol('msr')+'" data-kind="msr">'
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko'+(W.done?' rv-on':'')+'" data-act="law-open" data-wlaw="'+W.li+'" aria-label="'
-  +esc('This week\'s law, '+l.nm+'. '+(W.done?'Measured this week. Open':'Answer its questions'))+'">'+esc(l.nm)+'</button>'
-  +'<span class="rv-lawb"'+rvTip(l.nm,ritLawSays(l))+' role="img" aria-label="'+esc(l.nm+'. '+ritLawSays(l))+'">'+iqLawBadge(l,s,g,'md')+'</span></div>'
-  +'<div class="rv-sgo"><span class="rv-sgk"'+rvTip(K.nm,K.says)+'>'+ritKindIc('msr')+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm">'+esc(ritLawLeft(W,g))+'</span></div></li>';}
 
 /* ---------------- the pop-up ----------------
    The law the card opened, pinned on RIT.pop.li by the press, so the third
@@ -140245,25 +138604,6 @@ function ritLawWire(c){
    var f=c.querySelector('[data-a="'+a+'"][data-v="'+v+'"]');
    if(f){f.focus({preventScroll:true}); f.classList.add('iqa-pop');}};});}
 
-/* ---------------- the look ----------------
-   The card is the affirmations' row (ui/ritweek.js) and the framings are the
-   Intake page's (iqArtCss names .iqw beside #iqbody), so this is only what
-   neither has: the badge's place on the headline row, the pop-up's head row,
-   and a wider sheet, because the sheet's 390 gives each of the eleven cells
-   32 pixels and the Intake page gives them 48 at the same scale. */
-function ritLawCss(){
- if(document.getElementById('ritlaw-css'))return;
- var st=document.createElement('style'); st.id='ritlaw-css';
- st.textContent=[
-  '.rv-lawb{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:999px;cursor:help}',
-  '.rv-lawb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.rv-lawc .rv-sgh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}',
-  '.sheet-card:has(.rv-plaw){width:min(600px,100%)}',
-  '.rv-plaw{gap:16px}',
-  '.iqw-hd{display:flex;align-items:center;gap:12px}',
-  '.iqw-hx{display:flex;flex-direction:column;gap:2px;min-width:0}'
- ].join('\n');
- document.head.appendChild(st);}
 
 try{window.__at&&window.__at('ui/ritlaw.js');}catch(e){}
 /* ============================================================
@@ -161822,7 +160162,6 @@ function talkTimingFiled(sample){
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
-function talkTimingRows(){return TALKT_ROWS.slice();}
 /* THE FLAG. The address, read each time and never remembered, so removing it
    removes the panel on the next sync; or the owner's route, which is page
    memory and ends with the visit */
@@ -163266,15 +161605,6 @@ function pracTierWord(snap){return snap.unread||!snap.tier?'not read yet':snap.t
    so a note stays on the right client even after a rename. */
 function pracNotesAll(){var o=devGet('pracNotes'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
 function pracNotesFor(key){var l=pracNotesAll()[key]; return Array.isArray(l)?l:[];}
-function pracNoteAdd(key,text){
- text=(text||'').trim(); if(!text)return false;
- var o=pracNotesAll(), list=pracNotesFor(key).slice();
- list.push({t:new Date().toISOString(),text:text}); o[key]=list;
- var r=devSet('pracNotes',o);
- if(!r.ok){if(typeof status==='function')
-   status('The note was not saved. This browser would not keep it.','fail'); return false;}
- if(typeof status==='function')status('Note saved.','ok');
- return true;}
 /* ATTENTION FIRST, AND NEVER BY COHERENCE, 25 December. DECISIONS.md: "Group
    views sort by what needs attention, never by who is ahead." This sorted the
    lowest coherence first, which is a ranking of people by their number. What
@@ -165321,8 +163651,6 @@ function pcRead(){
   if(!PC.has.notes){PC.has.notes=true; PC.notes={};}});}
 function pcNewServer(){return PC.has.groups||PC.has.sessions;}
 
-/* ---------------- who ---------------- */
-function pcNm(id){return pracPerson(id).nm;}
 function pcExId(name){var i=PEOPLE.findIndex(function(p){return p.nm===name;}); return i<0?null:'ex:'+i;}
 function pcExKey(id){return 'ex:'+PEOPLE[+id.slice(3)].nm;}
 function pcKind(ids){
@@ -179214,5 +177542,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014365995"></div>
+<div id="eof" hidden data-len="014243755"></div>
 </body></html>

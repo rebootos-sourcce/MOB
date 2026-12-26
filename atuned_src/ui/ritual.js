@@ -211,14 +211,6 @@ function ritSteps(r){
    would leave a named tab showing an empty box. */
 function ritTab(){
  return typeof TAB!=='undefined'&&typeof S!=='undefined'&&S.tab===TAB.RITUAL;}
-/* acctTab is gone, round QF. Accountability had a tab of its own for one round
-   and is the right column of this page now, so there is no second Flow tab to
-   ask about: TAB.ACCOUNT is folded onto TAB.RITUAL in engine/core.js and
-   ritTab above answers for the whole of Flow. */
-function ritClose(){
- if(typeof TAB!=='undefined'&&typeof S!=='undefined'&&S.tab===TAB.RITUAL){
-  if(typeof setTab==='function'){setTab(TAB.SUMMARY);return;} }
- RIT.open=false;ritRender();}
 
 /* ---------------- whose record this is ----------------
    A worked example is a demonstration and not a record, so nothing on this
@@ -523,17 +515,6 @@ function ritStartPlan(q,msg){
    CURP.rituals.push(ritEntryOf({t:now, track:track, band:q.band, steps:steps,
     when:q.when, where:q.where, done:false}));
   return plans;},msg||'Started.');}
-function ritStart(c){
- var steps=ritDraft(); if(!steps.length)return;
- /* the builder carries a time since 20 November, the pop-up's own, and it is
-    checked the pop-up's way: 24:00 is refused by name and nothing is written */
- if(typeof ritAtCheck==='function'&&!ritAtCheck({at:RIT.at}))return;
- /* a tagged ritual is kept at the first seat it was tagged for, so its ring
-    carries the colour of the seat the person named and not the heaviest one */
- var ok=ritStartPlan(ritOnceOf({steps:steps, band:RIT.tags.length?RIT.tags[0]:(compute().unread?'':c.band), track:c.track,
-  days:RIT.days, when:RIT.when, where:RIT.where, tags:RIT.tags, on:RIT.on, tm:RIT.tm, at:RIT.at||null}));
- if(ok){RIT.sel={}; RIT.order=[]; RIT.when=''; RIT.where=''; RIT.add=false; RIT.all=false;
-  RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.from=null; RIT.at=''; RIT.rown=false; RIT.wp=null; RIT.days=7; ritRender();}}
 /* A RELEASE SCHEDULE. The practice the pattern's own seat calls for, every day
    for the span he named, carrying the place it is for, so the Active row can
    open the release on that place any day. The record holds practices and not
@@ -750,29 +731,6 @@ function ritComplexWire(redraw){
    if(typeof setTab==='function'&&typeof TAB!=='undefined')setTab(TAB.RITUAL); return;}
   if(ritRecipeAdd(cur)&&redraw)redraw();};
  sync();}
-function ritSaveEdit(){
- var steps=ritDraft(); if(!steps.length||!RIT.edit)return;
- if(typeof ritAtCheck==='function'&&!ritAtCheck({at:RIT.at}))return;
- var id=RIT.edit, today=ritToday0();
- var ok=ritWrite(function(plans){
-  var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
-  /* today's entry, if it is only set and not done, follows the edit, because
-     it was the plan for today and the plan just changed. A day already done
-     is history and is not rewritten. */
-  var e=ritEntryFor(p,today);
-  p.steps=steps; p.when=RIT.when||''; p.where=RIT.where||'';
-  /* the seat follows the tags only when there are tags. A teacher's ritual
-     carries the seat its axis is read at, and an edit that sets no tag must
-     not move it to wherever the heaviest charge sits today. */
-  p.tags=RIT.tags.length?RIT.tags.slice():null; if(RIT.tags.length)p.band=RIT.tags[0];
-  p.on=RIT.on?RIT.on.slice():null; p.tm=RIT.tm||null; p.at=RIT.at||null;
-  /* a span chosen while editing runs from today, not from the day the ritual
-     began, or a week chosen on a ritual five weeks old would end it */
-  if(RIT.days>=0)p.days=RIT.days?today-ritStart0(p)+RIT.days:0;
-  if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.when=p.when; e.x.where=p.where;}
-  return plans;},'Saved.');
- if(ok){RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.when=''; RIT.where=''; RIT.all=false;
-  RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.at=''; RIT.rown=false; RIT.wp=null; RIT.days=7;}}
 function ritEditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  RIT.edit=id; RIT.add=false; RIT.sel={}; RIT.order=p.steps.slice();
@@ -1352,8 +1310,6 @@ function ritDirty(){
    the time, Set days and which panel is open. */
 function ritRecurOf(){
  return {on:RIT.on, rep:RIT.days, own:!!RIT.rown, at:RIT.at||'', wp:RIT.wp||null};}
-function ritRecurPut(R){
- RIT.on=R.on; RIT.days=R.rep; RIT.rown=!!R.own; RIT.at=R.at; RIT.wp=R.wp;}
 /* a Once start: the dates lit inside the coming seven are the plan, from the
    first of them, which ritStartPlan already takes as fromDay. ritWhenSpan is
    the pop-up's own reading of the same answer. */
@@ -1370,44 +1326,6 @@ function ritDayName(day,today){
  if(day===today-1)return 'Yesterday';
  var off=new Date().getTimezoneOffset()*60000, d=new Date(day*DAY_MS+off+12*3600000);
  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
-function ritCalHtml(plans,today,empty){
- var now=new Date(), y=now.getFullYear(), m=now.getMonth()+RIT.mo;
- var first=new Date(y,m,1,12), yy=first.getFullYear(), mm=first.getMonth();
- var nd=new Date(yy,mm+1,0).getDate(), lead=first.getDay();
- var mon='<span class="rv-mon">'+first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+'</span>';
- var out='<div class="rv-cal"><div class="rv-calh">'
-  +(empty?mon:'<button type="button" class="rv-ib" data-act="mo" data-d="-1" aria-label="Month before">'+ritIc('back')+'</button>'
-   +mon+'<button type="button" class="rv-ib" data-act="mo" data-d="1" aria-label="Month after"'+(RIT.mo>=1?' disabled':'')+'>'+ritIc('fwd')+'</button>')
-  +'</div><div class="rv-grid">';
- RIT_WCOL.forEach(function(w){out+='<span class="rv-wd" aria-hidden="true">'+RIT_WD[w]+'</span>';});
- for(var i=0;i<lead;i++)out+='<span class="rv-blank"></span>';
- for(var d=1;d<=nd;d++){
-  var day=pracDay(new Date(yy,mm,d,12)), segs=ritDaySegs(day,plans,today);
-  var sel=RIT.day===day;
-  var doneN=segs.filter(function(s){return s.st==='done';}).length;
-  var tag=empty?'span':'button';
-  out+='<'+tag+(empty?'':' type="button"')+' class="rv-day'+(day===today?' rv-now':'')+(sel?' rv-sel':'')+(day>today?' rv-fut':'')
-   +'"'+(empty?' aria-hidden="true"':' data-act="day" data-d="'+day+'" aria-pressed="'+sel+'" aria-label="'+esc(ritDayName(day,today))+', '+d
-   +(segs.length?(doneN?', '+doneN+' done':', none done'):'')+'"')+'>'
-   +'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" class="rv-track" style="stroke-width:3.5"/>'
-   +ritArcs(20,20,15,segs,3.5)+'</svg><span>'+d+'</span></'+tag+'>';}
- out+='</div><div class="rv-key" aria-hidden="true">'
-  +'<span><i class="rv-k-done"></i>Done</span><span><i class="rv-k-plan"></i>Planned</span><span><i class="rv-k-miss"></i>Missed</span></div>';
- return out+'</div>';}
-/* one day read back: what it carried, marked done or not, and deletable */
-function ritDayRows(day,plans,today){
- var segs=ritDaySegs(day,plans,today), can=(day===today||day===today-1);
- if(!segs.length)return '<p class="rv-empty">Nothing on this day.</p>';
- return '<ul class="rv-days">'+segs.map(function(s){
-  var st=s.st==='done'?'Done':(s.st==='miss'?'Missed':'Planned');
-  var pid=s.p?s.p.id:(function(){var k=ritKey(s.x.steps);
-   var q=plans.filter(function(p){return ritKey(p.steps)===k;})[0]; return q?q.id:null;})();
-  return '<li class="rv-dr" style="--c:'+s.col+'"><i class="rv-dot rv-s-'+s.st+'"></i>'
-   +'<span class="rv-dn">'+esc(s.nm)+'</span><span class="rv-ds">'+st+'</span>'
-   +(can&&pid?'<button type="button" class="rv-ib" data-act="logday" data-id="'+pid+'" data-d="'+day+'" aria-pressed="'+(s.st==='done')
-     +'" aria-label="'+(s.st==='done'?'Take off':'Mark done')+'">'+ritIc('check')+'</button>':'')
-   +(s.x?'<button type="button" class="rv-ib" data-act="del-entry" data-i="'+s.i+'" aria-label="Delete this entry">'+ritIc('x')+'</button>':'')
-   +'</li>';}).join('')+'</ul>';}
 /* THE SAME RECORD AS A LIST, newest first, and the rituals that have ended,
    which can be started again. */
 function ritListHtml(plans,today){
@@ -1432,33 +1350,6 @@ function ritListHtml(plans,today){
  out+='</ul>';
  if(rows.length>RIT.hn)out+='<button type="button" class="rit-more" data-act="more">Show more</button>';
  return out;}
-function ritRecordHtml(plans,today){
- /* A DAY OPENS WHEN IT IS PRESSED. It used to open on today, and today's
-    rows repeated the Active list's own mark done controls one column over:
-    three more choices on the working screen, measured, for nothing new. */
- var sel=RIT.day;
- /* AN EMPTY RECORD IS A PICTURE AND NOT A CONTROL PANEL. On a first visit the
-    month is drawn so a person can see what will fill, and its arrows, its
-    view switch and its thirty days were thirty four things to press on a
-    record holding nothing. They arrive with the first entry. */
- var empty=!((CURP&&CURP.rituals)||[]).length&&!plans.length&&!RIT.gone;
- if(empty){RIT.view='month'; sel=null;}
- var out='<div class="rv-sec rv-rec"><div class="rv-hd"><span class="rv-h">Record</span>'
-  +(empty?'':'<div class="rv-seg" role="tablist" aria-label="Record view">'
-  +[['month','Month'],['list','List']].map(function(v){var on=RIT.view===v[0];
-   return '<button type="button" role="tab" aria-selected="'+on+'" class="rv-sg'+(on?' rv-on':'')+'" data-act="view" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')
-  +'</div>')+'</div>';
- /* Put back is offered where the delete was pressed. A delete from the Keep or
-    delete card offers it there, round QN, and not one column over. */
- if(RIT.gone&&RIT.goneAt!=='keep')out+='<div class="rv-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-act="putback">Put back</button></div>';
- if(RIT.view==='list')out+=ritListHtml(plans,today);
- else out+=ritCalHtml(plans,today,empty)
-  /* THE KEY UNDER THE MONTH IS THREE WORDS AND A DRAWING, and the drawing is
-     the part nobody can guess: a ring cut into pieces. Said once, in the same
-     place, as the unpack rule asks. */
-  +'<p class="rv-mean">Each ring is a day. Each piece of it is a ritual: solid is done, faint is planned, dashed is missed.</p>'
-  +(sel===null?'':'<div class="rv-dayh">'+esc(ritDayName(sel,today))+'</div>'+ritDayRows(sel,plans,today));
- return out+'</div>';}
 
 /* THE CENTRE PIECE. Round LT put six parts on this one card and measured 969
    pixels of content in 867. Round PO took three of them off it. Round QF names
@@ -1472,15 +1363,6 @@ function ritRecordHtml(plans,today){
 /* ROUND QN made the centre six cards in his slots, ui/ritstage.js. The chain
    and the Active list are two of the six; the becoming card is inside the
    Ongoing goal. The still layer sits first so it is behind everything. */
-/* THE LINE UNDER THE NAME IS CUT, 4 November, struck in red on a screenshot
-   of the live page with his words "things just to cut out". It read "A set of
-   practices you repeat on days you choose." The paragraph above gave it the
-   unpack rule's job, but the three columns already say what each is for and
-   the builder asks for the days, so it was the page reading its own heading
-   aloud, which is V1. Its style rule went with it. */
-function ritLayout(P){
- return P.live+'<div class="rv-pagehd"><span class="rv-pagenm">'+ritIc('ring','rv-nic')+'Ritual</span></div>'
-  +P.note+'<div class="rv-main">'+P.stage+'</div>';}
 
 /* WHAT BOTH TOOL SETS READ, and nothing they write. Pure: the builder's own
    opening on a first visit is not here, because it writes RIT.sel and a read
@@ -1491,29 +1373,11 @@ function ritRead(){
   :{streak:{run:0,best:0},ledger:{minutes:0},earned:[],next:null};
  return {r:r, c:c, today:today, plans:plans,
   act:plans.filter(function(p){return ritActive(p,today);}), L:L};}
-/* THE WORKED EXAMPLE LINE IS CUT, SV19, his words: "Get rid of Ana is worked
-   example, so nothing is saved." It printed under the page's name for every
-   example, and on the teacher and complex panels below. The profile picker
-   already reads "Ana, example", and a write on an example is still refused by
-   name, through status(), at the moment it is tried (ritWrite: "is a worked
-   example, so nothing was saved to it"), which is the one time it is news.
-   ritNote stays as the slot, empty, so P.note keeps its place in the layout. */
-function ritNote(){return '';}
 
 /* A MENU'S HEAD, one writer for both menus. It names what the column is for,
    and it leaves the right end free because each rail's fold control is pinned
    there, head.html beside .fl-hd. The meaning is said in the same place, which
    is the unpack rule: a word a person has to guess is a defect. */
-/* says may be empty, and then the head is its name alone, round RB: the two
-   menu heads on this page lost their lines to his "Get rid of all the
-   sec[ond] third tier text", and an empty span under the name would still
-   hold a line's height of nothing. */
-function flowHeadAt(id,nm,says,ic){
- var h=document.getElementById(id); if(!h)return;
- h.innerHTML='<span class="fl-nm">'+ritIc(ic)+esc(nm)+'</span>'+(says?'<span class="fl-says">'+esc(says)+'</span>':'');}
-/* the right menu's head, kept under its own name because the Compass, the
-   release and the gate all reach the Flow menu through it */
-function flowHead(nm,says,ic){flowHeadAt('flowhd',nm,says,ic);}
 
 /* ONE PAGE, THREE COLUMNS, round QF. Every paint writes all three, because a
    column that is only written on some paths is a column that goes stale: the
@@ -1567,190 +1431,7 @@ function ritRender(){
  if(left&&ritOwn()&&typeof pracRitHtml==='function'){left.insertAdjacentHTML('afterbegin',pracRitHtml());
   if(typeof pracRitWire==='function')pracRitWire(left);}}
 
-/* THE TELL IS ON THE PRESS, round QS. His words: "more show less tell if you
-   want tell you press on something to get information." Every part of this
-   page carried its meaning as a sentence under its heading, the unpack rule
-   (CLAUDE.md, round PO). The sentence is not cut: it moves onto the heading,
-   which becomes a carrier for the one tooltip, the shape the unpack rule
-   already accepts ("the term inside a carrier whose tooltip is that
-   sentence", tests/unpack.js). Hover on a desk, tap on a phone, focus from
-   the keyboard. The sentence stays in the document, folded, so nothing that
-   reads it loses it. Only the first sentence of a part moves: a second one is
-   advice tied to a state (Missed's "does not fit your days") and stays where
-   the state is. */
-function ritTell(root){
- if(!root)return;
- root.querySelectorAll('.rv-sec').forEach(function(sec){
-  var hd=sec.querySelector(':scope>.rv-hd'), h=hd&&hd.querySelector('.rv-h'), m=sec.querySelector(':scope>.rv-mean');
-  if(!h||!m||h.hasAttribute('data-tip'))return;
-  h.setAttribute('tabindex','0'); h.setAttribute('data-tip',m.textContent);
-  h.setAttribute('data-tip-t',h.textContent); h.classList.add('rv-hq'); m.classList.add('rv-told');});}
 
-/* the builder repaints its column on every press, so a press on the band
-   puts the keyboard back on the control that made it, found by what it does
-   and not by where it sits */
-function ritRefocus(a,v){
- var L=document.querySelector('.rv-build'); if(!L)return;
- var f=[].slice.call(L.querySelectorAll('[data-act="'+a+'"]')).filter(function(x){
-  return v==null||x.getAttribute('data-d')===v||x.getAttribute('data-v')===v;})[0];
- if(f&&f.focus)f.focus({preventScroll:true});}
-/* one listener on the host. Every control carries what it does in data-act,
-   so a layout that moves a control does not have to move its wiring. */
-function ritWire(h,c){
- h.onclick=function(ev){
-  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b||!h.contains(b)||b.disabled)return;
-  /* a dropdown answers on change, below; its click is only the list opening */
-  if(b.tagName==='SELECT')return;
-  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id');
-  /* the offer to put a deletion back lasts until the next thing that writes
-     or builds. Looking around the record does not spend it. */
-  if(['putback','view','day','mo','exp','more','hmore','hist','bars','wk','rng','wsash','wday','bank','aff-set','chal-set','miss-why','pgoal'].indexOf(a)<0)RIT.gone=null;
-  /* a dismissed suggestion's Put back lasts the same way, round QX */
-  if(['sug-back','wk','rng','exp','view','day','mo','hist','bars','wsash','wday','bank','aff-set','chal-set','miss-why','pgoal'].indexOf(a)<0)RIT.sgGone=null;
-  switch(a){
-   case 'go-story': if(typeof setTab==='function')setTab(TAB.STORY); return;
-   /* EDIT ON A MISSED RITUAL IS NOW ONE PRESS AND NO NAVIGATION, round QF.
-      While Accountability was a page of its own this went through
-      setTab(TAB.RITUAL) first and had to open the edit afterwards, because
-      setTab resets the builder. The tracker and the builder are two columns of
-      one page now, so the press opens the ritual in the left column where the
-      person is already looking. The ritbuild class brings that column to the
-      front on a phone, ritRender above. */
-   case 'miss-edit': ritEditOpen(id); return;
-   case 'go-bank':
-    /* the bank is the Imprints page since 27 November, and stBank opens it
-       on the bank side of its switch */
-    if(typeof stBank==='function')stBank(); return;
-   case 'add': RIT.add=true; RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.tags=[]; RIT.on=null; RIT.tm=null; RIT.autoK=null;
-    if(c.called)ritPick(c.called.k); break;
-   /* the repeat band's presses, ritRecurAct in ui/ritbank.js, the same
-      function the pop-up's go through. The keyboard stays on the press that
-      was made, found again by what it does, because the column repaints. */
-   case 'rc-d': case 'rc-pop': case 'rc-any': {var R=ritRecurOf(), v=b.getAttribute(a==='rc-d'?'data-d':'data-v');
-    ritRecurAct(R,a,v); ritRecurPut(R); ritRender(); ritRefocus(a,v); return;}
-   case 'timer': ritTimer(id); return;
-   /* A PRESS ON THE AUTO PICKED KEY RETIRES IT, round SW. RIT.autoK marks a
-      key as "nobody has touched this yet", read by ritRender's own drafting
-      (so a silent pick does not move the phone column) and by ritSugHtml
-      (so the same practice still offers its card). The moment a person's own
-      press lands on that exact key, off or back on, it is no longer true of
-      either: this is now a choice someone made, the same as any other tile,
-      and treating it as the quiet one after that point would be the bug
-      FT4's "a pick brings it forward" caught, a manual re-pick of the exact
-      practice the page had already put there on its own not counting as a
-      pick at all. */
-   case 'pick': {var pk=b.getAttribute('data-k'); if(pk===RIT.autoK)RIT.autoK=null; ritPick(pk); break;}
-   case 'step-up': {var k=b.getAttribute('data-k'), d=ritDraft(), i=d.indexOf(k);
-    if(i>0){d.splice(i,1); d.splice(i-1,0,k); RIT.order=d;} break;}
-   case 'all': RIT.all=!RIT.all; break;
-   /* cancel empties the builder. Opened over another tab by the release, it
-      is the close as well, because there is a tab behind it to go back to. */
-   case 'cancel': RIT.add=false; RIT.edit=null; RIT.sel={}; RIT.order=[]; RIT.all=false; RIT.from=null;
-    RIT.tags=[]; RIT.on=null; RIT.tm=null;
-    /* AND THE THREE FIELDS, SV16. While Cancel shut the builder, a When, a
-       Where or a How long left behind was never seen. The builder stays open
-       now, so a Cancel that left them would be a press that cleared half the
-       card and stayed on screen, since ritDirty still counts them. */
-    RIT.when=''; RIT.where=''; RIT.days=7; RIT.at=''; RIT.rown=false; RIT.wp=null;
-    if(!ritTab()){ritClose();return;} break;
-   case 'save': if(RIT.edit)ritSaveEdit(); else ritStart(c); return;
-   case 'why': {var bc=ritBecoming(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
-   /* the release is its own surface and its own door. relPick is the one the
-      avatar and the Story page already use, and it refuses nothing here that
-      it would not refuse there. */
-   case 'rel': if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
-   case 'log': ritLog(id); return;
-   case 'logday': ritLog(id,+b.getAttribute('data-d')); return;
-   case 'exp': RIT.exp=RIT.exp===id?null:id; break;
-   case 'edit': ritEditOpen(id); return;
-   case 'stop': ritStop(id); return;
-   case 'del-plan': RIT.goneAt='record'; ritDelPlan(id); return;
-   case 'del-entry': RIT.goneAt='record'; ritDelEntry(+b.getAttribute('data-i')); return;
-   /* round QN, ui/ritstage.js and ui/accountability.js. Each goes through the
-      one writer, so a failed save says so and a worked example is refused. */
-   /* ADD WRITES, AND THROUGH THE BANK'S ONE WRITER, D-4, 20 November. This
-      called ritSugStart, a second writer beside ritBankAdd that the bank's
-      own header rules out: it skipped the join, so a practice already running
-      on Tuesday was replaced by an Add, and it said its result in words of
-      its own. It is ritBankAdd now with the pop-up's default, ritWhen0(null),
-      every day, any time, a week, which is the span Add always set. No sheet
-      opens: his words, "If I click on add, that should automatically add it
-      to my schedule, not give me the pop-up." The name is the pop-up. */
-   case 'sug': {var sx=(RIT.sug||[])[+b.getAttribute('data-i')]; if(sx)ritBankAdd(sx,ritWhen0(null)); return;}
-   /* round QX, ui/ritcal.js: the two other answers to a suggestion, the
-      saved shelf, the goals' three views, the span of the record, and the
-      day's affirmations and challenges. Every write goes through
-      ritMoreWrite, which refuses a worked example and says so on a failure. */
-   case 'sug-save': ritSugSave(+b.getAttribute('data-i')); return;
-   case 'sug-x': ritSugDrop(+b.getAttribute('data-i')); return;
-   case 'sug-back': ritSugBack(); return;
-   case 'sug-all': ritSugAll(); return;
-   case 'sv-add': ritSavedStart(+b.getAttribute('data-i')); return;
-   case 'sv-rm': ritSavedDrop(+b.getAttribute('data-i')); return;
-   /* the week's arrows, and This week, which is 0. ritWeekCalHtml keeps it
-      inside the record's first week and RIT_WK_AHEAD. */
-   case 'wk': {var wd0=+b.getAttribute('data-d'); RIT.wk=wd0?RIT.wk+wd0:0; break;}
-   /* a sash on the week opens its ritual in the sheet, and a day's +N opens
-      that day's list, SV17, ui/ritcal.js. Neither writes, so neither repaints
-      the page under the sheet. */
-   case 'wsash': ritSashOpen(+b.getAttribute('data-d'),+b.getAttribute('data-i')); return;
-   case 'wday': ritDayOpen(+b.getAttribute('data-d')); return;
-   case 'rng': RIT.span=b.getAttribute('data-v'); break;
-   case 'said': ritDayMark('said',id); return;
-   case 'did': ritDayMark('did',id); return;
-   /* the bank's pop-ups, 20 November, ui/ritbank.js. Opening one writes
-      nothing, so nothing repaints under it */
-   case 'bank': {var bx=(RIT.sug||[])[+b.getAttribute('data-i')]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
-   case 'aff-set': ritBankOpen({t:'aff'}); return;
-   /* the law of the week's name, ui/ritlaw.js. The law is pinned on the
-      press, so its third answer does not swap the pop-up to the next law */
-   case 'law-open': ritBankOpen({t:'law', li:+b.getAttribute('data-wlaw'), W:{}}); return;
-   case 'chal-set': ritBankOpen({t:'chal', id:id}); return;
-   /* the Goal tile's name, ui/ritweek.js */
-   case 'pgoal': ritBankOpen({t:'goal'}); return;
-   case 'miss-why': ritBankOpen({t:'chal', id:id, at:'why'}); return;
-   case 'keep': ritKeep(id); return;
-   case 'del-keep': RIT.goneAt='keep'; ritDelPlan(id); return;
-   case 'rot': acctRotate(+b.getAttribute('data-i')); return;
-   case 'hmore': RIT.hh+=6; break;
-   /* History opens and shuts in the right menu, SV19, ui/accountability.js */
-   case 'hist': RIT.histOpen=!RIT.histOpen; break;
-   /* Kept by point, round SW, shut at rest so a profile with several points
-      kept does not push Avatar past the foot of the rail (ui/ritcal.js,
-      ritSuccessHtml; RW14 in tests/ritweek.js) */
-   case 'bars': RIT.barsOpen=!RIT.barsOpen; break;
-   case 'go-avatar': if(typeof setTab==='function')setTab(TAB.INTAKE); return;
-   case 'putback': ritPutBack(); return;
-   case 'view': RIT.view=b.getAttribute('data-v'); break;
-   case 'mo': RIT.mo=Math.min(1,RIT.mo+(+b.getAttribute('data-d'))); RIT.day=null; break;
-   case 'day': {var dd=+b.getAttribute('data-d'); RIT.day=RIT.day===dd?null:dd; break;}
-   case 'more': RIT.hn+=40; break;
-   default: return;}
-  ritRender();};
- /* the two fields write to state on the way past rather than on render, so
-    the sentence under them updates as they are typed and nothing is lost when
-    the card redraws. */
- ['when','where'].forEach(function(k){
-  var el=document.getElementById('rit'+k); if(!el)return;
-  el.oninput=function(){RIT[k]=el.value;};
-  el.onchange=function(){RIT[k]=el.value; ritRender();};});
- /* the time, the same way, kept as typed and checked on Start, so a half
-    typed 07: is not refused while it is still being written */
- var at=document.getElementById('rv-at');
- if(at)at.oninput=at.onchange=function(){RIT.at=at.value.trim();};
- /* the three dropdowns: the timer, Repeat and For */
- h.onchange=function(ev){
-  var s=ev.target; if(!s||s.tagName!=='SELECT'||!h.contains(s))return;
-  var a=s.getAttribute('data-act');
-  if(a==='tm'){var t=+s.value; if(t>=1&&t<=RIT_TM_MAX&&Math.floor(t)===t)RIT.tm=t;}
-  /* the span of Success over time, one dropdown in the rail since 21
-     November; a value not in his ten is ignored, never stored */
-  else if(a==='rng'){if(RIT_RANGES.some(function(x){return x.k===s.value;}))RIT.span=s.value;}
-  else if(a==='rc-rep'||a==='rc-for'){var R=ritRecurOf(); ritRecurAct(R,a,s.value); ritRecurPut(R);}
-  else return;
-  ritRender(); ritRefocus(a,null);};
- /* a Called for card or a block dragged onto a day, ui/ritbank.js */
- if(typeof ritBankDragWire==='function')ritBankDragWire(h);}
 
 /* ---------------- the look ----------------
    Carried by this file and injected once, the way intakeui.js carries its own,
