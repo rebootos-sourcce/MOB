@@ -6266,9 +6266,12 @@ reads or writes CQ.
 The owner: "Yeah, like maybe like the field node gets a little smaller. The
 saboteur, connections get a little bit weaker or less agitated... It's fully
 tethered together." And: "I'm not trying to ask them to keep each pattern every
-time a word comes up." So nothing is asked. Once the finished card's answer is
-in, or the card is closed, the disc shows only the released places, three
-falling notes let them go and they leave (ui/moment.js, read from
-relEventRead). Notes and one line from CQ only when the person said something
-moved. "Heavier" gets no flight and no cheer. A press skips it. No number is
-shown: the vault has no picture yet.
+time a word comes up." So nothing is asked. Once the answer says something
+moved, or the card is closed with no answer, CQ's own circle, same size and
+same place, shows only the released places, three falling notes let them go and
+they leave (ui/moment.js, read from relEventRead). Notes and one line from CQ
+only when the person said something moved, and the card comes back after with
+its badge and left and right results. "Nothing changed", "Heavier" and "Not
+sure" keep the card and get no moment. An aimed saboteur the engine says is
+gone, not only lighter, ends on its own badge picture. A press skips it. Motion
+off is one still. No number is shown: the vault has no picture yet.

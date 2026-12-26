@@ -4187,6 +4187,7 @@ function relCss(){
   ' background:color-mix(in srgb,var(--c) 7%,transparent);animation:relMarkIn var(--t-context) var(--ease-land) .36s both}',
   '@keyframes relMarkIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}',
   '.rel-mark-i{width:34px;height:34px;flex:none;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+  '.rel-mark-pic{width:56px;height:56px;flex:none;border-radius:50%}',
   '.rel-mark-k{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--c)}',
   '.rel-mark b{display:block;font-size:18px;font-weight:600;color:var(--ink)}',
   '.rel-mark em{display:block;font-style:normal;font-size:13px;line-height:1.5;color:var(--mid)}',
@@ -5544,8 +5545,11 @@ function relResults(){
     where the mark became true, so that is what the card says. Stored marks,
     Block 3 of the achievements plan, are what would make "new" knowable. */
  (RUN.marksNew||[]).forEach(function(m){
+  /* the badge's own picture where it has one, drawn by relRender */
+  var pic=typeof BADGEART!=='undefined'&&BADGEART.has('mark:'+m.k);
   out+='<div class="rel-mark" style="--c:'+(typeof seatCol==='function'?seatCol(m.b):'var(--accent)')+'">'
-   +'<svg viewBox="0 0 24 24" class="rel-mark-i" aria-hidden="true"><path d="'+esc(m.ic||'')+'"/></svg>'
+   +(pic?'<canvas class="rel-mark-pic" data-badge="mark:'+esc(m.k)+'" data-d="56" aria-hidden="true"></canvas>'
+    :'<svg viewBox="0 0 24 24" class="rel-mark-i" aria-hidden="true"><path d="'+esc(m.ic||'')+'"/></svg>')
    +'<span><span class="rel-mark-k">Earned on this release</span><b>'+esc(m.nm)+'</b><em>'+esc(m.d)+'</em></span></div>';});
  /* 2. left and right, mirrored, the same panels the run counted on */
  if(t.side)out+=relSect('Left and right',
@@ -5945,6 +5949,7 @@ function relRender(){
  var sc0=document.getElementById('relsc'), keepY=(sc0&&sc0.closest('[data-ph]')
   &&sc0.closest('[data-ph]').getAttribute('data-ph')==='done'&&RUN.phase==='done')?sc0.scrollTop:0;
  if(!kept)h.innerHTML=out;
+ h.querySelectorAll('.rel-mark-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),5,'lit');});
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
  if(RUN.phase==='done')formulaBarGo(h,function(){RUN.barMoved=true;});
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
