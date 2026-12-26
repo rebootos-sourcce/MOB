@@ -35,6 +35,12 @@ for(const f of singles){
  ones.push({key:key,id:id,nm:m[2]});
  out+=` MAKE['${key}']=function(){\n${ind(body)}\n };\n`;
 }
+/* the complexes and hyper complexes share one file (badges/stack.js), since a
+   hyper complex draws its complexes with their own code: each row in it is a
+   picture, and the first one asked for builds them all */
+const stack=read('stack.js'), rows=[...stack.matchAll(/^pic\('((?:cx|hy):[a-z_]+)',\{nm:'([^']*)'/gm)];
+out+=` MAKE.stack=function(){\n${ind(stack)}\n };\n`;
+for(const r of rows){ones.push({key:r[1],id:r[1],nm:r[2]}); out+=` MAKE['${r[1]}']=MAKE.stack;\n`;}
 out+=` var BK=(W0-48)/34;
  function full(c,W,H,key,o){backdrop(c,W,H);frame(c,W,H,(W-48)/34,PICS[key],o);}
  function restO(){return {v:restV(),gap:1,rims:0,next:-1,world:1};}

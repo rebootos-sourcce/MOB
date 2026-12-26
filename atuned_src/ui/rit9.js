@@ -817,8 +817,12 @@ function rit9Css(){
      (64 pixels a day) and scrolls sideways inside its own frame. */
   '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
   ' .r9-seg{white-space:nowrap;font-size:12px}',
-  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(64px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
-  ' .r9-bk{overflow-wrap:break-word}}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  /* a day was 64 wide and left 50 for a name, so "Visualisation" and
+     "Meditation" broke in the middle of the word. The week already scrolls
+     sideways here, so a day is wide enough for the longest word in the
+     library; a longer word of the person's own still breaks rather than spill */
+  ' .r9-bk{overflow-wrap:break-word;padding:3px 5px}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
      The comp's card fills the rail top to foot at 1440 by 900, and the rail

@@ -278,5 +278,14 @@ const LINES = require('./fixtures/cqstories.json').lines;
 ok(LINES.length >= 200 && new Set(LINES).size === LINES.length, LINES.length + ' lines, no two the same');
 LINES.forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '" got ' + JSON.stringify(hubIntent(t, {}))));
 
+g('putting CQ right is not a line of the story');
+["no, that's wrong", "No, that's wrong.", 'that is not right', "that's not right at all", "wait, that's not what I said", "that's not what I said",
+  'No, that is not what I meant', 'I never said that', "I didn't say that", 'you got that wrong', "you're not listening to me",
+  'you keep asking me the same thing', 'you keep saying that', 'you already asked me that', 'stop asking me that', 'stop asking me questions',
+  "No, that's wrong. Stop asking me that.", 'CQ, you misheard me'].forEach(t => ok(E.hubAside(t), 'left out of the story: "' + t + '"'));
+["that's wrong, she was my sister", 'it was wrong', 'that was not right', 'that is not me', 'He said that is not what I meant',
+  'You keep saying that I should relax, she told me', 'My mum said you never listen', 'I told him to stop asking me that',
+  'no', 'She was wrong.', 'you are wrong about me, he shouted'].forEach(t => ok(!E.hubAside(t), 'kept in the story: "' + t + '"'));
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 process.exit(fails.length ? 1 : 0);

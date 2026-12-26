@@ -15757,5 +15757,32 @@ g('What should I call you, the answer');
  ['Sam',"I'm Sam",'no',"it's Sam",'my boss told me to call me Sam'].forEach(w=>
   ok(E.cqNameRead(w,false)===null,'unasked, "'+w+'" is left alone, got '+JSON.stringify(E.cqNameRead(w,false))));}
 
+g('a complex and a hyper complex are earned through their saboteurs, 26 December');
+{
+ const {achievementsRead,achStackRows,achUnlocks,achEarnedAt,achRuleOf,chalLevels,progressEvents,CXROSTER,HCX_LIB,SAB_LIB,MARKS,blankProfile,achMarkLive}=E;
+ const fs=require('fs'), path=require('path');
+ const art=fs.readFileSync(path.join(__dirname,'..','atuned_src','badges','stack.js'),'utf8');
+ const drawn=[...art.matchAll(/^pic\('(?:cx|hy):[a-z_]+',\{nm:'([^']*)'/gm)].map(m=>m[1]);
+ const R=achievementsRead(blankProfile('s'),{}), S0=achStackRows(R);
+ ok(S0.length===CXROSTER.length+HCX_LIB.length&&JSON.stringify(S0.map(t=>t.nm))===JSON.stringify(drawn),
+  'every complex and hyper complex in the tables has its picture, by name, and no picture is invented');
+ ok(S0.every(t=>t.seat&&t.parts.length&&t.parts.every(id=>R.some(r=>r.id===id))&&t.state==='available'),
+  'each has a seat and saboteurs the record can hold, and a blank record has none');
+ const won=(p,id,at)=>p.achieve.marks.push({k:'lv:'+chalLevels(achRuleOf(p,id))+':'+id,at:at,v:achRuleOf(p,id),ev:['state:x']});
+ const p=blankProfile('stack'); p.achieve={v:1,marks:[]};
+ const cx=S0.find(t=>t.id==='cx:dominance_enforcement'), now=Date.parse('2026-12-26T12:00:00Z');
+ won(p,cx.parts[0],'2026-10-01T12:00:00Z');
+ const st=id=>achStackRows(achievementsRead(p,{now:now})).find(t=>t.id===id);
+ ok(st(cx.id).state==='active','one saboteur of two is under way, not earned');
+ won(p,cx.parts[1],'2026-12-26T09:00:00Z');
+ ok(st(cx.id).state==='earned'&&achEarnedAt(p,st(cx.id))===Date.parse('2026-12-26T09:00:00Z'),'every saboteur in it earns it, on the day of the last');
+ ok(achUnlocks(p,now).some(x=>x.t.id===cx.id&&x.side==='gold'),'and it is offered to the gold panel');
+ ok(st('hy:grandiosity').state==='active','the hyper complex waits for every saboteur of its family');
+ SAB_LIB.filter(s=>s.hcx==='Grandiosity').forEach(s=>{const id=st('hy:grandiosity').parts.find(x=>x.endsWith(':'+E.KB_KEY(s.nm).replace(/\s+/g,'_'))); won(p,id,'2026-12-26T10:00:00Z');});
+ ok(st('hy:grandiosity').state==='earned','and is earned with all of them');
+ ok(JSON.stringify(progressEvents(p,now).filter(e=>/^(cx|hy)/.test(e.id)))==='[]','neither pays a point of its own');
+ ok(MARKS.some(m=>m.k==='mainquest')&&!achMarkLive(blankProfile('q'),now).some(m=>m.k==='mainquest'),'a finished main quest has a mark, and a blank record does not hold it');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
