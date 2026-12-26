@@ -10,8 +10,8 @@
    WHAT IT MAY SHOW. Only what relEventRead (engine/relevent.js) says changed,
    and no number: the vault has no picture yet, so the light leaves the disc.
    "Nothing changed", "Heavier" and "Not sure" get no moment and keep the card
-   as it was. Notes and the line only when the person said something moved; a
-   card closed with no answer gets the true flight and silence. Where the
+   as it was. So does a card skipped or closed with no answer: the moment, notes
+   and line are only for a person who said something moved. Where the
    engine says an aimed saboteur is gone, whole and not only lighter, its own
    finished badge picture opens in the circle before CQ speaks. Nothing here
    writes a word on the Story page, takes a press, or
@@ -45,13 +45,10 @@ function momentSaid(k){
  if(!MOM_MOVED[k]||!ev.places.length)return;
  setTimeout(function(){
   if(RUN.open&&RUN.phase==='done')momentPlay(ev,true,document.getElementById('rel'));},300);}
-/* the card closed with no answer given */
-function momentClosed(){
- momentStop();
- var ev=MOM.ev; MOM.ev=null;
- if(!ev||!ev.places.length)return;
- /* after the close has repainted the page under it */
- setTimeout(function(){momentPlay(ev,false);},0);}
+/* the card closed, by the cross, by Done or after Skip, with no answer given:
+   no flight. The flight says something moved, and nobody said so. The first
+   cut played it silently on any close */
+function momentClosed(){ momentStop(); MOM.ev=null; }
 
 /* CQ's own circle: its size and its place, so that only what is inside changes.
    The first cut took half the canvas, which holds the rim as well, and the
