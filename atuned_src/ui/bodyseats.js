@@ -88,7 +88,7 @@ function bmDrawGlow(g){
 var BMTINT=.18, BMTINTR=6.5;
 /* the seat in focus: pointed at, or pressed. The key holds while its light goes, so the change runs both ways */
 function bmFocusStep(dt){
- var k=bmTwin()?(BMHOTSEAT||(typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK;})?PMPICK:null)):null;
+ var k=(bmTwin()||bmSide())?(BMHOTSEAT||(typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK;})?PMPICK:null)):null;
  if(k)BM.focK=k;
  var want=k?1:0, a=BM.focA||0, st=bmCalm()?1:dt/.22;   /* --m-panel */
  BM.focA=want>a?Math.min(1,a+st):Math.max(0,a-st);
@@ -111,6 +111,19 @@ function bmSeatLoad(band){
  var r=BM.r, s=(r&&!r.unread&&r.seats)?r.seats.filter(function(x){return x.seat===band;})[0]:null;
  return s?pct('weight',s.weight*10):null;}
 function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,Math.PI*1.5);g.arc(x+w-h,y,h,-Math.PI/2,Math.PI/2);g.closePath();}
+/* one seat of a column: ring, shut ring, load arc and its tone's pulse; seat() moves the pen to the disc's centre */
+function bmSeatDisc(g,m,seat,z,flow){
+  /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
+  var p=flow?m.pass:.55, px=1/z;
+  seat(m,z);
+  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,false,flow);
+  /* the load as a bright arc over the state ring, clockwise from the top */
+  var load=bmSeatLoad(m.b);
+  if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.78),1);g.lineWidth=3.2*px;g.lineCap='butt';g.stroke();}
+  var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
+  if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
+}
 /* the column: the divider, each seat's glow, its pill, ring, load and mark, and the two leaders out to the figures */
 function bmDrawBar(g){
  var d=BM.dpr, cx=BM.W/2;
@@ -148,31 +161,52 @@ function bmDrawBar(g){
   page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
   /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
   g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
-  /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
-  var p=flow?m.pass:.55;
-  seat(m,z);
-  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,false,flow);
-  /* the load as a bright arc over the state ring, clockwise from the top */
-  var load=bmSeatLoad(m.b);
-  if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
-   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.78),1);g.lineWidth=3.2*px;g.lineCap='butt';g.stroke();}
-  var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
-  if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
+  bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
     short window */
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
   bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
+/* CHANGED 26 December: ON A PHONE THE SEVEN STAND BESIDE THE FIGURE, as on the desk. One column in the margin right of
+   the arm and hand, each disc at its own height, a hairline in to its point on the body; the glows are behind the discs.
+   While the press dial is open the column steps out, buttons and all */
+function bmColX(){return BM.W-24;}
+function bmDrawSide(g){
+ BM.pills={};
+ if(!BM.r||BM.r.unread||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
+ var L=bmSeatCol(); if(!L)return;
+ var d=BM.dpr, v=BM.face==='back'?1:0, cx=bmColX(), Y=bmSeatYs(), z=BMPILLR/BMSEATR, hz=6, flow=!!BM.ov.on.flow;
+ var page=function(){g.setTransform(d,0,0,d,0,0);};
+ var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*cx,d*Y[m.k].at);};
+ if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
+  seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
+ g.globalAlpha=1;
+ L.forEach(function(m,i){
+  var q=Y[m.k], on=bmDrawOn(L.length-1-i), own=BM.focK===m.k?BM.focA||0:0;
+  if(on>0){
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
+   var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
+   page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
+   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),BM.q?.15:(.264+.716*own)*bmDim(m.k));
+   g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);}
+  BM.pills[m.k]={x:cx-22,y:q.at-22,w:44,h:44};
+  page();g.globalAlpha=bmDim(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
+  if(BMHOTSEAT===m.k||PMPICK===m.k){g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4;g.stroke();}
+  bmSeatDisc(g,m,seat,z,flow);
+  g.globalAlpha=1;});
+ if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+ g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){
- if(!BM.r||BM.r.unread||bmPZoomed(BM.pan[v]))return;
+ if(!BM.r||BM.r.unread||bmPZoomed(BM.pan[bmPv(v)]))return;
  var L=bmSeatCol(); if(!L)return;
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  L.forEach(function(m,i){
   if(bmDrawOn(L.length-1-i)<.999)return;
-  var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],v);
+  var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],bmPv(v));
   g.beginPath();g.arc(at[0],at[1],bmPt()*(2.9+.9*own),0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
@@ -255,16 +289,18 @@ function bmDrawVessel(g,v,L){
   var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
   w*=1-.62*e*bmSqueeze(near.pass,0);
   L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+  return {y:y,w:Math.max(.04,w),li:(.3+.7*thr)*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
  g.save();bmTf(g);g.clip(BMG.body[v]);
  var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
    g.beginPath();g.moveTo(ox+off(p)-hw(p),p.y);g.lineTo(ox+off(p)+hw(p),p.y);g.lineTo(ox+off(q)+hw(q),q.y+.05);g.lineTo(ox+off(q)-hw(q),q.y+.05);g.closePath();
    g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
+ /* it ends by fading out over its last five units, not on a flat cut */
+ var edge=g.createLinearGradient(0,tail-5,0,tail); edge.addColorStop(0,'rgba(235,240,246,.2)'); edge.addColorStop(1,'rgba(235,240,246,0)');
  ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
  [-1,1].forEach(function(s){
   ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
-  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle='rgba(235,240,246,.2)';g.lineWidth=u;g.stroke();});
+  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
  ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
@@ -321,7 +357,7 @@ function bmDrawFlow(g,vs){
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
 function bmDrawSeats(g){
- if(!BM.bar||bmTwin()||!BM.r||BM.r.unread)return;
+ if(!BM.bar||bmTwin()||bmSide()||!BM.r||BM.r.unread)return;
  var L=bmSeatCol(); if(!L)return;
  var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
  bmTf(g);
@@ -337,7 +373,7 @@ function bmDrawSeats(g){
 function bmCrownMask(){
  var P=BM.pan[0]; if(!P.vec||!BM.bar)return;
  /* side by side there is no ring on the skull for its line to stop at */
- var L=(!bmTwin()&&BM.r&&!BM.r.unread)?bmFlowCol():null, rt=L&&L.filter(function(m){return m.b==='Root';})[0];
+ var L=(!bmTwin()&&!bmSide()&&BM.r&&!BM.r.unread)?bmFlowCol():null, rt=L&&L.filter(function(m){return m.b==='Root';})[0];
  var mark=rt&&BM.ov.on.flow&&bmGlowKey(rt.pass)!=='open', z=P.cam.z;
  var key=[BM.face,bmTwin()?1:0,L?1:0,mark?rt.pass.toFixed(2):'',z.toFixed(2)].join('|');
  if(P.vec._mk===key)return; P.vec._mk=key;

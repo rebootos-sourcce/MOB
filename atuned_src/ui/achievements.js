@@ -77,6 +77,8 @@ function achBandAt(q){
 function achBandOf(t){
  if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
+ /* the seven together has no seat of its own: it stands at the top */
+ if(t.id==='seal:all')return BANDS[BANDS.length-1];
  if(t.kind==='mark'||t.kind==='seal')return BANDS.indexOf(t.seat)>=0?t.seat:null;
  return null;}
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
@@ -163,24 +165,45 @@ function achIcHtml(t,col,o){
   +'<span class="ach-orb">'+achRing(t)
   /* a target with a drawn picture shows its newest earned window in place of
      the glyph (ui/badgeart.js); one without keeps what it showed */
-  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-d="52" aria-hidden="true"></canvas>'
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="52" aria-hidden="true"></canvas>'
    :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
     +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
 var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
-/* ---------- the stage: one picture above the grid, 25 December ----------
-   the picture of the target pressed, else the first one drawn. Never a row
-   of them: one moving picture on a screen. */
-function achStagePick(rows){
- /* with nothing pressed, the challenge the person is on: the latest kept day */
- var on=chalRows(CURP).filter(function(r){return r.did.length;}).sort(function(a,b){return Math.max.apply(null,b.did)-Math.max.apply(null,a.did);}).map(function(r){return r.id;});
- var want=[ACH.sel, achLastGet()].concat(on, BADGEART.ids());
- for(var i=0;i<want.length;i++){
-  if(!want[i]||!BADGEART.has(want[i]))continue;
-  var t=rows.filter(function(r){return r.id===want[i];})[0]; if(t)return t;}
- return null;}
+/* ---------- the banners, 25 December ----------
+   His words: "I just want to see 2 side by side... Or maybe even 3 side by
+   side", then "3 side by side." Every challenge with a picture is a banner at
+   the top, this many across and one on a phone, and has no second circle in
+   its seat row below. */
+var ACH_BANNER_COLS=3;
+/* how a single is drawn: earned, begun, or not yet */
+function achPicState(t){return t.state==='earned'?'lit':t.state==='active'?'next':'later';}
+/* which of the seven seals read as earned, Root first */
+function achSealFlags(){var R=achRows(); return BANDS.map(function(b){return R.some(function(t){return t.id==='seal:'+b&&t.state==='earned';})?1:0;});}
+/* ONE PLAIN LINE ON EVERY OPENED BADGE, what it is and how it is earned, said
+   from what the engine checks. He was not sure what the seals were */
+function achList(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:String(a[0]||'');}
+function achHowLine(t){
+ if(t.id==='seal:all')return 'Seven seals. Earn all seven seals.';
+ if(t.kind==='seal'){var of=((xwOf(t.id)||{gate:{}}).gate.of||[]).map(function(s){return climbNameOf(s.slice(6));});
+  return t.nm+'. Finish '+(of.length===1?'this challenge':'these '+['','','two','three','four','five'][of.length]+' challenges')+' on the Compass: '+achList(of)+'.';}
+ if(t.label==='challenge'){var at=chalAt(achRuleOf(CURP,t.id));
+  if(t.kind==='station')return achName(t)+', a challenge. A light comes at '+achList(at)+' days you did it, not in a row.';
+  return achName(t)+', a '+t.kind+'. Earned when you have done its challenge on '+at[at.length-1]+' days, not in a row.';}
+ if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.nm+'. '+m.to:'';}
+ return '';}
+function achHowHtml(t){var s=achHowLine(t); return s?'<p class="cl-p ach-how">'+esc(s)+'</p>':'';}
+/* what stands under a seal's line: each challenge and its three parts, or
+   for the seven together, each seal */
+function achSealList(t){
+ var of=(xwOf(t.id)||{gate:{}}).gate.of||[], rows;
+ if(t.id==='seal:all'){var f=achSealFlags(); rows=BANDS.map(function(b,i){return '<li><b>'+esc(b)+' seal</b>: '+(f[i]?'earned':'not yet')+'</li>';});}
+ else{var S_=achSeals(CURP); rows=of.map(function(sid){var k=sid.slice(6), d=S_[k]||{}, third=compassLawsOf(k).length?'Affirm':'Hold it';
+   return '<li><b>'+esc(climbNameOf(k))+'</b>: '+[['rel','Release'],['rit','Ritual'],['aff',third]].map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', ')+'</li>';});}
+ return '<ul class="cl-ul ach-parts">'+rows.join('')+'</ul>';}
+function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
    record held before receipts were dated */
 function achLvAt(id,L){
@@ -201,27 +224,38 @@ function achStageTip(t){
  if(when)s+=' Earned '+achDate(Date.parse(when))+'.';
  if(lv<at.length)s+=' Level '+(lv+1)+' at '+at[lv]+' kept days.';
  return s;}
-function achStageCss(){
- if(document.getElementById('achstcss'))return;
- var s=document.createElement('style'); s.id='achstcss';
- s.textContent='.ach-st{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 20px}'
-  +'.ach-stw{width:100%;max-width:1200px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#0B0F12}'
-  +'.bdg-c{display:block;width:100%;height:auto;cursor:pointer}'
-  +'.ach-stn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}'
+function achBanCss(){
+ if(document.getElementById('achbncss'))return;
+ var s=document.createElement('style'); s.id='achbncss';
+ /* flex and not a grid, so a last row that is not full sits in the middle */
+ s.textContent='.ach-bans{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:0 0 24px}'
+  +'.ach-ban{flex:0 0 calc((100% - '+((ACH_BANNER_COLS-1)*20)+'px)/'+ACH_BANNER_COLS+');min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer}'
+  +'.ach-stw{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0B0F12;aspect-ratio:1600/560}'
+  +'.ach-ban.match .ach-stw{border-color:var(--c)}'
+  +'.ach-ban.pulse .ach-stw{box-shadow:0 0 0 2px var(--c)}'
+  +'.ach-ban.sel .ach-stw{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}'
+  /* the press belongs to the button. The canvas is kept and moved into each
+     new markup, so as a target it stayed in the page after the rewrite, read
+     as a press outside the card, and closed the card it had just opened */
+  +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
+  +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
-  /* a picture tile dims as a glyph does (head.html): without these an
-     active target read as fully earned */
-  +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
-  /* a phone's stage is 340 wide: a finished picture opens to 160 tall and is
-     dragged sideways */
-  +'@media (max-width:600px){.ach-stw.bdg-open .bdg-c{width:auto;height:160px}}';
+  +'.ach-big{display:flex;justify-content:center;margin:8px 0}.bdg-card{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:1;border-radius:var(--r)}'
+  +'@media (max-width:600px){.ach-ban{flex-basis:100%}}';
  document.head.appendChild(s);}
-function achStageHtml(t){
- if(!t)return '';
- achStageCss();
- var nm=BADGEART.name(t.id), tip=achStageTip(t);
- return '<div class="ach-st"><div class="ach-stw" role="img" aria-label="'+esc(nm+'. '+tip)+'"></div>'
-  +'<button type="button" class="ach-stn" data-stage="'+esc(t.id)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'" data-say="name">'+esc(nm)+'</button></div>';}
+/* in the order the pictures are listed. The match and pulse marks the circles
+   carried come with them, or the reading's one recommendation would vanish */
+function achBanHtml(rows,M,pick){
+ var list=[];
+ BADGEART.ids().forEach(function(id){var t=rows.filter(function(r){return r.id===id&&achIsBanner(r);})[0]; if(t)list.push(t);});
+ if(!list.length)return '';
+ achBanCss();
+ return '<div class="ach-bans">'+list.map(function(t){
+  var nm=BADGEART.name(t.id), tip=achStageTip(t), col=t.seat?seatCol(t.seat):'var(--mid)';
+  return '<button type="button" class="ach-ban'+(M[t.id]?' match':'')+(pick===t.id?' pulse':'')+(ACH.sel===t.id?' sel':'')+'"'
+   +' data-id="'+esc(t.id)+'" data-state="'+t.state+'" style="--c:'+col+'" aria-label="'+esc(nm+'. '+achTip(t)+' '+tip)+'"'
+   +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'"><span class="ach-stw"></span>'
+   +'<span class="ach-stn" data-say="name">'+esc(nm)+'</span></button>';}).join('')+'</div>';}
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -232,6 +266,7 @@ function achRender(){
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
  var by={}, sab=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
+  if(achIsBanner(t))return;
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
@@ -240,8 +275,8 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var shown=achStagePick(rows);
- var h='<div class="ach">'+achStageHtml(shown)+achTwoHtml()+achWonHtml();
+ var bans=achBanHtml(rows,M,pick);
+ var h='<div class="ach">'+bans+achTwoHtml()+achWonHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -256,12 +291,19 @@ function achRender(){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
- if(shown){var lv=Math.min(CHAL_LEVELS,shown.level||0);
-  BADGEART.stage(host.querySelector('.ach-stw'),CURP.id,shown.id,lv,achSeen(shown.id,lv));
-  host.querySelector('[data-stage]').onclick=function(){achPress(shown.id);};}
- host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
+ host.querySelectorAll('.ach-ban').forEach(function(btn){
+  var id=btn.getAttribute('data-id'), t=rows.filter(function(r){return r.id===id;})[0];
+  var lv=Math.min(CHAL_LEVELS,t.level||0);
+  BADGEART.banner(btn.querySelector('.ach-stw'),CURP.id+':'+id,id,lv,achSeen(id,lv));
+  /* the card opens as it did from the name; a finished one also plays where
+     it is, and a press on the one playing ends it */
+  btn.onclick=function(){
+   if(BADGEART.playing()===id){BADGEART.end(); return;}
+   achPress(id); if(lv>=5)BADGEART.play(id);};});
+ host.querySelectorAll('.ach-pic').forEach(function(c){var f=c.getAttribute('data-c'); BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'),c.getAttribute('data-st'),f?f.split('').map(Number):null);});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
-  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
+  /* a pressed single takes its one turn in the card, when it is earned */
+  btn.onclick=function(){achPress(btn.getAttribute('data-id')); BADGEART.play('card');};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){
   btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});
  host.querySelectorAll('[data-won]').forEach(function(btn){
@@ -384,7 +426,9 @@ function achPress(id){
   clWire(k,again);}
  else{
   if(typeof rdShell==='function')rdShell(achCardHtml(t));
-  achWire(t,again);}
+  achWire(t,again);
+  var big=document.querySelector('#rdrill .ach-big');
+  if(big)BADGEART.card(big,CURP.id+':'+id,id,t.state==='earned',id==='seal:all'?achSealFlags():null);}
  achRender();}
 /* what earned it, read back off the record (achWhy, ca-10): every receipt
    this target holds, dated where the record can say, and whether the days
@@ -394,9 +438,6 @@ function achWhyHtml(t){
  var keys=[];
  if(t.label==='challenge')for(var l=1;l<=CHAL_LEVELS;l++)keys.push('lv:'+l+':'+t.id);
  else if(t.kind==='mark'||t.label==='pattern')keys.push(t.id);
- else if(t.kind==='seal'){var r=xwOf(t.id);
-  ((r&&r.gate&&r.gate.of)||[]).forEach(function(sid){
-   (typeof ACH_PARTS!=='undefined'?ACH_PARTS:[]).forEach(function(pt){keys.push('seal:'+sid.slice(6)+':'+pt);});});}
  var now=Date.now(), rows=[];
  keys.forEach(function(k){var w=achWhy(CURP,k,now); if(!w.receipt)return;
   var on=w.rows.filter(function(x){return x.status==='present';}).length, gone=w.rows.filter(function(x){return x.status==='removed';}).length;
@@ -404,7 +445,7 @@ function achWhyHtml(t){
   var what=achWhyName(k);
   rows.push('<li><b>'+esc(what)+'</b>, '+esc(when)
    +(gone&&!on?'. What earned it has come off the record since; it stays earned.':'')+'</li>');});
- return '<div class="cl-sec">What earned it</div>'
+ return (t.kind==='station'?achHowHtml(t):'')+'<div class="cl-sec">What earned it</div>'
   +(rows.length?'<ul class="cl-ul ach-why">'+rows.join('')+'</ul>'
    :'<p class="cl-note ach-why">Nothing earned on this one yet.</p>');}
 function achWhyName(k){
@@ -420,9 +461,12 @@ function achWhyName(k){
    action. Text here is in a drill the person opened, which is where a
    meaning may be printed (the 27 November ruling). */
 function achCardHtml(t){
- var col=achColOf(t), nm=achName(t), ic=t.kind==='seal'?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>';
- var H='<div class="cl-hd"><span class="cl-hic" style="color:'+col+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span>'
+ var col=achColOf(t), nm=achName(t), ic=t.kind==='seal'?cnSeatMark(BANDS.indexOf(achBandOf(t))):'<path d="'+esc(achIcon(t))+'"/>';
+ var pictured=BADGEART.has(t.id);
+ var H='<div class="cl-hd">'+(pictured?'':'<span class="cl-hic" style="color:'+col+'"><svg viewBox="0 0 24 24">'+ic+'</svg></span>')
   +'<div><div class="sh-h plain">'+esc(nm)+'</div><div class="cl-sub">'+esc(ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state]+(t.level?', level '+t.level:'')+(t.sub==='paused'?', paused':'')+'.')+'</div></div></div>';
+ if(pictured)H+='<div class="ach-big" data-card="'+esc(t.id)+'"></div>';
+ H+=achHowHtml(t);
  var sec=function(h,body){return body?'<div class="cl-sec">'+esc(h)+'</div><p class="cl-p">'+esc(body)+'</p>':'';};
  var b='';
  if(t.kind==='saboteur'){var D=SABDEF[t.nm]||{};
@@ -430,16 +474,15 @@ function achCardHtml(t){
  else if(t.kind==='fetter'){var c=CHILD.filter(function(x){return x.nm===t.nm;})[0]||{}, C=CHALLENGE[t.nm]||{};
   b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
-  b+=t.state==='earned'?sec('What it means',m.d):sec('What it takes',m.to);}
+  if(t.state==='earned')b+=sec('What it means',m.d);}
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
  else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
- else if(t.kind==='seal'){var r=xwOf(t.id);
-  b+='<p class="cl-p">Closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.</p>'
-   +'<div class="cl-sec">On this turn</div>'+clList(((r&&r.gate&&r.gate.of)||[]).map(function(sid){return climbNameOf(sid.slice(6));}));}
+ else if(t.kind==='seal')b+=achSealList(t);
  if(t.label==='challenge'){
   if(typeof ritWeekCss==='function')ritWeekCss();
   b+='<div class="cl-sec">Levels</div><div class="cl-mks">'+ritLevelHtml(t.id.slice(3),col)+'</div>';}
- b+=achWhyHtml(t);
+ /* a seal's list already says what has been done */
+ if(t.kind!=='seal')b+=achWhyHtml(t);
  var a=achActHtml(t);
  return '<div class="cl-card ach-card">'+H+b+(a?'<div class="cl-mks">'+a+'</div>':'')+'</div>';}
 function achColOf(t){

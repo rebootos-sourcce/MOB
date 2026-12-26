@@ -320,7 +320,7 @@ const PART={arm:{Kakshadhara:'root',Lohitaksha:'upper',Urvi:'upper',Ani:'upper',
   Manibandha:'wrist',Kurchashira:'hand',Kurcha:'hand',Kshipra:'hand',Talahridaya:'hand'},
  leg:{Vitapa:'groin',Lohitaksha:'groin',Urvi:'thigh',Ani:'thigh',Janu:'knee',Indrabasti:'shank',Gulpha:'ankle',
   Kurchashira:'foot',Kurcha:'foot',Talahridaya:'foot',Kshipra:'foot'}};
-const LIMBKEYS=['nm','limb','side','face','rule','src','say','x','y'];
+const LIMBKEYS=['nm','limb','side','face','rule','src','say','x','y','lab' /* its plain place name, owner ruling 26 December: "Say Groin" */];
 
 /* ============================================================
    THE AUDIT. One function over one plain data object, so the real tables and

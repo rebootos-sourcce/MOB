@@ -125,7 +125,9 @@ function track(p){var len=[0],i;for(i=1;i<p.length;i++)len.push(len[i-1]+Math.hy
 function xf(p,x,y,ang,s,flip){var c=Math.cos(ang||0),n=Math.sin(ang||0);return p.map(function(q){var a=q[0]*s*(flip?-1:1),b=q[1]*s;return [x+a*c-b*n,y+a*n+b*c];});}
 function trace(p){g.beginPath();p.forEach(function(v,i){i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);});}
 function br(p,w,col,o){o=o||{};var a=(o.a===undefined?1:o.a)*AL,q=o.q===undefined?1:o.q;if(q<=.004||a<=.004||p.length<2)return;g.lineCap='round';g.lineJoin='round';
- if(GHOST){var T0=track(p),gp=[];for(var j=0;j<=60;j++)gp.push(T0.at(T0.L*cl(q)*j/60));trace(gp.map(function(v){return [v.x,v.y];}));g.lineWidth=(SM?1.6*(O.gw||1):1.3)/29/O.L;g.strokeStyle=A(col,GHOST*cl(a));g.stroke();return;}
+ /* singles at 48 px: hairlines drop out and the rest is drawn thick. o.sm sets a width, 0 hides */
+ if(O.one&&SM){if(o.sm!==undefined){if(!o.sm)return;w=o.sm;}else{if(w<2.4)return;w=Math.max(w*1.7,6.2);}}
+ if(GHOST){var T0=track(p),gp=[];for(var j=0;j<=60;j++)gp.push(T0.at(T0.L*cl(q)*j/60));trace(gp.map(function(v){return [v.x,v.y];}));g.lineWidth=(SM?1.6:1.3)/29/O.L;g.strokeStyle=A(col,GHOST*cl(a));if(O.one&&SM){g.lineWidth=1.3*PX/O.L;g.strokeStyle=A(tint(col,WHITE,.2),cl(.42+.72*GHOST));}g.stroke();return;}
  var T=track(p),N=Math.max(8,Math.min(220,p.length*2)),pts=[],i,W=SM?w*.0525/O.L:w*O.WK/45.6/O.L,end=T.L*cl(q),tp=o.t||'mid';
  for(i=0;i<=N;i++)pts.push(T.at(end*i/N));
  if(!SM){trace(pts.map(function(v){return [v.x,v.y];}));g.lineWidth=W*5.5;g.strokeStyle=A(col,.05*a);g.stroke();g.lineWidth=W*2.6;g.strokeStyle=A(col,.11*a);g.stroke();}
@@ -147,12 +149,33 @@ function still_(key,fn,box,turn){if(AL<.999||GHOST||SM){fn();return;}var m=g.get
  g.save();g.setTransform(1,0,0,1,0,0);if(turn){var ox=m.a*turn[1]+m.c*turn[2]+m.e,oy=m.b*turn[1]+m.d*turn[2]+m.f;g.translate(ox,oy);g.rotate(turn[0]);g.translate(-ox,-oy);}g.drawImage(c,b[0],b[1]);g.restore();}
 /* a solid shape that hides what is behind it */
 function solid(p,fill){if(GHOST||SM||AL<=0)return;g.save();g.globalAlpha*=cl(AL);trace(p);g.closePath();g.fillStyle=fill||'#0B0F12';g.fill();g.restore();}
+/* the singles' pen: long fine lines. a curve chain, c smooth points, l points, e ellipse arc */
+function pen(col){return {a:function(ch,w,o){br(bz(ch),w||3.8,col,o);},c:function(pts,w,o){br(cr(pts,18),w||3.8,col,o);},l:function(pts,w,o){br(pts,w||3.8,col,o);},e:function(x,y,rx,ry,w,o,a0,a1,rot){br(E(x,y,rx,ry,a0===undefined?0:a0,a1===undefined?TAU:a1,rot||0),w||3.8,col,o);}};}
+function eye(x,y,a){pip(x,y,5.5,WHITE,a===undefined?1:a,5);}
+/* the seven colours arrive as light at the turn: a ring of arcs, fine rays, or points */
+function ring7(q,x,y,r,a0){if(q<=0)return;for(var i=0;i<7;i++){var s=(a0||-1.5708)+i*TAU/7,k=rm(q,i*.05,i*.05+.65);br(E(x,y,r,r,s+.05,s+TAU/7-.05,0),2.4,SEAT[i],{q:k,a:.95,sm:3});if(k>0)lite(x+Math.cos(s+.45)*r,y+Math.sin(s+.45)*r,90,SEAT[i],.16*k);}}
+function rays7(q,x,y,r0,r1,n,a0){if(q<=0)return;n=n||28;for(var i=0;i<n;i++){var an=(a0||0)+i*TAU/n,k=rm(q,(i%7)*.06,(i%7)*.06+.55),e=r0+(r1-r0)*(i%2?.62:1);br([[x+Math.cos(an)*r0,y+Math.sin(an)*r0],[x+Math.cos(an)*e,y+Math.sin(an)*e]],1.8,SEAT[i%7],{q:k,t:'head',a:.85,sm:0});}}
+function lights7(q,pts,r){if(q<=0)return;pts.forEach(function(p,i){var k=rm(q,(i%7)*.07,(i%7)*.07+.5);if(k<=0)return;lite(p[0],p[1],60,SEAT[i%7],.34*k);pip(p[0],p[1],(r||7)*k,tint(SEAT[i%7],WHITE,.45),k*(.8+.2*w(1,i/7)),4);});}
+/* THE SEVEN SEALS, one family. i 0..6 from Root to Crown; R outer ring, r0 where the petals start;
+   k 0 open .. 1 closed. Alone each fills the window; together they nest into one picture. */
+var SEALN=[4,6,10,12,16,2,28];
+function seal(i,R,r0,k,col){var n=SEALN[i],gap=.5*(1-k),a0=-1.5708+gap,a1=-1.5708+TAU-gap,j,d,sm=SM;
+ br(E(0,0,R,R,a0,a1),4.4,col,{t:'even'});br(E(0,0,R-20,R-20,a0+.04,a1-.04),1.5,col,{a:.6});
+ for(d=-1;d<=1;d+=2){var an=-1.5708+d*gap,x=Math.cos(an),y=Math.sin(an);br([[x*(R-22),y*(R-22)],[x*(R+18),y*(R+18)]],3,k>.98?WHITE:col,{sm:3.4});}
+ var hw=Math.min(.62,Math.PI/n*.9),r1=R-(n===28?44:40),len=r1-r0;
+ for(j=0;j<n;j++){var th=-1.5708+j*TAU/n+(n===4?.7854:0),al=.45+.55*k;
+  if(n===28){var e=r0+len*(j%2?.6:1);br([[Math.cos(th)*r0,Math.sin(th)*r0],[Math.cos(th)*e,Math.sin(th)*e]],2,col,{t:'head',a:al,sm:j%2?0:2.4});continue;}
+  var P=function(r,a){return [Math.cos(th+a)*r,Math.sin(th+a)*r];},side=function(s){return bz([P(r0,0),P(r0+len*.34,s*hw*1.5),P(r0+len*.78,s*hw*.8),P(r1,0)]);};
+  br(side(1),2.8,col,{a:al,sm:n>=12?(j%2?0:3):4});br(side(-1),2.8,col,{a:al,sm:n>=12?(j%2?0:3):4});
+  if(n<=12){br(bz([P(r0,0),P(r0+len*.3,hw*.6),P(r0+len*.6,hw*.3),P(r0+len*.8,0)]),1.5,col,{a:al*.7});br(bz([P(r0,0),P(r0+len*.3,-hw*.6),P(r0+len*.6,-hw*.3),P(r0+len*.8,0)]),1.5,col,{a:al*.7});}
+  if(k>.9)pip(Math.cos(th)*(r1-18),Math.sin(th)*(r1-18),n>12?4:6,tint(col,WHITE,.5),(k-.9)*10,4);}
+ if(k>.98){pip(0,-R,8,WHITE,1,5);}}
 /* a single (saboteur, fetter, mark, seal): one window centred at (17,3), drawn in a space of radius 500.
    v.p[2] lands it, v.u is its one turn, v.loop its rest. 48 px: small(ctx,pic,2,...) */
-function one(v,col,fn){var p=v.p[2];if(p<=0&&!GHOST)return;var was=AL;AL=GHOST?1:on(p);O.gw=2.6;O.L=.0058;O.WK=.62;O.loop=v.loop===undefined?null:v.loop;
+function one(v,col,fn){var p=v.p[2];if(p<=0&&!GHOST)return;var was=AL;AL=GHOST?1:on(p);O.one=1;O.L=.0058;O.WK=.62;O.loop=v.loop===undefined?null:v.loop;
  g.save();g.translate(17,3);g.beginPath();g.arc(0,0,2.96,0,TAU);g.clip();g.scale(O.L,O.L);
  lite(0,0,640,col,.07+.09*v.u);motes(34,7,0,0,460,460,col,.45,v.t);ticks(0,0,478,col,.16+.14*v.u,60,0);
- fn(v.u,v.t);g.restore();AL=was;O.gw=1;}
+ fn(v.u,v.t);g.restore();AL=was;O.one=0;}
 /* the five windows. In the story each one opens to the whole field for its moment, then settles back */
 function windows(v,col,frames){var i,open=-1,fade=1-rm(v.u,0,.14),T=-1;
  /* story time, read from the pieces: only the story runs HOLD[i] + p*PLEN = t */
@@ -182,7 +205,7 @@ function rays(x,y,r0,r1,n,col,a,wd,a0){for(var i=0;i<n;i++){var an=(a0||0)+i*TAU
 function wave(x0,x1,y,amp,len,ph,wd,col,a,q){var P=[],i;for(i=0;i<=90;i++){var x=x0+(x1-x0)*i/90;P.push([x,y+Math.sin(x/len*TAU+ph)*amp]);}br(P,wd,col,{a:a,q:q});}
 /* the loop phase in radians, 0 when not looping */
 function ph(){return O.loop===null?0:TAU*O.loop;}
-return {sm:function(){return SM;},one:one,keep:still_,S:S,C:C,E:E,rays:rays,wave:wave,ph:ph,w:w,O:O,g:function(){return g;},io:io,out:out,back:back,rm:rm,tint:tint,bz:bz,cr:cr,track:track,xf:xf,br:br,glow:lite,dot:pip,circ:circ,hair:hair,dial:ticks,dust:motes,solid:solid,windows:windows,sheet:sheet};
+return {alpha:function(a,fn){var k=AL;AL*=a;if(AL>.004)fn();AL=k;},on:function(ctx,fn){var k=g;g=ctx;SM=false;GHOST=0;AL=1;O.one=0;O.L=.0058;O.WK=.6;O.loop=null;fn();g=k;},mix:mix,seal:seal,ghost:function(){return GHOST;},fill:function(p,col,a){a=(a===undefined?1:a)*AL;if(GHOST||a<=0)return;trace(p);g.closePath();g.fillStyle=A(col,a);g.fill();},pen:pen,eye:eye,ring7:ring7,rays7:rays7,lights7:lights7,sm:function(){return SM;},one:one,keep:still_,S:S,C:C,E:E,rays:rays,wave:wave,ph:ph,w:w,O:O,g:function(){return g;},io:io,out:out,back:back,rm:rm,tint:tint,bz:bz,cr:cr,track:track,xf:xf,br:br,glow:lite,dot:pip,circ:circ,hair:hair,dial:ticks,dust:motes,solid:solid,windows:windows,sheet:sheet};
 })();
 /* the resting loop. After the story the finished picture lives: v.loop runs 0..1 every LOOP seconds, t is held
    so nothing else drifts. Never under reduced motion: show restO() there. */

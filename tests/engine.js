@@ -14557,7 +14557,7 @@ g('CA-00 · the crosswalk: every station, challenge source and mark once, by a s
  ok(MARKS.every(m=>(xwOf('mark:'+m.k)||{}).label==='legacy mark'),'every mark on the ladder is a legacy mark, never a challenge');
  ok(Object.keys(LAW_TEACHER).every(n=>(xwOf('law:'+n)||{}).of==='ch:st:'+LAW_TEACHER[n]),'every law is an alias of the station it is affirmed at');
  ok(by('alias').every(r=>xwIsChallenge(r.of)),'every alias names a challenge that is a row');
- const sealed=[].concat(...R.filter(r=>r.kind==='seal').map(r=>r.gate.of)).sort();
+ const sealed=[].concat(...R.filter(r=>r.kind==='seal'&&r.gate.kind==='seal').map(r=>r.gate.of)).sort();
  ok(BANDS.every(b=>xwOf('seal:'+b))&&JSON.stringify(sealed)===JSON.stringify(R.filter(r=>r.kind==='station'&&r.label==='challenge').map(r=>r.id).sort()),
   'one seal a turn, and the seals together hold every station once');
  ok(xwSabId('hyper vigilant')==='ch:sab:hyper_vigilant','a saboteur id is spelled the way the Ritual page spells its tile, spaces to underscores');
@@ -14972,6 +14972,15 @@ g('CA-14 · achievementsRead: every target once, with state and substate, and ne
  ok(at(s,'seal:Root').state===(root.gate.of.length===1?'earned':'active'),'a turn with one teacher sealed of several is active, not earned');
  s.achieve.marks=[].concat(...root.gate.of.map(id=>['rel','rit','aff'].map(x=>({k:'seal:'+id.slice(6)+':'+x,at:null,v:1,ev:['press:'+x]}))));
  ok(at(s,'seal:Root').state==='earned','every teacher on the turn sealed: earned');
+ /* the seven together, a team pick: read off the seven, never stored */
+ const parts=k=>['rel','rit','aff'].map(x=>({k:'seal:'+k+':'+x,at:null,v:1,ev:['press:'+x]}));
+ const band=id=>xwRows().find(r=>r.id===id).gate.of.map(i=>i.slice(6));
+ const seven=xwRows().find(r=>r.id==='seal:all').gate.of;
+ ok(seven.length===7,'the seven together is gated on seven seals');
+ s.achieve.marks=[].concat(...seven.slice(0,6).map(id=>[].concat(...band(id).map(parts))));
+ ok(seven.filter(id=>at(s,id).state==='earned').length===6&&at(s,'seal:all').state==='active','six of seven seals: not earned');
+ s.achieve.marks=[].concat(...seven.map(id=>[].concat(...band(id).map(parts))));
+ ok(seven.filter(id=>at(s,id).state==='earned').length===7&&at(s,'seal:all').state==='earned','seven of seven: earned');
 }
 
 g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');

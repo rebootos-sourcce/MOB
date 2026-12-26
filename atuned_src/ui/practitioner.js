@@ -150,8 +150,6 @@ function pracCss(){
      a seat, so the shape of a client's field reads at a glance, closed. A
      client with nothing published yet, or a pending or ended row, wears the
      link glyph this page's own icon set already carries instead. */
-  '.pr-av{width:30px;height:30px;flex:0 0 auto}',
-  '.pr-miniring{width:100%;height:100%;display:block}',
   '.pr-cinfo{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}',
   '.pr-cnm{display:block;font-size:14px;color:var(--ink);font-weight:500}',
   '.pr-cnm em{font-style:normal;font-weight:var(--w-text);color:var(--dim)}',
@@ -166,6 +164,18 @@ function pracCss(){
      paragraph under it and the tab switcher between Summary, Body and Field
      all moved or were cut; what is running moved to the rail (pracRunPaint)
      and the figure is the one reading left here. */
+  /* the body fills the centre column, on the page's own white */
+  '#prbody{display:flex;flex-direction:column;width:100%;height:calc(100dvh - 138px);min-height:520px;border-radius:inherit;overflow:hidden;'
+   +'background:var(--bg)}',
+  /* on paper: the outline a mid grey hairline, the pills white with ink words */
+  '#prbody.pr-paper .pm-vec path{stroke:var(--dim);stroke-opacity:.75;stroke-width:1px}',
+  /* the pills carry the dark stage's tokens inline; on paper they take the page's own */
+  '#prbody.pr-paper .bm-seatp{--ink:inherit!important;--mid:inherit!important;--dim:inherit!important;--accent:inherit!important;--edge:inherit!important;--edge-2:inherit!important;--fb-glass:#FFFFFF!important;--fb-glass-on:#FFFFFF!important;--fb-shade:transparent!important;--fb-pillbg:#FFFFFF!important}',
+  '#prbody.pr-paper .bm-spn,#prbody.pr-paper .bm-spv{color:var(--ink)!important;text-shadow:none!important}',
+  '#prac:has(#prbody){padding:0}#prac:has(#prbody) .pr-centre{padding:0;gap:0;border-radius:inherit}.pr-centre:has(#prbody){max-width:none}',
+  '#prbody .bm-top,#prbody .bm-fit{display:none}',
+  /* the Body page's own phone height for its well (#emap, shell/head.html) */
+  '@media (max-width:900px){#prbody{height:min(150vw,600px);min-height:420px}#prbody .pm-well{flex:1;min-height:100%}}',
   '.pr-centre{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto;padding:4px 2px 8px}',
   '.pr-centre h2{margin:0;text-align:center}',
   '.pr-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}',
@@ -174,22 +184,10 @@ function pracCss(){
   /* THE BODY IS THE CENTRE, owner ruling 25 December: "that hero element should
      take up the entire center column." As wide as the column, or as tall as
      the window leaves under the bar and the name, whichever comes first. */
-  '.pr-fig-wrap{position:relative;width:min(100%,calc((100dvh - 210px)*var(--ar,1.2)))}',
+  '.pr-fig-wrap{position:relative;width:min(100%,calc((100dvh - 180px)*var(--ar,1.2)))}',
   '.pr-conn-r{margin:0 0 10px}',
   '.pr-fig-wrap svg.pr-outline{display:block;width:100%;height:auto}',
   '.pr-fig-wrap svg.pr-outline path{fill:none;stroke:var(--edge-2);stroke-width:.5;stroke-opacity:.6}',
-  '.pr-fig-cv{position:absolute;inset:0;width:100%;height:100%}',
-  '.pr-fig-ov{position:absolute;inset:0;width:100%;height:100%}',
-  '.pr-fig-ring{pointer-events:none}',
-  /* THE HIT TARGET IS THE WHOLE CELL, not its stroke: a transparent fill with
-     pointer-events:all catches a finger anywhere inside the shape, the way
-     the Body page's own seat arcs widen a thin stroke into a 40 unit band to
-     meet the same 44px floor (pracArcs, round QB). Each cell is the part of
-     its place's reach nearer to it than to any other place, PRAC_REACH and
-     pracFigCells, because a whole disc per place overlapped its neighbours. */
-  '.pr-fig-hit{cursor:pointer;pointer-events:all;fill:transparent}',
-  '.pr-fig-hit:focus{outline:none}',
-  '.pr-fig-hit.pr-sel{stroke:currentColor;stroke-opacity:.9!important}',
   '.pr-face{display:none;gap:8px;margin-top:8px}',
   '@media (max-width:900px){.pr-face{display:flex}}',
   '.pr-face button{min-width:44px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);'
@@ -325,8 +323,9 @@ function pracRoster(){
    Field and the Avatar, which is loadP's job everywhere else it is called
    and is exactly the wrong thing here. Cached per name, because the roster
    is static data and every one of these fields is a pure function of it. */
-function pracRead(p){
- if(PRAC_RCACHE[p.nm])return PRAC_RCACHE[p.nm];
+/* one door for reading a worked example under its own state: fn is handed the
+   engine's reading while that state stands, and everything is put back */
+function pracWith(p,fn){
  seedIntake(p);
  var oldDom=S.dom,oldA1=S.a1,oldA2=S.a2,oldDoms=S.doms,oldArcs=S.arcs,oldRoots=S.roots,oldRec=S.rec;
  var oldCharge={},oldReplace={},oldLaw={},oldUnset={},oldSeed={};
@@ -359,7 +358,19 @@ function pracRead(p){
  SINAMES.forEach(function(l){
   S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:LAW_DEFAULT);
   LAW_UNSET[l]=false; LAW_SEED[l]=S.law[l];});
- var r=compute();
+ var r=compute(), out=fn(r);
+ S.dom=oldDom;S.a1=oldA1;S.a2=oldA2;S.doms=oldDoms;S.arcs=oldArcs;S.roots=oldRoots;S.rec=oldRec;
+ CHARGES.forEach(function(c){S.charge[c]=oldCharge[c];S.replace[c]=oldReplace[c];});
+ SINAMES.forEach(function(l){S.law[l]=oldLaw[l];LAW_UNSET[l]=oldUnset[l];LAW_SEED[l]=oldSeed[l];});
+ LAW_REC=oldLawRec; S.addr=oldAddr;
+ /* repair W and DOMAIN, which compute() just overwrote in place, before
+    anything else in the app reads them again */
+ buildSoul(); compute();
+ return out;}
+function pracRead(p){
+ if(PRAC_RCACHE[p.nm])return PRAC_RCACHE[p.nm];
+ return (PRAC_RCACHE[p.nm]=pracWith(p,pracSnapOf));}
+function pracSnapOf(r){
 /* HELD, NOT CARRYING. compute.js draws this line in its own long comment:
    "carrying" is every address above zero (r.carrying), "held"/"loaded" is
    the much smaller set at or above the display line, sq 4, which is what
@@ -381,19 +392,12 @@ function pracRead(p){
  /* CARRY, the body figure's own list, every address above zero as {i,sq}:
     one more cut of the same W this function already reads, added for
     bmPracHeat (ui/map.js), which borrows BY by index and needs nothing more
-    than that. Phase 1 of the Practitioner rebuild; see pracFig below. */
+    than that. Phase 1 of the Practitioner rebuild; the figure itself is ui/pracbody.js. */
  var carry=W.filter(function(n){return n.sq>0;}).map(function(n){return {i:n.i,sq:n.sq};});
  var snap={cq:r.CQ,tier:(r.complete&&r.tier)?r.tier:null,tierDef:tierObj?tierObj.def:'',unread:r.unread,
   darkB:r.darkB,loaded:loaded,top:top,carry:carry,
   heaviest:r.heaviest?{k:r.heaviest.k,b:r.heaviest.b,sq:r.heaviest.sq}:null};
- S.dom=oldDom;S.a1=oldA1;S.a2=oldA2;S.doms=oldDoms;S.arcs=oldArcs;S.roots=oldRoots;S.rec=oldRec;
- CHARGES.forEach(function(c){S.charge[c]=oldCharge[c];S.replace[c]=oldReplace[c];});
- SINAMES.forEach(function(l){S.law[l]=oldLaw[l];LAW_UNSET[l]=oldUnset[l];LAW_SEED[l]=oldSeed[l];});
- LAW_REC=oldLawRec; S.addr=oldAddr;
- /* repair W and DOMAIN, which compute() just overwrote in place, before
-    anything else in the app reads them again */
- buildSoul(); compute();
- return (PRAC_RCACHE[p.nm]=snap);}
+ return snap;}
 function pracTierWord(snap){return snap.unread||!snap.tier?'not read yet':snap.tier.toLowerCase();}
 /* DEVICE STORAGE, NEVER THE PROFILE, keyed generically: 'ex:'+name for a
    worked example, 'g:'+grant id for a live client, round [Phase 1]. A grant
@@ -410,19 +414,23 @@ function pracNoteAdd(key,text){
    status('The note was not saved. This browser would not keep it.','fail'); return false;}
  if(typeof status==='function')status('Note saved.','ok');
  return true;}
-/* ATTENTION FIRST, NEVER RANK. DECISIONS.md: "Group views sort by what
-   needs attention, never by who is ahead." Attention here is the lowest
-   coherence first, the same direction a practitioner would actually work
-   down a roster in, and Name is the plain alternative; neither is CQ shown
-   as a leaderboard, because the number itself never prints on this page. */
+/* ATTENTION FIRST, AND NEVER BY COHERENCE, 25 December. DECISIONS.md: "Group
+   views sort by what needs attention, never by who is ahead." This sorted the
+   lowest coherence first, which is a ranking of people by their number. What
+   needs attention is read off the practice record (pracAttn, ui/pracdesk.js):
+   nothing planned, then two misses in a row, then the longest since a day was
+   kept. Somebody whose days are not shared sorts after everybody whose are,
+   by name. */
+function pracByAttn(a,b){
+ var x=pracPerson(a), y=pracPerson(b);
+ if(PRAC_SORT!=='name'){
+  var p=pracAttn(x), q=pracAttn(y);
+  if(p[0]!==q[0])return p[0]-q[0];
+  if(p[1]!==q[1])return q[1]-p[1];}
+ return x.nm.localeCompare(y.nm);}
 function pracSorted(){
- var ids=pracRoster();
- if(PRAC_SORT==='name')ids.sort(function(a,b){return PEOPLE[a].nm.localeCompare(PEOPLE[b].nm);});
- else ids.sort(function(a,b){return pracRead(PEOPLE[a]).cq-pracRead(PEOPLE[b]).cq;});
- return ids;}
-/* the real live roster, attention or name, same direction as the examples'.
-   A row with no published summary yet has no cq to sort by and sinks to the
-   foot of Attention rather than claiming the top of it on no evidence. */
+ return pracRoster().map(function(i){return 'ex:'+i;}).sort(pracByAttn)
+  .map(function(id){return +id.slice(3);});}
 /* THE REAL LIVE LIST, round PS, carried through this rebuild unchanged:
    who has actually said yes, read off ui/praclive.js and never typed. Only
    an active grant counts, never one waiting. ui/account.js's own Privacy
@@ -430,13 +438,7 @@ function pracSorted(){
 function pracSightList(){return (typeof pracLiveActive==='function')?pracLiveActive():[];}
 function pracLiveSorted(){
  var L=(typeof pracLiveActive==='function')?pracLiveActive():[];
- var ids=L.slice();
- if(PRAC_SORT==='name')ids.sort(function(a,b){return plNameOf(a).localeCompare(plNameOf(b));});
- else ids.sort(function(a,b){
-  var sa=(a.summary&&a.summary.sum)||null, sb=(b.summary&&b.summary.sum)||null;
-  var ca=sa&&!sa.unread&&typeof sa.cq==='number'?sa.cq:1e9, cb=sb&&!sb.unread&&typeof sb.cq==='number'?sb.cq:1e9;
-  return ca-cb;});
- return ids;}
+ return L.slice().sort(function(a,b){return pracByAttn('g:'+a.id,'g:'+b.id);});}
 
 /* ============================================================
    ONE ROW, EVERY LIST. Round [Phase 1], his words: "the right rail is our
@@ -455,33 +457,37 @@ function pracLiveSorted(){
     {kind:'wait', gid, nm}                                 a pending connection
     {kind:'ended', gid, nm, by}                             a closed connection
    ============================================================ */
-function pracPlaceOf(snap){
- if(!snap||snap.unread||!snap.darkB)return null;
- return OB_PLACES.filter(function(p){return p.b===snap.darkB;})[0]||null;}
+/* THE ROW, to the approved practitioner wireframe (25 December): a tick box,
+   the coherence number in a circle, the name, and when a day was last kept.
+   The number is a number, never a percent, and the list is never ordered by
+   it. The circle is lit when a day was kept in the last seven. A live client
+   who has not switched Field on has no practice line, because nothing about
+   their days reaches this device. */
 function pracRowHtml(o){
- var ring, val, tags='';
+ var num, val='', tags='', on=false;
  if(o.kind==='wait'){
-  ring=plGl(RIT_IC.clock,'var(--dim)');
+  num=plGl(RIT_IC.clock,'var(--dim)');
   val='<svg viewBox="0 0 24 24" aria-hidden="true">'+RIT_IC.clock+'</svg>waiting';}
  else if(o.kind==='ended'){
-  ring=plGl(PL_IC.unlink,'var(--dim)');
+  num=plGl(PL_IC.unlink,'var(--dim)');
   val=esc('ended');}
  else{
-  ring=o.snap?pracMiniRing(o.snap):plGl(PL_IC.link,'var(--dim)');
-  var pl=o.snap?pracPlaceOf(o.snap):null;
-  if(!o.snap||o.snap.unread)val='<span style="color:var(--dim)">–</span>';
-  else if(!pl)val='<span style="color:var(--dim)">–</span>';
-  else val='<span class="tipu" style="color:'+seatCol(pl.b)+'" tabindex="0" data-tip-k="'+esc(pl.n)+'" '
-   +'data-tip="'+esc(unpackOf(pl.b,'seat'))+'">'+esc(pl.n)+'</span>';
+  var P=pracPerson(o.id), since=pracSince(P.days);
+  on=since!==null&&since<7;
+  num=P.cq!==null?String(P.cq):'\u2013';
+  val=esc(pracSinceWord(P));
   if(o.kind==='live'&&o.sight)tags=plTags(o.sight);}
  var isBtn=o.kind!=='ended';
  var tag=isBtn?'button':'div';
  var attr=o.kind==='example'?' data-pri="'+o.idx+'"':(o.kind==='live'?' data-plo="'+esc(o.gid)+'"':'');
- return '<'+tag+(isBtn?' type="button"':'')+' class="pr-client'+(o.sel?' on':'')+'"'+attr
+ if(o.id)attr+=' data-foc="row:'+esc(o.id)+'"';
+ var row='<'+tag+(isBtn?' type="button"':'')+' class="pr-client'+(o.sel?' on':'')+'"'+attr
   +(isBtn?' aria-pressed="'+!!o.sel+'"':' aria-disabled="true"')+'>'
-  +'<span class="pr-av">'+ring+'</span>'
+  +'<span class="pr-num'+(on?' on':'')+'">'+num+'</span>'
   +'<span class="pr-cinfo"><span class="pr-cnm">'+esc(o.nm)+(o.kind==='example'?' <em>example</em>':'')+'</span>'
-  +'<span class="pr-cst">'+val+'</span>'+tags+'</span></'+tag+'>';}
+  +(val?'<span class="pr-cst">'+val+'</span>':'')+tags+'</span></'+tag+'>';
+ return '<div class="pr-who">'+(o.id?'<label class="pr-tick"><input type="checkbox" data-prtick="'+esc(o.id)+'" data-foc="tick:'+esc(o.id)+'"'
+   +(PRAC_TICK[o.id]?' checked':'')+' aria-label="Select '+esc(o.nm)+'"></label>':'<span class="pr-tick"></span>')+row+'</div>';}
 
 /* THE LEFT RAIL, built whole: the sort pair, Clients with its own + Invite
    (or, signed out, Sign in), the client rows, Examples, the example rows. */
@@ -492,8 +498,9 @@ function pracClientsHeadBtn(){
   +'<path d="M12 5v14 M5 12h14"/></svg>Invite</button>';}
 function pracListHtml(){
  plEnsure('roster');
+ var many=pracMode()==='many';
  var liveRows=pracLiveSorted().map(function(g){
-  return pracRowHtml({kind:'live',gid:g.id,nm:plNameOf(g),snap:g.summary&&g.summary.sum,sight:g.sight,sel:PL.sel===g.id});});
+  return pracRowHtml({kind:'live',id:'g:'+g.id,gid:g.id,nm:plNameOf(g),sight:g.sight,sel:!many&&PL.sel===g.id});});
  var wait=((typeof PL!=='undefined'&&PL.roster&&PL.roster.grants)||[]).filter(function(g){return g.status==='pending';});
  var waitRows=wait.map(function(g){return pracRowHtml({kind:'wait',gid:g.id,nm:plNameOf(g)});});
  var ended=((typeof PL!=='undefined'&&PL.roster&&PL.roster.grants)||[]).filter(function(g){return g.ended_by;});
@@ -501,13 +508,15 @@ function pracListHtml(){
   return pracRowHtml({kind:'ended',gid:g.id,nm:plNameOf(g),
    by:g.ended_by==='expired'?'not answered in time':'ended by '+(g.ended_by==='client'?'them':'you')});});
  var exRows=pracSorted().map(function(i){
-  var p=PEOPLE[i]; return pracRowHtml({kind:'example',idx:i,nm:p.nm,snap:pracRead(p),sel:PRAC_SEL===i});});
+  return pracRowHtml({kind:'example',id:'ex:'+i,idx:i,nm:PEOPLE[i].nm,sel:!many&&PRAC_SEL===i});});
  var offLine=(typeof PL!=='undefined'&&PL.roster&&PL.roster.off)
   ?'<div class="pr-empty">'+esc(PL_OFF)+'</div>':'';
+ var all=pracIds(), n=all.filter(function(id){return PRAC_TICK[id];}).length;
  return '<div class="pr-sort">'
-  +'<button type="button" data-prs="attn" aria-pressed="'+(PRAC_SORT==='attn')+'">Attention</button>'
-  +'<button type="button" data-prs="name" aria-pressed="'+(PRAC_SORT==='name')+'">Name</button></div>'
-  +'<div class="pr-rail-h"><span>Clients</span>'+pracClientsHeadBtn()+'</div>'
+  +'<button type="button" data-prs="attn" data-foc="sort:attn" aria-pressed="'+(PRAC_SORT==='attn')+'">Attention</button>'
+  +'<button type="button" data-prs="name" data-foc="sort:name" aria-pressed="'+(PRAC_SORT==='name')+'">Name</button></div>'
+  +'<label class="pr-all"><span class="pr-tick"><input type="checkbox" data-prall="1" data-foc="all"'+(n&&n===all.length?' checked':'')+'></span>Select all</label>'
+  +'<div class="pr-rail-h"><span>People</span>'+pracClientsHeadBtn()+'</div>'
   +offLine
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
@@ -515,36 +524,12 @@ function pracListHtml(){
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
-/* ONE RING, SEVEN SEATS. Each arc is one of the seven seats (BANDS), equal
-   angle so the shape never distorts, its colour at full strength and the
-   rest dimmed by how much that seat actually holds against the heaviest
-   seat here: the same language Story's own ring view draws (stDrawRing,
-   ui/storyui.js), an SVG rather than a canvas because nothing here animates.
-   Kept for the row avatar; the big ring card itself is gone, replaced by
-   the body figure (pracFig). */
+/* THE SEVEN TOTALS, read by the seven point figure a client with Body off is
+   drawn as (pracSevenFig). */
 function pracSeatTotals(loaded){
  var t={}; BANDS.forEach(function(b){t[b]=0;});
  loaded.forEach(function(n){t[n.b]=(t[n.b]||0)+n.sq;});
  return t;}
-function pracArcs(loaded,cx,cy,r,sw,gap,withButtons){
- var tot=pracSeatTotals(loaded), max=0;
- BANDS.forEach(function(b){if(tot[b]>max)max=tot[b];});
- var n=BANDS.length;
- return BANDS.map(function(b,i){
-  var a0=(i/n)*Math.PI*2-Math.PI/2+gap, a1=((i+1)/n)*Math.PI*2-Math.PI/2-gap;
-  var frac=max?tot[b]/max:0, op=(0.16+0.74*frac).toFixed(2);
-  var x0=(cx+Math.cos(a0)*r).toFixed(1), y0=(cy+Math.sin(a0)*r).toFixed(1);
-  var x1=(cx+Math.cos(a1)*r).toFixed(1), y1=(cy+Math.sin(a1)*r).toFixed(1);
-  var d='M'+x0+' '+y0+' A'+r+' '+r+' 0 0 1 '+x1+' '+y1;
-  var drawn='<path d="'+d+'" fill="none" stroke="'+seatCol(b)+'" stroke-width="'+sw+'" opacity="'+op+'"'
-   +(withButtons?' pointer-events="none"':'')+'/>';
-  if(!withButtons)return drawn;
-  return drawn+'<path class="pr-hit" d="'+d+'" fill="none" stroke="transparent" stroke-width="40"'
-   +' data-prd="seat:'+esc(b)+'" tabindex="0" role="button" aria-label="'+esc(b)+'"><title>'+esc(b)+'</title></path>';}).join('');}
-/* THE SAME RING, SMALL AND QUIET, on a client's own row in the list */
-function pracMiniRing(snap){
- return '<svg viewBox="0 0 40 40" class="pr-miniring" aria-hidden="true">'+pracArcs(snap.loaded,20,20,14,5,0.08,false)+'</svg>';}
-
 /* ============================================================
    THE CENTRE: NAME, THEN THE BODY FIGURE. Round [Phase 1], his words: "in
    the centre, the person's body map... so as the practitioner I can select
@@ -563,70 +548,6 @@ function pracMiniRing(snap){
    wording for the same fact.
    ============================================================ */
 var PRAC_FACE='front';
-/* GROUPED BY THE PLACE ITSELF, not by any name on it: a place from bmPlaces
-   (ui/map.js) carries no .nm at all, only x/y/view/ids, and the real one
-   point-per-point name lives on a region (BMG.reg), a different table for
-   a different purpose. Grouping on p.nm therefore grouped on undefined,
-   which is one key for every place on the body: 107 carrying addresses on
-   Gordon's own record collapsed to a single ring, and at 390 wide, where
-   the reduced figure shows one view, that one ring happened to be the
-   back's and the front view, the default, drew none at all. BMG.byId
-   hands back the very place objects G.places already holds, the same
-   object every time a second address shares it, so a real Map keyed on
-   that object groups by the point in space and not by a field it never
-   had. */
-function pracFigPlaces(carry){
- if(!BMG)bmInit();
- var by=new Map(); (carry||[]).forEach(function(x){
-  var n=BY[x.i]; if(!n)return;
-  (BMG.byId[x.i]||[]).forEach(function(p){
-   var cur=by.get(p); if(!cur||x.sq>cur.sq)by.set(p,{p:p,i:x.i,sq:x.sq,b:n.b});});});
- return Array.from(by.values());}
-/* A PLACE'S OWN VIEW IS A WORD (bmView, ui/map.js), and "both" means exactly
-   that: the point sits on the front and the back silhouette at once, the
-   same mirrored x bmPlaceX already computes for it. One ring per place was
-   wrong for every "both" place, which is most of the torso: the back
-   figure drew the right heat under it, from the same G.cheat the front
-   half reads, with nothing to press there. */
-function pracFigViews(v){
- if(v==='both')return [0,1];
- return [v==='back'?1:0];}
-/* HOW FAR A PRESS REACHES FROM A PLACE, in viewBox units. 7.8 clears 22px
-   of radius at the figure's narrowest rendered width, a 320px phone showing
-   one view (tests/design.js reads it off data-reach). It used to be the
-   radius of a disc per place, and a disc that size overlapped every
-   neighbour it had: carried places sit a median 1.3 units apart and the
-   closest two 0.15, so at 1600 wide each 68px disc covered dozens of others
-   and a press on Fear's own centre landed on whichever disc was drawn last
-   (tests/collide.js, the practitioner page, 106 of 125 controls). */
-var PRAC_REACH=7.8;
-/* EACH PLACE OWNS THE POINTS NEARER TO IT THAN TO ANY OTHER, out to the
-   reach and no further, which is the Body page's own answer to a press
-   (bmPick, ui/map.js: the nearest place within its reach wins) drawn as
-   shapes so the browser can hit test them. A polygon around the reach,
-   circumscribed so the reach is never short, is cut by the perpendicular
-   bisector toward every place close enough to share it. The cells cannot
-   overlap and their union is exactly the union of every place's reach disc,
-   so no place loses a point a finger near it could have pressed, and a
-   crowded place gets its share instead of its neighbour's. Pure geometry
-   over the points it is handed, which are one figure's views at a time. */
-function pracFigCells(pts,R){
- var N=32, k=R/Math.cos(Math.PI/N);
- return pts.map(function(a,i){
-  var poly=[];
-  for(var j=0;j<N;j++){var t=j/N*2*Math.PI; poly.push([a[0]+k*Math.cos(t),a[1]+k*Math.sin(t)]);}
-  pts.forEach(function(b,m){
-   if(m===i||!poly.length)return;
-   var dx=b[0]-a[0], dy=b[1]-a[1]; if(dx*dx+dy*dy>4*k*k)return;
-   /* keep p where it is no further from a than from b */
-   var c=(b[0]*b[0]+b[1]*b[1]-a[0]*a[0]-a[1]*a[1])/2;
-   var side=function(p){return p[0]*dx+p[1]*dy-c;}, nx=[];
-   poly.forEach(function(p,q){
-    var r=poly[(q+1)%poly.length], sp=side(p), sr=side(r);
-    if(sp<=0)nx.push(p);
-    if((sp<0&&sr>0)||(sp>0&&sr<0)){var u=sp/(sp-sr); nx.push([p[0]+u*(r[0]-p[0]),p[1]+u*(r[1]-p[1])]);}});
-   poly=nx;});
-  return poly;});}
 /* THE PERSON WITH ONLY THE SEVEN POINTS, for a client whose Body is off: the
    same figure, front, and one light per point sized and lit by its share of
    the weight, off the same totals the list's ring reads. No place named. */
@@ -640,110 +561,25 @@ function pracSevenFig(snap){
    var f=max?tot[b]/max:0, c=seatCol(b);
    return '<g><title>'+esc(b)+'</title><circle cx="50" cy="'+y+'" r="'+(1.5+2*f).toFixed(2)+'" fill="'+c+'" fill-opacity="'+(0.10+0.6*f).toFixed(2)
     +'" stroke="'+c+'" stroke-width=".4"/></g>';}).join('')+'</svg></div>';}
-function pracFigOverlay(places,reduced){
- var marks=[];
- places.forEach(function(x){
-  pracFigViews(x.p.view).forEach(function(v){
-   if(reduced&&v!==(PRAC_FACE==='back'?1:0))return;
-   marks.push({x:x, at:[bmPlaceX(x.p,v)+bmVX(v), x.p.y]});});});
- /* TWO ADDRESSES ON ONE EXACT SPOT (34 and 52, the front of the chest) have
-    no line between them to cut along, so both got the whole cell and the one
-    drawn first could never be pressed. The later one is moved a hair, for the
-    cut only: each takes half, and both rings stay where the body puts them. */
- var seen={}, cutAt=marks.map(function(m){
-  var k=m.at[0].toFixed(3)+','+m.at[1].toFixed(3), n=seen[k]=(seen[k]||0)+1;
-  return n===1?m.at:[m.at[0]+0.01*Math.cos(n-2),m.at[1]+0.01*Math.sin(n-2)];});
- var cells=pracFigCells(cutAt,PRAC_REACH);
- var rings=[], hits=[];
- marks.forEach(function(m,j){
-  var x=m.x, nm=esc(BY[x.i]?BY[x.i].k:'');
-  rings.push('<circle class="pr-fig-ring" cx="'+m.at[0].toFixed(1)+'" cy="'+m.at[1].toFixed(1)+'" r="1.1" fill="none" '
-   +'stroke="'+seatCol(x.b)+'" stroke-width=".55"/>');
-  /* three places, not one: two carried places 0.15 apart get cells a
-     fraction of a unit wide, and rounding to tenths moved the edge between
-     them past one of the places it was dividing */
-  hits.push('<path class="pr-fig-hit" d="M'+cells[j].map(function(p){return p[0].toFixed(3)+' '+p[1].toFixed(3);}).join('L')+'Z"'
-   +' data-reach="'+PRAC_REACH+'" stroke="'+seatCol(x.b)+'" stroke-width="0"'
-   +' data-prd="addr:'+x.i+'" tabindex="0" role="button" aria-label="'+nm+'">'
-   +'<title>'+nm+'</title></path>');});
- /* every ring before every cell, so no ring is ever drawn over a
-    neighbour's cell; the rings take no pointer either way */
- return rings.join('')+hits.join('');}
-/* reduced: true below 900px, one figure, front or back, with the toggle
-   pills; false (or omitted) above it, both figures side by side the way the
-   real Body page's own two panels sit, because a practitioner reading a
-   client's whole field benefits from both at once and has the width for it. */
-function pracFig(carry,reduced){
- if(!BMG)bmInit();
- var places=pracFigPlaces(carry);
- var vbX=BMXA, vbY=BMYA, vbW=reduced?BMCOLS*BMU:BMOX+BMCOLS*BMU, vbH=BMROWS*BMU;
- if(reduced&&PRAC_FACE==='back')vbX=BMXA+BMOX;
- var outline=reduced?bmOutline1():bmOutline();
- var views=reduced?[PRAC_FACE==='back'?1:0]:[0,1];
- return '<div class="pr-fig-wrap" data-prfig="1" style="--ar:'+(vbW/vbH).toFixed(4)+'">'
-  +'<svg class="pr-outline" viewBox="'+vbX+' '+vbY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet">'
-  +'<path d="'+outline+'"/></svg>'
-  +'<canvas class="pr-fig-cv" data-prcv="1" aria-hidden="true"></canvas>'
-  +'<svg class="pr-fig-ov" viewBox="'+vbX+' '+vbY+' '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet" data-prov="1">'
-  +pracFigOverlay(places,reduced)+'</svg></div>'
-  +(reduced?'<div class="pr-face"><button type="button" data-prface="front" aria-pressed="'+(PRAC_FACE==='front')+'">Front</button>'
-    +'<button type="button" data-prface="back" aria-pressed="'+(PRAC_FACE==='back')+'">Back</button></div>':'');}
-/* paints the canvas a figure's own markup left behind: called after the
-   centre's innerHTML lands, because a canvas drawn before it is in the
-   document has no clientWidth to size itself against */
-function pracFigPaint(host,carry,reduced){
- var wrap=host.querySelector('[data-prfig]'); if(!wrap)return;
- var cv=wrap.querySelector('[data-prcv]'); if(!cv)return;
- var views=reduced?[PRAC_FACE==='back'?1:0]:[0,1];
- bmPracHeat(cv,carry||[],views);}
-
 /* THE EXAMPLE'S CENTRE DATA. A live client's own version, plLiveCentreData,
    lives in ui/praclive.js beside the rest of its server reading. */
 function pracCentreData(p){
  var snap=pracRead(p);
  return {nm:p.nm, sub:pracCap(p.role)+(exampleAge(p)!==null?', '+String(exampleAge(p)):'')+'. Example person, not a client.',
-  unread:snap.unread, carry:snap.carry, tags:''};}
-/* ROLE AND AGE MOVE TO A HOVER, round [Phase 1], the symbol-first rule
-   (CLAUDE.md, 16 November): "I should not have to read a bunch of text if
-   it forced me." The sentence that used to sit under the name as a visible
-   paragraph (pracDetail's own "Example person, not a client. The practice
-   history is written for this example...") is still true and still
-   reachable, on the name itself, the same carrier unp() already uses for
-   every other term this product unpacks on a hover rather than in prose. */
+  unread:snap.unread, carry:snap.carry, ex:p, id:'ex:'+p.nm, tags:''};}
+/* THE CENTRE IS THE BODY AND NOTHING ELSE, the approved wireframe of 25
+   December and his words the same day: "that center column is for visuals.
+   It's the hero element." The name, its hover (role and age) and what a client
+   shares are at the head of the right rail. */
 function pracCentreHtml(d,reduced){
- if(!d)return '<div class="pr-centre"><h2 class="kb-h">Open a client to read it here</h2>'
-  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
- var h='<div class="pr-centre"><h2 class="kb-h"'
-  +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
- /* THE CENTRE IS THE PICTURE AND NOTHING ELSE, owner ruling 25 December: "that
-    center column is for visuals. It's the hero element. So those icons should
-    never go in the center column." What a client shares is on their row on the
-    left and at the head of the right rail. */
- /* Phase 2: proposal buttons (Add a ritual, Set a release) go here. Not
-    built in this pass: CLAUDE.md names ritual and release proposals as a
-    separate, later build and this file does not reach for them. */
+ if(!d)return '<div class="pr-centre"><p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
+ var h='<div class="pr-centre" data-prnm="'+esc(d.nm)+'">';
  if(d.seven)h+=pracSevenFig(d.seven);
  else if(d.unread)h+='<p class="pr-empty">'+(d.sub2||('Nothing read yet, so there is nothing to show for '+esc(d.nm)+'.'))+'</p>';
- else h+=pracFig(d.carry,reduced);
+ else h+='<div id="prbody" data-who="'+esc(d.id)+'" role="img" aria-label="'+esc(d.nm)+', body, front and back"></div>'
+  +(reduced?'<div class="pr-face"><button type="button" data-prface="front" aria-pressed="'+(PRAC_FACE==='front')+'">Front</button>'
+    +'<button type="button" data-prface="back" aria-pressed="'+(PRAC_FACE==='back')+'">Back</button></div>':'');
  return h+'</div>';}
-
-/* ============================================================
-   WHAT IS RUNNING, THE RIGHT RAIL'S FRONT SECTION. The example's own four
-   cards (plain words, the four figures, the days, the patterns) move here
-   whole; a live client's equivalent lives in ui/praclive.js and is handed
-   to pracRunPaint the same shape, pre-built markup, because the two differ
-   in where their numbers come from and agree on everything else.
-   ============================================================ */
-function pracExampleRunHtml(p){
- var snap=pracRead(p);
- if(snap.unread)return '<p class="pr-empty">Nothing read yet, so there is nothing running for '+esc(p.nm)+'.</p>';
- var R=pracEx(p);
- if(!R)return '<p class="pr-empty">No practice history is written for '+esc(p.nm)+'.</p>';
- return '<div class="pr-run-sub">In plain words</div><div class="pr-say">'+pracSay(p,R).map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>'
-  +'<div class="pr-run-sub">Patterns and practice</div>'+pracFigsBody(R)
-  +'<div class="pr-run-sub">Practice, the last '+PRAC_WINDOW_WORD+'</div>'+pracDaysBody(R)
-  +'<div class="pr-run-sub">Patterns</div>'+pracPatsBody(R);}
-function pracRunPaint(host,html){host.innerHTML=html||'';}
 
 /* ============================================================
    NOTES, THE RIGHT RAIL'S LAST SECTION. Keyed per client, round [Phase 1]:
@@ -787,13 +623,28 @@ function pracNotesHtml(key,nm){
    same back control, the same close and the same escape as every other
    drill in the product.
    ============================================================ */
-var PRAC_EX={}, PRAC_PICK=null, PRAC_ALLPAT=false;
+var PRAC_EX={}, PRAC_PICK=null;
+/* ONLY WHAT WAS SAID YES TO. The approved wireframe's Never list: stories,
+   journal text, patterns not answered, or turned down. The one filter every
+   read on this page goes through, examples and live clients alike. */
+function pracClean(L){
+ if(!L)return L;
+ var o={}; Object.keys(L).forEach(function(k){o[k]=L[k];});
+ o.patterns=(L.patterns||[]).filter(function(x){return x.state==='confirmed';});
+ o.confirmed=o.patterns.length; o.unanswered=0; o.declined=[];
+ return o;}
 var PRAC_WINDOW_WORD='three weeks';
+/* THE THREE WEEKS END TODAY, the practitioner's own local today, 25 December.
+   pracex.js counts its window back from the day before the moment it is
+   handed, by that moment's UTC date, so it is handed noon UTC of tomorrow's
+   local date: the last day is then today wherever the clock and UTC differ. */
+function pracWindowEnd(today){return new Date((today+1)*DAY_MS+12*3600000).toISOString();}
 function pracEx(p){
- var now=new Date(), k=p.nm+'|'+now.toISOString().slice(0,10);
+ var today=pracDay(Date.now()), k=p.nm+'|'+today;
  if(PRAC_EX[k]!==undefined)return PRAC_EX[k];
  var R=null;
- try{R=(typeof pracexRead==='function')?pracexRead(p,pracRead(p).top,now.toISOString()):null;}
+ try{R=(typeof pracexRead==='function')?pracexRead(p,pracRead(p).top,pracWindowEnd(today)):null;
+  if(R)R.loop=pracClean(R.loop);}
  catch(e){R=null; if(typeof status==='function')status('The practice history for '+p.nm+' did not build: '+((e&&e.message)||'error'),'fail');}
  return (PRAC_EX[k]=R);}
 function pracPl(n,one,many){return n+' '+(n===1?one:many);}
@@ -826,71 +677,28 @@ function pracPatOfAddr(R,a){
  return null;}
 function pracPatSeat(x){return x&&x.seat?String(x.seat):'';}
 
-/* THE PLAIN WORDS, two or three sentences, each read off the loop read and
-   the days. Third person, the client's name as subject, because the reader
-   is the practitioner. No score and no total: a count of what happened, and
-   never one set against a count of what could have. */
-function pracSay(p,R){
- var L=R.loop, nm=esc(p.nm), out=[];
- var conf=L.patterns.filter(function(x){return x.state==='confirmed';});
- if(conf.length)out.push(nm+' has said yes to '+pracNumW(conf.length)+' '+(conf.length===1?'pattern':'patterns')+': '
-  +pracAnd(conf.map(function(x){return esc(x.name);}))+'.');
+/* THE PLAIN WORDS, two sentences, the wireframe's own: what was said yes to
+   and how often a day was kept. */
+function pracSay(P){
+ var nm=P.nm, out=[];
+ if(P.yes.length)out.push(nm+' has said yes to '+pracNumW(P.yes.length)+' '+(P.yes.length===1?'pattern':'patterns')+': '
+  +pracAnd(P.yes.map(function(x){return x.name+(x.seat&&x.name.indexOf(x.seat)<0?' ('+x.seat+')':'');}))+'.');
  else out.push(nm+' has not said yes to any pattern yet.');
- var bits=[];
- var nw=function(n,one,many){return pracNumW(n)+' '+(n===1?one:many);};
- if(L.unanswered)bits.push(nw(L.unanswered,'pattern is','patterns are')+' waiting for an answer');
- if(L.declined.length)bits.push(nw(L.declined.length,'suggested practice was','suggested practices were')+' turned down');
- if(bits.length)out.push(pracCap(pracAnd(bits))+'.');
- var ran=L.practice.events;
- if(ran)out.push('Practised '+pracPl(ran,'time','times')+' in the last '+PRAC_WINDOW_WORD+'.');
- else if(!conf.length)out.push('Nothing is scheduled, so there is no practice to read.');
- else out.push('Nothing practised in the last '+PRAC_WINDOW_WORD+'.');
- L.misses.forEach(function(m){
-  out.push('The last '+pracNumW(m.run)+' times it came due, it was not marked done.'
-   +(m.stage==='investigate'?' At three in a row, ask what got in the way: the time, the length, or the practice itself.':''));});
+ var k=pracAcct(P.days).kept;
+ out.push(k?'Practised on '+pracPl(k,'day','days')+' in the last '+PRAC_WINDOW_WORD+'.'
+  :'No day kept in the last '+PRAC_WINDOW_WORD+'.');
  return out;}
 
-/* THE FOUR FIGURES, Your patterns' own four, a bare body (no card wrapper:
-   the card is the rail section itself now) */
-function pracFigsBody(R){
- var L=R.loop, f=function(k,lab,n){
-  return '<button type="button" class="lp-f" data-prd="fig:'+k+'" aria-label="'+esc(lab+', '+(n||'none'))+'">'
-   +'<span class="lp-fl">'+esc(lab)+'</span><b class="lp-fv">'+(n?String(n):'–')+'</b></button>';};
- return '<div class="pr-figs">'
-  +f('confirmed','Confirmed',L.confirmed)+f('unanswered','Unanswered',L.unanswered)
-  +f('declined','Declined',L.declined.length)+f('practised','Practised',L.practice.events)+'</div>';}
-
-/* THE DAYS, the telemetry. A day something was scheduled on is a press; a
-   day nothing was is a mark and not a control. The key is gone from the
-   page print, round [Phase 1], "no third-tier text": its meaning is on
-   each cell's own hover, the same unp() every other mark on this page uses. */
-function pracDaysBody(R){
- var cells=R.days.map(function(d){
+/* THE DAYS, the telemetry. A day something was scheduled on is a press for a
+   worked example; a day nothing was is a mark and not a control. A live
+   client's days are read only. */
+function pracDaysBody(days,press){
+ var cells=days.map(function(d){
   var lab=pracDayWord(d.day)+', '+pracStWord(d.status), n=String(+d.day.slice(8));
-  if(d.status==='none')return '<span class="pr-day st-none" title="'+esc(lab)+'">'+n+'</span>';
-  return '<button type="button" class="pr-day st-'+d.status+'" data-prd="day:'+d.day+'" '
-   +'data-tip-k="'+esc(pracCap(pracStWord(d.status)))+'" data-tip="'+esc(pracStMean(d.status))+'" '
-   +'aria-label="'+esc(lab)+'">'+n+'</button>';}).join('');
+  var tip=' data-tip-k="'+esc(pracCap(pracStWord(d.status)))+'" data-tip="'+esc(pracStMean(d.status))+'" aria-label="'+esc(lab)+'"';
+  if(d.status==='none'||!press)return '<span class="pr-day st-'+esc(d.status)+'" title="'+esc(lab)+'">'+n+'</span>';
+  return '<button type="button" class="pr-day st-'+d.status+'" data-prd="day:'+d.day+'" data-foc="day:'+d.day+'"'+tip+'>'+n+'</button>';}).join('');
  return '<div class="pr-days">'+cells+'</div>';}
-
-/* THE PATTERNS, confirmed first, the loop read's own order, then the
-   practices turned down. LOOP_SHOW at a time, the working memory figure. */
-function pracPatsBody(R){
- var L=R.loop, rows=L.patterns.map(function(x){
-  return {k:'pat:'+x.key, nm:x.name, seat:pracPatSeat(x), st:x.state};});
- L.declined.forEach(function(d){
-  rows.push({k:'dec:'+d.id, nm:d.patterns.join(', ')||'no named pattern', seat:'', st:'declined'});});
- if(!rows.length)return '<p class="pr-empty">Nothing read yet, so no pattern is traced.</p>';
- var show=PRAC_ALLPAT?rows:rows.slice(0,LOOP_SHOW);
- var lab={confirmed:'Confirmed', unanswered:'Unanswered', declined:'Declined'};
- return '<div class="pr-pats">'
-  +show.map(function(r){
-   return '<button type="button" class="pr-pat" data-prd="'+esc(r.k)+'">'
-    +'<span class="lp-pn"><b>'+esc(r.nm)+'</b>'+(r.seat?'<em>'+esc(r.seat)+'</em>':'')+'</span>'
-    +'<span class="lp-st lp-'+r.st+'">'+lab[r.st]+'</span></button>';}).join('')
-  +(rows.length>LOOP_SHOW?'<button type="button" class="btn pr-more" data-prall="1" aria-expanded="'+PRAC_ALLPAT+'">'
-   +(PRAC_ALLPAT?'Show the first '+LOOP_SHOW:'Show all '+rows.length)+'</button>':'')
-  +'</div>';}
 
 function pracAddrIdx(n){
  if(typeof n.i==='number')return n.i;
@@ -933,25 +741,6 @@ function pracSqOf(p,a){
  return null;}
 function pracMeter(sq){
  return '<div class="pr-meter"><i style="width:'+Math.max(2,Math.min(100,sq/10*100)).toFixed(0)+'%"></i></div>';}
-
-function pracDrillFig(p,R,k){
- var L=R.loop, word={confirmed:'confirmed',unanswered:'unanswered',declined:'declined',practised:'practised'}[k];
- var h=pracEye(p.nm,'patterns and practice')+'<div class="ad-nm">'+pracCap(word)+'</div>'
-  +'<p class="ad-p">'+esc(unpackOf(word,'client'))+'</p>';
- if(k==='confirmed'||k==='unanswered'){
-  var list=L.patterns.filter(function(x){return x.state===k;});
-  h+=list.length?'<div class="ad-rows">'+list.map(function(x){return pracRowBtn('pat:'+x.key,x.name,pracPatSeat(x));}).join('')+'</div>'
-   :'<p class="ad-p">None on this record.</p>';}
- else if(k==='declined'){
-  h+=L.declined.length?'<div class="ad-rows">'+L.declined.map(function(d){
-    return pracRowBtn('dec:'+d.id,d.patterns.join(', ')||'no named pattern','turned down '+(d.at?pracDayWord(d.at.slice(0,10)):''));}).join('')+'</div>'
-   :'<p class="ad-p">None on this record.</p>';}
- else{
-  var ran=R.days.filter(function(d){return d.status==='completed'||d.status==='partial';});
-  h+=ran.length?'<div class="ad-rows">'+ran.slice().reverse().map(function(d){
-    return pracRowBtn('day:'+d.day,pracDayWord(d.day),pracStWord(d.status)+(d.seconds?', '+pracPl(Math.round(d.seconds/60),'minute','minutes'):''));}).join('')+'</div>'
-   :'<p class="ad-p">Nothing practised in the last '+PRAC_WINDOW_WORD+'.</p>';}
- pracShell(p.nm,h);}
 
 function pracDrillDay(p,R,day){
  var d=null; R.days.forEach(function(x){if(x.day===day)d=x;}); if(!d)return;
@@ -999,16 +788,6 @@ function pracDrillPat(p,R,key){
   h+=pracAddrFacts(x.address);
   var sq=pracSqOf(p,x.address); if(sq!==null)h+=pracMeter(sq);}
  h+='<div class="pm-eye">The chain</div>'+pracChain(p,x,R);
- pracShell(p.nm,h);}
-
-function pracDrillDec(p,R,id){
- var d=null; R.loop.declined.forEach(function(y){if(y.id===id)d=y;}); if(!d)return;
- var h=pracEye(p.nm,'a practice turned down')+'<div class="ad-nm">'+esc(d.patterns.join(', ')||'No named pattern')+'</div>'
-  +'<p class="ad-p">'+esc(unpackOf('declined','client'))+'</p>'
-  +'<p class="ad-p">A '+esc(d.cls||'')+' practice, turned down'+(d.at?' on '+esc(pracDayWord(d.at.slice(0,10))):'')
-  +'. No reason was recorded.</p>';
- var x=pracProtoOf(R,d.id), a=pracProtoAddr(x);
- if(a!==null)h+=pracAddrFacts(a);
  pracShell(p.nm,h);}
 
 function pracDrillSeat(p,b){
@@ -1065,17 +844,15 @@ function pracOpen(k){
   if(!g)return;
   var row=(typeof plLiveAddrRow==='function')?plLiveAddrRow(g.id,+key):null;
   PRAC_PICK=k; pracMark();
-  return pracDrillAddrLive(plNameOf(g),+key,row?row.sq:null,(typeof plLiveLoop==='function')?plLiveLoop(g.id):null);}
+  return pracDrillAddrLive(plNameOf(g),+key,row?row.sq:null,(typeof plLiveLoop==='function')?pracClean(plLiveLoop(g.id)):null);}
  var p=PEOPLE[PRAC_SEL]; if(!p)return;
  var R=pracEx(p);
  PRAC_PICK=k; pracMark();
  if(kind==='seat')return pracDrillSeat(p,key);
  if(kind==='addr')return pracDrillAddr(p,R,+key);
  if(!R)return;
- if(kind==='fig')return pracDrillFig(p,R,key);
  if(kind==='day')return pracDrillDay(p,R,key);
- if(kind==='pat')return pracDrillPat(p,R,key);
- if(kind==='dec')return pracDrillDec(p,R,key);}
+ if(kind==='pat')return pracDrillPat(p,R,key);}
 /* which element is open in Selection, marked on the page so the eye can go
    from the answer back to the question. #prrail is in the list because the
    Client rail's pattern rows are presses too (pracRail wires them through
@@ -1107,14 +884,14 @@ function pracDrillClear(){
  if(b&&b.querySelector('[data-prdrill]')){b.innerHTML='';b.style.display='none';
   var n=document.getElementById('rdrill-none'); if(n)n.style.display='';}}
 function pracLeave(){
- pracDrillClear(); PRAC_BOOTED=false;
+ pracDrillClear(); PRAC_BOOTED=false; pracDeskReset(); pracBodyDrop();
  ['prlist','prac','prrun','prnotes','prrail'].forEach(function(id){var h=$(id); if(h)h.innerHTML='';});}
 function pracSelNone(open){
  var none=document.getElementById('rdrill-none'), d=document.getElementById('pr-selnone');
  if(!d&&none&&none.parentNode){d=document.createElement('div'); d.id='pr-selnone'; d.className='rel-note'; d.setAttribute('data-say','empty');
   none.parentNode.insertBefore(d,none.nextSibling);}
  if(d)d.textContent=open
-  ?'Nothing selected. Press a figure, a day, a pattern or a place on the body to read it here.'
+  ?'Nothing selected. Press a day, a pattern or a place on the body to read it here.'
   :'Nothing selected. Open a client or a worked example on the left.';}
 
 /* ============================================================
@@ -1142,32 +919,41 @@ function pracAutoOpen(){
 function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
- pracCss();
+ pracCss(); pracDeskCss();
  /* the live rows' own rules too: before 25 December they came in only with the
     Invite sheet, so a practitioner coming back to a real client met the
     share marks at full size, hundreds of pixels each, in the rail */
  if(typeof plCss==='function')plCss();
+ /* a press that redraws the page leaves the keyboard where it was */
+ var act=document.activeElement, foc=act&&act.getAttribute?act.getAttribute('data-foc'):null;
  pracAutoOpen();
+ if(typeof plEnsureSnaps==='function')plEnsureSnaps();
  var exOpen=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
  var liveOpen=(!exOpen&&typeof pracLiveOpenGrant==='function')?pracLiveOpenGrant():null;
  pracSelNone(exOpen||liveOpen?{nm:exOpen?exOpen.nm:plNameOf(liveOpen)}:null);
+ var mode=pracMode();
+ document.body.classList.toggle('pr-m-edit',mode==='edit');
+ document.body.classList.toggle('pr-m-many',mode==='many');
  if(lhost)lhost.innerHTML=pracListHtml();
  var reduced=!!(window.matchMedia&&window.matchMedia('(max-width:900px)').matches);
  if(chost){
-  var d=exOpen?pracCentreData(exOpen):(liveOpen&&typeof plCentreData==='function'?plCentreData(liveOpen):null);
-  chost.innerHTML=pracCentreHtml(d,reduced);
-  if(d&&!d.unread)pracFigPaint(chost,d.carry,reduced);}
- if(rhost){
-  var runHtml=exOpen?pracExampleRunHtml(exOpen)
-   :(liveOpen&&typeof plRunHtml==='function'?plRunHtml(liveOpen):'<p class="pr-empty">Open a client to see what is running.</p>');
-  pracRunPaint(rhost,runHtml);}
- if(nhost)nhost.innerHTML=pracNotesHtml(pracNoteKey(),exOpen?exOpen.nm:(liveOpen?plNameOf(liveOpen):''));
- /* the information rail's Client section, 29 November (pracRail below), before
-    the wiring, because a live client's own button sits in it */
+  if(mode==='many')chost.innerHTML=pracManyHtml();
+  else if(mode==='edit')chost.innerHTML=pracWheelHtml();
+  else{
+   var d=exOpen?pracCentreData(exOpen):(liveOpen&&typeof plCentreData==='function'?plCentreData(liveOpen):null);
+   chost.innerHTML=pracCentreHtml(d,reduced);
+   pracBodyMount(chost,d,reduced);}
+  if(mode!=='one')pracBodyDrop();}
+ if(rhost)rhost.innerHTML=mode==='one'?pracAcctHtml():'';
+ if(nhost)nhost.innerHTML=mode==='one'?pracNotesHtml(pracNoteKey(),exOpen?exOpen.nm:(liveOpen?plNameOf(liveOpen):'')):'';
+ /* the right rail's own section, before the wiring, because a live client's
+    own button sits in it */
  pracRail();
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
- pracMark();}
+ pracDeskWire();
+ pracMark();
+ if(foc){var f=document.querySelector('[data-foc="'+foc+'"]'); if(f&&f!==document.activeElement)f.focus({preventScroll:true});}}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
    crosses the line. renderPrac reads (max-width:900px) once and draws two
    views or one with its Front/Back pills off that answer, and nothing drew
@@ -1186,9 +972,9 @@ function pracWire(){
  var lhost=$('prlist'); if(!lhost)return;
  lhost.querySelectorAll('[data-pri]').forEach(function(b){
   b.onclick=function(){var i=+b.getAttribute('data-pri');
-   if(i!==PRAC_SEL){pracDrillClear(); PRAC_ALLPAT=false;}
+   if(i!==PRAC_SEL)pracDrillClear();
    if(typeof pracLiveClear==='function')pracLiveClear();
-   PRAC_SEL=i; renderPrac();};});
+   PRAC_SEL=i; pracDeskReset(); renderPrac();};});
  lhost.querySelectorAll('[data-prs]').forEach(function(b){
   b.onclick=function(){PRAC_SORT=b.getAttribute('data-prs'); renderPrac();};});
  var signin=lhost.querySelector('[data-pr="signin"]');
@@ -1196,10 +982,6 @@ function pracWire(){
  var inv=lhost.querySelector('[data-pr="invite"]');
  if(inv&&typeof plInviteOpen==='function')inv.onclick=plInviteOpen;
  ['prac','prrun'].forEach(function(id){var h=$(id); if(h)pracWireIn(h);});
- var rhost=$('prrun');
- if(rhost){
-  var all=rhost.querySelector('[data-prall]');
-  if(all)all.onclick=function(){PRAC_ALLPAT=!PRAC_ALLPAT; renderPrac();};}
  var chost=$('prac');
  if(chost){
   chost.querySelectorAll('[data-prface]').forEach(function(b){
@@ -1236,37 +1018,51 @@ function pracWire(){
    worked example's rows press into Selection the way the page's own do
    (data-prd, pracOpen); a live client's are read only, as the page's are.
    ============================================================ */
-var PRAC_PERSONGLYPH='M12 4.8a3.6 3.6 0 110 7.2 3.6 3.6 0 010-7.2zM5.2 19.6c.9-3.6 3.6-5.6 6.8-5.6s5.9 2 6.8 5.6';
-function pracRailRow(glyph,col,label,word,ctx,prd){
- var nm='<span class="ich-nm">'+esc(label)+'</span>';
- return '<li class="ich-r" style="--c:'+col+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
-  +(prd?'<button type="button" class="ich-b" data-prd="'+esc(prd)+'" aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
-   :'<span class="ich-b ich-st">'+nm+'</span>')
-  +'<span class="ich-k"'+unpAttr(word,ctx,pracCap(word))+'>'+esc(word)+'</span></li>';}
+/* THE HEAD AND THE ONE PERSON RAIL, to the approved wireframe of 25 December:
+   name, tier word, the coherence number, two sentences, Edit rituals, the
+   heaviest places and what was said yes to. Accountability is the next section
+   down (pracAcctHtml, ui/pracdesk.js). The number is a number and never a
+   percent, and it prints only beside a tier the snapshot names. The word
+   Severe does not print on this page: the number stands alone there, because
+   no other word for that band has been ruled. */
+var PRAC_NOTIER={Severe:1};
 function pracRailHtml(nm,s,L,press){
  if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
   :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
- if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
- var now=pracTierWord(s), cq=(typeof s.cq==='number'&&s.tier)?pct('cq',s.cq):null;
- var col=s.darkB?seatCol(s.darkB):'var(--accent)';
- var h='<div class="ins-id" style="--c:'+col+'">'
-  +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'
-  +'<span class="ins-idt"><span class="ins-nm">'+esc(nm)+'</span>'
-  +'<span class="ins-kd">'+(s.tierDef?unp(now,pracCap(now),'tier'):esc(pracCap(now)))+'</span></span>'
-  +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'CQ')+'>'+cq+'%</span>':'')+'</div>';
- var heavy=(s.loaded&&s.loaded.length)?s.loaded[0]:s.heaviest, rows='';
- if(heavy&&heavy.k===heavy.b)rows+=pracRailRow(INS_PLAINGLYPH,seatCol(heavy.b),heavy.b,'heaviest',null,'');
- else if(heavy)rows+=pracRailRow(INS_ADDRGLYPH,seatCol(heavy.b),heavy.k,'address',null,press?'addr:'+pracAddrIdx(heavy):'');
- if(L)(L.patterns||[]).slice(0,LOOP_SHOW).forEach(function(x){
-  var seat=pracPatSeat(x);
-  rows+=pracRailRow(INS_PLAINGLYPH,seat?seatCol(seat):'var(--accent)',x.name,x.state,'client',press?'pat:'+x.key:'');});
- return h+(rows?'<ol class="ich pr-rl" aria-label="'+esc(nm+', heaviest first')+'">'+rows+'</ol>':'');}
+ var word=(!s.unread&&s.tier&&!PRAC_NOTIER[s.tier])?s.tier:'';
+ var cq=(!s.unread&&typeof s.cq==='number'&&s.tier)?pct('cq',s.cq):null;
+ var kd=s.unread?'Not read yet':(word?(s.tierDef?unp(word.toLowerCase(),word,'tier'):esc(word)):'');
+ var P=s.person||null, h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm"'
+  +(s.sub?' tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(s.sub)+'"':'')+'>'+esc(nm)+'</span>'
+  +(kd?'<span class="ins-kd">'+kd+'</span>':'')+'</span>'
+  +(cq!=null?'<span class="ins-fg"'+unpAttr('cq',null,'Coherence')+'>'+cq+'</span>':'')+'</div>';
+ var field=!!(P&&P.days);
+ if(field)h+='<div class="pr-say">'+pracSay(P).map(function(t){return '<p>'+esc(t)+'</p>';}).join('')+'</div>';
+ if(P)h+='<button type="button" class="btn pri pr-wide" data-predit="1" data-foc="edit">Edit rituals</button>';
+ var places=(P&&P.places)||[], seats=(P&&P.seats)||[];
+ if(places.length)h+='<h3 class="pr-h">Heaviest places</h3><div class="pr-rows">'+places.slice(0,4).map(function(a){
+   var i=pracAddrIdx(a), nmx=a.nerve||a.n||a.k;
+   var inner='<span class="pr-dot" style="--c:'+seatCol(a.b)+'"></span><span class="pr-pl">'+esc(nmx)+'</span>'
+    +'<span class="pr-meter" style="--c:'+seatCol(a.b)+'"><i style="width:'+Math.max(2,Math.min(100,a.sq*10)).toFixed(0)+'%"></i></span>';
+   return (press||s.live)&&i>=0?'<button type="button" class="pr-row" data-prd="addr:'+i+'" data-foc="addr:'+i+'">'+inner+'</button>'
+    :'<div class="pr-row">'+inner+'</div>';}).join('')+'</div>';
+ else if(seats.length)h+='<h3 class="pr-h">Heaviest points</h3><div class="pr-rows">'+seats.slice(0,3).map(function(b){
+   return '<div class="pr-row"><span class="pr-dot" style="--c:'+seatCol(b)+'"></span><span class="pr-pl">'+esc(b)+'</span></div>';}).join('')+'</div>';
+ if(P&&L&&field)h+='<h3 class="pr-h">Said yes to</h3><div class="pr-rows">'+(P.yes.length?P.yes.map(function(x){
+   var inner='<span class="pr-pl">'+esc(x.name)+'</span><span class="pr-side">'+esc(x.seat||'')+'</span>';
+   return press&&x.key?'<button type="button" class="pr-row" data-prd="pat:'+esc(x.key)+'" data-foc="pat:'+esc(x.key)+'">'+inner+'</button>'
+    :'<div class="pr-row">'+inner+'</div>';}).join(''):'<div class="pr-row"><span class="pr-side">None yet</span></div>')+'</div>';
+ return h;}
 function pracRail(){
  var host=$('prrail'); if(!host)return;
- var live=(typeof pracLiveRail==='function')?pracLiveRail():null;
- if(live){host.innerHTML=(live.conn?'<div class="pr-conn-r">'+live.conn+'</div>':'')+pracRailHtml(live.nm,live.s,live.L,false); return;}
- var p=(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])?PEOPLE[PRAC_SEL]:null;
- if(!p){host.innerHTML=pracRailHtml('',null,null,false); return;}
- var snap=pracRead(p), R=snap.unread?null:pracEx(p);
- host.innerHTML=pracRailHtml(p.nm,snap,R&&R.loop,true);
+ var mode=pracMode();
+ if(mode==='many'){host.innerHTML=pracManyRailHtml(); return;}
+ if(mode==='edit'){host.innerHTML=pracEditHtml(); return;}
+ var id=pracOpenId();
+ if(!id){host.innerHTML=pracRailHtml('',null,null,false); return;}
+ var P=pracPerson(id), s=null;
+ if(P.sum){s={}; Object.keys(P.sum).forEach(function(k){s[k]=P.sum[k];});
+  s.person=P; s.sub=P.sub; s.live=P.live;}
+ var live=P.live&&typeof pracLiveRail==='function'?pracLiveRail():null;
+ host.innerHTML=(live&&live.conn?'<div class="pr-conn-r">'+live.conn+'</div>':'')+pracRailHtml(P.nm,s,P.days?{}:null,!P.live);
  pracWireIn(host);}

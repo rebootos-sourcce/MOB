@@ -434,21 +434,20 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
      one of them out and the check below would pass on nothing to check */
   if(document.body.classList.contains('lshut'))document.getElementById('lopen').click(); /* CHANGED 22 December, owner ruling */
   await new Promise(r=>setTimeout(r,150));
-  const hits=[...document.querySelectorAll('#prac .pr-fig-hit')];
-  if(!hits.length)return {n:0,bad:[],pills:0,days:0};
-  const svg=document.querySelector('#prac svg.pr-fig-ov');
-  const sr=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
-  const px=sr.width/vb.width;
-  const bad=hits.filter(h=>!(+h.getAttribute('data-reach')*px>=22))
-   .map(h=>Math.round(+h.getAttribute('data-reach')*px));
+  /* CHANGED 25 December: the figure is the Body page's own renderer, whose
+     point targets are its own gates' business (the well here is inert and a
+     press is answered by the nearest point, bmPick). Held here: it is drawn */
+  const hits=[...document.querySelectorAll('#prbody canvas#bmcv')];
+  if(!hits.length)return {n:0,pills:0,days:0};
   const pills=[...document.querySelectorAll('#lpanel .pr-sort button,#lpanel .pr-rail-h button')]
    .filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect())
    .filter(r=>r.width<44||r.height<44).length;
   const days=[...document.querySelectorAll('#prrun .pr-day')].filter(b=>b.offsetParent)
    .map(b=>b.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length;
-  return {n:hits.length,bad:bad,pills:pills,days:days};});
- ok(rings.n>0,'the figure draws at least one pressable place ring at 390, got '+rings.n);
- ok(rings.bad.length===0,rings.bad.length+' place rings read under 22px of radius at 390, '+rings.bad.join(','));
+  const h=hits[0].getBoundingClientRect();
+  return {n:hits.length,pills:pills,days:days,w:h.width,h:h.height};});
+ ok(rings.n===1,'the figure is drawn at 390, got '+rings.n);
+ ok(rings.w>=300&&rings.h>=420,'and at the Body page\'s own phone size, '+rings.w+' by '+rings.h);
  ok(rings.pills===0,rings.pills+' left-rail pills (Attention/Name/Clients/Examples) are under the 44px tap floor');
  ok(rings.days===0,rings.days+' day cells in What is running are under the 44px tap floor');
  await page3b.close();

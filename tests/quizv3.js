@@ -114,6 +114,19 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(small.length === 0 && wide <= 390, nm + ': every control is 44 px and nothing runs off a phone: ' + JSON.stringify([small, wide]));
     ok(p.errs.length === 0, nm + ': no page error ' + p.errs.join(' | ')); await p.ctx.close(); }
 
+  console.log('\n--- the light summary, off the numbers alone ---');
+  { const L = E.QZ_ITEMS.filter(x => x.kind === 'L'), reads = f => L.map((it, i) => ({ item: it.id, ver: E.qzVer(it), lens: 'left', round: 1, v: f(it, i), at: new Date().toISOString(), via: 'voice', sup: false })).filter(r => r.v !== null);
+    const good = (it, x) => it.rev ? 10 - x : x, S = E.QZ_LIGHT_SAY, one = f => E.qzLight(reads(f));
+    ok(one((it, i) => good(it, i === 3 ? 10 : i === 5 ? 1 : 6)).join() === [E.QZ_LIGHT[L[3].nm][0], E.QZ_LIGHT[L[5].nm][1]].join(), 'the strongest law and the one to look at');
+    ok(one(() => 5).join() === S.FLAT || L.some(x => x.rev), 'all alike names nothing');
+    ok(one(it => good(it, 8)).join() === S.FLAT, 'all as strong as each other names nothing');
+    ok(one((it, i) => good(it, i % 2 ? 6 : 5)).join() === S.MID, 'all in the middle names nothing');
+    ok(one((it, i) => i < 4 ? 9 : null).join() === S.NONE && E.qzLight([]).join() === S.NONE, 'few answers say so and no more');
+    const hi = one((it, i) => good(it, i === 2 ? 9 : 6)); ok(hi.length === 1 && hi[0] === E.QZ_LIGHT[L[2].nm][0], 'nothing low, so only the strong one: ' + hi);
+    const lines = [].concat(...Object.values(E.QZ_LIGHT));
+    ok(Object.keys(E.QZ_LIGHT).join() === L.map(x => x.nm).join() && lines.every(t => /^You said /.test(t)) && new Set(lines).size === 42, 'two fixed lines a law, 42 in all');
+    ok(E.qzFromQuiz(reads(() => 5)) && !E.qzFromQuiz([{ round: null }]) && !E.qzFromQuiz([]), 'only the spoken quiz counts as from the quiz'); }
+
   console.log('\n--- the three shows ---');
   { const fake = `HTMLMediaElement.prototype.play = function () { this.onerror = null; return Promise.resolve(); };`;
     const toShow = async (p, answered) => { for (let g = 0; g < 80; g++) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 });
@@ -160,20 +173,17 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     const lit = k => rg.log.filter(r => r[0] === k && r[3] === true);
     ok(rg.log.length === 42 && lit('law').length === 21 && lit('arch').length + lit('feeling').length === 21 && !rg.log.some(r => r[0] === 'saboteur'), 'her ring took all 42, and no saboteur: ' + JSON.stringify(rg.log.filter(r => !r[3])));
     ok(JSON.stringify(rg.log.slice(0, 21).map(r => r[1])) === JSON.stringify(rg.order), 'the laws are asked round her circle: ' + rg.log.slice(0, 7).map(r => r[1]).join());
-    ok(!rg.left.laws.length && !rg.left.arch.length && !rg.left.feel.length, 'and it is cleared at the end');
-    ok(end.end && end.line === E.QZ_FIXED.CLOSE, 'the 42nd answer lands on the closing line');
-    const rv = await p.evaluate(() => ({ ticks: document.querySelectorAll('#qz3-ring .tk').length, cq: document.getElementById('qz3-cq').textContent, cqIn: document.getElementById('qz3-cq').classList.contains('in'), s1: document.getElementById('qz3-slot1').hidden ? '' : document.getElementById('qz3-slot1').textContent, s2: document.getElementById('qz3-slot2').hidden ? '' : document.getElementById('qz3-slot2').textContent, su: document.getElementById('qz3-signup').textContent, btn: document.getElementById('qz3-account').textContent, ready: document.getElementById('qz3-account').getAttribute('data-ready'), href: document.getElementById('qz3-account').href, btns: Array.from(document.querySelectorAll('#qz3-end .btn.primary')).filter(b => !b.hidden).length, unp: document.getElementById('qz3-cqunp').hidden }));
-    const live42 = end.st.reads.filter(r => !r.sup), wantCQ = E.qzCQ(live42), sl = E.qzSlots(live42);
-    ok(rv.ticks === 42, 'the ring is 42 ticks');
-    ok(rv.cq === String(wantCQ) && /^\d+$/.test(rv.cq) && rv.cqIn, 'the CQ is the engine\'s whole number, faded in once: ' + rv.cq + ' against ' + wantCQ);
-    ok(rv.unp === true, 'the unpacked line is not on the screen until the number is tapped');
-    await p.click('#qz3-cq');
-    ok((await p.textContent('#qz3-cqunp')) === E.QZ_FIXED.CQ_UNP, 'a tap on the number says it reads about three points either way');
-    ok(rv.su === E.QZ_FIXED.SIGNUP && rv.btn === 'Make an account' && rv.btns === 1, 'the sign up line and one primary button');
-    ok((!sl.slot1 || rv.s1 === E.QZ_FIXED[sl.slot1]) && (!sl.slot2 || rv.s2 === E.QZ_FIXED[sl.slot2]), 'the two slots are the engine\'s: ' + JSON.stringify(sl));
-    {const endText = await p.evaluate(() => document.getElementById('qz3-end').innerText);
-     const leak2 = names.filter(n => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b', 'i').test(endText));
-     ok(leak2.length === 0 && !/adjusted/i.test(endText), 'the reveal names no law, feeling or archetype and shows no adjusted figure: ' + leak2.join(', '));}
+    const want = E.qzLight(end.st.reads.filter(r => !r.sup)).join(' '), wantCQ = E.qzCQ(end.st.reads.filter(r => !r.sup));
+    ok(end.end && end.line === want, 'the 42nd answer lands on the light summary of their own numbers: ' + end.line);
+    const rv = await p.evaluate(() => ({ acct: document.getElementById('qz3-acct').textContent, more: document.getElementById('qz3-more').textContent, text: document.getElementById('qz3-end').innerText,
+      btn: document.getElementById('qz3-account').textContent, btns: document.querySelectorAll('#qz3-end a, #qz3-end button').length, laws: window.SrcFace.answer.state().laws.length, face: !!document.querySelector('#qz3-end .qz3-face.live canvas') }));
+    ok(rv.acct === E.QZ_LIGHT_SAY.ACCOUNT && /isn't in your profile yet/.test(rv.acct), 'it says it is not in a profile yet');
+    ok(rv.more === "Get your complete summary, and see what's running you.", 'the invitation in his words');
+    ok(rv.btn === 'Create account' && rv.btns === 1, 'one button: ' + rv.btn);
+    ok(!/\d/.test(rv.text) && !/urgent|left|expire|now or|before/i.test(rv.text), 'no score, no countdown: ' + rv.text);
+    ok(rv.face && rv.laws === 21, 'her ring stands there with the 21 laws lit');
+    { const leak2 = names.filter(n => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(rv.text));
+      ok(leak2.length === 0, 'the light summary names no law, feeling or archetype: ' + leak2.join(', ')); }
     await p.waitForFunction(() => document.getElementById('qz3-account').getAttribute('data-ready') === '1', null, { timeout: 8000 });
     {
       const href = await p.getAttribute('#qz3-account', 'href');

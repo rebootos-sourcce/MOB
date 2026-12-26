@@ -255,6 +255,8 @@ ui/talklog.js
 ui/paywall.js
 ui/practitioner.js
 ui/praclive.js
+ui/pracdesk.js
+ui/pracbody.js
 ui/guide.js
 ui/pagepop.js
 ui/personas.js
