@@ -2887,9 +2887,18 @@ function celestialTile(r){
   chips = '<div class="chip gap-chip">Not read. You gave no birth date.</div>';
  } else {
   var part = function(k, v, why){ return '<div class="chip'+(v===null?' gap-chip':'')+'">'+k+' <b>'+(v===null?'not read. '+why:v)+'</b></div>'; };
-  chips += part('Sun', r.sun?r.sun.nm:null, 'It changed sign that day, so it needs your birth time.');
-  chips += part('Moon', r.moon?r.moon.nm+(r.moonApprox?', read without your birth time':''):null, 'It changed sign that day, so it needs your birth time.');
-  chips += part('Rising', r.rising?r.rising.nm:null, 'It needs your birth time and place.');
+  /* NAME WHAT IS REALLY MISSING. A birth place outside the list leaves the
+     clock unplaced, so the Moon could not be settled, and the page asked for a
+     birth time the person had just typed. */
+  var placed = !!(birthJD(r.bt)||{}).place;
+  var noPlace = r.bt.p ? 'Your birth place is not one of the nine on our list.' : 'It needs your birth place.';
+  var cusp = !r.bt.t ? 'It changed sign that day, so it needs your birth time.'
+    : placed ? 'It changed sign too close to your birth to settle.'
+    : 'It changed sign near your birth. '+noPlace;
+  chips += part('Sun', r.sun?r.sun.nm:null, cusp);
+  chips += part('Moon', r.moon?r.moon.nm+(r.moonApprox?', read without your birth time':''):null, cusp);
+  chips += part('Rising', r.rising?r.rising.nm:null, !r.bt.t ? (placed ? 'It needs your birth time.' : 'It needs your birth time and place.')
+    : placed ? 'It changed too close to your birth to settle.' : noPlace);
   chips += r.cyear!==null ? '<div class="chip">'+r.cyear+' <b>'+r.celem+' '+r.canimal+'</b></div>' : part('Chinese year', null, 'It needs your full birth date.');
   chips += part('Life path', r.lifePath, 'It needs your full birth date.');
   chips += part('Expression', r.expr, 'It needs your name.');
