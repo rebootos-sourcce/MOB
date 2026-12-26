@@ -537,7 +537,9 @@ function impRender(){
      it is collected here" and its big button: "What's that junk?" It says
      "Nothing yet." to a blank record and to one whose stories are all under
      the line, so it claims nothing about which. */
-  h+='<div class="ip-none">Nothing yet.</div>';
+  /* the view pressed is named, so an empty bank still answers the press */
+  var vw=IMP_VIEWS.filter(function(x){return x[0]===IMP_GROUP;})[0];
+  h+='<div class="ip-none">'+(vw&&vw[0]!=='story'?'No '+vw[1].toLowerCase()+' yet.':'Nothing yet.')+'</div>';
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -741,12 +743,26 @@ function impFocus(id,on,fet){
   for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
   if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
  if(typeof insRefresh==='function')insRefresh();}
+/* A ROW IN THE LEFT PANEL ALWAYS MOVES THE MIDDLE, 26 December, the owner:
+   "When I click on bank, story, hub, nothing in my center column changes."
+   The views sort the bank, and with the vault up the bank they sorted was
+   hidden: the row lit and nothing moved. A view brings the bank back, and a
+   list that sits below the fold, under a long day, is scrolled up to. */
+function impShow(){
+ if(!mjOn())return;
+ if(STV.imps==='vault'&&typeof stImpsSwitch==='function')stImpsSwitch('bank');
+ impReveal();}
+function impReveal(){
+ var box=document.querySelector('.imps-l'), el=document.getElementById(STV.imps==='vault'?'impvault':'imp');
+ if(!box||!el)return;
+ var b=box.getBoundingClientRect(), t=el.getBoundingClientRect().top-b.top;
+ if(t<0||t>b.height*.5)box.scrollTop+=t-16;}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
-  IMP_GROUP=el.dataset.ig; impRender();};});
+  IMP_GROUP=el.dataset.ig; impRender(); impShow();};});
  /* a Hub row narrows the bank to that hub and reads it by hub; All lets every hub back in */
  document.querySelectorAll('[data-hub]').forEach(function(el){el.onclick=function(){
-  IMP_HUB=el.dataset.hub||null; if(IMP_HUB)IMP_GROUP='band'; impRender();};});
+  IMP_HUB=el.dataset.hub||null; if(IMP_HUB)IMP_GROUP='band'; impRender(); impShow();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
   var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
   impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));

@@ -870,11 +870,9 @@ body.snow{
    to the strip's layout, so the strip is still one row of tabs, and the ones
    outside the section leave it. Only once start up has written the section
    onto the bar: with no script the bar has no data-sec and every tab shows.
-   Above the phone width only; on a phone the main menu shows every group
-   under its heading, one press from anywhere. */
+   At every width since 26 December: the phone's slim row is this strip. */
 .tabgrp{display:contents}
 .tabgrp-hd{display:none}
-@media not all and (max-width:720px){
  .top[data-sec="discover"] #tabbar .tabgrp:not([data-sec="discover"]),
  .top[data-sec="play"] #tabbar .tabgrp:not([data-sec="play"]),
  .top[data-sec="flow"] #tabbar .tabgrp:not([data-sec="flow"]),
@@ -885,11 +883,11 @@ body.snow{
  /* A SECTION THAT IS ITS OWN DOOR SHOWS NO SECOND DOOR, 23 October. Discover
     opens the journal page itself (door:'section', engine/core.js), so the
     button under it would be Discover printed under Discover. It stays in the
-    markup, because on a phone it is the only way in, and because every route
+    markup, because every route
     that presses a tab by its integer still finds it. Not shown is not
     focusable, so the keyboard meets the section button once and not a second
     copy of it. */
- #tabbar .tabtop[data-door="section"]{display:none}}
+ #tabbar .tabtop[data-door="section"]{display:none}
 /* THE SECOND TIER IS A ROW OF ITS OWN, UNDER THE FIRST. KT in TASKS.md, his
    words: "the navigation was it keeps unnesting right that's not what I want
    I wanted to open up a secondary navigation underneath." The tabs sat on the
@@ -11569,9 +11567,9 @@ body.tab-settings .mid .col{display:none}
    earlier at the same specificity, .pol2's display and the dock's rings
    among them, and at equal weight the later rule is the one that holds.
    ============================================================ */
-/* above the phone width the strip still fits, so the fold, the main menu's
-   lighting and the loader circle do not exist there */
-.navtog,#pwrap{display:none}
+/* above the phone width the picker is in the bar, so the loader circle does
+   not exist there */
+#pwrap{display:none}
 
 /* THE NAMES ON ONE LINE. His words: "the names are really large on here too,
    they're wrapping onto a second line." The system picker set them in its own
@@ -11591,78 +11589,90 @@ body.tab-settings .mid .col{display:none}
 @media (pointer:coarse){button,[role=button]{-webkit-touch-callout:none;
  -webkit-user-select:none;user-select:none}}
 @media (max-width:720px){
- /* THE BAR IS TWO ROWS. The wordmark on the left, and on the right the
-    loader, help and the person, together, as he placed them: "the profile on
-    the upper right hand side, the kind of questionnaire help, whatever, right
-    next to that", and the loader "on a button next to help, circular, small,
-    just like the profile and the help button". Under them the folded tab. */
- .top{position:relative;gap:6px;row-gap:6px;padding:6px 10px}
- .top .brand{order:0}
+ /* THE BAR IS ONE LINE AND ONE SLIM ROW, 26 December, the owner: "navigation
+    can't be overwhelming and fill up the entire screen. It's got to be very
+    simple and very clean." The line is the logo and the profile, 52 tall with
+    the bar's hairline. Under it, 44 tall, the pages of the chosen section and
+    nothing else. The sections are thumb tabs fixed at the foot of the window.
+    Search, the guide and the loader are rows in the profile menu
+    (profMenuPhone, ui/account.js); their circles stay in the document and are
+    pressed from there. Nothing here may give .top a transform or a filter, or
+    the fixed tabs would be measured from the bar and not from the window. */
+ .top{position:relative;gap:6px;row-gap:0;padding:3px 10px}
+ html>body .app>.top{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;transform:none}
+ .top .brand{order:0;height:var(--tap)}
+ .top .brand .bs{display:none}
+ .top .brand .bn{top:0}
  .top .spacer{order:1}
- .top #pwrap{display:block;order:2;position:static}
+ .top #pwrap{display:contents}
  .top .srch{order:3}
  .top #profbtn{order:4}
- .top #ploadbtn,.top #srchbtn,.top #profbtn{width:var(--tap);height:var(--tap);
-  min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
- /* the loader's list hangs from the bar, under the first row, and is as wide
-    as the bar, so a name has the whole width before it is cut */
- .top .pload{top:calc(var(--tap) + 12px);left:8px;right:8px;min-width:0}
- /* the picker and its label leave the bar for the circle above */
+ .top #profbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
+ html>body .app>.top #ploadbtn,html>body .app>.top #guidebtn,
+ html>body .app>.top .srch:not(.open){display:none}
+ .top .pload{position:fixed!important;top:64px;left:8px;right:8px;min-width:0;z-index:60}
+ /* the picker and its label leave the bar for the menu */
  .top #psel{display:none}
- /* the strip is the main menu here, where the names are the point, so the
-    fold's toggle leaves and a folded strip opens with its names */
  .top .tabnames-i{display:none}
  .top .tabnames-i:not(:checked)~#tabbar .tabtop .n{position:static;width:auto;height:auto;
   overflow:visible;clip:auto;clip-path:none}
- 
- 
- 
- /* THE FOLDED BAR IS A TAB. The surface's name in the pressed tab's accent
-    and weight, on the strip's hairline, with the chevron saying it opens. */
- .top .navtog{display:flex;order:5;flex:1 1 100%;justify-content:space-between;
-  border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;
-  color:var(--accent);font-weight:500;padding:8px 11px}
- /* .n is also the product's figure class and sets ink on itself, so the name
-    takes the tab's accent explicitly or it reads as an unpressed tab */
- .top .navtog .n{color:inherit}
- .top .navtog .chev{width:12px;height:12px;opacity:.7;transition:transform var(--t-micro) var(--ease-out)}
- .top.navopen .navtog .chev{transform:rotate(180deg)}
- /* the strip itself is the menu's tabs, folded away until the bar opens,
-    then two to a row. !important because its display is written inline.
-    TWO, NOT THREE, 18 November. The Knowledge tab became Wisdom school, and
-    at three to a row its mark and name measured 111 pixels in a 115 pixel
-    cell at 390, two pixels from each edge where its neighbours keep 18 and
-    28. Two to a row gives every name its padding back, and Play and Embody
-    each hold four tabs, so both read as two even rows of two instead of
-    three and an orphan, in the same number of rows as before. */
- .top #tabbar{order:6;display:none!important}
- .top.navopen #tabbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
-  flex:1 1 100%;overflow:visible;border-bottom:0;mask-image:none;-webkit-mask-image:none}
- .top.navopen #tabbar .tabtop{justify-content:center}
- /* DISCOVER IS THE MENU'S FIRST LINE, 23 October. Its section is its door
-    (engine/core.js), and the phone has no section buttons, so the door
-    carries the section's word and mark itself, once, across the whole row and
-    with no heading over it, ahead of Play's heading and its tools. */
- .top.navopen #tabbar .tabtop[data-door="section"]{grid-column:1/-1}
- /* the sections are the main menu's headings here, KC, so every tab is one
-    press from anywhere; the first tier's own row leaves the phone bar */
- .top .secbar{display:none}
- .top.navopen #tabbar .tabgrp-hd{display:block;grid-column:1/-1;font-family:var(--num);
-  font-size:11px;color:var(--dim);padding:8px 2px 0}
- .top.navopen #tabbar .tabgrp:first-child .tabgrp-hd{padding-top:0}
- /* the folded bar names the section, quietly, then the surface */
- .top .navtog .navsec{display:flex;align-items:baseline;gap:9px}
- .top .navtog #navsec{color:var(--dim);font-weight:var(--w-text);font-size:13px}
- /* empty on a section that is its own door, Discover since 23 October, whose
-    word is in the surface's slot (secPaint, ui/panels.js); an empty item
-    would still take the row's gap */
- .top .navtog #navsec:empty{display:none}
- /* the search opens across the bar under the first row, where it has the
-    width a phone does not have beside the circles */
- .top .srch{position:static}
- .top .srch.open .srch-q{position:absolute;left:10px;right:10px;top:calc(var(--tap) + 12px);
-  width:auto;z-index:5}
- 
+ /* search opens across the top line, the field and its own button */
+ html>body .app>.top .srch.open{position:absolute;left:8px;right:8px;top:3px;z-index:55;
+  padding:0;background:var(--bg);border-radius:999px;justify-content:flex-end}
+ html>body .app>.top .srch.open .srch-q{position:static;flex:1 1 auto;width:auto;height:var(--tap);
+  font-size:16px;border-radius:999px}
+ html>body .app>.top .srch.open #srchbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
+ .pm-it[hidden]{display:none}
+ .pmenu{max-height:calc(100vh - 140px - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 140px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+ /* THE FIVE THUMB TABS. #secbar itself, Quick and the four sections with the
+    computer's marks, words, order and lit pill. Clients is in the profile
+    menu, so the fifth section's button is not drawn here. */
+ html>body .app>.top #secbar{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:50;
+  display:flex;align-items:stretch;gap:2px;box-sizing:border-box;margin:0;border-radius:0;
+  height:calc(60px + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);
+  background:var(--bg);border-top:1px solid var(--edge)}
+ html>body .app>.top #secbar::after{display:none}
+ html>body .app>.top #secbar>.secb,html>body .app>.top #secbar>.qkb{flex:1 1 0;min-width:0;max-width:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:auto;min-height:52px;margin:3px 0 4px;padding:0;border:0;border-radius:14px;
+  visibility:visible;opacity:1;color:var(--mid);font-size:12px;line-height:16px;letter-spacing:0}
+ html>body .app>.top #secbar>[data-sec="practitioner"]{display:none!important}
+ html>body .app>.top #secbar svg{width:20px;height:20px;flex:0 0 auto}
+ html>body .app>.top #secbar .sn{font-size:12px;line-height:16px}
+ html>body .app>.top #secbar>[aria-pressed="true"]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
+ html>body .app>.top #secbar>[aria-pressed="true"] svg{stroke:var(--nav-on)}
+ /* THE SLIM ROW. The same strip as the computer's second row. */
+ html>body .app>.top #tabbar{order:9;flex:1 1 100%;position:static;height:var(--tap);margin:0;padding:0;
+  gap:4px!important;border:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+ html>body .app>.top[data-sub="0"] #tabbar{display:none!important}
+ /* a long row fades at whichever end has more past it */
+ html>body .app>.top #tabbar[data-start="0"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+ html>body .app>.top #tabbar[data-start="0"][data-end="1"]{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px);
+  mask-image:linear-gradient(90deg,transparent 0,#000 26px)}
+ html>body .app>.top #tabbar .tabtop{box-sizing:border-box;flex:1 0 auto;justify-content:center;gap:6px;
+  height:var(--tap);min-height:var(--tap);min-width:var(--tap);padding:0 12px;
+  border:solid transparent;border-width:4px 0;background-color:transparent;background-clip:padding-box;
+  border-radius:999px;box-shadow:none;color:var(--mid);font-size:13px}
+ html>body .app>.top #tabbar .tabtop .n{font-size:13px;line-height:18px}
+ html>body .app>.top #tabbar .tabtop::after{display:none}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"]{background-color:var(--nav-pill);color:var(--nav-on);font-weight:600}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"] .n{color:var(--nav-on);font-weight:600}
+ html>body .app>.top #tabbar .tabtop[aria-pressed="true"] svg{stroke:var(--nav-on)}
+ html>body .app>.top #tabbar .tabtop:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+ /* NOTHING SITS UNDER THE TABS. The body is what scrolls here and the site's
+    foot line follows .app in it, so the room is the body's. */
+ html>body{padding-bottom:calc(61px + env(safe-area-inset-bottom,0px));
+  scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ html body.mj #strun{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ html body .atn{bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 100px)}
+ /* AND THEY LEAVE: while the on screen keyboard is up, under the intro film
+    and the loader, at the sign in door and the first welcome, and while a
+    release is running. */
+ html body:has(textarea:focus,input:focus:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=color]),[contenteditable]:not([contenteditable="false"]):focus) .app>.top #secbar,
+ html body:has(#boot,#login[style*="flex"],#ob[style*="flex"],#rel[style*="flex"]) .app>.top #secbar,
+ html body.rel-on .app>.top #secbar{display:none}
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's
     clearly causing a problem, on both of these right now it shows up in the
@@ -13912,15 +13922,10 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
    its rows' own height, each one a 44 pixel tap.
    QA-2 Quick: its phone rules are with the page's own, above (design F, 24 December).
-   QA-5 the menu's Quick door, #quickgo, sat in the section bar the phone hides, so Quick
-   had no door here (rules 227 and 235 make it the menu's first item). When the menu is open
-   the bar shows as one row of the menu with Quick alone in it. */
+   QA-5, Quick's door on a phone, is the first of the thumb tabs since 26 December. */
 @media (max-width:720px){
 html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
 html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
-html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 1 100%;height:auto;margin:0;padding:0;background:none;border-radius:0;box-sizing:border-box}
-html>body .app>.top.navopen .secbar .secb{display:none}
-html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
 html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.42);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}

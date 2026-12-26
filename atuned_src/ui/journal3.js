@@ -472,7 +472,12 @@ function j3AddLine(v){
  return true;}
 /* A LINE THAT IS A REQUEST IS CQ'S, the same door the page's own box asks (hubTypedAsk, ui/hub.js) */
 function j3Send(v){
+ /* A SENTENCE WRITTEN HERE IS NEVER LOST, 26 December. With the Thread symbol's
+    question still open, the next line typed on this page went to that talk as
+    its answer and was written nowhere. CQ still hears it, and it is on the page. */
+ var th=!!(HUB.set&&HUB.set.k==='thread')&&String(v||'').trim().split(/\s+/).length>3&&!hubIntent(v,{staged:true});
  if(!(typeof hubTypedAsk==='function'&&hubTypedAsk(v)))return j3AddLine(v);
+ if(th)j3AddLine(v);
  /* the answer stands above the line and pushes it, and on a phone it pushed the line, the yes and the no
     off the foot of the screen */
  requestAnimationFrame(function(){ var i=document.getElementById('j3line'); if(!i)return;

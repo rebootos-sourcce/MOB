@@ -175,7 +175,7 @@ var GUIDE={
   {q:'#avrail .avr-brs', ic:'up', nm:'Becoming and Releasing',
    say:'Challenges taken on and releases not yet clear; press one to fade the points that have none.'},
   {q:'#avrail .avr-seats', ic:'ring7', nm:'Whole and the seven points',
-   say:'Press one to read it and open or shut what is held there.'},
+   say:'Press one: it opens what is held there, and a second press shuts it.'},
   {q:'#avfig', ic:'circle', nm:'Your figure',
    say:'Press a point on the body to read it.'},
   {q:'#avbody .qst-door', ic:'gate', nm:'Quest',

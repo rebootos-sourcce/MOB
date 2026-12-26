@@ -21,11 +21,11 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
  if(x){await p.tap('#qpg-x'); ok(await tab()===from,'a touch goes back to the page before it, '+await tab());
   await p.evaluate(()=>setTab(TAB.QUICK)); await p.focus('#qpg-x'); await p.keyboard.press('Enter'); ok(await tab()===from,'and so does Enter');}
  else {ok(false,'a touch goes back to the page before it'); ok(false,'and so does Enter');}
- const menu=async k=>{await p.evaluate(k=>setTab(k),k); await p.tap('#navtog'); await p.waitForTimeout(500);
-  const n=await p.evaluate(()=>[].filter.call(document.querySelectorAll('.top .tabtop'),function(e){return e.getBoundingClientRect().height>=44;}).length);
-  if(k===T.QUICK)await shot('menu'); await p.tap('#navtog'); await p.waitForTimeout(300); return n;};
+ const menu=async k=>{await p.evaluate(k=>setTab(k),k); await p.waitForTimeout(400);
+  const n=await p.evaluate(()=>[].filter.call(document.querySelectorAll('#secbar button'),function(e){return e.getBoundingClientRect().height>=44;}).length);
+  if(k===T.QUICK)await shot('menu'); return n;};
  const m={all:await menu(T.STORY),n:await menu(T.QUICK)};
- ok(m.n>1&&m.n===m.all,'the menu on Quick opens in full, '+m.n+' of the '+m.all+' it opens anywhere else');
+ ok(m.n===5&&m.all===5,'the five tabs are there on Quick as anywhere else, '+m.n+' and '+m.all);
  /* the question card */
  await p.evaluate(()=>{setTab(TAB.FIELD); avqOpen();}); await p.waitForTimeout(600);
  const q=await p.evaluate(()=>{var c=document.querySelector('.avq-card'); if(!c)return null; var r=c.getBoundingClientRect();

@@ -23,6 +23,13 @@ its size, so its turn is the light going round it; the opened card plays the ful
 story. This answers the open "rest loop" question: there is no loop without a
 mouse or keyboard on the badge (ui/badgeart.js).
 
+## The opening moves on by itself, and the journal's side panels (26 December)
+
+- The opening's point of light goes on to sign in after five seconds with no press. His words: "Moves on by itself." The seconds count only while the page is in view. A press still plays the opening with its sound. The team's pick: a visit that moved on by itself counts as seen, so the next one gets the short opening.
+- The journal: "When I click on bank, story, hub, nothing in my center column changes." Every row in the left panel moves the middle now. A view brings the bank back from the vault, and Bank goes back to the sentences.
+- The journal: "the left and right panels make %15 wider on both sides." 323 to 371.
+- The Insight panel's SeaQ button starts the spoken talk where the person is: "It should not go to the story panel." CQ knows what the panel says and will discuss it. In build.
+
 ## Five levels, and Liberation is the first badge picture (25 December)
 
 His words: "Let's do 5." And on the Liberation master: "Liberation animation, fucking rad as fuck. Go do the rest. Yeah, make the rest like that. ... Yes, make the rest like the liberation badge. And then fill them all in and add it to the achievements. And get that motherfucker uploaded."

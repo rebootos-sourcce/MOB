@@ -160,6 +160,7 @@ BROWSER = {
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
     'phonepages': ('node tests/phonepages.js', 20),
+    'phonenav': ('node tests/phonenav.js', 20),
     'stagetell': ('node tests/stagetell.js', 20),
     'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
@@ -360,6 +361,8 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # CQ asks what to call them, once, 26 December (tests/cqname.js).
     'cqname': ('node tests/cqname.js', 20),
+# Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
+    'funnelfit': ('node tests/funnelfit.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).

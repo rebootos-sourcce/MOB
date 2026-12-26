@@ -1476,18 +1476,14 @@ function qpgRun(raw,mkUse,box,total,pick){
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
-/* THE WAY OUT ON A PHONE, 24 December. The bar's second tier is taken off this
-   page, which on the computer leaves the sections above it. On a phone that tier
-   is the whole menu, so opening the menu on Quick showed Quick and nothing else
-   and only the logo left. The menu opens in full here now, and the page has a
-   Close, which goes back to the page before it. The rules are here because the
-   page is this file's. */
+/* THE WAY OUT ON A PHONE, 24 December. The page has a Close, which goes back
+   to the page before it. The rules are here because the page is this file's. */
 var QPG_FROM=null;
 function qpgCss(){
  if(document.getElementById('qpg-out-css'))return;
  var s=document.createElement('style'); s.id='qpg-out-css';
  s.textContent='#quickpg .qpg-x{display:none}'
-  +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
+  +'@media(max-width:720px){'
   +'#quickpg .qpg-x{grid-area:1/1;justify-self:end;align-self:center;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;box-sizing:border-box;'
   +'border:1px solid #C3D0D8;border-radius:50%;background:#fff;color:#1B1714;cursor:pointer}'
   +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
@@ -1496,7 +1492,8 @@ function qpgCss(){
 function qpgClose(){
  var k=QPG_FROM; QPG_FROM=null;
  setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
- var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
+ /* on a phone the focus goes to the thumb tab of the page it went back to */
+ var t=matchMedia('(max-width:720px)').matches&&document.querySelector('#secbar .secb[aria-current]'); if(t)t.focus();}
 /* THE WORDS IN THE BOX OUTLIVE THE PAGE, 25 December: a reload or Back before
    Begin emptied it. Kept in this browser only, under the record on screen,
    until a session on them has run to its end or the box is emptied. A worked
