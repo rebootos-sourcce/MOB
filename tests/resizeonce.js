@@ -91,6 +91,7 @@ const once=(n,k,where)=>ok(n[k]===1,where+': thirty resize events in one frame r
 
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--disable-dev-shm-usage']});
+ require('./intro.js').pressFilm(browser);
  {
   const {cx,p}=await open(browser,1600,1000,true);
   await p.evaluate(WRAP);

@@ -1326,7 +1326,7 @@ var ATM_MAP=[
     rather than falling through to the plain chip click below */
  {kind:'Energetics view key', sel:'[data-env][aria-pressed]', snd:'overlay', attr:'data-env', by:'cn', hover:true},
  {kind:'Compass point shell', sel:'[data-cnseat]', snd:'overlay', attr:'data-cnseat', by:'cs', hover:true},
- {kind:'Column, bar or menu fold', sel:'#lopen,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
+ {kind:'Column, bar or menu fold', sel:'#lopen,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
   snd:'air', hover:true},
  {kind:'Section header', sel:'.lsec-hd', snd:'click-light', hover:true},
  {kind:'Primary, destructive or upgrade button', sel:'.btn.pri,.btn.dgr,.st-go,.lk-go', snd:'click-heavy', hover:true},

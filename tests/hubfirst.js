@@ -54,7 +54,7 @@ const SAY = { release: 'Your story is kept. Want to release it?', act: 'Want to 
     if (wait === 'changed') { ok(before === 0, 'one question at a time: What changed? first'); r = await hub(p, 'I feel lighter'); ok(r.line.indexOf(SAY.act) > 0, 'and its answer carries the next step: ' + r.line); }
     else ok(await said(p, SAY.act) === 1, 'the act is offered: ' + wait);
     r = await hub(p, 'yes'); s = await p.evaluate(() => ({ plans: ritPlans().length, set: !!HUB.set, on: hubSetNow().on, card: !!document.getElementById('fst'), today: ritWd(ritToday0()) }));
-    ok(r.took && s.set && !s.plans && J(s.on) === J([s.today]) && !s.card, 'yes opens the setup for today, with nothing added: ' + J([r.line, s]));
+    ok(r.took && s.set && !s.plans && s.on === null && !s.card, 'yes opens the setup for every day, with nothing added: ' + J([r.line, s]));
     /* answer whatever it asks, at most six turns, until it asks to add it */
     for (let i = 0; i < 6; i++) { const q = r.line; if (/Add it\?|add it\?|Add this\?/.test(q)) break; r = await hub(p, /or another\?/.test(q) ? 'yes' : /time|when/i.test(q) ? 'any time' : /long|minutes/i.test(q) ? 'five minutes' : /day/i.test(q) ? 'every day' : 'box breathing'); console.log('        ' + J([q.slice(0, 90), r.line.slice(0, 160)])); }
     await hub(p, 'yes'); s = await p.evaluate(() => ({ plans: ritPlans().length, step: fsStep(), nm: fsPlan() && ritName(fsPlan().steps) })); ok(s.plans === 1 && s.step === 'do', 'added on the yes: ' + J(s));

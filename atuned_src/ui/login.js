@@ -160,6 +160,10 @@ function loginCard(mail){
      starts ticked and a person's untick is still a no. Saved on this device when the account is made
      (loginSubmit), and changed later in Settings, Privacy. */
   +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
+  /* ENTER MAKES THE ACCOUNT, 26 December. A form of two fields with no submit
+     button is never submitted by Enter, so a person who typed a password and
+     pressed it got nothing at all. */
+  +(landed?'<button type="submit" hidden></button>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +(landed

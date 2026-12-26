@@ -640,7 +640,7 @@ function stRender(){
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
   +(show?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()+'</div>'
+    +stHelloHtml()+'</div>'+(STV.dash?'':stQrLaunch())  /* a worked example had no symbols; they are always there (25 December) */
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -1710,7 +1710,11 @@ function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-impsw]'):null;
-  if(b)stImpsSwitch(b.getAttribute('data-impsw'));});}
+  if(!b)return;
+  /* Bank is the whole bank by its sentences, so a press on it while it is
+     up and sorted another way still does something, 26 December */
+  var k=b.getAttribute('data-impsw'); if(k==='bank'){IMP_GROUP='story'; IMP_HUB=null;}
+  stImpsSwitch(k); if(mjOn())impReveal();});}
 function stImpsRender(){
  if(!mjOn())return;
  /* a profile switched on this page is still a new person's page: the same
@@ -5561,6 +5565,8 @@ function srcModelLand(ticket,mt,r){
  if(line&&current){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
+  if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */

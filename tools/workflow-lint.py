@@ -160,6 +160,7 @@ BROWSER = {
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
     'phonepages': ('node tests/phonepages.js', 20),
+    'phonenav': ('node tests/phonenav.js', 20),
     'stagetell': ('node tests/stagetell.js', 20),
     'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
@@ -238,6 +239,7 @@ BROWSER = {
     'surgery': ('node tests/surgery.js', 20),
     'talkowner': ('node tests/talkowner.js', 20),
     'threadmark': ('node tests/threadmark.js', 20),
+    'questring': ('node tests/questring.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -304,6 +306,8 @@ BROWSER = {
 # the first sign of being heard, from his last word and from the press, and
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
+    # the Insight panel's own talk, 26 December
+    'paneltalk': ('node tests/paneltalk.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
@@ -362,6 +366,8 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # CQ asks what to call them, once, 26 December (tests/cqname.js).
     'cqname': ('node tests/cqname.js', 20),
+# Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
+    'funnelfit': ('node tests/funnelfit.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
@@ -613,6 +619,8 @@ BROWSER = {
 # first deploy run. Report only until three green runs, like every gate new
 # to CI.
     'sync':          ('node tests/sync.js', 20),
+    # No work that shows nothing, 26 December (tests/idlework.js).
+    'idlework':      ('node tests/idlework.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

@@ -409,6 +409,8 @@
   /* the hint names a key a touch screen does not have */
   @media (max-width:880px){ footer.hint .right{display:none} }
   footer.hint nav{pointer-events:auto}
+  /* the close-up draws past its box and ran under the links */
+  footer.hint{background:var(--bg)}
 
   /* ---------- scene shell ---------- */
   .scenes{
@@ -635,7 +637,9 @@
   #stageFunnel .progress{
     position:fixed;
     left:50%;
-    bottom:26px;
+    /* above the footer's links, whose band is the foot of the page: at 26px
+       the dots sat on the words Tiers and Privacy at 1440 and 1280 */
+    bottom:60px;
     transform:translateX(-50%);
     display:flex;
     gap:9px;
@@ -1437,10 +1441,17 @@
   }
 
   @media (max-width:880px){
-    .scene{padding:0 24px;}
-    .scene-inner{flex-direction:column; gap:36px; text-align:left; padding-top:90px;}
-    .scene-copy{flex:none; padding-top:0;}
-    .scene-visual svg{max-width:300px;}
+    /* THE ART ENDS ABOVE THE CONTROLS. The arrows, the dots and the quiz
+       button stand over the foot of a phone, and the figure was drawn at its
+       full height straight through them. It takes the room the words leave. */
+    .scene{padding:0 24px 164px;}
+    .scene-inner{flex-direction:column; gap:20px; text-align:left; padding-top:90px;}
+    .scene-inner .scene-copy{flex:none; padding-top:0;}
+    .scene-inner .scene-visual{flex:1 1 0; min-height:0; overflow:hidden;}
+    .scene-visual svg{max-width:300px; height:100%;}
+    /* the last page keeps room for a button that stands elsewhere on a phone,
+       which squeezed its two bodies to a thumbnail at the left */
+    [data-scene="6"] .scene-visual{padding-right:0;}
     h1.headline{font-size:1.9rem;}
     /* The arrows used to be display:none here, which left the funnel with no
        forward control at all on a phone except the 5px dots. They were hidden
@@ -1467,11 +1478,11 @@
     footer.hint nav{gap:0 8px !important;}
     #stageFunnel .progress{bottom:125px;}
     .scene6-controls{bottom:104px !important;}
-    /* one Back on the last scene, the arrow in the corner */
-    .scene6-controls .back-icon-btn{display:none;}
     .edge-nav .nav-btn{pointer-events:auto;}
     .primary-cta{white-space:nowrap;letter-spacing:.06em;}
   }
+  /* one Back on the last scene, the arrow at the edge: a computer showed two */
+  .scene6-controls .back-icon-btn{display:none;}
   /* at 360 its left edge lay under the back arrow */
   @media (max-width:374px){ .primary-cta{padding:14px 12px;gap:6px;} }
 
@@ -1499,6 +1510,8 @@
   #uniMount{position:absolute;top:6px;left:36.5%;transform:translateX(-50%);
     width:clamp(210px,24vw,286px);height:clamp(210px,24vw,286px);pointer-events:none;z-index:3}
   #uniMount .uni-widget,#uniMount canvas{width:100%!important;height:100%!important;display:block}
+  /* on a phone the two bodies are the page and there is no room above them */
+  @media (max-width:880px){ #uniMount{display:none} }
   [data-scene="6"] .scene-visual{position:relative}
 
 /* ===================== tokens, identical to the quiz and the funnel ===================== */
@@ -5868,6 +5881,9 @@ if(window.Uni&&window.Uni.pause)window.Uni.pause();
       var slot = document.getElementById('uniMount');
       if(active && slot && typeof window.uniMount === 'function'){
         window.uniMount(slot);
+        /* no box round her: her own canvas filled a dark red square that
+           stood on the page and over the bodies' heads */
+        if(window.Uni && window.Uni.setBgTransparent) window.Uni.setBgTransparent(true);
         if(!window.__uniRamp && window.Uni && window.Uni.setCoherence){
           var t0 = performance.now();
           window.__uniRamp = setInterval(function(){

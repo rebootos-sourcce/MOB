@@ -1715,7 +1715,9 @@ function voicePaint(){
  [].forEach.call(document.querySelectorAll('#strtalk,#j3talk'),function(e){
   if((e.getAttribute('data-voice')||'')===s)return;
   if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
-  if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s]; else e.removeAttribute('title'); }});
+  if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s];
+   else if(e.classList.contains('mute'))e.title=unpackOf('voice could not play');  /* the mark keeps its meaning */
+   else e.removeAttribute('title'); }});
  /* speaking is heard, so only thinking is said, and the microphone's own line
     comes back when it is over */
  if(s!==VOICE_WAS&&typeof micSay==='function'){

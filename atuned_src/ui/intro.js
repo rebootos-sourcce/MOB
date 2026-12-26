@@ -9,6 +9,12 @@
                    the intro animation"): the tap, click, Enter or Space that
                    starts it starts the score in the same gesture, which is
                    the only way a browser lets sound begin.
+     no press      26 December, the owner, asked whether five seconds with no
+                   press should go on to sign in: "Moves on by itself." The
+                   sheet leaves the way Skip leaves it, silent. The five
+                   seconds count only while the page is in view, and a Tab
+                   starts them again. The visit counts as seen, so nobody
+                   waits on the light twice.
      the cut       the first visit plays from INTRO_FIRST_FROM, up from
                    black, to the end: about nine seconds. play('film',0) is
                    the whole film, kept for story mode.
@@ -88,6 +94,8 @@ var INTRO_LEVEL=.35;
    and the score is not touched. A press that skips still goes out in
    INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
 var INTRO_DOOR=[14.5,14.85], INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
+/* how long the light waits for a press before it goes on by itself */
+var INTRO_IDLE_MS=5000;
 /* cubic bezier, and a ring of the bell: the curves of the approved ending */
 function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
@@ -122,7 +130,7 @@ function introStart(){
  el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
  var film=null, g2=null, raf=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
- var stepped=false, beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
+ var stepped=false, beat=0, idle=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
  var inked=false, REDU=false, box=document.getElementById('intro-film'), nudged=null, pageInk=null;
  try{ REDU=rbStill()||matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
 
@@ -156,11 +164,11 @@ function introStart(){
  function finish(why){
   if(INTRO.state==='done')return;
   var was=INTRO.state; INTRO.state='done'; INTRO.why=why;
-  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat);
+  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat); clearTimeout(idle);
   atuRest(false);
   document.removeEventListener('visibilitychange',vis);
   window.__introPress=null;
-  if(why==='skip'){
+  if(why==='skip'||why==='idle'){
    stopSound(.06);
    if(door()&&!REDU){
     el.style.background=INTRO_GROUND; el.classList.add('intro-out');
@@ -173,6 +181,12 @@ function introStart(){
 
  /* ---- sound ---- */
  function hiddenNow(){ return !!document.hidden; }
+ /* the light waits INTRO_IDLE_MS of time in view, then goes on */
+ function idleOn(){ clearTimeout(idle);
+  if(INTRO.state!=='wait'||document.hidden)return;
+  idle=setTimeout(function(){ if(INTRO.state!=='wait')return;
+   try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
+   finish('idle'); },INTRO_IDLE_MS); }
  function soundOn(){
   try{ if(typeof sfxIsOn==='function'&&!sfxIsOn())return false;
    if(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.quiet)return false; }catch(e){}
@@ -449,11 +463,13 @@ function introStart(){
    var n=performance.now();
    if(document.hidden||INTRO.hold!==null||INTRO.t!==seenT){seenT=INTRO.t;seenAt=n;return;}
    if(n-seenAt>3000)finish('stall'); },500);
+  clearTimeout(idle);
   try{ if(state==='film')localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
   clearTimeout(watchdog); watchdog=setTimeout(function(){finish('watchdog');},(end-a)*1000+4000);
   if(!document.hidden)raf=requestAnimationFrame(frame); }
 
  function vis(){
+  if(INTRO.state==='wait')idleOn();
   if(document.hidden){
    hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog);
    if(ac&&src)try{ac.suspend();}catch(e){} }
@@ -467,7 +483,7 @@ function introStart(){
  /* ---- the presses, handed over by the script in shell/body.html ---- */
  function press(p){
   var st=INTRO.state; INTRO.pressed=p.ts;
-  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} return; }
+  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} idleOn(); return; }
   if(p.key==='Escape'){ if(st!=='done')finish('skip'); return; }
   var go=!p.key||p.key==='Enter'||p.key===' ';
   /* a press the app already has, on the landed sheet: it only brings the
@@ -532,6 +548,7 @@ function introStart(){
      so the shaders and buffers are built, and the page under it at rest */
   atuRest(true); paint(INTRO_FIRST_FROM);
   if(held)press(held);
+  idleOn();
  }catch(e){ bail('error',e); } }
 
 /* after the start up has finished, never before: the page the film hands to

@@ -668,7 +668,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     ok(fillOn.length === 3 && fillOn[0] >= 200 && fillOn[1] <= 70 && fillOn[2] <= 70, 'B19: ' + T + 'pressed, the icon is red: ' + on.fill);
     await p.click('#strtalk'); await p.waitForFunction(() => !window.__mic.live() && document.getElementById('strtalk').getAttribute('aria-pressed') === 'false', null, { timeout: 20000 }).catch(() => {});
     const off = await p.evaluate(() => ({ listening: window.__mic.live(), pressed: document.getElementById('strtalk').getAttribute('aria-pressed') }));
-    ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up');
+    ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up: ' + JSON.stringify(off));
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
     ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
@@ -689,7 +689,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
       ['#stcd-ritual', 'ritual', 'start my ritual', /ritual|today|due/i], ['#stcd-thread', 'thread', 'where were we', /last time|waiting|were on|mind|where|start/i]];
     const row = await p.evaluate(() => [...document.querySelectorAll('.st-qrl button')].map(b => { const r = b.getBoundingClientRect(); return { id: b.id, w: r.width, h: r.height, name: b.getAttribute('aria-label') || '', words: b.textContent.trim() }; }));
     ok(row.map(b => '#' + b.id).join() === SYM.map(x => x[0]).join(), 'B22: ' + T + 'the four are there, avatar, release, ritual, thread: ' + row.map(b => b.id).join());
-    ok(row.length === 4 && row.every(b => b.w >= 44 && b.h >= 44 && /^Ask CQ /.test(b.name) && !b.words), 'B22: ' + T + 'each is a symbol with a name and at least a 44 target: ' + JSON.stringify(row));
+    ok(row.length === 4 && row.every(b => b.w >= 44 && b.h >= 44 && /^Ask SeaQ /.test(b.name) && !b.words), 'B22: ' + T + 'each is a symbol with a name and at least a 44 target: ' + JSON.stringify(row));
     const before = await p.evaluate(() => ({ n: ((CURP.story || {}).entries || []).length, rc: rcptOf(CURP.id).length, t: ST_TEXT }));
     const lines = [];
     for (const [sel, nm, phrase, about] of SYM) {
@@ -709,6 +709,9 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     ok(new Set(lines).size === 4, 'B22: ' + T + 'the four answers are four different lines');
     const after = await p.evaluate(() => ({ n: ((CURP.story || {}).entries || []).length, rc: rcptOf(CURP.id).length, t: ST_TEXT }));
     ok(JSON.stringify(before) === JSON.stringify(after), 'B22: ' + T + 'nothing is kept, released or written by the four presses: ' + JSON.stringify([before, after]));
+    await person(p, 'Sofia');
+    const ex = await p.evaluate(() => [...document.querySelectorAll('.st-qrl button')].filter(b => b.getBoundingClientRect().width >= 44).map(b => '#' + b.id).join());
+    ok(ex === SYM.map(x => x[0]).join(), 'B22: ' + T + 'a worked example has the four too, they are always there: ' + ex);
     errs.push(...p.errs); await p.cx.close();
   });
 

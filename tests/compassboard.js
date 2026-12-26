@@ -224,9 +224,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      setTab(TAB[tab]); render();},[tab,cq]);
    await q.waitForTimeout(900);
    const bx=await q.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect();return [r.left,r.top,r.width,r.height];});
-   /* inside the rounded corners and above the lower controls */
+   /* CHANGED 26 December: the bigger board covers the old points, so the ground is read in the air beside it, down both sides */
    const out=[];
-   for(const [fx,fy] of [[.04,.06],[.96,.06],[.04,.8],[.96,.8]]){
+   for(const [fx,fy] of [[.011,.12],[.989,.12],[.011,.8],[.989,.8]]){
     const u=(await q.screenshot({clip:{x:bx[0]+bx[2]*fx-3,y:bx[1]+bx[3]*fy-3,width:6,height:6}})).toString('base64');
     out.push(await q.evaluate(async u=>{const im=new Image(); im.src='data:image/png;base64,'+u; await im.decode();
       const c=document.createElement('canvas'); c.width=c.height=1; const g=c.getContext('2d'); g.drawImage(im,0,0,1,1);
@@ -247,15 +247,18 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await section('B10',async()=>{
   const q=await open(1920,1080,{reducedMotion:'reduce'});
   /* the potential written out again here, so the board is checked against the words and not against itself */
-  await q.addScriptTag({content:`window.__g=function(x,y){
+  await q.addScriptTag({content:`window.__air=function(z){const gx=v=>v<4?0:v, ex=gx((766*z[0]/z[1]-922)/2), ey=gx((922*z[1]/z[0]-766)/2); return {ex:ex,ey:ey,X0:550+ex,Y0:459+ey};};
+   window.__g=function(x,y){
     const phi=d=>{const e=20,R=160,k=e/Math.hypot(R,e); return d>=R?0:(e/Math.hypot(d,e)-k)/(1-k);};
-    const s=CBOARD.state(); let sum=0; s.stations.concat(s.circles).forEach(w=>{sum+=w.massNow*phi(Math.hypot(x-w.x0,y-w.y0));});
-    const dx=x-550,dy=y-459,r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),c=Math.cos(th),n=Math.sin(th);
-    const plate=Math.pow(Math.pow(Math.abs(c)/435,7)+Math.pow(Math.abs(n)/(n<0?344:370),7),-1/7);
-    const gk=Math.max(0,Math.min(1,(r-184)/(plate-184))), e=Math.min(1,Math.hypot(x-550,y-829)/120);
+    /* CHANGED 26 December with the bigger board: the frame takes the stage's own shape inside 26 units of air, so its centre
+       and half sizes grow by ex and ey, written out here from the stage's size */
+    const s=CBOARD.state(), {ex,ey,X0,Y0}=__air(s.size); let sum=0; s.stations.concat(s.circles).forEach(w=>{sum+=w.massNow*phi(Math.hypot(x-w.x0,y-w.y0));});
+    const dx=x-X0,dy=y-Y0,r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),c=Math.cos(th),n=Math.sin(th);
+    const plate=Math.pow(Math.pow(Math.abs(c)/(435+ex),7)+Math.pow(Math.abs(n)/((n<0?344:370)+ey),7),-1/7);
+    const gk=Math.max(0,Math.min(1,(r-184)/(plate-184))), e=Math.min(1,Math.hypot(x-X0,y-829-2*ey)/120);
     const b=CBOARD.bent(x,y), got=Math.hypot(b[0]-x,b[1]-y), room=plate-184;
     return {got:got,want:r<=184?0:0.25*Math.tanh(0.6*sum*s.gain/0.25)*room*Math.pow(gk,0.25)*e*e*(3-2*e),room:room,
-     inward:Math.hypot(b[0]-550,b[1]-459)<=r+1e-9};};`});
+     inward:Math.hypot(b[0]-X0,b[1]-Y0)<=r+1e-9};};`});
   const read=async nm=>{await person(q,nm); return q.evaluate(()=>{const s=CBOARD.state();
    const sink=w=>{const g=__g(w.x0,w.y0);return {moved:Math.hypot(w.x-w.x0,w.y-w.y0),want:g.want,share:g.got/g.room};};
    return {cq:s.cq,gain:s.gain,faceBox:s.faceBox,margin:s.margin.join(),
@@ -285,9 +288,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    'B10: the profile is the softened Newtonian at 0, 30 and 80, steep then a long tail, and nothing past the reach, '+JSON.stringify(sm.map(x=>[+x.got.toFixed(3),+x.want.toFixed(3)])));
   const deep=await q.evaluate(async()=>{const out=[];
    for(let i=0;i<PEOPLE.length;i++){loadP(i); setTab(TAB.COMPASS); render(); await new Promise(r=>setTimeout(r,500));
-    let share=0,near=1e9; CBOARD.state().road.forEach(([x,y,bx,by])=>{const th=Math.atan2(y-459,x-550),c=Math.cos(th),n=Math.sin(th);
-     const room=Math.pow(Math.pow(Math.abs(c)/435,7)+Math.pow(Math.abs(n)/(n<0?344:370),7),-1/7)-184;
-     share=Math.max(share,Math.hypot(bx-x,by-y)/room); if(!(Math.abs(x-550)<100&&y>600&&y<700))near=Math.min(near,Math.hypot(bx-550,by-459));});
+    let share=0,near=1e9; const {ex,ey,X0,Y0}=__air(CBOARD.state().size); CBOARD.state().road.forEach(([x,y,bx,by])=>{const th=Math.atan2(y-Y0,x-X0),c=Math.cos(th),n=Math.sin(th);
+     const room=Math.pow(Math.pow(Math.abs(c)/(435+ex),7)+Math.pow(Math.abs(n)/((n<0?344:370)+ey),7),-1/7)-184;
+     share=Math.max(share,Math.hypot(bx-x,by-y)/room); if(!(Math.abs(x-X0)<100&&y>600+ey&&y<700+ey))near=Math.min(near,Math.hypot(bx-X0,by-Y0));});
     out.push({nm:PEOPLE[i].nm,share:+share.toFixed(3),near:Math.round(near)});}
    return out;});
   ok(deep.length>=5&&deep.every(o=>o.share<=0.25&&o.near>177),'B10: no example road goes past a quarter of the room or into the dial, '+JSON.stringify(deep));
