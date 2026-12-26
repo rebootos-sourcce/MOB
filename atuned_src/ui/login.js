@@ -120,7 +120,7 @@ function loginCard(mail){
     first press, so an empty card looked like a dead button. LOGIN.signup
     is the press's own switch into this same quiz-link presentation,
     first pressed to arrive here rather than only landed from a link. */
- var landed=(typeof RECORD_LINK_LANDED!=='undefined'&&RECORD_LINK_LANDED)||LOGIN.signup;
+ var landed=loginMaking();
  return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="'+(landed?'Create account':'Log in')+'">'
   +'<div class="ob-wash" aria-hidden="true"></div>'
   +'<div class="ob-scroll">'
@@ -312,6 +312,17 @@ function loginBusy(on){
    (ui/account.js, also cleaned up with this round). */
 function devSight(){ return false; }
 function loginDevOptions(){ return ''; }
+/* is this card making an account? */
+function loginMaking(){
+ return !!(LOGIN.signup||(typeof RECORD_LINK_LANDED!=='undefined'&&RECORD_LINK_LANDED)
+  ||(typeof RECORD_LINK_JOIN!=='undefined'&&RECORD_LINK_JOIN));}
+/* the card again, with what was typed. The quiz's record unpacks after the
+   card is already up, so it was left reading Welcome over a Log in button */
+function loginRedraw(){
+ var h=document.getElementById('login'); if(!h||!LOGIN.open||LOGIN.reset||LOGIN.busy)return;
+ var m=document.getElementById('loginmail'), p=document.getElementById('loginpass'), pv=p?p.value:'';
+ h.innerHTML=loginCard(m?m.value.trim():''); loginWire(h);
+ var p2=document.getElementById('loginpass'); if(p2&&pv)p2.value=pv;}
 function loginOpen(){
  var h=document.getElementById('login'); if(!h)return;
  LOGIN.open=true; LOGIN.reset=false; LOGIN.signup=false; h.style.display='flex'; h.innerHTML=loginCard();
@@ -336,16 +347,10 @@ function loginWire(h){
      does not survive it, and set on the new one straight after, since
      loginCard has no parameter for it and a typed password does not
      belong baked into an HTML string the way the email already is. */
-  if(!LOGIN.signup){
-   var m=document.getElementById('loginmail'), p=document.getElementById('loginpass');
-   var pv=p?p.value:'';
-   LOGIN.signup=true;
-   h.innerHTML=loginCard(m?m.value.trim():''); loginWire(h);
-   var p2=document.getElementById('loginpass'); if(p2&&pv)p2.value=pv;
-   return;}
+  if(!loginMaking()){ LOGIN.signup=true; loginRedraw(); return; }
   loginSubmit('signup'); };
  var form=document.getElementById('loginform');
- if(form)form.onsubmit=function(e){e.preventDefault(); loginGo();};
+ if(form)form.onsubmit=function(e){e.preventDefault(); if(loginMaking())loginSubmit('signup'); else loginGo();};
  var sug=document.getElementById('loginsug');
  if(sug)sug.onclick=function(){
   var p=document.getElementById('loginpass'), hint=document.getElementById('loginpwhint');
@@ -385,7 +390,7 @@ function loginGo(){ loginSubmit('signin'); }
    did before this ruling. */
 function loginDashOverride(){
  if(typeof RECORD_LINK_LANDED==='undefined'||!RECORD_LINK_LANDED)return false;
- RECORD_LINK_LANDED=false;
+ RECORD_LINK_LANDED=false; RECORD_LINK_JOIN=false;
  /* THE SPOKEN QUIZ ENDS ON THE COMPLETE SUMMARY, 25 December: "Get your
     complete summary" is what the button before this one promised. */
  var quiz=typeof CURP!=='undefined'&&CURP&&CURP.intake&&qzFromQuiz(CURP.intake.reads);

@@ -1855,6 +1855,7 @@ function relAnswer(k){
   authFunnelCheckpoint({verificationId:String(r.ids[0])});
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
+ if(typeof momentSaid==='function')momentSaid(k);
  return true;}
 /* Skip: writes no answer, and says so on the card. Since 5 December it puts
    the fact that the check was skipped on the session (relOutcome, below),
@@ -2899,7 +2900,8 @@ function relFlushPicks(queue,share){
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
- if(typeof hubRestDone==='function')hubRestDone();}
+ if(typeof hubRestDone==='function')hubRestDone();
+ if(typeof momentClosed==='function')momentClosed();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -4188,6 +4190,7 @@ function relCss(){
   ' background:color-mix(in srgb,var(--c) 7%,transparent);animation:relMarkIn var(--t-context) var(--ease-land) .36s both}',
   '@keyframes relMarkIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}',
   '.rel-mark-i{width:34px;height:34px;flex:none;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+  '.rel-mark-pic{width:56px;height:56px;flex:none;border-radius:50%}',
   '.rel-mark-k{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--c)}',
   '.rel-mark b{display:block;font-size:18px;font-weight:600;color:var(--ink)}',
   '.rel-mark em{display:block;font-style:normal;font-size:13px;line-height:1.5;color:var(--mid)}',
@@ -4541,6 +4544,8 @@ function relGroups(mode){
   if(G.indexOf(g)<0)G.push(g);
   if(g.ns.indexOf(n)<0){g.ns.push(n); g.pats+=per[n.i]||0;}});
  return G;}
+/* the words typed or said into Quick Release, when this run came from them */
+function relTyped(){return String((RUN.qrReady&&RUN.qrReady.text)||'').trim();}
 function relDay(t){
  var d=new Date(t); if(isNaN(d.getTime()))return '';
  try{return d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});}catch(e){return '';}}
@@ -5545,8 +5550,11 @@ function relResults(){
     where the mark became true, so that is what the card says. Stored marks,
     Block 3 of the achievements plan, are what would make "new" knowable. */
  (RUN.marksNew||[]).forEach(function(m){
+  /* the badge's own picture where it has one, drawn by relRender */
+  var pic=typeof BADGEART!=='undefined'&&BADGEART.has('mark:'+m.k);
   out+='<div class="rel-mark" style="--c:'+(typeof seatCol==='function'?seatCol(m.b):'var(--accent)')+'">'
-   +'<svg viewBox="0 0 24 24" class="rel-mark-i" aria-hidden="true"><path d="'+esc(m.ic||'')+'"/></svg>'
+   +(pic?'<canvas class="rel-mark-pic" data-badge="mark:'+esc(m.k)+'" data-d="56" aria-hidden="true"></canvas>'
+    :'<svg viewBox="0 0 24 24" class="rel-mark-i" aria-hidden="true"><path d="'+esc(m.ic||'')+'"/></svg>')
    +'<span><span class="rel-mark-k">Earned on this release</span><b>'+esc(m.nm)+'</b><em>'+esc(m.d)+'</em></span></div>';});
  /* 2. left and right, mirrored, the same panels the run counted on */
  if(t.side)out+=relSect('Left and right',
@@ -5580,6 +5588,7 @@ function relResults(){
  var G=relGroups('story');
  if(G.length)out+=relSect('Why this release ran',G.map(function(g){
   var why=g.ei!=null?'“'+esc(relClip(g.text,160))+'”'+(relDay(g.t)?' <em>Written '+esc(relDay(g.t))+'</em>':'')
+   :relTyped()?'“'+esc(relClip(relTyped(),160))+'” <em>Your words for this release</em>'
    :'Picked by hand, with no journal entry behind it.';
   return '<div class="rel-why"><div class="rel-why-t">'+why+'</div><div class="rel-gi-a">'+g.ns.map(function(n){
    return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div></div>';}).join(''));
@@ -5946,6 +5955,7 @@ function relRender(){
  var sc0=document.getElementById('relsc'), keepY=(sc0&&sc0.closest('[data-ph]')
   &&sc0.closest('[data-ph]').getAttribute('data-ph')==='done'&&RUN.phase==='done')?sc0.scrollTop:0;
  if(!kept)h.innerHTML=out;
+ h.querySelectorAll('.rel-mark-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),5,'lit');});
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
  if(RUN.phase==='done')formulaBarGo(h,function(){RUN.barMoved=true;});
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}

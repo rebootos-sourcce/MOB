@@ -288,6 +288,21 @@ function sumStoryParts(r){
 /* WHAT THE 42 ANSWERS SAY (qzFull), for the top of the page: what CQ said at
    the end, in the same words, then the laws, the ways of moving, the childhood
    pulls and the one thing to do first. */
+/* the one button under the first step, set as the step is worded */
+var SUM_DO=null;
+function sumStep(f,reads){
+ /* what they have done since answering: a release finished, or a story told */
+ var at=reads.reduce(function(a,x){return x.at&&(!a||x.at<a)?x.at:a;},'');
+ var done=CURP.id&&rcptOf(CURP.id).some(function(x){return x.t>=at;});
+ var told=((CURP.story&&CURP.story.entries)||[]).some(function(x){return x.t>=at;});
+ var hard=f.first?'time this was hard: '+esc(QZ_ING[f.first]):'thing that bothered you this week';
+ if(done){SUM_DO={go:'story',lab:'Tell SeaQ'};
+  return '<b>First step done.</b> You let something go. Next, tell SeaQ about another '+hard+'.';}
+ if(told){SUM_DO={go:'quick',lab:'Quick release'};
+  return '<b>Do this next.</b> You told SeaQ. Now let it go with a quick release.';}
+ SUM_DO={go:'story',lab:'Tell SeaQ'};
+ return '<b>Do this first.</b> Tell SeaQ about one '+(f.first?'recent ':'')+hard+'. Then let it go with a quick release.';}
+function sumIsStep(t){return /^<b>(Do this|First step done)/.test(t);}
 function sumQuiz(reads){
  var f=qzFull(reads);
  /* the lowest habit is said once, under what to do first */
@@ -302,9 +317,7 @@ function sumQuiz(reads){
  if(f.arch.names.length)p.push('You leaned toward '+list(f.arch,function(nm){
   var a=ARCH.filter(function(x){return x.nm===nm;})[0]; return 'the '+archB(nm)+' ('+esc(a.d.charAt(0).toLowerCase()+a.d.slice(1).replace(/\.$/,''))+')'; })+'.');
  if(f.kid.names.length)p.push('From when you were a kid, the strongest pull: '+list(f.kid,function(nm){return '<b>'+esc(nm==='Sad'?'sadness':nm.toLowerCase())+'</b>';})+'.');
- p.push('<b>Do this first.</b> '+(f.first
-  ?'Tell SeaQ about one recent time this was hard: '+esc(QZ_ING[f.first])+'. Then let it go with a quick release.'
-  :'Tell SeaQ one thing that bothered you this week, then let it go with a quick release.'));
+ p.push(sumStep(f,reads));
  return p;}
 /* THE "WRITTEN FROM" LINE IS GONE, 27 November, his words: "Written from the
    nine axes" is struck. The Reading is the heading and its paragraphs. */
@@ -321,7 +334,8 @@ function sumStory(r){
  /* off the questions, their answers stay first: the turn below would put them last */
  if(lead.length&&!qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads))p=lead.concat(p.slice(1),p.slice(0,1));
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +p.map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
+  +p.map(function(t){return '<p class="s-p">'+t+'</p>'
+    +(SUM_DO&&sumIsStep(t)?'<div class="s-do"><button type="button" class="btn pri" data-sumdo="'+SUM_DO.go+'">'+SUM_DO.lab+'</button></div>':'');}).join('')
   +'</div>';}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
@@ -820,6 +834,11 @@ function sumFull(r){
 function sumWire(){
  var h=document.getElementById('sumbody'); if(!h||h.dataset.wired)return;
  h.dataset.wired='1';
+ h.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-sumdo]'); if(!b)return;
+  if(b.getAttribute('data-sumdo')==='quick'){setTab(TAB.QUICK);}
+  else{setTab(TAB.STORY); if(typeof STV!=='undefined')STV.dash=false;}
+  render();});
  /* a fold remembers that it was opened through the next repaint, because
     the surface is rewritten whole whenever a reading changes. toggle does not
     bubble, so it is caught on the way down. */

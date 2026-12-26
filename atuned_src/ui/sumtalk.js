@@ -59,7 +59,11 @@ function sumTalkTake(t,n){
 function sumTalkOffer(){return stkSayCanHear()?' '+SUM_TALK_ASK:'';}
 /* THE OPENING: the first sentence of each paragraph, then the offer */
 function sumTalkOpening(r){
- var line=sumTalkParas(r).map(function(p){return sumTalkTake(p,1);}).filter(Boolean).join(' ');
+ var ps=sumTalkParas(r), step=ps.filter(function(p){return /^(Do this|First step done)/.test(p);})[0];
+ /* off the questions she says what the page says to do, whole: a first sentence
+    each read "Do this first." and ran straight into the birth date line */
+ var line=step?sumTalkTake(ps[0],1)+' '+step
+  :ps.map(function(p){return sumTalkTake(p,1);}).filter(Boolean).join(' ');
  return (line+sumTalkOffer()).trim();}
 /* THE STACK, SAID. The root, the domain and the two archetypes, read off the
    same state the left rail's bars read. No percent is spoken.

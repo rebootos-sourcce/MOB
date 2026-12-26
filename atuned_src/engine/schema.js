@@ -191,12 +191,13 @@ function blankProfile(name){
      Imported     validateProfile, a pasted record that carries no name
      unnamed      engine/read.js and pImport's restore, a record that is
                   only ever read and never shown
-     Web reading  funnel/quiz.html, the record the quiz hands to the app
+     Your reading funnel/quiz.html, the record the quiz hands to the app
+     Web reading  the same, before 26 December
    The label stays the record's, because the list and the status line need a
    word for it. ownName is how a surface asks whether the person gave one:
    the name as typed, or the empty string. Compared without case, because the
    plate compared after capName and "you" typed by hand meant the same. */
-var REC_NAMES=['You','New profile','Imported','unnamed','Web reading'];
+var REC_NAMES=['You','New profile','Imported','unnamed','Web reading','Your reading'];
 function ownName(nm){
  var s=String(nm==null?'':nm).trim(), k=s.toLowerCase();
  return REC_NAMES.some(function(x){return x.toLowerCase()===k;})?'':s;}

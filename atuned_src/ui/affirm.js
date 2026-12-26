@@ -18,6 +18,7 @@ function affHard(){
 function affYes(act,item){
  if(act!=='ritual'&&act!=='challenge'&&act!=='release')return;
  if(typeof CURP==='undefined'||!CURP||affHard())return;
+ if(act==='release'&&typeof MOM!=='undefined'&&MOM.own===item)return;
  var key=CURP.id+':'+new Date().toDateString()+':'+act+':'+(item||''), now=Date.now();
  /* taken off and marked again is the same act */
  if(CHEER.done[key])return;

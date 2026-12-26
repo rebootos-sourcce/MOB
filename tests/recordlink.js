@@ -109,7 +109,7 @@ const appState = pg => pg.evaluate(() => ({
    log, off the screen, and not after a fixed sleep that may straddle the fade.
    Null when nothing about the link was said within the limit. */
 const said = (pg, ms) => pg.waitForFunction(() => {
-  const m = (typeof MSG_LOG !== 'undefined' ? MSG_LOG : []).filter(x => / from the link[.:]/.test(x.msg)).pop();
+  const m = (typeof MSG_LOG !== 'undefined' ? MSG_LOG : []).filter(x => / from the link[.:]|^Your answers are here/.test(x.msg)).pop();
   if (!m) return null;
   const s = document.getElementById('status'), l = document.getElementById('loginmsg');
   return { msg: m.msg, kind: m.kind, shown: s ? s.textContent : '', shownKind: s ? s.getAttribute('data-kind') : null,
@@ -235,7 +235,7 @@ require('./net.js').guardBrowser(browser);
     ok(html.indexOf(tag) >= 0, 'the boot step line is in source.html, so its broken copy tests something');
     fs.writeFileSync(noStep, html.replace(tag, 'RECORD_LINK=null;'));
     const r = await loadCase(browser, noStep, payload, 1600, 1000);
-    ok(r.st.curName !== 'Web reading', 'on a copy that never reads the link, no record loads, so the load check can fail: open is '
+    ok(r.st.curName !== 'Your reading', 'on a copy that never reads the link, no record loads, so the load check can fail: open is '
       + JSON.stringify(r.st.curName));
 
     const strict = 'return pImport(txt);';
@@ -251,7 +251,7 @@ require('./net.js').guardBrowser(browser);
   console.log('\n=== the app opens with the record in it ===');
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     const r = await loadCase(browser, SRC, payload, w, h, 'app-loaded-' + w + '.png');
-    ok(r.name === 'Web reading' && r.st.curName === 'Web reading',
+    ok(r.name === 'Your reading' && r.st.curName === 'Your reading',
       '@' + w + ': the record loaded and is the open profile, ' + JSON.stringify(r.st.curName));
     ok(r.st.names.length === r.before.names.length + 1,
       '@' + w + ': as one new record, ' + r.before.names.length + ' before, ' + r.st.names.length + ' after');
@@ -268,14 +268,14 @@ require('./net.js').guardBrowser(browser);
     ok(r.rec === JSON.stringify({ laws: q.scoredLaws, axes: q.scoredAxes, arcs: q.scoredArcs }),
       '@' + w + ': and they are what the quiz actually scored, not some other record-building default');
     const ln = r.line || {};
-    ok(/^Loaded Web reading from the link\. The imported plan was reset to Free\. Sign in to check any paid tier with the server\.$/.test(ln.shown || '') && ln.lifted && !ln.shownKind,
+    ok(/^Your answers are here\. Create an account to keep them\.$/.test(ln.shown || '') && ln.lifted && !ln.shownKind,
       '@' + w + ': status() says so on screen once the boot sheet has lifted, showed ' + JSON.stringify(ln.shown));
     ok(r.st.hash === '' && r.st.href.indexOf('#r=') < 0 && r.st.href.indexOf('?dev=1') > 0,
       '@' + w + ': the record is off the address and the rest of it is kept, ' + r.st.href.split('/').pop());
-    ok(JSON.parse(r.st.stored).some(p => p.name === 'Web reading'), '@' + w + ': and it is in the stored record list');
+    ok(JSON.parse(r.st.stored).some(p => p.name === 'Your reading'), '@' + w + ': and it is in the stored record list');
     /* Record links are untrusted input. Beyond the receipt above, the
        persisted profile must have no paid visibility or forged allowance. */
-    ok(JSON.parse(r.st.stored).some(p => p.name === 'Web reading' && p.plan
+    ok(JSON.parse(r.st.stored).some(p => p.name === 'Your reading' && p.plan
       && p.plan.tier === 'free' && p.plan.granted === 0 && p.plan.carried === 0),
       '@' + w + ': link import cannot grant a tier or a free allowance');
     ok(r.reload.names.length === r.st.names.length,
@@ -288,6 +288,8 @@ require('./net.js').guardBrowser(browser);
   console.log('\n=== through the login door, without the developer skip ===');
   {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    /* the opening film waits for a press on a first visit, so nothing booted here */
+    await cx.addInitScript(() => { try { localStorage.setItem('source.intro.seen', '1'); } catch (e) {} });
     const pg = await cx.newPage();
     await pg.goto('file://' + SRC + '#r=' + payload, { waitUntil: 'load' });
     await booted(pg);
@@ -295,11 +297,11 @@ require('./net.js').guardBrowser(browser);
     const line = await said(pg) || {};
     const st = await appState(pg);
     const door = await pg.waitForSelector('#loginb-go', { state: 'visible', timeout: 15000 }).then(() => true, () => false);
-    ok(nm === 'Web reading' && st.curName === 'Web reading', 'the record loads under the door, ' + JSON.stringify(st.curName));
+    ok(nm === 'Your reading' && st.curName === 'Your reading', 'the record loads under the door, ' + JSON.stringify(st.curName));
     ok(door, 'and the door still stands, so the link is not a way round it');
-    ok(/^Loaded Web reading from the link/.test(line.card || ''),
+    ok(/^Your answers are here/.test(line.card || ''),
       'and the door\'s own message line carries it, because the door covers the status line, showed ' + JSON.stringify(line.card));
-    ok(st.log.some(m => /^Loaded Web reading from the link/.test(m)), 'and the message log holds it too');
+    ok(st.log.some(m => /^Your answers are here/.test(m)), 'and the message log holds it too');
     await shot(pg, 'app-door-1600.png');
     await cx.close();
   }
@@ -405,7 +407,7 @@ require('./net.js').guardBrowser(browser);
     const d = await quizLink(browser, path.join(dir, 'atuned-quiz.html'), 1600, 1000);
     ok(/\/atuned\.html#r=/.test(d.href), 'the built quiz links atuned.html beside it, ' + d.href.split('/').pop().slice(0, 30) + '...');
     const r = await loadCase(browser, path.join(dir, 'atuned.html'), d.href.split('#r=')[1], 1600, 1000);
-    ok(r.st.curName === 'Web reading', 'and the app saved beside it loads the record, ' + JSON.stringify(r.st.curName));
+    ok(r.st.curName === 'Your reading', 'and the app saved beside it loads the record, ' + JSON.stringify(r.st.curName));
 
     /* the packed file inflates itself and writes the document again. The
        address has to survive that or the delivery build silently drops it. */
@@ -414,7 +416,7 @@ require('./net.js').guardBrowser(browser);
       const packed = path.join(tmp, 'packed.html');
       execFileSync('node', [path.join(ROOT, 'tools', 'pack.js'), path.relative(ROOT, slim), path.relative(ROOT, packed)], { stdio: 'ignore' });
       const pr = await loadCase(browser, packed, payload, 1600, 1000);
-      ok(pr.st.curName === 'Web reading' && pr.st.hash === '',
+      ok(pr.st.curName === 'Your reading' && pr.st.hash === '',
         'the packed build loads it too and clears the address, ' + JSON.stringify(pr.st.curName));
     } else ok(false, 'atuned-slim.html is missing, so the packed build was not checked: run ./atuned_src/BUILD.sh');
   }

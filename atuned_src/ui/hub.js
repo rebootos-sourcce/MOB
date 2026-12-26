@@ -957,7 +957,7 @@ function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').r
 function hubLeave(){HUB.typing=false; HUB.focus=false; HUB.draft='';}
 function hubReplyHtml(){
  return (typeof talkrHtml==='function'?talkrHtml():'')
-  +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>';}
+  +'<div class="st-hcard" id="hubcard" role="group" aria-label="SeaQ heard you" hidden></div>';}
 function hubLineHtml(){
  if(HUB.typing&&HUB.typePid!==(CURP&&CURP.id))hubLeave();
  /* on CQ's screen there is no card and no talk to draw: only what the keyboard opened, hung under the
@@ -965,8 +965,8 @@ function hubLineHtml(){
  if(typeof cqBare==='function'&&cqBare())return '<div class="st-tbox">'+(HUB.typing?hubFieldHtml()+talkrHtml():'')+'</div>';
  return hubReplyHtml()+(HUB.typing?hubFieldHtml():'');}
 function hubFieldHtml(){
- return ('<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
-   +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>');}
+ return ('<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to SeaQ" value="'+hubEsc(HUB.draft)+'">'
+   +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to SeaQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>');}
 function hubLineRestore(){
  /* the journal's own line gets CQ's answer and its yes and no above it */
  var j=document.getElementById('j3line');

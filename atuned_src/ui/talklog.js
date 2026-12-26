@@ -120,7 +120,7 @@ function tlogNotes(b){
 function tlogLastOf(k){var r=TLOG.cur.rows; for(var i=r.length-1;i>=0;i--)if(r[i].k===k)return r[i]; return null;}
 var TLOG_DO={
  heard:function(d,add){tlogHeard(d.e).forEach(function(g){add({k:'heard',src:typeof earsShim==='function'&&ST_REC instanceof earsShim?'ElevenLabs':'browser',g:g});});},
- /* what arrived while CQ was speaking: ST_OVER still holds it, or it is gone */
+ /* what arrived while SeaQ was speaking: ST_OVER still holds it, or it is gone */
  hush:function(d,add){
   var g=tlogHeard(d.e,true); if(!g.length)return; var v=g.map(function(x){return x[0]?x[0][0]:'';}).join(' ');
   if(ST_OVER.held||(ST_HUSH_KEPT&&!SRC_VOICE.tail)){var l=tlogLastOf('held'); if(l&&l===TLOG.cur.rows[TLOG.cur.rows.length-1])l.v=v; else add({k:'held',v:v});}
@@ -154,7 +154,7 @@ var TLOG_DO={
  reply:function(d,add){
   var r=d.r, q=tlogS(d.row.q), o={k:'cq',v:q,path:'model',by:'',raw:'',why:''};
   if(!r.ok){o.path='app'; o.by=tlogRowBy(d.row); o.why='no reply came: '+(r.code||r.reason||'failed')+(r.status?' '+r.status:'');}
-  else if(d.want){o.path='app'; o.by='hubWant'; o.why='the model named something CQ can do: '+tlogS(r.wants,60); o.raw=tlogS(r.line);}
+  else if(d.want){o.path='app'; o.by='hubWant'; o.why='the model named something SeaQ can do: '+tlogS(r.wants,60); o.raw=tlogS(r.line);}
   else if(!d.line){o.path='app'; o.by=tlogRowBy(d.row); o.why='srcModelTake: the reply had the wrong shape'; o.raw=tlogS(r.line);}
   else{
    if(tlogS(r.line)!==q)o.raw=tlogS(r.line);
@@ -199,13 +199,13 @@ if(typeof addEventListener==='function')addEventListener('pagehide',function(){i
 
 /* ---------- the talk as text ---------- */
 var TLOG_GONE={srcNoise:'the word check (srcNoise): it was a noise and not words',
- srcEcho:'the echo guard (srcEcho): it matched what CQ was saying',
- srcNodHeard:'the echo guard (srcNodHeard): it matched CQ\'s own short sound',
- ST_HUSH:'the microphone was closed while CQ spoke (ST_HUSH)',
- stHush:'CQ started to speak over it (stHush)',
- stOverLift:'it was heard under CQ\'s line with no voice behind it (stOverLift)',
- lucDoubt:'the word check (lucDoubt): two close guesses, so CQ asked which',
- srcTurnTail:'one or two words left over after CQ had answered (srcTurnTail)'};
+ srcEcho:'the echo guard (srcEcho): it matched what SeaQ was saying',
+ srcNodHeard:'the echo guard (srcNodHeard): it matched SeaQ\'s own short sound',
+ ST_HUSH:'the microphone was closed while SeaQ spoke (ST_HUSH)',
+ stHush:'SeaQ started to speak over it (stHush)',
+ stOverLift:'it was heard under SeaQ\'s line with no voice behind it (stOverLift)',
+ lucDoubt:'the word check (lucDoubt): two close guesses, so SeaQ asked which',
+ srcTurnTail:'one or two words left over after SeaQ had answered (srcTurnTail)'};
 var TLOG_EARS={slow:'it was too slow',failed:'it failed',off:'it was off',resting:'it was resting after two slow answers',safe:'a safety sentence is not held for it',door:'the browser\'s words were not kept',
  hub:'the words were a request or an answer',cut:'the clip had lost its start',"long":'the clip was too long',more:'he was still talking'};
 function tlogQ(s){return '\u201c'+s+'\u201d';}
@@ -231,7 +231,7 @@ function talkLogText(t){
  t.rows.forEach(function(r){
   if(r.k==='before')L.push({who:'',v:'Already in the story before this talk: '+tlogQ(r.v),s:[]});
   else if(r.k==='heard')open.push('Heard by '+(r.src==='browser'?'the browser':r.src)+': '+r.g.map(function(g,i){return (i?'or ':'')+tlogQ(g[0])+' ('+tlogScore(g[1])+')';}).join(', '));
-  else if(r.k==='held')open.push('Heard while CQ was speaking, and held: '+tlogQ(r.v));
+  else if(r.k==='held')open.push('Heard while SeaQ was speaking, and held: '+tlogQ(r.v));
   else if(r.k==='early')open.push('Taken by the end-of-speech timer before the browser had finished: '+tlogQ(r.v));
   else if(r.k==='ears')open.push(r.v?'Heard by ElevenLabs: '+tlogQ(r.v)+' ('+tlogScore(r.c)+'), '+(r.used?'and used':'and not used'):'ElevenLabs gave no words: '+(TLOG_EARS[r.why]||r.why||'not used'));
   else if(r.k==='gone'){var g=line('P',r,'lost'); g.s.push('Thrown away: '+(TLOG_GONE[r.by]||r.by)); if(r.by==='lucDoubt')P=g;}
@@ -242,20 +242,20 @@ function talkLogText(t){
    P.s.push('Sent to the model: '+tlogQ(r.v)+(r.act?' (as '+r.act+')':''));
    if(r.hint)P.s.push('Hint sent: '+r.hint); if(r.pluck)P.s.push('Story thread sent: '+tlogQ(r.pluck));
    if(r.noask)P.s.push('Told not to ask a question'); if(r.deep)P.s.push('Told to go deeper'); if(r.alt)P.s.push('Told the hearing was unsure: '+(r.alt==='unsure'?'yes':'or '+tlogQ(r.alt)));
-   P.s.push('Earlier lines sent: '+r.n+(r.old.length?', and these are not from this talk: '+r.old.map(function(x){return (x.me?'CQ ':'P ')+tlogQ(x.v);}).join(', '):''));
+   P.s.push('Earlier lines sent: '+r.n+(r.old.length?', and these are not from this talk: '+r.old.map(function(x){return (x.me?'SeaQ ':'P ')+tlogQ(x.v);}).join(', '):''));
    P.s.push('Notes sent: '+(r.notes.length?r.notes.map(function(n){return n.n+(n.g?' (a guess)':'')+(n.w.length?' = '+n.w.join(', '):'');}).join('; '):'none'));}
   else if(r.k==='drop'&&P)P.s.push('A reply was dropped because the talk had moved on'+(r.v?': '+tlogQ(r.v):''));
   else if(r.k==='cut'&&C)C.s.push('P spoke over it');
   else if(r.k==='cq'){
-   C={who:'CQ',v:r.v,tag:tlogSay(r),m:r.m,s:[]}; L.push(C);
+   C={who:'SeaQ',v:r.v,tag:tlogSay(r),m:r.m,s:[]}; L.push(C);
    if(r.raw)C.s.push('The model wrote: '+tlogQ(r.raw));
    (r.cuts||[]).forEach(function(c){C.s.push('Cut: '+tlogQ(c[0])+', by '+tlogName(c[1]));});
    if(r.why)C.s.push((r.path==='stand-in'?'The reply was held: ':'Why: ')+tlogName(r.why));
    if(r.said)C.s.push('Spoken as: '+tlogQ(r.said));
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
  if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
- var d=new Date(t.at), n=0, out=['CQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
-  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.',tlogWaits(t).line];
+ var d=new Date(t.at), n=0, out=['SeaQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+  'Build '+(t.b||'unknown')+'. P is the person, SeaQ is the app. Kept on this device only.',tlogWaits(t).line];
  if(t.cut)out.push('The start of this talk is gone: it went past the size the log keeps.');
  L.forEach(function(x){
   out.push('');

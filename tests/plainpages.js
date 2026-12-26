@@ -46,7 +46,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
  const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
   if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text();});
- const nm=await p.evaluate(()=>[quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:'Test Person'}).name,quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:''}).name]); ok(nm.join()==='Test,Web reading','the record the quiz hands over wears the first name typed there: '+nm);
+ const nm=await p.evaluate(()=>[quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:'Test Person'}).name,quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:''}).name]); ok(nm.join()==='Test,Your reading','the record the quiz hands over wears the first name typed there: '+nm);
  ok(typeof whole==='string'&&E.opens(whole),'where the link to the app cannot be made, the file it offers instead is one the app opens');
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667],[360,740]]){

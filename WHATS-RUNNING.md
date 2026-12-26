@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 03:20 UTC. The newest note, and it wins over every one below
+## 26 December, 06:10 UTC. The newest note, and it wins over every one below
+
+- **Published:** the thirteen universal laws, moving, in the Knowledge base. Pop-ups for Avatar, Quests and Quick. The Field in the Body page's brighter colors. The Body page opens a third faster. A Summary after the questions that says what the answers show, on the hidden page.
+- **A new tester walked the whole app:** nothing blocks a person, and 19 things annoy one. Being fixed now: CQ offers to keep a story, nobody is called Web, the Journal never accuses, and Intake counts the 42 questions.
+- **Being built:** the moment after a release. Pop-ups for Summary, Journal and Ritual. The night tests, which are still red.
+- **Not tried yet:** a real microphone on the spoken questions, and the quest yes said out loud.
+
+## 26 December, 03:20 UTC. Older than the note above, which wins
 
 - **Live and seen:** badge banners three across with all 14 challenge stories, and 85 small badges. New words on the Compass, Field and Body pop-ups. Ask CQ what to work on, then say now, later or no. The spoken questions, on a hidden page.
 - **Being built:** a Summary after the questions that says what the answers show. Pop-ups for Avatar, Quests and Quick. The thirteen universal laws, moving, in the Knowledge base. The moment a saboteur leaves.

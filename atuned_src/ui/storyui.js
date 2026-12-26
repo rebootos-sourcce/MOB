@@ -531,7 +531,7 @@ function stRender(){
    /* JOURNAL ROUND 3: the Talk button beside the keyboard, top right of the column (the approved comp).
       The keyboard turns the column into the journal page; Talk brings CQ back and listens. */
    +(STV.dash&&!STV.novoice&&!STV.crisis?'<button type="button" class="j3-talk'+(STV.typed?'':' on')+'" id="j3talk" aria-label="'
-    +(STV.typed?'Talk. CQ comes back and listens.':'Talk to CQ')+'" title="'+(STV.typed?'Talk. CQ comes back and listens.':'Talk. CQ listens for what you carry.')+'">'
+    +(STV.typed?'Talk. SeaQ comes back and listens.':'Talk to SeaQ')+'" title="'+(STV.typed?'Talk. SeaQ comes back and listens.':'Talk. SeaQ listens for what you carry.')+'">'
     +'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 8v8M12 6v12M16 8v8M20 10v4"/></svg></button>':'')
    /* THE DASHBOARD DOOR MOVES INTO THE LEFT CLUSTER, 1 December. His words:
       "the mini dashboard icon to the right of source, we're going to move
@@ -1402,8 +1402,8 @@ function stTalkBtn(){
 function stKeyBtn(){
  if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
  var on=typeof HUB!=='undefined'&&HUB.typing;
- return '<button type="button" class="st-rkey" id="stkey" aria-expanded="'+(on?'true':'false')+'" aria-label="Type to CQ"'
-  +unpAttr('type to cq',null,'Type to CQ')+'>'
+ return '<button type="button" class="st-rkey" id="stkey" aria-expanded="'+(on?'true':'false')+'" aria-label="Type to SeaQ"'
+  +unpAttr('type to cq',null,'Type to SeaQ')+'>'
   +'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
   +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></button>';}
 function stHeroPlace(){
@@ -5166,7 +5166,7 @@ function srcPersonBriefNow(who,userText,story){
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
  /* the first token of the profile's own name only (srcPersonBrief reads one
     token again, defensively), never who.last, an email or the account */
- T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
+ T(function(){var all=ownName(CURP.name)||String((CURP.who&&CURP.who.first)||'').trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
     heaviest and the last release are the cards CQ answers from (ui/hub.js) */
@@ -8037,19 +8037,19 @@ function stQrLaunch(){
     is on hover and focus from gloss.js. */
  var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
-  +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
+  +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask SeaQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
   +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
+  +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask SeaQ for a quick release"'
   +unpAttr('cq release',null,'Release')+'>'
   /* an exhale: a soft arc with three strokes rising off it, charge leaving,
      the gloss sentence for 'release'. Ring, never fill, and distinct from the
      theme control's own mark so it does not read as brightness. */
   +ring+'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg></button>'
-  +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask CQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
+  +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask SeaQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
   +ring+'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></button>'
   /* and the fourth, his list: "Avatar, release, ritual, thread. That would work." One line that doubles
      back, with the open end ringed: where the talk was left */
-  +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask CQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
+  +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask SeaQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
   +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
