@@ -197,7 +197,7 @@ var CBOARD=(function(){
 
  /* ---------- state of the piece ---------- */
  var P=null,cv,g,host=null,face,hits,btns={},S1=1,DPR=1,WP=1100,HP=944,OX=0,OY=0,STK=false;
- var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[];
+ var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL='';
  /* what each person's board last drew, so a change that really happened to the record can be played once */
  var MEM={};
  var DRAW=2.3,sounded=false;
@@ -447,8 +447,8 @@ var CBOARD=(function(){
  function pill(x,y,text,kind,a){
   g.save();g.globalAlpha=a===undefined?1:a;var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz;
   rr(x-w/2,y-h/2,w,h,h/2);g.fillStyle=kind==='you'?'#FFFFFF':kind==='gate'?'#8CCBE8':'rgba(9,14,17,.95)';g.fill();
-  if(kind==='word'){g.lineWidth=1;g.strokeStyle='rgba(214,232,240,.5)';g.stroke();}
-  g.fillStyle=kind==='word'?'#F1EDE6':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
+  if(kind==='word'||kind==='side'){g.lineWidth=1;g.strokeStyle=kind==='side'?'rgba(98,226,176,.7)':'rgba(214,232,240,.5)';g.stroke();}
+  g.fillStyle=kind==='word'?'#F1EDE6':kind==='side'?'#8FF0CB':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
  /* words are 15 board units, and never under 11 px on a small screen */
  function FZ(){return Math.max(15,11/S1);}
  function place(x,y,text,prefer){var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz,best=null,bn=1e9;
@@ -466,6 +466,10 @@ var CBOARD=(function(){
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
+  /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
+  if(LB){USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
  /* ---------- the sounding : choose a station and light walks the road from You to it, past every gate between ---------- */
@@ -478,6 +482,44 @@ var CBOARD=(function(){
   /* each gate the light passes answers with its own number */
   if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
    if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
+
+ /* ---------- limbo, and the pocket beside it ----------
+    The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
+    again. The climb is the road itself; the way back is a thin dashed line beside it with three small lights
+    drifting down it. A side quest is "a little offshoot, like an enclave": a short branch into a pocket in the
+    corner, in and back out at the same place, skipping nothing. Lit only for somebody standing in the band; at rest
+    for everybody else. A drawing: no score, no gate and no station's number is read from here or moved by it. */
+ var LB=null;
+ /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
+ function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
+  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
+ function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
+ /* a quest of the person's own, waiting for an answer or under way */
+ function sideMine(){try{return !!(avOwn()&&(questWaiting()||questSideMine(CURP)));}catch(e){return false;}}
+ function limbo(t,al){
+  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
+  for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
+  var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
+  function at(d){var lo=0,hi=N;while(hi-lo>1){var m=(lo+hi)>>1;if(len[m]<=d)lo=m;else hi=m;}var w=(d-len[lo])/Math.max(.001,len[hi]-len[lo]);return [dn[lo][0]+(dn[hi][0]-dn[lo][0])*w,dn[lo][1]+(dn[hi][1]-dn[lo][1])*w];}
+  g.save();g.globalAlpha=al*(lit?1:.45);
+  g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
+  if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
+  /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
+  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  if(side){
+   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
+   path(br,15,A(G,.13));path(br,2.4,A(G,.8));
+   if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
+   disc(E[0],E[1],17,'rgba(9,28,22,.96)');ring(E[0],E[1],17,mine?2.6:2,'rgba(98,226,176,.95)');
+   g.beginPath();for(k=0;k<8;k++){var an=k*Math.PI/4-Math.PI/2,rad=k%2?3:8;g[k?'lineTo':'moveTo'](E[0]+Math.cos(an)*rad,E[1]+Math.sin(an)*rad);}g.closePath();g.fillStyle='rgba(150,240,204,1)';g.fill();
+   if((lit||mine)&&!still){v=(t*.16)%1;q=bz(v<.42?v/.42:v<.58?1:(1-v)/.42);if(v<.42||v>.58){glow(q[0],q[1],14,[120,235,190],.7);disc(q[0],q[1],3.6,'rgba(214,255,238,1)');}}}
+  g.restore();
+  var w0=T.at(a+L*.13);LB={lit:lit,a:a,b:b,side:side,mine:side&&mine,E:E,at:[w0.x,w0.y]};}
 
  /* ---------- the frame ---------- */
  function frame(t){
@@ -500,6 +542,7 @@ var CBOARD=(function(){
   if(!ans&&!P.unread)sounding(t,youS);
   thresholds(t,trailTo);
   gates(t,trailTo);
+  if(wa>0)limbo(t,wa);
   stations(t,trailTo,intro?it:undefined);
   wells(t,trailTo,intro?it:undefined);
   arrival(t);
@@ -544,6 +587,8 @@ var CBOARD=(function(){
    b.onpointerenter=b.onfocus=function(){hoverI=s.i;poke();};b.onpointerleave=b.onblur=function(){if(hoverI===s.i)hoverI=-1;poke();};});
   P.circles.forEach(function(c){var b=mkBtn('c'+c.c,'data-circ',c.c);
    b.onpointerenter=b.onfocus=function(){hoverC=c.c;poke();};b.onpointerleave=b.onblur=function(){if(hoverC===c.c)hoverC=0;poke();};});
+  [['limbo'],['side']].forEach(function(k){k=k[0];var b=mkBtn(k,'data-cl',k);
+   b.onpointerenter=b.onfocus=function(){hoverL=k;poke();};b.onpointerleave=b.onblur=function(){if(hoverL===k)hoverL='';poke();};});
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
@@ -555,6 +600,10 @@ var CBOARD=(function(){
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
+  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
+  setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
+  setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   var no=iqNoCq();if(no)setA(o,'data-iqgo','');else o.removeAttribute('data-iqgo');
   setA(o,'data-tip',no?'Not read yet. Press to answer the questions.':'Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -563,6 +612,7 @@ var CBOARD=(function(){
  function placeHits(){if(!btns.src)return;var k=KS();
   P.sts.forEach(function(s){put(btns['s'+s.i],s.x,s.y,17*k);});
   P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);});
+  if(LB){put(btns.limbo,(LB.lab||LB.at)[0],(LB.lab||LB.at)[1],14);btns.side.hidden=!LB.side;put(btns.side,LB.E[0],LB.E[1],17*k);}
   put(btns.src,CX,CY,FR);}
 
  /* ---------- running ---------- */
@@ -641,6 +691,7 @@ var CBOARD=(function(){
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
    circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m,mass:c.mass,massNow:c.massNow,x0:c.x0,y0:c.y0,x:c.x,y:c.y};}),
    stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s,mass:s.mass,massNow:s.massNow,x0:s.x0,y0:s.y0,x:s.x,y:s.y,drawnR:s.rd,drawnA:s.al,size:17*KS()};}),
+   limbo:LB?{lit:LB.lit,side:LB.side,mine:LB.mine,at:LB.at,pocket:LB.E,from:LB.a,to:LB.b}:null,
    gain:BEND.gain,road:raw.map(function(p,i){return [p[0],p[1],b[i][0],b[i][1]];}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
    face:!!(face&&face.querySelector('#srcface')),faceBox:face?face.style.cssText:'',S:S1,size:[WP,HP],
@@ -656,5 +707,22 @@ var CBOARD=(function(){
   return c.toDataURL();}
  /* where the wells as they stand now put any point of the board, for the gates to sample the potential */
  function bent(x,y){return warp(x,y);}
- return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
+ /* the three turns of the road as it lies on screen, in window pixels, for the
+    page card to light (ui/pagepop.js) */
+ function turns(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect();
+  /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
+     because the drawn lane is not there until the arrival has played */
+  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+   function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
+   var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
+   return {d:'M'+o.join('L'),w:30*S1};});}
+ /* limbo's way back, the dashed line beside the road from 40 to 60, as
+    limbo() lays it: 31 to the side, drawn in to nothing at both ends */
+ function back(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
+   var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));if(j===(N>>1))mid={x:x,y:y};}
+  return {d:'M'+o.join('L'),mid:mid};}
+ return {turns:turns,back:back,sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
 })();

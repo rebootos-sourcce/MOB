@@ -1,7 +1,8 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "alpha": "2027-01-04",
   "you": [
+    {"n": "Drop the voice zip in the chat by 28 December", "why": "The recordings are deleted that day. The steps are in the chat", "p0": true},
     {"n": "Say yes to merging the CQ guide on the server", "why": "Type: yes, merge the CQ guide. The team does the rest", "p0": true},
     {"n": "Switch payments to live", "why": "Payments still run in test mode. The steps are written out for you", "p0": true},
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
@@ -11,7 +12,6 @@
     {"n": "One real run of CQ, judged by people", "why": "Yes to at most 180 short calls on your OpenAI key. If the new character clearly wins, may it go live"},
     {"n": "Talk to CQ for ten minutes", "why": "On your phone, with the talk log on, then save the log"},
     {"n": "Look at the new avatar and the quest page", "why": "Open the Avatar page. Say what you would change"},
-    {"n": "Edit the sample lines and one draft name", "why": "Six lines in the signal and observer tests, and the award called First release. Or leave them"},
     {"n": "Look at the Body page and the intro film", "why": "Front and Back sit side by side now"},
     {"n": "Press Core journey, 28 days", "why": "On the support page. It shows the first counts"},
     {"n": "Open the site on your Mac", "why": "In Safari, then Firefox: a new private window, atuned.world/atuned. Is something always on screen, and the CQ ring there at once"},
@@ -33,6 +33,14 @@
       {"n": "One build order for the whole team", "s": "done", "p": "BUILD-ORDER.md. Kept up to date as work lands"},
       {"n": "No new page, card or look after 31 December", "s": "done", "p": "The team's pick, written down. 1 to 3 January is fixes, words and walking the path"},
       {"n": "The plan for getting CQ to an A", "s": "done", "p": "Agreed. Six moves with dates, in the build order"}
+    ]},
+    {"name": "The spoken questions", "about": "You, 25 December: people say a number out loud, and CQ answers. It stays hidden until it is ready", "status": "building", "since": "2026-12-25", "next": "Say your number, then the light summary", "who": "team", "items": [
+      {"n": "New accounts get a true Summary, nothing made up", "s": "done", "p": "Seen live 26 December by the builder"},
+      {"n": "CQ's ring answers each question", "s": "doing", "p": "Your pick, 25 December. Built. The questions use it next"},
+      {"n": "Say your number, and she hears it", "s": "doing", "p": "Built and tested. Not live yet"},
+      {"n": "A light summary, then the full one on sign up", "s": "doing", "p": "Next for the builder"},
+      {"n": "The show from 20 to 80, in three parts", "s": "doing", "p": "Recorded, in your chat. Going into the questions next"},
+      {"n": "CQ's own recorded voice", "s": "open", "p": "Waits for you to pick a voice"}
     ]},
     {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The pause rule, then the character", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
@@ -115,7 +123,8 @@
       {"n": "Offers a release once, after a real yes", "s": "done", "p": "dd31c7ed4, live. hubloop test green 25 December"},
       {"n": "The thread mark, top right of every page", "s": "done", "p": "The team's drawing, on the lens wherever a page has one. threadmark test 30 passed, 25 December"},
       {"n": "Stories named in your words, not as flaws", "s": "done", "p": "3e32af5e7, live. Its test is being brought up to date"},
-      {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"}
+      {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"},
+      {"n": "Say bank to keep a line", "s": "done", "p": "Seen live 26 December by the builder, with a pretend microphone"}
     ]},
     {"name": "The loading ring", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
@@ -292,6 +301,8 @@
       {"n": "Alpha terms, no copying or sharing", "s": "open", "p": "Not done. A draft exists for you to read"}
     ]},
     {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The last four connections", "who": "team", "items": [
+      {"n": "Ask CQ what to work on", "s": "done", "p": "Published 26 December. Tests pass, not yet asked out loud"},
+      {"n": "Say yes and the quest starts", "s": "doing", "p": "Now, later in your ritual, or no"},
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
       {"n": "Gate 0, second and third review passes", "s": "done", "p": "24 December, code read, small scripts run"},
       {"n": "Gate 0, the package and the one page for you", "s": "done", "p": "docs/design/avatar/gate0, TEAM-THOUGHTS.md first"},
@@ -393,7 +404,7 @@
       {"n": "Seat buttons at full tap size", "s": "done", "p": "f6706e601"},
       {"n": "The new avatar design", "s": "pick", "p": "25e789af7. Ships as it is. The figure from a real scan has its own card"}
     ]},
-    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "partial", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
+    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "building", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
       {"n": "An Achievements door under Embody", "s": "done", "p": "achievements test green 23 December"},
       {"n": "The Achievements page, rings by seat", "s": "done", "p": "achievements test green 23 December"},
       {"n": "Press an icon for its meaning", "s": "done", "p": "achievements test green 23 December"},
@@ -410,7 +421,14 @@
       {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"},
       {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"},
       {"n": "Achievements mapped across the whole app", "s": "open", "p": "Not done. Part of the system you described"},
-      {"n": "The whole system you described", "s": "open", "p": "You say they are not all there. Being checked against your plan"}
+      {"n": "The whole system you described", "s": "open", "p": "You say they are not all there. Being checked against your plan"},
+      {"n": "Five levels for each challenge", "s": "done", "p": "Seen live 26 December by the builder. Scores unchanged"},
+      {"n": "Liberation, five pieces that make one story", "s": "done", "p": "Seen live 26 December by the builder"},
+      {"n": "Compassion and Grounded Fire, moving", "s": "doing", "p": "Drawn and built. Going out now"},
+      {"n": "The other eleven challenge stories", "s": "doing", "p": "All drawn. Going in now"},
+      {"n": "Banners three across", "s": "doing", "p": "Your pick, 26 December. Being built"},
+      {"n": "85 single badges in the same look", "s": "doing", "p": "33 saboteurs drawn. Seals and feelings next"},
+      {"n": "Finished badges loop quietly", "s": "open", "p": "The sample is in your chat. Waits for your yes or no"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
@@ -483,7 +501,7 @@
       {"n": "Builds go only to named testers", "s": "open"},
       {"n": "Which judgements move to the server", "s": "open"}
     ]},
-    {"name": "Compass", "about": "The page is live. Three small extras are put off until the alpha is open", "status": "held", "next": "Three small ones, after the alpha opens", "who": "team", "items": [
+    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "The pop-up that points at the real board", "who": "team", "since": "2026-12-26", "items": [
       {"n": "Three missing path stories written", "s": "done", "p": "compass test green 23 December"},
       {"n": "Six state release drill on the descent", "s": "done", "p": "7b8742f56"},
       {"n": "Climb table moved into the rail", "s": "done", "p": "906d2ce75"},
@@ -492,7 +510,14 @@
       {"n": "One name for Blueprint", "s": "open", "p": "After the alpha opens"},
       {"n": "About Compass tutorial cards", "s": "open", "p": "After the alpha opens"},
       {"n": "Descent content templates wired", "s": "open", "p": "After the alpha opens"},
-      {"n": "A road in place of the pyramid", "s": "pick", "p": "Ships as it is. You may still change it"}
+      {"n": "A road in place of the pyramid", "s": "pick", "p": "Ships as it is. You may still change it"},
+      {"n": "Release and Take on cards, solid red and green", "s": "done", "p": "Seen live 26 December"},
+      {"n": "Limbo drawn from 40 to 60", "s": "done", "p": "Your pick, 26 December. Seen live. Nobody's score moves"},
+      {"n": "Side quest pocket, opens your quests", "s": "done", "p": "Seen live 26 December. Pressing it is tested"},
+      {"n": "Background matches the Body page", "s": "done", "p": "Seen live 26 December by the builder"},
+      {"n": "Pop-up that points at the real board", "s": "done", "p": "Published 26 December. Shows the way down, limbo and the way up"},
+      {"n": "The same pop-up on Field and Body", "s": "done", "p": "Published 26 December"},
+      {"n": "The same pop-up on the other pages", "s": "doing", "p": "Avatar, Quests and Quick first"}
     ]},
     {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Calm the complex levels", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},

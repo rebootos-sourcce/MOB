@@ -210,6 +210,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # THE HEADLESS CHECKS. trunk-ship runs few of deploy.yml's gates-fast steps and
+  # deploy.yml does not run on a trunk push, so the rest went red unnoticed.
+  # Every gates-fast step, read off deploy.yml, a red one not hiding the next.
+  headless:
+    needs: [legs]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.legs.outputs.source_sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: '3.12' }
+      - name: install PyYAML, which tools/gates.js reads deploy.yml with
+        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
+      - name: install typescript for the delivery build's comment stripper
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: every headless check deploy.yml runs
+        run: node tools/gates.js --fast --keep-going
+
   table:
     needs: [legs, repeat]
     if: always()

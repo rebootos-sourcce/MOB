@@ -1396,7 +1396,8 @@ function nervePathBez(P){
    location and we'll figure out the word later on."
 
    Eleven points in each limb, 22 written here once and mirrored. A row carries
-   its name, its limb, the figure it is drawn on, the rule that places it, where
+   its name (nm, an internal key), the plain place a person reads (lab, owner
+   ruling: "Say Groin"), its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
    pattern, no charge and no reading of its own, and nothing that counts a seat
    reads this table: these are not addresses.
@@ -1425,70 +1426,70 @@ function nervePathBez(P){
    on a 175 cm person.
    ============================================================ */
 var LIMBPTS=[
- {nm:'Kakshadhara', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+ {nm:'Kakshadhara', lab:'Front of the armpit', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
   rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
   at:function(L){return L.kaksha;}},
- {nm:'Lohitaksha', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+ {nm:'Lohitaksha', lab:'Top of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
   rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
   at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
- {nm:'Urvi', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+ {nm:'Urvi', lab:'Middle of the upper arm', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
   rule:'half way from the shoulder to the elbow, on the middle of the arm',
   at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
- {nm:'Ani', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+ {nm:'Ani', lab:'Above the elbow', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
   rule:'3 angula above the elbow, toward the shoulder',
   at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
- {nm:'Kurpara', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+ {nm:'Kurpara', lab:'Inner elbow', limb:'arm', face:'front', src:'text', say:'the inner elbow',
   rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
   at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
- {nm:'Indrabasti', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+ {nm:'Indrabasti', lab:'Middle of the forearm', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
   rule:'half way from the elbow to the wrist',
   at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
- {nm:'Manibandha', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+ {nm:'Manibandha', lab:'Wrist', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
   rule:'the narrowest point of the outline between forearm and hand',
   at:function(L){return [L.arm(L.wrist), L.wrist];}},
- {nm:'Kurchashira', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+ {nm:'Kurchashira', lab:'Below the wrist', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
   rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
   at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
- {nm:'Kurcha', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+ {nm:'Kurcha', lab:'Base of the thumb', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
   rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
- {nm:'Kshipra', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+ {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
+ {nm:'Talahridaya', lab:'Centre of the palm', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
- {nm:'Vitapa', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
+ {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
   rule:'the pubic crest, where the superficial inguinal ring is (ANAT, the row of address 18)',
   at:function(L){return L.vitapa;}},
- {nm:'Lohitaksha', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
+ {nm:'Lohitaksha', lab:'Top of the thigh', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
   rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
   at:function(L){return [L.leg(L.crotch+1), (L.vitapa[1]+L.crotch)/2];}},
- {nm:'Urvi', limb:'leg', face:'front', src:'chart', say:'the middle of the thigh',
+ {nm:'Urvi', lab:'Middle of the thigh', limb:'leg', face:'front', src:'chart', say:'the middle of the thigh',
   rule:'0.24 of crotch to knee below the crotch, the marma chart\'s own share',
   at:function(L){var y=L.crotch+0.24*(L.knee-L.crotch); return [L.leg(y), y];}},
- {nm:'Ani', limb:'leg', face:'front', src:'text', say:'three finger breadths above the knee',
+ {nm:'Ani', lab:'Above the knee', limb:'leg', face:'front', src:'text', say:'three finger breadths above the knee',
   rule:'3 angula above the knee',
   at:function(L){var y=L.knee-L.angula3; return [L.leg(y), y];}},
- {nm:'Janu', limb:'leg', face:'front', src:'chart', say:'the knee joint',
+ {nm:'Janu', lab:'Knee', limb:'leg', face:'front', src:'chart', say:'the knee joint',
   rule:'the knee joint, 0.285 of stature above the sole',
   at:function(L){return [L.leg(L.knee), L.knee];}},
- {nm:'Indrabasti', limb:'leg', face:'back', src:'text', say:'the calf',
+ {nm:'Indrabasti', lab:'Calf', limb:'leg', face:'back', src:'text', say:'the calf',
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
   at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
- {nm:'Gulpha', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
+ {nm:'Gulpha', lab:'Ankle', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
   rule:'the narrowest point of the outline above the foot',
   at:function(L){return [L.leg(L.ankle), L.ankle];}},
- {nm:'Kurchashira', limb:'leg', face:'front', src:'chart', say:'below the ankle',
+ {nm:'Kurchashira', lab:'Below the ankle', limb:'leg', face:'front', src:'chart', say:'below the ankle',
   rule:'just below the ankle, half way from the middle to the outer edge',
   at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
- {nm:'Kurcha', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
+ {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
- {nm:'Talahridaya', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
+ {nm:'Talahridaya', lab:'Sole of the foot', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
   rule:'0.65 of the way from the ankle to the sole, on the middle of the foot (the sole itself is not seen)',
   at:function(L){var y=L.ankle+0.65*(L.sole-L.ankle); return [L.leg(y), y];}},
- {nm:'Kshipra', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
+ {nm:'Kshipra', lab:'Between the first two toes', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
   rule:'the notch of the outline between the big toe and the second toe, 0.15 back toward the ankle',
   at:function(L){return limbBetween(L.toeWeb, [L.leg(L.ankle),L.ankle], 0.15);}}];
 
@@ -1546,7 +1547,7 @@ function limbPoints(){
  if(_limbPts)return _limbPts;
  var L=limbLandmarks(), out=[];
  ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
-  out.push({nm:q.nm,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+  out.push({nm:q.nm,lab:q.lab,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
    x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
  return (_limbPts=out);}
 /* 72 branches traced off the nerve artwork. each draws at the opacity its own
@@ -7121,6 +7122,10 @@ function xwRows(){
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
+ /* the seven together, a team pick on 26 December: read off the seven seals
+    above and stored nowhere, since a seal part is never taken back */
+ out.push({id:'seal:all', label:'legacy mark', kind:'seal', nm:'Seven seals', seat:null, recipe:null,
+  gate:{kind:'seals', of:BANDS.map(function(b){return 'seal:'+b;})}, src:'the seven band seals'});
  if(typeof SABDEF!=='undefined')Object.keys(SABDEF).forEach(function(k){
   out.push({id:xwSabId(k), label:'challenge', kind:'saboteur', nm:k, seat:null, recipe:null,
    gate:{kind:'days'}, src:'SABDEF.'+k, code:SABDEF[k].c});});
@@ -10378,6 +10383,42 @@ const QZ_ITEMS=[
 /* THE FIXED LINES, by key: the opening, the beats between acts, the
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
+/* THE LIGHT SUMMARY, 25 December. His words: "Get your complete summary, and
+   see what's running you." Two lines at the end of the spoken questions, one
+   law held strongly and one to look at, each a fixed line so it can be
+   recorded once. [strong, to look at]. Every line starts "You said", because
+   a number they said is all it stands on. qzLight picks; the Summary page
+   prints the same lines. */
+const QZ_LIGHT={};
+[
+ ['Truth','you give the honest answer','the honest answer'],
+ ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
+ ['Justice','you say whose work it was','saying whose work it was'],
+ ['Unity','you stop and help a stranger','stopping to help a stranger'],
+ ['Awareness','you put the phone down at night','putting the phone down at night'],
+ ['Nature','you go with it when plans get wrecked','going with it when plans get wrecked'],
+ ['Presence','you stay with a friend with your phone down','staying with a friend with your phone down'],
+ ['Humility','you check before you dig in on being right','checking before you dig in on being right'],
+ ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
+ ['Compassion','you show kindness to someone you do not like','kindness to someone you do not like'],
+ ['Forgiveness','you put it down overnight when let down','putting it down overnight when let down'],
+ ['Generosity','you give when someone asks for a few dollars','giving when someone asks for a few dollars'],
+ ['Aesthetic Beauty','you do a job over until it is done well','doing a job over until it is done well'],
+ ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
+ ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
+ ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
+ ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
+ ['Temperance','you stop when your plate is clean','stopping when your plate is clean'],
+ ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
+ ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
+ ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
+].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+const QZ_LIGHT_SAY={
+ FLAT:'You gave every one the same number, so nothing stands out yet.',
+ MID:'Your numbers sit close to the middle, so nothing stands out yet.',
+ NONE:'There are not enough answers yet to say anything true.',
+ ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
+ MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
@@ -10704,7 +10745,7 @@ var UNPACK_BASE={
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ 'challenge:level':'A level comes at 13, 25, 38, 50 and 63 days you did the challenge, not in a row, and your coherence gains a point at 21, 42 and 63 of them.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
  'story':'A story is something that happened, told in your own words.',
@@ -31173,9 +31214,23 @@ function practicePlansCheck(errs,path,v,cap,one){
    rule 1 maps the same way, through the days its level stood for
    (chalLevelKept), and a level credit already paid stays paid. A miss
    still costs nothing: the days count, not in a row, as they always have. */
-var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63]];
-var CHAL_RULE=2;
-var CHAL_REPLACED={1:2};
+/* FIVE LEVELS, 25 December, his words: "Let's do 5." Ruling 248's three of
+   21 days is replaced by five over the same 63, about a fortnight each, so
+   something lands sooner and the whole asks no more than it did. Rows 1 and
+   2 stay (append only) and are read through row 3 by kept days: 21 days was
+   level 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete. */
+var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63],[13,25,38,50,63]];
+var CHAL_RULE=3;
+var CHAL_REPLACED={1:3,2:3};
+/* THE POINT IS NOT THE LEVEL, the same day: "the score does not move". Points
+   were one a level, so five levels read off the level table would have raised
+   coherence and the credits for everyone on the day this shipped. They are
+   paid where they always were, three in all, on this list of kept days. */
+var CHAL_PAY=[21,42,63];
+/* the one replaced rule whose receipts can stand above the days, and so the
+   only receipts the point reads (chalPaid) */
+var CHAL_PAID_RULE=1;
+function chalPayLevel(n){return CHAL_PAY.filter(function(x){return n>=x;}).length;}
 /* the row a rule is read through: its replacement when a ruling replaced
    it, the current one when it is not a row */
 function chalRuleOf(rule){
@@ -31255,10 +31310,10 @@ function chalPaid(p,id){
  var hi=0;
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
-  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  if(x.v!==CHAL_PAID_RULE)return;
   hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
  return hi;}
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalPayLevel(r.did.length),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
@@ -33926,6 +33981,34 @@ function qzLaws(reads){
    21 values over 210, times 100, the arithmetic cqSum holds in the app. No
    adjusted figure, and no half answer: fewer than 21 is null, never a number
    over what was asked so far. */
+/* THE ORDER THE 42 ARE ASKED IN, 25 December: the 21 laws seat by seat, Root
+   to Crown, so the light on CQ's ring goes round the circle as each is said
+   (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
+   QZ_ITEMS; the archetype and feeling items keep their places after them. */
+function qzAskOrder(){
+ var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
+ var at=QZ_ITEMS.map(function(x,i){return i;});
+ return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
+  .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
+  .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
+/* WHAT THE LIGHT SUMMARY SAYS, from the answers alone: the highest law when it
+   is 7 or more, the lowest when it is 4 or less, the first asked on a tie.
+   Numbers all alike, or all in the middle, name no law. Five answers is the
+   fewest that says anything. */
+function qzLight(reads){
+ var laws=qzLaws(reads), names=qzAskOrder().map(function(i){return QZ_ITEMS[i];})
+  .filter(function(x){return x.kind==='L'&&typeof laws[x.nm]==='number';}).map(function(x){return x.nm;});
+ if(names.length<5)return [QZ_LIGHT_SAY.NONE];
+ var hi=names[0], lo=names[0];
+ names.forEach(function(n){ if(laws[n]>laws[hi])hi=n; if(laws[n]<laws[lo])lo=n; });
+ if(laws[hi]===laws[lo])return [QZ_LIGHT_SAY.FLAT];
+ var out=[];
+ if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
+ if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
+ return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* answers from the spoken quiz carry a round; the app's own intake carries none */
+function qzFromQuiz(reads){
+ return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -34005,7 +34088,7 @@ function qzHeard(text){
  if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
  if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
  if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
- if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ if(/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))return {k:'go'};
  var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
  if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
   return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
@@ -46401,9 +46484,10 @@ function progressEvents(p,now){
      table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js; 21, 42
      and 63 since ruling 248) reading
      did[L-1] paid five levels on a challenge's first five days */
-  var at=chalAt();
-  for(var L=1;L<=chalLevelOfDays(did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
+  /* credits follow the point days and not the level table: five levels on
+     25 December paid nobody more (CHAL_PAY, engine/practice.js) */
+  for(var L=1;L<=chalPayLevel(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[CHAL_PAY[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */
@@ -50239,7 +50323,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -50418,7 +50502,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
                   practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
-                  chalPoints:chalPoints, chalPaid:chalPaid, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
+                  chalPoints:chalPoints, chalPaid:chalPaid, CHAL_PAY:CHAL_PAY, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
@@ -54747,6 +54831,10 @@ function achievementsRead(p,o){
   else if(r.kind==='mark'){
    if(live===null){live={}; achMarkLive(p,now).forEach(function(m){live[m.k]=1;});}
    if(live[r.id.slice(5)]||achHas(p,r.id))t.state='earned';}
+  else if(r.kind==='seal'&&r.gate.kind==='seals'){
+   /* after the seven, which xwRows lists first */
+   var got=out.filter(function(x){return r.gate.of.indexOf(x.id)>=0&&x.state==='earned';}).length;
+   if(got===r.gate.of.length)t.state='earned'; else if(got)t.state='active';}
   else if(r.kind==='seal'){
    var whole=function(sid){var d=seals[sid.slice(6)]; return !!(d&&d.rel&&d.rit&&d.aff);};
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
@@ -56056,6 +56144,198 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}
 /* ============================================================
+   WHAT SHOULD I WORK ON, 25 December (quest design, slice 2). One true pick,
+   how far along it is, and what one release would move. Nothing here saves.
+
+   EVERY NUMBER IS A REAL RELEASE, RUN ON A COPY. The first draft found the
+   end of a pattern by lowering its feelings evenly, and the percent fell
+   twice and the bites came out uneven. So the releases are the writers a
+   release itself runs (relWrite, meterRun, releaseWork, compute), on a copy
+   of the fields they write, and the shared reading is put back whatever
+   happens (questPickOn).
+
+   Saboteurs only. No percent is ever put on an archetype.
+   ============================================================ */
+/* TEAM'S DRAFT for the owner to correct: which saboteurs sit under each
+   archetype, strongest source first (his words and the live table, then the
+   older canon table, then the team's guess). */
+var QP_UNDER={
+ Warrior:[['Micromanager'],['Control Freak','Judge'],['Aggressor']],
+ Sage:[['Hyper-Rational'],['Avoider'],['Overthinker','Skeptic']],
+ Rebel:[['Negotiator','People-Pleaser','Judge'],['Stickler','Victim'],['Procrastinator','Cynic','Nihilist']],
+ Caregiver:[['Pleaser'],['Martyr'],['Enabler']],
+ Creator:[['Stickler'],['Perfectionist','Victim'],['Imposter']],
+ Magician:[['Victim'],['Manipulator','Pleaser'],[]],
+ Ruler:[['Hyper-Achiever'],['Micromanager'],['Control Freak']],
+ Explorer:[['Avoider'],['Restless','Escapist'],[]],
+ Lover:[['Hyper-Vigilant'],['Stickler','Victim'],['Loner']],
+ Jester:[['Avoider'],['Pleaser'],['Deflector','Dramatizer']],
+ Everyman:[['Pleaser','Worrywart'],['Avoider'],['Catastrophizer','Pessimist']],
+ Innocent:[['Restless'],[],['Innocent','Dreamer']]};
+/* further than this and nobody is told they can finish it */
+var QP_FAR=6, QP_STEPS=16;
+var QP_FET={fear:'Fear',anger:'Anger',shame:'Shame',disgust:'Disgust',apathy:'Apathy',
+ shock:'Shock',sadness:'Sad',surprise:'Surprise',anticipation:'Anticipation',anxiety:'Anticipation'};
+
+function questPickSab(r,nm){
+ return ((r&&r.sabs)||[]).filter(function(s){return !s.over&&!s.unnamed&&s.nm===nm;})[0]||null;}
+/* the places a level 1 release goes to: the ones carrying its heaviest
+   feeling, or its next one when no place carries that */
+function questPickPlaces(s){
+ var row=SAB33_BY[KB_KEY(s.nm)], L=row?sabLevels(true):null;
+ var feels=row?row[1].map(function(q){return q[0];}).sort(function(a,b){return (L[b]||0)-(L[a]||0);})
+   .map(function(e){return QP_FET[e];})
+  :s.parts.map(function(n){return n.cf;}).sort(function(a,b){return (S.charge[b]||0)-(S.charge[a]||0);});
+ for(var i=0;i<feels.length;i++){
+  var q=s.parts.filter(function(n){return n.cf&&n.cf===feels[i];});
+  if(q.length)return q;}
+ return [];}
+
+/* a copy of everything a release writes, and nothing that is only read */
+function questPickCopy(p){
+ var f=Object.assign({},p);
+ ['work','meter','plan','avatar','purpose'].forEach(function(k){
+  if(p[k]!==undefined)f[k]=JSON.parse(JSON.stringify(p[k]));});
+ return f;}
+/* RUN fn ON A COPY AND PUT THE READING BACK, after an error too. The record
+   passed in is never written. */
+function questPickOn(p,fn){
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), rec=LAW_REC;
+ var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0);};
+ /* a worked example refuses every writer, and this is a rehearsal and not a
+    release (engine/showonly.js) */
+ SHOW_REPLAY++;
+ try{return fn(function(){reset(); LAW_REC=questPickCopy(p); return LAW_REC;});}
+ finally{SHOW_REPLAY--; reset(); LAW_REC=rec; compute();}}
+/* one level 1 release at these places, on the copy, and the reading after */
+function questPickRun(f,places){
+ var keys=meterPlan(f,places.map(function(n){return n.i;}),ONB_CHANS,RUN_MAX);
+ var w0=places.map(function(n){return n.sq*10;});
+ places.forEach(function(n,j){relWrite(places,n,w0[j]);});
+ releaseWork(f,(meterRun(f,keys)||{fresh:[]}).fresh);
+ return compute();}
+/* the releases from here until the reading stops forming it, each with the
+   weight and the expressed it leaves. closes false when it never does. */
+function questPickPath(f,nm){
+ var r=compute(), out={ex0:r.EX, steps:[], closes:false};
+ for(var i=0;i<QP_STEPS;i++){
+  var s=questPickSab(r,nm); if(!s){out.closes=true; break;}
+  var places=questPickPlaces(s); if(!places.length)break;
+  r=questPickRun(f,places);
+  out.steps.push({w:achPatWeight('sab',nm).w, ex:r.EX,
+   now:r.sabs.filter(function(x){return !x.over&&!x.unnamed;}).map(function(x){return x.nm;})});}
+ return out;}
+/* THE WEIGHT IT HAD WHEN IT WAS FOUND, off the Found receipt. A receipt from
+   before the weight was kept has none, and then there is no percent. */
+function questPickFound(p,nm){
+ var key='found:'+achPatId('sab',nm);
+ var m=((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&x.k===key;})[0];
+ var w=m&&m.ev.filter(function(s){return s.indexOf('w:')===0;})[0];
+ return w?+w.slice(2):null;}
+/* whole percent from the found weight to the end weight, held under 100 while
+   the pattern still forms. null above the found weight and at nothing done. */
+function questPickPct(found,w,end){
+ if(found===null||!(found>end))return null;
+ var n=Math.min(99,Math.round(100*(found-w)/(found-end)));
+ return n>0?n:null;}
+
+/* THE BITE FITS WHAT IS LEFT. One place costs its four patterns, so it is cut
+   to whole places the allowance covers, and with nothing left it goes back
+   over ground already open, which is free. */
+function questPickCut(p,places,now){
+ var had={}; (((p.meter||{}).unique)||[]).forEach(function(k){had[String(k).split(':')[0]]=1;});
+ var left=meterBudget(p,now).left, ids=[], cost=0, open=[];
+ places.forEach(function(n){
+  var fresh=meterPlan(p,[n.i],ONB_CHANS,RUN_MAX).length;
+  if(had[n.i])open.push(n.i);
+  if(cost+fresh<=left){ids.push(n.i); cost+=fresh;}});
+ if(!ids.length&&open.length)ids=open;
+ return {ids:ids, cost:cost};}
+
+/* one pattern, read whole. path is its real releases; the bite is the first
+   one cut to the allowance and worked out on a copy of its own. */
+function questPickRead(p,nm,now){
+ var r=compute(), s=questPickSab(r,nm); if(!s)return null;
+ var w=achPatWeight('sab',nm).w, found=questPickFound(p,nm);
+ var cut=questPickCut(p,questPickPlaces(s),now);
+ return questPickOn(p,function(fresh){
+  var path=questPickPath(fresh(),nm), last=path.steps[path.steps.length-1];
+  var end=path.closes&&last?last.w:null, left=path.closes?path.steps.length:null;
+  var out={nm:nm, w:w, found:found, end:end, left:left, pct:end===null?null:questPickPct(found,w,end),
+   back:path.closes&&last?last.ex-path.ex0:0, newer:0, bite:null};
+  if(last){var had=r.sabs.map(function(x){return x.nm;});
+   out.newer=last.now.filter(function(x){return had.indexOf(x)<0;}).length;}
+  if(cut.ids.length){
+   var f=fresh(), before=compute();
+   var places=questPickPlaces(questPickSab(before,nm)).filter(function(n){return cut.ids.indexOf(n.i)>=0;});
+   if(places.length){
+    var after=questPickRun(f,places), gone=!questPickSab(after,nm), w1=achPatWeight('sab',nm).w;
+    out.bite={ids:cut.ids, cost:cut.cost, w:w1, closes:gone,
+     pct:gone?100:end===null?null:questPickPct(found,w1,end)};}}
+  return out;});}
+
+/* the saboteurs the person could be offered: named, formed, their own */
+function questPickNames(r){
+ var seen={};
+ return ((r&&r.sabs)||[]).filter(function(s){
+  if(s.over||s.unnamed||seen[s.nm])return false; seen[s.nm]=1; return true;}).map(function(s){return s.nm;});}
+/* THE PICK, first true row, ties to more expressed back and then fewer new
+   saboteurs showing:
+     1 started and one release finishes   2 started, highest percent
+     3 not started, one release finishes  4 their own word, under half kept
+     5 sits under one of their clear two  6 the heaviest, which is the one
+       that gives the most back when it closes and not the biggest number
+   started is the names a quest has been accepted on, resting the names a no
+   is still resting. Returns {ok:false,why} where there is nothing true to say. */
+function questPick(p,o){
+ o=o||{};
+ var now=o.now||Date.now();
+ if(typeof showOnly==='function'&&showOnly(p))return {ok:false, why:'example'};
+ var r=compute();
+ if(!r||r.unread)return {ok:false, why:'unread'};
+ var rest=o.resting||[], started=o.started||[];
+ var all=questPickNames(r).filter(function(nm){return rest.indexOf(nm)<0;})
+  .map(function(nm){return questPickRead(p,nm,now);}).filter(function(x){return x&&x.left!==null;});
+ var best=function(L){return L.slice().sort(function(a,b){return b.back-a.back||a.newer-b.newer;})[0]||null;};
+ var out=function(rule,x){return x?Object.assign({ok:true, rule:rule},x):null;};
+ var mine=all.filter(function(x){return started.indexOf(x.nm)>=0;});
+ var most=Math.max.apply(null,[-1].concat(mine.map(function(x){return x.pct||0;})));
+ var hit=out(1,best(mine.filter(function(x){return x.left===1;})))
+  ||out(2,best(mine.filter(function(x){return (x.pct||0)===most;})))
+  ||out(3,best(all.filter(function(x){return x.left===1;})));
+ if(hit)return hit;
+ var word=intentionRead(p,now);
+ if(word.said>=3&&word.did*2<word.said)return {ok:true, rule:4, said:word.said, did:word.did};
+ var two=primaryTwo(p).two;
+ for(var i=0;i<two.length;i++){
+  var names=[].concat.apply([],QP_UNDER[two[i].nm]||[]);
+  var under=out(5,best(all.filter(function(x){return names.indexOf(x.nm)>=0;})));
+  if(under){under.arch=two[i].nm; return under;}}
+ return out(6,best(all))||{ok:false, why:'nothing'};}
+
+/* WHAT CQ SAYS. It names the pick and why, and only what a release would do.
+   It asks nothing yet, because nothing is there to take a yes (slice 3). */
+var QP_COUNT=['','one','two','three','four','five','six'];
+function questPickSay(x){
+ if(!x||!x.ok)return !x||x.why==='unread'?'Nothing has been entered yet, so there is nothing to pick.'
+  :x.why==='example'?'This is a worked example. There is nothing of yours to pick.'
+  :'Nothing is formed enough to name yet.';
+ if(x.rule===4)return 'Your own word. You set '+x.said+' rituals this week and kept '+x.did+'. Keep the next one.';
+ var nm=x.nm, b=x.bite, out=[];
+ out.push(x.rule===1||x.rule===2?'Your '+nm+'.'
+  :x.rule===5?'The '+nm+'. It sits in the way of your '+x.arch+'.'
+  :x.rule===6?'The '+nm+'. Closing it gives you the most back.'
+  :'The '+nm+'.');
+ if(x.pct!==null)out.push('You\'re '+x.pct+' percent done with it.');
+ if(x.left===1)out.push('You\'re really close. One release finishes it.');
+ else if(x.left<=QP_FAR)out.push('It takes '+QP_COUNT[x.left]+' small releases.');
+ else out.push('It\'s a long one. Start with one release.');
+ if(x.left>1&&x.pct!==null&&b&&b.pct!==null&&b.pct>x.pct)out.push('The next one is worth another '+(b.pct-x.pct)+' percent.');
+ return out.join(' ');}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_UNDER:QP_UNDER,questPickWeight:function(nm){var x=achPatWeight('sab',nm); return x&&x.w;},
+ questPickOn:questPickOn,questPickPath:questPickPath,questPickRun:questPickRun,questPickPlaces:questPickPlaces,questPickSab:questPickSab,
+ questPickRead:questPickRead,questPickPct:questPickPct,questPick:questPick,questPickSay:questPickSay});
+/* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
 
@@ -57267,7 +57547,11 @@ var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|d
 var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
 function hubQuestAct(w){return function(t){var m=HUB_QUESTACT.exec(t); return m&&w.indexOf(m[1])>=0?{arg:''}:null;};}
-cqPlug({id:'quest',asks:[{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+/* "What should I work on?", answered any time (engine/questpick.js) */
+var HUB_WORKON=[/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|start|focus on|tackle|release|begin)(?: (?:first|next|now|today|here))*$/,
+ /^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
+ /^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
+cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:HUB_WORKON},{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
  {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
  {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
  {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},

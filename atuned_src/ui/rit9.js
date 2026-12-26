@@ -188,13 +188,30 @@ function rit9LeftHtml(st){
   var on=st.act.some(function(p){return p.rel===n.i;});
   return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.',
    plus:{act:'r9-rel', on:on, say:on?n.k+' is on your week':'Release '+n.k+' each day for '+RIT9_REP+' days'}});}).join('');
- var fit=rit9Fit(st), lib=RIT_KINDS.filter(function(K){return K.k!=='aff'&&K.k!=='msr';}).map(function(K){
+ var fit=rit9Fit(st), quests=rit9Quests(), lib=RIT_KINDS.filter(function(K){return K.k!=='aff'&&K.k!=='msr';}).map(function(K){
   var n=fit.filter(function(p){return rit9KindOfStep(p.k)===K.k;}).length; if(!n)return '';
   return '<button type="button" class="r9-row r9-lib" data-act="r9-lib" data-id="'+K.k+'"'+rvTip(K.nm,K.says)+'>'
    +'<i class="r9-sw" style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(K.nm)+'</span>'
    +'<span class="r9-cnt" data-say="value">'+n+'</span>'+ritIc('fwd','r9-chev')+'</button>';}).join('');
- return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
+ return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Quests',quests)+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
   +'</div>'+rit9Sec('Library',lib)+'</div>';}
+
+/* EVERY QUEST THEY HAVE ON OR SAVED, 26 December, his words: "you should be
+   able to see all your active quests in the ritual builder". Drawn off the
+   runs themselves, so there is one list and no ritual row to fall out of step.
+   A pattern's quest runs from here; any other opens on the Avatar page. */
+function rit9Quests(){
+ if(!ritOwn())return '';
+ return questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&questShows(x.d)&&['active','accepted','paused'].indexOf(x.s.status)>=0;})
+  .map(function(x){
+   var mine=questPickIs(x.d), far=mine?questPickFar(x.r):'';
+   var say=far||(x.s.status==='active'?'On':x.s.status==='paused'?'Paused':'Later');
+   return '<div class="r9-row r9-quest"><button type="button" class="r9-rowb" data-act="r9-quest" data-id="'+esc(x.r.id)+'"'+rvTip(x.d.title,x.d.intention)+'>'
+    +'<i class="r9-sw" style="--c:'+ritKindCol('rel')+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(x.d.title)+'</span>'
+    +'<span class="r9-mn" data-say="value">'+esc(say)+'</span></button>'
+    +(mine&&far!=='Closed'?'<button type="button" class="btn r9-go" data-act="r9-qgo" data-id="'+esc(x.r.id)+'"'+rvTip(x.d.title,'Opens the release at its places. Nothing starts until you press Begin.')+'>Run now</button>':'')
+    +'</div>';}).join('');}
 
 /* A PAST CHALLENGE STAYS IN SIGHT WHILE IT COUNTS, 19 December, the site
    audit. Round 9 made the page's challenges the Compass's three stations, and
@@ -625,6 +642,8 @@ function rit9Click(ev){
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
+  case 'r9-qgo': questPickGo(id); ritRender(); return;
+  case 'r9-quest': setTab(TAB.INTAKE); avSub('quest'); return;
   case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;

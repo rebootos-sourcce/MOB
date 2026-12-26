@@ -9,6 +9,11 @@
    that cannot fail is not a gate, the rule tests/boot.js and tests/daily.js
    both already carry.
 
+   CHANGED 25 December, the owner approved a new practitioner wireframe: the
+   centre is the body alone, the rail is Summary with Edit rituals, a wheel,
+   accountability, tick boxes and a many person view. Checks that contradict
+   it are rewritten in place with a note; new ones are at the foot.
+
    Run from the repo root: NODE_PATH=<playwright install> node tests/practitioner.js
    ATUNED_FILE overrides the build under test, the same convention every
    other browser gate here uses (tests/collide.js, tests/design.js).
@@ -88,8 +93,10 @@ for(const [w,h] of [[1600,1000],[390,844]]){
  ok(m.device,w+': written to this device, never to the profile');
  ok(m.clients&&m.page,w+': a Clients row appears under it and opens the practitioner page');
  ok(m.noIntro,w+': the old intro paragraph is gone from the page');
- ok(JSON.stringify(m.headings)==='["Clients","Examples"]',
-  w+': the rail reads exactly Clients and Examples, no "Your" and no "Worked", got '+JSON.stringify(m.headings));
+ /* CHANGED 25 December: the wireframe heads the list People, under the rail
+    section already named Clients */
+ ok(JSON.stringify(m.headings)==='["People","Examples"]',
+  w+': the rail reads exactly People and Examples, no "Your" and no "Worked", got '+JSON.stringify(m.headings));
  ok(m.signin,w+': signed out, the Clients heading offers Sign in rather than an Invite button');
  ok(m.sightN===0,w+': the real client list is empty, got '+m.sightN);
  ok(m.offAgain,w+': off from the same menu shuts the door and leaves the page');
@@ -100,23 +107,21 @@ for(const [w,h] of [[1600,1000],[390,844]]){
 await p.evaluate(()=>{pracSwitch(true); setTab(TAB.PRACTITIONER);});
 await p.waitForTimeout(150);
 
-console.log('=== the left rail lists real example people, by a real place word or a dash ===');
+/* CHANGED 25 December: the approved wireframe puts the coherence number in a
+   circle on each row, with when a day was last kept under the name. It was a
+   place word. */
+console.log('=== the left rail lists real example people, by number and last practice ===');
 const rows=await p.evaluate(()=>[].map.call(document.querySelectorAll('#prlist .pr-client[data-pri]'),
  b=>({i:+b.getAttribute('data-pri'),t:b.textContent,
+  num:((b.querySelector('.pr-num')||{}).textContent||'').trim(),
   val:((b.querySelector('.pr-cst')||{}).textContent||'').trim()})));
 ok(rows.length>=10,'at least ten example people listed, got '+rows.length);
 ok(rows.every(r=>!/not built yet/i.test(r.t)),'no row reads "not built yet"');
 ok(rows.some(r=>/Wren/.test(r.t)),'Wren is in the list');
-/* THE ONE VALUE IS A PLACE WORD, OR A DASH, NEVER A TIER OR A SCORE. "Get
-   rid of the reading where it says severe," his words, named by the
-   general case: no tier word, no percent, no fraction prints on this row
-   any more, only OB_PLACES's own seven words. */
-const PLACE_WORDS=['Pelvis','Belly','Stomach','Chest','Throat','Forehead','Head'];
-ok(rows.every(r=>!/%|\b\d+(\.\d+)?\/\d+\b/.test(r.val)),'no row prints a percent or a score, '+JSON.stringify(rows.filter(r=>/%|\/\d/.test(r.val)).map(r=>r.val)));
-ok(rows.every(r=>!/severe|moderate|mild|mastery|embodied|oscillating|contracted/i.test(r.val)),
- 'no row prints a tier word, '+JSON.stringify(rows.filter(r=>/severe|moderate|mild|mastery|embodied|oscillating|contracted/i.test(r.val)).map(r=>r.val)));
-ok(rows.every(r=>r.val==='–'||PLACE_WORDS.indexOf(r.val)>=0),
- 'every row value is a real OB_PLACES word or a dash, got '+JSON.stringify(rows.filter(r=>r.val!=='–'&&PLACE_WORDS.indexOf(r.val)<0).map(r=>r.val)));
+ok(rows.every(r=>/^\d{1,3}$/.test(r.num)),'every row carries a coherence number, no percent sign, '+JSON.stringify(rows.map(r=>r.num)));
+ok(rows.every(r=>/^(practised (today|yesterday|\d+ days ago)|no practice in three weeks)$/.test(r.val)),
+ 'every row says when a day was last kept, off the record, '+JSON.stringify(rows.map(r=>r.val)));
+ok(rows.every(r=>!/severe|moderate|mild|mastery|embodied|oscillating|contracted/i.test(r.val)),'no row prints a tier word');
 
 console.log('\n=== opening a client fills the centre: a name and a real, computed body figure ===');
 const wrenIdx=await p.evaluate(()=>PEOPLE.findIndex(x=>x.nm==='Wren'));
@@ -124,44 +129,62 @@ ok(wrenIdx>=0,'Wren exists in PEOPLE');
 await p.evaluate(i=>document.querySelector('#prlist [data-pri="'+i+'"]').click(),wrenIdx);
 await p.waitForTimeout(150);
 const detail=await p.evaluate(()=>{
- const h2=(document.querySelector('#prac .pr-centre h2')||{}),
-  cv=document.querySelector('#prac canvas[data-prcv]'),
-  ov=document.querySelector('#prac svg.pr-fig-ov');
- return {h2:h2.textContent||'', tip:h2.getAttribute('data-tip')||'',
+ /* CHANGED 25 December: nothing but the body sits in the centre, so the name
+    and its hover are read off the head of the right rail */
+ const h2=(document.querySelector('#prrail .pr-head .ins-nm')||document.createElement('i')),
+  /* CHANGED 25 December: the figure is the Body page's own renderer in #prbody,
+     not a drawing this page made */
+  cv=document.querySelector('#prbody canvas#bmcv');
+ return {h2:h2.textContent||'', tip:h2.getAttribute('data-tip')||'', /* the names and loads on the seven pills are the drawing's own */
+  words:(function(){var c=document.getElementById('prac').cloneNode(true); c.querySelectorAll('#prbody,.pr-face').forEach(function(e){e.remove();});
+   return c.textContent.trim();})(),
   cv:!!cv, cvW:cv?cv.width:0, cvH:cv?cv.height:0,
-  rings:ov?ov.querySelectorAll('.pr-fig-hit').length:0,
+  pills:document.querySelectorAll('#prbody [data-bmseatp]').length,
   acgf:!!document.querySelector('#prac .ac-gf'), aclead:!!document.querySelector('#prac .ac-lead'),
   /* loaded carries k and b, never i (pracRead, ui/practitioner.js): the
      index is looked up the same way pracAddrIdx already does it */
   top:pracAddrIdx(pracRead(PEOPLE[PRAC_SEL]).loaded[0])};});
-ok(detail.h2.indexOf('Wren')>=0,'the centre is headed Wren, got "'+detail.h2+'"');
+ok(detail.h2.indexOf('Wren')>=0,'the rail is headed Wren, got "'+detail.h2+'"');
+ok(detail.words==='','nothing but the body sits in the centre, got "'+detail.words+'"');
 /* ROLE AND AGE MOVED TO A HOVER, round [Phase 1]: the symbol-first rule.
    The old visible sentence, "Example person, not a client...", is gone
    from the printed page and reachable on the name itself instead. */
 ok(/Example person, not a client/.test(detail.tip),'the old description sentence is still reachable, on a hover, got "'+detail.tip+'"');
 ok(detail.cv&&detail.cvW>50&&detail.cvH>20,'a real canvas is drawn for the figure, '+detail.cvW+'x'+detail.cvH);
-ok(detail.rings>0,'the figure draws at least one pressable place ring, got '+detail.rings);
+ok(detail.pills===7,'the figure carries the seven chakra pills, got '+detail.pills);
 ok(!detail.acgf&&!detail.aclead,'no .ac-gf or .ac-lead remains on this page: the ring card and its prose are gone');
 
 console.log('\n=== pressing the figure\'s heaviest place opens it, named, in Selection ===');
 /* THE SAME CORRECTNESS BUG A DESIGN REVIEW ONCE CAUGHT, held as a gate: the
    row that opens must be the same address pracRead itself calls heaviest,
    never a different reading of the same figure. */
-const heavyPress=await p.evaluate(a=>{
- const r=document.querySelector('#prac [data-prd="addr:'+a+'"]');
- if(!r)return {found:false};
- r.dispatchEvent(new MouseEvent('click',{bubbles:true}));
- return {found:true};},detail.top);
-ok(heavyPress.found,'the heaviest address has a pressable ring on the figure');
+/* CHANGED 25 December: the points are painted on the renderer's canvas, so the
+   press lands on the point's own place on the screen. Where two sit on one
+   spot the heaviest of them answers */
+const spot=async a=>p.evaluate(a=>{
+ if(typeof BMG==='undefined'||!document.querySelector('#prbody canvas'))return null;
+ const pl=(BMG.byId[a]||[])[0]; if(!pl)return null;
+ const v=(pl.view==='back')?1:0, at=bmAt(pl,v), s=bmW2S(at[0]+bmVX(v),at[1]), r=BM.sv.getBoundingClientRect();
+ return {x:r.left+s[0],y:r.top+s[1]};},a);
+await p.waitForTimeout(600);
+const where=await spot(detail.top);
+if(where)await p.mouse.click(where.x,where.y);
+/* CHANGED 25 December: a press on a part fans its points out on the dial, and
+   the point is pressed there */
+await p.waitForTimeout(1200);
+const fanned=await p.evaluate(a=>{const D=typeof BodyDial!=='undefined'&&BodyDial.open&&BodyDial.live[BodyDial.open]; if(!D)return null;
+ const i=D.items.filter(x=>x.id===a)[0], r=BM.sv.getBoundingClientRect(); return i?{x:r.left+i.x,y:r.top+i.y}:null;},detail.top);
+if(fanned)await p.mouse.click(fanned.x,fanned.y);
+ok(!!where,'the heaviest address has a point on the figure to press');
 await p.waitForTimeout(150);
 const drill=await p.evaluate(()=>{
  const b=document.getElementById('rdrill'), inner=b&&b.querySelector('[data-prdrill]');
  return {shown:b&&b.style.display==='block', named:inner?inner.getAttribute('data-prdrill'):null,
-  nm:(b&&b.querySelector('.ad-nm')||{}).textContent||'', marked:!!document.querySelector('#prac .pr-fig-hit.pr-sel')};});
+  nm:(b&&b.querySelector('.ad-nm')||{}).textContent||'', marked:!!document.querySelector('#prrail .pr-row.pr-sel')};});
 const wantK=await p.evaluate(a=>BY[a].k,detail.top);
 ok(drill.shown&&drill.named==='Wren',"the drill opens in Selection, named for Wren, got "+JSON.stringify(drill));
 ok(drill.nm===wantK,'it names the same heaviest address pracRead reads, "'+drill.nm+'" vs "'+wantK+'"');
-ok(drill.marked,'the pressed ring is marked selected on the figure');
+ok(drill.marked,'the pressed place is marked selected in the rail');
 
 console.log('\n=== round QB: the client\'s analytics, now in What is running, every press answered in Selection ===');
 /* the rail reads What is running, Selection and Notes, in that order, and
@@ -203,33 +226,37 @@ const cr=await p.evaluate(async()=>{var h=document.getElementById('prrail'), t=h
  var opened=!!document.querySelector('#rdrill [data-prdrill="Diane"]');
  pracDrillClear(); pracMark();
  return {name:/^Diane/.test(t.trim()), tier:t.indexOf(pracCap(pracTierWord(snap)))>=0, pats:pats.every(function(n){return t.indexOf(n)>=0;}),
-  npats:pats.length, leak:leak.length, lines:st.length+mine.length, opened:opened, tips:tips,
+  edit:h.querySelectorAll('[data-predit]').length, npats:pats.length, leak:leak.length, lines:st.length+mine.length, opened:opened, tips:tips,
   ins:getComputedStyle(document.querySelector('#rpanel .lsec[data-sec="you"]')).display};});
+ok(cr.edit===1,'CLIENT RAIL: one Edit rituals button, got '+cr.edit);
 ok(cr.name&&cr.tier&&cr.pats&&cr.npats>0,'CLIENT RAIL: it names the client, their tier and their patterns, read off the same summary the page reads, '+JSON.stringify(cr));
 ok(cr.leak===0&&cr.lines>0,'CLIENT RAIL: no story line reaches it, the client\'s or the practitioner\'s own, '+cr.leak+' of '+cr.lines+' found');
 ok(cr.ins==='none','CLIENT RAIL: the practitioner\'s own Insight and Chain stay off this page, got '+cr.ins);
 ok(cr.opened,'CLIENT RAIL: a pattern pressed on it opens in Selection, named for the client');
 ok(cr.tips,'CLIENT RAIL: every state word on it carries its meaning on hover and tap');
-/* the four figures are loopRead's own answer for the same record, now in #prrun */
-const figs=await p.evaluate(()=>{var R=pracEx(PEOPLE[PRAC_SEL]), L=R.loop;
- var v=k=>((document.querySelector('#prrun [data-prd="fig:'+k+'"] .lp-fv')||{}).textContent||'');
- var n=x=>x?String(x):'–';
- return {ok:v('confirmed')===n(L.confirmed)&&v('unanswered')===n(L.unanswered)&&v('declined')===n(L.declined.length)
-  &&v('practised')===n(L.practice.events), conf:L.confirmed, ev:L.practice.events, days:R.days.length,
+/* CHANGED 25 December: the What is running cards (four figures, plain words
+   with unanswered and declined counts) are replaced by the wireframe's
+   streak, kept, missed and three weeks of days. Unanswered and declined are
+   on its Never list. */
+const figs=await p.evaluate(()=>{var R=pracEx(PEOPLE[PRAC_SEL]);
+ var st=R.days.map(d=>d.status), kept=st.filter(x=>x==='completed'||x==='partial').length,
+  miss=st.filter(x=>x==='missed').length, run=0, due=st.filter(x=>x!=='none'&&x!=='scheduled');
+ for(var i=due.length-1;i>=0&&(due[i]==='completed'||due[i]==='partial');i--)run++;
+ var v=[].map.call(document.querySelectorAll('#prrun .pr-acct b'),b=>b.textContent);
+ return {v:v, want:[String(run),String(kept),String(miss)], days:R.days.length,
   cells:document.querySelectorAll('#prrun .pr-day').length,
-  say:(document.querySelector('#prrun .pr-say')||{}).textContent||''};});
-ok(figs.ok,'the four figures print loopRead\'s own counts, in the rail');
-ok(figs.conf>0&&figs.ev>0,'Diane\'s example has confirmed patterns and practice to show');
+  say:(document.querySelector('#prrail .pr-say')||{}).textContent||''};});
+ok(JSON.stringify(figs.v)===JSON.stringify(figs.want),'streak, kept and missed are counted off the record\'s own days, '+JSON.stringify(figs));
 ok(figs.cells===figs.days&&figs.days===21,'one cell a day for the window, got '+figs.cells);
-ok(/Diane has said yes to/.test(figs.say)&&/not marked done/.test(figs.say),'the plain words name what moved and the miss run, got "'+figs.say+'"');
-ok(!/%|\b\d+ ?\/ ?\d+\b|\bof \d+\b|\bscore\b/i.test(figs.say),'the plain words print no percent, no score and no count against a total');
+ok(/Diane has said yes to/.test(figs.say)&&/Practised on \d+ days? in the last three weeks/.test(figs.say),'the plain words name what was said yes to and the days kept, got "'+figs.say+'"');
+ok(!/%|\b\d+ ?\/ ?\d+\b|\bscore\b|waiting for an answer|turned down/i.test(figs.say),'the plain words print no percent, no score, nothing unanswered or declined');
 /* every kind of press this page still exposes opens its own drill in
    Selection, named for the client. "seat:" has no element on the page any
    more since the ring card was deleted; its drill function stays reachable
    through pracOpen for a future caller and is not tested by a click here. */
 const kinds=await p.evaluate(async()=>{
  var out={}, sel=[];
- ['day:','pat:','dec:','fig:'].forEach(k=>{var e=document.querySelector('[data-prd^="'+k+'"]'); if(e)sel.push(e.getAttribute('data-prd'));});
+ ['day:','pat:','addr:'].forEach(k=>{var e=document.querySelector('[data-prd^="'+k+'"]'); if(e)sel.push(e.getAttribute('data-prd'));});
  for(const k of sel){
   var e=document.querySelector('[data-prd="'+k+'"]');
   if(!e){out[k]='MISSING'; continue;}
@@ -259,7 +286,7 @@ const silent=await p.evaluate(()=>{var nm=PEOPLE[PRAC_SEL].nm, keep=PRAC_RCACHE[
  PRAC_RCACHE[nm].unread=keep; renderPrac(); return {n:n, said:said};});
 ok(silent.n===0&&silent.said,'an unread field draws no figure, day or pattern and says so');
 /* leaving the page empties every host this page owns */
-const left=await p.evaluate(()=>{document.querySelector('#prrun [data-prd="fig:practised"]').click();
+const left=await p.evaluate(()=>{var d=document.querySelector('#prrun [data-prd^="day:"]'); if(d)d.click();
  setTab(TAB.FIELD);
  var r={drill:document.getElementById('rdrill').innerHTML.length, prac:document.getElementById('prac').innerHTML.length,
   prlist:document.getElementById('prlist').innerHTML.length, prrun:document.getElementById('prrun').innerHTML.length,
@@ -303,7 +330,7 @@ const back=await p.evaluate(async()=>{
  await pracLiveRead(); renderPrac(); await w(200);
  var svg=document.querySelector('#prlist .pl-tg svg'), out={mark:svg?svg.getBoundingClientRect().width:-1};
  document.querySelector('[data-plo="g1"]').click(); await w(300);
- var c=document.getElementById('prac'), f=c.querySelector('.pr-fig-wrap').getBoundingClientRect(), cr=c.getBoundingClientRect();
+ var c=document.getElementById('prac'), f=(c.querySelector('#prbody')||document.createElement('i')).getBoundingClientRect(), cr=c.getBoundingClientRect();
  out.tags=c.querySelectorAll('.pl-tg,.pr-conn').length; out.w=f.width; out.h=f.height; out.cw=cr.width; out.vh=innerHeight;
  out.rail=!!document.querySelector('#prrail [data-plconn]');
  document.querySelector('#prrail [data-plconn]').click(); await w(100);
@@ -353,6 +380,247 @@ const priv=await p.evaluate(()=>{
  return row?row.textContent:'ROW NOT FOUND';});
 ok(/nobody/i.test(priv),'the sight row reads nobody by default, got "'+priv+'"');
 ok(!/Wren|Derek|Sofia|Marcus|James|Angela/.test(priv),'no example name is fabricated into the sight row');
+
+/* ---------- 25 December, the approved wireframe, slice 1 ---------- */
+console.log('\n=== the wheel: Edit rituals, cards, press and drag, days, time, order, send ===');
+await p.setViewportSize({width:1920,height:1080});
+await p.evaluate(()=>{ACC_OPEN=null; setTab(TAB.PRACTITIONER);}); await p.waitForTimeout(300);
+const run=async(name,fn)=>{try{await fn();}catch(e){ok(false,name+' did not run: '+String(e.message).split('\n')[0]);}};
+const press=async sel=>{await p.click(sel,{timeout:2500}); await p.waitForTimeout(120);};
+const openPerson=async nm=>{const i=await p.evaluate(n=>PEOPLE.findIndex(x=>x.nm===n),nm);
+ await press('#prlist [data-pri="'+i+'"]');};
+await run('wheel',async()=>{
+ await openPerson('Ana');
+ await press('[data-predit]');
+ const w=await p.evaluate(()=>{const c=document.getElementById('prac');return {
+  body:!!c.querySelector('#prbody'), wheel:!!c.querySelector('.pr-wheel'),
+  hub:(c.querySelector('.pr-hub')||{}).innerText||'', empty:c.querySelectorAll('.pr-empt').length,
+  secs:[...document.querySelectorAll('#rpanel>.lsec')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getAttribute('data-sec')).join(),
+  back:!!document.querySelector('[data-prback]'), rail:document.getElementById('prrail').innerText};});
+ ok(!w.body&&w.wheel&&w.empty===8,'Edit rituals swaps the body for a wheel of eight empty places, '+JSON.stringify([w.body,w.wheel,w.empty]));
+ ok(/^Ana\s+\d{1,3}$/.test(w.hub.trim()),'the middle carries the name and the number, got "'+w.hub+'"');
+ ok(w.secs==='client'&&w.back&&/For Ana/.test(w.rail)&&/Nothing changes until Ana says yes\./.test(w.rail),'the rail is the editor alone, got '+w.secs);
+ await press('[data-prkind="rit"]');
+ const k=await p.evaluate(()=>[...document.querySelectorAll('[data-prcard]')].map(e=>e.getAttribute('data-prcard')));
+ ok(k.length===5,'five cards then Show all, got '+k.length);
+ await press('[data-prcard="'+k[0]+'"]');
+ /* drag a second one onto the foot of the wheel */
+ const from=await p.locator('[data-prcard="'+k[1]+'"]').boundingBox(), to=await p.locator('.pr-wheel').boundingBox();
+ await p.mouse.move(from.x+40,from.y+20); await p.mouse.down();
+ await p.mouse.move(to.x+to.width*0.7,to.y+to.height*0.8,{steps:12}); await p.mouse.up(); await p.waitForTimeout(150);
+ const two=await p.evaluate(()=>({n:document.querySelectorAll('#prac button.pr-slot.pr-rit').length,
+  off:document.querySelectorAll('[data-prcard][aria-disabled="true"]').length}));
+ ok(two.n===2&&two.off===2,'a press and a drag each put one on the wheel and grey its card, '+JSON.stringify(two));
+ /* keyboard adds, and four is the ceiling */
+ await p.focus('[data-prcard="'+k[2]+'"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+ await press('[data-prcard="'+k[3]+'"]'); await press('[data-prcard="'+k[4]+'"]');
+ ok(await p.evaluate(()=>document.querySelectorAll('#prac button.pr-slot.pr-rit').length)===4,'up to four rituals, a fifth is refused');
+ await press('[data-prkind="rel"]');
+ await p.evaluate(()=>document.querySelector('[data-prcard]:not([aria-disabled])').click());
+ ok(await p.evaluate(()=>document.querySelectorAll('#prac button.pr-slot.pr-rel').length)===1,'releases go on the left');
+ /* keyboard opens a thing on the wheel; days, time, order, Remove, Done */
+ await p.focus('[data-prslot="rit,0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+ const ed=await p.evaluate(()=>({t:document.getElementById('prrail').innerText,
+  days:document.querySelectorAll('[data-priday]').length, times:document.querySelectorAll('[data-pritime]').length,
+  mv:document.querySelectorAll('[data-prmv]').length, foc:document.activeElement.getAttribute('data-prslot')}));
+ ok(ed.days===7&&ed.times===3&&ed.mv===2&&/Remove/.test(ed.t)&&/Done/.test(ed.t),'a pressed thing opens days, time, order, Remove and Done, '+JSON.stringify(ed));
+ ok(ed.foc==='rit,0','the keyboard stays on the thing it pressed');
+ const first=await p.evaluate(()=>document.querySelector('[data-prslot="rit,0"]').innerText);
+ await press('[data-prmv="1"]');
+ ok(await p.evaluate(()=>document.querySelector('[data-prslot="rit,1"]').innerText.slice(2))===first.slice(2),'Later moves it down the order');
+ await press('[data-prrm]');
+ ok(await p.evaluate(()=>document.querySelectorAll('#prac button.pr-slot.pr-rit').length)===3,'Remove takes it off');
+ const foot=await p.evaluate(()=>({d:document.querySelectorAll('[data-prday]').length, t:!!document.querySelector('[data-prtime]'),
+  m:!!document.getElementById('prmsg'), s:(document.querySelector('[data-prsend]')||{}).textContent}));
+ ok(foot.d===7&&foot.t&&foot.m&&foot.s==='Send to Ana','days for all, time, a line and Send, '+JSON.stringify(foot));
+ await press('[data-prsend]');
+ ok(/Ana is a worked example, so nothing was sent/.test(await p.evaluate(()=>(document.getElementById('status')||{}).textContent||'')),
+  'sending for an example says nothing was sent');
+ const small=await p.evaluate(()=>{const bad=[];
+  document.querySelectorAll('#prac button,#prrail button,#prrail select,#prrail textarea,#prlist button,#prlist .pr-tick:has(input),#prlist .pr-all').forEach(e=>{
+   if(!e.offsetParent||e.closest('.pr-sort,.pl-tags,[inert]'))return; const r=e.getBoundingClientRect(); if(r.width<43.5||r.height<43.5)bad.push((e.className||e.tagName)+' '+Math.round(r.width)+'x'+Math.round(r.height));});
+  const tiny=[]; document.querySelectorAll('#prac *,#prrail .pr-edit *').forEach(e=>{
+   if(e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<13)tiny.push(e.className||e.tagName);});
+  return {bad:bad.slice(0,6),tiny:tiny.slice(0,6)};});
+ ok(!small.bad.length,'every new control is 44 or more, '+JSON.stringify(small.bad));
+ ok(!small.tiny.length,'no word on the wheel or in the editor is under 13px, '+JSON.stringify(small.tiny));
+ const still=await p.evaluate(()=>{const e=document.querySelector('.pr-swap'), a=getComputedStyle(e);
+  const was=a.animationName, fn=a.animationTimingFunction; document.body.classList.add('quiet');
+  const q=getComputedStyle(e).animationName; document.body.classList.remove('quiet'); return {was,fn,q};});
+ ok(still.was==='pr-in'&&/cubic-bezier\(0\.4, 0, 0\.2, 1\)/.test(still.fn)&&still.q==='none','the swap eases in and out, and is still under quiet, '+JSON.stringify(still));
+ await press('[data-prback]');
+ ok(await p.evaluate(()=>!!document.querySelector('#prbody canvas')&&!document.querySelector('.pr-wheel')),'Back to body returns to the body');
+ await press('[data-predit]'); await openPerson('Derek');
+ ok(await p.evaluate(()=>!!document.querySelector('#prbody canvas')&&!document.querySelector('.pr-wheel')),'landing on another client shows their body');});
+
+console.log('\n=== many people: tick boxes, Select all, a row each ===');
+await run('many',async()=>{
+ const tick=async nm=>{const i=await p.evaluate(n=>PEOPLE.findIndex(x=>x.nm===n),nm); await press('#prlist [data-prtick="ex:'+i+'"]');};
+ await tick('Diane');
+ ok(await p.evaluate(()=>!document.querySelector('.pr-many')),'one tick keeps the one person view');
+ await tick('James');
+ const m=await p.evaluate(()=>({rows:[...document.querySelectorAll('.pr-many tbody tr')].map(r=>r.querySelector('th').firstChild.textContent),
+  cells:document.querySelector('.pr-many tbody tr').querySelectorAll('td .pr-cell').length,
+  cols:document.querySelectorAll('[data-prcol]').length, rail:document.getElementById('prrail').innerText,
+  line:!!document.getElementById('prline'),
+  fit:document.querySelector('.pr-trk').scrollWidth<=document.querySelector('.pr-trk').clientWidth+1}));
+ ok(m.rows.length===2&&m.cols===21&&m.cells===21,'two ticked: a row each, three weeks, '+JSON.stringify([m.rows,m.cols,m.cells]));
+ ok(m.fit,'the three weeks fit the centre at 1920');
+ ok(/Could use a word/.test(m.rail)&&/missed the last two/.test(m.rail)&&/nothing taken on yet/.test(m.rail),'Could use a word names why');
+ ok(/\d of 2/.test(m.rail)&&m.line,'the rail counts who practised this week, and examples carry the line to many');
+ const col=await p.evaluate(()=>document.querySelectorAll('[data-prcol]')[3].getAttribute('data-prcol'));
+ await press('[data-prcol="'+col+'"]');
+ const d=await p.evaluate(k=>({pressed:document.querySelector('[data-prcol="'+k+'"]').getAttribute('aria-pressed'),
+  head:document.getElementById('prrail').innerText.indexOf(new Date(k+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))>=0}),col);
+ ok(d.pressed==='true'&&d.head,'a pressed day names who did what that day, '+JSON.stringify(d));
+ await press('#prlist [data-prall]');
+ ok(await p.evaluate(()=>document.querySelectorAll('.pr-many tbody tr').length===pracRoster().length),'Select all ticks everyone');
+ await press('#prrail [data-propen]');
+ ok(await p.evaluate(()=>!document.querySelector('.pr-many')&&!!document.querySelector('#prbody canvas')&&!document.querySelector('[data-prtick]:checked')),
+  'Open goes to that person\'s body');});
+
+console.log('\n=== the rules: no percent, no Severe, nothing unanswered, never ordered by coherence ===');
+await run('rules',async()=>{
+ const r=await p.evaluate(async()=>{const bad={pct:[],severe:[],unans:[],tier:0};
+  for(const i of pracRoster()){PRAC_SEL=i; renderPrac();
+   /* CHANGED 25 December: the seven pills' loads are the Body drawing's own,
+      as the approved wireframe shows them; coherence itself never takes one */
+   const t=['prlist','prrail','prrun','prac'].map(id=>{const c=document.getElementById(id); 
+    return c.querySelector('#prbody')?'':c.innerText;}).join('\n');
+   if(/%/.test(t))bad.pct.push(PEOPLE[i].nm);
+   if(/severe/i.test(t))bad.severe.push(PEOPLE[i].nm);
+   if(pracRead(PEOPLE[i]).tier==='Severe')bad.tier++;
+   const snap=pracRead(PEOPLE[i]), rec=pracexRead(PEOPLE[i],snap.top,new Date().toISOString());
+   if(rec&&rec.loop.patterns.filter(x=>x.state!=='confirmed').some(x=>!rec.loop.patterns.some(y=>y.state==='confirmed'&&y.name===x.name)
+     &&document.getElementById('prrail').innerText.indexOf('\n'+x.name+'\n')>=0))bad.unans.push(PEOPLE[i].nm);}
+  PRAC_SORT='attn'; renderPrac();
+  const order=pracSorted(), cq=order.map(i=>pracRead(PEOPLE[i]).cq);
+  bad.byCq=cq.every((v,k)=>!k||v>=cq[k-1]);
+  bad.first=order.slice(0,2).map(i=>PEOPLE[i].nm);
+  return bad;});
+ ok(!r.pct.length,'no percent sign anywhere on the page, '+JSON.stringify(r.pct));
+ ok(!r.severe.length&&r.tier>0,'the word Severe prints nowhere, with '+r.tier+' people in that band, '+JSON.stringify(r.severe));
+ ok(!r.unans.length,'no unanswered or declined pattern is shown, '+JSON.stringify(r.unans));
+ ok(!r.byCq,'Attention does not order people by coherence, first '+JSON.stringify(r.first));});
+
+/* ---------- 25 December, the hero and today ---------- */
+console.log('\n=== the centre is the Body page\'s own drawing, for that client ===');
+await p.setViewportSize({width:1920,height:1080});
+await p.evaluate(()=>{ACC_OPEN=null; setTab(TAB.PRACTITIONER); renderPrac();}); await p.waitForTimeout(500);
+await run('hero',async()=>{
+ const own=await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Sofia')); compute();
+  return {who:S.who, sq:JSON.stringify(W.concat(FIELD).map(n=>[n.sq,n.jq,n.pole,n.open,n.held,n.rep])),
+   st:JSON.stringify([S.dom,S.a1,S.a2,S.doms,S.arcs,S.roots,S.charge,S.replace,S.law,S.addr,S.rec]), rec:JSON.stringify(CURP), cq:compute().CQ};});
+ await p.evaluate(()=>{setTab(TAB.PRACTITIONER);}); await p.waitForTimeout(400);
+ await openPerson('Ana'); await p.waitForTimeout(900);
+ const h=await p.evaluate(()=>{const host=document.getElementById('prbody'), cv=host&&host.querySelector('canvas#bmcv');
+  const vis=sel=>[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').length;
+  let lit=0; if(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+   for(let i=0;i<d.length;i+=4*97)if(d[i+3]>200&&Math.max(d[i],d[i+1],d[i+2])>150)lit++;}
+  const c=document.getElementById('prac').getBoundingClientRect(), r=host?host.getBoundingClientRect():{width:0,height:0};
+  return {own:!!host&&typeof BM!=='undefined'&&BM.host===host&&!!BM.raf, lit, fill:[r.width/c.width, r.height/c.height],
+   pills:vis('#prbody [data-bmseatp]'), chrome:vis('#prbody .bm-fit,#prbody .bm-top,#prac [data-bmov],#prac [data-bmpart],#lpanel [data-bmov]'),
+   heart:(document.querySelector('#prbody [data-bmseatp="heart"] .bm-spv')||{}).textContent||'',
+   twin:typeof BM!=='undefined'&&!BM.one};});
+ ok(h.own&&h.lit>40,'the Body page\'s renderer draws into the centre and its loop runs, '+JSON.stringify([h.own,h.lit]));
+ ok(h.fill[0]>.98&&h.fill[1]>.97,'it fills the whole centre column, '+JSON.stringify(h.fill));
+ ok(h.twin&&h.pills===7&&!h.chrome,'front and back with the seven pills, and no overlay rail, part buttons or zoom, '+JSON.stringify([h.twin,h.pills,h.chrome]));
+ const want=await p.evaluate(()=>{var v; if(typeof pracWith!=='function')return 'no reader'; pracWith(PEOPLE.find(x=>x.nm==='Ana'),function(r){v=pct('weight',r.seats.find(s=>s.seat==='Heart').weight*10);}); return v+'%';});
+ ok(h.heart===want,'the Heart pill carries Ana\'s own load, '+h.heart+' against '+want);
+ const at=await p.evaluate(()=>{if(typeof PB==='undefined'||!PB)return null; const i=pracRead(PEOPLE[PRAC_SEL]).top[0], pl=BMG.byId[i][0], v=pl.view==='back'?1:0, a=bmAt(pl,v), s=bmW2S(a[0]+bmVX(v),a[1]),
+   r=BM.sv.getBoundingClientRect(); return {x:r.left+s[0],y:r.top+s[1],ids:pl.ids.map(k=>BY[k].n||BY[k].k)};});
+ if(at){await p.mouse.move(at.x,at.y); await p.waitForTimeout(350);}
+ const tip=await p.evaluate(()=>{const t=document.querySelector('#tip,.tip,[role=tooltip]'); return t&&t.getClientRects().length?t.innerText:'';});
+ ok(!!at&&at.ids.some(n=>tip.indexOf(n)>=0),'pointing at a point names it, got "'+tip.replace(/\n/g,' ')+'"');
+ const after=await p.evaluate(()=>({who:S.who, sq:JSON.stringify(W.concat(FIELD).map(n=>[n.sq,n.jq,n.pole,n.open,n.held,n.rep])),
+   st:JSON.stringify([S.dom,S.a1,S.a2,S.doms,S.arcs,S.roots,S.charge,S.replace,S.law,S.addr,S.rec]), rec:JSON.stringify(CURP)}));
+ ok(!!at&&after.who===own.who&&after.sq===own.sq&&after.st===own.st&&after.rec===own.rec,
+  'reading and drawing a client leaves the signed in person\'s own record and numbers untouched, '+JSON.stringify([after.sq===own.sq,after.st===own.st,after.rec===own.rec]));
+ /* round trip: the Body page after it, and back */
+ await p.evaluate(()=>{setTab(TAB.ENERGY);}); await p.waitForTimeout(1200);
+ const body=await p.evaluate(()=>({host:BM.host&&BM.host.id, raf:!!BM.raf, cv:!!document.querySelector('#emap canvas#bmcv'),
+   one:document.querySelectorAll('#bmcv').length, left:document.querySelectorAll('#prbody canvas').length, cq:BM.r&&BM.r.CQ,
+   on:!!BM.ov.on.addr, inert:!!(BM.well&&BM.well.hasAttribute('inert'))}));
+ ok(body.host==='emap'&&body.raf&&body.cv&&body.one===1&&!body.left&&!body.inert,'the Body page takes its renderer back whole, '+JSON.stringify(body));
+ ok(body.cq===own.cq&&at,'and draws the signed in person, not the client, '+body.cq+' against '+own.cq);
+ await p.evaluate(()=>{setTab(TAB.PRACTITIONER);}); await p.waitForTimeout(800);
+ ok(await p.evaluate(()=>!!document.querySelector('#prbody canvas')&&BM.host.id==='prbody'&&!!BM.raf),'and the client\'s body is drawn again on the way back');});
+
+console.log('\n=== on the page\'s white, the same renderer, and the press dial ===');
+await run('paper',async()=>{
+ await p.evaluate(()=>{ACC_OPEN=null; setTab(TAB.PRACTITIONER); renderPrac();}); await openPerson('Ana'); await p.waitForTimeout(1200);
+ const k=await p.evaluate(()=>{const h=document.getElementById('prbody'), cv=h.querySelector('canvas#bmcv');
+  const lum=c=>{const m=String(c).match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}); return .2126*m[0]+.7152*m[1]+.0722*m[2];};
+  const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let black=0, ink=0;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]>200){ink++; if(Math.max(d[i],d[i+1],d[i+2])<40)black++;}}
+  return {ground:lum(getComputedStyle(h).backgroundColor), words:[...h.querySelectorAll('.bm-spn,.bm-spv')].map(e=>1.05/(lum(getComputedStyle(e).color)+.05)),
+   seats:typeof pbSeats==='function'?pbSeats().map(x=>1.05/(lum('rgb('+x.c.join(',')+')')+.05)):[], black:black/(ink||1),
+   line:getComputedStyle(h.querySelector('.pm-vec path')).stroke};});
+ ok(k.ground>.85&&k.words.length>=7&&Math.min(...k.words)>=4.5,'a white ground, and the seven pills\' words read in ink, '+JSON.stringify([+k.ground.toFixed(2),+Math.min(...k.words).toFixed(1)]));
+ ok(k.seats.length===7&&Math.min(...k.seats)>=3&&k.black<.01,'every seat tone reads at 3 to 1 or better and no dark pit is painted, '+JSON.stringify([k.seats.map(x=>+x.toFixed(1)),+k.black.toFixed(4)]));
+ const at=await p.evaluate(()=>{const g=BMG.reg.filter(r=>r.v===0&&/Chest/.test(r.nm))[0], s=bmW2S((g.box[0]+g.box[2])/2-3,(g.box[1]+g.box[3])/2,0), r=BM.sv.getBoundingClientRect(); return {x:r.left+s[0],y:r.top+s[1]};});
+ await p.mouse.click(at.x,at.y); await p.waitForTimeout(1200);
+ const d=await p.evaluate(()=>{const D=typeof BodyDial!=='undefined'&&BodyDial.open&&BodyDial.live[BodyDial.open]; if(!D||BM.host.id!=='prbody')return null;
+  const i=D.items.filter(x=>x.kind==='dot')[0], r=BM.sv.getBoundingClientRect(); return {x:r.left+i.x,y:r.top+i.y,n:D.items.length,id:i.id,name:i.name,
+   shown:!!BodyDial.cv&&BodyDial.cv.isConnected&&!!BodyDial.cv.getContext('2d').pbPaper};});
+ ok(!!d&&d.n>3&&d.shown,'pressing a part of a client\'s body fans its points out, on paper, '+JSON.stringify(d&&[d.n,d.shown]));
+ if(d){await p.mouse.move(d.x,d.y); await p.waitForTimeout(500);}
+ const hub=await p.evaluate(()=>typeof BodyDial!=='undefined'&&BodyDial.pill&&BodyDial.pill.text);
+ ok(!!d&&hub===d.name,'pointing at a fanned point names it, '+hub);
+ if(d){await p.mouse.click(d.x,d.y); await p.waitForTimeout(500);}
+ const dr=await p.evaluate(()=>{const b=document.querySelector('#rdrill [data-prdrill]'); return b?b.parentNode.innerText:'';});
+ ok(!!d&&dr.indexOf(d.name)>=0,'pressing it opens the practitioner\'s own drill for that address');
+ await p.keyboard.press('Escape'); await p.waitForTimeout(900);
+ ok(await p.evaluate(()=>typeof BodyDial!=='undefined'&&!BodyDial.open),'Escape puts the dial away');});
+
+await run('same Body',async()=>{
+ const ctx=await b.newContext({viewport:{width:1600,height:1000}, reducedMotion:'reduce'}), q=await ctx.newPage();
+ await q.clock.setFixedTime(new Date('2026-03-10T12:00:00Z'));
+ await q.goto(FILE,{waitUntil:'load'}); await q.waitForTimeout(3500);
+ await q.evaluate(()=>{try{loginClose(); loginEnter();}catch(e){} pracSwitch(true); document.body.classList.add('quiet');});
+ const shot=async()=>{await q.evaluate(()=>setTab(TAB.ENERGY)); await q.waitForTimeout(3000); await q.mouse.move(2,998);
+  return q.evaluate(()=>({cv:BM.cv.toDataURL(), own:['fillStyle','strokeStyle','createRadialGradient'].filter(k=>BM.ctx.hasOwnProperty(k)).length, host:BM.host.id}));};
+ const one=await shot();
+ await q.evaluate(()=>setTab(TAB.PRACTITIONER)); await q.waitForTimeout(500);
+ await q.evaluate(()=>{PRAC_SEL=PEOPLE.findIndex(x=>x.nm==='Ana'); renderPrac();}); await q.waitForTimeout(1500);
+ const went=await q.evaluate(()=>!!document.querySelector('#prbody.pr-paper canvas'));
+ const two=await shot(); await ctx.close();
+ ok(went&&two.host==='emap'&&two.own===0&&one.cv===two.cv,'the Body page is pixel for pixel what it was before a client\'s body was drawn, '+JSON.stringify([went,two.own,one.cv===two.cv,one.cv.length]));});
+
+console.log('\n=== the tiles stand apart and stay inside the panel ===');
+await run('tiles',async()=>{
+ const measure=(sel,ref)=>p.evaluate(([sel,ref])=>{const all=[...document.querySelectorAll(sel)]; if(all.length<7)return null;
+  const box=e=>{const r=e.getBoundingClientRect(), i=parseFloat(getComputedStyle(e,'::before').left)||0; return {l:r.left+i,r:r.right-i,w:r.width,h:r.height};};
+  const a=all.slice(0,7).map(box), words=document.querySelector(ref).getBoundingClientRect();
+  return {gap:Math.min(...a.slice(1).map((x,k)=>x.l-a[k].r)), over:Math.max(words.left-a[0].l, a[6].r-words.right), tap:Math.min(...a.map(x=>Math.min(x.w,x.h)))};},[sel,ref]);
+ await openPerson('Ana');
+ const d=await measure('#prrun .pr-day','#prrail .pr-head');
+ ok(d&&d.gap>=4&&d.over<=1&&d.tap>=43.5,'the three weeks: a gap between tiles, none past the words\' edge, 44 targets, '+JSON.stringify(d));
+ await press('[data-predit]');
+ const w=await measure('[data-prday]','#prrail .pr-h');
+ ok(w&&w.gap>=4&&w.over<=1&&w.tap>=43.5,'the seven day buttons likewise, '+JSON.stringify(w));
+ await press('[data-prback]');});
+
+console.log('\n=== the three weeks end today, where the local date and UTC\'s differ too ===');
+for(const z of [['Pacific/Auckland','2026-03-10T20:00:00Z','2026-03-11'],['Pacific/Honolulu','2026-03-10T05:00:00Z','2026-03-09'],['UTC','2026-03-10T00:30:00Z','2026-03-10']]){
+ await run('today '+z[0],async()=>{
+  const ctx=await b.newContext({timezoneId:z[0], viewport:{width:1600,height:1000}}), q=await ctx.newPage();
+  await q.clock.setFixedTime(new Date(z[1]));
+  await q.goto(FILE,{waitUntil:'load'}); await q.waitForTimeout(3500);
+  const t=await q.evaluate(()=>{try{loginClose(); loginEnter();}catch(e){} pracSwitch(true); setTab(TAB.PRACTITIONER);
+   PRAC_SEL=PEOPLE.findIndex(x=>x.nm==='Ana'); renderPrac();
+   const R=pracEx(PEOPLE[PRAC_SEL]), ana=R.days[R.days.length-1];
+   PRAC_SEL=PEOPLE.findIndex(x=>x.nm==='Diane'); renderPrac();
+   const cells=[...document.querySelectorAll('#prrun .pr-day')], last=cells[cells.length-1];
+   const D=pracEx(PEOPLE[PRAC_SEL]);
+   /* the client's own side, what a live connection publishes */
+   const mine=plDaysFor(CURP);
+   return {ex:ana.day, n:R.days.length, st:D.days[D.days.length-1].status, num:last.textContent, cls:last.className,
+    live:mine[mine.length-1].day, since:pracSinceWord(pracPerson('ex:'+PEOPLE.findIndex(x=>x.nm==='Ana')))};});
+  await ctx.close();
+  ok(t.ex===z[2]&&t.n===21&&t.num===String(+z[2].slice(8)),z[0]+': the last of 21 days is today, '+JSON.stringify(t));
+  ok(t.live===z[2],z[0]+': a real client\'s published days end today too, got '+t.live);
+  ok(t.st==='scheduled'&&/st-scheduled/.test(t.cls)&&t.since==='practised today',z[0]+': today shows its own mark, not marked yet where there is none, '+JSON.stringify([t.st,t.since]));});}
 
 console.log('\n=== '+PASS+' passed, '+FAIL+' failed ===');
 await b.close();

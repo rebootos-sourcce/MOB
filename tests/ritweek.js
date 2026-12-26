@@ -177,7 +177,7 @@ if(require.main===module)(async()=>{
   ok(top.bg.join()==='rgb(94, 187, 219),rgb(82, 215, 164),rgb(61, 187, 140)','RW3: '+tag+'the three flat colours #5EBBDB, #52D7A4, #3DBB8C: '+top.bg.join(' '));
   ok(Math.max(...top.w)-Math.min(...top.w)<=1,'RW3: '+tag+'every tile one width: '+top.w.join(','));
   ok(top.gaps.length===0||top.gaps.every(g=>g>=8&&Math.abs(g-top.gaps[0])<=1),'RW3: '+tag+'one even gap: '+top.gaps.join(','));
-  ok(top.seg.every(s=>s==='Level 1|Level 2|Level 3'),'RW3: '+tag+'every track is three levels, ruling 248: '+top.seg.join(' / '));
+  ok(top.seg.every(s=>s==='Level 1|Level 2|Level 3|Level 4|Level 5'),'RW3: '+tag+'every track is five levels, 25 December: '+top.seg.join(' / '));
   ok(top.tips,'RW3: '+tag+'every level track carries its meaning on hover and tap');
 
   /* ---- RW4: the week is Sunday to Saturday, today lit, every block in its
@@ -430,11 +430,11 @@ if(require.main===module)(async()=>{
   }catch(e){ok(false,'RW13: '+tag+'threw: '+e.message);}
   await pg.close();}
 
- /* ---- RW14: the level track is the engine's, ruling 248. Twenty five kept
-    days on Truth is level 2 with four of its twenty one kept, sixty three is
+ /* ---- RW14: the level track is the engine's, five levels since 25 December.
+    Nineteen kept days on Truth is level 2 begun, six of its twelve kept, sixty three is
     complete, and an older record pinned to the five level rule reads through
-    its days the same way. Expected values are worked out here from 21, 42
-    and 63, never asked of chalStep. ---- */
+    its days the same way. Expected values are worked out here from 13, 25,
+    38, 50 and 63, never asked of chalStep. ---- */
  {const {pg,err}=await open(1600,1000), tag='levels ';
   try{
   const k=await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); CURP.practice.sched=[];
@@ -442,15 +442,15 @@ if(require.main===module)(async()=>{
    const read=id=>{const t=document.querySelector('#rit .r9-tile[data-id="c:'+id+'"]'); const segs=[...t.querySelectorAll('.r9-seg')];
     return {on:segs.findIndex(s=>s.classList.contains('r9-on')), full:segs.filter(s=>s.classList.contains('r9-full')).length,
      w:(t.querySelector('.r9-seg.r9-on')||{style:{getPropertyValue:()=>''}}).style.getPropertyValue('--w'), sub:t.querySelector('.r9-tsub').textContent};};
-   CURP.practice.chal=[{id:'ch:st:TU', did:days(25)},{id:'ch:st:IL', did:days(63)}]; pSave(); setTab(TAB.RITUAL); ritRender();
+   CURP.practice.chal=[{id:'ch:st:TU', did:days(19)},{id:'ch:st:IL', did:days(63)}]; pSave(); setTab(TAB.RITUAL); ritRender();
    const a={tu:read('st:TU'), il:read('st:IL')};
    CURP.achieve=CURP.achieve||achBlank(); CURP.achieve.enrol=CURP.achieve.enrol||[];
    CURP.achieve.enrol=CURP.achieve.enrol.filter(e=>e.id!=='ch:st:TR').concat([{id:'ch:st:TR', st:'on', r:1, at:new Date().toISOString(), t:new Date().toISOString()}]);
    CURP.practice.chal.push({id:'ch:st:TR', did:days(42)}); ritRender();
    a.tr=read('st:TR'); return a;});
-  ok(k.tu.on===1&&k.tu.full===1&&k.tu.w===Math.round(100*4/21)+'%','RW14: '+tag+'25 kept days is level 2, level 1 full, 4 of 21 filled: '+JSON.stringify(k.tu));
-  ok(k.il.on===-1&&k.il.full===3&&/Complete/.test(k.il.sub),'RW14: '+tag+'63 kept days is complete, every level full: '+JSON.stringify(k.il));
-  ok(k.tr.on===2&&k.tr.full===2&&k.tr.w==='0%','RW14: '+tag+'an older record pinned to rule 1 with 42 days reads level 3 begun, through its days: '+JSON.stringify(k.tr));
+  ok(k.tu.on===1&&k.tu.full===1&&k.tu.w===Math.round(100*6/12)+'%','RW14: '+tag+'19 kept days is level 2 begun, level 1 full, 6 of 12 filled: '+JSON.stringify(k.tu));
+  ok(k.il.on===-1&&k.il.full===5&&/Complete/.test(k.il.sub),'RW14: '+tag+'63 kept days is complete, every level full: '+JSON.stringify(k.il));
+  ok(k.tr.on===3&&k.tr.full===3&&k.tr.w===Math.round(100*4/12)+'%','RW14: '+tag+'an older record pinned to rule 1 with 42 days reads level 4 begun, through its days: '+JSON.stringify(k.tr));
   ok(err.length===0,'RW14: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW14: '+tag+'threw: '+e.message);}
   await pg.close();}

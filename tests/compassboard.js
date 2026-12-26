@@ -372,6 +372,28 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const hit=document.elementFromPoint(r.left+30,r.top+10); return !!hit&&row.contains(hit);}),'B12: at 1280 by 620 the list has that row in view');
   await low.context().close();});
 
+ /* B13. The owner, 26 December: "Limbo's expression, keep it", and a side quest is "a little offshoot, like an enclave". */
+ await section('B13',async()=>{
+  const c=await open(1600,900);
+  const stand=async q=>{await person(c,'Ana'); await c.evaluate(q=>{setTab(TAB.ENERGY);const l0=Object.assign({},S.law);let lo=-10,hi=10;
+    for(let n=0;n<26;n++){const m=(lo+hi)/2;SINAMES.forEach(l=>S.law[l]=Math.max(0,Math.min(10,l0[l]+m)));if(cqSum()<q)lo=m;else hi=m;}
+    setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(3600);
+   return c.evaluate(()=>{const s=CBOARD.state(),L=s.limbo;return {cq:s.cq,lit:L&&L.lit,side:L&&L.side,from:L&&L.from,to:L&&L.to,pocket:L&&L.pocket,S:s.S,
+    near:L&&Math.min(...s.stations.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1])),...s.circles.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1]))),
+    off:L&&Math.min(...s.road.map(r=>Math.hypot(r[2]-L.pocket[0],r[3]-L.pocket[1]))),ats:s.stations.map(z=>z.at).join()};});};
+  const mid=await stand(50), hi=await stand(75), lo=await stand(25);
+  ok([[mid,50],[hi,75],[lo,25]].every(z=>Math.abs(z[0].cq-z[1])<1),'B13: the person really stands at 50, 75 and 25, '+[mid.cq,hi.cq,lo.cq].map(z=>z.toFixed(1)).join());
+  ok(mid.lit&&mid.side,'B13: at 50 limbo is lit and its side quest is there, '+JSON.stringify(mid));
+  ok(!hi.lit&&!lo.lit&&hi.side,'B13: at 75 and at 25 it rests, '+[hi.cq,hi.lit,lo.cq,lo.lit].join());
+  ok(mid.from<mid.to&&mid.ats===hi.ats&&mid.ats===lo.ats,'B13: it is a stretch of the road and moves no station number');
+  ok([mid,hi,lo].every(z=>z.near>36&&z.off>24),'B13: the pocket stands clear of every mark and off the road, '+[mid,hi,lo].map(z=>z.near.toFixed(0)+'/'+z.off.toFixed(0)).join(' '));
+  await stand(50);
+  await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
+  ok(await c.evaluate(()=>CONE.circle===1),'B13: pressing Limbo opens circle 1');
+  await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
+  ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
+  await c.context().close();});
+
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();
  console.log('\n===== compassboard: '+P+' passed, '+F+' failed =====');

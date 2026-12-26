@@ -12,6 +12,7 @@ node ../tools/build-deep-psyche-app.js
 # And the scoped depth drafts, records/depth/ into RECDEPTH_SCOPED, for the
 # same reason: a generated module is never a build behind its source.
 node ../tools/build-recdepth-scoped.js
+node ../tools/build-badges.js
 OUT="${1:-../source.html}"
 MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
 

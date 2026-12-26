@@ -232,6 +232,43 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   ok(ph.stack && ph.wide && ph.small === 0, 'the cards stack, nothing runs off the side, every press is 44 high: ' + J(ph));
   ok(m.errs.length === 0, 'no error on the page: ' + J(m.errs));
 
+  g('9 · "I see something here": now, later or no');
+  for (const [vw, vh] of [[1600, 1000], [390, 844]]) { const t = await open(browser, vw, vh), at = vw + ': ';
+    const fresh = id => t.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.done = null; loadP(2); const o = JSON.parse(JSON.stringify(CURP)); o.id = id; o.name = 'Zofia'; delete o.ex; delete o.example; delete o.showonly; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; pSave(); setTab(TAB.STORY); render(); }, id);
+    const say = v => t.evaluate(v => { const s = stSrcSpeak, out = []; stSrcSpeak = l => { out.push(String(l)); return false; }; HUB.done = null; const hit = hubTry(v); stSrcSpeak = s; const c = document.getElementById('hubcard');
+      return { hit, line: out.join(' '), armed: HUB.armed && HUB.armed.kind, card: !!c && !c.hidden, run: !!RUN.open, going: !!(RUN.open && RUN.phase && RUN.phase !== 'welcome'), side: questSideMine(CURP) }; }, v);
+    const own = () => t.evaluate(() => JSON.stringify([CURP.practice && CURP.practice.plans || [], (CURP.practice && CURP.practice.chal) || [], (CURP.rituals || []).length, progressEvents(CURP, Date.now()), chalPoints(CURP), compute().CQ]));
+
+    await fresh('yes-no'); let a = await say('what should I work on');
+    ok(/^I see something here\. Your .+ Do you want to do that, now or later\?$/.test(a.line) && a.armed === 'qpick' && !a.card && !a.run && await disk(t) === null, at + 'one line, one question, nothing written and nothing drawn: ' + a.line);
+    const first = a.line; let y = await say('no');
+    ok(y.line === 'Okay.' && !y.run && !y.side && J(acts(await disk(t))).indexOf('declined') > 0, at + 'a no is kept and says no more: ' + y.line);
+    a = await say('what should I work on'); ok(a.line !== first, at + 'and it rests: ' + a.line);
+
+    await fresh('yes-later'); const before = await own(); a = await say('what should I work on'); y = await say('later');
+    ok(y.line === 'Saved in your rituals. Run it when you\'re ready.' && !y.run && y.side && /offered,accepted$/.test(acts(await disk(t))[0]), at + 'later is saved and opens nothing: ' + y.line + ' ' + J(acts(await disk(t))));
+    ok(await own() === before, at + 'their rituals, points and CQ are as they were');
+    await t.evaluate(() => { setTab(TAB.RITUAL); });
+    await t.waitForSelector('.r9-quest');
+    const row = () => t.evaluate(() => { const r = document.querySelector('.r9-quest'), b = r.querySelector('.r9-go'), q = b && b.getBoundingClientRect(); return { text: r.innerText.replace(/\s+/g, ' '), h: q && q.height, in: !!q && q.right <= innerWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    let w = await row(); ok(/Close the .+ Later Run now/i.test(w.text) && w.in && w.wide && (vw > 500 || w.h >= 43.5), at + 'it shows in the ritual, with Run now: ' + J(w));
+    if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/ritual-' + vw + '.png' });
+    await t.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
+    const c = await card(t, 'side'); ok(/Saved for later/.test(c) && /Run now/.test(c) && /Close the /.test(c) && !/Level 1/.test(c), at + 'and on the quests page: ' + c.slice(0, 140));
+    await t.evaluate(() => setTab(TAB.COMPASS));
+    await t.waitForFunction(() => !!document.querySelector('[aria-label="Side quest. One is yours now."]'), null, { timeout: 8000 }).catch(() => {});
+    ok(await t.$('[aria-label="Side quest. One is yours now."]') !== null, at + 'the Compass side quest pocket is lit');
+    await t.evaluate(() => setTab(TAB.RITUAL)); await t.click('.r9-go'); await t.waitForTimeout(150);
+    ok(await t.evaluate(() => !!RUN.open) && /accepted,started$/.test(acts(await disk(t))[0]), at + 'Run now opens the release and starts the quest');
+    await t.evaluate(() => { RUN.dose = 1; RUN.phase = 'run'; RUN.idx = RUN.plan.length; relCoolDown(); relClose(); });
+    ok(/did\/release/.test(acts(await disk(t))[0]), at + 'a release of its own places is counted: ' + acts(await disk(t))[0]);
+    await t.evaluate(() => { setTab(TAB.RITUAL); ritRender(); }); w = await row(); ok(/\d+% done|Closed/.test(w.text), at + 'and the row reads how far along: ' + w.text);
+
+    await fresh('yes-now'); a = await say('what should I work on'); y = await say('yes');
+    ok(y.line === 'Here it is. Press Begin when you\'re ready.' && y.run && !y.going && y.side && /accepted,started$/.test(acts(await disk(t))[0]), at + 'yes, now opens the release and waits for Begin: ' + y.line);
+    await t.evaluate(() => relClose());
+    ok(t.errs.length === 0, at + 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAILED: ' + f)); process.exit(1); }

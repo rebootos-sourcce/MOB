@@ -305,6 +305,14 @@ jobs:
       # lowers what gets through, and unsaid reads null. Node only.
       - name: the formula's three parts
         run: node tests/formula.js 2>&1 | tee "$RUNNER_TEMP/gates/formula.log"
+      # 25 December: what CQ says to work on is worked out from real releases
+      # on a copy, and the shared reading is put back. Node only.
+      - name: what to work on
+        run: node tests/questpick.js 2>&1 | tee "$RUNNER_TEMP/gates/questpick.log"
+      # 26 December: the yes. Now, later and no, the release that counts, and
+      # the record a yes writes for every saboteur. Node only.
+      - name: the yes to a quest
+        run: node tests/questyes.js 2>&1 | tee "$RUNNER_TEMP/gates/questyes.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's
@@ -913,6 +921,8 @@ jobs:
           - { gate: guide, timeout: 20, command: node tests/guide.js }
           # 25 December: one card a page (tests/pagepop.js, ui/pagepop.js). New, so report only first.
           - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
+          # 25 December: the badge pictures (tests/badge.js, ui/badgeart.js). New, so report only first.
+          - { gate: badge, timeout: 20, command: node tests/badge.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js

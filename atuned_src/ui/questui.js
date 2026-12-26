@@ -94,7 +94,8 @@ function questWaiting(){return avOwn()&&questCalm()?questDue(CURP)[0]||null:null
 function questCardRun(kind){
  var L=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind===kind&&questShows(x.d);});
- var live=L.filter(function(x){return x.s.status==='active'||x.s.status==='paused'||x.s.status==='accepted';})[0];
+ /* the one under way shows before one saved for later */
+ var live=['active','paused','accepted'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
  return live||L.filter(function(x){return x.s.status==='completed';}).slice(-1)[0]||null;}
 function questRdNow(){try{return (typeof readSeenOf==='function')?readSeenOf(CURP):null;}catch(e){return null;}}
 
@@ -124,6 +125,7 @@ function questSteps(L,run,live){
   var k=x.k, nm=QST_KIND[k]||'Practice', b='';
   if(live)b=k==='release'
    ?(x.done?'<span class="qst-k" role="img" aria-label="Done today">'+ritTickHtml(true,'currentColor')+'</span>'
+    :questPickIs(questRunDef(questRun(CURP,run)))?questBtn('qgo','Run now',run,true,'Opens the release at its places. Nothing starts until you press Begin.')
     :questBtn('release','Release',run,false,'Opens Quick release. A release you finish counts for today.'))
    :'<button type="button" class="qst-k" data-qact="did" data-qrun="'+esc(run)+'" data-qarg="'+esc(x.id)+'" aria-pressed="'+!!x.done+'" aria-label="'+esc((x.done?'Done today. ':'Mark done. ')+x.say)+'"'
      +questTip(x.done?'Done today':'Mark done',x.done?'This one is on your record for today.':'Press it when you have done it.')+'>'+ritTickHtml(!!x.done,'currentColor')+'</button>';
@@ -145,12 +147,13 @@ function questOfferHTML(d,kind,ask){
 /* one that was taken: today's part, the level, and the person's own switches */
 function questRunHTML(x,kind){
  var t=questRead(CURP,x.r), id=x.r.id, st=x.s.status, live=st==='active', done=st==='completed', h;
- h=questHead(kind,done?'Finished':live?'Day '+t.n+' of '+t.m:'Paused');
+ var mine=questPickIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
+ h=questHead(kind,done?'Finished':mine?(far||(waits?'Saved for later':live?'On':'Paused')):live?'Day '+t.n+' of '+t.m:waits?'Saved for later':'Paused');
  h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+questChips(t.arch,t.pats);
- if(!done)h+=questLevels(questRunDef(x.r),t.level,id);
+ if(!done&&!mine)h+=questLevels(questRunDef(x.r),t.level,id);
  if(t.waiting&&!done)h+='<div class="qst-w">'+questSteps(questWaitSteps(id))+'<div class="qst-b" style="padding-top:12px"><p class="qst-p" data-say="question">Change your quest to this?</p>'
   +questBtn('plan','Yes',id,true,'',1)+questBtn('plan','No',id,false,'',0)+'</div></div>';
- else if(live)h+=questSteps(t.practices,id,true);
+ else if(live||(mine&&waits))h+=questSteps(t.practices,id,true);
  h+=questWhyHTML(x,t);
  /* IS IT LIVED, asked of the person and answered by nobody else. Asked once
     something is on the record for it to be about. */
@@ -158,7 +161,7 @@ function questRunHTML(x,kind){
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
   +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
-   :(live&&t.kept>=t.need?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
+   :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
 /* the plan CQ put to them, in the words the yes would write */
@@ -297,6 +300,7 @@ var QST_DO={
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
+ qgo:function(id){questPickGo(id); return null;},
  take:function(run,q){
   var due=questWaiting(), side=questDef(q).kind==='side';
   if(questSave(function(p){return questTake(p,q,QST.lv[q]||questDef(q).levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
@@ -349,6 +353,63 @@ function questNamed(kind,id){
   if(r.ok&&!questKeep(CURP,r).ok)status('That is on your record. Your quest did not take the day.','fail');});
  if(questWaiting())questPaint();}
 
+/* ---------------- "I see something here" ----------------
+   One pick, one question, and nothing saved until it is answered
+   (engine/questpick.js). The yes card is not drawn: no text on the CQ screen. */
+function questPickAsk(){
+ var mine=CURP?questPickMine(CURP):{started:[],resting:[]};
+ var x=questPick(CURP,mine), say=questPickSay(x);
+ if(x.ok&&x.nm&&questCalm())HUB.armed={at:Date.now(), kind:'qpick', pid:CURP.id, nm:x.nm, nocard:true,
+  ids:x.bite?x.bite.ids.slice():[], w0:x.w};
+ return say;}
+function questPickHeard(v){
+ var t=hubNorm(v)||'';
+ if(/^(?:(?:yes|yeah|sure|ok|okay) )?(?:later|not now|not yet|save it|save it for later|for later)$/.test(t))return 'later';
+ if(/^(?:(?:yes|yeah|sure|ok|okay) )?(?:now|right now|do it now|lets do it|let's do it)(?: please)?$/.test(t)||HUB_YES.test(t))return 'now';
+ return HUB_NO.test(t)?'no':null;}
+/* save the quest if it is not on the record, and say which it was */
+function questPickKeep(a,start){
+ var run=questPickOpen(CURP,a.nm);
+ if(run){
+  var st=questState(run).status;
+  if(!start||st==='active')return {ok:true, had:true, waits:false};
+  var r=st==='paused'?questResume(CURP,run.id,QST_ME):questStart(CURP,run.id,QST_ME);
+  return r.ok?{ok:questKeep(CURP,r).ok, had:true}:{ok:true, had:true, waits:true};}
+ var y=questPickYes(CURP,a.nm,{start:start, w0:a.w0}), k=questKeep(CURP,y);
+ if(k.ok)questPaint();
+ return {ok:k.ok, waits:y.waits};}
+function questPickNow(a){
+ if(!CURP||CURP.id!==a.pid)return 'Nothing changed.';
+ /* with nothing left to run, a plain yes can only be a yes to later */
+ if(!a.ids.length)return questPickLater(a);
+ var k=questPickKeep(a,true); if(!k.ok)return 'That didn\'t save. Nothing changed.';
+ relOpen(a.ids);
+ return k.waits?'You have a side quest on, so this one is saved for later. Here is the release.':'Here it is. Press Begin when you\'re ready.';}
+function questPickLater(a){
+ if(!CURP||CURP.id!==a.pid)return 'Nothing changed.';
+ var k=questPickKeep(a,false); if(!k.ok)return 'That didn\'t save. Nothing changed.';
+ return k.had?'It\'s already in your rituals.':'Saved in your rituals. Run it when you\'re ready.';}
+/* A NO RESTS IT A WEEK, and nothing more is said about it. One already taken
+   on stays where it is: they only said not now. */
+function questPickNo(a){
+ if(!CURP||CURP.id!==a.pid||questPickOpen(CURP,a.nm))return 'Okay.';
+ var k=questKeep(CURP,questTurnDown(CURP,questPickDef(CURP,a.nm),{from:'cq', by:'person'}));
+ return k.ok?'Okay.':'That didn\'t save. Nothing changed.';}
+/* RUN NOW, from the quests page or the ritual: the places are read fresh */
+function questPickGo(id){
+ var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
+ var nm=questPickNm(d), x=questPickRead(CURP,nm);
+ if(!x){status('Your '+nm+' is not forming now. There is nothing to run.'); return;}
+ if(!x.bite){status('You have no patterns left this week.','fail'); return;}
+ if(!questPickKeep({pid:CURP.id, nm:nm, w0:x.w},true).ok){status('That did not save. Nothing changed.','fail'); return;}
+ relOpen(x.bite.ids);}
+/* how far along, for a card or a row: a percent only where one is true */
+function questPickFar(run){
+ var d=questRunDef(run); if(!questPickIs(d))return '';
+ if(questPickClosed(CURP,run))return 'Closed';
+ var x=questPickRead(CURP,questPickNm(d));
+ return x&&x.pct!==null?x.pct+'% done':'';}
+
 /* ---------------- CQ's half ----------------
    The words are in engine/hubintent.js. A read says what questToday holds and
    no more. A job names what it would do and asks, and only the yes writes.
@@ -375,6 +436,7 @@ function questHubJob(name,ask,make,said,from){
 cqPlug({id:'quest',
  brief:function(){return avOwn()?questBrief(CURP):null;},
  read:{
+  workon:questPickAsk,
   quest:function(){
    if(!avOwn())return 'This is a worked example. It has no quest.';
    var t=questToday(CURP), x=questCardRun('main');
@@ -389,6 +451,7 @@ cqPlug({id:'quest',
    setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
    return questWaiting()?'Here it is. Do you wish to take it?':'Here is your quest page.';}},
  job:{
+  qpick:{run:questPickNow, staged:function(){return questCalm();}, no:questPickNo},
   questpause:questHubJob('questpause',function(){return 'Pause your quest?';},function(p,a){return questPause(p,a.run,QST_ME);},function(){return 'Paused. The days you kept stay.';},['active']),
   questresume:questHubJob('questresume',function(){return 'Start your quest again?';},function(p,a){return questResume(p,a.run,QST_ME);},function(){return 'It is on again.';},['paused']),
   /* a practice they ask CQ to add: CQ proposes, their yes answers it, and it is one save */

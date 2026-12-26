@@ -26,6 +26,10 @@
    BT1 to BT10 are that ruling and the two after it (the load on every seat, the divider, the body "too black... about
    20% brighter", the percent "just needs to be centered"). Each is red on the one-figure build, 2a01b3ffb.
 
+   CHANGED 26 December: on a phone the seven left the figure for one column beside it, as on the desk. BG2 holds the column
+   clear of the figure, BG4 and BG5 read the disc there, BG13 no longer skips points near a seat, and BG14 and BG15 run at
+   390 and 360 as well.
+
    The five states are set by hand HERE, in the gate, to draw each look. The product never sets one. */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -209,18 +213,24 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect();
     return [...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect();return {dx:(r.x+r.width/2)-(w.x+w.width/2),t:r.top,b:r.bottom};}).sort((a,b)=>a.t-b.t);});
    ok(q.length===7&&q.every(r=>Math.abs(r.dx)<=1)&&q.every((r,i)=>!i||r.t>=q[i-1].b-.5),'BG2: '+tag+'the seven stand down the divider and none touches the next, '+JSON.stringify(q.map(r=>[Math.round(r.dx),Math.round(r.t),Math.round(r.b)])));}
+  else{ /* CHANGED 26 December: one column in the margin beside the one figure, as on the desk's divider */
+   const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), v=BM.face==='back'?1:0;
+    return [...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect(), x=r.x+r.width/2-w.x, y=r.y+r.height/2-w.y; let on=0;
+     for(let a=0;a<6.3;a+=.1){const p=bmS2W(x+18*Math.cos(a),y+18*Math.sin(a),0); if(bmIn(BMG,v,p[0]-bmVX(v),p[1]))on++;}
+     return {x:Math.round(x),t:r.top,b:r.bottom,right:w.width-x,on};}).sort((a,b)=>a.t-b.t);});
+   ok(q.length===7&&q.every(r=>r.x===q[0].x&&r.right>=22&&r.right<=30&&!r.on)&&q.every((r,i)=>!i||r.t>=q[i-1].b-.5),'BG2: '+tag+'the seven stand in one column beside the figure, clear of it and of each other, '+JSON.stringify(q.map(r=>[r.x,Math.round(r.t),r.on])));}
   ok(s.length===7&&s.every(k=>k.t===k.name+', '+k.want),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
   await pg.evaluate(PROBE);
   /* the addresses come off so the light measured is the seat's own */
   await pg.evaluate(()=>{BM.ov.on.addr=0;BM.dirty=true;});
   const L=[], near=[], mark=[];
-  if(twin){ /* CHANGED 24 December, owner ruling */
+  { /* CHANGED 24 December, owner ruling; on a phone too since 26 December, its seats left the figure for a column */
    /* a desk's seat is the disc in its pill, so the light is read there: the ring itself, and the halo that reaches past
       the pill. Both are summed over the disc's left half, which the load's arc and the state mark never enter */
    const ring=[], halo=[];
    for(const v of [.9,.7,.5,.3,.1]){
     await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
-    const m=await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,dx=q.x+20,dy=q.y+q.h/2;
+    const m=await pg.evaluate(()=>{const q=(BM.pills&&BM.pills.heart)||{x:0,y:0,h:44},S=BM.dpr,dx=q.x+(BM.phone?22:20),dy=q.y+q.h/2;
      const sum=(r0,r1)=>{let t=0;for(let y=-24;y<=24;y++)for(let x=-48;x<=-2;x++){const d=Math.hypot(x,y);if(d<r0||d>r1)continue;
        const c=BM.ctx.getImageData(Math.round((dx+x)*S),Math.round((dy+y)*S),1,1).data;t+=(c[0]+c[1]+c[2])/3*c[3]/255;}return t/100;};
      const at=(x,y)=>{const d=BM.ctx.getImageData(Math.round((dx+x)*S)-1,Math.round((dy+y)*S)-1,3,3).data;let l=0,r=0;
@@ -231,23 +241,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(halo[0]>halo[1]+100&&halo[1]>halo[2]+50&&halo[2]>=halo[3]&&halo[4]<=halo[3]+2,'BG4: '+tag+'the halo past the pill falls from open to nothing at blocked, '+halo.join(' > '));
    ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
    ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark on an impaired seat and none on an open one, '+mark.join(','));}
-  else{
-  /* CHANGED 25 December, owner ruling, of Flow: "It looks like a combination of multiple systems... It's not fully
-     expressed." Flow is one vessel now (tests/bodyclean.js holds it). These read the seat's glow and ring alone, so the
-     vessel stands down while they do */
-  await pg.evaluate(()=>{window.__vessel=window.bmDrawVessel;window.bmDrawVessel=function(){};});
-  for(const v of [.9,.7,.5,.3,.1]){
-   await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
-   const m=await pg.evaluate(()=>{const px=1/BM.pan[0].cam.z,y=PMYP.heart,x=50;
-    const R=BM.phone?7:8.2;
-    return {l:__lum(x-3.6,y).l, shut:__lum(x-(1.82+(BM.phone?.85:1)*5.4*px),y).l, near:__lum(x-2.25,y).l,
-     mark:__lum(x-R*px,y+1.82+R*.56*px).r};});
-   L.push(Math.round(m.l));near.push([Math.round(m.near),Math.round(m.shut)]);mark.push(Math.round(m.mark));}
-  ok(L[0]>L[1]+4&&L[1]>L[2]+4&&L[2]>L[3]+2&&L[4]<=L[3]+1,'BG4: '+tag+'less light at every step from open to blocked, '+L.join(' > '));
-  ok(near[3][0]>near[4][0]+4,'BG4: '+tag+'blocked has no glow where heavy still has one, '+near[4][0]+' against '+near[3][0]);
-  ok(near[4][1]>near[3][1]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4][1]+' against heavy '+near[3][1]);
-  ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
-  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});
+  if(!twin){
   /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the
      tighter, thicker, and faster the rings", and rings fall toward the point. Read off what is stroked, not off the table alone */
   const well=await pg.evaluate(()=>{
@@ -261,7 +255,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
    return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});
   ok(!!well&&well.mono&&well.gap[1]<well.gap[0]*.7&&well.th[1]>well.th[0]*1.4,'BG14: '+tag+'the tighter the point, the closer, thicker and faster its rings: '+JSON.stringify(well));
-  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');}
+  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');
+  /* BG15, THE SQUEEZE, 26 December, owner ruling: "I don't see them animating where they're pinched at." Read off the picture itself: over
+     one beat the point swells and the walls close in, by enough to see; an open centre and a still body do neither */
+  const sq=await pg.evaluate(()=>{
+   if(typeof bmSqueeze!=='function')return null;
+   const calm=window.bmCalm, cv=document.createElement('canvas'); cv.width=cv.height=120; const g=cv.getContext('2d',{willReadFrequently:true}); let t=0;
+   window.bmCalm=()=>false; performance.now=()=>t;
+   const swing=(pass,still)=>{window.bmCalm=()=>!!still;const beat=1000/bmWellOf(pass).hz, F=[], S=[];
+    for(let k=0;k<12;k++){t=5000+beat*k/12;S.push(bmSqueeze(pass,0));g.setTransform(1,0,0,1,0,0);g.fillStyle='#14161c';g.fillRect(0,0,120,120);
+     bmDrawWell(g,60,{b:'Heart',y:60,pass:pass},1);const d=g.getImageData(24,24,72,72).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);F.push(o);}
+    let n=0;for(let i=0;i<F[0].length;i++){let a=255,b=0;for(const f of F){if(f[i]<a)a=f[i];if(f[i]>b)b=f[i];}if(b-a>60)n++;}
+    return {px:Math.round(100*n/F[0].length),pull:+(Math.max(...S)-Math.min(...S)).toFixed(2)};};
+   const o={loose:swing(.6),tight:swing(.1),still:swing(.4,1),open:bmSqueeze(.9,0)}; window.bmCalm=calm; delete performance.now; return o;});
+  ok(!!sq&&sq.loose.pull>.95&&sq.tight.pull>.95&&sq.loose.px>=20&&sq.tight.px>=20,'BG15: '+tag+'a pinched centre squeezes and lets go, by enough to see: '+JSON.stringify(sq));
+  ok(!!sq&&sq.still.pull===0&&sq.still.px===0&&sq.open===0,'BG15: '+tag+'an open centre and a still body do not squeeze');}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});
@@ -329,7 +337,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    /* CHANGED 24 December, owner ruling: on a desk both figures are drawn, so the near side of each is read on each */
    /* CHANGED 22 December, owner ruling: no node sits under a seat now, so none is excused, and each is read where it is drawn */
    /* a phone keeps the true points, so there alone the ones a seat covers are still excused */
-   (BM.phone?[0]:[0,1]).forEach(V=>BMG.places.forEach(p=>{ if(!bmSolidOn(p,V)||(BM.phone&&seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1)))return;
+   (BM.phone?[0]:[0,1]).forEach(V=>BMG.places.forEach(p=>{ if(!bmSolidOn(p,V))return;
      const w=typeof bmAt==='function'?bmAt(p,V):[bmPlaceX(p,V),p.y], c=bmW2S(w[0]+(BM.phone?0:bmVX(V)),w[1]), r=typeof bmNodeR==='function'&&p.sm?bmNodeR(p):bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
      const held=Math.max(...p.ids.map(id=>BY[id].sq||0))>=.3;
      for(let k=0;k<24;k++){const t=k/24*Math.PI*2, co=Math.cos(t), si=Math.sin(t); let mc=0,mv=0;
@@ -362,13 +370,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  /* BG14 and BG15, owner ruling 22 December: "I don't want those circles hidden. Put the glow behind the circles." */
- for(const [W,H] of [[1920,1080],[1920,960],[1600,1000]]){
+ for(const [W,H] of [[1920,1080],[1920,960],[1600,1000],[390,844],[360,780]]){
   const tag=W+'x'+H+': ';
   const {ctx,pg,errs}=await open(W,H,'reduce');
   await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>/Sofia/.test(x.nm)));setTab(TAB.ENERGY);});
   await pg.waitForTimeout(1500);
   for(const face of ['front','back']){
    await pg.evaluate(f=>bmSetFace(f),face); await pg.mouse.move(2,2); await pg.waitForTimeout(900);
+   await pg.evaluate(()=>BM.sv.scrollIntoView({block:'center'})); await pg.waitForTimeout(300);
    const r=await pg.evaluate(()=>{
     /* CHANGED 24 December, owner ruling: both figures are drawn, the seats are the pills on the divider, and each node stands within 8 px of
        its true point, where it had room to be up to 56 px off round a seat on the one figure */
@@ -381,7 +390,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      /* no node hides another: neither centre lies under the other's circle */
      const hid=N.filter((b,j)=>j!==i&&Math.hypot(a.x-b.x,a.y-b.y)<Math.max(a.o,b.o)-.5);
      if(hid.length){onNode++;bad.push(['node',+a.p.x.toFixed(1),+a.p.y.toFixed(1),+Math.hypot(a.x-hid[0].x,a.y-hid[0].y).toFixed(1),+a.o.toFixed(1),+hid[0].o.toFixed(1)]);}
-     const w=bmS2W(a.x,a.y,v);
+     const w=bmS2W(a.x,a.y,bmPv(v));
      if(!bmIn(BMG,v,w[0]-bmVX(v),w[1]))off++;
      const top=document.elementFromPoint(cv.left+a.x,cv.top+a.y), pick=bmPick(a.x,a.y);
      if((top&&top.closest('.bm-sp'))||pick.place!==a.p)press++;});
@@ -395,7 +404,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    await new Promise(q=>setTimeout(q,500));
    names.forEach(n=>{was[n]=window[n];window[n]=function(){seq.push(n);return was[n].apply(this,arguments);};});
    BM.dirty=true; bmDraw(0.016); names.forEach(n=>{window[n]=was[n];}); return seq;});
-  const lastGlow=order.lastIndexOf('bmHalo'), rest=['bmDrawSpine','bmDrawNadi','bmDrawMer','bmDrawPoints','bmDrawAddr','bmSeatRing'].map(n=>order.indexOf(n));
+  const lastGlow=order.lastIndexOf('bmHalo'), rest=[...(W<700?[]:['bmDrawSpine']),'bmDrawNadi','bmDrawMer','bmDrawPoints','bmDrawAddr','bmSeatRing'].map(n=>order.indexOf(n));
   /* CHANGED 24 December, owner ruling: the desk draws its channels and seats by other functions, each still after every glow */
   ok(order.indexOf('bmHalo')===0&&rest.every(i=>i>lastGlow),'BG15: '+tag+'every glow is down before any line or circle, '+JSON.stringify(order));
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));

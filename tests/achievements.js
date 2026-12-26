@@ -127,36 +127,38 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const ch=[...h.querySelectorAll('.ach-ic[data-kind="station"],.ach-ic[data-kind="saboteur"],.ach-ic[data-kind="fetter"]')];
   return {w:r.width, hgt:r.height, bands:bands, BANDS:BANDS.slice(), LV:CHAL_LEVELS,
    ch:ch.length, segs:ch.map(x=>x.querySelectorAll('.ach-seg').length),
-   states:[...new Set([...h.querySelectorAll('.ach-ic')].map(x=>x.getAttribute('data-state')))]};});
+   bans:h.querySelectorAll('.ach-ban').length, twice:h.querySelectorAll('.ach-ic[data-kind="station"]').length,
+   states:[...new Set([...h.querySelectorAll('.ach-ic,.ach-ban')].map(x=>x.getAttribute('data-state')))]};});
  ok(pg&&pg.w>200&&pg.hgt>200,'the page draws into its host: '+JSON.stringify(pg&&{w:pg.w,h:pg.hgt}));
  ok(pg&&JSON.stringify(pg.bands.slice(0,7))===JSON.stringify(pg.BANDS.slice().reverse()),'grouped by the seven bands, Crown at the top as on the climb: '+JSON.stringify(pg&&pg.bands));
  ok(pg&&pg.ch>0&&pg.LV===LV&&pg.segs.every(n=>n===LV),'every challenge is drawn with one segment a level, '+LV+': '+(pg&&pg.ch)+' challenges');
+ /* 25 December: a challenge with a picture is a banner and has no circle too */
+ ok(pg&&pg.bans===14&&pg.twice===0,'the fourteen challenges are banners, none drawn twice: '+JSON.stringify(pg&&[pg.bans,pg.twice]));
  ok(pg&&pg.states.length&&pg.states.every(s=>['available','active','earned'].indexOf(s)>=0),'three states and no other: '+JSON.stringify(pg&&pg.states));
  /* THE RING CLOSES, 25 December: the arcs were cut for five levels and there
     are three, so two fifths of every challenge ring were missing */
- const arcs=await p.evaluate(()=>{const e=document.querySelector('#ach .ach-ic[data-kind="station"]');
+ const arcs=await p.evaluate(()=>{const e=document.querySelector('#ach .ach-ic[data-kind="saboteur"]');
   return [...e.querySelectorAll('.ach-seg')].reduce((a,x)=>a+x.getTotalLength(),0)/(2*Math.PI*ACH_R);});
  ok(arcs>0.85&&arcs<=1,'the segments go all the way round: '+arcs.toFixed(2)+' of the circle');
  /* A DRAWING EACH, 25 December: thirty three saboteurs wore one triangle and
     two teachers one sun. A seal is its centre's own mark and is not asked */
  const same=await p.evaluate(()=>{const by={};
   document.querySelectorAll('#ach .ach-ic:not([data-kind="seal"]):not([data-kind="found"]):not([data-kind="whole"])').forEach(x=>{
-   const d=[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
+   /* one with a drawn picture wears its window (ui/badgeart.js), named by the target it draws */
+   const pic=x.querySelector('.ach-pic');
+   const d=pic?'pic '+pic.getAttribute('data-badge'):[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
   return Object.entries(by).filter(([d,v])=>!d||v.length>1).map(([d,v])=>v.length+' '+v.slice(0,3).join(' '));});
  ok(!same.length,'every badge has a drawing of its own: '+JSON.stringify(same));
- /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
+ /* walk CH to level two and Compassion to the last: the banners say so */
  await p.evaluate(()=>{const d0=pracDay(Date.now()), R=CHAL_RULES[CHAL_RULE];
   const run=n=>Array.from({length:n},(_,i)=>d0-n+1+i);
   CURP.practice.chal=[{id:'ch:st:CH', did:run(R[1])},{id:'ch:st:IL', did:run(R[R.length-1])}]; pSave();});
  if(nav.k===18)await open();
  const lit=await p.evaluate(()=>{
-  const q=id=>document.querySelector('#ach .ach-ic[data-id="'+id+'"]');
-  const f=e=>e?{state:e.getAttribute('data-state'), on:e.querySelectorAll('.ach-seg.on').length,
-   op:+getComputedStyle(e.querySelector('.ach-gl')||e).opacity}:null;
-  return {ch:f(q('ch:st:CH')), il:f(q('ch:st:IL')), av:f(document.querySelector('#ach .ach-ic[data-state="available"]'))};});
- ok(lit.ch&&lit.ch.state==='active'&&lit.ch.on===2,'a challenge at level two is active with two segments lit: '+JSON.stringify(lit.ch));
- ok(lit.il&&lit.il.state==='earned'&&lit.il.on===LV,'one at the last level is earned with all '+LV+' lit: '+JSON.stringify(lit.il));
- ok(lit.ch&&lit.il&&lit.ch.op>0.3&&lit.ch.op<lit.il.op&&lit.il.op===1,'active is dimmed, not off, and earned is fully lit: '+JSON.stringify([lit.ch&&lit.ch.op,lit.il&&lit.il.op]));
+  const f=id=>{const e=document.querySelector('#ach .ach-ban[data-id="'+id+'"]'); return e?{state:e.getAttribute('data-state'), lv:BADGEART.one(id).lv}:null;};
+  return {ch:f('ch:st:CH'), il:f('ch:st:IL')};});
+ ok(lit.ch&&lit.ch.state==='active'&&lit.ch.lv===2,'a challenge at level two is active with two windows: '+JSON.stringify(lit.ch));
+ ok(lit.il&&lit.il.state==='earned'&&lit.il.lv===LV,'one at the last level is earned with all '+LV+': '+JSON.stringify(lit.il));
  /* 9. no count against a total, on the page or in its hovers */
  const cnt=await p.evaluate(()=>{const h=document.getElementById('ach'); if(!h)return null;
   const txt=h.innerText+' '+[...h.querySelectorAll('[data-tip],[aria-label],[title]')].map(e=>(e.getAttribute('data-tip')||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.getAttribute('title')||'')).join(' ');
@@ -175,7 +177,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  /* 8. one record from both pages: choose here, the Compass card agrees */
  const st=()=>p.evaluate(()=>({en:((CURP.achieve&&CURP.achieve.enrol)||[]).filter(x=>x.id==='ch:st:CH').map(x=>x.st),
   rows:((CURP.practice&&CURP.practice.chal)||[]).filter(x=>x.id==='ch:st:CH').length}));
- ok(await press('#ach .ach-ic[data-id="ch:st:CH"]'),'a station opens its card from this page');
+ ok(await press('#ach .ach-ban[data-id="ch:st:CH"]'),'a station opens its card from this page');
  ok(await press('#rdrill [data-clen="enrol"]'),'and offers Take it on, the Compass card\'s own press');
  const s1=await st();
  ok(JSON.stringify(s1.en)==='["on"]','chosen here, one row on the record: '+JSON.stringify(s1));
@@ -196,12 +198,12 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  await p.waitForTimeout(800);
  /* 11. one recommended target pulses, and stops while a card is open */
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose();}); await p.waitForTimeout(500);
- const pl=await p.evaluate(()=>({n:document.querySelectorAll('#ach .ach-ic.pulse').length,
-  match:document.querySelectorAll('#ach .ach-ic.match').length, sabs:(compute().sabs||[]).length}));
+ const pl=await p.evaluate(()=>({n:document.querySelectorAll('#ach .ach-ic.pulse,#ach .ach-ban.pulse').length,
+  match:document.querySelectorAll('#ach .ach-ic.match,#ach .ach-ban.match').length, sabs:(compute().sabs||[]).length}));
  ok(pl.sabs===0||pl.n===1,'one recommended target, never more: '+JSON.stringify(pl));
  ok(pl.sabs===0||pl.match>=1,'every match stays marked: '+JSON.stringify(pl));
  await press('#ach .ach-ic[data-id="ch:sab:judge"]');
- const pl2=await p.evaluate(()=>document.querySelectorAll('#ach .ach-ic.pulse').length);
+ const pl2=await p.evaluate(()=>document.querySelectorAll('#ach .ach-ic.pulse,#ach .ach-ban.pulse').length);
  ok(pl2===0,'and the pulse stops while a card is open: '+pl2);
  /* 10. the last station comes back after a reload */
  await p.reload(); await booted(p);
@@ -233,7 +235,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  await p.setViewportSize({width:390,height:844});
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose(); setTab(TAB.STORY); setTab(TAB.ACHIEVE);}); await p.waitForTimeout(1000);
  const ph=await p.evaluate(()=>{const h=document.getElementById('ach');
-  const ics=[...document.querySelectorAll('#ach .ach-ic')].filter(e=>e.offsetWidth>0);
+  const ics=[...document.querySelectorAll('#ach .ach-ic,#ach .ach-ban')].filter(e=>e.offsetWidth>0);
   return {sw:document.documentElement.scrollWidth, iw:innerWidth, n:ics.length,
    small:ics.filter(e=>{const r=e.getBoundingClientRect(); return r.width<44||r.height<44;}).length,
    out:ics.filter(e=>{const r=e.getBoundingClientRect(); return r.right>innerWidth+1||r.left<-1;}).length};});
