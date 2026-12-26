@@ -33,7 +33,10 @@ async function boardChecks(p,nm,W,H,ok,wait){
   const words=all('#pgpop .pp-hd p').map(e=>e.getBoundingClientRect()), tag=q('#pgpop .pp-ex'), tr=tag&&tag.getBoundingClientRect();
   return {w:r.width,h:r.height,mid:[r.left-(innerWidth-r.right),r.top-(innerHeight-r.bottom)],paper:cs.backgroundImage,ink:cs.color,
    whole, lit, words:box.textContent.trim().length, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height,
-   gap:b.top-words[words.length-1].bottom, tag:tr?[tr.bottom<=b.top+1, Math.round(tr.top-words[words.length-1].bottom)]:null,
+   /* what stands between the words and the buttons: the picture, its tag and the three lines */
+   gaps:(()=>{ const mid=[b].concat(tr?[tr]:[],[q('#pgpop .pp-steps').firstElementChild.getBoundingClientRect(),q('#pgpop .pp-steps').lastElementChild.getBoundingClientRect()]);
+    const foot=(q('#pgpop .pp-bank')||q('#pgpop .pp-ft')).getBoundingClientRect();
+    return [Math.min(...mid.map(x=>x.top))-words[words.length-1].bottom, foot.top-Math.max(...mid.map(x=>x.bottom))]; })(), tag:tr?[tr.bottom<=b.top+1, Math.round(tr.top-words[words.length-1].bottom)]:null,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class]:not(.pp-lit), #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
    pts:all('#pgpop .pp-steps li').length, marks, taken:ppPage(PP.key)==='quest'&&!ppTaken(), page:ppPage(PP.key),
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(), see:q('#pgpop .pp-look').textContent.trim(),
@@ -48,7 +51,7 @@ async function boardChecks(p,nm,W,H,ok,wait){
  ok(g.side<2, nm+': nothing runs off the side');
  ok(g.why.length>20&&g.see.length>10, nm+': the why, then what is being looked at');
  ok(g.bw>=100&&g.bh>=100&&(g.lit>=1||g.words>8||g.whole===3), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit,g.whole]));
- ok(g.gap>=24&&g.gap<=56, nm+': one gap between the words and the picture '+g.gap);
+ ok(Math.abs(g.gaps[0]-g.gaps[1])<=3&&g.gaps[0]>=16, nm+': equal gaps above and below the picture '+JSON.stringify(g.gaps.map(Math.round)));
  if(g.tag)ok(g.tag[0], nm+': the Example tag stands above the picture '+JSON.stringify(g.tag));
  ok(!!g.tag===(g.page==='emap'||g.page==='prac'), nm+': on a filled record only the drawn Body and the made up clients are marked Example');
  ok(g.hidden&&g.named===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
@@ -381,7 +384,7 @@ async function emptyThree(b,W,H,ok,errs){
     /* every page showing sample content carries the one tag above its picture,
        and the Compass marker on the sample says You */
     await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); }); await q.waitForTimeout(600);
-    ok(await q.evaluate(()=>{ const t=document.querySelector('#pgpop .pp-stage>.pp-ex'), b=document.querySelector('#pgpop .pp-board'); return !!t&&t.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1&&!b.querySelector('.pp-ex'); }), 'new record, Body: the Example tag above the picture');
+    ok(await q.evaluate(()=>{ const t=document.querySelector('#pgpop .pp-hold>.pp-ex'), b=document.querySelector('#pgpop .pp-board'); return !!t&&t.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1&&!b.querySelector('.pp-ex'); }), 'new record, Body: the Example tag above the picture');
     ok(await q.evaluate(()=>document.querySelectorAll('#pgpop .pp-steps li span')[2].textContent==='Press Let this go.'), 'Body: the third mark names the button as it reads');
     await q.evaluate(()=>pagePopClose(true));
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);

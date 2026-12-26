@@ -95,7 +95,8 @@ var PP_PAGES={
   [function(){return ppPractice();}]]},
  sum:{board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
   [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});}],
-  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});}],
+  /* the rail's own width cut the birth town after its first letter */
+  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true,narrow:420});}],
   [function(){return ppOne('#sumtalkb');}]]},
  iqp:{board:{units:true,clear:true},pts:[
   [function(){return ppOne('.iqp-rail',{narrow:440});}],
@@ -786,7 +787,7 @@ function ppRun(){
 /* a letter on the thing, and a line of light from it to its words */
 /* a name or a sentence that depends on what the page holds */
 function ppStr(v){ return typeof v==='function'?v():v; }
-var PP_HUE=['#B03A34','#1F6687','#6A45A8'];
+var PP_HUE=['#B03A34','#1F6687','#6A45A8'], PP_TAG=36;
 /* letters and not numbers: the Compass's own circles are numbered 1 to 9 */
 var PP_LETTER=['A','B','C'];
 function ppWire(h,pts){
@@ -859,11 +860,11 @@ function ppCss(){
   '.pp-wide .pp-ok{min-width:140px;border:1px solid #2F6E92;background:#2F6E92;color:#F4F8FA}',
   '.pp-wide .pp-show{color:#2F6E92}.pp-wide .pp-off{border-color:#B0C8D6;color:#57504A}',
   '.pp-foot,.pp-bank{margin:0;font-size:14px;line-height:1.35;color:#57504A;text-align:center}',
-  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:stretch;gap:28px;flex:1 1 auto;min-height:0;margin-top:32px}',
-  '.pp-stage{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:flex-start;justify-content:center}',
+  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:stretch;gap:28px;flex:1 1 auto;min-height:0;margin:14px 0}',
+  '.pp-stage{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}',
   '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
   '.pp-ex{position:absolute;left:0;top:-36px;padding:2px 10px;border-radius:999px;border:1px solid #B0C8D6;background:#FBFDFE;color:#57504A;font-size:13px}',
-  '.pp-wide .pp-steps{display:flex;flex-direction:column;justify-content:flex-start;gap:18px;width:46%;flex:0 0 46%;min-height:0}',
+  '.pp-wide .pp-steps{display:flex;flex-direction:column;justify-content:center;gap:18px;width:46%;flex:0 0 46%;min-height:0}',
   '.pp-wide .pp-steps li{display:grid;grid-template-columns:26px 1fr;gap:2px 10px;align-items:start}',
   '.pp-steps li b{grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:700 14px/26px var(--sans);text-align:center}',
   '.pp-steps li strong{font:600 16px/1.4 var(--sans);color:#1B1714}',
@@ -882,7 +883,7 @@ function ppCss(){
   '@keyframes pp-beat{50%{box-shadow:0 0 22px var(--c),inset 0 0 12px var(--c)}}',
   '.pp-climb{fill:#FBFDFE;stroke:#2F6E92;stroke-width:5}',
   '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:24px}',
-  ' .pp-main{flex-direction:column;gap:16px;flex:0 0 auto}.pp-stage{flex:0 0 auto}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:14px}}',
+  ' .pp-main{flex-direction:column;gap:16px;flex:0 0 auto;margin:6px 0}.pp-stage{flex:0 0 auto}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:14px}}',
   '@media (prefers-reduced-motion:reduce){.pp-mark,.pp-spark{animation:none!important}.pp-spark{display:none}}',
   'body.rm .pp-mark,body.quiet .pp-mark{animation:none}body.rm .pp-spark,body.quiet .pp-spark{display:none}'].join('\n');
  document.head.appendChild(st);}
@@ -920,8 +921,13 @@ function pagePopOpen(asked){
   /* one tag, one place, above the picture, on every page showing a sample */
   /* the Clients page lists made up people until real ones say yes */
   if(w.board.sample&&document.querySelector('.pr-client em'))got.example=true;
-  if(got.example)stage.insertAdjacentHTML('afterbegin','<span class="pp-ex">Example</span>');
-  ppFit(box,got.pts,aw,ah); ppWire(h,got.pts); ppLight(h,w.pts.length); ppPlay(h); ppRun();
+  /* the tag rides on the picture and its room comes out of the picture's: it
+     stood at the top of the column with the picture pushed up under it, and the
+     card had a wide gap under the picture and a narrow one over it */
+  var tag=got.example?PP_TAG:0;
+  ppFit(box,got.pts,aw,ah-tag);
+  if(tag){ box.parentNode.style.marginTop=tag+'px'; box.parentNode.insertAdjacentHTML('afterbegin','<span class="pp-ex">Example</span>'); }
+  ppWire(h,got.pts); ppLight(h,w.pts.length); ppPlay(h); ppRun();
   if(ppPage(k)==='journal')ppActJournal(h); }
  else stage.style.display='none';
  h.querySelector('.pp-card').scrollTop=0;
