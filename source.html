@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2249 225611d07 2026-12-25 23:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v6852 5be4fa49 2026-12-26 00:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13401,7 +13401,8 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg-pin{flex-basis:6px;min-width:6px}
 .tg-up .tg-n,.tg-dn .tg-n{border:1.5px solid var(--k);background:transparent;color:var(--k)}
 .tg-dn:not(.held) .tg-n{border-style:dashed}
-.tg-dn.held .tg-n{background:var(--tw-raise,#fff)}
+.tg-dn.held .tg-n{background:var(--tw-raise,#fff);color:#C8322F}
+.tg-dn .tg-bd{background:var(--tw-raise,#fff);color:var(--tw-art-a3211f,#A3211F);box-shadow:0 0 0 1.5px #C8322F}
 .cp{display:flex;flex-direction:column;min-height:0;color:var(--tw-ink,#1B1714);padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:var(--tw-mid,#57504A)}
@@ -13443,16 +13444,17 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c{background:var(--tw-raise,#fff);border:1px solid var(--tw-line-d9d5d0,#D9D5D0);border-radius:12px;padding:11px 12px;box-sizing:border-box}
 .cp-c.lock{background:var(--tw-veil-ffffff-45,rgba(255,255,255,.45));border-color:var(--tw-hair-10,rgba(27,23,20,.10))}
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:var(--tw-dim,#6F675F)}
-.cp-c.cp-red,.tg button.tg-dn{--k:var(--tw-art-8f2a24,#8F2A24);background:var(--tw-plate-f4d7d4,#F4D7D4);border-color:var(--tw-line-d89c96,#D89C96)}
-.cp-c.cp-grn,.tg button.tg-up{--k:var(--tw-art-125c40,#125C40);background:var(--tw-plate-d3ebde,#D3EBDE);border-color:var(--tw-line-8fc2a9,#8FC2A9)}
-.cp-c.cp-red.lock{background:var(--tw-plate-f4e3e5,#F4E3E5);border-color:var(--tw-line-e2bfbb,#E2BFBB)}
-.cp-c.cp-grn.lock{background:var(--tw-plate-e0efe7,#E0EFE7);border-color:var(--tw-line-b6d6c6,#B6D6C6)}
+/* SOLID AND FLAT, 25 December, his words: "The becoming release cards are too pastel... solid red or solid green, flat."
+   White words on both; locked keeps the same fill, its lock is said by the levels above. */
+.cp-c.cp-red,.cp-c.cp-red.lock,.tg button.tg-dn{--k:#fff;background:#C8322F;border-color:#C8322F;color:#fff}
+.cp-c.cp-grn,.cp-c.cp-grn.lock,.tg button.tg-up{--k:#fff;background:#00794F;border-color:#00794F;color:#fff}
+.cp-c.cp-red .cp-x,.cp-c.cp-grn .cp-x{color:#fff}
 .cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
-.cp-red .cp-s,.cp-grn .cp-s{color:var(--tw-mid,#4A433E)}
+.cp-red .cp-s,.cp-grn .cp-s{color:#fff}
 .cp-red .cp-ar,.cp-grn .cp-ar{background:transparent;border:1.5px solid var(--k);color:var(--k)}
 .cp-red .cp-arw,.cp-grn .cp-arw{color:var(--k)}
 .cp-of{display:flex;gap:4px;align-items:center}
-.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.28}
+.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.45}
 .cp-of i.on{opacity:1}
 .cp-x{margin-top:3px;min-height:42px;font-size:15px;line-height:21px;text-wrap:pretty}
 .cp-r{display:flex;align-items:center;gap:10px}
@@ -14496,7 +14498,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-125c40:#6CDCB2;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-8f2a24:#DE817B;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-8fc2a9:#497660;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b6d6c6:#385B49;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d89c96:#694440;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2bfbb:#533633;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3ebde:#21342A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e0efe7:#213329;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4d7d4:#332321;--tw-plate-f4e3e5:#332123;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-125c40:#125C40;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-8f2a24:#8F2A24;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef3f5:#242A2E;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -142464,6 +142466,9 @@ function csWire(){
    if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csPage(CONE.csPg+(e.key==='ArrowRight'?1:-1));
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
+ /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
+ if(k==='limbo'){csCircle(1); return;}
+ if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});
@@ -142874,7 +142879,7 @@ var CBOARD=(function(){
 
  /* ---------- state of the piece ---------- */
  var P=null,cv,g,host=null,face,hits,btns={},S1=1,DPR=1,WP=1100,HP=944,OX=0,OY=0,STK=false;
- var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[];
+ var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL='';
  /* what each person's board last drew, so a change that really happened to the record can be played once */
  var MEM={};
  var DRAW=2.3,sounded=false;
@@ -143124,8 +143129,8 @@ var CBOARD=(function(){
  function pill(x,y,text,kind,a){
   g.save();g.globalAlpha=a===undefined?1:a;var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz;
   rr(x-w/2,y-h/2,w,h,h/2);g.fillStyle=kind==='you'?'#FFFFFF':kind==='gate'?'#8CCBE8':'rgba(9,14,17,.95)';g.fill();
-  if(kind==='word'){g.lineWidth=1;g.strokeStyle='rgba(214,232,240,.5)';g.stroke();}
-  g.fillStyle=kind==='word'?'#F1EDE6':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
+  if(kind==='word'||kind==='side'){g.lineWidth=1;g.strokeStyle=kind==='side'?'rgba(98,226,176,.7)':'rgba(214,232,240,.5)';g.stroke();}
+  g.fillStyle=kind==='word'?'#F1EDE6':kind==='side'?'#8FF0CB':'#0B1418';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x,y+1);g.restore();return w;}
  /* words are 15 board units, and never under 11 px on a small screen */
  function FZ(){return Math.max(15,11/S1);}
  function place(x,y,text,prefer){var fz=FZ();g.font='600 '+fz+'px Onest';var w=g.measureText(text).width+1.5*fz,h=1.8*fz,best=null,bn=1e9;
@@ -143143,6 +143148,10 @@ var CBOARD=(function(){
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
+  /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
+  if(LB){USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
  /* ---------- the sounding : choose a station and light walks the road from You to it, past every gate between ---------- */
@@ -143155,6 +143164,44 @@ var CBOARD=(function(){
   /* each gate the light passes answers with its own number */
   if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
    if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
+
+ /* ---------- limbo, and the pocket beside it ----------
+    The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
+    again. The climb is the road itself; the way back is a thin dashed line beside it with three small lights
+    drifting down it. A side quest is "a little offshoot, like an enclave": a short branch into a pocket in the
+    corner, in and back out at the same place, skipping nothing. Lit only for somebody standing in the band; at rest
+    for everybody else. A drawing: no score, no gate and no station's number is read from here or moved by it. */
+ var LB=null;
+ /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
+ function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
+  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
+ function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
+ /* a quest of the person's own, waiting for an answer or under way */
+ function sideMine(){try{return !!(avOwn()&&(questWaiting()||questActive(CURP,'side').length));}catch(e){return false;}}
+ function limbo(t,al){
+  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
+  for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
+  var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
+  function at(d){var lo=0,hi=N;while(hi-lo>1){var m=(lo+hi)>>1;if(len[m]<=d)lo=m;else hi=m;}var w=(d-len[lo])/Math.max(.001,len[hi]-len[lo]);return [dn[lo][0]+(dn[hi][0]-dn[lo][0])*w,dn[lo][1]+(dn[hi][1]-dn[lo][1])*w];}
+  g.save();g.globalAlpha=al*(lit?1:.45);
+  g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
+  if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
+  /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
+  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  if(side){
+   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
+   path(br,15,A(G,.13));path(br,2.4,A(G,.8));
+   if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
+   disc(E[0],E[1],17,'rgba(9,28,22,.96)');ring(E[0],E[1],17,mine?2.6:2,'rgba(98,226,176,.95)');
+   g.beginPath();for(k=0;k<8;k++){var an=k*Math.PI/4-Math.PI/2,rad=k%2?3:8;g[k?'lineTo':'moveTo'](E[0]+Math.cos(an)*rad,E[1]+Math.sin(an)*rad);}g.closePath();g.fillStyle='rgba(150,240,204,1)';g.fill();
+   if((lit||mine)&&!still){v=(t*.16)%1;q=bz(v<.42?v/.42:v<.58?1:(1-v)/.42);if(v<.42||v>.58){glow(q[0],q[1],14,[120,235,190],.7);disc(q[0],q[1],3.6,'rgba(214,255,238,1)');}}}
+  g.restore();
+  var w0=T.at(a+L*.13);LB={lit:lit,a:a,b:b,side:side,mine:side&&mine,E:E,at:[w0.x,w0.y]};}
 
  /* ---------- the frame ---------- */
  function frame(t){
@@ -143177,6 +143224,7 @@ var CBOARD=(function(){
   if(!ans&&!P.unread)sounding(t,youS);
   thresholds(t,trailTo);
   gates(t,trailTo);
+  if(wa>0)limbo(t,wa);
   stations(t,trailTo,intro?it:undefined);
   wells(t,trailTo,intro?it:undefined);
   arrival(t);
@@ -143221,6 +143269,8 @@ var CBOARD=(function(){
    b.onpointerenter=b.onfocus=function(){hoverI=s.i;poke();};b.onpointerleave=b.onblur=function(){if(hoverI===s.i)hoverI=-1;poke();};});
   P.circles.forEach(function(c){var b=mkBtn('c'+c.c,'data-circ',c.c);
    b.onpointerenter=b.onfocus=function(){hoverC=c.c;poke();};b.onpointerleave=b.onblur=function(){if(hoverC===c.c)hoverC=0;poke();};});
+  [['limbo'],['side']].forEach(function(k){k=k[0];var b=mkBtn(k,'data-cl',k);
+   b.onpointerenter=b.onfocus=function(){hoverL=k;poke();};b.onpointerleave=b.onblur=function(){if(hoverL===k)hoverL='';poke();};});
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
@@ -143232,6 +143282,10 @@ var CBOARD=(function(){
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
+  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
+  setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
+  setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   var no=iqNoCq();if(no)setA(o,'data-iqgo','');else o.removeAttribute('data-iqgo');
   setA(o,'data-tip',no?'Not read yet. Press to answer the questions.':'Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -143240,6 +143294,7 @@ var CBOARD=(function(){
  function placeHits(){if(!btns.src)return;var k=KS();
   P.sts.forEach(function(s){put(btns['s'+s.i],s.x,s.y,17*k);});
   P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);});
+  if(LB){put(btns.limbo,(LB.lab||LB.at)[0],(LB.lab||LB.at)[1],14);btns.side.hidden=!LB.side;put(btns.side,LB.E[0],LB.E[1],17*k);}
   put(btns.src,CX,CY,FR);}
 
  /* ---------- running ---------- */
@@ -143318,6 +143373,7 @@ var CBOARD=(function(){
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
    circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m,mass:c.mass,massNow:c.massNow,x0:c.x0,y0:c.y0,x:c.x,y:c.y};}),
    stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s,mass:s.mass,massNow:s.massNow,x0:s.x0,y0:s.y0,x:s.x,y:s.y,drawnR:s.rd,drawnA:s.al,size:17*KS()};}),
+   limbo:LB?{lit:LB.lit,side:LB.side,mine:LB.mine,at:LB.at,pocket:LB.E,from:LB.a,to:LB.b}:null,
    gain:BEND.gain,road:raw.map(function(p,i){return [p[0],p[1],b[i][0],b[i][1]];}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
    face:!!(face&&face.querySelector('#srcface')),faceBox:face?face.style.cssText:'',S:S1,size:[WP,HP],
@@ -154654,7 +154710,7 @@ function accDisplay(){
     over the one switch for all of them (ui/pagepop.js, ui/guide.js) */
  if(typeof PP_PAGES!=='undefined')
   h+=accGroup('Page tips',accTog('All tips and screen guides','acguides',guideOn())
-   +Object.keys(PP_PAGES).map(function(g){
+   +Object.keys(PP_PAGES).filter(function(g){return g!=='story';}).map(function(g){
      return accTog(PP_PAGES[g].nm,'acpp-'+g,pagePopOn(g)); }).join(''));
  return h;}
 
@@ -159472,6 +159528,18 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    address carries pops=1, the tutorial's own posture (tour=1).
    pagePopSeenAll() turns every page off for a gate that comes in another way.
    ============================================================ */
+/* THE BOARD CARD, 25 December, on the first look at three round close ups cut
+   out of the page: "I'm not quite sure what I'm looking at because the elements
+   don't look like they point to anything on the board. And it's not really
+   describing what the compass is about." So an entry with a board says first
+   what the page is FOR, shows the page's own board whole, and puts each number
+   ON the thing it names, with a line of light to its words. Entries without a
+   board keep the older card until theirs is built.
+
+   An entry: why is what the page is for. crop is what of #stage to show (a
+   selector, or none for all of it). pts are [finder, name, sentence]; a finder
+   answers with the thing's place in window pixels, or nothing, and then there
+   is no mark for that sentence. */
 /* one entry a page: its name, why a person is here, and three steps of a
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
@@ -159489,18 +159557,19 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'Everything that is running you, on one wheel. Find the loudest thing first.',steps:[
-  ['#cv','Press a dot. Each dot is a place in your body. Bright ones hold the most.'],
-  ['#rpanel','Read on the right how it shows up in your day.'],
-  ['#frows','Check the bars. CQ is how well what you mean and what you do line up.']]},
- emap:{nm:'Body',why:'Stress sits in places. Find yours and let that spot go. This is not a doctor\u2019s check.',steps:[
-  ['#bmregs','Press a body part, like Head.'],
-  ['#rpanel','Read what often shows up there, and the habit under it.'],
-  ['#rpanel','Press Write about it, or Run the protocol here.']]},
- cone:{nm:'Compass',why:'Grow one good quality at a time, and become a steadier you.',steps:[
-  ['.cb-hit','Press station 1, Non-Harm.'],
-  ['#rpanel','Read what to drop and what to try for 21 days.'],
-  ['#clrail','A lock means that station is not open yet.']]},
+ field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true},pts:[
+  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.'],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.'],
+  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.']]},
+ emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{},pts:[
+  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.'],
+  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.'],
+  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.']]},
+ /* limbo, the forty to sixty where most people swing, has no lane on the board
+    yet, so it has no mark here until it does */
+ cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.'],
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.']]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -159564,7 +159633,7 @@ function ppPage(k){
  return String(k).split('.')[0]; }
 /* mem is what has been shown since the app opened; off is only what the store
    would not keep */
-var PP={open:false, key:'', at:'', t:0, watch:0, back:null, mem:{}, off:{}};
+var PP={open:false, key:'', at:'', t:0, watch:0, raf:0, later:0, pairs:[], back:null, mem:{}, off:{}};
 function pagePopKey(){
  if(!PP_PAGES||typeof guideKey!=='function')return '';
  var k=guideKey(); return PP_PAGES[ppPage(k)]?k:''; }
@@ -159647,6 +159716,191 @@ function ppPic(q,n){
   out+=ppRect(m,'pp-hl')+'<circle class="pp-dot" cx="'+Math.round(cx)+'" cy="'+Math.round(cy)+'" r="'+Math.round(rad)+'"/>'
    +'<text class="pp-n" x="'+Math.round(cx)+'" y="'+Math.round(cy)+'" dy=".36em" font-size="'+Math.round(rad*1.3)+'">'+n+'</text>'; }
  return '<svg class="pp-pic" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+out+'</svg>'; }
+/* ---------- where a thing is, in window pixels ---------- */
+/* the Compass frame with its gate, whole, off the board's own margins */
+function ppFrame(){
+ var c=document.querySelector('.cb-cv'), st=(typeof CBOARD!=='undefined')?CBOARD.state():null; if(!c||!st)return null;
+ var r=c.getBoundingClientRect(), m=st.margin, pad=10;
+ return {x:r.left+m[0]-pad,y:r.top+m[1]-pad,w:r.width-m[0]-m[2]+2*pad,h:r.height-m[1]-m[3]+2*pad}; }
+function ppMid(q){
+ var e=document.querySelector(q); if(!e)return null;
+ var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null; }
+/* the wheel without the empty canvas round it, to its outermost ring */
+function ppRing(){
+ var r=cv.getBoundingClientRect(), m=0;
+ (typeof HIT!=='undefined'?HIT:[]).forEach(function(h){ if(h.r1>m)m=h.r1; });
+ if(!m||!r.width)return null;
+ var k=r.width/CW, x=r.left+CX*k, y=r.top+CY*r.height/CH, a=m*k+18;
+ var x0=Math.max(r.left,x-a), y0=Math.max(r.top,y-a);
+ return {x:x0,y:y0,w:Math.min(r.right,x+a)-x0,h:Math.min(r.bottom,y+a)-y0}; }
+/* a part of the wheel, off the targets the wheel itself recorded when it drew:
+   an arc's middle, or a point. The one furthest to the right is taken, on the
+   side the words are on, so its line does not cross the wheel */
+function ppWheel(hits,kind){
+ var r=cv.getBoundingClientRect(), best=null;
+ (hits||[]).forEach(function(h){
+  if(h.k!==kind)return;
+  var x=h.x, y=h.y;
+  if(h.a0!==undefined){ var a=(h.a0+h.a1)/2, m=(h.r0+h.r1)/2; x=h.cx+Math.cos(a)*m; y=h.cy+Math.sin(a)*m; }
+  /* the ring's mark sits high on the right and the body's low, so their two
+     lines and the middle one never cross */
+  var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
+  if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
+ return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*.8:0}:null; }
+/* the address on the Body's figure nearest a height, front (0) or back (1),
+   through the figure's own camera */
+function ppBody(v,y){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return null;
+ var r=c.getBoundingClientRect(), best=null, d=1e9;
+ /* a phone shows one figure, so both marks go on the one that is up */
+ if(!bmTwin())v=bmPanViews(0)[0];
+ BMG.places.forEach(function(p){
+  if(bmTwin()&&!bmSolidOn(p,v))return;
+  var at=bmAt(p,v), k=Math.abs(at[1]-y)+Math.abs(at[0]-50)*.4;
+  if(k<d){ d=k; best=bmW2S(at[0]+bmVX(v),at[1]); }});
+ if(!best||!r.width)return null;
+ var x=r.left+best[0], yy=r.top+best[1];
+ return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
+
+/* ---------- THE EXAMPLE, WITHOUT LOADING HER OR HIM ---------- */
+/* A new record's wheel is rings and nothing on them, which explains nothing. So
+   it is drawn once from a worked example and copied off, and the person's own
+   field is put back before the browser paints anything. The swap is pracRead's
+   (ui/practitioner.js), never loadP: CURP is not moved, the picker is not
+   moved and nothing is saved. */
+var PP_EX=3;
+function ppAsExample(fn){
+ var p=PEOPLE[PP_EX];
+ var was={dom:S.dom,a1:S.a1,a2:S.a2,doms:S.doms,arcs:S.arcs,roots:S.roots,rec:S.rec,addr:S.addr,pin:S.pin},
+  ch={},rep={},law={},un={},seed={},lr=LAW_REC;
+ CHARGES.forEach(function(c){ch[c]=S.charge[c];rep[c]=S.replace[c];});
+ SINAMES.forEach(function(l){law[l]=S.law[l];un[l]=LAW_UNSET[l];seed[l]=LAW_SEED[l];});
+ try{
+  S.addr={}; S.pin=null; S.dom=p.dom;S.a1=p.a1;S.a2=p.a2;
+  S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2]; S.roots=p.roots?p.roots.slice():[];
+  buildSoul();
+  CHARGES.forEach(function(c){S.charge[c]=(p.c&&p.c[c]!==undefined)?p.c[c]:0; S.replace[c]=(p.rep&&p.rep[c])||0;});
+  var LS=lawsFor(p);
+  SINAMES.forEach(function(l){S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:LAW_DEFAULT); LAW_UNSET[l]=false; LAW_SEED[l]=S.law[l];});
+  return fn(computeSeen());
+ }finally{
+  Object.keys(was).forEach(function(k){S[k]=was[k];});
+  CHARGES.forEach(function(c){S.charge[c]=ch[c];S.replace[c]=rep[c];});
+  SINAMES.forEach(function(l){S.law[l]=law[l];LAW_UNSET[l]=un[l];LAW_SEED[l]=seed[l];});
+  LAW_REC=lr; buildSoul(); compute(); }}
+/* the example's wheel as a still picture, and where its parts are on it */
+function ppExampleWheel(){
+ if(typeof fviewOn==='function'&&fviewOn())return null;
+ if(!computeSeen().unread)return null;
+ var disp=W.map(function(n){return n.disp;});
+ try{
+  return ppAsExample(function(r){
+   W.forEach(function(n){n.disp=n.sq;}); DRAW_SIG=null; draw(r);
+   var c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
+   c.getContext('2d').drawImage(cv,0,0);
+   return {cv:c,hits:HIT.slice()}; });
+ }finally{
+  W.forEach(function(n,i){n.disp=disp[i];}); DRAW_SIG=null; draw(computeSeen()); }}
+
+/* ---------- THE BOARD: the page's own, copied live ---------- */
+/* A copy of what is on the screen, never a drawing of it. Elements are copied
+   with the look they have computed and with no id, class, role or handler, so
+   nothing in the app can find or press a copy and a screen reader never meets
+   it. Canvases are copied as canvases and repainted from the live ones. */
+var PP_CSS=('display position top left right bottom width height min-width min-height max-width max-height margin padding box-sizing'
+ +' flex-direction flex-wrap flex-grow flex-shrink flex-basis grid-template-columns grid-template-rows grid-column grid-row gap align-items align-self justify-content order'
+ +' overflow background-color background-image background-size background-position background-repeat border-top border-right border-bottom border-left border-radius box-shadow'
+ +' color font-family font-size font-weight line-height letter-spacing text-align white-space opacity visibility transform transform-origin z-index'
+ +' fill fill-opacity stroke stroke-width stroke-opacity stroke-dasharray stroke-linecap stroke-linejoin filter mix-blend-mode').split(' ');
+var PP_SWAP={BUTTON:'div',A:'div',INPUT:'div',SELECT:'div',TEXTAREA:'div',LABEL:'div',SUMMARY:'div',DETAILS:'div',FORM:'div'};
+var PP_SVGNS='http://www.w3.org/2000/svg';
+function ppCopy(n,z,pairs){
+ if(n.nodeType===3)return document.createTextNode(n.nodeValue);
+ if(n.nodeType!==1||/^(SCRIPT|STYLE|AUDIO|VIDEO|IFRAME)$/i.test(n.nodeName))return null;
+ var cs=getComputedStyle(n); if(cs.display==='none'||cs.opacity==='0')return null;
+ var svg=n.namespaceURI===PP_SVGNS, e;
+ if(n.nodeName==='CANVAS'){
+  e=document.createElement('canvas');
+  var k=Math.min(1,n.clientWidth*z*Math.min(2,window.devicePixelRatio||1)/(n.width||1));
+  e.width=Math.max(1,Math.round(n.width*k)); e.height=Math.max(1,Math.round(n.height*k)); pairs.push([n,e]); }
+ else if(svg){
+  e=document.createElementNS(PP_SVGNS,n.nodeName);
+  Array.prototype.forEach.call(n.attributes,function(a){
+   if(!/^(id|class|style|role|tabindex|title|on|data-|aria-)/i.test(a.name))e.setAttributeNS(a.namespaceURI,a.name,a.value); }); }
+ else{ e=document.createElement(PP_SWAP[n.nodeName]||n.nodeName.toLowerCase());
+  if(n.nodeName==='IMG')e.src=n.src; }
+ var css='';
+ for(var i=0;i<PP_CSS.length;i++){ var v=cs.getPropertyValue(PP_CSS[i]); if(v)css+=PP_CSS[i]+':'+v+';'; }
+ e.setAttribute('style',css+'transition:none;animation:none;pointer-events:none');
+ if(n.nodeName!=='CANVAS')for(var c=n.firstChild;c;c=c.nextSibling){ var k2=ppCopy(c,z,pairs); if(k2)e.appendChild(k2); }
+ return e; }
+/* what of the stage the board shows, in window pixels */
+function ppCrop(q){
+ if(typeof q==='function'){ var f=q(); if(f)return f; q=''; }
+ var st=document.getElementById('stage'); if(!st)return null;
+ var s=st.getBoundingClientRect(); if(!s.width||!s.height)return null;
+ if(!q)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ document.querySelectorAll(q).forEach(function(e){ var r=e.getBoundingClientRect(); if(!r.width)return;
+  x0=Math.min(x0,r.left); y0=Math.min(y0,r.top); x1=Math.max(x1,r.right); y1=Math.max(y1,r.bottom); });
+ if(x1<x0)return {x:s.left,y:s.top,w:s.width,h:s.height};
+ var pad=16; x0=Math.max(s.left,x0-pad); y0=Math.max(s.top,y0-pad);
+ return {x:x0,y:y0,w:Math.min(s.right,x1+pad)-x0,h:Math.min(s.bottom,y1+pad)-y0}; }
+/* the copy is put into box at the size it has room for */
+function ppBoard(box,w,maxW,maxH){
+ var R=ppCrop(w.board.crop); if(!R)return false;
+ var z=Math.min(maxW/R.w,maxH/R.h,1), st=document.getElementById('stage'), s=st.getBoundingClientRect();
+ var ex=w.board.wheel?ppExampleWheel():null, pairs=[], pts=[];
+ box.style.width=Math.round(R.w*z)+'px'; box.style.height=Math.round(R.h*z)+'px';
+ var world=document.createElement('div');
+ world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
+ var ground='';
+ for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
+ box.style.background=ground||'#1b2126';
+ /* the Field's board is the wheel's canvas alone, the controls laid over its
+    corners are not part of it */
+ if(w.board.wheel){
+  var c=cv.getBoundingClientRect(), pic=ex?ex.cv:ppCopy(cv,z,pairs); if(!pic)return false;
+  pic.style.cssText='position:absolute;left:'+(c.left-s.left)+'px;top:'+(c.top-s.top)+'px;width:'+c.width+'px;height:'+c.height+'px';
+  world.appendChild(pic); }
+ else{
+  var copy=ppCopy(st,z,pairs); if(!copy)return false;
+  copy.style.position='absolute'; copy.style.left='0'; copy.style.top='0'; copy.style.margin='0';
+  copy.style.width=s.width+'px'; copy.style.height=s.height+'px';
+  world.appendChild(copy); }
+ box.appendChild(world);
+ var hits=ex?ex.hits:(typeof HIT!=='undefined'?HIT:[]);
+ w.pts.forEach(function(x){
+  var q=x[0](hits);
+  pts.push(q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null); });
+ return {pairs:pairs,pts:pts,example:!!ex}; }
+function ppBlit(){
+ PP.pairs.forEach(function(q){
+  if(!q[0].width||!q[0].height)return;
+  var g=q[1].getContext('2d'); g.clearRect(0,0,q[1].width,q[1].height); g.drawImage(q[0],0,0,q[1].width,q[1].height); }); }
+/* thirty a second while the card is up, and nothing once it is down. Held
+   still, it is painted when it opens and once more after the page has settled */
+function ppRun(){
+ ppBlit();
+ if(!PP.pairs.length)return;
+ if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
+ var odd=0;
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
+/* a number on the thing, and a line of light from it to its words */
+var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+function ppWire(h,pts){
+ var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
+ var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
+ pts.forEach(function(q,i){
+  if(!q)return;
+  var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
+  mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
+  mark.innerHTML='<i>'+(i+1)+'</i>'; main.appendChild(mark);
+  if(!beside)return;
+  var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
+  var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
+  lines+='<path d="'+d+'" stroke="'+PP_HUE[i]+'"/><path class="pp-spark" pathLength="100" d="'+d+'" style="animation-delay:'+(i*.9)+'s"/>'; });
+ if(lines)main.insertAdjacentHTML('beforeend','<svg class="pp-wires" aria-hidden="true" width="'+m.width+'" height="'+m.height+'">'+lines+'</svg>'); }
 function ppCss(){
  if(document.getElementById('pp-css'))return;
  var st=document.createElement('style'); st.id='pp-css';
@@ -159685,7 +159939,36 @@ function ppCss(){
   '.pp-x:hover{color:var(--ink)}',
   '.pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (prefers-reduced-motion:reduce){.pp{transition:none}}',
-  'body.rm .pp,body.quiet .pp{transition:none}'].join('\n');
+  'body.rm .pp,body.quiet .pp{transition:none}',
+  /* the board card is dark in both themes: the boards are dark pictures */
+  '.pp-card.pp-wide{max-width:1040px;width:auto;background:#0b0f13;color:#eef3f5;border-color:#2b3942;gap:16px}',
+  '.pp-wide h2{font-size:28px;color:#eef3f5;margin:0 0 4px}',
+  '.pp-wide .pp-why{color:#eef3f5;font-size:18px}',
+  '.pp-wide .pp-hd{padding-right:48px}',
+  '.pp-wide .pp-x{color:#c9d6dc}.pp-wide .pp-x:hover{color:var(--tw-on-ink,#fff)}',
+  '.pp-wide button:focus-visible{outline-color:var(--tw-line-eef3f5,#eef3f5)}',
+  '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
+  '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
+  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
+  '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
+  '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
+  '.pp-wide .pp-steps{display:flex;flex-direction:column;gap:32px;width:272px;flex:0 0 272px}',
+  '.pp-wide .pp-steps li{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;align-items:start}',
+  '.pp-steps li b{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 14px/28px var(--sans);text-align:center}',
+  '.pp-steps li strong{font:600 17px/1.4 var(--sans);color:#eef3f5}',
+  '.pp-steps li span{font-size:15px;line-height:1.45;color:#b6c5cc}',
+  '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
+  ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
+  '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
+  '.pp-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
+  '.pp-wires path{fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}',
+  '.pp-wires .pp-spark{stroke:var(--tw-on-ink,#fff);stroke-width:3;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 2.7s linear infinite;filter:drop-shadow(0 0 5px #9fdcf5)}',
+  '@keyframes pp-run{to{stroke-dashoffset:-94}}',
+  '@keyframes pp-beat{50%{box-shadow:0 0 26px var(--c),inset 0 0 14px var(--c)}}',
+  '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:22px}.pp-wide .pp-why{font-size:16px}',
+  ' .pp-main{flex-direction:column;gap:16px}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:12px}}',
+  '@media (prefers-reduced-motion:reduce){.pp-mark,.pp-spark{animation:none!important}.pp-spark{display:none}}',
+  'body.rm .pp-mark,body.quiet .pp-mark{animation:none}body.rm .pp-spark,body.quiet .pp-spark{display:none}'].join('\n');
  document.head.appendChild(st);}
 /* open the card for the page on show. asked is the top bar circle's press,
    which is not held to the once or to the list above */
@@ -159696,12 +159979,15 @@ function pagePopOpen(asked){
  var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
  h.id='pgpop'; h.className='pp';
  h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
- h.innerHTML='<div class="pp-card">'
+ var wide=!!w.board, phone=innerWidth<720;
+ h.innerHTML='<div class="pp-card'+(wide?' pp-wide':'')+'">'
   +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-  +'<div class="pp-hd"><span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>'
+  +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
-  +'<ol class="pp-steps">'+w.steps.map(function(x,i){
-    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>'
+  +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong>'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+   :'<ol class="pp-steps">'+w.steps.map(function(x,i){
+    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
   +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
@@ -159709,6 +159995,14 @@ function pagePopOpen(asked){
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
+ PP.pairs=[];
+ if(wide){
+  var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
+  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
+  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppRun();
+   if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
+  else box.style.display='none';
+  h.querySelector('.pp-card').scrollTop=0; }
  var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
@@ -159727,6 +160021,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[];
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
@@ -159747,6 +160042,9 @@ function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
  if(ppDoor()){ PP.t=setTimeout(ppTry,600); return; }
+ /* STORY NEVER OPENS ONE BY ITSELF. His ruling: no text ever pops up there.
+    The top bar circle, which a person presses, still answers */
+ if(PP.at==='story')return;
  if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy())return;
  /* a visit is spent once the card is up, however it comes down */
  pagePopOpen(false);}
@@ -171095,5 +171393,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013776864"></div>
+<div id="eof" hidden data-len="013799397"></div>
 </body></html>
