@@ -261,7 +261,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
    return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});
   ok(!!well&&well.mono&&well.gap[1]<well.gap[0]*.7&&well.th[1]>well.th[0]*1.4,'BG14: '+tag+'the tighter the point, the closer, thicker and faster its rings: '+JSON.stringify(well));
-  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');}
+  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');
+  /* BG15, THE SQUEEZE, 26 December, owner ruling: "I don't see them animating where they're pinched at." Read off the picture itself: over
+     one beat the point swells and the walls close in, by enough to see; an open centre and a still body do neither */
+  const sq=await pg.evaluate(()=>{
+   if(typeof bmSqueeze!=='function')return null;
+   const calm=window.bmCalm, cv=document.createElement('canvas'); cv.width=cv.height=120; const g=cv.getContext('2d',{willReadFrequently:true}); let t=0;
+   window.bmCalm=()=>false; performance.now=()=>t;
+   const swing=(pass,still)=>{window.bmCalm=()=>!!still;const beat=1000/bmWellOf(pass).hz, F=[], S=[];
+    for(let k=0;k<12;k++){t=5000+beat*k/12;S.push(bmSqueeze(pass,0));g.setTransform(1,0,0,1,0,0);g.fillStyle='#14161c';g.fillRect(0,0,120,120);
+     bmDrawWell(g,60,{b:'Heart',y:60,pass:pass},1);const d=g.getImageData(24,24,72,72).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);F.push(o);}
+    let n=0;for(let i=0;i<F[0].length;i++){let a=255,b=0;for(const f of F){if(f[i]<a)a=f[i];if(f[i]>b)b=f[i];}if(b-a>60)n++;}
+    return {px:Math.round(100*n/F[0].length),pull:+(Math.max(...S)-Math.min(...S)).toFixed(2)};};
+   const o={loose:swing(.6),tight:swing(.1),still:swing(.4,1),open:bmSqueeze(.9,0)}; window.bmCalm=calm; delete performance.now; return o;});
+  ok(!!sq&&sq.loose.pull>.95&&sq.tight.pull>.95&&sq.loose.px>=20&&sq.tight.px>=20,'BG15: '+tag+'a pinched centre squeezes and lets go, by enough to see: '+JSON.stringify(sq));
+  ok(!!sq&&sq.still.pull===0&&sq.still.px===0&&sq.open===0,'BG15: '+tag+'an open centre and a still body do not squeeze');}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});

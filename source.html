@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6852 5be4fa49 2026-12-26 00:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v6872 b8292e24 2026-12-26 00:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3244,6 +3244,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2{padding:4px 0 26px;color:var(--tw-ink,#1B1714)}
 #insight .ins2-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--tw-raise,#fff)}
 #insight .ins2 .ins2-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:0;min-height:40px;border-radius:999px;font-size:15px;color:var(--tw-mid,#4d453e);transition:background-color var(--m-panel) var(--m-ease-open),color var(--m-panel) var(--m-ease-open)}
+@media (max-width:760px){#insight .ins2 .ins2-tab{min-height:44px}}
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff)}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
@@ -17705,7 +17706,8 @@ try{window.__at&&window.__at('engine/data/nervepath.js');}catch(e){}
    location and we'll figure out the word later on."
 
    Eleven points in each limb, 22 written here once and mirrored. A row carries
-   its name, its limb, the figure it is drawn on, the rule that places it, where
+   its name (nm, an internal key), the plain place a person reads (lab, owner
+   ruling: "Say Groin"), its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
    pattern, no charge and no reading of its own, and nothing that counts a seat
    reads this table: these are not addresses.
@@ -17734,70 +17736,70 @@ try{window.__at&&window.__at('engine/data/nervepath.js');}catch(e){}
    on a 175 cm person.
    ============================================================ */
 var LIMBPTS=[
- {nm:'Kakshadhara', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+ {nm:'Kakshadhara', lab:'Front of the armpit', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
   rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
   at:function(L){return L.kaksha;}},
- {nm:'Lohitaksha', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+ {nm:'Lohitaksha', lab:'Top of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
   rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
   at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
- {nm:'Urvi', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+ {nm:'Urvi', lab:'Middle of the upper arm', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
   rule:'half way from the shoulder to the elbow, on the middle of the arm',
   at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
- {nm:'Ani', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+ {nm:'Ani', lab:'Above the elbow', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
   rule:'3 angula above the elbow, toward the shoulder',
   at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
- {nm:'Kurpara', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+ {nm:'Kurpara', lab:'Inner elbow', limb:'arm', face:'front', src:'text', say:'the inner elbow',
   rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
   at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
- {nm:'Indrabasti', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+ {nm:'Indrabasti', lab:'Middle of the forearm', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
   rule:'half way from the elbow to the wrist',
   at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
- {nm:'Manibandha', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+ {nm:'Manibandha', lab:'Wrist', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
   rule:'the narrowest point of the outline between forearm and hand',
   at:function(L){return [L.arm(L.wrist), L.wrist];}},
- {nm:'Kurchashira', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+ {nm:'Kurchashira', lab:'Below the wrist', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
   rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
   at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
- {nm:'Kurcha', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+ {nm:'Kurcha', lab:'Base of the thumb', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
   rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
- {nm:'Kshipra', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+ {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
+ {nm:'Talahridaya', lab:'Centre of the palm', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
- {nm:'Vitapa', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
+ {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
   rule:'the pubic crest, where the superficial inguinal ring is (ANAT, the row of address 18)',
   at:function(L){return L.vitapa;}},
- {nm:'Lohitaksha', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
+ {nm:'Lohitaksha', lab:'Top of the thigh', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
   rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
   at:function(L){return [L.leg(L.crotch+1), (L.vitapa[1]+L.crotch)/2];}},
- {nm:'Urvi', limb:'leg', face:'front', src:'chart', say:'the middle of the thigh',
+ {nm:'Urvi', lab:'Middle of the thigh', limb:'leg', face:'front', src:'chart', say:'the middle of the thigh',
   rule:'0.24 of crotch to knee below the crotch, the marma chart\'s own share',
   at:function(L){var y=L.crotch+0.24*(L.knee-L.crotch); return [L.leg(y), y];}},
- {nm:'Ani', limb:'leg', face:'front', src:'text', say:'three finger breadths above the knee',
+ {nm:'Ani', lab:'Above the knee', limb:'leg', face:'front', src:'text', say:'three finger breadths above the knee',
   rule:'3 angula above the knee',
   at:function(L){var y=L.knee-L.angula3; return [L.leg(y), y];}},
- {nm:'Janu', limb:'leg', face:'front', src:'chart', say:'the knee joint',
+ {nm:'Janu', lab:'Knee', limb:'leg', face:'front', src:'chart', say:'the knee joint',
   rule:'the knee joint, 0.285 of stature above the sole',
   at:function(L){return [L.leg(L.knee), L.knee];}},
- {nm:'Indrabasti', limb:'leg', face:'back', src:'text', say:'the calf',
+ {nm:'Indrabasti', lab:'Calf', limb:'leg', face:'back', src:'text', say:'the calf',
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
   at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
- {nm:'Gulpha', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
+ {nm:'Gulpha', lab:'Ankle', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
   rule:'the narrowest point of the outline above the foot',
   at:function(L){return [L.leg(L.ankle), L.ankle];}},
- {nm:'Kurchashira', limb:'leg', face:'front', src:'chart', say:'below the ankle',
+ {nm:'Kurchashira', lab:'Below the ankle', limb:'leg', face:'front', src:'chart', say:'below the ankle',
   rule:'just below the ankle, half way from the middle to the outer edge',
   at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
- {nm:'Kurcha', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
+ {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
- {nm:'Talahridaya', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
+ {nm:'Talahridaya', lab:'Sole of the foot', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
   rule:'0.65 of the way from the ankle to the sole, on the middle of the foot (the sole itself is not seen)',
   at:function(L){var y=L.ankle+0.65*(L.sole-L.ankle); return [L.leg(y), y];}},
- {nm:'Kshipra', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
+ {nm:'Kshipra', lab:'Between the first two toes', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
   rule:'the notch of the outline between the big toe and the second toe, 0.15 back toward the ankle',
   at:function(L){return limbBetween(L.toeWeb, [L.leg(L.ankle),L.ankle], 0.15);}}];
 
@@ -17855,7 +17857,7 @@ function limbPoints(){
  if(_limbPts)return _limbPts;
  var L=limbLandmarks(), out=[];
  ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
-  out.push({nm:q.nm,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+  out.push({nm:q.nm,lab:q.lab,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
    x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
  return (_limbPts=out);}
 
@@ -27073,7 +27075,7 @@ var UNPACK_BASE={
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ 'challenge:level':'A level comes at 13, 25, 38, 50 and 63 days you did the challenge, not in a row, and your coherence gains a point at 21, 42 and 63 of them.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
  'story':'A story is something that happened, told in your own words.',
@@ -46214,9 +46216,23 @@ function practicePlansCheck(errs,path,v,cap,one){
    rule 1 maps the same way, through the days its level stood for
    (chalLevelKept), and a level credit already paid stays paid. A miss
    still costs nothing: the days count, not in a row, as they always have. */
-var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63]];
-var CHAL_RULE=2;
-var CHAL_REPLACED={1:2};
+/* FIVE LEVELS, 25 December, his words: "Let's do 5." Ruling 248's three of
+   21 days is replaced by five over the same 63, about a fortnight each, so
+   something lands sooner and the whole asks no more than it did. Rows 1 and
+   2 stay (append only) and are read through row 3 by kept days: 21 days was
+   level 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete. */
+var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63],[13,25,38,50,63]];
+var CHAL_RULE=3;
+var CHAL_REPLACED={1:3,2:3};
+/* THE POINT IS NOT THE LEVEL, the same day: "the score does not move". Points
+   were one a level, so five levels read off the level table would have raised
+   coherence and the credits for everyone on the day this shipped. They are
+   paid where they always were, three in all, on this list of kept days. */
+var CHAL_PAY=[21,42,63];
+/* the one replaced rule whose receipts can stand above the days, and so the
+   only receipts the point reads (chalPaid) */
+var CHAL_PAID_RULE=1;
+function chalPayLevel(n){return CHAL_PAY.filter(function(x){return n>=x;}).length;}
 /* the row a rule is read through: its replacement when a ruling replaced
    it, the current one when it is not a row */
 function chalRuleOf(rule){
@@ -46296,10 +46312,10 @@ function chalPaid(p,id){
  var hi=0;
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
-  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  if(x.v!==CHAL_PAID_RULE)return;
   hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
  return hi;}
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalPayLevel(r.did.length),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
@@ -48985,6 +49001,16 @@ function qzLaws(reads){
    21 values over 210, times 100, the arithmetic cqSum holds in the app. No
    adjusted figure, and no half answer: fewer than 21 is null, never a number
    over what was asked so far. */
+/* THE ORDER THE 42 ARE ASKED IN, 25 December: the 21 laws seat by seat, Root
+   to Crown, so the light on CQ's ring goes round the circle as each is said
+   (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
+   QZ_ITEMS; the archetype and feeling items keep their places after them. */
+function qzAskOrder(){
+ var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
+ var at=QZ_ITEMS.map(function(x,i){return i;});
+ return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
+  .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
+  .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -61377,9 +61403,10 @@ function progressEvents(p,now){
      table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js; 21, 42
      and 63 since ruling 248) reading
      did[L-1] paid five levels on a challenge's first five days */
-  var at=chalAt();
-  for(var L=1;L<=chalLevelOfDays(did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
+  /* credits follow the point days and not the level table: five levels on
+     25 December paid nobody more (CHAL_PAY, engine/practice.js) */
+  for(var L=1;L<=chalPayLevel(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[CHAL_PAY[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */
@@ -65200,7 +65227,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -65379,7 +65406,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
                   practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
-                  chalPoints:chalPoints, chalPaid:chalPaid, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
+                  chalPoints:chalPoints, chalPaid:chalPaid, CHAL_PAY:CHAL_PAY, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
@@ -93423,10 +93450,11 @@ function bmFrame(now){
   c.x+=(T.x-c.x)*k;c.y+=(T.y-c.y)*k;c.z+=(T.z-c.z)*k;
   if(Math.abs(T.z-c.z)<T.z*0.002&&Math.abs(T.x-c.x)<0.02&&Math.abs(T.y-c.y)<0.02){Pf.cam={x:T.x,y:T.y,z:T.z};Pf.camT=null;}
   moving=true;}
+ if(bmDialStep(dt))BM.dirty=true;
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -93572,7 +93600,7 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMMIRROR=[37];
 function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
@@ -93584,8 +93612,11 @@ function bmNodeLayout(){
  if(!on)return;
  BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
+ /* a pair stated symmetric stays a pair: what moves one side moves the other the same, mirrored on the midline */
+ BMMIRROR.forEach(function(id){var two=N.filter(function(n){return n.p.ids.length===1&&n.p.ids[0]===id;});
+  if(two.length===2){two[0].tw=two[1];two[1].tw=two[0];}});
  var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
-  n.x=n.hx+x*k; n.y=n.hy+y*k;};
+  n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
  for(var it=0;it<60;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
@@ -93654,7 +93685,7 @@ function bmLimbFill(g,s,d,ch,col){
  g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
 /* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
 function bmLimbTip(q){var w=bmLimbLoad(q);
- return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'
+ return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'
   +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
@@ -94024,6 +94055,7 @@ function bmWire(){
    var Pm=BM.pan[D.pi];
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
+  if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
   var ss=e.target.closest?e.target.closest('[data-seat]'):null;
@@ -94051,6 +94083,7 @@ function bmWire(){
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
+  if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}
   BM.hoverLimb=null;BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
@@ -94058,6 +94091,7 @@ function bmWire(){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.moved)return;
+  if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
@@ -94082,7 +94116,7 @@ function bmWire(){
    bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));BM.dirty=true;return;}
   if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
- sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
+ sv.addEventListener('dblclick',function(e){var p=at(e);if(bmDialHit(p[0],p[1]))return;var pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
     "If I scroll on the body map, I can't frame it." The floor was 0.8 of the
     fitted view, about the pointer, and three rules met there: below the fit
@@ -94624,8 +94658,8 @@ function bmRegBar(){
   /* pressed again while it is the answer, its side goes down and only its
      side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(held[vn]===key&&k===key&&bmAnswering()){bmDropSide(vn);return;}
-   bmPartOpen(pt,vn,s||undefined);};});
+   if(held[vn]===key&&k===key&&bmAnswering()){bmDialClose();bmDropSide(vn);return;}
+   bmPartOpen(pt,vn,s||undefined);bmDialRail(pt,vn);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
     pixels down on its way to 4,563 */
@@ -95050,6 +95084,7 @@ function bmSeatPills(r){
    e.addEventListener('pointerenter',hot(key));e.addEventListener('pointerleave',hot(null));
    e.addEventListener('focus',hot(key));e.addEventListener('blur',hot(null));
    e.addEventListener('click',function(ev){
+    bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
  k.hidden=!F.length;}
@@ -95087,7 +95122,7 @@ function bmRender(r,host){
  if(BM.who!==who||BM.whoI!==S.who){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
-  BMG.masks.forEach(function(k){k.shown=null;});}
+  BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
@@ -95102,6 +95137,294 @@ function bmRender(r,host){
  if(!BM.raf){BM.last=0;BM.ent=0;BM.raf=requestAnimationFrame(bmFrame);}}
 
 try{window.__at&&window.__at('ui/map.js');}catch(e){}
+/* ============================================================
+   THE PRESS DIAL, owner approval on the prototype: "That fan out. Excellent."
+
+   Press a body part and its points open on one dial, centred on the figure's
+   midline at that part's height, in two mirrored wings. One arc per chakra,
+   Root inmost. Points sit 22 degrees apart, seven pairs to a wing, then a
+   second arc. The heaviest pair of each chakra is level; the one left over in
+   an odd count sits on the midline below. Limb diamonds keep their own side.
+   Nothing is typed here: the parts are BMG.reg, the points BMG.places drawn
+   where bmAt puts them, the diamonds limbPoints where bmLimbAt puts them, the
+   charges and colours the map's own. No number is printed.
+
+   The motion is one spring per point, stepped inside bmFrame's own loop. A
+   still body (bmCalm, or the system's reduced motion) moves nothing.
+   ============================================================ */
+var BodyDial={open:null,hover:null,live:{},dirty:false,cv:null,veil:{},pill:null,
+ R0:86,STEP:32,TH:22,PER:7,NR:7,DIM:.54,HUBW:150,
+ ORDER:['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'],SLOT:[0,1,-1,2,-2,3,-3],
+ OUT:{s:620,d:33},IN:{s:1150,d:66}};
+function bmDialStill(){return bmCalm()||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
+function bmDialOn(){return !!(BM.bar&&BMG&&BM.W&&!bmAimZoomed());}
+function bmDialRegs(key){return BMG.reg.filter(function(r){return r.grp===key;});}
+
+/* ---------- the one layout rule ---------- */
+function bmDialGeo(key){
+ var v=key.indexOf('back:')===0?1:0;
+ return [key,BM.W,BM.H,BM.face,bmOne()?1:0,BM.pan[bmPv(v)].cam.z.toFixed(3),BM.pan[bmPv(v)].cam.x.toFixed(2),
+  BM.pan[bmPv(v)].cam.y.toFixed(2),BMCH.sig,BM.whoI].join('|');}
+function bmDialLayout(key){
+ var B=BodyDial, was=B.live[key], geo=bmDialGeo(key);
+ if(was&&was.geo===geo)return was;
+ var regs=bmDialRegs(key), v=regs[0].v, pi=bmPv(v), P=BM.pan[pi], world=50+bmVX(v);
+ var mid=bmW2S(world,0,pi)[0];
+ var py=regs.reduce(function(a,r){return a+bmW2S(world,(r.box[1]+r.box[3])/2,pi)[1];},0)/regs.length;
+ var inPart=function(x,y){return regs.some(function(r){var b=r.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
+ var screen=function(p){var at=bmAt(p,v);return bmW2S(at[0]+bmVX(v),at[1],pi);};
+ var items=[];
+ bmRegIds(regs).forEach(function(id){
+  var n=BY[id], col=bmVivid(bmSeatC(n.b));
+  var src=BMG.places.filter(function(p){return bmSolidOn(p,v)&&p.ids.indexOf(id)>=0&&inPart(bmPlaceX(p,v),p.y);}).map(screen);
+  items.push({uid:'a'+id,kind:'dot',id:id,name:n.k,b:n.b,sq:n.sq||0,c:col,e:bmLift(col,.36),side:null,src:src,ord:id});});
+ limbPoints().forEach(function(q,qi){
+  if((q.face==='back'?1:0)!==v||!inPart(v?100-q.x:q.x,q.y))return;
+  var w=bmLimbLoad(q), n=w.ch>0?BY[w.id]:null, col=n?bmVivid(bmSeatC(n.b)):BMC.ink, s=bmLimbAt(q,v);
+  items.push({uid:'l'+qi,kind:'dia',limb:q,name:q.lab,b:n?n.b:null,sq:w.ch,c:col,e:col,side:s[0]<mid?0:1,src:[s],ord:1000+qi});});
+ var rings=[], ring=0;
+ B.ORDER.concat([null]).forEach(function(band){
+  var list=items.filter(function(i){return i.b===band;}).sort(function(a,z){return z.sq-a.sq||a.ord-z.ord;});
+  if(!list.length)return;
+  var pairs=[], dots=list.filter(function(i){return i.side===null;}), dia=list.filter(function(i){return i.side!==null;});
+  var right=dia.filter(function(i){return i.side===1;});
+  dia.filter(function(i){return i.side===0;}).forEach(function(l){
+   var at=-1; right.some(function(q,j){if(q.name===l.name){at=j;return true;}return false;});
+   pairs.push([l,at<0?null:right.splice(at,1)[0]]);});
+  right.forEach(function(r){pairs.push([null,r]);});
+  var last=dots.length%2?dots.pop():null;
+  for(var k=0;k<dots.length;k+=2)pairs.push([dots[k],dots[k+1]]);
+  pairs.sort(function(a,z){return (z[0]||z[1]).sq-(a[0]||a[1]).sq;});
+  var n=Math.max(1,Math.ceil(pairs.length/B.PER));
+  pairs.forEach(function(pr,k){pr.forEach(function(i,s){
+   if(!i)return;
+   i.wing=s; i.ring=ring+Math.floor(k/B.PER); i.step=B.SLOT[k%B.PER]; i.R=B.R0+B.STEP*i.ring;
+   var t=i.step*B.TH*Math.PI/180; i.dx=(s?1:-1)*i.R*Math.cos(t); i.dy=-i.R*Math.sin(t);});});
+  if(last){last.wing=2; last.ring=ring+n-1; last.step=-4; last.R=B.R0+B.STEP*last.ring; last.dx=0; last.dy=last.R;}
+  for(var j=0;j<n;j++)rings.push({R:B.R0+B.STEP*(ring+j),c:list[0].c,ring:ring+j});
+  ring+=n;});
+ /* the room the dial may take: its own figure's panel, never the seats' column, never off the stage */
+ var L=P.x0+2, R=P.x0+P.w-2, top=7, bot=BM.H-5;
+ if(bmTwin()){var half=bmPillW()/2+2; if(v)L=Math.max(L,BM.W/2+half); else R=Math.min(R,BM.W/2-half);}
+ var lo=0, hi=0, wide=0;
+ items.forEach(function(i){lo=Math.min(lo,i.dy);hi=Math.max(hi,i.dy);wide=Math.max(wide,Math.abs(i.dx));});
+ var edge=B.NR+5, s=1;
+ if(items.length)s=Math.min(1,(Math.min(mid-L,R-mid)-edge)/wide,(bot-top-2*edge)/(hi-lo));
+ var cy=py;
+ if(items.length)cy=Math.min(Math.max(py,top+edge-lo*s),bot-edge-hi*s);
+ var old={}; if(was)was.items.forEach(function(i){old[i.uid]=i;});
+ items.forEach(function(i){
+  i.dx*=s; i.dy*=s; i.R*=s; i.x=mid+i.dx; i.y=cy+i.dy;
+  var near=i.wing===2?[]:i.src.filter(function(q){return (q[0]<mid)===(i.wing===0);});
+  i.from=(near.length?near:i.src)[0]||[mid,py];
+  /* polar about the hub, so a point swings out on an arc and never on a straight line */
+  var fx=i.from[0]-mid, fy=i.from[1]-cy; i.r0=Math.hypot(fx,fy); i.a1=Math.atan2(i.dy,i.dx);
+  i.a0=i.r0<16?i.a1:Math.atan2(fy,fx);
+  var da=i.a0-i.a1; while(da>Math.PI)da-=2*Math.PI; while(da<-Math.PI)da+=2*Math.PI;
+  i.da=Math.max(-1.25,Math.min(1.25,da));
+  /* overlap: the level pair leads, the rest of the wing follows, outer arcs a beat later */
+  i.delay=Math.abs(i.step)*.011+i.ring*.013;
+  var o=old[i.uid]; i.k=o?o.k:0; i.v=o?o.v:0; i.g=o?o.g:0; i.gv=o?o.gv:0; i.px=i.x; i.py=i.y;});
+ rings.forEach(function(r){r.R*=s;});
+ var D={key:key,geo:geo,v:v,nm:bmNm(regs[0].nm),regs:regs,items:items,rings:rings,cx:mid,cy:cy,s:s,
+  dim:was?was.dim:0,dv:was?was.dv:0,clock:was?was.clock:0};
+ B.live[key]=D; return D;}
+
+/* ---------- opening and closing ---------- */
+function bmDialTouched(){BodyDial.dirty=true;BM.dirty=true;}
+function bmDialOpen(key){
+ var B=BodyDial;
+ if(!bmDialOn()||!bmDialRegs(key).length)return;
+ if(B.open&&B.live[B.open])B.live[B.open].clock=0;
+ delete B.veil[key];
+ var D=bmDialLayout(key);
+ delete B.live[key]; B.live[key]=D;          /* newest is drawn last */
+ B.open=key; B.hover=null; D.clock=0;
+ D.items.forEach(function(i){if(i.k<.05)i.v=-2.2;});   /* a small gather toward the body before it goes */
+ if(BM.tipOn)bmTip(null); BM.tipKey='';
+ bmDialSeats(); bmDialTouched();}
+function bmDialClose(){
+ var B=BodyDial; if(!B.open)return;
+ if(B.live[B.open])B.live[B.open].clock=0;
+ B.open=null; B.hover=null; bmDialSeats(); bmDialTouched();}
+function bmDialReset(){
+ var B=BodyDial; B.open=null; B.hover=null; B.live={}; B.veil={}; B.pill=null; bmDialSeats(); bmDialTouched();}
+/* with one figure up the seven seats stand on its midline, under the dial, so they step out while it is open */
+function bmDialSeats(){
+ var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k)return;
+ k.style.visibility=(BodyDial.open&&!bmTwin())?'hidden':'';}
+/* a part's button in the rail */
+function bmDialRail(pt,vn){
+ var key=vn+':'+(vn==='back'?pt.b:pt.f);
+ if(BodyDial.open===key)bmDialClose(); else bmDialOpen(key);}
+
+/* ---------- pressing and pointing ---------- */
+/* the part under a page point, with a few pixels of forgiveness round the outline */
+function bmDialRegAt(sx,sy){
+ var pk=bmPick(sx,sy); if(pk.reg)return pk.reg;
+ for(var d=4;d<=12;d+=4)for(var a=0;a<8;a++){
+  var q=bmPick(sx+d*Math.cos(a*Math.PI/4),sy+d*Math.sin(a*Math.PI/4)); if(q.reg)return q.reg;}
+ return null;}
+function bmDialHit(sx,sy,touch){
+ var D=BodyDial.open&&BodyDial.live[BodyDial.open]; if(!D)return null;
+ var best=null, bd=touch?16:12.5;
+ D.items.forEach(function(i){if(i.k<.6)return;var d=Math.hypot(i.x-sx,i.y-sy);if(d<=bd){bd=d;best=i;}});
+ return best;}
+/* true when the dial has the pointer, so nothing under its veil answers a hover */
+function bmDialMove(p,e){
+ var B=BodyDial; if(!B.open)return false;
+ var i=bmDialHit(p[0],p[1],e.pointerType!=='mouse'), h=i?i.uid:null;
+ BM.sv.style.cursor=i||bmDialRegAt(p[0],p[1])?'pointer':'';
+ BM.hoverReg=BM.hoverPlace=BM.hoverNpath=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverLimb=null;
+ if(BM.tipKey){BM.tipKey='';bmTip(null);}
+ if(e.pointerType==='mouse'&&h!==B.hover){B.hover=h;bmDialTouched();}
+ return true;}
+/* a release on the figure. True when it has been answered here */
+function bmDialUp(e,p,drag){
+ if(!BM.bar)return false;
+ var B=BodyDial, i=bmDialHit(p[0],p[1],e.pointerType!=='mouse');
+ if(i){
+  B.hover=i.uid; i.gv=-9; bmDialTouched();   /* a press dips, then springs up */
+  /* an address does what its row does anywhere: its tone, then its own answer */
+  if(i.kind==='dot'){
+   bmSonPress(e,sonifyRegister({kind:'address',id:i.id},sonifyMode()));
+   if(typeof ANA_PICK!=='undefined')ANA_PICK=null;
+   S.pin=null; runNodeDrill(BY[i.id]);}
+  return true;}
+ if(!bmDialOn())return false;
+ var pk=bmPick(p[0],p[1]);
+ if(drag.seat||pk.hub||(!pk.place&&(pk.sab||drag.mask))){bmDialClose();return false;}
+ var reg=bmDialRegAt(p[0],p[1]);
+ if(!reg){bmDialClose();return false;}
+ if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
+ if(B.open===reg.grp){bmDialClose();bmOpenReg(reg,true);}
+ else{bmDialOpen(reg.grp);bmOpenKey(reg.key,false);}
+ return true;}
+addEventListener('keydown',function(e){if(e.key==='Escape')bmDialClose();});
+
+/* ---------- motion ---------- */
+/* one step, from bmFrame. True while a frame needs drawing */
+function bmDialStep(dt){
+ var B=BodyDial, keys=Object.keys(B.live);
+ if(!keys.length)return false;
+ if(!BM.bar){bmDialReset();return true;}
+ /* a figure opened into a region, or turned away, takes its dial down at once */
+ var gone=bmAimZoomed()||(B.open&&bmOne()&&(B.open.indexOf('back:')===0)!==(BM.face==='back'));
+ if(gone){bmDialReset();return true;}
+ keys.forEach(function(key){
+  if(key===B.open){var g=bmDialGeo(key);if(g!==B.live[key].geo){bmDialLayout(key);B.dirty=true;}}});
+ var still=bmDialStill(), busy=false;
+ keys.forEach(function(key){
+  var D=B.live[key], on=key===B.open, to=on?1:0;
+  if(still){
+   if(D.dim!==to){busy=true;D.dim=to;}
+   D.items.forEach(function(i){var gt=on&&i.uid===B.hover?1:0;if(i.k!==to||i.g!==gt)busy=true;i.k=to;i.v=0;i.g=gt;i.gv=0;});}
+  else{
+   for(var left=dt;left>0;left-=.004){
+    var h=Math.min(left,.004); D.clock+=h;
+    var q=on?900:700; D.dv+=(q*(to-D.dim)-2*Math.sqrt(q)*D.dv)*h; D.dim+=D.dv*h;
+    if(Math.abs(to-D.dim)>.003)busy=true; else{D.dim=to;D.dv=0;}
+    D.items.forEach(function(i){
+     var sp=on?B.OUT:B.IN;
+     if(D.clock>=i.delay*(on?1:.5)){i.v+=(sp.s*(to-i.k)-sp.d*i.v)*h;i.k+=i.v*h;if(!on&&i.k<0){i.k=0;i.v=0;}}
+     if(Math.abs(to-i.k)>.0015||Math.abs(i.v)>.02)busy=true; else{i.k=to;i.v=0;}
+     var gt=on&&i.uid===B.hover?1:0; i.gv+=(1500*(gt-i.g)-46*i.gv)*h; i.g+=i.gv*h;
+     if(Math.abs(gt-i.g)>.004||Math.abs(i.gv)>.05)busy=true; else{i.g=gt;i.gv=0;}});}}
+  if(!on&&D.dim===0&&D.items.every(function(i){return i.k===0;})){delete B.live[key];delete B.veil[key];busy=true;}});
+ if(busy)B.dirty=true;
+ return B.dirty;}
+
+/* ---------- drawing ---------- */
+/* the part that stays lit: the stage darkened, less so where the body and the part's own boxes are */
+function bmDialVeil(D){
+ var B=BodyDial, have=B.veil[D.key];
+ if(have&&have.geo===D.geo)return have.cv;
+ var o=document.createElement('canvas'); o.width=BM.cv.width; o.height=BM.cv.height;
+ var g=o.getContext('2d'), v=D.v, P=BM.pan[bmPv(v)], c=P.cam;
+ g.fillStyle='rgb(8,10,14)'; g.fillRect(0,0,o.width,o.height);
+ g.setTransform(BM.dpr*c.z,0,0,BM.dpr*c.z,BM.dpr*(P.cx-c.x*c.z),BM.dpr*(BM.H/2-c.y*c.z));
+ g.save(); g.clip(BMG.body[v]); g.beginPath();
+ D.regs.forEach(function(r){var b=r.box;g.rect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);});
+ g.globalCompositeOperation='destination-out'; g.fillStyle='rgba(0,0,0,'+(1-112/255)+')'; g.fill(); g.restore();
+ B.veil[D.key]={geo:D.geo,cv:o}; return o;}
+function bmDialMark(g,i,r){
+ var held=i.sq>=.3, lv=Math.min(1,i.sq/10);
+ var circ=function(rad,stroke,w,fill){g.beginPath();g.arc(0,0,rad,0,BMTAU);if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke();}};
+ if(i.kind==='dot'){
+  circ(r+2.6,null,0,'rgba(6,8,12,.94)');
+  if(held){var a0=Math.asin(1-2*lv);g.beginPath();g.arc(0,0,r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(i.c,1);g.fill();}
+  circ(r,held?bmRgba(i.e,.95):bmRgba(BMC.ink,.58),1.5);
+ }else{
+  var d=r*1.18, path=function(k){g.beginPath();g.moveTo(0,-k);g.lineTo(k,0);g.lineTo(0,k);g.lineTo(-k,0);g.closePath();};
+  path(d+3); g.fillStyle='rgba(6,8,12,.94)'; g.fill(); path(d);
+  if(held){g.save();g.clip();g.fillStyle=bmRgba(i.c,1);g.fillRect(-d,d-2*d*lv,2*d,2*d*lv);g.restore();path(d);}
+  g.strokeStyle=held?bmRgba(i.c,1):bmRgba(BMC.ink,.46); g.lineWidth=1.3; g.stroke();}}
+/* the one name sits at the hub, inside the first ring, so it can never cover a point */
+function bmDialName(g,D,text,c){
+ var B=BodyDial, max=D.items.length?Math.min(B.HUBW,Math.max(96,2*B.R0*D.s*.87)):B.HUBW;
+ g.font='600 13px Onest,system-ui,sans-serif';
+ var wid=function(s){return g.measureText(s).width;}, lines=[text];
+ if(wid(text)+22>max){
+  var w=text.split(' '), best=null;
+  for(var k=1;k<w.length;k++){var l=[w.slice(0,k).join(' '),w.slice(k).join(' ')], m=Math.max(wid(l[0]),wid(l[1]));
+   if(!best||m<best[0])best=[m,l];}
+  if(best)lines=best[1];}
+ var wd=Math.min(max,Math.max.apply(null,lines.map(wid))+22), h=12+16*lines.length, x=D.cx, y=D.cy;
+ if(!D.items.length)x=Math.max(wd/2+4,Math.min(BM.W-wd/2-4,x));
+ B.pill={x:x-wd/2,y:y-h/2,w:wd,h:h,text:text};
+ g.beginPath(); g.roundRect(x-wd/2,y-h/2,wd,h,14); g.fillStyle='rgba(10,12,17,.96)'; g.fill();
+ g.strokeStyle=bmRgba(c,.8); g.lineWidth=1; g.stroke();
+ g.fillStyle='#fff'; g.textBaseline='middle'; g.textAlign='center';
+ lines.forEach(function(s,k){g.fillText(s,x,y-h/2+14.5+16*k,wd-12);});}
+/* k is 0 on the body, 1 on the dial, past 1 while it overshoots; the point stretches along the way it is going and
+   squashes as it lands, the same volume throughout */
+function bmDialToken(g,D,i){
+ var c=Math.max(0,Math.min(1,i.k)), rr=i.r0+(i.R-i.r0)*i.k, a=i.a1+i.da*(1-c)*(1-c);
+ var x=D.cx+rr*Math.cos(a), y=D.cy+rr*Math.sin(a), sp=Math.max(-.16,Math.min(.3,i.v*.022));
+ i.px=x; i.py=y;
+ var r=(2.8+(BodyDial.NR-2.8)*c)*(1+.24*i.g);
+ g.save(); g.translate(x,y); g.rotate(a); g.scale(1+sp,1/(1+sp)); g.rotate(-a); bmDialMark(g,i,r); g.restore();}
+function bmDialDraw(){
+ var B=BodyDial, well=BM.well; if(!well)return;
+ var cv=B.cv;
+ if(!cv||cv.parentNode!==well){
+  if(!Object.keys(B.live).length)return;
+  cv=well.querySelector('#bmdial');
+  if(!cv){cv=document.createElement('canvas'); cv.id='bmdial'; cv.setAttribute('aria-hidden','true');
+   cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:4';
+   well.appendChild(cv);}
+  B.cv=cv; B.dirty=true;}
+ if(cv.width!==BM.cv.width||cv.height!==BM.cv.height){cv.width=BM.cv.width;cv.height=BM.cv.height;B.dirty=true;}
+ if(!B.dirty)return; B.dirty=false;
+ var g=cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); B.pill=null;
+ var list=Object.keys(B.live).map(function(k){return B.live[k];});
+ list.forEach(function(D){
+  if(D.dim<.004)return;
+  g.save(); g.setTransform(BM.dpr,0,0,BM.dpr,0,0); g.beginPath(); g.roundRect(0,0,BM.W,BM.H,14); g.clip();
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=B.DIM*Math.min(1,D.dim); g.drawImage(bmDialVeil(D),0,0); g.restore();});
+ g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+ list.forEach(function(D){
+  var cur=D.key===B.open;
+  if(!D.items.length){if(D.dim>.02){g.globalAlpha=Math.min(1,D.dim);bmDialName(g,D,D.nm+' \u00b7 no points',BMC.ink);g.globalAlpha=1;}return;}
+  /* the arc is drawn by its own points: it reaches as far as they have opened */
+  D.rings.forEach(function(r){[0,1].forEach(function(s){
+   var on=D.items.filter(function(i){return i.ring===r.ring&&i.wing===s;}); if(!on.length)return;
+   var k=on.reduce(function(m,i){return m+i.k;},0)/on.length, u=Math.max(0,Math.min(1,(k-.55)/.45)); if(u<=0)return;
+   var steps=on.map(function(i){return i.step;});
+   var hi=(Math.max.apply(null,steps)*B.TH+7)*u, lo=(Math.min.apply(null,steps)*B.TH-7)*u, rad=function(d){return d*Math.PI/180;};
+   g.beginPath(); if(s)g.arc(D.cx,D.cy,r.R,rad(-hi),rad(-lo)); else g.arc(D.cx,D.cy,r.R,rad(180+lo),rad(180+hi));
+   g.strokeStyle=bmRgba(r.c,.36*u); g.lineWidth=1; g.stroke();});});
+  var top=null;
+  D.items.forEach(function(i){if(!cur&&i.k<.02)return;if(cur&&i.uid===B.hover){top=i;return;}bmDialToken(g,D,i);});
+  if(top){
+   bmDialToken(g,D,top); var b=Math.max(0,top.g);
+   g.beginPath(); g.arc(top.px,top.py,(B.NR+5.4)*(.7+.3*b),0,BMTAU); g.strokeStyle='rgba(255,255,255,'+Math.min(1,b)+')';
+   g.lineWidth=1.4; g.stroke();
+   g.save(); g.translate(D.cx,D.cy); var z=.9+.1*b; g.scale(z,z); g.translate(-D.cx,-D.cy); g.globalAlpha=Math.min(1,b*1.3);
+   bmDialName(g,D,top.name,top.e); g.restore();}});}
+
+try{window.__at&&window.__at('ui/bodydial.js');}catch(e){}
 /* THE SEVEN SEATS ON THE BODY, owner approval 22 December, on the glow mock:
    "All right, the open close. This is good. Let's run with it. We'll make our
    tweaks to it later."
@@ -95357,6 +95680,7 @@ function bmDrawVessel(g,v,L){
  var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
   var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
   var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
+  w*=1-.62*e*bmSqueeze(near.pass,0);
   L.forEach(function(m){if(m.y>y)thr*=m.pass;});
   return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
@@ -95382,18 +95706,34 @@ function bmDrawVessel(g,v,L){
    ring takes one step in, on one ease in and out, and rests before the next.
    One number drives all of it, s: how far the centre is closed (1 less flSeats' pass). gap is the space between rings,
    w a ring's thickness, hz the rings that reach the point in a second. A still body (bmCalm) keeps the rings and stops them */
-function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*s, w:.45+.55*s, hz:.28+.72*s, r:36-6*s, core:3.6+1.6*s};}
+function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*s, w:.45+.55*s, hz:.42+.83*s, r:36-6*s, core:3.6+1.6*s};}
+/* THE SQUEEZE, 26 December, owner ruling: "what about the oscillation of like their chakras? I don't see them animating
+   where they're pinched at." Every ring used to land where the next one had stood, so the picture never changed. Now a
+   pinched centre pulls in and lets go, once a beat, on its own hz: in over two fifths of the beat, out over the rest.
+   0 is let go and 1 is pulled tight. lag is how late a part answers, so the walls lead, the rings follow and the point is last */
+function bmSqueeze(pass,lag){
+ if(pass>=.8||bmCalm())return 0;
+ var u=bmFrac(performance.now()/1000*bmWellOf(pass).hz-(lag||0)+1);
+ return u<.4?bmEIO(u/.4):1-bmEIO((u-.4)/.6);}
 function bmDrawWell(g,ox,m,u){
- var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), run=bmCalm()?.5:bmEIO(bmFrac(performance.now()/1000*W.hz)), i;
+ var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), calm=bmCalm(), t=performance.now()/1000*W.hz, run=calm?.5:bmEIO(bmFrac(t)), i;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
  for(i=0;i<n;i++){
   /* q is 1 at the edge and 0 at the point; the square root's inverse keeps the rings closer the nearer they are to it */
-  var q=(i+1-run)/n, r=W.core+(W.r-W.core)*Math.pow(q,1.35), a=Math.min(1,(1-q)*n*.6+.12)*Math.min(1,q*n*1.4);
-  if(q<=0)continue;
-  g.beginPath();g.arc(ox,m.y,r*u,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.12+.4*(1-q)),a*(.55+.45*(1-q)));g.lineWidth=W.w*(.75+.5*(1-q))*u;g.stroke();}
- g.beginPath();g.arc(ox,m.y,W.core*u,0,BMTAU);g.fillStyle='rgba(2,3,5,1)';g.fill();g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.5),.95);g.lineWidth=(W.w*.6+.5)*u;g.stroke();}
+  var q=(i+1-run)/n; if(q<=0)continue;
+  /* the pull: the whole ring is drawn in by the squeeze, and one bright wave runs from the edge to the point each beat */
+  var z=bmSqueeze(m.pass,.16*(1-q)), r=W.core+(W.r-W.core)*Math.pow(q,1.35)*(1-(.26+.12*W.s)*z);
+  var d=(1-q)-bmFrac(t)*1.5+.25, wave=calm?0:Math.exp(-d*d*42);
+  var a=Math.min(1,(1-q)*n*.6+.12)*Math.min(1,q*n*1.4)*(.4+.35*(1-q))+.75*wave*Math.min(1,q*n*1.4);
+  if(calm)a=Math.min(1,(1-q)*n*.6+.12)*Math.min(1,q*n*1.4)*(.55+.45*(1-q));
+  g.beginPath();g.arc(ox,m.y,r*u,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],Math.min(.8,.12+.4*(1-q)+.35*wave)),Math.min(1,a));g.lineWidth=W.w*(.75+.5*(1-q)+1.1*wave)*u;g.stroke();}
+ /* the point swells as the pull reaches it */
+ var hit=bmSqueeze(m.pass,.22), R=W.core*(1+.42*hit);
+ g.beginPath();g.arc(ox,m.y,R*u,0,BMTAU);g.fillStyle='rgba(2,3,5,1)';g.fill();
+ if(hit>0){g.fillStyle=bmRgba(bmMix(c,[255,255,255],.35),.55*hit);g.fill();}
+ g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.5),.95);g.lineWidth=(W.w*.6+.5+.7*hit)*u;g.stroke();}
 /* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
    before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
@@ -143389,10 +143729,534 @@ var CBOARD=(function(){
   return c.toDataURL();}
  /* where the wells as they stand now put any point of the board, for the gates to sample the potential */
  function bent(x,y){return warp(x,y);}
- return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
+ /* the three turns of the road as it lies on screen, in window pixels, for the
+    page card to light (ui/pagepop.js) */
+ function turns(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect();
+  /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
+     because the drawn lane is not there until the arrival has played */
+  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+   function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
+   var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
+   return {d:'M'+o.join('L'),w:30*S1};});}
+ /* limbo's way back, the dashed line beside the road from 40 to 60, as
+    limbo() lays it: 31 to the side, drawn in to nothing at both ends */
+ function back(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
+   var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));if(j===(N>>1))mid={x:x,y:y};}
+  return {d:'M'+o.join('L'),mid:mid};}
+ return {turns:turns,back:back,sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
 })();
 
 try{window.__at&&window.__at('ui/compassboard.js');}catch(e){}
+/* ============================================================
+   BADGE PICTURES, the shared half, 25 December. A badge is five windows on
+   one road: a level lights a window, and after the fifth the whole picture
+   moves once. Here is the brush every picture can borrow, the list of
+   pictures, and the player that puts one on the Achievements stage and in
+   its tile. A picture is its own file (ui/badge_liberation.js the first) and
+   answers six things: nm, level(n), landing(k, seconds), story(seconds),
+   frame(ctx, W, H, state) and small(ctx, i, x, y, d, lit). The state is the
+   picture's own business, so one may draw five separate windows and another
+   one scene across all five: frame() is handed the whole field.
+   A picture that has no drawing yet keeps the glyph it had. Nothing here
+   reads or writes the record; the level is handed in.
+   ============================================================ */
+var BADGEART=(function(){
+ /* copied from the Compass board's private helpers, ui/compassboard.js */
+ var TAU=Math.PI*2,g=null;
+ function mixc(a,b,t){return [0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t);});}
+ function A(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+ function cl(x,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return x<a?a:x>b?b:x;}
+ function bez(x1,y1,x2,y2){return function(x){x=cl(x,0,1);var u=x;for(var k=0;k<8;k++){var m=1-u,xu=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x,d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u;if(Math.abs(d)<1e-6)break;u=cl(u-xu/d,0,1);}var n=1-u;return 3*y1*u*n*n+3*y2*u*u*n+u*u*u;};}
+ var EOUT=bez(.22,1,.36,1),EMOVE=bez(.4,0,.2,1);
+ function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+ function path(fn,w,col,cap){g.beginPath();fn();g.lineWidth=w;g.strokeStyle=col;g.lineCap=cap||'round';g.lineJoin='round';g.stroke();}
+ function disc(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=fill;g.fill();}
+ function ring(x,y,r,w,col,a0,a1){g.beginPath();g.arc(x,y,r,a0||0,a1===undefined?TAU:a1);g.lineWidth=w;g.strokeStyle=col;g.lineCap='round';g.stroke();}
+ function glow(x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,A(col,a));gr.addColorStop(.4,A(col,a*.35));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ function track(p){var len=[0];for(var i=1;i<p.length;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+  var L=len[len.length-1];
+  function idx(s){var lo=1,hi=p.length-1;while(lo<hi){var m=(lo+hi)>>1;if(len[m]<s)lo=m+1;else hi=m;}return lo;}
+  function at(s){s=cl(s,0,L);var i=idx(s),d=len[i]-len[i-1]||1,t=(s-len[i-1])/d,a=p[i-1],b=p[i];return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t};}
+  function sub(s0,s1){if(s1<=s0)return;var a=at(s0),b=at(s1),i=idx(s0);g.moveTo(a.x,a.y);for(;i<p.length&&len[i]<s1;i++)if(len[i]>s0)g.lineTo(p[i][0],p[i][1]);g.lineTo(b.x,b.y);}
+  return {L:L,at:at,sub:sub,p:p};}
+
+ var pics={};
+ function use(x){g=x; return x;}
+ var kit={mixc:mixc,A:A,cl:cl,bez:bez,EOUT:EOUT,EMOVE:EMOVE,rnd:rnd,path:path,disc:disc,ring:ring,glow:glow,track:track,use:use};
+ /* a phone is drawn smaller: a frame of the story cost about 22 ms here at
+    1600 wide, and a phone has a third of the pixels to show and less to
+    draw them with */
+ var SMALL=window.innerWidth<=600, W=SMALL?960:1600, H=SMALL?336:560, STEP=1000/30;
+ /* ONE STAGE CANVAS, KEPT. The Achievements page rewrites its whole markup on
+    every press, and a canvas made there would start its piece landing again
+    each time a person pressed a tile. The node lives here and is moved into
+    the new markup. */
+ var P={key:'',canvas:null,pic:null,lv:0,from:0,t0:0,mode:'',raf:0,last:0};
+ function paint(state){var x=P.canvas.getContext('2d'); P.pic.frame(x,W,H,state);}
+ function still_(){return typeof rbStill==='function'&&rbStill();}
+ /* what the stage shows t seconds after its show began, or null when done */
+ function at(t){
+  /* a frame's own timestamp can be a little before the moment the show was
+     started, and a time under nought asked for piece minus one, which threw
+     inside a gradient and left the stage frozen */
+  t=Math.max(0,t);
+  var n=P.lv-P.from, i;
+  if(P.mode==='land'){
+   i=Math.floor(t/P.pic.land);
+   if(i<n)return P.pic.landing(P.from+i,t-i*P.pic.land);
+   t-=n*P.pic.land;
+   if(P.lv<5)return null;
+  }
+  return t<P.pic.len?P.pic.story(Math.max(0,t)):null;}
+ function stop(){ if(P.raf)cancelAnimationFrame(P.raf); P.raf=0; P.mode=''; }
+ function rest(){ stop(); paint(P.pic.level(P.lv)); }
+ function tick(now){
+  P.raf=0;
+  if(!P.mode)return;
+  /* off the page, or the page asked for stillness since: end on the picture */
+  if(!P.canvas.isConnected||still_()){rest(); return;}
+  if(now-P.last>=STEP-2){
+   P.last=now;
+   var s=at((now-P.t0)/1000);
+   if(!s){rest(); return;}
+   paint(s);}
+  P.raf=requestAnimationFrame(tick);}
+ function play(mode){
+  stop(); if(still_()){paint(P.pic.level(P.lv)); return;}
+  P.mode=mode; P.t0=performance.now(); P.last=0; P.raf=requestAnimationFrame(tick);}
+ /* put picture id at level lv into host. seen is the level this person has
+    already watched arrive: the pieces above it land now, once */
+ function stage(host,key,id,lv,seen){
+  var pic=pics[id]; if(!pic||!host)return false;
+  lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
+  if(!P.canvas){
+   P.canvas=document.createElement('canvas'); P.canvas.width=W; P.canvas.height=H;
+   P.canvas.className='bdg-c';
+   /* a press ends what is playing; on a finished picture at rest it replays */
+   P.canvas.onclick=function(){
+    if(P.mode){rest(); return;}
+    if(P.lv>=5){
+     if(P.canvas.parentNode)P.canvas.parentNode.classList.add('bdg-open');
+     play('story');}};
+  }
+  host.appendChild(P.canvas);
+  if(P.key!==key+':'+id+':'+lv){
+   P.key=key+':'+id+':'+lv; P.pic=pic; P.lv=lv; P.from=seen;
+   if(seen<lv&&!still_()){paint(pic.level(seen)); play('land');}
+   else rest();}
+  return true;}
+ /* one window at tile size: the newest earned, else the first, dim */
+ function tile(c,id,lv){
+  var pic=pics[id]; if(!pic||!c)return;
+  var r=Math.min(3,window.devicePixelRatio||1), d=+c.getAttribute('data-d')||52, x;
+  c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
+  lv=Math.max(0,Math.min(5,lv|0));
+  pic.small(x,lv?lv-1:0,d/2,d/2,d-4,lv?'lit':'next');}
+ return {kit:kit, add:function(id,p){pics[id]=p;}, has:function(id){return !!pics[id];},
+  name:function(id){return pics[id]?pics[id].nm:'';}, ids:function(){return Object.keys(pics);},
+  stage:stage, tile:tile, mode:function(){return P.mode;}, end:rest,
+  /* what the gates read: the state, and one story frame at t seconds */
+  frameFor:function(id,x,t){pics[id].frame(x,W,H,pics[id].story(t));},
+  state:function(){return {key:P.key,mode:P.mode,lv:P.lv,from:P.from};}};
+})();
+
+try{window.__at&&window.__at('ui/badgeart.js');}catch(e){}
+/* ============================================================
+   LIBERATION, the first badge picture, 25 December. The owner approved the
+   master ("Liberation animation, fucking rad as fuck") and asked for it in
+   the app as it is, so this is that drawing and that timing, not a redraw of
+   it: one road through five windows on a 34 by 6 grid, one light, one turn
+   at the end. A picture is a pure function of its state; the player and the
+   shared brush are ui/badgeart.js. The wave that runs
+   back is the smoothed one (one stroke, fading). The film that stitched it all
+   into one video is not here.
+   It keeps its own brush because its lines are built differently from the
+   later pictures' and he approved how these look.
+   ============================================================ */
+BADGEART.add('ch:st:OR',(function(K){
+ var TAU=Math.PI*2,g=null,mixc=K.mixc,A=K.A,cl=K.cl,bez=K.bez,EOUT=K.EOUT,EMOVE=K.EMOVE,rnd=K.rnd,path=K.path,disc=K.disc,ring=K.ring,glow=K.glow,track=K.track;
+ /* Liberation. One drawing on a 34 x 6 grid: five windows 6 wide, gaps of 1. */
+ var SEAT=[[223,71,67],[220,144,68],[222,190,89],[82,215,164],[73,189,226],[119,145,239],[169,122,227]];
+ var BLUE=SEAT[4],WHITE=[255,255,255],PALE=[214,232,240];
+ var CX=[3,10,17,24,31],LX=[3,11.6,17,24,31]; /* LX: where the one light rests at each level */
+ function cr(P,n){var o=[],i,j;n=n||24;for(i=0;i<P.length-1;i++){var p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  for(j=0;j<n;j++){var t=j/n,t2=t*t,t3=t2*t;o.push([0,1].map(function(k){return .5*(2*p1[k]+(p2[k]-p0[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(3*p1[k]-p0[k]-3*p2[k]+p3[k])*t3);}));}}
+  o.push(P[P.length-1]);return o;}
+ function supe(cx,cy,h,a){var r=3.4,c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.pow(Math.abs(c),r)+Math.pow(Math.abs(s),r),-1/r);return [cx+c*k*h,cy+s*k*h];}
+ function arc_(cx,cy,h,a0,a1){var o=[],i;for(i=0;i<=200;i++)o.push(supe(cx,cy,h,a0+(a1-a0)*i/200));return o;}
+ /* the road: one drop after the break, then only up */
+ var RP=cr([[3,3],[5,3],[7,3],[9.3,3],[11.6,3],[14,3.5],[17,3.7],[20.5,3.3],[24,2.9],[27,2.4],[29,2.08],[31,1.8]],40),ROAD=track(RP);
+ function roadY(x){var i=1;while(i<RP.length-1&&RP[i][0]<x)i++;var a=RP[i-1],b=RP[i],t=cl((x-a[0])/((b[0]-a[0])||1));return a[1]+(b[1]-a[1])*t;}
+ function sAtX(T,x){var lo=0,hi=T.L;for(var k=0;k<30;k++){var m=(lo+hi)/2;if(T.at(m).x<x)lo=m;else hi=m;}return lo;}
+ /* 1: three turns round one light, open on the right by a half angle */
+ var HS=[1.12,1.73,2.34];
+ function walls(open){return HS.map(function(h){return track(arc_(3,3,h,open,TAU-open));});}
+ /* 2: the same turns, broken open like a mouth, the torn ends pointing out */
+ function mouth(h,half){return [-1,1].map(function(d){
+  var a0=0;for(var q=0;q<1.55;q+=.005){a0=q;if(Math.abs(supe(0,0,h,q)[1])>=half)break;}
+  var o=arc_(10,3,h,d*Math.PI,d*a0).slice(0),e=o[o.length-1],p=o[o.length-6],an=Math.atan2(e[1]-p[1],e[0]-p[0]),want=d*.95,x=e[0],y=e[1];
+  for(var j=1;j<=13;j++){var t=j/13,df=Math.atan2(Math.sin(want-an),Math.cos(want-an));x+=Math.cos(an+df*t)*.05;y+=Math.sin(an+df*t)*.05;o.push([x,y]);}
+  return track(o.map(function(v){var q=Math.max(0,v[0]-9.6);return [v[0],v[1]+d*.085*q*q];}));});}
+ var DOORS=[[HS[0],.6],[HS[1],1.3],[HS[2],2.15]].map(function(q){return mouth(q[0],q[1]);});
+ var DOORS_S=[[1.45,1.2],[2.34,2.0]].map(function(q){return mouth(q[0],q[1]);});
+ var SHARDS=[[-.62,2.15],[-.3,2.45],[.2,2.3],[.46,2.6],[.68,1.95]];
+ /* 3: one line until 15.2, then seven; drawn in again at the body, then into the sun */
+ var SPR=cr([[12,0],[13.6,0],[15.2,0],[17.5,1.2],[19,1.5],[20.5,1.6],[22.3,1.0],[24,.14],[25.6,.6],[27.5,.8],[29.3,.55],[31,0]],30);
+ function spread(x){var i=1;while(i<SPR.length-1&&SPR[i][0]<x)i++;var a=SPR[i-1],b=SPR[i],t=cl((x-a[0])/((b[0]-a[0])||1));return x<=15.2?0:Math.max(0,a[1]+(b[1]-a[1])*t);}
+ function strands(m){return SEAT.map(function(c,k){var p=[],x;for(x=14.7;x<31;x+=.1)p.push([x,roadY(x)+(k-3)/6*spread(x)*(x<23?m:1+(m-1)*.4)]);p.push([31,1.8]);return {T:track(p),col:c,k:k};});}
+ var STR=strands(1),STR_S=strands(1.9);
+ function cubic(a,b,c,d){var o=[],i,n=50;for(i=0;i<=n;i++){var t=i/n,m=1-t;o.push([m*m*m*a[0]+3*m*m*t*b[0]+3*m*t*t*c[0]+t*t*t*d[0],m*m*m*a[1]+3*m*m*t*b[1]+3*m*t*t*c[1]+t*t*t*d[1]]);}return o;}
+ /* 4: the road becomes the bird, flying up toward the sun. Wings have width and feather tips, drawn as one
+    line of light with the ribs inside it. Near wing full, far wing smaller and dimmer. lift 0 flat, 1 open */
+ function lf(lift){return function(v){return [v[0],2.9+(v[1]-2.9)*(v[1]<2.9?.18+.82*lift:1)];};}
+ function chain(q){var o=[q[0]],i=1;for(;i+1<q.length;i+=2){var a=o[o.length-1],c=q[i],d=q[i+1];for(var j=1;j<=16;j++){var t=j/16,m=1-t;o.push([m*m*a[0]+2*m*t*c[0]+t*t*d[0],m*m*a[1]+2*m*t*c[1]+t*t*d[1]]);}}return o;}
+ /* each list: start, then pairs of (control, point) */
+ var NEAR=[[24.55,2.55],[24.2,1.0],[22.0,.72],[22.3,1.12],[23.0,1.25],[22.35,1.18],[22.1,1.65],[22.65,1.88],[23.15,1.85],[22.5,1.82],[22.3,2.35],[22.85,2.52],[23.35,2.4],[22.75,2.5],[22.65,3.0],[23.25,3.1],[23.85,2.92]],
+     FAR=[[24.75,2.45],[24.55,1.1],[25.85,.66],[25.75,1.1],[25.45,1.32],[26.1,1.1],[26.2,1.52],[25.9,1.75],[25.48,1.76],[26.0,1.65],[26.0,2.05],[25.6,2.25],[25.05,2.45]];
+ var BODY=[[23.55,2.95],[24.1,2.45],[24.8,2.3],[25.1,2.08],[25.35,2.3],[25.55,2.36],[25.78,2.34],[25.5,2.5],[25.3,2.6],[24.95,3.15],[24.2,3.25],[23.75,3.3],[23.3,3.3],[22.8,3.55],[22.25,3.95],[22.75,3.55],[22.55,3.45],[23.05,3.3],[23.55,2.95]];
+ var RIB=[[[24.3,2.5],[23.6,1.25],[22.25,.82],0],[[24.15,2.65],[23.3,1.75],[22.25,1.57],1],[[24.0,2.75],[23.25,2.3],[22.4,2.3],2]];
+ function bird(lift){var f=lf(lift);return {near:track(chain(NEAR).map(f)),far:track(chain(FAR).map(f)),body:track(chain(BODY)),
+  ribs:RIB.map(function(r){return {T:track(chain([r[0],r[1],r[2]]).map(f)),c:[mixc(BLUE,WHITE,.6),BLUE,SEAT[3]][r[3]]};})};}
+ function shade(T,a,col){g.beginPath();T.p.forEach(function(v,i){i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);});g.closePath();g.fillStyle=A(col,a);g.fill();}
+ /* 5: seven rays, no dots: the sun */
+ var RAYS=SEAT.map(function(c,k){return {a:-Math.PI/2+(k-3)*.37,c:c,r:1.02+(3-Math.abs(k-3))*.17};});
+
+ /* ---- the brush: light on a line ---- */
+ var S=1,SM=false,CK=2,PX=1; /* CK canvas px per screen px, PX one canvas px in grid units */
+ function px(v){return v*S*PX;}
+ function sp(v){return v*CK*PX;} /* screen px */
+ function line(T,a,b){g.beginPath();T.sub(a===undefined?0:a,b===undefined?T.L:b);}
+ function stroke(w,col){g.lineWidth=w;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';g.stroke();}
+ function lum(T,col,w,a,s0,s1){line(T,s0,s1);if(!SM){stroke(px(w*5),A(col,a*.07));stroke(px(w*2.4),A(col,a*.16));}stroke(px(w),A(col,a*.95));if(!SM&&w>=1.2)stroke(px(w*.34),A(mixc(col,WHITE,.7),a*.7));}
+ function bed(T,col,w){if(SM)return;line(T);stroke(px(w),A(col,.09));stroke(px(w*.8),'rgba(7,13,17,.6)');stroke(px(w*.78),A(col,.07));}
+ function strandCol(k,x){return mixc(BLUE,SEAT[k],cl((x-14.5)/2.5));}
+ function grad(k){var gr=g.createLinearGradient(14.5,0,17,0);for(var i=0;i<=6;i++)gr.addColorStop(i/6,A(strandCol(k,14.5+2.5*i/6),1));return gr;}
+ function bead(T,s,col,r,a){var p=T.at(s);disc(p.x,p.y,px(r),A(mixc(col,WHITE,.25),a));}
+ /* the astrolabe: one thin ring of ticks, the same in every window */
+ function dial(cx,cy,r,a,n){if(SM)return;ring(cx,cy,r,px(.8),A(BLUE,a*.6));for(var i=0;i<n;i++){var an=i*TAU/n,l=i%5?.07:.18;g.beginPath();g.moveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r);g.lineTo(cx+Math.cos(an)*(r+l),cy+Math.sin(an)*(r+l));stroke(px(.9),A(BLUE,a));}}
+ function dust(n,seed,x0,x1,col,a,t){if(SM)return;for(var i=0;i<n;i++){var x=x0+rnd(seed+i)*(x1-x0),y=rnd(seed+i+501)*6,dx=Math.sin(t*.5+i)*.035,dy=Math.cos(t*.4+i*1.7)*.035,sz=px(.7+rnd(i+seed+9)*1.3);
+  g.fillStyle=A(mixc(col,WHITE,.3),a*(.2+.8*rnd(i+seed+77)));g.fillRect(x+dx,y+dy,sz,sz);}}
+ function motes(T,n,col,spr,seed,a){if(SM)return;for(var i=0;i<n;i++){var p=T.at(rnd(seed+i)*T.L),o=(rnd(seed+i+8)-.5)*spr;
+  disc(p.x+o*.5,p.y+o,px(.5+rnd(i+seed)*.8),A(mixc(col,WHITE,.2),(a||.6)*(.35+.65*rnd(i+seed+2))));}}
+ /* the only white dot in the picture */
+ function theLight(x,y,a,br){if(a<=0)return;g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
+  glow(x,y,(SM?.9:1.25)+.12*(br||0),mixc(BLUE,WHITE,.3),.8);g.globalCompositeOperation='source-over';
+  disc(x,y,SM?.3:.2,'#fff');ring(x,y,SM?.52:.42,SM?sp(1):px(1.2),A(PALE,.85));g.restore();}
+
+ /* ---- the unlit road, one window at a time ---- */
+ function unlit(i,next){
+  var w=sp(SM?(next?1.5:1):(next?2:1.5)),a=next?.75:.3,c=function(k){return A(BLUE,a*(k||1));};
+  var ln=function(T,k){line(T);stroke(w,c(k));};
+  if(i===0){walls(.06).forEach(function(T){ln(T);});ring(3,3,.42,w,c());}
+  if(i===1){(SM?DOORS_S:DOORS).forEach(function(d){d.forEach(function(T){ln(T);});});}
+  if(i===2){(SM?STR_S:STR).forEach(function(s){if(SM&&s.k%3)return;ln(s.T);});}
+  if(i===3){var B=bird(1);ln(B.near);ln(B.body);ln(B.far,.7);if(!SM)B.ribs.forEach(function(r){ln(r.T,.55);});}
+  if(i===4){RAYS.forEach(function(r,k){if(SM&&k%2)return;g.beginPath();g.moveTo(31+Math.cos(r.a)*.65,1.8+Math.sin(r.a)*.65);g.lineTo(31+Math.cos(r.a)*r.r*(SM?1.4:1.12),1.8+Math.sin(r.a)*r.r*(SM?1.4:1.12));stroke(w,c());});
+   ring(31,1.8,.55,w,c());[2.3,3.1].forEach(function(o){g.beginPath();g.ellipse(31,6.9,2.95,o,0,Math.PI,TAU);stroke(w,c(.8));});}
+  if(i<4&&i!==2){line(ROAD,sAtX(ROAD,i?CX[i]-3:5.3),sAtX(ROAD,CX[i]+3));stroke(w,c(i===3?.7:1));}
+  if(i===2){line(ROAD,sAtX(ROAD,14),sAtX(ROAD,14.8));stroke(w,c());}
+ }
+ /* ---- the life: every picture is a pure function of time ---- */
+ var BACK=bez(.34,1.56,.64,1),IN=bez(.4,0,1,1),IO=bez(.6,0,.25,1);
+ function kf(t,k){if(t<=k[0][0])return k[0][1];for(var i=1;i<k.length;i++)if(t<=k[i][0]){var a=k[i-1],b=k[i],q=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(k[i][2]||EMOVE)(q);}return k[k.length-1][1];}
+ function ramp(t,a,b,e){return (e||EMOVE)(cl((t-a)/(b-a)));}
+ function lin(t){return t;}
+ var SUN=[31,1.8],RINGR=[2.0,2.45,2.9],LAYER=null;
+ var LAND=1.6,SLEN=10;
+
+ /* ---- where the one light is ---- */
+ function onRoad(x,dy){return [x,roadY(x)+(dy||0)];}
+ function hop(x,a,b,h){var q=cl((x-a)/(b-a));return -h*Math.sin(Math.PI*q);}
+ /* a piece landing: k 0..4, p seconds */
+ function lpos(k,p){
+  var x;
+  if(k===0)return [3,3];
+  if(k===1){x=kf(p,[[0,3],[.3,2.5],[.55,3.95,IN],[.68,3.8],[1.12,11.85,EOUT],[1.4,11.6]]);return onRoad(x,hop(x,4.2,11.6,.75));}
+  if(k===2){x=kf(p,[[0,11.6],[.24,11.1],[1.0,17.25,IO],[1.25,17]]);return onRoad(x);}
+  if(k===3){x=kf(p,[[0,17],[.2,16.65],[.85,24.15,IO],[1.1,24]]);return onRoad(x,hop(x,17,24,.55)+kf(p,[[.8,0],[.98,.22],[1.2,-.1],[1.45,0]]));}
+  x=kf(p,[[0,24],[.28,23.45],[.82,31.3,IO],[1.05,31]]);return onRoad(Math.min(x,31),hop(x,24,31,.45)-(x>31?(x-31)*.5:0));
+ }
+ /* the story, one shot */
+ function spos(t){
+  var x;
+  if(t<1.65){x=kf(t,[[0,3],[.3,3],[.62,3.95,IN],[.95,3.05,EOUT],[1.45,2.4],[1.65,2.38]]);return [x,3];}
+  if(t<2.45){x=kf(t,[[1.65,2.38],[2.2,11.9,bez(.55,0,.2,1)],[2.45,11.6]]);return onRoad(x,hop(x,4,11.6,.85));}
+  if(t<3.7){x=kf(t,[[2.45,11.6],[2.65,11.3],[3.55,17.2,IO],[3.7,17]]);return onRoad(x);}
+  if(t<5.0){x=kf(t,[[3.7,17],[3.82,16.75],[4.5,24.15,IO],[4.75,24]]);return onRoad(x,hop(x,17,24,.55)+kf(t,[[4.45,0],[4.65,.22],[4.82,-.1],[5,0]]));}
+  x=kf(t,[[5,24],[5.3,23.45],[5.95,31.3,IO],[6.2,31]]);return onRoad(Math.min(x,31),hop(x,24,31,.45)-(x>31?(x-31)*.5:0));
+ }
+
+ /* ---- states ---- */
+ function blank(){return {L:[0,0,0,0,0],wr:[0,0,0],open:.06,bulge:0,brk:0,sh:0,front:5,fan:0,lift:0,bdy:0,rays:[0,0,0,0,0,0,0],gap:0,rims:1,next:0,
+  light:[3,3],size:1,la:1,br:0,turn:null,wave:null,foot:0,hud:[],gather:null,world:1,cam:[17,3,1],seed:0,pos:null,T:0};}
+ function done(s,n){ /* the first n pieces, at rest */
+  var i;for(i=0;i<n;i++)s.L[i]=1;s.next=n;
+  if(n){s.wr=[1,1,1];}if(n>1){s.open=.3;s.brk=1;s.sh=1;s.front=14.6;}if(n>2){s.fan=1;s.front=20.3;}if(n>3){s.lift=1;s.front=27.2;}if(n>4){s.front=31;s.rays=[1,1,1,1,1,1,1];}
+  if(n){s.light=onRoad(LX[n-1]);}else{s.light=[3,3];s.size=.34;s.la=.6;s.seed=1;}return s;}
+ function rays(t,a){return [0,1,2,3,4,5,6].map(function(k){return ramp(t,a+k*.065,a+k*.065+.36,BACK);});}
+ function landing(k,p){
+  var s=done(blank(),k);s.pos=function(q){return lpos(k,q);};s.T=p;
+  if(k>0){s.light=lpos(k,p);}
+  s.hud=[{i:k,p:cl((p-[.72,.9,.82,.78,.74][k])/.82)}];
+  if(k===0){s.L[0]=ramp(p,.56,.68);s.wr=[0,1,2].map(function(j){return ramp(p,.6+j*.1,1.0+j*.1,BACK);});
+   s.size=kf(p,[[0,.34],[.42,.62],[.56,.3,IN],[.72,1.75,EOUT],[1.15,1,BACK]]);s.la=kf(p,[[0,.6],[.42,.9],[.72,1]]);s.seed=p<.6;s.gather=p<.62?p/.56:null;}
+  if(k===1){s.bulge=kf(p,[[.36,0],[.58,1,IN],[.68,.85],[.82,0]]);s.open=kf(p,[[.66,.06],[.95,.3,BACK]]);s.front=Math.max(5,p>.68?s.light[0]:5);if(p>1.1)s.front=14.6;
+   s.size=kf(p,[[0,1],[.3,.82],[.68,.82],[.8,1.25],[1.2,1]]);
+   s.L[1]=ramp(p,.74,.9);s.brk=ramp(p,.86,1.3,BACK);s.sh=ramp(p,.9,1.55,EOUT);}
+  if(k===2){s.L[2]=ramp(p,.3,.62);s.front=Math.max(14.6,p<.9?s.light[0]:kf(p,[[.9,s.light[0]],[1.3,20.3,EOUT]]));s.fan=ramp(p,.55,1.25,BACK);
+   s.size=kf(p,[[0,1],[.22,.82],[.5,1.1],[1.3,1]]);}
+  if(k===3){s.L[3]=ramp(p,.38,.68);s.front=Math.max(20.3,p<.85?s.light[0]:kf(p,[[.85,24],[1.3,27.2,EOUT]]));
+   s.lift=kf(p,[[.6,0],[.82,-.12],[1.08,1.2,EOUT],[1.3,.88],[1.55,1]]);s.bdy=kf(p,[[.76,0],[.96,.22,EOUT],[1.18,-.16],[1.5,0]]);}
+  if(k===4){s.L[4]=ramp(p,.42,.72);s.front=Math.max(27.2,s.light[0]);if(p>.85)s.front=31;s.rays=rays(p,.76);
+   s.size=kf(p,[[0,1],[.28,.72],[.8,1.1],[.95,1.6,EOUT],[1.35,1,BACK]]);}
+  return s;}
+ function level5(t){var s=done(blank(),5);s.br=.5-.5*Math.cos((t||0)*TAU/4.2);s.T=t||0;return s;}
+ function story(t){
+  var s=blank();s.T=t;s.pos=spos;s.gap=1;s.rims=0;s.next=-1;s.light=spos(t);
+  s.L[0]=1;s.wr=[1,1,1];
+  s.bulge=kf(t,[[.45,0],[.62,.45,IN],[.95,0,EOUT],[1.66,0],[1.78,1],[1.95,0]]);
+  s.open=kf(t,[[0,.06],[1.45,.035],[1.7,.035],[2.05,.3,BACK]]);
+  s.size=kf(t,[[0,1],[.62,1.1],[.95,1],[1.45,.62],[1.65,.56],[1.85,1.4,EOUT],[2.5,1],[5,1],[5.3,.74],[5.95,1.15],[6.12,1.65,EOUT],[6.4,1.2],[6.55,.9],[6.75,1.5,EOUT],[7.3,1.2],[9.6,1.12]]);
+  s.L[1]=ramp(t,1.88,2.08);s.brk=ramp(t,1.98,2.45,BACK);s.sh=ramp(t,2.0,2.75,EOUT);
+  s.L[2]=ramp(t,2.6,3.0);s.L[3]=ramp(t,4.02,4.34);s.L[4]=ramp(t,5.55,5.85);
+  /* the lit road only ever grows: the light opens it, then it runs on to the window's edge */
+  var floor=t<2.15?5:t<3.5?14.6:t<4.5?kf(t,[[3.5,17],[3.95,20.3,EOUT]]):t<6.1?kf(t,[[4.5,24],[5,27.2,EOUT]]):31;
+  s.front=t<1.7?5:t<6.1?Math.max(floor,s.light[0]):31;
+  s.fan=ramp(t,3.0,3.75,BACK);
+  s.lift=kf(t,[[4.15,0],[4.4,-.14],[4.7,1.22,EOUT],[4.98,.86],[5.3,1.06],[5.6,1]]);s.bdy=kf(t,[[4.42,0],[4.64,.24,EOUT],[4.9,-.18],[5.25,0]]);
+  s.rays=rays(t,5.98);
+  if(t>6.55&&t<7.6)s.wave=kf(t,[[6.55,31],[7.6,1.5,bez(.45,0,.35,1)]]);
+  if(t>7.25){s.turn=t-7.25;s.foot=ramp(t,7.55,8.6);}
+  s.br=t>9.75?.5-.5*Math.cos((t-9.75)*TAU/4.2):0;
+  s.hud=[{i:0,p:t<6.05?0:cl((t-6.05)/.8)}].map(function(h){return {x:31,y:1.8,r:2.1,p:h.p};});
+  s.cam=[kf(t,[[0,3],[1.6,3],[2.35,9.6,bez(.4,0,.25,1)],[3.6,15.8,lin],[4.6,21,lin],[5.1,21.6],[6.35,17,IO]]),
+   kf(t,[[0,3],[1.6,3],[2.4,3.1],[5,2.9],[6.35,3,IO]]),
+   kf(t,[[0,1.9],[1.45,2.02],[1.65,2.04],[2.35,1.62],[4.3,1.55],[5.1,1.5],[6.35,1,IO]])];
+  return s;}
+ /* ---- drawing ---- */
+ function res(T,n){var o=[],i;for(i=0;i<n;i++){var p=T.at(i/(n-1)*T.L);o.push([p.x,p.y]);}return o;}
+ var NP=110,W1=[1,0,0],CLOSED=null,BROKEN=null;
+ function prep(){if(CLOSED)return;CLOSED=HS.map(function(h){return [-1,1].map(function(d){return res(track(arc_(10,3,h,d*Math.PI,0)),NP);});});
+  BROKEN=DOORS.map(function(d){return d.map(function(T){return res(T,NP);});});}
+ function wall1(k,s){var h=HS[k]*(.93+.07*s.wr[k]),op=s.open,o=[],i;
+  for(i=0;i<NP;i++){var a=op+(TAU-2*op)*i/(NP-1),p=supe(3,3,h,a),c=Math.max(0,Math.cos(a));p[0]+=s.bulge*.42*Math.pow(c,6)*(1-.18*(2-k));o.push(p);}return o;}
+ function wall2(k,d,s){return CLOSED[k][d].map(function(v,i){var w=BROKEN[k][d][i],m=s.brk;return [v[0]+(w[0]-v[0])*m,v[1]+(w[1]-v[1])*m];});}
+ function wallCol(k){return mixc(BLUE,SEAT[5],.75-k*.3);}
+ function halo(T){line(T);stroke(px(17),A(BLUE,.06));stroke(px(9),A(BLUE,.07));}
+ function drawWall(pts,col,w,a){var T=track(pts);halo(T);lum(T,col,w,a);return T;}
+ function shard(i,s){var q=SHARDS[i],m=s.sh,a=q[0],r=1.1+(q[1]-1.1)*m,x=10+Math.cos(a)*r,y=3+Math.sin(a)*r+.5*Math.sin(Math.PI*m)*(a<0?-1:.4),an=a+(1-m)*2.4,c=Math.cos(an)*.25,n=Math.sin(an)*.25;return [x,y,c,n];}
+ function gradf(k,f){if(f>=30.9)return grad(k);var gr=g.createLinearGradient(14.5,0,Math.max(14.8,f),0);for(var i=0;i<=16;i++){var x=14.5+(Math.max(14.8,f)-14.5)*i/16;gr.addColorStop(i/16,A(strandCol(k,x),cl((f-x)/1.5)));}return gr;}
+ function strandsUpTo(s){return SEAT.map(function(c,k){var p=[],x,m=cl(s.fan*(1.25)-.25*Math.abs(k-3)/3,0,1.14);
+   for(x=14.7;x<31;x+=.12){p.push([x,roadY(x)+(k-3)/6*spread(x)*(x<23?m:1)]);}p.push([31,1.8]);return {T:track(p),col:c,k:k};});}
+ function lit(s){
+  var t=s.T,a=function(i){g.globalAlpha=s.L[i];return s.L[i]>0;};
+  prep();
+  if(a(0)){glow(3,3,3,BLUE,.17);dial(3,3,2.68,.3,60);
+   if(s.turn===null)[0,1,2].forEach(function(k){if(s.wr[k]<=0)return;g.globalAlpha=s.L[0]*cl(s.wr[k]);var T=drawWall(wall1(k,s),wallCol(k),2.3,.94-k*.11);
+    for(var j=0;j<8+k*4;j++)bead(T,((j+.5)/(8+k*4))*T.L,BLUE,1.5,.8);if(s.open>.12){bead(T,0,BLUE,2.4,1);bead(T,T.L,BLUE,2.4,1);}});
+   g.globalAlpha=s.L[0];if(s.light[0]>5.4||s.turn!==null)ring(3,3,.42,px(1.3),A(BLUE,.5));
+   if(s.open<.1&&s.turn===null&&s.wr[2]>.5){var cg=g.createLinearGradient(3.6,0,6,0);cg.addColorStop(0,A(PALE,.05));cg.addColorStop(1,A(mixc(BLUE,WHITE,.6),.8));g.beginPath();g.moveTo(4.2,3);g.lineTo(6,3);stroke(px(1.6),cg);}}
+  if(a(1)){glow(10.2,3,3,BLUE,.2);dial(10,3,2.68,.15,60);
+   if(s.turn===null){[0,1,2].forEach(function(k){[0,1].forEach(function(d){var T=drawWall(wall2(k,d,s),wallCol(k),2.3,.94-k*.12);if(s.brk>.6)bead(T,T.L,BLUE,2.4,1);});});
+    for(var i=0;i<5;i++){var q=shard(i,s);g.beginPath();g.moveTo(q[0]-q[2],q[1]-q[3]);g.lineTo(q[0]+q[2],q[1]+q[3]);stroke(px(8),A(BLUE,.14));stroke(px(3),A(mixc(BLUE,WHITE,.25),.95*cl(s.sh*4)));}}}
+  g.globalAlpha=1;
+  /* road: only as far as the light has opened it */
+  if(s.front>5.3){g.save();var end=Math.min(s.front,s.L[2]>0?15.7:13.3);g.beginPath();g.rect(0,-4,end,14);g.clip();
+   var s0=sAtX(ROAD,s.open>.2?5.2:5.9),s1=sAtX(ROAD,15.7),bg=function(c,al){var q=g.createLinearGradient(Math.min(14.6,end-1.1),0,Math.min(15.7,end),0);q.addColorStop(0,A(c,al));q.addColorStop(1,A(c,0));return q;};
+   line(ROAD,s0,s1);g.lineCap='butt';g.lineJoin='round';g.lineWidth=px(24);g.strokeStyle=bg(BLUE,.13);g.stroke();g.lineWidth=px(19);g.strokeStyle=bg([7,13,17],.7);g.stroke();g.lineWidth=px(11);g.strokeStyle=bg(BLUE,.13);g.stroke();
+   stroke(px(4),bg(BLUE,1));stroke(px(1.25),bg(mixc(BLUE,WHITE,.7),.95));
+   motes(track(RP.filter(function(p){return p[0]>5.3&&p[0]<14.6;})),26,BLUE,.5,31,.6);g.restore();}
+  /* one road, then seven */
+  if(a(2)){glow(17,3.2,2.8,SEAT[3],.14);dial(17,3,2.68,.13,60);}
+  g.globalAlpha=1;
+  if(s.front>14.7&&s.L[2]>0){g.save();g.beginPath();g.rect(14,-4,s.front-14+.2,14);g.clip();var ST=strandsUpTo(s),al=s.L[2];
+   ST.forEach(function(q){g.globalAlpha=al;g.save();g.beginPath();g.rect(14,-4,s.front-14-(s.front<30.9?1:0),14);g.clip();bed(q.T,q.col,11);g.restore();});g.globalCompositeOperation='lighter';
+   ST.forEach(function(q){var gr=gradf(q.k,s.front);line(q.T);g.globalAlpha=.07*al;stroke(px(10),gr);g.globalAlpha=.16*al;stroke(px(4.6),gr);g.globalAlpha=.95*al;stroke(px(2.1),gr);g.globalAlpha=al;motes(q.T,14,q.col,.16,900+q.k*50,.7);});g.restore();}
+  /* the bird */
+  if(a(3)){glow(23.8,3,3,SEAT[6],.13);dial(24,3,2.68,.17,60);g.save();g.translate(0,s.bdy);drawBird(s.lift);g.restore();}
+  /* the sun over the curve of the world */
+  if(a(4)){var fx=31,fy=1.8,br=s.br;g.save();g.translate(fx,fy);g.scale(1.6,1);glow(0,0,1.8+.25*br,mixc(BLUE,SEAT[2],.25),.28+.07*br);g.restore();
+   dial(fx,fy,1.55,.22,48);
+   [[.45,2.3],[.25,3.1],[.13,3.9]].forEach(function(h){var hg=g.createLinearGradient(0,3,0,6.4),hc=mixc(BLUE,WHITE,.2);hg.addColorStop(0,A(hc,h[0]));hg.addColorStop(.5,A(hc,h[0]*.8));hg.addColorStop(1,A(hc,0));g.beginPath();g.ellipse(fx,6.9,2.95,h[1],0,Math.PI,TAU);stroke(px(1.2),hg);});
+   RAYS.forEach(function(r,k){var q=s.rays[k];if(q<=0)return;var c=Math.cos(r.a),n=Math.sin(r.a),r0=.66,r1=r0+(r.r*1.12*(1+.03*br)-r0)*q;
+    var gr=g.createLinearGradient(fx+c*r0,fy+n*r0,fx+c*r.r*1.4,fy+n*r.r*1.4);gr.addColorStop(0,A(r.c,1));gr.addColorStop(1,A(r.c,.12));
+    g.beginPath();g.moveTo(fx+c*r0,fy+n*r0);g.lineTo(fx+c*r1,fy+n*r1);stroke(px(9),A(r.c,.1));stroke(px(2.4),gr);});}
+  g.globalAlpha=1;
+ }
+ function drawBird(lift){
+  var B=bird(lift),pale=mixc(BLUE,WHITE,.6),al0=g.globalAlpha;
+  var hue=function(al){var q=g.createLinearGradient(0,.6,0,3.8);[pale,SEAT[4],SEAT[3],SEAT[4],SEAT[5]].forEach(function(c,i){q.addColorStop(i/4,A(c,al));});return q;};
+  var edge=function(T,w){line(T);stroke(px(w*5),hue(.08));stroke(px(w*2.4),hue(.18));stroke(px(w),hue(1));stroke(px(w*.34),'rgba(255,255,255,.7)');};
+  var grains=function(T,n,seed){g.save();g.beginPath();T.p.forEach(function(v,i){i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);});g.closePath();g.clip();
+   for(var i=0;i<n;i++){var sz=px(.7+rnd(seed+i+3)*1.2);g.fillStyle=A(mixc(SEAT[4],WHITE,rnd(seed+i+9)*.8),.2+.6*rnd(seed+i+17));g.fillRect(21.8+rnd(seed+i)*4.6,.5+rnd(seed+i+41)*3.4,sz,sz);}g.restore();};
+  shade(B.far,.1,mixc(BLUE,SEAT[5],.5));lum(B.far,mixc(BLUE,SEAT[5],.35),1.6,.75);
+  shade(B.near,.88,[9,13,17]);shade(B.near,.1,pale);grains(B.near,240,4100);edge(B.near,1.9);
+  B.ribs.forEach(function(r){lum(r.T,r.c,1.7,.9);bead(r.T,r.T.L,r.c,2,1);});
+  shade(B.body,.88,[9,13,17]);shade(B.body,.14,pale);grains(B.body,200,5200);edge(B.body,1.9);
+  disc(25.0,2.34,px(2),A(pale,1));
+ }
+ /* the turn: the broken walls lift, bend and settle as rings around the sun */
+ function ringAt(k,a0,a1){var o=[],i,R=RINGR[k];for(i=0;i<NP;i++){var a=a0+(a1-a0)*i/(NP-1);o.push([Math.cos(a)*R,Math.sin(a)*R]);}return o;}
+ var GAPA=Math.PI-.14,GH=[.30,.25,.21];
+ function fly(src,c0,tgt,tau,breathe,arc){
+  var spin=GAPA*ramp(tau,.45,1.62,bez(.45,0,.3,1.25)),cs=Math.cos(spin),sn=Math.sin(spin);
+  var n=src.length,ant=Math.sin(Math.PI*cl(tau/.24))*(tau<.24?1:0);
+  return src.map(function(v,i){var q=cl((tau-.12)/1.42),m=IO(q),bend=ramp(tau,.04,.62),
+   cx=c0[0]+(SUN[0]-c0[0])*m,cy=(1-m)*(1-m)*c0[1]+2*m*(1-m)*arc+m*m*SUN[1]+.16*ant,
+   rx=v[0]-c0[0],ry=v[1]-c0[1],x=rx+(tgt[i][0]*breathe-rx)*bend,y=ry+(tgt[i][1]*breathe-ry)*bend,
+   lift=Math.pow(Math.sin(Math.PI*q),.8),size=(1-.46*lift)*(1+.06*Math.sin(Math.PI*cl((tau-1.5)/.42))*(tau>1.5&&tau<1.92?1:0));
+   return [cx+(x*cs-y*sn)*size*(1+.1*ant+.08*lift),cy+(x*sn+y*cs)*size*(1-.12*ant-.08*lift)];});
+ }
+ function turnDraw(s){
+  if(s.turn===null)return;prep();
+  var br=1+.012*s.br;
+  [2,1,0].forEach(function(k){
+   var tau=s.turn-(2-k)*.24;
+   /* window 1's wall crosses into window 2 and the two become one hoop, which then flies */
+   var full=ringAt(k,GH[k],TAU-GH[k]),two=wall2(k,1,s).slice().reverse().concat(wall2(k,0,s));
+   two=res(track(two),NP);
+   var home=ramp(tau,0,.55,IO),tt=Math.max(0,tau-.38),settle=ramp(tt,1.25,1.6),col=mixc(wallCol(k),mixc(BLUE,WHITE,.35),.35*settle);
+   if(home<1){var w=wall1(k,s).map(function(v){return [v[0]+7*home,v[1]-.55*(1-k*.25)*Math.sin(Math.PI*home)];});
+    drawWall(w,col,2.3,(.94-k*.11)*(1-ramp(home,.72,1)));}
+   if(tt>.3&&tt<1.5){[.1,.05].forEach(function(d,q){var T0=track(fly(two,[10,3],full,tt-d,br,-2.3));line(T0);stroke(px(1.6),A(col,.1+.1*q));});}
+   var T=drawWall(fly(two,[10,3],full,tt,br,-2.3),col,2.3,.96-k*.1);
+   bead(T,0,BLUE,2.4,1);bead(T,T.L,BLUE,2.4,1);var nb=8+k*4;if(settle>0)for(var n=0;n<nb;n++)bead(T,((n+.5)/nb)*T.L,mixc(BLUE,WHITE,.4*settle),(1.5+.4*s.br)*settle,.8);
+  });
+  /* the five broken pieces fly last and click onto the outer circle */
+  for(var i=0;i<5;i++){var tau=s.turn-.75-i*.08,q=shard(i,s),m=IO(cl(tau/1.25)),an=-2.5+i*.6+(i>2?.75:0),R=3.25*br,
+   ex=SUN[0]+Math.cos(an)*R,ey=SUN[1]+Math.sin(an)*R,x=q[0]+(ex-q[0])*m,y=(1-m)*(1-m)*q[1]+2*m*(1-m)*(-3)+m*m*ey,
+   ang=Math.atan2(q[3],q[2]),to=an+Math.PI/2,d=Math.atan2(Math.sin(to-ang),Math.cos(to-ang)),th=ang+d*ramp(tau,.2,1.3,BACK)+(1-m)*m*7,L=.25-.07*m,c=Math.cos(th)*L,n=Math.sin(th)*L;
+   g.beginPath();g.moveTo(x-c,y-n);g.lineTo(x+c,y+n);stroke(px(8),A(BLUE,.14));stroke(px(3),A(mixc(BLUE,WHITE,.3),.95));}
+  /* a fine tick ring turns a little and locks */
+  var ap=ramp(s.turn,1.45,2.4,BACK),al=ramp(s.turn,1.45,1.75);
+  if(al>0){var rot=(1-ap)*.7;g.save();g.translate(SUN[0],SUN[1]);g.rotate(rot);
+   for(var j=0;j<72;j++){var an2=j*TAU/72,dd=Math.abs(Math.atan2(Math.sin(an2+rot-GAPA),Math.cos(an2+rot-GAPA)));if(dd<.26)continue;var l=j%6?.07:.17,R2=3.08*br;g.beginPath();g.moveTo(Math.cos(an2)*R2,Math.sin(an2)*R2);g.lineTo(Math.cos(an2)*(R2+l),Math.sin(an2)*(R2+l));stroke(px(.9),A(BLUE,.34*al));}
+   g.restore();
+   var flash=Math.max(0,1-Math.abs(s.turn-2.35)/.22);if(flash>0){ring(31,1.8,3.08,px(1.4),A(mixc(BLUE,WHITE,.6),.7*flash),GAPA+.3,GAPA+TAU-.3);}}
+ }
+ /* the sun's light runs back to where it began */
+ function waveDraw(s){
+  if(s.wave===null)return;var x=s.wave,fade=ramp(x,1.5,4,lin),gold=mixc(SEAT[2],WHITE,.6),x1=Math.min(31,x+6.8);g.save();g.globalCompositeOperation='lighter';
+  /* one smooth wash along each line: a single stroke with a fading gradient, so nothing is stepped */
+  var wash=function(T,col){var a=sAtX(T,x),b=sAtX(T,x1);if(b-a<.05)return;
+   [[16,.05],[9,.09],[4.5,.22],[2.2,.8]].forEach(function(w,n){var gr=g.createLinearGradient(x,0,x+6.8,0),c=n===3?mixc(col,WHITE,.45):col,i;
+    for(i=0;i<=10;i++){var q=i/10,k=Math.pow(1-q,2)*Math.min(1,.25+q*9);gr.addColorStop(q,A(c,w[1]*k*fade));}
+    line(T,a,b);g.lineWidth=px(w[0]);g.strokeStyle=gr;g.lineCap='round';g.lineJoin='round';g.stroke();});};
+  if(x<15){g.save();g.beginPath();g.rect(-2,-4,x<14.7?17.2:14.7,14);g.clip();wash(ROAD,gold);g.restore();}
+  if(x1>14.7){g.save();g.beginPath();g.rect(x<14.7?15.2:14.7,-4,20,14);g.clip();STR.forEach(function(q){wash(q.T,mixc(strandCol(q.k,Math.max(x,16)),gold,.3));});g.restore();}
+  var y=roadY(Math.max(3,x));glow(x,y,2.2,gold,.4*fade);glow(x,y,.45,WHITE,.6*fade);g.restore();
+ }
+ /* fine machinery: rings turn and lock, a measuring line draws and goes */
+ function hud(h,s){
+  if(!(h.p>0&&h.p<1))return;var x=h.x!==undefined?h.x:CX[h.i],y=h.y!==undefined?h.y:3,r=h.r||3.16,p=h.p,q=BACK(cl(p/.6)),al=cl(p/.12)*(1-ramp(p,.68,1)),col=mixc(BLUE,WHITE,.45);
+  var i,a;g.save();
+  for(i=0;i<3;i++){a=i*TAU/3+(1-q)*1.5-.9;ring(x,y,r,px(1.3),A(col,.75*al),a,a+1.15);}
+  for(i=0;i<2;i++){a=i*Math.PI-(1-q)*2.1+.5;ring(x,y,r+.2,px(.8),A(BLUE,.8*al),a,a+1.7);}
+  for(i=0;i<4;i++){a=i*Math.PI/2+Math.PI/4;var d=r+.05+(1-q)*.9,c=Math.cos(a),n=Math.sin(a);g.beginPath();g.moveTo(x+c*(d+.34),y+n*(d+.34));g.lineTo(x+c*d,y+n*d);stroke(px(1.6),A(col,al));}
+  var lock=Math.max(0,1-Math.abs(p-.6)/.12);if(lock>0)ring(x,y,r-.16,px(1.2),A(WHITE,.55*lock));
+  /* measuring line out from the piece */
+  var m=EOUT(cl((p-.12)/.4)),ca=Math.cos(-.62),sa=Math.sin(-.62),x0=x+ca*.7,y0=y+sa*.7,x1=x+ca*(.7+(r-.8)*m),y1=y+sa*(.7+(r-.8)*m),f=al*(1-ramp(p,.5,.8));
+  if(m>0){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);stroke(px(.8),A(col,.8*f));g.beginPath();g.moveTo(x1+sa*.12,y1-ca*.12);g.lineTo(x1-sa*.12,y1+ca*.12);stroke(px(.8),A(col,.9*f));}
+  g.restore();
+ }
+ /* the hero. Stretches with speed along its own path, leaves a tail, squashes before it goes */
+ function hero(s){
+  var x=s.light[0],y=s.light[1],z=s.size,al=s.la,v=0,an=0;
+  if(s.pos){var P=s.pos(s.T),Q=s.pos(Math.max(0,s.T-.033));var dx=P[0]-Q[0],dy=P[1]-Q[1];v=Math.hypot(dx,dy)/.033;an=Math.atan2(dy,dx);
+   if(v>3){ /* one tapered streak along the path it took, never beads */
+    var pts=[P];for(var j=1;j<=40;j++)pts.push(s.pos(Math.max(0,s.T-j*.0055)));
+    var len=0;for(j=1;j<pts.length;j++)len+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+    if(len>.15){g.save();g.globalCompositeOperation='lighter';
+     [[px(8),.2],[px(3.6),.55]].forEach(function(q){var up=[],dn=[];for(var j=0;j<pts.length;j++){var a=pts[Math.max(0,j-1)],b=pts[Math.min(pts.length-1,j+1)],tx=b[0]-a[0],ty=b[1]-a[1],n=Math.hypot(tx,ty)||1,w=q[0]*Math.pow(1-j/(pts.length-1),1.2);
+        up.push([pts[j][0]-ty/n*w,pts[j][1]+tx/n*w]);dn.push([pts[j][0]+ty/n*w,pts[j][1]-tx/n*w]);}
+       var e=pts[pts.length-1],gr=g.createLinearGradient(P[0],P[1],e[0],e[1]+.001);gr.addColorStop(0,A(mixc(BLUE,WHITE,.65),q[1]*cl((v-3)/8)));gr.addColorStop(1,A(BLUE,0));
+       g.beginPath();up.concat(dn.reverse()).forEach(function(v,i){i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);});g.closePath();g.fillStyle=gr;g.fill();});
+     g.restore();}}}
+  var st=1+cl(v/30,0,.7);
+  g.save();g.globalAlpha=al;g.globalCompositeOperation='lighter';
+  glow(x,y,1.3*z+.2*s.br,mixc(BLUE,WHITE,.3),.8);g.globalCompositeOperation='source-over';
+  g.translate(x,y);ring(0,0,.43*z*(1+.05*s.br),px(1.3),A(PALE,.85*cl((z-.3)*3)*(1-cl(v/14))));g.rotate(an);g.scale(st,1/Math.sqrt(st));
+  disc(0,0,.21*z,'#fff');g.restore();
+ }
+ function gather(q){ /* motes drawn in before the light wakes */
+  for(var i=0;i<26;i++){var a=rnd(i+3)*TAU,d0=.9+rnd(i+31)*1.6,m=IN(cl(q*1.25-rnd(i+57)*.25)),d=.16+d0*(1-m),sw=a+m*1.1;
+   if(m<=0||m>=1)continue;disc(3+Math.cos(sw)*d,3+Math.sin(sw)*d,px(1.2+rnd(i)*1.4),A(mixc(BLUE,WHITE,.4),.35+.6*m));}
+ }
+ /* ---- one frame. u = px per grid unit, (x0,y0) = grid origin, W H = canvas ---- */
+ function circ(i,r){g.moveTo(CX[i]+(r||3),3);g.arc(CX[i],3,r||3,0,TAU);}
+ function frame(ctx,W,H,u,s){
+  prep();g=K.use(ctx);SM=false;S=u/29;PX=1/u;CK=1.4*u/45;
+  var x0=(W-34*u)/2,y0=(H-6*u)/2,c=s.cam,i;
+  g.save();g.translate(W/2,H/2);g.scale(c[2],c[2]);g.translate(-(x0+c[0]*u),-(y0+c[1]*u));g.translate(x0,y0);g.scale(u,u);
+  g.globalAlpha=s.world;dust(330,101,-2,36,PALE,.26,s.T);g.globalAlpha=1;
+  if(s.world>0){
+   /* windows and what is not earned yet */
+   if(s.rims>0){g.beginPath();for(i=0;i<5;i++)circ(i);g.fillStyle=A([9,13,16],s.rims*s.world);g.fill();}
+   for(i=0;i<5;i++){var un=(1-s.L[i])*s.world;if(un<=0)continue;var nx=i===s.next;g.save();g.globalAlpha=un*(s.gap>=1?.62:1);
+    if(s.rims>0){g.beginPath();circ(i);g.clip();glow(CX[i],3,3,BLUE,nx?.13:.04);dust(30,11+i,CX[i]-3,CX[i]+3,BLUE,nx?.4:.2,6.4);}
+    unlit(i,nx);g.restore();}
+   if(s.gap<1)for(i=0;i<4;i++){line(ROAD,sAtX(ROAD,CX[i]+3),sAtX(ROAD,CX[i+1]-3));var on=s.L[i+1]>.5;stroke(px(on?2:1.2),A(BLUE,(on?.85:.3)*(1-s.gap)*s.world));}
+   if(s.foot>0){g.globalAlpha=s.foot*.24*s.world;[0,1].forEach(function(j){unlit(j,true);});g.globalAlpha=1;ring(3,3,.42,px(1.3),A(BLUE,.4*s.foot));}
+   /* the lit picture on its own layer: inside the windows, then the gaps */
+   var m=g.getTransform(),cv=g.canvas;
+   if(!LAYER)LAYER=document.createElement('canvas');if(LAYER.width!==cv.width||LAYER.height!==cv.height){LAYER.width=cv.width;LAYER.height=cv.height;}
+   var main=g;g=K.use(LAYER.getContext('2d'));g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(m);g.save();lit(s);g.restore();g=K.use(main);
+   var put=function(al,path,rule){if(al<=0)return;g.save();g.beginPath();path();g.clip(rule||'nonzero');g.globalAlpha=al;g.setTransform(1,0,0,1,0,0);g.drawImage(LAYER,0,0);g.restore();};
+   put(s.world,function(){for(var i=0;i<5;i++)circ(i);});
+   put(s.gap*s.world,function(){g.rect(-8,-8,50,22);for(var i=0;i<5;i++)circ(i);},'evenodd');
+   waveDraw(s);turnDraw(s);
+   if(s.rims>0)for(i=0;i<5;i++){var ra=s.rims*s.world;if(s.L[i]>.5){ring(CX[i],3,3+px(2),px(1),A(BLUE,.24*ra));ring(CX[i],3,3-px(.6),px(1.7),A(mixc(BLUE,WHITE,.12),.95*ra));}
+    else{var n2=i===s.next;ring(CX[i],3,3-px(1),px(n2?2:1.2),A(BLUE,(n2?.6:.25)*ra));}}
+   s.hud.forEach(function(h){hud(h,s);});
+  }
+  if(s.gather!==null)gather(s.gather);
+  hero(s);
+  g.restore();
+ }
+ function backdrop(x,W,H){x.fillStyle='#0B0F12';x.fillRect(0,0,W,H);g=K.use(x);glow(W*.1,0,W*.3,[220,144,68],.05);glow(W*.9,H,W*.3,[119,145,239],.09);}
+ /* the finished picture, at rest */
+ function rest(){var s=story(SLEN);s.br=.35;s.turn=4;s.hud=[];return s;}
+
+ /* ---- the small signs, drawn for 48 px: fewer lines, heavier ---- */
+ function small(ctx,i,cx,cy,d,state){
+  g=K.use(ctx);var on=state!=='later',k=d/48;g.save();g.translate(cx,cy);g.scale(k,k);
+  disc(0,0,23,'#090D10');g.beginPath();g.arc(0,0,23.4,0,TAU);g.clip();
+  var B=mixc(BLUE,WHITE,.1),V=mixc(BLUE,SEAT[5],.6),al=on?1:.3;
+  var st=function(w,c,a){g.lineWidth=w;g.strokeStyle=A(c,(a===undefined?1:a)*al);g.lineCap='round';g.lineJoin='round';g.stroke();};
+  var L=function(p,w,c,a){g.beginPath();g.moveTo(p[0],p[1]);for(var j=2;j<p.length;j+=2)g.lineTo(p[j],p[j+1]);st(w,c,a);};
+  var dot=function(x,y,r){if(!on)return;g.save();g.globalCompositeOperation='lighter';glow(x,y,r*3,mixc(BLUE,WHITE,.3),.65);g.restore();disc(x,y,r,'#fff');};
+  if(i===0){[[8.6,V],[16,B]].forEach(function(q){g.beginPath();g.arc(0,0,q[0],0,TAU);st(2.8,q[1]);});dot(0,0,3.6);}
+  if(i===1){g.beginPath();g.arc(-1,0,16.5,.27*Math.PI,1.73*Math.PI);st(3.4,B);
+   L([8.8,-13.4,14.5,-18],3.4,B);L([8.8,13.4,14.5,18],3.4,B);
+   L([-9,0,9,0],2.6,B,.7);L([8,-6,12.5,-9.5],2.4,V);L([8,6,12.5,9.5],2.4,V);dot(14.5,0,4.3);}
+  if(i===2){[[SEAT[0],-13],[SEAT[3],0],[SEAT[6],13]].forEach(function(q){g.beginPath();g.moveTo(-7,0);g.bezierCurveTo(4,0,8,q[1],24,q[1]);st(3,q[0]);});L([-24,0,-7,0],3.4,BLUE);dot(-6,0,4);}
+  if(i===3){ /* one raised wing, one body: two solid shapes */
+   var fill=function(c){g.fillStyle=A(c,al);g.fill();};
+   g.beginPath();g.moveTo(-1,3);g.quadraticCurveTo(-1,-13,-19,-19);g.quadraticCurveTo(-17,-13,-11,-12);g.quadraticCurveTo(-17,-10,-15,-6);g.lineTo(-8,-5);g.quadraticCurveTo(-13,-1,-10,3);g.closePath();fill(mixc(BLUE,WHITE,.4));
+   g.beginPath();g.moveTo(5,0);g.quadraticCurveTo(5,-10,15,-16);g.quadraticCurveTo(14,-7,10,0);g.closePath();fill(V);
+   g.beginPath();g.moveTo(-20,17);g.lineTo(-10,5);g.quadraticCurveTo(-3,1,6,0);g.quadraticCurveTo(10,-7,16,-3);g.lineTo(23,-1);g.lineTo(16,2);g.quadraticCurveTo(11,13,-1,12);g.lineTo(-9,10);g.closePath();fill(B);
+   dot(2,6,3.6);}
+  if(i===4){var fy=1;RAYS.forEach(function(r,j){if(j%3===1||j%3===2)return;});
+   [0,2,3,4,6].forEach(function(j){var r=RAYS[j],c=Math.cos(r.a),n=Math.sin(r.a);L([c*10,fy+n*10,c*20,fy+n*20],3,r.c);});
+   g.beginPath();g.arc(0,fy,7,0,TAU);st(2,PALE,.8);g.beginPath();g.ellipse(0,32,28,17,0,Math.PI,TAU);st(2.4,B,.7);dot(0,fy,4.2);}
+  g.restore();
+  ring(cx,cy,d/2-.8,state==='later'?1:1.5,A(BLUE,state==='lit'?.95:state==='next'?.6:.25));
+ }
+
+ return {nm:'Liberation',
+  level:function(n){return n>=5?rest():done(blank(),n);},
+  /* piece k (0..4) arriving, p seconds in */
+  landing:landing, land:LAND,
+  story:story, len:SLEN,
+  frame:function(ctx,W,H,s){backdrop(ctx,W,H);frame(ctx,W,H,(W-48)/34,s);},
+  /* one window at tile size */
+  small:small};
+})(BADGEART.kit));
+
+try{window.__at&&window.__at('ui/badge_liberation.js');}catch(e){}
 /* ============================================================
    THE ACHIEVEMENTS PAGE, Compass and Achievements Phase 2, 6 December
    (board tasks ca-20 to ca-26).
@@ -143556,12 +144420,62 @@ function achIcHtml(t,col,o){
  return '<button type="button" class="'+cls+'" data-id="'+esc(t.id)+'" data-kind="'+t.kind+'" data-state="'+t.state+'"'
   +' style="--c:'+col+'" aria-label="'+esc(nm+'. '+tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
   +'<span class="ach-orb">'+achRing(t)
-  +'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
-  +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg></span>'
+  /* a target with a drawn picture shows its newest earned window in place of
+     the glyph (ui/badgeart.js); one without keeps what it showed */
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-d="52" aria-hidden="true"></canvas>'
+   :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
+    +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
 var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
+/* ---------- the stage: one picture above the grid, 25 December ----------
+   the picture of the target pressed, else the first one drawn. Never a row
+   of them: one moving picture on a screen. */
+function achStagePick(rows){
+ var want=[ACH.sel, achLastGet()].concat(BADGEART.ids());
+ for(var i=0;i<want.length;i++){
+  if(!want[i]||!BADGEART.has(want[i]))continue;
+  var t=rows.filter(function(r){return r.id===want[i];})[0]; if(t)return t;}
+ return null;}
+/* when level L of a target was earned: an ISO stamp, or null for a level the
+   record held before receipts were dated */
+function achLvAt(id,L){
+ var m=((CURP&&CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x.k==='lv:'+L+':'+id;})[0];
+ return m?m.at:null;}
+/* the level this browser has already shown arriving. A device with no memory
+   plays only a newest level that was earned by a press; old ones never play.
+   It is view state, so it lives in the browser store and never the record */
+function achSeen(id,lv){
+ var k='source.badge:'+CURP.id+':'+id, v=null;
+ try{v=STORE.get(k);}catch(e){}
+ var seen=(typeof v==='string'&&/^[0-5]$/.test(v))?+v:(lv&&achLvAt(id,lv)?lv-1:lv);
+ try{STORE.set(k,String(lv));}catch(e){}
+ return seen;}
+function achStageTip(t){
+ var lv=Math.min(CHAL_LEVELS,t.level||0), at=chalAt(achRuleOf(CURP,t.id)), when=lv?achLvAt(t.id,lv):null;
+ var s=lv?'Level '+lv+'.':'Not started.';
+ if(when)s+=' Earned '+achDate(Date.parse(when))+'.';
+ if(lv<at.length)s+=' Level '+(lv+1)+' at '+at[lv]+' kept days.';
+ return s;}
+function achStageCss(){
+ if(document.getElementById('achstcss'))return;
+ var s=document.createElement('style'); s.id='achstcss';
+ s.textContent='.ach-st{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 20px}'
+  +'.ach-stw{width:100%;max-width:1200px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#0B0F12}'
+  +'.bdg-c{display:block;width:100%;height:auto;cursor:pointer}'
+  +'.ach-stn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}'
+  +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
+  /* a phone's stage is 340 wide: a finished picture opens to 160 tall and is
+     dragged sideways */
+  +'@media (max-width:600px){.ach-stw.bdg-open .bdg-c{width:auto;height:160px}}';
+ document.head.appendChild(s);}
+function achStageHtml(t){
+ if(!t)return '';
+ achStageCss();
+ var nm=BADGEART.name(t.id), tip=achStageTip(t);
+ return '<div class="ach-st"><div class="ach-stw" role="img" aria-label="'+esc(nm+'. '+tip)+'"></div>'
+  +'<button type="button" class="ach-stn" data-stage="'+esc(t.id)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'" data-say="name">'+esc(nm)+'</button></div>';}
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -143580,7 +144494,8 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">'+achTwoHtml()+achWonHtml();
+ var shown=achStagePick(rows);
+ var h='<div class="ach">'+achStageHtml(shown)+achTwoHtml()+achWonHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -143595,6 +144510,10 @@ function achRender(){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
+ if(shown){var lv=Math.min(CHAL_LEVELS,shown.level||0);
+  BADGEART.stage(host.querySelector('.ach-stw'),CURP.id,shown.id,lv,achSeen(shown.id,lv));
+  host.querySelector('[data-stage]').onclick=function(){achPress(shown.id);};}
+ host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){
@@ -159051,7 +159970,7 @@ var GUIDE={
   {q:'#flowleft .r9-sec[aria-label="Library"]', ic:'book', nm:'Library',
    say:'Every practice, by kind. Press one to start a new ritual of that kind.'},
   {q:'#rit .r9-tiles', ic:'tiles', nm:'Challenge levels',
-   say:'Each challenge is three levels of 21 days. A level lights when its days are kept.'},
+   say:'Each challenge is five levels over 63 kept days. A level lights when its days are kept.'},
   {q:'#rit .r9-grid', ic:'week', nm:'Week',
    say:'A column a day, Sunday to Saturday. Each block is one thing to do, coloured by its kind.'},
   {q:'#flowside .r9-acs', ic:'run', nm:'Streak and missed',
@@ -159539,7 +160458,9 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    An entry: why is what the page is for. crop is what of #stage to show (a
    selector, or none for all of it). pts are [finder, name, sentence]; a finder
    answers with the thing's place in window pixels, or nothing, and then there
-   is no mark for that sentence. */
+   is no mark for that sentence. A fourth answer is what the words name, as
+   shapes in window pixels, and those light in turn: "let the thing named light
+   up whole, not one circle". */
 /* one entry a page: its name, why a person is here, and three steps of a
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
@@ -159557,19 +160478,22 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true},pts:[
-  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.'],
-  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.'],
-  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.']]},
- emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{},pts:[
-  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.'],
-  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.'],
-  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.']]},
- /* limbo, the forty to sixty where most people swing, has no lane on the board
-    yet, so it has no mark here until it does */
- cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame},pts:[
-  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.'],
-  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.']]},
+ field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
+  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.',function(H){return ppBand(H,'core');}],
+  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.',function(H){return ppBand(H,'node');}]]},
+ emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{example:'body'},pts:[
+  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.',function(){return ppSpots(false);}],
+  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.',ppSides],
+  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
+ /* down, the middle, up: "we know the contraction, that's the descent. We know
+    the expansion, that's the ascent. And we know that limbo is what keeps a
+    character oscillating." */
+ cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame,example:'compass'},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.',function(){return ppRoad(0,1);}],
+  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','The middle. You climb, slip back and climb again.',function(){
+    var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.',function(){return ppRoad(1,3);}]]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -159762,6 +160686,50 @@ function ppBody(v,y){
  var x=r.left+best[0], yy=r.top+best[1];
  return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
 
+/* ---------- what the words name, as shapes of light ---------- */
+/* a run of the Compass road's own turns: the first is the nine circles, the
+   next two are the stations */
+function ppRoad(a,b){
+ var t=(typeof CBOARD!=='undefined')?CBOARD.turns():null; if(!t)return '';
+ return t.slice(a,b).map(function(x){return '<path d="'+x.d+'" stroke-width="'+x.w.toFixed(1)+'"/>';}).join(''); }
+/* a whole ring of the wheel, or its middle */
+function ppBand(hits,kind){
+ var r=cv.getBoundingClientRect(), k=r.width/CW, ky=r.height/CH, lo=1e9, hi=0, core=null;
+ (hits||[]).forEach(function(h){ if(h.k!==kind)return; if(h.r1!==undefined){ lo=Math.min(lo,h.r0); hi=Math.max(hi,h.r1); } else core=h; });
+ var cx=(r.left+CX*k).toFixed(1), cy=(r.top+CY*ky).toFixed(1);
+ if(kind==='core')return core?'<circle class="pp-fill" cx="'+cx+'" cy="'+cy+'" r="'+(core.rad*k*.8).toFixed(1)+'"/>':'';
+ return hi?'<circle cx="'+cx+'" cy="'+cy+'" r="'+((lo+hi)/2*k).toFixed(1)+'" stroke-width="'+((hi-lo)*k).toFixed(1)+'"/>':''; }
+/* the Body's addresses as they stand on the figure; held is only those the
+   record is carrying something at, however little */
+function ppSpots(held){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG)return '';
+ var r=c.getBoundingClientRect(), out='';
+ bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
+  BMG.places.forEach(function(p){
+   if(bmTwin()&&!bmSolidOn(p,v))return;
+   if(held&&!p.ids.some(function(id){return BY[id]&&BY[id].sq>0;}))return;
+   var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
+   out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
+ return out; }
+/* a light behind each figure that is up */
+function ppSides(){
+ var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return '';
+ var r=c.getBoundingClientRect(), out='';
+ bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
+  var top=bmW2S(50+bmVX(v),3), low=bmW2S(50+bmVX(v),97), h=(low[1]-top[1])/2;
+  out+='<ellipse cx="'+(r.left+top[0]).toFixed(1)+'" cy="'+(r.top+top[1]+h).toFixed(1)+'" rx="'+(h*.42).toFixed(1)+'" ry="'+h.toFixed(1)+'" stroke-width="3"/>'; });
+ return out; }
+/* one after the other, three seconds each, then a rest. Held still, all of it
+   shows at once and quietly */
+function ppLight(h,n){
+ var still=typeof rbStill==='function'&&rbStill(), slot=3000, T=slot*(n+1);
+ var els=h.querySelectorAll('.pp-lit g, .pp-steps li strong');
+ Array.prototype.forEach.call(els,function(e){
+  var i=+e.getAttribute('data-l'), word=e.nodeName==='STRONG', off=word?{color:'#eef3f5'}:{opacity:0}, on=word?{color:PP_HUE[i]}:{opacity:1};
+  if(still||!e.animate){ if(!word)e.style.opacity=.55; return; }
+  e.animate([Object.assign({offset:0},off),Object.assign({offset:700/T},on),Object.assign({offset:(slot-500)/T},on),Object.assign({offset:(slot+300)/T},off),Object.assign({offset:1},off)],
+   {duration:T,iterations:Infinity,delay:i*slot,fill:'backwards'}); }); }
+
 /* ---------- THE EXAMPLE, WITHOUT LOADING HER OR HIM ---------- */
 /* A new record's wheel is rings and nothing on them, which explains nothing. So
    it is drawn once from a worked example and copied off, and the person's own
@@ -159788,19 +160756,27 @@ function ppAsExample(fn){
   CHARGES.forEach(function(c){S.charge[c]=ch[c];S.replace[c]=rep[c];});
   SINAMES.forEach(function(l){S.law[l]=law[l];LAW_UNSET[l]=un[l];LAW_SEED[l]=seed[l];});
   LAW_REC=lr; buildSoul(); compute(); }}
-/* the example's wheel as a still picture, and where its parts are on it */
-function ppExampleWheel(){
- if(typeof fviewOn==='function'&&fviewOn())return null;
- if(!computeSeen().unread)return null;
- var disp=W.map(function(n){return n.disp;});
- try{
-  return ppAsExample(function(r){
-   W.forEach(function(n){n.disp=n.sq;}); DRAW_SIG=null; draw(r);
-   var c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
-   c.getContext('2d').drawImage(cv,0,0);
-   return {cv:c,hits:HIT.slice()}; });
- }finally{
-  W.forEach(function(n,i){n.disp=disp[i];}); DRAW_SIG=null; draw(computeSeen()); }}
+/* A board with nothing on it is drawn from the example, copied off, and put
+   back, all before the browser paints. grab takes the copy while the example
+   is on the board. Each kind draws through that page's own renderer */
+function ppExample(kind,grab){
+ if(kind==='wheel'){
+  if(typeof fviewOn==='function'&&fviewOn())return grab(HIT);
+  var disp=W.map(function(n){return n.disp;});
+  try{ return ppAsExample(function(r){ W.forEach(function(n){n.disp=n.sq;}); DRAW_SIG=null; draw(r); return grab(HIT.slice()); }); }
+  finally{ W.forEach(function(n,i){n.disp=disp[i];}); DRAW_SIG=null; draw(computeSeen()); }}
+ if(kind==='body'){
+  var paint=function(r){ renderMap(r); if(!BM.cv)return; BM.stillKey=''; BM.dirty=true; bmDraw(0); bmOverlay(); bmSeatPos(); };
+  try{ return ppAsExample(function(r){ paint(r); return grab([]); }); }
+  finally{ paint(computeSeen()); }}
+ var cb=document.querySelector('.cb-cv'), host=cb&&cb.parentNode; if(!host)return grab([]);
+ /* the board is held still for both draws, so nothing opens, walks or clears
+    because an example passed through it */
+ var rm=document.body.classList, had=rm.contains('rm'), cs=CONE.cs, circ=CONE.circle;
+ var sync=function(){ CBOARD.sync(host,host.clientWidth,host.clientHeight,innerWidth<900); };
+ rm.add('rm');
+ try{ return ppAsExample(function(){ sync(); return grab([]); }); }
+ finally{ CONE.cs=cs; CONE.circle=circ; sync(); if(!had){ rm.remove('rm'); sync(); } }}
 
 /* ---------- THE BOARD: the page's own, copied live ---------- */
 /* A copy of what is on the screen, never a drawing of it. Elements are copied
@@ -159848,32 +160824,33 @@ function ppCrop(q){
  return {x:x0,y:y0,w:Math.min(s.right,x1+pad)-x0,h:Math.min(s.bottom,y1+pad)-y0}; }
 /* the copy is put into box at the size it has room for */
 function ppBoard(box,w,maxW,maxH){
- var R=ppCrop(w.board.crop); if(!R)return false;
- var z=Math.min(maxW/R.w,maxH/R.h,1), st=document.getElementById('stage'), s=st.getBoundingClientRect();
- var ex=w.board.wheel?ppExampleWheel():null, pairs=[], pts=[];
- box.style.width=Math.round(R.w*z)+'px'; box.style.height=Math.round(R.h*z)+'px';
- var world=document.createElement('div');
- world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
- var ground='';
- for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
- box.style.background=ground||'#1b2126';
- /* the Field's board is the wheel's canvas alone, the controls laid over its
-    corners are not part of it */
- if(w.board.wheel){
-  var c=cv.getBoundingClientRect(), pic=ex?ex.cv:ppCopy(cv,z,pairs); if(!pic)return false;
-  pic.style.cssText='position:absolute;left:'+(c.left-s.left)+'px;top:'+(c.top-s.top)+'px;width:'+c.width+'px;height:'+c.height+'px';
-  world.appendChild(pic); }
- else{
-  var copy=ppCopy(st,z,pairs); if(!copy)return false;
-  copy.style.position='absolute'; copy.style.left='0'; copy.style.top='0'; copy.style.margin='0';
-  copy.style.width=s.width+'px'; copy.style.height=s.height+'px';
-  world.appendChild(copy); }
- box.appendChild(world);
- var hits=ex?ex.hits:(typeof HIT!=='undefined'?HIT:[]);
- w.pts.forEach(function(x){
-  var q=x[0](hits);
-  pts.push(q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null); });
- return {pairs:pairs,pts:pts,example:!!ex}; }
+ var st=document.getElementById('stage'); if(!st)return false;
+ var ex=!!(w.board.example&&computeSeen().unread);
+ var grab=function(hits){
+  var R=ppCrop(w.board.crop); if(!R)return false;
+  var z=Math.min(maxW/R.w,maxH/R.h,1), s=st.getBoundingClientRect(), pairs=[];
+  var world=document.createElement('div');
+  world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
+  /* the Field's board is the wheel's canvas alone, the controls laid over its
+     corners are not part of it */
+  var node=w.board.wheel?cv:st, at=node.getBoundingClientRect(), copy=ppCopy(node,z,pairs); if(!copy)return false;
+  copy.style.position='absolute'; copy.style.left=(at.left-s.left)+'px'; copy.style.top=(at.top-s.top)+'px'; copy.style.margin='0';
+  copy.style.width=at.width+'px'; copy.style.height=at.height+'px';
+  world.appendChild(copy);
+  var ground='';
+  for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
+  box.style.background=ground||'#1b2126';
+  box.style.width=Math.round(R.w*z)+'px'; box.style.height=Math.round(R.h*z)+'px';
+  box.appendChild(world);
+  var pts=w.pts.map(function(x){
+   var q=x[0](hits);
+   return q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null; });
+  var lit=w.pts.map(function(x,i){ var d=x[3]?x[3](hits):''; return d?'<g data-l="'+i+'" style="color:'+PP_HUE[i]+'">'+d+'</g>':''; }).join('');
+  box.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="'+[R.x,R.y,R.w,R.h].join(' ')+'" preserveAspectRatio="none" aria-hidden="true">'+lit+'</svg>');
+  /* an example's copy is a still: its live canvases go back to the person's own */
+  if(ex){ PP.pairs=pairs; ppBlit(); pairs=[]; }
+  return {pairs:pairs,pts:pts,example:ex}; };
+ return ex?ppExample(w.board.example,grab):grab(typeof HIT!=='undefined'?HIT:[]); }
 function ppBlit(){
  PP.pairs.forEach(function(q){
   if(!q[0].width||!q[0].height)return;
@@ -159960,6 +160937,9 @@ function ppCss(){
   '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
   ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
   '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
+  '.pp-lit{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}',
+  '.pp-lit g{opacity:0;fill:none;stroke:currentColor;stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor)}',
+  '.pp-lit .pp-fill{fill:currentColor;fill-opacity:.55;stroke:none}',
   '.pp-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
   '.pp-wires path{fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}',
   '.pp-wires .pp-spark{stroke:var(--tw-on-ink,#fff);stroke-width:3;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 2.7s linear infinite;filter:drop-shadow(0 0 5px #9fdcf5)}',
@@ -159985,7 +160965,7 @@ function pagePopOpen(asked){
   +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
-    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong>'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
    :'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
   +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
@@ -159999,7 +160979,7 @@ function pagePopOpen(asked){
  if(wide){
   var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
   var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
-  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppRun();
+  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppLight(h,w.pts.length); ppRun();
    if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
   else box.style.display='none';
   h.querySelector('.pp-card').scrollTop=0; }
@@ -171393,5 +172373,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013799397"></div>
+<div id="eof" hidden data-len="013872872"></div>
 </body></html>
