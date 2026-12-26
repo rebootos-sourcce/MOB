@@ -1169,6 +1169,39 @@ var ANAT=[
     half way from the sacroiliac dimple to the fold. */
  {s:'Katikataruna, the middle of the buttock: the sciatic and gluteal nerves',
   ids:[14,9], v:[[29.4,-5.5],[29.4,5.5]]}];
+
+/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
+   he answered "C, definitely": both, the far one faint). Inside the skull is
+   head, drawn on the front. The back is what is reached from behind: the
+   back chart's own points, the tailbone, and the roots, cord and lumbar
+   plexus that lie against the spine. Both is the top of the shoulder. */
+/* 84, the greater occipital nerve, joined the back on 24 December: it is a
+   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
+   rule was drawing it on the face. So BMBACK is asked before that rule.
+   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+function bmView(id){var n=BY[id];
+ if(BMBACK.indexOf(id)>=0)return 'back';
+ if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
+ return BMBOTH.indexOf(id)>=0?'both':'front';}
+/* ONE RECORD PER ADDRESS, 26 December, BODY-MAP-SPEC.md 7.1. Where an address
+   sits was spread over three places: ANAT for the measurement, a list in the
+   Body page's renderer for the front or the back, and the comments for where
+   the measurement came from, so nothing outside that renderer could say which
+   side an address is on. This is derived from the same rows each time and
+   stored nowhere, so it cannot drift from the figure, and it moves no mark.
+     view   front, back, head, both, or field for the four anchors off the body
+     marks  how many places the row draws, two for a pair
+     from   atlas (measured brain centroids), spine (a vertebral level), chart
+            (a reference chart), filed (where it is filed, no structure), field
+   Size and depth are in the spec too and are not here: no row has a source for
+   either, and a typed guess would read as a measurement. */
+function addrPlace(id){
+ var n=BY[id]; if(!n)return null;
+ for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
+  var p=r.h||r.v||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+ return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}
 /* ============================================================
    NERVE PATHS BETWEEN ADDRESSES. Pass 6 of the anatomy skill
    (.claude/skills/atuned-anatomy/SKILL.md): "A straight line between two
@@ -6507,7 +6540,7 @@ var KB_RENAME={"descent":"Sacrifice","connection":"Love","exchange":"Communicati
    the canon's "complexes of the child fetters", because a saboteur runs on
    several addresses at once in compute() and never on one. tests/unpack.js
    and tests/engine.js GW hold the two places to one sentence. */
-var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the center between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the mask your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of colored glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centered between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
+var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the center between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the armor your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of colored glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centered between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
 /* HARM'S ch IS THE REAL CHAPTER, 6 December. Every row said "Chapter 19",
    The Freedom Definition, which holds no law. Each now cites the chapter that
    carries it under its name, or "" where the book does not number it, read off
@@ -19277,6 +19310,17 @@ function seatRows(){
   return {seat:b, n:g.length, weight:weight, over:over,
    open:clamp(1-weight,0,1), pull:pull, ig:ig, pass:pass, held:held,
    ex:ig==null?null:ig*(1-pull)};});}
+/* THE MASK CARRYING THE MOST, 26 December. The face a person was shown was
+   theirs to toggle and opened on Child for everybody who had never pressed
+   one, so it said nothing about them while maskRing held each mask's weight
+   all along. Null when there is nothing to read or nothing carried, and a tie
+   keeps the roster's own age order. */
+function maskLead(r){
+ if(!r||r.unread)return null;
+ var best=null;
+ (r.maskRing||[]).forEach(function(m){if(m.w>0&&(!best||m.w>best.w))best=m;});
+ return best?best.nm:null;}
+
 /* THE THREE PLACES CARRYING THE MOST, ONE FUNCTION FOR TWO SURFACES, 21
    November. The Dashboard's Body card printed the single heaviest address
    (r.heaviest), a pattern word and a nerve such as "Pride" at the "Celiac
@@ -19912,7 +19956,6 @@ function compute(now){
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
- const mask=sups[0]||hys[0]||cxs[0]||sabs[0]||null;
  let darkB=BANDS[0],darkV=-1;
  BANDS.forEach(b=>{const gp=W.filter(n=>n.b===b),v=gp.reduce((a,n)=>a+n.sq,0)/gp.length;
   if(v>darkV){darkV=v;darkB=b;}});
@@ -19967,7 +20010,7 @@ function compute(now){
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
-  will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
+  will,drag,darkB,darkV,root,rootsIn,weakL,balance:balance()};
 }
 
 /* ============================================================
@@ -22492,6 +22535,23 @@ function traceIxEdge(ix,e){
  (ix.inn[arc.b]=ix.inn[arc.b]||[]).push(arc);}
 function traceIsGraph(g){
  return !!(g&&typeof g==='object'&&Array.isArray(g.nodes)&&Array.isArray(g.edges));}
+/* WHAT THE CHARACTER HOLDS, 26 December. The node at the top of the climb was
+   written with {}, so the graph named a whole person and said nothing about
+   them. The owner's ruling: Character is the sum of CQ, DQ and the shadow. So
+   it carries what compute() already worked out and works out nothing here:
+   coherence and expression (null until every law is answered, cqFigure's one
+   rule), the shadow total, and the three addresses carrying the most with
+   where each sits. Derived with the node and never stored: the boundary
+   refuses a character node on a record. */
+function traceCharacterHolds(r){
+ var one=function(v){return typeof v==='number'&&isFinite(v)?Math.round(v*10)/10:null;};
+ var read=cqFigure(r)!==null;
+ return {cq:read?one(r.CQ):null, expressed:read?one(r.EX):null, dq:one(r.DQ),
+  /* off r.SQ, the reading's own copy. r.carrying holds the live addresses, and
+     loading another record moves them, which gave one reading two graphs */
+  heaviest:(r.SQ||[]).map(function(v,k){return {v:v,k:k};}).filter(function(x){return x.v>0;})
+   .sort(function(x,y){return y.v-x.v;}).slice(0,3).map(function(x){var at=addrPlace(NODES[x.k].i);
+    return {i:at.i, sq:one(x.v), seat:at.seat, view:at.view};})};}
 /* a node named as 'type:id' or as {type,id} */
 function traceRef(r){
  if(typeof r==='string'){var s=traceSplit(r), a=traceInId(s.type,s.id); return traceKey(s.type,a);}
@@ -23121,7 +23181,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    why:'the archetype to domain table, ARCHDOM, says '+a.nm+' points at '+d.nm+'. The table is the same for everybody, so nothing about this person is carried up it. A registration, not a cause'});
   if(tops.indexOf(dk)<0)tops.push(dk);});
  if(!tops.length)return;
- var ck=node('character',p.id,'inferred',{});
+ var ck=node('character',p.id,'inferred',traceCharacterHolds(r));
  if(ck)tops.forEach(function(dk){
   edge(dk,'supports',ck,'inferred',{derived:true,
    why:'at the very top is the character, the whole of what sits below it. A registration, not a cause'});});}
@@ -45976,6 +46036,10 @@ function markFirstAt(rows){
  var t=null;
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
+/* the side quests finished, each as the day it closed */
+function markSideDone(p){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+  .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
 /* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
@@ -46085,16 +46149,45 @@ var MARKS=[
   ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
   t:function(l){return l.ground>=1;}},
+ /* A FETTER RELEASED IS ONE ADDRESS OF IT FINISHED IN A RELEASE, his ladder
+    of 1 to 100 (26 December). That is the count the address marks already
+    read, so it is one ladder and not two: 1, 10 and 50 stood, and 5, 25 and
+    100 are the team's pick of the rungs between, names drafts */
+ {k:'five', draft:true, fam:'Ground', b:'Throat', nm:'Five addresses',
+  to:'Open five different addresses with a release.',
+  d:'Five different addresses opened by release.',
+  ic:'M12 5v14 M5 12h14 M6 6h2 M16 6h2 M6 18h2 M16 18h2',
+  t:function(l){return l.ground>=5;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
   ic:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   t:function(l){return l.ground>=10;}},
+ {k:'quarter', draft:true, fam:'Ground', b:'Throat', nm:'Twenty five addresses',
+  to:'Open twenty five different addresses with a release.',
+  d:'Twenty five different addresses opened by release.',
+  ic:'M3 3h18v18H3z M3 12h18 M12 3v18',
+  t:function(l){return l.ground>=25;}},
  {k:'fifty', fam:'Ground', b:'Throat', nm:'Fifty addresses',
   to:'Open fifty different addresses with a release.',
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ {k:'hundred', draft:true, fam:'Ground', b:'Throat', nm:'One hundred addresses',
+  to:'Open one hundred different addresses with a release.',
+  d:'One hundred different addresses opened by release. Nearly the whole body.',
+  ic:'M12 2a10 10 0 100 20 10 10 0 100-20 M12 6a6 6 0 100 12 6 6 0 100-12 M12 10a2 2 0 100 4 2 2 0 100-4',
+  t:function(l){return l.ground>=100;}},
+ /* A FINISHED SIDE QUEST LEFT NO MARK ANYWHERE, 26 December. A main quest
+    rings its archetypes; a side quest closed and the page said nothing. It
+    completes only when its pattern stops forming, so the mark is the
+    engine's own word for it. Draft name */
+ {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
+  to:'Finish one side quest.',
+  d:'You finished a side quest.',
+  ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
+  on:function(p){return markFirstAt(markSideDone(p));},
+  t:function(l,s,p){return markSideDone(p).length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The
@@ -50338,7 +50431,7 @@ if(typeof module!=='undefined'&&module.exports){
      copy the engine already keeps, not a second one to drift from it. */
                   FAM_POLE:FAM_POLE,
   /* soul */      buildSoul:buildSoul, affinity:affinity, bandIg:bandIg,
-  /* engine */    compute:compute, bodyTop3:bodyTop3, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
+  /* engine */    compute:compute, bodyTop3:bodyTop3, maskLead:maskLead, addrPlace:addrPlace, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
   /* the child pattern, and the reading of it that is assumed. Both exported,
      because a gate that cannot reach the constant cannot tell whether the
      count it read belongs to the reading it thinks it is looking at. */
@@ -54776,6 +54869,21 @@ function achSeals(p){
   var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
   (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
  return out;}
+/* WHICH OF A SEAL'S THREE PARTS ARE DONE, 26 December. A seal under way only
+   said so, and which part was missing sat behind a press. A seal covers every
+   challenge on its turn, so a part is done for all of them, some, or none */
+function achSealParts(p,id){
+ var of=((xwOf(id)||{gate:{}}).gate.of)||[], S_=achSeals(p);
+ return ACH_PARTS.map(function(part){
+  var n=of.filter(function(sid){return !!(S_[sid.slice(6)]||{})[part];}).length;
+  return n===0?'none':n===of.length?'all':'some';});}
+/* a fetter released is one address of that fetter finished in a release (26
+   December): the released addresses that carry this feeling, each once */
+function achFetterReleased(p,nm){
+ var seen={};
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var i=String(k).split(':')[0]; if(BY[+i]&&BY[+i].cf===nm)seen[i]=1;});
+ return Object.keys(seen).length;}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
    already marked is not written twice and answers same. */
 function achSealMark(p,k,part,now){
@@ -54932,7 +55040,7 @@ function achMarkLive(p,now){
 var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
  ['first','rit5','rit10','rit25','rit50','rit100'],
  ['told','kept','told30','told50','told100'],
- ['released','ten','fifty'],
+ ['released','five','ten','quarter','fifty','hundred'],
  ['body1','body3','body7']];
 function achClimb(rows){
  var by={}; rows.forEach(function(t){by[t.id]=t;});
@@ -55141,7 +55249,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
  /* the climb on the record, ca-12 */
  ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
- achCqNow:achCqNow, achHiOf:achHiOf,
+ achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
@@ -60540,6 +60648,24 @@ function openedReleases(p,now){
    /* a place is on the card only when the person said it or agreed to it */
    places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})});});
  return out;}
+/* TOMORROW REMEMBERS, 26 December. The card that quotes a story and offers
+   "Release it" came only off a phrase kept by voice, so a typed story was
+   never mentioned again and day two was empty. Now it is also their newest
+   story from an earlier day, for two weeks (the team's pick). Never a loss, a
+   safety line, or words that name no hard pattern, and only the newest: an
+   older one is not dug up behind it. rested is {t, at}, their last Not now,
+   which the host keeps, and it rests seven days */
+function openedStory(p,now,rested){
+ now=now||Date.now();
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var today=pracDay(now);
+ var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&x.t&&pracDay(x.t)<today;})
+  .sort(function(a,b){return openedMs(a.t)-openedMs(b.t);}).pop();
+ if(!e||today-pracDay(e.t)>14||storyReleased(e,rcptOf(p.id,false)))return null;
+ if(rested&&rested.t===e.t&&now-openedMs(rested.at)<7*DAY_MS)return null;
+ var ids=openedWords(e.text); if(!ids.length||srcAngleLoss(e.text,parseStory(e.text).hits))return null;
+ return {k:'release', id:'release:story:'+e.t, at:openedMs(e.t), entry:e, ref:null, thread:'', ids:ids,
+  places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})};}
 /* THE READ. o.first is the first session's next step, handed in by the host
    that heard the save (ui/firstturn.js), as {at, ...}, or nothing. A reader
    that throws costs its own card and no other. */
@@ -60551,6 +60677,8 @@ function openedRead(p,now,o){
  /* the first session's own card is finished with before a main quest is put */
  T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
+ /* one story card: a kept phrase's own comes first */
+ T(function(){return L.some(function(c){return c.k==='release';})?null:openedStory(p,now,o.rested);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
  L=L.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return b.c.at-a.c.at||a.i-b.i;}).map(function(x){return x.c;});
@@ -60657,7 +60785,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
- openedRitual:openedRitual, openedAvatar:openedAvatar});
+ openedStory:openedStory, openedRitual:openedRitual, openedAvatar:openedAvatar});
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

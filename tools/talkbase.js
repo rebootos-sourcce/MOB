@@ -383,6 +383,8 @@ async function collect(opts) {
     for (const spec of fx.cases) {
       if (only && !only.has(spec.id)) continue;
       const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block' });
+      /* the stand in refuses what the real server refuses (tests/talkserver.js) */
+      if (route === 'standin') require('../tests/net.js').checkTalk(cx);
       try {
         await cx.route(/^https?:\/\//, r => {
           const q = r.request(), u = q.url();

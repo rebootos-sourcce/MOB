@@ -31,6 +31,8 @@ var FT_BEAT_MS=3000, FT_COUNT=10;
 var FT_BREATH={in_:3000, out:3200, more:400};
 var FT_LINES={
  signal:   {t:'The signal test', from:'JY'},
+ signalwhat:{t:'Think yes, then no, and feel each one.', from:'team'},
+ observerwhat:{t:'Find what in you is doing the noticing.', from:'team'},
  breaths:  {t:'Take ten deep breaths', from:'script'},
  longer:   {t:'Each exhale longer than the last', from:'JY'},
  grounded: {t:'Remind yourself that you\u2019re grounded', from:'JY'},
@@ -61,7 +63,7 @@ var FT_LINES={
    ms is one beat's length. mark is the symbol ui/firsttests.js draws. */
 var FT_TESTS={
  signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
-  {k:'open',    kind:'open',   h:'signal',   mark:'signal'},
+  {k:'open',    kind:'open',   h:'signal',   cue:'signalwhat', mark:'signal'},
   {k:'breaths', kind:'breath', h:'breaths',  cue:'longer', n:FT_COUNT, mark:'breath'},
   {k:'ground',  kind:'hold',   h:'grounded', ms:6000,  mark:'ground'},
   {k:'throat',  kind:'hold',   h:'throat',   ms:8000,  mark:'throat'},
@@ -72,7 +74,7 @@ var FT_TESTS={
   {k:'ask',     kind:'ask',    h:'differ',   mark:'signal'},
   {k:'end',     kind:'end',    h:'mindbody', mark:'signal'}]},
  observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[
-  {k:'open',    kind:'open', h:'observer', mark:'observer'},
+  {k:'open',    kind:'open', h:'observer', cue:'observerwhat', mark:'observer'},
   {k:'touch',   kind:'hold', h:'feeling',  cue:'notice', ms:10000, mark:'touch'},
   {k:'smell',   kind:'hold', h:'smelling', cue:'notice', ms:10000, mark:'smell'},
   {k:'taste',   kind:'hold', h:'tasting',  cue:'notice', ms:10000, mark:'taste'},
