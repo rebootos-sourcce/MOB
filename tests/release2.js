@@ -211,7 +211,8 @@ const LINES=['Find a place calm and quiet.',
   ok(seen.results.act&&seen.results.act.t==='Back to story','the one action goes back to the story: '+(seen.results.act&&seen.results.act.t));
   await ev(page,()=>{relClose();}); await open(one,15); await ev(page,()=>{RUN.settleAt=0;RUN.phase='done';RUN.tally=RUN.tally||relCounts(true);RUN.cool=COOLING.length;RUN.settled=true;relRender();});
   const imp=await ev(page,()=>{var a=document.getElementById('relclose'); return a&&a.textContent.trim();});
-  ok(imp==='Back to imprints','and from Imprints, back to imprints: '+imp);
+  /* the Journal and Imprints are one page since 25 December, so the way back is named for that page */
+  ok(imp==='Back to journal','and from the merged page, back to the journal: '+imp);
 
   /* 4. the stepper and the word */
   const want=[['welcome','Release',0],['release','Release',1],['reframe','Reframe',2],['rest','Rest',3],['results','Results',4]];
@@ -285,12 +286,13 @@ const LINES=['Find a place calm and quiet.',
     dose:!!r.querySelector('[data-reldose],.rel-dose,#reldose'), hello:(r.querySelector('.rel-hello')||{}).textContent, dial:(r.querySelector('.rel-wd')||{}).textContent,
     lines:[].slice.call(r.querySelectorAll('.rel-rd li span')).map(function(e){return e.textContent;})};});
   ok(!ex.none&&ex.example,'a worked example is the open record: '+JSON.stringify([ex.none,ex.example]));
-  ok(ex.ph==='welcome'&&ex.card==='welcome'&&ex.begin&&!ex.go,'an example opens on the Welcome, as the person\'s own record does: '+JSON.stringify([ex.ph,ex.card,ex.begin,ex.go]));
+  ok(ex.ph==='welcome'&&ex.card==='welcome'&&!ex.begin&&!ex.go,'an example opens on the Welcome, as the person\'s own record does: '+JSON.stringify([ex.ph,ex.card,ex.begin,ex.go]));
   ok(!ex.setup&&!ex.two&&!ex.pair&&!ex.newre&&!ex.dose,'and not on the retired Set up screen: no Set up, no 200 or 600 lines, no Story and Point, no New and Rerun, no dose pick: '+JSON.stringify([ex.setup,ex.two,ex.pair,ex.newre,ex.dose]));
   ok(/^Hello, /.test(ex.hello||'')&&JSON.stringify(ex.lines)===JSON.stringify(LINES)&&/^\d+:\d\d$/.test((ex.dial||'').trim()),'with his four lines word for word and the time alone in the dial: '+JSON.stringify([ex.hello,ex.dial]));
-  await page.click('#relbegin'); await page.waitForTimeout(300);
-  const exb=await ev(page,()=>({ph:RUN.phase,open:RUN.open,last:showLast()&&showLast().what,line:(document.getElementById('status')||{}).textContent}));
-  ok(exb.open&&exb.ph==='welcome'&&exb.last==='release','Begin on an example runs nothing and says so: it stays on the Welcome, and the refusal is the engine\'s: '+JSON.stringify(exb));
+  /* "an example says why", 25 December (dd674f4fe): no Begin on an example, the reason and the way to their own profile instead */
+  const exb=await ev(page,()=>{var n=document.querySelector('#rel .relex'),m=document.getElementById('relmine'),b=m&&m.getBoundingClientRect();
+   return {open:RUN.open,ph:RUN.phase,why:n&&n.textContent,mine:m&&m.textContent,h:b&&b.height};});
+  ok(exb.open&&exb.ph==='welcome'&&/nothing runs here/.test(exb.why||'')&&exb.mine==='Use my profile'&&exb.h>=44,'an example says why nothing runs, and offers their own profile: '+JSON.stringify(exb));
   await ev(page,()=>{if(RUN.open)relClose(); loadP(0);});
 
   /* 11. no page error, no em dash */
