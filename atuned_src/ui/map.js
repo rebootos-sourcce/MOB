@@ -2711,7 +2711,7 @@ function bmSize(){
   return;}
  BM.inT=band;
  var was=BM.phone;
- BM.phone=w<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
+ BM.phone=(BM.body&&!BM.bar?window.innerWidth:w)<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
  [BM.cv,BM.still].forEach(function(c){c.width=Math.max(1,Math.round(w*BM.dpr));c.height=Math.max(1,Math.round(h*BM.dpr));});
  BM.stillKey='';
  /* the panels stand where the new box and mode put them, and each is fitted
@@ -2733,7 +2733,7 @@ function bmSize(){
 function bmStill(dl){
  /* THE BODY'S SEVEN SEATS ARE DRAWN LIVE (ui/bodyseats.js), so the figure's own dashed seat rings stand down, and
     with Flow on the nerves do too: one reading at a time */
- if(BM.bar)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
+ if(BM.body)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
  /* what is not a camera: the dulling, the mode, the ground. A change in any of
     it redraws every panel. A camera is kept apart, panel by panel, so
     opening one panel redraws that one and leaves the other's picture as it
@@ -2771,10 +2771,10 @@ function bmStill(dl){
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
    /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black", and then of 60 percent, "too
       black... about 20% brighter". Side by side it is 48 percent black over the well */
-   g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
+   g.fillStyle=bmTwin()||(BM.body&&!BM.bar&&!BM.phone)?'rgba(0,0,0,.48)':BM.body?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
-    var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
+    var on=(nn.k==='seat'&&!bmTwin()&&!(BM.body&&!BM.bar)&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
     var col=bmGrey(nn.c,dl.ssat);g.setLineDash(nn.da||[]);
     g.strokeStyle=bmRgba(col,(nn.k==='flow'?Math.max(nn.o,.12):nn.o)*(on?1:dl.seat));
     g.lineWidth=nn.k==='flow'?Math.max(nn.w,2.2*px):Math.max(nn.w,(on?2.4:1.4)*px);g.stroke(nn.p);g.setLineDash([]);});});
@@ -2883,11 +2883,11 @@ function bmDraw(dt){
   bmDrawNervePaths(g,vs);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
-  else if(bmSide())bmDrawPoints(g,vs[0]);
+  else if(BM.body)bmDrawPoints(g,vs[0]);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
   /* RESTORED 25 December: the places stay at full strength whatever layer is on */
-  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
+  bmDrawAddr(g,vs,BM.body&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
   /* the seven seats over the lines, so no line crosses a mark (one figure; side by side they are in the bar); with a
      level on they step right back and the rope is drawn over them */
   g.globalAlpha=Q?.35:1;bmDrawSeats(g);g.globalAlpha=1;
@@ -2975,7 +2975,7 @@ function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
- var z=BM.pan[0].z0, on=bmTwin()||bmSide(), key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
+ var z=BM.pan[0].z0, on=!!BM.body, key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
@@ -3094,7 +3094,7 @@ function bmDrawAddr(g,vs,dl,dt){
   for(var vi=0;vi<vs.length;vi++){var v=vs[vi];
    var ghost=!bmSolidOn(p,v), at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1]);
    /* each figure carries its own side's places and no others, owner ruling 24 December */
-   if(ghost&&BM.bar)continue;
+   if(ghost&&BM.body)continue;
    if(s[0]<Pa.x0-40||s[1]<-40||s[0]>Pa.x0+Pa.w+40||s[1]>BM.H+40)continue;
    var ch=0,seat=null;p.ids.forEach(function(id){var q=BY[id].sq||0;if(q>=ch){ch=q;seat=BY[id].b;}});
    var col=bmSeatC(seat);
@@ -4299,7 +4299,10 @@ var BMVIEW={
     where the masks are. No bar, one figure, the front, Pattern, like the
     Masks door, and nothing on it takes a press (ui/avatarui.js sets the well
     to pointer-events none): the points over it are the controls. */
- avfig:{on:{},bar:false,one:true,face:'front',
+ /* CHANGED 26 December, owner ruling, his words: "whatever those elements are in the body need to migrate over to the
+    avatar". body: the figure is drawn as the Body page draws one figure (its outline, dark body, node points, wells and
+    flow, at its sizes), with none of the Body's controls. The Body's own two switches that are on by default */
+ avfig:{on:{addr:1,flow:1},bar:false,body:true,one:true,face:'front',
   say:'Your body, from the front, with your seven points'}};
 /* MOVING THE FIGURE EMPTIES THE HOST IT LEFT. bmBuild writes ids (bmcv, bmsv,
    bmov, bmregs) that the rest of this file finds by id, and a second copy
@@ -4314,7 +4317,7 @@ function bmUse(host){
  if(BM.host===host&&BM.view===v)return;
  if(BM.view&&BM.view.bar)BM.view.face=BM.face;
  if(BM.host&&BM.host!==host)BM.host.innerHTML='';
- BM.host=host; BM.view=v; BM.ov.on=v.on; BM.bar=v.bar; BM.one=v.one;
+ BM.host=host; BM.view=v; BM.ov.on=v.on; BM.bar=v.bar; BM.body=!!(v.bar||v.body); BM.one=v.one;
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
  BM.drag=null; BM.tipKey='';BM_SON_AT=null;BM_SON_WIRE=null;}
@@ -4354,16 +4357,16 @@ function bmBuild(host){
      with nothing drawn in it. That door never turns to the back (bmUse sets
      the face, and only its regions answer a press). The Intake keeps both on
      a phone too, because there the one figure turns. */
-  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
-  +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
+  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.body?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+(BM.body?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
   +'<g data-bmmasks=""></g><g data-bmseats=""></g></svg>'
   /* the Back's panel has its figure's outline and nothing else: the masks and
      the seats are on the front, where they were. Where one figure is up by the
      view's own choice there is no second panel to have one; where a phone is
      one figure up it has no width, and the first panel's outline holds both
      figures for the camera to turn between. */
-  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
-  +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
+  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.body?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+(BM.body?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
   /* the overlays, over the svg so a circle takes its own press, and
      pointer-events none on the row so its gaps still reach the figure. The
      overlays in the upper left and the Mark controls in the upper right, one
