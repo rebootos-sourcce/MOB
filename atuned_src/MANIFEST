@@ -66,6 +66,7 @@ engine/schema.js
 engine/journey.js
 engine/relhit.js
 engine/relstate.js
+engine/relevent.js
 engine/practice.js
 engine/valuefelt.js
 engine/loop.js
@@ -230,6 +231,7 @@ ui/compassboard.js
 ui/badgeart.js
 ui/badge_liberation.js
 ui/badge_pics.js
+ui/laws13.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
@@ -257,6 +259,7 @@ ui/practitioner.js
 ui/praclive.js
 ui/pracdesk.js
 ui/pracbody.js
+ui/praccircle.js
 ui/guide.js
 ui/pagepop.js
 ui/personas.js

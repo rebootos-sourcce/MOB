@@ -6236,3 +6236,27 @@ His words, when the narrative team and the reader stand-ins were asked to review
 - The pop-up words on the three pages are written to this (`PP_PAGES`, `ui/pagepop.js`), lettered A, B, C so a pointer never reads as one of the Compass's numbered circles, with one foot line saying how the three belong together.
 - The bank word left the Body and Journal pop-ups, where nobody understood it, and stands on the release's first card, where it is used.
 - The rule for every other page: plain meaning first, the new word after it. What a person gets before how it works. Three marks, one press each, and each press does what its sentence says.
+
+## A lower step is earned with a higher one; ticks and bigger pictures (26 December)
+
+- A real record could show Seven days earned and Three days not: a mark's
+  receipt stays after the days under it leave the record, and Three days is
+  newer than Seven days. In each ladder (days, rituals, stories, addresses,
+  embodied points) every step under an earned one now reads earned.
+- An earned seal ticks each finished challenge and lists the three parts only
+  where one is missing.
+- The small pictures fill their circle, a quarter larger, with a thin ring.
+
+## A find is met quietly (26 December)
+
+From the release moment plan, "Telling is met quietly, letting go is met
+fully": a shape found in a story no longer plays the win sound, and no award
+card opens on a loss, the safety line or while the microphone is open.
+
+## One saved release, one account of what changed (26 December)
+
+Plan: "One saved release is one event: the same shape changes on the disc you
+are looking at... nothing is shown that did not change in your record." The
+run now raises that one event (engine/relevent.js), read from the two
+readings already made either side of the write. It adds no detector and never
+reads or writes CQ.

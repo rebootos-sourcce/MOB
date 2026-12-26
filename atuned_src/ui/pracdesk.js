@@ -11,17 +11,20 @@
    reach this page (pracClean). Never a story or a journal line.
 
    WHAT IT CAN SEND. A live client takes one ritual at a time: practice, days,
-   a line (POST /v1/prac/grants/:id/proposals). The server carries no release
-   order, no time of day and no line to many people, so none of those three
-   controls is drawn for a live client. A worked example is not a person:
-   nothing is sent for one, and the button says so.
+   time of day, a line (POST /v1/prac/grants/:id/proposals), and a release
+   order of up to four seats. An older server takes neither the order nor the
+   time, so neither is drawn for a live client until it answers for groups or
+   times (ui/praccircle.js pcRead). A worked example is not a person: nothing
+   is sent for one, and the button says so.
    ============================================================ */
 var PRAC_EDIT=false, PRAC_KIND='rit', PRAC_SLOT=null, PRAC_MORE=false,
  PRAC_TICK={}, PRAC_DAY=null, PRAC_DRAFT={}, PRAC_LINE='';
 var PRAC_TIMES=['Morning','Midday','Evening'];
 var PRAC_ANG=[-60,-21,21,60], PRAC_RR=36, PRAC_SLOTS=4;
 
-function pracDeskReset(){PRAC_EDIT=false; PRAC_SLOT=null; PRAC_MORE=false; PRAC_TICK={}; PRAC_DAY=null; PRAC_KIND='rit';}
+function pracDeskReset(){PRAC_EDIT=false; PRAC_SLOT=null; PRAC_MORE=false; PRAC_TICK={}; PRAC_DAY=null; PRAC_KIND='rit'; PC_GROUP=null;}
+/* releases and a time of day: a worked example always, a live client when the server carries them */
+function pracFull(P){return !P.live||pcNewServer();}
 
 /* ---------------- the record, read ---------------- */
 function pracUniq(list){return list.filter(function(x,i){return x&&list.indexOf(x)===i;});}
@@ -39,7 +42,8 @@ function pracPerson(id){
  var o=plSnapOf(gid), s=o&&o.snap, sum=(s&&s.sum)||(g.summary&&g.summary.sum)||null;
  var body=!!(g.sight.body&&s&&s.body), field=(g.sight.field&&s&&s.field)?s.field:null;
  var rows=body?s.body.addrs:((sum&&sum.loaded)||[]);
- return {id:id, gid:gid, nm:plNameOf(g), live:true, grant:g, sum:sum, cq:pracCqOf(sum), sub:'',
+ var a7=s&&typeof s.active7==='boolean'?s.active7:(g.summary&&typeof g.summary.active7==='boolean'?g.summary.active7:null);
+ return {id:id, gid:gid, nm:plNameOf(g), live:true, grant:g, sum:sum, cq:pracCqOf(sum), sub:'', act7:a7,
   days:field?plDaysToToday(field):null, shared:!!g.sight.field,
   places:g.sight.body?rows.filter(function(a){return a.k!==a.b;}):[],
   seats:pracUniq(rows.map(function(a){return a.b;})),
@@ -90,7 +94,7 @@ function pracOpenId(){
  if(typeof pracLiveOpenGrant==='function'&&pracLiveOpenGrant())return 'g:'+PL.sel;
  return null;}
 function pracMode(){
- if(pracTicked().length>1)return 'many';
+ if(PC_GROUP||pracTicked().length>1)return 'many';
  return PRAC_EDIT&&pracOpenId()?'edit':'one';}
 
 /* ---------------- accountability, one person ---------------- */
@@ -107,6 +111,7 @@ function pracAcctHtml(){
 
 /* ---------------- the draft on the wheel ---------------- */
 function pracDraft(id){
+ pcDraftsRead(); id=pcDraftKey(id);
  return PRAC_DRAFT[id]||(PRAC_DRAFT[id]={rit:[],rel:[],on:[0,1,2,3,4,5,6],time:'Morning',msg:''});}
 /* the practice a seat calls for is the app's own rule (ritFor): the seat's
    track, the lightest first, never a teacher's own and never the deep tier */
@@ -142,7 +147,7 @@ function pracCol(b){return b?seatCol(b):'var(--accent)';}
 /* ---------------- the wheel ---------------- */
 function pracWheelHtml(){
  var P=pracPerson(pracOpenId()), D=pracDraft(P.id);
- var sides=P.live?['rit']:['rel','rit'];
+ var full=pracFull(P), sides=full?['rel','rit']:['rit'];
  var top=P.seats[0]||'', spokes='', slots='';
  sides.forEach(function(k){
   var d=k==='rit'?1:-1;
@@ -156,14 +161,14 @@ function pracWheelHtml(){
      +'<span class="pr-st">'+(k==='rit'?'Ritual':'Release')+'</span></div>';
     continue;}
    var it=pracItem(k,x0), col=pracCol(it.b);
-   var time=(k==='rit'&&!P.live)?', '+(x0.time||D.time).toLowerCase():'';
+   var time=(k==='rit'&&full)?', '+(x0.time||D.time).toLowerCase():'';
    spokes+='<path style="stroke:'+col+'" d="M'+(x*0.42).toFixed(1)+' '+(y*0.42).toFixed(1)+'L'+(x*0.9).toFixed(1)+' '+(y*0.9).toFixed(1)+'"/>';
    var key=k+','+i;
    slots+='<button type="button" class="pr-slot pr-'+k+(PRAC_SLOT===key?' on':'')+'" style="'+pos+';--c:'+col+'" data-prslot="'+key+'" data-foc="slot:'+key+'" '
     +'aria-pressed="'+(PRAC_SLOT===key)+'" aria-label="Change '+esc(it.nm)+'"><span class="pr-sd">'+(i+1)+'</span>'
     +'<span class="pr-st">'+esc(it.nm)+(k==='rit'?'<small>'+esc(it.sub+time)+'</small>':'')+'</span></button>';}});
  return '<div class="pr-wheelbox pr-swap" data-prdrop="1"><div class="pr-wheel" role="group" aria-label="'
-  +esc(P.nm+' at the centre'+(P.live?', rituals on the right':', releases on the left, rituals on the right'))+'">'
+  +esc(P.nm+' at the centre'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
   +'<svg viewBox="-66 -50 132 100" aria-hidden="true"><circle r="'+PRAC_RR+'"/>'+spokes+'</svg>'
   +'<div class="pr-hub" style="--c:'+pracCol(top)+'"><span>'+esc(P.nm)+'</span>'+(P.cq!==null?'<b>'+P.cq+'</b>':'')+'</div>'
   +slots+'</div></div>';}
@@ -179,7 +184,7 @@ function pracEditorHtml(P){
   +(k==='rit'?esc(ritPr(x.k).min+' minutes'+(x.b?', for the '+x.b:'')):'Release')+'</p>';
  if(k==='rit'){
   h+='<h3 class="pr-h">Days</h3>'+pracDayPick(x.on||D.on,'data-priday');
-  if(!P.live)h+='<h3 class="pr-h">Time</h3><div class="pr-seg">'+PRAC_TIMES.map(function(t){
+  if(pracFull(P))h+='<h3 class="pr-h">Time</h3><div class="pr-seg">'+PRAC_TIMES.map(function(t){
     return '<button type="button" data-pritime="'+t+'" data-foc="itime:'+t+'" aria-pressed="'+((x.time||D.time)===t)+'">'+t+'</button>';}).join('')+'</div>';}
  h+='<h3 class="pr-h">Order</h3><div class="pr-two"><button type="button" class="btn" data-prmv="-1" data-foc="mv:-1"'+(i?'':' disabled')+'>Earlier</button>'
   +'<button type="button" class="btn" data-prmv="1" data-foc="mv:1"'+(i<D[k].length-1?'':' disabled')+'>Later</button></div>'
@@ -191,9 +196,9 @@ function pracEditHtml(){
  var h='<div class="pr-edit"><button type="button" class="btn pr-back" data-prback="1" data-foc="back">Back to body</button>';
  var done='</div>';
  if(PRAC_SLOT)return h+pracEditorHtml(P)+done;
- var kind=P.live?'rit':PRAC_KIND, C=pracCards(P,kind), n=PRAC_MORE?C.length:5;
+ var full=pracFull(P), kind=full?PRAC_KIND:'rit', C=pracCards(P,kind), n=PRAC_MORE?C.length:5;
  h+='<h2 class="pr-for">For '+esc(P.nm)+'</h2>';
- if(!P.live)h+='<div class="pr-seg">'+[['rel','Releases'],['rit','Rituals']].map(function(t){
+ if(full)h+='<div class="pr-seg">'+[['rel','Releases'],['rit','Rituals']].map(function(t){
    return '<button type="button" data-prkind="'+t[0]+'" data-foc="kind:'+t[0]+'" aria-pressed="'+(kind===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
  h+='<div class="pr-cards">'+C.slice(0,n).map(function(c){
    return '<button type="button" class="pr-card" data-prcard="'+esc(c.v)+'" data-foc="card:'+esc(c.v)+'" style="--c:'+pracCol(c.b)+'"'+(c.on?' aria-disabled="true"':'')+'>'
@@ -202,10 +207,10 @@ function pracEditHtml(){
   +(C.length>5?'<button type="button" class="btn pr-wide" data-prmore="1" data-foc="more" aria-expanded="'+PRAC_MORE+'">'
    +(PRAC_MORE?'Show fewer':'Show all '+C.length)+'</button>':'')+'</div>';
  h+='<h3 class="pr-h">Days for all</h3>'+pracDayPick(D.on,'data-prday');
- if(!P.live)h+='<select class="pr-sel-in" data-prtime="1" data-foc="time" aria-label="Time of day">'+PRAC_TIMES.map(function(t){
+ if(full)h+='<select class="pr-sel-in" data-prtime="1" data-foc="time" aria-label="Time of day">'+PRAC_TIMES.map(function(t){
    return '<option'+(D.time===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>';
  h+='<label class="pr-h" for="prmsg">A line from you</label><textarea class="pr-note-ta" id="prmsg" data-foc="msg" maxlength="600" rows="2">'+esc(D.msg)+'</textarea>'
-  +'<button type="button" class="btn pri pr-wide" data-prsend="1" data-foc="send"'+(D.rit.length||(!P.live&&D.rel.length)?'':' disabled')+'>Send to '+esc(P.nm)+'</button>'
+  +'<button type="button" class="btn pri pr-wide" data-prsend="1" data-foc="send"'+(D.rit.length||(full&&D.rel.length)?'':' disabled')+'>Send to '+esc(P.nm)+'</button>'
   +'<p class="pr-side">Nothing changes until '+esc(P.nm)+' says yes.</p>';
  if(P.live)h+=plRitBody(P.grant);
  return h+done;}
@@ -216,17 +221,27 @@ function pracSend(btn){
  if(!P.live){status(P.nm+' is a worked example, so nothing was sent.','fail'); return;}
  var list=D.rit.map(function(x){
   var on=(x.on||D.on).slice().sort(function(a,b){return a-b;});
-  return {x:x, n:on.length, p:{steps:[x.k], on:on.length<7?on:null, tm:null, days:0, band:x.b||'', why:D.msg.trim()}};});
+  var p={steps:[x.k], on:on.length<7?on:null, tm:null, days:0, band:x.b||'', why:D.msg.trim()};
+  if(pracFull(P))p.when=(x.time||D.time).toLowerCase();
+  return {x:x, n:on.length, p:p};});
+ var order=pracFull(P)&&D.rel.length?{order:D.rel.slice(0,4), why:D.msg.trim()}:null;
  if(list.some(function(q){return !q.n;})){status('Pick at least one day for every ritual.','fail'); return;}
  var bad=[]; list.forEach(function(q){bad=bad.concat(pracPropCheck(q.p));});
+ if(order)bad=bad.concat(pracReleaseCheck(order));
  if(bad.length){status('Not sent: '+bad.join('; ')+'.','fail'); return;}
  var gid=P.gid, sent=0; plBusy(btn,true);
+ var done=function(){status((sent===1?'Sent. It is':'Sent '+sent+'. They are')+' on their Ritual page as a suggestion from you.','ok'); return plOpen(gid,true);};
+ var stop=function(r){plBusy(btn,false); status((sent?'Sent '+sent+', then stopped. ':'')+plWhy(r),'fail'); return plOpen(gid,true);};
+ var post=function(kind,p){return plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals',{kind:kind, payload:p});};
  var next=function(){
-  var q=list[sent];
-  if(!q){status((sent===1?'Sent. It is':'Sent '+sent+'. They are')+' on their Ritual page as a suggestion from you.','ok'); return plOpen(gid,true);}
-  return plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals',{kind:'ritual', payload:q.p}).then(function(r){
-   if(!r.ok){plBusy(btn,false); status((sent?'Sent '+sent+', then stopped. ':'')+plWhy(r),'fail'); return plOpen(gid,true);}
-   D.rit.splice(D.rit.indexOf(q.x),1); sent++; return next();});};
+  var q=list.shift();
+  if(q)return post('ritual',q.p).then(function(r){
+   if(!r.ok)return stop(r);
+   D.rit.splice(D.rit.indexOf(q.x),1); sent++; return next();});
+  if(!order)return done();
+  return post('release',order).then(function(r){
+   if(!r.ok)return stop(r);
+   D.rel=[]; order=null; sent++; return next();});};
  next();}
 
 /* ---------------- many people ---------------- */
@@ -245,11 +260,12 @@ function pracManyHtml(){
  var head=M.cols.map(function(k){
   var d=new Date(k+'T12:00');
   return '<th scope="col"><button type="button" data-prcol="'+k+'" data-foc="col:'+k+'" aria-pressed="'+(k===M.day)+'" aria-label="'+esc(pracDayWord(k))+'">'
-   +d.toLocaleDateString('en-US',{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
+   +d.toLocaleDateString(undefined,{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
  var rows=M.list.map(function(P){
   var a=pracAcct(P.days);
   var doing=P.days?(P.yes.length?P.yes.map(function(y){return y.name;}).join(', '):'Nothing taken on yet')
    :(P.shared?'No days read yet':'Field, not shared');
+  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practised this week':'not practised this week');
   return '<tr><th scope="row">'+esc(P.nm)+'<small>'+esc(doing)+'</small></th>'+M.cols.map(function(k){
     var st=pracStOn(P,k);
     return '<td'+(k===M.day?' class="at"':'')+'>'+(st?'<i class="pr-cell st-'+esc(st)+'" role="img" aria-label="'+esc(P.nm+', '+pracDayWord(k)+', '+pracStWord(st))+'" title="'
@@ -260,13 +276,14 @@ function pracManyHtml(){
   +'<div class="pr-key">'+PRAC_KEY.map(function(x){return '<span><i class="pr-cell st-'+x[0]+'"></i>'+x[1]+'</span>';}).join('')+'</div></div>';}
 function pracManyRailHtml(){
  var M=pracManyRead(), n=M.list.length;
- var known=M.list.filter(function(P){return P.days;});
- var wk=known.filter(function(P){var s=pracSince(P.days); return s!==null&&s<7;}).length;
- var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">Accountability</span><span class="ins-kd">'+n+' people, '+PRAC_WINDOW_WORD+'</span></span>'
+ var known=M.list.filter(function(P){return P.days||typeof P.act7==='boolean';});
+ var wk=known.filter(function(P){if(!P.days)return P.act7; var s=pracSince(P.days); return s!==null&&s<7;}).length;
+ var g=PC_GROUP&&pcGroup(PC_GROUP), ids=M.list.map(function(P){return P.id;});
+ var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">'+esc(g?g.name:'Accountability')+'</span><span class="ins-kd">'+n+(n===1?' person, ':' people, ')+PRAC_WINDOW_WORD+'</span></span>'
   +(known.length?'<span class="ins-fg">'+wk+'<small> of '+known.length+'</small></span>':'')+'</div>'
   +(known.length?'<p class="pr-side pr-right">practised this week</p>':'');
  if(M.day){
-  h+='<h3 class="pr-h">'+esc(new Date(M.day+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'</h3><div class="pr-rows">'
+  h+='<h3 class="pr-h">'+esc(pracDate(M.day))+'</h3><div class="pr-rows">'
    +PRAC_KEY.map(function(x){
     var who=M.list.filter(function(P){return pracStOn(P,M.day)===x[0];});
     return who.length?'<div class="pr-row"><span>'+x[1]+'</span><span class="pr-side">'+esc(who.map(function(P){return P.nm;}).join(', '))+'</span></div>':'';}).join('');
@@ -277,12 +294,8 @@ function pracManyRailHtml(){
  if(word.length)h+='<h3 class="pr-h">Could use a word</h3><div class="pr-rows">'+word.map(function(P){
    return '<div class="pr-row"><span class="pr-pl">'+esc(P.nm)+'<small>'+esc(pracWord(P))+'</small></span>'
     +'<button type="button" class="btn" data-propen="'+esc(P.id)+'" data-foc="open:'+esc(P.id)+'" aria-label="Open '+esc(P.nm)+'">Open</button></div>';}).join('')+'</div>';
- /* no route carries one line to many people, so with a live client ticked
-    this is not drawn at all */
- if(!M.list.some(function(P){return P.live;}))
-  h+='<label class="pr-h" for="prline">To these '+n+'</label><textarea class="pr-note-ta" id="prline" data-foc="line" maxlength="600" rows="2" placeholder="One line to everyone selected">'+esc(PRAC_LINE)+'</textarea>'
-   +'<button type="button" class="btn pri pr-wide" data-prlinesend="1" data-foc="linesend">Send</button>'
-   +'<p class="pr-side">Each person gets it alone. Nobody sees who else was picked.</p>';
+ /* the line, the group and the times, ui/praccircle.js */
+ h+=pcLineHtml(M.list)+pcTimeHtml(ids)+pcGroupHtml(ids);
  return h;}
 
 /* ---------------- the presses ---------------- */
@@ -310,9 +323,9 @@ function pracDeskWire(){
  pracEach(r,'[data-propen]',function(b){b.onclick=function(){pracGo(b.getAttribute('data-propen'));};});
  pracEach(c,'[data-prcol]',function(b){b.onclick=function(){PRAC_DAY=b.getAttribute('data-prcol'); renderPrac();};});
  pracEach(r,'[data-prline], #prline',function(t){t.oninput=function(){PRAC_LINE=t.value;};});
- pracEach(r,'[data-prlinesend]',function(b){b.onclick=function(){status('These are worked examples, so nothing was sent.','fail');};});
+ pracEach(r,'[data-prlinesend]',function(b){b.onclick=function(){pcLineSend(b,pracTicked());};});
  var id=pracOpenId(); if(pracMode()!=='edit'||!id)return;
- var P=pracPerson(id), D=pracDraft(id), kind=P.live?'rit':PRAC_KIND;
+ var P=pracPerson(id), D=pracDraft(id), kind=pracFull(P)?PRAC_KIND:'rit';
  var at=function(){return PRAC_SLOT.split(',');};
  pracEach(c,'[data-prslot]',function(b){b.onclick=function(){
   var v=b.getAttribute('data-prslot'); PRAC_SLOT=PRAC_SLOT===v?null:v; if(PRAC_SLOT)PRAC_KIND=v.split(',')[0]; renderPrac();};
@@ -333,7 +346,7 @@ function pracDeskWire(){
  pracEach(r,'[data-prdone]',function(b){b.onclick=function(){
   var was=PRAC_SLOT; PRAC_SLOT=null; renderPrac();
   var s=document.querySelector('[data-prslot="'+was+'"]'); if(s)s.focus({preventScroll:true});};});
- pracEach(r,'#prmsg',function(t){t.oninput=function(){D.msg=t.value;};});
+ pracEach(r,'#prmsg',function(t){t.oninput=function(){D.msg=t.value; pcDraftsKeep();};});
  pracEach(r,'[data-prsend]',function(b){b.onclick=function(){pracSend(b);};});}
 function pracEsc(e){if(e.key==='Escape'&&PRAC_SLOT){e.preventDefault(); PRAC_SLOT=null; renderPrac();}}
 /* A CARD IS PRESSED OR CARRIED. It follows the pointer onto the wheel and
@@ -474,6 +487,8 @@ function pracDeskCss(){
    +'background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}',
   '.pr-edit .pr-note-ta,.pr-many+* .pr-note-ta{min-height:64px}',
   /* many people */
+  /* the practitioner's centre is white in every view, inside the stage's own hairline */
+  'body.tab-prac #prac{background:var(--bg);border-radius:inherit}',
   '.pr-many{width:100%;padding:8px 2px;box-sizing:border-box}',
   '.pr-trk{width:100%;overflow-x:auto}',
   '.pr-trk table{border-collapse:separate;border-spacing:0 8px;width:100%;min-width:1118px;table-layout:fixed;font-family:var(--sans);color:var(--ink)}',
@@ -485,6 +500,8 @@ function pracDeskCss(){
   '.pr-trk tbody th{font-size:15px;font-weight:600}.pr-trk tbody th small{display:block;font-size:13px;font-weight:400;color:var(--mid);line-height:1.3}',
   '.pr-trk td{height:42px;padding:0 1px;vertical-align:middle}.pr-trk tbody th{vertical-align:middle}.pr-trk .pr-kept{width:44px;text-align:right;font-size:14px}',
   '.pr-cell{display:block;height:42px;border-radius:var(--r-xs);border:1px solid var(--edge);box-sizing:border-box}',
+  /* .st-none is also a paragraph's class elsewhere, and its 10px top margin reached these */
+  '.pr-cell.st-none{margin-top:0}',
   '.pr-trk td.at .pr-cell{box-shadow:0 0 0 2px var(--ink)}',
   '.pr-cell.st-completed{background:var(--accent);border-color:var(--accent)}',
   '.pr-cell.st-partial{background:linear-gradient(to top,var(--accent) 50%,transparent 50%);border-color:var(--accent)}',

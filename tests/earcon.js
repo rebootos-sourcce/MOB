@@ -120,6 +120,24 @@ const J = x => JSON.stringify(x);
     ok(hk.kept.length === 1, 'a story kept sounds ' + J(hk.kept));
     ok(!hk.loss.length && hk.after === false, 'a story that tells a loss is silent, and nothing chimes right after it ' + J(hk));
     ok(hk.finish, 'finishing a challenge is hooked');
+    console.log('\n=== FN, a find is not a win ===');
+    const fn = await p.evaluate(() => {
+      loadP(0); sfxSwitch(true); SFX_HEAVY_UNTIL = 0; CURP.achieve = achBlank(); sfxMarksTake();
+      const at = new Date().toISOString();
+      CURP.achieve.marks.push({ k: 'found:sab:judge', at, v: 1, ev: ['nm:Judge'] });
+      const found = sfxMarkNew();
+      CURP.achieve.marks.push({ k: 'whole:sab:judge', at, v: 1, ev: ['nm:Judge'] });
+      return { found, whole: sfxMarkNew() };
+    });
+    ok(fn.found === false, 'a shape found in a story plays no win sound ' + J(fn));
+    ok(fn.whole === true, 'and one released whole still does ' + J(fn));
+    const card = await p.evaluate(() => {
+      const o = { calm: fsBusy() };
+      SFX_HEAVY_UNTIL = Date.now() + 5000; o.heavy = fsBusy(); SFX_HEAVY_UNTIL = 0;
+      ST_LISTEN = true; o.mic = fsBusy(); ST_LISTEN = false;
+      return o;
+    });
+    ok(!card.calm && card.heavy && card.mic, 'no award card on a heavy entry or while the microphone is open ' + J(card));
     ok(!errs.length, 'no page errors ' + J(errs));
   } catch (e) { fail++; console.log('  FAIL ' + e.message); }
   await browser.close();

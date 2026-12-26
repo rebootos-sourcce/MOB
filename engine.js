@@ -10389,7 +10389,7 @@ const QZ_ITEMS=[
    recorded once. [strong, to look at]. Every line starts "You said", because
    a number they said is all it stands on. qzLight picks; the Summary page
    prints the same lines. */
-const QZ_LIGHT={};
+const QZ_LIGHT={}, QZ_ING={};
 [
  ['Truth','you give the honest answer','the honest answer'],
  ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
@@ -10412,7 +10412,7 @@ const QZ_LIGHT={};
  ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
  ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
  ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
-].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+].forEach(function(x){ QZ_ING[x[0]]=x[2]; QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
 const QZ_LIGHT_SAY={
  FLAT:'You gave every one the same number, so nothing stands out yet.',
  MID:'Your numbers sit close to the middle, so nothing stands out yet.',
@@ -10423,7 +10423,7 @@ const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
     being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
  OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
  /* said before the microphone opens */
  MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
@@ -27646,6 +27646,12 @@ function validateProfile(o,ctx){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  /* the seats that go first in a release, said yes to from a practitioner and
+     cleared by the person (ui/praccircle.js): up to four of the seven, none twice */
+  if(o.ui.relSeats!==undefined){
+   var rs=o.ui.relSeats;
+   if(Array.isArray(rs)&&rs.length<=4&&rs.every(function(b,i){return BANDS.indexOf(b)>=0&&rs.indexOf(b)===i;}))p.ui.relSeats=rs.slice();
+   else errs.push('ui.relSeats is not a list of up to four of the seven points');}
   ['toneVolume','voiceVolume'].forEach(function(k){
    if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
   /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
@@ -30591,6 +30597,39 @@ function relWritePart(q,n,w0,lim,tru){
  if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
  var d=w.d*fc;
  return {d:d, w1:Math.max(0,w0+d), fc:fc, fr:fr};}
+/* ============================================================
+   ONE SAVED RELEASE, ONE ACCOUNT OF WHAT IT CHANGED. 26 December, slice 3 of
+   the release moment. A release ended in a card of words while the pages that
+   could have shown it each read the record their own way, and the plan's rule
+   is that nothing is shown that did not change. So the moment is told once,
+   here, and everything that plays it reads this and nothing else.
+
+   IT DETECTS NOTHING. pre and post are the two readings compute() already
+   made either side of the write, and log is the run's own row per address
+   (relCoolDown, ui/release.js). CQ is not read, weighed or carried.
+
+   AN OVERSHOOT IS NOT GONE. A pattern also stops forming when a feeling
+   climbs past its range, so one that answers as over afterwards is heavier.
+   ============================================================ */
+function relEvShift(a,b){
+ var seen=function(list,over){var m={}; (list||[]).forEach(function(x){if(x&&!!x.over===over&&!(x.nm in m))m[x.nm]=x.w;}); return m;};
+ var was=seen(a,false), is=seen(b,false), past=seen(b,true), r={gone:[], lighter:[], heavier:[], new:[]};
+ Object.keys(was).forEach(function(nm){
+  if(nm in past)r.heavier.push({nm:nm, from:was[nm], to:past[nm]});
+  else if(!(nm in is))r.gone.push(nm);
+  else if(is[nm]<was[nm])r.lighter.push({nm:nm, from:was[nm], to:is[nm]});
+  else if(is[nm]>was[nm])r.heavier.push({nm:nm, from:was[nm], to:is[nm]});});
+ Object.keys(is).forEach(function(nm){if(!(nm in was))r.new.push(nm);});
+ return r;}
+/* o: {id, pre, post, log:[{node, sq0, sq1}], aimed:[names the run reached]} */
+function relEventRead(o){
+ var pre=o.pre||{}, post=o.post||{}, places=[], left=0;
+ (o.log||[]).forEach(function(x){
+  if(!(x.sq1<x.sq0))return;
+  places.push({i:x.node, from:x.sq0, to:x.sq1}); left+=x.sq0-x.sq1;});
+ return {id:o.id||null, places:places, left:Math.round(left*100)/100,
+  sab:relEvShift(pre.sabs,post.sabs), cx:relEvShift(pre.cxs,post.cxs), hy:relEvShift(pre.hys,post.hys),
+  aimed:(o.aimed||[]).slice()};}
 
 /* ============================================================
    PRACTICE. The P0 domain of the Practice TDD
@@ -33232,7 +33271,8 @@ var PRS_SHAPE={
   rituals:PRS_ARR(PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),band:PRS_STR(20),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),
    tm:PRS_NUL(PRS_INT(1,600)),days:PRS_INT(0,3650),active:PRS_BOOL},['steps','active']),60)},['v','loop','days']),
  ritual:PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),tm:PRS_NUL(PRS_INT(1,600)),
-  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600)},['steps'])};
+  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600),when:PRS_NUL(PRS_STR(10))},['steps']),
+ release:PRS_OBJ({order:PRS_ARR(PRS_STR(20),4),why:PRS_STR(600)},['order'])};
 function pracShapeCheck(spec,v,at,errs){
  if(v===null||v===undefined){if(!spec.nul)errs.push(at+' is required'); return;}
  if(spec.t==='str'){if(typeof v!=='string')errs.push(at+' must be text'); else if(v.length>spec.max)errs.push(at+' is longer than '+spec.max+' characters'); return;}
@@ -33269,7 +33309,17 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);
+  if(p.when&&['morning','midday','evening'].indexOf(p.when)<0)e.push('ritual.when is no time of day: '+p.when);}
+ return e;}
+/* a proposed release order: one to four of the seven, none twice */
+function pracReleaseCheck(p){
+ var e=[]; pracShapeCheck(PRS_SHAPE.release,p,'release',e);
+ if(!e.length){
+  if(!p.order.length)e.push('release.order needs at least one point');
+  p.order.forEach(function(b,i){
+   if(BANDS.indexOf(b)<0)e.push('release.order['+i+'] is no point: '+b);
+   else if(p.order.indexOf(b)!==i)e.push('release.order names '+b+' twice');});}
  return e;}
 /* ============================================================
    A WORKED EXAMPLE'S BANK AND VAULT. Round QD, the owner's words: "for these
@@ -34006,6 +34056,31 @@ function qzLight(reads){
  if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
  if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
  return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* WHAT THE COMPLETE SUMMARY SAYS, 25 December. The ending promised "see what's
+   running you" and the page it landed on spoke of no birth data, nothing held
+   and no avatar: the archetype and childhood answers were stored and nothing
+   read them. This reads all three kinds, names only, and only off their own
+   numbers. Each list holds up to three, highest (or lowest) first; a number
+   the third shares with a fourth is said as "more" rather than picked between;
+   a group answered all alike names nothing. No saboteur: that takes a yes. */
+function qzFull(reads){
+ var latest=qzLatest(reads), L={}, A={}, E={};
+ var laws=qzLaws(reads);
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind==='L'){ if(typeof laws[it.nm]==='number')L[it.nm]=laws[it.nm]; return; }
+  (it.kind==='A'?QZ_LENS_LA:QZ_LENS_E).forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)(it.kind==='A'?A:E)[it.nm]=r.v; });});
+ var pick=function(set,keep,down,n){
+  var all=Object.keys(set), flat=all.every(function(k){return set[k]===set[all[0]];});
+  if(flat)return {names:[],more:false};
+  var hit=all.filter(function(k){return keep(set[k]);}).sort(function(a,b){return down?set[b]-set[a]:set[a]-set[b];});
+  return {names:hit.slice(0,n),more:hit.length>n&&set[hit[n]]===set[hit[n-1]]}; };
+ var out={strong:pick(L,function(v){return v>=7;},true,3), low:pick(L,function(v){return v<=4;},false,3),
+  arch:pick(A,function(v){return v>=7;},true,2), kid:pick(E,function(v){return v>=6;},true,2), first:null};
+ /* the first thing to do is the lowest law, under four or not; all alike has none */
+ var names=Object.keys(L), lo=names[0];
+ qzAskOrder().forEach(function(i){ var n=QZ_ITEMS[i].nm; if(n in L&&L[n]<L[lo])lo=n; });
+ if(names.some(function(n){return L[n]!==L[lo];}))out.first=lo;
+ return out;}
 /* answers from the spoken quiz carry a round; the app's own intake carries none */
 function qzFromQuiz(reads){
  return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
@@ -50323,7 +50398,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFull:qzFull,QZ_ING:QZ_ING,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -50475,7 +50550,7 @@ if(typeof module!=='undefined'&&module.exports){
                   pracexDays:pracexDays, pracexRead:pracexRead,
                   /* round PS: what a client's device shares with a practitioner, engine/pracshare.js */
                   PRACSHARE_V:PRACSHARE_V, pracShareSum:pracShareSum, pracShareBody:pracShareBody, pracShareField:pracShareField,
-                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck,
+                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck, pracReleaseCheck:pracReleaseCheck,
   /* a worked example's bank and vault, engine/exdepth.js */
                   EXDEPTH_HIST:EXDEPTH_HIST, exdepthFill:exdepthFill, exdepthHas:exdepthHas,
                   exdepthAt:exdepthAt, relQueueOf:relQueueOf, relWrite:relWrite,
@@ -50574,7 +50649,7 @@ if(typeof module!=='undefined'&&module.exports){
                   meterHeavyMark:meterHeavyMark, meterHeavyText:meterHeavyText, meterHeavyOrder:meterHeavyOrder,
                   meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
                   METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
-                  meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
+                  meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart, relEventRead:relEventRead,
                   relHitOutcome:relHitOutcome, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
@@ -54811,6 +54886,21 @@ function achMarkLive(p,now){
  var l=ledgerRead(p,now), s=streakRead(p,now), out=[];
  MARKS.forEach(function(m){var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;} if(ok)out.push(m);});
  return out;}
+/* THE LADDERS, lowest step first. A live test cannot break their order, but a
+   receipt can: a mark kept from before its lower step existed, or from days
+   that have since come off the record, showed Seven days earned over Three
+   days not. A step under an earned one reads earned */
+var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
+ ['first','rit5','rit10','rit25','rit50','rit100'],
+ ['told','kept','told30','told50','told100'],
+ ['released','ten','fifty'],
+ ['body1','body3','body7']];
+function achClimb(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ ACH_LADDERS.forEach(function(L){var held=false;
+  for(var i=L.length-1;i>=0;i--){var t=by['mark:'+L[i]]; if(!t)continue;
+   if(held)t.state='earned'; else if(t.state==='earned')held=true;}});
+ return rows;}
 function achievementsRead(p,o){
  o=o||{};
  var now=o.now||Date.now(), cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
@@ -54840,7 +54930,7 @@ function achievementsRead(p,o){
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
- return out.concat(achPatRows(p));}
+ return achClimb(out).concat(achPatRows(p));}
 /* ============================================================
    EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
    time it was drawn, so First clearing went dark the day an axis fell back
@@ -55017,7 +55107,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
  /* the one read, ca-14 */
- achMarkLive:achMarkLive, achievementsRead:achievementsRead,
+ achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */

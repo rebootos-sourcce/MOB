@@ -60,6 +60,31 @@ function qzLight(reads){
  if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
  if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
  return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* WHAT THE COMPLETE SUMMARY SAYS, 25 December. The ending promised "see what's
+   running you" and the page it landed on spoke of no birth data, nothing held
+   and no avatar: the archetype and childhood answers were stored and nothing
+   read them. This reads all three kinds, names only, and only off their own
+   numbers. Each list holds up to three, highest (or lowest) first, ties in the
+   question order; "more" means the number runs past the third, so the page
+   says "among" and never calls three the only ones; a group answered all alike names nothing. No saboteur: that takes a yes. */
+function qzFull(reads){
+ var latest=qzLatest(reads), L={}, A={}, E={};
+ var laws=qzLaws(reads);
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind==='L'){ if(typeof laws[it.nm]==='number')L[it.nm]=laws[it.nm]; return; }
+  (it.kind==='A'?QZ_LENS_LA:QZ_LENS_E).forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)(it.kind==='A'?A:E)[it.nm]=r.v; });});
+ var pick=function(set,keep,down,n){
+  var all=Object.keys(set), flat=all.every(function(k){return set[k]===set[all[0]];});
+  if(flat)return {names:[],more:false};
+  var hit=all.filter(function(k){return keep(set[k]);}).sort(function(a,b){return down?set[b]-set[a]:set[a]-set[b];});
+  return {names:hit.slice(0,n),more:hit.length>n&&set[hit[n]]===set[hit[n-1]]}; };
+ var out={strong:pick(L,function(v){return v>=7;},true,3), low:pick(L,function(v){return v<=4;},false,3),
+  arch:pick(A,function(v){return v>=7;},true,2), kid:pick(E,function(v){return v>=6;},true,2), first:null};
+ /* the first thing to do is the lowest law, under four or not; all alike has none */
+ var names=Object.keys(L), lo=names[0];
+ qzAskOrder().forEach(function(i){ var n=QZ_ITEMS[i].nm; if(n in L&&L[n]<L[lo])lo=n; });
+ if(names.some(function(n){return L[n]!==L[lo];}))out.first=lo;
+ return out;}
 /* answers from the spoken quiz carry a round; the app's own intake carries none */
 function qzFromQuiz(reads){
  return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }

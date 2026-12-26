@@ -708,8 +708,16 @@ function relOrdered(list){
  var by=function(a,b){return b.sq-a.sq||a.i-b.i;};
  /* the same weights in any door order give the same order: ties fall to the address, never to the order passed in */
  L.sort(by);
- if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return r;}catch(e){}}
- return L.sort(by);}
+ if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return relSeatFirst(r);}catch(e){}}
+ return relSeatFirst(L.sort(by));}
+/* A RELEASE ORDER THE PERSON SAID YES TO, from their practitioner, 25
+   December: those seats go first, in that order, and inside a seat and after
+   them the order above stands. Empty or cleared, nothing moves. */
+function relSeatFirst(L){
+ var o=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.relSeats)||null;
+ if(!o||!o.length)return L;
+ var at=function(n){var i=o.indexOf(n.b); return i<0?o.length:i;};
+ return L.map(function(n,j){return {n:n,j:j};}).sort(function(a,b){return at(a.n)-at(b.n)||a.j-b.j;}).map(function(x){return x.n;});}
 /* WHAT HAS ALREADY BEEN RELEASED TODAY is read off the receipts every finished
    or ended run writes (rcptWrite, engine/capture.js: the id, the time and the
    addresses reached, an undone one set aside), by the local date of the
@@ -2354,6 +2362,17 @@ function relAskListen(){
  rec.onend=function(){if(seq!==REL_LV.seq)return; clearTimeout(wait); end();};
  REL_LV.rec=rec;
  try{rec.start();}catch(e){clearTimeout(wait); REL_LV.rec=null;}}
+/* THE ONE SAVED EVENT, 26 December (relEventRead, engine/relevent.js). The
+   moment a release is shown listens here; raised once a run, only for a run
+   the record kept, and never for one settled at boot, which nobody is
+   watching. A listener that throws is said and never stops the card */
+var REL_SAVED_HEARD=[], REL_SAVED_DONE={};
+function relOnSaved(fn){REL_SAVED_HEARD.push(fn);}
+function relRaise(ev){
+ if(!ev||!ev.id||REL_SAVED_DONE[ev.id])return false;
+ REL_SAVED_DONE[ev.id]=1;
+ REL_SAVED_HEARD.forEach(function(fn){try{fn(ev);}catch(e){try{console.warn('a saved release listener failed',e);}catch(x){}}});
+ return true;}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
  /* the lines have stopped, so a word heard from here marks none of them */
@@ -2700,6 +2719,8 @@ function relCoolDown(){
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
+ if(RUN.saved&&!RUN.resumed&&RUN.id&&RUN.queue.length)relRaise(relEventRead({id:RUN.id, pre:_pre, post:_post, log:RUN.log,
+  aimed:((RUN.hits&&RUN.hits.sab)||[]).map(function(x){return x.nm;})}));
  /* THE COOLDOWN IS SPOKEN AFTER THE WRITE, never instead of it. End jumps
     here and does not skip it: an address opened and then abandoned is open
     territory, "whatever frequency the system encounters first will fill the

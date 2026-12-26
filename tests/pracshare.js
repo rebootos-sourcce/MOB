@@ -63,6 +63,13 @@ ok(E.pracPropCheck({steps:[]}).some(e=>/at least one/.test(e)),'an empty ritual 
 ok(E.pracPropCheck({steps:[PRACTICE[0].k],band:'Elbow'}).some(e=>/no point/.test(e)),'a point that is not one of the seven is refused');
 ok(E.pracPropCheck({steps:[PRACTICE[0].k],run:'now'}).some(e=>/ritual\.run is not a field/.test(e)),'an extra instruction is refused');
 
+/* 25 December: a time of day on a ritual, and a release order */
+ok(E.pracPropCheck({steps:[PRACTICE[0].k],when:'evening'}).length===0,'a ritual with a time of day passes');
+ok(E.pracPropCheck({steps:[PRACTICE[0].k],when:'at night'}).length>0,'a time of day that is not one of the three is refused');
+ok(E.pracReleaseCheck({order:['Solar','Heart'],why:''}).length===0,'a release order of seats passes');
+ok(E.pracReleaseCheck({order:['Solar','Solar']}).length>0&&E.pracReleaseCheck({order:['Elbow']}).length>0&&E.pracReleaseCheck({order:[]}).length>0
+ &&E.pracReleaseCheck({order:['Root','Sacral','Solar','Heart','Throat']}).length>0&&E.pracReleaseCheck({order:['Root'],story:'x'}).length>0,'twice, unknown, empty, five or an extra field is refused');
+
 console.log('known bad: a field layer passed through whole is caught');
 const whole={v:1,loop:L,days:R.days};
 ok(E.pracShareCheck({sum:sumOnly.sum,field:whole}).length>0,'the boundary refuses the rows passed through, which is the failure the copy prevents');

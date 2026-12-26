@@ -14,7 +14,7 @@
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
      BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
      BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest.
-     BC14 to BC16: a pattern level is one rope on a quiet figure, and everything comes back. */
+     BC14 to BC19: a pattern level is one web of fine wires on a quiet figure, and everything comes back. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -316,7 +316,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {wired,paths:BMG.npath.length,lit};});
   return {ok:q.paths>20&&q.wired>=q.paths&&q.lit>500,got:q};});
  /* BC14 to BC16, 25 December, his words: "how do I make that also visually interesting like the saboteurs?" and "it
-    becomes overly busy". A level on: one pattern whole, one thread a saboteur, the rest of the page quiet */
+    becomes overly busy". A level on: one pattern whole, one thread a saboteur, a hair's width, the rest of the page quiet */
  const rope=()=>pg.evaluate(()=>{
   loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();
   const sabsUnder=o=>o.kind==='sab'?1:(o.parts||[]).reduce((s,q)=>s+sabsUnder(q),0);
@@ -325,6 +325,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    __set(['addr','flow']); ['cx','hy','sup'].forEach(j=>BM.ov.on[j]=0); bmOvToggle(k); BM.ropeMs=0; bmDraw(.016);
    const M=BM.marks[k], whole=M.filter(m=>m.whole), top=BM.r[f].slice().sort((a,b)=>b.w-a.w)[0];
    out[k]={whole:[...new Set(whole.map(m=>m.nm))],top:top.nm,threads:whole.length?whole[0].threads:0,sabs:sabsUnder(top),
+    reached:[...new Set([].concat(...whole.map(m=>m.ids||[])))].length,places:leaves(top).length,thick:Math.max(0,...whole.map(m=>m.wpx||99)),
     marks:M.filter(m=>!m.whole).length,flow:BM.marks.flow.length,wires:BM.marks.npath.length,flowKept:!!BM.ov.on.flow};}
   bmOvToggle('cx'); out.one=['cx','hy','sup'].filter(j=>BM.ov.on[j]); bmDraw(.016);
   const h=BM.hubs.filter(x=>x.k==='cx'&&x.o.nm!==out.cx.top)[0]; PMPICK=h.o; bmDraw(.016);
@@ -336,6 +337,24 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ro=await rope(); const L=['cx','hy','sup'].map(k=>ro[k]);
   return {ok:L.every(x=>x.whole.length===1&&x.whole[0]===x.top&&x.threads===x.sabs&&x.threads>1)&&ro.cx.marks>0&&ro.one.join()==='cx'
     &&ro.tapped.got.join()===ro.tapped.want,got:ro};});
+ const press=()=>pg.evaluate(()=>{
+  loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();const bad={};
+  for(const k of ['sab','cx','hy','sup']){__set(['addr','flow']);bmOvToggle(k);bmDraw(.016);bad[k]=[];
+   BMG.places.forEach(p=>[0,1].forEach(v=>{if(!bmSolidOn(p,v))return;const at=bmAt(p,v),s=bmW2S(at[0]+bmVX(v),at[1]),h=bmPick(s[0],s[1]);
+    if(h.hub||!h.place)bad[k].push(p.ids.join('/'));}));
+   bmOvToggle(k);}
+  bmOvToggle('cx');bmOvToggle('sab');const on=['sab','cx','hy','sup'].filter(j=>BM.ov.on[j]);bmOvToggle('sab');
+  __set(['addr','flow']);bmOvToggle('cx');bmDraw(.016);
+  const xs=[...new Set(BM.hubs.map(h=>h.x))], ys=BM.hubs.map(h=>h.y), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
+  bmOvToggle('cx');__set(['addr','flow']);bmOvToggle('sab');bmDraw(.016);const flow=BM.marks.flow.length;bmOvToggle('sab');
+  return {bad,on,xs,gaps,flow};});
+ let pr;
+ await t('BC18: with any level on, a press on every point still lands on the point, never on a mark',async()=>{
+  pr=await press();return {ok:Object.values(pr.bad).every(a=>!a.length),got:pr.bad};});
+ await t('BC19: one level at a time, its marks one even column, and the saboteurs on a figure with the flow put down',async()=>(
+  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow===0,got:pr}));
+ await t('BC17: a wire from the mark reaches every place of the pattern, and none is heavier than a hair',async()=>(
+  {ok:['cx','hy','sup'].every(k=>ro[k].reached===ro[k].places&&ro[k].thick>0&&ro[k].thick<=1.4),got:ro}));
  await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
   {ok:['cx','hy','sup'].every(k=>ro[k].flow===0&&ro[k].wires===0&&ro[k].flowKept),got:ro}));
  await t('BC16: putting the level down brings everything back',async()=>(

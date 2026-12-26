@@ -319,30 +319,30 @@ const QZ_ITEMS=[
    recorded once. [strong, to look at]. Every line starts "You said", because
    a number they said is all it stands on. qzLight picks; the Summary page
    prints the same lines. */
-const QZ_LIGHT={};
+const QZ_LIGHT={}, QZ_ING={};
 [
- ['Truth','you give the honest answer','the honest answer'],
+ ['Truth','you give the honest answer','giving the honest answer'],
  ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
- ['Justice','you say whose work it was','saying whose work it was'],
- ['Unity','you stop and help a stranger','stopping to help a stranger'],
+ ['Justice','you say who really did the work','saying who really did the work'],
+ ['Unity','you stop to help a stranger who is stuck','stopping to help a stranger who is stuck'],
  ['Awareness','you put the phone down at night','putting the phone down at night'],
- ['Nature','you go with it when plans get wrecked','going with it when plans get wrecked'],
- ['Presence','you stay with a friend with your phone down','staying with a friend with your phone down'],
- ['Humility','you check before you dig in on being right','checking before you dig in on being right'],
+ ['Nature','you go with it when rain wrecks your plans','going with it when rain wrecks your plans'],
+ ['Presence','you put your phone away when a friend needs you','putting your phone away when a friend needs you'],
+ ['Humility','you check you are right before you dig in','checking you are right before you dig in'],
  ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
- ['Compassion','you show kindness to someone you do not like','kindness to someone you do not like'],
- ['Forgiveness','you put it down overnight when let down','putting it down overnight when let down'],
- ['Generosity','you give when someone asks for a few dollars','giving when someone asks for a few dollars'],
- ['Aesthetic Beauty','you do a job over until it is done well','doing a job over until it is done well'],
+ ['Compassion','you are kind to someone you do not like','being kind to someone you do not like'],
+ ['Forgiveness','you let it go by the next day when someone lets you down','letting it go by the next day when someone lets you down'],
+ ['Generosity','you give a few dollars when someone asks','giving a few dollars when someone asks'],
+ ['Aesthetic Beauty','you redo a job until it is done well','redoing a job until it is done well'],
  ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
  ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
  ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
  ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
- ['Temperance','you stop when your plate is clean','stopping when your plate is clean'],
- ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
- ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
+ ['Temperance','you stop at one plate','stopping at one plate'],
+ ['Detachment','you sleep well when your hard work does not pay off','sleeping well when your hard work does not pay off'],
+ ['Non-Harm','you do not cut corners when someone else would pay for it','not cutting corners when someone else would pay for it'],
  ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
-].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+].forEach(function(x){ QZ_ING[x[0]]=x[2]; QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
 const QZ_LIGHT_SAY={
  FLAT:'You gave every one the same number, so nothing stands out yet.',
  MID:'Your numbers sit close to the middle, so nothing stands out yet.',
@@ -353,7 +353,7 @@ const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
     being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
  OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
  /* said before the microphone opens */
  MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',

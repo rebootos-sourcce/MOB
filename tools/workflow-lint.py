@@ -416,6 +416,10 @@ BROWSER = {
 # the badge pictures, 25 December (tests/badge.js, ui/badgeart.js). Report only
 # until three green runs.
     'badge':         ('node tests/badge.js', 20),
+# the thirteen Laws of Nature, drawn, 26 December (tests/laws13.js, ui/laws13.js).
+# Report only until three green runs.
+    'laws13':        ('node tests/laws13.js', 20),
+    'relevent':      ('node tests/relevent.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs

@@ -14983,6 +14983,44 @@ g('CA-14 · achievementsRead: every target once, with state and substate, and ne
  ok(seven.filter(id=>at(s,id).state==='earned').length===7&&at(s,'seal:all').state==='earned','seven of seven: earned');
 }
 
+g('a step under an earned one is earned, 26 December');
+{
+ const {achievementsRead,blankProfile,ACH_LADDERS,MARKS}=E;
+ const keys=MARKS.map(m=>m.k);
+ ok(ACH_LADDERS.every(L=>L.every(k=>keys.indexOf(k)>=0)),'every rung of every ladder is a mark');
+ ACH_LADDERS.forEach(L=>{const p=blankProfile('rung'), top=L[L.length-1];
+  p.achieve={v:1,marks:[{k:'mark:'+top,at:null,v:1,ev:['legacy']}]};
+  const R=achievementsRead(p,{now:Date.parse('2026-12-26T12:00:00Z')}), st=k=>R.find(r=>r.id==='mark:'+k).state;
+  ok(L.every(k=>st(k)==='earned'),'the top rung '+top+' alone reads every step under it as earned');
+  p.achieve.marks=[{k:'mark:'+L[0],at:null,v:1,ev:['legacy']}];
+  const Q=achievementsRead(p,{now:Date.parse('2026-12-26T12:00:00Z')});
+  ok(L.slice(1).every(k=>Q.find(r=>r.id==='mark:'+k).state!=='earned'),'and the bottom rung '+L[0]+' earns nothing above it');});
+}
+
+g('one saved release, one account of what changed (release moment, slice 3)');
+{
+ const {relEventRead,compute,loadProfile,blankProfile,S}=E;
+ const sab=(nm,w,over)=>({nm,w,over:!!over});
+ const pre={CQ:40,sabs:[sab('judge',6),sab('victim',5),sab('avoider',4),sab('martyr',3)],cxs:[{nm:'judge + victim',w:5}],hys:[]};
+ const post={CQ:40,sabs:[sab('judge',4),sab('avoider',4),sab('martyr',9,true),sab('cynic',3)],cxs:[],hys:[]};
+ const log=[{node:3,sq0:5,sq1:3.5},{node:4,sq0:5,sq1:5},{node:9,sq0:4,sq1:4.5}];
+ const keep=JSON.stringify([pre,post,log]);
+ const ev=relEventRead({id:'r1',pre,post,log,aimed:['judge','victim']});
+ ok(JSON.stringify(ev.places)==='[{"i":3,"from":5,"to":3.5}]'&&ev.left===1.5,'only the places that fell are released, and by how much: '+JSON.stringify(ev.places)+' '+ev.left);
+ ok(JSON.stringify(ev.sab.gone)==='["victim"]','the one that stopped forming: '+JSON.stringify(ev.sab));
+ ok(ev.sab.lighter.length===1&&ev.sab.lighter[0].nm==='judge'&&ev.sab.lighter[0].from===6&&ev.sab.lighter[0].to===4,'the one that got lighter, from and to');
+ ok(JSON.stringify(ev.sab.new)==='["cynic"]','a new one is said too, never hidden');
+ ok(ev.sab.heavier.length===1&&ev.sab.heavier[0].nm==='martyr','one that grew past its range is heavier, never gone');
+ ok(JSON.stringify(ev.cx.gone)==='["judge + victim"]'&&JSON.stringify(ev.aimed)==='["judge","victim"]'&&ev.id==='r1','the complex that parted, what was aimed at, and whose run');
+ ok(JSON.stringify([pre,post,log])===keep,'the two readings are read and never written');
+ ok(!('CQ' in ev)&&!('cq' in ev),'and the event carries no score of its own');
+ const p=blankProfile('ev'); loadProfile(p); const before=compute();
+ relEventRead({id:'r2',pre:before,post:before,log:[]});
+ ok(compute().CQ===before.CQ,'reading an event leaves CQ as compute answers it');
+ const none=relEventRead({id:'r3',pre:before,post:before,log:[]});
+ ok(!none.places.length&&none.left===0&&!none.sab.gone.length&&!none.sab.lighter.length,'nothing changed reads as nothing');
+}
+
 g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');
 {
  const {achSettle,achApply,achWhy,ladderRead,ladderKeep,achMerge,blankProfile,pImport,pSave,bindStore,PKEY,pracDay}=E;
@@ -15680,6 +15718,20 @@ g('the formula on the history row');
   &&current()===cur&&profiles().length===n&&String(importError()).indexOf('history[0].ex')>=0,
   'a profile with one bad row moves nothing');
  bindStore(()=>null,()=>{});}
+
+g('No screen says "most people"');
+/* His rule, 26 December: the phrase had come back on four screens. Comments may
+   say it; anything a person can read may not. */
+{const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),bad=[];
+ const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).forEach(e=>{
+  const f=d+'/'+e.name;
+  if(e.isDirectory()){ if(e.name!=='dist')walk(f); return; }
+  if(!/\.(js|html)$/.test(e.name))return;
+  const s=fs.readFileSync(path.join(root,f),'utf8')
+   .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,' ').replace(/^\s*\/\/.*$/gm,' ');
+  if(/most[\s-]+people/i.test(s))bad.push(f);});
+ walk('atuned_src'); walk('funnel');
+ ok(!bad.length,'in any source or funnel page outside comments: '+bad.join(', '));}
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

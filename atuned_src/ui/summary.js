@@ -110,8 +110,8 @@ function sumStoryParts(r){
 
  /* FIRST, FOR SOMEBODY FROM THE SPOKEN QUIZ: the lines CQ said at the end of
     the questions, from the same function, so what they heard is here. */
- var reads=CURP&&CURP.intake&&CURP.intake.reads;
- if(qzFromQuiz(reads))p.push(esc(qzLight(reads).join(' ')));
+ var reads=CURP&&CURP.intake&&CURP.intake.reads, quiz=qzFromQuiz(reads);
+ if(quiz)p.push.apply(p,sumQuiz(reads));
 
  /* ONE. the spiritual into the psychological.
 
@@ -165,7 +165,7 @@ function sumStoryParts(r){
         the ledger cannot show. Round J13. */
      ? 'Those agree.'
      : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
- }else{
+ }else if(!quiz||rootNow||arch){
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in.'
    +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
@@ -195,7 +195,7 @@ function sumStoryParts(r){
    +seatB(r.weakL.nm,r.weakL.b,r.weakL.nm.toLowerCase(),'law')+', at the '
    +seatB(String(r.weakL.b).toLowerCase(),r.weakL.b,String(r.weakL.b).toLowerCase(),'seat')+'.'
     :' No law is answered yet, so none is named as furthest shut.'));
- }else{
+ }else if(!quiz){
   /* ROUND RG. "The line" was never said, and "signal and not yet cost" was
      shorthand that had also stopped being true: DQ counts the charge under
      the line since it was rebuilt, and vitality and drag feel it. The line
@@ -230,7 +230,7 @@ function sumStoryParts(r){
      +(blocked.length>1?' are not passing.':' is not passing.')
      +(held.length?' The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
    : ' Every point your avatar depends on is passing.';
- }else{
+ }else if(!quiz){
   gapLine=' No avatar has been stated, so there is nothing to measure this against. '
    +'Say who you are becoming and this paragraph names what stands in the way.';}
  /* "100 percent" OF WHAT. The sentence read "the field leans benign at 100
@@ -277,6 +277,34 @@ function sumStoryParts(r){
     +' the opposite quality has been pushed past the point where it helps, so some of the work is now costing.':'')
   +gapLine).trim());
 
+ /* FOR SOMEBODY FRESH OFF THE QUESTIONS, what is missing is one invitation at
+    the end and nothing else: no line saying there is no birth, nothing held
+    and no avatar. Each real paragraph above comes back once there is something
+    to say it from. */
+ if(quiz){
+  if(!p[p.length-1])p.pop();
+  if(!e)p.push('Add your birth date and who you want to become, and this page reads more.'); }
+ return p;}
+/* WHAT THE 42 ANSWERS SAY (qzFull), for the top of the page: what CQ said at
+   the end, in the same words, then the laws, the ways of moving, the childhood
+   pulls and the one thing to do first. */
+function sumQuiz(reads){
+ var f=qzFull(reads);
+ /* the lowest habit is said once, under what to do first */
+ var said=qzLight(reads).filter(function(l){return !(f.first&&l===QZ_LIGHT[f.first][1]);});
+ var p=said.length?[esc(said.join(' '))]:[];
+ var list=function(g,mark){ var n=g.names.map(mark);  return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
+ var law=function(nm){ var l=SI.filter(function(x){return x.nm===nm;})[0]; return seatB(nm,l&&l.b,nm,'law'); };
+ var laws=[];
+ if(f.strong.names.length)laws.push((f.strong.more?'Among your strongest laws: ':'Your strongest laws: ')+list(f.strong,law)+'.');
+ if(f.low.names.length)laws.push((f.low.more?'Among your lowest: ':'Your lowest: ')+list(f.low,law)+'.');
+ if(laws.length)p.push(laws.join('<br>'));
+ if(f.arch.names.length)p.push('You leaned toward '+list(f.arch,function(nm){
+  var a=ARCH.filter(function(x){return x.nm===nm;})[0]; return 'the '+archB(nm)+' ('+esc(a.d.charAt(0).toLowerCase()+a.d.slice(1).replace(/\.$/,''))+')'; })+'.');
+ if(f.kid.names.length)p.push('From when you were a kid, the strongest pull: '+list(f.kid,function(nm){return '<b>'+esc(nm==='Sad'?'sadness':nm.toLowerCase())+'</b>';})+'.');
+ p.push('<b>Do this first.</b> '+(f.first
+  ?'Tell SeaQ about one recent time this was hard: '+esc(QZ_ING[f.first])+'. Then let it go with a quick release.'
+  :'Tell SeaQ one thing that bothered you this week, then let it go with a quick release.'));
  return p;}
 /* THE "WRITTEN FROM" LINE IS GONE, 27 November, his words: "Written from the
    nine axes" is struck. The Reading is the heading and its paragraphs. */
@@ -289,7 +317,9 @@ function sumLead(r){
  var w=avsWhole(r); if(!w.ok)return [];
  return [w.you,w.works,w.ask].map(avsPara).filter(Boolean);}
 function sumStory(r){
- var p=sumStoryParts(r), lead=sumLead(r); if(lead.length)p=lead.concat(p.slice(1),p.slice(0,1));
+ var p=sumStoryParts(r), lead=sumLead(r);
+ /* off the questions, their answers stay first: the turn below would put them last */
+ if(lead.length&&!qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads))p=lead.concat(p.slice(1),p.slice(0,1));
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
   +p.map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
   +'</div>';}

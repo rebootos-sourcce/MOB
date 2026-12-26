@@ -101,6 +101,9 @@ function fsBusy(){
   if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
   if(typeof OB!=='undefined'&&OB.open)return true;
   if(typeof RUN!=='undefined'&&RUN.open)return true;
+  /* no award card over a loss, the safety line or an open microphone: the
+     card is a celebration, and the sound was already held on these */
+  if(typeof sfxYesHeld==='function'&&!FS.up&&sfxYesHeld())return true;
   if(FTU.open)return true; /* the signal or the observer test is up (ui/firsttests.js) */
   if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
   if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;

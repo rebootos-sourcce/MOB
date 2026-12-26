@@ -473,9 +473,10 @@ function pracRowHtml(o){
   val=esc('ended');}
  else{
   var P=pracPerson(o.id), since=pracSince(P.days);
-  on=since!==null&&since<7;
+  /* a live client with Field off says only whether they practised this week */
+  on=P.days?(since!==null&&since<7):P.act7===true;
   num=P.cq!==null?String(P.cq):'\u2013';
-  val=esc(pracSinceWord(P));
+  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practised this week':'not practised this week'));
   if(o.kind==='live'&&o.sight)tags=plTags(o.sight);}
  var isBtn=o.kind!=='ended';
  var tag=isBtn?'button':'div';
@@ -521,6 +522,7 @@ function pracListHtml(){
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
     :'<div class="pr-empty">Nobody yet.</div>')+'</div>'
+  +pcGroupsHtml()
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
@@ -591,19 +593,6 @@ function pracNoteKey(){
  if(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])return 'ex:'+PEOPLE[PRAC_SEL].nm;
  if(typeof PL!=='undefined'&&PL.sel)return 'g:'+PL.sel;
  return null;}
-function pracNotesHtml(key,nm){
- if(!key)return '<p class="pr-empty">Open a client to write a note.</p>';
- var notes=pracNotesFor(key).slice().reverse();
- var items=notes.map(function(n){
-  var d=new Date(n.t); var when=isNaN(d)?n.t:d.toLocaleDateString();
-  return '<div class="pr-note-item"><span class="pr-note-date">'+esc(when)+'</span>'+esc(n.text)+'</div>';
-  }).join('');
- return '<form class="pr-note-form" id="prnoteform"><textarea class="pr-note-ta" id="prnotetxt" '
-  +'placeholder="Write a note" aria-label="Write a note on '+esc(nm||'')+'"></textarea>'
-  +'<div style="margin-top:8px"><button class="btn pri" type="submit">Save note</button></div></form>'
-  +(items||'<p class="pr-empty">No notes yet.</p>')
-  +'<p class="ac-gf">Saved to this device only, never to '+esc(nm||'the record')+'’s own record and never sent anywhere.</p>';}
-
 /* ============================================================
    THE CLIENT'S ANALYTICS, round QB, kept for the worked examples. His words:
    "when I select somebody within my cohort, it gives me their analytics...
@@ -654,7 +643,7 @@ function pracAnd(list){
 var PRAC_NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 function pracNumW(n){return PRAC_NUMW[n]||String(n);}
 /* the day word, "2 October", off the day's own date and never the clock */
-function pracDayWord(k){return (typeof dlyDayWord==='function')?dlyDayWord(k):k;}
+function pracDayWord(k){return pracDate(k)||k;}
 /* the status words, one word per state, each with its meaning in the
    table under client: so a tooltip and a drill read the same sentence */
 var PRAC_ST={completed:'done', partial:'part done', skipped:'skipped', missed:'missed',
@@ -919,7 +908,7 @@ function pracAutoOpen(){
 function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
- pracCss(); pracDeskCss();
+ pracCss(); pracDeskCss(); pcCss();
  /* the live rows' own rules too: before 25 December they came in only with the
     Invite sheet, so a practitioner coming back to a real client met the
     share marks at full size, hundreds of pixels each, in the rail */
@@ -952,6 +941,8 @@ function renderPrac(){
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
  pracDeskWire();
+ pcWireMany();
+ pcDraftsKeep();
  pracMark();
  if(foc){var f=document.querySelector('[data-foc="'+foc+'"]'); if(f&&f!==document.activeElement)f.focus({preventScroll:true});}}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
@@ -986,14 +977,7 @@ function pracWire(){
  if(chost){
   chost.querySelectorAll('[data-prface]').forEach(function(b){
    b.onclick=function(){PRAC_FACE=b.getAttribute('data-prface'); renderPrac();};});}
- var nhost=$('prnotes');
- if(nhost){
-  var f=nhost.querySelector('#prnoteform');
-  if(f)f.onsubmit=function(e){
-   e.preventDefault();
-   var t=$('prnotetxt'), key=pracNoteKey();
-   if(!key||!t)return;
-   if(pracNoteAdd(key,t.value)){t.value=''; renderPrac();}};}}
+ pcWireNotes();}
 
 /* ============================================================
    THE CLIENT, ON THE RIGHT RAIL, 29 November. His words: "the right

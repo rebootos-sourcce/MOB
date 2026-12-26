@@ -1130,7 +1130,7 @@ function coneRead(){
     sits, the top or the bottom half of its range, and not from a change over
     time, so the sentence says what it is read from and claims no movement. */
  return '<p class="cone-p">Your coherence is <b>'+fmtPct('cq',r.CQ)+'</b>. '+unpSay('coherence')+' '
-  +band+', where most people swing between better days and worse ones.</p>'
+  +band+', where it is common to swing between better days and worse ones.</p>'
   /* INTEGRITY MEANT TWO THINGS ON THIS SCREEN, 18 November. The figure
      printed as "your integrity" is r.Ig, the law mean lifted by the poles and
      pulled down by overshoot (engine/compute.js, the registry's own say for
