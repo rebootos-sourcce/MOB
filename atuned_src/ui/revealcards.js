@@ -299,7 +299,8 @@ function rvTo(m){
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
   var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
-  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  /* the saved stories are shut until asked, so the one asked for opens its list */
+  row=row&&row.closest('.j3-old'); if(row){JR3.svOpen=true; var sv=row.closest('details'); if(sv)sv.open=true; row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
   return;}
  if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
  if(m.go==='sab'){
