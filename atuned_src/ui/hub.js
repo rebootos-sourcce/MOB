@@ -1143,6 +1143,10 @@ function hubCss(){
   /* with the safety line up, its card stands in the gap the box hangs into: the box takes its own room */
   '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
   '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
+  /* and a phone's reveal card: the box hangs above its anchor, which is inside the card's place, so it stands in line under it */
+  '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
+  '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
+  '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
