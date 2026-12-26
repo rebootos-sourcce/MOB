@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7379 ce31fe4d 2026-12-26 20:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7391 d6b03f8c 2026-12-26 20:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -72783,7 +72783,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -72911,7 +72911,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_BACK]}]});
+ {name:'back',kind:'read',words:[HUB_PUSH]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
@@ -72971,7 +72971,28 @@ var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can
 function hubSmall(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
+/* PUTTING CQ RIGHT IS NOT PART OF THE STORY, 26 December. With no reply model
+   "no, that's wrong" and "you keep asking me the same thing" were filed as
+   lines of the person's day, kept in the draft and committed with it. The
+   whole turn has to be the correction or the complaint: "that's wrong, she was
+   my sister" carries the story and stays, "it was wrong" is about the day, and
+   "that is not me" still lands its verdict and stays. */
+var HUB_PUSH_1="(?:(?:that|this)(?:'s|s| is)? (?:not (?:quite |really )?(?:right|true|correct|it)|wrong|incorrect)"
+ +"|(?:that|this) isn't (?:right|true|correct|it)"
+ +"|(?:(?:that's|thats|that is|this is) )?not what i (?:said|meant)"
+ +"|i (?:didn't|did not|never) (?:say|said|mean) that"
+ +"|you(?:'ve| have)? got (?:that|it|me) wrong"
+ +"|you(?:'re|re| are) (?:wrong|not listening(?: to me)?|not hearing me|repeating yourself)"
+ +"|you (?:misheard|misunderstood)(?: me)?"
+ +"|you keep (?:asking|saying|repeating)(?: me)?(?: (?:that|this|yourself|the same (?:things?|questions?)(?: again)?))?"
+ +"|you (?:have )?already (?:asked|said)(?: me)? that|you (?:asked|said)(?: me)? that already"
+ +"|stop (?:repeating yourself|saying that|asking(?: me)?(?: (?:that|this|questions|that question))?))";
+var HUB_PUSH=new RegExp("^(?:(?:(?:no|nope|nah|wait|actually|hey|um|uh|ok|okay|sorry|so|please|cq|seaq) )*"
+ +HUB_PUSH_1+"(?: (?:at all|again|please|cq|seaq|though))*(?: |$))+$");
+function hubPushback(text){
+ return HUB_PUSH.test(String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim());}
 function hubAside(text){
+ if(hubPushback(text))return true;
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
  var it=srcIntent(text); if(!it||it.intent==='reject')return false;
@@ -126051,13 +126072,14 @@ document.addEventListener('keydown',function(e){
    it, with no way back into it. The line pauses, and the one action gives its
    place to the two answers; Escape again is Keep going, so a second brush
    ends nothing either. The cross and End session are pressed on purpose and
-   still end it at once. Before a line is said there is nothing to lose, and
-   on the rest and the results Escape leaves, as it did. Asked on the card
+   still end it at once. THE OPENING BREATH ASKS TOO, 26 December: Begin was
+   pressed, and one key closed it without a word. On the welcome, before
+   Begin, and on the rest and the results Escape leaves. Asked on the card
    itself, never in a box over it. */
 function relEndAskCan(){
  var v=REL_REVIEWED_VIEW;
  if(v&&!v.ended&&v.id===RUN.id)return true;
- return RUN.phase==='run'&&relReach()>0;}
+ return RUN.phase==='opening'||(RUN.phase==='run'&&relReach()>0);}
 function relEndAsk(){
  var f=document.getElementById('relfoot'); if(!f)return;
  var quick=!!document.getElementById('relqrpause'), p=document.getElementById(quick?'relqrpause':'relpause'), was=!!RUN.paused;
@@ -140691,8 +140713,12 @@ function rit9Css(){
      (64 pixels a day) and scrolls sideways inside its own frame. */
   '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
   ' .r9-seg{white-space:nowrap;font-size:12px}',
-  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(64px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
-  ' .r9-bk{overflow-wrap:break-word}}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  /* a day was 64 wide and left 50 for a name, so "Visualisation" and
+     "Meditation" broke in the middle of the word. The week already scrolls
+     sideways here, so a day is wide enough for the longest word in the
+     library; a longer word of the person's own still breaks rather than spill */
+  ' .r9-bk{overflow-wrap:break-word;padding:3px 5px}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
      The comp's card fills the rail top to foot at 1440 by 900, and the rail
@@ -176084,6 +176110,12 @@ function fieldSayHeard(text){
  /* "show me my secrets" is asked of SeaQ on any page (ui/secret.js) */
  var ask=hubIntent(text,{});
  if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
+ /* AND SO IS THEIR OWN CQ, 26 December. "What's my CQ?" on a law in the
+    Knowledge base went to the model with that law's notes and no score, and it
+    answered "I don't have that yet" to a person who has one. The app answers it
+    with the page's own reader (hubCq) and nothing is sent. Everything else
+    stays on the page that is open. */
+ if(ask&&ask.intent==='cq'){ var mine=hubCq().say; fieldTurn('them',text); fieldTurn('me',mine); stkSayNote('asked'); stkSaySpeak(fieldSayChunks(mine),true); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
  var lost=STK_SAY.retry; STK_SAY.retry='';
  if(lost&&/^(?:yes|yeah|yep|sure|ok|okay|please|yes please|try again|again|go ahead)$/.test(w)&&fieldAsk(lost,r))return;
@@ -178892,5 +178924,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014339355"></div>
+<div id="eof" hidden data-len="014341927"></div>
 </body></html>
