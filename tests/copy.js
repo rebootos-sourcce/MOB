@@ -120,7 +120,9 @@ const REQUIRED=[
     goes to CQ in the brief, so "the name you enter never leaves this device"
     is false and is banned above; the true sentence is held here instead. The
     rest of the profile name still is not a field of its own. */
- ['privacy', [/\bfirst name\b/i, /\bCQ\b/, /\bso it can say it\b/i],
+/* SeaQ by one name, 26 December (971aaa347): the app's own sentence says SeaQ.
+   The policy page below still says CQ, and its words are not this gate's to move. */
+ ['privacy', [/\bfirst name\b/i, /\bSeaQ\b/, /\bso it can say it\b/i],
   'the first name goes to CQ so it can say it'],
  ['privacy', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
   'profile name is not sent as a separate field'],
@@ -292,7 +294,7 @@ function hold(scope,surface,text,need){
  if(missing('crisis','Call or text 988 to reach the Suicide and Crisis Lifeline, where a trained person answers at any hour. '
   +'These are US numbers. Outside the US, call your local emergency number.').length!==NCRX)
   fail('self','the panel before the review, with no name opening any line, is not called incomplete on every row');
- if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your first name goes to CQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
+ if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your first name goes to SeaQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
   fail('self','a complete privacy footer is called incomplete');
  /* Old provider and absolute name claim must fail the new transport contract. */
  const old=missing('privacy-page','The voice sends its lines to ElevenLabs. The name you enter never leaves this device.');

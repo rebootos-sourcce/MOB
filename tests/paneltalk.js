@@ -95,6 +95,15 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         await press(p, 'ENERGY'); await listening(p); s = await st(p);
         ok(/^Say /.test(s.said[s.said.length - 1]), 'with the AI off it offers what it can still do: ' + s.said[s.said.length - 1]);
         await say(p, 'more'); s = await st(p); ok(s.tab === 3 && s.said.length > 0 && await p.evaluate(() => __sent.length === 0), 'and reads on when asked, sending nothing');
+        await p.click('#sumhello');
+        await p.evaluate(() => { __ready(true); setTab(TAB.KNOW); __said.length = 0; __sent.length = 0; }); await p.waitForTimeout(400);
+        const law = await p.evaluate(() => { const e = HARM.find(x => x.a === 'nature'); kbxPick(e.c); return { nm: kbxName(e), d: e.d }; }); await p.waitForTimeout(500);
+        await p.click('.kbx-seaq'); ok(await listening(p), 'the Knowledge base ring talks, then listens'); s = await st(p);
+        ok(s.tab === await p.evaluate(() => TAB.KNOW) && s.said.join(' ').startsWith(law.nm + '.'), 'about the law that is open, on its page: ' + s.said.join(' ').slice(0, 80));
+        await say(p, 'why does this matter'); const lawq = await p.evaluate(() => __sent[0]);
+        ok(lawq && lawq.brief.includes(law.nm) && lawq.brief.includes('What it says: ') && lawq.brief.length <= 1200, 'CQ is handed that law');
+        await p.evaluate(() => { const e = HARM.filter(x => x.a === 'nature')[1]; kbxPick(e.c); }); await p.waitForTimeout(300);
+        ok((await st(p)).phase === 'idle', 'opening another law ends the talk');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.close();
       })(),
     ]);

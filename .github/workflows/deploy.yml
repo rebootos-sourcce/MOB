@@ -913,6 +913,7 @@ jobs:
           - { gate: surgery, timeout: 20, command: node tests/surgery.js }
           - { gate: talkowner, timeout: 20, command: node tests/talkowner.js }
           - { gate: threadmark, timeout: 20, command: node tests/threadmark.js }
+          - { gate: questring, timeout: 20, command: node tests/questring.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
