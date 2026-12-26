@@ -9035,7 +9035,7 @@ var ST_CANT_HEAR={'audio-capture':1,'service-not-allowed':1,'network':1};
    guess. Measured in Chromium only; Safari reports this state too by its own
    documentation and is not measured here. */
 function stMicRefused(){
- stMicSay('not-allowed','Chat');
+ stMicSay('not-allowed','Chat'); if(cqBare())earsTell(EARS_OFF);
  var P=typeof navigator!=='undefined'&&navigator.permissions;
  if(!P||typeof P.query!=='function')return;
  var q; try{ q=P.query({name:'microphone'}); }catch(e){ return; }
@@ -9095,7 +9095,7 @@ function stVoiceCant(msg){
     that cannot run */
  /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
     button stays where it is for a person who would rather type */
- if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); return;}
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(EARS_OFF); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -9157,7 +9157,7 @@ function stMic(asked){
     one writer for anything that can fail. */
  /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
     once the server has said they are on */
- if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+ if((!SR||ST_EARS.deaf)&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
   if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(asked); }); return; }
   if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
@@ -9311,6 +9311,7 @@ function stMic(asked){
   srcTimingMark('transcriptFinal',timing); if(srcTurnMore(v))return; var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
  ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='',conf=null,alts=[];
   if(rec!==ST_REC)return;
+  if(!ST_HUSH&&!ST_EARS.direct&&!(rec instanceof earsShim))earsWord();
   /* 24 December: heard under a line, held until his voice cuts it or it ends
      (ui/talkover.js); with nothing armed there it is dropped, as before */
  if(ST_HUSH){if(ST_OVER.on)stOverHeld(e); else stHushKeep(e); if(typeof talkLog==='function')talkLog('hush',{e:e}); return;}
@@ -10626,7 +10627,8 @@ function stHush(on){
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
   /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
-  if(!over&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
+  /* ours is left on: what is said over the line is told from her voice by its words (ui/ears.js) */
+  if(!over&&!(ST_REC instanceof earsShim&&!SRC_VOICE.force&&!stSafe())&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
  /* the line is over; the hold stays on for SRC_TAIL_MS more, see there */
@@ -10651,6 +10653,7 @@ function stHushSaid(){
  var k=ST_HUSH_KEPT, v; ST_HUSH_KEPT=null; if(!k||!ST_WANT_LISTEN)return;
  v=Object.keys(k).sort(function(a,b){return a-b;}).map(function(i){return k[i];}).join(' ');
  if(!srcMicDoor(v))return;
+ earsWord();
  if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }

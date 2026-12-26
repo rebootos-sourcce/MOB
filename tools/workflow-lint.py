@@ -313,6 +313,8 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
+    # nothing said over SeaQ is lost, and our ears stand on their own (tests/talkkept.js), 26 December.
+    'talkkept': ('node tests/talkkept.js', 15),
 # CQ's ears (tests/ears.js), 24 December.
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
