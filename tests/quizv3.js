@@ -53,7 +53,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
     page.on('pageerror', e => page.errs.push(String(e)));
     await page.goto(DIST + '?quiz=3', { waitUntil: 'load' }); await page.waitForFunction(() => !!window.SrcFace, null, { timeout: 20000 }).catch(() => {}); page.ctx = ctx; return page; };
-  const settled = p => p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing); }, null, { timeout: 20000 });
+  /* a show in the way is skipped, as a person would */
+  const settled = async p => { for (;;) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing) ? 'ok' : false; }, null, { timeout: 20000 });
+    if (await h.jsonValue() === 'ok') return; await p.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); } };
   const say = async (p, t) => { await settled(p); await p.evaluate(t => window.__ears.say(t), t); };
   const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: !document.getElementById('qz3-type').hidden }));
 
@@ -111,6 +113,38 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);
     ok(small.length === 0 && wide <= 390, nm + ': every control is 44 px and nothing runs off a phone: ' + JSON.stringify([small, wide]));
     ok(p.errs.length === 0, nm + ': no page error ' + p.errs.join(' | ')); await p.ctx.close(); }
+
+  console.log('\n--- the three shows ---');
+  { const fake = `HTMLMediaElement.prototype.play = function () { this.onerror = null; return Promise.resolve(); };`;
+    const toShow = async (p, answered) => { for (let g = 0; g < 80; g++) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 });
+        if (await h.jsonValue() === 'show') return; if (await p.isHidden('#qz3-type')) await p.click('#qz3-key'); await p.fill('#qz3-num', '5'); await p.press('#qz3-num', 'Enter'); } };
+    const vids = p => p.evaluate(() => Array.from(document.querySelectorAll('video')).map(v => ({ src: v.getAttribute('src'), muted: v.muted })));
+    const look = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, shows: window.QZ3.shows.slice(), skip: document.getElementById('qz3-skip').textContent, img: (document.querySelector('#qz3-showbox img') || {}).alt || '' }));
+    const p = await ears(); await p.addScriptTag({ content: fake });
+    await p.evaluate(() => { window.__made = []; const c = document.createElement.bind(document); document.createElement = function (t) { const e = c(t); if (t === 'video') window.__made.push({ e, at: window.QZ3.state.at }); return e; }; });
+    await p.click('#qz3-ready'); await settled(p);
+    ok((await p.evaluate(() => window.__made.length)) === 0, 'no clip is fetched at the start');
+    await toShow(p); let s = await look(p); const made = await p.evaluate(() => window.__made.map(m => [m.e.getAttribute('src'), m.at]));
+    ok(s.at === 12 && s.shows.join() === '1' && made.length === 1 && made[0][0] === 'show/part1.mp4' && made[0][1] === 9, 'part 1 after the 12th answer, fetched three questions before: ' + JSON.stringify([s, made]));
+    await p.evaluate(() => window.__ears.say('skip')); await settled(p); s = await look(p);
+    ok(s.on === 'ask' && s.at === 12 && s.shows.join() === '1', 'skip said goes on to the next question, once only: ' + JSON.stringify(s));
+    ok(await p.isHidden('#qz3-sound'), 'no sound button where there is no sound');
+    await toShow(p); ok((await look(p)).at === 24, 'part 2 after the 24th'); await p.click('#qz3-skip');
+    await toShow(p); s = await look(p); const v3 = await vids(p);
+    ok(s.at === 36 && v3[0].src === 'show/part3-sound.mp4' && !v3[0].muted && s.skip === 'Skip', 'part 3 after the 36th, with its sound: ' + JSON.stringify([s, v3]));
+    ok((await p.textContent('#qz3-sound')) === 'Sound off', 'and a way to shut the sound off');
+    await p.click('#qz3-sound'); ok((await vids(p))[0].muted, 'which shuts it');
+    await p.evaluate(() => document.querySelector('video').dispatchEvent(new Event('ended'))); await settled(p);
+    ok((await look(p)).at === 36, 'a clip that ends goes on by itself'); await p.ctx.close();
+
+    const bad = await ears(); await bad.addScriptTag({ content: `HTMLMediaElement.prototype.play = function () { return Promise.reject(new Error('no')); };` });
+    await bad.click('#qz3-ready');
+    for (let i = 0; i < 13; i++) { await settled(bad); await bad.evaluate(() => window.__ears.say('5')); }
+    await settled(bad); s = await look(bad); ok(s.on === 'ask' && s.at === 13 && s.shows.join() === '1' && bad.errs.length === 0, 'a clip that will not play is passed over: ' + JSON.stringify(s)); await bad.ctx.close();
+
+    const still = await ears(); await still.emulateMedia({ reducedMotion: 'reduce' }); await still.click('#qz3-ready'); await toShow(still); s = await look(still);
+    ok(s.on === 'show' && /example person/.test(s.img) && s.skip === 'Continue' && (await vids(still)).length === 0, 'reduced motion gets a still with its caption, and no clip: ' + JSON.stringify(s));
+    await still.click('#qz3-skip'); await settled(still); ok((await look(still)).at === 12, 'and goes on when asked'); await still.ctx.close(); }
 
   console.log('\n--- a full walk of 42, readings, the end ---');
   { const p = await ears({ w: 390 });
