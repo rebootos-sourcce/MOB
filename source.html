@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7229 5792d5f4 2026-12-26 16:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v7235 f5e0d616 2026-12-26 16:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -43015,8 +43015,8 @@ function validateProfile(o,ctx){
   var day=function(v){return typeof v==='string'&&!isNaN(new Date(v).getTime());};
   if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
     return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
-     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
-   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; return x;});
+     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
@@ -70356,7 +70356,7 @@ var JN_TREE={kids:{
    bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
  /* shown in either place is shown, and an answer in either stands */
- secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x;}}),
+ secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x.a&&!y.a?x:String(y.w||'')>String(x.w||'')?y:x;}}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -71478,7 +71478,7 @@ function questSabDue(p,now){
 /* the one quest waiting to be asked: the main one first, else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
@@ -72426,7 +72426,7 @@ try{window.__at&&window.__at('engine/cqflow.js');}catch(e){}
    ============================================================ */
 var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
-var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -75526,6 +75526,16 @@ function secretShow(p,row,now){
  if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
+/* NOT NOW ON THE MAIN QUEST RESTS IT A WEEK, and it is not a no. It was only
+   a panel closing, so the main quest stayed first in line for ever and "Slay
+   the Negotiator", the first thing he pictured here, was never offered. The
+   day it was rested is kept on its own row, made if the ask was only spoken. */
+function questRest(p,row,now){
+ var t=new Date(now||Date.now()).toISOString();
+ if(!secretRow(p,row.id))secretShow(p,row,now);
+ var r=secretRow(p,row.id); if(!r)return false; r.w=t; return true;}
+function questRested(p,id,now){
+ var r=secretRow(p,'q:'+id); return !!r&&!!r.w&&(now||Date.now())-openedMs(r.w)<7*DAY_MS;}
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
@@ -75593,7 +75603,7 @@ function goldDue(p,now,o){
   return L[i];}
  return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- goldDue:goldDue, goldOf:goldOf,
+ goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});
@@ -134566,8 +134576,15 @@ function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
    release, or the side quest a completion brought. The main one waits while
    the first session's card is up or owed, so two next steps are never asked
    at once. */
+/* who said "not now" to the main quest since the page was opened: no quest is
+   put to them again in this visit, the side one comes next time */
+var QST_RESTED={};
+function questRestMain(x){
+ QST_RESTED[CURP.id]=true;
+ if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
+ if(x&&x.pick&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
@@ -173637,7 +173654,9 @@ function questRingHeard(text){
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
   k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
- if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+ if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){
+  if(stkSayIntent(text)!=='stop'){questRestMain(x); questRingPaint();}
+  questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){
@@ -174264,7 +174283,7 @@ function sxGreenSay(x){
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
   mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
+  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
 
@@ -174338,7 +174357,13 @@ function sxNav(P){
   b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
  P.appendChild(n);}
 cqPlug({id:'secrets',
- asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ /* the ways it is said, and the way a microphone writes it down (secret's).
+    Each is the whole turn, so "I keep my secrets from my wife" stays a story */
+ asks:[{name:'secrets',kind:'read',words:[
+   /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
+   /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
  read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
@@ -174530,7 +174555,7 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
- if(a==='wait'){sxGone(false); return;}
+ if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();
@@ -175189,27 +175214,41 @@ function fieldAskReady(){
 var FSAY_REG={what:'What it is',how:'How it runs',behaviour:'How it shows, and what to do',mechanic:'How it is built',inversion:'The other side of it'};
 /* the panel in words, inside the size one request may carry. Each part gets an
    even share, so a long first page never costs the last one. */
-function fieldNotes(sel,r){
+function fieldNotes(sel,r,facts){
  var ctx=insightConversationContext(sel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
  if(!ctx)return '';
  var who=srcModelWho(CURP,authSession()), nm=function(a){return (a||[]).map(function(n){return typeof n.nm==='string'?stkSayWord(n.nm):n.kind==='addr'&&BY[n.i]?BY[n.i].k:'';}).filter(Boolean).slice(0,6).join(', ');};
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+(IR_WORD[IR_TYPE[sel.kind]||'pattern'])+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
+ /* "a pattern" is what the screen is about, so a reply may call it one: the
+    line check read the word as a label they never used and cut the sentence
+    that said what the thing is */
+ var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
+ var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
  var c=ctx.cascade||{}, up=nm(c.ancestors), dn=nm(c.descendants);
  var tail=(up?' Above it in the chain: '+up+'.':'')+(dn?' Under it: '+dn+'.':'');
  var parts=ctx.pages.map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
- var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-2;
+ var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
  parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
   var each=Math.floor(room/(parts.length-i))-p.l.length-4;
   p.o=each<30?'':' '+p.l+': '+srcModelFit(srcModelStrip(p.t,who).text,each); room-=p.o.length;});
  var order=Object.keys(FSAY_REG).map(function(k){return FSAY_REG[k];});
  parts.sort(function(a,b){return order.indexOf(a.l)-order.indexOf(b.l);});
- return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text).slice(0,SRC_BRIEF_MAX);}
+ return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text+(facts||'')).slice(0,SRC_BRIEF_MAX);}
+/* WHAT THIS TALK CANNOT DO, AND THE REAL QUEST. Asked to add a law to a ritual,
+   the live model asked which part to weave it into; asked for a quest it made
+   one up. Both are told in the notes now, the quest only when the word is said. */
+function fieldFacts(said){
+ var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.';
+ if(!/\bquests?\b/i.test(said)||showOnly()||typeof questBrief!=='function')return f;
+ var q=questBrief(CURP);
+ return f+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
 /* the checks a Story reply meets (srcModelLand), over this talk's own words */
-function fieldVet(raw,text,notes){
+function fieldVet(raw,text,notes,long){
  var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
  var last=(STK_SAY.turns||[]).filter(function(x){return x.w==='me';}).slice(-1)[0], prev=last?last.t:'';
- var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
- var line=srcModelTake(raw,false); if(!line)return null;
+ /* "is being angry bad?" names anger */
+ var theirs=mine.join('\n'); if(/\bangry\b/i.test(theirs))theirs+='\nanger';
+ var ctx=srcTalkCtx({kind:'friend',text:theirs+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
+ var line=srcModelTake(raw,long); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
  var pr=lucRead(text,prev);
  kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
@@ -175227,10 +175266,10 @@ function kbTalkParts(){
  if(KBX.sel==='cq')return {nm:kbxName2(),say:KBX_BOOKSAY,opp:'',co:''};
  var e=kbxLaw(KBX.sel), r=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null;
  return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
-function kbTalkNotes(){
+function kbTalkNotes(facts){
  var p=kbTalkParts();
  return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
-  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX);}
+  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX-(facts||'').length)+(facts||'');}
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
  var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
@@ -175239,8 +175278,8 @@ function kbTalkSpeak(said){
 function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
 function kbTalkTold(text){
  var p=kbTalkParts(), t=String(text).toLowerCase();
- if(p.opp&&/opposite|against|break|other side/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
- if(p.co&&/practice|practise|do|use|try|how/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
+ if(p.opp&&/\b(?:opposite|against|break|other side)\b/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
+ if(p.co&&/\b(?:practice|practise|do|use|try|how)\b/.test(t)&&!/\bdo you mean\b/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
  kbTalkSay();}
 function kbTalkSayPress(){
  var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
@@ -175251,19 +175290,24 @@ function kbTalkSayPress(){
 function fieldAsk(text,r){
  if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
  var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
- try{notes=STK_SAY.law?kbTalkNotes():fieldNotes(STK_SAY.fsel,r);}catch(e){}
+ try{var facts=fieldFacts(sent); notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
  if(!sent||!notes)return false;
- var hint=STK_SAY.law?'the law of '+kbxName2():'the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
  var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
  STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
  fieldTurn('them',sent); stkSayNote('talked'); stkSayPaint();
- authTalk2(sent,/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say',recent,stop.signal,SRC_MODEL.by,undefined,undefined,hint,false,notes,undefined,undefined).then(function(a){
+ /* ASKING AND EXPLAINING ARE ACTS OF THE NEGOTIATED CONVERSATION ONLY. Sent
+    without its revision the server answers 400, "there is no such act", and
+    every question here fell back to the panel's own read out. No hint is sent:
+    the server reads one as something not told yet, and the notes already say
+    what the talk is about. */
+ var rec=!!SRC_MODEL.recoveryReady, act=!rec?'say':/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say';
+ authTalk2(sent,act,recent,stop.signal,SRC_MODEL.by,rec?SRC_TALK_RECOVERY_REVISION:undefined,undefined,'',false,notes,undefined,undefined).then(function(a){
   if(seq!==STK_SAY.seq)return;
   STK_SAY.stop=null;
   if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
   if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
-  var v=null; try{v=a.ok?fieldVet(a.line,text,notes):null;}catch(e){}
+  var v=null; try{v=a.ok?fieldVet(a.line,text,notes,rec):null;}catch(e){}
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
@@ -177842,5 +177886,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014263033"></div>
+<div id="eof" hidden data-len="014266356"></div>
 </body></html>

@@ -125,6 +125,9 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND THE DEVICE STOPS NAMING IT, 26 December: deleting the open profile left
+    its id in the pointer to which one is open, here and in the second copy */
+ if(devGet('open')===p.id)profMark(CURP);
  /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
     is theirs and leaves with the profile. A failed forget is not fatal to the
     delete, the profile is already gone, and the threads are only ever offered
