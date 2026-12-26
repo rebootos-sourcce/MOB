@@ -264,9 +264,31 @@ function keepNoteHtml(p){
    first visit, before the stamp itself has reached the disk. A crash there
    looks exactly like a first visit, and it is treated as one.
 
+   AND THE LISTS BESIDE THE RECORD, the same day. The record came back and its
+   release receipts did not, and worse, a finished run's journal could be left
+   behind by the same lost write and be settled a second time. So the copy is
+   one snapshot of everything here that a person owns, taken in one read and put
+   back all together or not at all. It holds only what the store holds at that
+   moment, so a deleted profile leaves nothing in it.
+
+   NOT IN IT, each on purpose: drafts not yet sent (nothing said they were
+   kept), where a person was looking, flags that only stop a thing being said
+   twice, the daily reading (asked for again), voice clips and the talk log
+   (made again, or a debugging aid), the old keys already moved onto the record,
+   and sign in (the server holds that).
+
    The copy is a second chance and never the save: every failure here is let
    pass, because the save it shadows has already been judged by pPersist. */
-var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:null, busy:false, db:null};
+var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:false, busy:false, db:null};
+var COPY_KEYS=[PKEY, PKEY+'.receipts', PKEY+'.threads', PKEY+'.firsttests', PKEY+'.device', 'source.outbox',
+ 'atuned-ritual-active', 'atuned-ritual-more', 'atuned-ritual-sched', 'atuned-affirm-kept', 'atuned-avatar-side'];
+/* one key to a profile: the picks waiting for a release, and the run in progress */
+var COPY_PRE=['source.picks.', 'source.relrun.'];
+function copyHas(k){return COPY_KEYS.indexOf(k)>=0||COPY_PRE.some(function(p){return k.indexOf(p)===0;});}
+function copyAll(){
+ var o={};
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i); if(copyHas(k))o[k]=localStorage.getItem(k);}
+ return o;}
 function copyNow(){ try{ return +localStorage.getItem(COPY_STAMP)||0; }catch(e){ return 0; }}
 function copyOpen(){
  if(!COPY.db)COPY.db=new Promise(function(res,rej){
@@ -274,35 +296,48 @@ function copyOpen(){
   o.onupgradeneeded=function(){o.result.createObjectStore('r');};
   o.onsuccess=function(){res(o.result);}; o.onerror=function(){rej(o.error);}; });
  return COPY.db;}
-/* the latest write only: a record saved ten times while one is in flight costs one more */
+/* the latest only: the store saved ten times while one is in flight costs one more */
 function copySend(){
  if(COPY.held||COPY.busy||!COPY.next)return;
- var x=COPY.next; COPY.next=null; COPY.busy=true;
+ COPY.next=false; COPY.busy=true;
  var done=function(){COPY.busy=false; copySend();};
  try{ copyOpen().then(function(db){
+   var x={t:copyNow(), kv:copyAll()};
    var t=db.transaction('r','readwrite',{durability:'strict'});
    t.objectStore('r').put(x,'rec'); t.oncomplete=t.onabort=done; }).catch(done); }
  catch(e){ done(); }}
-function copyPut(v){
+/* a key was written or removed. The snapshot is taken after the press that wrote it has finished,
+   so the record and the receipt written together land in the copy together. */
+function copyPut(k){
+ if(!copyHas(k))return;
  try{ var t=Math.max(Date.now(),copyNow()+1); localStorage.setItem(COPY_STAMP,String(t));
   COPY.mine.push(t); if(COPY.mine.length>50)COPY.mine.shift();
-  COPY.next={t:t,v:v}; copySend(); }catch(e){}}
-/* runs before the boot reads or writes the record. Writes wait until the copy has been looked at, so a
+  COPY.next=true; Promise.resolve().then(copySend); }catch(e){}}
+/* runs before the boot reads or writes anything. Writes wait until the copy has been looked at, so a
    boot write over a store that lost something cannot replace the copy that still has it. */
 function copyBoot(){
  var go=function(){COPY.held=false; copySend();};
  try{
   COPY.was=copyNow();
-  if(!COPY.was){ localStorage.setItem(COPY_STAMP,String(Date.now())); return go(); }
+  if(!COPY.was){
+   /* a first visit, or storage cleared by hand: the old copy goes, so nothing cleared stays on the disk */
+   localStorage.setItem(COPY_STAMP,String(Date.now()));
+   copyOpen().then(function(db){ db.transaction('r','readwrite').objectStore('r').delete('rec'); go(); }).catch(go);
+   return; }
   copyOpen().then(function(db){
    var q=db.transaction('r').objectStore('r').get('rec');
    q.onerror=go;
    q.onsuccess=function(){
-    var x=q.result, now=copyNow();
+    var x=q.result, now=copyNow(), k;
     /* a stamp this page did not write is another tab, alive and saving: leave it alone */
-    if(!x||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
-    try{ if(x.v===null)localStorage.removeItem(PKEY); else localStorage.setItem(PKEY,x.v);
-     localStorage.setItem(COPY_STAMP,String(x.t)); }catch(e){ return go(); }
-    COPY.next=null; location.reload(); };
+    if(!x||!x.kv||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
+    try{
+     for(k in copyAll())if(!(k in x.kv))localStorage.removeItem(k);
+     for(k in x.kv)localStorage.setItem(k,x.kv[k]);
+     localStorage.setItem(COPY_STAMP,String(x.t)); }
+    /* half put back is left held: the whole copy stays on the disk for the next start */
+    catch(e){ return; }
+    /* nothing this page still holds in memory may be written over what was just put back */
+    STORE.set=STORE.remove=function(){}; location.reload(); };
   }).catch(go);
  }catch(e){ go(); }}
