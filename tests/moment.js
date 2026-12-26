@@ -76,9 +76,9 @@ const J = x => JSON.stringify(x);
         ok(!(await state()).on && !(await p.evaluate(() => NOTES)), tag + k + ': nor on Done');
       }
       /* the picture is for a saboteur gone whole, never for lighter */
-      const pics = await p.evaluate(() => { const ev = (gone, lighter) => ({ id: 'x', left: 3, places: [{ i: W.filter(n => n.cf)[0].i, from: 5, to: 2 }], aimed: ['Judge'], sab: { gone, lighter, heavier: [], new: [] } });
+      const pics = await p.evaluate(async () => { const ev = (gone, lighter) => ({ id: 'x', left: 3, places: [{ i: W.filter(n => n.cf)[0].i, from: 5, to: 2 }], aimed: ['Judge'], sab: { gone, lighter, heavier: [], new: [] } });
         const out = {}; momentPlay(ev(['Judge'], []), false); out.gone = MOM.run.badge; momentStop(); momentPlay(ev([], [{ nm: 'Judge', from: 3, to: 2 }]), false); out.lighter = MOM.run.badge; momentStop();
-        momentPlay(ev([], []), false, document.getElementById('rel')); out.shows = [...document.querySelectorAll('#rel *')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length; momentStop();
+        momentPlay(ev([], []), false, document.getElementById('rel')); await new Promise(r => setTimeout(r, 400)); out.shows = [...document.querySelectorAll('#rel *')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length; momentStop();
         const b = momentBadge(ev(['Judge'], [])), c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d'), T = [];
         for (let t = 2.5; t < 5; t += 0.1) { const a = performance.now(); momentFrame(g, momentDisc(), [], 1, t, false, b); g.getImageData(0, 0, 1, 1); T.push(performance.now() - a); }
         T.sort((a, b) => a - b); out.p95 = +T[Math.floor(T.length * 0.95)].toFixed(1); return out; });
@@ -99,6 +99,22 @@ const J = x => JSON.stringify(x);
         setTimeout(() => done(!!c && a === c.toDataURL()), 900); })), tag + 'motion off: one still, start to end');
       await p.evaluate(() => { momentStop(); sfxSwitch(true); });
 
+      /* the curves and the circle: hand drawn motion uses the four named
+         curves, none of them straight, and the dark disc is CQ's size in
+         every frame while it is there */
+      const m = await p.evaluate(() => {
+        const bent = ['out', 'in', 'move', 'breath'].every(k => { const f = MOTION[k]; let last = 0, up = true, off = 0; for (let i = 0; i <= 100; i++) { const v = f(i / 100); if (v < last - 1e-9) up = false; last = v; off = Math.max(off, Math.abs(v - i / 100)); } return up && f(0) === 0 && f(1) === 1 && off > 0.05 && /^cubic-bezier/.test(MOTION.css[k]); });
+        const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d'), d = momentDisc(), grew = [];
+        for (const end of [MOM_END, MOM_END_BADGE]) { const badge = end === MOM_END_BADGE ? momentBadge({ aimed: ['Judge'], sab: { gone: ['Judge'] } }) : null;
+          for (let t = 0; t < end; t += 0.1) { momentFrame(g, d, [], 1, t, false, badge); for (let a = 0; a < 6.28; a += 0.8) if (g.getImageData(Math.round(d.x + (d.r + 3) * Math.cos(a)), Math.round(d.y + (d.r + 3) * Math.sin(a)), 1, 1).data[3]) grew.push(+t.toFixed(1)); } }
+        momentFrame(g, d, [], 1, MOM_END - 0.6, false); const at = k => g.getImageData(Math.round(d.x + d.r * k), Math.round(d.y), 1, 1).data[3];
+        return { bent, grew: grew.slice(0, 5), middle: at(0.1), edge: at(0.8) }; });
+      ok(m.bent, tag + 'the four named curves rise from 0 to 1 and none is a straight line');
+      ok(!m.grew.length, tag + 'the circle never grows ' + J(m.grew));
+      ok(m.middle < m.edge, tag + "CQ's light returns from the middle out " + J(m));
+      if (!rm) { await run(); await p.evaluate(() => relAnswer('something_moved')); await flying(); await p.evaluate(() => momentStop());
+        const e = await p.evaluate(() => document.getElementById('rel').getAnimations().map(a => a.effect.getTiming().easing).filter(x => /cubic/.test(x)));
+        ok(e.length >= 1, tag + 'the card comes back on a curve ' + J(e)); }
       const cost = await p.evaluate(() => { const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * dpr; c.height = innerHeight * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
         const places = momentPlaces({ places: W.filter(n => n.cf).slice(0, 12).map(n => ({ i: n.i, from: 5, to: 3 })) }), d = momentDisc(), T = [];
         for (let t = 0; t < MOM_END; t += 0.1) { const a = performance.now(); momentFrame(g, d, places, 1, t, false); g.getImageData(0, 0, 1, 1); T.push(performance.now() - a); }
