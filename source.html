@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7004 3190fcac 2026-12-26 07:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v7008 30638fd6 2026-12-26 08:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -17781,7 +17781,7 @@ var LIMBPTS=[
  {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', lab:'Centre of the palm', limb:'arm', face:'front', src:'text', say:'the centre of the palm',
+ {nm:'Talahridaya', lab:'Center of the palm', limb:'arm', face:'front', src:'text', say:'the center of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
@@ -17811,7 +17811,7 @@ var LIMBPTS=[
  {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
- {nm:'Talahridaya', lab:'Sole of the foot', limb:'leg', face:'front', src:'text', say:'the centre of the sole',
+ {nm:'Talahridaya', lab:'Sole of the foot', limb:'leg', face:'front', src:'text', say:'the center of the sole',
   rule:'0.65 of the way from the ankle to the sole, on the middle of the foot (the sole itself is not seen)',
   at:function(L){var y=L.ankle+0.65*(L.sole-L.ankle); return [L.leg(y), y];}},
  {nm:'Kshipra', lab:'Between the first two toes', limb:'leg', face:'front', src:'chart', say:'between the first two toes',
@@ -18242,7 +18242,7 @@ const CHILD=[
  {nm:'Shock',       opp:'Groundedness',addr:'Prefrontal and dermis',      loc:'forehead, skin',     seat:'3rd Eye',ic:'M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M12 12m-4.5 0a4.5 4.5 0 109 0 4.5 4.5 0 10-9 0',
   sub:[{nm:'Alert',  val:'wanted',  d:'The jolt that stops the body and puts every sense on what just happened. It lands, it is felt, and it passes through the skin.'},
        {nm:'Frozen', val:'unwanted',d:'The flood that outruns the nerve. It scatters into the skin, the body goes still or goes absent, and the charge sits on the surface.'}]},
- {nm:'Sad',         opp:'Happy',       addr:'Cardiac plexus',             loc:'centre chest',       seat:'Heart',  ic:'M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z'},
+ {nm:'Sad',         opp:'Happy',       addr:'Cardiac plexus',             loc:'center chest',       seat:'Heart',  ic:'M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z'},
  {nm:'Surprise',    opp:'Readiness',   addr:'Upper chest and back',       loc:'upper torso',        seat:'Heart',  ic:'M12 3v18M7 7c-3 2-3 9 0 11M17 7c3 2 3 9 0 11',
   sub:[{nm:'Delight',val:'wanted',  d:'The unexpected lands and the chest opens to it. A quick breath in, the eyes widen, then the body settles toward what arrived.'},
        {nm:'Startle',val:'unwanted',d:'The unexpected lands before it is framed and the body braces first. Shoulders lift, the breath catches, and the brace does not let go.'}]},
@@ -18498,11 +18498,11 @@ const SI=[
  /* a branch. it divides by a rule it did not choose. */
  {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3',meta:"a branch. it divides by a rule it did not choose."},
  /* one point, dead centre of the ring. nothing either side of now. */
- {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead centre of the ring. nothing either side of now."},
+ {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead center of the ring. nothing either side of now."},
  /* a bowl. it holds because it sits below what it holds. */
  {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0',meta:"a bowl. it holds because it sits below what it holds."},
  /* a level, and the bubble reading centre. */
- {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading centre."},
+ {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading center."},
  /* two arcs leaning into each other, meeting under load. */
  {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8',meta:"two arcs leaning into each other, meeting under load."},
  /* a chain link opened. the load it carried is set down, not cut. */
@@ -20430,7 +20430,7 @@ const DESCENT=[
   inferred:false,
   inferenceBasis:'The hyper-complex placement, the name Dysregulation, and the sub line "bipolar · ADHD" are source-defined in HCX_LIB (engine/data/nodes.js), not separately owner-ruled the way Sociopathy was on 26 October. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed first pass, not a clinical diagnosis, and they describe a structural pattern, overshoot without settling, rather than either named disorder on its own. HCX_LIB bundles two distinct DSM-5-TR categories under one family name, a mood disorder and a neurodevelopmental disorder, from two different clinical chapters, and that bundling is addressed rather than assumed, in the pass A research finding below. Pass B went further and found the construct is not dimensionally uniform even within each half of the bundle: ADHD\u2019s own three presentations differ in whether a high or expansive pole exists at all, and bipolar disorder\u2019s own spectrum, from cyclothymic temperament through bipolar II to bipolar I, is itself an unresolved dimensional-versus-categorical question in the literature, not a settled single axis the way this entry\u2019s "overshoots at both ends" image implies. Pass C reviewed the wording above for deterministic or stigmatizing phrasing, for whether the proposed opposite is overclaimed as validated rather than an inferred coinage, and for whether any line reads as clinically labeling an individual rather than describing a pattern, and confirmed two of pass B\u2019s most load-bearing numeric claims against the published record; none of the three wording defects were found, and the numbers held up. Pass D traced the entry into the real engine, confirmed no fabricated edge, found that the gate this entry would sit behind asserts a harm-to-others lineage this research does not support, named concrete falsification signs, and stated the consent and trust boundary. See crosswalk, falsification and trustBoundary below, and the pass D finding.',
   behavior:'May show swings between high-energy, expansive or irritable stretches and low-energy, depleted or inattentive stretches, with difficulty holding a steady middle state. Can look like elevated mood, rapid or urgent speech, reduced need for sleep, or risky decisions at one end, and flat affect, exhaustion, trouble starting or finishing tasks, or low mood at the other. Two differently-shaped patterns sit inside this one family name, and nothing here assumes a person runs only one: a mood disorder\u2019s episodic shift, days to weeks of a distinct high or low that stands apart from the person\u2019s own baseline, and a neurodevelopmental disorder\u2019s more continuous pattern of inattention and or hyperactivity-impulsivity present since childhood, without that same episodic break from baseline. A swing between energy and flatness is not on its own evidence that either pattern is present. The two patterns are also not mirror images of one mechanism: a direct adult comparison (Richard-Lepouriel et al, 2016, Journal of Affective Disorders) found ADHD participants reporting higher emotional intensity than bipolar participants on one standard measure (the Affect Intensity Measure) and bipolar participants scoring higher than ADHD participants on a second, lability-focused measure (the Affective Lability Scale), so neither condition reliably owns the "high" pole or the "low" pole. The swing\u2019s shape also depends on which ADHD presentation is present: the combined presentation, by most prevalence estimates roughly half to three quarters of ADHD cases, fits a high and low swing picture, while the predominantly inattentive presentation, roughly a fifth to a third of cases, centers on attentional and energy depletion without a hyperactive or expansive pole at all. This entry\u2019s swing language may describe only part of the ADHD side of this family.',
-  triggerMechanism:'In the source model, the swing is read as a structure that overshoots whatever position it reaches and cannot rest at the centre, so stimulation, stress, sleep loss, or an open-ended task can push it toward either end rather than settle it. A perceived deadline, a loss of structure, conflict, or a stretch of low external demand can be the occasion. This is a working formulation, not a universal cause, and it is not a validated account of why any individual person swings. The two conditions inside this family are not read as overshooting by the same route in the clinical literature. Bipolar disorder\u2019s dysregulation is generally described as mood-congruent and episodic, a shift that outlasts and outscales whatever triggered it by days or weeks; ADHD\u2019s is generally described as a moment-to-moment inhibitory or top-down control deficit, a fast-rising reaction, often to frustration, that the person struggles to dampen once it starts, without the days-long episode structure. A widely cited review (Shaw et al, 2014) lays out three competing accounts of how emotional dysregulation and ADHD relate to each other: as a correlated but distinct dimension that merely travels alongside ADHD, as a core clinical feature of ADHD itself rather than a separate add-on, or as some combination of the two, and the field has not settled which is correct. That open question sits underneath this entry\u2019s single trigger story for the ADHD half and is not resolved by stating the story.',
+  triggerMechanism:'In the source model, the swing is read as a structure that overshoots whatever position it reaches and cannot rest at the center, so stimulation, stress, sleep loss, or an open-ended task can push it toward either end rather than settle it. A perceived deadline, a loss of structure, conflict, or a stretch of low external demand can be the occasion. This is a working formulation, not a universal cause, and it is not a validated account of why any individual person swings. The two conditions inside this family are not read as overshooting by the same route in the clinical literature. Bipolar disorder\u2019s dysregulation is generally described as mood-congruent and episodic, a shift that outlasts and outscales whatever triggered it by days or weeks; ADHD\u2019s is generally described as a moment-to-moment inhibitory or top-down control deficit, a fast-rising reaction, often to frustration, that the person struggles to dampen once it starts, without the days-long episode structure. A widely cited review (Shaw et al, 2014) lays out three competing accounts of how emotional dysregulation and ADHD relate to each other: as a correlated but distinct dimension that merely travels alongside ADHD, as a core clinical feature of ADHD itself rather than a separate add-on, or as some combination of the two, and the field has not settled which is correct. That open question sits underneath this entry\u2019s single trigger story for the ADHD half and is not resolved by stating the story.',
   livedExample:'A person starts a new project at a sudden high pitch, works through the night on it, loses interest within days once the first real obstacle appears, and spends the following week unable to start the next task, missing messages and sleeping through the hours they meant to use. This traces one shape, a high-to-low arc, that a combined-presentation ADHD pattern or a bipolar hypomanic-to-depressive cycle can both produce. A predominantly inattentive ADHD presentation, or a bipolar depressive episode on its own, can look like only the second half of this story, with no preceding high at all, which this single example does not show.',
   impact:'Can cost sustained follow-through, reliable sleep, steady relationships and financial stability when the plans made at one end are not the plans kept at the other. People nearby may find the person\u2019s energy and availability hard to predict, and the person may carry real shame or exhaustion at the gap between who they were at the high point and who they are at the low one. Where either the mood pattern or the attentional pattern is pronounced, ordinary willpower or scheduling advice may not be sufficient on its own, and a missed second clinical determination is reported often enough in the literature on this exact pairing to be worth naming. How often is not settled: comorbidity estimates reviewed here for adult ADHD and bipolar disorder range roughly from under 10 percent to over 30 percent depending on the sample and the measure used, a spread wide enough to suggest the two conditions are being measured inconsistently against each other rather than that one true rate exists. One small comparative study of clinician judgment found the direction of bias running opposite ways by age: a child case was more often labeled bipolar disorder than base rates would predict, and an adult case with the same symptom profile was more often labeled ADHD. If that pattern generalises, the practical risk of a missed second clinical label would not be symmetric across the lifespan, but this comes from a single small study and is reported here as a direction worth watching, not a settled rate.',
   practice:'Notice which end of the swing is running right now, without arguing it away. Separate what the current state makes feel urgent or impossible from what is actually true today, naming the gap out loud or in writing. Choose one step that would still make sense from the other end of the swing before acting on what feels true only from inside this one.',
@@ -21272,8 +21272,8 @@ var PRACTICE=[
      and the evidence is against it (SIG14, TASKS.md), so the practice stays and the claim does not. */
   how:'Hold the statement and read the body. Use it live, in the moment, as an instrument.'},
  {k:'heartpt', nm:'Heart Point Focus', track:'Energy', min:10, tier:2,
-  d:'A white point at the centre of the heart, held for ten minutes.',
-  how:'Visualise a white point glowing bright at the centre of the heart. Hold it. Every '
+  d:'A white point at the center of the heart, held for ten minutes.',
+  how:'Visualise a white point glowing bright at the center of the heart. Hold it. Every '
    +'time attention breaks, bring it back. This dissolves somatic energy around the heart.'},
  {k:'noting', nm:'Noting Meditation', track:'Mind', min:15, tier:2,
   d:'Observer of thoughts. No engagement.',
@@ -21295,7 +21295,7 @@ var PRACTICE=[
   d:'The pre-linguistic foundation. Building your own nervous system map.',
   how:'Breath asymmetry, every other exhale longer. Visualise water descending from the '
    +'crown to the tailbone, slowly. When vibration appears, zoom in. Investigate it in six '
-   +'dimensions: shape, centre, rhythm, temperature, colour, direction.'},
+   +'dimensions: shape, center, rhythm, temperature, color, direction.'},
  {k:'hands', nm:'Healing Hands', track:'Energy', min:15, tier:3,
   d:'The palm field as a directable instrument.',
   how:'Locate the energy in the palms. Visualise the hands. Notice the link between the '
@@ -21303,7 +21303,7 @@ var PRACTICE=[
    +'required. Intention plus motion does the work.'},
  {k:'hardtrauma', nm:'Hard Trauma Meditation', track:'Somatic', min:20, tier:3,
   d:'For the deep ones. Observer mode on a traumatic memory.',
-  how:'Five minutes of breath and centring. Visualise the moment. Allow the charge to build '
+  how:'Five minutes of breath and centering. Visualise the moment. Allow the charge to build '
    +'and arise. Do not engage the thoughts or the emotions as they come. When the charge '
    +'falls, that memory is discharged of its emotion and it can no longer land on you. '
    +'Several times a week.'},
@@ -21315,7 +21315,7 @@ var PRACTICE=[
  {k:'chakra', nm:'Individual Point Meditation', track:'Energy', min:20, tier:3,
   d:'One band at a time. Five minutes of breath, ten of visualisation.',
   how:'Choose the band carrying the most. Five minutes of breath to ground. Then hold a '
-   +'coloured sphere at that nerve plexus for ten to fifteen minutes. One band per sitting.'},
+   +'colored sphere at that nerve plexus for ten to fifteen minutes. One band per sitting.'},
  {k:'candle', nm:'Candle Visualisation', track:'Mind', min:15, tier:3,
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
@@ -22857,7 +22857,7 @@ var KB_RENAME={"descent":"Sacrifice","connection":"Love","exchange":"Communicati
    the canon's "complexes of the child fetters", because a saboteur runs on
    several addresses at once in compute() and never on one. tests/unpack.js
    and tests/engine.js GW hold the two places to one sentence. */
-var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the centre between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the mask your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of coloured glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centred between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
+var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the center between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the mask your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of colored glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centered between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
 /* HARM'S ch IS THE REAL CHAPTER, 6 December. Every row said "Chapter 19",
    The Freedom Definition, which holds no law. Each now cites the chapter that
    carries it under its name, or "" where the book does not number it, read off
@@ -25281,7 +25281,7 @@ const AXCARD=[
   track:'I am too small to be seen.',
   rel:'closed to receiving. I am letting go of the smallness at this address. I am letting go of the belief that what is present cannot be for me.',
   inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. I am open to receive.'},
- {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Centre chest, bilateral, lung influence',
+ {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Center chest, bilateral, lung influence',
   track:'I cannot move forward.',
   rel:'in grief. I am letting go of the weight at this address. I am letting go of the hold on what was or what never came to be.',
   inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. I have room to expand fully. I can breathe the present moment.'}];
@@ -27021,7 +27021,7 @@ var UNPACK_BASE={
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
  'spot:throat':'The front of your neck, from under your jaw down to the soft dip between your two collarbones.',
- 'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the centre of your chest.',
+ 'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the center of your chest.',
  'level:crown':'No bundle of nerves sits under the top of your head, only the outer layer of the brain, and most of the nerves of your head join lower down at the brainstem.',
  'cortex':'The cortex is the wrinkled outer layer of your brain under the top of your head, and it is not a bundle of nerves.',
  'level:eye':'This bundle of nerves sits in the cavernous sinus, a pool of veins beside the small bony cup in the middle of your skull.',
@@ -27068,7 +27068,7 @@ var UNPACK_BASE={
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */
- 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centres, in hertz.',
+ 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
  'previous milestone':'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
  'harmonic timeline':'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
  'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
@@ -27116,7 +27116,7 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the colour your figure gives off: each point\'s colour, as strong as that point is open.',
+ 'auric field':'The auric field is the color your figure gives off: each point\'s color, as strong as that point is open.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
@@ -27187,7 +27187,7 @@ var UNPACK_BASE={
  'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
  'rel:vault':'Your vault is every address you have ever released, kept on your record.',
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
- 'rel:quiet':'The colour behind a word is the weight it carried, and it fades by as much as this release took off.',
+ 'rel:quiet':'The color behind a word is the weight it carried, and it fades by as much as this release took off.',
  'rel:lighter':'A line you marked heavy before, said again to the end this time and left unmarked.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
@@ -27262,13 +27262,13 @@ var UNPACK_BASE={
     the rest mean the same thing on every page but this one says what the
     figure does with it. */
  'held places':'Held places are the places in your body holding a story, and a reading of them is taken each time you commit a story or finish a release.',
- 'char:light and breath':'Coherence lights the field and vitality moves it, and the glow behind the figure is the colour your whole field gives off, mixed by how bright each point is.',
+ 'char:light and breath':'Coherence lights the field and vitality moves it, and the glow behind the figure is the color your whole field gives off, mixed by how bright each point is.',
  'char:coherence':'Coherence is when what you mean, what you do and what your body does point the same way, and it sets how wide, bright and whole the figure and field are.',
  'char:vitality':'Vitality is how much energy the field has, and it sets how far and how fast the field breathes.',
  'char:decoherence':'Decoherence is your shadow, the charge on all your addresses against the most they could hold, and it opens the gaps in the field.',
  'char:assemblage points':'The bar shows how closed a point is, from the charge on its own addresses, and past about a third the field pinches there, runs slow and breaks up, while an open point swells.',
  'char:addresses':'Each point is one address, most sit round the body at the height of their point and go slowly round the spine, and size and brightness are the address\u2019s charge.',
- 'char:rings':'A ring in a point\u2019s own colour marks a saboteur, the body under it dims with its weight, and a second ring outside a bold one marks a complex.',
+ 'char:rings':'A ring in a point\u2019s own color marks a saboteur, the body under it dims with its weight, and a second ring outside a bold one marks a complex.',
  /* THE FIELD'S LEFT MENU, round RB and the P3 menu pass. Every reading on the
     rail is one bar with its mark and its one word inside it, and the word is a
     carrier of its sentence here, read with the rail context so a word that
@@ -27356,7 +27356,7 @@ var UNPACK_BASE={
  'confirmed':'Confirmed means you said yes, this pattern is yours, or you chose a practice to work on it.',
  'unanswered':'Unanswered means the instrument read this from what you wrote, and you have not said yes or no to it yet.',
  'declined':'Declined means you turned down a practice the instrument suggested, and your record keeps that.',
- 'practised':'Practised counts the rituals on your record that were done.',
+ 'practised':'Practiced counts the rituals on your record that were done.',
  'not done':'Not done counts the times in a row a ritual came due and was not marked done.',
  'from your words':'From your words means a feeling word you wrote names this pattern.',
  'from the seat':'From the point means your words pointed at this part of the body, and the instrument picked the spot there because no word named one.',
@@ -27378,7 +27378,7 @@ var UNPACK_BASE={
  'client:confirmed':'Confirmed means the client said yes, this pattern is theirs, or chose a practice to work on it.',
  'client:unanswered':'Unanswered means the instrument suggested this pattern or a practice for it, and the client has not said yes or no.',
  'client:declined':'Declined means the client turned down a practice the instrument suggested, and the record keeps that.',
- 'client:practised':'Practised counts the days in this window a practice was done in full or in part.',
+ 'client:practised':'Practiced counts the days in this window a practice was done in full or in part.',
  'client:done':'Done means the practice was run start to finish that day.',
  'client:part done':'Part done means the practice was started that day and some of its steps were run.',
  'client:skipped':'Skipped means the client chose not to run it that day, which is a choice and does not count as a miss.',
@@ -35428,7 +35428,7 @@ const SIGHT=[
  {k:'torus', nm:'the torus', need:'two', layer:false,
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
-  what:'The auric field round your figure: the colour your open points give off.'},
+  what:'The auric field round your figure: the color your open points give off.'},
  {k:'ebody', nm:'the energy body', need:'four', layer:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
@@ -35498,7 +35498,7 @@ const PLANS=[
     its tooltip (ui/paywall.js's pwCard), so this is still the one place the
     sentence lives. */
  {k:'four',  nm:'Practitioner', own:true, per:'month', grant:1200, lead:true, built:false,
-  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practise, and set up their protocol, the practices each of them works through.'}];
+  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
 /* no prototype, so a plan.tier of "constructor" off a record names no tier
    rather than Object's own function, which the boundary read as a tier and
    kept (validateProfile, engine/schema.js) */
@@ -36581,7 +36581,7 @@ function wholeSay(w){
  var bits=[];
  if(w.n.R)bits.push('released '+u(w.n.R,'line','lines'));
  if(w.n.I)bits.push('reframed '+u(w.n.I,'line','lines'));
- if(w.n.D)bits.push('practised '+u(w.n.D,'day','days'));
+ if(w.n.D)bits.push('practiced '+u(w.n.D,'day','days'));
  if(!bits.length)return null;
  var s=bits.join(', ');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
@@ -38525,7 +38525,7 @@ function traceFromRecord(p,intents,reading,o){
   var src=older?'inferred':'observed';
   var ek=node('practice_event',id,src,{at:typeof x.done==='string'?x.done:null});
   if(ek)edge(rk,'produces',ek,src,{derived:true,
-   why:older?'saved before planned and practised were split; ledgerRead counts it practised and nothing recorded it'
+   why:older?'saved before planned and practiced were split; ledgerRead counts it practiced and nothing recorded it'
     :'marked done'});});
 
  /* THE CHAIN, read off the reading handed in, and only then. A reading
@@ -40264,7 +40264,7 @@ function insKindNoun(kind){
  return insArt(w)+' '+w;}
 function insParasOther(sel,o){
  var nm=sel.nm||'';
- var lead=sel.kind==='core'?'The core is the centre of the wheel.':(nm?insCap1(nm)+' is '+insKindNoun(sel.kind)+'.':insCap1(insKindNoun(sel.kind).replace(/^an? /,''))+' is selected.');
+ var lead=sel.kind==='core'?'The core is the center of the wheel.':(nm?insCap1(nm)+' is '+insKindNoun(sel.kind)+'.':insCap1(insKindNoun(sel.kind).replace(/^an? /,''))+' is selected.');
  var cl1=[insClause(insSeg(lead,['model:'+sel.kind],'model'),0)];
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){
@@ -60955,7 +60955,7 @@ var MARKS=[
   ic:'M12 21V6 M7 11l5-5 5 5',
   t:function(l){return l.done>=1;}},
  {k:'days3', draft:true, fam:'Practice', b:'Root', nm:'Three days',
-  to:'Practise on three days. They do not need to be in a row.',
+  to:'Practice on three days. They do not need to be in a row.',
   d:'Three days of practice on the record.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8',
   t:function(l,s){return s.days>=3;}},
@@ -60985,27 +60985,27 @@ var MARKS=[
   ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
   t:function(l){return l.done>=100;}},
  {k:'week', fam:'Practice', b:'Root', nm:'Seven days',
-  to:'Practise on seven days. They do not need to be in a row.',
+  to:'Practice on seven days. They do not need to be in a row.',
   d:'Seven days of practice on the record. This is where it stops being a decision each morning.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4',
   t:function(l,s){return s.days>=7;}},
  {k:'days14', draft:true, fam:'Practice', b:'Root', nm:'Fourteen days',
-  to:'Practise on fourteen days. They do not need to be in a row.',
+  to:'Practice on fourteen days. They do not need to be in a row.',
   d:'Fourteen days of practice on the record.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8 M8 18h8',
   t:function(l,s){return s.days>=14;}},
  {k:'month', fam:'Practice', b:'Root', nm:'Thirty days',
-  to:'Practise on thirty days. They do not need to be in a row.',
+  to:'Practice on thirty days. They do not need to be in a row.',
   d:'Thirty days of practice on the record. The nervous system has had long enough to believe you.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 15l2 2 4-4',
   t:function(l,s){return s.days>=30;}},
  {k:'days60', draft:true, fam:'Practice', b:'Root', nm:'Sixty days',
-  to:'Practise on sixty days. They do not need to be in a row.',
+  to:'Practice on sixty days. They do not need to be in a row.',
   d:'Sixty days of practice on the record.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 14l6 5 M15 14l-6 5',
   t:function(l,s){return s.days>=60;}},
  {k:'season', fam:'Practice', b:'Root', nm:'Ninety days',
-  to:'Practise on ninety days. They do not need to be in a row.',
+  to:'Practice on ninety days. They do not need to be in a row.',
   d:'Ninety days of practice on the record. Nothing about this is a beginner number.',
   ic:'M12 3a9 9 0 109 9 M12 3v9h9 M12 12l5 5',
   t:function(l,s){return s.days>=90;}},
@@ -61058,9 +61058,9 @@ var MARKS=[
     Field's is a release a person started there and ran. Neither is ever given
     for opening a page or looking at one, and neither pays a point: the places
     a release opens already do (engine/progress.js). DRAFT NAMES, his to give. */
- {k:'centres', draft:true, fam:'Ground', b:'Throat', nm:'All seven centres',
-  to:'Release at least once at each of the seven centres, root to crown.',
-  d:'You have released at least once at each of the seven centres, root to crown.',
+ {k:'centres', draft:true, fam:'Ground', b:'Throat', nm:'All seven centers',
+  to:'Release at least once at each of the seven centers, root to crown.',
+  d:'You have released at least once at each of the seven centers, root to crown.',
   ic:'M12 2.5v1 M12 5.7v1 M12 8.9v1 M12 12a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2 M12 17.3v1 M12 20.5v1 M7 4a13 13 0 000 16 M17 4a13 13 0 010 16',
   on:function(p){return centresAt(p).at;},
   t:function(l,s,p){return centresAt(p).all;}},
@@ -83596,7 +83596,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const canvas=document.createElement('canvas');
  canvas.id='srcface';
  canvas.hidden=true;
- canvas.setAttribute('aria-label',"Source's reading circle. Seven rings are the seven assemblage points, Root at the centre and Crown outside, and each dot on a ring is one body address, brighter where it carries more charge.");
+ canvas.setAttribute('aria-label',"Source's reading circle. Seven rings are the seven assemblage points, Root at the center and Crown outside, and each dot on a ring is one body address, brighter where it carries more charge.");
  /* UNPACK EVERY SYMBOL: the amplified file's caption, which named every mark
     on the face, travelled with it as the hover, since the box has no room for
     a caption of its own.
@@ -83635,7 +83635,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     which the tooltip sets (.tip-b, shell/head.html). */
  const TITLE=["Source's reading circle",
   "Dots: the 108 somatic addresses, exact places in your body. Bigger means more charge",
-  "Rings: the seven assemblage points, base of the spine in the centre, top of the head outside",
+  "Rings: the seven assemblage points, base of the spine in the center, top of the head outside",
   "Light between dots: a saboteur, a habit running on those places",
   "Rim marks: the laws, ways of keeping your integrity",
   "Top and bottom marks: the 4 field anchors, two above the body, two below"].join("\n");
@@ -89170,7 +89170,7 @@ const FLAYS=[
  {k:'chains',nm:'Chains',d:frCirc(5.4,18.6,1.6)+frCirc(11,13,2.3)+frCirc(17.4,6.6,3)+'M6.6 17.4l2.8-2.8M12.7 11.3l2.6-2.6',
   tip:'How a pattern compounds: complex, hyper complex, super complex, inward.'},
  {k:'laws',nm:'Laws',d:frCirc(12,12,2.4)+frTicks(7,5.2,10,[1,.6,.9,.45,.8,.55,.95]),
-  tip:'The twenty one laws, set by point. Their sum is the number at the centre.'},
+  tip:'The twenty one laws, set by point. Their sum is the number at the center.'},
  {k:'gates',nm:'Gates',d:frCirc(12,12,3.1)+'M12 8.9V3.6M9.6 6L12 3.6 14.4 6M12 15.1v5.3',
   tip:'The six gates round the core. Each higher gate sits across from the lower one it stands against.'},
  {sep:true},
@@ -90501,7 +90501,7 @@ const FB_LAYERS=[
     bar's own single-layer switch for each of the three is gone, because
     that circle is what he marked. */
  {k:'laws',g:'carry',nm:'Laws of Moral Integrity',ic:fbFlay('laws'),
-  tip:'The '+SI.length+' Laws of Moral Integrity, each set at its assemblage point. Their sum is the number at the centre.'},
+  tip:'The '+SI.length+' Laws of Moral Integrity, each set at its assemblage point. Their sum is the number at the center.'},
  {k:'gates',g:'carry',nm:'Laws of Action',ic:fbFlay('gates'),
   tip:'The Laws of Action round the core, each move of right action set across from the wrong action it stands against.'},
  /* FETTER, THE ONE TIER MISSING FROM THIS BAR, added 2 November. It
@@ -95228,7 +95228,7 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'Ida on your left and pingala on your right wind round the centre channel. A stretch runs smooth where its centre is open, turns ragged where it is impaired and stops where it is blocked. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the center channel. A stretch runs smooth where its center is open, turns ragged where it is impaired and stops where it is blocked. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
   tip:'The 14 channels of Chinese medicine: 12 run down each side and 2 down the middle. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
@@ -98085,7 +98085,7 @@ var CH_OVERLAYS=[
  {k:'torus', nm:'Torus', on:true,
   d:'The field round the body. The points bend it and vitality makes it breathe.'},
  {k:'heat', nm:'Heat map', on:false,
-  d:'The body coloured by the charge it carries, cool to hot.'}];
+  d:'The body colored by the charge it carries, cool to hot.'}];
 /* ring icons, 24 by 24, stroked and never filled. A ring of dots, an apple
    torus with its axis, a heat ring that is dense at the middle, and the trace
    mark the rest of the product already wears. */
@@ -105761,7 +105761,7 @@ function srcPeerDiscourseFrame(input){
  }
  // A bounded morphology table relates an action to its own gerund. The
  // object is open vocabulary, not a predefined list of tasks.
- var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practising',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
+ var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practicing',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
  if(/^(wanted|planned|hoped|intended|meant|want|plan|hope|intend)$/.test(verb)&&low[at]==='to'){
   stage='intention';stance=verb;at++;
  }else if(/^(started|began|continued|finished|completed)$/.test(verb)){
@@ -114486,7 +114486,7 @@ function anaAxisCard(r,nm){
   [unp('installed','Installed'),crBadge(c.seat,pct('installed',iv)||0,{size:'md',raw:fmtPct('installed',iv),title:c.opp+' installed'})],
   ['Fetters',anaN(own.length)]]);
  h+='<p class="ad-p">'+unpSay('axis')+' Held is how much '+c.nm.toLowerCase()+' is stored. Installed is how much '
-  +c.opp.toLowerCase()+' is in place. Coherence is the centre of this axis, not either end. It runs through <b>'
+  +c.opp.toLowerCase()+' is in place. Coherence is the center of this axis, not either end. It runs through <b>'
   +anaPl(own.length,'fetter','fetters')+'</b>. '+anaHeldSay(own)+'</p>';
  h+='<div class="pm-eye">Its fetters</div>'+anaAddrRows(own,10);
  h+='<div class="pm-eye" style="margin-top:12px">By point</div>'+anaBySeat(own);
@@ -115107,7 +115107,7 @@ function mirrorDayActs(r){
  try{var day=ritToday0(), cl=ritChallenge({});
   chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
    var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
- try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practise '+p.nm,TAB.RITUAL);}catch(e){}
+ try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practice '+p.nm,TAB.RITUAL);}catch(e){}
  add('Write in the Journal',TAB.STORY);
  if(SI.some(function(l){return !insLawRead(l.nm);}))add('Answer the next questions','questions');
  return A;}
@@ -118172,7 +118172,7 @@ function avdyP4(r){
  var rc=null; try{rc=(r.darkB&&typeof ritFor==='function')?ritFor({darkB:r.darkB,DQ:r.DQ}):null;}catch(e){}
  if(rc&&rc.called){
   var hs=String(rc.called.how||'').split(/(?<=\.)\s/);
-  slots.push({pri:4,req:!ch,v:['Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Today, practise '+avdyBold(rc.called.nm)+'.']});}
+  slots.push({pri:4,req:!ch,v:['Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Today, practice '+avdyBold(rc.called.nm)+'.']});}
  return avdyFit(slots);}
 function avdySeat(b){var A=AV_OF[b]; return A?A.nm:String(b||'');}
 /* THE FIRST LAYER, 25 December. insightWhole (engine/insight.js) finds the person in the record: their own sentence, the day
@@ -131200,7 +131200,7 @@ function ritComplexHtml(k){
   +'<div class="tcx-col"><div class="pm-eye">Release</div>'
   +'<div class="tcx-cap">The old pattern'+(row.opp?', as '+unp('inversion',row.opp):'')+'</div>'+list(row.release)+'</div>'
   +'<div class="tcx-col tcx-in"><div class="pm-eye">Install</div>'
-  +'<div class="tcx-cap">Practise this instead</div>'+list(row.install)+'</div></div>'
+  +'<div class="tcx-cap">Practice this instead</div>'+list(row.install)+'</div></div>'
   /* the pole, phrase by phrase, under the two columns it explains and above the
      rituals that act on it */
   +((pole&&pole.upm)?'<div class="pm-eye">At full expression</div>'+poleMeansHtml(pole,'up')
@@ -136205,7 +136205,7 @@ function ritSugHtml(st){
   /* the law card's source is named only while there is one, so the line is
      never true of a card that is not on the list */
   +'<p class="rv-mean">Read from your story, your avatar\'s stories'+(law?', the places you hold the most charge and the laws your intake has not measured. ':' and the places you hold the most charge. ')
-  +'Each is the practice that point calls for at the charge you carry now. Its colour is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
+  +'Each is the practice that point calls for at the charge you carry now. Its color is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
 /* ---------------- ritual to avatar ----------------
    ROUND QS made this card a picture first. His words: "everything like the
    rest of the app has to be visually symbolic ... more show less tell if you
@@ -137599,7 +137599,7 @@ function ritSuccessHtml(st){
   +'<div class="rv-key" aria-hidden="true"><span><i class="rv-k-cube"></i>Kept</span><span><i class="rv-k-cmiss"></i>Missed</span>'
   +'<span><i class="rv-k-pre"></i>Before your record</span></div>';
  return '<section class="rv-sec rv-c rv-c-ana rv-loopw"><div class="rv-hd"><span class="rv-h">Success over time</span>'+sel+'</div>'
-  +'<p class="rv-mean">What you kept, over the span you pick. A solid square is a day you kept a ritual, in the colour of its point; an outline is planned; dashed is missed. A mark on a day is one you earned that day. Every figure is a count of days, never a grade.</p>'
+  +'<p class="rv-mean">What you kept, over the span you pick. A solid square is a day you kept a ritual, in the color of its point; an outline is planned; dashed is missed. A mark on a day is one you earned that day. Every figure is a count of days, never a grade.</p>'
   +note+grid+bars+'</section>';}
 
 function ritCalCss(){
@@ -138089,7 +138089,7 @@ function ritAiHtml(t,tag){
    which is a different surface. */
 function ritSugKind(x){
  var K=ritKind(ritKindOf(x));
- return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s colour is its kind. '+K.says};}
+ return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s color is its kind. '+K.says};}
 
 /* ---------------- the card ----------------
    The Called for card's face. Since the D-4 grade of 20 November it is three
@@ -140408,7 +140408,7 @@ function rit9WeekHtml(st){
  var empty=!lines.length?'<p class="r9-empty">Nothing on this week. Press New ritual to add one.</p>':'';
  var key=RIT_KINDS.filter(function(K){return K.week!==false;}).map(function(K){
   return '<span class="r9-k"'+rvTip(K.nm,K.says)+'><i style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i>'+esc(K.nm)+'</span>';}).join('')
-  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own colour.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
+  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own color.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
  return '<div class="r9-wh"><button type="button" class="r9-arw" data-act="wk" data-d="-1" aria-label="Week before"'+(RIT.wk<=lo?' disabled':'')+'>'+ritIc('back')+'</button>'
   +'<h3 class="r9-date" data-say="value">'+esc(range)+'</h3>'
   +'<button type="button" class="r9-arw" data-act="wk" data-d="1" aria-label="Week after"'+(RIT.wk>=RIT_WK_AHEAD?' disabled':'')+'>'+ritIc('fwd')+'</button>'
@@ -142230,7 +142230,7 @@ function rgsPickAt(x,y){
 }
 function rgsTipAt(x,y){
  var best=rgsPickAt(x,y);if(!best)return '';
- if(best.core)return 'Your coherence, as the light at the centre.';
+ if(best.core)return 'Your coherence, as the light at the center.';
  var n=best.n, nm=/_Unnamed$/.test(n.k)?'An address with no name yet':n.k;
  return nm+((n.sq||0)>=4?', held at ':', at ')+n.b+'.';}
 /* one seat's circle, set to what it does now. The ring is the seat's own
@@ -142864,9 +142864,9 @@ function coneOpen(inTab){
    +'aria-label="'+(CONE.climb
      ?'The climb.'
      :CONE.top
-     ?'The compass from the top. Seven assemblage points bent around your coherence, and eight axes, each with its coherent pole at the rim and its inversion at the centre.'
+     ?'The compass from the top. Seven assemblage points bent around your coherence, and eight axes, each with its coherent pole at the rim and its inversion at the center.'
      :CONE.shells
-     ?'The registers. Seven shells of light, one per point, Root on the outside and Crown at the centre. Each address is a patch on its point\'s shell, and where it holds charge the patch falls in and goes dark. The light at the centre is your coherence.'
+     ?'The registers. Seven shells of light, one per point, Root on the outside and Crown at the center. Each address is a patch on its point\'s shell, and where it holds charge the patch falls in and goes dark. The light at the center is your coherence.'
      :'The registers. Seven shells of light, one per point.')
    +'"></canvas>'
    /* the climb board (clSvg, below), laid over the canvas's own box */
@@ -143188,7 +143188,7 @@ function ladderHtml(){
  if(!s.days)
   h+='<p class="ld-p">Nothing on the record yet. Mark a ritual done and the first day is on.</p>';
  else if(!s.live)
-  h+='<p class="ld-p">'+(lastOn?'Last practised '+esc(lastOn)+'. ':'')
+  h+='<p class="ld-p">'+(lastOn?'Last practiced '+esc(lastOn)+'. ':'')
    +(s.best>1?'Longest held: '+dys(s.best)+'.':'')+'</p>';
  else if(s.best>1&&s.best<s.run)
   h+='<p class="ld-p">Longest held: '+dys(s.best)+'.</p>';
@@ -143229,7 +143229,7 @@ function ladderHtml(){
     the figures said nought. COPY.md, Value: a dash is the honest glyph for
     nothing yet, and it is not zero. Round J13. */
  var ldn=function(n,one,many){return n?n+(n===1?one:many):'\u2013';};
- var LG=[['Practised',ldn(l.minutes,' minute',' minutes')]];
+ var LG=[['Practiced',ldn(l.minutes,' minute',' minutes')]];
  if(l.planned>l.minutes)LG.push(['Planned',
   (l.planned-l.minutes)+((l.planned-l.minutes)===1?' minute':' minutes')]);
  LG=LG.concat([['Saved',ldn(l.rituals,' ritual',' rituals')],
@@ -146598,7 +146598,7 @@ function badgeArtist(){
   B(0,0,44,W);
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
- pic('mark:centres',{nm:'All seven centres',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ pic('mark:centres',{nm:'All seven centers',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:days14']=function(){
  /* mark days14: Fourteen days. Practice family, step 3. */
@@ -147916,7 +147916,7 @@ BADGEART.lazy('mark:back','Came back',function(){return badgeArtistOnce()('mark:
 BADGEART.lazy('mark:body1','First point embodied',function(){return badgeArtistOnce()('mark:body1','First point embodied');});
 BADGEART.lazy('mark:body3','Three points embodied',function(){return badgeArtistOnce()('mark:body3','Three points embodied');});
 BADGEART.lazy('mark:body7','Every point embodied',function(){return badgeArtistOnce()('mark:body7','Every point embodied');});
-BADGEART.lazy('mark:centres','All seven centres',function(){return badgeArtistOnce()('mark:centres','All seven centres');});
+BADGEART.lazy('mark:centres','All seven centers',function(){return badgeArtistOnce()('mark:centres','All seven centers');});
 BADGEART.lazy('mark:days14','Fourteen days',function(){return badgeArtistOnce()('mark:days14','Fourteen days');});
 BADGEART.lazy('mark:days3','Three days',function(){return badgeArtistOnce()('mark:days3','Three days');});
 BADGEART.lazy('mark:days60','Sixty days',function(){return badgeArtistOnce()('mark:days60','Sixty days');});
@@ -149659,8 +149659,8 @@ function runCoreDrill(){
     +(r.benign?'expanding':'contracting '+fmtPct('lean',r.malig))+'</b>. ')+'Radiance <b>'
   +fmtPct('radiance',r.radiance)+'</b>. The field is the geometry of that '
   +'radiance. It is harmonic, so patterns sit at registers rather than '
-  +'anywhere, and what radiates outward tends to carry the colour of the '
-  +'loudest point. The core takes its colour from the coherence ramp, so '
+  +'anywhere, and what radiates outward tends to carry the color of the '
+  +'loudest point. The core takes its color from the coherence ramp, so '
   +'saturation and size are coherence and nothing else.</p>'
   +gatesBlock(null);
  rdShell(h);}
@@ -150044,7 +150044,7 @@ function runFetterDrill(c){
      not tipped either way. DECISIONS.md carries the full ruling and the map
      to EX, the figure that moves with this across every nerve at once. */
   +'<div class="pm-eye">Which way it leans</div><p class="ad-p">Held high or installed high, either one '
-  +'is this nerve pulled to that side. Level between them is the centre, where it is not pulled either way.</p>'
+  +'is this nerve pulled to that side. Level between them is the center, where it is not pulled either way.</p>'
   +'<div class="pm-eye">It runs '+at.length+' addresses</div><div class="ad-rows">'
   +at.slice(0,10).map(addrRow).join('')
   +(at.length>10?'<div class="pm-more">and '+(at.length-10)+' more</div>':'')+'</div>';
@@ -162379,7 +162379,7 @@ function pracRowHtml(o){
   /* a live client with Field off says only whether they practised this week */
   on=P.days?(since!==null&&since<7):P.act7===true;
   num=P.cq!==null?String(P.cq):'\u2013';
-  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practised this week':'not practised this week'));
+  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practiced this week':'not practiced this week'));
   if(o.kind==='live'&&o.sight)tags=plTags(o.sight);}
  var isBtn=o.kind!=='ended';
  var tag=isBtn?'button':'div';
@@ -162577,7 +162577,7 @@ function pracSay(P){
   +pracAnd(P.yes.map(function(x){return x.name+(x.seat&&x.name.indexOf(x.seat)<0?' ('+x.seat+')':'');}))+'.');
  else out.push(nm+' has not said yes to any pattern yet.');
  var k=pracAcct(P.days).kept;
- out.push(k?'Practised on '+pracPl(k,'day','days')+' in the last '+PRAC_WINDOW_WORD+'.'
+ out.push(k?'Practiced on '+pracPl(k,'day','days')+' in the last '+PRAC_WINDOW_WORD+'.'
   :'No day kept in the last '+PRAC_WINDOW_WORD+'.');
  return out;}
 
@@ -162662,7 +162662,7 @@ function pracChain(p,x,R){
  if(x.protocols.length){
   var acc=x.protocols.some(function(id){var v=pracProtoOf(R,id); return v&&v.status==='accepted';});
   st.push(['Practice',(acc?'chosen':'suggested, no answer yet')
-   +(x.practised?', '+unp('practised','practised','client')+' '+pracPl(x.practised,'time','times'):'')]);}
+   +(x.practised?', '+unp('practised','practiced','client')+' '+pracPl(x.practised,'time','times'):'')]);}
  if(x.evFor||x.evAgainst)st.push(['Evidence',x.evFor+' for, '+x.evAgainst+' against']);
  st.push(['Answer',x.state==='confirmed'
   ?(x.by==='protocol'?nm+' chose a practice for it':nm+' said yes to it')
@@ -163391,7 +163391,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word, the seven assemblage points and whether you practised in the last 7 days</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word, the seven assemblage points and whether you practiced in the last 7 days</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -163694,7 +163694,7 @@ function pracSinceWord(P){
  if(!P.days)return '';
  var n=pracSince(P.days);
  if(n===null)return 'no practice in '+PRAC_WINDOW_WORD;
- return n<=0?'practised today':(n===1?'practised yesterday':'practised '+n+' days ago');}
+ return n<=0?'practiced today':(n===1?'practiced yesterday':'practiced '+n+' days ago');}
 /* [group, days since a day was kept]: lower group first, longer since first */
 function pracAttn(P){
  if(!P.days)return [3,0];
@@ -163793,7 +163793,7 @@ function pracWheelHtml(){
     +'aria-pressed="'+(PRAC_SLOT===key)+'" aria-label="Change '+esc(it.nm)+'"><span class="pr-sd">'+(i+1)+'</span>'
     +'<span class="pr-st">'+esc(it.nm)+(k==='rit'?'<small>'+esc(it.sub+time)+'</small>':'')+'</span></button>';}});
  return '<div class="pr-wheelbox pr-swap" data-prdrop="1"><div class="pr-wheel" role="group" aria-label="'
-  +esc(P.nm+' at the centre'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
+  +esc(P.nm+' at the center'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
   +'<svg viewBox="-66 -50 132 100" aria-hidden="true"><circle r="'+PRAC_RR+'"/>'+spokes+'</svg>'
   +'<div class="pr-hub" style="--c:'+pracCol(top)+'"><span>'+esc(P.nm)+'</span>'+(P.cq!==null?'<b>'+P.cq+'</b>':'')+'</div>'
   +slots+'</div></div>';}
@@ -163890,7 +163890,7 @@ function pracManyHtml(){
   var a=pracAcct(P.days);
   var doing=P.days?(P.yes.length?P.yes.map(function(y){return y.name;}).join(', '):'Nothing taken on yet')
    :(P.shared?'No days read yet':'Field, not shared');
-  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practised this week':'not practised this week');
+  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practiced this week':'not practiced this week');
   return '<tr><th scope="row">'+esc(P.nm)+'<small>'+esc(doing)+'</small></th>'+M.cols.map(function(k){
     var st=pracStOn(P,k);
     return '<td'+(k===M.day?' class="at"':'')+'>'+(st?'<i class="pr-cell st-'+esc(st)+'" role="img" aria-label="'+esc(P.nm+', '+pracDayWord(k)+', '+pracStWord(st))+'" title="'
@@ -163906,7 +163906,7 @@ function pracManyRailHtml(){
  var g=PC_GROUP&&pcGroup(PC_GROUP), ids=M.list.map(function(P){return P.id;});
  var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">'+esc(g?g.name:'Accountability')+'</span><span class="ins-kd">'+n+(n===1?' person, ':' people, ')+PRAC_WINDOW_WORD+'</span></span>'
   +(known.length?'<span class="ins-fg">'+wk+'<small> of '+known.length+'</small></span>':'')+'</div>'
-  +(known.length?'<p class="pr-side pr-right">practised this week</p>':'');
+  +(known.length?'<p class="pr-side pr-right">practiced this week</p>':'');
  if(M.day){
   h+='<h3 class="pr-h">'+esc(pracDate(M.day))+'</h3><div class="pr-rows">'
    +PRAC_KEY.map(function(x){
@@ -164859,7 +164859,7 @@ var GUIDE={
     guides are one, and the rows of the hidden left rail left with it. */
  dashboard:{nm:'Journal', rows:[
   {q:'#stuni', ic:'circle', nm:'Reading circle',
-   say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
+   say:'Seven rings, root at the center and crown outside. Each dot is a body address, brighter where it holds more charge.'},
   {q:'.st-glow', ic:'talk', nm:'Talk',
    say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
   {q:'#sttype', ic:'words', nm:'Write',
@@ -164921,7 +164921,7 @@ var GUIDE={
     none on this page (BUILD_STATUS item 12, question 4). */
  rit:{nm:'Ritual', rows:[
   {q:'#flowleft .r9-cq', ic:'chart', nm:'CQ',
-   say:'Your coherence. It colours the room behind your week.'},
+   say:'Your coherence. It colors the room behind your week.'},
   {q:'#ritnew', ic:'plus', nm:'New ritual',
    say:'Name a ritual, pick its kind, its days, its time, how long and where, and add it to your week.'},
   {q:'#flowleft .r9-sec[aria-label="Rituals"]', ic:'list', nm:'Rituals',
@@ -164935,7 +164935,7 @@ var GUIDE={
   {q:'#rit .r9-tiles', ic:'tiles', nm:'Challenge levels',
    say:'Each challenge is five levels over 63 kept days. A level lights when its days are kept.'},
   {q:'#rit .r9-grid', ic:'week', nm:'Week',
-   say:'A column a day, Sunday to Saturday. Each block is one thing to do, coloured by its kind.'},
+   say:'A column a day, Sunday to Saturday. Each block is one thing to do, colored by its kind.'},
   {q:'#flowside .r9-acs', ic:'run', nm:'Streak and missed',
    say:'Days in a row with a ritual marked done, and days missed in the last thirty.'},
   {q:'#flowside .r9-bxs', ic:'archive', nm:'Last 30 days',
@@ -164964,7 +164964,7 @@ var GUIDE={
   {q:'#rdrill .cone-read', ic:'acc', nm:'Coherence',
    say:'Your coherence, read in plain words.'},
   {q:'#rdrill .cone-rec', ic:'run', nm:'The record',
-   say:'Days in a row you practised, and where today stands.'},
+   say:'Days in a row you practiced, and where today stands.'},
   {q:'#cngraph', ic:'chart', nm:'Coherence over time',
    say:'Your coherence by day, week, month, quarter, year or five years.'},
   GD_LEFT].concat(GD_RAIL)},
@@ -167885,7 +167885,7 @@ function lpChain(x){
  if(x.truths)op.push(x.truths+' '+unp('truth line',x.truths===1?'truth line':'truth lines'));
  st.push(['Opened',op.length?op.join(', '):'nothing opened here yet']);
  if(x.protocols.length)st.push(['Practice',lpPlural(x.protocols.length,'practice aims','practices aim')+' here'
-  +(x.practised?', '+unp('practised','practised')+' '+lpPlural(x.practised,'time','times'):'')]);
+  +(x.practised?', '+unp('practised','practiced')+' '+lpPlural(x.practised,'time','times'):'')]);
  if(x.evFor||x.evAgainst)st.push(['Evidence',unp('evidence',x.evFor+' for')+', '+x.evAgainst+' against']);
  /* WHAT YOU SAID CHANGED after each release here, the answers counted in the
     order the question offers them, in the question's own words (RV_SAY). A
@@ -167940,7 +167940,7 @@ function loopHtml(r,where){
     the rail and on a phone the halves stack; on Summary they stand side by
     side, so the list is not squeezed into four narrow columns. */
  var a='<div class="lp-figs">'+lpFig('confirmed','Confirmed',L.confirmed)+lpFig('unanswered','Unanswered',L.unanswered)
-  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practised',L.practice.events)+'</div>';
+  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practiced',L.practice.events)+'</div>';
  var b='';
  if(!L.patterns.length){
   b+='<p class="lp-note">Nothing read yet, so no '+unp('pattern')+' is traced. Write what happened and each '
@@ -177601,5 +177601,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014356428"></div>
+<div id="eof" hidden data-len="014356412"></div>
 </body></html>
