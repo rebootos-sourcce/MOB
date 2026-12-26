@@ -467,13 +467,21 @@ function accForget(id){
     part of a deleted profile this function exists to remove. */
  [typeof AV_KEY!=='undefined'?AV_KEY:null, typeof RIT_KEY!=='undefined'?RIT_KEY:null,
   typeof RIT_MORE_KEY!=='undefined'?RIT_MORE_KEY:null, typeof AFF_KEPT_KEY!=='undefined'?AFF_KEPT_KEY:null,
-  typeof RIT_SCHED_KEY!=='undefined'?RIT_SCHED_KEY:null]
+  typeof RIT_SCHED_KEY!=='undefined'?RIT_SCHED_KEY:null,
+  /* and CQ's own, 26 December: a half answered ritual setup, the keep it
+     mark, the avatar hello and the Thread count all stayed under the id */
+  typeof HUB_SET_KEY!=='undefined'?HUB_SET_KEY:null, typeof HUB_KEEP_KEY!=='undefined'?HUB_KEEP_KEY:null,
+  typeof HUB_AV_HELLO_KEY!=='undefined'?HUB_AV_HELLO_KEY:null, typeof HUB_TH_KEY!=='undefined'?HUB_TH_KEY:null]
   .forEach(function(k){
    if(!k)return;
    try{var o=JSON.parse(STORE.get(k)||'{}');
     if(o&&typeof o==='object'&&!Array.isArray(o)&&Object.prototype.hasOwnProperty.call(o,id)){
      delete o[id]; STORE.set(k,JSON.stringify(o));}}
    catch(e){ok=false;}});
+ /* the two held one key to a profile rather than one row */
+ [typeof ACH_LAST_KEY!=='undefined'?ACH_LAST_KEY:null, typeof CL_KEY!=='undefined'?CL_KEY:null].forEach(function(k){
+  if(!k)return;
+  try{ if(typeof STORE.remove==='function')STORE.remove(k+id); else STORE.set(k+id,''); }catch(e){ok=false;}});
  return ok;}
 function accProfDelete(id){
  var p=profFind(id);

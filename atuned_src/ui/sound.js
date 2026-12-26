@@ -1934,9 +1934,13 @@ function sfxBloom(ac,out,row,t0,gain,fade){
   sfxBloomLet(e,fade>0?fade:BLOOM_FADE);
   SFX_BLOOM_RETIRED++; return false;});
  var e={ac:ac,g:[eL,eR],end:Infinity,held:held};
- e.x=sndEars(ac,eL,eR,held?sfxHeldBus(ac,out):sfxBloomBus(ac,out));
- if(held)e.osc=sfxHeld(ac,eL,eR,row.held,t0);
- else e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ if(held){
+  /* Listen is the one instrument's chord (ui/instrument.js), let go by its own one gain */
+  var c=instrChord(ac,out,row.held,BLOOM_EAR_HZ,row.held.map(function(n,j){return t0+j*HELD_STRUM;}));
+  e.g=[c.g]; e.x=c.x; e.osc=c.osc; e.trim=c.trim;
+ }else{
+  e.x=sndEars(ac,eL,eR,sfxBloomBus(ac,out));
+  e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));}
  SFX_BLOOM_LIVE.push(e);
  return e.end;}
 /* let a chord go on a smooth curve, and stop what would otherwise run for ever */
@@ -1958,6 +1962,7 @@ function sfxBloomLet(e,tau){
    So Listen is held and never struck again. Every note is one oscillator an
    ear, started once and running until a person stops it or picks something
    else. No timer is in the path, so a sleeping tab cannot thin it either.
+   Where each note stands, its slow drift and its room are ui/instrument.js.
 
    THE TIMBRE is the note and three quiet harmonics, exact whole multiples in
    ONE oscillator (a PeriodicWave), so they are locked in phase and cannot
@@ -1966,7 +1971,8 @@ function sfxBloomLet(e,tau){
    The right ear is BLOOM_EAR_HZ above the left, as it was.
 
    NO ECHO. On a steady note an echo is a comb: it raised one ear and cut the
-   other by up to four decibels, a different amount at every pitch.
+   other by up to four decibels, a different amount at every pitch. The room
+   of 26 December does the same, and divides it out note by note.
 
    LOUDNESS. A quiet ear hears 400 Hz about five decibels weaker than 1000,
    so each note is trimmed by the A weighting curve, against 528 Hz and held
@@ -2008,26 +2014,6 @@ function sfxHeldNotes(notes){
   if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
   taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
  return {notes:kept, by:by};}
-/* build them: one oscillator an ear, a raised cosine in, so the start has no
-   corner in it, and nothing after */
-function sfxHeld(ac,eL,eR,notes,t0){
- var out=[], n=64;
- notes.forEach(function(x,j){
-  var im=new Float32Array(x.w.length+1), re=new Float32Array(x.w.length+1), t=t0+j*HELD_STRUM;
-  x.w.forEach(function(v,k){im[k+1]=v;});
-  var wave=ac.createPeriodicWave(re,im,{disableNormalization:true}), up=new Float32Array(n);
-  for(var i=0;i<n;i++)up[i]=x.pk*(0.5-0.5*Math.cos(Math.PI*i/(n-1)));
-  [[eL,x.f],[eR,x.f+BLOOM_EAR_HZ]].forEach(function(ear){
-   var o=ac.createOscillator(), g=ac.createGain();
-   o.setPeriodicWave(wave); o.frequency.setValueAtTime(ear[1],ac.currentTime);
-   g.gain.setValueAtTime(0,ac.currentTime); g.gain.setValueCurveAtTime(up,t,HELD_IN);
-   o.connect(g); g.connect(ear[0]); o.start(t); out.push(o);});});
- return out;}
-function sfxHeldBus(ac,out){
- var Bs=ac.__sfxHeld||(ac.__sfxHeld=[]), B=Bs.filter(function(x){return x.out===out;})[0];
- if(B)return B.bus;
- var bus=ac.createChannelMerger(2); bus.connect(out);
- Bs.push({out:out,bus:bus}); return bus;}
 /* ============================================================
    HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart
    on purpose, and on headphones the two tones meet only inside the head. On
@@ -2078,12 +2064,16 @@ function sndEars(ac,eL,eR,bus){
   var g=ac.createGain(); g.gain.setValueAtTime(0,ac.currentTime);
   /* born at its level: what feeds it is itself born at zero */
   g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
-  (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
+  (i<2?eL:eR).connect(g);
+  /* a merger, or a note's own left and right (ui/instrument.js) */
+  if(Array.isArray(bus))g.connect(bus[i%2]); else g.connect(bus,0,i%2);
+  return g;});}
 function sndEarsRemix(){
  var beds=BED_RETIRING.concat(BED_TAIL?[BED_TAIL.b]:[],BED?[BED]:[]);
  SFX_BLOOM_LIVE.concat(beds).forEach(function(e){
-  var m=sndEarMix(sndSpk(e.ac));
-  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
+  var spk=sndSpk(e.ac), m=sndEarMix(spk);
+  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i%4],e.ac.currentTime,SPK_TAU);}catch(x){}});
+  (e.trim||[]).forEach(function(f){try{f(spk);}catch(x){}});});}
 function sndSpkSet(on){
  var r=(typeof devSet==='function')?devSet('speakers',!!on):{ok:false,err:'NoStore'};
  sndEarsRemix();

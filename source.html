@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7167 cb5eae49 2026-12-26 13:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7174 12ff9ea5 2026-12-26 13:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -80006,9 +80006,13 @@ function sfxBloom(ac,out,row,t0,gain,fade){
   sfxBloomLet(e,fade>0?fade:BLOOM_FADE);
   SFX_BLOOM_RETIRED++; return false;});
  var e={ac:ac,g:[eL,eR],end:Infinity,held:held};
- e.x=sndEars(ac,eL,eR,held?sfxHeldBus(ac,out):sfxBloomBus(ac,out));
- if(held)e.osc=sfxHeld(ac,eL,eR,row.held,t0);
- else e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ if(held){
+  /* Listen is the one instrument's chord (ui/instrument.js), let go by its own one gain */
+  var c=instrChord(ac,out,row.held,BLOOM_EAR_HZ,row.held.map(function(n,j){return t0+j*HELD_STRUM;}));
+  e.g=[c.g]; e.x=c.x; e.osc=c.osc; e.trim=c.trim;
+ }else{
+  e.x=sndEars(ac,eL,eR,sfxBloomBus(ac,out));
+  e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));}
  SFX_BLOOM_LIVE.push(e);
  return e.end;}
 /* let a chord go on a smooth curve, and stop what would otherwise run for ever */
@@ -80030,6 +80034,7 @@ function sfxBloomLet(e,tau){
    So Listen is held and never struck again. Every note is one oscillator an
    ear, started once and running until a person stops it or picks something
    else. No timer is in the path, so a sleeping tab cannot thin it either.
+   Where each note stands, its slow drift and its room are ui/instrument.js.
 
    THE TIMBRE is the note and three quiet harmonics, exact whole multiples in
    ONE oscillator (a PeriodicWave), so they are locked in phase and cannot
@@ -80038,7 +80043,8 @@ function sfxBloomLet(e,tau){
    The right ear is BLOOM_EAR_HZ above the left, as it was.
 
    NO ECHO. On a steady note an echo is a comb: it raised one ear and cut the
-   other by up to four decibels, a different amount at every pitch.
+   other by up to four decibels, a different amount at every pitch. The room
+   of 26 December does the same, and divides it out note by note.
 
    LOUDNESS. A quiet ear hears 400 Hz about five decibels weaker than 1000,
    so each note is trimmed by the A weighting curve, against 528 Hz and held
@@ -80080,26 +80086,6 @@ function sfxHeldNotes(notes){
   if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
   taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
  return {notes:kept, by:by};}
-/* build them: one oscillator an ear, a raised cosine in, so the start has no
-   corner in it, and nothing after */
-function sfxHeld(ac,eL,eR,notes,t0){
- var out=[], n=64;
- notes.forEach(function(x,j){
-  var im=new Float32Array(x.w.length+1), re=new Float32Array(x.w.length+1), t=t0+j*HELD_STRUM;
-  x.w.forEach(function(v,k){im[k+1]=v;});
-  var wave=ac.createPeriodicWave(re,im,{disableNormalization:true}), up=new Float32Array(n);
-  for(var i=0;i<n;i++)up[i]=x.pk*(0.5-0.5*Math.cos(Math.PI*i/(n-1)));
-  [[eL,x.f],[eR,x.f+BLOOM_EAR_HZ]].forEach(function(ear){
-   var o=ac.createOscillator(), g=ac.createGain();
-   o.setPeriodicWave(wave); o.frequency.setValueAtTime(ear[1],ac.currentTime);
-   g.gain.setValueAtTime(0,ac.currentTime); g.gain.setValueCurveAtTime(up,t,HELD_IN);
-   o.connect(g); g.connect(ear[0]); o.start(t); out.push(o);});});
- return out;}
-function sfxHeldBus(ac,out){
- var Bs=ac.__sfxHeld||(ac.__sfxHeld=[]), B=Bs.filter(function(x){return x.out===out;})[0];
- if(B)return B.bus;
- var bus=ac.createChannelMerger(2); bus.connect(out);
- Bs.push({out:out,bus:bus}); return bus;}
 /* ============================================================
    HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart
    on purpose, and on headphones the two tones meet only inside the head. On
@@ -80150,12 +80136,16 @@ function sndEars(ac,eL,eR,bus){
   var g=ac.createGain(); g.gain.setValueAtTime(0,ac.currentTime);
   /* born at its level: what feeds it is itself born at zero */
   g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
-  (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
+  (i<2?eL:eR).connect(g);
+  /* a merger, or a note's own left and right (ui/instrument.js) */
+  if(Array.isArray(bus))g.connect(bus[i%2]); else g.connect(bus,0,i%2);
+  return g;});}
 function sndEarsRemix(){
  var beds=BED_RETIRING.concat(BED_TAIL?[BED_TAIL.b]:[],BED?[BED]:[]);
  SFX_BLOOM_LIVE.concat(beds).forEach(function(e){
-  var m=sndEarMix(sndSpk(e.ac));
-  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
+  var spk=sndSpk(e.ac), m=sndEarMix(spk);
+  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i%4],e.ac.currentTime,SPK_TAU);}catch(x){}});
+  (e.trim||[]).forEach(function(f){try{f(spk);}catch(x){}});});}
 function sndSpkSet(on){
  var r=(typeof devSet==='function')?devSet('speakers',!!on):{ok:false,err:'NoStore'};
  sndEarsRemix();
@@ -80208,6 +80198,165 @@ function sonifyFlash(el,key){
 }
 
 try{window.__at&&window.__at('ui/sound.js');}catch(e){}
+/* ============================================================
+   THE ONE INSTRUMENT, 26 December. The owner heard the harmonizer three ways
+   and picked the third, clip 1C: "For the audio, I like Harmonizer C." Listen
+   (the Insight panel) and Play (the Avatar) are both built here, so the app
+   has one voice and one room. Every number below is the one that clip was
+   rendered with.
+
+   PLACE. Each note has its own left and right. The two lowest, 396 and 417 on
+   the seven, stand on opposite sides, 20 decibels apart, so neither ear hears
+   them growl against each other. The rest stand 8 decibels to the side that
+   is carrying less, the loudest placed first. One note alone stands between.
+
+   DRIFT. Each note's left and right moves 3 decibels each way over 23 to 45
+   seconds, its own period, and the two sides trade so the note's loudness
+   stays where it was. No pulse.
+
+   ROOM. Made here from seeded noise and a few early reflections, 1.8 seconds,
+   the same room on every load. Nothing is fetched.
+
+   AND THE ROOM MAY NOT CHANGE WHAT LOUDER MEANS. A room adds to a held note or
+   takes from it by where its pitch falls, up to four decibels, and louder has
+   to keep meaning more. The room is ours, so what it does at each pitch is
+   worked out from its own samples (instrAir) and divided out, note by note.
+   ============================================================ */
+var INSTR_SEND=0.45, INSTR_HP=250, INSTR_S=1.8, INSTR_PRE=0.055, INSTR_TAIL=0.035, INSTR_SEED=0x5ea51de,
+    INSTR_EARLY=[[[11.3,.5],[19.7,-.36],[29.1,.28],[41.9,-.2]],[[13.7,.48],[23.3,-.34],[33.1,.26],[47.3,-.19]]],
+    INSTR_NEAR_DB=20, INSTR_FAR_DB=8, INSTR_DRIFT_DB=3, INSTR_PER=23, INSTR_PER_STEP=3.7, INSTR_IN=0.4;
+var INSTR_IR={}, INSTR_AT={};
+/* every constant gain arrives on a millisecond ramp from nothing, never in one
+   step: what feeds it is itself born at zero */
+function instrSet(p,v,t){ p.setValueAtTime(0,t); p.linearRampToValueAtTime(v,t+0.001); }
+function instrGain(ac,v){ var g=ac.createGain(); instrSet(g.gain,v,ac.currentTime); return g; }
+/* the room's two channels at one sample rate */
+function instrImpulse(sr){
+ if(INSTR_IR[sr])return INSTR_IR[sr];
+ var len=Math.round(INSTR_S*sr), s=INSTR_SEED>>>0;
+ return INSTR_IR[sr]=[0,1].map(function(c){
+  var d=new Float32Array(len);
+  for(var i=Math.round(INSTR_PRE*sr);i<len;i++){
+   s=(s+0x6D2B79F5)>>>0;
+   var z=Math.imul(s^(s>>>15),s|1); z^=z+Math.imul(z^(z>>>7),z|61);
+   d[i]=(((z^(z>>>14))>>>0)/4294967296*2-1)*INSTR_TAIL*Math.exp(-6.9*i/sr/INSTR_S);}
+  INSTR_EARLY[c].forEach(function(e){ d[Math.round(e[0]/1000*sr)]+=e[1]; });
+  return d;});}
+/* one room per context and destination: bus is the dry road and the send */
+function instrRoom(ac,out){
+ var all=ac.__instr||(ac.__instr=[]), R=all.filter(function(x){return x.out===out;})[0];
+ if(R)return R;
+ R={out:out, bus:ac.createGain(), hp:null, ret:null};
+ R.bus.connect(out);
+ /* its own try: a browser that cannot build the room plays dry, not silent */
+ try{
+  var send=instrGain(ac,INSTR_SEND), hp=ac.createBiquadFilter(), conv=ac.createConvolver(), ret=instrGain(ac,1),
+      ir=instrImpulse(ac.sampleRate), buf=ac.createBuffer(2,ir[0].length,ac.sampleRate);
+  buf.getChannelData(0).set(ir[0]); buf.getChannelData(1).set(ir[1]);
+  hp.type='highpass'; hp.frequency.value=INSTR_HP;
+  conv.normalize=false; conv.buffer=buf;
+  R.bus.connect(send); send.connect(hp); hp.connect(conv); conv.connect(ret); ret.connect(out);
+  R.hp=hp; R.ret=ret;
+ }catch(e){}
+ all.push(R); return R;}
+/* a stop takes the room's tail with it, and the next chord opens it again */
+function instrShut(ac,out,tau){
+ (ac.__instr||[]).forEach(function(R){
+  if(R.out===out&&R.ret)try{R.ret.gain.setTargetAtTime(0,ac.currentTime,tau);}catch(e){}});}
+/* how much louder or softer the room leaves a steady tone at f, left and
+   right, as power: the dry 1, plus the send through the highpass and the
+   room's own response at that pitch */
+function instrAir(R,ac,f){
+ if(!R.hp)return [1,1];
+ var key=ac.sampleRate+'|'+f, got=INSTR_AT[key];
+ if(got)return got;
+ var fr=new Float32Array([f]), mag=new Float32Array(1), ph=new Float32Array(1);
+ R.hp.getFrequencyResponse(fr,mag,ph);
+ var hr=INSTR_SEND*mag[0]*Math.cos(ph[0]), hi=INSTR_SEND*mag[0]*Math.sin(ph[0]), w=2*Math.PI*f/ac.sampleRate, c=2*Math.cos(w);
+ return INSTR_AT[key]=instrImpulse(ac.sampleRate).map(function(d){
+  /* Goertzel's run through the impulse, then turned back to its start */
+  var s1=0, s2=0, n=d.length, i, s;
+  for(i=0;i<n;i++){ s=d[i]+c*s1-s2; s2=s1; s1=s; }
+  var yr=s1-s2*Math.cos(w), yi=s2*Math.sin(w), a=-w*(n-1),
+      re=yr*Math.cos(a)-yi*Math.sin(a), im=yr*Math.sin(a)+yi*Math.cos(a),
+      tr=1+hr*re-hi*im, ti=hr*im+hi*re;
+  return tr*tr+ti*ti;});}
+/* left and right gains for a difference of db in favour of the left, the two
+   powers summing to two, which is what one note in each ear at full is */
+function instrPan(db){
+ var l=Math.sqrt(2/(1+Math.pow(10,-db/10)));
+ return [l,Math.sqrt(Math.max(0,2-l*l))];}
+/* where each note stands: side -1 left, +1 right, 0 between */
+function instrPlaces(notes){
+ var order=notes.map(function(n,i){return i;}).sort(function(a,b){return notes[a].f-notes[b].f;}),
+     at=[], load={l:0,r:0};
+ function put(j,side){ var i=order[j]; at[i]={j:j, side:side, db:j<2?INSTR_NEAR_DB:INSTR_FAR_DB};
+  load[side<0?'l':'r']+=notes[i].pk*notes[i].pk; }
+ if(notes.length===1){ at[0]={j:0,side:0,db:0}; return at; }
+ put(0,-1); put(1,1);
+ order.map(function(i,j){return j;}).slice(2).sort(function(a,b){return notes[order[b]].pk-notes[order[a]].pk;})
+  .forEach(function(j){ put(j,load.l<=load.r?-1:1); });
+ return at;}
+/* BUILD ONE CHORD into out. notes are {f, pk, w}: hertz, level, and the
+   share of the note and its harmonics. ear is the hertz added on the right,
+   0 for the same in both. at is each note's start. Returns what a stop needs:
+   g the chord's one gain, osc every oscillator, x the speaker crossings in
+   fours, trim what follows the speaker setting, env each note's own rise. */
+function instrChord(ac,out,notes,ear,at){
+ var R=instrRoom(ac,out), now=ac.currentTime, chord=instrGain(ac,1), two=ac.createChannelMerger(2),
+     places=instrPlaces(notes), e={g:chord, osc:[], x:[], trim:[], env:[]}, lfos=[], tones=[], rise=[], n=64;
+ two.connect(chord); chord.connect(R.bus);
+ if(R.ret)try{R.ret.gain.cancelScheduledValues(now); R.ret.gain.setTargetAtTime(1,now,0.005);}catch(x){}
+ notes.forEach(function(note,i){
+  var pl=places[i], D=pl.side<0?pl.db:pl.side>0?-pl.db:0, mid=instrPan(D),
+      hiD=instrPan(pl.side<0?D+INSTR_DRIFT_DB:D-INSTR_DRIFT_DB), loD=instrPan(pl.side<0?D-INSTR_DRIFT_DB:D+INSTR_DRIFT_DB),
+      t=at[i], phase=pl.j*1.3, hz=1/(INSTR_PER+pl.j*INSTR_PER_STEP);
+  /* the two sides, each moved by one slow sine of its own period and start */
+  var lfo=ac.createOscillator();
+  lfo.setPeriodicWave(ac.createPeriodicWave(new Float32Array([0,Math.sin(phase)]),new Float32Array([0,Math.cos(phase)]),{disableNormalization:true}));
+  lfo.frequency.setValueAtTime(hz,now); lfo.start(t); lfos.push(lfo);
+  /* a gain that swings with it between its two ends */
+  var swing=function(g,a,b){ var amt=instrGain(ac,(a-b)/2); instrSet(g.gain,(a+b)/2,now); lfo.connect(amt); amt.connect(g.gain); return amt; };
+  var pan=[0,1].map(function(c){ var g=ac.createGain(); swing(g,hiD[c],loD[c]); g.connect(two,0,c); return g;});
+  /* SET FOR SPEAKERS the right ear's tone is in both sides at six per cent, and
+     a room that lifts its pitch over the note's would let that beat come up. It
+     is held back by what the room would add, so the six stays six. */
+  var back=function(spk){
+   if(!ear||!spk)return 1;
+   var a=instrAir(R,ac,note.f), b=instrAir(R,ac,note.f+ear);
+   return Math.min(1,Math.sqrt(a[0]/b[0]),Math.sqrt(a[1]/b[1]));};
+  /* the room, divided out: with the note at p, left and right, for the speaker setting given */
+  var room=function(k,spk,p){
+   var m=ear?sndEarMix(spk):[1,1,1,1], h=back(spk), num=0, den=0;
+   for(var s=0;s<(ear?2:1);s++){
+    var air=instrAir(R,ac,(note.f+s*ear)*k);
+    for(var c=0;c<2;c++){ var q=Math.pow(p[c]*m[s*2+c]*(s?h:1),2); num+=q*air[c]; den+=q; }}
+   return den>0&&num>0?Math.sqrt(num/den):1;};
+  var spk=sndSpk(ac), r1=room(1,spk,mid), im=new Float32Array(note.w.length+1), re=new Float32Array(note.w.length+1);
+  note.w.forEach(function(v,k){ im[k+1]=k===0?v:v*(k===1?r1/room(2,spk,mid):1); });
+  var wave=ac.createPeriodicWave(re,im,{disableNormalization:true});
+  var up=new Float32Array(n);
+  for(var q=0;q<n;q++)up[q]=note.pk*(0.5-0.5*Math.cos(Math.PI*q/(n-1)));
+  /* each ear's correction at the two ends of the drift, for one setting */
+  var ends=function(v){ var h=back(v); return (ear?[1,h]:[1]).map(function(x){return [x/room(1,v,hiD),x/room(1,v,loD)];});};
+  var now2=ends(spk), trims=[], ears=(ear?[note.f,note.f+ear]:[note.f]).map(function(f,s){
+   var o=ac.createOscillator(), env=ac.createGain(), tr=ac.createGain(), amt=swing(tr,now2[s][0],now2[s][1]);
+   o.setPeriodicWave(wave); o.frequency.setValueAtTime(f,now);
+   env.gain.setValueAtTime(0,now); env.gain.setValueCurveAtTime(up,t,INSTR_IN);
+   o.connect(env); env.connect(tr); o.start(t); tones.push(o); trims.push([tr.gain,amt.gain]); rise.push(env);
+   return tr;});
+  if(ear){
+   e.x=e.x.concat(sndEars(ac,ears[0],ears[1],pan));
+   e.trim.push(function(v){ ends(v).forEach(function(ab,s){
+    trims[s][0].setTargetAtTime((ab[0]+ab[1])/2,ac.currentTime,SPK_TAU);
+    trims[s][1].setTargetAtTime((ab[0]-ab[1])/2,ac.currentTime,SPK_TAU);});});
+  }else{ ears[0].connect(pan[0]); ears[0].connect(pan[1]); }
+  e.env.push(rise[rise.length-ears.length]);});
+ /* the tones last, so the last to end is a tone and not a slow sine */
+ e.osc=lfos.concat(tones);
+ return e;}
+
+try{window.__at&&window.__at('ui/instrument.js');}catch(e){}
 /* ============================================================
    THE SELECTION HARMONIC, 4 December, slice C of the Insight Panel brief
    (R21 to R25): a sustained, very quiet hum that says what the panel is
@@ -80271,9 +80420,9 @@ try{window.__at&&window.__at('ui/sound.js');}catch(e){}
      INSH_NORM, 1.026, so the three together play as loud as the bare sine
      did. A tone already sounding when the count changes does not swell again:
      it glides straight to the settled weights, or to zero, on INSH_FADE.
-   - One reverb send per context, built once in insHarmGraph and fed from the
-     master, so the duck and the person's volume reach it for nothing. Its
-     impulse is seeded noise, so it is the same room on every load.
+   - Its own reverb went on 26 December: Listen's room is the instrument's
+     (ui/instrument.js), ahead of the master, so the duck and the person's
+     volume reach it for nothing.
    - No filter on any tone. The demo's sweep was cut for the reason above.
    ============================================================ */
 var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
@@ -80282,10 +80431,8 @@ var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_
    are of its level; NORM keeps the three as loud as one bare sine */
 var INSH_RISE=0.2, INSH_OCT=2, INSH_FIFTH=1.5, INSH_NORM=1.026,
     INSH_OCT_SWELL=0.175, INSH_OCT_REST=0.09, INSH_FIFTH_SWELL=0.15, INSH_FIFTH_REST=0.075,
-    INSH_SETTLE_AT=0.6, INSH_SETTLE_TAU=0.9,
-    INSH_WET=0.22, INSH_WET_LP=2000, INSH_WET_Q=0.707, INSH_VERB_S=1.1, INSH_VERB_POW=2.6,
-    INSH_VERB_SEED=0x1a7e2d;
-var INSH={ac:null, master:null, user:null, wet:null, voices:[], retiring:[], latest:{sel:null,r:null},
+    INSH_SETTLE_AT=0.6, INSH_SETTLE_TAU=0.9;
+var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
  scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false, on:false};
 function insHarmLive(){ return INSH.voices.length>0; }
 /* why it is silent, or '' when it may sound. 'rest', checked last, is the
@@ -80312,41 +80459,14 @@ function insHarmRamp(p,ac,target,tau){
  var t=ac.currentTime;
  try{ if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
   p.setTargetAtTime(target,t,tau); }catch(e){}}
-/* the room's impulse: two channels of noise under (1 - t/T)^2.6. Seeded
-   (mulberry32, one fixed seed) and not Math.random, so the room is the same
-   on every load and a change in how the hum sounds is never the dice. One
-   generator runs through both channels, so left and right are different noise
-   and the tail has width. */
-function insHarmImpulse(ac){
- var sr=ac.sampleRate, len=Math.max(1,Math.round(INSH_VERB_S*sr)), buf=ac.createBuffer(2,len,sr), s=INSH_VERB_SEED>>>0;
- for(var ch=0;ch<2;ch++){
-  var d=buf.getChannelData(ch);
-  for(var i=0;i<len;i++){
-   s=(s+0x6D2B79F5)>>>0;
-   var z=Math.imul(s^(s>>>15),s|1); z^=z+Math.imul(z^(z>>>7),z|61);
-   d[i]=(((z^(z>>>14))>>>0)/4294967296*2-1)*Math.pow(1-i/len,INSH_VERB_POW);}}
- return buf;}
 function insHarmGraph(ac){
  if(INSH.ac===ac&&INSH.master)return true;
  try{
   var m=ac.createGain(), u=ac.createGain();
   m.connect(u); u.connect(sndOut(ac));
-  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.wet=null; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
+  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
   insHarmRamp(m.gain,ac,INSH.ducked?INSH_DUCK_TO:1,0.001);
  }catch(e){ INSH.master=null; return false; }
- /* the one reverb send, master to wet to room to lowpass to user, beside the
-    dry master to user. Its own try: a browser that cannot build a convolver
-    still hums, dry, rather than going silent for want of a room. The send
-    level goes through insHarmRamp like every other gain, set once here
-    before any voice exists; the filter is fixed and never automated. */
- try{
-  var wet=ac.createGain(), conv=ac.createConvolver(), lp=ac.createBiquadFilter();
-  conv.normalize=true; conv.buffer=insHarmImpulse(ac);
-  lp.type='lowpass'; lp.frequency.value=INSH_WET_LP; lp.Q.value=INSH_WET_Q;
-  insHarmRamp(wet.gain,ac,INSH_WET,0.001);
-  m.connect(wet); wet.connect(conv); conv.connect(lp); lp.connect(u);
-  INSH.wet=wet;
- }catch(e){ INSH.wet=null; }
  return true;}
 function insHarmVolume(v){
  if(!INSH.ac||!INSH.user)return;
@@ -80448,7 +80568,8 @@ function insHarmWeighField(sc,r){
    (insHarmSet: a sine, its octave and its fifth, one oscillator voice per
    tone). It now plays the selection's own register through the musical
    voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
-   apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
+   apart, one echo, soft 2nd and 3rd harmonic. Since 26 December the held
+   chord is the one instrument's (ui/instrument.js). The hertz are sonifyScope's, the
    same carriers the pill's label counts, and nothing here invents a pitch.
    OVERRIDDEN IN PART, 24 December: the chord is held and not struck again.
    A bloom is finite, so Listen used to strike it over on a timer, and the
@@ -80470,9 +80591,8 @@ function insBloomStrike(ac,fade){
  var row=insBloomRow(sc);
  if(!row)return null;
  /* out is the hum's own master, which feeds the person's volume and Source
-    AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
-    always did. The master's reverb send is closed: a held tone takes none. */
- if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
+    AI's duck (insHarmDuck) and then sndOut, so Listen and its room follow
+    both as they always did */
  sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
  INSH.struck={path:'held',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
  return row;}
@@ -80484,7 +80604,8 @@ function insBloomStop(){
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(!ac||e.ac!==ac)return true;
   if(e.end>ac.currentTime)sfxBloomLet(e,INSH_STOP_TAU);
-  return false;});}
+  return false;});
+ if(ac&&INSH.master)instrShut(ac,INSH.master,INSH_STOP_TAU);}
 function insHarmQuiet(){
  var ac=INSH.ac;
  insBloomStop();
@@ -120758,7 +120879,7 @@ try{window.__at&&window.__at('ui/avmask.js');}catch(e){}
    browser store, so a reload opens on Now with the door back, which is what
    "it does not come back that session" means and no more.
    ============================================================ */
-var AVH={at:null, fr:[], tl:[], seq:0, on:false, ac:null, master:null, voices:[], end:0, no:{}, who:''};
+var AVH={at:null, fr:[], tl:[], seq:0, on:false, ac:null, master:null, chord:null, voices:[], end:0, no:{}, who:''};
 
 /* ---------------- the frames ----------------
    One frame a saved reading that carries a signature, in the timeline's own
@@ -121125,7 +121246,8 @@ function avhBind(host,st){
    volume setting is the one volume for every tone.
 
    THE LEVEL, ahsVoices (engine/harmonic.js), so tests/engine.js holds it
-   without a browser. Each of the seven voices is a sine at its seat tone
+   without a browser. Each of the seven voices is the instrument's voice
+   (ui/instrument.js) at its seat tone
    with an amplitude of the square root of its power, which is its clear
    share, and the seven are scaled together so their sum peaks at AVH_CEIL. Summed
    amplitude is the worst case of seven sines in phase, so the mix can
@@ -121152,7 +121274,9 @@ function avhBind(host,st){
    team's pick. While it plays, the Insight hum stands aside
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
-var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_OUT=0.08;
+/* the note and three quiet harmonics each voice carries, clip 2B's */
+var AVH_W=[1,0.25,0.08,0.03];
 /* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
    Under 60 the seven smear back into one onset, and over 120 the last voice
    starts after tests/avharm.js's own 700 ms look at a press, so a person
@@ -121220,12 +121344,11 @@ function avhStart(ac,sig){
   var t=ac.currentTime;
   var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
   up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
-  AVH.voices=V.map(function(v,i){
-   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
-   o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t0);
-   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
+  /* THE ONE INSTRUMENT, 26 December (ui/instrument.js): Listen's places, drift
+     and room, the same hertz in both ears as Play has always had */
+  var c=instrChord(ac,AVH.master,V.map(function(v){return {f:v.hz,pk:v.amp,w:AVH_W};}),0,V.map(function(v,i){return at[i];}));
+  AVH.chord=c;
+  AVH.voices=V.map(function(v,i){return {hz:v.hz, lv:v.amp, g:c.env[i], o:{frequency:{value:Math.fround(v.hz)}}, at:at[i]-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -121233,11 +121356,12 @@ function avhStart(ac,sig){
 function avhStop(why){
  var was=AVH.on||AVH.voices.length>0;
  AVH.seq++; clearTimeout(AVH.end); AVH.end=0;
- var ac=AVH.ac;
- if(ac)AVH.voices.forEach(function(v){
-  avhRamp(v.g.gain,ac,0,AVH_OUT);
-  try{v.o.stop(ac.currentTime+AVH_OUT*8);}catch(e){}
-  v.o.onended=function(){try{v.g.disconnect();}catch(e){}};});
+ var ac=AVH.ac, c=AVH.chord; AVH.chord=null;
+ if(ac&&c){
+  avhRamp(c.g.gain,ac,0,AVH_OUT);
+  instrShut(ac,AVH.master,AVH_OUT);
+  c.osc.forEach(function(o){try{o.stop(ac.currentTime+AVH_OUT*8);}catch(e){}});
+  c.osc[c.osc.length-1].onended=function(){try{c.g.disconnect();}catch(e){}};}
  AVH.voices=[]; AVH.on=false; AVH.why=why||'';
  if(was){avhPaintBtn(); if(typeof sfxNapLater==='function')sfxNapLater(AVH_OUT*8*1000+1500);}
  return was;}
@@ -160398,13 +160522,21 @@ function accForget(id){
     part of a deleted profile this function exists to remove. */
  [typeof AV_KEY!=='undefined'?AV_KEY:null, typeof RIT_KEY!=='undefined'?RIT_KEY:null,
   typeof RIT_MORE_KEY!=='undefined'?RIT_MORE_KEY:null, typeof AFF_KEPT_KEY!=='undefined'?AFF_KEPT_KEY:null,
-  typeof RIT_SCHED_KEY!=='undefined'?RIT_SCHED_KEY:null]
+  typeof RIT_SCHED_KEY!=='undefined'?RIT_SCHED_KEY:null,
+  /* and CQ's own, 26 December: a half answered ritual setup, the keep it
+     mark, the avatar hello and the Thread count all stayed under the id */
+  typeof HUB_SET_KEY!=='undefined'?HUB_SET_KEY:null, typeof HUB_KEEP_KEY!=='undefined'?HUB_KEEP_KEY:null,
+  typeof HUB_AV_HELLO_KEY!=='undefined'?HUB_AV_HELLO_KEY:null, typeof HUB_TH_KEY!=='undefined'?HUB_TH_KEY:null]
   .forEach(function(k){
    if(!k)return;
    try{var o=JSON.parse(STORE.get(k)||'{}');
     if(o&&typeof o==='object'&&!Array.isArray(o)&&Object.prototype.hasOwnProperty.call(o,id)){
      delete o[id]; STORE.set(k,JSON.stringify(o));}}
    catch(e){ok=false;}});
+ /* the two held one key to a profile rather than one row */
+ [typeof ACH_LAST_KEY!=='undefined'?ACH_LAST_KEY:null, typeof CL_KEY!=='undefined'?CL_KEY:null].forEach(function(k){
+  if(!k)return;
+  try{ if(typeof STORE.remove==='function')STORE.remove(k+id); else STORE.set(k+id,''); }catch(e){ok=false;}});
  return ok;}
 function accProfDelete(id){
  var p=profFind(id);
@@ -178982,5 +179114,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014351359"></div>
+<div id="eof" hidden data-len="014359942"></div>
 </body></html>
