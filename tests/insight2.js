@@ -96,7 +96,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  ok([15*1.07,19*1.07,19*1.07,17].every((px,i)=>Math.abs(scale[i]-px)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
  const say=()=>pg.evaluate(()=>{const keep=[stkSaySpeak,fieldSayRead],got=[]; stkSaySpeak=c=>got.push(c.join(' ')); fieldSayRead=()=>computeSeen();
   STK_SAY.fsel=insSelNow(); STK_SAY.mode=''; fieldSayGo(0,true); stkSaySpeak=keep[0]; fieldSayRead=keep[1]; STK_SAY.fsel=null;
-  return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
+  return {said:got.join(' ').replace(/\s+/g,' ').replace(/^This is [^.]{1,40}, an example\. /,''),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
  for(const [from,go] of [['an archetype press',null],['a saboteur press','Micromanager']]){
   if(go)await pg.evaluate(n=>pick(n),go);
   for(const side of ['pos','neg']){

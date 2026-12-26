@@ -15,7 +15,7 @@ An open item under a decision is named as open.
 - The opening's point of light goes on to sign in after five seconds with no press. His words: "Moves on by itself." The seconds count only while the page is in view. A press still plays the opening with its sound. The team's pick: a visit that moved on by itself counts as seen, so the next one gets the short opening.
 - The journal: "When I click on bank, story, hub, nothing in my center column changes." Every row in the left panel moves the middle now. A view brings the bank back from the vault, and Bank goes back to the sentences.
 - The journal: "the left and right panels make %15 wider on both sides." 323 to 371.
-- The Insight panel's SeaQ button starts the spoken talk where the person is: "It should not go to the story panel." CQ knows what the panel says and will discuss it. In build.
+- The Insight panel's SeaQ button starts the spoken talk where the person is: "It should not go to the story panel." CQ knows what the panel says and will discuss it. Built: the question goes to the talk AI with the panel as its notes, nothing said there is kept, an example says whose it is, and with the AI off the panel answers from its own words. The Knowledge base ring still opens the Story and is next.
 
 ## Five levels, and Liberation is the first badge picture (25 December)
 

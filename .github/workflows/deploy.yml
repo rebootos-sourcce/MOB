@@ -671,6 +671,8 @@ jobs:
           # the first chunk's size and the cloud's half rate during a turn
           # (tests/talkheard.js). Real Chromium, stand-in server and recogniser.
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
+          # the Insight panel's own talk, 26 December. Stand-in voice, microphone and AI.
+          - { gate: paneltalk, timeout: 20, command: node tests/paneltalk.js }
           # the speech to speech gap's own part, 21 December (tests/talkturn.js)
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
           # talking over CQ, 24 December (tests/talkover.js): his voice cuts a line, CQ's own never does, and a browser that cannot is as before
