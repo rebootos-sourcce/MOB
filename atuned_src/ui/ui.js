@@ -1125,6 +1125,7 @@ function render(){
     drawn, on every tab. One identity compare when nothing moved. */
  var stMoved=(typeof stOwn==='function')&&stOwn();
  probeForWho();
+ if(typeof bmWarm==='function')bmWarm();
  /* THE READING A PERSON MAY SEE, not compute()'s own. Everything render hands
     down, the rails, the glass bar, the wheel and the Body, draws and lists
     only the rungs of the chain this plan can see: sightR in ui/lock.js. */

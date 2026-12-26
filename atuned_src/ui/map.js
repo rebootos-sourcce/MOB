@@ -1691,7 +1691,6 @@ function bmInit(host){
  G.cpal=[];
  G.cheat=[0,1].map(function(){var c=document.createElement('canvas');c.width=BMFW;c.height=BMFH;return c;});
  G.masks=bmMaskGeo(G);
- bmRoutes(G,host);
  return (BMG=G);}
 /* THE FIGURE'S OWN EXTENT, measured and not typed: the front body drawn once
    at eight pixels a unit and read back for its first and last lit rows and
@@ -1714,7 +1713,10 @@ function bmLvY(lv){var m={};BMSPINE.forEach(function(s){m[s.lv]=s.y;});
 /* EACH REGION'S LINE TO THE SPINE, along the nearest nerve of the right name.
    Measuring a path needs one in a document, so the nerves are sampled once
    through a throwaway svg inside the host and it is removed straight after. */
+/* read only when a painted pain names its nerve: sampling every nerve path was the largest single cost of opening
+   this page, measured 26 December, for a sentence most visits never show */
 function bmRoutes(G,host){
+ if(G.routed)return; G.routed=1;
  var NS='http://www.w3.org/2000/svg', hid=document.createElementNS(NS,'svg'), S2=[[],[]];
  hid.setAttribute('width','0');hid.setAttribute('height','0');hid.style.position='absolute';
  (host||document.body).appendChild(hid);
@@ -2813,7 +2815,7 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();bmDialDraw();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -3405,6 +3407,45 @@ function bmSonPress(e,r){
  if(!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
  return sfx('field',false,r);}
 function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null;BM_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
+/* a mark says its name the same three ways: under a pointer, on a press, and on keyboard focus. The marks are paint on
+   a canvas, so each one also has a button lying over it that a pointer passes through and a keyboard can reach */
+function bmHubTip(h,x,y){bmTip({t:h.o.nm,b:bmHubSay(h),x:x,y:y});}
+function bmHubPress(h){var ho=h.o, hk=bmHeldObj();
+ PMPICK=(hk&&hk.kind===ho.kind&&hk.nm===ho.nm)?null:ho;S.pin=PMPICK;BM.traceT0=performance.now();BM.dirty=true;pmAnswer(PMPICK);}
+function bmHubKeys(){
+ var k=BM.well&&BM.well.querySelector('#bmhubp'); if(!k)return;
+ var list=BM.q?(BM.hubs||[]).filter(function(h){return h.k===BM.q.k;}):[];
+ var at=list.map(function(h){return bmW2S(h.at[0].x,h.at[0].y,0);});
+ var key=list.map(function(h,i){return h.o.nm+'@'+at[i][0].toFixed(0)+','+at[i][1].toFixed(0);}).join('|');
+ if(key===BM.hubKey)return; BM.hubKey=key;
+ var names=list.map(function(h){return h.o.nm;}).join('|');
+ if(names!==k.getAttribute('data-for')){k.setAttribute('data-for',names);k.textContent='';
+  list.forEach(function(h){var b=document.createElement('button');b.type='button';b.className='bm-hb';
+   b.setAttribute('aria-label',h.o.nm+'. '+bmHubSay(h));k.appendChild(b);
+   var now=function(){return (BM.hubs||[]).filter(function(x){return x.k===h.k&&x.o.nm===h.o.nm;})[0];};
+   b.addEventListener('focus',function(){var x=now();if(!x)return;var s=bmW2S(x.at[0].x,x.at[0].y,0);
+    BM.hoverHub=x;BM.dirty=true;bmHubTip(x,s[0],s[1]);});
+   b.addEventListener('blur',function(){BM.hoverHub=null;BM.dirty=true;bmTip(null);});
+   b.addEventListener('click',function(){var x=now();if(x)bmHubPress(x);});});}
+ [].forEach.call(k.children,function(b,i){b.style.left=(at[i][0]-12).toFixed(1)+'px';b.style.top=(at[i][1]-12).toFixed(1)+'px';});}
+
+/* ---------- the stories, read ahead ----------
+   Opening the Body reads every story a person has written, for its rail, and the reading is kept once made
+   (parseCacheFor, engine/sniff.js). It is made here ahead of the visit, one story a turn so no turn is long enough
+   to feel. Nothing is read that traceFromRecord would not read, and nothing is stored */
+var BM_WARM={key:'',t:0};
+function bmWarm(){
+ var p=(typeof CURP!=='undefined')?CURP:null, ents=p&&p.story&&p.story.entries;
+ if(!ents||!ents.length||typeof parseCacheFor!=='function')return;
+ var key=(p.id||'')+':'+ents.length+':'+(p.updated||'');
+ if(key===BM_WARM.key)return; BM_WARM.key=key;
+ var i=0, one=function(){
+  if(BM_WARM.key!==key||CURP!==p)return;
+  var e=ents[i++]; if(!e)return;
+  try{if(typeof e.text==='string'&&!srcSafe(e.text))traceWithSoul(p,function(){return parseStoryEntryCached(e,parseCacheFor(p),p.soul);});}catch(x){}
+  BM_WARM.t=setTimeout(one,30);};
+ clearTimeout(BM_WARM.t);BM_WARM.t=setTimeout(one,900);}
+
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
  var sv=BM.sv;
@@ -3470,8 +3511,7 @@ function bmWire(){
      click on one of the lists it shows me the connections in my map". The
      same door a line uses, runDrill through pmAnswer, and pressed again it
      is put down. Before the line, because the hub is drawn over its lines. */
-  if(pk.hub){var ho=pk.hub.o, hk=bmHeldObj();
-   PMPICK=(hk&&hk.kind===ho.kind&&hk.nm===ho.nm)?null:ho;S.pin=PMPICK;BM.traceT0=performance.now();pmAnswer(PMPICK);return;}
+  if(pk.hub){bmHubTip(pk.hub,p[0],p[1]);bmHubPress(pk.hub);return;}
   if(pk.sab&&!pk.place){var o=pk.sab.o, same=(bmHoldNm()===o.nm);
    /* a finger has no hover, so its tap on a line is its arrival on it */
    if(bmSonTapAllowed(e))bmSpark(pk.pi,pk.sab);
@@ -3624,6 +3664,7 @@ function bmRegionDrill(list){
  if(!list||!list.length)return;
  var G=BMG,r=list[0],v=r.v,pair=list.length>1;
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
+ bmRoutes(G,BM.well);
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
  var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
@@ -4341,6 +4382,7 @@ function bmBuild(host){
      the foot of the divider went the same day, for the seven seat pills down
      the divider itself (bmSeatPills). */
   +'<div id="bmseatp" class="bm-seatp" role="list" aria-label="Your seven points" style="'+BMOVTOK+'" hidden></div>'
+  +'<div id="bmhubp" class="bm-hubp"></div>'
   /* the way back to the whole body, centred at the foot and only while a region is opened (CSS) */
   +'<button type="button" id="bmfit" class="bm-ctl bm-fit" aria-label="Whole body, zoom 1.0 times" data-tip-t="Whole body" '
   +'data-tip="How far in the figures are, against the whole body. Press to bring them back to the whole body."><svg viewBox="0 0 24 24" aria-hidden="true">'

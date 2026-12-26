@@ -1816,9 +1816,9 @@ function drawSig(r){
 /* one repaint in solid ink (inkSolid, ui/component.js), put back afterwards so no other surface
    inherits it. Never by drawing the canvas onto itself: that forces a rasterise inside the frame. */
 function drawSolid(r){
- INK_SOLID=true;
+ INK_SOLID=true; FIELD_PAINT=true;
  try{drawWheel(r,effView());}
- finally{INK_SOLID=false;}}
+ finally{INK_SOLID=false; FIELD_PAINT=false;}}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the

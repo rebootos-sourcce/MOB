@@ -5086,6 +5086,9 @@ g.stmk-t{pointer-events:bounding-box}
    window, because the one figure is the well's width and not the screen's).
    Hidden while a panel is opened into a region (.off): the heights are the
    fitted view's. */
+.bm-hubp{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bm-hb{position:absolute;width:24px;height:24px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:none}
+.bm-hb:focus-visible{outline:2px solid #EEF1F4;outline-offset:2px}
 .bm-seatp{position:absolute;inset:0;z-index:3;pointer-events:none}
 .bm-seatp[hidden],.bm-seatp.off{display:none}
 /* the seven seats' targets on the figure's spine: 44 by 44, the seat's mark inside the ring the canvas draws (bmSeatPos) */
