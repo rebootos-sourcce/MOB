@@ -26,9 +26,10 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
  const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
   const box=q('#pgpop .pp-board'), b=box.getBoundingClientRect(), c=q('#pgpop .pp-card');
   const marks=all('#pgpop .pp-mark').map(m=>{const r=m.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
+  const canv=all('#pgpop .pp-board canvas').length, words=box.textContent.trim().length;
   const lit=all('#pgpop .pp-board canvas').filter(cv=>{ if(cv.getBoundingClientRect().width<150)return false;   /* painted and shown at no width is still an empty board */
    const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
-  return {hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
+  return {canv, words, footed:!!PP_PAGES[ppPage(PP.key)].foot, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class], #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
    gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
@@ -36,11 +37,11 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
    side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:(q('#pgpop .pp-foot')||{}).textContent, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
  ok(cardW<=1040.5&&g.side<2, nm+': the card is inside the window '+JSON.stringify([cardW,g.side]));
  ok(g.why.length>20, nm+': says first what the page is for');
- ok(g.bw>=160&&g.bh>=200&&g.lit>=1, nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
+ ok(g.bw>=160&&g.bh>=200&&(g.canv?g.lit>=1:g.words>40), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
  ok(g.hidden&&g.named===0&&g.gray===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
  ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its letter on the board '+JSON.stringify([g.pts,g.marks]));
  ok(g.letters==='ABC|ABC', nm+': lettered A, B, C, in the words and on the board '+g.letters);
- ok(g.foot==='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.', nm+': the foot line says how the three belong together');
+ if(g.footed)ok(g.foot==='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.', nm+': the foot line says how the three belong together');
  if(W>900){ ok(g.wires===g.want, nm+': a line from each number to its words'); ok(g.over<3, nm+': fits without scrolling '+g.over); }
  ok(g.okh>=44&&g.offh>=44&&g.xh>=44, nm+': 44 px controls');
  ok(!/\u2014/.test(g.text), nm+': no em dash');
@@ -205,6 +206,34 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
     const two=await p.evaluate(()=>new Promise(res=>{ let n=0; const was=ppBlit; ppBlit=function(){ n++; was(); }; setTimeout(()=>{ const up=n; pagePopClose(true); setTimeout(()=>{ res([up,n-up]); ppBlit=was; },700); },2500); }));
        ok(two[0]>1&&two[1]===0, 'a filled record: the board is repainted while the card is up and not once after '+JSON.stringify(two));
     ok(await p.evaluate(()=>!PP.raf), 'and the loop is stopped'); }
+  /* the Avatar, the Quests and Quick: a new record, the page's own board, and
+     each press the card asks for does what it says */
+  { const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
+    await q.goto('file://'+APP+'?dev=1'); await booted(q);
+    const card=async nm=>{ await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(700);
+      const o=await q.evaluate(()=>({name:document.getElementById('pp-h').textContent, marks:[...document.querySelectorAll('#pgpop .pp-mark i')].map(e=>e.textContent).join(''), ex:!!document.querySelector('#pgpop .pp-ex'), lit:[...document.querySelectorAll('#pgpop .pp-lit g')].filter(g=>g.childElementCount&&g.getBBox().width>5).length}));
+      ok(o.name===nm&&o.marks==='ABC'&&o.lit===3&&!o.ex, 'new record, '+nm+': three letters, each on its own thing, lit, and nothing made up '+JSON.stringify(o));
+      await q.evaluate(()=>pagePopClose(true)); };
+    await q.evaluate(()=>{ AV.sub='becoming'; AV.face='story'; setTab(TAB.INTAKE); render(); }); await q.waitForTimeout(1500);
+    await card('Avatar');
+    for(const k of ['torus','aura']){ const t=q.locator('#avrail [data-avlay="'+k+'"]'), was=await t.getAttribute('aria-pressed'); await t.click(); await q.waitForTimeout(500);
+      ok(was!==await t.getAttribute('aria-pressed'), 'Avatar: pressing '+k+' shows or hides its layer'); await t.click(); await q.waitForTimeout(300); }
+    await q.locator('#avrail .avr-r',{hasText:'Heart'}).click(); await q.waitForTimeout(600);
+    ok(/Heart/.test(await q.locator('#rpanel').innerText()), 'Avatar: pressing Heart reads Heart');
+    await q.locator('#stage .qst-door').click(); await q.waitForTimeout(900);
+    await card('Quests');
+    const how=()=>q.evaluate(()=>document.querySelector('.qst-c').innerText.match(/\d+ minutes a day/)[0]);
+    const one=await how(); await q.locator('.qst-c [data-qlv="2"]').click(); await q.waitForTimeout(500);
+    ok(one!==await how(), 'Quests: pressing Level 2 changes how much');
+    await q.locator('.qst-c [data-qact="take"]').click(); await q.waitForTimeout(700);
+    ok(await q.evaluate(()=>!!document.querySelector('.qst-c .qst-k')&&ppTaken()), 'Quests: Take it starts it, and there is a circle to mark');
+    await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
+    ok(await q.evaluate(()=>document.querySelectorAll('#pgpop .pp-steps li strong')[1].textContent==='Today'), 'Quests: once taken, the card says Today');
+    await q.evaluate(()=>{ pagePopClose(true); setTab(TAB.QUICK); render(); }); await q.waitForTimeout(1200);
+    await card('Quick');
+    await q.fill('#qpg-text','My boss shouted at me and I froze. I am angry and ashamed.'); await q.locator('#qpg-stops button').first().click(); await q.click('#qpg-go'); await q.waitForTimeout(2000);
+    ok(await q.evaluate(()=>!!document.getElementById('relbegin')||[...document.querySelectorAll('#rel button')].some(e=>e.textContent.trim()==='Begin')), 'Quick: the bolt opens the release with a Begin');
+    await n.close(); }
   /* "press one that holds stress": on a phone the block is a few pixels wide
      under the seats' and fetters' dots, and the press takes it all the same */
   if(W<600){ await fresh(); await p.evaluate(()=>loadP(3)); await go(2); await shut(); await wait(800);

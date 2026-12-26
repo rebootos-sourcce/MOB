@@ -64,10 +64,23 @@ var PP_PAGES={
   ['#j3talk,#sttype,#impsw','Say or type one thing that happened.'],
   ['#stjr,#imp','Read what your words showed.'],
   ['#strel,#impsr,#stuni','Pick a belief and release it: short lines you say to let it go.']]},
- avatar:{nm:'Avatar',why:'This is you: body, mind and spirit. See what you are growing and what you are dropping.',steps:[
-  ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
-  ['#rpanel','Read about that point on the right.'],
-  ['.qst-door','Press Quest to pick something to practise.']]},
+ /* the Avatar's words and its points stand in the left column, so the board is
+    the whole app row and not the stage alone */
+ avatar:{nm:'Avatar',why:'This is you: body, mind and spirit. See what you are growing and what you are dropping.',board:{crop:ppAvCrop,root:'app'},pts:[
+  [function(){return ppPast(ppMid('#avrail [data-avlay="aura"]'),'#avrail .avr-lays');},'Layers of you','Press Energy or Auric to show or hide that layer of your figure.',function(){return ppRects('#avrail [data-avlay="torus"],#avrail [data-avlay="aura"]');}],
+  [function(){return ppPast(ppAt('#avrail .avr-r',4,.75),'#avrail .avr-lays');},'Seven points','In the list of points, press one, like Heart, to see how it is doing.',function(){return ppRects('#avrail .avr-r',1);}],
+  [function(){return ppAt('#stage .qst-door',0,.5);},'Quest','Press Quest, under your figure, to pick one thing to practise.',function(){return ppRects('#stage .qst-door');}]]},
+ /* the person's own record, always: an example has no quest of its own to show */
+ quest:{nm:'Quests',why:'Practise being the new you, one small job at a time.',board:{crop:ppQuestCrop},pts:[
+  [function(){return ppAt('.qst-c [data-qlv="2"]',0,.5)||ppAt('.qst-c .qst-h',0,.5);},'Your quest','One thing to practise for 21 days. Press Level 1, 2 or 3 to choose how much.',function(){return ppRects('.qst-c [data-qlv]');}],
+  [function(){return ppAt('.qst-c [data-qact="take"],.qst-c .qst-k',0,.08);},function(){return ppTaken()?'Today':'Take it';},
+   function(){return ppTaken()?'Do the thing, then press the circle to mark today done.':'Press Take it to start. Then mark each day you do it.';},
+   function(){return ppRects('.qst-c [data-qact="take"],.qst-c .qst-k');}],
+  [function(){return ppAt('.qst-c .qst-h',1,.85);},'Side quest','An extra one. It shows up after a release, while a quest is on.',function(){return ppRects('.qst-c:nth-of-type(2)');}]]},
+ quickpg:{nm:'Quick',why:'Something is bothering you right now. Loosen its grip in a few minutes.',board:{crop:'.qpg-col'},pts:[
+  [function(){return ppAt('#qpg-stops',0,.5);},'Pick your time','Press 2, 4, 6, 8 or 10 to set how many minutes you have.',function(){return ppRects('#qpg-stops');}],
+  [function(){return ppAt('#qpg-text',0,.78);},'Say what it is','Type what is bothering you in the box.',function(){return ppRects('.qpg-in');}],
+  [function(){return ppAt('#qpg-go',0,.5);},'Press the bolt','It opens your release. Press Begin, then say or think each line.',function(){return ppRects('#qpg-go');}]]},
  field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
   /* a press on a theme also makes it the person's own (hitPress), so it says pick */
   [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
@@ -118,10 +131,6 @@ var PP_PAGES={
   ['#prlist','Send a person your invite link.'],
   ['.pr-client','Pick a name.'],
   ['#prac','Read what is running and what they practised.']]},
- quickpg:{nm:'Quick',why:'Something is bothering you right now. Loosen its grip.',steps:[
-  ['#qpg-text','Type what is bothering you.'],
-  ['#qpg-stops','Pick how many minutes.'],
-  ['#qpg-go','Press the bolt, then say or think each line.']]},
  games:{nm:'Games',why:'A lighter way to practise letting go.',steps:[
   ['.kb-t,#games','Pick The letting go run or The match.'],
   ['#lggo,#games','Press the deal button.'],
@@ -152,6 +161,8 @@ function ppBankAsk(el,say){
 function ppPage(k){
  if(k==='discover')return 'story';
  if(k==='dashboard'||k==='imps')return 'journal';
+ /* the quests are a page of their own to a person, not a face of the Avatar */
+ if(k==='avatar.quest')return 'quest';
  return String(k).split('.')[0]; }
 /* mem is what has been shown since the app opened; off is only what the store
    would not keep */
@@ -284,6 +295,42 @@ function ppBody(v,y){
  var x=r.left+best[0], yy=r.top+best[1];
  return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
 
+/* the nth of what a selector finds, a share of the way along it */
+function ppAt(q,n,fx){
+ var e=document.querySelectorAll(q)[n]; if(!e)return null;
+ var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width*fx,y:r.top+r.height/2}:null; }
+/* a mark's line leaves from the far edge of the column it sits in, or it runs
+   through the words beside it */
+function ppPast(q,sel){
+ var e=document.querySelector(sel); if(q&&e)q.wx=e.getBoundingClientRect().right;
+ return q; }
+/* a ring of light round each thing found. one joins them into a single ring */
+function ppRects(q,one){
+ var rs=[].map.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;});
+ if(!rs.length)return '';
+ if(one){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  rs.forEach(function(r){x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom);});
+  rs=[{left:x0,top:y0,width:x1-x0,height:y1-y0}]; }
+ return rs.map(function(r){return '<rect x="'+(r.left-3).toFixed(1)+'" y="'+(r.top-3).toFixed(1)+'" width="'+(r.width+6).toFixed(1)+'" height="'+(r.height+6).toFixed(1)+'" rx="14" stroke-width="4"/>';}).join(''); }
+/* the Avatar: the left column beside the figure. A phone stacks them far apart,
+   so it takes the Quest button down to the Heart row */
+function ppAvCrop(){
+ var lay=document.querySelector('#avrail .avr-lays'), rows=document.querySelectorAll('#avrail .avr-r'), st=document.getElementById('stage'), door=document.querySelector('#stage .qst-door');
+ if(!lay||rows.length<5||!st)return null;
+ var a=lay.getBoundingClientRect(), s=st.getBoundingClientRect(), h=rows[4].getBoundingClientRect(), l=rows[rows.length-1].getBoundingClientRect();
+ if(innerWidth<720){ var d=door?door.getBoundingClientRect():a;
+  return {x:s.left,y:d.top-12,w:s.width,h:h.bottom+12-(d.top-12)}; }
+ var top=s.top, x=a.left-16;
+ return {x:x,y:top,w:s.right-x,h:Math.min(Math.max(l.bottom,s.bottom),s.bottom)-top}; }
+/* on a phone the two cards stack: the side quest's head is enough of the second,
+   and the whole of it made the picture a sliver */
+function ppQuestCrop(){
+ var c=document.querySelectorAll('.qst-c'), h=c[1]&&c[1].querySelector('.qst-h'); if(!c.length)return null;
+ var a=c[0].getBoundingClientRect(), b=(c[1]||c[0]).getBoundingClientRect();
+ var x1=Math.max(a.right,b.right), y1=innerWidth<720&&h?h.getBoundingClientRect().bottom+4:Math.max(a.bottom,b.bottom);
+ return {x:a.left-8,y:a.top-8,w:x1-a.left+16,h:y1-a.top+16}; }
+function ppTaken(){ return !!document.querySelector('.qst-c .qst-k'); }
+
 /* ---------- what the words name, as shapes of light ---------- */
 /* a run of the Compass road's own turns: the first is the nine circles, the
    next two are the stations */
@@ -388,7 +435,7 @@ function ppExample(kind,grab){
    nothing in the app can find or press a copy and a screen reader never meets
    it. Canvases are copied as canvases and repainted from the live ones. */
 var PP_CSS=('display position top left right bottom width height min-width min-height max-width max-height margin padding box-sizing'
- +' flex-direction flex-wrap flex-grow flex-shrink flex-basis grid-template-columns grid-template-rows grid-column grid-row gap align-items align-self justify-content order'
+ +' flex-direction flex-wrap flex-grow flex-shrink flex-basis grid-template-columns grid-template-rows grid-template-areas grid-column grid-row grid-auto-flow justify-items justify-self align-content gap align-items align-self justify-content order'
  +' overflow background-color background-image background-size background-position background-repeat border-top border-right border-bottom border-left border-radius box-shadow'
  +' color font-family font-size font-weight line-height letter-spacing text-align white-space opacity visibility transform transform-origin z-index'
  +' fill fill-opacity stroke stroke-width stroke-opacity stroke-dasharray stroke-linecap stroke-linejoin filter mix-blend-mode').split(' ');
@@ -408,16 +455,21 @@ function ppCopy(n,z,pairs){
   Array.prototype.forEach.call(n.attributes,function(a){
    if(!/^(id|class|style|role|tabindex|title|on|data-|aria-)/i.test(a.name))e.setAttributeNS(a.namespaceURI,a.name,a.value); }); }
  else{ e=document.createElement(PP_SWAP[n.nodeName]||n.nodeName.toLowerCase());
-  if(n.nodeName==='IMG')e.src=n.src; }
+  if(n.nodeName==='IMG')e.src=n.src;
+  /* an empty box reads as nothing without its own prompt */
+  if(n.nodeName==='TEXTAREA'||n.nodeName==='INPUT')e.textContent=n.value||n.getAttribute('placeholder')||''; }
  var css='';
  for(var i=0;i<PP_CSS.length;i++){ var v=cs.getPropertyValue(PP_CSS[i]); if(v)css+=PP_CSS[i]+':'+v+';'; }
  e.setAttribute('style',css+'transition:none;animation:none;pointer-events:none');
- if(n.nodeName!=='CANVAS')for(var c=n.firstChild;c;c=c.nextSibling){ var k2=ppCopy(c,z,pairs); if(k2)e.appendChild(k2); }
+ if(n.nodeName!=='CANVAS'&&n.nodeName!=='TEXTAREA')for(var c=n.firstChild;c;c=c.nextSibling){ var k2=ppCopy(c,z,pairs); if(k2)e.appendChild(k2); }
  return e; }
 /* what of the stage the board shows, in window pixels */
-function ppCrop(q){
+/* the stage, or the row it stands in for a board that needs the columns too */
+function ppRoot(root){
+ var st=document.getElementById('stage'); return st&&root==='app'?st.parentElement:st; }
+function ppCrop(q,root){
  if(typeof q==='function'){ var f=q(); if(f)return f; q=''; }
- var st=document.getElementById('stage'); if(!st)return null;
+ var st=ppRoot(root); if(!st)return null;
  var s=st.getBoundingClientRect(); if(!s.width||!s.height)return null;
  if(!q)return {x:s.left,y:s.top,w:s.width,h:s.height};
  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -428,10 +480,10 @@ function ppCrop(q){
  return {x:x0,y:y0,w:Math.min(s.right,x1+pad)-x0,h:Math.min(s.bottom,y1+pad)-y0}; }
 /* the copy is put into box at the size it has room for */
 function ppBoard(box,w,maxW,maxH){
- var st=document.getElementById('stage'); if(!st)return false;
+ var st=ppRoot(w.board.root); if(!st)return false;
  var ex=!!(w.board.example&&computeSeen().unread);
  var grab=function(hits){
-  var R=ppCrop(w.board.crop); if(!R)return false;
+  var R=ppCrop(w.board.crop,w.board.root); if(!R)return false;
   var z=Math.min(maxW/R.w,maxH/R.h,1), s=st.getBoundingClientRect(), pairs=[];
   var world=document.createElement('div');
   world.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;transform:scale('+z+') translate('+(s.left-R.x)+'px,'+(s.top-R.y)+'px)';
@@ -472,6 +524,8 @@ function ppRun(){
  var odd=0;
  (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
 /* a letter on the thing, and a line of light from it to its words */
+/* a name or a sentence that depends on what the page holds */
+function ppStr(v){ return typeof v==='function'?v():v; }
 var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
 /* letters and not numbers: the Compass's own circles are numbered 1 to 9 */
 var PP_LETTER=['A','B','C'];
@@ -577,7 +631,7 @@ function pagePopOpen(asked){
   +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
-    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[4]&&computeSeen().unread?x[4]:x[2])+'</span></li>'; }).join('')+'</ol></div>'
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b><strong data-l="'+i+'">'+esc(ppStr(x[1]))+'</strong><span>'+esc(x[4]&&computeSeen().unread?x[4]:ppStr(x[2]))+'</span></li>'; }).join('')+'</ol></div>'
    :'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
   +(w.foot?'<p class="pp-foot">'+esc(w.foot)+'</p>':'')
