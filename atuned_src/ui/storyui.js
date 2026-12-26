@@ -3139,7 +3139,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was said is noted before the chat is emptied, so a kept entry is not greeted again */ if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the

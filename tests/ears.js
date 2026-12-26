@@ -261,14 +261,15 @@ const heard = p => p.evaluate(() => __heard);
     /* two failures in a row are said, with the box */
     await rest(p); await p.evaluate(() => { __srv.status = 502; }); await talk(1200); await p.waitForTimeout(1800);
     ok(await p.evaluate(() => ST_LISTEN && !STV.novoice), 'one clip that fails ends nothing'); await talk(1200); await p.waitForTimeout(1800);
-    const s = await p.evaluate(() => ({ box: STV.novoice, say: __says.join(' | '), open: __tracks.some(t => t.readyState === 'live') }));
-    ok(s.box && /could not reach the network/.test(s.say) && !s.open, 'the second says so, opens the box and closes the microphone: ' + JSON.stringify(s));
+    /* "No text on CQ's screen" (25 December, 516dfa6d0): no line and no box, Talk wears the mark and its meaning is on hover */
+    const s = await p.evaluate(() => { const b = document.getElementById('strtalk'); return { cant: STV.novoice, mark: !!b && b.classList.contains('mute'), tip: (b && b.getAttribute('title')) || '', open: __tracks.some(t => t.readyState === 'live') }; });
+    ok(s.cant && s.mark && /keyboard/.test(s.tip) && !s.open, 'the second marks Talk, says what to do on hover, and closes the microphone: ' + JSON.stringify(s));
     ok(!p.errs.length, 'no page error: ' + JSON.stringify(p.errs)); await p.cx.close();
   }
   {
     const p = await open(browser, { none: true, srv: { ears: false } });
-    const s = await p.evaluate(() => ({ box: STV.novoice, say: __says.join(' | '), gum: __gum }));
-    ok(s.box && /no speech recognition/.test(s.say) && s.gum === 0, 'with no ears on the server it is told what it is told today: ' + JSON.stringify(s)); await p.cx.close();
+    const s = await p.evaluate(() => { const b = document.getElementById('strtalk'); return { cant: STV.novoice, mark: !!b && b.classList.contains('mute'), tip: (b && b.getAttribute('title')) || '', gum: __gum }; });
+    ok(s.cant && s.mark && /keyboard/.test(s.tip) && s.gum === 0, 'with no ears on the server Talk is marked and nothing is asked of the microphone: ' + JSON.stringify(s)); await p.cx.close();
     const q = await open(browser, { none: true, refuse: true, srv: { text: RIGHT } });
     ok(await q.evaluate(() => !ST_LISTEN && /permission/.test(__says.join(' '))), 'a refused microphone says so, in the same words: ' + await q.evaluate(() => __says.join(' | '))); await q.cx.close();
   }

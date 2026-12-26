@@ -596,6 +596,7 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 @media (min-width:1100px){.col:not(:has(.partial))>.live,.col:not(:has(.red))>.building{grid-row:1/3}}
 @media (min-width:1100px){.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag:not(.p0){display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
+@media (min-width:1100px) and (max-width:1799px){.row{height:32px}.cols{gap:16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
 @media (max-width:1099px){
 body{padding:12px}main{gap:12px}

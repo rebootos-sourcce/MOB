@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7235 f5e0d616 2026-12-26 16:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v7267 72a771bd 2026-12-26 17:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -63433,6 +63433,9 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND THE DEVICE STOPS NAMING IT, 26 December: deleting the open profile left
+    its id in the pointer to which one is open, here and in the second copy */
+ if(devGet('open')===p.id)profMark(CURP);
  /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
     is theirs and leaves with the profile. A failed forget is not fatal to the
     delete, the profile is already gone, and the threads are only ever offered
@@ -75449,10 +75452,22 @@ try{window.__at&&window.__at('engine/storyname.js');}catch(e){}
    Pure and host free; the caller passes the moment.
    ============================================================ */
 var OPENED_MAX=3;
-/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
-   matcher from a receipt's places to one ritual in the library. Its card is
-   {k:'ritual', id, at, ritual, why:receipt}. */
-function openedRitual(p,now){return null;}
+/* A RITUAL THAT RAN OUT ASKS ONCE, 26 December. The plus button put one on for
+   a week, the builder for three, and then it simply stopped: the week drew
+   empty and nothing offered to carry on. Asked only if it was done at least
+   once, only for two weeks after its last day, and never while the same steps
+   are running again. A no is a stop written on the plan, so it is final. */
+function openedRitual(p,now){
+ var plans=(p.practice&&p.practice.plans)||[], today=pracDay(now||Date.now());
+ var key=function(s){return (s||[]).join('+');}, end=function(x){return pracDay(x.from)+x.days;};
+ return plans.filter(function(x){
+  if(!x||!(x.days>=7)||x.stop||today<end(x)||today>=end(x)+14)return false;
+  var k=key(x.steps);
+  if(plans.some(function(y){return y!==x&&key(y.steps)===k&&(y.days===0||pracDay(y.from)>pracDay(x.from)||(!y.stop&&today<end(y)));}))return false;
+  if((x.ex||[]).some(function(d){return d>=today;}))return false;
+  return (p.rituals||[]).some(function(r){var d=r&&pracDay(r.t);
+   return !!r&&r.done!==false&&key(r.steps)===k&&d>=pracDay(x.from)&&d<end(x);});
+ }).map(function(x){return {k:'ritual', id:'ritual:'+x.id, at:end(x)*DAY_MS, plan:x};});}
 /* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
@@ -103212,7 +103227,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was said is noted before the chat is emptied, so a kept entry is not greeted again */ if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -134569,7 +134584,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
@@ -134656,7 +134671,7 @@ function questRunHTML(x,kind){
  var land=t.embodiment==='confirmed'?'<p class="qst-p" data-say="reading">It landed.</p>'
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
-  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
+  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
@@ -134686,11 +134701,17 @@ function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
    :'Nothing here yet. One comes after a release.')+'</p>'
-  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'');}
+  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'')
+  +(main?'':'<div class="qst-b qst-f">'+questFindBtn()+'</div>');}
+/* WHEN THE WRITTEN ONES RUN OUT, the side card was a sentence and nothing to
+   press: SeaQ could make a quest from their own patterns, and only if they
+   happened to say "what should I work on". The press asks that for them. */
+function questFindBtn(){return questBtn('find','Find me one','',true,'Picks a side quest from your own patterns.');}
 function questCardHTML(kind){
  if(!avOwn())return questHead(kind)+'<p class="qst-p" data-say="refusal">A worked example. Open your own profile to take a quest.</p>';
  var x=questCardRun(kind), due=questWaiting();
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
+ if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
@@ -134797,13 +134818,17 @@ var QST_DO={
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
  qgo:function(id){questPickGo(id); return null;},
+ find:function(){
+  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
+  QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,due&&due.pick?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,due&&due.pick?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -143136,7 +143161,12 @@ function clWire(k,again,root){
    rail scrolls on its own, and the top of the window on a phone, where the
    rail is the bottom of the page and a card opened without this was drawn a
    few thousand pixels below the board with nothing on screen moving. */
+/* the reading above the card settles a moment after the press and shortens the page, which left the title under
+   the bar on a phone: so the card is brought to its place again once that has been drawn */
 function clReveal(){
+ clSeat();
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(clSeat);});}
+function clSeat(){
  var cc=document.querySelector('.cl-card'), top=document.querySelector('.rd-top');
  if(!cc||!top)return;
  var bar=Math.ceil(top.getBoundingClientRect().height)+8;
@@ -156059,9 +156089,31 @@ function keepNoteHtml(p){
    first visit, before the stamp itself has reached the disk. A crash there
    looks exactly like a first visit, and it is treated as one.
 
+   AND THE LISTS BESIDE THE RECORD, the same day. The record came back and its
+   release receipts did not, and worse, a finished run's journal could be left
+   behind by the same lost write and be settled a second time. So the copy is
+   one snapshot of everything here that a person owns, taken in one read and put
+   back all together or not at all. It holds only what the store holds at that
+   moment, so a deleted profile leaves nothing in it.
+
+   NOT IN IT, each on purpose: drafts not yet sent (nothing said they were
+   kept), where a person was looking, flags that only stop a thing being said
+   twice, the daily reading (asked for again), voice clips and the talk log
+   (made again, or a debugging aid), the old keys already moved onto the record,
+   and sign in (the server holds that).
+
    The copy is a second chance and never the save: every failure here is let
    pass, because the save it shadows has already been judged by pPersist. */
-var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:null, busy:false, db:null};
+var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:false, busy:false, db:null};
+var COPY_KEYS=[PKEY, PKEY+'.receipts', PKEY+'.threads', PKEY+'.firsttests', PKEY+'.device', 'source.outbox',
+ 'atuned-ritual-active', 'atuned-ritual-more', 'atuned-ritual-sched', 'atuned-affirm-kept', 'atuned-avatar-side'];
+/* one key to a profile: the picks waiting for a release, and the run in progress */
+var COPY_PRE=['source.picks.', 'source.relrun.'];
+function copyHas(k){return COPY_KEYS.indexOf(k)>=0||COPY_PRE.some(function(p){return k.indexOf(p)===0;});}
+function copyAll(){
+ var o={};
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i); if(copyHas(k))o[k]=localStorage.getItem(k);}
+ return o;}
 function copyNow(){ try{ return +localStorage.getItem(COPY_STAMP)||0; }catch(e){ return 0; }}
 function copyOpen(){
  if(!COPY.db)COPY.db=new Promise(function(res,rej){
@@ -156069,36 +156121,49 @@ function copyOpen(){
   o.onupgradeneeded=function(){o.result.createObjectStore('r');};
   o.onsuccess=function(){res(o.result);}; o.onerror=function(){rej(o.error);}; });
  return COPY.db;}
-/* the latest write only: a record saved ten times while one is in flight costs one more */
+/* the latest only: the store saved ten times while one is in flight costs one more */
 function copySend(){
  if(COPY.held||COPY.busy||!COPY.next)return;
- var x=COPY.next; COPY.next=null; COPY.busy=true;
+ COPY.next=false; COPY.busy=true;
  var done=function(){COPY.busy=false; copySend();};
  try{ copyOpen().then(function(db){
+   var x={t:copyNow(), kv:copyAll()};
    var t=db.transaction('r','readwrite',{durability:'strict'});
    t.objectStore('r').put(x,'rec'); t.oncomplete=t.onabort=done; }).catch(done); }
  catch(e){ done(); }}
-function copyPut(v){
+/* a key was written or removed. The snapshot is taken after the press that wrote it has finished,
+   so the record and the receipt written together land in the copy together. */
+function copyPut(k){
+ if(!copyHas(k))return;
  try{ var t=Math.max(Date.now(),copyNow()+1); localStorage.setItem(COPY_STAMP,String(t));
   COPY.mine.push(t); if(COPY.mine.length>50)COPY.mine.shift();
-  COPY.next={t:t,v:v}; copySend(); }catch(e){}}
-/* runs before the boot reads or writes the record. Writes wait until the copy has been looked at, so a
+  COPY.next=true; Promise.resolve().then(copySend); }catch(e){}}
+/* runs before the boot reads or writes anything. Writes wait until the copy has been looked at, so a
    boot write over a store that lost something cannot replace the copy that still has it. */
 function copyBoot(){
  var go=function(){COPY.held=false; copySend();};
  try{
   COPY.was=copyNow();
-  if(!COPY.was){ localStorage.setItem(COPY_STAMP,String(Date.now())); return go(); }
+  if(!COPY.was){
+   /* a first visit, or storage cleared by hand: the old copy goes, so nothing cleared stays on the disk */
+   localStorage.setItem(COPY_STAMP,String(Date.now()));
+   copyOpen().then(function(db){ db.transaction('r','readwrite').objectStore('r').delete('rec'); go(); }).catch(go);
+   return; }
   copyOpen().then(function(db){
    var q=db.transaction('r').objectStore('r').get('rec');
    q.onerror=go;
    q.onsuccess=function(){
-    var x=q.result, now=copyNow();
+    var x=q.result, now=copyNow(), k;
     /* a stamp this page did not write is another tab, alive and saving: leave it alone */
-    if(!x||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
-    try{ if(x.v===null)localStorage.removeItem(PKEY); else localStorage.setItem(PKEY,x.v);
-     localStorage.setItem(COPY_STAMP,String(x.t)); }catch(e){ return go(); }
-    COPY.next=null; location.reload(); };
+    if(!x||!x.kv||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
+    try{
+     for(k in copyAll())if(!(k in x.kv))localStorage.removeItem(k);
+     for(k in x.kv)localStorage.setItem(k,x.kv[k]);
+     localStorage.setItem(COPY_STAMP,String(x.t)); }
+    /* half put back is left held: the whole copy stays on the disk for the next start */
+    catch(e){ return; }
+    /* nothing this page still holds in memory may be written over what was just put back */
+    STORE.set=STORE.remove=function(){}; location.reload(); };
   }).catch(go);
  }catch(e){ go(); }}
 
@@ -173913,6 +173978,8 @@ function rvOf(c){
    to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
   return {nm:d.title, kind:main?'Main quest':'Side quest', term:main?'quest':'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
    why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
+ if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
+  about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
   var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
@@ -174054,7 +174121,7 @@ function rvPaint(){
  /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
     (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
     that panel either while it is open. */
- if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side'&&c.k!=='ritual';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -174127,6 +174194,12 @@ function rvAnswer(c,yes,act){
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
+ if(c.k==='ritual'){
+  var was=c.plan;
+  /* the same again is a new run of the same plan, and a no stops the old one */
+  if(yes)ritStartPlan({steps:was.steps.slice(), when:was.when, where:was.where, days:was.days, band:was.band, track:was.track, rel:was.rel, tc:was.tc, tags:was.tags, on:was.on, tm:was.tm, at:was.at});
+  else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
+  return;}
  if(c.k==='release'){
   if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
@@ -174138,7 +174211,8 @@ function rvTo(m){
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
   var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
-  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  /* the saved stories are shut until asked, so the one asked for opens its list */
+  row=row&&row.closest('.j3-old'); if(row){JR3.svOpen=true; var sv=row.closest('details'); if(sv)sv.open=true; row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
   return;}
  if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
  if(m.go==='sab'){
@@ -177589,9 +177663,9 @@ function loop(ts){
    one that failed because of what happened after it. */
 try{ localStorage.getItem(PKEY);
  bindStore(function(k){return localStorage.getItem(k);},
-           function(k,v){localStorage.setItem(k,v);
-            if(k===PKEY){ copyPut(v); if(typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }}},
-           function(k){localStorage.removeItem(k); if(k===PKEY)copyPut(null);});
+           function(k,v){localStorage.setItem(k,v); copyPut(k);
+            if(k===PKEY&&typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }},
+           function(k){localStorage.removeItem(k); copyPut(k);});
  copyBoot(); }catch(e){}
 /* THE PAYWALL SEAM, round NW, bound the same way bindStore is just above: the host hands the
    UI one function and the UI stays ignorant of what is on the other side of it. planOpen in
@@ -177886,5 +177960,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014266356"></div>
+<div id="eof" hidden data-len="014271947"></div>
 </body></html>
