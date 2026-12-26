@@ -251,11 +251,14 @@ const FAKE_SR = () => {
     const l9 = await ev(page, () => { var r = window.__SR[window.__SR.length - 1];
       var k0 = meterPosKey(relAt(0).key, 0), k2 = meterPosKey(relAt(0).key, 2);
       RUN.paused = false; RUN.idx = 0; RUN.pass = 3; RUN.halted = true; relCoolDown();
-      var late = window.__say('heavy', 0.99, true, 7);
+      var was = JSON.stringify([RUN.heavy, (CURP.meter && CURP.meter.heavy) || []]);
+      window.__say('heavy', 0.99, true, 7);
+      var late = JSON.stringify([RUN.heavy, (CURP.meter && CURP.meter.heavy) || []]) !== was;
       var h = (CURP.meter && CURP.meter.heavy) || [];
       return { ab: r.aborted, rec: !!REL_LV.rec, late: late, k0: h.indexOf(k0) >= 0, k2: h.indexOf(k2) >= 0,
         t0: (meterHeavyText(CURP, k0) || {}).exact === true }; });
-    ok(l9.ab > 0 && l9.rec === false && l9.late === false, 'L9. End stops the recogniser, and a final after it lands nowhere: ' + J(l9));
+    /* the recogniser the lines were marked with is stopped; one stays open through the rest for directions only (voice walk, 21 December) */
+    ok(l9.ab > 0 && l9.late === false, 'L9. the lines end, their recogniser is stopped, and a final after it marks nothing: ' + J(l9));
     ok(l9.k0 && l9.k2 && l9.t0, 'L9. the lines marked by voice are on the record, exact, the way a tapped mark is: ' + J(l9));
     const l10 = await ev(page, () => { relClose(); __lvRun(); var b = document.getElementById('rellv');
       return { lv: !!RUN.lv, sw: b ? b.getAttribute('aria-checked') : null, rec: !!REL_LV.rec }; });
@@ -305,6 +308,8 @@ const FAKE_SR = () => {
       window.relVoiceOn = function () { return true; };
       window.speakStudio = function (t, r, s, onend) { window.__spoke.push(t); window.__end = onend; return true; };
       relBegin(); clearTimeout(RUN.timer);
+      /* Voice on opens the microphone by itself (DECISIONS.md, the run listens by default), so "off" is a press */
+      if (!lv && RUN.lv) relLvOff();
       RUN.phase = 'run'; RUN.idx = RUN.plan.length; RUN.pass = 0; relCoolDown();
       return ids;};
      window.__restEnds=function(){ window.__spoke = []; RUN.settleAt = Date.now() - REL_SETTLE_S * 1000 - 50; relSecond(); };`);
@@ -324,20 +329,20 @@ const FAKE_SR = () => {
       var ev = ((CURP.practice && CURP.practice.evidence) || []).slice(n0);
       var b = document.querySelector('#rel #relsaid');
       return { said: RUN.said, ev: ev.map(function (e) { return { v: e.value, p: e.pattern_id, sid: e.session_id === RUN.id, n: (e.addrs || []).length }; }),
-        q: (RUN.queue || []).length, ab: r.aborted, rec: !!REL_LV.rec, line: b ? b.textContent : '' }; });
+        q: (RUN.queue || []).length, ab: r.aborted, rec: !!REL_LV.rec, dir: !!REL_LV.rec && REL_LV.rec.continuous, line: b ? b.textContent : '' }; });
     ok(q5.said === 'heavier' && A(q5.ev).length === 1 && q5.ev[0].v === 'heavier' && q5.ev[0].p === null && q5.ev[0].sid && q5.ev[0].n === q5.q,
       'Q5. "worse" is heard as Heavier, one record for the session, naming what it worked: ' + J(q5));
-    ok(q5.ab > 0 && q5.rec === false, 'Q5. and the microphone is closed after the one reply: ' + J(q5));
+    ok(q5.ab > 0 && (!q5.rec || q5.dir), 'Q5. and the reply\'s own microphone is closed after the one reply, leaving only the one for directions: ' + J(q5));
     ok(/You said: Heavier\./.test(q5.line), 'Q5. and the card says what was kept: ' + J(q5.line));
     const q6 = await ev(page, async () => { relClose(); __askRun(true); __restEnds(); window.__end(); await new Promise(r => setTimeout(r, 30));
       var n0 = ((CURP.practice && CURP.practice.evidence) || []).length, sr0 = window.__SR.length;
       window.__say('I do not feel any different', 0.95, true, 0); await new Promise(r => setTimeout(r, 30));
       var line = (document.getElementById('msgdock') || document.body).innerText || '';
       var out = { ev: ((CURP.practice && CURP.practice.evidence) || []).length - n0, said: RUN.said, btns: document.querySelectorAll('#relask [data-relsaid]').length,
-        rec: !!REL_LV.rec, more: window.__SR.length - sr0, told: /not one of the answers/.test(line) };
+        rec: !!REL_LV.rec, dir: !!REL_LV.rec && REL_LV.rec.continuous, asked: window.__spoke.length, more: window.__SR.length - sr0, told: /not one of the answers/.test(line) };
       relClose(); return out; });
     ok(q6.ev === 0 && q6.said === null && q6.btns === 6, 'Q6. a reply that is not an answer writes nothing and the six buttons stay: ' + J(q6));
-    ok(q6.rec === false && q6.more === 0 && q6.told, 'Q6. says so once, and the microphone is not opened again: ' + J(q6));
+    ok((!q6.rec || q6.dir) && q6.more <= 1 && q6.asked === 1 && q6.told, 'Q6. says so once, asks nothing again, and only the microphone for directions comes back: ' + J(q6));
     ok(errs.length === 0, 'no page errors: ' + J(errs.slice(0, 3)));
     await ctx.close();
   }

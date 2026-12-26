@@ -13,6 +13,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);
    // The Release controls are offered only when this fixture has releasable charge.
@@ -109,6 +110,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   await page.evaluate(()=>{
    const press=document.createElement('button');
    press.id='bed-resume-test';press.textContent='Test audio';
@@ -142,6 +144,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0); CURP.ui.toneVolume=1;
    const sr=48000, ac=new OfflineAudioContext(2,sr*3,sr);
@@ -197,6 +200,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);CURP.ui.toneVolume=1;
    const sr=48000;
@@ -250,6 +254,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);CURP.ui.toneVolume=1;
    const sr=48000,ac=new OfflineAudioContext(2,sr*4,sr),root=seatHz('Root'),heart=seatHz('Heart');
@@ -292,6 +297,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);
    CHARGES.forEach(c=>{S.charge[c]=7;});
@@ -317,7 +323,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const play=document.getElementById('relpause');
    if(play)play.click();
    // the walker holds one beat of silence after a spoken line, 13 December
-   await new Promise(r=>setTimeout(r,250+REL_GAP_S*1000));
+   await new Promise(r=>setTimeout(r,500+REL_GAP_S*1000+REL_GX_MS)); // a guided line eases out first
    const after={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
     idx:RUN.idx,pass:RUN.pass,attempts,studioLost:RUN.studioLost};
    relClose();
@@ -339,6 +345,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(()=>{
    loadP(0);
    CHARGES.forEach(c=>{S.charge[c]=7;});
@@ -377,6 +384,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    const old=window.authVoice,unhandled=[];
    const track=e=>{unhandled.push(String(e.reason));e.preventDefault();};
@@ -403,6 +411,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);
    CHARGES.forEach(c=>{S.charge[c]=7;});
@@ -424,7 +433,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     };
     const button=document.getElementById('relpause');
     if(button)button.click();
-    await new Promise(r=>setTimeout(r,250+REL_GAP_S*1000));
+    await new Promise(r=>setTimeout(r,500+REL_GAP_S*1000+REL_GX_MS)); // a guided line eases out first
     const after={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
      idx:RUN.idx,pass:RUN.pass,attempts};
     return {before,after,play:!!button};
@@ -448,6 +457,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0);
    const original=window.authVoice, originalName=CURP.ui.voiceName;
@@ -497,6 +507,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    const oldAudio=window.Audio,oldAuth=window.authVoice;
    let el=null,failed=0,completed=0,played=null;
@@ -532,6 +543,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
   const page=await browser.newPage({viewport:{width:390,height:960}});
   await page.goto(SRC,{waitUntil:'load'});
   await page.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+  await page.waitForTimeout(800); // the press that skips the opening film eats a click for 700ms
   const result=await page.evaluate(async()=>{
    loadP(0); authForget();
    const oldAuth=window.authVoice,oldAudio=window.Audio;

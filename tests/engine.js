@@ -15719,5 +15719,19 @@ g('the formula on the history row');
   'a profile with one bad row moves nothing');
  bindStore(()=>null,()=>{});}
 
+g('No screen says "most people"');
+/* His rule, 26 December: the phrase had come back on four screens. Comments may
+   say it; anything a person can read may not. */
+{const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),bad=[];
+ const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).forEach(e=>{
+  const f=d+'/'+e.name;
+  if(e.isDirectory()){ if(e.name!=='dist')walk(f); return; }
+  if(!/\.(js|html)$/.test(e.name))return;
+  const s=fs.readFileSync(path.join(root,f),'utf8')
+   .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,' ').replace(/^\s*\/\/.*$/gm,' ');
+  if(/most[\s-]+people/i.test(s))bad.push(f);});
+ walk('atuned_src'); walk('funnel');
+ ok(!bad.length,'in any source or funnel page outside comments: '+bad.join(', '));}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

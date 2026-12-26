@@ -132,7 +132,12 @@ var NavPour=(function(){
  /* the destination as measured now: section pill, tab pill, the row's offset */
  function measure(){
   var s=litSec(),t=litTab(),G={sec:null,tab:null,px:0,pw:0,has:false,cl:0,cr:0,row:0,secEl:s,tabEl:t};
-  if(!s)return G;
+  if(!s){
+   /* on Settings no section is lit: the whole row sits centred under the section it shows */
+   var d=sbar.querySelector('.secb[data-sec="'+top.getAttribute('data-sec')+'"]'),row=rowTabs();
+   if(d&&vis(d)&&row.length){var dr=rel(d),a=rel(row[0]),z=rel(row[row.length-1]);
+    G.row=dr.x+dr.w/2-(a.x+z.x+z.w)/2+rowOff;}
+   return G;}
   var sr=rel(s);G.sec=s.getAttribute('data-sec');G.px=sr.x;G.pw=sr.w;
   if(t){var tr=rel(t),base=tr.x-rowOff,pc=sr.x+sr.w/2;
    G.has=true;G.tab=t.getAttribute('data-tabk');G.row=pc-(base+tr.w/2);

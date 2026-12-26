@@ -268,7 +268,7 @@ const SEAQ_SAY={arch:{
   "You come back with things nobody at home has seen. That's how the world gets bigger for them too.",
   "Staying can feel like shrinking, even when the place is good.",
   "What are you hoping to find out there?"],
- "Lover":["You move toward people. You say the thing most people only think.",
+ "Lover":["You move toward people. You say the thing others often only think.",
   "When it gets hard, you stay in the room. That's rarer than it sounds.",
   "And when somebody goes quiet, you feel the distance before they've moved an inch.",
   "Who do you want to be closer to right now?"],
@@ -516,6 +516,6 @@ long:{
   "It also means nothing gets to delight you, because you saw it coming.",
   "When did something last catch you out in a good way?"],
  "Anticipation":["You're right here, and nobody knows what's happening on Thursday.",
-  "You can sit in a moment and let it be enough. Most people can't do that for five minutes.",
+  "You can sit in a moment and let it be enough. That is hard to do for even five minutes.",
   "But the thing that wanted a plan didn't get one, and it's getting close.",
   "What's coming up that could use ten minutes of thought?"]}};

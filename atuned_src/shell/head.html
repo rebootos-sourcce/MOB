@@ -14420,11 +14420,26 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
    family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
 html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
 html body:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){
- --ink:#EFEDE8;--mid:#B4B0A8;--dim:#98A0A4;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
+ --ink:#EFEDE8;--mid:#B4B0A8;--dim:#B0B8BC;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
  --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
 /* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
-html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,#FFFFFF)}
+html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
 html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
+/* 26 December, tests/darktwin.js: what the night run read under its floor on this plate. A point's mark is lifted the way its
+   word is, the twin writes its own ink, and Snow's map tiles are held a step deeper under their white words. */
+html body:is(.tab-summary,.tab-questions) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
+html body.tab-questions #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
+html body.snowdark:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){--ink:#ECEEEE}
+html body.snow:not(.snowdark).tab-analytics #stage .ana-tm-fill{filter:brightness(.74)}
+html body.tab-questions #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
+/* the crown violet, matched by its tail: the build rewrites a typed hex into a variable, in a selector too */
+html body.tab-questions #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
+html body.tab-questions #stage svg [stroke$="5f9e" i]{stroke:rgb(157,167,202)}
+html body.tab-questions #stage svg [stroke$="6f88" i]{stroke:rgb(139,176,189)}
+html body.tab-questions #stage svg [stroke$="4b47" i]{stroke:rgb(200,156,154)}
+html body.tab-questions #stage svg [stroke$="7a5c" i]{stroke:rgb(138,182,165)}
+html body.snowdark #sttype#sttype svg{color:var(--ink);stroke:var(--ink)}
+html body.snowdark.tab-compass #rpanel #insharm svg.ihz-g{color:#7EB8D4;stroke:#7EB8D4}
 html body:is(.tab-summary,.tab-questions) #lfold{display:none}
 html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}

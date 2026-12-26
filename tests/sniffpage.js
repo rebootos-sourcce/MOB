@@ -281,7 +281,7 @@ require('./net.js').guardBrowser(browser);
        page, and its door is the bar's Imprints button */
     /* Imprints opens on the Story grouping since 11c, which holds sentences and no pills; the pending pills are
        the Point grouping's, so the check asks for that one, as tests/relsignals.js and releasechain.js do */
-    await p.evaluate(() => { IMP_GROUP = 'band'; const e = document.querySelector('.tabtop[data-tabk="15"]'); if (e) e.click(); });
+    await p.evaluate(() => { IMP_GROUP = 'band'; const e = document.querySelector('.tabtop[data-tabk="15"]'); if (e) e.click(); else setTab(TAB.IMPRINTS); });
     await p.waitForTimeout(300);
     const ip = await p.evaluate(() => [...document.querySelectorAll('.ip.ghost')].map(e => ({ text: e.textContent, title: e.getAttribute('title') || '' })));
     const c = judge(ADDR, 'I was furious.', ip.map(x => x.title).join(' '), ip);
@@ -380,9 +380,11 @@ require('./net.js').guardBrowser(browser);
        still the engine's sentence; it is no longer drawn there. This held it drawn (width and height over zero)
        until the room had no text in it.
        DRAWN AGAIN, 22 December (d806a6b82): hiding the box also hid CQ's reply and the safety line, so it is back
-       while they write, and the note in it is on the screen. */
-    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideH > 0 && s.asideText === s.engine,
-      '@' + w + ': the note is on the Story page, drawn in the merged box while they write: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
+       while they write, and the note in it is on the screen.
+       NOT DRAWN, 25 December (DECISIONS.md, "No text on CQ's screen. Permanent"): the note is still written
+       and carried, still the engine's sentence, and nothing of it is on the screen. tests/cqnotext.js holds the gate. */
+    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideH === 0 && s.asideText === s.engine,
+      '@' + w + ': the note is carried on the Story page and no words are drawn on CQ\'s screen: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
     ok(s.text === s.engine && s.engine.length > 0, '@' + w + ': it is the engine\'s own sentence, one copy for every surface');
     ok(s.asideText === s.engine, '@' + w + ': the merged box under Uni carries the exact same sentence, not a second copy of its own');
     ok(/“not angry” is not counted, because you said no to it\./.test(s.text),
