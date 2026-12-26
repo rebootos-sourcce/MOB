@@ -165,6 +165,7 @@ engine/data/archsaid.js
 ui/resizegate.js
 ui/component.js
 ui/sound.js
+ui/instrument.js
 ui/insharm.js
 ui/keepalive.js
 ui/uni.js
@@ -291,6 +292,7 @@ ui/questring.js
 ui/threadmark.js
 ui/revealmotion.js
 ui/revealcards.js
+ui/secret.js
 ui/stksay.js
 ui/sumstack.js
 ui/sumtalk.js

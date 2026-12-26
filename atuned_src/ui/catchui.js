@@ -43,8 +43,6 @@ function catchLand(row,sent,raw){
  if(!r.ok){CATCH.n[r.why]=(CATCH.n[r.why]||0)+1; return null;}
  CATCH.n.ok++; CATCH.held.push({row:row,quote:r.quote,kind:r.kind,said:r.said,guess:r.guess,both:r.both});
  return r;}
-/* the newest words worth asking about, or '' */
-function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
  if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe()||hubKeepNoed())return '';

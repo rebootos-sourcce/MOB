@@ -157,185 +157,6 @@ function ritSuggest(st){
   add(called.k,q.b,why,q.i);});
  return out;}
 function ritCap(s){s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1);}
-function ritSugHtml(st){
- /* a practice already picked in the builder above is that choice being made,
-    so it is not offered a second time underneath. A release schedule is tied
-    to a place and is a different choice, so it stays.
-    EXCEPT THE ONE ritRender PICKED FOR THE PERSON, round SW. RIT.autoK is
-    the key ritRender's own guard auto picked on a fresh open (ui/ritual.js),
-    never a choice the person made, and this list is exactly where they would
-    otherwise learn that practice exists and why: hiding its card the moment
-    it is auto picked would have made the very suggestion the fix exists to
-    put in front of them vanish from under it. Found as FT16's own regression,
-    a seat an avatar story lands on no longer offered because the practice
-    its track calls for happened to be what a fresh arrival had already
-    picked. A step the person themselves takes (any other key) still drops
-    its card, exactly as before. */
- /* ROUND QX: one saved for later or dismissed is not offered again here. A
-    saved one is under Saved for later; a dismissed one comes back with Put
-    back, or with Bring back dismissed at the foot of the list. */
- var MO=(typeof ritMore==='function')?ritMore():{save:[],gone:[]}, held={};
- MO.save.forEach(function(s){held[ritSugKey(s)]=1;}); MO.gone.forEach(function(k){held[k]=1;});
- var all0=ritSuggest(st), all=all0.filter(function(x){return !held[ritSugKey(x)];});
- var list=all.filter(function(x){return x.rel!=null||x.k===RIT.autoK||!RIT.sel[x.k];}); RIT.sug=list;
- var saved=(typeof ritSavedHtml==='function')?ritSavedHtml():'';
- var undo=RIT.sgGone?'<div class="rv-gone" role="status"><span>Dismissed '+esc(RIT.sgGone.nm)+'.</span>'
-  +'<button type="button" class="btn" data-act="sug-back">Put back</button></div>':'';
- var foot=(MO.gone.length&&!RIT.sgGone)?'<div class="rv-sgfoot"><button type="button" class="btn rv-sgq" data-act="sug-all">Bring back dismissed</button></div>':'';
- /* and when the builder holds every suggestion there is, the section says
-    nothing: "Nothing to suggest yet" under a builder holding the suggestion
-    would be untrue */
- /* the affirmations lead the list, ritAffCardHtml (ui/ritweek.js) says why */
- var aff=(typeof ritAffCardHtml==='function')?ritAffCardHtml(st):'';
- /* and the law of the week closes the list, ui/ritlaw.js. Like the
-    affirmations' row it is not in RIT.sug, and like it, it keeps the section
-    up when nothing else is called for. With it on the list a blank profile's
-    line is "Nothing else", because "Nothing called for yet" under a card
-    would be the contradiction SV16 took off this list. */
- var law=(typeof ritLawCardHtml==='function')?ritLawCardHtml(st):'';
- if(!list.length&&all.length&&!undo&&!aff&&!law)return saved;
- var body=!list.length?(aff||law?'<ul class="rv-sugl">'+aff+law+'</ul>':'')+'<p class="rv-empty" data-say="empty">'+(all0.length?'Nothing else called for. Each one is added, saved or dismissed.'
-   :law?'Nothing else called for yet. Record a story to fill it.':'Nothing called for yet. Record a story to fill it.')+'</p>'
-  /* THE CARD IS ritBankCard NOW, 20 November (ui/ritbank.js), so a Path or
-     Avatar host draws this same card and not its own. This is its only
-     caller: measured at D-4, neither page draws one yet. The rulings that
-     shaped it went with it: round QX's description, the toward chip and the
-     person's own record in place of a success rate nothing measures; round
-     QV's one visible line, and no empty paragraph for a practice with none;
-     round QS's reasons one press away, on the name's pop-up since D-4; and
-     his three, add, save and dismiss, with an accessible name that keeps the
-     span a press sets. The line under the heading said "Its mark is the
-     point" until D-4 took the mark off the card, a sentence about nothing. */
-  /* the law card goes LAST, after the practice cards: they are dragged onto
-     the week and sit under it so the drag is a short reach, and it is never
-     dragged. Ahead of them it pushed the first card a row further from the
-     week, which tests/ritweek.js RW8 measured as a drop that never landed. */
-  :'<ul class="rv-sugl">'+aff+list.map(function(x,i){return ritBankCard(x,i,st);}).join('')+law+'</ul>';
- /* CALLED FOR, NOT SUGGESTED, SV16. His words: "the suggested aren't
-    suggested, those are pulled from your ritual selectors. It's the stuff it
-    picks up based off your story." True of the code: every card is one of
-    the three reads above, and none is a guess. The narrative director ruled
-    the word: called for is already the house's word for a practice a seat
-    asks for (the builder's tile prints it, ritFor names it), and From your
-    story was not true of every card, since the field can carry charge from
-    the quiz. Where the cards come from is said in the line under it. */
- /* THE HEADING READS TODAY NOW, round SW, his words: "Where it says Called
-    For, change that to Today." Called for is still the house's own word for
-    why a card is on the list, still true of every card and still said in
-    the line under this heading and on the builder's own tile, so nothing
-    below this line changed; only the word a person reads at the top of the
-    card did. */
- return '<div class="rv-sec rv-sug rv-cfw"><div class="rv-hd"><span class="rv-h">Today</span></div>'
-  /* the law card's source is named only while there is one, so the line is
-     never true of a card that is not on the list */
-  +'<p class="rv-mean">Read from your story, your avatar\'s stories'+(law?', the places you hold the most charge and the laws your intake has not measured. ':' and the places you hold the most charge. ')
-  +'Each is the practice that point calls for at the charge you carry now. Its color is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
-/* ---------------- ritual to avatar ----------------
-   ROUND QS made this card a picture first. His words: "everything like the
-   rest of the app has to be visually symbolic ... more show less tell if you
-   want tell you press on something to get information."
-
-   THE HERO is the avatar's own percent complete, avState().overall, the
-   figure the Avatar page draws round its core and the one he called good
-   there ("And the percent complete, that's good", round HG). It is drawn as
-   cr() at its hero size, the CQ circle's own object, with the avatar's own
-   mark (AV_IC.person) inside. Nothing new is measured: the ring is how much of
-   what the avatar's stories carried has gone since they were written.
-
-   THE CYCLES beside it are unchanged: avCycles, the days kept turning the
-   avatar a seat at a time.
-
-   THE SEATS are tiles, one per seat an avatar story sits at, each a crBadge
-   with the Avatar page's own mark for that area (AV_IC) in the seat's colour,
-   its ring the area's percent complete (avState().areas). The line the person
-   wrote and the ritual that feeds the seat moved off the card and onto the
-   press, so the card at rest is seven marks and not seven paragraphs. A dot
-   under the mark is filled when an active ritual feeds the seat. */
-function ritAvHtml(st){
- var C=(typeof avCycles==='function')?avCycles(CURP):{days:0,cyc:[]};
- var cur=-1; C.cyc.forEach(function(c,i){if(cur<0&&!c.done)cur=i;});
- var names=['First','Second','Third'];
- var rings=C.cyc.map(function(c,i){
-  var s='<svg viewBox="0 0 40 40" aria-hidden="true">';
-  c.turns.forEach(function(f,t){var a0=t*120+3;
-   s+='<path class="rv-cy-t" d="'+avCycArc(1,a0,114)+'"/>';
-   if(f>0)s+='<path class="rv-cy-a" pathLength="1" d="'+avCycArc(f,a0,114)+'" style="--i:'+(i*3+t)+'"/>';});
-  if(c.done)s+='<path class="rv-cy-ok" d="M14 20.5l4 4 8-9"/>';
-  var turns=c.turns.filter(function(f){return f>=1;}).length;
-  return '<div class="rv-cy'+(i===cur?' rv-cur':'')+'" role="img" aria-label="'+names[i]+' cycle, '
-   +(c.done?'done':(turns?turns+(turns===1?' turn':' turns')+' done':'not started'))+'">'+s+'</svg><span>'+names[i]+'</span></div>';}).join('');
- var A0=(typeof avState==='function')?avState():null;
- var all=A0&&A0.overall!=null?A0.overall:null, pc=all===null?0:Math.round(all*100);
- /* NO FRACTIONS, 18 November: this row used to carry a literal denominator,
-    'Complete|XX%|100%', which ui/tip.js then printed as "Complete: XX% of
-    100%", a fraction made of a percent and its own scale repeated back. The
-    row is one part now, the percent alone; tip.js's own contract no longer
-    takes a third part at all (ui/tip.js build()). */
- var hero='<span class="rv-avhero"'+rvTip('Your avatar',
-   'Percent whole: how much of what your avatar\'s stories carried has gone since you wrote them. The same figure the Avatar page draws round its core.',
-   all===null?'':'Whole|'+fmtPct('complete',all),'Avatar')+'>'
-  +cr('Heart',pc,{size:'hero', hot:false, color:'var(--k)', glyph:(typeof AV_IC!=='undefined'?AV_IC.person:SEATGLYPH._), raw:fmtPct('complete',all)})
-  /* THE PERCENT IS NAMED, SV24, his words: "I want to see a percent
-     complete." It was wired, avState().overall in the ring's pill, and
-     nothing on the card said what the pill was: the word lived in the
-     tooltip and the card's own line is folded into its heading. So the ring
-     now carries its one word under it, the V17 label, the way the cycles
-     beside it say kept. The figure stays in the pill and is not printed a
-     second time. On Ana it is the dash, and correctly: cr prints a zero as
-     the dash, his ruling ("the hardest carrying zero percent. I don't want
-     that."), and her two stories have moved nothing, because a worked
-     example keeps no starting weight to measure against (avClosure). A
-     person whose stories have released reads a percent there. */
-  +'<span class="rv-avlab">Whole</span>'
-  +'</span>';
- /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding P11): this row
-    said "Kept: N days of 63 days for three cycles". The figure below still
-    says the plain count of days kept (V17, the Avatar card's own word for
-    it), unchanged; the tooltip's own number is the percent of the 63 days
-    three cycles take, through the portion kind (engine/pct.js), already
-    named there for exactly this shape: a count against its own total. */
- var cyc='<div class="rv-avc"'+rvTip('Cycles',
-   'Each day you keep a ritual turns your avatar one point, root to crown. Seven days make a turn, and three turns make a cycle.',
-   'Kept|'+fmtPct('portion',C.days/(AV_TURN*AV_TURNS*AV_CYCLES)),'Avatar')+'>'
-  +'<div class="rv-cys">'+rings+'</div>'
-  +'<div class="rv-avfig"><b>'+(C.days?C.days+'<small>'+(C.days===1?' day':' days')+'</small>':'–')+'</b><span>kept</span></div></div>';
- var rows=(typeof avRows==='function')?avRows():[], seat={};
- rows.forEach(function(x){if(x.gap&&x.gap.seat)seat[x.gap.seat]=x;});
- /* ALL SEVEN AREAS, SV24, his words: "make sure it's hooked up to the 7th
-    growth areas". There is no seventh area anywhere in the product; there
-    are seven, AV_AREAS (ui/avatarui.js), one a seat, the seven rings the
-    Avatar page draws. This list drew only the seats a story sat at, so Ana
-    showed Drive and Clarity and five areas were missing with nothing to say
-    they exist. Every area is a tile now, in BANDS order, and one with no
-    story is an empty ring with the dash and says so in its tooltip. */
- var seats=BANDS.filter(function(b){return typeof AV_OF!=='undefined'&&AV_OF[b];});
- var list='';
- /* "Your avatar has no stories yet." is cut, 4 November, struck in red on
-    the live page. The card's own line above already says it shows each seat
-    your avatar has a story at, so an empty list said it twice. The press
-    stays: it is the one route to writing the first story. */
- if(!rows.length)list='<div class="rv-acts"><button type="button" class="btn" data-act="go-avatar">Open the avatar</button></div>';
- else list='<ul class="rv-avl">'+seats.map(function(b,i){
-  var x=seat[b], A=(typeof AV_OF!=='undefined'&&AV_OF[b])||{nm:b,about:'',k:''};
-  var fed=st.act.filter(function(p){return p.band===b||p.tags.indexOf(b)>=0;});
-  var ar=A0&&A0.areas&&A0.areas[A.k], ap=ar&&ar.pct!=null?Math.round(ar.pct*100):null;
-  var said=!x?(fed.length?'Fed by '+fed.map(function(p){return ritName(p.steps);}).join(', ')+'.':'')
-   :x.gap.clear?'Clear at this point.'
-   :fed.length?'Fed by '+fed.map(function(p){return ritName(p.steps);}).join(', ')+'.':'No ritual at this point yet.';
-  return '<li class="rv-avs'+(fed.length?' rv-fed':'')+(x?'':' rv-avs0')+'" style="--c:'+seatCol(b)+';--i:'+i+'"'
-   +rvTip(A.nm+', at '+ritThe(b),(x?'"'+String(x.pair.be).replace(/^"+|"+$/g,'')+'" ':'No avatar story at this point yet. ')+said,
-    /* NO FRACTIONS, 18 November: same fix as the hero's Complete row above,
-       the row is the percent alone, never a percent over a literal 100%. */
-    ap===null?'':'Whole|'+fmtPct('complete',ar.pct),A.about)+'>'
-   +crBadge(b,ap||0,{size:'md', glyph:(typeof AV_IC!=='undefined'&&AV_IC[A.k])||SEATGLYPH[b], raw:ap===null?'–':fmtPct('complete',ar.pct)})
-   +'<span class="rv-avn">'+esc(A.nm)+'</span><i class="rv-avd" aria-hidden="true"></i></li>';}).join('')+'</ul>';
- /* THE HEADING IS AVATAR, SV19, his words: "Get rid of the word ritual too,
-    just have avatar." The hero's own label under its ring read Avatar as
-    well, and with the heading saying it the label was the word twice on one
-    card, so it went; the ring keeps its name in the tooltip. */
- return '<section class="rv-sec rv-c rv-c-av" data-slot="rail"><div class="rv-hd"><span class="rv-h">Avatar</span></div>'
-  +'<p class="rv-mean">Your avatar\'s percent whole, the cycles your kept days turn, and each point your avatar has a story at.</p>'
-  +'<div class="rv-avw">'+hero+cyc+'</div>'+list+'</section>';}
 
 /* ---------------- the ongoing goal ---------------- */
 /* THE HEADING IS GOAL NOW, 21 November, his words: "Change ongoing goal to
@@ -421,30 +242,6 @@ function ritSnapBefore(iso){
 
 /* ---------------- keep or delete ---------------- */
 var RIT_KEEP_AT=3;
-function ritKeepHtml(st){
- /* and only one that has begun, 20 November: a plan set to start on a day
-    ahead (ui/ritbank.js) with a short span is not ending, it has not started */
- var today=st.today, rows=st.act.filter(function(p){return p.days>0&&ritStart0(p)<=today&&ritStart0(p)+p.days-today<=RIT_KEEP_AT;});
- var body=(RIT.gone&&RIT.goneAt==='keep')?'<div class="rv-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-act="putback">Put back</button></div>':'';
- /* NOTHING ENDING IS NO CARD, SV19. It drew a half width card saying
-    Nothing ends in the next 3 days beside Did it work, an empty box holding
-    a whole column, and he asked for these stacked. The card arrives when a
-    ritual reaches its last three days, which is the one time it has a job,
-    and a Put back after a delete here keeps it on screen. */
- if(!rows.length&&!body)return '';
- if(!rows.length)body+='<p class="rv-empty">Nothing ends in the next '+RIT_KEEP_AT+' days.</p>';
- else body+='<ul class="rv-kpl">'+rows.map(function(p){var run=ritRunRead(p,today);
-  return '<li class="rv-kp1" style="--c:'+ritCol(p)+'"><span class="rv-kpt"><span class="rv-okn">'+esc(ritName(p.steps))+'</span>'
-   +'<span class="rv-okk">'+esc(ritLeft(p,today))+'. Kept '+acctDays(run.kept)+'.</span></span>'
-   +'<span class="rv-kpa"><button type="button" class="btn" data-act="del-keep" data-id="'+p.id+'" aria-label="Delete '+esc(ritName(p.steps))+'">Delete</button>'
-   +'<button type="button" class="btn pri" data-act="keep" data-id="'+p.id+'" aria-label="Keep '+esc(ritName(p.steps))+' a week more">Keep</button></span></li>';}).join('')+'</ul>';
- return '<section class="rv-sec rv-c rv-c-keep"><div class="rv-hd"><span class="rv-h">Keep or delete</span></div>'
-  +'<p class="rv-mean">A ritual comes here in its last '+RIT_KEEP_AT+' days. Keep runs it a week more from where it is. '
-  +'Delete takes it off and leaves the days you kept on the record. One with no end stays until you stop it.</p>'+body+'</section>';}
-function ritKeep(id){
- var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return false;
- return ritStartPlan({steps:p.steps, band:p.band, track:p.track, days:7, when:p.when, where:p.where,
-  rel:p.rel, tc:p.tc, tags:p.tags, on:p.on, tm:p.tm},'Kept. '+ritName(p.steps)+' runs a week more.');}
 
 /* ---------------- practice analytics ----------------
    GONE AS A CARD, round QX. Its two thirty day charts, kept by seat and
@@ -453,19 +250,6 @@ function ritKeep(id){
    A second drawing of the same days beside it would be one page saying a
    thing twice. */
 
-/* ---------------- the still layer behind the stage ---------------- */
-function ritLiveHtml(){
- var held=ritHeld(), by={};
- held.forEach(function(x){by[x.b]=(by[x.b]||0)+1;});
- var seats=BANDS.filter(function(b){return by[b];});
- var pools=seats.map(function(b,i){
-  var A=(typeof AV_OF!=='undefined'&&AV_OF[b])||{a:i*51};
-  var t=A.a*Math.PI/180, x=50+38*Math.cos(t), y=46+34*Math.sin(t), s=200+Math.min(by[b],8)*34;
-  return '<i class="rv-pool" style="--c:'+seatCol(b)+';--x:'+x.toFixed(1)+'%;--y:'+y.toFixed(1)+'%;--s:'+s+'px;--i:'+i+'"></i>';}).join('');
- /* nothing held is a quiet page and not an empty one: one pool of the
-    accent, centred, so the stage still breathes */
- if(!pools)pools='<i class="rv-pool rv-pool0" style="--c:var(--accent);--x:50%;--y:40%;--s:360px;--i:0"></i>';
- return '<div class="rv-live" aria-hidden="true">'+pools+'</div>';}
 
 /* the six, in his slots. Active today is the existing list and keeps its own
    heading, so the middle slot is the one a person already knows. */
@@ -486,17 +270,6 @@ function ritLiveHtml(){
    which is what shipped, and it is done because this is his current word; the
    PR says so. It sits under Today: the week, what is due today, then what the
    days are for. Avatar was not named this round and stays in the right menu. */
-/* THE CENTRE, 21 November, approved: the top row of the Goal and the
-   challenges, the week of blocks coloured by kind, Called for as short cards
-   right under the week so a drag onto a day is a short reach, then Keep or
-   delete while a ritual ends. The Today card is gone (ui/ritcal.js lists
-   where each of its controls went), the Goal card is the top row's first
-   tile and its pop-up, and Success over time moved under Accountability in
-   the right rail, merged with the thirty days (ui/accountability.js). The
-   grid keeps the name rv-six: the gates, the shot tool and the phone order
-   find the stage by it. */
-function ritStageHtml(st,P){
- return '<div class="rv-six">'+ritTopHtml(st)+ritWeekCalHtml(st)+P.sug+ritKeepHtml(st)+'</div>';}
 
 function ritStageCss(){
  if(document.getElementById('rit2-css'))return;

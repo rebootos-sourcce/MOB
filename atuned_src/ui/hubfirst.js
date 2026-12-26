@@ -54,7 +54,8 @@ function fhLine(k){
 /* THE ONE PLACE A SIDE QUEST IS OFFERED IN THE FIRST SESSION. Nothing due is
    nothing said. It is on the Avatar page whether it is answered here or not. */
 function fhOffer(){
- if(!(typeof questWaiting==='function'&&questWaiting()))return '';
+ /* a main quest has its own offer, after this session's card (questWaiting) */
+ var x=typeof questWaiting==='function'&&questWaiting(); if(!x||(x.def&&x.def.kind==='main'))return '';
  HUB.armed=FH.arm={at:Date.now(),kind:'first',pid:CURP.id,k:'quest'};
  return ' Something opened. It\u2019s a side quest. Want to see it?';}
 /* CALLED AS THE CARD OPENS (fsOpen). Kept in the talk and spoken, and never put

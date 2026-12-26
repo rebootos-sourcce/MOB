@@ -92,12 +92,6 @@ function ritKindChip(k){
  var K=ritKind(k);
  return '<span class="rv-kch" style="--c:'+ritKindCol(K.k)+'"'+rvTip(K.nm,K.says)+' role="img" aria-label="'+esc(K.nm+'. '+K.says)+'">'
   +ritKindIc(K.k)+'<span>'+esc(K.nm)+'</span></span>';}
-/* the key for the four, in the Week's head. It replaces nothing: the Done,
-   Planned, Missed key went on 18 November, and a block's state is on its
-   press. Each word is its own carrier. */
-function ritKindKeyHtml(){
- return '<div class="rv-kkey" role="group" aria-label="Kinds">'+RIT_KINDS.filter(function(K){return K.week!==false;})
-  .map(function(K){return ritKindChip(K.k);}).join('')+'</div>';}
 /* A DAY'S BLOCKS IN KIND ORDER, Affirmation, Action, Meditation, Release, so
    the colours line up in rows across the week the way he drew them; inside a
    kind a set time comes before any time, then the order they were read. Each
@@ -121,91 +115,7 @@ function ritWeekBlocks(segs,d,st){
 var RIT_TOP_SAY={
  goal:'Who your avatar is becoming, and what is held in the way.',
  chal:'One act against a pattern your reading shows running.'};
-function ritTopHtml(st){
- var C=ritChallenge(st), tiles=[ritGoalTile(st)].concat(C.map(function(c){return ritChalTile(c,st);}));
- /* ALWAYS FOUR, round SW, his words: "At the very top, I want 4 fields
-    always consistent." ritChallenge offers at most three, and fewer than
-    that on a light reading, which used to centre the row on however many it
-    had (auto-fit, ritWeekCss below) and leave an asymmetric gap down one
-    side on every profile but the heaviest, the symmetry ruling by name:
-    nothing is laid out pressed to one edge with empty space answering to
-    nobody. A missing slot is padded with its own honest empty state, never
-    an invented challenge: no data, a dash, and the real reason on hover. */
- while(tiles.length<4)tiles.push(ritChalEmptyTile());
- return '<section class="rv-sec rv-top" aria-label="Goal and challenges"><div class="rv-ttls">'+tiles.join('')+'</div></section>';}
-/* THE FOURTH SLOT WHEN NOTHING FILLS IT. Dimmed, because it is not a thing
-   a person can act on, only a seat waiting for a pattern a heavier reading
-   would name; the dash is the house's own mark for nothing measured
-   (COPY.md Value), and the meaning rides the header's tooltip, never a
-   pasted sentence, the same unpack rule every other tile on this row keeps. */
-function ritChalEmptyTile(){
- return '<div class="rv-ttl rv-tchal rv-tempty" style="--c:var(--dim)">'
-  +ritTileHead('Challenge','Opens when your reading shows another pattern running.',ritKindIc('act','rv-tic'))
-  +'<span class="rv-tnm" aria-label="Challenge: none running">–</span><span class="rv-tact"></span></div>';}
-function ritTileHead(nm,says,ic){
- return '<span class="rv-tlab"'+rvTip(nm,says)+'>'+ic+esc(nm)+'</span>';}
-function ritGoalTile(st){
- var bc=ritBecoming(), pairs=(CURP&&CURP.avatar&&CURP.avatar.pairs)||[], last=null;
- for(var i=pairs.length-1;i>=0;i--)if(pairs[i]&&pairs[i].be&&String(pairs[i].be).trim()){last=pairs[i];break;}
- var head=function(col,glyph){return ritTileHead('Goal',RIT_TOP_SAY.goal,glyph||ritIc('ring','rv-tic'));};
- /* nothing read and no avatar line: the one press is the way in */
- if(!bc&&!last){
-  if(st.r.unread)return '<div class="rv-ttl rv-tgoal" style="--c:var(--accent)">'+head()
-   +'<span class="rv-tnm" data-say="value">Not read yet</span><span class="rv-tact"><button type="button" class="btn pri" data-act="go-story">Write a story</button></span></div>';
-  return '<div class="rv-ttl rv-tgoal" style="--c:var(--accent)">'+head()
-   +'<button type="button" class="rv-tnm rv-tpr" data-act="pgoal" aria-label="Goal: none written yet. Open">–</button><span class="rv-tact"></span></div>';}
- var be=String((bc?bc.be:last.be)||'').trim().replace(/^"+|"+$/g,''), iam=ritIAm(be)||be;
- var seat=bc?bc.seat:'', col=seat?seatCol(seat):'var(--accent)';
- var on=bc&&st.act.some(function(p){return p.rel===bc.n.i;});
- var glyph=seat&&SEATGLYPH[seat]?'<svg viewBox="0 0 24 24" class="rv-tic" aria-hidden="true">'+SEATGLYPH[seat]+'</svg>':null;
- /* the line is the person's own and is quoted, never marked as Source AI's */
- return '<div class="rv-ttl rv-tgoal" style="--c:'+col+'">'+head(col,glyph)
-  +'<button type="button" class="rv-tnm rv-tpr" data-act="pgoal" aria-label="'+esc('Goal: '+iam+'. Open')+'">'+esc(iam)+'</button>'
-  +'<span class="rv-tact">'+(!bc?'':on?'<span class="rv-tsub">Release active</span>'
-   :'<button type="button" class="btn pri" data-act="why" data-d="7" aria-label="'+esc('Release '+String(bc.n.k).toLowerCase()+', each day for a week')+'">Release</button>')+'</span></div>';}
-/* five words or fewer on a tile, the rest on the press */
-function ritChalName(nm){var w=String(nm||'').split(/\s+/); return w.length>5?w.slice(0,5).join(' ')+'…':String(nm||'');}
-function ritChalTile(c,st){
- var M=st._mo=st._mo||ritMore(), on=ritDayOn(M.did,st.today,c.id), col=c.b?seatCol(c.b):'var(--accent)';
- var r=typeof ritSchedOf==='function'?ritSchedOf('ch:'+c.id):null, off=r&&ritMissOffer(r,st);
- return '<div class="rv-ttl rv-tchal'+(on?' rv-on':'')+'" style="--c:'+col+'">'
-  +ritTileHead('Challenge',RIT_TOP_SAY.chal,ritKindIc('act','rv-tic'))
-  +'<button type="button" class="rv-tnm rv-tpr" data-act="chal-set" data-id="'+esc('ch:'+c.id)+'" aria-label="'+esc(c.nm+'. Open')+'">'+esc(ritChalName(c.nm))+'</button>'
-  /* THE DID TICK RIDES THE TILE as well as the pop-up: it was on the Today
-     list's row, and that list is gone. The same press and writer. */
-  +'<span class="rv-tact"><button type="button" class="rv-log rv-ttick" data-act="did" data-id="'+esc(c.id)+'" aria-pressed="'+on+'" aria-label="'
-  +esc(on?'Done today. Press to take it off':'Mark done today: '+c.nm)+'">'+ritTickHtml(on,col)+'</button>'
-  /* IF I MISS stays the one neutral press, on the tile now (ritMissOfferHtml's
-     rule), and opens the challenge with the why question first */
-  +(off?'<button type="button" class="rv-mof" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'">'+ritIc('ring')+'Why?</button>'
-   :'<span class="rv-tsub" data-say="value">'+(on?'Done today':'Not yet today')+'</span>')+'</span>'
-  /* THE FIVE LEVELS, ruled 3 December: where the challenge stands, read off
-     its done days on the record (ritLevelHtml, ui/ritcal.js). Their own row
-     under the tick: the first cut put them in the tick's row, and at 1600 the
-     rings pushed "Not yet today" onto three lines and against the tile's
-     edge, the pressed up look the 16 November spacing ruling rules out. */
-  +ritLevelHtml(c.id,col)+'</div>';}
 
-/* ---------------- the affirmations' way in ----------------
-   The Today card carried the affirmations and the clock that set their days,
-   and it is gone. Their said rings live in their pop-up (ritPopAff, ui/
-   ritbank.js), and a pop-up needs a door: before the set is on the week
-   there is no block to press. So the set leads Called for, in the card's own
-   shape and classes, the Affirmation kind's colour and word, its name the
-   press that opens the pop-up. It is not a second Called for card: it has no
-   Add and no Dismiss, because the set is not a practice to start or turn
-   down, and it is not dragged, because its days are set in its pop-up. It
-   is not an rv-sg1 either: every reader of a card takes its place in that
-   list as its place in RIT.sug, and this row is not in RIT.sug. Lit
-   once the set is on the week, the rule the old clock kept. */
-function ritAffCardHtml(st){
- var A=ritAffirm(st); if(!A.length)return '';
- var on=!!ritSchedOf('aff'), K=ritKind('aff');
- return '<li class="rv-affc'+(on?' rv-on':'')+'" style="--c:'+ritKindCol('aff')+'" data-kind="aff">'
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko'+(on?' rv-on':'')+'" data-act="aff-set" aria-label="'
-  +esc('Affirmations, '+(on?'on your week. Say them, change the days':'not on your week yet. Say them, set the days'))+'">Affirmations</button></div>'
-  +'<div class="rv-sgo"><span class="rv-sgk"'+rvTip(K.nm,K.says)+'>'+ritKindIc('aff')+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm" data-say="value">'+(on?esc(ritOften(ritSchedOf('aff').on)):'Not on your week yet')+'</span></div></li>';}
 
 /* ---------------- the look ---------------- */
 function ritWeekCss(){

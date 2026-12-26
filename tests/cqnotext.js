@@ -175,6 +175,14 @@ async function open(browser, W, H, theme, signed, sound) {
   if (process.env.PROBE) console.log('     [safe] ' + await s.evaluate(() => JSON.stringify([stSafe(), ST_TEXT, S.tab, STV.dash, document.querySelector('.st-crisis') && document.querySelector('.st-crisis').getBoundingClientRect().height, document.querySelector('#stflow').className, getComputedStyle(document.querySelector('#stsrc')).display])));
   ok(vis, 'the safety line is on the screen, as it was');
   await s.cx.close();
+  /* and on a phone, with the keyboard open, the typing box never sits on the safety line (26 December: it did) */
+  const t = await open(browser, 390, 844, 'snow', false, true);
+  await t.evaluate(() => { ST_TEXT = 'I want to kill myself'; setTab(TAB.STORY); render(); }); await t.waitForTimeout(800);
+  await t.click('#stkey', { force: true }); await t.waitForTimeout(600);
+  const lap = await t.evaluate(() => { const a = document.getElementById('stsafe'), b = document.getElementById('hubline'); if (!a || !b) return { a: !!a, b: !!b };
+    const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return { a: x.height > 1, b: y.height > 1, over: Math.round(Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top)) }; });
+  ok(lap.a && lap.b && lap.over <= 0, 'phone: the typing box leaves the safety line whole: ' + JSON.stringify(lap));
+  await t.cx.close();
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   fails.forEach(f => console.log('  ' + f.slice(0, 220)));

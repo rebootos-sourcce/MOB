@@ -1753,6 +1753,11 @@ async function flowGate(browser,FILE,ok,booted){
   /* the affirmation and challenge days and their answers are on the record since 21 November, so they go with the record itself; the old keys must hold nothing of it afterwards */
   ok(fg.ok&&fg.onRec&&fg.before[0]===false&&fg.after.every(v=>v===false),
    'FT37: '+tag+'the affirmation and challenge days ride the record, and deleting a profile leaves nothing of it under the old keys, '+JSON.stringify(fg));
+  const cq=await pg.evaluate(()=>{const id='gone-1', rows=[HUB_SET_KEY,HUB_KEEP_KEY,HUB_AV_HELLO_KEY,HUB_TH_KEY], own=[ACH_LAST_KEY,CL_KEY];
+   rows.forEach(k=>STORE.set(k,JSON.stringify({[id]:1,kept:1}))); own.forEach(k=>STORE.set(k+id,'x'));
+   const ok=accForget(id); return {ok, rows:rows.map(k=>STORE.get(k)), own:own.map(k=>STORE.get(k+id)||'')};});
+  ok(cq.ok&&cq.rows.every(v=>v==='{"kept":1}')&&cq.own.every(v=>v===''),
+   'FT37: '+tag+'and nothing CQ or Achievements kept under its id stays, another profile untouched, '+JSON.stringify(cq));
   }catch(e){ok(false,'FT37: '+tag+'the group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'FT37: '+tag+'no page errors, '+err.join(' | '));
   await pg.close();
