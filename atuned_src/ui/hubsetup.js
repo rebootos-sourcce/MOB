@@ -169,7 +169,17 @@ function hubSetTake(v,armed){
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
- hubSay(line); return true;}
+ hubSetKeepSaid(x,v); hubSay(line); return true;}
+/* SAID WHILE A QUESTION WAITED, AND STILL THEIRS, 26 December. With the Thread
+   symbol's question open, or the ritual's, a sentence about their day was taken
+   as the answer and written nowhere: "Yesterday my father called and told me he
+   is selling the house" came back as "Which days, or every day?" and was gone.
+   CQ still hears it, and it goes on the story too. A ritual answer is a short
+   one about when, so only a long first person sentence about something that
+   happened is kept from there. */
+function hubSetKeepSaid(x,v){
+ var w=String(v||'').trim().split(/\s+/).length;
+ if(x.k==='thread'?w>3:x.k==='ritual'&&w>=10&&/\b(?:i|my|me)\b/i.test(v)&&/\b(?:yesterday|today|tonight|was|were|had|told|said|called|left|felt|got|did)\b/i.test(v))j3AddLine(v);}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
 /* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
    release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
