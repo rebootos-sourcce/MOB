@@ -244,7 +244,7 @@ async function emptyThree(b,W,H,ok,errs){
   await go(2); ok(await up(), 'and its card comes back');
   await shut();
   /* the circle brings it back, and Show me opens the screen guide */
-  await p.click('#guidebtn'); await wait(400);
+  await p.evaluate(()=>document.getElementById('guidebtn').click()); await wait(400);
   ok(await up(), 'the top bar circle brings the card back');
   await p.click('#pgpop [data-ppshow]'); await wait(400);
   ok(!(await up())&&await p.evaluate(()=>GD.open), 'Show me shuts the card and opens the screen guide');

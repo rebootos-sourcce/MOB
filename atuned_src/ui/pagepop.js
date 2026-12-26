@@ -914,7 +914,7 @@ function pagePopOpen(asked){
  document.body.appendChild(h);
  PP.pairs=[]; PP.film=null;
  var box=h.querySelector('.pp-board'), stage=h.querySelector('.pp-stage');
- var aw=phone?innerWidth-66:stage.clientWidth, ah=phone?Math.max(300,innerHeight*.42):stage.clientHeight;
+ var aw=phone?innerWidth-70:stage.clientWidth, ah=phone?Math.max(300,innerHeight*.42):stage.clientHeight;
  var got=ppBoard(box,w,aw,ah);
  if(got){ PP.pairs=got.pairs;
   /* one tag, one place, above the picture, on every page showing a sample */
