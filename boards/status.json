@@ -32,15 +32,15 @@
       {"n": "No new page, card or look after 31 December", "s": "done", "p": "The team's pick, written down. 1 to 3 January is fixes, words and walking the path"},
       {"n": "The plan for getting CQ to an A", "s": "done", "p": "Agreed. Six moves with dates, in the build order"}
     ]},
-    {"name": "The spoken questions", "about": "You, 25 December: people say a number out loud, and CQ answers. It stays hidden until it is ready", "status": "partial", "since": "2026-12-25", "next": "You try it out loud", "who": "team", "items": [
+    {"name": "The spoken questions", "about": "You, 25 December: people say a number out loud, and CQ answers. It stays hidden until it is ready", "status": "live", "since": "2026-12-25", "next": "You try it out loud", "who": "team", "items": [
       {"n": "New accounts get a true Summary, nothing made up", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "CQ's ring answers each question", "s": "done", "p": "Seen live 26 December on the hidden questions page"},
       {"n": "Say your number, and she hears it", "s": "done", "p": "Live on the hidden page. Nobody has tried it with a real microphone yet"},
       {"n": "A light summary, then the full one on sign up", "s": "done", "p": "On the hidden page. The full one now says what your answers show, 26 December"},
       {"n": "The show from 20 to 80, in three parts", "s": "done", "p": "Seen live 26 December on the hidden questions page"},
-      {"n": "CQ's own recorded voice", "s": "open", "p": "Waits for you to pick a voice"}
+      {"n": "CQ's own recorded voice", "s": "pick", "p": "She asks with her live voice today, and the page works without the recording"}
     ]},
-    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Your yes to one real run, question 6", "who": "team", "items": [
+    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "live", "alpha": true, "since": "2026-12-25", "next": "Your yes to one real run, question 6", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
       {"n": "Reads what kind of turn it is", "s": "done", "p": "Counted done 18 December"},
       {"n": "Checks every claim against evidence", "s": "done", "p": "claims test green 23 December"},
@@ -94,13 +94,13 @@
       {"n": "A bad sentence is cut and the rest is kept", "s": "done", "p": "e214401ba, live 25 December, a day early"},
       {"n": "Fallback lines that do not sound like a form", "s": "done", "p": "8da802cd4, live 25 December, a day early"},
       {"n": "Remembers your own words when it hurts", "s": "done", "p": "e2a269ac2, live 25 December, three days early"},
-      {"n": "A character in place of a rulebook", "s": "open", "p": "Built. Goes live only if it wins the real run, question 6"},
-      {"n": "One real run, judged by people", "s": "doing", "p": "Run 26 December on the real AI, 75 of 90. It said people back to themselves too much. That fix is being tested"},
+      {"n": "A character in place of a rulebook", "s": "pick", "p": "The rules of today stay for the alpha. The character is built and kept for the beta"},
+      {"n": "One real run, judged by people", "s": "done", "p": "Run 26 December on the real AI, 75 of 90. Saying people back to themselves is fixed and live"},
       {"n": "A typed command is never kept as story", "s": "done", "p": "b304e4dad, live 25 December"},
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
       {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
     ]},
-    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The longer memory", "who": "team", "items": [
+    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
       {"n": "CQ knows what it did", "s": "done", "p": "0cc7afa05, live, hubtalk test 16 passed, 0 failed, 25 December"},
       {"n": "Notes are labelled, a guess is never a fact", "s": "done", "p": "cc9c61bd4, live. personbrief test green 25 December"},
@@ -108,7 +108,7 @@
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
       {"n": "The model spots a story, kept on your yes", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "One picture of you that all of CQ reads", "s": "done", "p": "e7eef867e, live. Ask CQ what it knows about you"},
-      {"n": "A longer memory for CQ", "s": "open", "p": "Partly built. No builder on it right now, it is next in line"},
+      {"n": "A longer memory for CQ", "s": "doing", "p": "A builder has it, 26 December"},
       {"n": "Picks up where you left off", "s": "done", "p": "86050aebf, live. threads test green 25 December"},
       {"n": "One thread for each story", "s": "done", "p": "67d6fdc32, live. threads and threadpin tests green 25 December"},
       {"n": "A no is kept, the offer does not come back", "s": "done", "p": "a4335aaf1, live. threads test green 25 December"},
@@ -133,13 +133,13 @@
     {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
-      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "Last full run, 25 December: 198 of 214 green, 16 red. Being fixed now"},
+      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "About 25 left to sort, 26 December"},
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
       {"n": "A clean reading of every test", "s": "done", "p": "Full run on GitHub, 25 December 15:02 UTC: all 214 tests ran"}
     ]},
-    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "partial", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
+    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "live", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
-      {"n": "The Body page opens about four times faster", "s": "open", "p": "Opens a third faster since 26 December, 0.9 seconds on a slow laptop. 0.4 is the goal"},
+      {"n": "The Body page opens about four times faster", "s": "pick", "p": "0.9 seconds on a slow laptop, a third faster than before. Good for the alpha"},
       {"n": "Pages open faster when you come back to them", "s": "done", "p": "e8f4c482b, live."},
       {"n": "The short quiz address opens the quiz", "s": "done", "p": "0eeb8de23, live."},
       {"n": "The sound fixes, one builder", "s": "done", "p": "bd16b582e, live. Held by the soundroute test"},
@@ -150,7 +150,7 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
-    {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The CQ conversation, then the merged page", "who": "team", "items": [
+    {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The five weak talks", "who": "team", "items": [
       {"n": "Compass follows the profile you pick", "s": "done", "p": "b19cae49c, live. compassboard 69 passed, 0 failed, 25 December"},
       {"n": "CQ screen stays still when you press buttons", "s": "done", "p": "d79c08551, live. cqpress 387 passed, 0 failed, 25 December"},
       {"n": "The atmosphere behind CQ is back", "s": "done", "p": "d79c08551, live. cqatmosphere 210 passed, 0 failed, 25 December"},
@@ -158,26 +158,27 @@
       {"n": "Journal and Imprints merged into one page", "s": "done", "p": "fec091d81, live 25 December. Imprints is off the bar"},
       {"n": "Add to bank, with a cha-ching", "s": "done", "p": "fec091d81, live 25 December. Plays after the line is saved"},
       {"n": "Reward sounds when something is saved", "s": "done", "p": "a28ff3bf5, live. earcon 21 passed, 0 failed, 25 December"},
-      {"n": "CQ holds a real conversation", "s": "open", "p": "You asked today. A review of its rules is part of this"},
-      {"n": "The rules that stop CQ following up, reviewed", "s": "open", "p": "Not finished"}
+      {"n": "CQ holds a real conversation", "s": "doing", "p": "Real run 75 of 90. Five weak talks are being fixed, then tried again on the real AI"},
+      {"n": "The rules that stop CQ following up, reviewed", "s": "done", "p": "Reviewed, and the fixes from it are live"}
     ]},
-    {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "The funnel, then the code pass", "who": "team", "items": [
-      {"n": "Funnel and quiz, walked and fixed", "s": "doing", "p": "First in line. You look here next"},
-      {"n": "Motion cleanup sweep", "s": "doing", "p": "With Disney's twelve principles. The saboteur moment first"},
-      {"n": "Layout cleanup", "s": "doing", "p": "After the badge rule"},
-      {"n": "The night tests green", "s": "doing", "p": "Full run 26 December: 172 of 249 green, 77 red. Six fixed since. Real faults are being fixed first"},
-      {"n": "Code and hardening pass", "s": "doing", "p": "Going now"},
-      {"n": "Performance pass", "s": "doing", "p": "Going now. The Avatar page first, 3.5 seconds on a slow laptop"},
-      {"n": "SeaQ on the Insight panel talks in place", "s": "done", "p": "Live 26 December"},
-      {"n": "SeaQ on the Knowledge base talks in place", "s": "done", "p": "Live 26 December"},
+    {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "Finish the passes, then one full smoke test", "who": "team", "items": [
+      {"n": "Funnel and quiz, walked and fixed", "s": "open", "p": "Parked on your word. It goes last"},
+      {"n": "Motion cleanup sweep", "s": "done", "p": "The release ending and the smoother moves are live, 26 December"},
+      {"n": "Layout cleanup", "s": "doing", "p": "Being checked and fixed today"},
+      {"n": "The night tests green", "s": "doing", "p": "77 were red this morning. About 25 left to sort. Two real phone faults found and fixed"},
+      {"n": "Code and hardening pass", "s": "done", "p": "116 unused pieces out, live 26 December"},
+      {"n": "Performance pass", "s": "doing", "p": "Compass opens in 1.3 seconds, was 2.3. The Avatar page at rest is being made lighter"},
+      {"n": "A saved story survives a browser crash", "s": "doing", "p": "Live 26 December. Releases, points and badges are getting the same second copy now"},
+      {"n": "SeaQ on the Insight panel talks in place", "s": "doing", "p": "Real test 26 December: questions never reached the real SeaQ. That is fixed and live. Better answers are being built"},
+      {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "Same fault, fixed and live. 7 of 12 test talks good on both pages, 5 not yet"},
       {"n": "Journal rows change the middle, and are wider", "s": "done", "p": "Seen on the live site, 26 December"},
       {"n": "The opening moves on by itself", "s": "done", "p": "Live 26 December"},
-      {"n": "Gaps pass, every done tried again", "s": "open", "p": "By somebody who did not build it"},
+      {"n": "Gaps pass, every done tried again", "s": "doing", "p": "182 of 330 tried: 96 true, 3 not true and fixed, 83 need a person, a microphone or an account. The rest are being tried now"},
       {"n": "Cross view, each reviewer checks another", "s": "open", "p": "After the passes"},
       {"n": "One full smoke test, start to finish", "s": "open", "p": "Last. Quiz, account, story, release, next day"}
     ]},
-    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The front page and quiz faults", "who": "team", "items": [
-      {"n": "Front page and quiz work", "s": "doing", "p": "They work. Walked again 26 December: dots over two links on the front page, and the title over the logo on the quiz. Being fixed"},
+    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "partial", "alpha": true, "since": "2026-12-26", "next": "One last walk, start to finish", "who": "team", "items": [
+      {"n": "Front page and quiz work", "s": "open", "p": "The overlaps found are fixed and published, 26 December. One last walk, in the smoke test"},
       {"n": "Quiz ends on your score and a plain summary", "s": "done", "p": "ff103c815, live. funnel test green 25 December"},
       {"n": "Make an account without the quiz", "s": "done", "p": "nodoor test green 25 December"},
       {"n": "Sign in", "s": "done", "p": "You signed in on the live site 21 December"},
@@ -278,12 +279,12 @@
       {"n": "The setup ring reads your saved record", "s": "done", "p": "15c11bdc6, live."},
       {"n": "The four Quick Release tests run again", "s": "done", "p": "47f4d1cdd, all four green 24 December"}
     ]},
-    {"name": "The Insight panel", "about": "The right hand panel and how it joins the Avatar page. From your ideas, 24 December", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The whole panel on a phone", "who": "team", "items": [
+    {"name": "The Insight panel", "about": "The right hand panel and how it joins the Avatar page. From your ideas, 24 December", "status": "live", "alpha": true, "since": "2026-12-25", "next": "The whole panel on a phone", "who": "team", "items": [
       {"n": "Today is written from your whole record", "s": "pick", "p": "Ships as it is. The app checks every line. Your read of one is optional"},
       {"n": "Refine CQ stops printing over itself", "s": "done", "p": "fe531c771, live. avkeep test green 25 December"},
       {"n": "Your action for today stays in sight", "s": "done", "p": "fe531c771, live. avkeep test green 25 December"},
       {"n": "A changed law answer stays changed", "s": "done", "p": "fe531c771, live. avkeep test green 25 December"},
-      {"n": "Insight reads whole on a phone", "s": "open", "p": "Four cut off strips today, with the design thread"},
+      {"n": "Insight reads whole on a phone", "s": "done", "p": "Walked on Avatar, Field, Body and Compass, 26 December. Nothing is cut off"},
       {"n": "The sentences rewritten in plain words", "s": "done", "p": "bbbac1c2a, live. It starts with the person, and the birth sky comes last"}
     ]},
     {"name": "How the pages look", "about": "Changes to the Field, Body and Journal pages, the icons and the intro film", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
@@ -325,14 +326,14 @@
       {"n": "Step 3, a main two read from the quiz", "s": "done", "p": "ab6b10a9e, held by the questwire test. A tie names nobody"},
       {"n": "Step 4, sample quests behind one switch", "s": "done", "p": "ab6b10a9e, held by the quest test. The switch is on, by your word"},
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
-      {"n": "Every connection proven, with a wiring table", "s": "open", "p": "48 proven, 4 not connected yet. No builder on it right now"},
+      {"n": "Every connection proven, with a wiring table", "s": "doing", "p": "48 proven. The last 4 are being connected today"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
-      {"n": "Two hidden panels beside SeaQ", "s": "done", "p": "Green is a mission, gold is something true about you. Live 26 December"},
+      {"n": "Two hidden panels beside SeaQ", "s": "doing", "p": "Both live. Being made shorter: never taller than SeaQ, your words"},
       {"n": "Ask SeaQ to open the hidden panels", "s": "done", "p": "Live 26 December. A real microphone is yours to try"},
       {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
       {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
       {"n": "Your first small act comes back tomorrow", "s": "done", "p": "It used to wait a week. Live 26 December"},
-      {"n": "The app remembers yesterday", "s": "doing", "p": "Rituals that run out ask once. Badges you earned go first"},
+      {"n": "The app remembers yesterday", "s": "doing", "p": "A ritual that runs out asks once, sent to the site today. Earned badges first is next"},
       {"n": "CQ knows your quest and can talk about it", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Real quests, no sample text", "s": "done", "p": "b118036c2, live. One main quest, two side quests, and real lines in both tests"}
     ]},
@@ -357,24 +358,24 @@
       {"n": "The first card clears the top bar on a phone", "s": "done", "p": "fdd4c3866, live. firstsession test green 25 December"},
       {"n": "The design test passes on the new screens", "s": "done", "p": "ef476e81b, live. 166 checks pass and none fail, 25 December"},
       {"n": "Imprints is not empty after a release", "s": "done", "p": "ec4b1e7a6, live. The lines a release spoke to are marked. The firsttalk test holds it"},
-      {"n": "The Avatar reading has no blank words", "s": "open", "p": "Found in the walk"},
+      {"n": "The Avatar reading has no blank words", "s": "doing", "p": "Being checked and fixed today"},
       {"n": "A second walk as a new person", "s": "done", "p": "26 December. Nothing blocks a tester. 19 annoyances, 11 small ones"},
       {"n": "CQ offers to keep your story", "s": "done", "p": "Live 26 December. She asks once, and keeps it only on a yes"},
       {"n": "Nobody is called Web", "s": "done", "p": "Live 26 December. Next, CQ asks what to call you"},
       {"n": "The Journal never accuses you", "s": "done", "p": "Live 26 December. It now says Release pride around this"},
       {"n": "Intake counts the 42 questions", "s": "done", "p": "Live 26 December. It says Your 42 answers are in"},
-      {"n": "The phone menu closes, and other layout faults", "s": "doing", "p": "A builder has it, after the badge rule"},
+      {"n": "The phone menu closes, and other layout faults", "s": "doing", "p": "Being checked and fixed today"},
       {"n": "Your avatar shows what each step changed", "s": "done", "p": "97215b039, live. It draws again, and the avatar eases to its new picture"},
       {"n": "The end of the first release feels real", "s": "done", "p": "e48d8977a, live. Answered in plain words, and no score is said back"},
       {"n": "The first words on Intake are not a verdict", "s": "done", "p": "afa9c626f, live. It says what is left. The band name waits on the ring"},
       {"n": "CQ carries you through the first session", "s": "done", "p": "0952e2ec2, live. It was finished before the cut"}
     ]},
-    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "alpha": true, "status": "partial", "next": "Tried in a real talk", "who": "team", "since": "2026-12-25", "items": [
+    {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "alpha": true, "status": "live", "next": "Tried in a real talk", "who": "team", "since": "2026-12-25", "items": [
       {"n": "The spec written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
       {"n": "The new voice rule written into the rules", "s": "done", "p": "bb6550fa5, in the published rules on your yes"},
       {"n": "CQ's guide for a hard moment", "s": "done", "p": "Both halves live, 26 December, on your yes. The server tests passed 669 of 669"},
       {"n": "Exam lines for the guide", "s": "done", "p": "a49e567a5, live. Run in the exam on every publish"},
-      {"n": "Tried in a real talk", "s": "open", "p": "After the server half is live"}
+      {"n": "Tried in a real talk", "s": "done", "p": "Real run, 26 December: 19 of the 22 guide checks passed"}
     ]},
     {"name": "Cards from nothing", "about": "You, 25 December: Like a panel reveals itself that was previously invisible", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "The fuller card, what it is and what it joins", "s": "done", "p": "61c01315c, live."},
@@ -429,7 +430,7 @@
       {"n": "Seat buttons at full tap size", "s": "done", "p": "f6706e601"},
       {"n": "The new avatar design", "s": "pick", "p": "25e789af7. Ships as it is. The figure from a real scan has its own card"}
     ]},
-    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "partial", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
+    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "building", "since": "2026-12-25", "alpha": true, "next": "The missing badges", "who": "team", "items": [
       {"n": "An Achievements door under Embody", "s": "done", "p": "achievements test green 23 December"},
       {"n": "The Achievements page, rings by seat", "s": "done", "p": "achievements test green 23 December"},
       {"n": "Press an icon for its meaning", "s": "done", "p": "achievements test green 23 December"},
@@ -445,8 +446,8 @@
       {"n": "Nothing comes off the streak for a missed day", "s": "done", "p": "dfacd4baa, live. achclose test green 25 December"},
       {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"},
       {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"},
-      {"n": "Achievements mapped across the whole app", "s": "open", "p": "Not done. Part of the system you described"},
-      {"n": "The whole system you described", "s": "open", "p": "You say they are not all there. Being checked against your plan"},
+      {"n": "Achievements mapped across the whole app", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "The whole system you described", "s": "doing", "p": "Badges for complexes, hyper complexes and masks, on the rules the team picks. Being built"},
       {"n": "Five levels for each challenge", "s": "done", "p": "Seen live 26 December by the builder. Scores unchanged"},
       {"n": "Liberation, five pieces that make one story", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Compassion and Grounded Fire, moving", "s": "done", "p": "Seen live 26 December"},
@@ -528,15 +529,15 @@
       {"n": "Builds go only to named testers", "s": "open"},
       {"n": "Which judgements move to the server", "s": "open"}
     ]},
-    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "partial", "next": "The square light blue pop-ups", "who": "team", "since": "2026-12-26", "items": [
+    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "The three extras", "who": "team", "since": "2026-12-26", "items": [
       {"n": "Three missing path stories written", "s": "done", "p": "compass test green 23 December"},
       {"n": "Six state release drill on the descent", "s": "done", "p": "7b8742f56"},
       {"n": "Climb table moved into the rail", "s": "done", "p": "906d2ce75"},
       {"n": "Climb only, with its own rail", "s": "done", "p": "eac7f5b55"},
       {"n": "A place on the descent for every figure", "s": "done", "p": "056c7bb6d"},
-      {"n": "One name for Blueprint", "s": "open", "p": "After the alpha opens"},
-      {"n": "About Compass tutorial cards", "s": "open", "p": "After the alpha opens"},
-      {"n": "Descent content templates wired", "s": "open", "p": "After the alpha opens"},
+      {"n": "One name for Blueprint", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "About Compass tutorial cards", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "Descent content templates wired", "s": "doing", "p": "A builder has it, 26 December"},
       {"n": "A road in place of the pyramid", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Release and Take on cards, solid red and green", "s": "done", "p": "Seen live 26 December"},
       {"n": "Limbo drawn from 40 to 60", "s": "done", "p": "Your pick, 26 December. Seen live. Nobody's score moves"},
@@ -546,7 +547,7 @@
       {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
       {"n": "The same pop-up on the other pages", "s": "done", "p": "All 15 are live, square and light blue, 26 December"}
     ]},
-    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
+    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "building", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},
       {"n": "The body map drawing", "s": "done", "p": "bodyglow test green 23 December"},
       {"n": "Address 56 nerve name, cited", "s": "done", "p": "b71c71dce"},
@@ -564,12 +565,12 @@
       {"n": "Field anchors with distinct values", "s": "done", "p": "d67a5bf9a"},
       {"n": "The body map rail", "s": "done", "p": "b4a17a1f6"},
       {"n": "Overlay key buttons", "s": "done", "p": "b4a17a1f6"},
-      {"n": "A richer address schema", "s": "open"},
-      {"n": "Engine reads the field model", "s": "open"},
-      {"n": "Face chosen from the reading", "s": "open"},
-      {"n": "One meaning for the word mask", "s": "open"},
+      {"n": "A richer address schema", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "Engine reads the field model", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "Face chosen from the reading", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "One meaning for the word mask", "s": "doing", "p": "A builder has it, 26 December"},
       {"n": "Field and Body agree on colour", "s": "done", "p": "Published 26 December. The seven centers match"},
-      {"n": "Character node carries its content", "s": "open"},
+      {"n": "Character node carries its content", "s": "doing", "p": "A builder has it, 26 December"},
       {"n": "Your 2D body picture is back", "s": "done", "p": "44087a150, live. The 3D figure is taken off"},
       {"n": "Saboteur and complex marks are back", "s": "done", "p": "627edab34, live. Badges are back. bodyclean 23 passed, 0 failed"},
       {"n": "Body points joined by their wires", "s": "done", "p": "627edab34, live. bodyclean 23 passed, 0 failed, 25 December"},

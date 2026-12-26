@@ -67,7 +67,8 @@ const TALK = [
     if (process.env.SHOW) console.log('\nHIM  ' + said + '\nCQ   ' + o.shown + '\n     ' + (o.local ? 'no model call' : 'model asked, act ' + o.body.act + ', stand-in wants ' + model[0]) + ', armed ' + o.armed + ', setup ' + o.set
       + (o.body && process.env.SHOW > 1 ? '\n     sent ' + JSON.stringify(o.body) : '')); }
   const lines = got.map(o => o.shown);
-  ok(/^Your heaviest is compulsion/.test(lines[0]), 'the heaviest is named: ' + lines[0]);
+  /* 25 December (30f6c6998): where the weight sits, then the pattern, then a layer per "tell me more" */
+  ok(/^The map puts your heaviest weight in your .+\. The pattern there is compulsion/.test(lines[0]), 'the heaviest is named: ' + lines[0]);
   ok(lines.every(Boolean), 'every turn is answered');
   ok(new Set(lines).size === lines.length, 'no line twice: ' + (lines.length - new Set(lines).size) + ' repeated');
   ok(/pelvic|repeat it until it locks/i.test(lines[1]) && lines[1] !== lines[0], '"what do you mean" explains compulsion: ' + lines[1]);
@@ -83,9 +84,9 @@ const TALK = [
   for (let i = 0; i < 7; i++) again.push((await turn('What\'s my heaviest load right now?')).shown);
   ok(new Set(again).size === again.length, 'the heaviest asked seven times is never said the same way twice in a row: ' + again.join(' / '));
   await p.evaluate(() => { srcFresh(); ST_TEXT = ''; HUB.log.length = 0; HUB.armed = null; HUB.set = null; });
-  await turn('what\'s my heaviest load'); let offer = '';
-  for (let i = 0; i < 6 && !/quick release on/.test(offer); i++) offer = (await turn('tell me more')).shown;
-  const yes = await turn('yes'); ok(/quick release on compulsion\?$/i.test(offer) && /How long/.test(yes.shown) && yes.armed === 'count', 'the offer at the end takes a yes and still starts nothing: ' + yes.shown);
+  await turn('what\'s my heaviest load'); let end = '';
+  for (let i = 0; i < 9 && !/That is all the map holds/.test(end); i++) end = (await turn('tell me more')).shown;
+  const yes = await turn('release it'); ok(/That is all the map holds on that spot\. Which parts of it fit you\?$/.test(end) && /How long/.test(yes.shown) && yes.armed === 'count', 'the layers end on a question, and asking for the release asks how long and starts nothing: ' + JSON.stringify([end, yes.shown, yes.armed]));
   await p.evaluate(() => { HUB.armed = null; srcFresh(); HUB.log.length = 0; });
   await turn('what\'s my heaviest load');
   await turn('I had a long day with my brother', ['none', 'What did he do?']);

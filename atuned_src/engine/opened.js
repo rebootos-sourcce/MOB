@@ -23,10 +23,22 @@
    Pure and host free; the caller passes the moment.
    ============================================================ */
 var OPENED_MAX=3;
-/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
-   matcher from a receipt's places to one ritual in the library. Its card is
-   {k:'ritual', id, at, ritual, why:receipt}. */
-function openedRitual(p,now){return null;}
+/* A RITUAL THAT RAN OUT ASKS ONCE, 26 December. The plus button put one on for
+   a week, the builder for three, and then it simply stopped: the week drew
+   empty and nothing offered to carry on. Asked only if it was done at least
+   once, only for two weeks after its last day, and never while the same steps
+   are running again. A no is a stop written on the plan, so it is final. */
+function openedRitual(p,now){
+ var plans=(p.practice&&p.practice.plans)||[], today=pracDay(now||Date.now());
+ var key=function(s){return (s||[]).join('+');}, end=function(x){return pracDay(x.from)+x.days;};
+ return plans.filter(function(x){
+  if(!x||!(x.days>=7)||x.stop||today<end(x)||today>=end(x)+14)return false;
+  var k=key(x.steps);
+  if(plans.some(function(y){return y!==x&&key(y.steps)===k&&(y.days===0||pracDay(y.from)>pracDay(x.from)||(!y.stop&&today<end(y)));}))return false;
+  if((x.ex||[]).some(function(d){return d>=today;}))return false;
+  return (p.rituals||[]).some(function(r){var d=r&&pracDay(r.t);
+   return !!r&&r.done!==false&&key(r.steps)===k&&d>=pracDay(x.from)&&d<end(x);});
+ }).map(function(x){return {k:'ritual', id:'ritual:'+x.id, at:end(x)*DAY_MS, plan:x};});}
 /* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
@@ -100,6 +112,16 @@ function secretShow(p,row,now){
  if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
+/* NOT NOW ON THE MAIN QUEST RESTS IT A WEEK, and it is not a no. It was only
+   a panel closing, so the main quest stayed first in line for ever and "Slay
+   the Negotiator", the first thing he pictured here, was never offered. The
+   day it was rested is kept on its own row, made if the ask was only spoken. */
+function questRest(p,row,now){
+ var t=new Date(now||Date.now()).toISOString();
+ if(!secretRow(p,row.id))secretShow(p,row,now);
+ var r=secretRow(p,row.id); if(!r)return false; r.w=t; return true;}
+function questRested(p,id,now){
+ var r=secretRow(p,'q:'+id); return !!r&&!!r.w&&(now||Date.now())-openedMs(r.w)<7*DAY_MS;}
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
@@ -167,7 +189,7 @@ function goldDue(p,now,o){
   return L[i];}
  return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- goldDue:goldDue, goldOf:goldOf,
+ goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});

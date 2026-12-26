@@ -29,7 +29,7 @@
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
 var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
-var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304;
+var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
 var SX_TONE={green:{ring:'#2FB584', mark:'#2A7A5C'}, gold:{ring:'#8A6B24', mark:'#8A6B24'}};
@@ -70,7 +70,7 @@ function sxGreenSay(x){
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
   mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
+  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
 
@@ -144,7 +144,13 @@ function sxNav(P){
   b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
  P.appendChild(n);}
 cqPlug({id:'secrets',
- asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ /* the ways it is said, and the way a microphone writes it down (secret's).
+    Each is the whole turn, so "I keep my secrets from my wife" stays a story */
+ asks:[{name:'secrets',kind:'read',words:[
+   /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
+   /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
  read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
@@ -166,7 +172,7 @@ function sxGeo(){
  var b=cv.getBoundingClientRect(), s=st.getBoundingClientRect(), r=SrcFace.rim(), cx=b.left+b.width/2, cy=b.top+b.height/2;
  if(!(r.rf>20))return null;
  var e1=r.on?r.r1:r.rf+8;
- return {st:st, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
+ return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
   w:st.clientWidth, h:st.clientHeight, compact:innerHeight<860};}
 
 /* ---------------- drawing ---------------- */
@@ -211,19 +217,32 @@ function sxPanel(m,g,host,under){
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
- var many=SX.ask&&SX.ask.L.length>1, tall=g.compact?368:444;
- if(many)sxNav(P);
- /* gold has little in it, and one being turned through keeps its top still */
- if(gold&&!many)P.style.height=tall+'px';
- if(SX.ask)P.style.minHeight=tall+'px';
- var W=SX_W, H=P.offsetHeight;
+ if(SX.ask&&SX.ask.L.length>1)sxNav(P);
+ /* where it stands across. It moves in toward the face to get out from under
+    the round button in that corner; only where there is no room for that does
+    it go below the button, and then it has that much less of the circle */
+ var W=SX_W, x=0, least=8, s0=g.st.getBoundingClientRect(), cap=Math.floor(2*g.rf);
  if(!under){
-  var mid=gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2;
-  P.style.left=Math.round(mid-W/2)+'px';
-  /* below the round button in that corner, where the window is short */
-  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect(), s0=g.st.getBoundingClientRect(), x=s0.left+mid-W/2,
-   least=b&&b.width&&b.left<x+W+8&&b.right>x-8?b.bottom-s0.top+8:8;
-  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-(SX.ask?tall:H)/2)))+'px';}
+  x=(gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2)-W/2;
+  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect();
+  if(b&&b.width&&b.left-s0.left<x+W+8&&b.right-s0.left>x-8){
+   var nx=gold?b.right-s0.left+8:b.left-s0.left-8-W;
+   if(gold?nx+W<=g.x-g.out:nx>=g.x+g.out)x=nx;
+   else{least=b.bottom-s0.top+8; cap=Math.min(cap,Math.floor(g.y+g.rf-least));}}}
+ /* NEVER TALLER THAN SEAQ'S OWN BLACK CIRCLE, 26 December. The owner: "the
+    secret panels don't make their height any taller than 'CQ'." It was a
+    typed 444 against a circle of 416, and 521 with the arrows under the
+    buttons. The circle is read off the face, so it follows the window and the
+    zoom. Only when the words would not fit does it close up: a smaller mark,
+    then the two pills side by side, then no mark. No word is cut and no type
+    shrinks. Gold, and one being turned through, hold one height so nothing
+    under the finger moves */
+ ['snug','row','bare'].some(function(c){if(P.offsetHeight<=cap)return true; P.classList.add(c); return false;});
+ if((gold||SX.ask)&&P.offsetHeight<=Math.min(cap,SX_TALL))P.style.height=Math.min(cap,SX_TALL)+'px';
+ var H=P.offsetHeight;
+ if(!under){
+  P.style.left=Math.round(x)+'px';
+  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-H/2)))+'px';}
  var s=sxEl('svg',{'class':'sxp-draw',width:W,height:H,'aria-hidden':'true'},P), tl=sxLine();
  var path=function(d,color,w,tf){var p=sxEl('path',{d:d,pathLength:1,stroke:color,'stroke-width':w},s); if(tf)p.setAttribute('transform',tf); p.style.strokeDasharray='1 1.2'; return p;};
  var draw=function(p,d,t){tl.add(p,[{strokeDashoffset:1,opacity:0},{opacity:1,offset:.04},{strokeDashoffset:0,opacity:1}],d,t);};
@@ -232,7 +251,7 @@ function sxPanel(m,g,host,under){
  var q=16, x1=W-.5, y1=H-.5, c=W/2;
  var rim=path('M'+c+' .5H'+(x1-q)+'Q'+x1+' .5 '+x1+' '+(.5+q)+'V'+(y1-q)+'Q'+x1+' '+y1+' '+(x1-q)+' '+y1+'H'+(.5+q)+'Q.5 '+y1+' .5 '+(y1-q)+'V'+(.5+q)+'Q.5 .5 '+(.5+q)+' .5H'+c,'rgba(138,107,36,.3)',1);
  rim.setAttribute('class','sxp-rim'); draw(rim,0,900);
- var size=g.compact?72:88, rr=size/2-1, cy=spot.offsetTop+size/2, gs=size*.82, k=gs/24;
+ var size=spot.offsetWidth||40, rr=size/2-1, cy=spot.offsetTop+size/2, gs=size*.82, k=gs/24;
  var tf='translate('+(c-gs/2)+' '+(cy-gs/2)+') scale('+k+')';
  if(m.mark==='done'){ /* closed ring and the app's own done mark: it happened */
   draw(path(sxArc(c,cy,rr,0,359.9),T.mark,1.5),160,640);
@@ -336,7 +355,7 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
- if(a==='wait'){sxGone(false); return;}
+ if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();
@@ -372,33 +391,40 @@ if(typeof atuResize==='function')atuResize(sxSoon);
 if(typeof document!=='undefined'){
  var sxCss=document.createElement('style'); sxCss.id='sx-css';
  sxCss.textContent=[
-  '.sxp{position:absolute;z-index:6;box-sizing:border-box;width:304px;padding:28px 28px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink,#1B1714)}',
+  '.sxp{position:absolute;z-index:6;box-sizing:border-box;width:304px;padding:20px 20px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink,#1B1714)}',
   '.sxp *{box-sizing:border-box}',
   '.sxp svg.sxp-draw,svg.sxr{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}',
   'svg.sxr{z-index:5}',
   '.sxr-hit{cursor:pointer;pointer-events:stroke;fill:none;stroke:transparent;stroke-width:44;outline:none}',
   '.sxr-hit:focus-visible{stroke:var(--ink,#1B1714);stroke-opacity:.14;stroke-width:12}',
   '.sxp p,.sxp h3{margin:0;text-wrap:balance}',
-  '.sxp-spot{width:88px;height:88px;margin-bottom:24px;flex:none}',
-  '.sxp-words{min-height:84px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}',
-  '.sxp .sxp-k{font-size:13px;line-height:18px;font-weight:450;opacity:.74;margin-bottom:8px}',
+  '.sxp-spot{width:56px;height:56px;flex:none}',
+  '.sxp-words{width:100%;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 auto}',
+  '.sxp .sxp-k{font-size:13px;line-height:18px;font-weight:450;opacity:.74;margin-bottom:4px}',
   '.sxp .sxp-h{font-size:22px;line-height:28px;font-weight:500;letter-spacing:-.005em}',
-  '.sxp .sxp-l{font-size:15px;line-height:22px;margin-top:8px;color:color-mix(in srgb,currentColor 74%,transparent)}',
+  '.sxp .sxp-l{font-size:15px;line-height:22px;margin-top:6px;color:color-mix(in srgb,currentColor 74%,transparent)}',
   '.sxp .sxp-said,.sxp .sxp-q{font-size:20px;line-height:28px;font-weight:450}',
   '.sxp .sxp-q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}',
-  '.sxp-btns{width:100%;min-height:156px;margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}',
+  '.sxp-btns{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}',
   '.sxp button{display:block;font:inherit;font-size:15px;line-height:20px;font-weight:500;color:inherit;background:none;cursor:pointer;margin:0;padding:0;flex:none}',
   '.sxp button:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
-  '.sxp .sxp-pill{width:100%;height:48px;border-radius:24px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}',
+  '.sxp .sxp-pill{width:100%;height:44px;border-radius:22px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}',
   '.sxp .sxp-pill.go{border-color:currentColor}',
-  '.sxp .sxp-no{height:44px;min-width:96px;border:0;margin-top:-4px;font-weight:450;font-size:14px;opacity:.74}',
-  '.sxp.compact{padding:16px 24px 8px}',
-  '.sxp.au{justify-content:center;padding-top:20px}.sxp.au .sxp-btns{min-height:48px;height:48px}',
-  '.sxp.compact .sxp-spot{width:72px;height:72px;margin-bottom:16px}',
-  '.sxp.compact .sxp-btns{margin-top:16px;min-height:148px;gap:8px}',
+  '.sxp .sxp-no{height:44px;min-width:96px;border:0;font-weight:450;font-size:14px;opacity:.74}',
+  /* "Not now" and a date are bare words in a 44 pixel row, so the row is the
+     space under them; a pill that ends the panel needs that space itself */
+  '.sxp.au{padding-bottom:20px}',
+  '.sxp.compact .sxp-spot{width:48px;height:48px}',
   '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
-  '.sxp-nav{display:flex;gap:24px;margin-top:8px;flex:none}',
-  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74}',
+  '.sxp.snug{padding-top:12px;padding-bottom:4px}.sxp.au.snug{padding-bottom:12px}',
+  '.sxp.snug .sxp-spot{width:40px;height:40px}.sxp.snug .sxp-words{margin:6px 0}',
+  '.sxp.row .sxp-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:8px;row-gap:0}',
+  '.sxp.row .sxp-pill{width:auto;flex:1 1 0}.sxp.row .sxp-no{flex:0 0 100%}',
+  '.sxp.bare .sxp-spot{display:none}',
+  /* the two arrows stand either side of the mark, so they cost no height */
+  '.sxp-nav{position:absolute;left:12px;right:12px;top:26px;display:flex;justify-content:space-between;pointer-events:none}',
+  '.sxp.compact .sxp-nav{top:22px}.sxp.snug .sxp-nav{top:10px}',
+  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74;pointer-events:auto}',
   '.sx-host{display:flex;justify-content:center;flex:none;order:99;width:100%;margin:8px 0 16px}.sx-host .sxp{position:relative}',
   'body.sx-under .mid>.stage{height:auto!important}'
  ].join('\n');

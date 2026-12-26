@@ -54,8 +54,9 @@ const E=JSON.parse(vm.runInContext(fs.readFileSync(ENGINE,'utf8')+'\n;JSON.strin
  +'LIMB:limbPoints()})',ctx,{filename:path.basename(ENGINE)}));
 const map=fs.readFileSync(MAPJS,'utf8');
 const BY={}; E.NODES.forEach(n=>{BY[n.i]=n;});
-const back=/^var BMBACK=[^;]*;/m.exec(map), view=/^function bmView\(id\)\{[\s\S]*?return BMBOTH[^\n]*\}/m.exec(map);
-if(!back||!view)throw new Error('tests/nodeplaces.js cannot find BMBACK or bmView in map.js. It must not go blind.');
+const fig=fs.readFileSync(path.join(__dirname,'..','atuned_src/engine/data/figure.js'),'utf8');
+const back=/^var BMBACK=[^;]*;/m.exec(fig), view=/^function bmView\(id\)\{[\s\S]*?return BMBOTH[^\n]*\}/m.exec(fig);
+if(!back||!view)throw new Error('tests/nodeplaces.js cannot find BMBACK or bmView in figure.js. It must not go blind.');
 const vctx={BY}; vm.createContext(vctx); vm.runInContext(back[0]+'\n'+view[0],vctx);
 const viewOf=id=>vm.runInContext('bmView('+id+')',vctx);
 const art=/var BMNERVE=(\[\[[\s\S]*?\]\]\]);/.exec(map);
@@ -257,7 +258,7 @@ const grab=name=>{const i=map.indexOf('\nfunction '+name+'(');
 const w={module:{exports:{}}}; vm.createContext(w);
 vm.runInContext(fs.readFileSync(ENGINE,'utf8'),w,{filename:path.basename(ENGINE)});
 /* bmFaceOf: bmHubRefresh calls it since the hubs learned which figure they face; the harness was not given it */
-const FNS=['bmFaceOf','bmEven','bmPlaces','bmView','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmThreads','bmArrive','bmWirePath','bmDrawWeb','bmNervePaths','bmDrawNervePaths'];
+const FNS=['bmFaceOf','bmEven','bmPlaces','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmThreads','bmArrive','bmWirePath','bmDrawWeb','bmNervePaths','bmDrawNervePaths'];
 vm.runInContext(back[0]+'\nvar BMPROP='+(/^var BMPROP=(\[[\s\S]*?\]);/m.exec(map)||[0,'[]'])[1]+';\n'
  +'var BMTAU=Math.PI*2,BMHUBR=11,BMSABMAX=8,BMHUBP=null,BMLAY={on:false},BMG={},BMC={casing:[0,0,0],ink:[0,0,0]},CHAINGLYPH={},\n'
  +' BM={ov:{on:{addr:1,cx:1,hy:0,sup:0,npath:0}},conn:null,pan:[{z0:9}],pa:{cam:{z:9}},dpr:1,bar:1,t:0},PMYP={};\n'

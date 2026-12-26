@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7229 5792d5f4 2026-12-26 16:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v7299 9768d1c9 2026-12-26 18:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8280,6 +8280,10 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
    thing on this row that must be read whole; the quality at the right is a
    single short word and keeps its place. */
 .ad-r span.ad-wrapnm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+/* Insight reads whole on a phone, 26 December: a name in its list wraps in place of ending in dots, and the empty
+   box is not drawn under a reading */
+@media(max-width:720px){#rdrill .ad-r>span:not([class]){white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+ #rpanel:has(#insight:not(:empty)) .lsec[data-sec="sel"]:has(#rdrill[style*="none"]){display:none}}
 .ad-r em{font-style:normal;font-size:12px;color:var(--heart)}
 .ad-r b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
 /* THE TRACE SUMMARY BLOCK, ui/tracesummaryui.js. "Feeds up" rows read like
@@ -43015,8 +43019,8 @@ function validateProfile(o,ctx){
   var day=function(v){return typeof v==='string'&&!isNaN(new Date(v).getTime());};
   if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
     return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
-     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
-   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; return x;});
+     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
@@ -63433,6 +63437,9 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND THE DEVICE STOPS NAMING IT, 26 December: deleting the open profile left
+    its id in the pointer to which one is open, here and in the second copy */
+ if(devGet('open')===p.id)profMark(CURP);
  /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
     is theirs and leaves with the profile. A failed forget is not fatal to the
     delete, the profile is already gone, and the threads are only ever offered
@@ -70356,7 +70363,7 @@ var JN_TREE={kids:{
    bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
  /* shown in either place is shown, and an answer in either stands */
- secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x;}}),
+ secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x.a&&!y.a?x:String(y.w||'')>String(x.w||'')?y:x;}}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -71478,7 +71485,7 @@ function questSabDue(p,now){
 /* the one quest waiting to be asked: the main one first, else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
@@ -72426,7 +72433,7 @@ try{window.__at&&window.__at('engine/cqflow.js');}catch(e){}
    ============================================================ */
 var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
-var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -75449,10 +75456,22 @@ try{window.__at&&window.__at('engine/storyname.js');}catch(e){}
    Pure and host free; the caller passes the moment.
    ============================================================ */
 var OPENED_MAX=3;
-/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
-   matcher from a receipt's places to one ritual in the library. Its card is
-   {k:'ritual', id, at, ritual, why:receipt}. */
-function openedRitual(p,now){return null;}
+/* A RITUAL THAT RAN OUT ASKS ONCE, 26 December. The plus button put one on for
+   a week, the builder for three, and then it simply stopped: the week drew
+   empty and nothing offered to carry on. Asked only if it was done at least
+   once, only for two weeks after its last day, and never while the same steps
+   are running again. A no is a stop written on the plan, so it is final. */
+function openedRitual(p,now){
+ var plans=(p.practice&&p.practice.plans)||[], today=pracDay(now||Date.now());
+ var key=function(s){return (s||[]).join('+');}, end=function(x){return pracDay(x.from)+x.days;};
+ return plans.filter(function(x){
+  if(!x||!(x.days>=7)||x.stop||today<end(x)||today>=end(x)+14)return false;
+  var k=key(x.steps);
+  if(plans.some(function(y){return y!==x&&key(y.steps)===k&&(y.days===0||pracDay(y.from)>pracDay(x.from)||(!y.stop&&today<end(y)));}))return false;
+  if((x.ex||[]).some(function(d){return d>=today;}))return false;
+  return (p.rituals||[]).some(function(r){var d=r&&pracDay(r.t);
+   return !!r&&r.done!==false&&key(r.steps)===k&&d>=pracDay(x.from)&&d<end(x);});
+ }).map(function(x){return {k:'ritual', id:'ritual:'+x.id, at:end(x)*DAY_MS, plan:x};});}
 /* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
@@ -75526,6 +75545,16 @@ function secretShow(p,row,now){
  if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
+/* NOT NOW ON THE MAIN QUEST RESTS IT A WEEK, and it is not a no. It was only
+   a panel closing, so the main quest stayed first in line for ever and "Slay
+   the Negotiator", the first thing he pictured here, was never offered. The
+   day it was rested is kept on its own row, made if the ask was only spoken. */
+function questRest(p,row,now){
+ var t=new Date(now||Date.now()).toISOString();
+ if(!secretRow(p,row.id))secretShow(p,row,now);
+ var r=secretRow(p,row.id); if(!r)return false; r.w=t; return true;}
+function questRested(p,id,now){
+ var r=secretRow(p,'q:'+id); return !!r&&!!r.w&&(now||Date.now())-openedMs(r.w)<7*DAY_MS;}
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
@@ -75593,7 +75622,7 @@ function goldDue(p,now,o){
   return L[i];}
  return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- goldDue:goldDue, goldOf:goldOf,
+ goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});
@@ -103202,7 +103231,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was said is noted before the chat is emptied, so a kept entry is not greeted again */ if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -106791,7 +106820,7 @@ function srcTurnCommit(v,timing){
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
- srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:timing===undefined});
+ srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:!timing||!!timing.typed});
  if(SRC_HEARD_NOW){row.heard=SRC_HEARD_NOW; if(SRC_HEARD_NOW.low)srcMisMark(row);
   if(SRC_HEARD_NOW.d){row.ask=SRC_HEARD_NOW.d.ask; SRC_DOUBT={d:SRC_HEARD_NOW.d,at:performance.now(),row:row};}
   SRC_HEARD_NOW=null;}
@@ -106953,7 +106982,9 @@ function srcChatSend(){
  /* the hub answers a typed request through the same door as a spoken one */
  if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
- if(!srcTurnCommit(v))return false;
+ /* a typed turn's clock starts here, as it did when the old box closed (stType) */
+ var tm; if(v){tm=srcTimingStart(); if(tm)tm.typed=1;}
+ if(!srcTurnCommit(v,tm))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
  return true;}
 /* the reply line. Enter sends and Shift and Enter is a new line, the way a
@@ -133101,7 +133132,11 @@ function hubStoryOpen(){
    so what comes next is his. */
 function hubStoryBack(){
  var b=storyBack(typeof ST_TEXT==='string'?ST_TEXT:'');
- return b?'You said, \u201c'+b+'\u201d':'You have not told me one yet.';}
+ if(b)return 'You said, \u201c'+b+'\u201d';
+ /* a story already kept is still told, 26 December: with the box empty it answered "You have not told me one yet" */
+ var es=((CURP&&CURP.story&&CURP.story.entries)||[]).slice().sort(function(x,y){return (y&&y.t||0)-(x&&x.t||0);}), i, k;
+ for(i=0;i<es.length;i++){k=storyBack(es[i]&&es[i].text); if(k)return (relDay(es[i].t)?'On '+relDay(es[i].t)+' you said, \u201c':'You said, \u201c')+k+'\u201d';}
+ return 'You have not told me one yet.';}
 /* STOPPING asks to keep what was said, naming it by the phrase it opened with
    and the feeling said in it, and never by a judgement on it. Nothing is saved before the yes. */
 function hubStoryEnd(){
@@ -134532,6 +134567,8 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
+ /* Refine CQ lays its questions over the stage and the button sat on them, 26 December */
+ '#stage:has(.avsit) .qst-door,#avbody:has(.avsit) .qst-door{display:none}',
  '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
@@ -134559,15 +134596,22 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
    release, or the side quest a completion brought. The main one waits while
    the first session's card is up or owed, so two next steps are never asked
    at once. */
+/* who said "not now" to the main quest since the page was opened: no quest is
+   put to them again in this visit, the side one comes next time */
+var QST_RESTED={};
+function questRestMain(x){
+ QST_RESTED[CURP.id]=true;
+ if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
+ if(x&&x.pick&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
@@ -134639,7 +134683,7 @@ function questRunHTML(x,kind){
  var land=t.embodiment==='confirmed'?'<p class="qst-p" data-say="reading">It landed.</p>'
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
-  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
+  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
@@ -134669,11 +134713,17 @@ function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
    :'Nothing here yet. One comes after a release.')+'</p>'
-  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'');}
+  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'')
+  +(main?'':'<div class="qst-b qst-f">'+questFindBtn()+'</div>');}
+/* WHEN THE WRITTEN ONES RUN OUT, the side card was a sentence and nothing to
+   press: SeaQ could make a quest from their own patterns, and only if they
+   happened to say "what should I work on". The press asks that for them. */
+function questFindBtn(){return questBtn('find','Find me one','',true,'Picks a side quest from your own patterns.');}
 function questCardHTML(kind){
  if(!avOwn())return questHead(kind)+'<p class="qst-p" data-say="refusal">A worked example. Open your own profile to take a quest.</p>';
  var x=questCardRun(kind), due=questWaiting();
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
+ if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
@@ -134780,13 +134830,17 @@ var QST_DO={
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
  qgo:function(id){questPickGo(id); return null;},
+ find:function(){
+  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
+  QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,due&&due.pick?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,due&&due.pick?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -143119,7 +143173,12 @@ function clWire(k,again,root){
    rail scrolls on its own, and the top of the window on a phone, where the
    rail is the bottom of the page and a card opened without this was drawn a
    few thousand pixels below the board with nothing on screen moving. */
+/* the reading above the card settles a moment after the press and shortens the page, which left the title under
+   the bar on a phone: so the card is brought to its place again once that has been drawn */
 function clReveal(){
+ clSeat();
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(clSeat);});}
+function clSeat(){
  var cc=document.querySelector('.cl-card'), top=document.querySelector('.rd-top');
  if(!cc||!top)return;
  var bar=Math.ceil(top.getBoundingClientRect().height)+8;
@@ -147871,6 +147930,8 @@ function achBanCss(){
 function achBanHtml(rows,M,pick){
  var list=[];
  BADGEART.ids().forEach(function(id){var t=rows.filter(function(r){return r.id===id&&achIsBanner(r);})[0]; if(t)list.push(t);});
+ /* theirs first */
+ list.sort(function(a,b){return (b.state==='earned')-(a.state==='earned');});
  if(!list.length)return '';
  achBanCss();
  return '<div class="ach-bans">'+list.map(function(t){
@@ -147887,9 +147948,11 @@ function achRender(){
  var rd=document.getElementById('rdrill');
  if(!rd||rd.style.display==='none'||!rd.innerHTML)ACH.sel=null;
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
- var by={}, sab=[], pat={found:[], whole:[]};
+ var by={}, sab=[], won=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
   if(achIsBanner(t))return;
+  /* what they have earned stands at the top and not in its seat below */
+  if(t.label!=='pattern'&&t.state==='earned'){won.push(t); return;}
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
@@ -147901,7 +147964,14 @@ function achRender(){
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var bans=achBanHtml(rows,M,pick);
- var h='<div class="ach">'+bans+achTwoHtml()+achWonHtml();
+ /* EARNED COMES FIRST, 26 December. Finished quests sat under the whole badge
+    grid and a person's own three marks two or three screens down, under ones
+    they had not earned */
+ var h='<div class="ach">'+achWonHtml();
+ if(won.length)h+=grp('data-grp="earned"','Earned','<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2"/>','var(--accent)',won.map(function(t){
+  var b=achBandOf(t), m=M[t.id];
+  return achIcHtml(t,b?seatCol(b):'var(--mid)',{match:!!m, pulse:pick===t.id});}));
+ h+=bans+achTwoHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -148038,10 +148108,12 @@ function achLastSet(id){
    stored id that names nothing any more is forgotten without a word, the
    way tabRead forgets a tab that no longer exists */
 function achEnter(){
- achRender();
- var id=achLastGet(); if(!id)return;
- if(!achOne(id)){try{STORE.set(ACH_LAST_KEY+CURP.id,'');}catch(e){} return;}
- achPress(id);}
+ var id=achLastGet();
+ /* ONE DRAW AND NOT TWO: with a badge remembered, the page was built here and
+    then built again by opening its card, which draws the page itself */
+ if(id&&achOne(id)){achPress(id); return;}
+ if(id)try{STORE.set(ACH_LAST_KEY+CURP.id,'');}catch(e){}
+ achRender();}
 
 /* ---------- the card, ca-22 ---------- */
 function achPress(id){
@@ -156042,9 +156114,31 @@ function keepNoteHtml(p){
    first visit, before the stamp itself has reached the disk. A crash there
    looks exactly like a first visit, and it is treated as one.
 
+   AND THE LISTS BESIDE THE RECORD, the same day. The record came back and its
+   release receipts did not, and worse, a finished run's journal could be left
+   behind by the same lost write and be settled a second time. So the copy is
+   one snapshot of everything here that a person owns, taken in one read and put
+   back all together or not at all. It holds only what the store holds at that
+   moment, so a deleted profile leaves nothing in it.
+
+   NOT IN IT, each on purpose: drafts not yet sent (nothing said they were
+   kept), where a person was looking, flags that only stop a thing being said
+   twice, the daily reading (asked for again), voice clips and the talk log
+   (made again, or a debugging aid), the old keys already moved onto the record,
+   and sign in (the server holds that).
+
    The copy is a second chance and never the save: every failure here is let
    pass, because the save it shadows has already been judged by pPersist. */
-var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:null, busy:false, db:null};
+var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:false, busy:false, db:null};
+var COPY_KEYS=[PKEY, PKEY+'.receipts', PKEY+'.threads', PKEY+'.firsttests', PKEY+'.device', 'source.outbox',
+ 'atuned-ritual-active', 'atuned-ritual-more', 'atuned-ritual-sched', 'atuned-affirm-kept', 'atuned-avatar-side'];
+/* one key to a profile: the picks waiting for a release, and the run in progress */
+var COPY_PRE=['source.picks.', 'source.relrun.'];
+function copyHas(k){return COPY_KEYS.indexOf(k)>=0||COPY_PRE.some(function(p){return k.indexOf(p)===0;});}
+function copyAll(){
+ var o={};
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i); if(copyHas(k))o[k]=localStorage.getItem(k);}
+ return o;}
 function copyNow(){ try{ return +localStorage.getItem(COPY_STAMP)||0; }catch(e){ return 0; }}
 function copyOpen(){
  if(!COPY.db)COPY.db=new Promise(function(res,rej){
@@ -156052,36 +156146,49 @@ function copyOpen(){
   o.onupgradeneeded=function(){o.result.createObjectStore('r');};
   o.onsuccess=function(){res(o.result);}; o.onerror=function(){rej(o.error);}; });
  return COPY.db;}
-/* the latest write only: a record saved ten times while one is in flight costs one more */
+/* the latest only: the store saved ten times while one is in flight costs one more */
 function copySend(){
  if(COPY.held||COPY.busy||!COPY.next)return;
- var x=COPY.next; COPY.next=null; COPY.busy=true;
+ COPY.next=false; COPY.busy=true;
  var done=function(){COPY.busy=false; copySend();};
  try{ copyOpen().then(function(db){
+   var x={t:copyNow(), kv:copyAll()};
    var t=db.transaction('r','readwrite',{durability:'strict'});
    t.objectStore('r').put(x,'rec'); t.oncomplete=t.onabort=done; }).catch(done); }
  catch(e){ done(); }}
-function copyPut(v){
+/* a key was written or removed. The snapshot is taken after the press that wrote it has finished,
+   so the record and the receipt written together land in the copy together. */
+function copyPut(k){
+ if(!copyHas(k))return;
  try{ var t=Math.max(Date.now(),copyNow()+1); localStorage.setItem(COPY_STAMP,String(t));
   COPY.mine.push(t); if(COPY.mine.length>50)COPY.mine.shift();
-  COPY.next={t:t,v:v}; copySend(); }catch(e){}}
-/* runs before the boot reads or writes the record. Writes wait until the copy has been looked at, so a
+  COPY.next=true; Promise.resolve().then(copySend); }catch(e){}}
+/* runs before the boot reads or writes anything. Writes wait until the copy has been looked at, so a
    boot write over a store that lost something cannot replace the copy that still has it. */
 function copyBoot(){
  var go=function(){COPY.held=false; copySend();};
  try{
   COPY.was=copyNow();
-  if(!COPY.was){ localStorage.setItem(COPY_STAMP,String(Date.now())); return go(); }
+  if(!COPY.was){
+   /* a first visit, or storage cleared by hand: the old copy goes, so nothing cleared stays on the disk */
+   localStorage.setItem(COPY_STAMP,String(Date.now()));
+   copyOpen().then(function(db){ db.transaction('r','readwrite').objectStore('r').delete('rec'); go(); }).catch(go);
+   return; }
   copyOpen().then(function(db){
    var q=db.transaction('r').objectStore('r').get('rec');
    q.onerror=go;
    q.onsuccess=function(){
-    var x=q.result, now=copyNow();
+    var x=q.result, now=copyNow(), k;
     /* a stamp this page did not write is another tab, alive and saving: leave it alone */
-    if(!x||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
-    try{ if(x.v===null)localStorage.removeItem(PKEY); else localStorage.setItem(PKEY,x.v);
-     localStorage.setItem(COPY_STAMP,String(x.t)); }catch(e){ return go(); }
-    COPY.next=null; location.reload(); };
+    if(!x||!x.kv||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
+    try{
+     for(k in copyAll())if(!(k in x.kv))localStorage.removeItem(k);
+     for(k in x.kv)localStorage.setItem(k,x.kv[k]);
+     localStorage.setItem(COPY_STAMP,String(x.t)); }
+    /* half put back is left held: the whole copy stays on the disk for the next start */
+    catch(e){ return; }
+    /* nothing this page still holds in memory may be written over what was just put back */
+    STORE.set=STORE.remove=function(){}; location.reload(); };
   }).catch(go);
  }catch(e){ go(); }}
 
@@ -173637,7 +173744,9 @@ function questRingHeard(text){
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
   k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
- if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+ if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){
+  if(stkSayIntent(text)!=='stop'){questRestMain(x); questRingPaint();}
+  questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){
@@ -173894,6 +174003,8 @@ function rvOf(c){
    to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
   return {nm:d.title, kind:main?'Main quest':'Side quest', term:main?'quest':'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
    why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
+ if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
+  about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
   var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
@@ -174035,7 +174146,7 @@ function rvPaint(){
  /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
     (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
     that panel either while it is open. */
- if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side'&&c.k!=='ritual';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -174108,6 +174219,12 @@ function rvAnswer(c,yes,act){
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
+ if(c.k==='ritual'){
+  var was=c.plan;
+  /* the same again is a new run of the same plan, and a no stops the old one */
+  if(yes)ritStartPlan({steps:was.steps.slice(), when:was.when, where:was.where, days:was.days, band:was.band, track:was.track, rel:was.rel, tc:was.tc, tags:was.tags, on:was.on, tm:was.tm, at:was.at});
+  else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
+  return;}
  if(c.k==='release'){
   if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
@@ -174119,7 +174236,8 @@ function rvTo(m){
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
   var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
-  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  /* the saved stories are shut until asked, so the one asked for opens its list */
+  row=row&&row.closest('.j3-old'); if(row){JR3.svOpen=true; var sv=row.closest('details'); if(sv)sv.open=true; row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
   return;}
  if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
  if(m.go==='sab'){
@@ -174223,7 +174341,7 @@ try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
 var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
-var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304;
+var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
 var SX_TONE={green:{ring:'#2FB584', mark:'#2A7A5C'}, gold:{ring:'#8A6B24', mark:'#8A6B24'}};
@@ -174264,7 +174382,7 @@ function sxGreenSay(x){
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
   mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
+  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
 
@@ -174338,7 +174456,13 @@ function sxNav(P){
   b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
  P.appendChild(n);}
 cqPlug({id:'secrets',
- asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ /* the ways it is said, and the way a microphone writes it down (secret's).
+    Each is the whole turn, so "I keep my secrets from my wife" stays a story */
+ asks:[{name:'secrets',kind:'read',words:[
+   /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
+   /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
  read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
@@ -174360,7 +174484,7 @@ function sxGeo(){
  var b=cv.getBoundingClientRect(), s=st.getBoundingClientRect(), r=SrcFace.rim(), cx=b.left+b.width/2, cy=b.top+b.height/2;
  if(!(r.rf>20))return null;
  var e1=r.on?r.r1:r.rf+8;
- return {st:st, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
+ return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
   w:st.clientWidth, h:st.clientHeight, compact:innerHeight<860};}
 
 /* ---------------- drawing ---------------- */
@@ -174405,19 +174529,32 @@ function sxPanel(m,g,host,under){
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
- var many=SX.ask&&SX.ask.L.length>1, tall=g.compact?368:444;
- if(many)sxNav(P);
- /* gold has little in it, and one being turned through keeps its top still */
- if(gold&&!many)P.style.height=tall+'px';
- if(SX.ask)P.style.minHeight=tall+'px';
- var W=SX_W, H=P.offsetHeight;
+ if(SX.ask&&SX.ask.L.length>1)sxNav(P);
+ /* where it stands across. It moves in toward the face to get out from under
+    the round button in that corner; only where there is no room for that does
+    it go below the button, and then it has that much less of the circle */
+ var W=SX_W, x=0, least=8, s0=g.st.getBoundingClientRect(), cap=Math.floor(2*g.rf);
  if(!under){
-  var mid=gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2;
-  P.style.left=Math.round(mid-W/2)+'px';
-  /* below the round button in that corner, where the window is short */
-  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect(), s0=g.st.getBoundingClientRect(), x=s0.left+mid-W/2,
-   least=b&&b.width&&b.left<x+W+8&&b.right>x-8?b.bottom-s0.top+8:8;
-  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-(SX.ask?tall:H)/2)))+'px';}
+  x=(gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2)-W/2;
+  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect();
+  if(b&&b.width&&b.left-s0.left<x+W+8&&b.right-s0.left>x-8){
+   var nx=gold?b.right-s0.left+8:b.left-s0.left-8-W;
+   if(gold?nx+W<=g.x-g.out:nx>=g.x+g.out)x=nx;
+   else{least=b.bottom-s0.top+8; cap=Math.min(cap,Math.floor(g.y+g.rf-least));}}}
+ /* NEVER TALLER THAN SEAQ'S OWN BLACK CIRCLE, 26 December. The owner: "the
+    secret panels don't make their height any taller than 'CQ'." It was a
+    typed 444 against a circle of 416, and 521 with the arrows under the
+    buttons. The circle is read off the face, so it follows the window and the
+    zoom. Only when the words would not fit does it close up: a smaller mark,
+    then the two pills side by side, then no mark. No word is cut and no type
+    shrinks. Gold, and one being turned through, hold one height so nothing
+    under the finger moves */
+ ['snug','row','bare'].some(function(c){if(P.offsetHeight<=cap)return true; P.classList.add(c); return false;});
+ if((gold||SX.ask)&&P.offsetHeight<=Math.min(cap,SX_TALL))P.style.height=Math.min(cap,SX_TALL)+'px';
+ var H=P.offsetHeight;
+ if(!under){
+  P.style.left=Math.round(x)+'px';
+  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-H/2)))+'px';}
  var s=sxEl('svg',{'class':'sxp-draw',width:W,height:H,'aria-hidden':'true'},P), tl=sxLine();
  var path=function(d,color,w,tf){var p=sxEl('path',{d:d,pathLength:1,stroke:color,'stroke-width':w},s); if(tf)p.setAttribute('transform',tf); p.style.strokeDasharray='1 1.2'; return p;};
  var draw=function(p,d,t){tl.add(p,[{strokeDashoffset:1,opacity:0},{opacity:1,offset:.04},{strokeDashoffset:0,opacity:1}],d,t);};
@@ -174426,7 +174563,7 @@ function sxPanel(m,g,host,under){
  var q=16, x1=W-.5, y1=H-.5, c=W/2;
  var rim=path('M'+c+' .5H'+(x1-q)+'Q'+x1+' .5 '+x1+' '+(.5+q)+'V'+(y1-q)+'Q'+x1+' '+y1+' '+(x1-q)+' '+y1+'H'+(.5+q)+'Q.5 '+y1+' .5 '+(y1-q)+'V'+(.5+q)+'Q.5 .5 '+(.5+q)+' .5H'+c,'rgba(138,107,36,.3)',1);
  rim.setAttribute('class','sxp-rim'); draw(rim,0,900);
- var size=g.compact?72:88, rr=size/2-1, cy=spot.offsetTop+size/2, gs=size*.82, k=gs/24;
+ var size=spot.offsetWidth||40, rr=size/2-1, cy=spot.offsetTop+size/2, gs=size*.82, k=gs/24;
  var tf='translate('+(c-gs/2)+' '+(cy-gs/2)+') scale('+k+')';
  if(m.mark==='done'){ /* closed ring and the app's own done mark: it happened */
   draw(path(sxArc(c,cy,rr,0,359.9),T.mark,1.5),160,640);
@@ -174530,7 +174667,7 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
- if(a==='wait'){sxGone(false); return;}
+ if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();
@@ -174566,33 +174703,40 @@ if(typeof atuResize==='function')atuResize(sxSoon);
 if(typeof document!=='undefined'){
  var sxCss=document.createElement('style'); sxCss.id='sx-css';
  sxCss.textContent=[
-  '.sxp{position:absolute;z-index:6;box-sizing:border-box;width:304px;padding:28px 28px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink,var(--tw-ink,#1B1714))}',
+  '.sxp{position:absolute;z-index:6;box-sizing:border-box;width:304px;padding:20px 20px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink,var(--tw-ink,#1B1714))}',
   '.sxp *{box-sizing:border-box}',
   '.sxp svg.sxp-draw,svg.sxr{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}',
   'svg.sxr{z-index:5}',
   '.sxr-hit{cursor:pointer;pointer-events:stroke;fill:none;stroke:transparent;stroke-width:44;outline:none}',
   '.sxr-hit:focus-visible{stroke:var(--ink,var(--tw-ink,#1B1714));stroke-opacity:.14;stroke-width:12}',
   '.sxp p,.sxp h3{margin:0;text-wrap:balance}',
-  '.sxp-spot{width:88px;height:88px;margin-bottom:24px;flex:none}',
-  '.sxp-words{min-height:84px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}',
-  '.sxp .sxp-k{font-size:13px;line-height:18px;font-weight:450;opacity:.74;margin-bottom:8px}',
+  '.sxp-spot{width:56px;height:56px;flex:none}',
+  '.sxp-words{width:100%;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 auto}',
+  '.sxp .sxp-k{font-size:13px;line-height:18px;font-weight:450;opacity:.74;margin-bottom:4px}',
   '.sxp .sxp-h{font-size:22px;line-height:28px;font-weight:500;letter-spacing:-.005em}',
-  '.sxp .sxp-l{font-size:15px;line-height:22px;margin-top:8px;color:color-mix(in srgb,currentColor 74%,transparent)}',
+  '.sxp .sxp-l{font-size:15px;line-height:22px;margin-top:6px;color:color-mix(in srgb,currentColor 74%,transparent)}',
   '.sxp .sxp-said,.sxp .sxp-q{font-size:20px;line-height:28px;font-weight:450}',
   '.sxp .sxp-q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}',
-  '.sxp-btns{width:100%;min-height:156px;margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}',
+  '.sxp-btns{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}',
   '.sxp button{display:block;font:inherit;font-size:15px;line-height:20px;font-weight:500;color:inherit;background:none;cursor:pointer;margin:0;padding:0;flex:none}',
   '.sxp button:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
-  '.sxp .sxp-pill{width:100%;height:48px;border-radius:24px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}',
+  '.sxp .sxp-pill{width:100%;height:44px;border-radius:22px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}',
   '.sxp .sxp-pill.go{border-color:currentColor}',
-  '.sxp .sxp-no{height:44px;min-width:96px;border:0;margin-top:-4px;font-weight:450;font-size:14px;opacity:.74}',
-  '.sxp.compact{padding:16px 24px 8px}',
-  '.sxp.au{justify-content:center;padding-top:20px}.sxp.au .sxp-btns{min-height:48px;height:48px}',
-  '.sxp.compact .sxp-spot{width:72px;height:72px;margin-bottom:16px}',
-  '.sxp.compact .sxp-btns{margin-top:16px;min-height:148px;gap:8px}',
+  '.sxp .sxp-no{height:44px;min-width:96px;border:0;font-weight:450;font-size:14px;opacity:.74}',
+  /* "Not now" and a date are bare words in a 44 pixel row, so the row is the
+     space under them; a pill that ends the panel needs that space itself */
+  '.sxp.au{padding-bottom:20px}',
+  '.sxp.compact .sxp-spot{width:48px;height:48px}',
   '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
-  '.sxp-nav{display:flex;gap:24px;margin-top:8px;flex:none}',
-  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74}',
+  '.sxp.snug{padding-top:12px;padding-bottom:4px}.sxp.au.snug{padding-bottom:12px}',
+  '.sxp.snug .sxp-spot{width:40px;height:40px}.sxp.snug .sxp-words{margin:6px 0}',
+  '.sxp.row .sxp-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:8px;row-gap:0}',
+  '.sxp.row .sxp-pill{width:auto;flex:1 1 0}.sxp.row .sxp-no{flex:0 0 100%}',
+  '.sxp.bare .sxp-spot{display:none}',
+  /* the two arrows stand either side of the mark, so they cost no height */
+  '.sxp-nav{position:absolute;left:12px;right:12px;top:26px;display:flex;justify-content:space-between;pointer-events:none}',
+  '.sxp.compact .sxp-nav{top:22px}.sxp.snug .sxp-nav{top:10px}',
+  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74;pointer-events:auto}',
   '.sx-host{display:flex;justify-content:center;flex:none;order:99;width:100%;margin:8px 0 16px}.sx-host .sxp{position:relative}',
   'body.sx-under .mid>.stage{height:auto!important}'
  ].join('\n');
@@ -175189,27 +175333,41 @@ function fieldAskReady(){
 var FSAY_REG={what:'What it is',how:'How it runs',behaviour:'How it shows, and what to do',mechanic:'How it is built',inversion:'The other side of it'};
 /* the panel in words, inside the size one request may carry. Each part gets an
    even share, so a long first page never costs the last one. */
-function fieldNotes(sel,r){
+function fieldNotes(sel,r,facts){
  var ctx=insightConversationContext(sel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
  if(!ctx)return '';
  var who=srcModelWho(CURP,authSession()), nm=function(a){return (a||[]).map(function(n){return typeof n.nm==='string'?stkSayWord(n.nm):n.kind==='addr'&&BY[n.i]?BY[n.i].k:'';}).filter(Boolean).slice(0,6).join(', ');};
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+(IR_WORD[IR_TYPE[sel.kind]||'pattern'])+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
+ /* "a pattern" is what the screen is about, so a reply may call it one: the
+    line check read the word as a label they never used and cut the sentence
+    that said what the thing is */
+ var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
+ var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
  var c=ctx.cascade||{}, up=nm(c.ancestors), dn=nm(c.descendants);
  var tail=(up?' Above it in the chain: '+up+'.':'')+(dn?' Under it: '+dn+'.':'');
  var parts=ctx.pages.map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
- var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-2;
+ var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
  parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
   var each=Math.floor(room/(parts.length-i))-p.l.length-4;
   p.o=each<30?'':' '+p.l+': '+srcModelFit(srcModelStrip(p.t,who).text,each); room-=p.o.length;});
  var order=Object.keys(FSAY_REG).map(function(k){return FSAY_REG[k];});
  parts.sort(function(a,b){return order.indexOf(a.l)-order.indexOf(b.l);});
- return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text).slice(0,SRC_BRIEF_MAX);}
+ return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text+(facts||'')).slice(0,SRC_BRIEF_MAX);}
+/* WHAT THIS TALK CANNOT DO, AND THE REAL QUEST. Asked to add a law to a ritual,
+   the live model asked which part to weave it into; asked for a quest it made
+   one up. Both are told in the notes now, the quest only when the word is said. */
+function fieldFacts(said){
+ var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.';
+ if(!/\bquests?\b/i.test(said)||showOnly()||typeof questBrief!=='function')return f;
+ var q=questBrief(CURP);
+ return f+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
 /* the checks a Story reply meets (srcModelLand), over this talk's own words */
-function fieldVet(raw,text,notes){
+function fieldVet(raw,text,notes,long){
  var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
  var last=(STK_SAY.turns||[]).filter(function(x){return x.w==='me';}).slice(-1)[0], prev=last?last.t:'';
- var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
- var line=srcModelTake(raw,false); if(!line)return null;
+ /* "is being angry bad?" names anger */
+ var theirs=mine.join('\n'); if(/\bangry\b/i.test(theirs))theirs+='\nanger';
+ var ctx=srcTalkCtx({kind:'friend',text:theirs+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
+ var line=srcModelTake(raw,long); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
  var pr=lucRead(text,prev);
  kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
@@ -175227,10 +175385,10 @@ function kbTalkParts(){
  if(KBX.sel==='cq')return {nm:kbxName2(),say:KBX_BOOKSAY,opp:'',co:''};
  var e=kbxLaw(KBX.sel), r=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null;
  return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
-function kbTalkNotes(){
+function kbTalkNotes(facts){
  var p=kbTalkParts();
  return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
-  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX);}
+  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX-(facts||'').length)+(facts||'');}
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
  var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
@@ -175239,8 +175397,8 @@ function kbTalkSpeak(said){
 function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
 function kbTalkTold(text){
  var p=kbTalkParts(), t=String(text).toLowerCase();
- if(p.opp&&/opposite|against|break|other side/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
- if(p.co&&/practice|practise|do|use|try|how/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
+ if(p.opp&&/\b(?:opposite|against|break|other side)\b/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
+ if(p.co&&/\b(?:practice|practise|do|use|try|how)\b/.test(t)&&!/\bdo you mean\b/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
  kbTalkSay();}
 function kbTalkSayPress(){
  var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
@@ -175251,19 +175409,24 @@ function kbTalkSayPress(){
 function fieldAsk(text,r){
  if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
  var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
- try{notes=STK_SAY.law?kbTalkNotes():fieldNotes(STK_SAY.fsel,r);}catch(e){}
+ try{var facts=fieldFacts(sent); notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
  if(!sent||!notes)return false;
- var hint=STK_SAY.law?'the law of '+kbxName2():'the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
  var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
  STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
  fieldTurn('them',sent); stkSayNote('talked'); stkSayPaint();
- authTalk2(sent,/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say',recent,stop.signal,SRC_MODEL.by,undefined,undefined,hint,false,notes,undefined,undefined).then(function(a){
+ /* ASKING AND EXPLAINING ARE ACTS OF THE NEGOTIATED CONVERSATION ONLY. Sent
+    without its revision the server answers 400, "there is no such act", and
+    every question here fell back to the panel's own read out. No hint is sent:
+    the server reads one as something not told yet, and the notes already say
+    what the talk is about. */
+ var rec=!!SRC_MODEL.recoveryReady, act=!rec?'say':/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say';
+ authTalk2(sent,act,recent,stop.signal,SRC_MODEL.by,rec?SRC_TALK_RECOVERY_REVISION:undefined,undefined,'',false,notes,undefined,undefined).then(function(a){
   if(seq!==STK_SAY.seq)return;
   STK_SAY.stop=null;
   if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
   if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
-  var v=null; try{v=a.ok?fieldVet(a.line,text,notes):null;}catch(e){}
+  var v=null; try{v=a.ok?fieldVet(a.line,text,notes,rec):null;}catch(e){}
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
@@ -177545,9 +177708,9 @@ function loop(ts){
    one that failed because of what happened after it. */
 try{ localStorage.getItem(PKEY);
  bindStore(function(k){return localStorage.getItem(k);},
-           function(k,v){localStorage.setItem(k,v);
-            if(k===PKEY){ copyPut(v); if(typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }}},
-           function(k){localStorage.removeItem(k); if(k===PKEY)copyPut(null);});
+           function(k,v){localStorage.setItem(k,v); copyPut(k);
+            if(k===PKEY&&typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }},
+           function(k){localStorage.removeItem(k); copyPut(k);});
  copyBoot(); }catch(e){}
 /* THE PAYWALL SEAM, round NW, bound the same way bindStore is just above: the host hands the
    UI one function and the UI stays ignorant of what is on the other side of it. planOpen in
@@ -177842,5 +178005,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014263033"></div>
+<div id="eof" hidden data-len="014275399"></div>
 </body></html>

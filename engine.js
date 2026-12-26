@@ -27837,8 +27837,8 @@ function validateProfile(o,ctx){
   var day=function(v){return typeof v==='string'&&!isNaN(new Date(v).getTime());};
   if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
     return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
-     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
-   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; return x;});
+     &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
@@ -48304,6 +48304,9 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND THE DEVICE STOPS NAMING IT, 26 December: deleting the open profile left
+    its id in the pointer to which one is open, here and in the second copy */
+ if(devGet('open')===p.id)profMark(CURP);
  /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
     is theirs and leaves with the profile. A failed forget is not fatal to the
     delete, the profile is already gone, and the threads are only ever offered
@@ -55442,7 +55445,7 @@ var JN_TREE={kids:{
    bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
  /* shown in either place is shown, and an answer in either stands */
- secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x;}}),
+ secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x.a&&!y.a?x:String(y.w||'')>String(x.w||'')?y:x;}}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -56560,7 +56563,7 @@ function questSabDue(p,now){
 /* the one quest waiting to be asked: the main one first, else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
@@ -57494,7 +57497,7 @@ if(typeof module!=='undefined'&&module.exports){
    ============================================================ */
 var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
-var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -60485,10 +60488,22 @@ if(typeof module!=='undefined'&&module.exports){
    Pure and host free; the caller passes the moment.
    ============================================================ */
 var OPENED_MAX=3;
-/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
-   matcher from a receipt's places to one ritual in the library. Its card is
-   {k:'ritual', id, at, ritual, why:receipt}. */
-function openedRitual(p,now){return null;}
+/* A RITUAL THAT RAN OUT ASKS ONCE, 26 December. The plus button put one on for
+   a week, the builder for three, and then it simply stopped: the week drew
+   empty and nothing offered to carry on. Asked only if it was done at least
+   once, only for two weeks after its last day, and never while the same steps
+   are running again. A no is a stop written on the plan, so it is final. */
+function openedRitual(p,now){
+ var plans=(p.practice&&p.practice.plans)||[], today=pracDay(now||Date.now());
+ var key=function(s){return (s||[]).join('+');}, end=function(x){return pracDay(x.from)+x.days;};
+ return plans.filter(function(x){
+  if(!x||!(x.days>=7)||x.stop||today<end(x)||today>=end(x)+14)return false;
+  var k=key(x.steps);
+  if(plans.some(function(y){return y!==x&&key(y.steps)===k&&(y.days===0||pracDay(y.from)>pracDay(x.from)||(!y.stop&&today<end(y)));}))return false;
+  if((x.ex||[]).some(function(d){return d>=today;}))return false;
+  return (p.rituals||[]).some(function(r){var d=r&&pracDay(r.t);
+   return !!r&&r.done!==false&&key(r.steps)===k&&d>=pracDay(x.from)&&d<end(x);});
+ }).map(function(x){return {k:'ritual', id:'ritual:'+x.id, at:end(x)*DAY_MS, plan:x};});}
 /* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
@@ -60562,6 +60577,16 @@ function secretShow(p,row,now){
  if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
+/* NOT NOW ON THE MAIN QUEST RESTS IT A WEEK, and it is not a no. It was only
+   a panel closing, so the main quest stayed first in line for ever and "Slay
+   the Negotiator", the first thing he pictured here, was never offered. The
+   day it was rested is kept on its own row, made if the ask was only spoken. */
+function questRest(p,row,now){
+ var t=new Date(now||Date.now()).toISOString();
+ if(!secretRow(p,row.id))secretShow(p,row,now);
+ var r=secretRow(p,row.id); if(!r)return false; r.w=t; return true;}
+function questRested(p,id,now){
+ var r=secretRow(p,'q:'+id); return !!r&&!!r.w&&(now||Date.now())-openedMs(r.w)<7*DAY_MS;}
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
@@ -60629,7 +60654,7 @@ function goldDue(p,now,o){
   return L[i];}
  return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- goldDue:goldDue, goldOf:goldOf,
+ goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});

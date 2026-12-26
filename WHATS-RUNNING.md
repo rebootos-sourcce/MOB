@@ -1,6 +1,18 @@
 # What's running
 
-## 26 December, 14:30 UTC. The newest note, and it wins over every one below
+## 26 December, 17:00 UTC. The newest note, and it wins over every one below
+
+- **Being worked on now, five builders:**
+  1. The hidden panels beside SeaQ: never taller than SeaQ, the owner's words. Then earned badges first, and one clear next step after a release.
+  2. SeaQ's answers on the Insight panel and the Knowledge base. A real test found her questions never reached the real SeaQ. That is fixed and live. 7 of 12 test talks are good, 5 are not yet.
+  3. A second copy of releases, points and badges, so a browser crash cannot lose them. Then a lighter Avatar page.
+  4. The night tests. About 25 left to sort.
+  5. Every "done" line on the board tried again by somebody who did not build it. 182 of 330 so far.
+- **Live and seen today:** both hidden panels, and asking SeaQ to show them. All 15 page pop-ups. The harmonizer all around you. The new release ending. A saved story that survives a browser crash. Quick release never calls a word yours if you did not say it.
+- **Next:** each reviewer checks another's page, then one full smoke test. The front page and quiz go last, parked on the owner's word.
+- **Waits for the owner:** up to 40 more real SeaQ test calls. Should a quest day count only when you do that quest's own step.
+
+## 26 December, 14:30 UTC. Older than the note above, which wins
 
 - **Live and seen today:** the green hidden panel beside SeaQ, which names the person's own saboteur. SeaQ's green ring. A first small act that comes back tomorrow. The harmonizer all around you, the owner's pick. A steady release tone on speakers. All 15 page pop-ups, square and light blue. A faster Compass. SeaQ stops repeating people.
 - **Being built:** the gold hidden panel, and asking SeaQ to open them. Better pictures on six pop-ups. The release ending, smoother. Proof that a saved story is never lost. The night tests still red.

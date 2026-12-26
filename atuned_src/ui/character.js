@@ -96,9 +96,14 @@ function chMon(t){var d=new Date(t);if(isNaN(d.getTime()))return '';
    roster rather than throwing, and the first is Child today because canon.js
    lists it there and not because this reads a position that happens to be
    zero. */
-function chLast(){
+/* AND UNTIL A PERSON HAS PICKED ONE, THE FACE IS READ, 26 December. Their own
+   last open still wins (MX). With no pick the page showed Child to everybody;
+   it shows the mask carrying the most on their reading (maskLead), and Child
+   only where nothing has been read. */
+function chPicked(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.chmask)||'';
- return MASKS_READ.some(function(m){return m.nm===v;})?v:MASKS_READ[0].nm;}
+ return MASKS_READ.some(function(m){return m.nm===v;})?v:'';}
+function chLast(r){return chPicked()||maskLead(r)||MASKS_READ[0].nm;}
 /* WHO THE PICK WAS MADE FOR. "The user's last open" is that user's: CHV.pick
    was read once a session, so switching profile carried the last person's
    mask onto the next one and never read their own CURP.ui.chmask. It is read
@@ -620,7 +625,8 @@ function chAura(sc){
 function renderCharacter(r){
  var host=$('masksview'); if(!host)return;
  var rail=$('charrail');
- if(!CHV.pick||CHV.pickFor!==chWho()){CHV.pick=chLast();CHV.pickFor=chWho();}
+ /* asked again while nothing is picked: the reading can arrive or move */
+ if(!CHV.pick||CHV.pickFor!==chWho()||!chPicked()){CHV.pick=chLast(r);CHV.pickFor=chWho();}
  chBuild(host);
  CHV.r=r;
  var sc=CHV.sc, d=chData(r);

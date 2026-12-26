@@ -58,6 +58,8 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
+ /* Refine CQ lays its questions over the stage and the button sat on them, 26 December */
+ '#stage:has(.avsit) .qst-door,#avbody:has(.avsit) .qst-door{display:none}',
  '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
@@ -85,15 +87,22 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
    release, or the side quest a completion brought. The main one waits while
    the first session's card is up or owed, so two next steps are never asked
    at once. */
+/* who said "not now" to the main quest since the page was opened: no quest is
+   put to them again in this visit, the side one comes next time */
+var QST_RESTED={};
+function questRestMain(x){
+ QST_RESTED[CURP.id]=true;
+ if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
+ if(x&&x.pick&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
@@ -165,7 +174,7 @@ function questRunHTML(x,kind){
  var land=t.embodiment==='confirmed'?'<p class="qst-p" data-say="reading">It landed.</p>'
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
-  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
+  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
@@ -195,11 +204,17 @@ function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
    :'Nothing here yet. One comes after a release.')+'</p>'
-  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'');}
+  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'')
+  +(main?'':'<div class="qst-b qst-f">'+questFindBtn()+'</div>');}
+/* WHEN THE WRITTEN ONES RUN OUT, the side card was a sentence and nothing to
+   press: SeaQ could make a quest from their own patterns, and only if they
+   happened to say "what should I work on". The press asks that for them. */
+function questFindBtn(){return questBtn('find','Find me one','',true,'Picks a side quest from your own patterns.');}
 function questCardHTML(kind){
  if(!avOwn())return questHead(kind)+'<p class="qst-p" data-say="refusal">A worked example. Open your own profile to take a quest.</p>';
  var x=questCardRun(kind), due=questWaiting();
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
+ if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
@@ -306,13 +321,17 @@ var QST_DO={
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
  qgo:function(id){questPickGo(id); return null;},
+ find:function(){
+  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
+  QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,due&&due.pick?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,due&&due.pick?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},

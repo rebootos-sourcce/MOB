@@ -597,6 +597,23 @@ function traceIxEdge(ix,e){
  (ix.inn[arc.b]=ix.inn[arc.b]||[]).push(arc);}
 function traceIsGraph(g){
  return !!(g&&typeof g==='object'&&Array.isArray(g.nodes)&&Array.isArray(g.edges));}
+/* WHAT THE CHARACTER HOLDS, 26 December. The node at the top of the climb was
+   written with {}, so the graph named a whole person and said nothing about
+   them. The owner's ruling: Character is the sum of CQ, DQ and the shadow. So
+   it carries what compute() already worked out and works out nothing here:
+   coherence and expression (null until every law is answered, cqFigure's one
+   rule), the shadow total, and the three addresses carrying the most with
+   where each sits. Derived with the node and never stored: the boundary
+   refuses a character node on a record. */
+function traceCharacterHolds(r){
+ var one=function(v){return typeof v==='number'&&isFinite(v)?Math.round(v*10)/10:null;};
+ var read=cqFigure(r)!==null;
+ return {cq:read?one(r.CQ):null, expressed:read?one(r.EX):null, dq:one(r.DQ),
+  /* off r.SQ, the reading's own copy. r.carrying holds the live addresses, and
+     loading another record moves them, which gave one reading two graphs */
+  heaviest:(r.SQ||[]).map(function(v,k){return {v:v,k:k};}).filter(function(x){return x.v>0;})
+   .sort(function(x,y){return y.v-x.v;}).slice(0,3).map(function(x){var at=addrPlace(NODES[x.k].i);
+    return {i:at.i, sq:one(x.v), seat:at.seat, view:at.view};})};}
 /* a node named as 'type:id' or as {type,id} */
 function traceRef(r){
  if(typeof r==='string'){var s=traceSplit(r), a=traceInId(s.type,s.id); return traceKey(s.type,a);}
@@ -1226,7 +1243,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    why:'the archetype to domain table, ARCHDOM, says '+a.nm+' points at '+d.nm+'. The table is the same for everybody, so nothing about this person is carried up it. A registration, not a cause'});
   if(tops.indexOf(dk)<0)tops.push(dk);});
  if(!tops.length)return;
- var ck=node('character',p.id,'inferred',{});
+ var ck=node('character',p.id,'inferred',traceCharacterHolds(r));
  if(ck)tops.forEach(function(dk){
   edge(dk,'supports',ck,'inferred',{derived:true,
    why:'at the very top is the character, the whole of what sits below it. A registration, not a cause'});});}

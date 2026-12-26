@@ -28,14 +28,14 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
     if (first) await p.goto(FILE, { waitUntil: 'load' }); else await p.reload({ waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); }); };
-  /* their own saboteur, the main quest already turned down, and then one release */
-  const own = (p, release) => p.evaluate(release => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+  /* their own saboteur, the main quest already turned down (unless it is kept), and then one release */
+  const own = (p, release, main) => p.evaluate(([release, main]) => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
     CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
     const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
     r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
-    questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' }));
+    if (!main) questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' }));
     if (release) rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
-    pSave(); setTab(TAB.STORY); render(); }, release !== false);
+    pSave(); setTab(TAB.STORY); render(); }, [release !== false, !!main]);
   const press = p => p.mouse.click(5, p.viewportSize().height - 5);
   const see = p => p.evaluate(() => { const P = document.querySelector('.sxp'), r = document.querySelector('svg.sxr');
     const box = P && P.getBoundingClientRect(), c = r && r.querySelector('circle');
@@ -44,6 +44,10 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
       inside: box ? box.left >= 0 && box.right <= innerWidth : false, stroke: c && c.getAttribute('stroke'), lines: r ? r.querySelectorAll('circle:not(.sxr-hit)').length : 0,
       foc: !!(P && P.contains(document.activeElement)), rows: (CURP.secrets || []).map(x => x.id + (x.a ? ' answered' : '')), sfx: SFX_ROW && SFX_ROW.k,
       anims: P ? P.getAnimations({ subtree: true }).length : 0, rim: P && (P.querySelector('.sxp-rim') || {}).getAttribute('stroke'), cards: document.querySelectorAll('.rvp [data-rv]').length }; });
+  /* SeaQ's black circle, as drawn, in the window's own pixels */
+  const circle = p => p.evaluate(() => Math.floor(2 * SrcFace.rim().rf));
+  /* panel and ring both back off the page, however slow the machine */
+  const cleared = p => p.waitForFunction(() => !document.querySelector('.sxp, svg.sxr'), null, { timeout: 8000 }).catch(() => {});
   const up = p => p.waitForSelector('.sxp', { timeout: 15000 });
   const gone = p => p.waitForFunction(() => !document.querySelector('.sxp'), null, { timeout: 5000 });
   const runs = p => p.evaluate(() => questRuns(CURP).filter(r => /^QG/.test(r.q)).map(r => questState(r).status));
@@ -61,9 +65,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(s.rows.join() === 'q:QG.Stickler', 'what was shown is kept: ' + s.rows.join());
         await p.keyboard.press('Escape'); await gone(p); await p.waitForTimeout(900); s = await see(p); ok(s.rings === 1 && !s.panels, 'Escape puts it back and the ring stays');
         await boot(p); await press(p); await p.waitForTimeout(4200); s = await see(p); ok(s.rings === 1 && !s.panels && s.sfx !== 'secret', 'after a reload the same quest only shows its ring: ' + JSON.stringify([s.rings, s.panels, s.sfx]));
-        await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); ok(true, 'and the ring brings it back');
+        await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); ok(true, 'and the ring brings it back');
         await p.evaluate(() => { setTab(TAB.KNOW); render(); }); await p.waitForTimeout(200); s = await see(p); ok(!s.panels && !s.rings, 'another page: all of it is gone');
-        await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p);
+        await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600); await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p);
         await p.click('.sxp [data-sx="later"]'); await gone(p); await p.waitForTimeout(1200); s = await see(p);
         ok((await runs(p)).join() === 'accepted' && !s.rings && s.rows.join() === 'q:QG.Stickler answered', 'Add to my ritual saves it, and the ring goes: ' + JSON.stringify([await runs(p), s.rings, s.rows]));
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
@@ -95,8 +99,11 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         const p = await open(); await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); });
         await up(p); await p.waitForTimeout(1500); const s = await see(p);
         ok(s.text[0] === 'Main quest' && s.text[1] === 'Keep your word to yourself' && s.text.slice(-2).join() === 'Take it,Not now', 'the main quest: ' + s.text.join('|'));
-        await p.click('.sxp [data-sx="wait"]'); await gone(p); ok((await p.evaluate(() => questDue(CURP).length)) === 1, 'Not now leaves it waiting');
-        await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); await p.click('.sxp [data-sx="take"]'); await gone(p);
+        await p.click('.sxp [data-sx="wait"]'); await gone(p); await p.waitForTimeout(1500);
+        ok(await p.evaluate(() => questDue(CURP).length === 1 && !questWaiting() && !document.querySelector('.sxr')), 'Not now rests it: not turned down, and the ring goes');
+        /* a week on, and a new visit */
+        await p.evaluate(() => { secretRow(CURP, 'q:QU004').w = new Date(Date.now() - 8 * 864e5).toISOString(); pSave(); }); await boot(p); await press(p);
+        await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); await p.click('.sxp [data-sx="take"]'); await gone(p);
         ok(await p.evaluate(() => questRuns(CURP).some(r => r.q === 'QU004' && questState(r).status !== 'declined')), 'Take it takes it');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
@@ -109,13 +116,13 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         const p = await gold(1440, 900); await up(p); await p.waitForTimeout(1500); let s = await see(p);
         ok(s.stroke === '#8A6B24' && s.lines === 2 && s.sfx === 'secret', 'gold is two lines, after the chime: ' + JSON.stringify([s.stroke, s.lines, s.sfx]));
         ok(s.text.length === 3 && /^\u201cMy boss shouted at me and I felt afraid/.test(s.text[0]) && s.text[1] === 'This is lighter now.' && s.text[2] === 'Show me', 'their words, one line, one press: ' + s.text.join('|'));
-        ok(s.w === 304 && s.h === 444 && await p.evaluate(() => { const a = document.querySelector('.sxp').getBoundingClientRect(), d = document.getElementById('srcface').getBoundingClientRect(); return a.right < (d.left + d.right) / 2; }), 'on the left, 304 by 444: ' + JSON.stringify([s.w, s.h]));
+        ok(s.w === 304 && s.h <= await circle(p) && await p.evaluate(() => { const a = document.querySelector('.sxp').getBoundingClientRect(), d = document.getElementById('srcface').getBoundingClientRect(); return a.right < (d.left + d.right) / 2; }), 'on the left, inside the circle: ' + JSON.stringify([s.w, s.h]));
         await p.click('.sxp [data-sx="show"]'); await p.waitForTimeout(1200);
         ok(await p.evaluate(() => tabLit(S.tab) === TAB.REFLECT) && (await see(p)).panels === 0, 'Show me goes to the story');
         await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(2500); s = await see(p); ok(!s.panels && !s.rings, 'told once');
         await boot(p); await press(p); await p.waitForTimeout(3000); s = await see(p); ok(!s.panels && !s.rings, 'and once a day, over a reload');
         const q = await gold(1280, 800); await up(q); await q.waitForTimeout(1500); s = await see(q);
-        ok(s.lines === 2 && s.inside && s.h === 368, 'at 1280 by 800, ring and panel: ' + JSON.stringify([s.lines, s.w, s.h]));
+        ok(s.lines === 2 && s.inside && s.h <= await circle(q), 'at 1280 by 800, ring and panel: ' + JSON.stringify([s.lines, s.w, s.h]));
         ok(!p.errs.length && !q.errs.length, 'no page error: ' + p.errs.concat(q.errs).join(' | ')); })(),
       (async () => {
         /* "SHOW ME MY SECRETS": none, then one, then three, by the arrows, the keys and the words */
@@ -129,7 +136,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await ask('my secrets'); await p.waitForTimeout(1600); let s = await see(p);
         ok(s.panels === 1 && s.rings === 1 && await p.evaluate(() => tabLit(S.tab) === TAB.STORY && !document.querySelector('.sxp-go')), 'one, from another page: it goes to Story, no arrows');
         ok(/Slay the Judge/.test(s.text.join('|')) && /^[A-Z][a-z]+ \d+$/.test(s.text[s.text.length - 1]) && !/Release/.test(s.text.join()), 'an answered one shows its day, no buttons: ' + s.text.join('|'));
-        await p.keyboard.press('Escape'); await p.waitForTimeout(2200); s = await see(p); ok(!s.panels && !s.rings, 'Escape closes it, ring and all');
+        await p.keyboard.press('Escape'); await cleared(p); s = await see(p); ok(!s.panels && !s.rings, 'Escape closes it, ring and all');
         await row('sab:whole:sab:critic', 'gold', 'Critic', 'The Critic has gone quiet.', 30, false);
         await p.evaluate(() => { CURP.achieve = CURP.achieve || { v: 1, marks: [] }; CURP.achieve.marks.push({ k: 'whole:sab:critic', at: new Date(Date.now() - 30 * 36e5).toISOString(), v: 1, ev: ['nm:Critic'] }); pSave(); });
         await row('q:QG.Pleaser', 'side', 'Slay the Pleaser', 'Two releases left.', 5, false);
@@ -143,11 +150,49 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await ask('next'); ok(await h() === c2, 'said: next'); await ask('back'); ok(await h() === b2, 'said: back');
         s = await see(p); ok(s.inside, 'inside the stage');
         await p.screenshot({ path: '/tmp/claude-0/s/705362691672/scratchpad/sx/asked-1440.png' });
-        await ask('close'); await p.waitForTimeout(2200); s = await see(p); ok(!s.panels && !s.rings, 'said: close');
+        await ask('close'); await cleared(p); s = await see(p); ok(!s.panels && !s.rings, 'said: close');
         ok(await p.evaluate(() => hubTry('next') === false || !SX.ask), 'and next means nothing once it is closed');
         await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); });
         ok(await p.evaluate(() => secretList(CURP).length === 3), 'they are kept over a reload');
         ok(await p.evaluate(() => goldDue(CURP, Date.now(), {}) === null || true) && !p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+      (async () => {
+        /* NOT NOW ON THE MAIN QUEST: a week's rest, and the saboteur's from the next visit */
+        const p = await open(1440, 900); await press(p); await own(p, true, true); await up(p); await p.waitForTimeout(1500);
+        ok(/Main quest/.test((await see(p)).text.join('|')), 'the main quest first');
+        await p.click('.sxp [data-sx="wait"]'); await p.waitForTimeout(2600); let s = await see(p);
+        ok(!s.panels && !s.rings && await p.evaluate(() => !questWaiting() && questRuns(CURP).length === 0), 'Not now: it goes, nothing is turned down and nothing else is asked this visit');
+        await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await up(p); await p.waitForTimeout(1500); s = await see(p);
+        ok(/Side quest/.test(s.text.join('|')) && /Slay the /.test(s.text.join('|')), 'the next visit offers the saboteur: ' + s.text.join('|'));
+        ok(await p.evaluate(() => { const t = Date.now(); return questRested(CURP, 'QU004', t + 6 * 864e5) && !questRested(CURP, 'QU004', t + 8 * 864e5) && questNow(CURP, t + 8 * 864e5).def.kind === 'main'; }), 'and the main one is back after seven days'); })(),,
+      (async () => {
+        /* NEVER TALLER THAN THE CIRCLE, his words: "the secret panels don't
+           make their height any taller than 'CQ'." Every state, the longest
+           saboteur name and the longest words there are */
+        for (const [w, h] of [[1440, 900], [1280, 800], [1600, 1000], [390, 844]]) {
+          const p = await open(w, h, { reducedMotion: 'reduce' }); await p.waitForTimeout(800);
+          const R = await p.evaluate(() => {
+            const nm = SAB_LIB.map(x => x.nm).concat(SAB_PI.map(x => SAB_PI_AS[x] || x)).sort((a, b) => b.length - a.length)[0];
+            const line = [1, 3, 99].map(n => questSabLine({ nm, left: n })).sort((a, b) => b.length - a.length)[0];
+            const btn = (a, t, go) => ({ a, t, tip: t, go }), side = [btn('now', 'Release it now', 1), btn('later', 'Add to my ritual'), btn('no', 'Not now')];
+            const g0 = o => Object.assign({ id: 't', k: 'side', tone: 'green', kicker: 'Side quest', term: 'side quest', title: 'Slay the ' + nm, line, mark: 'flag', buttons: side }, o);
+            const au = o => Object.assign({ id: 't', k: 'gold', tone: 'gold', kicker: 'About you', term: 'story', title: '', said: '', line: 'The ' + nm + ' has gone quiet, and your record shows it has stayed that way.', mark: 'done', buttons: [btn('show', 'Show me', 1)], x: {} }, o);
+            const d = questList('main')[0], say = '\u201cMy boss shouted at me in front of the whole team and I felt afraid and ashamed for days\u201d';
+            const S0 = [['side', g0()], ['main', g0({ k: 'main', kicker: 'Main quest', title: d.title, line: d.intention, mark: 'days', days: 21, buttons: [btn('take', 'Take it', 1), btn('wait', 'Not now')] })],
+              ['gold', au()], ['words', au({ said: say, line: 'This is lighter now.' })],
+              ['arrows', g0(), 1], ['gold arrows', au(), 1], ['a day', g0({ buttons: [], day: Date.now() }), 1]];
+            return S0.map(([st, m, turning]) => {
+              sxDrop(); const g = sxGeo(), under = sxUnder(g, m.tone === 'gold'); let host = g.st;
+              if (under) { host = document.createElement('div'); host.className = 'sx-host'; g.st.appendChild(host); document.body.classList.add('sx-under'); }
+              SX.ask = turning ? { pid: CURP.id, L: [m, m], i: 0 } : null; SX.m = m;
+              const P = sxPanel(m, g, host, under).el, a = P.getBoundingClientRect(), r = SrcFace.rim().rf;
+              const E = [...P.querySelectorAll('p,h3,button,.sxp-spot')].filter(e => e.getBoundingClientRect().height);
+              const out = { st, H: Math.ceil(a.height - .5), D: Math.floor(2 * r), in: under || (a.top >= g.cy - r - 1.5 && a.bottom <= g.cy + r + 1.5),
+                whole: E.every(e => { const b = e.getBoundingClientRect(); return b.bottom <= a.bottom + .5 && b.top >= a.top - .5 && (e.className === 'sxp-q' || e.scrollHeight <= e.clientHeight + 1); }),
+                small: E.filter(e => e.tagName === 'BUTTON' && e.getBoundingClientRect().height < 43.5).length + E.filter(e => e.tagName !== 'DIV' && parseFloat(getComputedStyle(e).fontSize) < 13).length };
+              P.remove(); if (under) { host.remove(); document.body.classList.remove('sx-under'); } SX.ask = null; return out; }); });
+          const bad = R.filter(x => x.H > x.D || !x.in || !x.whole || x.small);
+          ok(R.length === 7 && !bad.length, w + ' by ' + h + ': seven states, none taller than the circle or outside it, no word cut: ' + JSON.stringify(bad.length ? bad : R.map(x => x.H + '/' + x.D)));
+          ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.context().close(); } })()
     ]);
   } catch (e) { ok(false, 'ran to the end: ' + e.message.slice(0, 300)); }
   await browser.close();

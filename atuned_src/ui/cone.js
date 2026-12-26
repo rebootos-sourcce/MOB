@@ -2503,7 +2503,12 @@ function clWire(k,again,root){
    rail scrolls on its own, and the top of the window on a phone, where the
    rail is the bottom of the page and a card opened without this was drawn a
    few thousand pixels below the board with nothing on screen moving. */
+/* the reading above the card settles a moment after the press and shortens the page, which left the title under
+   the bar on a phone: so the card is brought to its place again once that has been drawn */
 function clReveal(){
+ clSeat();
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(clSeat);});}
+function clSeat(){
  var cc=document.querySelector('.cl-card'), top=document.querySelector('.rd-top');
  if(!cc||!top)return;
  var bar=Math.ceil(top.getBoundingClientRect().height)+8;

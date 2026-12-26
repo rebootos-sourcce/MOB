@@ -267,7 +267,7 @@ function questSabDue(p,now){
 /* the one quest waiting to be asked: the main one first, else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){

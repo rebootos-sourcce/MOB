@@ -312,7 +312,8 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
     No real microphone in this check, so it calls the door directly. */
  await p.evaluate(()=>{srcTurnCommit('I keep replaying what she said and I am furious and ashamed.');});
  await p.waitForTimeout(500);
- if(md==='imprints'){await p.evaluate(()=>{setTab(TAB.IMPRINTS);render();
+ /* nothing said is kept without a yes since 25 December, so the bank is filled by keeping the line */
+ if(md==='imprints'){await p.evaluate(()=>{ST_TEXT='I keep replaying what she said and I am furious and ashamed.'; ST_PARSED=parseStory(ST_TEXT); stCommit(); fsClose(); setTab(TAB.IMPRINTS);render();
   var pill=document.querySelector('#imp [data-imp]'); if(pill)pill.click();});await p.waitForTimeout(400);}
  const r=await p.evaluate(()=>{
   const vw=innerWidth,vh=innerHeight,out={n:0,bad:[]};
@@ -345,21 +346,20 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
    const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
    const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
    let tested=0;
-   for(const fraction of [0,.25,.5,.75,1]){
-    list.scrollTop=Math.max(0,max)*fraction;
-    list.querySelectorAll('button[data-imp]').forEach(el=>{
-     const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
-     if(x<a.left||x>=a.right||y<a.top||y>=a.bottom||x<0||x>=innerWidth||y<0||y>=innerHeight)return;
-     tested++;const hit=document.elementFromPoint(x,y);
-     if(hit!==el&&!el.contains(hit))bad.push(el.dataset.imp);
-    });
-   }
+   /* the merged page (25 December) scrolls its middle column, and the body on a phone where Release now stays on the
+      bottom edge: so every pill, not a sample, is brought to the middle of the window and must take a press there */
+   list.querySelectorAll('button[data-imp]').forEach(el=>{
+    el.scrollIntoView({block:'center'});
+    const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
+    tested++;const hit=document.elementFromPoint(x,y);
+    if(hit!==el&&!el.contains(hit))bad.push(el.dataset.imp);
+   });
    list.scrollTop=saved;
    /* Imprints round 11 (rule 197) took the footer's Detail button and counts
       off: with nothing released the bar is an empty span and has no height, so
       there is nothing for the list to run into. A footer that is drawn still
       has to sit below the list. */
-   return {ok:a.height>0&&(b.height>0?a.bottom<=b.top+1:a.bottom<=innerHeight+1)&&getComputedStyle(list).overflowY==='auto'&&bad.length===0&&
+   return {ok:a.height>0&&(b.height>0?a.bottom<=b.top+1:a.bottom<=innerHeight+1)&&getComputedStyle(document.getElementById('impsl')).overflowY==='auto'&&bad.length===0&&
      (!list.querySelector('button[data-imp]')||tested>0),
     tested,bad,listBottom:a.bottom,footerTop:b.top};
   });

@@ -10,6 +10,62 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Boundary: what a term is, and it has to be pretty (26 December)
+
+His words, typed: "What is defining the terms of your boundary? It means there
+are five terms for each facet of the boundary. Where one or more people exist.
+So for myself, I would say, my non-negotiables, regardless of who I'm with, I
+always go to the gym 1 hour a day. I always drink 8 glasses of water. I never
+talk on the phone after 8, and I try to get in bed by 10. This is like helping
+a person become that better version of themselves." Then partner ("what are the
+terms in your relationship"), friends ("Do you tell your friends you only go
+out one day a week?"), family ("how often do you call your mom?"), work, and
+community: "That should be 6 sides." "The up triangle is the three values ...
+determines your higher sense of purpose." "The triangle down is the ego's
+purpose." "You get a composite of those words, and then the center point of
+both of those triangles is the purpose. And it's fuzzy. The person has to
+interpret what that means for them." It helps them know "where their line of no
+or yes begins and ends." "Visually it's just not pretty."
+
+The app already holds six sides, five terms each, both triangles and the fuzzy
+center. What changes is the drawing, and that a person is shown what a term is,
+from his own examples. The creative and art directors design it first. He also
+said, typed: "I think the practitioner mode should be able to see people's
+boundaries as well." That is a new thing leaving a person's device, so it is
+off until the person switches it on, listed with what is shared, and can be
+switched off. It needs the server and the privacy page, so it waits for his go.
+
+## Refine CQ is a talk, and its questions feed the rituals (26 December)
+
+His words, typed: "I don't want that a pop-up text. I want that to be a
+conversation with CQ ... the same thing as the questions when a person goes
+through the funnel. It's just a continuation of that. So CQ asks the question,
+the user answers. The text is in the center panel. Nothing too fancy." "Those
+could be moved to the rituals, like things to do to continue refining your
+avatar's coherence." "I don't want it to be like cognitive load."
+
+So Refine CQ is the quiz's own question screen, one question at a time in the
+center, carrying on from the first one not answered. This overrides the panel
+of situations and rows over the Avatar. A short set of the same questions can
+be kept as a ritual. The score's formula does not change.
+
+## The page pop-ups go back to the creative director (26 December)
+
+His words, typed: "stylistically, these are terrible ... It looks like a 1990s
+Microsoft image." "It feels like no one asked me any questions. It was just
+kind of assembled." "It's not showing the why behind these pages. Or the what."
+"Maybe go do research on what makes an effective, useful pop-up." "Everything's
+slanted too heavy to the left, so I feel like the artwork needs to be more
+around." This reopens the look settled earlier the same day, for all of them.
+Research first, then one page shown to him, then the rest.
+
+## The old dials are off the Field on a phone (26 December)
+
+His words, typed: "those are the old buttons. So I'm really curious to know why
+those are here now, taking up all this gigantic real estate. When it's
+unnecessary on the mobile version." A phone draws the picture, the list and the
+Insight panel. The computer keeps its slim rows.
+
 ## The secret panels on the Story page (26 December)
 
 His words, typed: "it's like a secret panel that gets revealed when something
@@ -6358,3 +6414,30 @@ The room adds to some held notes and takes from others, by up to 6 dB as
 measured, and louder has to keep meaning more, so its gain at each note's pitch
 is worked out and divided out. This overrides the 24 December "no echo" on the
 held tone, and "the two ears are equally loud" for each note.
+
+## The secret panel is never taller than SeaQ's circle (26 December)
+
+His words: "the secret panels don't make their height any taller than 'CQ'."
+Every state is capped at the black circle as drawn, read live, and sits inside
+it. It closes up to fit and never cuts a word. This replaces the typed 444.
+
+## Achievements finished on the team's picks (26 December)
+
+His words: the Achievements card should be built, not parked. All names are drafts and the picks are the team's.
+- A fetter released is one address of it finished in a release, so his 1 to 100 ladder is the address ladder: 5, 25 and 100 are added to 1, 10 and 50.
+- A finished side quest has its own mark.
+- A seal under way shows its three parts as three dots.
+- Pleaser and People Pleaser are both in the engine. Both stay, and each card says how it differs.
+- Complexes and hyper complexes already had Found and Integrated, on the saboteur rule.
+- Not built, because the engine has no such state: masks released or quiet, and the four fetter depth awards.
+- No badge here adds points or touches a streak or quest day.
+
+## Body map and Compass cleanup: the team's picks, 26 December
+
+His words: "those you should be building." Each pick is open to his correction.
+
+- **Blueprint** keeps meaning the pattern a person started with. The four modes under the nine circles are headed "The four modes at the floor".
+- **Mask** means the developmental mask only. The reading's unused second field of that name is gone, and the glossary's Ego line says armor.
+- **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
+- **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
+- **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.
