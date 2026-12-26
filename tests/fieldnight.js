@@ -141,7 +141,12 @@ async function fieldNightGate(browser,FILE,ok,booted){
  ok(card&&card.bg==='rgb(255, 255, 255)','COMP the reading a row opens is a white card on the plate, no gold wash, '+JSON.stringify(card));
 
  /* ---------- INSIGHT: page one carries three sections ---------- */
- const insOf=async nm=>{ await who(nm); await pg.waitForTimeout(500);
+ /* CHANGED 26 December: a saboteur with an archetype opens under two tabs (tests/insight2.js holds that), and every one of
+    Sofia's has one now. The paged reading held here is what is left when there is no pair, so the pair is set aside for this
+    block and put back. Before this the block threw on trunk and nothing after it ran. */
+ await pg.evaluate(()=>{window.PAIR_WAS=insPairOf; insPairOf=()=>null;});
+ const insOf=async nm=>{ await who(nm);
+  await pg.waitForTimeout(500);
   return pg.evaluate(()=>{const scr=document.querySelector('#insrd .ins-scr');
    const secs=scr?[...scr.querySelectorAll('.ins-pg')].map(x=>({reg:x.getAttribute('data-reg'),text:x.querySelector('.ins-p').innerText.replace(/\s+/g,' ').trim()})):[];
    const eng={};(INS_OUT?INS_OUT.pages:[]).forEach(p=>{eng[p.reg]=p.paras.map(q=>q.segs.map(g=>g.text).join(' ')).join(' ').replace(/\s+/g,' ').trim();});
@@ -159,25 +164,14 @@ async function fieldNightGate(browser,FILE,ok,booted){
   'INSIGHT '+I2.sel+': a section is on page one only with the engine\'s text, an item with no behaviour text leaves the section off, '+I2.secs.map(x=>x.reg));
  ok(I2.secs.filter(x=>x.reg==='behaviour').every(x=>x.text.indexOf(I2.eng.behaviour.slice(0,30))===0),'INSIGHT '+I2.sel+': a behaviour section shown is the engine\'s behaviour text');
 
- /* ---------- ICONS: the comp's own traced art ---------- */
- /* sha1 of each mark's path data, layers in order joined by a newline, taken from the approved comp's own
-    SVG (lookdev/design_studio/approved_targets/flat_r14_prototype_r14.html, the rail rows' <svg class="gl">) */
- const COMP={flow:'7ba8c0ac15c9d4c66915aeb8eb865dee45f75d5f',shadow:'255774a3eff6d1a921c9a522d05fe49d9f127b0e',
-  halo:'d45eb73fbcf38e0d77a1c09bc8a1504b875d93c9',awareness:'06eaf56c6533cb44f25a1f674981f2e6f1b75638',will:'da1b5dafee305ed6a7569db3ea4d365764108a8d',
-  cq:'6383c2a2f4b3bc49edd8d0d0122e56d1ac480925',
-  negative:'d1786081a968061bfb290086cfd96980ea12170f',
-  masc:'bce4ce3054b233cfdc0ac6b6ad8310b5ee54cab4',
-  fem:'55fa438faff4fbf00f1d631b2a0dec16a3067219',
-  vitality:'735e5b26a7ec2634743dd4fc871e50150cfa3d25',
-  rad:'a80a2afadeecd6054ffce63ce18d2ae5c612ba0f',
-  aware:'09a9a72ab70b19513eaf8ffc928d7dff6b781ae8',
-  detach:'ef58779b0a6cba904201ed24f0190cdbff32f5ce',
-  intent:'0e7f7c7ffbb84e09ea2eac71235204504b181c9c',
-  ignore:'1be299d4f88783b332edf51c23dcbc2303dfb0f9',
-  attach:'555a1b95d911f5b85c20f0d869facf2ea34ff581',
-  averse:'be9d68c3cdc512d5802a52de9357ea033546f6f4'};
- const LBCOMP={fetters:'7f4853f5147fb0b6c6fd7c94bebfb780bd89d4a7',saboteurs:'2f419f9bc320bfeb533b887ca30ad0f10bc03d04',complexes:'9435f0c6f3c2461264d4b2cc800a275b20e428f2',hyper:'6cd8f212fe3cfd4e3a0a559a7b7815b3ea4a969a',character:'bf492835bff210dec3a124f9fba29a7a41753ea6',masks:'61303af2021db3fcbb9fb147f3560c767442fd75'};
- const sha=d=>require('crypto').createHash('sha1').update(d.join('\n')).digest('hex');
+ await pg.evaluate(()=>{insPairOf=window.PAIR_WAS;});
+
+ /* ---------- ICONS: clean line art ---------- */
+ /* RE-RULED. The comp's traced, three tone art (rule 284) was held here by sha1. His words, 25 December: "The icon shaded,
+    hideous. Go back to just the clean line art, please", and 26 December: "the field is using the old icons". So what is
+    held now is the ruling: every mark is one drawing (RAIL_LINE), stroked in the row's colour, never filled. */
+ const line=(r,k)=>!!r&&r.d.length===1&&r.d[0]===LINE[k]&&r.fill.every(f=>f==='none')&&r.stroke.every(x=>/^(rgb|color)\(/.test(x));
+ const LINE=await pg.evaluate(()=>typeof RAIL_LINE==='undefined'?{}:RAIL_LINE);
  await who('Sofia');
  const rails=await pg.evaluate(()=>{
   const grab=e=>{if(!e)return null; const sv=e.querySelector('.fr-i svg'); if(!sv)return null; const ps=[...sv.querySelectorAll('path')];
@@ -187,23 +181,28 @@ async function fieldNightGate(browser,FILE,ok,booted){
   const er=[...energy.querySelectorAll('.fr-r')];
   const ar=[...energy.parentNode.querySelectorAll('.fr-s')].filter(x=>/Action/.test((x.querySelector('.fr-h')||{}).textContent||''))[0];
   const ac=[...ar.querySelectorAll('.fr-r')];
-  const lb=k=>{const b=document.querySelector('#lbrow [data-lb="'+k+'"] svg.lg.on'); return b?{d:[...b.querySelectorAll('path')].map(q=>q.getAttribute('d')),fill:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).fill),stroke:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).stroke),ink:'',
-   off:[...document.querySelectorAll('#lbrow [data-lb="'+k+'"] svg.lg.off path')].map(q=>q.getAttribute('d'))}:null;};
+  const lb=k=>{const b=document.querySelector('#lbrow [data-lb="'+k+'"] svg'); return b?{d:[...b.querySelectorAll('path')].map(q=>q.getAttribute('d')),fill:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).fill),stroke:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).stroke),ink:''}:null;};
   return {flow:grab(by(/^Flow,/)),shadow:grab(by(/^Shadow,/)),halo:grab(by(/^Positive,/)),awareness:grab(by(/^Awareness,/,er)),will:grab(by(/^Will,/,er)),
    cq:grab(by(/^CQ,/)),negative:grab(by(/^Negative,/)),masc:grab(by(/^Masculine,/)),fem:grab(by(/^Feminine,/)),vitality:grab(by(/^Vitality,/,er)),rad:grab(by(/^Radiance,/,er)),
    aware:grab(by(/^Awareness,/,ac)),detach:grab(by(/^Detachment,/,ac)),intent:grab(by(/^Intention,/,ac)),ignore:grab(by(/^Ignorance,/,ac)),attach:grab(by(/^Attachment,/,ac)),averse:grab(by(/^Aversion,/,ac)),
    lbs:['fetters','saboteurs','complexes','hyper','character','masks'].map(k=>[k,lb(k)])};});
- for(const [k,r] of rails.lbs){
-  ok(r&&sha(r.d)===LBCOMP[k]&&sha(r.off)===LBCOMP[k],'ICONS the layer row\'s '+k+' button is the comp\'s own path data, filled on and hairline outline off, '+(r?r.d.length+' layers, sha1 '+sha(r.d):'missing'));}
- for(const k of ['flow','shadow','halo','awareness','will','cq','negative','masc','fem','vitality','rad','aware','detach','intent','ignore','attach','averse']){
-  const r=rails[k];
-  ok(r&&sha(r.d)===COMP[k],'ICONS the Field rail\'s '+k+' mark is the comp\'s own path data, '+(r?r.d.length+' layers, sha1 '+sha(r.d):'missing'));
-  ok(r&&r.fill.every(f=>/^(rgb|color)\(/.test(f))&&r.stroke.every(x=>x==='none'),'ICONS the '+k+' mark is filled in the row\'s colour and not stroked, '+JSON.stringify(r&&[r.fill[0],r.stroke[0],r.ink]));}
+ for(const [k,r] of rails.lbs)ok(line(r,'lb_'+k),'ICONS the layer row\'s '+k+' button is one clean line, no fill, '+JSON.stringify(r).slice(0,160));
+ for(const k of ['flow','shadow','halo','awareness','will','cq','negative','masc','fem','vitality','rad','aware','detach','intent','ignore','attach','averse'])
+  ok(line(rails[k],k),'ICONS the Field rail\'s '+k+' mark is one clean line in the row\'s colour, no fill, '+JSON.stringify(rails[k]).slice(0,160));
+ /* one set on every page: the archetype chips and the seven seats on the Avatar, the saboteurs and the chain */
+ const one=await pg.evaluate(()=>{const d=s=>(String(s).match(/ d="([^"]+)"/)||[])[1]||'', seats={meaning:'Crown',clarity:'3rd Eye',voice:'Throat',love:'Heart',drive:'Solar',pleasure:'Sacral',ground:'Root'};
+  const r=computeSeen(), sab=(r.sabs||[]).filter(x=>sabSign(x.nm))[0], w=ARCH.filter(a=>a.nm==='Warrior')[0];
+  return {seats:Object.keys(seats).filter(k=>AV_IC[k]!==SEATGLYPH[seats[k]]), ins:d(insPairMark({nm:'Warrior',i:ARCH.indexOf(w)},'pos'))===w.ic,
+   tile:!!sab&&anaTmIconPath('chain',{kind:'sab',nm:sab.nm})===sabSign(sab.nm), rung:!!sab&&irRung('saboteur',sab.nm,sab.nm,r,'').indexOf(sabSign(sab.nm))>0,
+   arch:irRung('archetype','Warrior','Warrior',r,'').indexOf(w.ic)>0};});
+ ok(!one.seats.length,'ICONS the Avatar\'s seven seats wear the Body\'s own marks, '+JSON.stringify(one.seats));
+ ok(one.ins&&one.arch,'ICONS an archetype wears one drawing on Insight and in the chain, '+JSON.stringify(one));
+ ok(one.tile&&one.rung,'ICONS a saboteur wears its own sign on Analytics and in the chain, '+JSON.stringify(one));
  const fam=await pg.evaluate(()=>{const h=s=>[...String(s).matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);
   return {flowKey:h(glyphPath(BMOVL.flow.ic)),planShadow:h(glyphPath(PT_IC.shadow)),aw:h(rbIcon('awareness')),wl:h(rbIcon('will')),sh:h(rbIcon('shadow')),ha:h(rbIcon('halo')),fl:h(rbIcon('flow'))};});
- ok(sha(fam.flowKey)===COMP.flow&&sha(fam.fl)===COMP.flow,'ICONS the Body overview\'s Flow key is the same mark as the rail\'s Flow');
- ok(sha(fam.planShadow)===COMP.shadow&&sha(fam.sh)===COMP.shadow,'ICONS the plans page\'s Shadow is the same mark as the rail\'s Shadow');
- ok(sha(fam.aw)===COMP.awareness&&sha(fam.wl)===COMP.will&&sha(fam.ha)===COMP.halo,'ICONS the Avatar dials and every other rbIcon user get the same Awareness, Will and Positive art');
+ ok(fam.flowKey[0]===LINE.flow&&fam.fl[0]===LINE.flow,'ICONS the Body overview\'s Flow key is the same mark as the rail\'s Flow');
+ ok(fam.planShadow[0]===LINE.shadow&&fam.sh[0]===LINE.shadow,'ICONS the plans page\'s Shadow is the same mark as the rail\'s Shadow');
+ ok(!!LINE.will&&fam.aw[0]===LINE.awareness&&fam.wl[0]===LINE.will&&fam.ha[0]===LINE.halo,'ICONS the Avatar dials and every other rbIcon user get the same Awareness, Will and Positive art');
 
  /* ---------- ATMOSPHERE ---------- */
  /* owner, 24 December: the atmosphere is the lowest layer and no element reads through a veil.

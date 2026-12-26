@@ -53,7 +53,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     margin:Math.min.apply(null,s.margin),scale:s.S};});
   ok(d.cv&&d.n>20,'B1: a canvas in the Compass panel, painted, '+JSON.stringify({cv:d.cv,colours:d.n}));
   ok(d.face,'B1: the app\'s own face canvas is in the middle of it');
-  ok(d.margin>=115*d.scale-1,'B1: the frame keeps its 115 margin, scaled with the panel, '+d.margin+' at '+d.scale);
+  /* CHANGED 26 December, his words: "increase the game board size by 20% more". The margin was 115 drawn units; the air is now 26, all round */
+  ok(d.margin>=26*d.scale-1&&d.margin<=26*d.scale+3,'B1: the frame fills the stage to its 26 units of air, '+d.margin+' at '+d.scale);
   ok(d.circ==='9,8,7,6,5,4,3,2,1'&&d.inner,'B2: nine circles along the road, 9 to 1, before the stations, '+d.circ);
   ok(d.ns===21&&d.order&&d.names===d.want,'B2: 21 stations along the road in opening order, '+d.names);
   ok(d.hits==='9,21','B2: a button over each of the nine and the 21, '+d.hits);});
