@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2514 9e816a6b3 2026-12-26 11:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7117 904b38b5 2026-12-26 11:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -112246,12 +112246,7 @@ function j3AddLine(v){
  return true;}
 /* A LINE THAT IS A REQUEST IS CQ'S, the same door the page's own box asks (hubTypedAsk, ui/hub.js) */
 function j3Send(v){
- /* A SENTENCE WRITTEN HERE IS NEVER LOST, 26 December. With the Thread symbol's
-    question still open, the next line typed on this page went to that talk as
-    its answer and was written nowhere. CQ still hears it, and it is on the page. */
- var th=!!(HUB.set&&HUB.set.k==='thread')&&String(v||'').trim().split(/\s+/).length>3&&!hubIntent(v,{staged:true});
  if(!(typeof hubTypedAsk==='function'&&hubTypedAsk(v)))return j3AddLine(v);
- if(th)j3AddLine(v);
  /* the answer stands above the line and pushes it, and on a phone it pushed the line, the yes and the no
     off the foot of the screen */
  requestAnimationFrame(function(){ var i=document.getElementById('j3line'); if(!i)return;
@@ -135425,7 +135420,17 @@ function hubSetTake(v,armed){
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
- hubSay(line); return true;}
+ hubSetKeepSaid(x,v); hubSay(line); return true;}
+/* SAID WHILE A QUESTION WAITED, AND STILL THEIRS, 26 December. With the Thread
+   symbol's question open, or the ritual's, a sentence about their day was taken
+   as the answer and written nowhere: "Yesterday my father called and told me he
+   is selling the house" came back as "Which days, or every day?" and was gone.
+   CQ still hears it, and it goes on the story too. A ritual answer is a short
+   one about when, so only a long first person sentence about something that
+   happened is kept from there. */
+function hubSetKeepSaid(x,v){
+ var w=String(v||'').trim().split(/\s+/).length;
+ if(x.k==='thread'?w>3:x.k==='ritual'&&w>=10&&/\b(?:i|my|me)\b/i.test(v)&&/\b(?:yesterday|today|tonight|was|were|had|told|said|called|left|felt|got|did)\b/i.test(v))j3AddLine(v);}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
 /* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
    release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
@@ -178041,5 +178046,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014283450"></div>
+<div id="eof" hidden data-len="014283860"></div>
 </body></html>
