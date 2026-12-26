@@ -10705,7 +10705,7 @@ var UNPACK_BASE={
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ 'challenge:level':'A level comes at 13, 25, 38, 50 and 63 days you did the challenge, not in a row, and your coherence gains a point at 21, 42 and 63 of them.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
  'story':'A story is something that happened, told in your own words.',
@@ -31174,9 +31174,23 @@ function practicePlansCheck(errs,path,v,cap,one){
    rule 1 maps the same way, through the days its level stood for
    (chalLevelKept), and a level credit already paid stays paid. A miss
    still costs nothing: the days count, not in a row, as they always have. */
-var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63]];
-var CHAL_RULE=2;
-var CHAL_REPLACED={1:2};
+/* FIVE LEVELS, 25 December, his words: "Let's do 5." Ruling 248's three of
+   21 days is replaced by five over the same 63, about a fortnight each, so
+   something lands sooner and the whole asks no more than it did. Rows 1 and
+   2 stay (append only) and are read through row 3 by kept days: 21 days was
+   level 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete. */
+var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63],[13,25,38,50,63]];
+var CHAL_RULE=3;
+var CHAL_REPLACED={1:3,2:3};
+/* THE POINT IS NOT THE LEVEL, the same day: "the score does not move". Points
+   were one a level, so five levels read off the level table would have raised
+   coherence and the credits for everyone on the day this shipped. They are
+   paid where they always were, three in all, on this list of kept days. */
+var CHAL_PAY=[21,42,63];
+/* the one replaced rule whose receipts can stand above the days, and so the
+   only receipts the point reads (chalPaid) */
+var CHAL_PAID_RULE=1;
+function chalPayLevel(n){return CHAL_PAY.filter(function(x){return n>=x;}).length;}
 /* the row a rule is read through: its replacement when a ruling replaced
    it, the current one when it is not a row */
 function chalRuleOf(rule){
@@ -31256,10 +31270,10 @@ function chalPaid(p,id){
  var hi=0;
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
-  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  if(x.v!==CHAL_PAID_RULE)return;
   hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
  return hi;}
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalPayLevel(r.did.length),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
@@ -33927,6 +33941,16 @@ function qzLaws(reads){
    21 values over 210, times 100, the arithmetic cqSum holds in the app. No
    adjusted figure, and no half answer: fewer than 21 is null, never a number
    over what was asked so far. */
+/* THE ORDER THE 42 ARE ASKED IN, 25 December: the 21 laws seat by seat, Root
+   to Crown, so the light on CQ's ring goes round the circle as each is said
+   (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
+   QZ_ITEMS; the archetype and feeling items keep their places after them. */
+function qzAskOrder(){
+ var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
+ var at=QZ_ITEMS.map(function(x,i){return i;});
+ return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
+  .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
+  .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -46402,9 +46426,10 @@ function progressEvents(p,now){
      table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js; 21, 42
      and 63 since ruling 248) reading
      did[L-1] paid five levels on a challenge's first five days */
-  var at=chalAt();
-  for(var L=1;L<=chalLevelOfDays(did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
+  /* credits follow the point days and not the level table: five levels on
+     25 December paid nobody more (CHAL_PAY, engine/practice.js) */
+  for(var L=1;L<=chalPayLevel(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[CHAL_PAY[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */
@@ -50240,7 +50265,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -50419,7 +50444,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
                   practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
-                  chalPoints:chalPoints, chalPaid:chalPaid, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
+                  chalPoints:chalPoints, chalPaid:chalPaid, CHAL_PAY:CHAL_PAY, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
