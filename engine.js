@@ -27838,7 +27838,7 @@ function validateProfile(o,ctx){
   if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
     return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
      &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
-   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; return x;});
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; return x;});
   else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
@@ -60558,6 +60558,8 @@ function secretShow(p,row,now){
  if(secretSeen(p,row.id))return false;
  var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
   n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ /* one they asked to see is not the day's one */
+ if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
 function secretAnswer(p,id,now){
@@ -60619,7 +60621,7 @@ function goldDue(p,now,o){
  var today=pracDay(now), before=function(t){return pracDay(t)<today;};
  var been=rcptOf(p.id,false).some(function(r){return before(r.t);})
   ||((p.story&&p.story.entries)||[]).some(function(e){return e&&before(e.t);});
- if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today;}))return null;
+ if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today&&!r.asked;}))return null;
  var L=goldFound(p,now,o.seen).filter(function(x){return !secretRow(p,x.id);});
  for(var i=0;i<L.length;i++){
   /* the reading is of the open record only */
