@@ -165,6 +165,13 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         await p.evaluate(() => { __reply = null; }); await say(p, 'what do you mean by that'); s = await st(p);
         ok(s.said.length > 0 && !/^Its practice/.test(s.said[0]), 'what do you mean is not read as asking for the practice: ' + s.said.join(' ').slice(0, 60));
         ok(await p.evaluate(() => /Nothing can be saved/.test(__sent[__sent.length - 1].brief)), 'and the law talk says it saves nothing too');
+        /* the person's own score is the app's to say, 26 December: it was sent to the model with a law's notes, which answered "I don't have that yet" */
+        const mine = async () => { const n = await p.evaluate(() => __sent.length); await say(p, 'What\u2019s my CQ?'); s = await st(p);
+          return { said: s.said.join(' '), sent: await p.evaluate(n => __sent.length - n, n) }; };
+        await p.evaluate(() => { SINAMES.forEach(k => { CURP.laws[k] = null; S.law[k] = LAW_SEED[k]; LAW_UNSET[k] = true; }); CURP.intake = { answers: [] }; }); let c = await mine();
+        ok(c.sent === 0 && /^Your CQ is not set yet\./.test(c.said), 'my CQ with no score: it says there is none, and nothing is sent, ' + JSON.stringify(c));
+        const want = await p.evaluate(() => { SINAMES.forEach(k => { CURP.laws[k] = 6; S.law[k] = 6; }); return pct('cq', cqFigure(computeSeen())); }); c = await mine();
+        ok(want && c.sent === 0 && c.said.startsWith('Your CQ is ' + want + ' percent.'), 'my CQ on a law in the Knowledge base: the score the pages show, ' + JSON.stringify([want, c]));
         await p.evaluate(() => { const e = HARM.filter(x => x.a === 'nature')[1]; kbxPick(e.c); }); await p.waitForTimeout(300);
         ok((await st(p)).phase === 'idle', 'opening another law ends the talk');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.close();

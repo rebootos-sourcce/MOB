@@ -531,6 +531,12 @@ function fieldSayHeard(text){
  /* "show me my secrets" is asked of SeaQ on any page (ui/secret.js) */
  var ask=hubIntent(text,{});
  if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
+ /* AND SO IS THEIR OWN CQ, 26 December. "What's my CQ?" on a law in the
+    Knowledge base went to the model with that law's notes and no score, and it
+    answered "I don't have that yet" to a person who has one. The app answers it
+    with the page's own reader (hubCq) and nothing is sent. Everything else
+    stays on the page that is open. */
+ if(ask&&ask.intent==='cq'){ var mine=hubCq().say; fieldTurn('them',text); fieldTurn('me',mine); stkSayNote('asked'); stkSaySpeak(fieldSayChunks(mine),true); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
  var lost=STK_SAY.retry; STK_SAY.retry='';
  if(lost&&/^(?:yes|yeah|yep|sure|ok|okay|please|yes please|try again|again|go ahead)$/.test(w)&&fieldAsk(lost,r))return;
