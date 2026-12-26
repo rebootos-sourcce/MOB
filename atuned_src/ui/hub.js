@@ -553,7 +553,7 @@ function hubFollow(o){
  var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
  if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
  var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
- var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
+ var ids=(again.length?again:back).map(function(x){return x.addr;}).filter(function(i){return !memSaidNo(CURP,'released',memRelName(i));}); if(!ids.length)return null;
  /* by the feeling at them and never the address, because an address can be a flaw
     ("you released arrogance"), and never the story, because this line goes to the model */
  var nm=hubFeels(ids.length>3?ids.slice(0,1):ids); if(!nm)return null;
@@ -571,7 +571,10 @@ function hubReleases(){
  var L=typeof rcptRead==='function'?rcptRead():{ok:false};
  var rows=L.ok?rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);}):[];
  var now=Date.now(), last=rows[rows.length-1], prev=rows[rows.length-2], nm=[];
- if(last)(last.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
+ if(last)(last.addr||[]).forEach(function(i){
+  /* a feeling they had forgotten is not told to the reply model with the last release either */
+  if(memSaidNo(CURP,'released',memRelName(i)))return;
+  var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
  var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
  if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
  if(!L.ok)return out('I can\'t read your releases right now. Nothing has changed.');

@@ -518,7 +518,7 @@ function fieldSayPress(){
  stkSayNote('field');
  stkSayJournalOff();
  STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel);
- STK_SAY.turns=[]; STK_SAY.asked=false;
+ STK_SAY.turns=[]; STK_SAY.asked=false; STK_SAY.retry='';
  fieldSayGo(ab.on?INS_PAGE:0,true);}
 /* what was heard, against the same narrow set: stop, release, more, again,
    back, and one fixed line for everything else, which says what it can do
@@ -532,6 +532,8 @@ function fieldSayHeard(text){
  var ask=hubIntent(text,{});
  if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
+ var lost=STK_SAY.retry; STK_SAY.retry='';
+ if(lost&&/^(?:yes|yeah|yep|sure|ok|okay|please|yes please|try again|again|go ahead)$/.test(w)&&fieldAsk(lost,r))return;
  if(STK_SAY.quest){ questRingHeard(text); return; }
  if(STK_SAY.law){
   if(it==='stop')stkSayIdle();
@@ -577,6 +579,7 @@ function fieldSayTold(text,r){
    that is held, late or refused falls back to what the panel can answer alone.
    ============================================================ */
 var FSAY_ASK='What do you want to know about it?';
+var FSAY_LOST='I lost that answer. Want me to try again?';
 var FSAY_EMPTY='There\'s nothing in this panel yet. It fills in after you tell me a story.';
 var FSAY_NONE='Nothing heavy is running here right now.';
 var FSAY_TURNS=8;
@@ -596,10 +599,13 @@ function fieldNotes(sel,r,facts){
     line check read the word as a label they never used and cut the sentence
     that said what the thing is */
  var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
- var c=ctx.cascade||{}, up=nm(c.ancestors), dn=nm(c.descendants);
- var tail=(up?' Above it in the chain: '+up+'.':'')+(dn?' Under it: '+dn+'.':'');
- var parts=ctx.pages.map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
+ var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. Every question is about it unless they say otherwise.';
+ /* ITS PLAIN MEANING AND ONE LINK, NOT THE CHAIN, 26 December: handed the
+    build and every name above and below, the live model read them out like a
+    file, so "how it is built" and the two lists are not sent */
+ var c=ctx.cascade||{}, link=nm((c.ancestors||[]).slice(0,1))||nm((c.descendants||[]).slice(0,1));
+ var tail=link?' It links to '+link+'.':'';
+ var parts=ctx.pages.filter(function(p){return p.reg!=='mechanic';}).map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
  var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
  parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
   var each=Math.floor(room/(parts.length-i))-p.l.length-4;
@@ -607,14 +613,80 @@ function fieldNotes(sel,r,facts){
  var order=Object.keys(FSAY_REG).map(function(k){return FSAY_REG[k];});
  parts.sort(function(a,b){return order.indexOf(a.l)-order.indexOf(b.l);});
  return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text+(facts||'')).slice(0,SRC_BRIEF_MAX);}
-/* WHAT THIS TALK CANNOT DO, AND THE REAL QUEST. Asked to add a law to a ritual,
-   the live model asked which part to weave it into; asked for a quest it made
-   one up. Both are told in the notes now, the quest only when the word is said. */
-function fieldFacts(said){
- var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.';
+/* WHAT THIS TALK IS HELD TO, told in the notes. Asked to add a law to a
+   ritual, the live model asked which part to weave it into; asked for a quest
+   it made one up. The quest goes only when the word is said. Saying their turn
+   back and a subject that is not on the page are ruled here too: nothing on
+   the device can write those lines for the model. */
+function fieldFacts(said,thing){
+ var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.'
+  +' Never say their words or a feeling back to them.'
+  +' Off this page, say in one warm line you can only talk about what is open, and offer '+thing+'. Story, ritual, quest and saving asks are not off page.';
+ /* asked where a reading comes from, the live model named "the notes for this page" */
+ if(!STK_SAY.law&&/\bwhere\b.{0,30}\b(?:get|got|come|comes|from)\b/i.test(said))f+=' It is read from their own answers and stories in this app, so say that, and never say notes or panel.';
  if(!/\bquests?\b/i.test(said)||showOnly()||typeof questBrief!=='function')return f;
  var q=questBrief(CURP);
  return f+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
+/* THEIR OWN WEEK, 26 December. Asked for an example from their life, the talk
+   had nothing of theirs to give. Only when they ask, only while Use my past
+   entries is on (srcHistoryEntries answers nothing otherwise, and nothing is
+   said about them), only entries that carry this pattern, the newest two. */
+var FSAY_OWN=/\b(?:from my|my (?:own )?week|in my (?:own )?(?:day|days|life)|example of me|when have i)\b/i;
+function fieldPast(said,r){
+ var sel=STK_SAY.fsel;
+ if(!sel||showOnly()||!srcPastOn()||!(FSAY_OWN.test(said)||srcBriefAsksPast(said)))return '';
+ var mine=srcHistoryEntries(), who=srcModelWho(CURP,authSession()), seen={};
+ var rows=insEvFor(insCtx(),r,insOwnIds(sel,r)).sort(function(a,b){return String(b.t||'').localeCompare(String(a.t||''));}).map(function(x){
+  var e=mine.filter(function(e){return e&&e.t===x.t;})[0];
+  if(!e||seen[x.t]||srcSafe(e.text)||(typeof memShown==='function'&&!memShown(e.text,said)))return '';
+  seen[x.t]=1;
+  var d=new Date(x.t), w=srcModelFit(srcModelStrip(e.text,who).text,130);
+  return w?(isNaN(d.getTime())?'':'On '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+' ')+'they wrote: "'+w+'"':'';}).filter(Boolean).slice(0,2);
+ return rows.length?' Their own entries that carry this. Give one as the example, newest first: '+rows.join(' ')
+  :' No past entry of theirs carries this, so say you have none yet.';}
+/* IS A SENTENCE ABOUT THE PERSON, 26 December. "No label" and "do not tell
+   them what to do" are about them. Read on a sentence that explains the law or
+   the pattern, they cut "Anger is not bad" and "something you have to obey".
+   It is about them when it opens on you or on an order, says what they are or
+   what is theirs, tells them what they should do, pins a reading on them, or
+   carries a heavy or a disorder word. Every other check reads every sentence. */
+var FSAY_OPENS=/^\W*(?:(?:and|but|so|or|maybe|perhaps|honestly|well|yes|yeah|no|okay|ok|then|first|today|in your case)\b[, ]*)*(?:you|you're|you've|your|try|leave|tell|stop|start|go|ask|pick|confront|quit|call|take|let|give|forgive|apologi[sz]e|talk|write|pause|notice|make|choose|say|don't|do not|never|always|this is|that is|that's|sounds like|seems like|looks like)\b/i;
+function fieldAboutThem(t){
+ var s=String(t).replace(/\u2019/g,"'"), n=' '+normMap(s).s.trim()+' ';
+ if(FSAY_OPENS.test(s)||/\byou(?:'re| are|'ve| sound| seem)\b|\byour\b|\b(?:runs|running|drives|driving) you\b/i.test(s))return true;
+ if(SRC_LINE_HEAVY.concat(SRC_LINE_DISORDER).some(function(w){return n.indexOf(' '+w+' ')>=0;}))return true;
+ return /\byou (?:should|shouldn't|must|mustn't|ought to|have to|need to|better|gotta|could (?:try|leave|tell|ask|stop|start)|might want to)\b|\bmake sure you\b/i
+  .test(s.replace(/\b(?:something|anything|nothing|what|things?) you (?:should|must|need to|ought to|have to)\b/gi,''));}
+/* handed to srcLineOk on the talk's context, so the voice that reads the line
+   meets the same verdict as the cut did. Sentence by sentence: one sentence
+   about them must not be excused by the explanation beside it. */
+function fieldRelax(t,ctx){
+ return srcSents(t).every(function(x){
+  var v=srcVetLine(x,ctx);
+  return v.ok||!fieldAboutThem(x)&&v.fails.every(function(f){
+   return f.n===12||f.n===17||(f.n===18&&cqcOwn(x,ctx).every(function(b){return b.id==='must';}));});});}
+/* a body place they did not name, in any sentence; the thing they pressed is named by the press */
+function fieldPlace(t,theirs){
+ var n=' '+normMap(t).s.replace(/\bback of (?:your|the) mind\b/g,' ')+' ', src=' '+normMap(theirs).s+' ';
+ return qcPlaces().some(function(w){return src.indexOf(' '+w+' ')<0&&new RegExp('\\b(?:your|in the|on the) '+w+'\\b').test(n);});}
+/* an opening with nothing in it but their own words, turned round: "It sits in
+   my jaw." answered "It's sitting in your jaw." */
+var FSAY_SMALL=/^(?:i|i'm|im|me|my|you|you're|your|it|it's|its|that|that's|this|is|are|am|be|in|on|at|to|of|the|a|an|and|so|oh|there|yet|okay|ok|fine|alright|sounds|like)$/;
+function fieldStems(t){
+ return String(t).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z' ]+/g,' ').split(' ').filter(function(w){return w&&!FSAY_SMALL.test(w);})
+  .map(function(w){return w.replace(/(?:ing|ed|es|s)$/,'').replace(/([b-df-hj-np-tv-z])\1$/,'$1');});}
+function fieldSaidBack(sentence,text){
+ var mine=fieldStems(text), its=fieldStems(sentence);
+ return !/\?/.test(sentence)&&its.length>0&&its.every(function(w){return mine.indexOf(w)>=0;});}
+/* NEVER THEIR TURN BACK, the Story's cut (srcParrotCut) with one thing kept: an
+   answer to a question uses the question's words. And an opening that starts on
+   the feeling they just named goes, where there is more behind it. */
+function fieldNoEcho(line,text,prev){
+ var asked=/\?\s*$/.test(text)||/^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will)\b/i.test(text);
+ var kept=srcParrotCut(line,text,{keep:asked}), f=lucNamed(text,prev), all=srcSents(kept);
+ if(!asked&&all.length>1&&fieldSaidBack(all[0],text)){ all=all.slice(1); kept=all.join(' '); }
+ if(f&&f.w&&all.length>1&&new RegExp("^\\W*(?:(?:so|and|oh)\\W+)?(?:(?:you're|you are|you feel|feeling)\\W+)?"+f.w+'\\b','i').test(all[0].replace(/\u2019/g,"'")))kept=all.slice(1).join(' ');
+ return kept;}
 /* the checks a Story reply meets (srcModelLand), over this talk's own words */
 function fieldVet(raw,text,notes,long){
  var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
@@ -624,12 +696,13 @@ function fieldVet(raw,text,notes,long){
  var ctx=srcTalkCtx({kind:'friend',text:theirs+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
  var line=srcModelTake(raw,long); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
- var pr=lucRead(text,prev);
- kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
+ kept=fieldNoEcho(kept.replace(/\*+|`+|^#+\s*/gm,''),text,prev);
+ ctx.relax=fieldRelax;
  var gc={turns:mine.slice(0,-1),prev:prev,done:{},quiet:false};
  var rc=srcReplyCut(kept,function(t){
   var h=cqgHold(t,text,gc); if(h)return {why:h.why,whole:h.whole};
   if(srcDoneClaim(t))return {why:'a job this talk does not do'};
+  if(fieldPlace(t,theirs+'\n'+notes))return {why:'a body place they did not name'};
   if(!srcLineOk(t,ctx))return {why:'srcVetLine'};
   return srcBriefGround(t,notes,ctx.text)?'':{why:'srcBriefGround'};});
  return rc.line?{line:rc.line,ctx:ctx}:null;}
@@ -659,12 +732,14 @@ function kbTalkSayPress(){
  var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
  if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel;
- STK_SAY.turns=[]; STK_SAY.asked=false; kbTalkSay();}
+ STK_SAY.turns=[]; STK_SAY.asked=false; STK_SAY.retry=''; kbTalkSay();}
 /* true when the question went out; the answer speaks and the microphone opens again */
 function fieldAsk(text,r){
  if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
  var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
- try{var facts=fieldFacts(sent); notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
+ try{var facts=fieldFacts(sent,STK_SAY.law?kbxName2():stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title));
+  if(!STK_SAY.law)facts+=fieldPast(sent,r);
+  notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
  if(!sent||!notes)return false;
  var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
@@ -675,13 +750,17 @@ function fieldAsk(text,r){
     every question here fell back to the panel's own read out. No hint is sent:
     the server reads one as something not told yet, and the notes already say
     what the talk is about. */
- var rec=!!SRC_MODEL.recoveryReady, act=!rec?'say':/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say';
+ var rec=!!SRC_MODEL.recoveryReady, act=!rec?'say':/^(?:tell me (?:more )?about|explain|walk me|go through|take me through|give me|show me)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say';
  authTalk2(sent,act,recent,stop.signal,SRC_MODEL.by,rec?SRC_TALK_RECOVERY_REVISION:undefined,undefined,'',false,notes,undefined,undefined).then(function(a){
   if(seq!==STK_SAY.seq)return;
   STK_SAY.stop=null;
   if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
   if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
   var v=null; try{v=a.ok?fieldVet(a.line,text,notes,rec):null;}catch(e){}
+  /* A REPLY CUT WHOLE IS SAID TO BE LOST, 26 December. It was answered with
+     the law or the panel read out again, which sounds like not listening. A
+     server that did not answer at all still gets the page's own words. */
+  if(!v&&(a.ok||a.code==='invalid_schema')){ STK_SAY.turns.pop(); STK_SAY.retry=text; stkSaySpeak(FSAY_LOST,true); return; }
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}

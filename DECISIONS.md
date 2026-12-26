@@ -284,6 +284,15 @@ Behind it, his words of 23 December: CQ "as a mirror, it should want to get to k
 - **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
 - **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
 - **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
+## The longer memory, and nothing remembered opens a talk (26 December)
+
+His order, relayed the same day: she remembers across visits what was kept with a yes, and what was released, newest and most used first; she never recites it or opens with it; the person can see and delete it.
+
+- **Releases are remembered** by the feeling, read off the release receipts each time. Nothing new is written to the record. They go to the reply model only when the day's words name the feeling and Use my past entries is on.
+- **The hello built from the memory is gone** (slice 3 below, "the first line of a later day"). The line that touches a kept thread waits until their second turn.
+- **Removed, not erased:** Remove on a released feeling stops it being remembered or followed up. The receipt stays, as the record of a release that ran.
+- **Left as it was, his to change:** the follow-up after a release ("Last time you released ...") and picking up an open thread are older features and still open a talk.
+
 ## New things open as cards in the right panel (25 December)
 
 His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
@@ -6432,3 +6441,17 @@ His words: the Achievements card should be built, not parked. All names are draf
 - Not built, because the engine has no such state: masks released or quiet, and the four fetter depth awards.
 - No badge here adds points or touches a streak or quest day.
 
+
+## Tomorrow remembers a typed story (26 December, team picks)
+
+The "Release it" card now also quotes the newest story from an earlier day, for two weeks. Never a loss, a safety line or words with no hard pattern. Not now rests it seven days, and the ritual reminder stays quiet while it is up.
+
+## Body map and Compass cleanup: the team's picks, 26 December
+
+His words: "those you should be building." Each pick is open to his correction.
+
+- **Blueprint** keeps meaning the pattern a person started with. The four modes under the nine circles are headed "The four modes at the floor".
+- **Mask** means the developmental mask only. The reading's unused second field of that name is gone, and the glossary's Ego line says armor.
+- **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
+- **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
+- **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.

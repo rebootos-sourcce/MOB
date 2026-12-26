@@ -701,6 +701,7 @@ jobs:
           - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
           # what CQ remembers between talks, 25 December: kept on a yes, gone on a no (engine/memory.js)
           - { gate: memory, timeout: 20, command: node tests/memory.js }
+          - { gate: memorypage, timeout: 20, command: node tests/memorypage.js }
           # what CQ knows about a person, told and counted and never guessed, 25 December (engine/picture.js)
           - { gate: picture, timeout: 20, command: node tests/picture.js }
           # the lens draws no place or feeling the person never said, 25 December (ui/srcface.js)

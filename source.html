@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7299 9768d1c9 2026-12-26 18:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7331 b65fa361 2026-12-26 18:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14604,6 +14604,10 @@ html body #ana .ana-tm-mark{top:9px;right:9px}
 html body #ana .ana-tm-ghost{border-radius:16px}
 html body #ana .ana-hot .pm-eye,html body #ana .ana-wrap>.pm-eye{margin-top:24px!important;padding-bottom:12px;border-bottom:1px solid var(--edge-2)}
 html body #ana .ana-wrap{padding:8px 6px}
+/* THE OLD DIALS ARE OFF THE FIELD ON A PHONE, 26 December. The owner: "those are the old buttons... taking up all this
+   gigantic real estate. When it's unnecessary on the mobile version." A computer has read these as slim rows since rule
+   157; a phone kept the big dials. They stay in the page, because the rows and SeaQ read their figures from them. */
+@media(max-width:900px){html body.tab-field #fdock{display:none!important}}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -17623,6 +17627,39 @@ var ANAT=[
     half way from the sacroiliac dimple to the fold. */
  {s:'Katikataruna, the middle of the buttock: the sciatic and gluteal nerves',
   ids:[14,9], v:[[29.4,-5.5],[29.4,5.5]]}];
+
+/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
+   he answered "C, definitely": both, the far one faint). Inside the skull is
+   head, drawn on the front. The back is what is reached from behind: the
+   back chart's own points, the tailbone, and the roots, cord and lumbar
+   plexus that lie against the spine. Both is the top of the shoulder. */
+/* 84, the greater occipital nerve, joined the back on 24 December: it is a
+   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
+   rule was drawing it on the face. So BMBACK is asked before that rule.
+   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+function bmView(id){var n=BY[id];
+ if(BMBACK.indexOf(id)>=0)return 'back';
+ if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
+ return BMBOTH.indexOf(id)>=0?'both':'front';}
+/* ONE RECORD PER ADDRESS, 26 December, BODY-MAP-SPEC.md 7.1. Where an address
+   sits was spread over three places: ANAT for the measurement, a list in the
+   Body page's renderer for the front or the back, and the comments for where
+   the measurement came from, so nothing outside that renderer could say which
+   side an address is on. This is derived from the same rows each time and
+   stored nowhere, so it cannot drift from the figure, and it moves no mark.
+     view   front, back, head, both, or field for the four anchors off the body
+     marks  how many places the row draws, two for a pair
+     from   atlas (measured brain centroids), spine (a vertebral level), chart
+            (a reference chart), filed (where it is filed, no structure), field
+   Size and depth are in the spec too and are not here: no row has a source for
+   either, and a typed guess would read as a measurement. */
+function addrPlace(id){
+ var n=BY[id]; if(!n)return null;
+ for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
+  var p=r.h||r.v||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+ return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}
 
 try{window.__at&&window.__at('engine/data/figure.js');}catch(e){}
 /* ============================================================
@@ -22995,7 +23032,7 @@ var KB_RENAME={"descent":"Sacrifice","connection":"Love","exchange":"Communicati
    the canon's "complexes of the child fetters", because a saboteur runs on
    several addresses at once in compute() and never on one. tests/unpack.js
    and tests/engine.js GW hold the two places to one sentence. */
-var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the center between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the mask your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of colored glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centered between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
+var GLOSS=[{"t":"Address","d":"One exact place in your body where a pattern sits. Every pattern has one. Release works at that place in the body, not on your thoughts."},{"t":"Allostatic load","d":"The wear on your body from stress that keeps switching on and never fully switches off. It builds up like interest on a debt nobody paid. In this model, release brings it down by working on the addresses where that stress is held. This instrument does not measure it."},{"t":"Archetype","d":"One of 12 kinds of character you are born with. Domains feed your blueprint, and your blueprint splits into the twelve archetypes, each its own step. An archetype has no address of its own, so there is nothing at one place to release. Release work changes where a pattern points, not what the archetype is."},{"t":"Ascension","d":"When the world around you, and your own feelings, stop steering you. Things lose their grip because your survival patterns have stopped giving the orders. It is a way of running, not a finish line, so no number of releases counts you in."},{"t":"Attention","d":"Where you point your mind. It comes two ways: wide, taking everything in, or narrow, fixed on one thing. Attention steers. Will pushes."},{"t":"Aura","d":"A field around the body, said to come from the state of your nerves. This instrument does not measure it, and neither does any other. Living tissue does give off a very faint light, from ordinary cell chemistry, but nobody has shown that light carries the state of your nerves. The word stays as a way to talk about how other people feel you, not as a reading."},{"t":"Awareness","d":"How far open the soul's window is. The wider it opens, the more of what is really there you take in."},{"t":"Biophoton field","d":"Very faint light given off by living tissue, too faint for your eyes to see. It is real, and labs have measured it since the 1950s. It comes from the cells' normal chemistry, not from the state of your nerves. This product does not claim it carries the aura, and nothing in the instrument reads it."},{"t":"Chakra","d":"What a nerve plexus produces. Three nerve branches meeting make a triangle, and the point that triangle generates is the chakra, an assemblage point you cannot touch. The seven primary chakras, base of the spine to the top of the head, are each built from several of these assemblage points connected together. A smaller plexus makes a smaller, minor chakra the same way. The plexus is the wiring. The chakra is the point it generates."},{"t":"Charge","d":"Survival energy stuck at one place in the body. It gets stuck when a stress reaction starts and never gets to finish. When your attention reaches it, it feels like heat, pressure, tingling or weight."},{"t":"Clair","d":"A sense beyond the five: seeing, hearing, feeling or knowing something without eyes, ears, skin or working it out. The names are clairvoyance, clairaudience, clairsentience and claircognizance, and there are others. Soma breaks them apart. Clear the soma and they work together."},{"t":"Coherence","d":"When what you mean, what you do and what your body does all point the same way, with fewer parts of you pulling against each other. The instrument works it out from your answers. It does not measure your body. CQ is its number."},{"t":"Replacement state","d":"The quality a pattern was blocking, installed at the same address once the charge there is released. Where fear was held, trust. It shows up in what you do, what you feel and what your body does. It is not a general good feeling. It is the one quality this pattern kept out."},{"t":"Consciousness","d":"Energy that carries information, and you meet it two ways. At its widest it has no edges and no focus: infinite consciousness. At its narrowest it is you, aware, in one place. The same thing, seen through a wide opening or a small one."},{"t":"CQ","d":"Coherence Quotient. It reads your integrity and nothing else. You answer questions on the 21 Laws of Moral Integrity, each scored 0 to 10, and CQ adds them up, out of 210. Nothing else goes into it. It starts at 0 and fills as you answer. The shadow never pulls it down. The shadow pulls on how you come across instead."},{"t":"Distortion","d":"What happens to what you mean when it passes through places in the body that carry charge. The message leaves whole and comes out bent, like a straight stick that looks bent in water. It is a word for that bending and not a separate number: it used to be the same reading as SQ under a second name."},{"t":"DQ","d":"Decoherence, the shadow number. All the weight held at the 108 addresses in the body plus the 4 field anchors just outside it, added up, against the most they could hold. A high DQ reads as energy spent holding up parts of you that pull against each other."},{"t":"Drag","d":"Everything slowing your willpower down, added together. Charge at your addresses and the saboteurs running on it pull on the link between mind, body and spirit, like a heavy bag. The instrument works it out from what you enter. It does not measure your muscles or any inflammation. In this model, drag is why willpower runs out."},{"t":"Earth Star","d":"A point just outside the body, at the center between your feet. It holds you to the ground the way an anchor holds a boat."},{"t":"Ego","d":"The mind stuck to the body. It is never quite here: it flips between thinking and feeling to get through the day, and fear does the steering. The ego is the armor your character wears. It is your DQ, every SQ that is running, and every pattern and every kind of awareness that comes with living as a body, all added up."},{"t":"Fetter","d":"A named pattern that sits at one address and fires when something matches it. There is one at every address, 112 in all: the ones in the body, plus four just outside it, two above the head and two below the feet. It fires when the match arrives, however long ago it was put there."},{"t":"Five paths","d":"Five ways into the work, each named for a teacher. Krishna, flow. Buddha, awareness. Christ, the body. Rama, alignment. Lao Tzu, the horizontal. All five end at the same Source, and the Anchor Principle runs under all of them."},{"t":"Hardened mask","d":"The part of what life taught you that does not wear off with time or with a big change in your life. In this model, release at the address is what clears it. That is the model's claim. Nothing here has measured it. Habits you keep going by repeating them are different: a change in your life can clear those on its own."},{"t":"Hyper-complex","d":"A named group of saboteurs that run together as one. Heavier than a single saboteur, because each pattern in the group keeps the others going."},{"t":"Integrity","d":"Integrity is how well you keep the laws: how often you do what each one asks, when it costs you, when nobody would know and on an ordinary day. The laws are the 21 Laws of Moral Integrity, and keeping them is the first part of your coherence. It lifts your nervous system by keeping you inside your own moral lines, the way a ship's hull has to be whole, a hundred percent, or the water gets in. CQ is its number."},{"t":"Intention","d":"What you meant to do, and how much of it you still do when a strong feeling rises. It is part willpower, part wanting, part drive. Moving toward something feels good. If you have not picked what you want, avoiding things takes its place."},{"t":"Justification mechanic","d":"The way the body protects its own patterns. Blaming, changing the subject and making excuses are a tag fighting back, the way your body fights a germ. The body guards the pattern because the truth feels too hard to face. Narcissism is this, turned all the way up."},{"t":"Karma","d":"What your thoughts and actions send out into the world, and what comes back to you because of them. It goes round, like an echo. It comes back so you can learn the lesson, get past it, and send it on so it never comes back again. Karma is cause and effect, bouncing between you and the world."},{"t":"Kosha","d":"One of six layers that everything you live through passes through, like light through six panes of colored glass. The six are the body, energy, the mind, wisdom, bliss and language. Each one changes what passes through it."},{"t":"Kundalini","d":"Life energy stored at the base of the spine. It rises from there to the top of the head once enough addresses along the way are cleared, the way water runs once a pipe is unblocked."},{"t":"Letting go","d":"The release protocol. It does two things, in order. First it lowers the charge at an address. Then, while that place is still open, it installs the quality the pattern was blocking. An affirmation does only the second and skips the first."},{"t":"Limiting belief","d":"A tag that squeezes something big you lived through into a small label. Every time you say I am this, you make one. That is how labels work, not a judgment on you. The label is always smaller than what happened."},{"t":"Mask","d":"A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from. Built up, it starts to pass for who you are, and it is what often gets called a personality: patterns stored at addresses in the body, firing the way life trained them to. The mask is not who you are."},{"t":"Memory","d":"What is left when a vritti is taken as yours: what came in through your senses and your feelings, named as yours and stored in the body."},{"t":"Merkaba","d":"A spinning shape made of energy, used in the release protocol. Its top half spins left and its bottom half spins right. Spinning against each other, they shake up the flow at an address, and that opens it for release."},{"t":"Node","d":"Another word for an address: one exact place on the body's energy map. There are 112. Most are in the body. Four sit just outside it: the Earth Star, centered between your feet, the Gaia Gateway below it, the Sol Star just above your head, and the Stellar Gateway above that."},{"t":"Ojas","d":"A Sanskrit word meaning vigour: life energy that builds up in meditation and wraps around you like a cocoon, spinning on its own to wake the nervous system and let stress out. It is also the protocol for an address too dense or too numb to feel, stage 4 or stage 5, bringing back enough feeling there for release to start."},{"t":"Perception","d":"How you take in what is around you and make sense of it. It turns raw energy into pictures, words and feelings you can understand."},{"t":"Plexus","d":"A bundle of nerves you could find in the body, like the solar plexus behind your stomach. The plexus is the wiring. The chakra is the field the wiring gives off. Trouble in the nerves shows up as trouble in the chakra."},{"t":"Presence","d":"How much of you other people can feel when you walk into a room."},{"t":"Primary node","d":"The main address carrying charge in a group of addresses around it. Clear it and the ones around it let go on their own. Work on the others without finding it, and only part of the charge comes out."},{"t":"Pure perception","d":"All the clairs working together, with nothing bending them. Thoughts still come. What changes is that every sense is open at once and they agree. It opens up as the soma gets lighter and the walls between the clairs come down."},{"t":"Reading-as-release","d":"Release that happens by reading. You read a Letting Go sequence, written the right way, and the body releases at the place the sequence names. Nothing to picture in your head. Reading the lines does both steps."},{"t":"Release","d":"Stored charge leaving the body through the nerves. You can feel it and see it: heat, shaking, tears, a change in your breathing. The pattern loses what was powering it."},{"t":"Resistance","d":"All the drag added together: the charge held at every address, made heavier or lighter by what your stories show, pushing back against the signal moving through you. The instrument works it out from what you enter. It does not measure inflammation or anything else in your body. Release brings it down by lowering the charge it is made of. It does not change your CQ, which is the laws alone."},{"t":"Saboteur","d":"A saboteur is a named habit that runs on the charge held at several addresses at once. The library names 33, each a set of fetters squeezed into a habit you keep repeating, and each has its own belief, its own place in the body and its own feeling."},{"t":"Self-unraveling state","d":"When enough gates have cleared, the body starts releasing by itself. The soma lets go without you running the protocol. This is how you know a release session worked: the body keeps releasing on its own, and not only the one address you worked on."},{"t":"Signal chain","d":"The loop everything runs through, every moment. It starts in the field of awareness around you and goes through your senses, your nerves, your brain, your thinking, how it relates to you, the three axes, your feelings, the rules you were raised with, the koshas and your archetypes, then back out to the field."},{"t":"Soma","d":"The field of energy your nervous system gives off, set by the state it is in. As soma builds up it becomes load, like weight in a backpack. Where soma fields overlap they break up what you can perceive and make walls your awareness cannot see through."},{"t":"Sol Star","d":"A point just above the top of your head. It is where you reach past your body and open out to the field around you."},{"t":"Source","d":"The field as it is before any pattern is put in. The bedrock under everything else. What is left when every pattern is cleared."},{"t":"Superego","d":"The part of the mind that guards what you were told. It is made of the stories and rules an adult handed down to you. It sits on the surface and protects those beliefs. The ego goes deeper, because the ego lives in the body."},{"t":"Tag","d":"The moment something that hit you hard gets a name and gets stored at an address. The name locks it in. From then on the body watches for anything that matches, and when it finds one, the pattern stored there fires."},{"t":"Two mechanics","d":"The two steps a full release needs, in this order. First, Release: the charge at the address goes down. Second, Embodied Truth: while the address is open, the quality the pattern was blocking is installed. Do the first without the second and the address is left with nothing to run instead."},{"t":"Vritti","d":"A ripple of what you sense and what you feel, coming in from outside. It travels along your nerves to your brain, where it is put together and noticed. Once you take it as yours, the vritti is what caves in the nerve, the chakra and your field of awareness."},{"t":"Willpower","d":"How much push you have to spend, not a kind of person. It works like a battery: sleep charges it, and pushing through resistance drains it. Release the charge stuck in your body and the drag drops, so willpower goes up. It has no reading of its own; what drags on it shows up as Resistance, which is already read."}];
 /* HARM'S ch IS THE REAL CHAPTER, 6 December. Every row said "Chapter 19",
    The Freedom Definition, which holds no law. Each now cites the chapter that
    carries it under its name, or "" where the book does not number it, read off
@@ -34443,6 +34480,17 @@ function seatRows(){
   return {seat:b, n:g.length, weight:weight, over:over,
    open:clamp(1-weight,0,1), pull:pull, ig:ig, pass:pass, held:held,
    ex:ig==null?null:ig*(1-pull)};});}
+/* THE MASK CARRYING THE MOST, 26 December. The face a person was shown was
+   theirs to toggle and opened on Child for everybody who had never pressed
+   one, so it said nothing about them while maskRing held each mask's weight
+   all along. Null when there is nothing to read or nothing carried, and a tie
+   keeps the roster's own age order. */
+function maskLead(r){
+ if(!r||r.unread)return null;
+ var best=null;
+ (r.maskRing||[]).forEach(function(m){if(m.w>0&&(!best||m.w>best.w))best=m;});
+ return best?best.nm:null;}
+
 /* THE THREE PLACES CARRYING THE MOST, ONE FUNCTION FOR TWO SURFACES, 21
    November. The Dashboard's Body card printed the single heaviest address
    (r.heaviest), a pattern word and a nerve such as "Pride" at the "Celiac
@@ -35078,7 +35126,6 @@ function compute(now){
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
- const mask=sups[0]||hys[0]||cxs[0]||sabs[0]||null;
  let darkB=BANDS[0],darkV=-1;
  BANDS.forEach(b=>{const gp=W.filter(n=>n.b===b),v=gp.reduce((a,n)=>a+n.sq,0)/gp.length;
   if(v>darkV){darkV=v;darkB=b;}});
@@ -35133,7 +35180,7 @@ function compute(now){
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
-  will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
+  will,drag,darkB,darkV,root,rootsIn,weakL,balance:balance()};
 }
 
 /* ============================================================
@@ -37666,6 +37713,23 @@ function traceIxEdge(ix,e){
  (ix.inn[arc.b]=ix.inn[arc.b]||[]).push(arc);}
 function traceIsGraph(g){
  return !!(g&&typeof g==='object'&&Array.isArray(g.nodes)&&Array.isArray(g.edges));}
+/* WHAT THE CHARACTER HOLDS, 26 December. The node at the top of the climb was
+   written with {}, so the graph named a whole person and said nothing about
+   them. The owner's ruling: Character is the sum of CQ, DQ and the shadow. So
+   it carries what compute() already worked out and works out nothing here:
+   coherence and expression (null until every law is answered, cqFigure's one
+   rule), the shadow total, and the three addresses carrying the most with
+   where each sits. Derived with the node and never stored: the boundary
+   refuses a character node on a record. */
+function traceCharacterHolds(r){
+ var one=function(v){return typeof v==='number'&&isFinite(v)?Math.round(v*10)/10:null;};
+ var read=cqFigure(r)!==null;
+ return {cq:read?one(r.CQ):null, expressed:read?one(r.EX):null, dq:one(r.DQ),
+  /* off r.SQ, the reading's own copy. r.carrying holds the live addresses, and
+     loading another record moves them, which gave one reading two graphs */
+  heaviest:(r.SQ||[]).map(function(v,k){return {v:v,k:k};}).filter(function(x){return x.v>0;})
+   .sort(function(x,y){return y.v-x.v;}).slice(0,3).map(function(x){var at=addrPlace(NODES[x.k].i);
+    return {i:at.i, sq:one(x.v), seat:at.seat, view:at.view};})};}
 /* a node named as 'type:id' or as {type,id} */
 function traceRef(r){
  if(typeof r==='string'){var s=traceSplit(r), a=traceInId(s.type,s.id); return traceKey(s.type,a);}
@@ -38295,7 +38359,7 @@ function traceAboveRead(p,r,g,ix,node,edge){
    why:'the archetype to domain table, ARCHDOM, says '+a.nm+' points at '+d.nm+'. The table is the same for everybody, so nothing about this person is carried up it. A registration, not a cause'});
   if(tops.indexOf(dk)<0)tops.push(dk);});
  if(!tops.length)return;
- var ck=node('character',p.id,'inferred',{});
+ var ck=node('character',p.id,'inferred',traceCharacterHolds(r));
  if(ck)tops.forEach(function(dk){
   edge(dk,'supports',ck,'inferred',{derived:true,
    why:'at the very top is the character, the whole of what sits below it. A registration, not a cause'});});}
@@ -61101,6 +61165,10 @@ function markFirstAt(rows){
  var t=null;
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
+/* the side quests finished, each as the day it closed */
+function markSideDone(p){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+  .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
 /* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
@@ -61210,16 +61278,45 @@ var MARKS=[
   ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
   t:function(l){return l.ground>=1;}},
+ /* A FETTER RELEASED IS ONE ADDRESS OF IT FINISHED IN A RELEASE, his ladder
+    of 1 to 100 (26 December). That is the count the address marks already
+    read, so it is one ladder and not two: 1, 10 and 50 stood, and 5, 25 and
+    100 are the team's pick of the rungs between, names drafts */
+ {k:'five', draft:true, fam:'Ground', b:'Throat', nm:'Five addresses',
+  to:'Open five different addresses with a release.',
+  d:'Five different addresses opened by release.',
+  ic:'M12 5v14 M5 12h14 M6 6h2 M16 6h2 M6 18h2 M16 18h2',
+  t:function(l){return l.ground>=5;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
   ic:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   t:function(l){return l.ground>=10;}},
+ {k:'quarter', draft:true, fam:'Ground', b:'Throat', nm:'Twenty five addresses',
+  to:'Open twenty five different addresses with a release.',
+  d:'Twenty five different addresses opened by release.',
+  ic:'M3 3h18v18H3z M3 12h18 M12 3v18',
+  t:function(l){return l.ground>=25;}},
  {k:'fifty', fam:'Ground', b:'Throat', nm:'Fifty addresses',
   to:'Open fifty different addresses with a release.',
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ {k:'hundred', draft:true, fam:'Ground', b:'Throat', nm:'One hundred addresses',
+  to:'Open one hundred different addresses with a release.',
+  d:'One hundred different addresses opened by release. Nearly the whole body.',
+  ic:'M12 2a10 10 0 100 20 10 10 0 100-20 M12 6a6 6 0 100 12 6 6 0 100-12 M12 10a2 2 0 100 4 2 2 0 100-4',
+  t:function(l){return l.ground>=100;}},
+ /* A FINISHED SIDE QUEST LEFT NO MARK ANYWHERE, 26 December. A main quest
+    rings its archetypes; a side quest closed and the page said nothing. It
+    completes only when its pattern stops forming, so the mark is the
+    engine's own word for it. Draft name */
+ {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
+  to:'Finish one side quest.',
+  d:'You finished a side quest.',
+  ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
+  on:function(p){return markFirstAt(markSideDone(p));},
+  t:function(l,s,p){return markSideDone(p).length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The
@@ -65450,7 +65547,7 @@ if(typeof module!=='undefined'&&module.exports){
      copy the engine already keeps, not a second one to drift from it. */
                   FAM_POLE:FAM_POLE,
   /* soul */      buildSoul:buildSoul, affinity:affinity, bandIg:bandIg,
-  /* engine */    compute:compute, bodyTop3:bodyTop3, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
+  /* engine */    compute:compute, bodyTop3:bodyTop3, maskLead:maskLead, addrPlace:addrPlace, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
   /* the child pattern, and the reading of it that is assumed. Both exported,
      because a gate that cannot reach the constant cannot tell whether the
      count it read belongs to the reading it thinks it is looking at. */
@@ -69690,6 +69787,21 @@ function achSeals(p){
   var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
   (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
  return out;}
+/* WHICH OF A SEAL'S THREE PARTS ARE DONE, 26 December. A seal under way only
+   said so, and which part was missing sat behind a press. A seal covers every
+   challenge on its turn, so a part is done for all of them, some, or none */
+function achSealParts(p,id){
+ var of=((xwOf(id)||{gate:{}}).gate.of)||[], S_=achSeals(p);
+ return ACH_PARTS.map(function(part){
+  var n=of.filter(function(sid){return !!(S_[sid.slice(6)]||{})[part];}).length;
+  return n===0?'none':n===of.length?'all':'some';});}
+/* a fetter released is one address of that fetter finished in a release (26
+   December): the released addresses that carry this feeling, each once */
+function achFetterReleased(p,nm){
+ var seen={};
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var i=String(k).split(':')[0]; if(BY[+i]&&BY[+i].cf===nm)seen[i]=1;});
+ return Object.keys(seen).length;}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
    already marked is not written twice and answers same. */
 function achSealMark(p,k,part,now){
@@ -69846,7 +69958,7 @@ function achMarkLive(p,now){
 var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
  ['first','rit5','rit10','rit25','rit50','rit100'],
  ['told','kept','told30','told50','told100'],
- ['released','ten','fifty'],
+ ['released','five','ten','quarter','fifty','hundred'],
  ['body1','body3','body7']];
 function achClimb(rows){
  var by={}; rows.forEach(function(t){by[t.id]=t;});
@@ -70055,7 +70167,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
  /* the climb on the record, ca-12 */
  ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
- achCqNow:achCqNow, achHiOf:achHiOf,
+ achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
@@ -75508,6 +75620,24 @@ function openedReleases(p,now){
    /* a place is on the card only when the person said it or agreed to it */
    places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})});});
  return out;}
+/* TOMORROW REMEMBERS, 26 December. The card that quotes a story and offers
+   "Release it" came only off a phrase kept by voice, so a typed story was
+   never mentioned again and day two was empty. Now it is also their newest
+   story from an earlier day, for two weeks (the team's pick). Never a loss, a
+   safety line, or words that name no hard pattern, and only the newest: an
+   older one is not dug up behind it. rested is {t, at}, their last Not now,
+   which the host keeps, and it rests seven days */
+function openedStory(p,now,rested){
+ now=now||Date.now();
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var today=pracDay(now);
+ var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&x.t&&pracDay(x.t)<today;})
+  .sort(function(a,b){return openedMs(a.t)-openedMs(b.t);}).pop();
+ if(!e||today-pracDay(e.t)>14||storyReleased(e,rcptOf(p.id,false)))return null;
+ if(rested&&rested.t===e.t&&now-openedMs(rested.at)<7*DAY_MS)return null;
+ var ids=openedWords(e.text); if(!ids.length||srcAngleLoss(e.text,parseStory(e.text).hits))return null;
+ return {k:'release', id:'release:story:'+e.t, at:openedMs(e.t), entry:e, ref:null, thread:'', ids:ids,
+  places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})};}
 /* THE READ. o.first is the first session's next step, handed in by the host
    that heard the save (ui/firstturn.js), as {at, ...}, or nothing. A reader
    that throws costs its own card and no other. */
@@ -75519,6 +75649,8 @@ function openedRead(p,now,o){
  /* the first session's own card is finished with before a main quest is put */
  T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
+ /* one story card: a kept phrase's own comes first */
+ T(function(){return L.some(function(c){return c.k==='release';})?null:openedStory(p,now,o.rested);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
  L=L.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return b.c.at-a.c.at||a.i-b.i;}).map(function(x){return x.c;});
@@ -75625,7 +75757,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
- openedRitual:openedRitual, openedAvatar:openedAvatar});
+ openedStory:openedStory, openedRitual:openedRitual, openedAvatar:openedAvatar});
 
 try{window.__at&&window.__at('engine/opened.js');}catch(e){}
 /* ============================================================
@@ -87646,7 +87778,6 @@ function sightR(r){
     every figure as a super complex archetype, so a plan that hides that rung
     must not light a figure through the dark read's side door either */
  v.inferno=planSees(pl,'sup',gf)?r.inferno:[];
- v.mask=v.sups[0]||v.hys[0]||v.cxs[0]||v.sabs[0]||null;
  /* the layers the plan cannot see, so a renderer can say why a list is empty
     instead of saying nothing is running */
  v.locked=SEE_ORDER.filter(function(x){return !planSees(pl,x,gf);});
@@ -93177,20 +93308,8 @@ function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){re
    does. figure.js cites both. bmPlaces still reads this table, so a row
    put back draws exactly as these did. */
 var BMPROP=[];
-/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
-   he answered "C, definitely": both, the far one faint). Inside the skull is
-   head, drawn on the front. The back is what is reached from behind: the
-   back chart's own points, the tailbone, and the roots, cord and lumbar
-   plexus that lie against the spine. Both is the top of the shoulder. */
-/* 84, the greater occipital nerve, joined the back on 24 December: it is a
-   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
-   rule was drawing it on the face. So BMBACK is asked before that rule.
-   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
-function bmView(id){var n=BY[id];
- if(BMBACK.indexOf(id)>=0)return 'back';
- if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
- return BMBOTH.indexOf(id)>=0?'both':'front';}
+/* bmView, the list of which figure each address is drawn on, moved to
+   engine/data/figure.js on 26 December with the address record. */
 /* EVERY PLACE, derived the way the spec's generator derives it
    (proto/body-map-spec/gen.js), so a measurement moved in ANAT moves here
    too. Checked against the prototype's own 110 places before it went in: the
@@ -93801,7 +93920,8 @@ function bmDrawMasks(g,vs,dt){
      measured in the functional gate, 35.9 of 36 still drawn 900ms after a
      change, which is a patch reading one dot short of its own weight. */
   else{var d0=want-k.shown, st=Math.max(dt*12,Math.abs(d0)*Math.min(1,dt*4));
-   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);}
+   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);
+   if(k.shown!==want)BM.moves=true;}
   var lit=Math.floor(k.shown), part=k.shown-lit, on=(hold===k.nm||hov===k.nm);
   var rd=bmMaskRead(k,BM.r), box={};
   k.sl.forEach(function(p){var s=bmW2S(p.x,p.y);
@@ -94141,7 +94261,7 @@ function bmDrawWeb(g,q,v,name){
     side=(e.i%2)?-1:1, fan=T.length>1?e.i/(T.length-1)-.5:0,
     bow=(side*(.26-.13*t)*pull+fan*.16)*len*(1+(1-u)*2.4),
     ax=tx, ay=ty, bx=tx+dx*.55-dy/len*bow, by=ty+dy*.55+dx/len*bow;
-  if(!bmCalm()&&k>.5){var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
+  if(!bmCalm()&&k>.5){BM.moves=true; var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
    bx+=Math.sin(BM.t*BMTAU*9+ph)*am;by+=Math.sin(BM.t*BMTAU*11+ph*1.7)*am;}
   return {x0:hx,y0:hy,ax:ax,ay:ay,bx:bx,by:by,x1:e.x,y1:e.y,sq:clamp(e.n.sq||0,0,10),c:bmSeatC(FIELD_SEAT[e.n.b]||e.n.b),t:t,ghost:e.ghost,i:e.i};});
  /* and each thread weighs what its own address holds, as the Field's marks and chords do */
@@ -94159,9 +94279,9 @@ function bmDrawWeb(g,q,v,name){
    var x=hx+dx*s+nx*off, y=hy+dy*s+ny*off; if(j)g.lineTo(x,y);else g.moveTo(x,y);}
   g.strokeStyle=bmRgba(tone,.5);g.lineWidth=.8*px;g.stroke();}
  /* the tension, running, on the Field's spacing and speed */
- if(!bmCalm()&&p>=1)W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
+ if(!bmCalm()&&p>=1){BM.moves=true; W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
   g.setLineDash([7*px,per-7*px]);g.lineDashOffset=-((BM.t*sp+bmHash(w.x1+w.y1)*per)%per);
-  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});
+  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});}
  g.setLineDash([]);g.lineDashOffset=0;g.restore();
  /* the mark the wires run from, ring and not fill, and one quiet beat as it takes the pull */
  var col=bmMix(bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[q.k]),[255,255,255],.3), at=bmW2S(hx,hy);
@@ -94470,7 +94590,9 @@ function bmFrame(now){
  if(!BM.cv||!BM.cv.isConnected||!bmLive()){BM.raf=0;bmTip(null);return;}
  var dt=Math.min(0.05,(now-(BM.last||now))/1000);BM.last=now;if(!bmCalm())BM.t+=dt;
  BM.ent=(BM.ent||0)+dt;   /* since the page was entered: the leaders draw on once, off this */
+ var w0=BM.W, h0=BM.H;
  bmSize();
+ if(w0!==BM.W||h0!==BM.H)BM.dirty=true;
  var moving=false;
  /* each panel flies to its own target, and a panel with none stands still */
  for(var pi=0,pn=bmPanN();pi<pn;pi++){var Pf=BM.pan[pi];if(!Pf.camT)continue;
@@ -94482,6 +94604,15 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
+ /* AND A FIGURE WITH NOTHING MOVING IS NOT PAINTED AGAIN, 26 December. The Avatar's figure with its usual layers
+    is one still picture, and it was painted 60 times a second: the busiest page in the product while nobody
+    touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
+    wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
+    forgot to say BM.dirty is on screen within half a second. The Avatar only. */
+ if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
+  &&now-(BM.touched||0)>600
+  &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
+ BM.moves=false; BM.drawnAt=now;
  bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
@@ -94587,6 +94718,7 @@ function bmDrawSabs(g,vs,dl,dt){
   /* the Saboteurs circle off takes the lines at rest off the figure. One
      asked for, held or pointed at, still draws: it is what was asked. */
   if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  if(!bmCalm())BM.moves=true;
   /* the load drifts on its own slow sine, the way the Field's does */
   var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
   vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
@@ -94752,7 +94884,8 @@ function bmDrawAddr(g,vs,dl,dt){
   if(!BM.ov.on.addr&&!mine)return;
   /* the mark has mass: kicked by a pulse, it swells past and settles, on the
      Field's own spring */
-  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}}else{p.kick=0;p.vel=0;}
+  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}
+   if(Math.abs(p.kick)>.002||Math.abs(p.vel)>.02)BM.moves=true;}else{p.kick=0;p.vel=0;}
   /* a plain loop and not a callback: with a panel drawn at a time this runs
      twice a frame, and a closure made for every address each time was an
      allocation the frame had no need of */
@@ -94782,6 +94915,7 @@ function bmDrawAddr(g,vs,dl,dt){
    /* not with the saboteur level on: there the lines say it, and the rings buried them */
    if(!ghost&&ln&&str>0.02&&dl.sab>0.3&&!BM.ov.on.sab){var dir=1;
     BM.sabs.forEach(function(sb){if(sb.nids.indexOf(p.ids[0])>=0)dir=sb.dir;});
+    if(!bmCalm())BM.moves=true;
     p.fr=(p.fr||0)+(bmCalm()?0:dt*0.9*dir);var f=bmCalm()?.5:bmFrac(p.fr),gap=9-5*str;
     for(var k=0;k<4;k++){var pos=k+f,rr=r+3+pos*gap,al=Math.pow(str,1.3)*Math.sin(Math.PI*pos/4)*.75*A*dl.sab;if(al<.02)continue;
      g.beginPath();g.arc(s[0],s[1],rr,0,BMTAU);g.strokeStyle=bmRgba(k%2?col:bmMix(col,[255,255,255],.5),al);
@@ -96217,6 +96351,11 @@ function bmRender(r,host){
     is unchanged. */
  BM.stage=bmGround(host); BM.stillKey=''; BM.dirty=true;
  if(!BM.ctx)return;          /* no canvas: the outline and the seats stand alone */
+ /* AT REST MEANS NOBODY IS TOUCHING IT, 26 December. The loop below stops repainting a figure with nothing moving;
+    a hover or a press that did not say BM.dirty would then answer up to half a second late. Any hand on the page
+    keeps the full rate, so what a person does looks exactly as it did. */
+ if(!BM.heard){BM.heard=true;['pointermove','pointerdown','pointerup','wheel','keydown','keyup','click','focusin'].forEach(function(t){
+  document.addEventListener(t,function(){BM.touched=performance.now();},{capture:true,passive:true});});}
  if(!BM.raf){BM.last=0;BM.ent=0;BM.raf=requestAnimationFrame(bmFrame);}}
 
 try{window.__at&&window.__at('ui/map.js');}catch(e){}
@@ -96547,6 +96686,7 @@ var BMBREATH=null;
 function bmBreath(p){
  if(p<BMFLOW[0][0]||bmCalm())return 0;
  if(BMBREATH===null)BMBREATH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-breath'))||4.2;
+ BM.moves=true;
  var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
  return t*t*(3-2*t)*2-1;}
 function bmHalo(g,x,y,p,c0){
@@ -96600,6 +96740,7 @@ function bmFocusStep(dt){
  if(k)BM.focK=k;
  var want=k?1:0, a=BM.focA||0, st=bmCalm()?1:dt/.22;   /* --m-panel */
  BM.focA=want>a?Math.min(1,a+st):Math.max(0,a-st);
+ if(BM.focA!==want)BM.moves=true;
  if(k!==BM.focDom&&BM.well){BM.focDom=k;BM.well.querySelectorAll('#bmseatp [data-bmseatp]').forEach(function(e){
   e.classList.toggle('dim',!!k&&e.getAttribute('data-bmseatp')!==k);});}}
 /* how bright everything that is not the focused seat's stands */
@@ -96830,10 +96971,12 @@ function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*
    0 is let go and 1 is pulled tight. lag is how late a part answers, so the walls lead, the rings follow and the point is last */
 function bmSqueeze(pass,lag){
  if(pass>=.8||bmCalm())return 0;
+ BM.moves=true;
  var u=bmFrac(performance.now()/1000*bmWellOf(pass).hz-(lag||0)+1);
  return u<.4?bmEIO(u/.4):1-bmEIO((u-.4)/.6);}
 function bmDrawWell(g,ox,m,u){
  var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), calm=bmCalm(), t=performance.now()/1000*W.hz, run=calm?.5:bmEIO(bmFrac(t)), i;
+ if(!calm)BM.moves=true;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
@@ -98699,9 +98842,14 @@ function chMon(t){var d=new Date(t);if(isNaN(d.getTime()))return '';
    roster rather than throwing, and the first is Child today because canon.js
    lists it there and not because this reads a position that happens to be
    zero. */
-function chLast(){
+/* AND UNTIL A PERSON HAS PICKED ONE, THE FACE IS READ, 26 December. Their own
+   last open still wins (MX). With no pick the page showed Child to everybody;
+   it shows the mask carrying the most on their reading (maskLead), and Child
+   only where nothing has been read. */
+function chPicked(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.chmask)||'';
- return MASKS_READ.some(function(m){return m.nm===v;})?v:MASKS_READ[0].nm;}
+ return MASKS_READ.some(function(m){return m.nm===v;})?v:'';}
+function chLast(r){return chPicked()||maskLead(r)||MASKS_READ[0].nm;}
 /* WHO THE PICK WAS MADE FOR. "The user's last open" is that user's: CHV.pick
    was read once a session, so switching profile carried the last person's
    mask onto the next one and never read their own CURP.ui.chmask. It is read
@@ -99223,7 +99371,8 @@ function chAura(sc){
 function renderCharacter(r){
  var host=$('masksview'); if(!host)return;
  var rail=$('charrail');
- if(!CHV.pick||CHV.pickFor!==chWho()){CHV.pick=chLast();CHV.pickFor=chWho();}
+ /* asked again while nothing is picked: the reading can arrive or move */
+ if(!CHV.pick||CHV.pickFor!==chWho()||!chPicked()){CHV.pick=chLast(r);CHV.pickFor=chWho();}
  chBuild(host);
  CHV.r=r;
  var sc=CHV.sc, d=chData(r);
@@ -116965,9 +117114,14 @@ function avFigFrame(ts){
  if(!avFigLive()){AVF.raf=0; AVF.live=false; return;}
  if(!AVF.live){AVF.live=true; AVF.last=ts; sc.t=0; sc.fn=0; AVF.dirty=true;}
  var dt=clamp((ts-AVF.last)/1000,0,.05), raw=ts-AVF.last, still=rbStill(); AVF.last=ts;
+ /* AND A CANVAS WITH NOTHING ON IT IS NOT CLEARED AGAIN, 26 December. With the energy body and the aura off, this
+    scene draws nothing (the torus is AVX's), and clearing it 60 times a second still had the page recomposed. The
+    loop and the scene's clock run on, so a layer switched on later opens as it did before; only the draw is left
+    out, and AVF.dirty (every switch sets it) still draws the one frame that empties the canvas. */
+ var blank=sc.ext&&!sc.ov.cloud&&!sc.ov.heat&&!AVF.aura;
  if(sc.resize()){
   sc.update(dt,still);
-  if(!still||AVF.dirty){sc.render(); avFigAura(sc); AVF.dirty=false;
+  if(AVF.dirty||(!still&&!blank)){sc.render(); avFigAura(sc); AVF.dirty=false;
    if(!still&&raw>0&&raw<250)sc.govern(raw);}}
  if(still){AVF.raf=0; return;}
  AVF.raf=requestAnimationFrame(avFigFrame);}
@@ -126167,6 +126321,9 @@ function relPopCss(){return [
  '.rel-card .rel-foot.rel-act{background:none;justify-content:center}',
  'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:var(--tw-on-ink,#fff);border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
+/* with a next step beside it, Back stands quiet, and the two share a phone */
+'.rel-card .rel-foot .rel-act2{width:200px;height:48px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;padding:0}',
+'@media(max-width:520px){.rel-card .rel-foot #relnext,.rel-card .rel-foot .rel-act2{width:calc(50% - 16px)}}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-asking>.rel-act1{display:none}',
  '.rel-card .rel-endq{display:flex;align-items:center;justify-content:center;gap:12px}',
@@ -128211,6 +128368,23 @@ function relLighterHtml(){
   var m=CURP.meter.heavyOf&&CURP.meter.heavyOf[k], d=m&&m.t?relDay(m.t):'';
   L.push('<p class="rel-ownp" data-say="reading">'+esc(x)+(d?'<em>Marked '+esc(d)+'</em>':'')+'</p>');});
  return L.length?'<div class="rel-own" id="rellighter"><div class="rel-relh">'+unp('lighter','No longer heavy','rel')+'</div>'+L.join('')+'</div>':'';}
+/* ONE NEXT STEP AFTER A RELEASE, 26 December. The results ended on Back to
+   journal and nothing said what came next, while the quest step or today's
+   ritual sat two pages away. Today's quest step, else today's ritual, else
+   nothing. A button, and only on their own record */
+function relNextStep(){
+ if(!CURP||!avOwn())return null;
+ var t=questToday(CURP), s=t&&t.status==='active'?t.practices.filter(function(x){return !x.done&&x.type!=='release';})[0]:null;
+ if(s)return {k:'quest', t:'Today\u2019s quest step', tip:s.say};
+ var day=pracDay(Date.now()), r=ritPlans().filter(function(q){
+  return ritActive(q,day)&&ritCovers(q,day)&&!ritEntries(day).some(function(e){return ritIsDone(e.x)&&ritKey(e.x.steps)===ritKey(q.steps);});})[0];
+ return r?{k:'ritual', t:'Today\u2019s ritual', tip:ritName(r.steps)}:null;}
+function relNextBtn(){
+ var n=relNextStep();
+ return n?'<button class="btn pri rel-act1" id="relnext" data-next="'+n.k+'" data-tip="'+esc(n.tip)+'">'+esc(n.t)+'</button>':'';}
+function relNextGo(k){
+ relClose();
+ if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -128535,7 +128709,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:mornRestBtn()+relNextBtn()+'<button class="btn '+(relNextStep()?'rel-act2':'pri rel-act1')+'" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -128723,6 +128897,7 @@ function relRender(){
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
  if((b=document.getElementById('relrest')))b.onclick=relRestSkip;
  if((b=document.getElementById('relclose')))b.onclick=relClose;
+ if((b=document.getElementById('relnext')))b.onclick=function(){relNextGo(this.getAttribute('data-next'));};
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
     closes and says nothing was released and nothing was charged. On the list
@@ -134828,7 +135003,7 @@ var QST_DO={
  open:function(){avSub('quest'); return null;},
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
- release:function(){setTab(TAB.QUICK); return null;},
+ release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
   var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
@@ -134939,6 +135114,21 @@ function questSabAnswer(due,how){
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
+/* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
+   empty Quick release asking what was troubling them, with the quest gone
+   from view. A picked quest has its own writer; a written one opens on its
+   first pattern that is forming. Nothing forming, the empty one as before.
+   Either way nothing starts before Begin */
+function questRelease(id){
+ var run=questRun(CURP,id), d=questRunDef(run);
+ if(d&&questPickIs(d)){questPickGo(id); return;}
+ var t=run&&questRead(CURP,run), ids=null;
+ ((t&&t.pats)||[]).some(function(q){
+  if(q.kind==='address'){ids=[+String(q.id).replace(/\D/g,'')]; return !!BY[ids[0]]||(ids=null);}
+  var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
+  if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
+  return false;});
+ if(ids)relOpen(ids); else setTab(TAB.QUICK);}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
@@ -144219,7 +144409,11 @@ var BADGEART=(function(){
   if(still_()){list.forEach(function(e){e.from=e.lv; e.played=true; still(e);}); return false;}
   if(now-lastStart<GAP)return true;
   var busy={big:0,tile:0}; L.forEach(function(e){busy[e.tile?'tile':'big']++;});
-  var e=list.filter(function(e){return busy[e.tile?'tile':'big']<CAP[e.tile?'tile':'big'];})[0];
+  /* A LEVEL JUST EARNED LANDS FIRST, 26 December. Earned badges moved to the
+     top of the page, and their own one turn started ahead of the banner a
+     press had just lit */
+  var free=list.filter(function(e){return busy[e.tile?'tile':'big']<CAP[e.tile?'tile':'big'];});
+  var e=free.filter(function(e){return e.from<e.lv;})[0]||free[0];
   if(e){lastStart=now; start(e,e.from<e.lv?'land':'story');}
   return true;}
  function kick(){if(!raf)raf=requestAnimationFrame(tick);}
@@ -146101,6 +146295,19 @@ function badgeArtist(){
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:first',{nm:'First run',col:COL,code:'M1',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
+ MAKE['mark:five']=function(){
+ /* mark five: Five addresses. Five places round one. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=1;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,a,x,y;
+  S(E(0,0,120,120),3.6,5);B(0,0,48,HK.tint(COL,W,.3+.6*k));
+  for(i=0;i<5;i++){a=i*1.2566-1.5708;x=Math.cos(a)*270;y=Math.sin(a)*270;B(x,y,56);S([[x*.48,y*.48],[x*.72,y*.72]],2.4,0);}
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:five',{nm:'Five addresses',col:COL,code:'M37',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
  MAKE['mark:hour']=function(){
  /* mark hour: Sixty minutes. Practice family, step 1. */
  (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[0],W=[244,240,232],N=1;
@@ -146114,6 +146321,20 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:hour',{nm:'Sixty minutes',col:COL,code:'M13',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:hundred']=function(){
+ /* mark hundred: One hundred addresses. Rings filled nearly to the edge. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=3;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,r,n,a;
+  B(0,0,44,HK.tint(COL,W,.3+.6*k));
+  for(r=1;r<=4;r++){n=r*8;for(i=0;i<n;i++){a=i*6.2832/n-1.5708+r*.2;B(Math.cos(a)*r*90,Math.sin(a)*r*90,17);}}
+  S(E(0,0,405,405),2.4,4.4);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:hundred',{nm:'One hundred addresses',col:COL,code:'M39',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:kept']=function(){
  /* mark kept: Ten stories. Ground family, step 2. */
@@ -146195,6 +146416,19 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:nine',{nm:'Nine axes',col:COL,code:'M27',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:quarter']=function(){
+ /* mark quarter: Twenty five addresses. Five by five. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=2;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,j;
+  for(i=-2;i<=2;i++)for(j=-2;j<=2;j++)B(i*125,j*125,!i&&!j?52:30,!i&&!j?HK.tint(COL,W,.3+.6*k):null);
+  S([[-320,-320],[320,-320],[320,320],[-320,320],[-320,-320]],3,4.4);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:quarter',{nm:'Twenty five addresses',col:COL,code:'M38',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:released']=function(){
  /* mark released: First release. Ground family, step 1. */
@@ -146326,6 +146560,20 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:seat',{nm:'Five clear',col:COL,code:'M32',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:sidequest']=function(){
+ /* mark sidequest: First side quest. The flag, planted. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=1;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){
+  var t=-300+90*(1-k);
+  S([[-170,330],[-170,-330]],5,8,W);S([[-170,t],[230,t+60],[110,t+160],[230,t+270],[-170,t+270]],4,6);
+  S([[-290,330],[-50,330]],3,4.4);B(-170,-350,34);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:sidequest',{nm:'First side quest',col:COL,code:'M40',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:stated']=function(){
  /* mark stated: Blueprint stated. Structure family, step 1. */
@@ -147321,12 +147569,15 @@ BADGEART.lazy('mark:days60','Sixty days',function(){return badgeArtistOnce()('ma
 BADGEART.lazy('mark:field','From the Field',function(){return badgeArtistOnce()('mark:field','From the Field');});
 BADGEART.lazy('mark:fifty','Fifty addresses',function(){return badgeArtistOnce()('mark:fifty','Fifty addresses');});
 BADGEART.lazy('mark:first','First run',function(){return badgeArtistOnce()('mark:first','First run');});
+BADGEART.lazy('mark:five','Five addresses',function(){return badgeArtistOnce()('mark:five','Five addresses');});
 BADGEART.lazy('mark:hour','Sixty minutes',function(){return badgeArtistOnce()('mark:hour','Sixty minutes');});
+BADGEART.lazy('mark:hundred','One hundred addresses',function(){return badgeArtistOnce()('mark:hundred','One hundred addresses');});
 BADGEART.lazy('mark:kept','Ten stories',function(){return badgeArtistOnce()('mark:kept','Ten stories');});
 BADGEART.lazy('mark:laws','Laws measured',function(){return badgeArtistOnce()('mark:laws','Laws measured');});
 BADGEART.lazy('mark:month','Thirty days',function(){return badgeArtistOnce()('mark:month','Thirty days');});
 BADGEART.lazy('mark:morning','First morning',function(){return badgeArtistOnce()('mark:morning','First morning');});
 BADGEART.lazy('mark:nine','Nine axes',function(){return badgeArtistOnce()('mark:nine','Nine axes');});
+BADGEART.lazy('mark:quarter','Twenty five addresses',function(){return badgeArtistOnce()('mark:quarter','Twenty five addresses');});
 BADGEART.lazy('mark:released','First release',function(){return badgeArtistOnce()('mark:released','First release');});
 BADGEART.lazy('mark:rit10','Ten rituals',function(){return badgeArtistOnce()('mark:rit10','Ten rituals');});
 BADGEART.lazy('mark:rit100','One hundred rituals',function(){return badgeArtistOnce()('mark:rit100','One hundred rituals');});
@@ -147335,6 +147586,7 @@ BADGEART.lazy('mark:rit5','Five rituals',function(){return badgeArtistOnce()('ma
 BADGEART.lazy('mark:rit50','Fifty rituals',function(){return badgeArtistOnce()('mark:rit50','Fifty rituals');});
 BADGEART.lazy('mark:season','Ninety days',function(){return badgeArtistOnce()('mark:season','Ninety days');});
 BADGEART.lazy('mark:seat','Five clear',function(){return badgeArtistOnce()('mark:seat','Five clear');});
+BADGEART.lazy('mark:sidequest','First side quest',function(){return badgeArtistOnce()('mark:sidequest','First side quest');});
 BADGEART.lazy('mark:stated','Blueprint stated',function(){return badgeArtistOnce()('mark:stated','Blueprint stated');});
 BADGEART.lazy('mark:ten','Ten addresses',function(){return badgeArtistOnce()('mark:ten','Ten addresses');});
 BADGEART.lazy('mark:told','First story',function(){return badgeArtistOnce()('mark:told','First story');});
@@ -147831,9 +148083,16 @@ function achTip(t){
  var s=ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state];
  if(t.label==='challenge'&&t.level)s+=', level '+t.level;
  if(t.sub==='paused')s+=', paused';
+ if(achShowParts(t))s+='. '+achSealParts(CURP,t.id).map(function(x,i){return ACH_PART_WORD[i]+' '+(x==='all'?'done':x==='some'?'partly done':'not done');}).join(', ');
  if(t.sub==='held')s+=', held open by the highest coherence you have reached';
  if(t.kind==='station'&&t.open===false)s+=', opens at coherence '+POLE_UNLOCK[t.id.slice(6)];
  return s+'.';}
+/* a seal under way wears its three parts as three dots, so which are done is
+   read without a press. Filled is done, half is done on some of its turn */
+var ACH_PART_WORD=['Release','Ritual','Affirm'];
+function achShowParts(t){return t.kind==='seal'&&t.id!=='seal:all'&&t.state==='active';}
+function achPartsHtml(t){
+ return achShowParts(t)?'<span class="ach-3" aria-hidden="true">'+achSealParts(CURP,t.id).map(function(x){return '<i data-p="'+x+'"></i>';}).join('')+'</span>':'';}
 function achIcHtml(t,col,o){
  var nm=achName(t,true), tip=achTip(t), seal=t.kind==='seal';
  var cls='ach-ic'+(t.sub?' '+t.sub:'')+(o.match?' match':'')+(o.pulse?' pulse':'')+(ACH.sel===t.id?' sel':'');
@@ -147845,6 +148104,7 @@ function achIcHtml(t,col,o){
   +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="60" aria-hidden="true"></canvas>'
    :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
     +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
+  +achPartsHtml(t)
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
@@ -147920,6 +148180,8 @@ function achBanCss(){
   +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
   +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%}'
+  +'.ach-3{display:flex;gap:4px;justify-content:center}.ach-3 i{width:6px;height:6px;border-radius:3px;border:1px solid var(--c)}'
+  +'.ach-3 i[data-p="all"]{background:var(--c)}.ach-3 i[data-p="some"]{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}'
   +'.ach-ic[data-state="earned"] .ach-pic{box-shadow:0 0 7px color-mix(in srgb,var(--c) 55%,transparent)}'
   +'.ach-tick{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
   +'.ach-big{display:flex;justify-content:center;margin:8px 0}.bdg-card{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:1;border-radius:var(--r)}'
@@ -148157,6 +148419,10 @@ function achWhyName(k){
  if(p[0]==='seal'){var W={rel:'Release',rit:'Ritual',aff:'Affirm'}; return climbNameOf(p[1])+', '+(W[p[2]]||p[2]);}
  if(p[0]==='mark'){var m=MARKS.filter(function(x){return x.k===p[1];})[0]; return m?m.nm:p[1];}
  return k;}
+/* TWO CARDS THAT READ AS ONE, 26 December. The engine holds both, so both
+   stay and each says how it is not the other. The team's words */
+var ACH_UNLIKE={'pleaser':['Not the People Pleaser','The Pleaser earns a welcome by doing things for people: helping, rescuing, flattering. The People Pleaser changes what you say and want so that nobody disapproves.'],
+ 'people pleaser':['Not the Pleaser','The People Pleaser changes what you say and want so that nobody disapproves. The Pleaser earns a welcome by doing things for people: helping, rescuing, flattering.']};
 /* THE CARD FOR A TARGET THAT IS NOT A STATION: what it is, its opposite
    where the data has one, what to do, its levels, what earned it, and one
    action. Text here is in a drill the person opened, which is where a
@@ -148171,9 +148437,11 @@ function achCardHtml(t){
  var sec=function(h,body){return body?'<div class="cl-sec">'+esc(h)+'</div><p class="cl-p">'+esc(body)+'</p>':'';};
  var b='';
  if(t.kind==='saboteur'){var D=SABDEF[t.nm]||{};
-  b+=sec('What it is',D.d)+sec('What it says',D.q)+sec('When it runs',D.t)+sec('The practice',D.i);}
+  var un=ACH_UNLIKE[String(t.nm).toLowerCase()];
+  b+=sec('What it is',D.d)+(un?sec(un[0],un[1]):'')+sec('What it says',D.q)+sec('When it runs',D.t)+sec('The practice',D.i);}
  else if(t.kind==='fetter'){var c=CHILD.filter(function(x){return x.nm===t.nm;})[0]||{}, C=CHALLENGE[t.nm]||{};
-  b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
+  var rn=achFetterReleased(CURP,t.nm);
+  b+=sec('Released so far',rn?rn+(rn===1?' address':' addresses')+' of this one, by release.':'')+sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
   if(t.state==='earned')b+=sec('What it means',m.d);}
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
@@ -149988,7 +150256,7 @@ function runPoleDrill(end){
      door. sightR empties the hidden rungs and the step falls back to depth. */
   var dk=darkRead(r.malig===null?null:r.malig/100,r.EX,typeof sightR==='function'?sightR(r):r),
    circ=r.complete?circleAt(r.EX):null;
-  h+='<div class="pm-eye">The blueprint, where the downward cone ends</div><div class="ad-rows">';
+  h+='<div class="pm-eye">The four modes at the floor</div><div class="ad-rows">';
   BLUEPRINT.forEach(function(x){
    h+='<div class="ad-r static" title="'+esc(x.d)+'"><span class="ad-k">'
     +adGl(x.ic)+esc(x.nm)+'</span></div>';});
@@ -171034,6 +171302,9 @@ function remindCheck(now){
  if(typeof CURP==='undefined'||!CURP||typeof remindDue!=='function')return null;
  var shown=remindShown(); if(shown===undefined)return null;
  var due=remindDue(CURP,now||Date.now(),shown); if(!due)return null;
+ /* yesterday's story is the thing to say, and a missed day is not said beside
+    it (26 December) */
+ if(openedStory(CURP,now||Date.now(),rvRested()))return null;
  /* recorded as it shows, so a reload does not show it twice in a day; a
     store that refuses the write is a store that cannot remember, and it
     stays quiet for the reason given above */
@@ -174006,9 +174277,10 @@ function rvOf(c){
  if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
   about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
+  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
-  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
+  return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
    about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
    quote:said, to:t, no:'Not now', go:'Release it'};}
  return null;}
@@ -174132,6 +174404,8 @@ function rvBusy(){
 function rvSoon(){
  if(RV.q)return; RV.q=true;
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
+/* their last Not now to a typed story, kept by this browser */
+function rvRested(){var r=devGet('storyrest'); return r&&CURP&&r.p===CURP.id?r:null;}
 function rvPaint(){
  /* the secret panel looks after this has decided what else is up (ui/secret.js) */
  sxSoon();
@@ -174139,7 +174413,7 @@ function rvPaint(){
  var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
- var L=own?openedRead(CURP,now,{first:fsCard(), all:true}).cards:[];
+ var L=own?openedRead(CURP,now,{first:fsCard(), all:true, rested:rvRested()}).cards:[];
  /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
     age: the first session's, then what they told before today, then a ritual
     run out, then a quest. Every other page keeps the stack in its panel. */
@@ -174205,7 +174479,7 @@ function rvClick(e){
   var had=s.contains(document.activeElement); rvAnswer(c,k==='go',k);
   /* put away, and only once the answer has saved. The ones still waiting stay
      folded: they have just said not now. */
-  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true}).cards.some(function(x){return x.id===c.id;})){
+  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true, rested:rvRested()}).cards.some(function(x){return x.id===c.id;})){
    RV.shut=S.tab; RV.foc=had; RV.run='out'; RV.runId=c.id; RV.tab=S.tab;
    revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
  rvSoon();}
@@ -174226,7 +174500,10 @@ function rvAnswer(c,yes,act){
   else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
   return;}
  if(c.k==='release'){
-  if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
+  if(!yes){
+   if(!c.ref)devSet('storyrest',{p:CURP.id, t:c.entry.t, at:new Date().toISOString()});
+   else if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail');
+   return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
   /* the receipt names the story, which is what takes this card away once it is released */
   if(RUN.open)RUN.storyT=c.entry.t;}}
@@ -178005,5 +178282,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014275399"></div>
+<div id="eof" hidden data-len="014296164"></div>
 </body></html>

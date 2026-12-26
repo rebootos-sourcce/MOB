@@ -60,7 +60,7 @@ const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript'};
   authKeep({token:'t',email:'a@b.co',accountId:null});
   for(const t of TABDEF){try{setTab(t.k);o.tabs++;}catch(e){} await w(250);}
   const v=await Promise.race([Promise.resolve(authVoice('One line.','peer_brief')).catch(e=>({err:String(e)})),w(6000)]);
-  const r=await Promise.race([Promise.resolve(authTalk2('I am tired.','reply',[])).catch(e=>({err:String(e)})),w(6000)]);
+  const r=await Promise.race([Promise.resolve(authTalk2('I am tired.','say',[])).catch(e=>({err:String(e)})),w(6000)]);
   o.v=!!v; o.r=!!r; await w(300); return o;});
  const seen=[...a.asked];
  ok(did.tabs>5,'every tab was opened, '+did.tabs);

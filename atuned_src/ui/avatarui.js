@@ -1133,9 +1133,14 @@ function avFigFrame(ts){
  if(!avFigLive()){AVF.raf=0; AVF.live=false; return;}
  if(!AVF.live){AVF.live=true; AVF.last=ts; sc.t=0; sc.fn=0; AVF.dirty=true;}
  var dt=clamp((ts-AVF.last)/1000,0,.05), raw=ts-AVF.last, still=rbStill(); AVF.last=ts;
+ /* AND A CANVAS WITH NOTHING ON IT IS NOT CLEARED AGAIN, 26 December. With the energy body and the aura off, this
+    scene draws nothing (the torus is AVX's), and clearing it 60 times a second still had the page recomposed. The
+    loop and the scene's clock run on, so a layer switched on later opens as it did before; only the draw is left
+    out, and AVF.dirty (every switch sets it) still draws the one frame that empties the canvas. */
+ var blank=sc.ext&&!sc.ov.cloud&&!sc.ov.heat&&!AVF.aura;
  if(sc.resize()){
   sc.update(dt,still);
-  if(!still||AVF.dirty){sc.render(); avFigAura(sc); AVF.dirty=false;
+  if(AVF.dirty||(!still&&!blank)){sc.render(); avFigAura(sc); AVF.dirty=false;
    if(!still&&raw>0&&raw<250)sc.govern(raw);}}
  if(still){AVF.raf=0; return;}
  AVF.raf=requestAnimationFrame(avFigFrame);}
