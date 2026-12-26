@@ -57,7 +57,7 @@ function mjViewport(){
  var v=window.visualViewport; if(!v||mjViewport.on)return; mjViewport.on=true;
  var put=function(){var s=document.documentElement.style;
   s.setProperty('--mjvh',v.height+'px'); s.setProperty('--mjtop',v.offsetTop+'px');};
- v.addEventListener('resize',put); v.addEventListener('scroll',put); put();}
+ atuViewport(put); put();}
 addEventListener('keydown',function(e){
  if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); mjDictCut(); stType();}});
 /* THE BOX AT THE FOOT, 25 December, his words over the first writing mode: "where's my keyboard area? Where I
@@ -180,7 +180,8 @@ function mjCss(){
   'body.mj #lcol{display:none!important}',
   'body.mj:not(.imp-sel) .mid{grid-template-columns:minmax(0,1fr)!important}',
   'body.mj:not(.imp-sel) #rcol{display:none!important}',
-  'body.mj #imps{grid-template-columns:323px minmax(0,1fr) 323px!important;column-gap:16px}',
+  /* 26 December, the owner: "the left and right panels make %15 wider on both sides". 323 to 371 */
+  'body.mj #imps{grid-template-columns:clamp(323px,29vw,371px) minmax(0,1fr) clamp(323px,29vw,371px)!important;column-gap:16px}',
   /* THE LEFT COLUMN IS ONE LIST, 25 December, his words: "make that
      symmetrical and clean it all up and just add some like pin lines".
      CQ with room round it and its two controls centred under it, a hairline,

@@ -11,7 +11,7 @@
           sets the first and last dose (the pointer maths is unchanged by the scaling)
      PH3  Ritual at 390: each Level pill is wide enough to hold "Level 1" on one line, and
           each calendar block is wide enough to read, the week scrolling inside its frame
-     PH4  the menu at 390: Quick is drawn in the open menu, is the thing under its own
+     PH4  Quick at 390: it is the first of the thumb tabs, is the thing under its own
           centre, and a real press on it opens the Quick page
      PH5  Compass at 1920: after a station is chosen, the tooltip does not sit over the
           next row's click, and rows pressed one after another in order all select
@@ -114,16 +114,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
 
  /* PH4 */
  {const {pg,errs,cx}=await OPEN(390,844,'COMPASS');
-  const closed=await pg.evaluate(()=>{var r=document.getElementById('quickgo').getBoundingClientRect();return r.width*r.height;});
-  ok(closed===0,'PH4: the folded menu does not draw Quick over the page, '+closed);
-  await pg.evaluate(()=>document.querySelector('.navtog').click()); await pg.waitForTimeout(500);
   const R=await pg.evaluate(()=>{var q=document.getElementById('quickgo'), r=q.getBoundingClientRect(), e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-   var tabs=document.getElementById('tabbar').getBoundingClientRect();
-   return {w:r.width,h:r.height,l:r.left,rt:r.right,top:r.top,hit:!!(e&&(e===q||q.contains(e))),above:r.bottom<=tabs.top+1,x:r.left+r.width/2,y:r.top+r.height/2};});
-  ok(R.w>=100&&R.h>=44,'PH4: Quick is drawn in the open menu at the tap floor, '+R.w.toFixed(0)+' x '+R.h.toFixed(0));
-  ok(R.l>=0&&R.rt<=390.5,'PH4: Quick is inside the screen, '+R.l.toFixed(0)+' to '+R.rt.toFixed(0));
+   var all=[].filter.call(document.querySelectorAll('#secbar button'),function(b){return b.getBoundingClientRect().width>0;});
+   return {w:r.width,h:r.height,l:r.left,rt:r.right,b:r.bottom,hit:!!(e&&(e===q||q.contains(e))),first:all[0]===q,x:r.left+r.width/2,y:r.top+r.height/2};});
+  ok(R.w>=44&&R.h>=44,'PH4: Quick is drawn as a thumb tab at the tap floor, '+R.w.toFixed(0)+' x '+R.h.toFixed(0));
+  ok(R.l>=0&&R.rt<=390.5&&R.b<=844.5&&R.b>780,'PH4: Quick is inside the screen at its foot, '+R.l.toFixed(0)+' to '+R.rt.toFixed(0)+', '+R.b.toFixed(0));
   ok(R.hit,'PH4: the thing under Quick\'s centre is Quick');
-  ok(R.above,'PH4: Quick is the first line of the menu, above the tabs');
+  ok(R.first,'PH4: Quick is the first of the tabs');
+  ok(await pg.evaluate(()=>!document.querySelector('.navtog')&&document.querySelectorAll('.qkb').length===1),'PH4: there is one Quick and no dropdown to open for it');
   await pg.mouse.click(R.x,R.y); await pg.waitForTimeout(600);
   const on=await pg.evaluate(()=>document.body.classList.contains('tab-quick'));
   ok(on,'PH4: a press on Quick opens the Quick page');

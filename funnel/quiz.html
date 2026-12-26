@@ -1480,6 +1480,10 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%
  margin:0 auto;padding:27px 90px 60px;align-items:stretch}
 #intro>*{max-width:620px}
 #intro>.intro-top{max-width:none;margin-bottom:clamp(60px,18vh,170px)}
+/* The wordmark is fixed to the corner, so it holds no room of its own and the
+   margin above does nothing: "Before you start" was printed over it on a
+   computer. The page starts below it. */
+@media (min-width:621px){ #intro{padding-top:clamp(104px,16vh,170px)} }
 .intro-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
  position:fixed;top:28px;left:34px;right:34px;width:auto;z-index:20}
 .intro-howitworks{font-size:10.56px;color:var(--dim);
@@ -2408,9 +2412,8 @@ function buildIntakeScreen(){
    '<div class="field optional"><label>Birth place</label><input id="in-place" type="text" list="place-list" placeholder="e.g. Chicago, IL"></div>'+
   '</div>'+
   '<datalist id="place-list"></datalist>'+
-  '<div class="trust-note">Rising sign needs both a birth time and a birthplace this standalone draft can actually locate '+
-   '(it has no general geocoder yet). If your place matches one of the nine reference cities in the list, you’ll get a real '+
-   'rising sign; otherwise the reading says so honestly instead of guessing one.</div>'+
+  '<div class="trust-note">Rising sign needs a birth time and a birthplace. Pick your place from the list if it is there. '+
+   'Only nine reference cities are in it today. For anywhere else the reading says so instead of guessing.</div>'+
   '<div class="intake-actions">'+
    '<button class="btn primary" id="intake-continue">Continue to results</button>'+
    '<button class="btn ghost" id="intake-skip">Skip for now</button>'+

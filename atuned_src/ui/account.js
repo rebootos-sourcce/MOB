@@ -1006,7 +1006,7 @@ function profMenu(){
    var x=document.getElementById('profmenu'); if(!x||x.hidden)return;
    if(e.key==='Escape'){profMenuShut(); var pb=document.getElementById('profbtn'); if(pb)pb.focus(); return;}
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    var it=[].slice.call(x.querySelectorAll('[role^=menuitem]')), i=it.indexOf(document.activeElement);
+    var it=[].slice.call(x.querySelectorAll('[role^=menuitem]:not([hidden])')), i=it.indexOf(document.activeElement);
     i=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length; it[i].focus(); e.preventDefault();}});}
  if(!m.hidden){profMenuShut(); return;}
  /* the same name the bar's chip prints, so the menu header never says You
@@ -1016,6 +1016,7 @@ function profMenu(){
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'
+  +profMenuPhone()
   +ACC_SECS.map(function(s){
    return '<button type="button" role="menuitem" class="pm-it" data-pms="'+s.k+'" style="--c:'+seatCol(s.b)+'">'
     +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true">'+s.ic+'</svg></span>'
@@ -1120,7 +1121,10 @@ function profMenu(){
  var gw=m.querySelector('[data-pmguide]');
  if(gw)gw.onclick=function(){
   var want=!guideOn();
-  guideSwitch(want); gw.setAttribute('aria-checked',want?'true':'false');};
+  guideSwitch(want); gw.setAttribute('aria-checked',want?'true':'false');
+  /* the phone's row for this screen's guide follows the switch at once */
+  var gr=m.querySelector('[data-pmph="guidebtn"]'), gb=document.getElementById('guidebtn');
+  if(gr)gr.hidden=!gb||gb.hidden;};
  /* the menu is drawn again with the switch, because the Clients row under it
     comes and goes with the mode, and the focus goes back to the switch so a
     keyboard is left where it pressed. What happened is said on the status
@@ -1157,10 +1161,35 @@ function profMenu(){
   if(typeof crisisOpen==='function')crisisOpen();};
  var o=m.querySelector('[data-pmout]');
  if(o)o.onclick=function(){profMenuShut(); if(typeof accSignOut==='function')accSignOut();};
+ profMenuPhoneWire(m);
  var r=b.getBoundingClientRect();
  m.style.top=(r.bottom+8)+'px'; m.style.right=Math.max(8,window.innerWidth-r.right)+'px';
  m.hidden=false; b.setAttribute('aria-expanded','true'); b.setAttribute('aria-haspopup','menu');
- var f=m.querySelector('[role^=menuitem]'); if(f)f.focus();}
+ var f=m.querySelector('[role^=menuitem]:not([hidden])'); if(f)f.focus();}
+/* THE TOP LINE'S CIRCLES ARE ROWS HERE ON A PHONE, 26 December. The phone's
+   top line is the logo and the profile, so search, the screen guide and the
+   profile loader open from this menu. Each row presses the control the
+   computer draws, so there is one search, one guide and one loader. The guide
+   row is there when the guide's own circle would be. */
+function profMenuPhone(){
+ if(!window.matchMedia||!matchMedia('(max-width:720px)').matches)return '';
+ var gb=document.getElementById('guidebtn');
+ function row(k,nm,ic,off){return '<button type="button" role="menuitem" class="pm-it" data-pmph="'+k+'"'+(off?' hidden':'')+'>'
+  +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg></span><span>'+nm+'</span></button>';}
+ return row('srchbtn','Search the codex','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>')
+  +row('guidebtn','Guide to this screen','<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.7c-.8.4-1.1.9-1.1 1.7M12 17v.2"/>',!gb||gb.hidden)
+  +row('ploadbtn','Load a profile','<circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.4c0-3.2 2.5-5 5.6-5s5.6 1.8 5.6 5M15.4 5.4a3.2 3.2 0 0 1 0 6.1M17.6 14.6c1.9.6 3 2.2 3 4.8"/>')
+  +'<div class="pm-sep" role="separator"></div>';}
+function profMenuPhoneWire(m){
+ m.querySelectorAll('[data-pmph]').forEach(function(x){
+  x.onclick=function(e){
+   /* stopped here, or the loader's own outside-click listener shuts it again */
+   e.stopPropagation(); profMenuShut();
+   var pb=document.getElementById('profbtn'); if(pb)pb.focus();
+   var t=document.getElementById(x.getAttribute('data-pmph')); if(t)t.click();
+   if(x.getAttribute('data-pmph')==='ploadbtn'){
+    var f=document.querySelector('#pload .pl-i[aria-pressed="true"]')||document.querySelector('#pload .pl-i');
+    if(f)f.focus();}};});}
 function accSignOut(){
  if(ACC_BUSY||typeof authSignOut!=='function')return false;
  ACC_BUSY=true; accBusy(true);

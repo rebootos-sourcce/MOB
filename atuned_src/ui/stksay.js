@@ -137,6 +137,7 @@ function stkSayPaint(){
 function stkSayCut(){
  if(STK_SAY.phase==='idle'&&!STK_SAY.rec)return false;
  STK_SAY.seq++; clearTimeout(STK_SAY.t);
+ if(STK_SAY.stop){try{STK_SAY.stop.abort();}catch(e){} STK_SAY.stop=null;}
  var x=STK_SAY.rec; STK_SAY.rec=null;
  if(x){ x.onresult=x.onend=x.onerror=null; try{ if(typeof x.abort==='function')x.abort(); else x.stop(); }catch(e){} }
  /* the voice is cut only while it is still this button's line: when another
@@ -152,7 +153,7 @@ function stkSayCut(){
     focus itself, so whatever changed while this was speaking is what returns. */
  if(typeof sndHarmSync==='function')sndHarmSync();
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law=''; stkSayPaint(); }
 /* the Journal's Talk, stopped through its own stop path, so one recogniser */
 function stkSayJournalOff(){
  if(!(ST_LISTEN||ST_WANT_LISTEN))return;
@@ -167,7 +168,7 @@ function stkSayJournalOff(){
    packed under that (fieldSayChunks), each one after the last has played,
    and the microphone opens only after the final one. A single line is a
    list of one and runs exactly as it did. */
-function stkSaySpeak(line,listen){
+function stkSaySpeak(line,listen,ctx,force){
  var lines=[].concat(line), seq=++STK_SAY.seq;
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  /* THE SELECTION HARMONIC FADES UNDER SPEECH, 4 December, slice D of the
@@ -187,7 +188,8 @@ function stkSaySpeak(line,listen){
      after this one moves it, and then this line was talked over, not
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
-  stSrcSpeak(lines[i],{kind:'reading',
+  var now=String(lines[i]); if(!now){ if(listen&&stkSayCanHear())stkSayListen(seq); else stkSayIdle(); return; }
+  stSrcSpeak(now,{kind:'reading',modelContext:ctx||undefined,force:!!force,
    onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); if(fieldSayStatusIs(FSAY_WAIT_SAY)||fieldSayStatusIs(FSAY_BUSY_SAY))status(''); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
@@ -311,7 +313,7 @@ function fieldSayAllowed(sel){
   (typeof lockSees==='function'&&lockSees(sel.kind));}
 function fieldSayRead(){
  var p=typeof CURP==='undefined'?null:CURP;
- if(fieldSayVersion(p)===null||typeof readSeenOf!=='function'||typeof showOnly!=='function'||showOnly(p))return null;
+ if(fieldSayVersion(p)===null||typeof readSeenOf!=='function')return null;
  var r=readSeenOf(p);return r&&r.rec===p.id&&!r.unread?r:null;}
 function fieldSayGraph(r){
  if(!r||typeof traceFromRecord!=='function')return null;
@@ -325,14 +327,15 @@ function fieldSayScopeMatches(scope,tab,profile,key,show){
  return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
   &&(scope.key===''||show===false);}
 function fieldSayIsRailButton(b){
+ if(b&&b.classList&&b.classList.contains('kbx-seaq'))return true;
  return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
 function fieldSayCurrent(){
  if(STK_SAY.mode!=='field')return true;
+ if(STK_SAY.law)return S.tab===TAB.KNOW&&typeof KBX!=='undefined'&&KBX.sel===STK_SAY.law;
  var scope=STK_SAY.fscope;
  var p=typeof CURP==='undefined'?null:CURP;
  return fieldSayScopeMatches(scope,S.tab,p,
-  scope&&scope.key===''?'':insSelKey(insSelNow()),
-  typeof showOnly==='function'?!!showOnly():true)&&
+  scope&&scope.key===''?'':insSelKey(insSelNow()),false)&&
   (scope.key===''||(scope.version!==null&&scope.version===fieldSayVersion(p)&&fieldSayAllowed(STK_SAY.fsel)));}
 function fieldSayBind(sel){
  var p=typeof CURP==='undefined'?null:CURP;
@@ -344,7 +347,7 @@ function fieldSayBind(sel){
 function fieldSayHold(){
  if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
     (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
-  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null;
+  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law='';
  }}
 function fieldSayAbout(r){
  var sel=insSelNow();
@@ -362,7 +365,10 @@ function fieldSayAbout(r){
     saboteurs is refused here, by name, instead of after the press had
     already selected one it would not read (fieldSayCurrent). */
  var h=insByW(r.sabs||[])[0], hs=h?{kind:'sab',nm:h.nm}:null;
- return hs&&fieldSayAllowed(hs)?{sel:hs,on:false}:null;}
+ if(hs&&fieldSayAllowed(hs))return {sel:hs,on:false};
+ /* no saboteur to start from: the heaviest place, which every plan can see */
+ var a=NODES.filter(function(n){return n&&(n.sq||0)>0;}).sort(function(x,y){return y.sq-x.sq||x.i-y.i;})[0], as=a?{kind:'addr',i:a.i}:null;
+ return as&&fieldSayAllowed(as)&&insightRead(as,r,fieldSayGraph(r),insCtx()).ok?{sel:as,on:false}:null;}
 /* the pages as the panel draws them, insPagesOf, which moves the "It joins"
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */
@@ -394,6 +400,7 @@ function fieldSayChunks(text){
    reading would not do: release only where the panel itself offers one */
 function fieldSayOffer(r,more){
  if(!stkSayCanHear())return '';
+ if(fieldAskReady())return STK_SAY.asked?'':FSAY_ASK;
  var o=[];
  if(more)o.push('more for the next part');
  if(insightCanRelease(STK_SAY.fsel,r).ok)o.push('release to open it');
@@ -436,7 +443,15 @@ function fieldSayGo(n,lead){
  STK_SAY.fpg=n;
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
- stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
+ var whose=lead&&showOnly()?'This is '+(CURP.name||'an example')+'\u2019s, an example. ':'';
+ /* the closing question is chosen as it is spoken: whether the AI can be
+    talked to is asked on the press and known by then */
+ /* a sentence the line check would hold is left out, not the talk with it: a
+    held line used to end the whole press with nothing said about why */
+ var clean=(whose+said).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).filter(function(x){return srcLineOk(x,{kind:'reading'});}).join(' ');
+ var out=fieldSayChunks(clean).reduce(function(a,c){return a.concat(srcLineOk(c,{kind:'reading'})?[c]:c.split(/(?<=[.!?])\s+/));},[]), end=lead?{toString:function(){return fieldSayOffer(r,more);}}:fieldSayOffer(r,more);
+ stkSaySpeak(out.concat(end),true);
+ fieldTurn('me',said); if(!lead)STK_SAY.asked=true;}
 /* THE CQ MARK IS A CONVERSATION, NOT A DOOR TO A FACE, 21 December, the owner:
    "The purpose of CQ is to have a conversation. Not to have a pop-up... if I
    press it, it takes it into speech-to-speech mode. I don't want a pop-up."
@@ -478,11 +493,19 @@ function fieldSayPress(){
     read a pattern aloud as if it were a person's own, but the CQ face the mark
     is drawn for only reads, so a press on an example opens it. (Superseded the same day: the press is
     now a spoken conversation, cqTalkPress above.) */
- if(showOnly()){ cqTalkPress(); return; }
- var r=fieldSayRead();
- if(!r){ cqTalkPress(); return; }
- var ab=fieldSayAbout(r);
- if(!ab){ cqTalkPress(); return; }
+ /* AND IT NEVER LEAVES THE PAGE, 26 December, the owner: "it takes me to the
+    story page as opposed to the speech-to-speech button where CQ is versed in
+    the contents of that insight panel and is willing to discuss it at arm's
+    length, top down, through and through... It should not go to the story
+    panel." An example talks in place too, and says whose it is. An empty panel
+    says so out loud. */
+ if(S.tab===TAB.KNOW&&typeof KBX!=='undefined'){ kbTalkSayPress(); return; }
+ var r=fieldSayRead(), ab=r?fieldSayAbout(r):null;
+ if(!ab){
+  var w1=srcVoiceWhyNot(); if(w1){ status(w1,'fail'); return; }
+  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
+  stkSaySpeak(r?FSAY_NONE:FSAY_EMPTY,false); return; }
+ if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
  if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
@@ -490,10 +513,11 @@ function fieldSayPress(){
     redraw the panel, which took the status line from 94 to 106 ms in
     tests/talkheard.js, and the press is exactly the moment nothing may wait */
  status(FSAY_WAIT_SAY);
- if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
+ if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm,ab.sel.i); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
  STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel);
+ STK_SAY.turns=[]; STK_SAY.asked=false;
  fieldSayGo(ab.on?INS_PAGE:0,true);}
 /* what was heard, against the same narrow set: stop, release, more, again,
    back, and one fixed line for everything else, which says what it can do
@@ -501,7 +525,14 @@ function fieldSayPress(){
 function fieldSayHeard(text){
  if(!fieldSayCurrent()){ stkSayIdle(); return; }
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
- var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=fieldSayRead();
+ /* their words here are read by the same check the journal's are */
+ if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
+ var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
+ if(STK_SAY.law){
+  if(it==='stop')stkSayIdle();
+  else if(/^(again|repeat)$/.test(w))kbTalkSay();
+  else if(!fieldAsk(text,null))kbTalkTold(text);
+  return; }
  if(!r){ stkSayIdle(); return; }
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
@@ -514,6 +545,11 @@ function fieldSayHeard(text){
   fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ /* the talk itself: CQ answers out of what this panel says */
+ if(fieldAsk(text,r))return;
+ fieldSayTold(text,r);}
+/* what the panel alone can answer, when the AI cannot be asked or did not answer */
+function fieldSayTold(text,r){
  var answer=stkSayScopedAnswer(STK_SAY.fsel,r,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');
@@ -521,6 +557,110 @@ function fieldSayHeard(text){
  var pages=fieldSayPages(r);
  stkSaySpeak(fieldSayChunks('I can only read what this holds. '
   +fieldSayOffer(r,!!pages&&(STK_SAY.fpg||0)+1<pages.length)),true);}
+/* ============================================================
+   THE PANEL'S OWN TALK, 26 December (the owner's words are at the press).
+   A question said here goes to the same AI the Story talks to, by the same
+   request (authTalk2), with what this panel says as its notes: the reading's
+   own spoken lines, every part of it, and the chain above and below. Nothing
+   new is worked out for it, and percents and body places stay out because the
+   engine already marks those as not for the voice.
+
+   NOTHING SAID HERE IS KEPT. The turns live in STK_SAY.turns and end with the
+   talk. They are never a journal entry, a draft or a story.
+
+   The answer meets the checks a Story reply meets, sentence by sentence. One
+   that is held, late or refused falls back to what the panel can answer alone.
+   ============================================================ */
+var FSAY_ASK='What do you want to know about it?';
+var FSAY_EMPTY='There\'s nothing in this panel yet. It fills in after you tell me a story.';
+var FSAY_NONE='Nothing heavy is running here right now.';
+var FSAY_TURNS=8;
+function fieldTurn(who,t){
+ STK_SAY.turns=(STK_SAY.turns||[]).concat({w:who,t:String(t).replace(/\s+/g,' ').trim()}).slice(-FSAY_TURNS-1);}
+function fieldAskReady(){
+ return typeof SRC_MODEL!=='undefined'&&SRC_MODEL.state==='ready'&&!!SRC_MODEL.v2ready&&!!SRC_MODEL.briefReady&&
+  !!SRC_MODEL.briefGroups&&srcModelConsentNow()==='yes'&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)&&!srcModelCappedNow();}
+var FSAY_REG={what:'What it is',how:'How it runs',behaviour:'How it shows, and what to do',mechanic:'How it is built',inversion:'The other side of it'};
+/* the panel in words, inside the size one request may carry. Each part gets an
+   even share, so a long first page never costs the last one. */
+function fieldNotes(sel,r){
+ var ctx=insightConversationContext(sel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
+ if(!ctx)return '';
+ var who=srcModelWho(CURP,authSession()), nm=function(a){return (a||[]).map(function(n){return typeof n.nm==='string'?stkSayWord(n.nm):n.kind==='addr'&&BY[n.i]?BY[n.i].k:'';}).filter(Boolean).slice(0,6).join(', ');};
+ var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+(IR_WORD[IR_TYPE[sel.kind]||'pattern'])+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
+ var c=ctx.cascade||{}, up=nm(c.ancestors), dn=nm(c.descendants);
+ var tail=(up?' Above it in the chain: '+up+'.':'')+(dn?' Under it: '+dn+'.':'');
+ var parts=ctx.pages.map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
+ var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-2;
+ parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
+  var each=Math.floor(room/(parts.length-i))-p.l.length-4;
+  p.o=each<30?'':' '+p.l+': '+srcModelFit(srcModelStrip(p.t,who).text,each); room-=p.o.length;});
+ var order=Object.keys(FSAY_REG).map(function(k){return FSAY_REG[k];});
+ parts.sort(function(a,b){return order.indexOf(a.l)-order.indexOf(b.l);});
+ return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text).slice(0,SRC_BRIEF_MAX);}
+/* the checks a Story reply meets (srcModelLand), over this talk's own words */
+function fieldVet(raw,text,notes){
+ var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
+ var last=(STK_SAY.turns||[]).filter(function(x){return x.w==='me';}).slice(-1)[0], prev=last?last.t:'';
+ var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
+ var line=srcModelTake(raw,false); if(!line)return null;
+ var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
+ var pr=lucRead(text,prev);
+ kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
+ var gc={turns:mine.slice(0,-1),prev:prev,done:{},quiet:false};
+ var rc=srcReplyCut(kept,function(t){
+  var h=cqgHold(t,text,gc); if(h)return {why:h.why,whole:h.whole};
+  if(srcDoneClaim(t))return {why:'a job this talk does not do'};
+  if(!srcLineOk(t,ctx))return {why:'srcVetLine'};
+  return srcBriefGround(t,notes,ctx.text)?'':{why:'srcBriefGround'};});
+ return rc.line?{line:rc.line,ctx:ctx}:null;}
+/* A LAW ON THE KNOWLEDGE BASE, 26 December, the same talk over the page that is
+   open: its name, what it says, its opposite and its practice, all the page's
+   own words. Moving to another law ends it. */
+function kbTalkParts(){
+ if(KBX.sel==='cq')return {nm:kbxName2(),say:KBX_BOOKSAY,opp:'',co:''};
+ var e=kbxLaw(KBX.sel), r=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null;
+ return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
+function kbTalkNotes(){
+ var p=kbTalkParts();
+ return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
+  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX);}
+function kbTalkSpeak(said){
+ var ok=function(x){return srcLineOk(x,{kind:'reading'});};
+ var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
+ stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:'Say opposite, practice or stop.':'';}}),true);
+ fieldTurn('me',said);}
+function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
+function kbTalkTold(text){
+ var p=kbTalkParts(), t=String(text).toLowerCase();
+ if(p.opp&&/opposite|against|break|other side/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
+ if(p.co&&/practice|practise|do|use|try|how/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
+ kbTalkSay();}
+function kbTalkSayPress(){
+ var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
+ if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
+ stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel;
+ STK_SAY.turns=[]; STK_SAY.asked=false; kbTalkSay();}
+/* true when the question went out; the answer speaks and the microphone opens again */
+function fieldAsk(text,r){
+ if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
+ var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
+ try{notes=STK_SAY.law?kbTalkNotes():fieldNotes(STK_SAY.fsel,r);}catch(e){}
+ if(!sent||!notes)return false;
+ var hint=STK_SAY.law?'the law of '+kbxName2():'the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
+ var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
+ var seq=++STK_SAY.seq, stop=new AbortController();
+ STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
+ fieldTurn('them',sent); stkSayNote('talked'); stkSayPaint();
+ authTalk2(sent,/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say',recent,stop.signal,SRC_MODEL.by,undefined,undefined,hint,false,notes,undefined,undefined).then(function(a){
+  if(seq!==STK_SAY.seq)return;
+  STK_SAY.stop=null;
+  if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
+  if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
+  var v=null; try{v=a.ok?fieldVet(a.line,text,notes):null;}catch(e){}
+  if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
+  fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
+ return true;}
 /* the ring says what it does where it is: here it talks and stops, on every
    other page it takes the person to the Journal. Pressed only while the voice
    is really playing or the microphone really open. */
@@ -535,7 +675,7 @@ function fieldSayHelloPaint(){
   b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
   b.setAttribute('aria-pressed',String(live));
   b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',busy?'Stop.':'SeaQ reads this aloud, then listens.');});}
+  b.setAttribute('data-tip',busy?'Stop.':'Talk with SeaQ about this.');});}
 function fieldSayLeave(){
  fieldSayHold(); fieldSayHelloPaint();}
 

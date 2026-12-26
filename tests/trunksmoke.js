@@ -37,12 +37,9 @@ async function run(browser,w,h){
     return {quick:box(document.getElementById('quickgo')),
             secs:secs.map(s=>[s,box(document.querySelector('.secb[data-sec="'+s+'"]'))])};
   },SECTIONS);
-  /* at phone width the section bar is folded away and its buttons have no box
-     until it is opened, so there the buttons must exist and be pressable (the
-     loop below presses each); on the desktop they must be drawn */
-  const wide=w>=1000;
-  ok(menu.quick||!wide,tag+'the Quick button is drawn');
-  for(const [s,drawn] of menu.secs) ok(drawn||!wide,tag+'the '+s+' button is drawn');
+  /* drawn at both widths: along the top on the desktop, the thumb tabs on a phone */
+  ok(menu.quick,tag+'the Quick button is drawn');
+  for(const [s,drawn] of menu.secs) ok(drawn,tag+'the '+s+' button is drawn');
   ok(await p.evaluate(()=>document.body.getBoundingClientRect().height>300),tag+'the page has a body to look at');
   for(const name of ['quick',...SECTIONS]){
     errs=[];

@@ -54,18 +54,26 @@ const ROUTE={
   const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
   await p.goto('file://'+path.resolve('source.html')+'?dev=1'); await booted(p);
   await p.evaluate(()=>{ loadP(3); });
-  const shown=()=>p.evaluate(()=>{ const x=document.getElementById('guidebtn'); return !!(x&&!x.hidden&&x.getClientRects().length); });
+  /* CHANGED 26 December: at a phone width the top line is the logo and the profile, and the guide's door is the row
+     "Guide to this screen" in the profile menu. There, shown and sized and pressed all mean that row. */
+  const phone=W<=720, ROW='#profmenu [data-pmph="guidebtn"]';
+  const menu=()=>p.evaluate(()=>{ profMenuShut(); profMenu(); });
+  const door=async()=>{ if(!phone)return p.evaluate(()=>{ const x=document.getElementById('guidebtn'); return x&&!x.hidden&&x.getClientRects().length?(r=>[r.width,r.height])(x.getBoundingClientRect()):null; });
+   await menu(); const r=await p.evaluate(s=>{ const x=document.querySelector(s); return x&&x.getClientRects().length?(r=>[r.width,r.height])(x.getBoundingClientRect()):null; },ROW);
+   await p.evaluate(()=>profMenuShut()); return r; };
+  const shown=async()=>!!(await door());
+  const tapDoor=async()=>{ if(!phone)return p.click('#guidebtn'); await menu(); await p.click(ROW); };
   const keys=await p.evaluate(()=>Object.keys(GUIDE));
   /* CHANGED 25 December, one card a page (ui/pagepop.js): the circle brings the page's card back where it has one, and the
      guide is its Show me. A page with no card opens the guide on the first press, as before. */
-  const press=async()=>{ await p.click('#guidebtn'); if(await p.$('#pgpop [data-ppshow]'))await p.click('#pgpop [data-ppshow]'); };
+  const press=async()=>{ await tapDoor(); if(await p.$('#pgpop [data-ppshow]'))await p.click('#pgpop [data-ppshow]'); };
   ok(keys.length>0,'GUIDE carries '+keys.length+' screens: '+keys.join(', '));
   for(const k of keys){
    if(!ROUTE[k]){ ok(false,k+': no route in this gate to reach it'); continue; }
    await p.evaluate('('+ROUTE[k].toString()+')()'); await p.waitForTimeout(500);
    ok(await p.evaluate(()=>guideKey())===k, k+': the screen answers to its own key');
    ok(await shown(), k+': the circle is shown');
-   const tb=await p.evaluate(()=>{ const r=document.getElementById('guidebtn').getBoundingClientRect(); return [r.width,r.height]; });
+   const tb=await door()||[0,0];
    ok(tb[0]>=44&&tb[1]>=44, k+': the circle is '+tb.map(Math.round).join(' by ')+', at the tap floor');
    await press(); await p.waitForTimeout(300);
    const o=await p.evaluate(()=>({open:GD.open, rows:GD.rows.length,
@@ -102,7 +110,7 @@ const ROUTE={
   const ekHas=await p.evaluate(k=>!!GUIDE[k],ek);
   ok(!ekHas, ek+': the no-guide probe lands on a screen with no guide');
   if(!ekHas){ ok(await shown(), ek+', which has a card and no guide: the circle is shown');
-   await p.click('#guidebtn'); await p.waitForTimeout(300);
+   await tapDoor(); await p.waitForTimeout(300);
    ok(await p.evaluate(()=>!!document.getElementById('pgpop')&&!document.querySelector('#pgpop [data-ppshow]')&&!GD.open), ek+': the circle opens the card alone');
    await p.keyboard.press('Escape'); }
   /* the switch */

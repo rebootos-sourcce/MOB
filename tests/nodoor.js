@@ -38,7 +38,13 @@ const HTML = fs.readFileSync(SRC);
 
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
-const booted = pg => pg.waitForFunction(() => typeof isBooted === 'function' && isBooted(), null, { timeout: 30000 });
+/* the opening film waits for a press (25 December): press Skip, the way a person does, and then wait for the boot.
+   A page the film does not stop (the ?dev=1 door) goes straight through */
+const booted = async pg => {
+  await pg.waitForFunction(() => (typeof isBooted === 'function' && isBooted()) || !!(window.ATU_INTRO && window.ATU_INTRO.state === 'wait'), null, { timeout: 30000 });
+  if (await pg.evaluate(() => !!(window.ATU_INTRO && window.ATU_INTRO.state === 'wait'))) await pg.click('#intro-skip');
+  await pg.waitForFunction(() => typeof isBooted === 'function' && isBooted(), null, { timeout: 30000 });
+};
 
 /* a context that serves the build at any http(s) address and refuses
    everything else, so the origin is whatever the test says it is and no
