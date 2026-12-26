@@ -375,6 +375,7 @@ function questHubJob(name,ask,make,said,from){
 cqPlug({id:'quest',
  brief:function(){return avOwn()?questBrief(CURP):null;},
  read:{
+  workon:function(){return questPickSay(questPick(CURP,{}));},
   quest:function(){
    if(!avOwn())return 'This is a worked example. It has no quest.';
    var t=questToday(CURP), x=questCardRun('main');

@@ -48,11 +48,14 @@ async function walkOld(page, opts) {
 async function walkV3(page, opts) {
   opts = opts || {};
   const valueOf = typeof opts.values === 'function' ? opts.values : (opts.values ? (i => opts.values[i]) : (i => (i * 7 + 3) % 11));
-  const ready = () => page.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'end' ? 'end' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 }).then(h => h.jsonValue());
+  const ready = () => page.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' ? 'end' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 }).then(h => h.jsonValue());
   await page.click('#qz3-ready');
   let pressed = 0;
   while (pressed < 60) {
-    if (await ready() === 'end') break;
+    const on = await ready();
+    if (on === 'end') break;
+    /* a clip may end or fail on its own between the look and the press */
+    if (on === 'show') { await page.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); continue; }
     if (await page.isHidden('#qz3-type')) await page.click('#qz3-key');
     await page.fill('#qz3-num', String(valueOf(pressed)));
     await page.press('#qz3-num', 'Enter');

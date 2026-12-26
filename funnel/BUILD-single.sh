@@ -112,6 +112,8 @@ PASSTHROUGH = {'product.html'}
 # her circle on the question screen (?quiz=3), beside the page and set by script:
 # inlined it would push the quiz page over its ceiling (tests/quizsize.js)
 (here/'dist'/'cq-still.webp').write_bytes((here/'cq-still.webp').read_bytes())
+(here/'dist'/'show').mkdir(exist_ok=True)
+for f in sorted((here/'show').iterdir()): (here/'dist'/'show'/f.name).write_bytes(f.read_bytes())
 # HER RING FOR THE SPOKEN QUESTIONS, 25 December: the app's own circle as one
 # file beside the quiz, loaded only behind ?quiz=3, after the page. Its own cut
 # of the engine, shut in a function so it cannot collide with the page's.

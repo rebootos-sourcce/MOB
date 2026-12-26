@@ -124,7 +124,7 @@ function qzHeard(text){
  if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
  if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
  if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
- if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ if(/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))return {k:'go'};
  var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
  if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
   return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
