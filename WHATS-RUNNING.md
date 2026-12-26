@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 00:30 UTC. The newest note, and it wins over every one below
+## 26 December, 01:20 UTC. The newest note, and it wins over every one below
+
+- **Published:** Liberation and five levels on Achievements. New pop-ups on Compass, Field and Body. Ask CQ what to work on, and she picks one saboteur and says why.
+- **Being built:** badge banners three across, the owner's pick. The other thirteen challenge badges. The yes that starts a quest. The spoken questions.
+- **Drawn:** all 14 challenge badges, all 33 saboteurs, and the 20 to 80 show.
+- **Next:** the same pop-up on the other pages, then the universal laws as one moving story.
+
+## 26 December, 00:30 UTC. Older than the note above, which wins
 
 - **Live and seen:** on the Compass, solid red and green cards, limbo from 40 to 60, and a side quest pocket. The Compass background matches the Body page. A new account from the quiz gets a true Summary. Saying bank in Quick keeps a line.
 - **Being built:** five levels and moving badges on Achievements, Liberation first. Page pop-ups that point at the real page. The questions spoken with CQ, still hidden.
