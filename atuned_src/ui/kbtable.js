@@ -122,9 +122,10 @@ function kbxRail(){
 function kbxLawPage(e){
  var r=(typeof lawRecOf==='function')?lawRecOf(e.c):null, col=kbxFamCol(e.a);
  var blk=function(lb,t){return t?'<div class="kbx-pr"><div class="kbx-lb">'+lb+'</div><p>'+esc(kbxEnd(t))+'</p></div>':'';};
- return '<div class="kbx-p">'
+ return '<div class="kbx-p'+(e.a==='nature'?' kbx-drawn':'')+'">'
   +'<div class="kbx-ey"><b style="background:'+(e.a==='meta'?KBX_BLUE:col)+'"></b>'+esc(e.a==='meta'?'The frame':kbxFamName(e.a))+'</div>'
   +'<div class="kbx-hd"><span class="kbx-ic"'+kbxTipAttr(e)+'>'+kbxMark(e.c,48)+'</span><h1>'+esc(kbxName(e))+'</h1></div>'
+  +(typeof laws13Html==='function'?laws13Html(e):'')
   +'<p class="kbx-ld">'+esc(e.d||'')+'</p>'
   +blk('Opposite',r&&r.opp)+blk('Practice',r&&r.co)+'</div>';}
 /* the formula's page: the lead, the picture, the three terms, the closing line */
@@ -255,15 +256,17 @@ function kbxPaint(){
   h.setAttribute('data-tip',n+' laws. '+(on?'Press to fold them.':'Press to open them.'));});
  l.scrollTop=was; kbxFade();
  var c=document.getElementById('kbxc'); if(c){c.innerHTML=kbxCentre(); c.scrollTop=0;}
+ if(typeof LAWS13!=='undefined')LAWS13.mount();
  var r=document.getElementById('kbxr'); if(r){r.innerHTML=kbxRight(); r.hidden=!kbxFilm(); document.getElementById('kbx').classList.toggle('nofilm',r.hidden);}
  var sel=l.querySelector('.kbx-r1.on,.kbx-f.on');
  /* bring the lit row into view once, and again when the unfurl has finished: while the
     section is still opening its rows have no height to scroll to */
- if(sel&&sel.scrollIntoView&&!sel.closest('.kbx-s:not(.open)'))[0,380].forEach(function(ms){setTimeout(function(){try{if(sel.isConnected&&sel.classList.contains('on'))sel.scrollIntoView({block:'nearest'});}catch(e){}},ms);});}
+ if(sel&&sel.scrollIntoView&&!sel.closest('.kbx-s:not(.open)')&&!(typeof LAWS13!=='undefined'&&LAWS13.moving()))[0,380].forEach(function(ms){setTimeout(function(){try{if(sel.isConnected&&sel.classList.contains('on'))sel.scrollIntoView({block:'nearest'});}catch(e){}},ms);});}
 function kbtPaintAll(){
  var host=document.getElementById('knowbody'); if(!host)return;
  kbxPopClose(true);
- host.innerHTML=kbtHtml(); kbtWire(); kbxFade();}
+ host.innerHTML=kbtHtml(); kbtWire(); kbxFade();
+ if(typeof LAWS13!=='undefined')LAWS13.mount();}
 /* the bigger rows never make the rail scroll: a family too long for them closes its rows up, down to the
    1440 height, and one still too long puts the rail back to the 1440 sizes. Only where --ks is over 1. */
 function kbxFit(){
@@ -303,6 +306,8 @@ function kbtWire(){
   if(h){var a=h.parentNode.getAttribute('data-kbxs'); KBX.open=(KBX.open===a)?null:a; kbxPaintOpen(); kbxFade(); return;}
   var nx=t.closest('[data-kbxnext]'); if(nx){kbxPick(nx.getAttribute('data-kbxnext')); return;}
   if(t.closest('#kbxplay')){kbxPopOpen(); return;}
+  if(t.closest('[data-kbx13]')){LAWS13.toggle(); return;}
+  if(t.closest('.kbx-13c')){LAWS13.again(); return;}
   var k=t.closest('[data-kbx]'); if(k)kbxPick(k.getAttribute('data-kbx'));});
  host.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(kbxPopClose())e.stopPropagation(); return;}
@@ -415,6 +420,16 @@ function kbtCss(){
  ' .kbx-card .kbx-pr{grid-column:2;max-width:none}',
  ' .kbx-card .kbx-hd+.kbx-ld+.kbx-pr{margin-top:24px}',
  '}',
+ /* the thirteen Laws of Nature, drawn (ui/laws13.js): wide on a wide card, square on a phone */
+ '.kbx-13{position:relative;flex:none;margin-top:22px;width:100%;aspect-ratio:16/9;max-height:min(400px,42vh);border-radius:16px;overflow:hidden;background:#0B0F12}',
+ '.kbx-13c{display:block;width:100%;height:100%;cursor:pointer}',
+ '.kbx-13b{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);cursor:pointer}',
+ '.kbx-13b[hidden]{display:none}',
+ '.kbx-13b svg{width:18px;height:18px;fill:#FFFFFF}',
+ '.kbx-13b .s,.kbx-13b.on .p{display:none}.kbx-13b.on .s{display:block}',
+ '.kbx-13b:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}',
+ '@media (max-width:900px){.kbx-13{aspect-ratio:1/1;max-width:480px;max-height:none}.kbx-13b{width:44px;height:44px}}',
+ '@container (min-width:900px){.kbx-card .kbx-p.kbx-drawn{grid-template-rows:auto auto auto auto 1fr}.kbx-card .kbx-drawn .kbx-13{grid-column:1/-1;grid-row:3}.kbx-card .kbx-drawn .kbx-ld{grid-row:4/span 2}.kbx-card .kbx-drawn .kbx-pr{margin-top:24px}}',
  /* the formula's page, placed as the comp places it (card top is y 120) */
  '.kbx-fp{position:relative;padding:30px clamp(24px,calc((100% - 664px)/2),48px) 24px}',
  '.kbx-fp h1{font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.01em}',
