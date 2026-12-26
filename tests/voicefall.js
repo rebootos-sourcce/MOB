@@ -145,7 +145,8 @@ async function open(browser,w,h,inits,FILE,booted){
  const p=await browser.newPage({viewport:{width:w,height:h}});
  for(const f of inits)await p.addInitScript(f[0],f[1]);
  await p.goto(FILE); await booted(p);
- await p.evaluate(async()=>{ loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,320)); });
+  /* 26 December: the typing fallback lives on the merged Journal page (DECISIONS.md, "Build merged page"; Story draws no text, "No text on CQ's screen"). Every check below is unchanged; only the page it opens moved. */
+ await p.evaluate(async()=>{ loadP(0); setTab(TAB.REFLECT); render(); await new Promise(r=>setTimeout(r,600)); });
  return p;}
 
 async function voiceFallGate(browser,FILE,ok,booted){

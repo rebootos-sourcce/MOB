@@ -1397,6 +1397,8 @@ function authVoiceText(text){
     spoken opener loses nothing it needs, "Hey." reads fine, and the screen
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
+ /* a name CQ is still asking about is not yet on the profile */
+ if(typeof CQN!=='undefined'&&CQN.pend)who.names.push(CQN.pend.name);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
 /* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
    (TALKFIX step 1.8; the six seconds first written here became nine, and

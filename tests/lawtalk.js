@@ -56,6 +56,6 @@ const HARD = ['My dad died and every Sunday it comes back.', 'He hit me again la
   ok(!(await walk()).some(x => x.includes(q)), 'a loss just told: the walk brings no law');
   ok(!errs.length, 'no page error: ' + errs.join(' | '));
   await browser.close();
-  console.log('\n' + (n - bad) + '/' + n + ' passed');
+  console.log('\n' + (n - bad) + ' passed, ' + bad + ' failed');
   process.exit(bad ? 1 : 0);
 })();

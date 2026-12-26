@@ -27,12 +27,11 @@ and funnel.js and recordlink.js driving the real page, not this file's say so.
 
     python3 tools/quizshake.py ROOTS_FILE MANIFEST_DIR > quiz-engine.js
 """
-import re, sys, pathlib
+import bisect, json, re, subprocess, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import slim
 
 D = re.compile(r'^(?:async\s+)?(?:function\*?|var|let|const|class)\s+([A-Za-z_$][\w$]*)')
-IDENT = re.compile(r'[A-Za-z_$][\w$]*')
 
 def read_roots(path):
     out = []
@@ -40,6 +39,28 @@ def read_roots(path):
         ln = ln.split('#', 1)[0].strip()
         out += ln.split()
     return out
+
+# THE EDGES ARE REAL CODE, 26 December. An identifier was any word in a chunk, so the word "read" or "input"
+# inside a sentence of text pulled in the front door and the whole story scanner behind it: 165 KB the page never
+# runs, and the engine passed its ceiling. The TypeScript parser says which words are names: a word inside a
+# string, a property being read (a.read) and a key being written ({read:1}) are not.
+NAMES_JS = r"""
+const ts=require('typescript'), fs=require('fs');
+const src=fs.readFileSync(0,'utf8');
+const sf=ts.createSourceFile('m.js',src,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+const out=[];
+(function walk(n){
+ if(ts.isIdentifier(n)){const p=n.parent;
+  if(!((ts.isPropertyAccessExpression(p)&&p.name===n)||(ts.isPropertyAssignment(p)&&p.name===n)))
+   out.push([sf.getLineAndCharacterOfPosition(n.getStart(sf)).line,n.text]);}
+ ts.forEachChild(n,walk);})(sf);
+process.stdout.write(JSON.stringify(out));
+"""
+
+def names_by_line(text):
+    r = subprocess.run(['node', '-e', NAMES_JS], input=text, capture_output=True, text=True, encoding='utf-8')
+    assert r.returncode == 0, 'the parser could not read the engine: ' + r.stderr[:400]
+    return json.loads(r.stdout)
 
 def shake(src_dir, roots, omit):
     src_dir = pathlib.Path(src_dir)
@@ -66,7 +87,13 @@ def shake(src_dir, roots, omit):
     decl = {}
     for i, (t, ns) in enumerate(chunks):
         for n in ns: decl.setdefault(n, []).append(i)
-    toks = [set(IDENT.findall(t)) for t, ns in chunks]
+    first, at = [], 0
+    for t, ns in chunks:
+        first.append(at); at += t.count('\n') + 1
+    assert at == text.count('\n') + 1, 'the chunks do not add up to the engine'
+    toks = [set() for _ in chunks]
+    for line, name in names_by_line(text):
+        toks[bisect.bisect_right(first, line) - 1].add(name)
     missing = [r for r in roots if r not in decl]
     assert not missing, 'roots the engine does not declare: ' + ', '.join(missing)
     keep, stack = set(), []

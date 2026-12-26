@@ -1389,6 +1389,9 @@ function recordLinkBoot(){
      states. tests/recordlink.js's exact-text check caught it. */
   var held=typeof authSession==='function'&&authSession();
   if(!held){ RECORD_LINK_JOIN=true; if(typeof loginRedraw==='function')loginRedraw(); }
+  /* the import reset the plan to Free, so a signed in person's plan is read again at once. It was read by
+     recordPlanTail, which left with the old wording of the line below, 26 December */
+  else if(typeof authPlanRead==='function')authPlanRead();
   /* PLAIN WORDS, 26 December. This line named the record ("Loaded Web
      reading") and told a person who had never had a plan that it was reset */
   recordLinkSay('Your answers are here.'+(held?'':' Create an account to keep them.')+(copied?' They were already on this device, so this is a second copy.':'')+still,

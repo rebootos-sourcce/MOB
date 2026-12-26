@@ -15,7 +15,7 @@ let PASS=0,FAIL=0;
 const ok=(c,m)=>{ if(c)PASS++; else {FAIL++; console.log('  FAIL '+m);} };
 const WORDS='cant stand people always yelling at me';
 (async()=>{
- const browser=await chromium.launch(); require('./net.js').guardBrowser(browser);
+ const browser=await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); require('./net.js').guardBrowser(browser);
  for(const voice of [false,true]){
   const ctx=await browser.newContext({viewport:{width:1600,height:1000}});
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));

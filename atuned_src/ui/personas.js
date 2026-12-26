@@ -681,24 +681,15 @@ function lawsFor(p){ return p.law || LAWSET[p.nm] || {_:LAW_DEFAULT}; }
    Profile. Printed as typed, because title casing a name is a claim about
    how the person spells it.
 
-   21 DECEMBER, THE ADDRESS SPEAKS WHEN THE RECORD HAS NO NAME. The owner
-   signed in for the first time, before any quiz, and the chip read Profile
-   over an account that had just said who it was: a blank record has no name
-   and nothing carried the account's into the label. Now a record with no
-   name falls back to the first word of the signed in address, capitalised
-   (lance@atuned.world reads Lance), and only that word, never the address,
-   so a screenshot still carries no email. An address with no letters up
-   front (a number) has no word and reads Profile. This is the one place the
-   chip's name is decided: the bar entry, the picker's list and the profile
-   menu header all read it. */
-function pselMailName(){
- var ses=(typeof authSession==='function')?authSession():null;
- var m=ses&&typeof ses.email==='string'?/^\s*([A-Za-z\u00C0-\u024F]+)/.exec(ses.email):null;
- return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():'';}
+   21 DECEMBER, THE ADDRESS SPEAKS WHEN THE RECORD HAS NO NAME, AND THAT IS
+   OVERRIDDEN, 26 December: CQ asks what to call them now (ui/cqname.js), so
+   the chip reads that name, or the profile's, or Profile. Never a piece of
+   the signed in address: it was a guess at a name, printed as theirs. */
 function pselOwnName(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  var nm=(own&&typeof own.name==='string')?own.name.trim():'';
- return ownName(nm)||pselMailName()||'Profile';}
+ var first=own&&own.who&&String(own.who.first||'').trim();
+ return (first?capName(first):ownName(nm))||'Profile';}
 /* and the bar's entry is rewritten when the name or the record under it
    changes: the list is built once, before the boot has pointed PROF_BY at the
    stored record, so without this a named record read Profile until the first

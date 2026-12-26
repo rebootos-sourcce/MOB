@@ -37,7 +37,7 @@ const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript'};
   r.writeHead(200,{'content-type':TYPE[path.extname(n)]||'text/plain','content-security-policy':csp});
   r.end(f?fs.readFileSync(f):'<!doctype html><title>probe</title><script>fetch("https://example.com/").catch(()=>{})</script>');});
  await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1:'+srv.address().port+'/';
- const b=await chromium.launch(); require('./intro.js').pressFilm(b);
+ const b=await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); require('./intro.js').pressFilm(b);
  const open=async name=>{
   const ctx=await b.newContext({viewport:{width:1440,height:900}}), page=await ctx.newPage(), out=[], asked=new Set();
   await page.exposeFunction('__refused',x=>{out.push(x);});

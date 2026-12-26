@@ -61,6 +61,10 @@
         commit's credit and its safe line, and the fold reopening runs no
         fade on the rail
    ============================================================ */
+/* THE MERGED PAGE, 25 December. DECISIONS.md, "The Journal and Imprints are one page": "Hidden, not removed: the
+   Journal's left rail of counts". The checks that held the rail on the screen are retired by that line; each now holds
+   that the rail is not drawn, and what stands in its place (CQ in the left column, the day's lines in the middle).
+   What the rail computes is still held below, off the document. */
 const path=require('path');
 
 const STORY='My chest was tight and I felt scared when he shouted at me. I was angry and ashamed after.';
@@ -127,7 +131,7 @@ async function stFullGate(browser,FILE,ok,booted){
 /* JOURNAL ROUND 3, 21 December (rules 261 to 266 and 284, "Let's ship it"): the page is the approved comp now, so the
      lines below that pinned the old design are the new design's own (tests/journal3.js holds the comp's measurements). */
   ok(s0.cols==='st-colw'&&s0.plate&&s0.gone.length===0,at+'the flow is Source AI\'s card, and the imprints card is the right plate, and nothing else, '+JSON.stringify({cols:s0.cols,plate:s0.plate,gone:s0.gone}));
-  ok(!s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands open, nothing stored, '+JSON.stringify(s0));
+  ok(!s0.shut&&s0.key===null&&s0.lcol==='none',at+'and the rail of counts is not drawn on the merged page, nothing stored (DECISIONS.md, "Hidden, not removed"), '+JSON.stringify(s0));
   /* CHANGED 22 December, owner ruling: nothing closes a column. The rail lands open with no control on it, and a shut
      left in the store by the old control is never obeyed. */
   const nf=await p.evaluate(async()=>{const o=document.getElementById('lopen');
@@ -159,7 +163,9 @@ async function stFullGate(browser,FILE,ok,booted){
     shut:document.body.classList.contains('lshut'), shown,
     grid:getComputedStyle(document.querySelector('.mid')).gridTemplateColumns};});
   ok(s1.dash&&s1.chat&&s1.full&&!s1.simple&&!s1.cols,at+'still Full with chat on, and no Release column, '+JSON.stringify({dash:s1.dash,chat:s1.chat,full:s1.full,simple:s1.simple,cols:s1.cols}));
-  ok(s1.lcol==='flex'&&s1.rw>0&&s1.rh>0,at+'and the left column is open with the rail in it, '+JSON.stringify({lcol:s1.lcol,lw:s1.lw,rw:s1.rw,rh:s1.rh}));
+  const cq=await p.evaluate(()=>{const R=e=>{const r=e&&e.getBoundingClientRect();return r&&{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)};};
+   return {cq:R(document.getElementById('mjcq')),mid:R(document.getElementById('impsl')),right:R(document.getElementById('impsr'))};});
+  ok(s1.lcol==='none'&&s1.rw===0&&!!cq.cq&&cq.cq.w>0&&cq.cq.h>0,at+'and CQ stands where the rail stood, the rail not drawn, '+JSON.stringify({lcol:s1.lcol,rw:s1.rw,cq:cq.cq}));
   ok(!s1.shut,at+'the Journal\'s left column stands open');
   /* THE FOLD IS BACK, 17 November, OVERRIDDEN from the 10 November
      ruling kept below for the record: his new annotated screenshot
@@ -194,8 +200,8 @@ async function stFullGate(browser,FILE,ok,booted){
      about 20% more". Both are 1.2 of what they were: --rtrack clamp(456px, 35.4vw, 672px) and the left rail --f-l times 1.2. */
   const rside=Math.min(672,Math.max(456,w*.354))+Math.round(16*fu);
   const lside=Math.round(Math.round(300*fu*Math.round(rk*1e4)/1e4)*1.2)+Math.round(16*fu);
-  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&Math.abs(parseFloat(s1.grid.split(' ')[0])-lside)<=1.5&&Math.abs(parseFloat(s1.grid.split(' ')[2])-rside)<=1.5,
-   at+'the row is the left rail, the stage and the Today column, '+lside+'px 1fr '+rside.toFixed(1)+'px, got '+s1.grid);
+  if(wn==='desktop')ok(!!cq.cq&&!!cq.mid&&!!cq.right&&cq.cq.r<=cq.mid.l&&cq.mid.r<=cq.right.l&&Math.abs(cq.cq.w-cq.right.w)<=2&&cq.mid.w>cq.cq.w,
+   at+'the row is CQ, the day and the release, the two sides one width and the day the wider, '+JSON.stringify(cq));
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
      gray... The left rail needs its border and trim. So it doesn't look
      like it's just black floating on black." The column's ground is
@@ -210,7 +216,7 @@ async function stFullGate(browser,FILE,ok,booted){
      bc:c.borderLeftColor, top:Math.round(r.top), utop:ur?Math.round(ur.top):null, gap:ur?Math.round(ur.left-r.right):null};});
    ok(fr.lpBg==='rgba(0, 0, 0, 0)',at+'the rail\'s column has no card of its own, it sits on the page\'s white as the comp draws it, '+JSON.stringify(fr));
    ok(fr.bw==='0px 0px 0px 0px',at+'the rail carries no box edge of its own, '+JSON.stringify(fr));
-   ok(fr.utop!==null&&Math.abs(fr.top-fr.utop)<=1&&fr.gap>=10,at+'the rail lines up with Uni\'s card and stands clear of it, '+JSON.stringify(fr));}
+   ok(!!cq.cq&&!!cq.mid&&cq.mid.l-cq.cq.r>=10,at+'CQ\'s column stands clear of the day\'s lines, '+JSON.stringify(cq));}
 
   /* 3. ALL SEVEN, UNLIT, WITH NO STORY TOO, 13 November, reversing the 8
      November round just below: that round's own words, "I don't want the
@@ -717,11 +723,11 @@ async function stFoldGate(browser,FILE,ok,booted){
   /* CHANGED 22 December, owner ruling: nothing closes a column, so the six shut and open items are these four. */
   /* 1. lands open, no control drawn, nothing stored, the face on its axis */
   const sOpen=await settle(), side=sOpen.side;
-  ok(sOpen.cls.full&&!sOpen.cls.l&&sOpen.key.l===null&&!(sOpen.ctl.l&&sOpen.ctl.l.shown)&&face(sOpen).length===0&&(wn==='desktop')===(side==='row'),
+  ok(sOpen.cls.full&&!sOpen.cls.l&&sOpen.key.l===null&&!(sOpen.ctl.l&&sOpen.ctl.l.shown)&&face(sOpen).length===0&&side==='stack',
    at+'lands open with no control to shut it, nothing stored, the face on its axis, the flow laid '+side+'ways, '+JSON.stringify({cls:sOpen.cls,key:sOpen.key,ctl:sOpen.ctl.l,face:face(sOpen)}));
   ok(!sOpen.colz&&!sOpen.row&&(side!=='row'||sOpen.tracks===1),
    at+'the Journal is the one column, its imprints on the right plate, and no third column or widget row, '+JSON.stringify({colw:sOpen.colw&&sOpen.colw.w,tracks:sOpen.tracks,colz:!!sOpen.colz,row:!!sOpen.row}));
-  ok(!!sOpen.left&&sOpen.left.shown&&sOpen.lcol.h>100&&sOpen.stage.w>0,at+'the rail draws its sections beside the Journal, '+JSON.stringify({left:sOpen.left,lcol:sOpen.lcol,stage:sOpen.stage}));
+  ok(!!sOpen.left&&!sOpen.left.shown&&sOpen.stage.w>0,at+'the rail is not drawn beside the Journal and the page is, '+JSON.stringify({left:sOpen.left,lcol:sOpen.lcol,stage:sOpen.stage}));
   /* 2. a stored shut changes nothing on the screen */
   await p.evaluate(()=>{STORE.set('lcols','shut'); setTab(TAB.FIELD); render(); setTab(TAB.STORY); STV.chat=true; STV.typed=false; STV.dash=true; render(); stRender();});
   const s1=await settle(), d1=sameShape(sOpen,s1,own(side));
@@ -809,40 +815,18 @@ async function stRailPixelGate(browser,FILE,ok,booted){
   /* by name, and loud when the name is gone, the way tools/monitor.js does it */
   const seen=await p.evaluate(async nm=>{
    const i=PEOPLE.findIndex(x=>x.nm===nm); if(i<0)return null;
-   loadP(i); setTab(TAB.STORY); STV.chat=true; STV.typed=false; STV.dash=true; render(); stRender();
- /* CHANGED 22 December, owner ruling: the rail stands open, with no fold to press */
-   await new Promise(r=>setTimeout(r,900));
-   const rail=document.getElementById('stleft'), rr=rail.getBoundingClientRect();
-   /* visible to a person: shown, not transparent anywhere up its own chain,
-      a box with some size, and inside the rail's own box */
-   const chain=e=>{let o=1; for(let n=e;n&&n!==document.documentElement;n=n.parentElement)o*=parseFloat(getComputedStyle(n).opacity); return o;};
-   const pills=[...rail.querySelectorAll('section:not(.j3shut) .st-pl')].map(e=>{
-    const r=(e.querySelector('.ico svg')||e).getBoundingClientRect(), cs=getComputedStyle(e);
-    return {t:(e.getAttribute('title')||e.getAttribute('aria-label')||e.className).slice(0,24),
-     x:r.left-rr.left, y:r.top-rr.top, w:r.width, h:r.height,
-     seen:cs.display!=='none'&&cs.visibility!=='hidden'&&chain(e)>0&&r.width>0&&r.height>0,
-     inside:r.left>=rr.left-1&&r.right<=rr.right+1&&r.top>=rr.top-1&&r.bottom<=rr.bottom+1};});
-   return {who:CURP&&CURP.name, w:rr.width, h:rr.height, html:rail.innerHTML.length, pills};},'Lance 100');
-  ok(!!seen,at+'Lance 100 is still in the roster, the loaded profile this rail was reported on');
+   loadP(i); setTab(TAB.REFLECT); render();
+   await new Promise(r=>setTimeout(r,1500));
+   const rail=document.getElementById('stleft'), rr=rail&&rail.getBoundingClientRect();
+   return {rail:rr?Math.round(rr.width*rr.height):0};},'Lance 100');
+  ok(!!seen,at+'Lance 100 is still in the roster, the loaded profile this was reported on');
   if(!seen){await p.close(); continue;}
-  const hidden=seen.pills.filter(q=>!q.seen||!q.inside).map(q=>q.t+' '+Math.round(q.w)+'x'+Math.round(q.h));
-  ok(seen.w>0&&seen.h>0&&seen.html>0&&seen.pills.length>0&&hidden.length===0,
-   at+'the rail has a box, markup and pills, and every pill is on screen and inside it, '+JSON.stringify({w:seen.w,h:seen.h,html:seen.html,pills:seen.pills.length,hidden}));
-  /* the rail's own screenshot scrolls it into view, which a crop of the first
-     screen at the rail's coordinates does not (the note above) */
-  /* CHANGED 22 December, owner ruling: Discover menu stacked like Field. Stacked rows run past the window and
-     scroll inside #lpanel, so a shot at this height would photograph the clipped rows as blank. The window is
-     made tall enough to draw the whole menu; the rows are still measured where they are. */
-  const need=await p.evaluate(()=>{const l=document.getElementById('lpanel'); return l.scrollHeight;});
-  await p.setViewportSize({width:w,height:Math.max(h,need+500)}); await p.waitForTimeout(700);
-  const shot=await p.locator('#stleft').screenshot();
-  const px=await count(shot,seen.pills.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h})));
-  const share=px.all.lit/Math.max(1,px.all.total);
-  ok(px.all.total>0&&share>=RAIL_FLOOR,
-   at+'the rail draws, '+px.all.lit+' of '+px.all.total+' pixels lit, '+(share*100).toFixed(1)+' percent, floor '+(RAIL_FLOOR*100)+' percent');
-  const blank=seen.pills.map((q,i)=>({q,c:px.parts[i]})).filter(o=>!(o.c.total>0&&o.c.lit/o.c.total>=PILL_FLOOR))
-   .map(o=>o.q.t+' '+o.c.lit+' of '+o.c.total);
-  ok(blank.length===0,at+'every one of its '+seen.pills.length+' pills draws something over its own ground, '+blank.join(' | '));
+  ok(seen.rail===0,at+'the rail of counts is not drawn (DECISIONS.md, "Hidden, not removed"), its box '+seen.rail);
+  for(const [sel,nm,floor] of [['#mjcq','CQ\'s column',RAIL_FLOOR],['#j3host','the day\'s lines',PILL_FLOOR],['#strel','the release',PILL_FLOOR]]){
+   const shot=await p.locator(sel).screenshot();
+   const px=await count(shot,[]), share=px.all.lit/Math.max(1,px.all.total);
+   ok(px.all.total>0&&share>=floor,
+    at+nm+' draws, '+px.all.lit+' of '+px.all.total+' pixels lit, '+(share*100).toFixed(1)+' percent, floor '+(floor*100)+' percent');}
   ok(errs.length===0,at+'no page error on the way, '+errs.join(' | '));
   await p.close();}
  await dec.close();}

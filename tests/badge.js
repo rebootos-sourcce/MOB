@@ -8,7 +8,7 @@ const URL_='file://'+path.resolve(process.env.BUILD||path.join(__dirname,'..','s
 let n=0; const fails=[];
 const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
 (async()=>{
- const b=await chromium.launch();
+ const b=await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
  for(const [W,H] of [[1600,1000],[390,844]]){
   const cx=await b.newContext({viewport:{width:W,height:H}}), p=await cx.newPage(), errs=[], tag='@'+W+' ';
   p.on('pageerror',e=>errs.push(e.message));

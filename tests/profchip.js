@@ -11,9 +11,10 @@
    chip is #psel's own entry for the person's record (pselOwnName,
    ui/personas.js), and it read the record's name, which a blank record does
    not have (it is called You). A signed in account had no way into it: the
-   session holds the address and nothing reaches the label. The rule held
-   here is the owner's: the record's name when it has one, else the account
-   address's own first word with a capital, else Profile.
+   session holds the address and nothing reaches the label. OVERRIDDEN, 26
+   December: CQ asks what to call them now (ui/cqname.js), and the chip is
+   that first name, else the record's name, else Profile. Never a piece of
+   the address.
 
    The Avatar on a signed in account with no reading said "Not read yet." in
    its plate and named nothing that puts a reading in. It carries the door
@@ -62,18 +63,20 @@ const SHOT = process.env.PROFCHIP_SHOTS || '';
     const hold = (mail) => pg.evaluate(m => { authHold({ token: 't-chip', account: { id: 'acc_chip', email: m } }, m); }, mail);
     EMAIL = 'lance@atuned.world';
     await hold('lance@atuned.world'); await wait(pg);
-    ok(await chip(pg) === 'Lance', 'signed in as lance@atuned.world on a blank record, the chip reads Lance, not Profile: ' + await chip(pg));
+    ok(await chip(pg) === 'Profile', 'signed in on a blank record, the chip reads Profile and no part of the address: ' + await chip(pg));
     await pg.evaluate(() => { authForget(); pselOwnSync(); });
     await hold('Maya.Chen+test@example.invalid'); await wait(pg);
-    ok(await chip(pg) === 'Maya', 'the first word of the address, capitalised: ' + await chip(pg));
+    ok(await chip(pg) === 'Profile', 'nor for another address: ' + await chip(pg));
     await pg.evaluate(() => { authForget(); pselOwnSync(); });
     await hold('42@example.invalid'); await wait(pg);
-    ok(await chip(pg) === 'Profile', 'an address with no word in it falls back to Profile, not to digits: ' + await chip(pg));
+    ok(await chip(pg) === 'Profile', 'an address with no word in it reads Profile: ' + await chip(pg));
     await hold('lance@atuned.world'); await wait(pg);
     await pg.evaluate(() => { CURP.name = 'ana maria'; pSave(); if (typeof accProfSave === 'function' && 0) accProfSave(); pselOwnSync(); });
-    ok(await chip(pg) === 'ana maria', 'a record with a name wins over the address, printed as typed: ' + await chip(pg));
+    ok(await chip(pg) === 'ana maria', 'a record with a name shows it, printed as typed: ' + await chip(pg));
     await pg.evaluate(() => { CURP.name = 'You'; pSave(); pselOwnSync(); });
-    ok(await chip(pg) === 'Lance', 'and a record called You is no name, so the address speaks again: ' + await chip(pg));
+    ok(await chip(pg) === 'Profile', 'and a record called You is no name: ' + await chip(pg));
+    await pg.evaluate(() => { CURP.who.first = 'lance'; pSave(); pselOwnSync(); });
+    ok(await chip(pg) === 'Lance', 'the name they gave CQ is on the chip: ' + await chip(pg));
     if (W === 1600) {
       const menu = await pg.evaluate(() => { profMenu(); const m = document.querySelector('#profmenu .pm-who'); return m ? m.textContent : ''; });
       ok(/^Lance/.test(menu), 'the profile menu header agrees with the chip: ' + menu);

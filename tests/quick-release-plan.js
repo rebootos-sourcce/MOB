@@ -25,7 +25,7 @@ const native=[sizes,schema.match(/const LINES_PER_CH=\d+;/)[0],
  get(src,'relDoseFor','/k)));}'),get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
  get(src,'relReviewedDispose','\n}'),get(src,'relResting','!RUN.settled;}'),
  get(src,'relJournalOn','!!STORE;}'),get(src,'relJournalClear',"pid,'');}catch(e){}}"),
- get(src,'relOrdered','return L.sort(by);}'),
+ get(src,'relOrdered','return relSeatFirst(L.sort(by));}'),get(src,'relSeatFirst','map(function(x){return x.n;});}'),
  get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
 const a=new Function(native+'\n'+[
  "var disposed=0, REL_REVIEWED_HOST={stop(){disposed++;}}, RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
