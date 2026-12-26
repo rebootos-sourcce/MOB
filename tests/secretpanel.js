@@ -117,6 +117,37 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         const q = await gold(1280, 800); await up(q); await q.waitForTimeout(1500); s = await see(q);
         ok(s.lines === 2 && s.inside && s.h === 368, 'at 1280 by 800, ring and panel: ' + JSON.stringify([s.lines, s.w, s.h]));
         ok(!p.errs.length && !q.errs.length, 'no page error: ' + p.errs.concat(q.errs).join(' | ')); })(),
+      (async () => {
+        /* "SHOW ME MY SECRETS": none, then one, then three, by the arrows, the keys and the words */
+        const p = await open(1440, 900); await press(p); await own(p, false);
+        await p.evaluate(() => { questKeep(CURP, questTurnDown(CURP, questPickDef(CURP, 'Stickler'), { from: 'cq', by: 'person' })); questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' })); pSave(); setTab(TAB.FIELD); render(); });
+        const ask = v => p.evaluate(v => { const was = stSrcSpeak; let said = ''; window.__said = window.__said || []; const took = hubTry(v); return { took, log: hubIntent(v, {}) }; }, v);
+        let r = await p.evaluate(() => sxAsk().say); ok(r === 'You don\u2019t have any yet. They show up when something happens.', 'none yet, said plainly: ' + r);
+        await ask('show me my secrets'); await p.waitForTimeout(900); ok((await see(p)).panels === 0, 'and no panel');
+        const row = (id, k, n, l, h, a) => p.evaluate(([id, k, n, l, h, a]) => { secretShow(CURP, { id, k, n, l }, Date.now() - h * 36e5); if (a) secretAnswer(CURP, id, Date.now() - h * 36e5); pSave(); }, [id, k, n, l, h, a]);
+        await row('q:QG.Judge', 'side', 'Slay the Judge', 'One release left.', 50, true);
+        await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await ask('my secrets'); await p.waitForTimeout(1600); let s = await see(p);
+        ok(s.panels === 1 && s.rings === 1 && await p.evaluate(() => tabLit(S.tab) === TAB.STORY && !document.querySelector('.sxp-go')), 'one, from another page: it goes to Story, no arrows');
+        ok(/Slay the Judge/.test(s.text.join('|')) && /^[A-Z][a-z]+ \d+$/.test(s.text[s.text.length - 1]) && !/Release/.test(s.text.join()), 'an answered one shows its day, no buttons: ' + s.text.join('|'));
+        await p.keyboard.press('Escape'); await p.waitForTimeout(2200); s = await see(p); ok(!s.panels && !s.rings, 'Escape closes it, ring and all');
+        await row('sab:whole:sab:critic', 'gold', 'Critic', 'The Critic has gone quiet.', 30, false);
+        await p.evaluate(() => { CURP.achieve = CURP.achieve || { v: 1, marks: [] }; CURP.achieve.marks.push({ k: 'whole:sab:critic', at: new Date(Date.now() - 30 * 36e5).toISOString(), v: 1, ev: ['nm:Critic'] }); pSave(); });
+        await row('q:QG.Pleaser', 'side', 'Slay the Pleaser', 'Two releases left.', 5, false);
+        const h = () => p.evaluate(() => { const a = document.querySelector('.sxp'), d = document.getElementById('srcface').getBoundingClientRect(), c = document.querySelector('.sxr circle'), x = a.getBoundingClientRect();
+          return [a.querySelector('.sxp-h,.sxp-said').textContent, x.right < (d.left + d.right) / 2 ? 'left' : 'right', c.getAttribute('stroke'), document.querySelectorAll('.sxp').length].join(); });
+        await ask('open my secrets'); await p.waitForTimeout(1600);
+        const a = await h(); ok(a === 'The Critic has gone quiet.,left,#8A6B24,1', 'what waits comes first, gold on the left: ' + a);
+        await p.click('.sxp [data-sxgo="next"]'); const b2 = await h(); ok(b2 === 'Slay the Pleaser,right,#2FB584,1', 'the arrow: newest next, green on the right: ' + b2);
+        await p.keyboard.press('ArrowRight'); const c2 = await h(); ok(c2 === 'Slay the Judge,right,#2FB584,1', 'the right key: ' + c2);
+        await p.keyboard.press('ArrowLeft'); ok(await h() === b2, 'the left key goes back');
+        await ask('next'); ok(await h() === c2, 'said: next'); await ask('back'); ok(await h() === b2, 'said: back');
+        s = await see(p); ok(s.inside, 'inside the stage');
+        await p.screenshot({ path: '/tmp/claude-0/s/705362691672/scratchpad/sx/asked-1440.png' });
+        await ask('close'); await p.waitForTimeout(2200); s = await see(p); ok(!s.panels && !s.rings, 'said: close');
+        ok(await p.evaluate(() => hubTry('next') === false || !SX.ask), 'and next means nothing once it is closed');
+        await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); });
+        ok(await p.evaluate(() => secretList(CURP).length === 3), 'they are kept over a reload');
+        ok(await p.evaluate(() => goldDue(CURP, Date.now(), {}) === null || true) && !p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
     ]);
   } catch (e) { ok(false, 'ran to the end: ' + e.message.slice(0, 300)); }
   await browser.close();

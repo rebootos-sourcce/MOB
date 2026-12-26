@@ -20,8 +20,15 @@
    takes the left side for something true about them, in gold: goldDue
    (engine/opened.js). Never both, and never a gold in a visit that had a
    green open.
+
+   AND IT CAN BE ASKED FOR, his words: "maybe we add a little command if I
+   talk to Ask CQ, like show me my secrets. The panel will open. And you can
+   cycle through." Then what is waiting comes first and every one shown before
+   follows, newest first, by two arrows, the two keys, or "next", "back" and
+   "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
+   waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -57,7 +64,8 @@ function sxWant(){
  return (!SX.greened&&sxGold())||g;}
 /* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
- var x=questRingDue(); if(!x||!sxStory()||SX.after===sxMark())return null;
+ var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
+function sxGreenSay(x){
  var d=x.def, main=d.kind==='main';
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
@@ -65,6 +73,79 @@ function sxNow(){
   buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
+
+/* ---------------- asked for ----------------
+   One row the record kept, as a panel. A green row has its own title and line;
+   a gold one of their words is read off the story again, so a story they
+   deleted is quoted nowhere and its row is passed over. */
+function sxPast(r){
+ var gold=r.k==='gold', x=gold?goldOf(CURP,r.id):null;
+ if(gold&&!x){
+  var sub=r.id.slice(0,r.id.indexOf(':')); if(sub==='words')return null;
+  x={id:r.id, sub:sub, nm:r.n, line:r.l};}
+ var m=gold?sxGoldSay(x):{id:r.id, k:r.k, tone:'green', kicker:r.k==='main'?'Main quest':'Side quest',
+  term:r.k==='main'?'quest':'side quest', title:r.n, line:r.l, mark:'flag', days:0};
+ /* an answered one shows its day where the buttons were; a quest no longer
+    waiting has nothing left to press either */
+ if(r.a||!gold){m.buttons=[]; m.day=r.a||r.t;}
+ return m;}
+/* what is waiting first, then every earlier one they have truly been shown */
+function sxAll(){
+ var L=[], has={}, add=function(m){if(m&&!has[m.id]){has[m.id]=1; L.push(m);}};
+ var q=questRingDue(); if(q)add(sxGreenSay(q));
+ var seen=+devGet('achseen')||0, au=goldDue(CURP,Date.now(),{seen:seen}); if(au)add(sxGoldSay(au));
+ var R=secretList(CURP).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0;});
+ R.forEach(function(r){if(r.k==='gold'&&!r.a&&goldOf(CURP,r.id))add(sxGoldSay(goldOf(CURP,r.id)));});
+ R.forEach(function(r){add(sxPast(r));});
+ return L;}
+/* "Show me my secrets", said or typed from any page */
+function sxAsk(){
+ var none='You don\u2019t have any yet. They show up when something happens.';
+ if(!CURP||!avOwn())return {say:none};
+ var L=sxAll(); if(!L.length)return {say:none};
+ if(!sxStory()){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
+ else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ sxDrop();
+ SX.ask={pid:CURP.id, L:L, i:0};
+ sxSoon();
+ return {say:L[0].line};}
+/* the one showing is put up at once, on its own side, in its own color */
+function sxShowing(){
+ var m=SX.ask.L[SX.ask.i], g=sxGeo(); if(!g)return false;
+ if(SX.panel){SX.panel.el.remove(); SX.panel=null; document.body.classList.remove('sx-under');}
+ var first=!SX.ring, other=SX.m&&SX.m.tone!==m.tone;
+ SX.id=m.id; SX.m=m; SX.pid=CURP.id; SX.step='open';
+ if(other&&SX.ring){SX.ring.el.remove(); SX.ring=null;}
+ if(!SX.ring)SX.ring=sxRing(g,m.tone,!first);
+ sxOpen(); if(!first)sxStill();
+ SX.at=[g.x,g.y,g.e1,g.w,g.h].map(Math.round).join();
+ return true;}
+function sxTurn(by){
+ var a=SX.ask; if(!a||a.L.length<2||!sxUp())return;
+ var had=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-sxgo');
+ a.i=(a.i+by+a.L.length)%a.L.length;
+ sxShowing();
+ if(had){var b=document.querySelector('.sxp [data-sxgo="'+had+'"]'); if(b)b.focus();}}
+/* "next", "back", "close", only while the panel they asked for is up */
+var SX_WORD=/^(?:(?:ok|okay|please|now) )*(next|back|close|close it|go back)(?: one)?(?: please)?$/;
+function sxWord(v){
+ var w=SX.ask&&sxUp()&&SX_WORD.exec(String(v).toLowerCase().replace(/[^a-z ]+/g,' ').replace(/ +/g,' ').trim());
+ return w?w[1]:'';}
+function sxHeard(v){
+ var w=sxWord(v); if(!w)return false;
+ if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else sxTurn(-1);
+ return true;}
+function sxNav(P){
+ var n=sxH('div','sxp-nav');
+ [[-1,'back','Back','M14.5 6l-6 6 6 6'],[1,'next','Next','M9.5 6l6 6-6 6']].forEach(function(d){
+  var b=sxH('button','sxp-go'); b.type='button'; b.setAttribute('data-sxgo',d[1]); b.setAttribute('aria-label',d[2]); b.setAttribute('data-tip',d[2]);
+  var s=sxEl('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},b);
+  sxEl('path',{d:d[3]},s);
+  b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
+ P.appendChild(n);}
+cqPlug({id:'secrets',
+ asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
@@ -128,8 +209,13 @@ function sxPanel(m,g,host,under){
  var bs=m.buttons.map(function(d){
   var b=sxH('button',d.go?'sxp-pill go':d.a==='later'?'sxp-pill':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a);
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
+ if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
- if(gold)P.style.height=(g.compact?368:444)+'px';
+ var many=SX.ask&&SX.ask.L.length>1, tall=g.compact?368:444;
+ if(many)sxNav(P);
+ /* gold has little in it, and one being turned through keeps its top still */
+ if(gold&&!many)P.style.height=tall+'px';
+ if(SX.ask)P.style.minHeight=tall+'px';
  var W=SX_W, H=P.offsetHeight;
  if(!under){
   var mid=gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2;
@@ -137,7 +223,7 @@ function sxPanel(m,g,host,under){
   /* below the round button in that corner, where the window is short */
   var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect(), s0=g.st.getBoundingClientRect(), x=s0.left+mid-W/2,
    least=b&&b.width&&b.left<x+W+8&&b.right>x-8?b.bottom-s0.top+8:8;
-  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-H/2)))+'px';}
+  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-(SX.ask?tall:H)/2)))+'px';}
  var s=sxEl('svg',{'class':'sxp-draw',width:W,height:H,'aria-hidden':'true'},P), tl=sxLine();
  var path=function(d,color,w,tf){var p=sxEl('path',{d:d,pathLength:1,stroke:color,'stroke-width':w},s); if(tf)p.setAttribute('transform',tf); p.style.strokeDasharray='1 1.2'; return p;};
  var draw=function(p,d,t){tl.add(p,[{strokeDashoffset:1,opacity:0},{opacity:1,offset:.04},{strokeDashoffset:0,opacity:1}],d,t);};
@@ -170,7 +256,7 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
- SX.ring=SX.panel=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
+ SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
@@ -183,11 +269,12 @@ function sxOpen(){
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
  if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
- if(SX.m.tone==='green')SX.greened=true;
+ if(SX.m.tone==='green'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
 function sxShown(m){
- if(!avOwn()||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line}))return;
+ /* one with a day on it is already on the record */
+ if(!avOwn()||m.day||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line, asked:!!SX.ask}))return;
  /* a browser that would not keep it opens it again after a reload, and pSave
     has already said so */
  pSave();}
@@ -206,6 +293,12 @@ function sxPaint(){
  var pid=CURP&&CURP.id;
  clearTimeout(SX.poll);
  if(SX.id&&(SX.pid!==pid||!sxStory()||(SX.ring&&!SX.ring.el.isConnected)))sxDrop();
+ if(SX.ask){
+  if(SX.ask.pid!==pid||!sxStory()){sxDrop(); return;}
+  var ag=sxGeo(), now=ag&&[ag.x,ag.y,ag.e1,ag.w,ag.h].map(Math.round).join();
+  /* first time up, or the face moved */
+  if(ag&&(!SX.panel||now!==SX.at)){if(SX.panel&&SX.ring){SX.ring.el.remove(); SX.ring=null;} sxShowing();}
+  SX.poll=setTimeout(sxPaint,500); return;}
  var m=sxStory()&&avOwn()?sxWant():null;
  /* answered here or somewhere else: what is left of it goes back */
  if(SX.id&&!SX.leaving&&(!m||m.id!==SX.id)){sxGone(true); return;}
@@ -229,6 +322,9 @@ function sxStill(){if(SX.panel)SX.panel.el.getAnimations({subtree:true}).forEach
 function sxGone(all){
  var p=SX.panel, r=SX.ring, ms=0;
  SX.T.forEach(clearTimeout); SX.T=[];
+ /* closing what they asked for takes the ring with it; what still waits draws
+    its own again */
+ if(SX.ask){all=true; SX.ask=null;}
  if(p){if(p.el.contains(document.activeElement))document.activeElement.blur(); ms=p.leave(); SX.panel=null;}
  if(!all){SX.step='seen'; rvSoon(); return;}
  SX.leaving=1; SX.id=null;
@@ -260,6 +356,10 @@ function sxAnswer(a){
 
 if(typeof addEventListener==='function'){
  addEventListener('keydown',function(e){
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&SX.ask&&sxUp()&&!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+   var f=document.activeElement;
+   if(!f||f===document.body||f.closest('.sxp,.sxr')){e.preventDefault(); sxTurn(e.key==='ArrowRight'?1:-1);}
+   return;}
   if(e.key!=='Escape'||e.defaultPrevented||!sxUp())return;
   var a=document.activeElement;
   if(a&&a!==document.body&&!a.closest('.sxp,.sxr'))return;
@@ -296,6 +396,9 @@ if(typeof document!=='undefined'){
   '.sxp.au{justify-content:center;padding-top:20px}.sxp.au .sxp-btns{min-height:48px;height:48px}',
   '.sxp.compact .sxp-spot{width:72px;height:72px;margin-bottom:16px}',
   '.sxp.compact .sxp-btns{margin-top:16px;min-height:148px;gap:8px}',
+  '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
+  '.sxp-nav{display:flex;gap:24px;margin-top:8px;flex:none}',
+  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74}',
   '.sx-host{display:flex;justify-content:center;flex:none;order:99;width:100%;margin:8px 0 16px}.sx-host .sxp{position:relative}',
   'body.sx-under .mid>.stage{height:auto!important}'
  ].join('\n');

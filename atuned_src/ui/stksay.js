@@ -528,6 +528,9 @@ function fieldSayHeard(text){
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
+ /* "show me my secrets" is asked of SeaQ on any page (ui/secret.js) */
+ var ask=hubIntent(text,{});
+ if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
  if(STK_SAY.quest){ questRingHeard(text); return; }
  if(STK_SAY.law){
