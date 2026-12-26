@@ -64,9 +64,9 @@ function qzLight(reads){
    running you" and the page it landed on spoke of no birth data, nothing held
    and no avatar: the archetype and childhood answers were stored and nothing
    read them. This reads all three kinds, names only, and only off their own
-   numbers. Each list holds up to three, highest (or lowest) first; a number
-   the third shares with a fourth is said as "more" rather than picked between;
-   a group answered all alike names nothing. No saboteur: that takes a yes. */
+   numbers. Each list holds up to three, highest (or lowest) first, ties in the
+   question order; "more" means the number runs past the third, so the page
+   says "among" and never calls three the only ones; a group answered all alike names nothing. No saboteur: that takes a yes. */
 function qzFull(reads){
  var latest=qzLatest(reads), L={}, A={}, E={};
  var laws=qzLaws(reads);
