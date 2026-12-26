@@ -153,7 +153,7 @@ function stkSayCut(){
     focus itself, so whatever changed while this was speaking is what returns. */
  if(typeof sndHarmSync==='function')sndHarmSync();
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law=''; stkSayPaint(); }
 /* the Journal's Talk, stopped through its own stop path, so one recogniser */
 function stkSayJournalOff(){
  if(!(ST_LISTEN||ST_WANT_LISTEN))return;
@@ -327,9 +327,11 @@ function fieldSayScopeMatches(scope,tab,profile,key,show){
  return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
   &&(scope.key===''||show===false);}
 function fieldSayIsRailButton(b){
+ if(b&&b.classList&&b.classList.contains('kbx-seaq'))return true;
  return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
 function fieldSayCurrent(){
  if(STK_SAY.mode!=='field')return true;
+ if(STK_SAY.law)return S.tab===TAB.KNOW&&typeof KBX!=='undefined'&&KBX.sel===STK_SAY.law;
  var scope=STK_SAY.fscope;
  var p=typeof CURP==='undefined'?null:CURP;
  return fieldSayScopeMatches(scope,S.tab,p,
@@ -345,7 +347,7 @@ function fieldSayBind(sel){
 function fieldSayHold(){
  if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
     (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
-  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null;
+  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law='';
  }}
 function fieldSayAbout(r){
  var sel=insSelNow();
@@ -497,6 +499,7 @@ function fieldSayPress(){
     length, top down, through and through... It should not go to the story
     panel." An example talks in place too, and says whose it is. An empty panel
     says so out loud. */
+ if(S.tab===TAB.KNOW&&typeof KBX!=='undefined'){ kbTalkSayPress(); return; }
  var r=fieldSayRead(), ab=r?fieldSayAbout(r):null;
  if(!ab){
   var w1=srcVoiceWhyNot(); if(w1){ status(w1,'fail'); return; }
@@ -524,7 +527,12 @@ function fieldSayHeard(text){
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
- var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=fieldSayRead();
+ var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
+ if(STK_SAY.law){
+  if(it==='stop')stkSayIdle();
+  else if(/^(again|repeat)$/.test(w))kbTalkSay();
+  else if(!fieldAsk(text,null))kbTalkTold(text);
+  return; }
  if(!r){ stkSayIdle(); return; }
  if(it==='stop'){ stkSayIdle(); return; }
  if(it==='release'){ var sel=STK_SAY.fsel; stkSayIdle();
@@ -604,13 +612,40 @@ function fieldVet(raw,text,notes){
   if(!srcLineOk(t,ctx))return {why:'srcVetLine'};
   return srcBriefGround(t,notes,ctx.text)?'':{why:'srcBriefGround'};});
  return rc.line?{line:rc.line,ctx:ctx}:null;}
+/* A LAW ON THE KNOWLEDGE BASE, 26 December, the same talk over the page that is
+   open: its name, what it says, its opposite and its practice, all the page's
+   own words. Moving to another law ends it. */
+function kbTalkParts(){
+ if(KBX.sel==='cq')return {nm:kbxName2(),say:KBX_BOOKSAY,opp:'',co:''};
+ var e=kbxLaw(KBX.sel), r=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null;
+ return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
+function kbTalkNotes(){
+ var p=kbTalkParts();
+ return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
+  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX);}
+function kbTalkSpeak(said){
+ var ok=function(x){return srcLineOk(x,{kind:'reading'});};
+ var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
+ stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:'Say opposite, practice or stop.':'';}}),true);
+ fieldTurn('me',said);}
+function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
+function kbTalkTold(text){
+ var p=kbTalkParts(), t=String(text).toLowerCase();
+ if(p.opp&&/opposite|against|break|other side/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
+ if(p.co&&/practice|practise|do|use|try|how/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
+ kbTalkSay();}
+function kbTalkSayPress(){
+ var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
+ if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
+ stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel;
+ STK_SAY.turns=[]; STK_SAY.asked=false; kbTalkSay();}
 /* true when the question went out; the answer speaks and the microphone opens again */
 function fieldAsk(text,r){
- if(!fieldAskReady()||!STK_SAY.fsel)return false;
+ if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
  var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
- try{notes=fieldNotes(STK_SAY.fsel,r);}catch(e){}
+ try{notes=STK_SAY.law?kbTalkNotes():fieldNotes(STK_SAY.fsel,r);}catch(e){}
  if(!sent||!notes)return false;
- var hint='the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
+ var hint=STK_SAY.law?'the law of '+kbxName2():'the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
  var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
  STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
@@ -621,7 +656,7 @@ function fieldAsk(text,r){
   if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
   if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
   var v=null; try{v=a.ok?fieldVet(a.line,text,notes):null;}catch(e){}
-  if(!v){ fieldSayTold(text,fieldSayRead()||r); return; }
+  if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
 /* the ring says what it does where it is: here it talks and stops, on every
