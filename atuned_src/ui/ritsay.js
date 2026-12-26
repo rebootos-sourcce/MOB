@@ -92,6 +92,7 @@ function ritsayStart(q,session){
 function ritsayNext(ms){var P=HUB.rit; if(!P)return; clearTimeout(P.t); P.t=setTimeout(ritsayTick,ms);}
 function ritsayEnd(){
  var P=HUB.rit; if(P){clearTimeout(P.t); P.seq++;} HUB.rit=null;
+ if(P&&P.i<P.q.length&&typeof mtRitStop==='function')mtRitStop(P.i,P.j,P.q.length);
  if(typeof document!=='undefined'){RITSAY_CARD=null; ritsayShow();}}
 /* one look: whose turn it is to make a sound, and what comes next */
 function ritsayTick(){
@@ -195,4 +196,4 @@ cqPlug({id:'ritual',read:{ritlist:hubRitList, ritplay:hubRitPlay, ritctl:hubRitC
   if(some&&ritsayFits(HUB_RITLIST,t))return hubRitList(ritsayAsked(t));
   if(!HUB.pressing&&ritsayFits(HUB_RITRUN,t)&&some)return ritsaySession(ritsayAsked(t));
   return hubSetRitual(arg,it);}},
- job:{ritrun:{run:ritsayGo, staged:function(){return true;}, no:function(){ritsayEnd(); return 'Okay. Nothing has started.';}}}});
+ job:{ritrun:{run:ritsayGo, staged:function(){return true;}, no:function(){ritsayEnd(); if(typeof mtAdd==='function')mtAdd('rit.stop',0); return 'Okay. Nothing has started.';}}}});

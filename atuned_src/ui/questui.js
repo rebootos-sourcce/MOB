@@ -98,6 +98,7 @@ function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 var QST_RESTED={};
 function questRestMain(x){
  QST_RESTED[CURP.id]=true;
+ if(typeof mtAdd==='function')mtAdd('quest.answer',4);
  if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;

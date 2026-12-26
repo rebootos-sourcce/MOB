@@ -2059,6 +2059,7 @@ function stCommit(chime){
  /* a new entry is a new conversation, so moving on from the last one does
     not silence the next. */
  var text=ST_TEXT;
+ if(!again&&typeof mtStory==='function')mtStory(text,safe);
  if(j3m&&typeof j3BankApply==='function')j3BankApply(j3m);
  ST_TEXT='';ST_PARSED=null;ST_HELLO_ON=false;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
  /* the line stays where it was once the box empties, see stSafe */
@@ -6712,6 +6713,7 @@ function uniApply(parsed,reading){
 function srcTurnCommit(v,timing){
  v=String(v||'').trim(); if(!v)return false;
  stHeldAgain(v);
+ if(typeof mtSaidTurn==='function')mtSaidTurn(v);
  if(SRC_TIMING.active&&SRC_TIMING.active!==timing)srcTimingMark('superseded');
  var it=srcIntentLand(v);
  srcThrTurn(v);
@@ -9007,6 +9009,7 @@ function micSay(msg){ var e=document.getElementById('micsay'); if(e)e.textConten
 function stMicAnnounce(){
  if(!!ST_LISTEN===ST_MIC_SAID)return;
  ST_MIC_SAID=!!ST_LISTEN;
+ if(typeof mtMic==='function')mtMic(ST_MIC_SAID);
  micSay(ST_MIC_SAID?'Microphone open.':'Microphone closed.'); }
 /* THREE ERRORS THAT MEAN THIS DEVICE CANNOT BE HEARD, 3 November, the second
    half of the fix below. The browser has a recogniser and the page is secure,
@@ -9174,7 +9177,7 @@ function stMic(asked){
     Preserve the existing stop-listening press when no peer audio is playing,
     and never use this shortcut for a safety or explicitly requested line. */
  if(srcPeerBargeIn())return;
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
+ if(ST_REC&&ST_LISTEN){ if(typeof mtPress==='function')mtPress(); ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
   if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
   ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
@@ -9420,6 +9423,7 @@ function stMic(asked){
      it the plain way, and a real failure is said by that one */
   if(ST_OVER.fed===rec&&code!=='aborted'){ stOverClose(); ST_OVER.off=true; return; }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
+  if(code==='not-allowed'&&typeof mtRefused==='function')mtRefused();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
      speak that line" overwrote "no microphone found"). The greeting

@@ -423,6 +423,12 @@ function confirmEmbodiment(p,id,yes,o){
  if(typeof yes!=='boolean')return qsNo('the answer is yes or not yet');
  return questAct(p,id,yes?'lived_yes':'lived_no',o,function(s){return s.embodiment===(yes?'confirmed':'unknown');});}
 
+/* a host that wants to see what a save added binds itself here (ui/meter.js,
+   the dashboard's counts). It is told after the write has landed and never
+   before, and a fault in it never turns a saved quest into a failed one. */
+var QUEST_KEPT=null;
+function bindQuestKept(f){QUEST_KEPT=f;}
+
 /* THE ONE THAT SAVES. Takes what a writer above answered, puts it on the
    record and writes the record once. saved is true only when the write
    landed; a refused one puts the record back as it stood and says why. */
@@ -432,6 +438,7 @@ function questKeep(p,res){
  if(p!==CURP)return {ok:false, saved:false, err:'that is not the open record'};
  var held=p.practice; p.practice=res.practice;
  if(!pSave()){p.practice=held; return {ok:false, saved:false, err:SAVE_ERR||'error'};}
+ if(QUEST_KEPT)try{QUEST_KEPT(held,res.practice);}catch(e){}
  return {ok:true, saved:true, same:false, run:res.run};}
 
 /* ---------------- a side quest appearing ----------------

@@ -52,7 +52,7 @@ function questRingHeard(text){
   var how=/\britual\b|\bsave it\b/.test(t)?'later'
    :HUB_YES.test(t)||/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now|lets do it|let's do it)$/.test(t)?'now'
    :stkSayIntent(text)==='stop'?'wait':HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)?'no':null;
-  if(how==='wait'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+  if(how==='wait'){if(typeof mtAdd==='function')mtAdd('quest.answer',4); questRingEnd('Okay. It\'ll wait for you.'); return;}
   if(!how){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
   var out=questSabAnswer(x,how); questRingPaint(); questRingEnd(out); return;}
  if(HUB_YES.test(t)||/^(?:yes |yeah |ok |sure )?(?:i do|i'll take it|ill take it|i will take it|take it|i want it|let's do it|lets do it)$/.test(t)){

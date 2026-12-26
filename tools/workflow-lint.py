@@ -219,6 +219,7 @@ BROWSER = {
     'avfield': ('node tests/avfield.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
+    'meter':         ('node tests/meter.js', 15),
     'recordlink':    ('node tests/recordlink.js', 20),
     # 26 December: written and run by no job; added to deploy.yml's gates-report matrix in the same change.
     'achladder': ('node tests/achladder.js', 20),

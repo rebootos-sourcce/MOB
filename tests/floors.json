@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 26 December: meter 86, tests/meter.js, the app's half of the dashboard counts, shipped switched off (ui/meter.js). Red on the build before. Read off a green local run.",
     "New 26 December: refine 39, tests/refine.js, Refine CQ as a talk (owner). Red on the build before the change. Read off a green local run.",
     "frontpage 149 to 221, the Analytics tiles filled to their printed percent (owner, 26 December).",
     "New 26 December: frontpage 149, tests/frontpage.js, the Summary as a newspaper front page on white (owner). Red on the build before the change. Read off a green local run.",
@@ -519,6 +520,7 @@
     "release-percent": 8,
     "unpack": 822,
     "layer-observatory": 50,
+    "meter": 86,
     "recordlink": 75,
     "srcthread": 40,
     "valuefelt": 7,

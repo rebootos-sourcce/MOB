@@ -137,6 +137,17 @@ function stPlacedNow(){return [];}
   +(here/'..'/'atuned_src'/'ui'/'envfx.js').read_text(encoding='utf-8')
   +(here/'..'/'atuned_src'/'ui'/'srcface.js').read_text(encoding='utf-8')+'})();\n', encoding='utf-8')
 
+# THE DOOR, only while the app's own switch is on (atuned_src/ui/meter.js,
+# METER_ON). The front page and the quiz write where this browser came from
+# onto the device and send nothing, so the quiz's promise stays true. Off, the
+# pages are built exactly as if this block were not here.
+meter = (here/'..'/'atuned_src'/'ui'/'meter.js').read_text(encoding='utf-8')
+DOORS = {}
+if re.search(r'(?m)^const METER_ON=true;', meter):
+    block = meter.split('/* METER-DOOR */')[1].split('/* /METER-DOOR */')[0]
+    DOORS = {src: '<script>'+block+"mtDoorWrite('"+page+"');\n</script>\n"
+             for src, page in (('index.html', 'front'), ('quiz.html', 'quiz'))}
+
 built = {}
 for src in SRC:
     h = (here/src).read_text(encoding='utf-8')
@@ -151,6 +162,9 @@ for src in SRC:
     for a, b in OUT.items():
         h = h.replace('href="'+a+'"', 'href="'+b+'"')
     h = h.replace('href="'+APP[0]+'"', 'href="'+APP[1]+'"').replace('href="'+APP[0]+'?', 'href="'+APP[1]+'?')
+    if src in DOORS:
+        at = h.rindex('</body>')
+        h = h[:at] + DOORS[src] + h[at:]
     p = here/'dist'/OUT[src]
     p.write_text(h, encoding='utf-8')
     built[OUT[src]] = h

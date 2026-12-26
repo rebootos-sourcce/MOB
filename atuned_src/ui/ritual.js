@@ -808,9 +808,10 @@ function ritRelDone(ids){
    nothing a person could see. */
 function ritStop(id){
  RIT.exp=null; RIT.edit=null;
- ritWrite(function(plans){
+ var was=ritPlans().filter(function(p){return p.id===id&&!p.stop;})[0];
+ if(ritWrite(function(plans){
   plans.forEach(function(p){if(p.id===id)p.stop=new Date().toISOString();});
-  return plans;},'Stopped. The days you did stay on the record.');}
+  return plans;},'Stopped. The days you did stay on the record.')&&was&&typeof mtRitQuit==='function')mtRitQuit(was.from);}
 /* ritAgain is gone, round QN: its one caller was the Record list's Ended row,
    and History's Back in rotation (ui/accountability.js, acctRotate) is that
    choice now, one press and through the same writer. */
@@ -830,6 +831,7 @@ function ritDelPlan(id){
   if(e&&!ritIsDone(e.x)&&ritStart0(p)===today){gone.ent={x:e.x,i:e.i}; CURP.rituals.splice(e.i,1);}
   plans.splice(i,1); return plans;},'Deleted.');
  if(!ok||!gone)return false;
+ if(!gone.x.stop&&typeof mtRitQuit==='function')gone.mt=mtRitQuit(gone.x.from);
  RIT.gone=gone; RIT.edit=null; RIT.exp=null; ritRender(); return true;}
 function ritDelEntry(i){
  var x=CURP&&CURP.rituals&&CURP.rituals[i]; if(!x)return false;
@@ -843,7 +845,7 @@ function ritPutBack(){
   else{plans.splice(Math.min(g.i,plans.length),0,g.x);
    if(g.ent)CURP.rituals.splice(Math.min(g.ent.i,CURP.rituals.length),0,g.ent.x);}
   return g.kind==='plan'?plans:null;},'Put back.');
- if(ok){RIT.gone=null; ritRender();}
+ if(ok){if(typeof mtUndo==='function')mtUndo('rit.quit',g.mt); RIT.gone=null; ritRender();}
  return ok;}
 
 function ritHeld(){

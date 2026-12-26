@@ -902,6 +902,7 @@ jobs:
           - { gate: release-percent, timeout: 20, command: node tests/release-percent.js }
           - { gate: unpack, timeout: 20, command: node tests/unpack.js }
           - { gate: layer-observatory, timeout: 20, command: node tests/layer-observatory.js }
+          - { gate: meter, timeout: 15, command: node tests/meter.js }
           - { gate: recordlink, timeout: 20, command: node tests/recordlink.js }
           # 26 December: written and run by no job. Each passed on the trunk of that day.
           - { gate: achladder, timeout: 20, command: node tests/achladder.js }
