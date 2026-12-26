@@ -19,7 +19,7 @@
 
    The state lives here and not in the page, because renderAvatar rewrites its
    host on every saved answer and an open microphone has to outlive that. */
-var RQ={who:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
+var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
  want:false, typed:false, armed:false, said:null, talking:false, rec:null, net:0, t:0};
 /* how long a number stands before the next question, the quiz's own SHOW */
 var RQ_SHOW=1100;
@@ -40,11 +40,34 @@ function rqNext(p,i){
 /* the question on screen, or null when there is none left to ask */
 function rqNow(){
  var p=iqEnsure(), who=S.who+'|'+(CURP&&CURP.id);
- if(RQ.who!==who){RQ.who=who; RQ.at=null; RQ.revisit=false; RQ.skip={}; RQ.miss={}; RQ.last=null; RQ.heard=null; RQ.note=''; RQ.said=null; clearTimeout(RQ.t);}
+ if(RQ.who!==who){RQ.who=who; RQ.set=null; RQ.at=null; RQ.revisit=false; RQ.skip={}; RQ.miss={}; RQ.last=null; RQ.heard=null; RQ.note=''; RQ.said=null; clearTimeout(RQ.t);}
+ if(RQ.set)return RQ.at;
  /* answered somewhere else meanwhile (the Intake page, the week's law), so
     carry on from the first that still is not */
  if(RQ.at==null||(!RQ.revisit&&RQ.heard==null&&rqHas(p,RQ.at)))RQ.at=rqNext(p,-1);
  return RQ.at;}
+
+/* THE RITUAL'S THREE: the next three with no answer, and where fewer are
+   left, the questions of the lowest laws again, which is where there is most
+   to refine. Going back over an answer is the same press, so nothing is new. */
+function rqThree(){
+ var p=iqEnsure(), o=rqOrder(), out=o.filter(function(a){return !rqHas(p,a);}).slice(0,3);
+ if(out.length<3){var sc=iqScore(p), of=function(a){var s=sc[SI[Math.floor(a/3)].nm]; return s?s.score:11;};
+  o.slice().sort(function(a,b){return of(a)-of(b);}).forEach(function(a){if(out.length<3&&out.indexOf(a)<0)out.push(a);});}
+ return out;}
+/* the questions being walked: the ritual's three, or all of them */
+function rqList(){return RQ.set||rqOrder();}
+function rqAfter(a){
+ var p=iqEnsure();
+ return RQ.set?(RQ.set[RQ.set.indexOf(a)+1]!=null?RQ.set[RQ.set.indexOf(a)+1]:null):rqNext(p,rqOrder().indexOf(a));}
+/* the press on the ritual's own summary */
+function rqRitual(){ AV.face='iq'; rqArm(true); setTab(TAB.INTAKE); render(); }
+function rqPlan(){
+ var k=ritKey(['refine']), today=ritToday0();
+ if(ritPlans().some(function(x){return ritKey(x.steps)===k&&ritActive(x,today);})){
+  RQ.note='Already on your rituals.'; rqPaint(); return;}
+ var ok=ritStartPlan({steps:['refine'], days:0, on:[ritWd(today)]},'Added. Refine CQ, three questions, once a week.');
+ RQ.note=ok===false?'Not saved. Nothing was added.':'On your rituals, once a week.'; rqPaint();}
 
 /* ---------------- the screen ---------------- */
 function rqHTML(){
@@ -57,7 +80,8 @@ function rqHTML(){
   +'<div class="rq-bar rq-answer"><button type="button" class="btn pri" data-rq="mic"></button>'
   +'<button type="button" class="btn rq-kb" data-rq="keys" aria-label="Type a number" data-tip-t="Keyboard" data-tip="Type a number.">'+RQ_KEYS+'</button></div>'
   +'<p class="rq-privacy"></p>'
-  +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button></div>'
+  +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button>'
+  +'<button type="button" class="btn pri" data-rq="ritual">Add three a week to my rituals</button></div>'
   +'<div class="rq-bar rq-tools"><button type="button" class="btn" data-rq="back">Go back</button>'
   +'<button type="button" class="btn" data-rq="skip">Skip</button>'
   +'<button type="button" class="btn" data-rq="voice"></button>'
@@ -70,7 +94,7 @@ function rqPaint(){
  var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
  var open=rqOrder().some(function(i){return !rqHas(p,i);});
  var $q=function(s){return h.querySelector(s);};
- $q('.rq-line').textContent=q?q.q:open?'Some are still open.':'That is every question.';
+ $q('.rq-line').textContent=q?q.q:RQ.set?'That is your three.':open?'Some are still open.':'That is every question.';
  if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
  $q('.rq-scale').textContent=q?RQ_SCALE:'';
  var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
@@ -83,8 +107,10 @@ function rqPaint(){
  $q('[data-rq="keys"]').setAttribute('aria-pressed',String(RQ.typed));
  /* said before the microphone opens, the quiz's own line */
  $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.want?QZ_FIXED.MIC:'';
- $q('.rq-end').hidden=!!q||!open;
- var back=$q('[data-rq="back"]'), at=q?rqOrder().indexOf(a):rqOrder().length;
+ $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
+ $q('[data-rq="open"]').hidden=!open;
+ $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
+ var back=$q('[data-rq="back"]'), at=q?rqList().indexOf(a):rqList().length;
  back.disabled=at<=0; back.textContent=q?'Go back':'Go back over them';
  $q('[data-rq="skip"]').hidden=!q;
  var v=$q('[data-rq="voice"]');
@@ -106,8 +132,9 @@ function rqBind(host){
  if(RQ.armed)rqAsk();
  if(RQ.typed&&RQ.focus){var i=h.querySelector('#rqnum'); if(i)i.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
-function rqArm(){
- RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+function rqArm(three){
+ RQ.set=null; RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+ if(three===true){rqNow(); RQ.set=rqThree(); RQ.at=RQ.set[0];}
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
  if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
@@ -173,9 +200,9 @@ function rqGo(a){
 function rqSkip(){
  var a=RQ.at; if(a==null)return;
  RQ.skip[a]=true; RQ.revisit=false;
- rqGo(rqNext(iqEnsure(),rqOrder().indexOf(a)));}
+ rqGo(rqAfter(a));}
 function rqBack(){
- var o=rqOrder(), i=RQ.at==null?o.length:o.indexOf(RQ.at);
+ var o=rqList(), i=RQ.at==null?o.length:o.indexOf(RQ.at);
  if(i<=0)return;
  RQ.revisit=true; delete RQ.skip[o[i-1]]; delete RQ.miss[o[i-1]];
  rqGo(o[i-1]);}
@@ -183,6 +210,7 @@ function rqBack(){
    with no answer */
 function rqOnward(a){
  var p=iqEnsure(), o=rqOrder(), i=o.indexOf(a);
+ if(RQ.set){RQ.revisit=false; rqGo(rqAfter(a)); return;}
  if(RQ.revisit&&i+1<o.length&&rqHas(p,o[i+1])){rqGo(o[i+1]); return;}
  RQ.revisit=false; rqGo(rqNext(p,i));}
 function rqAnswer(v,a){
@@ -211,6 +239,7 @@ function rqTyped(){
  rqAnswer(+t,RQ.at);}
 function rqPress(k){
  if(k==='done'){rqClose(); return;}
+ if(k==='ritual'){rqPlan(); return;}
  if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
  RQ.armed=true;
  if(k==='mic'){
@@ -230,7 +259,10 @@ function rqPress(k){
  if(k==='open'){RQ.skip={}; RQ.miss={}; rqGo(rqNext(iqEnsure(),-1));}}
 /* back to the Avatar, the keyboard on the tile that opens this */
 function rqClose(){
- rqLeave(); AV.face='story'; renderAvatar();
+ var three=!!RQ.set;
+ rqLeave(); AV.face='story'; RQ.set=null;
+ if(three){setTab(TAB.RITUAL); render(); return;}
+ renderAvatar();
  var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
 /* on the way up, so a card over the talk (the written question, the help
    panel) takes Escape first and the talk under it stays */
