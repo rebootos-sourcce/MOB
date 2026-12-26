@@ -2043,7 +2043,17 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
  #qz3-open #qz3-openline{font-size:26px}
  #qz3-open .qz3-face{margin-bottom:16px}
 }
-@media (prefers-reduced-motion:reduce){.qz3-n{transition:none}}
+/* AN ARCHETYPE, LOCKED IN, 26 December: inside her circle, on its own dark, so
+   the circle neither moves nor changes size */
+.qz3-lock,.qz3-lock>*{position:absolute;pointer-events:none}
+.qz3-lock{inset:0;border-radius:50%;overflow:hidden;z-index:1}
+.qz3-veil{inset:0;background:radial-gradient(circle,rgba(6,7,10,.96) 0 34%,rgba(6,7,10,.82) 44%,rgba(6,7,10,0) 62%)}
+.qz3-lock svg{inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.qz3-lockname{left:0;right:0;top:65%;margin:0;text-align:center;font:500 clamp(17px,2.4vh,22px)/1.3 var(--sans);letter-spacing:.02em;color:#EFEDE8}
+/* one thing at a time: the question leaves while the name is up */
+.qz3-q .qz3-line{transition:opacity .15s,visibility 0s}
+.qz3-locking .qz3-q .qz3-line{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+@media (prefers-reduced-motion:reduce){.qz3-n,.qz3-q .qz3-line,.qz3-locking .qz3-q .qz3-line{transition:none}}
 @media (prefers-reduced-motion:reduce){.qs-art img{animation:none}}
 /* THE QUIZ IS ON WHITE, 26 December, his words: "the quiz should be on white,
    unless you're leaving it on black for a particular reason." It leads into the
@@ -9276,7 +9286,80 @@ document.getElementById('introStart').addEventListener('click', function(){
   return false; }
  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute})); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
- function show(pane){ st.on=pane; ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane); }
+ /* AN ARCHETYPE, LOCKED IN, 26 December. The owner: "could we do an animation
+    showing what they've selected in the CQ window? Pretty similar to what we
+    do with the badges now." A number of LOCK_FROM or more on an archetype: a
+    seed lands, the app's own line drawing for it (ARCH[].ic) opens past itself
+    and rests, a ring of light closes on it, its one word rises, and it settles
+    away to the side her circle keeps its mark on. Under LOCK_FROM nothing
+    happens at all. A pure function of the seconds since the answer (seek), the
+    badge unlock's motion (ui/unlock.js) in a quarter of the time. Her ring
+    already holds the mark (SrcFace.answer.arch), so nothing is left behind.
+    The colors are the app's seven seats as drawn on dark; the second of two
+    sharing a seat is a lighter shade of it. */
+ var LOCK_FROM=7, LOCK_GO=1350, LOCK_END=1.6;
+ var SEAT_INK={'Root':'#D6524C','Sacral':'#D8924E','Solar':'#DABF6A','Heart':'#5FD5A6','Throat':'#5EBBDB','3rd Eye':'#7D93E0','Crown':'#A77EDB'};
+ var lock=null, ac=null;
+ function wakeSound(){ try{ if(!ac){ var C=window.AudioContext||window.webkitAudioContext; if(C)ac=new C(); } if(ac&&ac.state!=='running'){ var r=ac.resume(); if(r&&r.catch)r.catch(function(){}); } }catch(e){} }
+ /* the badge chime he approved (sfx 'ungreen'): its three steps up, the same
+    notes, in under half a second and at under half the level */
+ function chime(){
+  if(st.mute||clip||!ac||ac.state!=='running')return null;
+  try{ var bus=ac.createGain(), lp=ac.createBiquadFilter(), t0=ac.currentTime+.01; lp.type='lowpass'; lp.frequency.value=5200; lp.connect(bus); bus.connect(ac.destination);
+   [[783.99,0,.18],[1174.66,.06,.2],[1567.98,.12,.3]].forEach(function(n){ var g=ac.createGain(), t=t0+n[1];
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.02,t+.003); g.gain.setTargetAtTime(0,t+.003,n[2]/5); g.gain.setValueAtTime(0,t+n[2]); g.connect(lp);
+    [[1,1],[2,.2]].forEach(function(m){ var o=ac.createOscillator(), og=ac.createGain(); o.frequency.value=n[0]*m[0]; og.gain.value=m[1]; o.connect(og); og.connect(g); o.start(t); o.stop(t+n[2]+.02); }); });
+   return bus; }catch(e){ return null; } }
+ /* the name goes and the question comes back; the symbol may finish settling */
+ function unname(){ if(!lock)return; lock.gone=true; lock.name.textContent=''; $('qz3-ask').classList.remove('qz3-locking'); }
+ function lockOff(){ if(!lock)return; unname(); cancelAnimationFrame(lock.raf); clearTimeout(lock.end); if(lock.bus){ try{lock.bus.disconnect();}catch(e){} } lock.el.remove(); lock=null; }
+ function lockIn(nm,v){
+  var k=-1; ARCH.forEach(function(a,i){ if(a.nm===nm)k=i; }); if(k<0||v<LOCK_FROM)return false;
+  var face=$('qz3-ask').querySelector('.qz3-face'); if(!face||face.hidden)return false;
+  var row=ARCH[k], twin=ARCH.slice(0,k).some(function(a){return a.b===row.b;}), ink=SEAT_INK[row.b];
+  if(twin)ink='#'+[1,3,5].map(function(i){ var c=parseInt(ink.slice(i,i+2),16); return Math.round(c+(255-c)*.4).toString(16).padStart(2,'0'); }).join('');
+  /* each comes in from its own side, turning its own way */
+  var from=(k*150+15)*Math.PI/180, spin=(k%2?-1:1)*(8+(k%3)*4), side=twin?-1:1;
+  var el=document.createElement('div'); el.className='qz3-lock'; el.setAttribute('data-arch',nm);
+  el.innerHTML='<div class="qz3-veil"></div><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="qz3-ring" cx="50" cy="50" r="32"/>'
+   +'<g class="qz3-sym"><path transform="translate(32 25) scale(1.5)" d="'+row.ic+'" stroke-width="1.25"/></g><ellipse class="qz3-seed" rx="2.6" ry="2.6" stroke="none"/></svg><p class="qz3-lockname" role="status"></p>';
+  face.appendChild(el);
+  var q=function(s){return el.querySelector(s);}, veil=q('.qz3-veil'), ring=q('.qz3-ring'), sym=q('.qz3-sym'), seed=q('.qz3-seed'), name=q('.qz3-lockname');
+  sym.style.stroke=ring.style.stroke=ink; seed.style.fill=ink; sym.style.filter='drop-shadow(0 0 1.6px '+ink+')'; ring.style.filter='drop-shadow(0 0 2px '+ink+')';
+  $('qz3-ask').classList.add('qz3-locking');
+  var me=lock={el:el,name:name,nm:nm,gone:false,rang:false,bus:null,raf:0,end:0,t0:performance.now()};
+  var cl=function(x){return x<0?0:x>1?1:x;}, seg=function(t,a,b){return cl((t-a)/(b-a));}, mix=function(a,b,n){return a+(b-a)*n;};
+  var inn=function(x){return x*x;}, out=function(x){return 1-Math.pow(1-x,4);}, io=function(x){return x*x*x*(x*(6*x-15)+10);};
+  /* the badge's damped spring: past its size, back under, at rest */
+  var sp=function(t,w,z){ return t<=0?0:1-Math.exp(-z*w*t)*(Math.cos(w*Math.sqrt(1-z*z)*t)+z/Math.sqrt(1-z*z)*Math.sin(w*Math.sqrt(1-z*z)*t)); };
+  var still=calm();
+  function seek(t){
+   var away=still?0:inn(seg(t,1.22,LOCK_END));
+   veil.style.opacity=still?1:out(seg(t,0,.16))*(1-away);
+   /* the seed: thrown in on an arc, flattens as it lands, draws in, opens */
+   if(!still&&t<.36){ var a=inn(seg(t,.02,.2)), x=50+Math.cos(from)*30*(1-a), y=43+Math.sin(from)*30*(1-a)-Math.sin(Math.PI*a)*7, sx=1, sy=1, r=1;
+    if(t>=.2&&t<.27){ sy=.5; sx=1.4; } else if(t>=.27){ r=mix(1,.55,io(seg(t,.27,.34))); }
+    seed.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+(sx*r).toFixed(3)+' '+(sy*r).toFixed(3)+')'); seed.style.opacity=seg(t,.02,.08); }
+   else seed.style.opacity=0;
+   var u=still?9:t-.34, s=u<=0?0:.08+.92*sp(u,18,.45), ds=u<=0?0:(sp(u+.012,18,.45)-sp(u-.012,18,.45))/.024;
+   /* the stretch he dialed back on the badges: UL_SOFT .6 of 15 long, 9 wide */
+   var str=Math.max(-.09,Math.min(.15,ds*.017))*.6, turn=still?0:spin*(1-sp(u,14,.6)), z=s*(1-.65*away);
+   sym.style.opacity=u>0?1-away:0;
+   sym.setAttribute('transform','translate('+(50+side*24*away).toFixed(2)+' 43) rotate('+turn.toFixed(2)+') scale('+(z*(1-str*.8)).toFixed(4)+' '+(z*(1+str)).toFixed(4)+') translate(-50 -43)');
+   /* the lock: a ring of light closes on it, gives once and rests faint */
+   var c=still?1:seg(t,.46,.64), give=still?0:seg(t,.64,.95);
+   ring.setAttribute('r',(mix(46,32,inn(c))+(give>0?3*Math.sin(Math.PI*out(give)):0)).toFixed(2));
+   ring.style.opacity=(still?.55:c*(give>0?mix(1,.4,give):1))*(1-away);
+   ring.style.strokeWidth=still||give>=1?.5:give>0?mix(1.3,.5,out(give)):mix(.3,1.3,c);
+   var up=still?1:out(seg(t,.56,.74));
+   if(!me.gone&&(still||t>=.56)){ if(!name.textContent)name.textContent=nm; name.style.opacity=up*(still?1:1-seg(t,1.2,1.32)); name.style.transform='translateY('+(10*(1-up)).toFixed(2)+'px)'; }
+   if(!me.rang&&(still||t>=.64)){ me.rang=true; me.bus=chime(); if(me.bus)chimes++; } }
+  seek(0);
+  if(still){ me.end=setTimeout(lockOff,LOCK_GO); }
+  else (function step(){ if(lock!==me)return; var t=(performance.now()-me.t0)/1000; if(t>=LOCK_END){ lockOff(); return; } seek(t); me.raf=requestAnimationFrame(step); })();
+  return true; }
+ var chimes=0;
+ function show(pane){ if(pane!=='ask')lockOff(); st.on=pane; ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane); }
  function note(t){ $('qz3-say').textContent=t||''; }
  /* HER RING, 25 December. The app's own circle and its answer calls
     (SrcFace.answer) from ring.js; the still stands until it lands. No
@@ -9330,7 +9413,7 @@ document.getElementById('introStart').addEventListener('click', function(){
   if(srcSafe(text)){ safe(); return; }
   var h=qzHeard(text), cur=order[st.at]; if(!cur)return;
   if(h&&h.k==='back'){ back(); return; }
-  if(h&&h.k==='again'){ note(''); paint(); voice(qid(st.at)); return; }
+  if(h&&h.k==='again'){ note(''); lockOff(); paint(); voice(qid(st.at)); return; }
   if(h&&h.k==='pause'){ pause(); return; }
   if(st.beating||(h&&h.k==='go'))return;
   if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
@@ -9386,7 +9469,7 @@ document.getElementById('introStart').addEventListener('click', function(){
   var v=vids[n]; if(v){ v.onerror=v.onended=v.onplaying=null; try{v.pause();}catch(e){} }
   $('qz3-showbox').textContent=''; deaf(); go(i); }
  function go(i){
-  clearTimeout(timer); st.at=i; save(); note('');
+  clearTimeout(timer); unname(); st.at=i; save(); note('');
   if(i>=N){ end(); return; }
   var s=SHOWS[i];
   if(s&&typeof st.v[i]!=='number'&&!st.beats['show'+s]){ st.beats['show'+s]=true; hush(); play(s,i); return; }
@@ -9398,10 +9481,11 @@ document.getElementById('introStart').addEventListener('click', function(){
    $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
    timer=setTimeout(paint,BEATMS); }
   else{ $('qz3-beat').hidden=true; paint(); voice(qid(i)); } }
- function back(){ var i=Math.max(0,st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; mark(i,null); go(i); }
+ function back(){ lockOff(); var i=Math.max(0,st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; mark(i,null); go(i); }
  function answer(v,via,i){
   if(!(v%1===0&&v>=0&&v<=10)) return;
   var cur=order[i]; if(!cur) return;
+  lockOff();
   /* a changed answer retires the old reading, it never edits it */
   if(st.v[i]!==v){
    st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
@@ -9411,7 +9495,8 @@ document.getElementById('introStart').addEventListener('click', function(){
   /* a correction to the one before leaves this question where it stands */
   if(i!==st.at){ note('Changed the one before to '+v+'.'); return; }
   hush(); $('qz3-heard').textContent=String(v); dial(); st.showing=true;
-  clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },i<3?SHOW+500:SHOW);
+  var chose=cur.it.kind==='A'&&lockIn(cur.it.nm,v);
+  clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },i<3?SHOW+500:chose?LOCK_GO:SHOW);
  }
  function safe(){
   clearTimeout(timer); hush(); deaf(); save(); ring('clear'); show('safe');
@@ -9461,9 +9546,9 @@ document.getElementById('introStart').addEventListener('click', function(){
   $('qz3-micline').textContent=SR?F.MIC:'';
   for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
-   b.addEventListener('click',function(){ if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
+   b.addEventListener('click',function(){ wakeSound(); if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
   show('open');
-  $('qz3-ready').addEventListener('click',function(){ want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN']; go(from); });
+  $('qz3-ready').addEventListener('click',function(){ wakeSound(); want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN']; go(from); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
@@ -9471,8 +9556,8 @@ document.getElementById('introStart').addEventListener('click', function(){
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });
   $('qz3-sound').addEventListener('click',function(){ var v=showing&&vids[showing.n]; if(!v)return;
    v.muted=!v.muted; st.mute=v.muted; save(); this.textContent=v.muted?'Sound on':'Sound off'; if(v.muted)listen(); else deaf(); });
-  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); var b=$('qz3-mute'), t=st.mute?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(st.mute)); b.setAttribute('aria-label',t); b.title=t; if(st.mute){ hush(); listen(); } else if(st.on==='ask'&&!st.showing&&!st.beating)voice(qid(st.at)); });
-  window.QZ3={state:st, rings:rings, said:said, shows:shows, order:order};
+  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); var b=$('qz3-mute'), t=st.mute?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(st.mute)); b.setAttribute('aria-label',t); b.title=t; if(st.mute){ hush(); if(lock&&lock.bus){ try{lock.bus.disconnect();}catch(e){} } listen(); } else if(st.on==='ask'&&!st.showing&&!st.beating)voice(qid(st.at)); });
+  window.QZ3={state:st, lock:function(){ return lock&&{nm:lock.nm,gone:lock.gone,ringing:!!lock.bus}; }, chimes:function(){ return chimes; }, rings:rings, said:said, shows:shows, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
