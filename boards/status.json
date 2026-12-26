@@ -100,7 +100,7 @@
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
       {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
     ]},
-    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory", "who": "team", "items": [
+    {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
       {"n": "CQ knows what it did", "s": "done", "p": "0cc7afa05, live, hubtalk test 16 passed, 0 failed, 25 December"},
       {"n": "Notes are labelled, a guess is never a fact", "s": "done", "p": "cc9c61bd4, live. personbrief test green 25 December"},
@@ -108,7 +108,7 @@
       {"n": "CQ understands body words", "s": "done", "p": "906743829, live, sniffbody test green. The cost: quiet lines misread 12 in 100, was 5"},
       {"n": "The model spots a story, kept on your yes", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "One picture of you that all of CQ reads", "s": "done", "p": "e7eef867e, live. Ask CQ what it knows about you"},
-      {"n": "A longer memory for CQ", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "A longer memory for CQ", "s": "done", "p": "Live 26 December. It remembers what you released. Settings lists it, with Remove"},
       {"n": "Picks up where you left off", "s": "done", "p": "86050aebf, live. threads test green 25 December"},
       {"n": "One thread for each story", "s": "done", "p": "67d6fdc32, live. threads and threadpin tests green 25 December"},
       {"n": "A no is kept, the offer does not come back", "s": "done", "p": "a4335aaf1, live. threads test green 25 December"},
@@ -151,14 +151,14 @@
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
     {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The unlock panels", "who": "team", "items": [
-      {"n": "Old buttons off the Field on a phone", "s": "doing", "p": "Built and tested, being published now"},
+      {"n": "Old buttons off the Field on a phone", "s": "done", "p": "Live 26 December"},
       {"n": "A symbol plays, then what you unlocked", "s": "doing", "p": "You approved the motion and both sounds. Being built. Gold on the left, green on the right"},
-      {"n": "Page pop-ups, redesigned", "s": "open", "p": "The creative director starts with research, then one page is shown to you"},
-      {"n": "Boundary, drawn well", "s": "open", "p": "Six sides, five terms each. The creative team designs it with your own examples"},
+      {"n": "Page pop-ups, redesigned", "s": "doing", "p": "The creative director has it. One page is shown to you first"},
+      {"n": "Boundary, drawn well", "s": "doing", "p": "The creative director has it. Six sides, five terms each"},
       {"n": "Refine CQ is a talk", "s": "open", "p": "One question at a time, in the center, carrying on from the quiz"},
       {"n": "Refine questions inside a ritual", "s": "open", "p": "After the talk is built"},
-      {"n": "The free patterns screen", "s": "doing", "p": "The stray comma and the lopsided boxes are fixed first. Then it gets the new look"},
-      {"n": "The login, redesigned", "s": "open", "p": "Next with the creative director, along with the page pop-ups"},
+      {"n": "The free patterns screen", "s": "done", "p": "Evened out, live 26 December. A new look follows with the page pop-ups"},
+      {"n": "The login, redesigned", "s": "doing", "p": "The creative director has it. You see it first"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
@@ -179,8 +179,8 @@
       {"n": "Layout cleanup", "s": "doing", "p": "Being checked and fixed today"},
       {"n": "The night tests green", "s": "doing", "p": "77 were red this morning. About 25 left to sort. Two real phone faults found and fixed"},
       {"n": "Code and hardening pass", "s": "done", "p": "116 unused pieces out, live 26 December"},
-      {"n": "Performance pass", "s": "doing", "p": "Compass opens in 1.3 seconds, was 2.3. The Avatar page at rest is being made lighter"},
-      {"n": "A saved story survives a browser crash", "s": "doing", "p": "Live 26 December. Releases, points and badges are getting the same second copy now"},
+      {"n": "Performance pass", "s": "done", "p": "Live. A still figure on the Avatar page uses about 60 percent less work. A breathing one is no faster"},
+      {"n": "A saved story survives a browser crash", "s": "done", "p": "Live 26 December, with releases, points and badges. A crash in the same instant can still lose one"},
       {"n": "SeaQ on the Insight panel talks in place", "s": "doing", "p": "Real test 26 December: questions never reached the real SeaQ. That is fixed and live. Better answers are being built"},
       {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "Same fault, fixed and live. 7 of 12 test talks good on both pages, 5 not yet"},
       {"n": "Journal rows change the middle, and are wider", "s": "done", "p": "Seen on the live site, 26 December"},
