@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7038 655ea4f1 2026-12-26 09:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v7046 47384c34 2026-12-26 09:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -17777,7 +17777,7 @@ var LIMBPTS=[
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
-  rule:'the pubic crest, where the superficial inguinal ring is (ANAT, the row of address 18)',
+  rule:'the pubic crest, where the superficial inguinal ring is',  /* ANAT, the row of address 18 */
   at:function(L){return L.vitapa;}},
  {nm:'Lohitaksha', lab:'Top of the thigh', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
   rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
@@ -75586,6 +75586,9 @@ function atuFlush(){
  q.forEach(function(fn){try{fn();}catch(e){setTimeout(function(){throw e;},0);}});}
 /* asked for twice, held once, the way addEventListener does */
 function atuResize(fn){if(RZ_ON.indexOf(fn)<0)RZ_ON.push(fn);}
+/* the visual viewport moves on its own (an on screen keyboard), and is coalesced the same way */
+function atuViewport(fn){var v=window.visualViewport; if(!v)return;
+ var go=function(){atuFrame(fn);}; v.addEventListener('resize',go); v.addEventListener('scroll',go);}
 /* and a surface that has closed is not placed by a frame it left waiting */
 function atuResizeOff(fn){
  RZ_ON=RZ_ON.filter(function(f){return f!==fn;});
@@ -93560,7 +93563,7 @@ function bmHubRefresh(r){
     walks it to its addresses exactly as it walks the tiers under it. */
  [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
-  var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
+  var want=BM.ov.on[k]?list:[];   /* every one of the level, 25 December: the old cap of eight came back with the restore of 627edab34 */
   if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
   want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
@@ -99297,7 +99300,9 @@ function impRender(){
      it is collected here" and its big button: "What's that junk?" It says
      "Nothing yet." to a blank record and to one whose stories are all under
      the line, so it claims nothing about which. */
-  h+='<div class="ip-none">Nothing yet.</div>';
+  /* the view pressed is named, so an empty bank still answers the press */
+  var vw=IMP_VIEWS.filter(function(x){return x[0]===IMP_GROUP;})[0];
+  h+='<div class="ip-none">'+(vw&&vw[0]!=='story'?'No '+vw[1].toLowerCase()+' yet.':'Nothing yet.')+'</div>';
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -99501,12 +99506,26 @@ function impFocus(id,on,fet){
   for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
   if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
  if(typeof insRefresh==='function')insRefresh();}
+/* A ROW IN THE LEFT PANEL ALWAYS MOVES THE MIDDLE, 26 December, the owner:
+   "When I click on bank, story, hub, nothing in my center column changes."
+   The views sort the bank, and with the vault up the bank they sorted was
+   hidden: the row lit and nothing moved. A view brings the bank back, and a
+   list that sits below the fold, under a long day, is scrolled up to. */
+function impShow(){
+ if(!mjOn())return;
+ if(STV.imps==='vault'&&typeof stImpsSwitch==='function')stImpsSwitch('bank');
+ impReveal();}
+function impReveal(){
+ var box=document.querySelector('.imps-l'), el=document.getElementById(STV.imps==='vault'?'impvault':'imp');
+ if(!box||!el)return;
+ var b=box.getBoundingClientRect(), t=el.getBoundingClientRect().top-b.top;
+ if(t<0||t>b.height*.5)box.scrollTop+=t-16;}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
-  IMP_GROUP=el.dataset.ig; impRender();};});
+  IMP_GROUP=el.dataset.ig; impRender(); impShow();};});
  /* a Hub row narrows the bank to that hub and reads it by hub; All lets every hub back in */
  document.querySelectorAll('[data-hub]').forEach(function(el){el.onclick=function(){
-  IMP_HUB=el.dataset.hub||null; if(IMP_HUB)IMP_GROUP='band'; impRender();};});
+  IMP_HUB=el.dataset.hub||null; if(IMP_HUB)IMP_GROUP='band'; impRender(); impShow();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
   var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
   impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
@@ -100203,7 +100222,7 @@ function stRender(){
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
   +(show?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +stHelloHtml()+'</div>'
+    +stHelloHtml()+'</div>'+(STV.dash?'':stQrLaunch())  /* a worked example had no symbols; they are always there (25 December) */
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -101273,7 +101292,11 @@ function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-impsw]'):null;
-  if(b)stImpsSwitch(b.getAttribute('data-impsw'));});}
+  if(!b)return;
+  /* Bank is the whole bank by its sentences, so a press on it while it is
+     up and sorted another way still does something, 26 December */
+  var k=b.getAttribute('data-impsw'); if(k==='bank'){IMP_GROUP='story'; IMP_HUB=null;}
+  stImpsSwitch(k); if(mjOn())impReveal();});}
 function stImpsRender(){
  if(!mjOn())return;
  /* a profile switched on this page is still a new person's page: the same
@@ -112183,7 +112206,12 @@ function j3AddLine(v){
  return true;}
 /* A LINE THAT IS A REQUEST IS CQ'S, the same door the page's own box asks (hubTypedAsk, ui/hub.js) */
 function j3Send(v){
+ /* A SENTENCE WRITTEN HERE IS NEVER LOST, 26 December. With the Thread symbol's
+    question still open, the next line typed on this page went to that talk as
+    its answer and was written nowhere. CQ still hears it, and it is on the page. */
+ var th=!!(HUB.set&&HUB.set.k==='thread')&&String(v||'').trim().split(/\s+/).length>3&&!hubIntent(v,{staged:true});
  if(!(typeof hubTypedAsk==='function'&&hubTypedAsk(v)))return j3AddLine(v);
+ if(th)j3AddLine(v);
  /* the answer stands above the line and pushes it, and on a phone it pushed the line, the yes and the no
     off the foot of the screen */
  requestAnimationFrame(function(){ var i=document.getElementById('j3line'); if(!i)return;
@@ -112338,7 +112366,7 @@ function mjViewport(){
  var v=window.visualViewport; if(!v||mjViewport.on)return; mjViewport.on=true;
  var put=function(){var s=document.documentElement.style;
   s.setProperty('--mjvh',v.height+'px'); s.setProperty('--mjtop',v.offsetTop+'px');};
- v.addEventListener('resize',put); v.addEventListener('scroll',put); put();}
+ atuViewport(put); put();}
 addEventListener('keydown',function(e){
  if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); mjDictCut(); stType();}});
 /* THE BOX AT THE FOOT, 25 December, his words over the first writing mode: "where's my keyboard area? Where I
@@ -112461,7 +112489,8 @@ function mjCss(){
   'body.mj #lcol{display:none!important}',
   'body.mj:not(.imp-sel) .mid{grid-template-columns:minmax(0,1fr)!important}',
   'body.mj:not(.imp-sel) #rcol{display:none!important}',
-  'body.mj #imps{grid-template-columns:323px minmax(0,1fr) 323px!important;column-gap:16px}',
+  /* 26 December, the owner: "the left and right panels make %15 wider on both sides". 323 to 371 */
+  'body.mj #imps{grid-template-columns:clamp(323px,29vw,371px) minmax(0,1fr) clamp(323px,29vw,371px)!important;column-gap:16px}',
   /* THE LEFT COLUMN IS ONE LIST, 25 December, his words: "make that
      symmetrical and clean it all up and just add some like pin lines".
      CQ with room round it and its two controls centred under it, a hairline,
@@ -134854,7 +134883,7 @@ function questAskOn(){return avOwn()&&questCalm()&&!primaryTwo(CURP).from&&archS
 function questAskHTML(){
  var i=QST.ask.length, d=QST.val;
  return '<div class="qst-as"><p class="qst-n" style="margin:0">'+(i+1)+' of '+ARCH_ASK.length+'</p><p id="qst-asq" aria-live="polite">'+esc(ARCH_ASK[i])+'</p>'
-  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':d+' of 10')+'">'
+  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':String(d))+'">'
   +'<div class="qst-e"><span>Never</span><span>Sometimes</span><span>Always</span></div></div>'
   +'<div class="qst-b"><button type="button" class="btn" data-qask="'+(i?'back':'stop')+'">'+(i?'Back':'Not now')+'</button>'
   +'<button type="button" class="btn pri" data-qask="next"'+(d===null?' disabled':'')+'>'+(i<ARCH_ASK.length-1?'Next':'Finish')+'</button></div></div>';}
@@ -134908,7 +134937,7 @@ function questRail(){
  if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
   old.addEventListener('input',function(e){
    if(e.target.id!=='qst-asr')return;
-   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',QST.val+' of 10'); old.querySelector('[data-qask="next"]').disabled=false;});
+   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',String(QST.val)); old.querySelector('[data-qask="next"]').disabled=false;});
   old.addEventListener('click',function(e){
    var k=e.target.closest&&e.target.closest('[data-qask]'); if(k){questAskGo(k.dataset.qask); return;}
    var b=e.target.closest&&e.target.closest('[data-qarch]'); if(!b)return;
@@ -155746,6 +155775,12 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
                    the intro animation"): the tap, click, Enter or Space that
                    starts it starts the score in the same gesture, which is
                    the only way a browser lets sound begin.
+     no press      26 December, the owner, asked whether five seconds with no
+                   press should go on to sign in: "Moves on by itself." The
+                   sheet leaves the way Skip leaves it, silent. The five
+                   seconds count only while the page is in view, and a Tab
+                   starts them again. The visit counts as seen, so nobody
+                   waits on the light twice.
      the cut       the first visit plays from INTRO_FIRST_FROM, up from
                    black, to the end: about nine seconds. play('film',0) is
                    the whole film, kept for story mode.
@@ -155825,6 +155860,8 @@ var INTRO_LEVEL=.35;
    and the score is not touched. A press that skips still goes out in
    INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
 var INTRO_DOOR=[14.5,14.85], INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
+/* how long the light waits for a press before it goes on by itself */
+var INTRO_IDLE_MS=5000;
 /* cubic bezier, and a ring of the bell: the curves of the approved ending */
 function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
@@ -155859,7 +155896,7 @@ function introStart(){
  el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
  var film=null, g2=null, raf=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
- var stepped=false, beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
+ var stepped=false, beat=0, idle=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
  var inked=false, REDU=false, box=document.getElementById('intro-film'), nudged=null, pageInk=null;
  try{ REDU=rbStill()||matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
 
@@ -155893,11 +155930,11 @@ function introStart(){
  function finish(why){
   if(INTRO.state==='done')return;
   var was=INTRO.state; INTRO.state='done'; INTRO.why=why;
-  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat);
+  cancelAnimationFrame(raf); clearTimeout(watchdog); clearInterval(beat); clearTimeout(idle);
   atuRest(false);
   document.removeEventListener('visibilitychange',vis);
   window.__introPress=null;
-  if(why==='skip'){
+  if(why==='skip'||why==='idle'){
    stopSound(.06);
    if(door()&&!REDU){
     el.style.background=INTRO_GROUND; el.classList.add('intro-out');
@@ -155910,6 +155947,12 @@ function introStart(){
 
  /* ---- sound ---- */
  function hiddenNow(){ return !!document.hidden; }
+ /* the light waits INTRO_IDLE_MS of time in view, then goes on */
+ function idleOn(){ clearTimeout(idle);
+  if(INTRO.state!=='wait'||document.hidden)return;
+  idle=setTimeout(function(){ if(INTRO.state!=='wait')return;
+   try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
+   finish('idle'); },INTRO_IDLE_MS); }
  function soundOn(){
   try{ if(typeof sfxIsOn==='function'&&!sfxIsOn())return false;
    if(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.quiet)return false; }catch(e){}
@@ -156186,11 +156229,13 @@ function introStart(){
    var n=performance.now();
    if(document.hidden||INTRO.hold!==null||INTRO.t!==seenT){seenT=INTRO.t;seenAt=n;return;}
    if(n-seenAt>3000)finish('stall'); },500);
+  clearTimeout(idle);
   try{ if(state==='film')localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
   clearTimeout(watchdog); watchdog=setTimeout(function(){finish('watchdog');},(end-a)*1000+4000);
   if(!document.hidden)raf=requestAnimationFrame(frame); }
 
  function vis(){
+  if(INTRO.state==='wait')idleOn();
   if(document.hidden){
    hiddenAt=performance.now(); cancelAnimationFrame(raf); raf=0; clearTimeout(watchdog);
    if(ac&&src)try{ac.suspend();}catch(e){} }
@@ -156204,7 +156249,7 @@ function introStart(){
  /* ---- the presses, handed over by the script in shell/body.html ---- */
  function press(p){
   var st=INTRO.state; INTRO.pressed=p.ts;
-  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} return; }
+  if(p.key==='Tab'){ if(st==='film'||st==='wait')try{skipB.focus();}catch(e){} idleOn(); return; }
   if(p.key==='Escape'){ if(st!=='done')finish('skip'); return; }
   var go=!p.key||p.key==='Enter'||p.key===' ';
   /* a press the app already has, on the landed sheet: it only brings the
@@ -156269,6 +156314,7 @@ function introStart(){
      so the shaders and buffers are built, and the page under it at rest */
   atuRest(true); paint(INTRO_FIRST_FROM);
   if(held)press(held);
+  idleOn();
  }catch(e){ bail('error',e); } }
 
 /* after the start up has finished, never before: the page the film hands to
@@ -177826,5 +177872,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014374325"></div>
+<div id="eof" hidden data-len="014377467"></div>
 </body></html>
