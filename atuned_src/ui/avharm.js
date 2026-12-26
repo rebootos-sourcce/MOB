@@ -19,7 +19,7 @@
    browser store, so a reload opens on Now with the door back, which is what
    "it does not come back that session" means and no more.
    ============================================================ */
-var AVH={at:null, fr:[], tl:[], seq:0, on:false, ac:null, master:null, voices:[], end:0, no:{}, who:''};
+var AVH={at:null, fr:[], tl:[], seq:0, on:false, ac:null, master:null, chord:null, voices:[], end:0, no:{}, who:''};
 
 /* ---------------- the frames ----------------
    One frame a saved reading that carries a signature, in the timeline's own
@@ -386,7 +386,8 @@ function avhBind(host,st){
    volume setting is the one volume for every tone.
 
    THE LEVEL, ahsVoices (engine/harmonic.js), so tests/engine.js holds it
-   without a browser. Each of the seven voices is a sine at its seat tone
+   without a browser. Each of the seven voices is the instrument's voice
+   (ui/instrument.js) at its seat tone
    with an amplitude of the square root of its power, which is its clear
    share, and the seven are scaled together so their sum peaks at AVH_CEIL. Summed
    amplitude is the worst case of seven sines in phase, so the mix can
@@ -413,7 +414,9 @@ function avhBind(host,st){
    team's pick. While it plays, the Insight hum stands aside
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
-var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_OUT=0.08;
+/* the note and three quiet harmonics each voice carries, clip 2B's */
+var AVH_W=[1,0.25,0.08,0.03];
 /* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
    Under 60 the seven smear back into one onset, and over 120 the last voice
    starts after tests/avharm.js's own 700 ms look at a press, so a person
@@ -481,12 +484,11 @@ function avhStart(ac,sig){
   var t=ac.currentTime;
   var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
   up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
-  AVH.voices=V.map(function(v,i){
-   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
-   o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t0);
-   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
+  /* THE ONE INSTRUMENT, 26 December (ui/instrument.js): Listen's places, drift
+     and room, the same hertz in both ears as Play has always had */
+  var c=instrChord(ac,AVH.master,V.map(function(v){return {f:v.hz,pk:v.amp,w:AVH_W};}),0,V.map(function(v,i){return at[i];}));
+  AVH.chord=c;
+  AVH.voices=V.map(function(v,i){return {hz:v.hz, lv:v.amp, g:c.env[i], o:{frequency:{value:Math.fround(v.hz)}}, at:at[i]-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -494,11 +496,12 @@ function avhStart(ac,sig){
 function avhStop(why){
  var was=AVH.on||AVH.voices.length>0;
  AVH.seq++; clearTimeout(AVH.end); AVH.end=0;
- var ac=AVH.ac;
- if(ac)AVH.voices.forEach(function(v){
-  avhRamp(v.g.gain,ac,0,AVH_OUT);
-  try{v.o.stop(ac.currentTime+AVH_OUT*8);}catch(e){}
-  v.o.onended=function(){try{v.g.disconnect();}catch(e){}};});
+ var ac=AVH.ac, c=AVH.chord; AVH.chord=null;
+ if(ac&&c){
+  avhRamp(c.g.gain,ac,0,AVH_OUT);
+  instrShut(ac,AVH.master,AVH_OUT);
+  c.osc.forEach(function(o){try{o.stop(ac.currentTime+AVH_OUT*8);}catch(e){}});
+  c.osc[c.osc.length-1].onended=function(){try{c.g.disconnect();}catch(e){}};}
  AVH.voices=[]; AVH.on=false; AVH.why=why||'';
  if(was){avhPaintBtn(); if(typeof sfxNapLater==='function')sfxNapLater(AVH_OUT*8*1000+1500);}
  return was;}
