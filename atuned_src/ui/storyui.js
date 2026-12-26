@@ -1710,7 +1710,11 @@ function stImpsWire(){
  var w=document.getElementById('impsw'); if(!w||w.dataset.on)return; w.dataset.on='1';
  w.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-impsw]'):null;
-  if(b)stImpsSwitch(b.getAttribute('data-impsw'));});}
+  if(!b)return;
+  /* Bank is the whole bank by its sentences, so a press on it while it is
+     up and sorted another way still does something, 26 December */
+  var k=b.getAttribute('data-impsw'); if(k==='bank'){IMP_GROUP='story'; IMP_HUB=null;}
+  stImpsSwitch(k); if(mjOn())impReveal();});}
 function stImpsRender(){
  if(!mjOn())return;
  /* a profile switched on this page is still a new person's page: the same

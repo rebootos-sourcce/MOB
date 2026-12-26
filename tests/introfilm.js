@@ -140,7 +140,8 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    return {cx,p,errs}; };
   await block('with autoplay blocked, the score starts inside the press',async()=>{
    const {cx,p,errs}=await quiet({vp:{width:390,height:844}});
-   await sleep(6000);
+   /* CHANGED 26 December: was six seconds, and at five the light now moves on by itself */
+   await sleep(3500);
    await p.mouse.click(195,400);
    await sleep(1500);
    const a=await p.evaluate(()=>({held:window.__held,starts:window.__starts,state:window.__src&&window.__src.ctx.state,in:window.__src&&window.__src.in,
@@ -625,6 +626,28 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
     ok(a.why==='skip'&&a.took>=190&&a.took<450&&a.mid>0,'a fade of about 200ms: '+JSON.stringify(a));
     await cx.close();});
   }
+
+  /* 26 December, the owner: "Moves on by itself." */
+  await block('at the door, five seconds with no press moves on by itself',async()=>{
+   const {cx,p,errs}=await open(browser,{url:doorUrl,init:sample});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); const t0=Date.now();
+   ok(await until(p,()=>ATU_INTRO.state==='done',9000),'it moved on');
+   const ran=(Date.now()-t0)/1000;
+   ok(ran>4&&ran<8,'after about five seconds: '+ran.toFixed(1));
+   ok(await until(p,()=>!document.getElementById('boot')&&LOGIN.open&&getComputedStyle(document.querySelector('#login>.login-card')).opacity==='1',4000),'the sign in card stands with nothing over it');
+   const a=await st(p); ok(a.why==='idle'&&a.starts===0&&a.frames===0,'no film, no sound: '+JSON.stringify(a));
+   ok(await p.evaluate(()=>localStorage.getItem('source.intro.seen')==='1'),'and the next visit does not wait on the light again');
+   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+   await cx.close();});
+  await block('a page nobody is looking at does not move on, and a Tab starts the count again',async()=>{
+   const {cx,p}=await open(browser,{url:doorUrl,init:"window.__h=true;Object.defineProperty(document,'hidden',{get:()=>window.__h,configurable:true});"});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait'); await sleep(6500);
+   ok(await p.evaluate(()=>ATU_INTRO.state==='wait'),'out of view it still waits');
+   await p.evaluate(()=>{window.__h=false;document.dispatchEvent(new Event('visibilitychange'));}); await sleep(3500);
+   await p.keyboard.press('Tab'); await sleep(3500);
+   ok(await p.evaluate(()=>ATU_INTRO.state==='wait'),'seven seconds in view with a Tab half way, it still waits');
+   ok(await until(p,()=>ATU_INTRO.state==='done'&&ATU_INTRO.why==='idle',5000),'then it moves on');
+   await cx.close();});
 
   await block('at the door with reduced motion, the card is simply there',async()=>{
    const {cx,p}=await open(browser,{url:doorUrl,reduced:true,init:sample});

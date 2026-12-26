@@ -458,6 +458,8 @@
     "Raised 24 December, faster intro (owner: \"Build faster intro\"): introfilm 56 to 78, read off a green local run (78 passed, 0 failed). It starts by itself after 1.5 seconds, a tap brings the music in mid-film, and the first visit is a nine second cut.",
     "Raised 24 December, the intro ending (owner: \"fade out and then pop login\"): introfilm 78 to 128, read off a green local run (128 passed, 0 failed). At the login card the film fades out completely and only then the card pops; 26 checks red on 1ea4006b9.",
     "Raised 25 December, the intro's ending, sound and speed (owner: \"That alpha dissolve is what's making it look bad... the audio doesn't play for the intro animation. And it chugs slow.\"): introfilm 128 to 163. A hard edge onto SeaQ, no self start, the score in the press, the page at rest under the film. The self start and its expectations are marked CHANGED 25 December. Read off a green local run.",
+    "Raised 26 December, the journal's left panel moves the middle (owner report): discovermerge 58 to 75, read off a green local run.",
+    "Raised 26 December, the light moves on by itself (owner: \"Moves on by itself.\"): introfilm 167 to 176, read off a green local run.",
     "Added 25 December, the alpha must fixes, real Chromium, each red on 2198ae458: keepsplace (the picks for a release and a Quick release survive a reload), relends (Escape asks, the rest can be skipped, one count of lines, what moved first), openpages (a first story and saboteurs on Imprints, a challenge opens or says why not, the Summary in whole sentences) and plainpages (the quiz result and the public pages: no builder notes, one health sentence, true counts, nothing overlapping on a phone). Read off green runs."
   ],
   "expected_red_max": {
@@ -476,7 +478,7 @@
     "engine": 9762,
     "funnel-package": 44,
     "boot": 33,
-    "introfilm": 167,
+    "introfilm": 176,
     "trunksmoke": 45,
     "snowonly": 35,
     "darktwin": 156,
@@ -625,7 +627,7 @@
     "achclose": 72,
     "soundroute": 31,
     "earcon": 24,
-    "discovermerge": 58,
+    "discovermerge": 75,
     "phonepages": 183,
     "stagetell": 49,
     "rereadpage": 20,
