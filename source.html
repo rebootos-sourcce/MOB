@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7200 b0ed2915 2026-12-26 14:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7225 c6b229b8 2026-12-26 16:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -43016,7 +43016,7 @@ function validateProfile(o,ctx){
   if(Array.isArray(o.secrets)&&o.secrets.length<=SECRET_MAX&&o.secrets.every(function(r){
     return !!r&&typeof r.id==='string'&&r.id.length<=80&&SECRET_KINDS.indexOf(r.k)>=0&&day(r.t)
      &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a));}))
-   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; return x;});
+   p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; return x;});
   else errs.push('secrets is not a list of what was shown');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
@@ -75522,6 +75522,8 @@ function secretShow(p,row,now){
  if(secretSeen(p,row.id))return false;
  var x={id:String(row.id).slice(0,80), k:row.k, t:new Date(now||Date.now()).toISOString(),
   n:String(row.n||'').slice(0,120), l:String(row.l||'').slice(0,240)};
+ /* one they asked to see is not the day's one */
+ if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
 function secretAnswer(p,id,now){
@@ -75583,7 +75585,7 @@ function goldDue(p,now,o){
  var today=pracDay(now), before=function(t){return pracDay(t)<today;};
  var been=rcptOf(p.id,false).some(function(r){return before(r.t);})
   ||((p.story&&p.story.entries)||[]).some(function(e){return e&&before(e.t);});
- if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today;}))return null;
+ if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today&&!r.asked;}))return null;
  var L=goldFound(p,now,o.seen).filter(function(x){return !secretRow(p,x.id);});
  for(var i=0;i<L.length;i++){
   /* the reading is of the open record only */
@@ -103916,7 +103918,7 @@ function srcPaint(){
     safe row below is never gated, as before. */
  var boxOpen=STV.typed||!STV.chat;
  o=boxOpen?(reply+(ST_TEXT.trim()?(asideSentence?'<p class="src-aside">'+esc(asideSentence)+'</p>':'')+srcChainLine():'')
-  +(turn.move==='safe'?'':srcVerdictHtml())):'';
+  +(turn.move==='safe'||mjOn()?'':srcVerdictHtml())):'';
  if(turn.move==='safe')
   o+='<div class="st-crxrow" id="stsafe"><p class="st-mask st-crisis" role="note">'+esc(safeSay)+'</p>'
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
@@ -103943,6 +103945,7 @@ function srcPaint(){
      to a model. */
  h.innerHTML=o;
  srcVerdictWire(h);
+ mjVerPaint();
  SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);
@@ -112737,7 +112740,7 @@ function j3Mount(){
  hd.appendChild(acts);
  JR3.line=mjLineGet()||'';
  h.appendChild(hd); h.appendChild(j3TypeBox()); h.appendChild(c);
- if(STV.typed)h.appendChild(mjBar()); else mjDictCut();
+ if(STV.typed){var v=document.createElement('div'); v.id='mjver'; h.appendChild(v); h.appendChild(mjBar()); mjVerPaint();} else mjDictCut();
  j3Wire(); }
 /* TYPING IS IN THE CENTRE, 25 December, so the circle beside it never moves: the box the keyboard opens and the
    one line to write on are moved here out of CQ's column, and the line stands whether the keyboard is open or not. */
@@ -112840,6 +112843,14 @@ addEventListener('keydown',function(e){
    is read before it is sent: its own recogniser, never ST_TEXT, the shape ui/stksay.js uses.
    What is typed and not yet sent is kept in the browser under this profile, so a close or a reload loses nothing. */
 var MJ_REC=null;
+/* THAT FITS, NOT ME AND NOT QUITE, ON THE JOURNAL'S TEXT SCREEN, 26 December. #stsrc stands down under the circle on
+   this page, and the three went with it, so nothing here could turn a reading down. The ruling that hides them
+   (No text on CQ's screen, 25 December) names the Story page. They stand over the box while the keyboard is open,
+   and only one copy is drawn: srcPaint leaves them out of #stsrc here. */
+function mjVerPaint(){
+ var h=document.getElementById('mjver'); if(!h)return;
+ var o=mjOn()&&STV.typed?srcVerdictHtml():'';
+ if(h._o===o)return; h._o=o; h.innerHTML=o; srcVerdictWire(h);}
 function mjLineGet(){
  try{var k=JSON.parse(localStorage.getItem('source.mjline')||'null'); return k&&CURP&&k.id===CURP.id?String(k.t):'';}catch(e){return '';}}
 function mjLineKeep(t){
@@ -113029,6 +113040,8 @@ function mjCss(){
   'body.mj.mjwrite #j3host .st-colb{flex:1 1 0!important;min-height:0;overflow-y:auto;order:1}',
   'body.mj.mjwrite #j3host .j3-hd{order:0;flex:none}',
   'body.mj .mj-plain{margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#F6F6F3;font:400 17px/1.5 var(--sans)}',
+  'body.mj #mjver{order:1;flex:0 1 auto;min-height:0;max-height:38%;overflow-y:auto}',
+  'body.mj #mjver:empty{display:none}',
   'body.mj .mj-bar{order:2;flex:none;margin-top:12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:var(--tw-plate-f4f4f2,#F4F4F2);padding:12px}',
   'body.mj .mj-bar textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;max-height:30vh;resize:none;border:0;background:transparent;color:var(--tw-ink,#1B1714);font:400 18px/1.45 var(--sans);padding:4px;outline:0}',
   'body.mj .mj-bar:focus-within{box-shadow:0 0 0 2px #7FB4D0}',
@@ -113041,6 +113054,9 @@ function mjCss(){
   '@media(max-width:1180px){',
   ' body.mj.mjwrite .mid #j3host,body.mj.mjwrite #j3host{position:fixed;left:0;right:0;top:var(--mjtop,0px);height:var(--mjvh,100dvh);z-index:80;box-sizing:border-box;border-radius:0;padding:12px 16px 16px;background:#252D31}',
   ' body.mj.mjwrite #strun{display:none}',
+  /* The writing page is a full screen, and #imps holds it at layer 5, under the bottom bar's 50. A tap anywhere
+     on the page let the bar paint over Done and Enter's keyboard class hid it again, so it came and went. */
+  ' body.mj.mjwrite #imps{z-index:60}',
   '}',
   'body.mj .r11-tgs[hidden]{display:none!important}',
   'body.mj #strel .r11-set .r11-sl+.r11-fr{border-top:1px solid var(--tw-hair-14,rgba(27,23,20,.14));margin-top:12px;padding-top:12px}',
@@ -130391,14 +130407,19 @@ function qpgClose(){
    Begin emptied it. Kept in this browser only, under the record on screen,
    until a session on them has run to its end or the box is emptied. A worked
    example keeps nothing. */
-var QPG_DRAFT='source.quickdraft.';
+/* AND A FULL STORE IS SAID, ONCE. The write sat in an empty catch, so words typed into the box were gone after a
+   reload and nothing had said they would be. Said on the first refused write and again only after one has landed. */
+var QPG_DRAFT='source.quickdraft.', QPG_UNKEPT=false;
 function qpgDraft(v){
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id||showOnly(CURP))return '';
  var k=QPG_DRAFT+CURP.id;
  try{
   if(v===undefined)return String(STORE.get(k)||'').slice(0,1200);
   if(v)STORE.set(k,String(v).slice(0,1200)); else if(typeof STORE.remove==='function')STORE.remove(k); else STORE.set(k,'');
- }catch(e){}
+  QPG_UNKEPT=false;
+ }catch(e){
+  if(v&&!QPG_UNKEPT){QPG_UNKEPT=true;
+   status('This browser would not save. Your words are in the box and not kept, so copy them before you reload.','fail');}}
  return '';}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
@@ -133206,6 +133227,8 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
  if(!armed&&cqNameTake(v))return true;
+ /* "next", "back", "close" turn the panel they asked for (ui/secret.js) */
+ if(!armed&&typeof sxHeard==='function'&&sxHeard(v))return true;
  /* what CQ has just named stands for one turn: this one reads it, and only an answer about it keeps it */
  var onTopic=hubOnTopic(); if(HUB.topic)HUB.topic.fresh=false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
@@ -133359,7 +133382,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!cqNameWants(v)&&k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -133565,6 +133588,10 @@ function hubCss(){
   /* with the safety line up, its card stands in the gap the box hangs into: the box takes its own room */
   '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
   '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
+  /* and a phone's reveal card: the box hangs above its anchor, which is inside the card's place, so it stands in line under it */
+  '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
+  '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
+  '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
@@ -155992,6 +156019,66 @@ function keepNoteHtml(p){
  return '<p class="sh-p keep-n" id="'+p+'keepnote">'+esc(KEEP_SAY_SAVE)+'</p>'
   +'<div class="sh-act"><button class="btn" type="button" id="'+p+'keepsave">Save as a file</button></div>';}
 
+/* A STORY SAID TO BE KEPT, AND A BROWSER THAT DIES A SECOND LATER, 26 December.
+   localStorage.setItem returns before the disk has anything: Chromium holds the
+   write for a few seconds. A reload, a closed tab and a crashed tab all kept
+   it, 50 tries each. The whole browser killed within a second of "kept" (the
+   app crashing, the phone ending it, the power going) lost it 8 times in 8.
+
+   So each write of the record also goes to IndexedDB with a forced write to
+   disk, which the same kill did not lose, under a stamp that is kept beside the
+   record. At boot the copy is used in one case only: the store still has its
+   stamp and the copy is newer, which is a store that lost writes. A store that
+   was cleared has no stamp, so nothing a person cleared ever comes back. A
+   delete is a write like any other, so the copy holds the deletion too.
+
+   The one case it does not cover: the first few seconds of a browser's very
+   first visit, before the stamp itself has reached the disk. A crash there
+   looks exactly like a first visit, and it is treated as one.
+
+   The copy is a second chance and never the save: every failure here is let
+   pass, because the save it shadows has already been judged by pPersist. */
+var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:null, busy:false, db:null};
+function copyNow(){ try{ return +localStorage.getItem(COPY_STAMP)||0; }catch(e){ return 0; }}
+function copyOpen(){
+ if(!COPY.db)COPY.db=new Promise(function(res,rej){
+  var o=indexedDB.open('source.copy',1);
+  o.onupgradeneeded=function(){o.result.createObjectStore('r');};
+  o.onsuccess=function(){res(o.result);}; o.onerror=function(){rej(o.error);}; });
+ return COPY.db;}
+/* the latest write only: a record saved ten times while one is in flight costs one more */
+function copySend(){
+ if(COPY.held||COPY.busy||!COPY.next)return;
+ var x=COPY.next; COPY.next=null; COPY.busy=true;
+ var done=function(){COPY.busy=false; copySend();};
+ try{ copyOpen().then(function(db){
+   var t=db.transaction('r','readwrite',{durability:'strict'});
+   t.objectStore('r').put(x,'rec'); t.oncomplete=t.onabort=done; }).catch(done); }
+ catch(e){ done(); }}
+function copyPut(v){
+ try{ var t=Math.max(Date.now(),copyNow()+1); localStorage.setItem(COPY_STAMP,String(t));
+  COPY.mine.push(t); if(COPY.mine.length>50)COPY.mine.shift();
+  COPY.next={t:t,v:v}; copySend(); }catch(e){}}
+/* runs before the boot reads or writes the record. Writes wait until the copy has been looked at, so a
+   boot write over a store that lost something cannot replace the copy that still has it. */
+function copyBoot(){
+ var go=function(){COPY.held=false; copySend();};
+ try{
+  COPY.was=copyNow();
+  if(!COPY.was){ localStorage.setItem(COPY_STAMP,String(Date.now())); return go(); }
+  copyOpen().then(function(db){
+   var q=db.transaction('r').objectStore('r').get('rec');
+   q.onerror=go;
+   q.onsuccess=function(){
+    var x=q.result, now=copyNow();
+    /* a stamp this page did not write is another tab, alive and saving: leave it alone */
+    if(!x||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
+    try{ if(x.v===null)localStorage.removeItem(PKEY); else localStorage.setItem(PKEY,x.v);
+     localStorage.setItem(COPY_STAMP,String(x.t)); }catch(e){ return go(); }
+    COPY.next=null; location.reload(); };
+  }).catch(go);
+ }catch(e){ go(); }}
+
 try{window.__at&&window.__at('ui/keep.js');}catch(e){}
 /* ============================================================
    SIGN IN, AGAINST THE REAL SERVER. Round IA, "I need the login page, I need
@@ -164785,17 +164872,17 @@ var PP_PAGES={
   [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');}],
   [ppGentle],
   [function(){return ppOne('#strun, #strshow',{narrow:300});}]]},
- /* the Avatar's words and its points stand in the left column, so the board is
-    the whole app row and not the stage alone */
- avatar:{board:{crop:ppAvCrop,root:'app'},pts:[
-  [function(){return ppPast(ppAt('#avrail .avr-r',1,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',1);}],
-  [function(){return ppPast(ppAt('#avrail .avr-r',4,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',4);}],
-  [function(){return ppAt('#stage .qst-door',0,1.7);},function(){return ppRects('#stage .qst-door');}]]},
+ /* the figure and its list are drawn for the card. A shrunk copy of the whole
+    page was a picture nobody could read */
+ avatar:{board:{art:ppAvArt},pts:[
+  [null],
+  [null],
+  [null]]},
  /* the person's own record, always: an example has no quest of its own to show */
  quest:{board:{units:true,clear:true},pts:[
   [function(){return ppRowOf('.qst-c [data-qlv]')||ppOne('.qst-c .qst-h');}],
   [function(){return ppRowOf('.qst-c [data-qact="take"]')||ppOne('.qst-c .qst-k');}],
-  [function(){return ppOne('.qst-c [data-qact="did"]');}]]},
+  [function(){return ppOne('.qst-c [data-qact="did"]')||ppDay();}]]},
  quickpg:{board:{units:true,clear:true},pts:[
   [function(){return ppOne('#qpg-stops',{narrow:360});}],
   [function(){return ppOne('.qpg-in');}],
@@ -164851,7 +164938,7 @@ var PP_PAGES={
  games:{board:{units:true,clear:true},pts:[
   [function(){return ppSome('#games .kb-t',2,{col:true});}],
   [function(){return ppOne('#lggo');}],
-  [function(){return ppOne('#games h2, #games h3, #games .kb-t',{narrow:360});}]]}};
+  [ppDealt]]}};
 /*PP_WORDS*/
 var PP_WORDS={
  story:{nm:'Story',why:'You have won that argument in the shower at least twice. Say it out loud to me, and I will ask what happened next.',
@@ -164886,7 +164973,7 @@ var PP_WORDS={
   pts:[['Pick a law','Open a group and press one.'],['See both sides','What it says, and its opposite, so you can spot it.'],['Try it','Do its practice today.']]},
  sum:{nm:'Summary',why:'\u201cSo, tell me about yourself.\u201d And your mind goes blank. Here is the honest answer on one page, built from what you have told the app.',
   see:'One page about you, with a bar across the top.',
-  pts:[['The bar','What gets through, what is held, what is not built yet.'],['Birth details','Signs and numbers from older traditions. Press one.'],['Ask about it','Press SeaQ to talk any of it through.']],alt:[['The bar','It fills once your reading is complete.'],null,['Ask about it','After your first entry, press SeaQ.']]},
+  pts:[['The bar','What gets through, what is held, what is not built yet.'],['Birth details','Signs and numbers from older traditions. Press one.'],['Ask about it','Press SeaQ to talk any of it through.']],alt:[['The bar','Yours fills once your reading is complete.'],null,['Ask about it','After your first entry, press SeaQ.']]},
  iqp:{nm:'Intake',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   see:'Seven points of you, each with its questions.',
   pts:[['Pick a point','Top of you to bottom. Press one.'],['Answer','Press 0, never, to 10, every time.'],['See it','Press See your reading. It feeds CQ: how clearly your intent gets through.']]},
@@ -165033,46 +165120,71 @@ function ppWheel(hits,kind){
   var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
   if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
  return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*1.1:0,open:kind==='core'}:null; }
-/* the nth of what a selector finds, a share of the way along it */
-function ppAt(q,n,fx){
- var e=document.querySelectorAll(q)[n]; if(!e)return null;
- var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width*fx,y:r.top+r.height/2}:null; }
-/* beside a control: the mark starts just past its right end, or its left */
-/* wmax takes only the start of a long control, where its words are */
-function ppBy(q,n,left,wmax){
- var e=document.querySelectorAll(q)[n]; if(!e)return null;
- var r=e.getBoundingClientRect(), rt=Math.min(r.right,r.left+(wmax||1e9)); if(!r.width)return null;
- return {x:left?r.left-2:rt+2,y:r.top+r.height/2,box:{left:r.left,right:rt,top:r.top,bottom:r.bottom}}; }
-/* one box round a set of controls */
-function ppByAll(q){
- var rs=[].map.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;});
- if(!rs.length)return null;
- var t={left:Math.min.apply(0,rs.map(function(r){return r.left;})),right:Math.max.apply(0,rs.map(function(r){return r.right;})),
-   top:Math.min.apply(0,rs.map(function(r){return r.top;})),bottom:Math.max.apply(0,rs.map(function(r){return r.bottom;}))};
- return {x:t.right+2,y:(t.top+t.bottom)/2,box:t}; }
-/* a mark's line leaves from the far edge of the column it sits in, or it runs
-   through the words beside it */
-function ppPast(q,sel){
- var e=document.querySelector(sel); if(q&&e)q.wx=e.getBoundingClientRect().right;
- return q; }
-/* a ring of light round each thing found. one joins them into a single ring */
-function ppRects(q,one){
- var rs=[].map.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;});
- if(!rs.length)return '';
- if(one){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  rs.forEach(function(r){x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom);});
-  rs=[{left:x0,top:y0,width:x1-x0,height:y1-y0}]; }
- return rs.map(function(r){return '<rect x="'+(r.left-3).toFixed(1)+'" y="'+(r.top-3).toFixed(1)+'" width="'+(r.width+6).toFixed(1)+'" height="'+(r.height+6).toFixed(1)+'" rx="14" stroke-width="4"/>';}).join(''); }
-/* the Avatar: the left column beside the figure. A phone stacks them far apart,
-   so it takes the Quest button down to the Heart row */
-function ppAvCrop(){
- var lay=document.querySelector('#avrail .avr-lays'), rows=document.querySelectorAll('#avrail .avr-r'), st=document.getElementById('stage'), door=document.querySelector('#stage .qst-door');
- if(!lay||rows.length<5||!st)return null;
- var a=lay.getBoundingClientRect(), s=st.getBoundingClientRect(), h=rows[4].getBoundingClientRect(), l=rows[rows.length-1].getBoundingClientRect();
- if(innerWidth<720){ var d=door?door.getBoundingClientRect():a;
-  return {x:s.left,y:d.top-12,w:s.width,h:h.bottom+12-(d.top-12)}; }
- var top=s.top, x=a.left-16;
- return {x:x,y:top,w:s.right-x,h:Math.min(Math.max(l.bottom,s.bottom),s.bottom)-top}; }
+/* THE AVATAR, DRAWN FOR THE CARD: today's figure as large as the picture is
+   tall, its own point rows beside it at the size they are read on the page,
+   and the Quest button under them. A column at the right is kept for the three
+   marks, so none lands on a word and no line crosses the figure */
+function ppAvArt(box){
+ var fig=document.querySelector('#stage .avf'), door=document.querySelector('#stage .qst-door'),
+  rows=[].slice.call(document.querySelectorAll('#avrail .avr-r'),1,8);
+ if(!fig||!door||rows.length<7)return null;
+ var FW=126, LW=168, GUT=36, RH=36, H=7*RH+56, W=FW+6+LW+GUT, pairs=[];
+ box.style.cssText='width:'+W+'px;height:'+H+'px';
+ var pane=function(l,t,w,h,bg,band){ var d=document.createElement('div'); d.setAttribute('data-band',band);
+  d.style.cssText='position:absolute;overflow:hidden;box-sizing:border-box;border-radius:14px;left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px;background:'+bg+(bg.charAt(1)==='F'?';box-shadow:inset 0 0 0 1px var(--tw-line-b0c8d6,#B0C8D6)':'');
+  box.appendChild(d); return d; };
+ var put=function(host,e,l,t,w,h,z){ var was=e.getAttribute('style');
+  e.style.width=e.style.maxWidth=w+'px'; e.style.setProperty('height',h+'px','important');
+  var c=ppCopy(e,z,pairs); if(was===null)e.removeAttribute('style'); else e.setAttribute('style',was);
+  if(!c)return;
+  c.style.position='absolute'; c.style.left=l+'px'; c.style.top=t+'px'; c.style.right=c.style.bottom='auto'; c.style.margin='0';
+  c.style.maxWidth=c.style.maxHeight='none'; c.style.transformOrigin='0 0'; c.style.transform='scale('+z+')'; host.appendChild(c); return c; };
+ /* the body stands in the middle of its frame, hands and feet inside it */
+ var fr=fig.getBoundingClientRect(), z=Math.min((H-12)/(fr.height*.93),(FW-4)/(fr.width*.55));
+ put(pane(0,0,FW,H,'#16191D',0),fig,FW/2-fr.width*z/2,(H-fr.height*z)/2,fr.width,fr.height,z);
+ var list=pane(FW+6,0,LW,7*RH+4,'#FBFDFE',1);
+ /* the page's row is 52 tall with a fixed 64 for the name: in a shorter,
+    narrower row the names sat low and Solar plexus lost its last letter */
+ rows.forEach(function(r,i){ var was=r.getAttribute('style');
+  ['height','min-height'].forEach(function(p){ r.style.setProperty(p,RH+'px','important'); }); r.style.padding='0 8px';
+  r.style.gridTemplateColumns='30px 1fr 16px'; r.style.columnGap='8px';
+  var c=put(list,r,2,2+i*RH,LW-4,RH,1);
+  if(c){ c.style.height=c.style.minHeight=RH+'px'; c.style.gridTemplateRows=RH+'px'; c.style.alignContent='center'; }
+  if(was===null)r.removeAttribute('style'); else r.setAttribute('style',was); });
+ var dr=door.getBoundingClientRect(), dy=7*RH+12;
+ put(pane(FW+6,dy,LW,44,'#FBFDFE',2),door,(LW-dr.width)/2,0,dr.width,44,1);
+ var ring=function(i,x,y,w,h){ return '<g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" stroke-width="3"/></g>'; };
+ var X=FW+6, heart=2+3*RH;
+ box.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+  +ring(0,X+1,1,LW-2,7*RH+2)+ring(1,X+2,heart,LW-4,RH)+ring(2,X+(LW-dr.width)/2,dy,dr.width,44)+'</svg>');
+ var m=function(y){ return {x:W-GUT/2+2,y:y,d:36}; };
+ return {pairs:pairs,pts:[m(2+RH/2),m(heart+RH/2),m(dy+22)],example:false}; }
+/* MARK THE DAY SHOWS THE CIRCLE before a quest is taken: the page's own row
+   for it, built by the page's own writer, copied and taken straight out */
+function ppDay(){
+ var card=document.querySelector('.qst-c'), say=card&&card.querySelectorAll('.qst-l li span[data-tip-t]');
+ if(!say||!say.length)return null;
+ var tmp=document.createElement('div');
+ tmp.innerHTML=questSteps([{k:'practice',id:'pp',say:say[say.length-1].textContent,done:false}],'',true);
+ var ul=tmp.firstChild; card.appendChild(ul);
+ return {els:[ul.firstChild],narrow:300,done:function(){ card.removeChild(ul); }}; }
+/* A REAL CARD AND ITS LINE. The page shows none until one is dealt, and the
+   picture for Play was the page's heading. One is dealt and turned, copied,
+   and the run a person had is put back before a paint */
+function ppDealt(){
+ if(!document.getElementById('lggo')&&!document.querySelector('#games .gm-grid'))return null;
+ var was=GAME, keep=Object.assign({},LG);
+ var back=function(){ Object.assign(LG,keep); GAME=was; gmRender(); };
+ GAME='lg';
+ Object.assign(LG,{cards:lgPool().map(function(n){return {n:n,face:false,m:false,f:false};}),pole:'m',turned:0,open:0,done:false});
+ if(LG.cards.length)LG.cards[0].face=true;
+ gmRender();
+ var face=document.querySelector('#games .gm-card.face'), line=document.querySelector('#games .gm-say .gm-track')||document.querySelector('#games .gm-say .gm-line');
+ if(!face||!line){ back(); return null; }
+ face.style.width='84px'; face.style.height='112px';
+ line.style.width='142px'; line.style.margin='0';
+ /* ink, so the card keeps its own tint: a tint read as dark was turned inside out */
+ return {els:[face,line],ink:true,done:back}; }
 function ppTaken(){ return !!document.querySelector('.qst-c .qst-k'); }
 
 /* ---------- what the words name, as shapes of light ---------- */
@@ -165120,7 +165232,7 @@ function ppActJournal(h){
 function ppBodyArt(box,maxW,maxH){
  if(typeof BMG==='undefined'||!BMG||!BMG.body)return null;
  var fw=20*BMU, fh=BMROWS*BMU, top=44, foot=56;
- var chip=84, k=Math.min((maxH-top-foot-8)/fh,(maxW-24-chip)/(2*fw+2)), W=Math.round(Math.min(maxW,Math.max(276,(2*fw+2)*k+24+chip))), H=Math.round(fh*k+top+foot+8);
+ var chip=112, k=Math.min((maxH-top-foot-8)/fh,(maxW-24-chip)/(2*fw+2)), W=Math.round(Math.min(maxW,Math.max(276,(2*fw+2)*k+24+chip))), H=Math.round(fh*k+top+foot+8);
  var dpr=Math.min(2,window.devicePixelRatio||1), c=document.createElement('canvas'); c.width=W*dpr; c.height=H*dpr; c.style.cssText='display:block;width:'+W+'px;height:'+H+'px';
  box.style.cssText='width:'+W+'px;height:'+H+'px;border-radius:16px;background:var(--tw-plate-fbfdfe,#FBFDFE);box-shadow:inset 0 0 0 1px var(--tw-line-b0c8d6,#B0C8D6)';
  box.appendChild(c);
@@ -165154,15 +165266,15 @@ function ppBodyArt(box,maxW,maxH){
   /* the pressed dot answers beside the figures: the feeling, then its opposite.
      Off the body, so the line to its words crosses no figure */
   var say=ease(t,2.8,3.4); if(say){ x.globalAlpha=say; x.font='600 13px Inter, system-ui, sans-serif';
-   pill(W-chip/2-2,pick.y-15,chip-16,26,'#FFFFFF','#B03A34'); x.fillStyle='#B03A34'; x.fillText('Anger',W-chip/2-2,pick.y-15);
-   x.globalAlpha=ease(t,3.3,4); pill(W-chip/2-2,pick.y+15,chip-16,26,'#FFFFFF','#2F6E92'); x.fillStyle='#2F6E92'; x.fillText('Calm',W-chip/2-2,pick.y+15); }
+   pill(W-chip+32,pick.y-15,64,26,'#FFFFFF','#B03A34'); x.fillStyle='#B03A34'; x.fillText('Anger',W-chip+32,pick.y-15);
+   x.globalAlpha=ease(t,3.3,4); pill(W-chip+32,pick.y+15,64,26,'#FFFFFF','#2F6E92'); x.fillStyle='#2F6E92'; x.fillText('Calm',W-chip+32,pick.y+15); }
   x.globalAlpha=1; var lit=t>2.9&&t<4.3; pill(W/2,btnY,bw,36,lit?'#1F6687':'#2F6E92');
   x.fillStyle='#F4F8FA'; x.font='600 14px Inter, system-ui, sans-serif'; x.fillText(btn,W/2,btnY,bw-16);
   return t<5.6; };
  var still=typeof rbStill==='function'&&rbStill();
  draw(still?9:0); if(!still)PP.film=draw;
  var m=function(px,py){return {x:px,y:py,d:30};};
- return {pairs:[],pts:[m(W/2+pw/2,pillY),m(W-10,pick.y),m(W/2+bw/2,btnY)],example:true}; }
+ return {pairs:[],pts:[m(W/2+pw/2,pillY),m(W-18,pick.y),m(W/2+bw/2,btnY)],example:true}; }
 /* a light climbs the road once and stays at the top */
 function ppClimb(box){
  var svg=box.querySelector('.pp-lit'), t=typeof CBOARD!=='undefined'?CBOARD.turns():null; if(!svg||!t||t.length<3)return;
@@ -165536,7 +165648,9 @@ function ppWire(h,pts){
  /* NO LINE CROSSES A FIGURE OR A BOARD: lines are drawn only when every mark of
     the page stands at the side nearest the words. Else the letters tie them */
  var z=box.offsetWidth?b.width/box.offsetWidth:1;
- if(!pts.every(function(q){return !q||(q.x+q.d/2)*z>=b.width-64*z;}))beside=false;
+ /* q is already at the size on screen: scaled a second time, a picture that
+  had to shrink (Analytics) lost all three of its lines */
+ if(!pts.every(function(q){return !q||q.x+q.d/2>=b.width-64*z;}))beside=false;
  pts.forEach(function(q,i){
   if(!q)return;
   var mark=document.createElement('span'); mark.className='pp-mark'+(q.open?' pp-open':''); mark.setAttribute('aria-hidden','true');
@@ -174094,8 +174208,15 @@ try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
    takes the left side for something true about them, in gold: goldDue
    (engine/opened.js). Never both, and never a gold in a visit that had a
    green open.
+
+   AND IT CAN BE ASKED FOR, his words: "maybe we add a little command if I
+   talk to Ask CQ, like show me my secrets. The panel will open. And you can
+   cycle through." Then what is waiting comes first and every one shown before
+   follows, newest first, by two arrows, the two keys, or "next", "back" and
+   "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
+   waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -174131,7 +174252,8 @@ function sxWant(){
  return (!SX.greened&&sxGold())||g;}
 /* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
- var x=questRingDue(); if(!x||!sxStory()||SX.after===sxMark())return null;
+ var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
+function sxGreenSay(x){
  var d=x.def, main=d.kind==='main';
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
@@ -174139,6 +174261,79 @@ function sxNow(){
   buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
+
+/* ---------------- asked for ----------------
+   One row the record kept, as a panel. A green row has its own title and line;
+   a gold one of their words is read off the story again, so a story they
+   deleted is quoted nowhere and its row is passed over. */
+function sxPast(r){
+ var gold=r.k==='gold', x=gold?goldOf(CURP,r.id):null;
+ if(gold&&!x){
+  var sub=r.id.slice(0,r.id.indexOf(':')); if(sub==='words')return null;
+  x={id:r.id, sub:sub, nm:r.n, line:r.l};}
+ var m=gold?sxGoldSay(x):{id:r.id, k:r.k, tone:'green', kicker:r.k==='main'?'Main quest':'Side quest',
+  term:r.k==='main'?'quest':'side quest', title:r.n, line:r.l, mark:'flag', days:0};
+ /* an answered one shows its day where the buttons were; a quest no longer
+    waiting has nothing left to press either */
+ if(r.a||!gold){m.buttons=[]; m.day=r.a||r.t;}
+ return m;}
+/* what is waiting first, then every earlier one they have truly been shown */
+function sxAll(){
+ var L=[], has={}, add=function(m){if(m&&!has[m.id]){has[m.id]=1; L.push(m);}};
+ var q=questRingDue(); if(q)add(sxGreenSay(q));
+ var seen=+devGet('achseen')||0, au=goldDue(CURP,Date.now(),{seen:seen}); if(au)add(sxGoldSay(au));
+ var R=secretList(CURP).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0;});
+ R.forEach(function(r){if(r.k==='gold'&&!r.a&&goldOf(CURP,r.id))add(sxGoldSay(goldOf(CURP,r.id)));});
+ R.forEach(function(r){add(sxPast(r));});
+ return L;}
+/* "Show me my secrets", said or typed from any page */
+function sxAsk(){
+ var none='You don\u2019t have any yet. They show up when something happens.';
+ if(!CURP||!avOwn())return {say:none};
+ var L=sxAll(); if(!L.length)return {say:none};
+ if(!sxStory()){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
+ else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ sxDrop();
+ SX.ask={pid:CURP.id, L:L, i:0};
+ sxSoon();
+ return {say:L[0].line};}
+/* the one showing is put up at once, on its own side, in its own color */
+function sxShowing(){
+ var m=SX.ask.L[SX.ask.i], g=sxGeo(); if(!g)return false;
+ if(SX.panel){SX.panel.el.remove(); SX.panel=null; document.body.classList.remove('sx-under');}
+ var first=!SX.ring, other=SX.m&&SX.m.tone!==m.tone;
+ SX.id=m.id; SX.m=m; SX.pid=CURP.id; SX.step='open';
+ if(other&&SX.ring){SX.ring.el.remove(); SX.ring=null;}
+ if(!SX.ring)SX.ring=sxRing(g,m.tone,!first);
+ sxOpen(); if(!first)sxStill();
+ SX.at=[g.x,g.y,g.e1,g.w,g.h].map(Math.round).join();
+ return true;}
+function sxTurn(by){
+ var a=SX.ask; if(!a||a.L.length<2||!sxUp())return;
+ var had=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-sxgo');
+ a.i=(a.i+by+a.L.length)%a.L.length;
+ sxShowing();
+ if(had){var b=document.querySelector('.sxp [data-sxgo="'+had+'"]'); if(b)b.focus();}}
+/* "next", "back", "close", only while the panel they asked for is up */
+var SX_WORD=/^(?:(?:ok|okay|please|now) )*(next|back|close|close it|go back)(?: one)?(?: please)?$/;
+function sxWord(v){
+ var w=SX.ask&&sxUp()&&SX_WORD.exec(String(v).toLowerCase().replace(/[^a-z ]+/g,' ').replace(/ +/g,' ').trim());
+ return w?w[1]:'';}
+function sxHeard(v){
+ var w=sxWord(v); if(!w)return false;
+ if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else sxTurn(-1);
+ return true;}
+function sxNav(P){
+ var n=sxH('div','sxp-nav');
+ [[-1,'back','Back','M14.5 6l-6 6 6 6'],[1,'next','Next','M9.5 6l6 6-6 6']].forEach(function(d){
+  var b=sxH('button','sxp-go'); b.type='button'; b.setAttribute('data-sxgo',d[1]); b.setAttribute('aria-label',d[2]); b.setAttribute('data-tip',d[2]);
+  var s=sxEl('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},b);
+  sxEl('path',{d:d[3]},s);
+  b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
+ P.appendChild(n);}
+cqPlug({id:'secrets',
+ asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
@@ -174202,8 +174397,13 @@ function sxPanel(m,g,host,under){
  var bs=m.buttons.map(function(d){
   var b=sxH('button',d.go?'sxp-pill go':d.a==='later'?'sxp-pill':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a);
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
+ if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
- if(gold)P.style.height=(g.compact?368:444)+'px';
+ var many=SX.ask&&SX.ask.L.length>1, tall=g.compact?368:444;
+ if(many)sxNav(P);
+ /* gold has little in it, and one being turned through keeps its top still */
+ if(gold&&!many)P.style.height=tall+'px';
+ if(SX.ask)P.style.minHeight=tall+'px';
  var W=SX_W, H=P.offsetHeight;
  if(!under){
   var mid=gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2;
@@ -174211,7 +174411,7 @@ function sxPanel(m,g,host,under){
   /* below the round button in that corner, where the window is short */
   var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect(), s0=g.st.getBoundingClientRect(), x=s0.left+mid-W/2,
    least=b&&b.width&&b.left<x+W+8&&b.right>x-8?b.bottom-s0.top+8:8;
-  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-H/2)))+'px';}
+  P.style.top=Math.round(Math.max(least,Math.min(g.h-H-8,g.y-(SX.ask?tall:H)/2)))+'px';}
  var s=sxEl('svg',{'class':'sxp-draw',width:W,height:H,'aria-hidden':'true'},P), tl=sxLine();
  var path=function(d,color,w,tf){var p=sxEl('path',{d:d,pathLength:1,stroke:color,'stroke-width':w},s); if(tf)p.setAttribute('transform',tf); p.style.strokeDasharray='1 1.2'; return p;};
  var draw=function(p,d,t){tl.add(p,[{strokeDashoffset:1,opacity:0},{opacity:1,offset:.04},{strokeDashoffset:0,opacity:1}],d,t);};
@@ -174244,7 +174444,7 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
- SX.ring=SX.panel=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
+ SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
@@ -174257,11 +174457,12 @@ function sxOpen(){
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
  if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
- if(SX.m.tone==='green')SX.greened=true;
+ if(SX.m.tone==='green'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
 function sxShown(m){
- if(!avOwn()||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line}))return;
+ /* one with a day on it is already on the record */
+ if(!avOwn()||m.day||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line, asked:!!SX.ask}))return;
  /* a browser that would not keep it opens it again after a reload, and pSave
     has already said so */
  pSave();}
@@ -174280,6 +174481,12 @@ function sxPaint(){
  var pid=CURP&&CURP.id;
  clearTimeout(SX.poll);
  if(SX.id&&(SX.pid!==pid||!sxStory()||(SX.ring&&!SX.ring.el.isConnected)))sxDrop();
+ if(SX.ask){
+  if(SX.ask.pid!==pid||!sxStory()){sxDrop(); return;}
+  var ag=sxGeo(), now=ag&&[ag.x,ag.y,ag.e1,ag.w,ag.h].map(Math.round).join();
+  /* first time up, or the face moved */
+  if(ag&&(!SX.panel||now!==SX.at)){if(SX.panel&&SX.ring){SX.ring.el.remove(); SX.ring=null;} sxShowing();}
+  SX.poll=setTimeout(sxPaint,500); return;}
  var m=sxStory()&&avOwn()?sxWant():null;
  /* answered here or somewhere else: what is left of it goes back */
  if(SX.id&&!SX.leaving&&(!m||m.id!==SX.id)){sxGone(true); return;}
@@ -174303,6 +174510,9 @@ function sxStill(){if(SX.panel)SX.panel.el.getAnimations({subtree:true}).forEach
 function sxGone(all){
  var p=SX.panel, r=SX.ring, ms=0;
  SX.T.forEach(clearTimeout); SX.T=[];
+ /* closing what they asked for takes the ring with it; what still waits draws
+    its own again */
+ if(SX.ask){all=true; SX.ask=null;}
  if(p){if(p.el.contains(document.activeElement))document.activeElement.blur(); ms=p.leave(); SX.panel=null;}
  if(!all){SX.step='seen'; rvSoon(); return;}
  SX.leaving=1; SX.id=null;
@@ -174334,6 +174544,10 @@ function sxAnswer(a){
 
 if(typeof addEventListener==='function'){
  addEventListener('keydown',function(e){
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&SX.ask&&sxUp()&&!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+   var f=document.activeElement;
+   if(!f||f===document.body||f.closest('.sxp,.sxr')){e.preventDefault(); sxTurn(e.key==='ArrowRight'?1:-1);}
+   return;}
   if(e.key!=='Escape'||e.defaultPrevented||!sxUp())return;
   var a=document.activeElement;
   if(a&&a!==document.body&&!a.closest('.sxp,.sxr'))return;
@@ -174370,6 +174584,9 @@ if(typeof document!=='undefined'){
   '.sxp.au{justify-content:center;padding-top:20px}.sxp.au .sxp-btns{min-height:48px;height:48px}',
   '.sxp.compact .sxp-spot{width:72px;height:72px;margin-bottom:16px}',
   '.sxp.compact .sxp-btns{margin-top:16px;min-height:148px;gap:8px}',
+  '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
+  '.sxp-nav{display:flex;gap:24px;margin-top:8px;flex:none}',
+  '.sxp .sxp-go{width:44px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;opacity:.74}',
   '.sx-host{display:flex;justify-content:center;flex:none;order:99;width:100%;margin:8px 0 16px}.sx-host .sxp{position:relative}',
   'body.sx-under .mid>.stage{height:auto!important}'
  ].join('\n');
@@ -174906,6 +175123,9 @@ function fieldSayHeard(text){
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
+ /* "show me my secrets" is asked of SeaQ on any page (ui/secret.js) */
+ var ask=hubIntent(text,{});
+ if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
  if(STK_SAY.quest){ questRingHeard(text); return; }
  if(STK_SAY.law){
@@ -177320,8 +177540,9 @@ function loop(ts){
 try{ localStorage.getItem(PKEY);
  bindStore(function(k){return localStorage.getItem(k);},
            function(k,v){localStorage.setItem(k,v);
-            if(k===PKEY&&typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }},
-           function(k){localStorage.removeItem(k);}); }catch(e){}
+            if(k===PKEY){ copyPut(v); if(typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }}},
+           function(k){localStorage.removeItem(k); if(k===PKEY)copyPut(null);});
+ copyBoot(); }catch(e){}
 /* THE PAYWALL SEAM, round NW, bound the same way bindStore is just above: the host hands the
    UI one function and the UI stays ignorant of what is on the other side of it. planOpen in
    ui/panels.js already calls PLAN_HOST(what,tier) and already says "Billing is not connected
@@ -177615,5 +177836,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014248804"></div>
+<div id="eof" hidden data-len="014262373"></div>
 </body></html>

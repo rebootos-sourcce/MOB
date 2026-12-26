@@ -246,3 +246,63 @@ function keepNoteHtml(p){
  keepCss();
  return '<p class="sh-p keep-n" id="'+p+'keepnote">'+esc(KEEP_SAY_SAVE)+'</p>'
   +'<div class="sh-act"><button class="btn" type="button" id="'+p+'keepsave">Save as a file</button></div>';}
+
+/* A STORY SAID TO BE KEPT, AND A BROWSER THAT DIES A SECOND LATER, 26 December.
+   localStorage.setItem returns before the disk has anything: Chromium holds the
+   write for a few seconds. A reload, a closed tab and a crashed tab all kept
+   it, 50 tries each. The whole browser killed within a second of "kept" (the
+   app crashing, the phone ending it, the power going) lost it 8 times in 8.
+
+   So each write of the record also goes to IndexedDB with a forced write to
+   disk, which the same kill did not lose, under a stamp that is kept beside the
+   record. At boot the copy is used in one case only: the store still has its
+   stamp and the copy is newer, which is a store that lost writes. A store that
+   was cleared has no stamp, so nothing a person cleared ever comes back. A
+   delete is a write like any other, so the copy holds the deletion too.
+
+   The one case it does not cover: the first few seconds of a browser's very
+   first visit, before the stamp itself has reached the disk. A crash there
+   looks exactly like a first visit, and it is treated as one.
+
+   The copy is a second chance and never the save: every failure here is let
+   pass, because the save it shadows has already been judged by pPersist. */
+var COPY_STAMP=PKEY+'.stamp', COPY={was:0, mine:[], held:true, next:null, busy:false, db:null};
+function copyNow(){ try{ return +localStorage.getItem(COPY_STAMP)||0; }catch(e){ return 0; }}
+function copyOpen(){
+ if(!COPY.db)COPY.db=new Promise(function(res,rej){
+  var o=indexedDB.open('source.copy',1);
+  o.onupgradeneeded=function(){o.result.createObjectStore('r');};
+  o.onsuccess=function(){res(o.result);}; o.onerror=function(){rej(o.error);}; });
+ return COPY.db;}
+/* the latest write only: a record saved ten times while one is in flight costs one more */
+function copySend(){
+ if(COPY.held||COPY.busy||!COPY.next)return;
+ var x=COPY.next; COPY.next=null; COPY.busy=true;
+ var done=function(){COPY.busy=false; copySend();};
+ try{ copyOpen().then(function(db){
+   var t=db.transaction('r','readwrite',{durability:'strict'});
+   t.objectStore('r').put(x,'rec'); t.oncomplete=t.onabort=done; }).catch(done); }
+ catch(e){ done(); }}
+function copyPut(v){
+ try{ var t=Math.max(Date.now(),copyNow()+1); localStorage.setItem(COPY_STAMP,String(t));
+  COPY.mine.push(t); if(COPY.mine.length>50)COPY.mine.shift();
+  COPY.next={t:t,v:v}; copySend(); }catch(e){}}
+/* runs before the boot reads or writes the record. Writes wait until the copy has been looked at, so a
+   boot write over a store that lost something cannot replace the copy that still has it. */
+function copyBoot(){
+ var go=function(){COPY.held=false; copySend();};
+ try{
+  COPY.was=copyNow();
+  if(!COPY.was){ localStorage.setItem(COPY_STAMP,String(Date.now())); return go(); }
+  copyOpen().then(function(db){
+   var q=db.transaction('r').objectStore('r').get('rec');
+   q.onerror=go;
+   q.onsuccess=function(){
+    var x=q.result, now=copyNow();
+    /* a stamp this page did not write is another tab, alive and saving: leave it alone */
+    if(!x||!(x.t>COPY.was)||(now!==COPY.was&&COPY.mine.indexOf(now)<0))return go();
+    try{ if(x.v===null)localStorage.removeItem(PKEY); else localStorage.setItem(PKEY,x.v);
+     localStorage.setItem(COPY_STAMP,String(x.t)); }catch(e){ return go(); }
+    COPY.next=null; location.reload(); };
+  }).catch(go);
+ }catch(e){ go(); }}
