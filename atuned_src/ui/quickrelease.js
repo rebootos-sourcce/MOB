@@ -1498,14 +1498,19 @@ function qpgClose(){
    Begin emptied it. Kept in this browser only, under the record on screen,
    until a session on them has run to its end or the box is emptied. A worked
    example keeps nothing. */
-var QPG_DRAFT='source.quickdraft.';
+/* AND A FULL STORE IS SAID, ONCE. The write sat in an empty catch, so words typed into the box were gone after a
+   reload and nothing had said they would be. Said on the first refused write and again only after one has landed. */
+var QPG_DRAFT='source.quickdraft.', QPG_UNKEPT=false;
 function qpgDraft(v){
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id||showOnly(CURP))return '';
  var k=QPG_DRAFT+CURP.id;
  try{
   if(v===undefined)return String(STORE.get(k)||'').slice(0,1200);
   if(v)STORE.set(k,String(v).slice(0,1200)); else if(typeof STORE.remove==='function')STORE.remove(k); else STORE.set(k,'');
- }catch(e){}
+  QPG_UNKEPT=false;
+ }catch(e){
+  if(v&&!QPG_UNKEPT){QPG_UNKEPT=true;
+   status('This browser would not save. Your words are in the box and not kept, so copy them before you reload.','fail');}}
  return '';}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;

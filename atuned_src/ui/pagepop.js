@@ -51,17 +51,17 @@ var PP_PAGES={
   [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');}],
   [ppGentle],
   [function(){return ppOne('#strun, #strshow',{narrow:300});}]]},
- /* the Avatar's words and its points stand in the left column, so the board is
-    the whole app row and not the stage alone */
- avatar:{board:{crop:ppAvCrop,root:'app'},pts:[
-  [function(){return ppPast(ppAt('#avrail .avr-r',1,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',1);}],
-  [function(){return ppPast(ppAt('#avrail .avr-r',4,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',4);}],
-  [function(){return ppAt('#stage .qst-door',0,1.7);},function(){return ppRects('#stage .qst-door');}]]},
+ /* the figure and its list are drawn for the card. A shrunk copy of the whole
+    page was a picture nobody could read */
+ avatar:{board:{art:ppAvArt},pts:[
+  [null],
+  [null],
+  [null]]},
  /* the person's own record, always: an example has no quest of its own to show */
  quest:{board:{units:true,clear:true},pts:[
   [function(){return ppRowOf('.qst-c [data-qlv]')||ppOne('.qst-c .qst-h');}],
   [function(){return ppRowOf('.qst-c [data-qact="take"]')||ppOne('.qst-c .qst-k');}],
-  [function(){return ppOne('.qst-c [data-qact="did"]');}]]},
+  [function(){return ppOne('.qst-c [data-qact="did"]')||ppDay();}]]},
  quickpg:{board:{units:true,clear:true},pts:[
   [function(){return ppOne('#qpg-stops',{narrow:360});}],
   [function(){return ppOne('.qpg-in');}],
@@ -117,7 +117,7 @@ var PP_PAGES={
  games:{board:{units:true,clear:true},pts:[
   [function(){return ppSome('#games .kb-t',2,{col:true});}],
   [function(){return ppOne('#lggo');}],
-  [function(){return ppOne('#games h2, #games h3, #games .kb-t',{narrow:360});}]]}};
+  [ppDealt]]}};
 /*PP_WORDS*/
 var PP_WORDS={
  story:{nm:'Story',why:'You have won that argument in the shower at least twice. Say it out loud to me, and I will ask what happened next.',
@@ -152,7 +152,7 @@ var PP_WORDS={
   pts:[['Pick a law','Open a group and press one.'],['See both sides','What it says, and its opposite, so you can spot it.'],['Try it','Do its practice today.']]},
  sum:{nm:'Summary',why:'\u201cSo, tell me about yourself.\u201d And your mind goes blank. Here is the honest answer on one page, built from what you have told the app.',
   see:'One page about you, with a bar across the top.',
-  pts:[['The bar','What gets through, what is held, what is not built yet.'],['Birth details','Signs and numbers from older traditions. Press one.'],['Ask about it','Press SeaQ to talk any of it through.']],alt:[['The bar','It fills once your reading is complete.'],null,['Ask about it','After your first entry, press SeaQ.']]},
+  pts:[['The bar','What gets through, what is held, what is not built yet.'],['Birth details','Signs and numbers from older traditions. Press one.'],['Ask about it','Press SeaQ to talk any of it through.']],alt:[['The bar','Yours fills once your reading is complete.'],null,['Ask about it','After your first entry, press SeaQ.']]},
  iqp:{nm:'Intake',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   see:'Seven points of you, each with its questions.',
   pts:[['Pick a point','Top of you to bottom. Press one.'],['Answer','Press 0, never, to 10, every time.'],['See it','Press See your reading. It feeds CQ: how clearly your intent gets through.']]},
@@ -299,46 +299,71 @@ function ppWheel(hits,kind){
   var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
   if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
  return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*1.1:0,open:kind==='core'}:null; }
-/* the nth of what a selector finds, a share of the way along it */
-function ppAt(q,n,fx){
- var e=document.querySelectorAll(q)[n]; if(!e)return null;
- var r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width*fx,y:r.top+r.height/2}:null; }
-/* beside a control: the mark starts just past its right end, or its left */
-/* wmax takes only the start of a long control, where its words are */
-function ppBy(q,n,left,wmax){
- var e=document.querySelectorAll(q)[n]; if(!e)return null;
- var r=e.getBoundingClientRect(), rt=Math.min(r.right,r.left+(wmax||1e9)); if(!r.width)return null;
- return {x:left?r.left-2:rt+2,y:r.top+r.height/2,box:{left:r.left,right:rt,top:r.top,bottom:r.bottom}}; }
-/* one box round a set of controls */
-function ppByAll(q){
- var rs=[].map.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;});
- if(!rs.length)return null;
- var t={left:Math.min.apply(0,rs.map(function(r){return r.left;})),right:Math.max.apply(0,rs.map(function(r){return r.right;})),
-   top:Math.min.apply(0,rs.map(function(r){return r.top;})),bottom:Math.max.apply(0,rs.map(function(r){return r.bottom;}))};
- return {x:t.right+2,y:(t.top+t.bottom)/2,box:t}; }
-/* a mark's line leaves from the far edge of the column it sits in, or it runs
-   through the words beside it */
-function ppPast(q,sel){
- var e=document.querySelector(sel); if(q&&e)q.wx=e.getBoundingClientRect().right;
- return q; }
-/* a ring of light round each thing found. one joins them into a single ring */
-function ppRects(q,one){
- var rs=[].map.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;});
- if(!rs.length)return '';
- if(one){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  rs.forEach(function(r){x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom);});
-  rs=[{left:x0,top:y0,width:x1-x0,height:y1-y0}]; }
- return rs.map(function(r){return '<rect x="'+(r.left-3).toFixed(1)+'" y="'+(r.top-3).toFixed(1)+'" width="'+(r.width+6).toFixed(1)+'" height="'+(r.height+6).toFixed(1)+'" rx="14" stroke-width="4"/>';}).join(''); }
-/* the Avatar: the left column beside the figure. A phone stacks them far apart,
-   so it takes the Quest button down to the Heart row */
-function ppAvCrop(){
- var lay=document.querySelector('#avrail .avr-lays'), rows=document.querySelectorAll('#avrail .avr-r'), st=document.getElementById('stage'), door=document.querySelector('#stage .qst-door');
- if(!lay||rows.length<5||!st)return null;
- var a=lay.getBoundingClientRect(), s=st.getBoundingClientRect(), h=rows[4].getBoundingClientRect(), l=rows[rows.length-1].getBoundingClientRect();
- if(innerWidth<720){ var d=door?door.getBoundingClientRect():a;
-  return {x:s.left,y:d.top-12,w:s.width,h:h.bottom+12-(d.top-12)}; }
- var top=s.top, x=a.left-16;
- return {x:x,y:top,w:s.right-x,h:Math.min(Math.max(l.bottom,s.bottom),s.bottom)-top}; }
+/* THE AVATAR, DRAWN FOR THE CARD: today's figure as large as the picture is
+   tall, its own point rows beside it at the size they are read on the page,
+   and the Quest button under them. A column at the right is kept for the three
+   marks, so none lands on a word and no line crosses the figure */
+function ppAvArt(box){
+ var fig=document.querySelector('#stage .avf'), door=document.querySelector('#stage .qst-door'),
+  rows=[].slice.call(document.querySelectorAll('#avrail .avr-r'),1,8);
+ if(!fig||!door||rows.length<7)return null;
+ var FW=126, LW=168, GUT=36, RH=36, H=7*RH+56, W=FW+6+LW+GUT, pairs=[];
+ box.style.cssText='width:'+W+'px;height:'+H+'px';
+ var pane=function(l,t,w,h,bg,band){ var d=document.createElement('div'); d.setAttribute('data-band',band);
+  d.style.cssText='position:absolute;overflow:hidden;box-sizing:border-box;border-radius:14px;left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px;background:'+bg+(bg.charAt(1)==='F'?';box-shadow:inset 0 0 0 1px #B0C8D6':'');
+  box.appendChild(d); return d; };
+ var put=function(host,e,l,t,w,h,z){ var was=e.getAttribute('style');
+  e.style.width=e.style.maxWidth=w+'px'; e.style.setProperty('height',h+'px','important');
+  var c=ppCopy(e,z,pairs); if(was===null)e.removeAttribute('style'); else e.setAttribute('style',was);
+  if(!c)return;
+  c.style.position='absolute'; c.style.left=l+'px'; c.style.top=t+'px'; c.style.right=c.style.bottom='auto'; c.style.margin='0';
+  c.style.maxWidth=c.style.maxHeight='none'; c.style.transformOrigin='0 0'; c.style.transform='scale('+z+')'; host.appendChild(c); return c; };
+ /* the body stands in the middle of its frame, hands and feet inside it */
+ var fr=fig.getBoundingClientRect(), z=Math.min((H-12)/(fr.height*.93),(FW-4)/(fr.width*.55));
+ put(pane(0,0,FW,H,'#16191D',0),fig,FW/2-fr.width*z/2,(H-fr.height*z)/2,fr.width,fr.height,z);
+ var list=pane(FW+6,0,LW,7*RH+4,'#FBFDFE',1);
+ /* the page's row is 52 tall with a fixed 64 for the name: in a shorter,
+    narrower row the names sat low and Solar plexus lost its last letter */
+ rows.forEach(function(r,i){ var was=r.getAttribute('style');
+  ['height','min-height'].forEach(function(p){ r.style.setProperty(p,RH+'px','important'); }); r.style.padding='0 8px';
+  r.style.gridTemplateColumns='30px 1fr 16px'; r.style.columnGap='8px';
+  var c=put(list,r,2,2+i*RH,LW-4,RH,1);
+  if(c){ c.style.height=c.style.minHeight=RH+'px'; c.style.gridTemplateRows=RH+'px'; c.style.alignContent='center'; }
+  if(was===null)r.removeAttribute('style'); else r.setAttribute('style',was); });
+ var dr=door.getBoundingClientRect(), dy=7*RH+12;
+ put(pane(FW+6,dy,LW,44,'#FBFDFE',2),door,(LW-dr.width)/2,0,dr.width,44,1);
+ var ring=function(i,x,y,w,h){ return '<g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" stroke-width="3"/></g>'; };
+ var X=FW+6, heart=2+3*RH;
+ box.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+  +ring(0,X+1,1,LW-2,7*RH+2)+ring(1,X+2,heart,LW-4,RH)+ring(2,X+(LW-dr.width)/2,dy,dr.width,44)+'</svg>');
+ var m=function(y){ return {x:W-GUT/2+2,y:y,d:36}; };
+ return {pairs:pairs,pts:[m(2+RH/2),m(heart+RH/2),m(dy+22)],example:false}; }
+/* MARK THE DAY SHOWS THE CIRCLE before a quest is taken: the page's own row
+   for it, built by the page's own writer, copied and taken straight out */
+function ppDay(){
+ var card=document.querySelector('.qst-c'), say=card&&card.querySelectorAll('.qst-l li span[data-tip-t]');
+ if(!say||!say.length)return null;
+ var tmp=document.createElement('div');
+ tmp.innerHTML=questSteps([{k:'practice',id:'pp',say:say[say.length-1].textContent,done:false}],'',true);
+ var ul=tmp.firstChild; card.appendChild(ul);
+ return {els:[ul.firstChild],narrow:300,done:function(){ card.removeChild(ul); }}; }
+/* A REAL CARD AND ITS LINE. The page shows none until one is dealt, and the
+   picture for Play was the page's heading. One is dealt and turned, copied,
+   and the run a person had is put back before a paint */
+function ppDealt(){
+ if(!document.getElementById('lggo')&&!document.querySelector('#games .gm-grid'))return null;
+ var was=GAME, keep=Object.assign({},LG);
+ var back=function(){ Object.assign(LG,keep); GAME=was; gmRender(); };
+ GAME='lg';
+ Object.assign(LG,{cards:lgPool().map(function(n){return {n:n,face:false,m:false,f:false};}),pole:'m',turned:0,open:0,done:false});
+ if(LG.cards.length)LG.cards[0].face=true;
+ gmRender();
+ var face=document.querySelector('#games .gm-card.face'), line=document.querySelector('#games .gm-say .gm-track')||document.querySelector('#games .gm-say .gm-line');
+ if(!face||!line){ back(); return null; }
+ face.style.width='84px'; face.style.height='112px';
+ line.style.width='142px'; line.style.margin='0';
+ /* ink, so the card keeps its own tint: a tint read as dark was turned inside out */
+ return {els:[face,line],ink:true,done:back}; }
 function ppTaken(){ return !!document.querySelector('.qst-c .qst-k'); }
 
 /* ---------- what the words name, as shapes of light ---------- */
@@ -386,7 +411,7 @@ function ppActJournal(h){
 function ppBodyArt(box,maxW,maxH){
  if(typeof BMG==='undefined'||!BMG||!BMG.body)return null;
  var fw=20*BMU, fh=BMROWS*BMU, top=44, foot=56;
- var chip=84, k=Math.min((maxH-top-foot-8)/fh,(maxW-24-chip)/(2*fw+2)), W=Math.round(Math.min(maxW,Math.max(276,(2*fw+2)*k+24+chip))), H=Math.round(fh*k+top+foot+8);
+ var chip=112, k=Math.min((maxH-top-foot-8)/fh,(maxW-24-chip)/(2*fw+2)), W=Math.round(Math.min(maxW,Math.max(276,(2*fw+2)*k+24+chip))), H=Math.round(fh*k+top+foot+8);
  var dpr=Math.min(2,window.devicePixelRatio||1), c=document.createElement('canvas'); c.width=W*dpr; c.height=H*dpr; c.style.cssText='display:block;width:'+W+'px;height:'+H+'px';
  box.style.cssText='width:'+W+'px;height:'+H+'px;border-radius:16px;background:#FBFDFE;box-shadow:inset 0 0 0 1px #B0C8D6';
  box.appendChild(c);
@@ -420,15 +445,15 @@ function ppBodyArt(box,maxW,maxH){
   /* the pressed dot answers beside the figures: the feeling, then its opposite.
      Off the body, so the line to its words crosses no figure */
   var say=ease(t,2.8,3.4); if(say){ x.globalAlpha=say; x.font='600 13px Inter, system-ui, sans-serif';
-   pill(W-chip/2-2,pick.y-15,chip-16,26,'#FFFFFF','#B03A34'); x.fillStyle='#B03A34'; x.fillText('Anger',W-chip/2-2,pick.y-15);
-   x.globalAlpha=ease(t,3.3,4); pill(W-chip/2-2,pick.y+15,chip-16,26,'#FFFFFF','#2F6E92'); x.fillStyle='#2F6E92'; x.fillText('Calm',W-chip/2-2,pick.y+15); }
+   pill(W-chip+32,pick.y-15,64,26,'#FFFFFF','#B03A34'); x.fillStyle='#B03A34'; x.fillText('Anger',W-chip+32,pick.y-15);
+   x.globalAlpha=ease(t,3.3,4); pill(W-chip+32,pick.y+15,64,26,'#FFFFFF','#2F6E92'); x.fillStyle='#2F6E92'; x.fillText('Calm',W-chip+32,pick.y+15); }
   x.globalAlpha=1; var lit=t>2.9&&t<4.3; pill(W/2,btnY,bw,36,lit?'#1F6687':'#2F6E92');
   x.fillStyle='#F4F8FA'; x.font='600 14px Inter, system-ui, sans-serif'; x.fillText(btn,W/2,btnY,bw-16);
   return t<5.6; };
  var still=typeof rbStill==='function'&&rbStill();
  draw(still?9:0); if(!still)PP.film=draw;
  var m=function(px,py){return {x:px,y:py,d:30};};
- return {pairs:[],pts:[m(W/2+pw/2,pillY),m(W-10,pick.y),m(W/2+bw/2,btnY)],example:true}; }
+ return {pairs:[],pts:[m(W/2+pw/2,pillY),m(W-18,pick.y),m(W/2+bw/2,btnY)],example:true}; }
 /* a light climbs the road once and stays at the top */
 function ppClimb(box){
  var svg=box.querySelector('.pp-lit'), t=typeof CBOARD!=='undefined'?CBOARD.turns():null; if(!svg||!t||t.length<3)return;
@@ -802,7 +827,9 @@ function ppWire(h,pts){
  /* NO LINE CROSSES A FIGURE OR A BOARD: lines are drawn only when every mark of
     the page stands at the side nearest the words. Else the letters tie them */
  var z=box.offsetWidth?b.width/box.offsetWidth:1;
- if(!pts.every(function(q){return !q||(q.x+q.d/2)*z>=b.width-64*z;}))beside=false;
+ /* q is already at the size on screen: scaled a second time, a picture that
+  had to shrink (Analytics) lost all three of its lines */
+ if(!pts.every(function(q){return !q||q.x+q.d/2>=b.width-64*z;}))beside=false;
  pts.forEach(function(q,i){
   if(!q)return;
   var mark=document.createElement('span'); mark.className='pp-mark'+(q.open?' pp-open':''); mark.setAttribute('aria-hidden','true');
