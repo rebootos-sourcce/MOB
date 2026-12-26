@@ -174,7 +174,9 @@ var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, wh
    the picture of the target pressed, else the first one drawn. Never a row
    of them: one moving picture on a screen. */
 function achStagePick(rows){
- var want=[ACH.sel, achLastGet()].concat(BADGEART.ids());
+ /* with nothing pressed, the challenge the person is on: the latest kept day */
+ var on=chalRows(CURP).filter(function(r){return r.did.length;}).sort(function(a,b){return Math.max.apply(null,b.did)-Math.max.apply(null,a.did);}).map(function(r){return r.id;});
+ var want=[ACH.sel, achLastGet()].concat(on, BADGEART.ids());
  for(var i=0;i<want.length;i++){
   if(!want[i]||!BADGEART.has(want[i]))continue;
   var t=rows.filter(function(r){return r.id===want[i];})[0]; if(t)return t;}

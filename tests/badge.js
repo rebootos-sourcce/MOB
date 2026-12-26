@@ -57,7 +57,12 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
     const count=c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let s=0; for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]>260)s++; return s;};
     BADGEART.stage(h,'t',id,5,5); BADGEART.end(); const big=count(h.querySelector('canvas'));
     const t=document.createElement('canvas'); t.setAttribute('data-d','52'); BADGEART.tile(t,id,5); const r={id:id,nm:BADGEART.name(id),big:big,tile:count(t),row:!!achOne(id)}; h.remove(); return r;}));
-  ok(all.length>=3&&all.every(r=>r.row&&r.nm&&r.big>300&&r.tile>5),tag+'every picture names a real challenge and draws: '+JSON.stringify(all));
+  const on=await p.evaluate(()=>{const t=ritToday0(); CURP.practice.chal=[{id:'ch:st:OR',did:[t-9]},{id:'ch:st:TU',did:[t-1]}]; ACH.sel=null; achLastSet(''); render();
+    const a=document.querySelector('#ach .ach-stn').textContent, n=document.querySelectorAll('#ach .bdg-c').length;
+    document.querySelector('#ach .ach-ic[data-id="ch:st:TR"]').click(); return {a:a,n:n,b:document.querySelector('#ach .ach-stn').textContent,m:document.querySelectorAll('#ach .bdg-c').length};});
+  ok(on.a==='Truth'&&on.n===1&&on.b==='Compassion'&&on.m===1,tag+'one panel: the challenge the person is on, then the one pressed '+JSON.stringify(on));
+  await p.evaluate(()=>{const id='ch:st:OR'; achPress(id);});
+  ok(all.length===14&&all.every(r=>r.row&&r.nm&&r.big>300&&r.tile>5),tag+'every picture names a real challenge and draws: '+JSON.stringify(all));
   /* the rest loop, switched on by hand: one timer, only while seen */
   const loop=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); render(); const c=document.querySelector('#ach .bdg-c'); c.scrollIntoView();
     BADGEART.loop(true); await wait(300); const on=BADGEART.state();

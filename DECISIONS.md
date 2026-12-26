@@ -28,6 +28,8 @@ its file in atuned_src/badges/ and one row of badges.json; it is built the
 first time it is drawn. The rest loop he asked about ("What if I want to see
 these animations loop over and over again?") is built and switched off until
 he answers.
+All fourteen challenge pictures are in. The page keeps one big panel: the
+challenge pressed last, else the one the person is on.
 
 
 ## Say bank to keep a line in rotation (25 December)
