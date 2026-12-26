@@ -305,6 +305,10 @@ jobs:
       # lowers what gets through, and unsaid reads null. Node only.
       - name: the formula's three parts
         run: node tests/formula.js 2>&1 | tee "$RUNNER_TEMP/gates/formula.log"
+      # 25 December: what CQ says to work on is worked out from real releases
+      # on a copy, and the shared reading is put back. Node only.
+      - name: what to work on
+        run: node tests/questpick.js 2>&1 | tee "$RUNNER_TEMP/gates/questpick.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's

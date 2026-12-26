@@ -133,6 +133,7 @@ engine/achieve.js
 engine/firstturn.js
 engine/join.js
 engine/quest.js
+engine/questpick.js
 engine/firstthen.js
 engine/relfelt.js
 engine/relex.js
