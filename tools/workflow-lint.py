@@ -383,6 +383,8 @@ BROWSER = {
     'relfelt': ('node tests/relfelt.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
     'avthen': ('node tests/avthen.js', 20),
+# a story kept, then the whole browser dies, 26 December (tests/killkeep.js).
+    'killkeep': ('node tests/killkeep.js', 10),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
