@@ -1852,6 +1852,7 @@ function relAnswer(k){
   authFunnelCheckpoint({verificationId:String(r.ids[0])});
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
+ if(typeof momentSaid==='function')momentSaid(k);
  return true;}
 /* Skip: writes no answer, and says so on the card. Since 5 December it puts
    the fact that the check was skipped on the session (relOutcome, below),
@@ -2896,7 +2897,8 @@ function relFlushPicks(queue,share){
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
- if(typeof hubRestDone==='function')hubRestDone();}
+ if(typeof hubRestDone==='function')hubRestDone();
+ if(typeof momentClosed==='function')momentClosed();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;

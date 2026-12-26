@@ -420,6 +420,7 @@ BROWSER = {
 # Report only until three green runs.
     'laws13':        ('node tests/laws13.js', 20),
     'relevent':      ('node tests/relevent.js', 20),
+    'moment':        ('node tests/moment.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs
