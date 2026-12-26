@@ -236,6 +236,16 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   let n=0; const o=window.achRender; window.achRender=function(){n++; return o.apply(this,arguments);};
   setTab(TAB.ACHIEVE); const arrive=n; n=0; render(); window.achRender=o; return [arrive,n];});
  ok(once[0]===1&&once[1]===1,'opening the page draws it once, and a redraw on the page still draws it: '+JSON.stringify(once));
+ /* EARNED FIRST, 26 December, and one draw with a badge remembered too */
+ const first=await p.evaluate(()=>{setTab(TAB.ACHIEVE);
+  CURP.achieve={v:1,marks:[{k:'mark:first',at:new Date().toISOString(),v:1,ev:['state:first']}]}; achRender();
+  const h=[...document.querySelectorAll('#ach [data-band], #ach [data-grp]')];
+  setTab(TAB.STORY); achLastSet('mark:first');
+  let n=0; const o=window.achRender; window.achRender=function(){n++; return o.apply(this,arguments);};
+  setTab(TAB.ACHIEVE); window.achRender=o;
+  return {grp:h[0]&&h[0].getAttribute('data-grp'), in:!!(h[0]&&h[0].querySelector('[data-id="mark:first"]')), twice:document.querySelectorAll('#ach [data-id="mark:first"]').length, draws:n, sel:ACH.sel};});
+ ok(first.grp==='earned'&&first.in&&first.twice===1,'what they earned stands first, and once: '+JSON.stringify(first));
+ ok(first.draws===1&&first.sel==='mark:first','with a badge remembered the page is still drawn once, with it open: '+JSON.stringify(first));
  /* 14. the phone */
  await p.setViewportSize({width:390,height:844});
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose(); setTab(TAB.STORY); setTab(TAB.ACHIEVE);}); await p.waitForTimeout(1000);
