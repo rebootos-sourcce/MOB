@@ -61,7 +61,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
-                 srcVetLine:srcVetLine, srcReplyCut:srcReplyCut, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 srcVetLine:srcVetLine, srcReplyCut:srcReplyCut, srcParrotCut:srcParrotCut, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,

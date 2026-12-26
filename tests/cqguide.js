@@ -168,5 +168,16 @@ E.thrTook('a', it, WED, true); E.thrForget('a'); ok(!/talk to her/.test(mem[E.TH
 E.bindStore(() => null, () => {}); ok(!E.thrTook('a', it, WED, true).ok, 'a write that did not hold says so');
 ok(E.cqgLine('Hey.', ctx([], { back: it.p }))[0] === 'You said you\u2019d talk to her. How did it go?', 'and what is asked is their own words');
 
+/* replies the real model gave on 26 December, 67 of 122 of which opened by saying the turn back */
+g('PARROT');
+for (const [turn, line, want, keep] of [
+  ['The bus was late.', 'The late bus held you up. How late was it?', 'How late was it?'],
+  ['The deadline at work moved and I just took it.', 'The deadline moved, and you just took it. What happened in the moment you decided to accept it?', 'What happened in the moment you decided to accept it?'],
+  ['I called about the rent.', 'You called about the rent, what happened when you got through?', 'What happened when you got through?'],
+  ['I got the bus to work.', 'You got the bus to work.', 'You got the bus to work.'],
+  ['It was warm outside.', 'What a treat in December. Where did you go?', 'What a treat in December. Where did you go?'],
+  ['He shouted at me.', 'He shouted at you. What was going through you?', 'He shouted at you. What was going through you?', true],
+]) { const got = E.srcParrotCut(line, turn, { keep: !!keep }); ok(got === want, (want === line ? 'kept: ' : 'the turn said back is dropped: ') + want, got); }
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 if (fails.length) { console.log(fails.map(f => '  ' + f).join('\n')); process.exit(1); }

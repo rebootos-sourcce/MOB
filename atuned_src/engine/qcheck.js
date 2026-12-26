@@ -1377,3 +1377,24 @@ function srcGoodLine(text,ctx){
   y=y.charAt(0).toUpperCase()+y.slice(1)+'.';
   if(srcVetLine(y,{text:t, ledger:ctx.ledger||null, kind:'talk', last:ctx.last}).ok)out=y;});
  return out;}
+/* SAYING IT BACK IS NOT LISTENING, 26 December. The first run on the real model
+   since the friend door: 67 of 122 replies opened by repeating the turn they
+   answered ("The bus was late." "The late bus held you up. How late was it?"),
+   and the owner's own words in the talk it was built from are "You're only
+   repeating yourself." So an opening that is mostly their own words is dropped
+   when there is more reply behind it. It stays where saying it back is the
+   point: something that hurt, a correction, a complaint, or a question about
+   the talk itself (o.keep). Pure. */
+function srcParrotCut(line,turn,o){
+ var t=String(line||'').trim(); if(!t||!turn||(o&&o.keep))return t;
+ var small=/^(?:you|your|youre|were|with|that|this|then|them|they|have|just|what|when|from|again|today|been|being|still|really|also|well|kind)$/;
+ var stem=function(w){return w.length>4?w.replace(/(?:ing|ed|es|s)$/,'').slice(0,5):w;};
+ var ws=function(x){return (normMap(String(x)).s.match(/[a-z0-9]{3,}/g)||[]).filter(function(w){return !small.test(w);}).map(stem);};
+ var his=ws(turn), m=/^([^.!?]*[.!]["\u201d]?)\s+(\S[\s\S]*)$/.exec(t);
+ if(!m){m=/^([^.!?]*?),\s+((?:what|how|when|where|who|which|did|do|was|were|is|are)\b[^.!]*\?)$/i.exec(t);}
+ if(!m)return t;
+ var first=ws(m[1]), rest=m[2].trim();
+ if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
+ var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
+ if(n/first.length<0.6||first.length-n>2)return t;
+ return rest.charAt(0).toUpperCase()+rest.slice(1);}
