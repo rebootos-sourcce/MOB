@@ -568,8 +568,9 @@ function srcPersonBrief(o,who,skip){
  /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
     what today's words name, three at the most, each kept on their own yes */
  var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
- if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
-  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
+ var mem=function(n){var r=mm.slice(0,n); return {w:r.reduce(function(a,x){return a.concat(x.w);},[]),
+  t:'You remember, from what they kept and released: '+r.map(function(x){return x.t;}).join('; ')+'. Never list this or open with it. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};};
+ if(mm.length)P.mem=mem(mm.length);
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -587,6 +588,9 @@ function srcPersonBrief(o,who,skip){
  var put=function(k,w,t){used+=lab(k)+1+t.length; open[srcBriefGroup(k)]=1; parts.push({k:k,g:srcBriefGroup(k),w:w,t:t});};
  var fit=function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
+  /* THE MEMORY SHRINKS BEFORE IT IS LOST, 26 December: three long rows that did not fit left all three out. The
+     rows come best first, so the last goes first */
+  if(k==='mem')for(var n=mm.length-1;n>0&&used+lab(k)+1+P[k].t.length>SRC_BRIEF_MAX;n--)P[k]=mem(n);
   if(used+lab(k)+1+P[k].t.length<=SRC_BRIEF_MAX)put(k,P[k].w,P[k].t);};
  SRC_BRIEF_ORDER.forEach(fit);
  /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
