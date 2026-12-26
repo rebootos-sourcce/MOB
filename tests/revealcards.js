@@ -118,6 +118,27 @@ else {
   ok(!E.validateProfile(Object.assign(JSON.parse(J(z)), { secrets: [{ id: 'q', k: 'other', t: iso(NOW), n: '', l: '' }] })).ok, 'a kind this build does not know is refused');
   ok(E.secretAnswer(z, 'q:QU004', NOW) && !E.secretSeen(z, 'q:QU004') && E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'again', l: '' }, NOW) && E.secretList(z).length === 1, 'answered and back again is one row, told anew');
 
+  g('THE GOLD ONE IS TRUE OR IT IS NOTHING');
+  let y = fresh('Tama');
+  const told = tell(y, NOW - 26 * H, FROZE);
+  receipt(y, 'release_gold0001', NOW - 25 * H, { entry: told.t, dq0: 5, dq1: 4 });
+  let au = E.goldDue(y, NOW, {});
+  ok(au && au.sub === 'words' && au.id === 'words:' + told.t && /^My boss shouted at me and I felt afraid/.test(au.quote) && au.line === 'This is lighter now.', 'their own words, when the record moved lighter: ' + J(au));
+  ok(!E.goldDue(y, NOW - 26 * H, {}), 'never on a first visit');
+  E.secretShow(y, { id: au.id, k: 'gold', n: '', l: au.line }, NOW);
+  y.achieve = { v: 1, marks: [{ k: 'whole:sab:judge', at: iso(NOW - H), v: 1, ev: ['nm:Judge', 'ran:x'] }] };
+  ok(!E.goldDue(y, NOW, {}), 'one a day at the most');
+  au = E.goldDue(y, NOW + 24 * H, {}); ok(au && au.sub === 'sab' && au.line === 'The Judge has gone quiet.', 'the next day, a saboteur gone quiet: ' + J(au));
+  ok(!E.goldDue(y, NOW + 30 * 24 * H, {}), 'two weeks on it is not news');
+  y.achieve.marks = [{ k: 'mark:first', at: iso(NOW - H), v: 1, ev: ['state:first'] }]; y.secrets = [];
+  y.story.entries = [];
+  au = E.goldDue(y, NOW, {}); ok(au && au.sub === 'badge' && au.line === 'You earned First run.', 'a badge by its name: ' + J(au));
+  ok(!E.goldDue(y, NOW, { seen: NOW }), 'and not one they have since looked at');
+  ok(!E.goldOf(y, 'words:' + told.t), 'a story they deleted is quoted nowhere');
+  const t2 = tell(y, NOW - 27 * H, FROZE); y.achieve.marks = [];
+  E.rcptWrite(y, { id: 'release_gold0002', pid: y.id, t: iso(NOW - 25 * H), origin: 'release', addr: [at], lines: 3, said: 9, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: 4, dq1: 5, entry: t2.t });
+  ok(!E.goldDue(y, NOW, {}), 'a record that moved heavier is never called lighter');
+
   g('NO FAKES');
   ok(E.openedRitual(p, NOW) === null && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');
   if (E.showMark) { const s = E.showMark(E.pImport(J(p))) || null; ok(!s || !ids(s).length, 'a worked example has nothing open'); }
