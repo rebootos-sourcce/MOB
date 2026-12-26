@@ -332,6 +332,8 @@ function questAccept(p,id,o){
   if(!L)return 'pick a level first, one of '+c.d.levels.map(function(l){return l.n;}).join(', ');
   if(w)return w;
   c.step.level=L.n;
+  /* the weight a pattern had on the day of the yes (engine/questpick.js) */
+  if(typeof o.w0==='number')c.step.w0=o.w0;
   if(o.start!==false)c.then={id:'started', at:c.t, act:'started', by:o.by};
   var g=questGoalId(id), b=questBehId(id);
   return questDo(c,'goal_create',{id:g, title:c.d.title, description:c.d.intention, start_at:c.t})
@@ -387,6 +389,7 @@ function questDid(p,id,ref,o){
   if(c.s.status!=='active')return 'this quest is '+c.s.status+', so nothing is counted into it';
   var x=questRef(p,ref); if(!x.found)return 'no record of that is on this device';
   if(x.day<pracDay(c.s.acceptedAt))return 'that was done before this quest was taken on';
+  if(ref.kind==='release'&&questPickIs(c.d)&&!questPickReached(p,questPickNm(c.d),ref.id))return 'that release did not reach this pattern';
   c.step.ref={kind:ref.kind, id:ref.id}; c.step.on=x.at||c.t; return null;});}
 /* FINISHED, by the person, once the days the quest asks for are kept. It says
    nothing about whether it is lived. */
@@ -394,6 +397,7 @@ function questComplete(p,id,o){
  return questAct(p,id,'completed',o,function(s){return s.status==='completed';},function(c){
   var n=questDays(p,c.run,o&&o.now).length, m=c.d.evidence.days;
   if(n<m)return 'this quest is finished at '+m+' kept days, and '+n+' are kept';
+  if(questPickIs(c.d)&&!questPickClosed(p,c.run))return 'it is still running, so this quest is not finished';
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
@@ -470,7 +474,7 @@ function questWith(p,P){return Object.assign({},p,{practice:P});}
 function questTake(p,q,level,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level});}
+ return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level, start:o.start, w0:o.w0});}
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;

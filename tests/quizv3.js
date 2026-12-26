@@ -177,6 +177,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(end.end && end.line === want, 'the 42nd answer lands on the light summary of their own numbers: ' + end.line);
     const rv = await p.evaluate(() => ({ acct: document.getElementById('qz3-acct').textContent, more: document.getElementById('qz3-more').textContent, text: document.getElementById('qz3-end').innerText,
       btn: document.getElementById('qz3-account').textContent, btns: document.querySelectorAll('#qz3-end a, #qz3-end button').length, laws: window.SrcFace.answer.state().laws.length, face: !!document.querySelector('#qz3-end .qz3-face.live canvas') }));
+    const said = await p.evaluate(() => window.QZ3.said);
+    ok(said.slice(-4).join() === said.slice(-4).filter(Boolean).join() && said.slice(-2).join() === 'account,invite' && /^light_[a-z_]+_strong$/.test(said[said.length - 4]) && /_look$/.test(said[said.length - 3]), 'the ending lines have their ids: ' + said.slice(-4));
     ok(rv.acct === E.QZ_LIGHT_SAY.ACCOUNT && /isn't in your profile yet/.test(rv.acct), 'it says it is not in a profile yet');
     ok(rv.more === "Get your complete summary, and see what's running you.", 'the invitation in his words');
     ok(rv.btn === 'Create account' && rv.btns === 1, 'one button: ' + rv.btn);

@@ -242,6 +242,10 @@ function relReadyHtml(head,t){
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
+  /* THE BANK WORD, where it is used. It was on the Body and Journal page cards
+     and read as nothing there. In a box of no height, so the four lines and
+     the dial stay where the approved card puts them */
+  +(typeof ppBankRel==='function'?'<div class="rel-bankbox"><p class="rel-bankline">'+esc(ppBankRel(ppMicOn()))+'</p></div>':'')
   +(t?'<div class="rel-wd" role="timer" aria-label="Time">'
    +'<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g stroke="currentColor" stroke-opacity=".22" stroke-width="1">'+relTicks(55,59.5,60)+'</g>'
    +'<circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/></svg>'
@@ -4031,6 +4035,11 @@ function relCss(){
   '.rel-ready .rel-rd{list-style:none;padding:0;display:flex;flex-direction:column}',
   '.rel-ready .rel-rd li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:16px;',
   ' font-size:18px;line-height:1.45;color:var(--ink);text-align:left}',
+  '.rel-bankbox{position:relative;height:0;align-self:stretch}',
+  '.rel-bankline{position:absolute;top:16px;left:0;right:0;margin:0 auto;max-width:460px;font-size:14px;line-height:1.4;color:var(--mid);text-align:center}',
+  /* a phone's card scrolls and Begin lies over its foot: there the line takes
+     its own room, or Begin covered its second half */
+  '@media (max-width:719px){.rel-bankbox{height:auto}.rel-bankline{position:static;margin:16px auto 0}}',
   '.rel-qrrest.rel-stage{min-height:0;margin-top:8px}',
   /* ---- the list with a side of the nerve either side of it ---- */
   '.rel-mid{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,660px) minmax(140px,210px);',
@@ -5933,6 +5942,8 @@ function relRender(){
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
+ /* a microphone refused on an earlier visit turns the bank line to tap */
+ if((b=h.querySelector('.rel-bankline'))&&ppMicOn())ppBankAsk(b,ppBankRel);
  if((b=document.getElementById('relmine')))b.onclick=relMine;
  if((b=document.getElementById('relqrwalk')))b.onclick=function(){if(RUN.qrWalk)RUN.qrWalk.go();};
  if((b=document.getElementById('relqrgo')))b.onclick=function(){

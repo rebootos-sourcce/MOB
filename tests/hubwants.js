@@ -139,7 +139,9 @@ const MODEL = 'Sure, I have that right here for you.';
       const opened = x.offer && !x.job;   /* a page opened by hand keeps where the person is too */
       const now = await record(); if (opened) was = now; else if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
       const asks = x.offer && x.job;
-      if (asks ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
+      /* one read ends in a question: what to work on asks "now or later?" and saves only on their yes (tests/questpage.js) */
+      const q = x.name === 'what-to-work-on' && r.armed === 'qpick';
+      if (asks ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || (r.armed && !q)) bad.push(x.name + ' said ' + r.shown);
       if (asks && await p.evaluate(() => S.tab !== TABREAL(TAB.STORY) || RUN.open || !!HUB.story)) bad.push(x.name + ' moved something');
       if (!asks && x.offer) await fresh(); }
     ok(kinds.length > 10 && !bad.length, kinds.length + ' names, nothing written, nothing started: ' + bad.join(' | '));

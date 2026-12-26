@@ -178,6 +178,7 @@ jobs:
           cp funnel/dist/cq-still.webp deploy/
           cp funnel/dist/ring.js deploy/
           cp -r funnel/dist/show deploy/
+          if [ -d funnel/dist/voice ]; then cp -r funnel/dist/voice deploy/; fi
           cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -17,6 +17,7 @@
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
+- **Quests, step 3:** CQ asks "Do you want to do that, now or later?" A quest you keep shows in the ritual with Run now.
 - **Quests, step 2:** ask CQ "What should I work on?" and she names one saboteur and why.
 - **Quests, step 1:** a heavier story can no longer award Integrated, and a release run from Quick now counts toward it.
 - **Fixed and live:** the compass follows your profile. CQ stays still when you press its buttons, and the atmosphere is back. Each page has a pop-up. Quick sets you up before the first line, and Begin says why. Body wires and marks are back, and points moved to where their names say. Reward sounds play.
