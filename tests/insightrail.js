@@ -132,7 +132,9 @@ async function readOrder(pg){
   return {body,pat};});}
 function orderOk(o,phone){
  const b=o.body, p=o.pat;
- return !!(b.hd&&!b.ins&&b.card&&b.chain&&/Chest/.test(b.text)&&b.card.t>=b.hd.b&&b.card.t-b.hd.b<=40&&b.chain.t>=b.card.b&&b.chain.t-b.card.b<=80
+ /* CHANGED 26 December: the panel holds what was picked and nothing else, so under a region's card there is no Chain of
+    some other pattern the person never picked */
+ return !!(b.hd&&!b.ins&&b.card&&!b.chain&&/Chest/.test(b.text)&&b.card.t>=b.hd.b&&b.card.t-b.hd.b<=40
   &&p.ins&&p.chain&&(phone?(p.card&&p.card.t>=p.chain.b):!p.card)&&p.ins.t-p.hd.b<=40&&p.chain.t>=p.ins.b);}
 
 /* the gate itself. ok() records into one list, so MUTANTS=1 can read which
@@ -151,36 +153,30 @@ async function gate(browser,file,ok){
   const hd=document.querySelector('#rpanel .lsec[data-sec="you"] .lsec-hd');
   return {kids,head:hd?hd.textContent.trim():'',person:!!document.getElementById('person'),psum:!!document.getElementById('psum'),
    firstText:(rp.innerText||'').trim().split('\n')[0]};});
- ok(top.kids[0]==='you'&&top.head==='Insight'&&!top.person&&!top.psum,
+ /* 26 December: nothing picked leaves the heading alone in the rail, and the heading's section has no box of its own */
+ ok((top.kids.length===0||top.kids[0]==='you')&&top.firstText==='Insight'&&top.head==='Insight'&&!top.person&&!top.psum,
   'FIRST: the rail opens on the word Insight and the Blueprint domain card is gone, '+JSON.stringify({kids:top.kids.slice(0,4),head:top.head,person:top.person}));
 
- /* ROUND 15, 20 December, the owner's review of the live site: the Field and the Body no longer
-    land on "Nothing selected" when the person has a chain, they open on the Chain's lead, the
-    heaviest saboteur, read in full (insDefaultSel, ui/insightui.js). So the idle checks below,
-    which are about a page with NOTHING to read, run on the Compass, where nothing is picked and
-    nothing is drawn, exactly as before; and the Field's new contract is asserted here beside them.
-    The Field and the Body are put back where they were after. */
- const lead=await pg.evaluate(()=>{
-  S.pin=null; rdClose(); setTab(TAB.FIELD); render();
-  const r=computeSeen(), want=insByW(r.sabs)[0], h=document.getElementById('insight');
-  /* RE-RULED 25 December, "it doesn't read human": a saboteur on its own is four beats on one page, so the lead has no registers and no pager */
-  const nm=h&&h.querySelector('.ins2-nm'), kl=nm&&nm.querySelector('.ins2-kd'), rn=[...(h?h.querySelectorAll('.ins2-txt p'):[])].map(e=>e.textContent.trim());
-  const hz=document.getElementById('inshz'), t0=insSelNow();
-  const out={want:want&&want.nm,sel:t0&&t0.kind+':'+t0.nm,name:nm&&nm.lastChild.textContent,kind:kl&&kl.textContent.trim(),regs:rn,
-   dots:document.querySelectorAll('#inspgw .ins-dot').length,hz:hz&&hz.textContent,
-   words:/Nothing selected|Pick an address/.test(h?h.innerText:''),
-   rail:getComputedStyle(document.getElementById('rdrill-none')).display};
-  out.parts=document.querySelectorAll('#inspath .ich-ph,#inspath .ich-parts').length;
-  out.chainAddr=document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length;
-  setTab(TAB.ENERGY); render();
-  const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins2-nm');
-  out.body=nb&&nb.lastChild.textContent; out.bodySel=(insSelNow()||{}).nm;
+ /* RE-RULED 26 December, overriding round 15 (the page opened on the heaviest saboteur): "In the insight panel, shouldn't this
+    start blank unless you select something? And then when you select something, it gives you insight on what you selected."
+    So on the Field and the Body, with nothing picked, the panel holds no reading, no Chain, no Parts, no Release and no words
+    of a selection; a pick fills it; clearing the pick empties it again. */
+ const blank=await pg.evaluate(()=>{
+  const see=()=>{const h=document.getElementById('insight'), c=document.getElementById('inspath'), n=document.getElementById('rdrill-none');
+   return {sel:insSelNow(),ins:h?h.innerText.trim():'',read:h?h.querySelectorAll('.ins2,.ins-id,.ins-scr').length:0,chain:c?c.innerText.trim():'',
+    none:!!(n&&n.getClientRects().length),rel:!!document.getElementById('bRel')};};
+  const out={}; [['field',TAB.FIELD],['body',TAB.ENERGY]].forEach(([k,t])=>{
+   S.pin=null; rdClose(); setTab(t); render(); out[k]=see();
+   const x=insByW(computeSeen().sabs)[0]; S.pin=x; runDrill(x); render(); out[k+'Pick']=Object.assign(see(),{want:x.nm});
+   S.pin=null; rdClose(); render(); out[k+'Clear']=see();});
   return out;});
- ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs.length>=4&&/\?$/.test(lead.regs[lead.regs.length-1])&&lead.dots===0&&!lead.words&&lead.rail==='none',
-  'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its four beats ending on the question, no pager, and never says Nothing selected, '+JSON.stringify(lead));
- ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
- ok(lead.parts===0&&lead.chainAddr>=2,'LEAD: the lead reading has no separate Parts list, the address stands in the Chain as the comp draws it, '+JSON.stringify({parts:lead.parts,rows:lead.chainAddr}));
- ok(/^\d+ Hz$|^\d+ tones$/.test(lead.hz||''),'LEAD: the tone pill carries the real hertz of what is read, or how many tones, '+JSON.stringify(lead.hz));
+ const empty=o=>o.sel===null&&o.ins===''&&o.read===0&&o.chain===''&&!o.none&&!o.rel;
+ ok(empty(blank.field)&&empty(blank.body),'BLANK: with nothing picked the Insight is blank on the Field and the Body, '+JSON.stringify([blank.field,blank.body]).slice(0,400));
+ ok(['fieldPick','bodyPick'].every(k=>blank[k].sel&&blank[k].sel.nm===blank[k].want&&blank[k].read>0&&blank[k].chain!==''),'BLANK: a pick fills it with what was picked and its Chain, '+JSON.stringify([blank.fieldPick,blank.bodyPick]).slice(0,300));
+ ok(empty(blank.fieldClear)&&empty(blank.bodyClear),'BLANK: clearing the pick empties it again, '+JSON.stringify([blank.fieldClear,blank.bodyClear]).slice(0,300));
+ const hdb=await pg.evaluate(()=>{const o={};[['field',TAB.FIELD],['body',TAB.ENERGY]].forEach(([k,t])=>{S.pin=null;rdClose();setTab(t);render();
+   const h=document.querySelector('#rpanel .lsec[data-sec="you"] .lsec-hd'), r=h&&h.getBoundingClientRect(); o[k]=h?{w:h.textContent.trim(),h:Math.round(r.height)}:null;});return o;});
+ ok(['field','body'].every(k=>hdb[k]&&hdb[k].w==='Insight'&&hdb[k].h>10),'BLANK: the blank panel still wears its own heading, Insight, on the Field and the Body, '+JSON.stringify(hdb));
  await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.COMPASS);render();});
  await pg.waitForTimeout(300);
 
@@ -206,7 +202,8 @@ async function gate(browser,file,ok){
   'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
  ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
   'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
- await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.FIELD);render();});
+ /* the header's pill is read with a pick in the panel, since nothing is picked for a person any more */
+ await pg.evaluate(()=>{setTab(TAB.FIELD);const x=insByW(computeSeen().sabs)[0];S.pin=x;runDrill(x);render();});
  await pg.waitForTimeout(300);
  /* THE HARMONIC, 5 December: the wave's place is a 44 pixel ring in the
     header, immediately left of Source AI's, its own name and meaning on
@@ -253,7 +250,7 @@ async function gate(browser,file,ok){
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
  const ord=await readOrder(pg);
- ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header and the Chain under it, and on the Field a pattern\'s own reading stands first with the Chain under it and no card (R14), '+JSON.stringify(ord));
+ ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header with no Chain of anything unpicked, and on the Field a pattern\'s own reading stands first with the Chain under it and no card (R14), '+JSON.stringify(ord));
  await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  /* A HYPER COMPLEX SELECTED: the reading */
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
@@ -568,8 +565,7 @@ async function gate(browser,file,ok){
  /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
     clears, and at no other time */
  const hook=await pg.evaluate(async()=>{
-  /* on the Compass: the Field and the Body fall back to their lead when a pick clears (round 15, insDefaultSel),
-     the Compass to nothing, which is the clear this hook is told about */
+  /* on the Compass, where a cleared pick falls back to its station */
   setTab(TAB.COMPASS); render();
   const calls=[]; window.insHarmFollow=function(sel,r){calls.push(sel?(sel.kind+':'+(sel.nm||sel.i)):'idle'+(r?'':'!'));};
   const r=computeSeen(), A=r.hys[0], B=r.sabs[0], w=ms=>new Promise(z=>setTimeout(z,ms));
@@ -850,7 +846,8 @@ async function gate(browser,file,ok){
    /* Story is pressed the way the bar presses it, 4 December: Reflect, the
       next door, leaves STV.dash on and only the Story door clears it */
    if(t.k===TAB.STORY)STV.dash=false;
-   setTab(t.k); render(); await new Promise(z=>setTimeout(z,60));
+   /* CHANGED 26 December: the panel starts blank, so the Chain is read with something picked */
+   setTab(t.k); S.pin=insByW(computeSeen().sabs)[0]; render(); await new Promise(z=>setTimeout(z,60));
    /* the plate (display:contents on the Insight frame, head.html) draws that frame's header in the
       grid's first row and has no box of its own, so the frame is seen through its header */
    const box=e=>getComputedStyle(e).display==='contents'?(e.querySelector('.lsec-hd')||e):e;
@@ -1054,6 +1051,7 @@ async function gate(browser,file,ok){
    const r=computeSeen(); if(r.unread)return;
    /* the rows this read were the stack's bars, cut 30 November; the Chain's
       pattern rungs are painted by the same insColFor and are read instead */
+   S.pin=insByW(r.sabs)[0]||insByW(r.cxs)[0]||null; if(S.pin){runDrill(S.pin); render();}
    document.querySelectorAll('#inspath .ich-r [data-irsk]').forEach(btn=>{
     const o=(r[LIST[btn.getAttribute('data-irsk')]]||[])[+btn.getAttribute('data-irsi')]; if(!o)return;
     const got=varOf(btn.closest('.ich-r').getAttribute('style'),'--c');
@@ -1312,7 +1310,10 @@ async function gate(browser,file,ok){
    for(let i=0;i<PEOPLE.length;i++)if(/Sofia/.test(PEOPLE[i].nm)){loadP(i);break;}
    const out={}; const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';};
    for(const k of ['FIELD','ENERGY','INTAKE']){
-    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    setTab(TAB[k]); S.pin=null; rdClose(); render();
+    /* 26 December: the Field and Body panel starts blank, so the heaviest saboteur is picked first */
+    if(k!=='INTAKE'){const x=insByW(computeSeen().sabs)[0]; S.pin=x; runDrill(x); render();}
+    await new Promise(r=>setTimeout(r,300));
     /* 25 December: a saboteur's four beats are its reading, and the one mark in its head is the symbol he asked for that day */
     const ps=[...document.querySelectorAll('#insight .ins-p,#insight .ins2-txt p:not(.ins2-lead):not(.ins2-own)')];
     out[k]={n:ps.length,fs:[...new Set(ps.map(e=>getComputedStyle(e).fontSize))].join(','),words:ps.map(e=>e.innerText).join(' ').trim().length,

@@ -286,7 +286,7 @@ function anaTmIconPath(k,it){
  var nm=it&&it.nm, of=function(T){var x=T.filter(function(y){return y.nm===nm;})[0]; return x?x.ic:'';};
  if(k==='mask')return of(MASKS);
  if(k==='dom')return of(DOMAINS);
- if(k==='chain')return (it&&CHAINGLYPH[it.kind])||'';
+ if(k==='chain')return (it&&((it.kind==='sab'&&sabSign(it.nm))||CHAINGLYPH[it.kind]))||'';
  if(k==='axis')return of(CHILD);
  if(k==='seat')return (it&&SEATGLYPH[it.band])||'';
  if(k==='law')return of(SI);
