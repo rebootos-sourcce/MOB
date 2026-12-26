@@ -23,10 +23,22 @@
    Pure and host free; the caller passes the moment.
    ============================================================ */
 var OPENED_MAX=3;
-/* HOOK, EMPTY. The ritual a finished release or a told story opens. Needs a
-   matcher from a receipt's places to one ritual in the library. Its card is
-   {k:'ritual', id, at, ritual, why:receipt}. */
-function openedRitual(p,now){return null;}
+/* A RITUAL THAT RAN OUT ASKS ONCE, 26 December. The plus button put one on for
+   a week, the builder for three, and then it simply stopped: the week drew
+   empty and nothing offered to carry on. Asked only if it was done at least
+   once, only for two weeks after its last day, and never while the same steps
+   are running again. A no is a stop written on the plan, so it is final. */
+function openedRitual(p,now){
+ var plans=(p.practice&&p.practice.plans)||[], today=pracDay(now||Date.now());
+ var key=function(s){return (s||[]).join('+');}, end=function(x){return pracDay(x.from)+x.days;};
+ return plans.filter(function(x){
+  if(!x||!(x.days>=7)||x.stop||today<end(x)||today>=end(x)+14)return false;
+  var k=key(x.steps);
+  if(plans.some(function(y){return y!==x&&key(y.steps)===k&&(y.days===0||pracDay(y.from)>pracDay(x.from)||(!y.stop&&today<end(y)));}))return false;
+  if((x.ex||[]).some(function(d){return d>=today;}))return false;
+  return (p.rituals||[]).some(function(r){var d=r&&pracDay(r.t);
+   return !!r&&r.done!==false&&key(r.steps)===k&&d>=pracDay(x.from)&&d<end(x);});
+ }).map(function(x){return {k:'ritual', id:'ritual:'+x.id, at:end(x)*DAY_MS, plan:x};});}
 /* HOOK, EMPTY. Something to wear on the avatar. Needs a wearable on the record
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}

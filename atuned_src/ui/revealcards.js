@@ -74,6 +74,8 @@ function rvOf(c){
    to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
   return {nm:d.title, kind:main?'Main quest':'Side quest', term:main?'quest':'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
    why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
+ if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
+  about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
   var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
@@ -215,7 +217,7 @@ function rvPaint(){
  /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
     (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
     that panel either while it is open. */
- if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side'&&c.k!=='ritual';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -288,6 +290,12 @@ function rvAnswer(c,yes,act){
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
+ if(c.k==='ritual'){
+  var was=c.plan;
+  /* the same again is a new run of the same plan, and a no stops the old one */
+  if(yes)ritStartPlan({steps:was.steps.slice(), when:was.when, where:was.where, days:was.days, band:was.band, track:was.track, rel:was.rel, tc:was.tc, tags:was.tags, on:was.on, tm:was.tm, at:was.at});
+  else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
+  return;}
  if(c.k==='release'){
   if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
