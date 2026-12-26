@@ -223,11 +223,11 @@ async function on(browser) {
   /* the four answers on the card and in SeaQ's ring (questRight) */
   const quits = () => queue(pg).then(x => Object.keys(x).filter(k => /^quest\.quit\|/.test(k)).reduce((a, k) => a + x[k], 0));
   const said = await pg.evaluate(() => {
-    const d = questList('side')[2];
+    const d = questLawDef(CURP, SINAMES[0]);
     const out = [questRight({ def: d }, 'save').ok];
     const id = questRuns(CURP).filter(r => r.q === d.id)[0].id;
     QST_DO.sdelete(id);
-    out.push(questRight({ def: questList('side')[3] }, 'delete').ok);
+    out.push(questRight({ def: questLawDef(CURP, SINAMES[1]) }, 'delete').ok);
     return out;
   });
   q = await queue(pg);
