@@ -99,7 +99,8 @@ function worker(){
  console.log('P3, P4: the practitioner sees the client by key, the figure from the shared Body, Field not shared');
  await pr.pg.evaluate(async()=>{await pracLiveRead(); renderPrac();}); await wait(500);
  const row=await pr.pg.evaluate(()=>{const e=document.querySelector('[data-plo]');return e?e.innerText:'';});
- ok(/^Client [A-Z0-9]{6}/.test(row)&&/Summary/.test(row)&&/Body/.test(row),'P3: the row is a key with the grant level: '+row.replace(/\n/g,' | '));
+ /* CHANGED 25 December: the row leads with the coherence number now */
+ ok(/Client [A-Z0-9]{6}/.test(row)&&/Summary/.test(row)&&/Body/.test(row),'P3: the row is a key with the grant level: '+row.replace(/\n/g,' | '));
  ok(!/wren@/i.test(await pr.pg.evaluate(()=>document.body.innerText)),'the client\'s email appears nowhere on the practitioner page');
  await pr.pg.screenshot({path:OUT+'/p3-roster.png'});
  await pr.pg.click('[data-plo]'); await wait(1200);
@@ -109,7 +110,9 @@ function worker(){
     ui/praclive.js), found by selector rather than by a tab press, the way
     every other check in this file was already told to move. */
  const centre=await pr.pg.evaluate(()=>{
-  const h2=document.querySelector('#prac .pr-centre h2'), cv=document.querySelector('#prac canvas[data-prcv]');
+  /* CHANGED 25 December: the name is at the head of the right rail and the
+     centre is the body alone */
+  const h2=document.querySelector('#prrail .pr-head .ins-nm'), cv=document.querySelector('#prbody canvas#bmcv');
   return {h2:h2?h2.textContent:'', cv:!!cv, w:cv?cv.width:0, h:cv?cv.height:0};});
  ok(!!centre.h2&&centre.cv&&centre.w>50&&centre.h>20,
   'P4: the centre draws a named figure off the shared Body, '+JSON.stringify(centre));
@@ -118,7 +121,7 @@ function worker(){
     toggle rather than drawing both at a width that has no room for them */
  await pr.pg.setViewportSize({width:390,height:844}); await wait(400);
  const reduced=await pr.pg.evaluate(()=>{
-  const cv=document.querySelector('#prac canvas[data-prcv]'), face=document.querySelector('#prac .pr-face');
+  const cv=document.querySelector('#prbody canvas#bmcv'), face=document.querySelector('#prac .pr-face');
   return {cv:!!cv, w:cv?cv.width:0, faceShown:!!face&&getComputedStyle(face).display!=='none',
    pills:face?face.querySelectorAll('button').length:0};});
  ok(reduced.cv&&reduced.w>50&&reduced.faceShown&&reduced.pills===2,
@@ -133,31 +136,87 @@ function worker(){
  ok(/Field, not shared/.test(run),'P4: What is running reads "Field, not shared" since Field is off, got "'+run.slice(0,160)+'"');
  await pr.pg.screenshot({path:OUT+'/p4-run.png'});
 
- console.log('P5, C3: a ritual proposed, then accepted through the client\'s own writer');
- /* round [Phase 1]: the writer has no tab of its own any more, it is always
-    part of What is running (#prrun), under the client's own rituals */
- await pr.pg.click('[data-pl="write"]'); await wait(300);
- const k=await pr.pg.evaluate(()=>PRACTICE[0].k);
- await pr.pg.selectOption('#plwk',k);
- await pr.pg.click('[data-plwd="0"]'); await pr.pg.click('[data-plwd="2"]');
- await pr.pg.selectOption('#plwb','Heart');
- await pr.pg.fill('#plwy','Ten minutes before you go in.');
- await pr.pg.screenshot({path:OUT+'/p5-writer.png'});
- await pr.pg.click('[data-pl="send"]'); await wait(1500);
- const sent=await pr.pg.evaluate(()=>document.querySelector('#prrun').innerText);
- ok(/Sent/.test(sent)&&/Withdraw/.test(sent),'P5: the sent ritual is listed with Withdraw');
- await pr.pg.screenshot({path:OUT+'/p5-sent.png'});
+ /* 25 December: the Body page's renderer, fed with what the client shared and
+    nothing else, and the practitioner's own numbers untouched */
+ await pr.pg.setViewportSize({width:1600,height:1000}); await wait(900);
+ try{
+  /* the client carries some charge, and publishes it */
+  await cl.pg.evaluate(async()=>{S.charge[CHARGES[0]]=8; S.charge[CHARGES[1]]=6; compute(); await pracPublish(true);}); await wait(1500);
+  await pr.pg.evaluate(async()=>{await pracLiveRead(); await plOpen(PL.sel);}); await wait(1200);
+  const hero=await pr.pg.evaluate(()=>{const host=document.getElementById('prbody');
+   const mine=()=>JSON.stringify([W.map(n=>n.sq),S.charge,S.who]); const was=mine();
+   const top=plLiveCarry(PL.sel).slice().sort((a,b)=>b.sq-a.sq)[0];
+   let drawn=null; if(top)pracBodyBorrow(()=>{drawn=BY[top.i].sq;});
+   return {own:!!host&&BM.host===host&&!!BM.raf, pills:document.querySelectorAll('#prbody [data-bmseatp]').length,
+    drawn, want:top?top.sq:0, sabs:PB?PB.r.sabs.length:-1, same:was===mine()};});
+  ok(hero.own&&hero.pills===7&&hero.want>0&&hero.drawn===hero.want&&hero.sabs===0&&hero.same,
+   'a real client\'s body is the Body page\'s drawing of their shared charges, and the practitioner\'s own are untouched: '+JSON.stringify(hero));
+  await pr.pg.screenshot({path:OUT+'/live-body.png'});
+ }catch(e){ok(false,'the live body did not run: '+String(e.message).split('\n')[0]);}
+
+ console.log('P5, C3: rituals put on the wheel and sent, then accepted through the client\'s own writer');
+ /* CHANGED 25 December: the New ritual form is replaced by the wheel the owner
+    approved. Each thing on it is one proposal, sent in wheel order. */
+ let k='', band='';
+ try{
+  await pr.pg.click('[data-predit]',{timeout:4000}); await wait(1200);
+  const none=await pr.pg.evaluate(()=>({tabs:document.querySelectorAll('[data-prkind]').length,
+   rel:document.querySelectorAll('#prac .pr-slot.pr-rel').length, time:!!document.querySelector('[data-prtime]')}));
+  ok(none.tabs===0&&none.rel===0&&!none.time,'a live client has no release order and no time of day, the server carries neither: '+JSON.stringify(none));
+  const two=await pr.pg.evaluate(()=>[...document.querySelectorAll('[data-prcard]')].slice(0,2).map(e=>e.getAttribute('data-prcard')));
+  k=two[0]; band=await pr.pg.evaluate(k=>pracCards(pracPerson(pracOpenId()),'rit').filter(c=>c.v===k)[0].b,k);
+  for(const c of two){await pr.pg.click('[data-prcard="'+c+'"]'); await wait(150);}
+  /* Monday and Wednesday: the other five off */
+  for(const d of [1,3,4,5,6]){await pr.pg.click('[data-prday="'+d+'"]'); await wait(80);}
+  await pr.pg.fill('#prmsg','Ten minutes before you go in.');
+  await pr.pg.screenshot({path:OUT+'/p5-wheel.png'});
+  await pr.pg.click('[data-prsend]'); await wait(2500);
+  const sent=await pr.pg.evaluate(()=>({t:document.querySelector('#prrail').innerText,
+   w:document.querySelectorAll('#prrail [data-plw]').length, left:document.querySelectorAll('#prac button.pr-slot').length}));
+  ok(/Sent/.test(sent.t)&&sent.w===2&&sent.left===0,'P5: both sent, listed with Withdraw, and off the wheel: '+JSON.stringify([sent.w,sent.left]));
+  await pr.pg.screenshot({path:OUT+'/p5-sent.png'});
+ }catch(e){ok(false,'P5 did not run: '+String(e.message).split('\n')[0]);}
  const before=await cl.pg.evaluate(()=>(CURP.practice&&CURP.practice.plans||[]).length);
  await cl.pg.evaluate(async()=>{await pracMineRead(); setTab(TAB.RITUAL); render&&render();}); await wait(1200);
  const sug=await cl.pg.evaluate(()=>{const e=document.querySelector('[data-plra]');return e?e.closest('li').innerText:'';});
  ok(/From Dana Okafor/.test(sug)&&/Ten minutes before you go in/.test(sug),'C3: the suggestion row names who sent it and why');
  await cl.pg.screenshot({path:OUT+'/c3-suggested.png'});
- await cl.pg.click('[data-plra]'); await wait(1500);
- const after=await cl.pg.evaluate((k)=>({n:(CURP.practice&&CURP.practice.plans||[]).length, has:(CURP.practice.plans||[]).some(p=>p.steps.join()===k&&p.band==='Heart'&&String(p.on)==='0,2'), left:PL.mine.proposals.length}),k);
+ await cl.pg.click('[data-plra]',{timeout:4000}).catch(()=>{}); await wait(1500);
+ const after=await cl.pg.evaluate(([k,band])=>({n:(CURP.practice&&CURP.practice.plans||[]).length, has:!!(CURP.practice&&CURP.practice.plans||[]).some(p=>p.steps.join()===k&&p.band===band&&String(p.on)==='0,2'), left:((PL.mine&&PL.mine.proposals)||[]).length}),[k,band]);
  ok(after.n===before+1&&after.has,'C3: the ritual is on the client\'s own record, through ritStartPlan '+JSON.stringify(after));
- ok(after.left===0,'and it leaves the suggestions');
+ ok(after.left===1,'and it leaves the suggestions, the second still waiting: '+after.left);
  await pr.pg.evaluate(async()=>{const g=PL.sel; await plOpen(g); renderPrac();}); await wait(800);
- ok(/Accepted/.test(await pr.pg.evaluate(()=>document.querySelector('#prrun').innerText)),'the practitioner reads Accepted');
+ ok(/Accepted/.test(await pr.pg.evaluate(()=>document.querySelector('#prrail').innerText)),'the practitioner reads Accepted');
+
+ console.log('Field on: days off the client\'s own rituals, nothing unanswered, the many view');
+ try{
+  /* the ritual is moved to six days ago and yesterday is marked done, through
+     the record's own shapes */
+  await cl.pg.evaluate(async()=>{const t=ritToday0(), p=CURP.practice.plans[CURP.practice.plans.length-1];
+   p.from=ritDayIso(t-6); p.on=null; CURP.rituals=(CURP.rituals||[]).filter(e=>pracDay(e.t)>=t);
+   CURP.rituals.push(ritEntryOf({t:ritDayIso(t-1),steps:p.steps,done:true}));
+   ACC_OPEN='privacy'; setTab(TAB.SETTINGS); renderAccount();});
+  await wait(600);
+  await cl.pg.click('[data-plsw$=":field"]'); await wait(2500);
+  await pr.pg.evaluate(async()=>{PRAC_EDIT=false; await pracLiveRead(); await plOpen(PL.sel);}); await wait(1200);
+  const acc=await pr.pg.evaluate(()=>({v:[...document.querySelectorAll('#prrun .pr-acct b')].map(b=>b.textContent),
+   row:(document.querySelector('#prlist [data-plo] .pr-cst')||{}).textContent||'',
+   field:PL.snap[PL.sel].snap.field}));
+  const end=await pr.pg.evaluate(()=>{const c=[...document.querySelectorAll('#prrun .pr-day')]; const l=c[c.length-1];
+   return l?{n:l.textContent,cls:l.className,today:String(new Date().getDate())}:null;});
+  ok(end&&end.n===end.today&&/st-scheduled/.test(end.cls),'a real client\'s window ends today, not marked yet: '+JSON.stringify(end));
+  ok(JSON.stringify(acc.v)==='["1","1","4"]','streak 1, kept 1, missed 4, counted off the rituals the client runs: '+JSON.stringify(acc.v));
+  ok(acc.row==='practised yesterday','the list says so too, got "'+acc.row+'"');
+  ok(acc.field.loop.unanswered===0&&!acc.field.loop.declined.length&&acc.field.loop.patterns.every(x=>x.state==='confirmed'),
+   'no unanswered or declined pattern left the client\'s device');
+  await pr.pg.screenshot({path:OUT+'/live-person.png'});
+  await pr.pg.click('#prlist [data-prtick^="g:"]'); await pr.pg.click('#prlist [data-prtick^="ex:"]'); await wait(400);
+  const many=await pr.pg.evaluate(()=>({rows:document.querySelectorAll('.pr-many tbody tr').length,
+   line:!!document.getElementById('prline'), send:!!document.querySelector('[data-prlinesend]')}));
+  ok(many.rows===2&&!many.line&&!many.send,'a live client in the many view, with no line to many: '+JSON.stringify(many));
+  await pr.pg.screenshot({path:OUT+'/live-many.png'});
+  await pr.pg.click('#prlist [data-prtick^="g:"]'); await pr.pg.click('#prlist [data-prtick^="ex:"]'); await wait(300);
+ }catch(e){ok(false,'Field on did not run: '+String(e.message).split('\n')[0]);}
 
  console.log('C2: the client turns Body off, and the practitioner loses it at once');
  await cl.pg.evaluate(()=>{ACC_OPEN='privacy'; setTab(TAB.SETTINGS); render&&render(); renderAccount();}); await wait(800);
@@ -169,6 +228,7 @@ function worker(){
  await cl.pg.evaluate(()=>{const e=document.querySelector('[data-plsw]'); e&&e.scrollIntoView({block:'center'});}); await wait(300);
  await cl.pg.screenshot({path:OUT+'/c2-who-390.png'});
  await cl.pg.setViewportSize({width:1600,height:1000}); await wait(400);
+ await cl.pg.evaluate(()=>{ACC_OPEN='privacy'; setTab(TAB.SETTINGS); renderAccount();}); await wait(500);
  await cl.pg.click('[data-plsw$=":body"]'); await wait(1500);
  const snap=await pr.pg.evaluate(async()=>{const r=await plCall('GET','/v1/prac/grants/'+PL.sel+'/snapshot');return r.body;});
  ok(snap.grant.sight.body===false&&snap.snapshot.body===null&&!!snap.snapshot.sum,'the server answers Summary and no Body '+JSON.stringify(snap.grant.sight));

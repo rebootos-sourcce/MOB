@@ -58,7 +58,8 @@ async function deviceGate(browser,FILE,ok,booted){
   o.tab=S.tab===TAB.PRACTITIONER;
   const ct=$q('#tabbar .tabtop[data-tabk="'+TAB.PRACTITIONER+'"]');
   o.clients=!!ct&&!!ct.offsetParent&&/Clients/.test(ct.textContent);
-  const host=$q('#prac'); const h2=host&&host.querySelector('.pr-centre h2.kb-h');
+  const host=$q('#prac'); /* CHANGED 25 December: the name heads the right rail now */
+  const h2=host&&$q('#prrail .pr-head .ins-nm');
   o.host=!!host&&host.getBoundingClientRect().height>200&&!!h2
    &&h2.textContent.trim().length>0&&h2.textContent.trim()!=='Open a client to read it here';
   return o;});
