@@ -319,7 +319,7 @@ const QZ_ITEMS=[
    recorded once. [strong, to look at]. Every line starts "You said", because
    a number they said is all it stands on. qzLight picks; the Summary page
    prints the same lines. */
-const QZ_LIGHT={};
+const QZ_LIGHT={}, QZ_ING={};
 [
  ['Truth','you give the honest answer','the honest answer'],
  ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
@@ -342,7 +342,7 @@ const QZ_LIGHT={};
  ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
  ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
  ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
-].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+].forEach(function(x){ QZ_ING[x[0]]=x[2]; QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
 const QZ_LIGHT_SAY={
  FLAT:'You gave every one the same number, so nothing stands out yet.',
  MID:'Your numbers sit close to the middle, so nothing stands out yet.',
@@ -353,7 +353,7 @@ const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
     being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
  OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
  /* said before the microphone opens */
  MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
