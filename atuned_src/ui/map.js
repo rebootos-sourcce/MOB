@@ -2101,7 +2101,8 @@ function bmDrawMasks(g,vs,dt){
      measured in the functional gate, 35.9 of 36 still drawn 900ms after a
      change, which is a patch reading one dot short of its own weight. */
   else{var d0=want-k.shown, st=Math.max(dt*12,Math.abs(d0)*Math.min(1,dt*4));
-   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);}
+   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);
+   if(k.shown!==want)BM.moves=true;}
   var lit=Math.floor(k.shown), part=k.shown-lit, on=(hold===k.nm||hov===k.nm);
   var rd=bmMaskRead(k,BM.r), box={};
   k.sl.forEach(function(p){var s=bmW2S(p.x,p.y);
@@ -2441,7 +2442,7 @@ function bmDrawWeb(g,q,v,name){
     side=(e.i%2)?-1:1, fan=T.length>1?e.i/(T.length-1)-.5:0,
     bow=(side*(.26-.13*t)*pull+fan*.16)*len*(1+(1-u)*2.4),
     ax=tx, ay=ty, bx=tx+dx*.55-dy/len*bow, by=ty+dy*.55+dx/len*bow;
-  if(!bmCalm()&&k>.5){var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
+  if(!bmCalm()&&k>.5){BM.moves=true; var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
    bx+=Math.sin(BM.t*BMTAU*9+ph)*am;by+=Math.sin(BM.t*BMTAU*11+ph*1.7)*am;}
   return {x0:hx,y0:hy,ax:ax,ay:ay,bx:bx,by:by,x1:e.x,y1:e.y,sq:clamp(e.n.sq||0,0,10),c:bmSeatC(FIELD_SEAT[e.n.b]||e.n.b),t:t,ghost:e.ghost,i:e.i};});
  /* and each thread weighs what its own address holds, as the Field's marks and chords do */
@@ -2459,9 +2460,9 @@ function bmDrawWeb(g,q,v,name){
    var x=hx+dx*s+nx*off, y=hy+dy*s+ny*off; if(j)g.lineTo(x,y);else g.moveTo(x,y);}
   g.strokeStyle=bmRgba(tone,.5);g.lineWidth=.8*px;g.stroke();}
  /* the tension, running, on the Field's spacing and speed */
- if(!bmCalm()&&p>=1)W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
+ if(!bmCalm()&&p>=1){BM.moves=true; W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
   g.setLineDash([7*px,per-7*px]);g.lineDashOffset=-((BM.t*sp+bmHash(w.x1+w.y1)*per)%per);
-  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});
+  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});}
  g.setLineDash([]);g.lineDashOffset=0;g.restore();
  /* the mark the wires run from, ring and not fill, and one quiet beat as it takes the pull */
  var col=bmMix(bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[q.k]),[255,255,255],.3), at=bmW2S(hx,hy);
@@ -2770,7 +2771,9 @@ function bmFrame(now){
  if(!BM.cv||!BM.cv.isConnected||!bmLive()){BM.raf=0;bmTip(null);return;}
  var dt=Math.min(0.05,(now-(BM.last||now))/1000);BM.last=now;if(!bmCalm())BM.t+=dt;
  BM.ent=(BM.ent||0)+dt;   /* since the page was entered: the leaders draw on once, off this */
+ var w0=BM.W, h0=BM.H;
  bmSize();
+ if(w0!==BM.W||h0!==BM.H)BM.dirty=true;
  var moving=false;
  /* each panel flies to its own target, and a panel with none stands still */
  for(var pi=0,pn=bmPanN();pi<pn;pi++){var Pf=BM.pan[pi];if(!Pf.camT)continue;
@@ -2782,6 +2785,15 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
+ /* AND A FIGURE WITH NOTHING MOVING IS NOT PAINTED AGAIN, 26 December. The Avatar's figure with its usual layers
+    is one still picture, and it was painted 60 times a second: the busiest page in the product while nobody
+    touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
+    wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
+    forgot to say BM.dirty is on screen within half a second. The Avatar only. */
+ if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
+  &&now-(BM.touched||0)>600
+  &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
+ BM.moves=false; BM.drawnAt=now;
  bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
@@ -2887,6 +2899,7 @@ function bmDrawSabs(g,vs,dl,dt){
   /* the Saboteurs circle off takes the lines at rest off the figure. One
      asked for, held or pointed at, still draws: it is what was asked. */
   if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  if(!bmCalm())BM.moves=true;
   /* the load drifts on its own slow sine, the way the Field's does */
   var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
   vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
@@ -3052,7 +3065,8 @@ function bmDrawAddr(g,vs,dl,dt){
   if(!BM.ov.on.addr&&!mine)return;
   /* the mark has mass: kicked by a pulse, it swells past and settles, on the
      Field's own spring */
-  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}}else{p.kick=0;p.vel=0;}
+  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}
+   if(Math.abs(p.kick)>.002||Math.abs(p.vel)>.02)BM.moves=true;}else{p.kick=0;p.vel=0;}
   /* a plain loop and not a callback: with a panel drawn at a time this runs
      twice a frame, and a closure made for every address each time was an
      allocation the frame had no need of */
@@ -3082,6 +3096,7 @@ function bmDrawAddr(g,vs,dl,dt){
    /* not with the saboteur level on: there the lines say it, and the rings buried them */
    if(!ghost&&ln&&str>0.02&&dl.sab>0.3&&!BM.ov.on.sab){var dir=1;
     BM.sabs.forEach(function(sb){if(sb.nids.indexOf(p.ids[0])>=0)dir=sb.dir;});
+    if(!bmCalm())BM.moves=true;
     p.fr=(p.fr||0)+(bmCalm()?0:dt*0.9*dir);var f=bmCalm()?.5:bmFrac(p.fr),gap=9-5*str;
     for(var k=0;k<4;k++){var pos=k+f,rr=r+3+pos*gap,al=Math.pow(str,1.3)*Math.sin(Math.PI*pos/4)*.75*A*dl.sab;if(al<.02)continue;
      g.beginPath();g.arc(s[0],s[1],rr,0,BMTAU);g.strokeStyle=bmRgba(k%2?col:bmMix(col,[255,255,255],.5),al);
@@ -4517,4 +4532,9 @@ function bmRender(r,host){
     is unchanged. */
  BM.stage=bmGround(host); BM.stillKey=''; BM.dirty=true;
  if(!BM.ctx)return;          /* no canvas: the outline and the seats stand alone */
+ /* AT REST MEANS NOBODY IS TOUCHING IT, 26 December. The loop below stops repainting a figure with nothing moving;
+    a hover or a press that did not say BM.dirty would then answer up to half a second late. Any hand on the page
+    keeps the full rate, so what a person does looks exactly as it did. */
+ if(!BM.heard){BM.heard=true;['pointermove','pointerdown','pointerup','wheel','keydown','keyup','click','focusin'].forEach(function(t){
+  document.addEventListener(t,function(){BM.touched=performance.now();},{capture:true,passive:true});});}
  if(!BM.raf){BM.last=0;BM.ent=0;BM.raf=requestAnimationFrame(bmFrame);}}
