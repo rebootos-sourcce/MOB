@@ -79,7 +79,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     });
     ok(vertical,tag+'field, mark and Go inside their own card, which ends above Release');
     const go=p.locator('#qr-go');
-    await go.scrollIntoViewIfNeeded();
+    /* the release bar stands fixed at the foot of the phone, so a person scrolls the button up clear of it */
+    await go.evaluate(el=>el.scrollIntoView({block:'center'}));
     const visible=await go.evaluate(el=>{
      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
      const hit=document.elementFromPoint(x,y);
@@ -668,7 +669,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       !!document.querySelector('#strel .rel-fields')&&!document.getElementById('strun');
     });
     ok(example,tag+'worked example shows the panel and options, disabled, runs nothing, and prints neither refusal');
-    await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();stRelPanel();});
+    /* Imprints and the Journal are one page since 25 December, so outside is any other tab */
+    await p.evaluate(()=>{loadP(0);setTab(TAB.FIELD);render();stRelPanel();});
     ok(await p.locator('#strelqr .qr-panel').count()===0,tag+'panel removed outside Imprints');
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
     console.log(tag+'blocked HTTP(S) requests: '+remote.length);

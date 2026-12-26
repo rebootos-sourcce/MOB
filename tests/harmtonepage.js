@@ -172,6 +172,8 @@ const g=n=>console.log('\n'+n);
     if(pk.npath&&pk.npath.np===q.np&&!pk.place)return {x:R.left+s[0],y:R.top+s[1],nm:q.np.nm};}}}
   return null;});
  ok(!!on,'a point on a path, clear of every address, is found'+(on?': '+on.nm:''));
+ /* the press above opens that part's dial since 26 December (7b5c0897b), and an open dial answers the pointer for itself: close it */
+ await pg.evaluate(()=>bmDialClose()); await pg.waitForTimeout(350);
  if(on){await pg.mouse.move(on.x-30,on.y-30); await pg.mouse.move(on.x,on.y,{steps:4}); await pg.waitForTimeout(350);
   const tt=await pg.evaluate(()=>{const t=document.getElementById('tip'); return t?t.textContent:'';});
   const mean=await pg.evaluate(()=>unpackOf('nerve path'));
