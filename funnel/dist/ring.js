@@ -7105,7 +7105,7 @@ function impRoomPaint(r){
   "Dots: the 108 somatic addresses, exact places in your body. Bigger means more charge",
   "Rings: the seven assemblage points, base of the spine in the center, top of the head outside",
   "Light between dots: a saboteur, a habit running on those places",
-  "Rim marks: the laws, ways of keeping your integrity",
+  "Rim marks: the laws, ways of keeping your integrity. A red one is a law you put under 4",
   "Top and bottom marks: the 4 field anchors, two above the body, two below"].join("\n");
  let KEY=TITLE;
  const ctx=canvas.getContext('2d');
@@ -8157,6 +8157,11 @@ function impRoomPaint(r){
   /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
   const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
   const anTicks=AN.law.size?anOrder():null;
+  /* A RED LIGHT, 26 December: a law they put low stands red in its own place
+     on the rim (lightsShown, ui/questui.js). Still, the same length as every
+     tenth mark, and the circle does not move. Read twice a second, not a frame */
+  if(now-redAt>500||now<redAt){redAt=now; redNames=typeof lightsShown==='function'?lightsShown():[];
+   if(redNames.length&&!redOrder)redOrder=anOrder();}
   for(let i=0;i<21;i++){
    const ang=(i/21)*TAU-PI/2; const major=i%3===0;
    const scan=RM?0:Math.pow(Math.max(0,Math.cos(ang+PI/2-t*0.42)),24);
@@ -8170,6 +8175,7 @@ function impRoomPaint(r){
    const c0=Math.cos(ang), s0=Math.sin(ang);
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
    ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
+   if(redNames.length&&redNames.indexOf(redOrder[i])>=0){ ctx.beginPath(); ctx.moveTo(cx+c0*R*0.985,cy+s0*R*0.985); ctx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); ctx.strokeStyle=`rgba(${RED_INK},${0.95*ta})`; ctx.lineWidth=Math.max(2,2.6*U); ctx.stroke(); }
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
    if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
@@ -8605,7 +8611,9 @@ function impRoomPaint(r){
     inner answers are quieter, 420ms and 420ms. Taking one back is 200ms on
     the ease in. */
  const AN_GO=0.42, AN_GROW=0.42, AN_OUT=0.2;
+ const RED_INK='214,86,72';
  const AN_COL=['255,120,116','240,170,104','238,210,120','116,232,190','116,212,244','150,172,255','200,160,250'];  // the seats' light, Root to Crown
+let redAt=-1e9, redNames=[], redOrder=null;
 const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,word:0,who:null,hot:null};
  const lawSeat=nm=>SEATNM.indexOf((SI.filter(l=>l.nm===nm)[0]||{}).b);
  const anOrder=()=>SINAMES.slice().sort((a,b)=>lawSeat(a)-lawSeat(b));
@@ -8921,7 +8929,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),

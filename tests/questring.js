@@ -36,7 +36,8 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
      release finished, and the main quest already turned down */
   const own = p => p.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
     CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; /* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
     r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); render(); });
   const receipt = (p, id) => p.evaluate(id => { rcptWrite(CURP, { id, pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); }, id);
   const bring = async p => { await own(p); await receipt(p, 'release_first01'); await p.evaluate(() => { questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' })); setTab(TAB.ENERGY); render(); }); };
@@ -62,7 +63,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok((await runs(p)).length === 0, 'nothing is kept before an answer');
         await p.evaluate(() => fieldSayHeard('what is that')); s = await see(p); ok((await runs(p)).length === 0 && /Do you want to run a side quest\?$/.test(s.said.join(' ')), 'anything else is answered by the line and the ask again');
         await p.evaluate(() => fieldSayHeard('add it to my ritual')); await p.waitForTimeout(100); s = await see(p);
-        ok((await runs(p)).join() === 'accepted' && /Saved in your rituals/.test(s.said.join(' ')), 'add to my ritual saves it: ' + (await runs(p)).join() + ' ' + s.said.slice(-2).join(' '));
+        ok((await runs(p)).join() === 'accepted' && /Added to your ritual/.test(s.said.join(' ')), 'add to my ritual saves it: ' + (await runs(p)).join() + ' ' + s.said.slice(-2).join(' '));
         ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off === 0, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(); await bring(p); await press(p);
@@ -86,7 +87,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); FS.up = true; FS.pid = CURP.id; render(); });
         s = await see(p); ok(!s.q, 'the first visit card is still up: no quest is put beside it');
         await p.evaluate(() => { fsClose(); setTab(TAB.STORY); render(); }); await p.waitForSelector('.sxp', { timeout: 15000 });
-        const c = await p.evaluate(() => [...document.querySelectorAll('.sxp, .rvp [data-rv]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+        const c = await p.evaluate(() => [...document.querySelectorAll('.sxp, .rvp [data-rv]')].map(x => ((x.querySelector('.sxp-spot') || x).getAttribute('aria-label') || '') + ' ' + x.innerText.replace(/\s+/g, ' ').trim()));
         ok(c.length === 1 && /Main quest/.test(c[0]) && /Keep your word to yourself/.test(c[0]) && !/Side quest/.test(c[0]), 'the panel, once, and it says Main quest: ' + (c[0] || '').slice(0, 70));
         await p.evaluate(() => { setTab(TAB.FIELD); render(); }); s = await see(p); ok(s.q === 'new', 'one release and the card gone: the ring is green, ' + s.q);
         const main = () => p.evaluate(() => questRuns(CURP).filter(r => r.q === 'QU004').map(r => questState(r).status));

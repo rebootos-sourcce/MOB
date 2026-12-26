@@ -127,6 +127,7 @@ BROWSER = {
 # the day it landed, failing R2 on the very next build.
     'srclinepage':   ('node tests/srclinepage.js', 20),
     'quizv3':        ('node tests/quizv3.js', 20),
+    'quizvoice':     ('node tests/quizvoice.js', 20),
 # Stage 7, Source AI's written replies, 5 December: the real-browser half
 # (srcmodel runs headless in gates-fast). The same miss as srclinepage above,
 # made again: added to the gates-browser matrix and not here, and R2 failed
@@ -312,6 +313,8 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
+    # nothing said over SeaQ is lost, and our ears stand on their own (tests/talkkept.js), 26 December.
+    'talkkept': ('node tests/talkkept.js', 15),
 # CQ's ears (tests/ears.js), 24 December.
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
@@ -382,6 +385,8 @@ BROWSER = {
     'revealcardspage': ('node tests/revealcardspage.js', 20),
 # the secret panel on the Story page, 26 December: nothing until something waits, then ring, chime and panel (tests/secretpanel.js).
     'secretpanel': ('node tests/secretpanel.js', 20),
+    # a law under 4 is a red light on SeaQ's circle, and brings a quest with four answers (tests/redquest.js).
+    'redquest': ('node tests/redquest.js', 20),
     # a badge unlocked in the hidden panel: sides, height, one sound, both answers kept (tests/unlock.js).
     'unlock': ('node tests/unlock.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).

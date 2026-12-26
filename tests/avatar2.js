@@ -220,9 +220,12 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); setTab(TAB.INTAKE); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(400);
   await p.click('#avrail [data-avtile="questions"]'); await wait(400);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
+  /* folded behind one quiet press since 26 December ("everything's just too compacted") */
+  const unfold=()=>p.evaluate(()=>{if(document.querySelector('#avcq .rq-more').hidden)document.querySelector('#avcq [data-rq="more"]').click();});
+  await unfold(); await wait(200);
   const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
   ok(door&&door.t==='In your own words'&&door.h>=44&&door.hit,'and the press that opens the questions is on it, '+JSON.stringify(door));
-  const press=async()=>{await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(250);};
+  const press=async()=>{await unfold(); await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(250);};
   await press();
   const P1=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?{inStage:document.getElementById('stage').contains(d),q:d.querySelector('.avq-q').textContent,
    btn:[...d.querySelectorAll('.avq-act .btn')].map(e=>e.textContent),mic:!!d.querySelector('.avq-mic'),ta:!!d.querySelector('textarea'),
@@ -294,6 +297,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
   /* the page's own card stands over a first visit since 25 December, and a person closes it before pressing under it */
   await p.evaluate(()=>{if(PP.open)pagePopClose(false);}); await wait(200);
+  await p.evaluate(()=>{const m=document.querySelector('#avcq .rq-more'); if(m&&m.hidden)document.querySelector('#avcq [data-rq="more"]').click();}); await wait(200);
   await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
   ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
   await p.evaluate(()=>{AVS.popen=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});

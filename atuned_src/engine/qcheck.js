@@ -1034,6 +1034,7 @@ function srcFriendCut(line,text){
   if(srcGuessed(t,said))return;
   out.push(t);});
  return out.join(' ');}
+var SRC_FORMS=[['anger','angry'],['anxiety','anxious'],['shame','ashamed'],['guilt','guilty'],['sadness','sad'],['jealousy','jealous']];
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
@@ -1125,6 +1126,8 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(ow,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
+ /* their own feeling in another form is their word: "angry" said, "that anger" answered, 26 December */
+ if(kind==='friend')pat=pat.filter(function(w){return !SRC_FORMS.some(function(f){return f.indexOf(w)>=0&&qcFind(said,f).length;});});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
  /* he said "he hit me", so "I'm sorry he hit you" is his own word turned round, 25 December */

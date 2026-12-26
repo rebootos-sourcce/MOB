@@ -31,7 +31,8 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   /* their own saboteur, the main quest already turned down (unless it is kept), and then one release */
   const own = (p, release, main) => p.evaluate(([release, main]) => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
     CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; /* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
     r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
     if (!main) questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' }));
     if (release) rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
@@ -60,7 +61,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.waitForTimeout(700); s = await see(p); ok(s.rings === 1 && !s.panels && s.stroke === '#2FB584' && s.lines === 1, 'first the ring, green and one line: ' + JSON.stringify([s.rings, s.panels, s.stroke]));
         await up(p); await p.waitForTimeout(1300); s = await see(p);
         ok(s.sfx === 'secret', 'the chime, once, before it: ' + s.sfx);
-        ok(s.text.join('|') === 'Side quest|Slay the Stickler|You\u2019re one release from taking the Stickler\u2019s power away.|Release it now|Add to my ritual|Not now', 'the words and nothing else: ' + s.text.join('|'));
+        ok(s.text.join('|') === 'Slay the Stickler|Start|Save|Add to ritual|Delete', 'CHANGED 26 December: one line and the four answers: ' + s.text.join('|'));
         ok(s.w === 304 && s.inside && !s.foc && !s.cards && s.rim === 'rgba(138,107,36,.3)', '304 wide, inside the window, the focus not taken, no card beside it: ' + JSON.stringify([s.w, s.h, s.foc, s.cards, s.rim]));
         ok(s.rows.join() === 'q:QG.Stickler', 'what was shown is kept: ' + s.rows.join());
         await p.keyboard.press('Escape'); await gone(p); await p.waitForTimeout(900); s = await see(p); ok(s.rings === 1 && !s.panels, 'Escape puts it back and the ring stays');
@@ -68,8 +69,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); ok(true, 'and the ring brings it back');
         await p.evaluate(() => { setTab(TAB.KNOW); render(); }); await p.waitForTimeout(200); s = await see(p); ok(!s.panels && !s.rings, 'another page: all of it is gone');
         await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600); await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p);
-        await p.click('.sxp [data-sx="later"]'); await gone(p); await p.waitForTimeout(1200); s = await see(p);
-        ok((await runs(p)).join() === 'accepted' && !s.rings && s.rows.join() === 'q:QG.Stickler answered', 'Add to my ritual saves it, and the ring goes: ' + JSON.stringify([await runs(p), s.rings, s.rows]));
+        /* CHANGED 26 December: the four answers. Save keeps it */
+        await p.click('.sxp [data-sx="save"]'); await gone(p); await p.waitForTimeout(1200); s = await see(p);
+        ok((await runs(p)).join() === 'accepted' && !s.rings && s.rows.join() === 'q:QG.Stickler answered', 'Save keeps it, and the ring goes: ' + JSON.stringify([await runs(p), s.rings, s.rows]));
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(1280, 800); await press(p); await p.evaluate(() => { STK_SAY.phase = 'speak'; }); await own(p); await p.waitForTimeout(2500);
@@ -78,15 +80,15 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         s = await see(p); ok(!s.rings && !s.panels, 'never while they type');
         await p.evaluate(() => { document.getElementById('zz').remove(); }); await up(p); await p.waitForTimeout(1300); s = await see(p);
         ok(s.rings === 1 && s.stroke === '#2FB584' && s.w === 304 && s.inside, 'at 1280 by 800, ring and panel: ' + JSON.stringify([s.rings, s.w, s.h]));
-        await p.click('.sxp [data-sx="now"]'); await p.waitForTimeout(1500);
-        ok((await runs(p)).join() === 'active' && await p.evaluate(() => RUN.open), 'Release it now takes it and opens the release: ' + (await runs(p)).join());
+        await p.click('.sxp [data-sx="take"]'); await p.waitForTimeout(1500);
+        ok((await runs(p)).join() === 'active' && await p.evaluate(() => RUN.open), 'Start takes it and opens the release: ' + (await runs(p)).join());
         ok(!(await see(p)).panels, 'and the panel is gone');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(1440, 900, { reducedMotion: 'reduce' }); await p.evaluate(() => sfxSwitch(false)); await press(p); await own(p); await up(p); let s = await see(p);
         ok(s.anims === 0 && s.sfx !== 'secret', 'reduced motion and sound off: simply there, and silent: ' + JSON.stringify([s.anims, s.sfx]));
-        await p.click('.sxp [data-sx="no"]'); await p.waitForTimeout(300); s = await see(p);
-        await p.waitForTimeout(2500); s = await see(p); ok(!s.panels && !s.rings && (await runs(p)).join() === 'declined', 'Not now rests it and nothing walks in behind it: ' + JSON.stringify([await runs(p), s.panels, s.rings]));
+        await p.click('.sxp [data-sx="delete"]'); await p.waitForTimeout(300); s = await see(p);
+        await p.waitForTimeout(2500); s = await see(p); ok(!s.panels && !s.rings && (await runs(p)).join() === 'declined', 'Delete turns it down and nothing walks in behind it: ' + JSON.stringify([await runs(p), s.panels, s.rings]));
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(1280, 620); await own(p); await up(p); await p.waitForTimeout(1300); let s = await see(p);
@@ -98,8 +100,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         /* the main quest: its own kicker, twenty one days round the flag */
         const p = await open(); await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); });
         await up(p); await p.waitForTimeout(1500); const s = await see(p);
-        ok(s.text[0] === 'Main quest' && s.text[1] === 'Keep your word to yourself' && s.text.slice(-2).join() === 'Take it,Not now', 'the main quest: ' + s.text.join('|'));
-        await p.click('.sxp [data-sx="wait"]'); await gone(p); await p.waitForTimeout(1500);
+        ok(s.text.join() === 'Keep your word to yourself,Start,Save,Add to ritual,Delete' && await p.getAttribute('.sxp .sxp-spot', 'data-tip-t') === 'Main quest', 'the main quest: ' + s.text.join('|'));
+        /* CHANGED 26 December: not now left the panel. Said to SeaQ's ring it still rests seven days */
+        await p.keyboard.press('Escape'); await gone(p); await p.evaluate(() => { questRestMain(questWaiting()); questRingPaint(); }); await p.waitForTimeout(1500);
         ok(await p.evaluate(() => questDue(CURP).length === 1 && !questWaiting() && !document.querySelector('.sxr')), 'Not now rests it: not turned down, and the ring goes');
         /* a week on, and a new visit */
         await p.evaluate(() => { secretRow(CURP, 'q:QU004').w = new Date(Date.now() - 8 * 864e5).toISOString(); pSave(); }); await boot(p); await press(p);
@@ -158,11 +161,13 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
       (async () => {
         /* NOT NOW ON THE MAIN QUEST: a week's rest, and the saboteur's from the next visit */
         const p = await open(1440, 900); await press(p); await own(p, true, true); await up(p); await p.waitForTimeout(1500);
-        ok(/Main quest/.test((await see(p)).text.join('|')), 'the main quest first');
-        await p.click('.sxp [data-sx="wait"]'); await p.waitForTimeout(2600); let s = await see(p);
+        const kind = () => p.getAttribute('.sxp .sxp-spot', 'data-tip-t');
+        ok(await kind() === 'Main quest', 'the main quest first');
+        /* CHANGED 26 December: not now left the panel for the four answers; it is what SeaQ's ring hears */
+        await p.keyboard.press('Escape'); await gone(p); await p.evaluate(() => { questRestMain(questWaiting()); questRingPaint(); }); await p.waitForTimeout(2600); let s = await see(p);
         ok(!s.panels && !s.rings && await p.evaluate(() => !questWaiting() && questRuns(CURP).length === 0), 'Not now: it goes, nothing is turned down and nothing else is asked this visit');
         await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await up(p); await p.waitForTimeout(1500); s = await see(p);
-        ok(/Side quest/.test(s.text.join('|')) && /Slay the /.test(s.text.join('|')), 'the next visit offers the saboteur: ' + s.text.join('|'));
+        ok(await kind() === 'Side quest' && /Slay the /.test(s.text.join('|')), 'the next visit offers the saboteur: ' + s.text.join('|'));
         ok(await p.evaluate(() => { const t = Date.now(); return questRested(CURP, 'QU004', t + 6 * 864e5) && !questRested(CURP, 'QU004', t + 8 * 864e5) && questNow(CURP, t + 8 * 864e5).def.kind === 'main'; }), 'and the main one is back after seven days'); })(),,
       (async () => {
         /* NEVER TALLER THAN THE CIRCLE, his words: "the secret panels don't

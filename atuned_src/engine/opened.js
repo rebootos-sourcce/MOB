@@ -47,7 +47,8 @@ function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(
    reader, so the card and that page hold one offer and an answer in either
    ends both. A side quest is their saboteur (engine/questpick.js). */
 function openedSide(p,now){
- var due=questNow(p,now); if(!due)return null;
+ /* a red light's quest has no card: it is the light's, on SeaQ's circle */
+ var due=questNow(p,now); if(!due||due.red)return null;
  var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
  var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
  return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
