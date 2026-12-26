@@ -6365,6 +6365,17 @@ His words: "the secret panels don't make their height any taller than 'CQ'."
 Every state is capped at the black circle as drawn, read live, and sits inside
 it. It closes up to fit and never cuts a word. This replaces the typed 444.
 
+## Achievements finished on the team's picks (26 December)
+
+His words: the Achievements card should be built, not parked. All names are drafts and the picks are the team's.
+- A fetter released is one address of it finished in a release, so his 1 to 100 ladder is the address ladder: 5, 25 and 100 are added to 1, 10 and 50.
+- A finished side quest has its own mark.
+- A seal under way shows its three parts as three dots.
+- Pleaser and People Pleaser are both in the engine. Both stay, and each card says how it differs.
+- Complexes and hyper complexes already had Found and Integrated, on the saboteur rule.
+- Not built, because the engine has no such state: masks released or quiet, and the four fetter depth awards.
+- No badge here adds points or touches a streak or quest day.
+
 ## Body map and Compass cleanup: the team's picks, 26 December
 
 His words: "those you should be building." Each pick is open to his correction.

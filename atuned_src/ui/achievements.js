@@ -155,9 +155,16 @@ function achTip(t){
  var s=ACH_KIND_WORD[t.kind]+'. '+ACH_STATE_WORD[t.state];
  if(t.label==='challenge'&&t.level)s+=', level '+t.level;
  if(t.sub==='paused')s+=', paused';
+ if(achShowParts(t))s+='. '+achSealParts(CURP,t.id).map(function(x,i){return ACH_PART_WORD[i]+' '+(x==='all'?'done':x==='some'?'partly done':'not done');}).join(', ');
  if(t.sub==='held')s+=', held open by the highest coherence you have reached';
  if(t.kind==='station'&&t.open===false)s+=', opens at coherence '+POLE_UNLOCK[t.id.slice(6)];
  return s+'.';}
+/* a seal under way wears its three parts as three dots, so which are done is
+   read without a press. Filled is done, half is done on some of its turn */
+var ACH_PART_WORD=['Release','Ritual','Affirm'];
+function achShowParts(t){return t.kind==='seal'&&t.id!=='seal:all'&&t.state==='active';}
+function achPartsHtml(t){
+ return achShowParts(t)?'<span class="ach-3" aria-hidden="true">'+achSealParts(CURP,t.id).map(function(x){return '<i data-p="'+x+'"></i>';}).join('')+'</span>':'';}
 function achIcHtml(t,col,o){
  var nm=achName(t,true), tip=achTip(t), seal=t.kind==='seal';
  var cls='ach-ic'+(t.sub?' '+t.sub:'')+(o.match?' match':'')+(o.pulse?' pulse':'')+(ACH.sel===t.id?' sel':'');
@@ -169,6 +176,7 @@ function achIcHtml(t,col,o){
   +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="60" aria-hidden="true"></canvas>'
    :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
     +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
+  +achPartsHtml(t)
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
@@ -244,6 +252,8 @@ function achBanCss(){
   +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
   +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
   +'.ach-pic{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%}'
+  +'.ach-3{display:flex;gap:4px;justify-content:center}.ach-3 i{width:6px;height:6px;border-radius:3px;border:1px solid var(--c)}'
+  +'.ach-3 i[data-p="all"]{background:var(--c)}.ach-3 i[data-p="some"]{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}'
   +'.ach-ic[data-state="earned"] .ach-pic{box-shadow:0 0 7px color-mix(in srgb,var(--c) 55%,transparent)}'
   +'.ach-tick{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
   +'.ach-big{display:flex;justify-content:center;margin:8px 0}.bdg-card{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:1;border-radius:var(--r)}'
@@ -481,6 +491,10 @@ function achWhyName(k){
  if(p[0]==='seal'){var W={rel:'Release',rit:'Ritual',aff:'Affirm'}; return climbNameOf(p[1])+', '+(W[p[2]]||p[2]);}
  if(p[0]==='mark'){var m=MARKS.filter(function(x){return x.k===p[1];})[0]; return m?m.nm:p[1];}
  return k;}
+/* TWO CARDS THAT READ AS ONE, 26 December. The engine holds both, so both
+   stay and each says how it is not the other. The team's words */
+var ACH_UNLIKE={'pleaser':['Not the People Pleaser','The Pleaser earns a welcome by doing things for people: helping, rescuing, flattering. The People Pleaser changes what you say and want so that nobody disapproves.'],
+ 'people pleaser':['Not the Pleaser','The People Pleaser changes what you say and want so that nobody disapproves. The Pleaser earns a welcome by doing things for people: helping, rescuing, flattering.']};
 /* THE CARD FOR A TARGET THAT IS NOT A STATION: what it is, its opposite
    where the data has one, what to do, its levels, what earned it, and one
    action. Text here is in a drill the person opened, which is where a
@@ -495,9 +509,11 @@ function achCardHtml(t){
  var sec=function(h,body){return body?'<div class="cl-sec">'+esc(h)+'</div><p class="cl-p">'+esc(body)+'</p>':'';};
  var b='';
  if(t.kind==='saboteur'){var D=SABDEF[t.nm]||{};
-  b+=sec('What it is',D.d)+sec('What it says',D.q)+sec('When it runs',D.t)+sec('The practice',D.i);}
+  var un=ACH_UNLIKE[String(t.nm).toLowerCase()];
+  b+=sec('What it is',D.d)+(un?sec(un[0],un[1]):'')+sec('What it says',D.q)+sec('When it runs',D.t)+sec('The practice',D.i);}
  else if(t.kind==='fetter'){var c=CHILD.filter(function(x){return x.nm===t.nm;})[0]||{}, C=CHALLENGE[t.nm]||{};
-  b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
+  var rn=achFetterReleased(CURP,t.nm);
+  b+=sec('Released so far',rn?rn+(rn===1?' address':' addresses')+' of this one, by release.':'')+sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
   if(t.state==='earned')b+=sec('What it means',m.d);}
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');

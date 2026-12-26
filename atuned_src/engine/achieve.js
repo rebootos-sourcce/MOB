@@ -287,6 +287,21 @@ function achSeals(p){
   var m=x&&/^seal:([A-Z]{2}):(rel|rit|aff)$/.exec(x.k); if(!m)return;
   (out[m[1]]=out[m[1]]||{})[m[2]]=true;});
  return out;}
+/* WHICH OF A SEAL'S THREE PARTS ARE DONE, 26 December. A seal under way only
+   said so, and which part was missing sat behind a press. A seal covers every
+   challenge on its turn, so a part is done for all of them, some, or none */
+function achSealParts(p,id){
+ var of=((xwOf(id)||{gate:{}}).gate.of)||[], S_=achSeals(p);
+ return ACH_PARTS.map(function(part){
+  var n=of.filter(function(sid){return !!(S_[sid.slice(6)]||{})[part];}).length;
+  return n===0?'none':n===of.length?'all':'some';});}
+/* a fetter released is one address of that fetter finished in a release (26
+   December): the released addresses that carry this feeling, each once */
+function achFetterReleased(p,nm){
+ var seen={};
+ ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
+  var i=String(k).split(':')[0]; if(BY[+i]&&BY[+i].cf===nm)seen[i]=1;});
+ return Object.keys(seen).length;}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
    already marked is not written twice and answers same. */
 function achSealMark(p,k,part,now){
@@ -443,7 +458,7 @@ function achMarkLive(p,now){
 var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
  ['first','rit5','rit10','rit25','rit50','rit100'],
  ['told','kept','told30','told50','told100'],
- ['released','ten','fifty'],
+ ['released','five','ten','quarter','fifty','hundred'],
  ['body1','body3','body7']];
 function achClimb(rows){
  var by={}; rows.forEach(function(t){by[t.id]=t;});
@@ -652,7 +667,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achRuleOf:achRuleOf, achLevelSource:achLevelSource, chalLevelKept:chalLevelKept,
  /* the climb on the record, ca-12 */
  ACH_PARTS:ACH_PARTS, achHi:achHi, achSeals:achSeals, achSealMark:achSealMark, achAdoptClimb:achAdoptClimb,
- achCqNow:achCqNow, achHiOf:achHiOf,
+ achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
