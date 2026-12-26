@@ -30,6 +30,7 @@ function ulSay(t,side){
  else if(t.label==='challenge'){var at=chalAt(achRuleOf(CURP,t.id)); line=(t.kind==='fetter'?t.nm+' practice':'Its practice')+', done on '+at[at.length-1]+' days.';}
  else if(t.id==='seal:all')line='All seven seals are yours.';
  else if(t.kind==='seal')line='Every part of this seal is done.';
+ else if(t.label==='stack')line='Every saboteur in this '+(t.kind==='cx'?'complex':'hyper complex')+' is earned.';
  else line='Your reading no longer shows it.';
  return {id:'ach:'+t.id, ach:t.id, k:'ach', tone:side, kicker:'You unlocked', term:'mark', title:title, line:line,
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your achievements.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. The badge stays yours.'}]};}
@@ -48,7 +49,7 @@ function ulNext(){
 /* one they have already seen, asked for again */
 function ulPast(r){
  var id=r.id.slice(4), t=achOne(id); if(!t||!ulPictured(id))return null;
- var m=ulSay(t,/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green');
+ var m=ulSay(t,/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green');
  m.still=true; if(r.a)m.day=r.a; m.buttons=m.buttons.slice(0,1);
  return m;}
 /* will this award, by the key the sound keeps, be heard in a panel instead.

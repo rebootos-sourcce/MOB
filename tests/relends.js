@@ -27,7 +27,14 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   await start(2,3,0); const rp=[]; for(let k=0;k<5;k++){rp.push(await p.evaluate(()=>{const e=document.querySelector('#rel .rel-cr-i[data-d="0"]'); if(!e)return null; const m=e.querySelector('.rel-cr-m'),t=e.querySelector('.rel-cr-t'); if(!m||!t)return null; const q=m.getBoundingClientRect(),g=document.createRange(); g.selectNodeContents(t);
     return {on:[].some.call(g.getClientRects(),r=>r.width&&r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-3&&r.bottom>q.top+3),w:m.offsetWidth,say:t.textContent.trim().slice(0,40),in:q.bottom<=(document.getElementById('relft')||{getBoundingClientRect(){return {top:9999};}}).getBoundingClientRect().top};})); await p.evaluate(()=>{clearTimeout(RUN.timer); relAdvance();}); await p.waitForTimeout(350);}
   await shot('repeat'); const seenR=rp.filter(Boolean); ok(seenR.length>0&&seenR.every(x=>!x.on&&x.w>=44&&x.in),at+'the repeat mark covers no word of the line and stays above the clocks '+JSON.stringify(seenR));
-  /* 1. Escape asks */
+  /* 1. Escape asks, on the opening breath as on the list */
+  await p.evaluate(n=>{if(RUN.open)relClose(); relOpen(W.filter(x=>x.cf&&x.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,n).map(x=>x.i)); relStart();},2); await p.waitForTimeout(300);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150); const o1=await st(); await shot('ask-opening');
+  ok(o1.ph==='opening'&&o1.open&&o1.paused&&o1.q==='End this release?Keep goingEnd session'&&o1.fit&&o1.pill===false,at+'Escape on the opening breath asks and closes nothing '+JSON.stringify(o1));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(150); const o2=await st();
+  ok(o2.ph==='opening'&&o2.open&&!o2.paused&&o2.q===null,at+'Escape again carries on with the opening '+JSON.stringify(o2));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100); await p.evaluate(()=>{const e=document.getElementById('relendyes'); if(e)e.click();}); await p.waitForTimeout(400); const o3=await st();
+  ok(!o3.open&&o3.u===o1.u,at+'End session on the opening closes it and charges nothing '+JSON.stringify(o3));
   await start(2,3,1); const u0=(await st()).u;
   await p.keyboard.press('Escape'); await p.waitForTimeout(150); const a1=await st(); await shot('ask');
   ok(a1.ph==='run'&&a1.open&&a1.paused&&a1.u===u0,at+'Escape in the middle of the list ends nothing and charges nothing, the line is paused '+JSON.stringify(a1));

@@ -200,12 +200,16 @@ async function page() {
     const f = await p.evaluate(() => { const P = pointsRead(CURP, Date.now()), av = avatarTimeline(CURP, Date.now()), ad = CURP.meter.firsts.filter(x => /^addr:/.test(x.k)).length;
       return { marks: ['told', 'released', 'first'].map(k => CURP.achieve.marks.filter(x => x.k === 'mark:' + k && x.at).length), P, ad, due: P.due, disk: JSON.parse(localStorage.getItem('source.profiles')).filter(x => x.id === CURP.id)[0].achieve.marks.length === CURP.achieve.marks.length,
         run: av.some(x => x.type === 'mark' && x.id === 'first'), rel: av.filter(x => x.type === 'first' && /^addr:/.test(x.id)).length, whole: wholeOf(CURP, Date.now()),
-        brief: (srcPersonBriefNow({}, 'hello', null) || {}).sure || '', ach: achRows().filter(t => ['mark:told', 'mark:released', 'mark:first'].indexOf(t.id) >= 0).map(t => t.state), said: hubAchieved().say }; });
+        brief: (srcPersonBriefNow({}, 'hello', null) || {}).sure || '', ach: achRows().filter(t => ['mark:told', 'mark:released', 'mark:first'].indexOf(t.id) >= 0).map(t => t.state), said: hubAchieved().say, got: hubAchieved().facts.earned }; });
     ok(J(f.marks) === '[1,1,1]' && f.disk, 'three awards, once each, on the disk: ' + J(f.marks));
     ok(f.ad > 0 && f.P.n === 2 + f.ad && f.P.by['address.first'] === f.ad && f.due === 0, 'points are a story day, a ritual day and one a place: ' + J([f.P, f.ad]));
     ok(f.run && f.rel === f.ad && f.whole.reason === 'read' && f.whole.n.D === 1 && f.whole.n.R > 0, 'the avatar reads the release and the act: ' + J(f.whole));
     ok(/not new here/.test(f.brief), 'CQ\'s notes know the turn is closed');
-    ok(f.ach.join() === 'earned,earned,earned' && /First story/.test(f.said) && /First release/.test(f.said) && /First run/.test(f.said), 'the Achievements page and CQ read all three: ' + f.said);
+    /* CQ names three of what is earned and counts the rest (stkSayList), so all
+       three are looked for in what it holds, and the line is checked against that:
+       a fourth award, Five addresses, is earned here since the ladder was filled */
+    const rest = f.got.length - 3, line = 'You have earned ' + (rest > 0 ? f.got.slice(0, 3).join(', ') + ' and ' + rest + ' more' : f.got.slice(0, -1).join(', ') + ' and ' + f.got.slice(-1)) + '.';
+    ok(f.ach.join() === 'earned,earned,earned' && ['First story', 'First release', 'First run'].every(n => f.got.indexOf(n) >= 0) && f.said === line, 'the Achievements page and CQ read all three: ' + J([f.said, f.got]));
     await p.click('#fstgo'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'its press opens the avatar'); await p.waitForTimeout(400); await shot(p, '6-avatar');
     const im = await p.evaluate(() => { const a = pExport(), q = pImport(a); pSave(); return { c: firstClosed(q), n: ['told', 'released', 'first'].map(k => q.achieve.marks.filter(x => x.k === 'mark:' + k).length) }; });
     ok(im.c && J(im.n) === '[1,1,1]', 'out and back in: the same three ' + J(im)); await none(p, 'and nothing is announced again');

@@ -202,6 +202,11 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(await up(p), 'the signal test opens the Avatar');
     let c = await card(p);
     ok(c && c.step === 'open' && c.h === 'The signal test' && !(await p.$('#avpop')), 'on its first card, with no other pop-up');
+    /* the name carries its meaning, and the meaning is in front of the sheet: it opened behind it, at 60 under 93 */
+    if (w < 600) await p.click('#ft .ft-h'); else await p.hover('#ft .ft-h'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => { const t = document.getElementById('tip'); return !!t && t.classList.contains('on') && /signal test/i.test(t.textContent)
+      && +getComputedStyle(t).zIndex > +getComputedStyle(document.getElementById('ft')).zIndex; }), 'the name of the test says what it is, in front of the sheet');
+    await p.mouse.move(2, h / 2); await p.evaluate(() => { const t = document.getElementById('tip'); if (t) t.classList.remove('on'); }); await p.waitForTimeout(400);
     const names = [], ys = [];
     for (let i = 0; i < 12 && c && c.step !== 'end'; i++) {
       ys.push(Math.round(c.ring.y));
