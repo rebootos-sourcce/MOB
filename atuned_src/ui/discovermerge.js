@@ -180,7 +180,8 @@ function mjCss(){
   'body.mj #lcol{display:none!important}',
   'body.mj:not(.imp-sel) .mid{grid-template-columns:minmax(0,1fr)!important}',
   'body.mj:not(.imp-sel) #rcol{display:none!important}',
-  'body.mj #imps{grid-template-columns:323px minmax(0,1fr) 323px!important;column-gap:16px}',
+  /* 26 December, the owner: "the left and right panels make %15 wider on both sides". 323 to 371 */
+  'body.mj #imps{grid-template-columns:clamp(323px,29vw,371px) minmax(0,1fr) clamp(323px,29vw,371px)!important;column-gap:16px}',
   /* THE LEFT COLUMN IS ONE LIST, 25 December, his words: "make that
      symmetrical and clean it all up and just add some like pin lines".
      CQ with room round it and its two controls centred under it, a hairline,
