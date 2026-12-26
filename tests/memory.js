@@ -11,8 +11,9 @@
             none of the words, and the thing is never asked about again
    RECORD   the memory goes through validateProfile, an older record is filled
             from the blank, a wrong one is refused by name, two tabs join
-   HELLO    the last kept thread as one question with a way out; never one that
-            was let go, dropped, resting or said no to
+   OPENING  nothing remembered opens a talk
+   RELEASED what they let go, read off the receipts: newest and most used first,
+            gone with the receipt or a Remove, sent only when today names it
    TODAY    a kept thread beside today's sentence is a question, never a claim
    SENT     only what today's words name goes to the reply model, and taking one
             out takes it out of what goes
@@ -84,19 +85,9 @@ const jn = E.recJoin && E.recJoin(a, b, base);
 ok(!E.recJoin || (!jn.memory.kept.some(x => x.p === 'Dana') && jn.memory.kept.some(x => x.p === 'the boss thing')), 'taken out in one tab and added in the other, both stand, ' + J(jn && jn.memory));
 ok(E.JOURNEY_CLAIM_SEND === undefined || !E.JOURNEY_CLAIM_SEND.includes('memory'), 'the copy handed over with a record does not carry it');
 
-g('HELLO');
-p = P(); ok(E.memOffer(p, T0) === null, 'nothing kept, nothing offered');
-keep(p, COUNT); let o = E.memOffer(p, T0 + DAY, { name: 'Sam' });
-ok(o && o.line === 'Hey, Sam. Last time you said \u201cnothing I do counts.\u201d Do you want to go back to that, or is today something else?', 'the last thread, their words, one question: ' + (o && o.line));
-keep(p, BOSS, T0 + 60); o = E.memOffer(p, T0 + DAY); ok(/^Hey\. Last time you were on the boss thing\. .*\?$/.test(o.line) && (o.line.match(/\?/g) || []).length === 1, 'the newest one, and only one: ' + o.line);
-ok(!E.memOffer(p, T0 + DAY, { said: true }) && !E.memOffer(p, T0 + DAY, { spent: true }), 'not once they have begun, and once a day');
-E.memRest(p, o.row.id, T0 + DAY); ok(/counts/.test(E.memOffer(p, T0 + 2 * DAY).line), 'one they passed over rests, and the other may be offered');
-ok(/boss/.test(E.memOffer(p, T0 + 9 * DAY).line), 'for a week');
-const rows = x => ({ rows: [Object.assign({ id: 't2', p: 'the boss thing', t: T0, open: true }, x)] });
-[['let go in a release', { open: false }], ['dropped', { d: T0 + 5 }], ['resting', { n: T0 + 2 * DAY }], ['about a loss', { loss: true }]].forEach(([w, x]) => { const q = P(); keep(q, BOSS); ok(E.memOffer(q, T0 + 3 * DAY, rows(x)) === null, 'a thread ' + w + ' is not offered'); });
-p = P(); E.memNo(p, COUNT); ok(E.memOffer(p, T0 + DAY) === null, 'a thread they said no to keeping is never offered');
-p = P(); keep(p, BOOK); ok(E.memOffer(p, T0 + 60) === null && E.memOffer(p, T0 + DAY).line === 'Hey. You said you want to write a book. Where are you with that?', 'with no thread, what they said they want, on a later day: ' + E.memOffer(p, T0 + DAY).line);
-p = P(); keep(p, DANA); ok(E.memOffer(p, T0 + DAY) === null, 'a name on its own is no reason to open on it');
+g('OPENING');
+ok(E.memOffer === undefined, 'there is no hello made from what was remembered');
+p = P(); keep(p, BOSS);
 [['yes', 'yes'], ['Yeah, let\u2019s go back to that.', 'yes'], ['No.', 'no'], ['Something else.', 'no'], ['Today is something else', 'no'], ['drop it', 'drop'], ['I went to the shop and it rained.', '']].forEach(([t, w]) => ok(E.memAnswer(t) === w, '"' + t + '" is ' + (w || 'the talk going on') + ', got ' + E.memAnswer(t)));
 
 g('TODAY');
@@ -129,10 +120,44 @@ ok(R('Dana was late. Why?', { now: 'She left.', prev: 'What did Dana say?' }) ==
 ok(R('Dana again. What now?', { now: 'Dana rang again.', prev: 'What did Dana say?' }) === 'Dana again. What now?', 'unless they said it themselves');
 E.memDrop(p, p.memory.kept[0].id); ok(R('What about Dana? What happened next?', { talk: 'It rained.' }) === 'What happened next?', 'and once taken out it is not said: ' + R('What about Dana? What happened next?', { talk: 'It rained.' }));
 
+g('RELEASED');
+const BY = E.ADDR || E.BY || {};
+const nameOf = {}; for (let i = 0; i < 400; i++) { const nm = E.memRelName(i); if (nm && !nameOf[nm]) nameOf[nm] = i; }
+const feels = Object.keys(nameOf); ok(feels.length >= 3, 'releases are named by a feeling, ' + feels.slice(0, 6).join(', '));
+const [f1, f2, f3] = feels, rc = (day, names, x) => Object.assign({ t: new Date(T0 + day * DAY).toISOString(), addr: names.map(nm => nameOf[nm]) }, x || {});
+p = P();
+let rel = E.memReleased(p, [rc(0, [f1]), rc(1, [f1]), rc(2, [f1, f2]), rc(3, [f3]), rc(4, [f2], { undone: true }), rc(5, [f2], { halted: true })]);
+ok(J(rel.map(x => [x.p, x.uses])) === J([[f1, 3], [f3, 1], [f2, 1]]), 'newest and most used first; an undone or stopped release does not count, ' + J(rel.map(x => [x.p, x.uses])));
+ok(!p.memory.kept.length, 'and nothing of it is written into the record');
+const said = (t, o) => E.memBrief(p, t, o).map(x => x.t).join(' | ');
+ok(said('It rained today.', { released: rel }) === '', 'a turn that names none of them sends none');
+ok(new RegExp('they have released ' + f1 + ' 3 times, last on 27 December').test(said('This ' + f1 + ' again.', { released: rel })), 'named, it goes with how often and when: ' + said('This ' + f1 + ' again.', { released: rel }));
+ok(said('This ' + f1 + ' again.') === '', 'and with no releases handed over, past entries off, it does not');
+ok(E.memList(p, rel).indexOf('You released ' + f1) >= 0, 'asked what it remembers, releases are in it: ' + E.memList(p, rel));
+ok(E.memTold('Forget ' + f1 + '.', p, '', rel).id === 'r:' + f1, 'and one can be forgotten out loud');
+E.memDrop(p, 'r:' + f1);
+ok(!E.memReleased(p, [rc(0, [f1]), rc(3, [f3])]).some(x => x.p === f1) && !J(p.memory).includes(f1), 'taken out, it stays out and no word of it is kept, ' + J(p.memory));
+ok(!E.memHides(p, 'I still feel ' + f1 + '.', ''), 'and the word is not cut from what they or CQ say');
+ok(E.validateProfile(JSON.parse(J(p))).ok, 'the record with that mark passes its own check');
+
+g('ORDER AND SIZE');
+p = P(); keep(p, DANA, T0); keep(p, { k: 'person', p: 'Rick', r: 'boss' }, T0 + DAY); keep(p, { k: 'person', p: 'Jo', r: 'friend' }, T0 + 2 * DAY); keep(p, { k: 'person', p: 'Tom', r: 'brother' }, T0 + 3 * DAY);
+const all = 'Dana and Rick and Jo and Tom.', texts = ['Dana rang.', 'Dana again.', 'Dana and nobody.', 'Rick was late.'];
+let got = E.memBrief(p, all, { texts }).map(x => x.w[0]);
+ok(got.join() === 'Tom,Dana,Rick', 'the one they write about most is not crowded out by the newest, ' + J(got));
+ok(E.memBrief(p, all).map(x => x.w[0]).join() === 'Tom,Jo,Rick', 'with nothing written, newest first');
+const long = [0, 1, 2].map(i => ({ w: [], t: 'row' + i + ' ' + 'x'.repeat(110) }));
+const big = E.srcPersonBrief({ first: 'Sam', top: { t: 'y'.repeat(320), nm: 'z' }, laws: [], avatar: null, memory: long }, { names: ['Sam Poe'] }, []);
+ok(big.text.length <= 1200 && /row0/.test(big.text), 'inside the size the server takes, best row kept, ' + big.text.length);
+let full = E.srcPersonBrief({ first: 'Sam', top: { t: 'y'.repeat(320), nm: 'z' }, formula: null, becoming: 'b'.repeat(100), releasing: 'r'.repeat(200), lastRelease: 'l'.repeat(120), memory: long }, { names: ['Sam Poe'] }, []);
+ok(full.text.length <= 1200, 'and never over it, ' + full.text.length);
+const mem1 = E.srcPersonBrief({ memory: long }, { names: ['Sam Poe'] }, []);
+ok(/Never list this or open with it\./.test(mem1.text) && /row0/.test(mem1.text) && /row2/.test(mem1.text), 'all three when there is room, and told not to recite them');
+
 g('LINES');
 const vet = (l, t) => E.srcVetLine(l, { kind: 'friend', text: t, last: '' });
 [DANA, { k: 'place', p: 'Leeds', r: 'home' }, { k: 'place', p: 'a school', r: 'work' }, { k: 'place', p: 'Cork', r: 'from' }, BOOK, COUNT, BOSS].forEach(x => {
-  const q = P(); keep(q, x); const ls = [E.memAsk(x)], f = E.memOffer(q, T0 + 2 * DAY, { name: 'Sam' }); if (f) ls.push(f.line);
+  const q = P(); keep(q, x); const ls = [E.memAsk(x)];
   const t = E.memTouches(q, x.p + ' ' + x.p, T0 + 2 * DAY); if (t) ls.push(t.line);
   ls.forEach(l => { const r = vet(l, x.p); ok(r && r.ok && (l.match(/\?/g) || []).length === 1 && !/\u2014|pluck|doctor/i.test(l), '"' + l + '" may be said, one question, ' + J(r && !r.ok ? r : '')); }); });
 

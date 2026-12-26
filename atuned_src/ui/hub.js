@@ -553,7 +553,7 @@ function hubFollow(o){
  var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
  if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
  var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
- var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
+ var ids=(again.length?again:back).map(function(x){return x.addr;}).filter(function(i){return !memSaidNo(CURP,'released',memRelName(i));}); if(!ids.length)return null;
  /* by the feeling at them and never the address, because an address can be a flaw
     ("you released arrogance"), and never the story, because this line goes to the model */
  var nm=hubFeels(ids.length>3?ids.slice(0,1):ids); if(!nm)return null;
@@ -571,7 +571,10 @@ function hubReleases(){
  var L=typeof rcptRead==='function'?rcptRead():{ok:false};
  var rows=L.ok?rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);}):[];
  var now=Date.now(), last=rows[rows.length-1], prev=rows[rows.length-2], nm=[];
- if(last)(last.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
+ if(last)(last.addr||[]).forEach(function(i){
+  /* a feeling they had forgotten is not told to the reply model with the last release either */
+  if(memSaidNo(CURP,'released',memRelName(i)))return;
+  var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
  var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
  if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
  if(!L.ok)return out('I can\'t read your releases right now. Nothing has changed.');
@@ -1154,6 +1157,10 @@ function hubCss(){
   '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
   '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   /* and a phone's reveal card: the box hangs above its anchor, which is inside the card's place, so it stands in line under it */
+  /* on a phone the typed line and the reply lay across the foot of the wheel, a white strip
+     through the circle on every reply (walk fault 7). They hang below the symbols, and the
+     box keeps no height, so the circle does not move */
+  '@media(max-width:600px){#story:has(.st-hline):not(:has(#stsafe,.rvp)) .st-tbox{--cq-row:-132px}}',
   '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
   '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
   '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',

@@ -248,6 +248,7 @@ BROWSER = {
     'claims':        ('node tests/claims.js', 20),
     'discordfeedback': ('node tests/discordfeedback.js', 20),
     'faultnote': ('node tests/faultnote.js', 20),
+    'walklayout': ('node tests/walklayout.js', 10),
 # A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
     'revisit':       ('node tests/revisit.js', 20),
     'hosts':         ('node tests/hosts.js', 20),
@@ -351,6 +352,8 @@ BROWSER = {
     'cqguide': ('node tests/cqguide.js', 20),
 # what CQ remembers between talks, 25 December: headless (tests/memory.js).
     'memory': ('node tests/memory.js', 20),
+    # the same on the page, with a stand in model (tests/memorypage.js).
+    'memorypage': ('node tests/memorypage.js', 20),
     # one picture of the person, 25 December, headless (tests/picture.js).
     'picture': ('node tests/picture.js', 20),
 # the lens says only what is theirs, 25 December (tests/lenswords.js).
