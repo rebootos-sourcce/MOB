@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7216 c317868e 2026-12-26 15:19"><head><meta charset="utf-8">
+<html lang="en" data-build="v7220 17e25e1d 2026-12-26 15:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -133588,6 +133588,10 @@ function hubCss(){
   /* with the safety line up, its card stands in the gap the box hangs into: the box takes its own room */
   '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
   '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
+  /* and a phone's reveal card: the box hangs above its anchor, which is inside the card's place, so it stands in line under it */
+  '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
+  '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
+  '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
@@ -177771,5 +177775,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014258586"></div>
+<div id="eof" hidden data-len="014258952"></div>
 </body></html>
