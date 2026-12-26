@@ -1710,8 +1710,6 @@ body.tab-field .lb-row{display:grid}
  transition:background-color var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .lb svg{position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
  stroke-linecap:round;stroke-linejoin:round;transition:color var(--t-element) var(--ease-out)}
-.lb svg.lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity var(--t-element) var(--ease-out)}
-.lb[aria-pressed="true"] svg.lg.off,.lb[aria-pressed="false"] svg.lg.on{opacity:0}
 @media (hover:hover){.lb:hover::before{border-color:var(--lb-edge-hi)}}
 .lb[aria-pressed="true"]{color:var(--lb-face)}
 .lb[aria-pressed="true"]::before{background:var(--lb-ink);border-color:var(--lb-edge-on)}
@@ -3248,10 +3246,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:#1B1714;color:#fff}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
 #insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
-#insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,#fff)}
-#insight .ins2-art path:nth-child(2){fill:var(--cl)}
 #insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-#insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:#57504A}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
@@ -13009,6 +13004,8 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
  color:var(--hzd,color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714))!important}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
+/* 2b. NOTHING PICKED, NOTHING SAID, 26 December: the panel is blank until a person selects something */
+#rpanel #rdrill-none{display:none!important}
 /* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}

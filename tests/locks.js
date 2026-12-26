@@ -309,6 +309,8 @@ async function lockGate(browser,FILE,ok,booted){
      names is the first locked one above the address and no rung of a locked
      kind is printed, and the panel is the lock's own, its sentence and its
      button. */
+  /* CHANGED 26 December: the panel starts blank, so the address, the one level this plan sees, is picked first */
+  await pg.evaluate(()=>{const r=computeSeen(), i=NODES.filter(n=>n&&(n.sq||0)>0).sort((a,b)=>b.sq-a.sq)[0].i; insExplore({kind:'addr',i:i}); render();});
   const rl=await pg.evaluate(()=>{
    const chain=document.getElementById('inspath'), kinds=['sab','cx','hy','sup'];
    const first=kinds.filter(k=>!lockSees(k))[0]||'';
