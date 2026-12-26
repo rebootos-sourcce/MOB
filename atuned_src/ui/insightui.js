@@ -117,29 +117,11 @@ function insClear(){INS_SEL=null; INS_PENDING=null;}
 function insSelNow(){
  if(INS_SEL)return INS_SEL;
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
- return insDefaultSel();}
-/* THE FIELD AND THE BODY LAND ON A READING, round 15, the owner's review of
-   the live site: the Insight said "Nothing selected" beside a person's own
-   Chain. The approved comps (Field and Body, round 14) open on the Chain's
-   lead: the heaviest saboteur, the rung the Chain itself starts from when
-   nothing is picked (irChainFrom, ui/inforail.js), read in full. Only on
-   those two pages, and only when the reading holds a rung to read: the
-   heaviest saboteur, else the heaviest complex, hyper complex or super
-   complex. Nothing here is invented: it is the same heaviest-first order the
-   Chain uses (insByW), off the record as this plan may see it. A person who
-   picks anything else, or clears the pick, is never overridden: the default
-   only stands where there is no pick at all. */
-function insDefaultSel(){
- try{
-  if(typeof S==='undefined'||typeof TAB==='undefined'||(S.tab!==TAB.FIELD&&S.tab!==TAB.ENERGY))return null;
-  /* a Selection card that is open (a Body region, a drill) is a pick the Insight does not read:
-     the card leads there (the 5 December ruling, tests/insightrail.js ORDER), so no default */
-  var nn=document.getElementById('rdrill-none'); if(nn&&nn.style.display==='none')return null;
-  var r=computeSeen(); if(!r||r.unread)return null;
-  var ks=['sab','cx','hy','sup'];
-  for(var i=0;i<ks.length;i++){var o=insByW(r[INS_LIST[ks[i]]]||[])[0]; if(o&&typeof o.nm==='string')return {kind:ks[i],nm:o.nm};}
- }catch(e){}
  return null;}
+/* THE PANEL STARTS BLANK, 26 December, his words: "In the insight panel, shouldn't this start blank unless you select
+   something? And then when you select something, it gives you insight on what you selected." So nothing is picked for a
+   person: the lead reading of round 15 (insDefaultSel, the heaviest saboteur on the Field and the Body) is gone, the Chain
+   waits for a pick too (irChainHtml), and no line says that nothing is selected. */
 /* what the engine is told that only the host knows */
 /* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
    (engine/insight.js) reads them off the loaded record; this only decides

@@ -46,7 +46,7 @@ const g=n=>console.log('\n'+n);
  try{await pg.waitForFunction(()=>typeof enterOver!=='function'||enterOver(),null,{timeout:4000});}catch(e){}
  /* the roster by name, never by position, the rule tests/functional.js keeps */
  await pg.evaluate(()=>{const ix=PEOPLE.findIndex(p=>p.nm==='James'); if(ix<0)throw new Error('James is not in the roster any more');
-  loadP(ix);rdClose();setTab(TAB.FIELD);render();});
+  loadP(ix);rdClose();setTab(TAB.FIELD);/* a person picks first: the panel starts blank, 26 December */ const x=insByW(computeSeen().sabs)[0];S.pin=x;runDrill(x);render();});
  await pg.waitForTimeout(700);
  const prof0=await pg.evaluate(()=>JSON.stringify(CURP));
  /* the first press a person makes, on nothing in particular, so the sound's

@@ -146,6 +146,8 @@ async function fieldNightGate(browser,FILE,ok,booted){
     block and put back. Before this the block threw on trunk and nothing after it ran. */
  await pg.evaluate(()=>{window.PAIR_WAS=insPairOf; insPairOf=()=>null;});
  const insOf=async nm=>{ await who(nm);
+  /* a person picks first: the panel starts blank, 26 December */ 
+  await pg.evaluate(()=>{const x=insByW(computeSeen().sabs)[0];S.pin=x;runDrill(x);render();});
   await pg.waitForTimeout(500);
   return pg.evaluate(()=>{const scr=document.querySelector('#insrd .ins-scr');
    const secs=scr?[...scr.querySelectorAll('.ins-pg')].map(x=>({reg:x.getAttribute('data-reg'),text:x.querySelector('.ins-p').innerText.replace(/\s+/g,' ').trim()})):[];
