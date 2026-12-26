@@ -63,7 +63,7 @@ var PP_PAGES={
  journal:{nm:'Journal',why:'See the beliefs inside your words, so you can let them go.',
   board:{units:true,clear:true,example:'page',when:function(){return !(((CURP.story||{}).entries)||[]).length;}},pts:[
   [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');},'Tell it','Write one thing that happened and press Enter. Or press the sound wave and say it.'],
-  [ppGentle,'What it found','Press Add to bank. The beliefs in your words show up here; press one to pick it.'],
+  [ppGentle,'What it found','Press Add to bank. The beliefs in your words show up here. A press picks one.'],
   [function(){return ppOne('#strun, #strshow',{narrow:300});},'Release','Press Release now, then say the short lines to let them go.']]},
  /* the Avatar's words and its points stand in the left column, so the board is
     the whole app row and not the stage alone */
@@ -83,16 +83,16 @@ var PP_PAGES={
   [function(){return ppBy('#qpg-go',0);},'Press the bolt','It opens your release. Press Begin, then say or think each line.',function(){return ppRects('#qpg-go');}]]},
  field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
   /* a press on a theme also makes it the person's own (hitPress), so it says pick */
-  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. A press picks one and says what it is.',function(H){return ppBand(H,'dom');}],
   [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
   [function(H){return ppWheel(H,'node');},'Your body','The ring of small blocks: each one is a spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
  /* the middle mark is on the seven down the middle, not on the figures: "Open or
     blocked" is a reading only they carry */
  emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Where it collects','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
-  [ppHeart,'Open or blocked','The seven down the middle: press one to see if the app reads it open or blocked.',ppSeven,
+  [function(){return ppBody(1,22);},'Where it collects','Press a dot: it says what often sits in that spot.',function(){return ppSpots(false);}],
+  [ppHeart,'Open or blocked','The seven down the middle. Press one: the app says if it reads open or blocked.',ppSeven,
    /* a record with no reading has no seven to press yet, so it is told when */
-   'The seven down the middle: after your first entry, press one to see if the app reads it open or blocked.'],
+   'The seven down the middle. After your first entry, the app says if each reads open or blocked.'],
   [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
@@ -107,17 +107,17 @@ var PP_PAGES={
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',
   board:{units:true,clear:true,example:'page',when:function(){return !(CURP.rituals||[]).length;}},pts:[
   [function(){return ppOne('#ritnew');},'New ritual','Press New ritual, pick something small and its days, then Add to my week.'],
-  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. Press one to see it.'],
+  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. A press opens it.'],
   [function(){return ppOne('.r9-kept',{narrow:300});},'Kept today','Done it today? Press Kept today.']]},
  know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',
   board:{units:true,clear:true},pts:[
-  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});},'Pick a law','Press one to read what it says and its opposite.'],
+  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});},'Pick a law','Press one: it opens with what it says and its opposite.'],
   [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;},'Thirteen moving laws','Each law under Nature is drawn as it moves. Open one to watch it.'],
   [function(){return ppPractice();},'Try it','Under each law is its practice. Do one today.']]},
 sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
   board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
   [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});},'Start at the top','Once your reading is complete, this bar shows how much of you gets through, how much is held and how much is not built yet.'],
-  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. Press one to see what it means.'],
+  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. A press says what each means.'],
   [function(){return ppOne('#sumtalkb');},'Ask about it','Press SeaQ to talk about anything on this page.',null,
    'After your first entry, press SeaQ to talk about anything on this page.']]},
  iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',
@@ -129,12 +129,12 @@ sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
   [function(){return ppOne('#iqp .iqp-steps',{narrow:420});},'Three ways','Each law is asked three ways: when it costs you, when nobody sees, and on an ordinary day.']]},
 ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',
   board:{units:true,clear:true,example:'page'},pts:[
-  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);},'Press a box','A bigger box means more of it. Press one to read what it is.'],
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);},'Press a box','A bigger box means more of it. A press says what it is.'],
   [function(){return ppSome('#ana button.ana-tm-head',3,{col:true,narrow:340});},'Go to the biggest','Press a name, like Masks, the faces you put on to get through. It opens the biggest one under it.'],
   [function(){return ppSome('#ana .ana-tm-cell[data-ana^="law|"]',3);},'Your laws','The last card scores how well your words and actions match, law by law.']]},
 ach:{nm:'Achievements',why:'See the work you have done and how far you have come.',
   board:{units:true,clear:true},pts:[
-  [function(){return ppOne('#ach .ach-ban');},'Banners','Each gains a light as you keep at its challenge. Press one to see what it takes.'],
+  [function(){return ppOne('#ach .ach-ban');},'Banners','Each gains a light as you keep at its challenge. A press says what it takes.'],
   [function(){return ppSome('#ach .ach-ic:not([data-id^="seal:"])',4);},'Circles','Each one is something to earn. Press it to see how.'],
   [function(){return ppSome('#ach .ach-ic[data-id^="seal:"]',4);},'Seals','Finish the challenges at one point on the Compass to earn its seal.']]},
 prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[

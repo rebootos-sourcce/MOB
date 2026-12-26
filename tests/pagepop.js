@@ -369,7 +369,7 @@ async function emptyThree(b,W,H,ok,errs){
      await q.evaluate(()=>pagePopClose(true));
      ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
     await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); });
-    ok(await q.evaluate(()=>/^The seven down the middle: after your first entry, press one/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
+    ok(await q.evaluate(()=>/^The seven down the middle\. After your first entry/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
     await q.evaluate(()=>pagePopClose(true));
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
     ok(await q.evaluate(()=>!PP.raf&&getComputedStyle(document.querySelector('#pgpop .pp-mark')).animationName==='none'), 'reduced motion: the board card holds still');
