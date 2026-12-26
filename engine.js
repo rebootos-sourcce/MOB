@@ -2109,31 +2109,36 @@ const AFFIN={Architect:['Apathy','Shock'],Engine:['Anger','Shame','Disgust'],
    is told they should be. And no word the product already spends on charge:
    weight and load both mean the charge value elsewhere (tools/terms.py lists
    them), so the Caregiver carries "theirs" and not a weight. */
+/* THE MARKS ARE LINES, 26 December: the twelve drawings Insight wears, moved here so every page draws the same one. Warrior
+   the shield already moving forward, Sage the open book, Rebel the whole broken along a line of their own, Caregiver the
+   heart held in a hand, Creator the thing being built, Magician move one and the rest go, Ruler the crown with its weight
+   in the band, Explorer the needle past the ring, Lover two leaning into one, Jester the cap and its bells, Everyman one
+   of the room, Innocent the first light of a clean day. */
 const ARCH=[
  {nm:'Warrior',  v:'moves on the threat',   d:'Acts first and reads the damage after.',
-  b:'Root', ic:'M12 2l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7z'},
+  b:'Root', ic:'M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5zM8.3 13.4L12 9.7l3.7 3.7'},
  {nm:'Sage',     v:'reads the situation',   d:'Stops to work out what is true before it moves.',
-  b:'Crown', ic:'M4 6h7v13H4zM20 6h-7v13h7'},
+  b:'Crown', ic:'M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.6c-3.8-.3-6.8.3-9 1.8zM12 6.4V20'},
  {nm:'Rebel',    v:'refuses the frame',     d:'Pushes back on a rule it never agreed to.',
-  b:'Throat', ic:'M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5'},
+  b:'Throat', ic:'M10.6 2.6a8.2 8.2 0 0 0 0 16.4zM13.4 5a8.2 8.2 0 0 1 0 16.4z'},
  {nm:'Caregiver',v:'attends to the other',  d:'Puts its own plans down to help somebody else carry theirs.',
-  b:'Heart', ic:'M12 21s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z'},
+  b:'Heart', ic:'M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3zM3 12.6c.6 5 4.3 8.2 9 8.2s8.4-3.2 9-8.2'},
  {nm:'Creator',  v:'makes the thing',       d:'Builds what is missing out of what is lying around.',
-  b:'Sacral', ic:'M3 20l9-16 9 16z'},
+  b:'Sacral', ic:'M12 1.8l7.6 4.1L12 10 4.4 5.9zM4.4 10.2l7.6 4.1v7.9l-7.6-4.1zM19.6 10.2L12 14.3v7.9l7.6-4.1z'},
  {nm:'Magician', v:'changes the conditions',d:'Moves the setup so the problem stops on its own.',
-  b:'3rd Eye', ic:'M4 20L18 6M15 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'},
+  b:'3rd Eye', ic:'M5.2 19.6L15 10.2L12.9 8L3.1 17.4zM12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6zM2 22h20'},
  {nm:'Ruler',    v:'orders the field',      d:'Sets the order so everyone moves together.',
-  b:'Solar', ic:'M3 19l3-12 6 6 6-6 3 12z'},
+  b:'Solar', ic:'M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7zM4.7 16.4h14.6v3.8H4.7z'},
  {nm:'Explorer', v:'goes to the edge',      d:'Keeps going past where the path ran out.',
-  b:'Sacral', ic:'M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M15 9l-2 6-4 2 2-6z'},
+  b:'Sacral', ic:'M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M16.6 7.4l-2.7 6.5-6.5 2.7 2.7-6.5z'},
  {nm:'Lover',    v:'closes the distance',   d:'Moves toward the person and says what it feels.',
-  b:'Heart', ic:'M12 21s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11zM12 8v13'},
+  b:'Heart', ic:'M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2zM12 7.4v13.2'},
  {nm:'Jester',   v:'breaks the tension',    d:'Lets the pressure out of a heavy room.',
-  b:'Throat', ic:'M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M8 10h.01M16 10h.01M8 15c2 2 6 2 8 0'},
+  b:'Throat', ic:'M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3'},
  {nm:'Everyman', v:'stays with the room',   d:'Fits in with the group and keeps it in one piece.',
-  b:'Root', ic:'M12 8m-4 0a4 4 0 108 0 4 4 0 10-8 0M4 21c0-5 4-7 8-7s8 2 8 7'},
+  b:'Root', ic:'M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'},
  {nm:'Innocent', v:'takes it at face value',d:'Hears what was said exactly as it was said.',
-  b:'Crown', ic:'M12 12m-5 0a5 5 0 1010 0 5 5 0 10-10 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'}];
+  b:'Crown', ic:'M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'}];
 /* Give source a credit, his own words. All twelve, Warrior through Innocent,
    are Carol Pearson and Margaret Mark's brand archetype set, built on Jung's
    own archetype theory but never a canonical list Jung himself wrote down,
@@ -42694,6 +42699,27 @@ function srcGoodLine(text,ctx){
   y=y.charAt(0).toUpperCase()+y.slice(1)+'.';
   if(srcVetLine(y,{text:t, ledger:ctx.ledger||null, kind:'talk', last:ctx.last}).ok)out=y;});
  return out;}
+/* SAYING IT BACK IS NOT LISTENING, 26 December. The first run on the real model
+   since the friend door: 67 of 122 replies opened by repeating the turn they
+   answered ("The bus was late." "The late bus held you up. How late was it?"),
+   and the owner's own words in the talk it was built from are "You're only
+   repeating yourself." So an opening that is mostly their own words is dropped
+   when there is more reply behind it. It stays where saying it back is the
+   point: something that hurt, a correction, a complaint, or a question about
+   the talk itself (o.keep). Pure. */
+function srcParrotCut(line,turn,o){
+ var t=String(line||'').trim(); if(!t||!turn||(o&&o.keep))return t;
+ var small=/^(?:you|your|youre|were|with|that|this|then|them|they|have|just|what|when|from|again|today|been|being|still|really|also|well|kind)$/;
+ var stem=function(w){return w.length>4?w.replace(/(?:ing|ed|es|s)$/,'').slice(0,5):w;};
+ var ws=function(x){return (normMap(String(x)).s.match(/[a-z0-9]{3,}/g)||[]).filter(function(w){return !small.test(w);}).map(stem);};
+ var his=ws(turn), m=/^([^.!?]*[.!]["\u201d]?)\s+(\S[\s\S]*)$/.exec(t);
+ if(!m){m=/^([^.!?]*?),\s+((?:what|how|when|where|who|which|did|do|was|were|is|are)\b[^.!]*\?)$/i.exec(t);}
+ if(!m)return t;
+ var first=ws(m[1]), rest=m[2].trim();
+ if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
+ var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
+ if(n/first.length<0.6||first.length-n>2)return t;
+ return rest.charAt(0).toUpperCase()+rest.slice(1);}
 /* ============================================================
    SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL: THE PURE HALF. Stage 7 of
    the Source AI Companion plan (Source_AI_Companion_Plan_2026-12-03.md), his
@@ -50192,7 +50218,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
-                 srcVetLine:srcVetLine, srcReplyCut:srcReplyCut, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 srcVetLine:srcVetLine, srcReplyCut:srcReplyCut, srcParrotCut:srcParrotCut, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
