@@ -15,7 +15,7 @@ section{scroll-margin-top:64px}.cd{margin:0}.cd img{width:100%;display:block;bor
 .des{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:28px}.des img,.g3 img,.sb canvas,.in canvas,.pl canvas,.pl video{width:100%;display:block;border-radius:10px;background:#08070A}
 .des .no{aspect-ratio:2.39;border-radius:10px;border:1.5px dashed #A9B4BA;display:grid;place-content:center;text-align:center;color:var(--mid);gap:4px;padding:20px}.des .no b{color:var(--ink);font-size:22px;font-weight:600}
 dl{margin:0;display:grid;gap:16px}dt{color:var(--mid);font-size:16px}dd{margin:2px 0 0}
-.pl{position:relative}.pl canvas,.pl video{aspect-ratio:2.39;object-fit:cover}.pb{position:absolute;left:24px;bottom:24px;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center}.pb svg{width:20px;fill:var(--ink)}
+.an{container-type:inline-size}.an iframe{display:block;width:100%;height:calc(56.25cqi + 212px);border:0}.pl{position:relative}.pl canvas,.pl video{aspect-ratio:2.39;object-fit:cover}.pb{position:absolute;left:24px;bottom:24px;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center}.pb svg{width:20px;fill:var(--ink)}
 .sb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}.sb canvas,.sb img,.sb svg{width:100%;display:block;aspect-ratio:2.39;border-radius:8px}.sb svg{border:1px solid var(--edge);background:#fff}.sb b{display:block;margin-top:10px;font-weight:600;font-size:17px}.sb b em{float:right;font-style:normal;font-weight:400;color:var(--mid)}.sb p{font-size:17px;line-height:1.42;margin-top:2px}.sb q{display:block;color:var(--blue);font-size:17px;margin-top:4px;quotes:"“" "”"}
 .why{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.why div{border-top:2px solid var(--ink);padding-top:14px}.why div:last-child{border-color:var(--blue)}.why b{display:block;font-weight:600;margin-bottom:6px}
 .g3,.in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}figure{margin:0}figcaption{margin-top:8px;font-size:17px;color:var(--mid)}figcaption b{color:var(--ink);font-weight:600}
@@ -181,14 +181,14 @@ const FILMS=[
 ];
 /* the pages, top to bottom */
 const FLOW=[
- {p:'1',film:'maya',h:'It was about dinner.',b:'Something is silently running you. It answered her text before she did. She’d call it being careful.',c:'Watch what it did to him',k:'There is something in there, and it was there first.'},
+ {p:'1',film:'maya',h:'“We gotta talk.”',b:'Something is silently running you. It answered her text before she did. She’d call it being careful.',c:'Watch what it did to him',k:'There is something in there, and it was there first.'},
  {p:'2',film:'daniel',h:'He was already shouting when he had the thought.',b:'A car cut him off, and a dinner table from years ago came with it. He’d tell you somebody has to teach these people.',c:'Hear it talk',k:'The story is old, and it’s faster than thinking.'},
- {p:'3',film:'amara',h:'It sounds exactly like her.',b:'She spent all day getting fired in her head. She calls it being realistic. It was a raise.',c:'Meet two that work together',k:'It tells a story in your voice, so you believe it.'},
+ {p:'3',film:'amara',h:'It sounds exactly like her.',b:'A pink note from HR goes up on her screen. By lunch she’s fired herself. She calls it being realistic. Nobody has told her a thing.',c:'Meet two that work together',k:'It tells a story in your voice, so you believe it.'},
  {p:'4',film:'thomas',h:'One says nobody’s coming. The other says it never works out.',b:'Each one proves the other right. He says he’s giving her space, and he leaves the phone face down.',c:'See what it costs',k:'A good excuse keeps the story going. He never checked.'},
  {p:'5',film:'elena',h:'She’s home. She can’t get out of the car.',b:'She said yes before she decided to. It’s quicker if she does it. Now all of it hangs on one nerve.',c:'See what stops moving',k:'You say yes before you choose to, and your body carries it.'},
  {p:'6',film:'rafael',h:'He’s fine. Ask him.',b:'He’s being strong for everybody. He put that face on as a boy, everyone thanked him for it, and behind it nothing moves.',c:'One more',k:'It becomes a mask, the body turns itself down behind it, and you think it’s you.'},
  {p:'7',film:'june',h:'Everyone she loves is in the room.',b:'She doesn’t want to spoil it. So she puts on one more face, at five, thirty, sixty and eighty, and it comes around again.',c:'Now watch choice come back',k:'Same story, same reaction, same excuse, for eighty years. Wear it long enough and people call it your character.'},
- {p:'8',film:'all',h:'Same text. Same road. Same room.',b:'This time there’s a pause, and then a question. The dark was always there. “Something’s in it” was the story. You find out by waiting a second and asking.',c:'Which one was you?',k:'Something happens, a story gets attached, and they live it out. Wait, ask, and choice comes back. All seven do the moment over.'},
+ {p:'8',film:'all',h:'Same text. Same road. Same room.',b:'“We gotta talk,” and this time she asks, “About what?” A car cuts in, and he waves it through. “You okay?” He thinks about it. “No.”',c:'Which one was you?',k:'Something happens, a story gets attached, and they live it out. Wait, ask, and choice comes back. All seven do the moment over.'},
  {p:'9',film:'faces',h:'Which one was you?',b:'Tap a face. We start there.',c:'Start the quiz',k:'You just told us where to look.'},
  {p:'10',film:'quiz',h:'SeaQ asks. You answer.',b:'42 questions, out loud or typed. Take your time with each one. A short piece plays between them, after 12, 24 and 36.',c:'Ready',k:'Now it’s your turn to wait a second and look.'},
  {p:'11',film:'summary',h:'You can see yours. You can let it go.',b:'Two lines from their own answers: one thing they hold, one worth a look. The full summary waits inside.',c:'Create account',k:'You can see yours. You can let it go.'}
@@ -328,13 +328,13 @@ daniel:{
  irony:[["The tag on his mirror","GOOD VIBES","It swings hardest while he’s shouting."],["Bumper of the car that cuts in","BE KIND","The nerve of them."],["The dash light","ECO MODE","The car is saving energy. He’s burning all of his."],["The road sign on the bridge","MERGE","First: they pushed in. After: he waves one in himself."]],
  beats:[
  ["His hands are loose. This is him.","change: From low outside his window: he sings, one finger tapping the wheel, hands barely holding it. GOOD VIBES swings on the mirror."],
- ["The road does something ordinary and rude.","change: Through the windshield: brake lights, a car cuts across. BE KIND on its bumper."],
+ ["The road does something ordinary and rude.","change: Through the windshield: a MERGE sign, and the other car’s blinker is already on. Brake lights, and it cuts across. BE KIND on its bumper."],
  ["The shout beats the thought out of him.","keep"],
  ["He shouts, and the road shouts back. Run that again.","change: Somebody leans on their horn at him. Everything stops on his open mouth. The picture runs backward like a film reel, back to loose hands on the wheel."],
  ["This time we see it: something else came with the car.","change: The same second, slow. For one blink the taillights are a dinner table. Blue and red fire as one. Muscle snaps into bands: ribs, jaw, hands. Then the thought."],
  ["How two feelings became one habit.","change: Three old moments over the windshield, the real road behind them. Table, talked over: blue sinks. Classroom: he smiles, swallows red. Office: red lands on blue. They knot."],
  ["It had nothing to do with him.","keep"],
- ["The two feelings come apart, and the muscle lets go.","change: HOW DARE THEY peels off his ribs. The knot under it opens: red burns out, then blue. On the real Daniel, fingers open, jaw drops, ribs fall."],
+ ["The two feelings come apart, and the muscle lets go.","change: SOMEBODY HAS TO peels off his ribs. The knot under it opens: red burns out, then blue. On the real Daniel, fingers open, jaw drops, ribs fall."],
  ["He can be hurt and annoyed without shouting at anyone.","change: He eases off and leaves room. A long breath out of his nose. His eyes are a little wet, and he’s still annoyed."],
  ["Same car, same spot. There’s a gap this time.","change: Straight down on the wheel. A second car noses in. His tapping finger stops in the air and stays there. We wait with it. “Where are you headed?”"],
  ["Nothing rushes in to answer for him.","change: Inside, one flash: the signal passes straight through the place where the two were tied."],
@@ -342,8 +342,8 @@ daniel:{
  rung:{name:"Saboteur",made:"Victim: sadness plus anger. Blue sinks at the table, red is swallowed in the classroom, they knot at the office. From then on they fire as one."},
  choice:["Beat 3. A car cuts in, and an old dinner table with it: a man talking over him.", "“Nobody listens unless I shout.”", "Beat 10. His finger hangs over the wheel. “Where are you headed?” Then he waves them in."],
  layer:{name:"Muscle",see:"Two lights fire as one. Through the skin, muscle fibers slide together and shorten into bands: ribs, jaw, hands. They hold after the car is gone. The two lights part, and the muscle lengthens.",carries:"Tight ribs leave less room for what’s inside them."},
- release:["“How dare they” peels off his ribs. There’s nothing left to excuse.", "The hurt and the anger come untied, and each one burns out.", "Another car cuts in. He waits. “Where are you headed?”", "He waves them in."],
- fifties:{film:"Daniel Visits the Barrel Works",narrator:"“Sad boards, mad boards, hoop them up tight! Now, he isn’t angry, boys and girls. He’s teaching that driver some manners. Somebody has to!”",scene:"A barrel factory. Blue boards and red boards roll in, and cheerful men hoop them around Daniel. A messenger runs in last with the reason.",where:"In on the rewind in beat 4. The last hoop becomes the real band."},
+ release:["“Somebody has to” peels off his ribs. There’s nothing left to excuse.", "The hurt and the anger come untied, and each one burns out.", "Another car cuts in. He waits. “Where are you headed?”", "He waves them in."],
+ fifties:{film:"Daniel Visits the Barrel Works",narrator:"“He isn’t angry, boys and girls! He’s teaching that driver some manners. Somebody has to!”",scene:"A barrel factory. Blue boards and red boards roll in, and cheerful men hoop them around Daniel. A messenger runs in last with the reason.",where:"In on the rewind in beat 4. The last hoop becomes the real band."},
  theme:"His turn signal, ticking in time with the song. A low drum joins it. The tick doubles until it’s a drum roll over a wound-up double bass. It resolves as one finger tapping.",
  next:"His was one habit. She has two, and together they’ve learned to talk."},
 amara:{
@@ -353,19 +353,19 @@ amara:{
  deep:["She was getting a raise.", "Her stomach stopped, her breath got short, and she let her idea go cold.", "One old habit says they’ll find her out. Another spends all day proving it.", "She can hear it. So who’s listening?"],
  irony:[["Her mug","STAY CALM","It’s full, it’s cold, and she hasn’t moved since ten."],["The lake poster behind her","JUST BREATHE","She’s been holding it since the note went up."],["Her own sticky note","BIG IDEA","She peels it down herself."],["The note on her screen","HR. 4 PM.","First: they finally figured me out. After: they figured out how good she is."]],
  beats:[
- ["She has it, and she knows it.","change: From up in the string lights, looking down: she slaps a note on the wall, BIG IDEA, and steps back grinning."],
- ["Someone hands her a blank to fill in.","change: A passing hand sticks a pink note on her screen and keeps walking. No phone, no message. HR. 4 PM."],
+ ["She has it, and she knows it.","change: From up in the string lights, looking down: she peels BIG IDEA out of her open notebook, slaps it on the wall and steps back grinning."],
+ ["Someone hands her a blank to fill in.","change: A passing hand sticks a pink note on her screen, HR. 4 PM. It pats her desk twice and keeps walking."],
  ["Her smile stays up after she’s left it.","keep"],
- ["She takes herself out, and the room moves on.","change: The real room, double speed. Laid over it, an old office: a shrug, YOU GOT LUCKY. BIG IDEA goes in a drawer. Somebody pins up a smaller one."],
+ ["She takes herself out, and the room moves on.","change: The real room, double speed. Coffee goes cold in the STAY CALM mug. Laid over it, an old office: a shrug, YOU GOT LUCKY. BIG IDEA goes in the notebook, and it shuts."],
  ["Two habits find each other and tie on.","change: Past tight muscle to the organs. Her heart speeds up, her breath gets short, her stomach goes still. Two knots like Daniel’s: one hides, one paces. A thread ties them."],
  ["Tied together, they can talk. It’s her voice.","change: The bow pulls tight and stands up as one tiny Amara. She steps onto the real desk with a checklist and talks. Amara’s own mouth makes the words."],
  ["She catches her mouth moving.","change: Her face in the dark screen, lips moving with the tiny one’s. She sees it and shuts her mouth."],
  ["Without her mouth it has nothing, and it runs out.","change: The tiny Amara’s notes are blank. The bow comes undone and its spark burns out. Her breath gets long, her heart slows, her stomach growls."],
- ["She goes first, with no good news yet.","change: The clock says 3:58. She takes BIG IDEA out of the drawer, stands, and puts it back on the wall."],
+ ["She goes first, with no good news yet.","change: The clock says 3:58. She opens the notebook, stands, and puts BIG IDEA back on the wall."],
  ["The room was on her side the whole time.","keep"],
- ["The same note, a second time.","change: The same hand sticks another pink note on her screen: HR. NOW. No old office comes up over the room."],
- ["The question she could have asked this morning.","change: She reads it and waits. The tiny Amara opens its mouth. Amara gets there first: “What’s it about?” HR leans in, grinning, with a card: YOU’RE GETTING A RAISE."]],
- rung:{name:"Complex",made:"Imposture: Imposter hides, Overthinker paces with the checklist, Deflector puts her idea in the drawer. They tie a bow and stand up as one tiny Amara."},
+ ["The same note, a second time.","change: The same hand sticks another pink note on her screen: HR. NOW. The same two pats. No old office comes up over the room."],
+ ["The question she could have asked this morning.","change: She reads it and takes a slow sip of cold coffee from STAY CALM. The tiny Amara opens its mouth. Amara gets there first: “What’s it about?” HR leans in, grinning, with a card: YOU’RE GETTING A RAISE. BIG IDEA is still on the wall."]],
+ rung:{name:"Complex",made:"Imposture: Imposter hides, Overthinker paces with the checklist, Deflector shuts her idea in the notebook. They tie a bow and stand up as one tiny Amara."},
  choice:["Beat 4. The pink note goes up, and an old office with it: a shrug, YOU GOT LUCKY.", "“They finally figured me out.”", "Beat 12. She reads the second note and lets it sit. “What’s it about?”"],
  layer:{name:"Organs",see:"Skin, tight muscle, then the organs. Her heart speeds up, her breath gets short, her stomach goes still, all before she’s heard any news. Then breath, heart and stomach come back, in that order.",carries:"Short breath pulls on everything that wraps the ribs."},
  release:["“I’m just being realistic” loses her mouth, and the bow comes undone.", "The spark in the thread burns out, and her stomach growls.", "A second note from HR. She reads it, and waits.", "She asks, “What’s it about?”"],
@@ -379,10 +379,10 @@ thomas:{
  deep:["His daughter moved dinner to Sunday.","His ribs closed over his heart, one slat at a time.","Two old voices swore to each other’s story, and he took their word for it.","He leaves first so nobody can leave him. The empty chair was his."],
  irony:[["The sign over his shoulder","ALL ARE WELCOME","He turned the phone over."],["The recipe card","SERVES 2","He reads it as a joke on him."],["His mug","BEST DAD EVER","He turns that around too."],["The oven timer","DONE","First: he is, with all of it. After: dinner’s ready, and he sits down and eats it."]],
  beats:[
- ["A warm light with a lot of dark around it.","change: From the ground across a dark field, one lit window. Small inside it, he hums and lays two places."],
- ["She still wants to. That’s what it says.","keep"],
+ ["A warm light with a lot of dark around it.","change: From the ground across a dark field, one lit window. Small inside it, he hums, takes a plate off the top of the stack and sets it across from his own."],
+ ["She still wants to. That’s what it says.","change: Through the steam, both lines clear the whole time. On top: WORK RAN LATE. Right under it: CAN WE DO SUNDAY?"],
  ["He reads it again, looking for the other meaning.","keep"],
- ["He leaves before he can be left.","change: Faint figures in old coats get up from her chair, one after another. The real chair just sits there. Phone face down. Burner off."],
+ ["He leaves before he can be left.","change: Faint figures in old coats get up from her chair, one after another. The real chair just sits there. Phone face down. Burner off. The oven timer says DONE."],
  ["Two voices, one bench, the same old hurt in both.","change: Past muscle and his quick heart to the tissue around his ribs. Two tiny old Thomases share a bench. In each one glows a red and blue knot like Daniel’s."],
  ["Leaning on each other, neither can fall.","change: One points at the empty chair, one nods, and they lock. The tissue pulls tight and his ribs close like shutters. The phone lights up behind their backs."],
  ["She reached out, got nothing back, and stopped.","change: From under the table, as if the wood were glass: I WAS LOOKING FORWARD TO IT, DAD. His hand doesn’t move. Three dots come up, wait, and go away."],
@@ -390,7 +390,7 @@ thomas:{
  ["He says the true thing, not the safe one.","change: Over his shoulder: he types “Fine.” He deletes it. He types “I miss you. Sunday.”"],
  ["The same news again. He lets it sit.","change: On the porch, mug in hand. The phone lights up: MIGHT RUN LATE SUNDAY. He watches the steam for a while. Then he types: “How late? I’ll keep it warm.”"],
  ["The chair has nothing to add.","change: Her chair, behind him. Nobody in an old coat gets up from it."],
- ["Late is only late. There’s going to be a Sunday.","change: Humming, he carries her plate past the sink and sets it on top in the cupboard. Her chair stays pulled out."]],
+ ["Late is only late. There’s going to be a Sunday.","change: Humming, he puts his own plate in the sink, eaten clean. Hers goes back on top of the stack, where he got it. Her chair stays pulled out."]],
  rung:{name:"Hyper complex",made:"Abandonment Reactivity (Victim, People-Pleaser, Imposter) and Collapse (Victim, Pessimist, Loner), one old man each. Daniel’s knot glows in both. They lock."},
  choice:["Beat 4. She moves it to Sunday, and people in old coats get up from her chair.", "“I’m not important to them.”", "Beat 10. He watches the steam for a while. “How late?” Then, “I’ll keep it warm.”"],
  layer:{name:"Tissue",see:"Skin, muscle, a quick heart, then the thin sheets wrapped around his ribs. They pull tight from both sides, slat by slat, until the ribs barely move. Then they slacken and he breathes.",carries:"Tight on every side, the wrapping presses on the nerve running through it."},
@@ -405,18 +405,18 @@ elena:{
  deep:["She’s home, and she can’t get out of the car.", "Her back grabbed and wouldn’t let go.", "She’s kept count of every yes, never said so, and they all hang on one nerve.", "She thought holding it all was who she was. Her hands are empty, and she’s still here."],
  irony:[["The street sign", "NO STOPPING ANY TIME", "She already knew that."], ["The button on her seat", "LUMBAR SUPPORT", "It’s on. It’s the only one offering."], ["Her phone on the seat", "CAN YOU GRAB MILK?", "One more, on top of everything."], ["The sticker on her badge", "SUPERSTAR", "First: she got it for never saying no. After: she says no, and it’s still stuck there."]],
  beats:[
- ["Home. Her eyes are fine. She’s even humming.","change: From the back seat, her eyes in the mirror. Engine off, headlights out. She finishes the song on the radio under her breath."],
+ ["Home. Her eyes are fine. She’s even humming.","change: From the back seat, her eyes in the mirror, on the lit kitchen. A small shape stands at the glass, not moving. Engine off, headlights out. She hums the end of the song."],
  ["Carrying everybody’s things. Her back grabs.","change: Low by the door: work bag, lunchbox, science project, all strapped on one arm. Her hand goes for the handle and stops halfway. The humming stops."],
  ["She says yes before she decides, so there’s more.","change: Straight down on the seat: her badge, a star sticker, the phone. “Can you grab milk?” Her thumb sends “Yes” before she’s done reading. “And bread?”"],
  ["An old kitchen is standing in front of the real one.","change: High over the street. The windows fog, and tally marks appear in it. Laid over them: a little girl at a sink, more plates coming. The real kitchen stays lit."],
  ["Every strap is tied to something older.","change: The straps run in through every layer to one bright nerve. A bundle lands for each bag, and the nerve settles dimmer. The biggest, at the bottom, keeps the tally."],
  ["They all pull on the same nerve.","change: Every bundle pulls at once. The nerve stretches to a hair and flashes. The muscle clamps down to guard it, and squeezes it again. Her hand goes to her back."],
- ["Nobody in there is asking for anything.","change: The kid squashes a nose and both hands on the kitchen glass and makes a face at her. That’s all it is."],
+ ["Nobody in there is asking for anything.","change: The small shape at the glass is her kid, nose and both hands squashed flat, making a face at her. That’s all it ever was."],
  ["She puts one down. Then she stops counting.","change: She laughs and lets the first strap slide off. A bundle drops off the nerve and burns out. Then the next. The tally runs down the glass. The nerve brightens."],
  ["She stands up with nothing in her hands.","change: On the driveway. The car door opens and light falls across it. She comes up slowly, one hand on the roof. The bags stay on the seat."],
  ["Asked again. She leans there and lets it be asked.","change: In the hall, at the kid’s height, an empty carton held up: “Did you get the milk?” She leans on the doorframe. A long breath. “Nope. Do we need it?”"],
  ["It turns out they don’t.","change: The kid thinks about it, shrugs, and eats the cereal dry, delighted."],
- ["She’s in. The bags aren’t.","change: From the hood, through the windshield: an empty seat, a pile of bags, and the front door closing behind her."]],
+ ["She’s in. The bags aren’t.","change: From the hood, through the windshield: an empty seat, a pile of bags with her SUPERSTAR badge on top, and the front door closing behind her."]],
  rung:{name:"Super complex",made:"Everything so far on one nerve, led by Sacrificial Ledger: Martyr, Victim, Enabler. Each yes adds a bag, a tally mark and a bundle."},
  choice:["Beats 3 and 4. The milk text lands, and a little girl’s at a sink, more plates coming.", "“If I don’t do it, nobody will.”", "Beat 10. She leans on the doorframe and breathes. “Do we need it?”"],
  layer:{name:"The nerve",see:"Down through every layer to one nerve, bright and full. Each squeeze leaves it a step lower than before. Muscle clamps around to guard it, squeezing again. Unloaded, it climbs most of the way.",carries:"Squeezed long enough, the line folds, and what it feeds waits."},
@@ -429,20 +429,20 @@ rafael:{
  recognise:"You said “I’m fine” so fast that nobody asked again.",
  only:"The film itself stops. In every other story the world keeps moving behind them. Here the dust hangs in the air. Nothing arrives to save him: the message was there before we were.",
  deep:["Everyone went home, and he said he was fine.", "Behind his chest a nerve folded, and the current stopped there.", "The wall grew a face. Everybody thanked it, so he thought it was his.", "He thought that face kept the grief out. It was keeping his dad in."],
- irony:[["The banner in the hall","REJOICE","Nobody took it down. He offers to."],["The sticker on the chairs","STACK 8 MAX","He’s on eleven."],["The kitchen tap","OUT OF ORDER","He fixes that instead."],["The tissue box on the piano","TAKE ONE","First: for the guests. After: for him."]],
+ irony:[["The banner in the hall","REJOICE","Nobody took it down. He offers to."],["The sticker on the chairs","STACK 8 MAX","He’s on eleven."],["The kitchen tap","OUT OF ORDER","He fixes that instead."],["The tissue box he hands around","TAKE ONE","First: for the guests. After: for him."]],
  beats:[
- ["He’s got this. Everyone says so.","change: From behind the last red chair, low: he stacks, thanks people, tightens the tap on his way past. The stack beside him is taller than he is."],
+ ["He’s got this. Everyone says so.","change: From behind the last red chair, low: gold sun, a REJOICE banner, a stack of chairs taller than he is. He thanks people and tightens the tap. It looks like the end of a party. Every coat is black, and so is his tie."],
  ["The thing he’s stepping around has a name.","change: He checks the time on his phone. Under the clock: Dad. Voicemail. 0:11. He puts it back like it’s hot."],
- ["It answers before he does, so nobody asks again.","change: “You okay?” “I’m fine” gets there first, and his own smile, printed, settles over the painted one. “So strong,” she says, and she goes home."],
- ["Where he learned the face.","change: Laid over the empty hall, an old one: men in black nod at a small boy wearing the same printed smile. Behind them, one real red chair. “I’m fine.”"],
+ ["It answers before he does, so nobody asks again.","change: “You okay?” “I’m fine” gets there first, and his own smile, printed, settles over the painted one. He holds out the TAKE ONE box. “So strong,” she says. She takes one and goes home."],
+ ["Where he learned the face.","change: The empty hall, her umbrella left by the door. Laid over it, an old one: men in black nod at a small boy wearing the same printed smile. Behind them, one real red chair. “I’m fine.”"],
  ["The wall climbs up and becomes his face.","change: The stacked chairs turn into plates and lock, chest to chin. The last one is his own polite face, printed, sitting a hair off the real one."],
  ["Behind it, everything has stopped.","change: Behind the printed smile: a folded nerve, the current halted against it. Past the fold, cells go dim one by one. In the hall, the dust stops midair."],
  ["Eleven seconds. He could press it.","keep"],
  ["The face slips, and nothing falls on him.","change: He presses it. The printed smile slips and paint shows at the edge. The plates let go. The fold burns out, the cells light, the dust drifts."],
- ["His own face, with his dad’s voice on it.","change: On the last chair, listening. The print lines up with his face and fades. He cries. Then his dad says something, and he laughs."],
+ ["His own face, with his dad’s voice on it.","change: On the last chair, listening. The print lines up with his face and fades. He cries, and takes one from the TAKE ONE box. Then his dad says something, and he laughs."],
  ["Asked again. He takes his time.","change: Side on, she’s back for her umbrella. Same doorway, same words: “You okay?” No print comes up. He thinks about it. It takes a while. “No.”"],
  ["Nothing stops there anymore.","change: Inside, one flash: the current runs straight through the place that was folded."],
- ["Two chairs, and something he wants to know.","change: She takes a chair down off the stack, sets it next to his, and sits. “What was he like at nineteen?”"]],
+ ["Two chairs, and something he wants to know.","change: She takes a chair down off the stack, sets it next to his, and sits. REJOICE is still up behind them. “What was he like at nineteen?”"]],
  rung:{name:"Mask",made:"The super complex gets worn. Plates climb to his chin and the last is his own polite face, printed. Everyone praises it. Behind it the nerve folds."},
  choice:["Beats 3 and 4. She asks if he’s okay, and men in black nod at a dry-eyed boy.", "“I’m fine.”", "Beat 10. A long wait, then “No.” Beat 12. “What was he like at nineteen?”"],
  layer:{name:"Cells",see:"Through every layer to the folded nerve. The current stops there. Past the fold, small round cells dim row by row, whole and waiting. The nerve unfolds and they light up again.",carries:"One dim cell is where her whole chain starts."},
@@ -458,17 +458,17 @@ june:{
  irony:[["The banner over the table","BEST DAY EVER","She read it, agreed, and felt nothing."],["The paper napkins","ENJOY EVERY MOMENT","She folds hers very neatly."],["The red dot on her grandson’s phone","LIVE","Everybody can see her there. She can’t."],["The box of trick candles","THEY COME BACK","First: every year, the same thing over. After: good, she gets to do it again."]],
  beats:[
  ["All the light in the room stops at the glass.","change: Inches from her glasses: cake, flames and faces, all in the lenses. She’s smiling. The smile is printed, and it sits a hair off her face."],
- ["She’s very good at this.","change: Table height, through the flames: everyone singing at her. A child reaches over to straighten her gold paper crown. Her laugh comes in exactly on time."],
- ["Three kind words.","keep"],
+ ["She’s very good at this.","change: Table height, through the flames: everyone singing at her. A child reaches over to straighten her gold paper crown. Her laugh comes in exactly on time. Her hands clap half a beat late. She’s eighty, so nobody thinks twice."],
+ ["Three kind words.","change: Over her crown, everyone leans in: “Make a wish.” Beside the cake, the box the candles came in: THEY COME BACK."],
  ["The color goes, and she smiles right on time.","keep"],
- ["It works every time, so she does it again.","change: Laid over the real table: she’s five, thirty, sixty. Same held breath. Another printed smile goes on over the last, and everybody claps. So she keeps it on."],
+ ["It works every time, so she does it again.","change: Laid over the real table: she’s five, thirty, sixty. Same held breath, same late clap. Another printed smile goes on over the last, and everybody claps. So she keeps it on."],
  ["Everyone we’ve met is in there, one layer each.","change: Straight down through every layer we’ve seen: Daniel’s bands, Amara’s voice, the two old men, Elena’s nerve, Rafael’s dim cells. All shouting. Nobody can hear anybody."],
  ["One small flicker becomes everything she does.","change: Back out, following one signal: a cell flickers, the nerve crackles, tissue pulls, her heart skips ahead, muscle jumps. Her hands clap half a beat after everyone else."],
  ["Every face comes off, and the signal gets through.","change: The prints come off, eighty, sixty, thirty, five, each burning away like candle smoke. She breathes out. One pulse runs clean through every layer to her finger."],
  ["Make a wish. This time the room waits for her.","change: “Make a wish!” Her finger comes up. A long quiet, all paint now. “What would you wish for?” she asks the smallest one. She listens. She blows."],
  ["She’s there for it.","change: Level with the wicks: the flames bend and go out together. Smoke. Somebody’s laughing in the dark. It’s her."],
  ["It comes back around. She lets it.","change: Black. One trick candle relights by itself. The flame is clear, and no old birthday comes up around it."],
- ["Good. Again.","change: Lights up. She’s already leaning in, laughing, clapping on the beat with everyone."]],
+ ["Good. Again.","change: Lights up. She’s already leaning in, laughing, clapping on the beat with everyone. Her crown has slipped, and she leaves it."]],
  rung:{name:"Character",made:"Masks worn so long they pass for her: Child at five, Professional at thirty, Relational at sixty, Moral tonight. They come off newest first, Child last."},
  choice:["Beats 4 and 5. “Make a wish,” and three old birthdays come with it, each holding its breath.", "“Smile. Don’t spoil it.”", "Beat 9. Her finger comes up and the room goes quiet. “What would you wish for?”"],
  layer:{name:"All of it, from the inside out",see:"Down to one cell, then back out: cell, nerve, tissue, organ, muscle, action. It gets noisier at each layer until her hands clap late. Then the same chain runs clean, and her finger lifts.",carries:"There’s nothing deeper. The next one is whoever’s watching."},
@@ -779,7 +779,7 @@ const STEPS=[
 ['Sound','Sound director, composer','Timed shots','One real sound from their room that turns into the score','You’d know the person with your eyes shut'],
 ['Final cut','Creative director','Everything above','30 seconds, ready for the page','All seven play back to back and none could be swapped']];
 /* where each film really is. 2 done, 1 under way, 0 not started. order: story, cameras, casting, key drawings, rooms, light and color, inside, 1950s film, print, sound, cut */
-const STAND={maya:[2,2,2,2,2,2,2,1,2,2,2],daniel:[2,1,1,1,1,1,1,0,0,1,0],amara:[2,1,1,0,1,1,1,0,0,1,0],thomas:[2,1,1,0,1,1,1,0,0,1,0],elena:[2,1,1,0,0,1,1,0,0,1,0],rafael:[2,1,1,0,0,1,1,0,0,1,0],june:[2,1,1,0,0,1,1,0,0,1,0]};
+const STAND={maya:[2,2,2,2,2,2,2,1,2,2,2],daniel:[2,2,1,2,1,1,1,1,0,1,0],amara:[2,1,1,0,1,1,1,0,0,1,0],thomas:[2,1,1,0,1,1,1,0,0,1,0],elena:[2,1,1,0,0,1,1,0,0,1,0],rafael:[2,1,1,0,0,1,1,0,0,1,0],june:[2,1,1,0,0,1,1,0,0,1,0]};
 
 const $=s=>document.querySelector(s),SH=['Story','Cameras','Casting','Key drawings','Rooms','Color','Inside','1950s','Print','Sound','Cut'],WD=['Not started','Under way','Done'],up=t=>t[0].toUpperCase()+t.slice(1);
 $('#nv').innerHTML='<b>The briefs</b><button data-i="-1"><div>How we make them<span>Director to screen</span></div></button>'+FILMS.map((q,i)=>`<button data-i="${i}"><i ${q.draft?'class="no"':`style="background-image:url(pb-${q.id}-before.webp);background-size:330%;background-position:${{maya:'37%',daniel:'25%',amara:'29%',thomas:'32%'}[q.id]} 28%"`}></i><div>${q.who}<span>${q.feel}</span></div></button>`).join('');
