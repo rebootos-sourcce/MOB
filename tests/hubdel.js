@@ -107,7 +107,9 @@ const say = async (p, t) => { const r = await p.evaluate(x => { const n = __said
   let r = await say(p, 'delete my story about my boss');
   ok(r.hit && /^That's your story from today, about .+\. Your words go, and the charge it added comes off\. You can put it back\. Delete it\?$/.test(r.line), 'names it and what goes: ' + r.line);
   ok(!/terrified|tightness/i.test(r.line), 'the person\'s own words are never spoken');
-  ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !!c && !c.hidden && /terrified of my boss/.test(c.textContent); }), 'they are on the yes card');
+  /* "No text on CQ's screen" (25 December, DECISIONS.md): the question holds the words for the card, and on
+     CQ's own screen no card is drawn */
+  ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !!HUB.armed && /terrified of my boss/.test(HUB.armed.heard) && cqBare() && (!c || (c.hidden && !c.textContent)); }), 'they are held for the yes card, and none are written on CQ\'s screen');
   ok(await state(p) === full, 'nothing is deleted before the yes');
   r = await say(p, 'yes');
   ok(r.line === 'Deleted. To get it back, say undo.' && JSON.stringify(await texts(p)) === JSON.stringify([B]), 'the yes deletes that one: ' + r.line);

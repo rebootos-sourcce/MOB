@@ -5565,6 +5565,8 @@ function srcModelLand(ticket,mt,r){
  if(line&&current){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
+  if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */

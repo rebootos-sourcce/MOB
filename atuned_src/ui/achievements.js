@@ -308,7 +308,7 @@ function achRender(){
   btn.onclick=function(){
    if(BADGEART.playing()===id){BADGEART.end(); return;}
    achPress(id); if(lv>=5)BADGEART.play(id);};});
- host.querySelectorAll('.ach-pic').forEach(function(c){var f=c.getAttribute('data-c'); BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'),c.getAttribute('data-st'),f?f.split('').map(Number):null);});
+ host.querySelectorAll('.ach-pic').forEach(function(c){var f=c.getAttribute('data-c'); c.setAttribute('data-key',CURP.id+':'); BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'),c.getAttribute('data-st'),f?f.split('').map(Number):null);});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   /* a pressed single takes its one turn in the card, when it is earned */
   btn.onclick=function(){achPress(btn.getAttribute('data-id')); BADGEART.play('card');};});
@@ -405,7 +405,10 @@ function achWonPress(a){
  achRender();}
 /* leaving the page empties it, the rule Summary and Analytics keep: a
    hidden surface never holds a stale reading */
-function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
+function achClear(){
+ /* leaving is the end of this opening: the next one plays its finished badges again */
+ BADGEART.forget();
+ var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
 
 /* ---------- the last one looked at, ca-26 ---------- */
 function achLastGet(){
