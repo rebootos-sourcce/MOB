@@ -215,7 +215,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
      conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
-  ok(await p.evaluate(()=>S.tab===TAB.STORY),'and takes the person to Story, where CQ talks');
+/* 26 December: the panel's button talks where the person is, "It should not go to the story panel" (DECISIONS.md) */
+  ok(await p.evaluate(()=>S.tab===TAB.INTAKE&&STK_SAY.mode==='field'),'and stays on the Avatar, where SeaQ talks');
   await p.evaluate(()=>{if(typeof srcVoiceStop==='function')srcVoiceStop(); setTab(TAB.INTAKE); AV.face='story'; AV.sig=''; renderAvatar();}); await wait(400);
   await p.click('#avrail [data-avtile="questions"]'); await wait(400);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
@@ -290,6 +291,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   /* the sign in sheet stands over a page opened with no account, so it is closed before a press is asked of the page */
   await p.evaluate(()=>loginClose()); await wait(200);
   await p.evaluate(()=>document.querySelector('#avrail [data-avtile="questions"]').click()); await wait(300);
+  /* the page's own card stands over a first visit since 25 December, and a person closes it before pressing under it */
+  await p.evaluate(()=>{if(PP.open)pagePopClose(false);}); await wait(200);
   await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(200);
   ok(await p.evaluate(()=>!!document.getElementById('avpop')),'and a press opens it');
   await p.evaluate(()=>{AVS.popen=false; try{localStorage.removeItem('atuned-avatar-arrived');}catch(e){}});

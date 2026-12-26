@@ -233,9 +233,10 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(kept.includes(FIRST) && kept.includes(SECOND), 'both sentences are kept in the entry: ' + JSON.stringify(kept));
     const shut = await p.evaluate(() => (document.getElementById('stsrc') || {}).innerText || '');
     ok(!shut.includes(FIRST) && !(firstAns && shut.includes(firstAns.t)), 'with the box shut nothing prints under the circle, as ruled: ' + JSON.stringify(shut.slice(0, 120)));
-    await p.evaluate(() => stType()); await p.waitForTimeout(400);
-    const box = await p.evaluate(() => { const b = document.getElementById('sttext'); return b ? (b.value != null && b.value !== '' ? b.value : b.innerText) : ''; });
-    ok(box.includes(FIRST) && box.includes(SECOND), 'opening the box shows both sentences: ' + JSON.stringify(box.slice(0, 160)));
+    /* the typed box left CQ's screen (25 December), and the Journal is the page that shows what was kept */
+    await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(900);
+    const box = await p.evaluate(() => (document.getElementById('j3host') || {}).innerText || '');
+    ok(box.includes(FIRST) && box.includes(SECOND), 'the Journal shows both sentences: ' + JSON.stringify(box.slice(0, 200)));
     const said = p.voiced.slice(1);
     ok(lastAns && said.includes(lastAns.t), 'the newest turn is spoken: ' + JSON.stringify({ said, newest: lastAns && lastAns.t }));
     ok(firstAns && !said.includes(firstAns.t), 'the superseded answer is never spoken: ' + JSON.stringify(said));
@@ -253,7 +254,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(hush.perm === 'prompt', 'the permission state is read at the press: ' + hush.perm);
     ok(hush.hush && hush.on, 'the greeting holds the recording without stopping it: ' + JSON.stringify(hush));
     ok(!before.some(([, m]) => m === 'abort' || m === 'stop'), 'no abort or stop while the prompt is open: ' + JSON.stringify(before));
-    ok(p.voiced[0] && /^Hey\. What’s going on\?/.test(p.voiced[0]), 'and the greeting is asked for all the same: ' + JSON.stringify(p.voiced));
+    ok(p.voiced[0] && /^Hey\. What(’s going on| should I call you)\?/.test(p.voiced[0]), 'and the greeting is asked for all the same: ' + JSON.stringify(p.voiced));
     /* permission given while the greeting still plays: its audiostart takes the hold */
     await p.evaluate(() => __mic.grant()); await p.waitForTimeout(150);
     const mid = await log(p);
@@ -341,7 +342,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(p.voiced.length === 0, 'nothing is spoken on arrival: ' + JSON.stringify(p.voiced));
     const t0 = Date.now();
     await p.mouse.click(12, 12); await p.waitForTimeout(500);
-    ok(p.voiced.length === 1 && /^Hey\. What’s going on\?/.test(p.voiced[0] || ''), 'the first tap asks for the greeting: ' + JSON.stringify(p.voiced));
+    ok(p.voiced.length === 1 && /^Hey\. What(’s going on| should I call you)\?/.test(p.voiced[0] || ''), 'the first tap asks for the greeting: ' + JSON.stringify(p.voiced));
     ok(p.voiced.at[0] - t0 < 1500, 'and within a beat of the tap: ' + (p.voiced.at[0] - t0) + ' ms (budget 300 ms of the page, plus this run\'s click and route)');
     await p.mouse.click(30, 40); await p.waitForTimeout(500);
     ok(p.voiced.length === 1, 'a second tap speaks nothing more: ' + JSON.stringify(p.voiced));
