@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7225 c6b229b8 2026-12-26 16:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v7229 5792d5f4 2026-12-26 16:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -127214,7 +127214,7 @@ function relGroups(mode){
   if(g.ns.indexOf(n)<0){g.ns.push(n); g.pats+=per[n.i]||0;}});
  return G;}
 /* the words typed or said into Quick Release, when this run came from them */
-function relTyped(){return String((RUN.qrReady&&RUN.qrReady.text)||'').trim();}
+function relTyped(){var t=String((RUN.qrReady&&RUN.qrReady.text)||'').trim(); return QR_UNSAID&&t===QR_UNSAID?'':t;}
 function relDay(t){
  var d=new Date(t); if(isNaN(d.getTime()))return '';
  try{return d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});}catch(e){return '';}}
@@ -128261,7 +128261,7 @@ function relResults(){
  if(G.length)out+=relSect('Why this release ran',G.map(function(g){
   var why=g.ei!=null?'“'+esc(relClip(g.text,160))+'”'+(relDay(g.t)?' <em>Written '+esc(relDay(g.t))+'</em>':'')
    :relTyped()?'“'+esc(relClip(relTyped(),160))+'” <em>Your words for this release</em>'
-   :'Picked by hand, with no journal entry behind it.';
+   :RUN.qrReady?'Picked with SeaQ, with no journal entry behind it.':'Picked by hand, with no journal entry behind it.';
   return '<div class="rel-why"><div class="rel-why-t">'+why+'</div><div class="rel-gi-a">'+g.ns.map(function(n){
    return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div></div>';}).join(''));
  /* 7. rituals: what this run marked, and what to build next */
@@ -130361,9 +130361,11 @@ function qpgGenerate(){
    and the marks it read. box is the page's text box when there is one. */
 /* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
    not another reading of the words */
-function qpgRun(raw,mkUse,box,total,pick){
+/* the subject of a release the person never put into words, or empty. Named by SeaQ, so no screen quotes it as theirs */
+var QR_UNSAID='';
+function qpgRun(raw,mkUse,box,total,pick,unsaid){
  var tot=total||QPG.total;
- var t=qrSaidWords(raw,1200);
+ var t=qrSaidWords(raw,1200); QR_UNSAID=unsaid?t:'';
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
@@ -130541,7 +130543,7 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
-  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">'+esc(QR_UNSAID&&rq.text===QR_UNSAID?rq.text:'\u201C'+rq.text+'\u201D')+'</span></div>'
   +(qrWalking(rq)?'<style>.qpop-card .qpop-walk{position:absolute;left:64px;right:64px;top:270px;height:300px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;line-height:38px}'
     +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}}</style>'
     +'<p class="qpop-walk" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'+esc(relOpenStep(RUN.qrWalk.i).text)+'</p>'
@@ -132662,7 +132664,10 @@ function hubQuick(hint,audio,n,pick,asked){
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
- var open=!hint&&!pick?hubOpenTalk():'', text=pick?String(ST_TEXT).trim()?ST_TEXT:'release':hint?hubStoryText(hint):open||'release';
+ var open=!hint&&!pick?hubOpenTalk():'', text=pick?String(ST_TEXT).trim()?ST_TEXT:'release':hint?hubStoryText(hint):open||'release',
+  /* 26 December: the stand in word went on to the release as if it had been said, and the results called it
+     "Your words for this release". Nothing said is marked, and the release carries the feeling's name */
+  unsaid=pick?!String(ST_TEXT).trim():!hint&&!open;
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -132673,7 +132678,8 @@ function hubQuick(hint,audio,n,pick,asked){
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=pick||qpgIds(text);
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
- var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
+ if(unsaid)text=hubFeels(ids)||text;
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
  var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
@@ -132686,10 +132692,10 @@ function hubQuick(hint,audio,n,pick,asked){
 function hubStage(a,n,who){
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
- qpgRun(a.text,null,null,n,a.ids);
+ qpgRun(a.text,null,null,n,a.ids,a.unsaid);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
 /* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
@@ -177836,5 +177842,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014262373"></div>
+<div id="eof" hidden data-len="014263033"></div>
 </body></html>

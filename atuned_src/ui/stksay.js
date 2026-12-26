@@ -588,27 +588,41 @@ function fieldAskReady(){
 var FSAY_REG={what:'What it is',how:'How it runs',behaviour:'How it shows, and what to do',mechanic:'How it is built',inversion:'The other side of it'};
 /* the panel in words, inside the size one request may carry. Each part gets an
    even share, so a long first page never costs the last one. */
-function fieldNotes(sel,r){
+function fieldNotes(sel,r,facts){
  var ctx=insightConversationContext(sel,r,fieldSayGraph(r),Object.assign({},insCtx(),{addresses:W,graphRecord:r.rec,upper:true}));
  if(!ctx)return '';
  var who=srcModelWho(CURP,authSession()), nm=function(a){return (a||[]).map(function(n){return typeof n.nm==='string'?stkSayWord(n.nm):n.kind==='addr'&&BY[n.i]?BY[n.i].k:'';}).filter(Boolean).slice(0,6).join(', ');};
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+(IR_WORD[IR_TYPE[sel.kind]||'pattern'])+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
+ /* "a pattern" is what the screen is about, so a reply may call it one: the
+    line check read the word as a label they never used and cut the sentence
+    that said what the thing is */
+ var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
+ var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+stkSayWord(ctx.title)+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. They pressed to talk about it, so every question is about it unless they say otherwise. Go through it from the top down when asked.';
  var c=ctx.cascade||{}, up=nm(c.ancestors), dn=nm(c.descendants);
  var tail=(up?' Above it in the chain: '+up+'.':'')+(dn?' Under it: '+dn+'.':'');
  var parts=ctx.pages.map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
- var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-2;
+ var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
  parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
   var each=Math.floor(room/(parts.length-i))-p.l.length-4;
   p.o=each<30?'':' '+p.l+': '+srcModelFit(srcModelStrip(p.t,who).text,each); room-=p.o.length;});
  var order=Object.keys(FSAY_REG).map(function(k){return FSAY_REG[k];});
  parts.sort(function(a,b){return order.indexOf(a.l)-order.indexOf(b.l);});
- return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text).slice(0,SRC_BRIEF_MAX);}
+ return (lead+head+parts.map(function(p){return p.o;}).join('')+srcModelStrip(tail,who).text+(facts||'')).slice(0,SRC_BRIEF_MAX);}
+/* WHAT THIS TALK CANNOT DO, AND THE REAL QUEST. Asked to add a law to a ritual,
+   the live model asked which part to weave it into; asked for a quest it made
+   one up. Both are told in the notes now, the quest only when the word is said. */
+function fieldFacts(said){
+ var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.';
+ if(!/\bquests?\b/i.test(said)||showOnly()||typeof questBrief!=='function')return f;
+ var q=questBrief(CURP);
+ return f+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
 /* the checks a Story reply meets (srcModelLand), over this talk's own words */
-function fieldVet(raw,text,notes){
+function fieldVet(raw,text,notes,long){
  var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
  var last=(STK_SAY.turns||[]).filter(function(x){return x.w==='me';}).slice(-1)[0], prev=last?last.t:'';
- var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
- var line=srcModelTake(raw,false); if(!line)return null;
+ /* "is being angry bad?" names anger */
+ var theirs=mine.join('\n'); if(/\bangry\b/i.test(theirs))theirs+='\nanger';
+ var ctx=srcTalkCtx({kind:'friend',text:theirs+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
+ var line=srcModelTake(raw,long); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
  var pr=lucRead(text,prev);
  kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
@@ -626,10 +640,10 @@ function kbTalkParts(){
  if(KBX.sel==='cq')return {nm:kbxName2(),say:KBX_BOOKSAY,opp:'',co:''};
  var e=kbxLaw(KBX.sel), r=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null;
  return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
-function kbTalkNotes(){
+function kbTalkNotes(facts){
  var p=kbTalkParts();
  return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
-  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX);}
+  +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX-(facts||'').length)+(facts||'');}
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
  var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
@@ -638,8 +652,8 @@ function kbTalkSpeak(said){
 function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
 function kbTalkTold(text){
  var p=kbTalkParts(), t=String(text).toLowerCase();
- if(p.opp&&/opposite|against|break|other side/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
- if(p.co&&/practice|practise|do|use|try|how/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
+ if(p.opp&&/\b(?:opposite|against|break|other side)\b/.test(t)){kbTalkSpeak('Its opposite. '+p.opp); return;}
+ if(p.co&&/\b(?:practice|practise|do|use|try|how)\b/.test(t)&&!/\bdo you mean\b/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
  kbTalkSay();}
 function kbTalkSayPress(){
  var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
@@ -650,19 +664,24 @@ function kbTalkSayPress(){
 function fieldAsk(text,r){
  if(!fieldAskReady()||!(STK_SAY.fsel||STK_SAY.law))return false;
  var who=srcModelWho(CURP,authSession()), sent=srcModelStrip(String(text).trim(),who).text.slice(0,600).trim(), notes='';
- try{notes=STK_SAY.law?kbTalkNotes():fieldNotes(STK_SAY.fsel,r);}catch(e){}
+ try{var facts=fieldFacts(sent); notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
  if(!sent||!notes)return false;
- var hint=STK_SAY.law?'the law of '+kbxName2():'the panel about '+stkSayWord(insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()).id.title);
  var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
  STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
  fieldTurn('them',sent); stkSayNote('talked'); stkSayPaint();
- authTalk2(sent,/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say',recent,stop.signal,SRC_MODEL.by,undefined,undefined,hint,false,notes,undefined,undefined).then(function(a){
+ /* ASKING AND EXPLAINING ARE ACTS OF THE NEGOTIATED CONVERSATION ONLY. Sent
+    without its revision the server answers 400, "there is no such act", and
+    every question here fell back to the panel's own read out. No hint is sent:
+    the server reads one as something not told yet, and the notes already say
+    what the talk is about. */
+ var rec=!!SRC_MODEL.recoveryReady, act=!rec?'say':/^(?:tell me (?:more )?about|explain|walk me|go through|take me through)\b/i.test(sent)?'explain':/\?\s*$|^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|and what|and how|and why|so what|so why|so how)\b/i.test(sent)?'question':'say';
+ authTalk2(sent,act,recent,stop.signal,SRC_MODEL.by,rec?SRC_TALK_RECOVERY_REVISION:undefined,undefined,'',false,notes,undefined,undefined).then(function(a){
   if(seq!==STK_SAY.seq)return;
   STK_SAY.stop=null;
   if(!fieldSayCurrent()||stSafe()){ stkSayIdle(); return; }
   if(a.ok&&typeof a.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),a.left,Date.now()));
-  var v=null; try{v=a.ok?fieldVet(a.line,text,notes):null;}catch(e){}
+  var v=null; try{v=a.ok?fieldVet(a.line,text,notes,rec):null;}catch(e){}
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
