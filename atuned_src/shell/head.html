@@ -3214,19 +3214,19 @@ body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
    holds its own reading (every door tests/insightrail.js lists, a pattern,
    an address, a law), that reading is first already and nothing here
    applies, so the Chain, Release and the pager stay right under it. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs{order:1}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-sec="prnotes"]{order:2}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs{order:1}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-sec="prnotes"]{order:2}
 /* The first cut also met the rail's scroll tail (.panel.sc::after, 88vh of
    empty room), a flex item of order 0, and put the Chain under it: 880
    pixels of nothing between the card and the Chain, measured at 1600. The
    right rail's tail is gone since 95af003d (#rpanel.panel.sc::after
    display none), so no order is given to it here; a tail brought back to
    this rail needs order 3 or the Chain falls under it again. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]{
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]{
  position:relative;margin:-28px 0 0;padding-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run. Moved left with
    the harmonic's arrival, 5 December, so the day it lands it does not sit on
@@ -6653,13 +6653,13 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not(
    writer of the panel sets: #rdrill-none is put out of display the moment
    a drill is up and back the moment it closes (rdOpen and rdClose,
    ui/drills.js, and the three surfaces that lend the panel). */
-body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* AND ON THE IMPRINTS PAGE, the same rule on the same signal, Imprints pass,
    4 December: with nothing open, Selection there was "Nothing selected." a
    second time under the Insight display's own empty mark. A Detail pressed
    on the bank opens its drill here (imp-sel, ui/drills.js), which puts
    #rdrill-none out of display, and the section comes back with it. */
-body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -11666,7 +11666,7 @@ body.tab-settings .mid .col{display:none}
     and the loader, at the sign in door and the first welcome, and while a
     release is running. */
  html body:has(textarea:focus,input:focus:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=color]),[contenteditable]:not([contenteditable="false"]):focus) .app>.top #secbar,
- html body:has(#boot,#login[style*="flex"],#ob[style*="flex"],#rel[style*="flex"]) .app>.top #secbar,
+ html body:has(#boot,#login[data-d="flex"],#ob[data-d="flex"],#rel[data-d="flex"]) .app>.top #secbar,
  html body.rel-on .app>.top #secbar{display:none}
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's

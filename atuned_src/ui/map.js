@@ -1604,7 +1604,7 @@ var BMPAINMAP={'Head':'head','Back of head':'head','Neck':'throat','Back of neck
  'Back of thigh':'legs','Back of knee':'legs','Calf':'legs','Palm':'hands','Back of hand':'hands','Foot':'feet','Heel':'feet'};
 /* ---------- small arithmetic, prefixed: every module shares one scope ---------- */
 function bmHex(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
-function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(Math.round(Math.max(0,Math.min(1,a))*1000)/1000)+')';}
 function bmMix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
 function bmGrey(c,s){var l=0.299*c[0]+0.587*c[1]+0.114*c[2];return bmMix([l,l,l],c,s);}
 function bmSstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}

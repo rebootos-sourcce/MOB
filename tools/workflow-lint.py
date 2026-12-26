@@ -617,6 +617,8 @@ BROWSER = {
 # first deploy run. Report only until three green runs, like every gate new
 # to CI.
     'sync':          ('node tests/sync.js', 20),
+    # No work that shows nothing, 26 December (tests/idlework.js).
+    'idlework':      ('node tests/idlework.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll
