@@ -70,14 +70,14 @@ Anxiety. Film made. In review.
 - **What was real:** What do you want for dinner?
 - **What stays:** She answers “Tacos.” and her light goes out. The knot is still there, asleep. So is everybody else’s.
 - **Inside:** One knot
-- **Place:** Her bedroom at night, painted. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.
-- **Person:** Approved. Dark hair up, loose strands. We see her small in the room, her hand, and her outline. We never cut to a worried face.
+- **Place:** Her room at night, painted, seen first through the doorway. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.
+- **Person:** Approved. Dark hair up, loose strands. After the opening we see her hand, her outline and her shape in the window. We never cut to a worried face.
 - **Arc:** Ease → Jolt → Worry → Racing → Dinner → Letting go → Relief
 - **Color:** Before #2A1B3D #C2577E #F0A35E. Taken #0B0A0D #F0C04A #D9482F. After #1B2A44 #5FA79C #F0A35E
 
 | Time | Shot | We see | We hear | Words on screen |
 |---|---|---|---|---|
-| 0.0 | Wide | Maya in bed on her phone, one foot moving. Nothing is wrong. We stay a long time. | Low strings, slow and warm. The room, the city, a helicopter you barely notice. |  |
+| 0.0 | Wide | Through her doorway: Maya on her phone, the city going past the window. Nothing is wrong. We stay a long time. | Low strings, slow and warm. The room, the city, a helicopter you barely notice. |  |
 | 7.2 | Close on her hand | The phone moves in her hand. BRRP. | One buzz. The strings do not react. | Hey. |
 | 9.9 | Same shot, held | The second message lands. The light drops and the city stops. | The strings stop. One note is left, and it slides sour. | We gotta talk. |
 | 12.2 | Inside | Everything goes dark except her outline. An old knot sits under her heart, and it starts to turn. | An electrical hum. Her heartbeat. Two strings a half step apart. | This was here before the text. |
