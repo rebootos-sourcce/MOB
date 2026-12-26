@@ -82,9 +82,16 @@ function seatB(nm,band,tk,tc){return sumB(nm,band?seatCol(band):null,tk,tc);}
    in the quieter ink so the reading stays a reading and the meaning stays
    beside the word it explains. The sentence is the table's, character for
    character, which is how tests/unpack.js knows it is there. */
-function sumUn(term,ctx){
+function sumUn(term,ctx,word){
  var s=unpackOf(term,ctx);
+ /* word is the word on the page this meaning stands behind (sumDefs) */
+ if(s)SUM_UNW[esc(s)]=String(word||term);
  return s?'<span class="s-un">'+esc(s)+'</span>':'';}
+var SUM_UNW={};
+/* A CHUNK MARK: which component of the person the sentences after it are, and
+   the colour it wears. A comment, so the voice, the Avatar page and every
+   reader of these paragraphs see the same words as before. */
+function sumK(k,col){return '<!--k:'+k+(col?':'+col:'')+'-->';}
 /* THE READING'S PARAGRAPHS, as an array, built once. sumStory prints them and
    ui/sumtalk.js speaks them, so what Source AI says on the Summary and what
    the page shows are one text and cannot drift. Each carries its meaning spans
@@ -142,65 +149,67 @@ function sumStoryParts(r){
      paragraph says what would settle it, the way converge's open bucket does. */
   var sunGap='The element is not read: the sun changed sign that day, and '
    +(e.needsTime?'a birth time':'a birth time zone')+' settles which. ';
-  p.push('The blueprint you were born on '+(elRoot
+  var bc=elRoot?rootPlain(elRoot)||'':'', rc=rootNow?rootPlain(rootNow)||'':'';
+  p.push(sumK('blueprint',bc)+'The blueprint you were born on '+(elRoot
     ?'reads '+sumB(e.sunEl,rootPlain(elRoot)||null,e.sunEl)+', which is the '+rootB(elRoot)+' '+unp('root')+', on life path '
     :'runs on life path ')+sumB(String(e.lp),null,'life path')+', the one who '
    +esc(e.lpMean||'runs')+'. '
-   +sumUn('blueprint')+' '+sumUn('symbolic reading')
-   +'<span class="s-blk">'+(elRoot?(e.sun?sumUn('sun sign')+' '+sumUn(e.sun,'sign')+' ':'')+sumUn(e.sunEl)+' '+sumUn(elRoot.toLowerCase()):esc(sunGap))+'</span>'
-   +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
-   +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
+   +sumUn('blueprint')+' '+sumUn('symbolic reading',null,elRoot?'reads':'blueprint')
+   +'<span class="s-blk">'+(elRoot?(e.sun?sumUn('sun sign',null,e.sunEl)+' '+sumUn(e.sun,'sign',e.sunEl)+' ':'')+sumUn(e.sunEl)+' '+sumUn(elRoot.toLowerCase()):esc(sunGap))+'</span>'
+   +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp,null,'life path')
+   +(num?' '+sumK('name')+'Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
-   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
+   +(!rootNow?(arch?'<span class="s-blk">'+sumK('running')+'What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase(),null,arch)+'</span>':'')
+   :'<span class="s-blk">'+sumK('running',rc)+'What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
-   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase()):'')+' '
+   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase(),null,arch):'')+' '
    +(!elRoot?''
     :elRoot===rootNow
      /* A CAUSE IS NOT A READING. The blueprint says one thing and the field
         runs another, and the instrument can say they differ. It cannot say
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
-     ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
+     ? sumK('differ')+'Those agree.'
+     : sumK('differ')+'The '+unp('blueprint')+' says '+rootB(elRoot)+'. Your energy runs '+rootB(rootNow)+'. These differ.')+'</span>'));
  }else if(!quiz||rootNow||arch){
-  p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
+  p.push(sumK('blueprint')+'There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in.'
-   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+   +(rootNow||arch?' '+sumK('running',rootNow?rootPlain(rootNow)||'':'')+'What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
      +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
-     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase(),null,arch):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
   /* its own subject, 25 December: "That" opened a paragraph and pointed at nothing in it */
-  p.push('What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
+  var hc=seatCol(held[0].b);
+  p.push(sumK('address',hc)+'What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
    /* the weight is the reading. "of 10" made it a mark out of ten. */
    +seatB(String(held[0].cf).toLowerCase(),held[0].b,String(held[0].cf).toLowerCase(),'feeling')
    +' '+unp('axis')+', at a weight of '
    /* a percent, 17 October, percent phase 2: the weight the address ring
       beside it prints, the registry's weight kind */
    +fmtPct('weight',held[0].sq)+'.'
-   +(loud?' The biggest thing compounding on it is <b>'+esc(loud.nm)+'</b>.':'')
-   +(stop?' Flow stops at the '+seatB(String(stop.p.n).toLowerCase(),stop.p.b,String(stop.p.n).toLowerCase(),'seat')
+   +(loud?' '+sumK('pattern',hc)+'The biggest thing compounding on it is <b>'+esc(loud.nm)+'</b>.':'')
+   +(stop?' '+sumK('flow',seatCol(K2B[stop.p.k]))+'Flow stops at the '+seatB(String(stop.p.n).toLowerCase(),stop.p.b,String(stop.p.n).toLowerCase(),'seat')
      +', which is where the charge is dense enough to close the point.'
-    :' No point is closed, so what is held is not yet stopping flow.')
+    :' '+sumK('flow')+'No point is closed, so what is held is not yet stopping flow.')
    /* ROUND RG. "Shadow weight is 54" was a bare figure under a term nobody
       on this page had been told. The term carries its sentence now. */
-   +' '+unp('shadow weight','Shadow weight')+' is '+fmtPct('dq',r.DQ)+'.'
+   +' '+sumK('shadow')+unp('shadow weight','Shadow weight')+' is '+fmtPct('dq',r.DQ)+'.'
    /* weakL is null until a law is answered: an unanswered law is a seed,
       and naming a seed as the law furthest shut is a reading nobody gave */
-   +(r.weakL?' The law furthest shut is '
+   +(r.weakL?' '+sumK('law',seatCol(r.weakL.b))+'The law furthest shut is '
    +seatB(r.weakL.nm,r.weakL.b,r.weakL.nm.toLowerCase(),'law')+', at the '
    +seatB(String(r.weakL.b).toLowerCase(),r.weakL.b,String(r.weakL.b).toLowerCase(),'seat')+'.'
-    :' No law is answered yet, so none is named as furthest shut.'));
+    :' '+sumK('law')+'No law is answered yet, so none is named as furthest shut.'));
  }else if(!quiz){
   /* ROUND RG. "The line" was never said, and "signal and not yet cost" was
      shorthand that had also stopped being true: DQ counts the charge under
      the line since it was rebuilt, and vitality and drag feel it. The line
      carries its sentence and the clause that overstated is gone. */
-  p.push('Nothing is held above '+unp('the line')+', so nothing is reaching the body as load. '
+  p.push(sumK('address')+'Nothing is held above '+unp('the line')+', so nothing is reaching the body as load. '
    +(r.under?'There are '+r.under+' addresses carrying charge under it.':''));}
 
  /* THREE. momentum, and what stands between here and the avatar.
@@ -225,13 +234,13 @@ function sumStoryParts(r){
       this sentence twice before its verb: "Someone who is held. and Someone
       who asks for help. are not passing." And "the charge named above" is
       said only when the paragraph above named one. */
-   ? ' Against the avatar you stated, '+blocked.map(function(x,i){
+   ? ' '+sumK('avatar',held.length?seatCol(held[0].b):'')+'Against the avatar you stated, '+blocked.map(function(x,i){
        return (!i?'':i===blocked.length-1?' and ':', ')+'\u201c<b>'+esc(String(x.pair.be).trim().replace(/[.!?]+$/,''))+'</b>\u201d';}).join('')
      +(blocked.length>1?' are not passing.':' is not passing.')
-     +(held.length?' The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
-   : ' Every point your avatar depends on is passing.';
+     +(held.length?' '+sumK('under')+'The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
+   : ' '+sumK('avatar')+'Every point your avatar depends on is passing.';
  }else if(!quiz){
-  gapLine=' No avatar has been stated, so there is nothing to measure this against. '
+  gapLine=' '+sumK('avatar')+'No avatar has been stated, so there is nothing to measure this against. '
    +'Say who you are becoming and this paragraph names what stands in the way.';}
  /* "100 percent" OF WHAT. The sentence read "the field leans benign at 100
     percent", which is a share with no denominator on a surface where a
@@ -265,7 +274,7 @@ function sumStoryParts(r){
     engine's own field names and are untouched, only the word shown and
     looked up changed. */
  var leanW=lean.ben>=lean.mal?'positive':'negative';
- p.push(((lean.read===false?'':'Your energy leans <b>'
+ p.push(((lean.read===false?'':sumK('energy')+'Your energy leans <b>'
   +leanW+'</b>'
   +(r.benign===null?'':', toward '+(r.benign?'expanding':'contracting'))+'. '
   +unpSay(leanW,'rail'))
@@ -273,7 +282,7 @@ function sumStoryParts(r){
      told every one of the fourteen reference cases the pole was past paying,
      including the ones with nothing past it. ui.js reads it the same way. */
   /* "Installed pole" was two terms of art and no picture. Round RG. */
-  +(r.excess.length?' At '+r.excess.length+(r.excess.length===1?' address':' addresses')
+  +(r.excess.length?' '+sumK('excess')+'At '+r.excess.length+(r.excess.length===1?' address':' addresses')
     +' the opposite quality has been pushed past the point where it helps, so some of the work is now costing.':'')
   +gapLine).trim());
 
@@ -330,13 +339,197 @@ function sumLead(r){
  var w=avsWhole(r); if(!w.ok)return [];
  return [w.you,w.works,w.ask].map(avsPara).filter(Boolean);}
 function sumStory(r){
- var p=sumStoryParts(r), lead=sumLead(r);
+ var p=sumStoryParts(r), lead=sumLead(r), quiz=qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads);
  /* off the questions, their answers stay first: the turn below would put them last */
- if(lead.length&&!qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads))p=lead.concat(p.slice(1),p.slice(0,1));
- return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +p.map(function(t){return '<p class="s-p">'+t+'</p>'
-    +(SUM_DO&&sumIsStep(t)?'<div class="s-do"><button type="button" class="btn pri" data-sumdo="'+SUM_DO.go+'">'+SUM_DO.lab+'</button></div>':'');}).join('')
+ var w=(lead.length&&!quiz)?avsWhole(r):null;
+ if(w)p=p.slice(1).concat(p.slice(0,1));
+ var front=[], marked=[], after=[];
+ p.forEach(function(t){
+  if(t.indexOf('<!--k:')>=0)marked.push(t); else (marked.length?after:front).push(t);});
+ return '<div class="s-story np">'
+  +'<div class="np-lead"'+(w||front.length?'':' hidden')+'>'
+  +(w?sumLeadHtml(avsPara(w.you),avsPara(w.works),avsPara(w.ask)):sumFrontHtml(front,lead))+'</div>'
+  +sumPlate(sumBirth())
+  +sumColsHtml(marked)
+  +(after.length?'<div class="np-after">'+after.map(sumP).join('')+'</div>':'')
   +'</div>';}
+function sumP(t){return '<p class="s-p">'+t+'</p>'
+  +(SUM_DO&&sumIsStep(t)?'<div class="s-do"><button type="button" class="btn pri" data-sumdo="'+SUM_DO.go+'">'+SUM_DO.lab+'</button></div>':'');}
+/* sentences, losing nothing: split after a stop and keep the stop */
+function sumSentences(t){
+ var out=[], cur='';
+ String(t||'').split(/(\s+)/).forEach(function(w){
+  cur+=w;
+  if(/[.!?]["\u201d\u2019']?$/.test(w)){out.push(cur.trim()); cur='';}});
+ if(cur.trim())out.push(cur.trim());
+ return out;}
+/* no block on the page runs past about four lines */
+var SUM_BLOCK=170;
+function sumBlocks(t){
+ var out=[];
+ sumSentences(t).forEach(function(s){
+  var i=out.length-1;
+  if(i>=0&&out[i].length+s.length<SUM_BLOCK)out[i]+=' '+s; else out.push(s);});
+ return out;}
+/* THE LEAD STORY: the opening sentence is the headline, the rest runs in two
+   columns, and the closing question stands alone */
+function sumLeadHtml(you,works,ask){
+ var first=sumSentences(you||works), head=first.shift()||'';
+ var body=[first.join(' '),you?works:''].filter(Boolean);
+ var blocks=[]; body.forEach(function(t){blocks=blocks.concat(sumBlocks(t));});
+ return '<div class="np-kick pm-eye">Reading</div>'
+  +(head?'<h2 class="np-head s-p">'+head+'</h2>':'')
+  +(blocks.length?'<div class="np-body">'+blocks.map(sumP).join('')+'</div>':'')
+  +(ask?'<blockquote class="np-pull"><p class="s-p">'+ask+'</p></blockquote>':'');}
+/* off the questions: what CQ said at the end leads, and the first step */
+function sumFrontHtml(front,lead){
+ var all=lead.concat(front);
+ if(!all.length)return '';
+ return '<div class="np-kick pm-eye">Reading</div><div class="np-body np-quiz">'+all.map(sumP).join('')+'</div>';}
+/* THE THREE COLUMNS. Each chunk is one component of the person, under a short
+   head in the app's own words, on a thin rule in its own colour. Two chunks
+   that name the same seat or root and stand together share one rule. */
+var SUM_CHUNK={
+ address:['body','Address','seat'],pattern:['body','Pattern','chain'],flow:['body','Flow','flow'],
+ shadow:['body','Shadow weight','shadow'],law:['body','Law','law'],
+ avatar:['become','Avatar','who'],energy:['become','Your energy','energy'],excess:['become','Addresses','seat'],
+ blueprint:['born','Blueprint','born'],name:['born','Expression','num'],running:['born','Running','run']};
+/* under and differ are a second block of the chunk above them */
+var SUM_JOIN={under:'avatar',differ:'running'};
+var SUM_COLS=[['body','Body','body'],['become','Becoming','who'],['born','Born','born']];
+function sumChunkIc(kind,col){
+ var sq=Object.keys(SEATGLYPH).filter(function(b){return seatCol(b)===col;})[0];
+ var d=kind==='seat'||kind==='flow'?SEATGLYPH[sq]||SEATGLYPH.Heart
+  :kind==='law'?SEATGLYPH[sq]||'<path d="M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z"/>'
+  :kind==='chain'?'<path d="'+CHAINGLYPH.sab+'"/>'
+  :kind==='shadow'?'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16"/>'
+  :kind==='energy'?'<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>'
+  :kind==='born'?SYSGLYPH.born
+  :kind==='num'?NUMFIELD_IC.path
+  :kind==='body'?'<circle cx="12" cy="5" r="2.4"/><path d="M5 10h14M12 9v6M12 15l-4 6M12 15l4 6"/>'
+  :SUM_IC[kind]||SUM_IC.who;
+ if(d.charAt(0)!=='<')d='<path d="'+d+'"/>';
+ return '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
+/* one paragraph's markup cut at its marks into {k,col,frag} */
+function sumCut(html){
+ var box=document.createElement('template'); box.innerHTML=html;
+ var root=box.content;
+ Array.prototype.forEach.call(root.querySelectorAll('.s-blk'),function(b){
+  while(b.firstChild)b.parentNode.insertBefore(b.firstChild,b); b.parentNode.removeChild(b);});
+ var out=[], cur=null;
+ Array.prototype.slice.call(root.childNodes).forEach(function(n){
+  if(n.nodeType===8){var m=/^k:(\w+)(?::(.*))?$/.exec(n.nodeValue);
+   if(m){cur={k:m[1],col:m[2]||'',frag:document.createElement('p')}; cur.frag.className='s-p'; out.push(cur);} return;}
+  if(!cur){cur={k:'blueprint',col:'',frag:document.createElement('p')}; cur.frag.className='s-p'; out.push(cur);}
+  cur.frag.appendChild(n);});
+ return out;}
+/* EVERY LONG MEANING SITS BEHIND ITS WORD, on hover, tap and focus, in the one
+   tooltip. The word is the underlined one already there, or it is underlined
+   here. */
+function sumDefs(cuts){
+ var defs=[];
+ cuts.forEach(function(c){Array.prototype.forEach.call(c.frag.querySelectorAll('.s-un'),function(u){
+  defs.push({say:u.textContent,word:SUM_UNW[esc(u.textContent)]||'',own:c}); u.parentNode.removeChild(u);});});
+ defs.forEach(function(d){
+  if([].some.call(d.own.frag.querySelectorAll('[data-tip]'),function(x){
+   return x.getAttribute('data-tip').indexOf(d.say)>=0;}))return;
+  /* the word in the block that said it first, then anywhere in the paragraph */
+  var near=[d.own].concat(cuts);
+  var at=null, want=d.word.toLowerCase();
+  near.some(function(c){
+   at=[].filter.call(c.frag.querySelectorAll('b,.tipu'),function(x){return x.textContent.toLowerCase()===want;})[0];
+   if(at)return true;
+   var wk=document.createTreeWalker(c.frag,NodeFilter.SHOW_TEXT), t;
+   while((t=wk.nextNode())){var i=t.nodeValue.toLowerCase().indexOf(want);
+    if(i<0||!want||t.parentNode.closest('[data-tip]'))continue;
+    var hit=t.splitText(i); hit.splitText(want.length);
+    at=document.createElement('span'); hit.parentNode.insertBefore(at,hit); at.appendChild(hit); return true;}
+   return false;});
+  /* no word to stand behind: it stays behind the first block */
+  if(!at)at=d.own.frag;
+  var had=at.getAttribute('data-tip');
+  at.classList.add('tipu'); at.setAttribute('tabindex','0');
+  if(!had)at.setAttribute('data-tip-k',want==='reads'?'symbolic reading':d.word);
+  at.setAttribute('data-tip',had?had+' '+d.say:d.say);});}
+function sumColsHtml(marked){
+ /* each paragraph's meanings stand behind words of that paragraph */
+ var cuts=[]; marked.forEach(function(t){var c=sumCut(t); sumDefs(c); cuts=cuts.concat(c);});
+ var chunks=[];
+ cuts.forEach(function(c){
+  c.frag.normalize();
+  if(!c.frag.textContent.trim())return;
+  var k=SUM_JOIN[c.k]||c.k, last=chunks[chunks.length-1];
+  if(SUM_JOIN[c.k]&&last&&last.k===k){last.ps.push(c.frag.outerHTML); return;}
+  chunks.push({k:k,col:c.col,ps:[c.frag.outerHTML]});});
+ /* what they are becoming leads its column, level with the address it names,
+    and a rule in that seat's colour runs from the one to the other */
+ var av=chunks.filter(function(c){return c.k==='avatar';})[0], ad=chunks.filter(function(c){return c.k==='address';})[0];
+ if(av){chunks.splice(chunks.indexOf(av),1); chunks.unshift(av);
+  if(ad&&av.col&&av.col===ad.col&&av.ps.length>1)av.link=ad.link=true;}
+ return SUM_COLS.map(function(col){
+  var mine=chunks.filter(function(c){return (SUM_CHUNK[c.k]||[])[0]===col[0];});
+  if(!mine.length)return '';
+  return '<section class="np-col" data-col="'+col[0]+'"><h3 class="np-sec">'+sumChunkIc(col[2],'')+'<span>'+col[1]+'</span></h3>'
+   +mine.map(function(c,i){
+    var d=SUM_CHUNK[c.k], tied=i&&c.col&&mine[i-1].col===c.col;
+    return '<article class="np-chunk'+(tied?' tied':'')+(c.col?'':' plain')+(c.link?' link':'')+'" data-k="'+c.k+'"'
+     +(c.col?' style="--c:'+esc(c.col)+'"':'')+'>'
+     +'<h4 class="np-h">'+sumChunkIc(d[2],c.col)+'<span>'+d[1]+'</span></h4>'+c.ps.join('')+'</article>';}).join('')
+   +'</section>';}).join('');}
+
+/* ---- THE STAR PLATE: the person's own birth sky as flat line art, off
+   engine/astro.js. The ring of signs, the sun and the moon where their signs
+   were read, the horizon where a time and a place give one, and the moon's
+   phase off the date. What was not read is not drawn. No figure is printed. */
+function sumPlate(B){
+ var sp=B&&B.sp; if(!sp||!sp.birth)return '';
+ var at=birthJD(sp.birth); if(!at)return '';
+ var jd=at.jd, C=200, asc=(sp.rising&&at.place)?ascendant(jd,at.place.lat,at.place.lon):null;
+ /* the rising degree stands on the left, as a chart is drawn; with no
+    horizon the ring starts at Aries there */
+ var zero=asc==null?0:asc;
+ var xy=function(lon,r){var a=(180+(lon-zero))*Math.PI/180;
+  return [C+r*Math.cos(a), C-r*Math.sin(a)];};
+ var P=function(lon,r){var q=xy(lon,r); return q[0].toFixed(1)+' '+q[1].toFixed(1);};
+ var names=Object.keys(ZGLYPH), o='';
+ o+='<circle class="np-ln2" cx="200" cy="200" r="196"/><circle class="np-ln" cx="200" cy="200" r="190"/>'
+  +'<circle class="np-ln" cx="200" cy="200" r="154"/><circle class="np-ln" cx="200" cy="200" r="104"/>';
+ for(var t=0;t<72;t++)o+='<path class="np-ln" d="M'+P(t*5,154)+'L'+P(t*5,t%6?149:144)+'"/>';
+ var mine=[sp.sun,sp.moon,sp.rising];
+ names.forEach(function(n,i){
+  var q=xy(i*30+15,172), el=ZSIGN[ZI[i]][3], col=mine.indexOf(n)>=0?rootPlain(ELEM2ROOT[el]||'')||'':'';
+  o+='<path class="np-ln" d="M'+P(i*30,154)+'L'+P(i*30,190)+'"/>'
+   +'<text class="np-z'+(col?' on':'')+'" x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'"'+(col?' style="fill:'+col+'"':'')
+   +' data-sign="'+n+'">'+ZGLYPH[n]+'\ufe0e</text>';});
+ if(asc!=null)o+='<path class="np-hz" data-mark="rising" d="M'+P(asc,154)+'L'+P(asc+180,154)+'"/>'
+  +'<path class="np-hz" d="M'+P(asc+3,146)+'L'+P(asc,154)+'L'+P(asc-3,146)+'"/>';
+ var seatOf=function(n){var i=names.indexOf(n); return rootPlain(ELEM2ROOT[ZSIGN[ZI[i]][3]]||'')||'';};
+ var sl=sunLon(jd), ml=moonLon(jd);
+ if(sp.sun){var s=xy(sl,129);
+  o+='<g data-mark="sun" style="color:'+seatOf(sp.sun)+'"><path class="np-ray" d="M'+P(sl,104)+'L'+P(sl,120)+'"/>'
+   +'<circle class="np-pl" cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="9"/><circle cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="2.4" fill="currentColor"/></g>';}
+ var el=((ml-sl)%360+360)%360;
+ if(sp.moon){
+  var m=xy(ml,129);
+  o+='<g data-mark="moon" style="color:'+seatOf(sp.moon)+'"><path class="np-ray" d="M'+P(ml,104)+'L'+P(ml,120)+'"/>';
+  /* no time given: the arc the moon crossed that day */
+  if(!at.timed&&at.span){var a0=moonLon(at.span[0]), a1=moonLon(at.span[1]);
+   o+='<path class="np-span" d="M'+P(a0,114)+'A114 114 0 0 0 '+P(a1,114)+'"/>';}
+  o+=sumPhase(m[0],m[1],9,el)+'</g>';}
+ o+='<g data-mark="phase">'+sumPhase(200,200,46,el)+'</g>';
+ var key=[['Sun',sp.sun],['Moon',sp.moon],['Rising',sp.rising]].filter(function(x){return x[1];});
+ var say=key.map(function(x){return x[0]+' '+x[1];}).join(', ')||'Your birth sky';
+ return '<figure class="np-plate"><svg viewBox="0 0 400 400" role="img" aria-label="'+esc(say)+'">'+o+'</svg>'
+  +'<figcaption><span class="pm-eye">Your birth sky</span>'+key.map(function(x){
+   return '<span><i style="background:'+seatOf(x[1])+'"></i>'+x[0]+' <b>'+esc(x[1])+'</b></span>';}).join('')+'</figcaption></figure>';}
+/* the moon's lit part, el being how far it stands ahead of the sun */
+function sumPhase(x,y,r,el){
+ var rx=Math.abs(Math.cos(el*Math.PI/180))*r, wax=el<180;
+ var term=(el<90||(el>=180&&el<270))?0:1;
+ return '<circle class="np-pl" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'"/>'
+  +'<path class="np-lit" data-el="'+el.toFixed(1)+'" d="M'+x.toFixed(1)+' '+(y-r).toFixed(1)
+  +'A'+r+' '+r+' 0 0 '+(wax?1:0)+' '+x.toFixed(1)+' '+(y+r).toFixed(1)
+  +'A'+rx.toFixed(1)+' '+r+' 0 0 '+term+' '+x.toFixed(1)+' '+(y-r).toFixed(1)+'Z"/>';}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
    The owner ruled the little boxes out and icons in: a sign, an animal with
@@ -470,7 +663,7 @@ function sumUnread(r){
     that stood beside the doors is struck (27 November), and the birth's own
     marks are the left rail's bars. Nothing here is read off the field, so
     nothing here is a reading. */
- return sumWho(r,B,false)+hero;}
+ return sumWho(r,B,false)+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -577,8 +770,14 @@ function sumWho(r,B,full){
     sumStatus(), the band, its state and "Where it goes", and the gift rode
     inside it, so the gift stays under the name: tests/gift.js holds that line
     on a new person's first screen, and it was not struck. */
- return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+sumNameBlock(B,full)+'</div>'
-  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')+'</header>'+(full?sumGift():'');}
+ /* THE MASTHEAD: the name large, then the full name and today on one ruled line */
+ var nm=sumNameBlock(B,full), day=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ var first=sumRealName().split(/\s+/)[0]||(full?'You':'');
+ var line=(CURP&&CURP.who&&CURP.who.line)?'<div class="s-pwho">'+esc(CURP.who.line)+'</div>':'';
+ return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+(nm?'<h1 class="s-pname">'+esc(first)+'</h1>':'')+'</div>'
+  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')
+  +'<div class="np-date"><span class="s-pwho">'+((B.full&&B.full!==first)?esc(B.full):'')+'</span><time>'+esc(day)+'</time></div>'
+  +line+'</header>'+(full?sumGift():'');}
 /* THE BAND AND THE GIFT, MOVED OFF THE NAME AND INTO THE INFORMATION COLUMN.
    Read once, at the top of the drivers card (sg-side), next to "What drives
    it" rather than crowding the plate. Both pieces are unchanged, only their

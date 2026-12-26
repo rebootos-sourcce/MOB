@@ -2464,7 +2464,9 @@ const sum=await page.evaluate(()=>{
    right rail's talk button. Every ring the page draws is still held to icon,
    arc and pill, and with none drawn the check passes. */
 /* the person first, up to three (sumLead), then the three joints. 25 December */
-ok(sum.storyP>=3&&sum.storyP<=6,'the story is the three joints with at most three lines on the person before them, got '+sum.storyP);
+/* CHANGED 26 December, owner ruling: the Summary is laid out as a newspaper in chunks, so the three joints are
+   no longer one paragraph each. Every sentence of them is still held, by tests/frontpage.js. */
+ok(sum.storyP>=6,'the story stands in short blocks, not three walls of text, got '+sum.storyP);
 ok(sum.bars>=10,'the left rail is a stack of bars, one per fact, got '+sum.bars);
 ok(sum.fills>=1,'the archetype bars fill, got '+sum.fills);
 ok(sum.empty===0,'every bar prints its value, got '+sum.empty+' empty');

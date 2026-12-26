@@ -316,7 +316,7 @@ function anaTmLabel(it,k,w,h){
  if(room>=56){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
-  else if(anaTmFits(it.nm,11,iw+6))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  else if(anaTmFits(it.nm,12,iw+6))out+='<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
   /* the share, A3, only where a fourth line truly fits: icon, name, amount
      and share stack to about 80 pixels, so a cell under that keeps three
@@ -332,14 +332,14 @@ function anaTmLabel(it,k,w,h){
   /* A DASH IS NOT A FIGURE, 25 December: an empty square kept its dash and
      lost its name, so it read as a blank word. The dash goes first. And where
      the square is wide the name sits beside its figure on the one line. */
-  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,11,iw),
-   nm=one||(anaTmFits(it.nm,11,iw+6)&&(!fig||room>=46));
-  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i></b>';
+  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,12,iw),
+   nm=one||(anaTmFits(it.nm,12,iw+6)&&(!fig||room>=46));
+  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:12px">'+esc(it.f)+'</i></b>';
   if(!nm&&it.f!==undefined)fig=true;
   out+=anaTmIconSvg(d,16);
-  if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  if(nm)out+='<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
-  if(fig)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
+  if(fig)out+='<i class="ana-tm-v" style="font-size:12px">'+esc(it.f)+'</i>';
  }else{
   out+=anaTmIconSvg(d,Math.max(12,Math.min(18,room*0.6)));
  }
@@ -349,8 +349,34 @@ function anaTmLabel(it,k,w,h){
    mark per idea, so a person who learned it on the toggle reads it here. */
 function anaTmShareHtml(s2){
  return '<i class="ana-tm-v ana-tm-v2">'+anaTmIconSvg(ANA_ARCHIC[s2.ic],12)+esc(s2.f)+'</i>';}
+/* A TILE IS A VESSEL, 26 December, owner: the page "to look like the field, the
+   body", with colours that "pop". It is filled from the bottom to the percent it
+   prints, in the Field's own flat colours (PAL_FIELD) at full strength. A count
+   fills to its printed share. A domain carries no figure, only whether the
+   blueprint selected it, so it is full or empty. Nothing read, nothing filled. */
+function anaPop(c){
+ var sets=[PAL,PAL_LIGHT,PAL_TWIN];
+ for(var i=0;i<sets.length;i++)for(var k in PAL_FIELD)if(sets[i][k]===c)return PAL_FIELD[k];
+ return c;}
+function anaTmFrac(k,it){
+ if(it.un)return 0;
+ if(k==='dom')return it.sel?1:0;
+ var f=/%$/.test(String(it.f))?it.f:(it.s2&&/%$/.test(it.s2.f)?it.s2.f:'');
+ var n=parseFloat(String(f).replace(/[^0-9.]/g,''));
+ return n>0?Math.min(1,n/100):0;}
+/* THE WORDS SIT ON ONE SIDE OF THE LINE: in the empty part first, else inside
+   the fill in dark ink. A tile with room for neither puts them on a plate of
+   its own face, so the line never runs through them. */
+function anaTmSide(lab,th,frac){
+ if(frac<=0||!lab)return ['in-empty',''];
+ if(frac>=1)return ['in-fill',''];
+ var need=(/<svg/.test(lab)?27:0)+18*(lab.match(/<b |<i /g)||[]).length+8, fill=frac*th;
+ if(th-fill>=need)return ['in-empty',';--pb:'+fill.toFixed(2)+'px'];
+ if(fill>=need)return ['in-fill',';--pt:'+(th-fill).toFixed(2)+'px'];
+ return ['on-chip',''];}
 function anaTmCellHtml(k,it,L){
  var box=L[it.nm]; if(!box)return '';
+ var col=anaPop(it.c), frac=anaTmFrac(k,it), lab=anaTmLabel(it,k,box.w,box.h), side=anaTmSide(lab,box.h-9,frac);
  var nil=!(it.v>0), on=!!(ANA_PICK&&ANA_PICK.k===k&&ANA_PICK.nm===it.nm);
  var dim=!!(ANA_PICK&&ANA_PICK.k===k&&!on);
  /* THE MEANING IS ON THE HOVER, NEVER ON THE FACE, 27 November: the key
@@ -365,14 +391,15 @@ function anaTmCellHtml(k,it,L){
   +(box.floored?', drawn at the smallest pressable size':'')
   +(!it.un&&it.h?'. '+it.h:'')+(it.say?'. '+it.say:'');
  return '<button type="button" class="ana-tm-cell'+(nil?' nil':'')+(on?' on':'')+(dim?' dim':'')
-  +(box.floored?' floored':'')+'" aria-pressed="'+on+'" '
-  +'style="left:'+box.x.toFixed(2)+'px;top:'+box.y.toFixed(2)+'px;width:'+box.w.toFixed(2)+'px;height:'+box.h.toFixed(2)+'px;--lc:'+it.c+'" '
+  +(box.floored?' floored':'')+' '+side[0]+'" aria-pressed="'+on+'" '
+  +'style="left:'+box.x.toFixed(2)+'px;top:'+box.y.toFixed(2)+'px;width:'+box.w.toFixed(2)+'px;height:'+box.h.toFixed(2)+'px;--lc:'+col+';--th:'+Math.max(0,box.h-9).toFixed(2)+'px'+side[1]+'" '
   +'data-ana="'+esc(k+'|'+it.nm)+'" data-lens="'+k+'" data-nm="'+esc(it.nm)+'" '
   +'title="'+esc(tip)+'" aria-label="'+esc('Open '+tip)+'">'
-  +'<span class="ana-tm-in"><span class="ana-tm-fill" style="background:'+it.c+';opacity:'
-   +(nil?0.12:(0.20+0.5*Math.min(1,(it.v||0)/9))).toFixed(2)+'"></span>'
+  +'<span class="ana-tm-in">'
+  +'<span class="ana-tm-fill" data-frac="'+frac.toFixed(4)+'" style="height:'+(frac*100).toFixed(2)+'%"></span>'
+  +'<span class="ana-tm-lab">'+lab+'</span>'
   +(box.floored?'<span class="ana-tm-hatch" aria-hidden="true"></span>':'')
-  +'<span class="ana-tm-hl" aria-hidden="true"></span><span class="ana-tm-lab">'+anaTmLabel(it,k,box.w,box.h)+'</span></span>'
+  +'<span class="ana-tm-hl" aria-hidden="true"></span></span>'
   +'<span class="ana-tm-ring" aria-hidden="true"></span><span class="ana-tm-lit" aria-hidden="true"></span>'
   +(it.sel?'<span class="ana-tm-mark sel" aria-hidden="true"></span>':'')
   +(it.lead?'<span class="ana-tm-mark lead" aria-hidden="true"></span>':'')
