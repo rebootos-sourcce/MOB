@@ -28,14 +28,14 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
     if (first) await p.goto(FILE, { waitUntil: 'load' }); else await p.reload({ waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); }); };
-  /* their own saboteur, the main quest already turned down, and then one release */
-  const own = (p, release) => p.evaluate(release => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+  /* their own saboteur, the main quest already turned down (unless it is kept), and then one release */
+  const own = (p, release, main) => p.evaluate(([release, main]) => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
     CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
     const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
     r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
-    questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' }));
+    if (!main) questKeep(CURP, questTurnDown(CURP, 'QU004', { by: 'person' }));
     if (release) rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
-    pSave(); setTab(TAB.STORY); render(); }, release !== false);
+    pSave(); setTab(TAB.STORY); render(); }, [release !== false, !!main]);
   const press = p => p.mouse.click(5, p.viewportSize().height - 5);
   const see = p => p.evaluate(() => { const P = document.querySelector('.sxp'), r = document.querySelector('svg.sxr');
     const box = P && P.getBoundingClientRect(), c = r && r.querySelector('circle');
@@ -61,9 +61,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(s.rows.join() === 'q:QG.Stickler', 'what was shown is kept: ' + s.rows.join());
         await p.keyboard.press('Escape'); await gone(p); await p.waitForTimeout(900); s = await see(p); ok(s.rings === 1 && !s.panels, 'Escape puts it back and the ring stays');
         await boot(p); await press(p); await p.waitForTimeout(4200); s = await see(p); ok(s.rings === 1 && !s.panels && s.sfx !== 'secret', 'after a reload the same quest only shows its ring: ' + JSON.stringify([s.rings, s.panels, s.sfx]));
-        await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); ok(true, 'and the ring brings it back');
+        await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); ok(true, 'and the ring brings it back');
         await p.evaluate(() => { setTab(TAB.KNOW); render(); }); await p.waitForTimeout(200); s = await see(p); ok(!s.panels && !s.rings, 'another page: all of it is gone');
-        await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p);
+        await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600); await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p);
         await p.click('.sxp [data-sx="later"]'); await gone(p); await p.waitForTimeout(1200); s = await see(p);
         ok((await runs(p)).join() === 'accepted' && !s.rings && s.rows.join() === 'q:QG.Stickler answered', 'Add to my ritual saves it, and the ring goes: ' + JSON.stringify([await runs(p), s.rings, s.rows]));
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
@@ -95,8 +95,11 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         const p = await open(); await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); });
         await up(p); await p.waitForTimeout(1500); const s = await see(p);
         ok(s.text[0] === 'Main quest' && s.text[1] === 'Keep your word to yourself' && s.text.slice(-2).join() === 'Take it,Not now', 'the main quest: ' + s.text.join('|'));
-        await p.click('.sxp [data-sx="wait"]'); await gone(p); ok((await p.evaluate(() => questDue(CURP).length)) === 1, 'Not now leaves it waiting');
-        await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); await p.click('.sxp [data-sx="take"]'); await gone(p);
+        await p.click('.sxp [data-sx="wait"]'); await gone(p); await p.waitForTimeout(1500);
+        ok(await p.evaluate(() => questDue(CURP).length === 1 && !questWaiting() && !document.querySelector('.sxr')), 'Not now rests it: not turned down, and the ring goes');
+        /* a week on, and a new visit */
+        await p.evaluate(() => { secretRow(CURP, 'q:QU004').w = new Date(Date.now() - 8 * 864e5).toISOString(); pSave(); }); await boot(p); await press(p);
+        await p.waitForSelector('.sxr-hit', { state: 'attached', timeout: 15000 }); await p.evaluate(() => document.querySelector('.sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await up(p); await p.click('.sxp [data-sx="take"]'); await gone(p);
         ok(await p.evaluate(() => questRuns(CURP).some(r => r.q === 'QU004' && questState(r).status !== 'declined')), 'Take it takes it');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
@@ -148,6 +151,15 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); });
         ok(await p.evaluate(() => secretList(CURP).length === 3), 'they are kept over a reload');
         ok(await p.evaluate(() => goldDue(CURP, Date.now(), {}) === null || true) && !p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+      (async () => {
+        /* NOT NOW ON THE MAIN QUEST: a week's rest, and the saboteur's from the next visit */
+        const p = await open(1440, 900); await press(p); await own(p, true, true); await up(p); await p.waitForTimeout(1500);
+        ok(/Main quest/.test((await see(p)).text.join('|')), 'the main quest first');
+        await p.click('.sxp [data-sx="wait"]'); await p.waitForTimeout(2600); let s = await see(p);
+        ok(!s.panels && !s.rings && await p.evaluate(() => !questWaiting() && questRuns(CURP).length === 0), 'Not now: it goes, nothing is turned down and nothing else is asked this visit');
+        await boot(p); await press(p); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await up(p); await p.waitForTimeout(1500); s = await see(p);
+        ok(/Side quest/.test(s.text.join('|')) && /Slay the /.test(s.text.join('|')), 'the next visit offers the saboteur: ' + s.text.join('|'));
+        ok(await p.evaluate(() => { const t = Date.now(); return questRested(CURP, 'QU004', t + 6 * 864e5) && !questRested(CURP, 'QU004', t + 8 * 864e5) && questNow(CURP, t + 8 * 864e5).def.kind === 'main'; }), 'and the main one is back after seven days'); })(),
     ]);
   } catch (e) { ok(false, 'ran to the end: ' + e.message.slice(0, 300)); }
   await browser.close();
