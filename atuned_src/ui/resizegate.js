@@ -41,3 +41,14 @@ function atuResizeOff(fn){
  RZ_ON=RZ_ON.filter(function(f){return f!==fn;});
  RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
 addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
+
+/* NO :has() ASKS ABOUT AN INLINE STYLE, 26 December. A selector such as :has(#rel[style*="flex"]) makes every
+   style write anywhere in the document, a hit button or a glow moved each frame, restyle html and body before the
+   next one: on the Compass that was most of its style work. The four elements the sheet asks about carry their
+   inline display as data-d instead, kept here so no code that opens or closes them has to know. */
+(function(){
+ if(typeof MutationObserver==='undefined')return;
+ function said(el){var d=el.style.display; if(el.getAttribute('data-d')!==d)el.setAttribute('data-d',d);}
+ var watch=new MutationObserver(function(L){L.forEach(function(m){said(m.target);});});
+ ['rdrill-none','login','ob','rel'].forEach(function(id){var el=document.getElementById(id); if(!el)return;
+  said(el); watch.observe(el,{attributes:true,attributeFilter:['style']});});})();
