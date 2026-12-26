@@ -13457,6 +13457,10 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-sc.fill>*{animation:cpin .32s var(--ease-out,ease-out) both;animation-delay:calc(var(--i,0) * 55ms)}
 @keyframes cpin{from{opacity:0;transform:translateY(10px)}}
 .cp-c{background:#fff;border:1px solid #D9D5D0;border-radius:12px;padding:11px 12px;box-sizing:border-box}
+.cp-dn summary{cursor:pointer;min-height:24px;line-height:24px}
+.cp-dn summary:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.cp-dn[open] summary{margin-bottom:6px}
+.cp-dn .cp-s{margin-top:8px}
 .cp-c.lock{background:rgba(255,255,255,.45);border-color:rgba(27,23,20,.10)}
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
 /* SOLID AND FLAT, 25 December, his words: "The becoming release cards are too pastel... solid red or solid green, flat."
