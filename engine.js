@@ -57798,7 +57798,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -57926,7 +57926,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_BACK]}]});
+ {name:'back',kind:'read',words:[HUB_PUSH]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
@@ -57986,7 +57986,28 @@ var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can
 function hubSmall(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
+/* PUTTING CQ RIGHT IS NOT PART OF THE STORY, 26 December. With no reply model
+   "no, that's wrong" and "you keep asking me the same thing" were filed as
+   lines of the person's day, kept in the draft and committed with it. The
+   whole turn has to be the correction or the complaint: "that's wrong, she was
+   my sister" carries the story and stays, "it was wrong" is about the day, and
+   "that is not me" still lands its verdict and stays. */
+var HUB_PUSH_1="(?:(?:that|this)(?:'s|s| is)? (?:not (?:quite |really )?(?:right|true|correct|it)|wrong|incorrect)"
+ +"|(?:that|this) isn't (?:right|true|correct|it)"
+ +"|(?:(?:that's|thats|that is|this is) )?not what i (?:said|meant)"
+ +"|i (?:didn't|did not|never) (?:say|said|mean) that"
+ +"|you(?:'ve| have)? got (?:that|it|me) wrong"
+ +"|you(?:'re|re| are) (?:wrong|not listening(?: to me)?|not hearing me|repeating yourself)"
+ +"|you (?:misheard|misunderstood)(?: me)?"
+ +"|you keep (?:asking|saying|repeating)(?: me)?(?: (?:that|this|yourself|the same (?:things?|questions?)(?: again)?))?"
+ +"|you (?:have )?already (?:asked|said)(?: me)? that|you (?:asked|said)(?: me)? that already"
+ +"|stop (?:repeating yourself|saying that|asking(?: me)?(?: (?:that|this|questions|that question))?))";
+var HUB_PUSH=new RegExp("^(?:(?:(?:no|nope|nah|wait|actually|hey|um|uh|ok|okay|sorry|so|please|cq|seaq) )*"
+ +HUB_PUSH_1+"(?: (?:at all|again|please|cq|seaq|though))*(?: |$))+$");
+function hubPushback(text){
+ return HUB_PUSH.test(String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim());}
 function hubAside(text){
+ if(hubPushback(text))return true;
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
  var it=srcIntent(text); if(!it||it.intent==='reject')return false;
