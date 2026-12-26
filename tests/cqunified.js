@@ -208,7 +208,8 @@ ok(/function quizCQ\(/.test(funnelSrc)&&/cqFigure\(/.test(funnelSrc),'the teachi
    ok(out.char==='Not enough yet','the character dial says it too, '+JSON.stringify(out.char));
    ok(out.drill&&/Not enough yet/.test(out.drill)&&!/CQ 5\b/.test(out.drill),'the core drill says it too, '+JSON.stringify(out.drill));
    ok(!/ins-fg/.test(out.prac),'the practitioner rail prints no CQ on a snapshot with no tier');
-   ok(/ins-fg/.test(out.fullPrac)&&/100%/.test(out.fullPrac),'and prints it on a complete one');
+   /* CHANGED 25 December, the owner: coherence is a number, never a percent */
+   ok(/ins-fg/.test(out.fullPrac)&&/>100</.test(out.fullPrac)&&!/%/.test(out.fullPrac),'and prints it on a complete one, as a number');
    ok(err.length===0,'no page error, '+err.join(' | '));
    await ctx.close();
   }
