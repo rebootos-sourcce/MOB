@@ -30,6 +30,7 @@
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
+- **A told story is offered:** when you go quiet CQ asks once, "Shall I keep it?" Morning says why when it cannot run, and a ritual's timer is on the page.
 - **Quests, step 3:** CQ asks "Do you want to do that, now or later?" A quest you keep shows in the ritual with Run now.
 - **Quests, step 2:** ask CQ "What should I work on?" and she names one saboteur and why.
 - **Quests, step 1:** a heavier story can no longer award Integrated, and a release run from Quick now counts toward it.

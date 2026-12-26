@@ -78,16 +78,16 @@ const booted=async p=>{try{await p.waitForFunction(
    const groups=[...document.querySelectorAll('#imp .ip-sh + .ip-cloud')].map(c=>[...c.querySelectorAll('.ip-ql')].map(b=>({i:+b.dataset.imp,t:b.textContent.trim()})));
    const flat=[].concat(...groups);
    const land={}; ((CURP.story&&CURP.story.entries)||[]).forEach(e=>{const ps=storyPlace(parseStory(e.text,e.verdicts),e.placed); (ps.imprints||[]).forEach(im=>{land[im.node]=1;});});
-   const form=n=>{const f=RELEASE_SAY[n.k]; return (f||('I\u2019m releasing '+impPlain(n.k).toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.'));};
+   const form=(n,w)=>'Release '+impPlain(n.k).toLowerCase().replace(/\bgod\b/g,'God')+' around '+w+'.';
    return {groups:groups.map(g=>g.length), sets:groups.map(g=>g.map(x=>x.i).sort().join(',')), landed:flat.every(x=>land[x.i]),
-    tails:flat.map(x=>/ (this|that)\.$/.test(x.t)?RegExp.$1:''), words:flat.every(x=>{const n=BY[x.i]; const t=x.t.replace(/ (this|that)\.$/,' {t}.'); return !!n&&(t===form(n)||form(n).replace('{t}','this')===x.t||form(n).replace('{t}','that')===x.t);}),
+    tails:flat.map(x=>/ (this|that)\.$/.test(x.t)?RegExp.$1:''), words:flat.every(x=>{const n=BY[x.i]; return !!n&&(x.t===form(n,'this')||x.t===form(n,'that'));}),
     adj:flat.map(x=>x.t), hasTable:typeof RELEASE_SAY==='object'&&RELEASE_SAY.Envy==='I\u2019m envious around {t}.'&&RELEASE_SAY.Addiction==='I\u2019m addicted to {t}.'&&RELEASE_SAY.Jealousy==='I have jealousy around {t}.'&&RELEASE_SAY.Shame==='I\u2019m ashamed around {t}.'&&RELEASE_SAY['Resentment (Solar)']==='I\u2019m resentful about {t}.'&&RELEASE_SAY.Control==='I\u2019m controlling around {t}.'&&RELEASE_SAY['Doubt Of God']==='I doubt God around {t}.',
     god:(()=>{const n=BY[88]; return impSayLine(n,'this');})(), plain:impSayLine(BY[18],'that')};});
   ok(sv2.groups.every(n=>n>=1&&n<=3)&&sv2.landed,T+'each sentence shows 1 to 3 patterns, every one the engine landed from that entry: '+JSON.stringify(sv2.groups));
   ok(new Set(sv2.sets).size===sv2.sets.length,T+'no two sentences carry the same set of patterns: '+JSON.stringify(sv2.sets));
   ok(sv2.tails.length>1&&sv2.tails.every((t,i)=>t===(i%2?'that':'this')),T+'"this" and "that" alternate down the list: '+sv2.tails);
-  ok(sv2.words&&sv2.hasTable,T+'every line is the engine table\'s phrase for its pattern, with the adjective forms (envious, addicted, ashamed, resentful, controlling, jealousy) in the table: '+JSON.stringify(sv2.adj));
-  ok(sv2.god==='I doubt God around this.'&&sv2.plain==='I\u2019m releasing lust around that.',T+'God keeps its capital and a pattern with no form reads "I\u2019m releasing <pattern> around that.": '+sv2.god+' | '+sv2.plain);
+  ok(sv2.words&&!sv2.adj.some(x=>/\bI\b|I\u2019m/.test(x)),T+'every line offers its pattern to release and says nothing about the person: '+JSON.stringify(sv2.adj));
+  ok(sv2.god==='Release doubt of God around this.'&&sv2.plain==='Release lust around that.',T+'God keeps its capital: '+sv2.god+' | '+sv2.plain);
   const pn=await pg.evaluate(()=>({cards:document.querySelectorAll('#strel .st-rq').length,picked:Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).length,go:(()=>{const g=document.getElementById('strun')||document.getElementById('strshow'); return !!g&&!g.disabled;})(),cnt:document.querySelector('.r11-cnt').textContent.trim(),rings:!!document.querySelector('#strel .r11-rings')}));
   ok(pn.cards===3&&pn.picked===3&&pn.go===true&&pn.cnt==='100',T+'the Release panel is filled in Story view with the engine\'s own three picks and Release now stands in its place (a worked example shows it, the real run is held by tests/releasechain.js 9b): '+JSON.stringify(pn));
   await pg.evaluate(()=>{for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel();});

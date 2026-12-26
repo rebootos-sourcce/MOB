@@ -1881,7 +1881,10 @@ function stSaid(){
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
- return at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;}
+ var said=at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;
+ /* and a line of small talk is left out wherever it was said (hubSmall, engine/hubintent.js), after a reload too */
+ var L=said.split('\n'), kept=L.filter(function(x){return !hubSmall(x);});
+ return kept.length===L.length?said:kept.join('\n');}
 function stCommit(chime){
  /* AN ENTRY THAT READS AS NOTHING IS STILL THE PERSON'S OWN WORDS, round NZ,
     21.I1. This used to refuse the whole commit whenever the sniffer found no
