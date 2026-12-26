@@ -524,21 +524,33 @@ var INSH_SPK_CSS='#rpanel #inspk{display:none}'
  +'color:var(--hzd,#57504A);box-shadow:none}'
  /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
  +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
- +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
- +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
- +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
- +'#rpanel #inspk[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
- +'#rpanel #inspk:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+ +'.ac-row .rel-spk{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;margin:0 8px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}'
+ +':is(#rpanel #inspk,.rel-spk) svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
+ +':is(#rpanel #inspk,.rel-spk)[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
+ +':is(#rpanel #inspk,.rel-spk):focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+/* THE SAME RING IN A RELEASE, 26 December, beside the Binaural tone switch
+   (relToneRow, ui/release.js) and, once a run is up and the switches are gone,
+   at the top beside the bookmark (relTopBtns). One drawing, one meaning and
+   one press: it is read off #inspk. */
+function insSpkCss(){
+ if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}}
+function insSpkRing(cls){
+ var k=document.getElementById('inspk'); if(!k)return '';
+ insSpkCss();
+ return '<button type="button" id="relspk" class="'+(cls?cls+' ':'')+'rel-spk" aria-label="Speakers" aria-pressed="'+!!sndSpk(INSH.ac||BED_AC)+'" data-tip-k="Speakers" data-tip="'+esc(unpackOf('harmonic speakers'))+'">'+k.innerHTML+'</button>';}
 function insSpkPaint(){
+ var r=document.getElementById('relspk'); if(r)r.setAttribute('aria-pressed',sndSpk(INSH.ac||BED_AC)?'true':'false');
  var k=document.getElementById('inspk'); if(!k)return;
- if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}
+ insSpkCss();
  if(INSH.on)k.setAttribute('data-on','1'); else k.removeAttribute('data-on');
  k.setAttribute('aria-pressed',sndSpk(INSH.ac)?'true':'false');
  var say=typeof unpackOf==='function'?unpackOf('harmonic speakers'):'';
  if(say&&k.getAttribute('data-tip')!==say)k.setAttribute('data-tip',say);}
 function insSpkPress(){
- if(sndOneEar(INSH.ac)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
- var on=!sndSpk(INSH.ac), kept=sndSpkSet(on);
+ if(sndOneEar(INSH.ac||BED_AC)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
+ var on=!sndSpk(INSH.ac||BED_AC), kept=sndSpkSet(on);
  insSpkPaint();
  if(!kept)status('That could not be saved in this browser.','fail');
  else status(on?'The tone is set for speakers.':'The tone is set for headphones.');}
@@ -599,6 +611,6 @@ try{
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#insharm');
   if(b)insHarmPress();
-  else if(e.target&&e.target.closest&&e.target.closest('#inspk'))insSpkPress();});
+  else if(e.target&&e.target.closest&&e.target.closest('#inspk,#relspk'))insSpkPress();});
  insHarmPaint();
 }catch(e){}
