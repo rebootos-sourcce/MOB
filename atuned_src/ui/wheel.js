@@ -1022,6 +1022,9 @@ var PUL_CLK=0, PUL_LAST=null;
 function pulseRate(r){
  var dq=clamp((+(r&&r.DQ)||0)/100,0,1);
  return lerp(PUL_LO,PUL_HI,dq)*(1+PUL_WAVE*dq*Math.sin(S.t*TAU*PUL_WAVE_HZ));}
+/* the speed of a pulse on a line of tension t, px a second: the square root's wave on a string. The Avatar's field
+   dashes read it too (ui/avstagefx.js), so the two pages move in one hand */
+function pulseSpeed(t){return 16+68*Math.sqrt(t);}
 function pulses(list,r){
  if(REDUCED||!list.length)return;
  var step=(PUL_LAST===null||S.t<PUL_LAST)?0:(S.t-PUL_LAST);
@@ -1031,7 +1034,7 @@ function pulses(list,r){
   if(p.a<=0.01)continue;
   /* spacing and speed, both off t: the period from 96 slack to 48 taut, the
      speed from 16 to 84 pixels a second on the square root */
-  var per=96-48*t, sp=16+68*Math.sqrt(t);
+  var per=96-48*t, sp=pulseSpeed(t);
   /* a phase per thread off its own end, so neighbours never march in step */
   var ph=(((p.x0*12.9898+p.y0*78.233)%1)+1)%1*per;
   g.setLineDash([PULSE_LEN,per-PULSE_LEN]);

@@ -180,7 +180,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      the Ritual place icon, the Body left rail's labels, figures and tiles, the fold chevron, the Compass rail's orbs and marks, the Insight header icons
      and "Back to the compass". And the Field's CQ label is the comp's ink, and the old #popbtn header button is gone. */
   const TKS=[[3,'.bm-ptnm','fs',12],/* CHANGED 22 December, owner ruling: the fold chevron is gone from the Body, so it has no size to hold */
-   [4,'.ins-harm svg','w',16],[5,'.r9-pl svg','w',26]];
+   /* the header's glyph is the 26 wide tone symbol since 25 December (07b9bca6e) */ [4,'.ins-harm svg','w',26],[5,'.r9-pl svg','w',26]];
   const tkOff=[]; let lastTab=null;
   for(const [tabK,sel,prop,base] of TKS){
    const tabN=await pg.evaluate(k=>({3:TAB.ENERGY,4:TAB.COMPASS,5:TAB.RITUAL}[k]),tabK);

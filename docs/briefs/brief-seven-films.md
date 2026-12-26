@@ -43,11 +43,14 @@ One film at the top of each page, full width. It waits to be played before it ma
 - Outside: painted, with newsprint dots and film grain at 27 percent. Slightly hotter key on the shoulder and the top edge of the phone. People hold nearly still. The world behind them moves in real depth and never loops back and forth.
 - Inside: the color drops away and only their outline is left. Then simple, flat, moving lines, each with a job, a weight and a personality. If it needs a label to be understood, redraw it.
 - Pop-ups: comic lettering for sounds (BRRP), message balloons for texts.
-- Camera: placed and still, in the manner of David Fincher. Light by way of Frederick Elmes. Cuts by way of Edgar Wright: fast, on the sound, funny when they can be.
+- Camera: placed and still, in the manner of David Fincher. Light by way of Frederick Elmes. Hold a shot until something changes, then cut on the sound. Never go back to a shot we have already used.
+- Faces: nobody acts with their face, and we never cut to someone already upset. The place, the hands, the outline and the thing inside do the acting.
+- Motion: the camera and breathing move on every frame. The knot winds in steps, every second frame, with its colors slipping out of line only around itself. When it lets go it moves smoothly. The background to this is in [spider-verse-animation-notes.md](spider-verse-animation-notes.md); animators read it first.
 
 ## Sound
 
-- Strings and percussion. The music is another character in the scene. Every drawn thing has its own little sound. Playful, never for kids.
+- Strings and percussion. Everything is calm until it is not. Low, slow strings while life is ordinary. When the trigger lands, the calm stops and the strings go out of tune with each other. No plucked tunes, nothing cute.
+- The music is another character in the scene, and drawn things have their own sound. Leave real silence before the inside and before the truth.
 - An electrical hum, slightly sour, sits around every knot. Each film adds one voice. June has seven.
 - Relief: the hum slides home into the app’s harmonizer notes (417, 528, 639 and the rest), lowest first, nine hundredths of a second apart, the way the app plays a signature.
 - We hear the phone. We hear the helicopter, just barely.
@@ -65,32 +68,26 @@ Anxiety. Film made. In review.
 - **What happens:** “Hey. We gotta talk.”
 - **What it tells them:** Was it something I said?
 - **What was real:** What do you want for dinner?
-- **What stays:** She answers “Tacos.” The knot is still there, asleep. It gives one small buzz before the end.
+- **What stays:** She answers “Tacos.” and her light goes out. The knot is still there, asleep. So is everybody else’s.
 - **Inside:** One knot
-- **Place:** City apartment at night, painted. Magenta sign outside, teal office windows, one amber lamp. The city moves slowly past in real depth: near roofs quicker than far towers. A helicopter crosses once. Lights go on and off.
-- **Person:** Approved. Dark hair up, loose strands, green jacket. Hands and phone are the same model in every shot.
+- **Place:** Her room at night, painted, seen first through the doorway. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.
+- **Person:** Approved. Dark hair up, loose strands. After the opening we see her hand, her outline and her shape in the window. We never cut to a worried face.
 - **Arc:** Ease → Jolt → Worry → Racing → Dinner → Letting go → Relief
 - **Color:** Before #2A1B3D #C2577E #F0A35E. Taken #0B0A0D #F0C04A #D9482F. After #1B2A44 #5FA79C #F0A35E
 
 | Time | Shot | We see | We hear | Words on screen |
 |---|---|---|---|---|
-| 0.0 | Wide | Maya by the window with her phone. She is happy. The city is moving. | Pizzicato tune, warm strings, soft shaker. A helicopter outside, very quiet. |  |
-| 3.4 | Close | Her face. Nothing is wrong. | The tune keeps going. |  |
-| 5.2 | Insert | The phone jumps in her hand. BRRP BRRP. | Two buzzes. The tune stops in the middle of a phrase. |  |
-| 5.9 | Close | The messages pop up beside her. | A light pluck for the first. A low cello note and a drum for the second. | Hey. We gotta talk. |
-| 7.2 | Eyes | Her brow moves. The city freezes. | Two violins, a half step apart. |  |
-| 7.9 | Inside | Everything goes dark except her outline. An old knot sleeps under her heart. It wakes up, grabs the nerve like a string and pulls. The pull runs up to her head and a thought lands. | The knot is a cello with an electrical hum around it. Each pull plucks up the string. Each thought is a woodblock. | This was here before the text. |
-| 13.6 | Insert | Three typing dots. | Silence, then one small tick for each dot. |  |
-| 14.2 | Inside | Pull, thought. Pull, thought. Faster. | Plucks come in more keys and do not agree. | Did they find out? |
-| 15.5 | Eyes | A quarter of a second of her real face. | Strings climbing. |  |
-| 15.9 | Inside | The knot is huge and very proud of itself. | Everything at once. The hum is at its sourest. | Us? Me? |
-| 17.3 | Insert | BRRP. The question arrives. | Dead stop. One full second of nothing. Then a silly little pluck. | What do you want for dinner? |
-| 19.4 | Close, inside showing | The knot is caught mid-pull. It lets go, sinks, and curls up. Three rings leave her. | A long embarrassed slide down. Then the harmonizer chord, lowest note first. |  |
-| 22.8 | Over the shoulder | She types back. | The tune starts again. | Tacos. |
-| 25.0 | Wide | Same window, same city. She is smiling at it. | The tune gets to finish its phrase. |  |
-| 27.5 | Inside | Black. The knot opens one eye. | One sour little pluck. |  |
-| 28.3 | Wide | Back to her. Fade. | Last chord. |  |
-| 30.0 | End | | | |
+| 0.0 | Wide | Through her doorway: Maya on her phone, the city going past the window. Nothing is wrong. We stay a long time. | Low strings, slow and warm. The room, the city, a helicopter you barely notice. |  |
+| 7.2 | Close on her hand | The phone moves in her hand. BRRP. | One buzz. The strings do not react. | Hey. |
+| 9.9 | Same shot, held | The second message lands. The light drops and the city stops. | The strings stop. One note is left, and it slides sour. | We gotta talk. |
+| 12.2 | Inside | Everything goes dark except her outline. An old knot sits under her heart, and it starts to turn. | An electrical hum. Her heartbeat. Two strings a half step apart. | This was here before the text. |
+| 15.5 | Inside | The knot winds tighter. Each pull runs up the nerve to her head, and another thought lands. | Each thought adds strings, higher and further out of tune. | Was it something I said? Is it us? They’re leaving. It’s me. |
+| 20.2 | Her phone | Three typing dots. | Nothing at all. |  |
+| 21.6 | Same shot, held | The question arrives. | One small buzz. Then nothing again. | What do you want for dinner? |
+| 23.4 | Close under her heart | The knot lets go and sinks. Rings leave her. | The harmonizer chord, lowest note first. |  |
+| 26.4 | From the street | Her window. We keep pulling back until it is one of dozens. Her light goes out. | The low strings from the start come back. | Tacos. |
+| 29.9 | From the street, held | A small knot glows in her dark window. Then in another, and another. | A hum so quiet it could be the building. |  |
+| 32.0 | End | | | |
 
 ## Film 2: Daniel. He was already shouting
 
