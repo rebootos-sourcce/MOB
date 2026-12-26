@@ -533,7 +533,7 @@ function j3Mount(){
  hd.appendChild(acts);
  JR3.line=mjLineGet()||'';
  h.appendChild(hd); h.appendChild(j3TypeBox()); h.appendChild(c);
- if(STV.typed)h.appendChild(mjBar()); else mjDictCut();
+ if(STV.typed){var v=document.createElement('div'); v.id='mjver'; h.appendChild(v); h.appendChild(mjBar()); mjVerPaint();} else mjDictCut();
  j3Wire(); }
 /* TYPING IS IN THE CENTRE, 25 December, so the circle beside it never moves: the box the keyboard opens and the
    one line to write on are moved here out of CQ's column, and the line stands whether the keyboard is open or not. */
