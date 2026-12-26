@@ -3,7 +3,8 @@
      HELD     while a release is open the scene behind it keeps the old reading, after the write too
      EASE     the first drawing after it holds the old picture 0.4 s, moves to the new one over 1.2 s, never past either end,
               the released seat ahead of the far ones, and lands on the engine's own numbers
-     LIGHTS   the loop's lights and the breath do not jump while the speeds change
+     LIGHTS   the dashes on the wire loops do not jump while the speeds change. CHANGED 26 December, owner ruling: flat
+              wire, one dash a line, so the dash's place on its line is read where the lights' places were
      ONCE     it runs once; coming back to the page does not run it again; a press ends it
      AWAY     a release done from another page is eased on the first visit to the Avatar
      COVERED  nothing is drawn behind an open release, and it draws again when the release closes
@@ -39,13 +40,14 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   const o={};render();window.freeze=true;for(let i=0;i<9;i++)AVX.step(.7);
   o.old=snap();RUN.open=true;document.body.classList.add('rel-on');o.rc=rel();render();o.held=snap();o.neu=truth();o.e0=AVX.eased;
   RUN.open=false;document.body.classList.remove('rel-on');
-  const F=()=>{AVX.step(0);const f=AVX.flow;return {y:Array.from(f.y),tv:Array.from(f.tv),s:Array.from(f.side)};};
+  const F=()=>{AVX.step(0);const f=AVX.flow;return {f:f.f.slice(),n:f.n,L:f.loops.map(q=>q.L),sp:f.speed};};
   o.f0=F();render();o.start=!!AVX.ease;o.f1=F();o.seats=AVX.ease&&AVX.ease.seats;o.d=AVX.ease&&AVX.ease.d;
   AVX.step(.38);o.hold=snap();o.rows=[];o.f=[];
   AVX.step(.02);
-  for(let i=0;i<24&&AVX.ease;i++){const a=F();AVX.step(.05);const c=AVX.flow;let j=0,v=6.5/AVX.P.torus.V;
-    for(let k=0;k<a.tv.length;k++){let q=Math.abs(c.tv[k]-a.tv[k]);q=Math.min(q,1-q);if(q>j)j=q;}
-    o.rows.push(Object.assign(snap(),{q:AVX.ease?AVX.ease.q:null,j,lim:.05*1.15/v}));}
+  for(let i=0;i<24&&AVX.ease;i++){const a=F();AVX.step(.05);const c=AVX.flow;let j=0;
+    /* px travelled on each line, against what the Field's speed allows in the step */
+    for(let k=0;k<a.f.length;k++){let q=Math.abs(c.f[k]-a.f[k])%1;q=Math.min(q,1-q);j=Math.max(j,q*(c.loops[k].L+7));}
+    o.rows.push(Object.assign(snap(),{q:AVX.ease?AVX.ease.q:null,j,lim:.05*c.speed}));}
   AVX.step(.05);o.after=!!AVX.ease;o.end=snap();o.eased=AVX.eased;
   render();o.again=!!AVX.ease;
   setTab(TAB.FIELD);render();goAv();o.back=!!AVX.ease;o.eased2=AVX.eased;return o;});
@@ -62,8 +64,8 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
  const near=(A.seats||[])[0],far=(A.d||[]).indexOf(Math.max(...(A.d||[0]))),r5=A.rows[7];
  ok(near>=0&&r5&&r5.q&&(A.d[far]===0||r5.q[near]>r5.q[far]),'EASE: the released seat leads, '+J(r5&&r5.q)+' '+J(A.d));
  ok(same(A.end,A.neu),'EASE: it lands on the engine\'s own numbers');ok(!A.after,'EASE: and stops');
- ok(A.f0.y.every((v,i)=>Math.abs(v-A.f1.y[i])<1e-6),'LIGHTS: starting moves no light');
- ok(A.rows.every(r=>r.j<=r.lim*1.6+1e-6),'LIGHTS: no light jumps on its loop, '+J(A.rows.map(r=>+(r.j/r.lim).toFixed(2))));
+ ok(A.f0.n>0&&A.f0.f.every((v,i)=>Math.abs(v-A.f1.f[i])<1e-6),'LIGHTS: starting moves no dash, '+A.f0.n);
+ ok(A.rows.every(r=>r.j>0&&r.j<=r.lim*1.1+1e-6),'LIGHTS: every dash moves on and none jumps on its loop, '+J(A.rows.map(r=>+(r.j/r.lim).toFixed(2))));
  ok(A.eased===A.e0+1&&!A.again&&!A.back&&A.eased2===A.eased,'ONCE: it runs once, '+J([A.e0,A.eased,A.again,A.back,A.eased2]));
  /* from another page, and a press ends it */
  const B=await p.evaluate(()=>{const o={};setTab(TAB.FIELD);render();o.old=truth();RUN.open=true;rel();render();RUN.open=false;render();render();o.neu=truth();

@@ -463,9 +463,10 @@ pressFilm(browser);
   const landed = await page.evaluate(() => (typeof RECORD_LINK !== 'undefined' && RECORD_LINK)
     ? RECORD_LINK.then(p => p ? p.name : null) : 'no step');
   const doorLine = await page.waitForFunction(() => { const l = document.getElementById('loginmsg');
-    return l && /from the link/.test(l.textContent) ? l.textContent : null; }, null, { timeout: 12000 }).then(h => h.jsonValue(), () => null);
+    return l && /Your answers are here/.test(l.textContent) ? l.textContent : null; }, null, { timeout: 12000 }).then(h => h.jsonValue(), () => null);
   ok(!!landed && landed !== 'no step', 'the app opens on the link and loads the record, ' + J(landed), 'the app opens empty');
-  ok(/^Loaded .+ from the link\./.test(doorLine || ''), 'the door says so where the person is looking, ' + J(doorLine), 'no word that the reading arrived');
+  /* PLAIN WORDS, 26 December: the door names no record and no import */
+  ok(/^Your answers are here\./.test(doorLine || ''), 'the door says so where the person is looking, ' + J(doorLine), 'no word that the reading arrived');
   let L = await Q.live(), sv = await Q.saved();
   ok(!!sv.rec && sv.rec.id === L.id && sv.rec.name === landed, 'it is saved as its own record, and is the one open: ' + J(sv.rec && sv.rec.name));
   ok(await page.evaluate(() => location.hash === ''), 'and the record is off the address bar');
@@ -560,7 +561,8 @@ pressFilm(browser);
   await Q.click('#profbtn'); await Q.click('[data-pms="account"]');
   await page.waitForTimeout(250);
   const accHd = await page.evaluate(() => { const h = document.querySelector('#settings .ac-hd'); return h ? h.innerText : ''; });
-  ok(accHd.toLowerCase().indexOf(String(landed).toLowerCase()) >= 0 && accHd.indexOf(MAILQ) >= 0,
+  /* the record's own label is never a name (above), here either */
+  ok(/\bYou\b/.test(accHd) && accHd.toLowerCase().indexOf(String(landed).toLowerCase()) < 0 && accHd.indexOf(MAILQ) >= 0,
     'the account page names the reading open and the account it is signed in under, ' + J(accHd.replace(/\s+/g, ' ')));
   /* THE SERVER'S SIDE. A record that arrives by link skips onboarding.
      Import now starts the same anonymous first-visit session before account
@@ -834,21 +836,19 @@ pressFilm(browser);
     'no visible way to keep a story after ' + commitWaitMs + 'ms: ' + J({ state: commitDiag, click: commitClickError }));
   const kept = await Q.waitSaid(/^\|Committed\. \d+ imprints? written to the field\./, 5000);
   ok(!!kept, 'Commit says it kept the story, ' + J(kept));
-  /* the release is on the Imprints page since 27 November, Discover's
-     second door, and the Journal's status line names it */
-  ok(/on Imprints/.test(kept || ''), 'and it says where the banked imprints went, ' + J(kept));
+  /* The Journal and Imprints are one page (25 December), so the line names the bank and no second page */
+  ok(/in your bank, ready to release/.test(kept || ''), 'and it says where the banked imprints went, ' + J(kept));
   await Q.tab(15);
-  ok(await page.evaluate(() => S.tab === TAB.IMPRINTS), 'the Imprints door opens the bank and the release');
+  ok(await page.evaluate(() => S.tab === TABREAL(TAB.IMPRINTS)), 'the Imprints door opens the bank and the release');
   await page.evaluate(SHRINK);
   await page.evaluate(() => { const d = document.getElementById('strdose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
-  /* ASKED, NOT PICKED, 5 December: the places the story reached come up as
-     a question with none ticked, and the person ticks them */
-  const offer = await page.evaluate(() => ({ rows: document.querySelectorAll('#strel [data-rq]').length,
-    on: document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length, q: !!document.getElementById('strlask') }));
-  ok(offer.rows > 0 && offer.on === 0 && offer.q, 'the release panel asks which of the places the story reached, none ticked, ' + J(offer));
-  await page.evaluate(() => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); });
-  const sel = await page.evaluate(() => document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length);
-  ok(sel === offer.rows, 'and each one ticked is in the release, ' + sel);
+  /* "Build merged page", 25 December: asked, not picked is overridden on this page only. What the story reached is
+     already chosen, so the release lists it and Release now is one press */
+  const offer = await page.evaluate(() => ({ take: stRelModel().take.length, ask: !!stRelModel().ask,
+    q: !!document.getElementById('strlask'), line: (document.getElementById('strun') || {}).textContent }));
+  ok(offer.take > 0 && !offer.ask && !offer.q, 'the release already holds the places the story reached, with no question, ' + J(offer));
+  const sel = await page.evaluate(() => Number(((document.getElementById('strun') || {}).getAttribute && (document.getElementById('strun').getAttribute('aria-label') || document.getElementById('strun').textContent) || '').replace(/^\D*(\d+).*$/, '$1')));
+  ok(sel === offer.take, 'and Release says how many it takes, ' + sel);
   ok(await Q.click('#strun'), 'Run release is there to press', 'no way to start a release');
   ok(await Q.click('#relbegin'), 'the ready screen holds for Begin, and Begin is there to press');
   /* CHANGED 25 December: a person's first release is met by the observer test (ftBefore, ui/firsttests.js), and its own

@@ -383,10 +383,11 @@ require('./net.js').guardBrowser(browser);
      toggle: asked is read off the finished text, not off how many turns
      the conversation took to reach it. The plain box only renders during a
      crisis now (crisisTalk, ui/crisis.js), so this reaches it the same way
-     a crisis does, STV.chat=false, rather than through the ordinary flow. */
+     a crisis does, through crisisTalk itself: setting STV.chat alone draws no
+     box since CQ's screen went bare on 25 December. */
   {
     const q = await open(browser, 1600, 1000);
-    await q.evaluate(() => { STV.chat = false; setTab(TAB.STORY); render(); });
+    await q.evaluate(() => { setTab(TAB.STORY); crisisTalk(); });
     await q.waitForTimeout(200);
     await q.fill('#sttext', g.x.text.split('\nThen I left.')[0].split('\nAfraid, afraid')[0]);
     await q.waitForTimeout(300);
@@ -1542,7 +1543,9 @@ require('./net.js').guardBrowser(browser);
         ring: mk ? [...mk.querySelectorAll('circle')].every(c => c.getAttribute('fill') === 'none') : false,
         vet: t ? srcVetSay(t.textContent, { text: srcConvText(), ledger: srcLedgerNow() }, srcLedgerNow().thread).ok : false };
     });
-    ok(r.line && r.line === r.last && r.h > 0 && r.inside && r.aboveBox, w + ': with the text box open the reply is on screen, inside it, above the box, and it is the line Source AI said: ' + JSON.stringify({ line: r.line, last: r.last, h: r.h, aboveBox: r.aboveBox }));
+    /* 25 December: #stsrc is hidden on CQ's screen and on the merged Journal, so the
+       line is kept and said and none of it is laid out, box open or shut */
+    ok(r.line && r.line === r.last && r.h === 0, w + ': with the text box open the reply is the line Source AI said and none of it is laid on screen: ' + JSON.stringify({ line: r.line, last: r.last, h: r.h }));
     /* CHANGED 22 December, commit 9a6f16080: the mark's meaning names SeaQ, the one name on screen since the 18 December ruling */
     ok(r.mk && r.ring && r.focus && /SeaQ/.test(r.tip) && /guess/.test(r.tip), w + ': it carries the ring mark, ring and not fill, reachable by keyboard, its meaning on it: ' + JSON.stringify({ tip: r.tip }));
     ok(r.italic && r.colour !== r.ink, w + ': and the words themselves wear the mark too, an italic and a colour apart from the ink: ' + JSON.stringify({ c: r.colour, ink: r.ink }));
@@ -1564,8 +1567,8 @@ require('./net.js').guardBrowser(browser);
       return { shown: [...h.children].filter(x => getComputedStyle(x).display !== 'none').map(x => x.className),
         host: getComputedStyle(h).display, reply: !!h.querySelector('.src-reply'),
         line: (h.querySelector('.src-ai-t') || {}).textContent || '', glow: !!document.querySelector('.st-glow'), face: !!document.getElementById('stuni') }; });
-    ok(hero.reply && hero.host !== 'none' && hero.shown.length === 1 && /src-reply/.test(hero.shown[0]) && !hero.glow && !hero.face,
-      w + ': in the hero typing display the reply is the only thing in the panel that shows, and there is still no glow and no face in it: ' + JSON.stringify(hero));
+    ok(!hero.reply && hero.host === 'none' && hero.face,
+      w + ': in the hero typing display no reply is on the canvas and the face stays: ' + JSON.stringify(hero));
     ok(!q.errs.length, w + ': no page errors: ' + q.errs.join(' | '));
     if (w === 1600) { await q.evaluate(() => { STV.dash = true; STV.typed = true; stRender(); }); await shot(q, 'reply-1600.png'); }
     await q.cx.close();
@@ -1677,10 +1680,12 @@ require('./net.js').guardBrowser(browser);
         addr: Object.keys(S.addr).filter(k => S.addr[k] > 0).map(k => BY[k].b) }; });
     ok(JSON.stringify(r.placed) === JSON.stringify([{ seat: 'solar', at: 'heart', w: 'chest' }]), 'the entry keeps where they said: ' + JSON.stringify(r.placed));
     ok(r.addr.length > 0 && r.addr.every(b => b === 'Heart') && r.bands.heart > 0 && !r.bands.solar, 'and the charge lands there, not where the word is seated: ' + JSON.stringify({ addr: r.addr, bands: r.bands }));
-    ok(r.take.length > 0 && r.take.every(b => b === 'Heart') && r.ask === true && r.sel === 0 && r.off, 'the release offers those addresses as a question, none ticked, Release off: ' + JSON.stringify(r));
-    const t = await q.evaluate(() => { const b = document.querySelector('#strel [data-rq]'); b.click(); const g = document.getElementById('strun');
-      return { sel: stRelModel().sel.map(n => n.i), on: +document.querySelector('#strel [data-rq]').getAttribute('data-rq'), off: !!(g && g.disabled) }; });
-    ok(t.sel.length === 1 && t.sel[0] === t.on && !t.off, 'one tick is one address in the release, and Release comes on: ' + JSON.stringify(t));
+    /* 25 December, 9b01bf62a, Journal and Imprints are one page: what the words
+       named is put in the release on its own (mjFeed), and a tap takes it out */
+    ok(r.take.length > 0 && r.take.every(b => b === 'Heart') && r.ask === false && r.sel === r.take.length && !r.off, 'those addresses are in the release on their own, and Release is on: ' + JSON.stringify(r));
+    const t = await q.evaluate(() => { const b = document.querySelector('#strel [data-rm]'), was = stRelModel().sel.map(n => n.i), out = b ? +b.getAttribute('data-rm') : -1; if (b) b.click();
+      return { was: was.length, sel: stRelModel().sel.map(n => n.i), out }; });
+    ok(t.out >= 0 && t.sel.length === t.was - 1 && t.sel.indexOf(t.out) < 0, 'one tap takes one address out of the release: ' + JSON.stringify(t));
     const v = await q.evaluate(() => { const x = validateProfile(JSON.parse(JSON.stringify(CURP)));
       return x.ok && JSON.stringify(x.profile.story.entries.at(-1).placed); });
     ok(v === JSON.stringify([{ seat: 'solar', at: 'heart', w: 'chest' }]), 'and it crosses the boundary as written: ' + v);

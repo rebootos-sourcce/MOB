@@ -26,27 +26,21 @@ const K=(d,size,see,hear,v,line)=>({d,size,see,hear,v,line});
 const FILMS=[
 {id:'maya',who:'Maya',feel:'Anxiety',title:'It was about dinner',inside:'One knot',
  truth:'The feeling was there before the text. The text gave it something to hold.',
- want:'To know they are okay.',old:'An old uncertainty she never finished feeling. It sits under her heart.',trigger:'“Hey. We gotta talk.”',says:'Was it something I said?',real:'What do you want for dinner?',after:'She answers “Tacos.” The knot is still there, asleep. It gives one small buzz before the end.',
+ want:'To know they are okay.',old:'An old uncertainty she never finished feeling. It sits under her heart.',trigger:'“Hey. We gotta talk.”',says:'Was it something I said?',real:'What do you want for dinner?',after:'She answers “Tacos.” and her light goes out. The knot is still there, asleep. So is everybody else’s.',
  pal:[['Before','#2A1B3D','#C2577E','#F0A35E'],['Taken','#0B0A0D','#F0C04A','#D9482F'],['After','#1B2A44','#5FA79C','#F0A35E']],
- env:'City apartment at night, painted. Magenta sign outside, teal office windows, one amber lamp. The city moves slowly past in real depth: near roofs quicker than far towers. A helicopter crosses once. Lights go on and off.',
- cast:'Approved. Dark hair up, loose strands, green jacket. Hands and phone are the same model in every shot.',
+ env:'Her bedroom at night, painted. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.',
+ cast:'Approved. Dark hair up, loose strands. We see her small in the room, her hand, and her outline. We never cut to a worried face.',
  arc:[['Ease',.12],['Jolt',.42],['Worry',.62],['Racing',.94],['Dinner',.5],['Letting go',.3],['Relief',.1]],
- sh:[K(3.4,'Wide','Maya by the window with her phone. She is happy. The city is moving.','Pizzicato tune, warm strings, soft shaker. A helicopter outside, very quiet.'),
-  K(1.8,'Close','Her face. Nothing is wrong.','The tune keeps going.'),
-  K(.65,'Insert','The phone jumps in her hand. BRRP BRRP.','Two buzzes. The tune stops in the middle of a phrase.'),
-  K(1.35,'Close','The messages pop up beside her.','A light pluck for the first. A low cello note and a drum for the second.','', 'Hey. We gotta talk.'),
-  K(.7,'Eyes','Her brow moves. The city freezes.','Two violins, a half step apart.'),
-  K(5.7,'Inside','Everything goes dark except her outline. An old knot sleeps under her heart. It wakes up, grabs the nerve like a string and pulls. The pull runs up to her head and a thought lands.','The knot is a cello with an electrical hum around it. Each pull plucks up the string. Each thought is a woodblock.','','This was here before the text.'),
-  K(.55,'Insert','Three typing dots.','Silence, then one small tick for each dot.'),
-  K(1.35,'Inside','Pull, thought. Pull, thought. Faster.','Plucks come in more keys and do not agree.','','Did they find out?'),
-  K(.35,'Eyes','A quarter of a second of her real face.','Strings climbing.'),
-  K(1.45,'Inside','The knot is huge and very proud of itself.','Everything at once. The hum is at its sourest.','','Us? Me?'),
-  K(2.1,'Insert','BRRP. The question arrives.','Dead stop. One full second of nothing. Then a silly little pluck.','','What do you want for dinner?'),
-  K(3.4,'Close, inside showing','The knot is caught mid-pull. It lets go, sinks, and curls up. Three rings leave her.','A long embarrassed slide down. Then the harmonizer chord, lowest note first.'),
-  K(2.2,'Over the shoulder','She types back.','The tune starts again.','','Tacos.'),
-  K(2.5,'Wide','Same window, same city. She is smiling at it.','The tune gets to finish its phrase.'),
-  K(.8,'Inside','Black. The knot opens one eye.','One sour little pluck.'),
-  K(1.7,'Wide','Back to her. Fade.','Last chord.')]},
+ sh:[K(7.2,'Wide','Maya in bed on her phone, one foot moving. Nothing is wrong. We stay a long time.','Low strings, slow and warm. The room, the city, a helicopter you barely notice.'),
+  K(2.7,'Close on her hand','The phone moves in her hand. BRRP.','One buzz. The strings do not react.','','Hey.'),
+  K(2.3,'Same shot, held','The second message lands. The light drops and the city stops.','The strings stop. One note is left, and it slides sour.','','We gotta talk.'),
+  K(3.3,'Inside','Everything goes dark except her outline. An old knot sits under her heart, and it starts to turn.','An electrical hum. Her heartbeat. Two strings a half step apart.','','This was here before the text.'),
+  K(4.7,'Inside','The knot winds tighter. Each pull runs up the nerve to her head, and another thought lands.','Each thought adds strings, higher and further out of tune.','','Was it something I said? Is it us? They’re leaving. It’s me.'),
+  K(1.35,'Her phone','Three typing dots.','Nothing at all.'),
+  K(1.85,'Same shot, held','The question arrives.','One small buzz. Then nothing again.','','What do you want for dinner?'),
+  K(3.0,'Close under her heart','The knot lets go and sinks. Rings leave her.','The harmonizer chord, lowest note first.'),
+  K(3.5,'From the street','Her window. We keep pulling back until it is one of dozens. Her light goes out.','The low strings from the start come back.','','Tacos.'),
+  K(2.1,'From the street, held','A small knot glows in her dark window. Then in another, and another.','A hum so quiet it could be the building.')]},
 {id:'daniel',who:'Daniel',feel:'Anger',title:'He was already shouting',inside:'A knot, and the body closing around it',
  truth:'The body moved first. The reason came after, to explain it.',
  want:'To be respected.',old:'Every time he was talked over and let it go.',trigger:'A car cuts in front of him.',says:'How dare they?',real:'They missed their exit.',after:'He leaves room and keeps driving. He is still annoyed. His grip is a little tight, and he notices it.',
@@ -227,7 +221,7 @@ const dls=o=>'<dl>'+o.map(a=>`<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('')+'
 $('#mn').innerHTML=`<section class="first"><h1>Seven films. One knot that keeps growing.</h1><p class="m">Each film is thirty seconds in one person’s life. Something small happens, the lights go out, and we see what was already in there. Every film it is bigger. At the end it lets go, and it is still there, asleep.</p><div class="grow">${FILMS.map((q,n)=>`<a href="#${q.id}"><canvas data-n="${n}" data-h="${[.9,.96,.95,.92,.92,.9,.92][n]}"></canvas><b>${q.who}</b><span>${q.feel}. ${q.inside}</span></a>`).join('')}</div></section>
 <section id="flow"><h2>The pages, top to bottom</h2><p class="m">One film at the top of each page, full width, and it waits to be played before it makes a sound. One line under it. One button that goes deeper. “Take the quiz” is on every page, so nobody has to watch all seven. Each film can also be its own ad and land on its own page.</p>${FLOW.map(p=>`<div class="fl">${pics(p)}<div><p class="hd">${p.h}</p><p>${p.b}</p><span class="bt">${p.c}</span>${+p.p<9?'<span class="bt2">Take the quiz</span>':''}</div><p class="m">${p.k}</p></div>`).join('')}</section>
 ${FILMS.map((q,n)=>`<section id="${q.id}"><div class="top"><div><h2>${q.title}</h2><p>${q.who}. ${q.feel}.</p></div><p class="m">${q.truth}</p></div>
-<div class="pl" data-f="${n}">${n?`<canvas></canvas><button class="pb" aria-label="Play ${q.who}’s animatic">${PLAY}</button>`:'<video src="maya-film.mp4" poster="pb-maya1.webp" controls playsinline preload="none"></video>'}</div>${arc(q)}
+<div class="pl" data-f="${n}">${n?`<canvas></canvas><button class="pb" aria-label="Play ${q.who}’s animatic">${PLAY}</button>`:'<video src="maya-film.mp4" poster="pb-maya2.webp" controls playsinline preload="none"></video>'}</div>${arc(q)}
 <div class="two">${dls([['Wants',q.want],['The old thing',q.old],['What happens',q.trigger],['What it tells them',q.says]])}${dls([['What was real',q.real],['What stays',q.after],['Inside',q.inside]])}</div>
 <div class="tri">${q.pal.map(p=>`<div><div class="sw">${p.slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</div>${p[0]}</div>`).join('')}</div>
 <div class="two"><div><h3>The place</h3><p class="m">${q.env}</p></div><div><h3>The person</h3><p class="m">${q.cast}</p></div></div>
@@ -235,11 +229,11 @@ ${FILMS.map((q,n)=>`<section id="${q.id}"><div class="top"><div><h2>${q.title}</
 <section id="look"><h2>Look and sound</h2><div class="cards">
 <div><h3>Outside</h3><p class="m">Painted, with old newsprint dots and film grain at 27 percent. A slightly hotter key on the shoulder and the top edge of the phone. The people hold nearly still. The world behind them moves in real depth.</p></div>
 <div><h3>Inside</h3><p class="m">The color drops away and only their outline is left. Then simple, flat, moving lines. Everything drawn has a job, a weight and a personality. If you can’t tell what it is without a label, it gets redrawn.</p></div>
-<div><h3>Music</h3><p class="m">Strings and percussion. The music is another character in the scene. Every drawn thing has its own little sound, the way a leaf would have a tune for falling. Playful, never for kids.</p></div>
+<div><h3>Music</h3><p class="m">Strings and percussion. Everything is calm until it is not. Low, slow strings while life is ordinary. Then the trigger lands, the calm stops, and the strings go out of tune with each other. No plucked tunes, nothing cute.</p></div>
 <div><h3>The hum</h3><p class="m">An electrical hum, slightly sour, sits around every knot. Each film adds one voice to it. By June there are seven.</p></div>
 <div><h3>Relief</h3><p class="m">When a knot lets go, the hum slides home into the app’s own harmonizer notes, lowest first. The same chord people hear when they release something themselves.</p></div>
 <div><h3>Real sound</h3><p class="m">We hear the phone. We hear the helicopter, just barely. The room is always there until we go inside.</p></div>
-<div><h3>Camera</h3><p class="m">Placed and still, in the manner of David Fincher. Light by way of Frederick Elmes. Cuts by way of Edgar Wright: fast, on the sound, and funny when they can be.</p></div>
+<div><h3>Camera</h3><p class="m">Placed and still, in the manner of David Fincher. Light by way of Frederick Elmes. Hold a shot until something changes, then cut on the sound. Never go back to a shot already used, and never cut to a face that is already upset.</p></div>
 <div><h3>What we never say</h3><p class="m">The drawings inside are ATÜNED’s own map. No film and no page says it treats, cures or diagnoses anything.</p></div>
 <div><h3>Next</h3><p class="m">Casting art for Elena, Rafael and June. A style guide for each of the seven. Then the six animatics become films.</p></div></div></section>
 <section><div class="land"><img src="pb-land.webp" alt="A 1950s cartoon: Maya spinning in a teacup under a sign that reads Anxiety Land" loading="lazy"><div><h2>Anxiety Land</h2><p>“Hello, boys and girls. Maya didn’t stop to ask her partner a question. So she let her mind run away with her. And now she’s in Anxiety Land, spinning, and spinning, and spinning.”</p><p class="m">A test frame. A 1950s school film with a very cheerful narrator. The knot runs the ride and the other cups are her thoughts.</p></div></div></section>`;
