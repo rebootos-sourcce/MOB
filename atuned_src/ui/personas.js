@@ -96,7 +96,7 @@ function renderSpirit(){
      the field held focus and sat below the bottom edge. Frame callbacks run in
      the order they were queued, so this one lands after that reset. */
   $('spgo').onclick=function(){
-   setTab(TAB.INTAKE);
+   setTab(TAB.QUESTIONS); render();
    requestAnimationFrame(function(){var d=$('wdate'); if(d)d.focus();});};
   return;}
  /* ROUND PO. A row carries what its label and its value are, from

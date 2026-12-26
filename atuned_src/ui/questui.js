@@ -58,8 +58,7 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
- /* Refine CQ lays its questions over the stage and the button sat on them, 26 December */
- '#stage:has(.avsit) .qst-door,#avbody:has(.avsit) .qst-door{display:none}',
+ /* Refine CQ takes the stage for its talk and draws no door (renderAvatar) */
  '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',

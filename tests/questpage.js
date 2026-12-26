@@ -54,7 +54,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   g('0 · the door is never on the Refine CQ questions, 26 December');
   await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.waitForTimeout(600);
   await p.getByText('Refine CQ', { exact: true }).first().click(); await p.waitForTimeout(900);
-  const dq = await p.evaluate(() => ({ sit: !!document.querySelector('.avsit'), door: [...document.querySelectorAll('.qst-door')].some(e => e.offsetHeight) }));
+  const dq = await p.evaluate(() => ({ sit: !!document.querySelector('#avcq .rq-line'), door: [...document.querySelectorAll('.qst-door')].some(e => e.offsetHeight) }));
   ok(dq.sit && !dq.door, 'the questions stand alone: ' + JSON.stringify(dq));
   g('1 · the door, the quest, and a level picked before anything is kept');
   await goQuest(p);

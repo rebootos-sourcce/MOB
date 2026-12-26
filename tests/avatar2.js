@@ -212,7 +212,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
   ok(!P0.open,'?dev=1 never opens the pop-up by itself');
   /* CHANGED 25 December: the pill talks (21 December, "I don't want a pop-up... have a
-     conversation"), so the questions are opened by their own press, Answer SeaQ in Refine CQ */
+     conversation"), so the questions are opened by their own press, In your own words in Refine CQ */
   await p.evaluate(()=>document.getElementById('sumhello').click()); await wait(250);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'the pill opens no pop-up');
 /* 26 December: the panel's button talks where the person is, "It should not go to the story panel" (DECISIONS.md) */
@@ -221,14 +221,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.click('#avrail [data-avtile="questions"]'); await wait(400);
   ok(!(await p.evaluate(()=>!!document.getElementById('avpop'))),'Refine CQ opens its page and no pop-up');
   const door=await p.evaluate(()=>{const e=document.querySelector('#avcq [data-avqopen]'); if(!e)return null; const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {t:e.textContent,h:r.height,hit:t===e||e.contains(t)};});
-  ok(door&&door.t==='Answer SeaQ'&&door.h>=44&&door.hit,'and the press that opens the questions is on it, '+JSON.stringify(door));
+  ok(door&&door.t==='In your own words'&&door.h>=44&&door.hit,'and the press that opens the questions is on it, '+JSON.stringify(door));
   const press=async()=>{await p.click('#avcq [data-avqopen]',{timeout:4000}).catch(()=>{}); await wait(250);};
   await press();
   const P1=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?{inStage:document.getElementById('stage').contains(d),q:d.querySelector('.avq-q').textContent,
    btn:[...d.querySelectorAll('.avq-act .btn')].map(e=>e.textContent),mic:!!d.querySelector('.avq-mic'),ta:!!d.querySelector('textarea'),
    n:d.querySelectorAll('.avq-q').length,mark:!!d.querySelector('.avq-hd svg,.avq-hd .src-mk'),r:d.getBoundingClientRect().toJSON(),s:document.getElementById('stage').getBoundingClientRect().toJSON(),
    card:d.querySelector('.avq-card').getBoundingClientRect().toJSON()}:null;});
-  ok(P1&&P1.inStage,'Answer SeaQ opens the questions over the stage');
+  ok(P1&&P1.inStage,'In your own words opens the questions over the stage');
   ok(P1&&P1.q===P0.q&&P1.n===1,'one question at a time, the one the engine holds next, '+(P1&&P1.q));
   ok(P1&&P1.btn.join()==='Answer,Pass,Later'&&P1.mic&&P1.ta,'Answer, Pass, Later, a mic and a place to answer, '+(P1&&P1.btn));
   ok(P1&&Math.abs(P1.r.x-P1.s.x)<=1&&Math.abs(P1.r.width-P1.s.width)<=1&&P1.card.width>=400&&P1.card.width<=560,'it covers the stage and the card is a card, '+(P1&&P1.card.width));
@@ -265,7 +265,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   /* ---- the room ---- */
   const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
    const bg=()=>getComputedStyle(document.getElementById('stage')).backgroundImage.slice(0,30);
-   AV.sig=''; renderAvatar(); await w(200);
+   /* CHANGED 26 December: Refine CQ is a plain talk with no atmosphere, so the room is read with the figure up */
+   AV.face='story'; AV.sig=''; renderAvatar(); await w(200);
    const av=bg(), vr=document.getElementById('stage').style.getPropertyValue('--envimg').length;
    let draws=0; const d0=EnvFX.draw; EnvFX.draw=function(){draws++; return d0.apply(this,arguments);};
    envStagePaint(); envStagePaint(); envStagePaint(); EnvFX.draw=d0;

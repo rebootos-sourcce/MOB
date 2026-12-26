@@ -13742,7 +13742,7 @@ html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-
 .avr-bnd .avp-in{min-height:40px}
 html body.tab-intake #iq:has(.avp){overflow:hidden}
 html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
-.avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
+
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
 /* an open seat takes its own height; the shut ones share what is left, so an open body never lies over the next row */
@@ -14626,6 +14626,33 @@ html body #ana .ana-wrap{padding:8px 6px}
    gigantic real estate. When it's unnecessary on the mobile version." A computer has read these as slim rows since rule
    157; a phone kept the big dials. They stay in the page, because the rows and SeaQ read their figures from them. */
 @media(max-width:900px){html body.tab-field #fdock{display:none!important}}
+/* Refine CQ, the talk (ui/refine.js): the centre, one question, the quiz's look */
+.rq{position:absolute;inset:0;z-index:4;overflow-y:auto;display:flex;border-radius:inherit;background:var(--panel);color:var(--ink)}
+.rq-in{margin:auto;box-sizing:border-box;width:100%;max-width:560px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.rq-in [hidden]{display:none!important}
+.rq-face{position:relative;width:min(180px,40vw,22vh);aspect-ratio:1;border-radius:50%;flex:none}
+.rq-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.rq-line{margin:0;font-size:21px;line-height:1.45;color:var(--ink);text-wrap:balance}
+.rq-scale,.rq-say,.rq-privacy{margin:0;font-size:14px;line-height:1.5;color:var(--mid)}
+.rq-say{min-height:1.5em}
+.rq-privacy{font-size:12px}
+.rq-heard{margin:0;min-height:52px;line-height:52px;font-size:42px;font-weight:600;color:var(--ink)}
+.rq-type{display:flex;gap:8px}
+.rq-type input{width:88px;min-height:44px;text-align:center;font:600 20px var(--sans,inherit);border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink)}
+.rq-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+.rq .btn{min-height:44px;min-width:44px;margin:0;padding:0 16px;border-radius:999px}
+.rq .btn.rq-kb{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.rq-kb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rq-kb[aria-pressed="true"]{border-color:var(--ink)}
+.rq-a{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mid);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body.tab-intake #stage:has(#avcq){background:var(--panel)}
+/* the written-answer card stands on the same ground as the talk, not on a dark sheet */
+#stage:has(#avcq) .avq-scrim{background:var(--panel)}
+#stage:has(#avcq) .avq-card{box-shadow:none;border:1px solid var(--edge)}
+html body.tab-intake #iq:has(#avcq){overflow:hidden}
+html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
+@media (max-width:900px){.rq{position:relative;inset:auto;min-height:calc(100svh - 190px);scroll-margin-top:72px}
+ html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:auto}}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

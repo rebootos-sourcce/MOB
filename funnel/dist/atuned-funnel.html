@@ -638,8 +638,12 @@
     position:fixed;
     left:50%;
     /* above the footer's links, whose band is the foot of the page: at 26px
-       the dots sat on the words Tiers and Privacy at 1440 and 1280 */
-    bottom:60px;
+       the dots sat on the words Tiers and Privacy at 1440 and 1280. At 60px
+       the dots cleared the words and their 44px press area below did not: it
+       reached 14px into the links and took the click meant for Tiers. The
+       links are 44 tall on 10 of padding, so the dot's centre stands at
+       least 76 up. */
+    bottom:76px;
     transform:translateX(-50%);
     display:flex;
     gap:9px;
@@ -698,6 +702,9 @@
     background:var(--accent-glow);
     transform:scale(1.5);
   }
+  /* the lit dot grows, and its press area grew with it to 66px, back down
+     onto the links: held to the same 44 as the others */
+  .progress .dot.on::before{transform:translate(-50%,-50%) scale(.6667);}
 
   /* persistent top-right nav, visible on every scene */
   .howitworks-fixed{
