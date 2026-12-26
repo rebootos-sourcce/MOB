@@ -923,6 +923,8 @@ jobs:
           - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
           # 25 December: the badge pictures (tests/badge.js, ui/badgeart.js). New, so report only first.
           - { gate: badge, timeout: 20, command: node tests/badge.js }
+          # 26 December: the thirteen Laws of Nature, drawn (tests/laws13.js, ui/laws13.js). New, so report only first.
+          - { gate: laws13, timeout: 20, command: node tests/laws13.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js

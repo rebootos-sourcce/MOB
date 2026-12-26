@@ -10389,7 +10389,7 @@ const QZ_ITEMS=[
    recorded once. [strong, to look at]. Every line starts "You said", because
    a number they said is all it stands on. qzLight picks; the Summary page
    prints the same lines. */
-const QZ_LIGHT={};
+const QZ_LIGHT={}, QZ_ING={};
 [
  ['Truth','you give the honest answer','the honest answer'],
  ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
@@ -10412,7 +10412,7 @@ const QZ_LIGHT={};
  ['Detachment','you sleep after work goes the other way','sleeping after work goes the other way'],
  ['Non-Harm','you keep the corner uncut when another would pay','leaving the corner uncut when another would pay'],
  ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
-].forEach(function(x){ QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+].forEach(function(x){ QZ_ING[x[0]]=x[2]; QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
 const QZ_LIGHT_SAY={
  FLAT:'You gave every one the same number, so nothing stands out yet.',
  MID:'Your numbers sit close to the middle, so nothing stands out yet.',
@@ -10423,7 +10423,7 @@ const QZ_FIXED={
  /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
     of us answer high, nothing here judges, and the one that stings is the one
     being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
  OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
  /* said before the microphone opens */
  MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
@@ -34023,6 +34023,31 @@ function qzLight(reads){
  if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
  if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
  return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* WHAT THE COMPLETE SUMMARY SAYS, 25 December. The ending promised "see what's
+   running you" and the page it landed on spoke of no birth data, nothing held
+   and no avatar: the archetype and childhood answers were stored and nothing
+   read them. This reads all three kinds, names only, and only off their own
+   numbers. Each list holds up to three, highest (or lowest) first; a number
+   the third shares with a fourth is said as "more" rather than picked between;
+   a group answered all alike names nothing. No saboteur: that takes a yes. */
+function qzFull(reads){
+ var latest=qzLatest(reads), L={}, A={}, E={};
+ var laws=qzLaws(reads);
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind==='L'){ if(typeof laws[it.nm]==='number')L[it.nm]=laws[it.nm]; return; }
+  (it.kind==='A'?QZ_LENS_LA:QZ_LENS_E).forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)(it.kind==='A'?A:E)[it.nm]=r.v; });});
+ var pick=function(set,keep,down,n){
+  var all=Object.keys(set), flat=all.every(function(k){return set[k]===set[all[0]];});
+  if(flat)return {names:[],more:false};
+  var hit=all.filter(function(k){return keep(set[k]);}).sort(function(a,b){return down?set[b]-set[a]:set[a]-set[b];});
+  return {names:hit.slice(0,n),more:hit.length>n&&set[hit[n]]===set[hit[n-1]]}; };
+ var out={strong:pick(L,function(v){return v>=7;},true,3), low:pick(L,function(v){return v<=4;},false,3),
+  arch:pick(A,function(v){return v>=7;},true,2), kid:pick(E,function(v){return v>=6;},true,2), first:null};
+ /* the first thing to do is the lowest law, under four or not; all alike has none */
+ var names=Object.keys(L), lo=names[0];
+ qzAskOrder().forEach(function(i){ var n=QZ_ITEMS[i].nm; if(n in L&&L[n]<L[lo])lo=n; });
+ if(names.some(function(n){return L[n]!==L[lo];}))out.first=lo;
+ return out;}
 /* answers from the spoken quiz carry a round; the app's own intake carries none */
 function qzFromQuiz(reads){
  return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
@@ -50340,7 +50365,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard,qzAskOrder:qzAskOrder,qzLight:qzLight,qzFull:qzFull,QZ_ING:QZ_ING,qzFromQuiz:qzFromQuiz,QZ_LIGHT:QZ_LIGHT,QZ_LIGHT_SAY:QZ_LIGHT_SAY, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
