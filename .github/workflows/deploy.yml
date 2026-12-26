@@ -1089,6 +1089,8 @@ jobs:
           # every page at 390 by 844, 25 December: drawn, nothing off an edge or cut,
           # every control reached and pressed (tests/phonepages.js)
           - { gate: phonepages, timeout: 20, command: node tests/phonepages.js }
+          # the phone's navigation: thumb tabs, the one line top, the slim row, 26 December (tests/phonenav.js)
+          - { gate: phonenav, timeout: 20, command: node tests/phonenav.js }
           # ADDED 25 December, an empty Field and Body say what fills them (tests/stagetell.js).
           - { gate: stagetell, timeout: 20, command: node tests/stagetell.js }
           # old stories read again when the word list moves, quietly, 25 December

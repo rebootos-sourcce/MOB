@@ -80,7 +80,7 @@ function pracCss(){
  st.textContent=[
   /* one literal and not two: split across two, the voice gate read the first
      half as a figure's label standing over the second */
-  '@media not all and (max-width:720px){.top[data-sec="practitioner"] #tabbar .tabgrp:not([data-sec="practitioner"]){display:none}}',
+  '.top[data-sec="practitioner"] #tabbar .tabgrp:not([data-sec="practitioner"]){display:none}',
   /* LEFT RAIL: ONLY THE CLIENT LIST. Every other .lsec in #lpanel is built
      for the Field or the Ritual page and has no job here; #flownew is not
      a .lsec at all (ui/ritual.js owns it) and this rule still has to catch
