@@ -69,13 +69,16 @@ function sxWant(){
 function sxNow(){
  var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
 function sxGreenSay(x){
- var d=x.def, main=d.kind==='main';
+ var d=x.def, main=d.kind==='main', law=x.red?SI.filter(function(l){return l.nm===x.red;})[0]:null;
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
-  mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
-   :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
-     [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
+  mark:main?'days':law?'law':x.pick&&x.pick.left===1?'gap':'flag', ic:law?law.ic:'', days:d.days, x:x, quest:true,
+  /* THE FOUR ANSWERS, the owner, 26 December: accept it, save it, add it to
+     the ritual queue, "Or delete it". Closing the panel is still not now */
+  buttons:[{a:'take', t:'Start', ic:'M8 5.5l10 6.5-10 6.5z', tip:x.pick&&x.pick.bite?'Opens the release on your own places.':'It starts today.', go:1},
+   {a:'save', t:'Save', ic:'M7 4.5h10v15l-5-4-5 4z', tip:'Keeps it on your quest page.'},
+   {a:'ritual', t:'Add to ritual', ic:'M19 12a7 7 0 1 1-2.1-5M17 3.5V7h-3.5', tip:'A week of rituals, each day.'},
+   {a:'delete', t:'Delete', ic:'M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12', tip:'It is not offered again.'}]};}
 
 /* ---------------- asked for ----------------
    One row the record kept, as a panel. A green row has its own title and line;
@@ -131,14 +134,21 @@ function sxTurn(by){
  a.i=(a.i+by+a.L.length)%a.L.length;
  sxShowing();
  if(had){var b=document.querySelector('.sxp [data-sxgo="'+had+'"]'); if(b)b.focus();}}
-/* "next", "back", "close", only while the panel they asked for is up */
+/* "next", "back", "close", only while the panel they asked for is up. "start",
+   "save", "add it to my ritual" and "delete it", only while a quest is */
 var SX_WORD=/^(?:(?:ok|okay|please|now) )*(next|back|close|close it|go back)(?: one)?(?: please)?$/;
 function sxWord(v){
- var w=SX.ask&&sxUp()&&SX_WORD.exec(String(v).toLowerCase().replace(/[^a-z ]+/g,' ').replace(/ +/g,' ').trim());
- return w?w[1]:'';}
+ if(!sxUp())return '';
+ var t=String(v).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z' ]+/g,' ').replace(/ +/g,' ').trim();
+ var w=SX.ask&&SX_WORD.exec(t);
+ if(w)return w[1];
+ return SX.m&&SX.m.quest&&SX.m.buttons.length?questSaid(t):'';}
 function sxHeard(v){
  var w=sxWord(v); if(!w)return false;
- if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else sxTurn(-1);
+ if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else if(/back$/.test(w))sxTurn(-1);
+ /* by voice a delete is asked first; a yes or a no is the hub's own */
+ else if(w==='delete'){HUB.armed={at:Date.now(), kind:'sxdel', pid:CURP.id, nocard:true, id:SX.m.id}; hubSay('Delete '+SX.m.title+'?');}
+ else hubSay(sxAnswer(w));
  return true;}
 function sxNav(P){
  var n=sxH('div','sxp-nav');
@@ -156,7 +166,10 @@ cqPlug({id:'secrets',
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
- read:{secrets:function(){return sxAsk();}}});
+ read:{secrets:function(){return sxAsk();}},
+ job:{sxdel:{run:function(a){
+    return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
+   staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
@@ -227,12 +240,16 @@ function sxPanel(m,g,host,under){
  var spot=sxH('div','sxp-spot'), words=sxH('div','sxp-words'), btns=sxH('div','sxp-btns'), ink=[];
  spot.setAttribute('data-tip-t',m.kicker); spot.setAttribute('data-tip',unpackOf(m.term));
  var add=function(tag,cls,text,say){var e=sxH(tag,cls,text); e.setAttribute('data-say',say); words.appendChild(e); ink.push(e); return e;};
- if(m.kicker&&!gold)add('p','sxp-k',m.kicker,'value');
+ if(m.kicker&&!gold&&!m.quest)add('p','sxp-k',m.kicker,'value');
  if(m.title)add('h3','sxp-h',m.title,'value');
  if(m.said)add('p','sxp-q',m.said,'value');
- if(m.line)add('p',gold?'sxp-said':'sxp-l',m.line,'reading');
+ /* ONE LINE OF TEXT on a quest: what kind it is and why are on its mark */
+ if(m.quest){spot.setAttribute('data-tip',m.line); spot.setAttribute('tabindex','0'); spot.setAttribute('role','img'); spot.setAttribute('aria-label',m.kicker+'. '+m.line); btns.className+=' four';}
+ else if(m.line)add('p',gold?'sxp-said':'sxp-l',m.line,'reading');
  var bs=m.buttons.map(function(d){
-  var b=sxH('button',d.go?'sxp-pill go':d.a==='later'?'sxp-pill':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a);
+  var b=sxH('button',m.quest?'sxp-a'+(d.go?' go':''):d.go?'sxp-pill go':'sxp-no',m.quest?'':d.t); b.type='button'; b.setAttribute('data-sx',d.a);
+  if(m.quest){var s=sxEl('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},b);
+   sxEl('path',{d:d.ic},s); b.appendChild(sxH('span','',d.t));}
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
@@ -271,7 +288,8 @@ function sxPanel(m,g,host,under){
   else if(m.mark==='days'){for(var i=0;i<m.days;i++){var a=i*2*Math.PI/m.days, co=Math.sin(a), si=-Math.cos(a);
      draw(path('M'+(c+co*(rr-6)).toFixed(2)+' '+(cy+si*(rr-6)).toFixed(2)+'L'+(c+co*rr).toFixed(2)+' '+(cy+si*rr).toFixed(2),T.mark,1.5),160+i*18,200);}}
   else draw(path(sxArc(c,cy,rr,0,359.9),T.mark,1),160,640);
-  draw(path(SX_FLAG,T.mark,1.5/k,tf),300,380);}
+  /* a red light's quest wears its law's own mark */
+  draw(path(m.mark==='law'?m.ic:SX_FLAG,T.mark,1.5/k,tf),300,380);}
  ink.forEach(function(e,i){fade(e,440+i*80,300);});
  bs.forEach(function(b,i){fade(b,660+i*50,300-i*40);});
  return {el:P, H:H, under:under, leave:function(){
@@ -367,29 +385,26 @@ function sxPress(){
 /* each answer is the thing's own, so it is the same answer wherever it is
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
- var m=SX.m; if(!m||!SX.panel)return;
+ var m=SX.m; if(!m||!SX.panel)return 'Nothing changed.';
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);
   if(a==='seeit')ulSee(m.ach);
   return;}
- if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();
   sxGone(true);
   rvTo(x.sub==='sab'?{go:'sab', a:x.nm}:x.sub==='badge'?{go:'ach'}:{go:'story', a:x.t});
   return;}
- var said='';
- if(a==='take')QST_DO.take('',m.x.def.id);
- else said=questSabAnswer(m.x,a);
- var due=questRingDue(), saved=!due||due.def.id!==m.x.def.id;
+ var r=questRight(m.x,a);
  /* a release opens over the page and says itself */
- if(said&&said!=='Okay.'&&a!=='now')status(said,saved?undefined:'fail');
- if(!saved)return;
+ if(!r.opened)status(r.said,r.ok?undefined:'fail');
+ if(!r.ok)return r.said;
  if(secretAnswer(CURP,m.id))pSave();
  SX.after=sxMark();
- questPaint(); questRingPaint(); sxGone(true);}
+ questPaint(); questRingPaint(); sxGone(true);
+ return r.said;}
 
 if(typeof addEventListener==='function'){
  addEventListener('keydown',function(e){
@@ -432,6 +447,12 @@ if(typeof document!=='undefined'){
   /* "Not now" and a date are bare words in a 44 pixel row, so the row is the
      space under them; a pill that ends the panel needs that space itself */
   '.sxp.au{padding-bottom:20px}',
+  /* two by two, every one a finger high, so the four stand even */
+  '.sxp .sxp-btns.four{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}',
+  '.sxp .sxp-a{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border-radius:22px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);white-space:nowrap;font-size:14px}',
+  '.sxp .sxp-a.go{border-color:currentColor}',
+  '.sxp .sxp-a svg{flex:none}',
+  '.sxp.snug .sxp-btns.four{padding-bottom:8px}',
   '.sxp.compact .sxp-spot{width:48px;height:48px}',
   '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
   '.sxp.snug{padding-top:12px;padding-bottom:4px}.sxp.au.snug{padding-bottom:12px}',

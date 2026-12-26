@@ -58,7 +58,8 @@ else {
   g('A SIDE QUEST NAMES THEIR SABOTEUR');
   const person = nm => { const x = E.PEOPLE.find(y => y.nm === nm), r = E.blankProfile('Own ' + nm);
     E.CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-    const LS = E.LAWSET[x.nm] || { _: E.LAW_DEFAULT }; E.SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+    const LS = E.LAWSET[x.nm] || { _: E.LAW_DEFAULT }; E./* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
     r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; const p = E.pImport(J(r)); E.compute(); return p; };
   let q = person('Diane');
   ok(!ids(q).length, 'a saboteur and no finished release: nothing yet');

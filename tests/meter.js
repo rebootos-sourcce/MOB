@@ -220,6 +220,20 @@ async function on(browser) {
   ok(q['quest.answer|3'] === 1, 'a quest turned down');
   ok(q['quest.answer|2'] === 1, 'a quest saved to the rituals');
   ok(q['quest.answer|4'] === 1, 'a quest left unanswered');
+  /* the four answers on the card and in SeaQ's ring (questRight) */
+  const quits = () => queue(pg).then(x => Object.keys(x).filter(k => /^quest\.quit\|/.test(k)).reduce((a, k) => a + x[k], 0));
+  const said = await pg.evaluate(() => {
+    const d = questList('side')[2];
+    const out = [questRight({ def: d }, 'save').ok];
+    const id = questRuns(CURP).filter(r => r.q === d.id)[0].id;
+    QST_DO.sdelete(id);
+    out.push(questRight({ def: questList('side')[3] }, 'delete').ok);
+    return out;
+  });
+  q = await queue(pg);
+  ok(said.join() === 'true,true' && q['quest.answer|1'] === 1, 'Save is Save, not To ritual (' + said + ' ' + JSON.stringify(q) + ')');
+  ok(q['quest.answer|2'] === 1 && q['quest.answer|3'] === 2, 'Delete on an offer is Delete (' + JSON.stringify(q) + ')');
+  ok(await quits() === 0, 'deleting a saved quest that never started is not a quit');
 
   console.log('on, pages, the day and the visit');
   await pg.evaluate(() => { setTab(TAB.FIELD); });

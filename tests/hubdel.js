@@ -198,7 +198,13 @@ const say = async (p, t) => { const r = await p.evaluate(x => { const n = __said
   ok(await state(p) === now && await p.evaluate(() => !HUB.armed), 'a line CQ says starts nothing');
   const ui = path.join(__dirname, '..', 'atuned_src', 'ui');
   const by = fs.readdirSync(ui).filter(f => /\.js$/.test(f) && /hubTry\s*\(/.test(fs.readFileSync(path.join(ui, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))).sort().join();
-  ok(by === 'hub.js,storyui.js', 'the hub is asked only by the microphone, the typed line and its own symbols: ' + by);
+  /* WHAT THIS HOLDS: a delete is armed and confirmed only by the person's own words. So the callers are named. stksay.js is the third since 26 December: the panel
+     talk's own microphone, through the same hubTry and so the same clear yes, and only for "show me my secrets", which arms nothing and can not read as a yes. */
+  ok(by === 'hub.js,stksay.js,storyui.js', 'the hub is asked only by the microphones, the typed line and its own symbols: ' + by);
+  const talk = fs.readFileSync(path.join(ui, 'stksay.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /hubTry\s*\(/.test(l)).map(l => l.trim());
+  ok(talk.length === 1 && talk[0] === "if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }", 'the panel talk hands the hub the secrets ask and nothing else: ' + JSON.stringify(talk));
+  const said = await p.evaluate(() => ['yes', 'delete my story about my boss', 'show me my secrets and delete my story'].map(t => (hubIntent(t, {}) || {}).intent || null));
+  ok(said[0] !== 'secrets' && said[1] !== 'secrets', 'a yes and a delete are not that ask: ' + JSON.stringify(said));
   ok(await p.evaluate(() => __held.length) === 0, 'no line was held by the check: ' + JSON.stringify(await p.evaluate(() => __held)));
   ok(!(await p.evaluate(() => __said.join(' '))).match(/doctor|crisis/i), 'no line names a doctor or the door');
   await p.evaluate(() => { const i = PEOPLE.findIndex(q => q.nm === 'Sofia'); loadP(i); render(); setTab(TAB.STORY); render(); });

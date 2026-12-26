@@ -6,12 +6,13 @@
    SeaQ's button turns green on every page while a quest waits for an answer.
    WHEN is questWaiting's answer (ui/questui.js) and no rule of its own. The
    first press says the quest where the person is and asks, by voice, so no
-   page is changed and no words are drawn. Yes takes it and no turns it down,
-   by the same writers the quest page uses. Anything short of a no leaves it
+   page is changed and no words are drawn. Yes or start takes it, save keeps
+   it, add to my ritual writes the ritual, delete asks first, and no turns it
+   down (questRight, ui/questui.js). Anything short of those leaves it
    waiting. Asked once a visit: after that the ring stays green and the button
    goes back to talking about the page.
    ============================================================ */
-var QRING={told:''};
+var QRING={told:'', sure:''};
 var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
 function questRingDue(){
@@ -45,27 +46,32 @@ function questRingPress(){
  return true;}
 function questRingHeard(text){
  var x=questRingDue(), t=lucNorm(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), L, k;
- if(!x){stkSayIdle(); return;}
+ if(!x){QRING.sure=''; stkSayIdle(); return;}
  L=x.def.levels[0];
- /* a saboteur's quest has three answers, the card's own three */
+ var sure=QRING.sure===questRingKey(x), how=questSaid(t); QRING.sure='';
+ /* a delete said aloud is asked before it is done */
+ if(sure){
+  if(HUB_YES.test(t)||how==='delete')questRingAnswer(x,'delete'); else questRingEnd('Okay. Nothing changed.');
+  return;}
+ if(how==='delete'){QRING.sure=questRingKey(x); questRingSpeak('','Delete '+x.def.title+'?'); return;}
+ if(!how&&(HUB_YES.test(t)||x.pick&&/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now)$/.test(t)))how='take';
+ if(how){questRingAnswer(x,how); return;}
+ var stop=stkSayIntent(text)==='stop', later=HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t);
+ /* a saboteur's no is the card's own: it rests a week */
  if(x.pick){
-  var how=/\britual\b|\bsave it\b/.test(t)?'later'
-   :HUB_YES.test(t)||/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now|lets do it|let's do it)$/.test(t)?'now'
-   :stkSayIntent(text)==='stop'?'wait':HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)?'no':null;
-  if(how==='wait'){if(typeof mtAdd==='function')mtAdd('quest.answer',4); questRingEnd('Okay. It\'ll wait for you.'); return;}
-  if(!how){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
-  var out=questSabAnswer(x,how); questRingPaint(); questRingEnd(out); return;}
- if(HUB_YES.test(t)||/^(?:yes |yeah |ok |sure )?(?:i do|i'll take it|ill take it|i will take it|take it|i want it|let's do it|lets do it)$/.test(t)){
-  k=questKeep(CURP,questTake(CURP,x.def.id,L.n,{by:'person',from:'rule',after:x.after}));
-  questPaint(); questRingPaint();
-  questRingEnd(k.ok?'It\'s on. Day 1 is today. '+L.practices[0].say:'That didn\'t save. Nothing changed.'); return;}
+  if(stop){if(typeof mtAdd==='function')mtAdd('quest.answer',4); questRingEnd('Okay. It\'ll wait for you.'); return;}
+  if(!later){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
+  var out=questSabAnswer(x,'no'); questRingPaint(); questRingEnd(out); return;}
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
-  k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
+  k=questKeep(CURP,questTurnDown(CURP,x.def.from==='generated'?x.def:x.def.id,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
- if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){
-  if(stkSayIntent(text)!=='stop'){questRestMain(x); questRingPaint();}
+ if(later||stop){
+  if(!stop){questRestMain(x); questRingPaint();}
+  else if(typeof mtAdd==='function')mtAdd('quest.answer',4);
   questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
+function questRingAnswer(x,how){
+ var r=questRight(x,how); questRingPaint(); questRingEnd(r.said);}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';

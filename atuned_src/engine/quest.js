@@ -347,7 +347,10 @@ function questAccept(p,id,o){
     schedule:{cadence:'daily'}, steps:questPlanSteps(c.run,'1',L.practices)});});}
 function questStart(p,id,o){
  return questAct(p,id,'started',o,function(s){return s.status==='active';},function(c){return questFull(p,c.d,id);});}
-function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';});}
+/* gone is Delete, 26 December: the step keeps it, so the light that offered it
+   never does again (questPickMine) */
+function questGone(o){return function(c){if(o&&o.gone)c.step.gone=true; return null;};}
+function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';},questGone(o));}
 /* THE LEVEL, the person's and nobody else's. Any time the quest is open. The
    plan becomes that level's practices as a new version; the version before it,
    and every record done under it, stay. A change still waiting for an answer
@@ -405,6 +408,7 @@ function questComplete(p,id,o){
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
+  questGone(o)(c);
   return questDo(c,'goal_status',{id:questGoalId(id),to:'abandoned'});});}
 /* "THAT IS NOT ME", about one archetype or pattern this quest names. It holds
    for this quest and nothing wider: the rest of the record is not touched, and
@@ -501,7 +505,7 @@ function questTake(p,q,level,o){
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now});}
+ return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now, gone:o.gone});}
 /* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
    evidence and then named by the quest, the way any other record is. A
    release is not said, it is run, and its receipt is what counts. */

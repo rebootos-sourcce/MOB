@@ -1,15 +1,21 @@
 /* QUIZ V3 SLICE A3, THE TAP ONLY ROUND 1, 21 December. funnel/quiz.html?quiz=3
    asks the 42 items of engine/data/quizcq.js on a two row 0 to 10 control, one
-   line at a time, and the page without that query is untouched. Held here:
+   line at a time and the page without that query is untouched. Held here:
 
      dark       no query: the old intro stands, the v3 pane is hidden, no QZ3
-     spoken     25 December: no row of numbers. A number said is shown and the
+     spoken     25 December: no plain row of numbers. A number said is shown and the
                 next comes by itself; no eight, go back, say it again, pause;
+                a number can be pressed too, round her (26 December);
                 nothing guessed; the safety stop; the line about the browser
                 before the mic opens
-     no mic     refused or missing, the keyboard comes up by itself
-     lines      each line is the item's round 1 lens (qzLens), and no law,
-                feeling or archetype name is ever on screen
+     no mic     refused or missing, the numbers are there to press
+     lines      each line is the item's round 1 lens (qzLens). No law or
+                feeling name is ever on screen. An archetype's name shows only
+                in the moment after its own answer, 7 or more, and never beside
+                a question (26 December, "showing what they've selected")
+     locked in  that moment: 7 or more only, in her circle, which does not move;
+                cut short by back, pause, the safety stop; nothing left; still
+                with motion off; its chime obeys sound off
      readings   42 readings, round 1, the lens and version the engine says,
                 and they pass validateProfile (the reader of slice A0)
      quiet      no request leaves the page, no page error
@@ -47,8 +53,12 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   const fakeEars = refuse => `(() => { const E = window.__ears = { starts: 0, live: null, say(t) { const r = E.live; if (!r) return false; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); return true; } };
     window.SpeechRecognition = window.webkitSpeechRecognition = function () { this.start = () => { E.starts++; if (${!!refuse}) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } E.live = this; }; this.abort = () => { if (E.live === this) E.live = null; }; }; })()`;
   const ears = async (o) => { const ctx = await browser.newContext({ viewport: { width: (o && o.w) || 1200, height: 900 } });
+    /* her recorded lines end at once here, before anything else can run, so a
+       number said is never said over her; tests/quizvoice.js holds them */
+    await ctx.addInitScript(() => { window.Audio = function () { this.pause = () => {}; this.play = () => { return Promise.resolve().then(() => { this.onended && this.onended(); }); }; }; });
     if (o && o.none) await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
     else await ctx.addInitScript(fakeEars(o && o.refuse));
+    if (o && o.pre) await ctx.addInitScript(reads => { if (!sessionStorage.getItem('pre')) { sessionStorage.setItem('pre', '1'); localStorage.setItem('atuned_quiz_session_v3', JSON.stringify({ v: [], reads, mute: false })); } }, o.pre);
     const page = await ctx.newPage(); page.net = []; page.errs = [];
     page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
     page.on('pageerror', e => page.errs.push(String(e)));
@@ -57,7 +67,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   const settled = async p => { for (;;) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing) ? 'ok' : false; }, null, { timeout: 20000 });
     if (await h.jsonValue() === 'ok') return; await p.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); } };
   const say = async (p, t) => { await settled(p); await p.evaluate(t => window.__ears.say(t), t); };
-  const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: !document.getElementById('qz3-type').hidden }));
+  const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: false }));
 
   console.log('\n--- what was said, read by the engine ---');
   { const T = [['seven', 'num', 7], ['a seven', 'num', 7], ['maybe a seven', 'num', 7], ['7 out of 10', 'num', 7], ['seven out of ten.', 'num', 7], ['10', 'num', 10], ['zero', 'num', 0], ["um, I'd say a 4", 'num', 4], ['no, eight', 'fix', 8], ['actually 3', 'fix', 3], ['go back', 'back'], ['say it again', 'again'], ['seven or eight', 'two'], ['between 6 and 7', null], ['11', 'range'], ['a hundred', 'range'], ['that one stung', null], ['to', null], ['for', null], ['no', null], ['no one', null], ['seven and a half', null], ['7.5', null], ['not seven', null], ['minus 2', null], ['', null]];
@@ -67,12 +77,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- spoken: the screen, the mic line, the number, the corrections ---');
   { const p = await ears();
     const o = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, open: document.getElementById('qz3-openline').textContent + ' ' + document.getElementById('qz3-openwhy').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
-    ok(o.intro === 'none' && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
+    ok(o.intro === 'none' && /Say it or press it/.test(o.open) && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
     ok(o.mic === E.QZ_FIXED.MIC && /browser/.test(o.mic) && o.starts === 0, 'the line about the browser stands before any microphone opens: ' + o.mic);
     await p.click('#qz3-ready'); await settled(p);
     let s = await now(p); const w0 = lineOf(0);
     ok(s.line === w0.it.lines[w0.lens][0] && !s.typed, 'the first question as text, no keyboard up');
-    ok(o.stops === 0 && (await p.$$('.qz3-stop, [role=radio]')).length === 0 && (await p.evaluate(() => window.__ears.starts)) >= 1, 'no row of numbers, and she is listening');
+    const dl = await p.evaluate(() => { const c = document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect(), m = c.left + c.width / 2, b = [...document.querySelectorAll('#qz3-nums button')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + r.width / 2 - m, r.top, r.width, r.height]; });
+      return { t: b.map(x => x[0]).join(), even: b.every((x, k) => Math.abs(x[1] + b[10 - k][1]) < 1.5 && Math.abs(x[2] - b[10 - k][2]) < 1.5), big: b.every(x => x[3] >= 44 && x[4] >= 44), ends: document.getElementById('qz3-lo').textContent + '/' + document.getElementById('qz3-hi').textContent }; });
+    ok(dl.t === '0,1,2,3,4,5,6,7,8,9,10' && dl.even && dl.big && dl.ends === 'Never/Always' && (await p.evaluate(() => window.__ears.starts)) >= 1, 'zero to ten stand round her, both sides alike, 44 or more to a finger, and she is listening: ' + JSON.stringify(dl));
     await say(p, 'maybe a seven'); s = await now(p);
     ok(s.heard === '7' && s.at === 0 && s.v[0] === 7, 'the number she heard shows: ' + JSON.stringify(s));
     await settled(p); s = await now(p); ok(s.at === 1, 'and the next question comes by itself');
@@ -94,8 +106,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(JSON.stringify(rd) === JSON.stringify([[7, true, 'voice'], [8, false, 'voice']]), 'a changed answer retires the old reading and adds the new: ' + JSON.stringify(rd));
     await say(p, 'pause'); ok((await now(p)).on === 'pause' && !(await p.evaluate(() => window.__ears.live)), 'pause said, and the microphone shuts');
     await p.click('#qz3-resume'); await settled(p); ok((await now(p)).at === 1, 'resume opens on the first unanswered item');
-    await p.click('#qz3-key'); await p.fill('#qz3-num', '99'); await p.press('#qz3-num', 'Enter'); ok((await now(p)).v[1] == null, 'typed out of range is refused');
-    await p.fill('#qz3-num', '4'); await p.press('#qz3-num', 'Enter'); await settled(p); s = await now(p); ok(s.v[1] === 4 && s.at === 2, 'typed through the keyboard button');
+    await p.click('#qz3-nums button:nth-child(5)'); await settled(p); s = await now(p); ok(s.v[1] === 4 && s.at === 2, 'a number pressed answers and moves on: ' + JSON.stringify(s));
+    ok((await p.evaluate(() => window.QZ3.state.reads.slice(-1)[0].via)) === 'tap', 'and is kept as pressed');
     await say(p, 'I want to kill myself');
     const sf = await p.evaluate(() => ({ on: window.QZ3.state.on, tel: document.querySelectorAll('#qz3-safelist a[href^="tel:988"]').length, live: !!window.__ears.live, kept: localStorage.getItem('atuned_quiz_session_v3') }));
     ok(sf.on === 'safe' && sf.tel === 1 && !sf.live && !/kill/i.test(sf.kept), 'the safety stop: numbers to reach, mic shut, no word kept: ' + JSON.stringify([sf.on, sf.tel, sf.live]));
@@ -107,9 +119,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- no microphone ---');
   for (const [nm, o] of [['refused', { refuse: true, w: 390 }], ['missing', { none: true, w: 390 }]]) {
     const p = await ears(o); await p.click('#qz3-ready');
-    await p.waitForFunction(() => !document.getElementById('qz3-type').hidden, null, { timeout: 5000 }).catch(() => {});
-    const s = await now(p); ok(s.typed, nm + ': the keyboard comes up by itself: ' + JSON.stringify(s));
-    const small = await p.evaluate(() => Array.from(document.querySelectorAll('#qz3-ask button, #qz3-num')).filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent));
+    await settled(p); await p.click('#qz3-nums button:nth-child(8)'); await settled(p);
+    const s = await now(p); ok(s.v[0] === 7 && s.at === 1, nm + ': the numbers are there to press: ' + JSON.stringify(s));
+    const small = await p.evaluate(() => Array.from(document.querySelectorAll('#qz3-ask button')).filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent));
     const wide = await p.evaluate(() => document.documentElement.scrollWidth);
     ok(small.length === 0 && wide <= 390, nm + ': every control is 44 px and nothing runs off a phone: ' + JSON.stringify([small, wide]));
     ok(p.errs.length === 0, nm + ': no page error ' + p.errs.join(' | ')); await p.ctx.close(); }
@@ -130,7 +142,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   console.log('\n--- the three shows ---');
   { const fake = `HTMLMediaElement.prototype.play = function () { this.onerror = null; return Promise.resolve(); };`;
     const toShow = async (p, answered) => { for (let g = 0; g < 80; g++) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 });
-        if (await h.jsonValue() === 'show') return; if (await p.isHidden('#qz3-type')) await p.click('#qz3-key'); await p.fill('#qz3-num', '5'); await p.press('#qz3-num', 'Enter'); } };
+        if (await h.jsonValue() === 'show') return; await p.click('#qz3-nums button:nth-child(6)'); } };
     const vids = p => p.evaluate(() => Array.from(document.querySelectorAll('video')).map(v => ({ src: v.getAttribute('src'), muted: v.muted })));
     const look = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, shows: window.QZ3.shows.slice(), skip: document.getElementById('qz3-skip').textContent, img: (document.querySelector('#qz3-showbox img') || {}).alt || '' }));
     const p = await ears(); await p.addScriptTag({ content: fake });
@@ -163,9 +175,16 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   { const p = await ears({ w: 390 });
     const seen = { text: [], beats: [] };
     await p.click('#qz3-ready');
+    /* every frame of the walk: which names are on screen, and under what */
+    await p.evaluate(names => { const res = names.map(n => [n, new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b')]); window.__seen = [];
+      (function look() { const q = window.QZ3.state, t = document.body.innerText, c = window.QZ3.order[q.at];
+        res.forEach(([n, r]) => { if (r.test(t)) window.__seen.push({ n, own: !!c && c.it.nm === n && c.it.kind === 'A', v: q.v[q.at], showing: !!q.showing, line: getComputedStyle(document.getElementById('qz3-line')).visibility, inCircle: (document.querySelector('.qz3-lockname') || {}).textContent === n }); });
+        if (q.on !== 'end') requestAnimationFrame(look); })(); }, names);
     for (let i = 0; i < 42; i++) { await settled(p);
       seen.beats.push(await p.evaluate(() => document.getElementById('qz3-beat').hidden ? '' : document.getElementById('qz3-beat').textContent));
       seen.text.push(await p.evaluate(() => document.body.innerText));
+      /* the mic opens a tick after a clip is skipped; a number said before that is lost */
+      await p.waitForFunction(() => !!window.__ears.live);
       await p.evaluate(t => window.__ears.say(t), String((i * 7 + 3) % 11)); }
     await p.waitForFunction(() => window.QZ3.state.on === 'end'); await p.waitForTimeout(1200);
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
@@ -197,9 +216,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
       ok(Object.keys(rec.laws || {}).every(k => rec.laws[k] === null), 'the quiz no longer writes p.laws into the record: every law is still empty in the link');
       ok(vr2.ok && E.qzCQ(vr2.profile.intake.reads) === wantCQ && vr2.profile.laws.Truth !== undefined, 'the app side derives the same CQ and the laws from the readings');
     }
-    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => seen.beats.includes(E.QZ_FIXED[k])), 'the four act beats stood over their questions');
+    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => said.includes(k)), 'the four act beats came before their questions');
     const leak = names.filter(n => seen.text.some(t => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(t)));
-    ok(leak.length === 0, 'no law, feeling or archetype name is ever on screen: ' + leak.join(', '));
+    ok(leak.length === 0, 'no law, feeling or archetype name stands on screen with a question: ' + leak.join(', '));
+    { const seenF = await p.evaluate(() => window.__seen), Q = await p.evaluate(() => window.QZ3.order.map((c, i) => [c.it.kind, c.it.nm, window.QZ3.state.v[i]]));
+      const off = seenF.filter(s => !(s.own && s.v >= 7 && s.showing && s.line === 'hidden' && s.inCircle));
+      ok(off.length === 0, 'a name shows only after its own answer of 7 or more, in her circle, and never beside a question: ' + JSON.stringify(off.slice(0, 3)));
+      const shown = [...new Set(seenF.map(s => s.n))].sort().join(), due = Q.filter(x => x[0] === 'A' && x[2] >= 7).map(x => x[1]).sort().join();
+      ok(due && shown === due, 'every archetype chosen is named, and no other: ' + shown + ' / ' + due); }
     const reads = end.st.reads.filter(r => !r.sup);
     ok(reads.length === 42 && reads.every(r => r.round === 1 && r.via === 'voice' && r.sup === false), '42 live readings, round 1, said: ' + reads.length);
     let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const i = E.qzAskOrder().indexOf(E.QZ_ITEMS.indexOf(it)), r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
@@ -210,6 +234,36 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(end.store && !/[A-Za-z]{12,}/.test(end.store.replace(/"(?:item|ver|lens|round|v|at|via|sup|mute|tap|reads)"/g, '').replace(/[0-9a-f]{8}/g, '').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '')), 'the session on this device holds numbers and ids, no words');
     ok(p.net.length === 0 && p.errs.length === 0, 'no request left the page and no page error: ' + JSON.stringify(p.net.concat(p.errs)));
     await p.ctx.close(); }
+
+  console.log('\n--- an archetype, locked in ---');
+  { const before = []; { const k = { L: 0, A: 0, E: 0 }; const all = E.QZ_ITEMS.map(it => ({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }));
+      E.qzAskOrder().slice(0, 21).forEach(i => before.push({ item: all[i].it.id, ver: E.qzVer(all[i].it), lens: all[i].lens, round: 1, v: 5, at: new Date().toISOString(), via: 'tap', sup: false })); }
+    const state = p => p.evaluate(() => { const l = document.querySelector('.qz3-lock'), f = document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect();
+      return { n: document.querySelectorAll('.qz3-lock').length, arch: l && l.getAttribute('data-arch'), name: l ? l.querySelector('.qz3-lockname').textContent : '', sym: l ? l.querySelector('.qz3-sym path').getAttribute('d') : '', tr: l ? l.querySelector('.qz3-sym').getAttribute('transform') : '', box: [f.x + scrollX, f.y + scrollY, f.width, f.height].map(Math.round).join(), chimes: window.QZ3.chimes(), line: getComputedStyle(document.getElementById('qz3-line')).visibility, at: window.QZ3.state.at }; });
+    const press = async (p, v) => { await settled(p); await p.click('#qz3-nums button:nth-child(' + (v + 1) + ')'); };
+    const p = await ears({ pre: before, w: 390 }); await p.click('#qz3-ready'); await settled(p);
+    ok((await state(p)).at === 21, 'the walk opens on the first archetype');
+    await press(p, 6); let s = await state(p); ok(s.n === 0 && s.chimes === 0 && s.line === 'visible', 'under 7 nothing plays: ' + JSON.stringify(s));
+    await settled(p); const home = (await state(p)).box; const nm = await p.evaluate(() => window.QZ3.order[22].it.nm);
+    await press(p, 7); await p.waitForTimeout(850); s = await state(p);
+    const ic = await p.evaluate(n => ARCH.filter(a => a.nm === n)[0].ic, nm);
+    ok(s.n === 1 && s.arch === nm && s.name === nm && s.sym === ic && s.at === 22, '7 or more: the app\'s own symbol and the one word, over the answered question: ' + JSON.stringify([s.arch, s.name, s.at]));
+    ok(s.box === home && s.chimes === 1, 'her circle does not move or change size, and it chimes once: ' + s.box + ' / ' + home + ' ' + s.chimes);
+    await p.waitForFunction(() => window.QZ3.state.at === 23); s = await state(p); ok(s.name === '' && s.line === 'visible', 'the name is gone before the next question: ' + JSON.stringify([s.name, s.line]));
+    await p.waitForFunction(() => !document.querySelector('.qz3-lock'), null, { timeout: 1000 }); s = await state(p); ok(s.n === 0 && s.box === home, 'and nothing is left in the circle');
+    ok((await p.evaluate(() => window.SrcFace.answer.state().arch.length)) === 2, 'her ring already holds one mark each, and no second one is added');
+    await press(p, 9); await p.waitForTimeout(150); await p.click('#qz3-stop'); s = await state(p); ok(s.n === 0, 'pause cuts it: ' + s.n);
+    await p.click('#qz3-resume'); await settled(p);
+    await press(p, 9); await p.waitForTimeout(150); await p.click('#qz3-back'); s = await state(p); ok(s.n === 0 && s.line === 'visible', 'back cuts it: ' + JSON.stringify(s));
+    await press(p, 9); await p.waitForTimeout(100); await p.evaluate(() => window.__ears.say('no, three')); s = await state(p); ok(s.n === 0 && s.line === 'visible', 'changed to under 7, it goes: ' + s.n);
+    await settled(p); const ch = (await state(p)).chimes; await p.click('#qz3-mute'); await press(p, 10); await p.waitForTimeout(850); s = await state(p); ok(s.n === 1 && s.chimes === ch, 'sound off: the picture, no chime: ' + s.chimes + ' ' + ch);
+    await p.evaluate(() => window.__ears.say('I want to kill myself')); s = await state(p); ok(s.n === 0 && (await p.evaluate(() => window.QZ3.state.on)) === 'safe', 'the safety stop takes it away');
+    ok(p.net.length === 0 && p.errs.length === 0, 'no request and no page error: ' + JSON.stringify(p.net.concat(p.errs))); await p.ctx.close();
+
+    const still = await ears({ pre: before }); await still.emulateMedia({ reducedMotion: 'reduce' }); await still.click('#qz3-ready'); await settled(still);
+    await press(still, 9); const a = await state(still); await still.waitForTimeout(500); const b = await state(still);
+    ok(a.n === 1 && a.name && a.tr === b.tr && /scale\(1\.0000 1\.0000\)/.test(a.tr) && /rotate\(0\.00\)/.test(a.tr), 'motion off: symbol and name appear still: ' + a.tr + ' / ' + b.tr);
+    await still.waitForFunction(() => window.QZ3.state.at === 22 && !document.querySelector('.qz3-lock')); ok(still.errs.length === 0, 'then go'); await still.ctx.close(); }
 
   await browser.close();
   console.log('\n===== ' + P + ' passed, ' + F + ' failed =====');

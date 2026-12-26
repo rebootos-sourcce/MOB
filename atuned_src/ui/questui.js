@@ -16,14 +16,15 @@
    THE LEVEL IS THE PERSON'S. It is picked here, any time, on a quest that is
    running or paused, and nothing on this page comments on the choice.
    ============================================================ */
-var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false};
+var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false, saved:null};
 var QST_IC={
  quest:'<circle cx="12" cy="12" r="9.2"/><path d="M9.2 17.2V7.4l6.4 2.5-6.4 2.5"/>',
  side:'<circle cx="12" cy="12" r="9.2"/><path d="M12 17V11.6M12 11.6L8.2 7.8M12 11.6l3.8-3.8"/>',
  release:'<path d="M12 4v10.5M7.8 10.6L12 14.8l4.2-4.2M6 19h12"/>',
  reframe:'<path d="M5 9.4h12.2M13.6 5.8l3.6 3.6M19 14.6H6.8M10.4 18.2l-3.6-3.6"/>',
  practice:'<circle cx="12" cy="6.6" r="2.4"/><path d="M5 18.4c2.2-4 4.4-6 7-6s4.8 2 7 6z"/>',
- challenge:'<path d="M4.6 18.4L10 8.6l3.2 5.2 2.2-3.2 4 7.8z"/>'};
+ challenge:'<path d="M4.6 18.4L10 8.6l3.2 5.2 2.2-3.2 4 7.8z"/>',
+ saved:'<path d="M7 4.5h10v15l-5-4-5 4z"/>'};
 var QST_KIND={release:'Release',reframe:'Reframe',practice:'Practice',challenge:'Challenge'};
 /* Its own sheet, put in once, as the Avatar's is (avCss). head.html is held by
    another seat tonight. Every size is a token or the rail's own figure. */
@@ -52,6 +53,11 @@ var QST_CSS=[
  '.qst-k:focus-visible,.qst-ar:focus-visible,.qst-door:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b{display:flex;flex-wrap:wrap;align-items:center;gap:12px}',
  '.qst-b .btn{min-height:44px;padding:0 20px}',
+ '.qst-saved{grid-column:1/-1;align-self:start}',
+ '.qst-sv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
+ '.qst-sv>li{display:flex;flex-direction:column;gap:8px}',
+ '.qst-svn{min-height:44px;padding:0 16px;border:0;border-radius:var(--r);background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:500 15px/22px var(--sans,inherit);text-align:left;cursor:pointer}',
+ '.qst-svn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b>.qst-p{flex:1 1 100%}',
  '.qst-f{margin-top:auto}',
  '.qst-w{display:flex;flex-direction:column}',
@@ -86,7 +92,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, saved:null, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
@@ -99,17 +105,17 @@ var QST_RESTED={};
 function questRestMain(x){
  QST_RESTED[CURP.id]=true;
  if(typeof mtAdd==='function')mtAdd('quest.answer',4);
- if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
+ if(questRest(CURP,{id:'q:'+x.def.id, k:x.def.kind, n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
- if(x&&x.pick&&QST_RESTED[CURP.id])return null;
+ if(x&&(x.pick||x.red)&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
  var L=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind===kind&&questShows(x.d);});
- /* the one under way shows before one saved for later */
- var live=['active','paused','accepted'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
+ /* one saved for later is not on a card: it is in the Saved list under them */
+ var live=['active','paused'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
  return live||L.filter(function(x){return x.s.status==='completed';}).slice(-1)[0]||null;}
 function questRdNow(){try{return (typeof readSeenOf==='function')?readSeenOf(CURP):null;}catch(e){return null;}}
 
@@ -154,17 +160,31 @@ function questOfferHTML(d,kind,ask){
   +(more.length>1?'<div class="seg" role="group" aria-label="Quests">'+more.map(function(x,i){
     return '<button type="button" data-qsel="'+i+'" aria-pressed="'+(x.id===d.id)+'">'+esc(x.title)+'</button>';}).join('')+'</div>':'')
   +'<h3 class="qst-t">'+esc(d.title)+'</h3><p class="qst-p" data-say="reading">'+esc(d.intention)+'</p>'
-  +questChips(d.arch.map(function(a){return {nm:questArchNm(a)};}),d.pats.map(questPat).filter(Boolean))
+  +(questLawIs(d)?'':questChips(d.arch.map(function(a){return {nm:questArchNm(a)};}),d.pats.map(questPat).filter(Boolean)))
   +questLevels(d,L.n)+questSteps(L.practices)
   +'<div class="qst-b qst-f">'+(ask?'<p class="qst-p" data-say="question">'+ask+'</p>':'')
   +questBtn('take',ask?'Yes':'Take it','',true,'',d.id)+questBtn('turn',ask?'No':'Not now','',false,'Saying no costs nothing.',d.id)+'</div>';}
+/* SAVED, 26 December. The owner: "the user can accept it or save it, or like
+   add it to the ritual queue." "Or delete it." A list of names with no ring,
+   and one opens only when it is pressed */
+function questSavedRuns(){
+ return avOwn()?questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&questShows(x.d)&&x.s.status==='accepted';}):[];}
+function questSavedHTML(){
+ var L=questSavedRuns(); if(!L.length)return '';
+ return '<article class="qst-c qst-saved" data-qcard="saved"><div class="qst-h">'+avSvg(QST_IC.saved)+unp('Saved')+'</div><ul class="qst-sv">'
+  +L.map(function(x){
+   var id=x.r.id, on=QST.saved===id;
+   return '<li><button type="button" class="qst-svn" data-qact="saved" data-qrun="'+esc(id)+'" data-qarg="'+esc(id)+'" aria-expanded="'+on+'">'+esc(x.d.title)+'</button>'
+    +(on?'<div class="qst-b">'+questBtn('sstart','Start',id,true,'It starts today.',id)+questBtn('sritual','Add to ritual',id,false,'A week of rituals, each day.',id)
+      +questBtn('sdelete','Delete',id,false,'It is not offered again.',id)+'</div>':'')+'</li>';}).join('')+'</ul></article>';}
 /* one that was taken: today's part, the level, and the person's own switches */
 function questRunHTML(x,kind){
  var t=questRead(CURP,x.r), id=x.r.id, st=x.s.status, live=st==='active', done=st==='completed', h;
- var mine=questPickIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
+ var mine=questPickIs(questRunDef(x.r)), law=questLawIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
  h=questHead(kind,done?'Finished':mine?(far||(waits?'Saved for later':live?'On':'Paused')):live?'Day '+t.n+' of '+t.m:waits?'Saved for later':'Paused');
- h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+questChips(t.arch,t.pats);
- if(!done&&!mine)h+=questLevels(questRunDef(x.r),t.level,id);
+ h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+(law?'':questChips(t.arch,t.pats));
+ if(!done&&!mine&&!law)h+=questLevels(questRunDef(x.r),t.level,id);
  if(t.waiting&&!done)h+='<div class="qst-w">'+questSteps(questWaitSteps(id))+'<div class="qst-b" style="padding-top:12px"><p class="qst-p" data-say="question">Change your quest to this?</p>'
   +questBtn('plan','Yes',id,true,'',1)+questBtn('plan','No',id,false,'',0)+'</div></div>';
  else if(live||(mine&&waits))h+=questSteps(t.practices,id,true);
@@ -176,7 +196,7 @@ function questRunHTML(x,kind){
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
   +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
-  +questBtn('why','Why this one',id)+'</div></div>';
+  +(law?'':questBtn('why','Why this one',id))+'</div></div>';
  return h;}
 /* the plan CQ put to them, in the words the yes would write */
 function questWaitSteps(id){
@@ -216,12 +236,13 @@ function questCardHTML(kind){
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
  if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
+ if(kind==='main'&&questSavedRuns().some(function(s){return s.d.kind==='main';}))return questHead(kind)+'<p class="qst-p" data-say="empty">Your quest is saved below.</p>';
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
 function questHTML(){
  questCss(); questMine();
  return '<section class="qst" aria-label="Quests"><article class="qst-c" data-qcard="main">'+questCardHTML('main')+'</article>'
-  +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article></section>';}
+  +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article>'+questSavedHTML()+'</section>';}
 /* the way in, on the figure's stage, with a ring while an offer waits */
 function questDoorHTML(){
  questCss(); questMine();
@@ -322,16 +343,16 @@ var QST_DO={
  release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
-  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  var m=questPickMine(CURP,Date.now()), x=questPick(CURP,{resting:m.started.concat(m.gone), sabOnly:true});
   if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
   QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
   var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
+  if(questSave(function(p){return questTake(p,d.from==='generated'?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
   var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
+  if(questSave(function(p){return questTurnDown(p,d.from==='generated'?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -342,7 +363,15 @@ var QST_DO={
   if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
   if(!on)status('Not yet.');
   else if(typeof sfxYes==='function')sfxYes('ritual','landed:'+id);},
- notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
+ notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');},
+ saved:function(id){QST.saved=QST.saved===id?null:id;},
+ sstart:function(id){
+  if(questPickIs(questRunDef(questRun(CURP,id)))){questPickGo(id); return;}
+  questSave(function(p){return questStart(p,id,QST_ME);},'It is on. Day 1 is today.');},
+ sritual:function(id){
+  var d=questRunDef(questRun(CURP,id)), q=questRitualQ({def:d, pick:questPickIs(d)?questPickRead(CURP,questPickNm(d)):null, red:questLawIs(d)?questLawNm(d):null});
+  if(q)ritStartPlan(q,'Added to your ritual, each day for a week.'); else status('Your ritual did not change.','fail');},
+ sdelete:function(id){questSave(function(p){return questCancel(p,id,{by:'person', gone:true});},'Deleted.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
 function questPaint(){
@@ -429,6 +458,44 @@ function questSabAnswer(due,how){
  var x=due.pick, a={pid:CURP.id, nm:x.nm, w0:x.w, ids:x.bite?x.bite.ids.slice():[]};
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
+/* ---------------- a red light, and the four answers ---------------- */
+/* the lights SeaQ's circle draws red (engine/redlight.js): their own record
+   only, and nothing at all while the door to help is open */
+function lightsShown(){
+ try{return typeof CURP!=='undefined'&&CURP&&avOwn()&&questCalm()?lightsRed(CURP):[];}catch(e){return [];}}
+/* what a quest puts in the ritual queue: the practice the seat calls for, the
+   law's own seat or the place a saboteur's release goes to. A ritual holds
+   library practices, so the quest's own sentence is not one of them */
+function questRitualQ(due){
+ var r=compute(), seat='', rel=null;
+ if(due.red){var law=SI.filter(function(l){return l.nm===due.red;})[0]; seat=law?law.b:'';}
+ else if(due.pick&&due.pick.bite){var n=BY[due.pick.bite.ids[0]]; if(n){seat=n.b; rel=n.i;}}
+ var c=ritFor(seat?{darkB:seat, DQ:r.DQ}:r); if(!c.called)return null;
+ return {steps:[c.called.k], band:seat||(r.unread?'':c.band), track:c.called.track, days:7, rel:rel, join:true};}
+/* START, SAVE, ADD TO RITUAL, DELETE, for a quest nobody has answered yet: one
+   writer for the panel, SeaQ's ring and the card. Nothing is said to be done
+   until its save has landed */
+function questRight(due,how){
+ var no={ok:false, said:'That did not save. Nothing changed.'};
+ if(!avOwn())return {ok:false, said:'A worked example. Nothing here is saved.'};
+ var d=due.def, x=due.pick, q=d.from==='generated'?d:d.id;
+ var o={from:x?'cq':'rule', by:'person', after:due.after};
+ if(how==='delete'){
+  if(!questKeep(CURP,questTurnDown(CURP,q,Object.assign({gone:true},o))).ok)return no;
+  questPaint(); return {ok:true, said:'Deleted.'};}
+ if(how==='ritual'){
+  var plan=questRitualQ(due);
+  if(!plan||!ritStartPlan(plan,'Added to your ritual.'))return {ok:false, said:'That did not save. Your ritual did not change.'};}
+ var y=questTake(CURP,q,QST.lv[d.id]||d.levels[0].n,Object.assign({start:how==='take', w0:x?x.w:undefined},o));
+ if(typeof mtQuestHow==='function')mtQuestHow(how);
+ var kept=questKeep(CURP,y).ok;
+ if(typeof mtQuestHow==='function')mtQuestHow(null);
+ if(!kept)return how==='ritual'?{ok:false, said:'It is in your ritual. The quest did not save.'}:no;
+ questPaint();
+ if(how==='ritual')return {ok:true, said:'Added to your ritual, each day for a week.'};
+ if(how==='save')return {ok:true, said:'Saved. It is on your quest page.'};
+ if(x&&x.bite){relOpen(x.bite.ids); return {ok:true, said:'Here it is. Press Begin when you\'re ready.', opened:true};}
+ return {ok:true, said:'It is on. Day 1 is today.'};}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
 /* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
    empty Quick release asking what was troubling them, with the quest gone

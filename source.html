@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7415 d167c163 2026-12-26 21:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7453 2e3c56ab 2026-12-26 22:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -10331,6 +10331,97 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
 /* round OT: developer options sit in the lower right of the screen, not in
    the card. The switches open upward from the summary. */
 #login{background:#06060a}
+/* THE DOOR (loginShell, ui/login.js): the Story page's own white paper,
+   frame and dark disc. Paper in every lighting, so the card sets its inks. */
+#login{padding:0}
+#login>.login-card{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+ background:var(--tw-plate-fdfdfd,#FDFDFD);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--tw-ink,#1B1714)}
+.login-frame{position:absolute!important;inset:16px;border:1px solid var(--tw-line-e2e4e6,#E2E4E6);border-radius:18px;pointer-events:none}
+.login-art{position:absolute!important;left:50%;top:calc(50% - 24px);width:min(100vh - 128px,100vw - 56px,848px);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none}
+.login-art svg{display:block;width:100%;height:100%}
+.lr-scale{stroke:#A9ACB0;stroke-width:1.2;fill:none}
+.lr-rim{fill:none;stroke:#E2E4E6;stroke-width:1}
+.lr-disc{fill:#08090D}
+.lr-near{display:none}
+.lr-petal{fill:none;stroke-width:2;opacity:.85}
+.lr-seed{fill:#FFF3E2;filter:drop-shadow(0 0 14px #FFE3BC)}
+.login-art g>g{transform-origin:400px 400px}
+.lr-line{fill:none;stroke:var(--c);stroke-width:1.2;opacity:.75;stroke-dasharray:100 0;transform-origin:400px 400px;
+ animation:loginDraw 1.1s var(--ease-move) calc(var(--i)*.11s + .15s) backwards}
+.lr-bead{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;transform-origin:400px 400px;filter:drop-shadow(0 0 4px var(--c));
+ animation:loginBead 96s linear infinite}
+@keyframes loginDraw{0%{opacity:0;stroke-dasharray:0 100}20%{opacity:1}100%{stroke-dasharray:100 0}}
+@keyframes loginBead{to{transform:rotate(360deg)}}
+.login-busy .lr-bead{animation-duration:6s}
+.login-busy .lr-line{animation:loginAsk 1.4s ease-in-out calc(var(--i)*.1s) infinite}
+@keyframes loginAsk{50%{opacity:1;stroke-width:3}}
+/* on the disc: night inks */
+#login>.login-card>.ob-scroll{position:relative;top:-24px;z-index:1;width:min(312px,calc(100vw - 48px));max-height:100%;text-align:center;
+ --ink:#EEF4FA;--mid:#C3D0DC;--dim:#9DAFC2;--edge:rgba(170,200,235,.28);--accent:#9FD0F0;color:var(--ink)}
+.login-mark{color:#EEF4FA;margin:0 auto 14px}
+.login-mark svg{width:128px;height:auto}
+.login-mark .wm-d{fill:#FFD9A8}
+.login-card .ob-h{margin:0 0 16px;font-size:26px;color:var(--ink)}
+.login-card .pm-eye{color:var(--dim)}
+.login-card .ob-p{color:var(--mid);margin-left:auto;margin-right:auto}
+/* one width, one height, one gap, one middle line */
+.login-card .login-mark+form,.login-card .login-mark+.ob-h{margin-top:0}
+.login-card .login-mark{margin-bottom:24px}
+.login-card form{margin:0}
+.login-card .login-row{display:block;margin:0 0 12px}
+.login-card .login-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.login-card .login-row input{box-sizing:border-box;width:100%;height:48px;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--edge);border-radius:999px;font-size:16px;padding:0 24px;text-align:center}
+.login-card .login-row input::placeholder{color:var(--dim)}
+.login-card .login-row input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:0}
+.login-card .ob-acts{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.login-card .ob-acts .btn{margin:0;width:100%;justify-content:center}
+.login-card .ob-acts .btn.pri{height:48px;min-height:48px;border-radius:999px;background:var(--tw-plate-f4f8fc,#F4F8FC);border:1px solid var(--tw-line-f4f8fc,#F4F8FC);color:#0B0D12;font-size:16px;font-weight:600}
+/* the quiet lines, matching: no box, no underline until it is under a pointer */
+.login-card button.login-line{display:block;width:100%;height:44px;min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:var(--mid);font:inherit;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}
+.login-card .ob-acts+.login-line{margin-top:0}
+.login-card button.login-line:hover,.login-card button.login-line:focus-visible{text-decoration:underline;text-underline-offset:4px;color:var(--ink);background:none}
+.login-card .ob-dim{display:block;margin:0 0 12px;font-size:13px}
+.login-card .ob-dim input{accent-color:#6B645E}
+.login-card .login-legal{position:absolute;left:0;right:0;bottom:28px;z-index:1;margin:0;text-align:center;font-size:13px;color:var(--tw-dim,#6B645E)}
+#login>.login-card .login-legal a.legal-a{color:var(--tw-dim,#6B645E);text-decoration:none;min-height:44px;line-height:44px}
+#login>.login-card .login-legal a.legal-a:hover,#login>.login-card .login-legal a.legal-a:focus-visible{text-decoration:underline;color:var(--tw-ink,#1B1714)}
+#login>.login-card a.legal-a{color:var(--accent)}
+.login-card .login-msg{margin:0 0 10px}
+.login-card .login-msg[data-kind="fail"]{color:#FF9C92}
+/* a phone: the disc above, the form under it on the paper */
+@media(max-width:640px){
+ #login>.login-card{flex-direction:column;justify-content:safe center;gap:24px;overflow:auto;box-sizing:border-box;padding:16px 0 64px}
+ .login-card .login-legal{bottom:16px}
+ .login-frame{inset:8px}
+ .login-art{position:relative!important;left:auto;top:auto;transform:none;flex:0 0 auto;width:min(76vw,36vh)}
+ .lr-near{display:inline}.lr-wide{display:none}
+ .lr-near .lr-line{stroke-width:2;opacity:.85}.lr-near .lr-bead{stroke-width:9}
+ .lr-seed{display:inline}
+ #login>.login-card>.ob-scroll{top:0;overflow:visible;max-height:none;
+  --ink:#1B1714;--mid:#57504A;--dim:#6B645E;--edge:#C9CDD1;--accent:#2F6E92}
+ .login-mark{color:var(--tw-ink,#1B1714)}.login-mark .wm-d{fill:#B8873F}
+ .login-card .ob-h{font-size:24px;margin-bottom:14px}
+ .login-card .login-row input{background:var(--tw-raise,#fff)}
+ .login-card .ob-acts .btn.pri{background:#171412;border-color:#171412;color:var(--tw-on-ink,#fff)}
+ .login-card .login-msg[data-kind="fail"]{color:var(--tw-art-a2332a,#A2332A)}
+}
+/* a phone has air, 26 December: "I like symmetry and space... everything's
+   just too compacted." Side 32, gap 16, button 52, text 16 */
+@media(max-width:640px){
+ #login>.login-card{gap:32px;padding:32px 0 80px}
+ .login-art{width:min(64vw,29vh)}
+ #login>.login-card>.ob-scroll{width:calc(100vw - 64px);max-width:360px;flex:0 0 auto}
+ .login-card .login-mark{margin-bottom:32px}
+ .login-card .login-row{margin-bottom:16px}
+ .login-card .login-row input,.login-card .ob-acts .btn.pri{height:52px;min-height:52px}
+ .login-card .ob-acts{gap:16px}
+ .login-card button.login-line{font-size:16px;height:48px;min-height:48px}
+ .login-card .ob-dim{margin-bottom:16px}
+}
+@media(max-height:640px) and (min-width:641px){.login-mark{display:none}}
+.login-still .login-art circle{animation:none!important}
+@media (prefers-reduced-motion:reduce){.login-art circle{animation:none!important}}
 /* IS THIS A CRISIS, 16 October, ui/crisis.js. Its own layer over the login
    door and the first run's stage (both at 95) and under the boot sheet, so it
    opens on top of the card it was pressed on. One card, centred on every
@@ -11417,6 +11508,7 @@ body.booted{--boot-done:1}
    person navigated away from. This is one rule and it is the largest single
    reduction available anywhere on this surface. */
 body.tab-settings .mid{grid-template-columns:1fr}
+body.tab-settings #stage{background:var(--bg,var(--tw-ground,#fff))}
 body.tab-settings .mid .col{display:none}
 .ac-wrap{display:flex;flex-direction:column;gap:16px;width:100%;
  max-width:980px;margin:0 auto;padding:4px 2px 28px}
@@ -11515,6 +11607,93 @@ body.tab-settings .mid .col{display:none}
  .ac-body{grid-template-columns:1fr}
  .ac-ix{position:static;flex-direction:row;flex-wrap:wrap;gap:4px}
  .ac-ixb{width:auto;flex:1 1 140px}}
+
+/* ---------- ACCOUNT IN THE APP'S OWN HAND, 26 December: one middle line, the
+   dial, symbol tiles, pills, white paper, no gray tables ---------- */
+#settings .ac-wrap{max-width:680px;gap:24px;padding:16px 4px 48px;text-align:center}
+#settings .ac-hd{display:flex;flex-direction:column;align-items:center;gap:8px}
+#settings .ac-hd h2{margin:0;font-size:28px}
+#settings .ac-dial{width:144px;height:144px}
+#settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+@keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
+#settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
+#settings .ac-ix{position:static;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+#settings .ac-ixb{flex-direction:column;justify-content:flex-start;gap:8px;padding:4px 0;border:0;background:transparent;text-align:center;font-size:13px}
+#settings .ac-ixb .ac-gl{width:52px;height:52px;border-radius:50%;border:1px solid var(--edge-2);color:var(--mid)}
+#settings .ac-ixb .ac-gl svg{width:22px;height:22px}
+#settings .ac-ixb.on .ac-gl{border:2px solid var(--c);color:var(--c)}
+#settings .ac-ixb:hover .ac-gl{border-color:var(--c)}
+#settings .ac-pane{gap:32px;width:100%;max-width:560px;margin:0 auto}
+#settings .ac-ph{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0}
+#settings .pm-eye{display:none}
+#settings .ac-grp:has(#acsignin) .ac-stub{display:none}
+#settings .ac-rl{flex:0 0 auto;min-width:96px;max-width:55%}
+#settings .ac-grp:has(#acsignin) .ac-act .ac-rl{display:none}
+#settings .ac-grp:has(#acsignin) #acnew{width:100%;min-height:48px;background:transparent}
+#settings .ac-grp:has(#acsignin) .ac-act{border:0}
+#settings .sh-row{display:flex;justify-content:space-between;gap:16px;align-items:baseline;text-align:left}
+#settings .sh-row>span{flex:0 0 96px;white-space:nowrap}
+#settings .sh-row>b{flex:1;text-align:right;font-weight:var(--w-text)}
+#settings .dens-opt{border-radius:24px;text-align:center;align-items:center;background:transparent;border:1px solid var(--edge-2);padding:12px}
+#settings .dens-opt.on{border-color:var(--accent)}
+#settings .ac-rv{flex:1}
+#settings .ac-lead{background:none;border:0;padding:0;text-align:center;font-size:15px}
+#settings .ac-grp{border:0;background:transparent;border-radius:0;overflow:visible;text-align:left}
+#settings .ac-gh{text-transform:none;text-align:center;border:0;font-size:13px;letter-spacing:.02em;padding:0 0 8px}
+#settings .ac-row{padding:8px 0;border-bottom:1px solid var(--edge);gap:16px}
+#settings .ac-row:last-child{border-bottom:0}
+#settings .ac-gf{background:none;border:0;text-align:center;padding:12px 8px 0}
+#settings .btn{border-radius:999px;min-height:44px;padding:0 24px}
+#settings .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#settings .ac-edit{flex-direction:column;align-items:stretch;gap:8px;border:0}
+#settings .ac-edit label{padding-left:20px;font-size:13px;color:var(--dim)}
+#settings .ac-edit input{max-width:none;width:100%;box-sizing:border-box;border-radius:999px;min-height:48px;padding:0 20px;background:transparent;border-color:var(--edge-2)}
+#settings #acsignin .ac-act{border:0;justify-content:center;padding-top:16px}
+#settings #acsignin .ac-act .ac-rl{display:none}
+#settings #acgo{width:100%;min-height:48px}
+#settings .pf-edit .pf-act{display:flex;gap:8px}
+#settings .pf-edit .pf-act input{flex:1;min-width:0}
+#settings .ac-seg{margin:0;justify-content:center}
+#settings .ac-grp .dens-list,#settings .ac-grp .sh-imp{margin:0;padding-left:0;padding-right:0}
+@media (max-width:600px){
+ #settings .ac-ix{grid-template-columns:repeat(24,1fr);column-gap:0;row-gap:16px}
+ #settings .ac-ixb{grid-column:span 6;width:auto}
+ #settings .ac-ixb:nth-child(5){grid-column:4/span 6}
+ #settings .ac-dial{width:104px;height:104px}
+ #settings .ac-body{gap:24px}
+ #settings .ac-ix{row-gap:8px}
+ #settings .ac-ixb .ac-gl{width:44px;height:44px}
+ #settings .ac-seg{display:grid}
+}
+body.quiet #settings .ac-ring{animation:none}
+@media (prefers-reduced-motion:reduce){#settings .ac-ring{animation:none}}
+
+/* even side space and the tier rows, 26 December: "I like symmetry and
+   space... everything's just too compacted." Phone: side 32, gap 16, button 52 */
+#settings .sh-row{padding:16px 0;border-bottom:1px solid var(--edge);margin:0}
+#settings .sh-row>span{color:var(--ink);font-size:14px}
+#settings .sh-row>b{font-size:14px;color:var(--mid)}
+#settings .pt-grp .pt-you,#settings .pt-grp .pt-same{background:transparent;box-shadow:none;text-align:center;border-bottom:1px solid var(--edge);padding:24px 0}
+#settings .pt-grp .pt-mks,#settings .pt-grp .pt-al{justify-content:center;margin-left:0}
+#settings .pt-grp .pt-al{display:flex;flex-wrap:wrap}
+#settings .pt-grp .pt-al>.pt-a{width:112px}
+#settings .pt-grp .pt-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;border:1px solid var(--edge);border-radius:24px;padding:24px;margin-top:16px;box-shadow:none}
+#settings .pt-grp .pt-row.on{border:2px solid var(--c)}
+#settings .pt-grp .pt-pr{justify-content:center}
+#settings .pt-grp .pt-row .pt-mks{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,44px)}
+/* the sentences under the rows stand clear of the last rule, 32, and of each
+   other, 16; The tiers to Your tier is the same 16 */
+#settings .sh-sec>.sh-p{margin:32px 0 0;text-align:center}
+#settings .sh-sec>.sh-p+.sh-p,#settings .sh-sec>.sh-act{margin-top:16px}
+#settings .pt-grp>.ac-gh{padding-bottom:16px}
+#settings .pt-grp .pt-you{padding-top:0}
+@media (max-width:600px){
+ #settings .ac-wrap{box-sizing:border-box;padding:24px 24px 64px;gap:32px}
+ #settings .ac-pane{gap:32px}
+ #settings .ac-edit input,#settings #acgo,#settings .ac-grp:has(#acsignin) #acnew{min-height:52px;font-size:16px}
+}
 
 /* ---------- composing something to send ---------- */
 .ob-qs{margin:14px 0 4px;display:flex;flex-direction:column;gap:13px}
@@ -14628,30 +14807,40 @@ html body #ana .ana-wrap{padding:8px 6px}
 @media(max-width:900px){html body.tab-field #fdock{display:none!important}}
 /* Refine CQ, the talk (ui/refine.js): the centre, one question, the quiz's look */
 .rq{position:absolute;inset:0;z-index:4;overflow-y:auto;display:flex;border-radius:inherit;background:var(--panel);color:var(--ink)}
-.rq-in{margin:auto;box-sizing:border-box;width:100%;max-width:560px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.rq-in{margin:0 auto auto;box-sizing:border-box;width:100%;max-width:560px;padding:32px 24px 16px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .rq-in [hidden]{display:none!important}
-.rq-face{position:relative;width:min(180px,40vw,22vh);aspect-ratio:1;border-radius:50%;flex:none}
+.rq-dial{position:relative;width:min(440px,100%,46vh);aspect-ratio:1;flex:none;margin-bottom:12px}
+.rq-face{position:absolute;inset:17.5%;border-radius:50%}
 .rq-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.rq-n{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink);font:500 17px/1 var(--sans,inherit);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.rq-n:hover{border-color:var(--ink)}
+.rq-n[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel);transform:scale(1.12)}
+.rq-off .rq-nums,.rq-off .rq-lo,.rq-off .rq-hi{visibility:hidden}
+.rq-lo,.rq-hi{position:absolute;top:calc(89.8% + 28px);width:96px;margin-left:-48px;font-size:14px;color:var(--mid)}
+.rq-lo{left:27%}.rq-hi{left:73%}
+.rq-q{min-height:96px;display:flex;align-items:center;justify-content:center}
 .rq-line{margin:0;font-size:21px;line-height:1.45;color:var(--ink);text-wrap:balance}
-.rq-scale,.rq-say,.rq-privacy{margin:0;font-size:14px;line-height:1.5;color:var(--mid)}
+.rq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.rq-say,.rq-privacy{margin:0;font-size:14px;line-height:1.5;color:var(--mid)}
 .rq-say{min-height:1.5em}
 .rq-privacy{font-size:12px}
-.rq-heard{margin:0;min-height:52px;line-height:52px;font-size:42px;font-weight:600;color:var(--ink)}
-.rq-type{display:flex;gap:8px}
-.rq-type input{width:88px;min-height:44px;text-align:center;font:600 20px var(--sans,inherit);border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink)}
-.rq-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+.rq-privacy:empty{display:none}
+.rq-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .rq .btn{min-height:44px;min-width:44px;margin:0;padding:0 16px;border-radius:999px}
-.rq .btn.rq-kb{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
-.rq-kb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rq-kb[aria-pressed="true"]{border-color:var(--ink)}
+.rq-ic{width:44px;height:44px;flex:none;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rq-ic:disabled{opacity:.35;cursor:default}
+.rq-ic[data-rq="mic"][aria-pressed="true"],.rq-ic[data-rq="more"][aria-expanded="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rq-ic[data-rq="voice"][aria-pressed="false"]{color:var(--mid);opacity:.5}
+.rq-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rq-a{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mid);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.rq-n{transition:none}}
 html body.tab-intake #stage:has(#avcq){background:var(--panel)}
 /* the written-answer card stands on the same ground as the talk, not on a dark sheet */
 #stage:has(#avcq) .avq-scrim{background:var(--panel)}
 #stage:has(#avcq) .avq-card{box-shadow:none;border:1px solid var(--edge)}
 html body.tab-intake #iq:has(#avcq){overflow:hidden}
 html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
-@media (max-width:900px){.rq{position:relative;inset:auto;min-height:calc(100svh - 190px);scroll-margin-top:72px}
+@media (max-width:900px){.rq-in{padding:20px 24px 16px}.rq{position:relative;inset:auto;min-height:calc(100svh - 190px);scroll-margin-top:72px}
  html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:auto}}
 </style>
 <script>
@@ -14713,7 +14902,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-28:rgba(0,0,0,0.504);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fbfdfe:#273034;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-28:rgba(0,0,0,0.504);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fbfdfe:#273034;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -27041,14 +27230,14 @@ const QZ_LIGHT_SAY={
  ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
  MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
- /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
-    of us answer high, nothing here judges, and the one that stings is the one
-    being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
- OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* ONE LINE, 26 December, over the four things of the day before: "It needs to
+    be as frictionless as possible. We're not trying to like bombard people
+    with a lot of text." */
+ OPEN:'I\'m SeaQ. I\'ll ask, you give me a number. Say it or press it.',
+ OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
- MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
- MIC_NO:'Type the number instead. It works the same.',
+ MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
@@ -71144,7 +71333,10 @@ function questAccept(p,id,o){
     schedule:{cadence:'daily'}, steps:questPlanSteps(c.run,'1',L.practices)});});}
 function questStart(p,id,o){
  return questAct(p,id,'started',o,function(s){return s.status==='active';},function(c){return questFull(p,c.d,id);});}
-function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';});}
+/* gone is Delete, 26 December: the step keeps it, so the light that offered it
+   never does again (questPickMine) */
+function questGone(o){return function(c){if(o&&o.gone)c.step.gone=true; return null;};}
+function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';},questGone(o));}
 /* THE LEVEL, the person's and nobody else's. Any time the quest is open. The
    plan becomes that level's practices as a new version; the version before it,
    and every record done under it, stay. A change still waiting for an answer
@@ -71202,6 +71394,7 @@ function questComplete(p,id,o){
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
+  questGone(o)(c);
   return questDo(c,'goal_status',{id:questGoalId(id),to:'abandoned'});});}
 /* "THAT IS NOT ME", about one archetype or pattern this quest names. It holds
    for this quest and nothing wider: the rest of the record is not touched, and
@@ -71291,7 +71484,7 @@ function questTake(p,q,level,o){
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now});}
+ return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now, gone:o.gone});}
 /* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
    evidence and then named by the quest, the way any other record is. A
    release is not said, it is run, and its receipt is what counts. */
@@ -71657,13 +71850,28 @@ function questPickOpen(p,nm){
 /* what is under way, and what a no is still resting: a week, and a month after
    a second no, both read off the dated no already on the record */
 function questPickMine(p,now){
- var t=now||Date.now(), started=[], no={}, resting=[];
+ var t=now||Date.now(), started=[], no={}, resting=[], gone=[];
  questPickRuns(p).forEach(function(x){
   var nm=questPickNm(x.d);
+  if(x.r.steps.some(function(s){return s.gone===true;}))gone.push(nm);
   if(QP_LIVE.indexOf(x.s.status)>=0)started.push(nm);
   if(x.s.status==='declined'){var n=no[nm]||(no[nm]={n:0, at:0}); n.n++; n.at=Math.max(n.at,Date.parse(x.s.endedAt));}});
  Object.keys(no).forEach(function(nm){if(t-no[nm].at<(no[nm].n>1?30:7)*DAY_MS)resting.push(nm);});
- return {started:started, resting:resting};}
+ /* DELETE IS FOR GOOD, 26 December: a week's rest is a no, and a delete is
+    not that. It is marked on its own step (questTurnDown, questCancel) */
+ return {started:started, resting:resting.concat(gone), gone:gone};}
+/* ONE SIDE QUEST AT A TIME, AND A DAY'S QUIET AFTER ONE IS PUT AWAY. One
+   waiting, saved or under way holds the place; after a no or a delete the
+   question rests a day, or the next one walks in behind the one just
+   answered */
+function questSideRests(p,now){
+ var t=now||Date.now();
+ return questRuns(p).some(function(r){
+  var d=questRunDef(r); if(!d||d.kind!=='side')return false;
+  var s=questState(r);
+  if(['offered','accepted','active','paused'].indexOf(s.status)>=0)return true;
+  var at=(s.status==='declined'||s.status==='cancelled')&&(questPickIs(d)||questLawIs(d))?s.endedAt:null;
+  return !!at&&t-Date.parse(at)<DAY_MS;});}
 /* a side quest waiting or under way, which is what lights the Compass pocket */
 function questSideMine(p){
  return questRuns(p).some(function(r){var d=questRunDef(r);
@@ -71713,20 +71921,18 @@ function questSabDue(p,now){
  now=now||Date.now();
  var rc=rcptOf(p.id,false).filter(function(c){return !c.halted;}).map(function(c){return c.id;}).pop();
  if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
- if(questRuns(p).some(function(r){var d=questRunDef(r);
-  return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
- /* ONE NO RESTS THE QUESTION FOR A DAY, or the next saboteur walks in behind
-    the one just turned down */
- if(questPickRuns(p).some(function(x){return x.s.status==='declined'&&now-Date.parse(x.s.endedAt)<DAY_MS;}))return null;
+ if(questSideRests(p,now))return null;
  var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
  var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
  var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;
  /* compute() ran inside the pick, so the stamp is taken again off what it left */
  QP_DUE={k:questSabStamp(p,now,rc), v:out}; return out;}
-/* the one quest waiting to be asked: the main one first, else their saboteur */
+/* the one quest waiting to be asked: the main one first, then a red light's,
+   else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
+ /* a red light comes before a saboteur's (engine/redlight.js) */
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questLawDue(p,now)||questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
@@ -71761,6 +71967,81 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_
  questPickReached:questPickReached,questSabDue:questSabDue,questNow:questNow,questSabLine:questSabLine,questPickNm:questPickNm,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
 
 try{window.__at&&window.__at('engine/questpick.js');}catch(e){}
+/* ============================================================
+   A RED LIGHT BRINGS A QUEST, 26 December. The owner: "if a light goes red,
+   then that gives a new quest." "the user can accept it or save it, or like
+   add it to the ritual queue." "Or delete it."
+
+   A LIGHT THAT CAN GO RED IS A LAW'S. SeaQ's circle lights laws, archetypes
+   and feelings, and only a law holds a figure that can be low: the person's
+   own answer, nought to ten. An archetype carries no meter (his ruling, 24
+   December, "no progress meter on each") and a feeling's figure is weight,
+   where high is the heavy end, so neither is ever red.
+
+   RED IS UNDER 4. His own scale: "Four to six is oscillating, five is
+   average" (DECISIONS.md, "One CQ"). Under four is below that band. A law
+   never answered is not measured and is never red. The figure is the law as
+   CQ reads it (lawNow), so releases and challenge levels can lift one out.
+
+   The quest is a side quest made for the person, like a saboteur's, carried
+   whole on its own run: no table row and no new key, so a build from before
+   this one loads it. No browser. The safety stop is the screen's to hold
+   (questCalm, ui/questui.js): nothing here can see it.
+   ============================================================ */
+var LIGHT_RED=4;
+var QL_ID='QL.';
+/* the red laws, lowest first, ties in the table's own order. A worked
+   example is nobody's record */
+function lightsRed(p){
+ if(!p||!p.laws||(typeof showOnly==='function'&&showOnly(p)))return [];
+ var mine=lawRec()===p;
+ return SINAMES.map(function(nm,i){
+   if(p.laws[nm]==null)return null;
+   var v=+(mine?lawNow(nm):p.laws[nm]).toFixed(1);
+   return v<LIGHT_RED?{nm:nm, v:v, i:i}:null;})
+  .filter(Boolean).sort(function(a,b){return a.v-b.v||a.i-b.i;}).map(function(x){return x.nm;});}
+function questLawIs(d){return !!d&&String(d.id).indexOf(QL_ID)===0;}
+function questLawNm(d){return String(d.title).replace(/^Practice /,'');}
+/* a quest has to name an archetype (questDefWhy, and every build before this
+   one refuses a record whose quest names none), so it carries their first as a
+   saboteur's does, and no screen prints it on a law's quest */
+function questLawDef(p,nm){
+ var two=primaryTwo(p).two;
+ return {id:QL_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_'), v:1, kind:'side', from:'generated', title:'Practice '+nm,
+  intention:'You put '+nm+' low. Practice it once a day, in one small way.',
+  arch:[questArch(two.length?two[0].nm:ARCH[0].nm)], pats:[], days:7,
+  levels:[{n:1, time:5, how:'One small act', practices:[{k:'challenge', say:'Practice '+nm+' once today, in one small way.'}]}],
+  evidence:{days:7}, after:{on:'release'}};}
+/* ASKED ONCE A LAW. Any run of its quest on the record, taken, saved or
+   deleted, and that light never offers again. The rest is the side quests'
+   own: after a release run to its end, so the main quest has been put first
+   (questDue), one side quest at a time, and a day's quiet after a save or a
+   delete (questSideRests, engine/questpick.js) */
+function questLawDue(p,now){
+ var red=lightsRed(p); if(!red.length)return null;
+ if(!rcptOf(p.id,false).some(function(c){return !c.halted;})||questSideRests(p,now))return null;
+ var had={}; questRuns(p).forEach(function(r){had[r.q]=1;});
+ for(var i=0;i<red.length;i++){
+  var d=questLawDef(p,red[i]);
+  /* said not now to SeaQ's ring, it waits its seven days like the main one */
+  if(!had[d.id])return questRested(p,d.id,now)?null:{def:d, red:red[i], after:null};}
+ return null;}
+/* THE FOUR ANSWERS, SAID. One reader for the panel on the Story page and for
+   SeaQ's ring, so a way of saying one is a way of saying it in both. t is
+   lowercase words with the punctuation gone. A bare yes is the caller's */
+var QUEST_SAID=[
+ ['take',/^(?:start(?: it| that| the quest)?|take (?:it|that|the quest)|begin(?: it)?|i'll take it|ill take it|i will take it|i want it|i do|let'?s do it|let'?s start(?: it)?)$/],
+ ['save',/^(?:save(?: it| that| this| the quest)?(?: for later)?|keep (?:it|that)(?: for later)?|hold on ?to (?:it|that))$/],
+ ['ritual',/^(?:(?:add|put) (?:(?:it|that|this|the quest) )?(?:to|in|on|into) (?:my |the )?(?:ritual(?:s| queue)?|queue)|make (?:it|that) a ritual)$/],
+ ['delete',/^(?:delete(?: it| that| the quest)?|remove (?:it|that|the quest)|get rid of (?:it|that)|(?:bin|trash) (?:it|that))$/]];
+function questSaid(t){
+ var w=String(t||'').replace(/^(?:(?:yes|yeah|ok|okay|sure|please|now) )+/,'').replace(/ please$/,'');
+ var hit=QUEST_SAID.filter(function(x){return x[1].test(w);})[0];
+ return hit?hit[0]:'';}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{LIGHT_RED:LIGHT_RED, lightsRed:lightsRed,
+ questLawDef:questLawDef, questLawDue:questLawDue, questLawIs:questLawIs, questLawNm:questLawNm, questSaid:questSaid});
+
+try{window.__at&&window.__at('engine/redlight.js');}catch(e){}
 /* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
@@ -75767,7 +76048,8 @@ function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(
    reader, so the card and that page hold one offer and an answer in either
    ends both. A side quest is their saboteur (engine/questpick.js). */
 function openedSide(p,now){
- var due=questNow(p,now); if(!due)return null;
+ /* a red light's quest has no card: it is the light's, on SeaQ's circle */
+ var due=questNow(p,now); if(!due||due.red)return null;
  var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
  var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
  return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
@@ -84573,7 +84855,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   "Dots: the 108 somatic addresses, exact places in your body. Bigger means more charge",
   "Rings: the seven assemblage points, base of the spine in the center, top of the head outside",
   "Light between dots: a saboteur, a habit running on those places",
-  "Rim marks: the laws, ways of keeping your integrity",
+  "Rim marks: the laws, ways of keeping your integrity. A red one is a law you put under 4",
   "Top and bottom marks: the 4 field anchors, two above the body, two below"].join("\n");
  let KEY=TITLE;
  const ctx=canvas.getContext('2d');
@@ -85625,6 +85907,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
   const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
   const anTicks=AN.law.size?anOrder():null;
+  /* A RED LIGHT, 26 December: a law they put low stands red in its own place
+     on the rim (lightsShown, ui/questui.js). Still, the same length as every
+     tenth mark, and the circle does not move. Read twice a second, not a frame */
+  if(now-redAt>500||now<redAt){redAt=now; redNames=typeof lightsShown==='function'?lightsShown():[];
+   if(redNames.length&&!redOrder)redOrder=anOrder();}
   for(let i=0;i<21;i++){
    const ang=(i/21)*TAU-PI/2; const major=i%3===0;
    const scan=RM?0:Math.pow(Math.max(0,Math.cos(ang+PI/2-t*0.42)),24);
@@ -85638,6 +85925,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    const c0=Math.cos(ang), s0=Math.sin(ang);
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
    ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
+   if(redNames.length&&redNames.indexOf(redOrder[i])>=0){ ctx.beginPath(); ctx.moveTo(cx+c0*R*0.985,cy+s0*R*0.985); ctx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); ctx.strokeStyle=`rgba(${RED_INK},${0.95*ta})`; ctx.lineWidth=Math.max(2,2.6*U); ctx.stroke(); }
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
    if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
@@ -86073,7 +86361,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     inner answers are quieter, 420ms and 420ms. Taking one back is 200ms on
     the ease in. */
  const AN_GO=0.42, AN_GROW=0.42, AN_OUT=0.2;
+ const RED_INK='214,86,72';
  const AN_COL=['255,120,116','240,170,104','238,210,120','116,232,190','116,212,244','150,172,255','200,160,250'];  // the seats' light, Root to Crown
+let redAt=-1e9, redNames=[], redOrder=null;
 const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,word:0,who:null,hot:null};
  const lawSeat=nm=>SEATNM.indexOf((SI.filter(l=>l.nm===nm)[0]||{}).b);
  const anOrder=()=>SINAMES.slice().sort((a,b)=>lawSeat(a)-lawSeat(b));
@@ -86389,7 +86679,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
@@ -122966,14 +123256,41 @@ try{window.__at&&window.__at('ui/intakeui.js');}catch(e){}
    Intake page walks (iqBodyOrder). A person who did the funnel holds one of
    three per law and is asked the other two.
 
+   AND IT IS ANSWERED THE QUIZ'S WAY, the same day: "you should be able to
+   speak or press a number ... I like symmetry and space ... just
+   frictionless". Zero to ten stand round SeaQ like a clock (funnel/quiz.html),
+   the two ends say Never and Always, and after the first press the
+   microphone listens by itself. The circle is drawn first and nothing above
+   it changes, so it never moves.
+
    The state lives here and not in the page, because renderAvatar rewrites its
    host on every saved answer and an open microphone has to outlive that. */
 var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
- want:false, typed:false, armed:false, said:null, talking:false, rec:null, net:0, t:0};
+ want:false, off:false, pressed:false, more:false, focus:null, armed:false, said:null, talking:false, rec:null, net:0, t:0};
 /* how long a number stands before the next question, the quiz's own SHOW */
 var RQ_SHOW=1100;
-var RQ_KEYS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></svg>';
-var RQ_SCALE='Zero is never. Ten is always.';
+function rqIc(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
+var RQ_IC={back:'<path d="M14.5 6l-6 6 6 6"/>', skip:'<path d="M7 6l6 6-6 6M13 6l6 6-6 6"/>',
+ done:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ mic:'<path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM6 11a6 6 0 0012 0M12 17v3"/>',
+ voice:'<path d="M5 10v4h3l4 3.5v-11L8 10zM15.5 9.5a4 4 0 010 5"/>',
+ more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
+/* one quiet icon, its meaning on hover, tap and focus */
+var RQ_SAYS={'Go back':'To the question before.', 'Go back over them':'Read them again and change any.',
+ 'Listen':'Say your number.', 'Stop listening':'Shuts the microphone.',
+ 'Voice on':'SeaQ reads each question. Press for quiet.', 'Voice off':'Press to have each question read.',
+ 'Skip':'Leaves this one for later.', 'Done for now':'Closes the questions. Your answers are kept.', 'More':'Other ways to answer.'};
+function rqTool(k,say){
+ return '<button type="button" class="rq-ic" data-rq="'+k+'" aria-label="'+say+'" data-tip-t="'+say+'" data-tip="'+RQ_SAYS[say]+'">'+rqIc(RQ_IC[k])+'</button>';}
+function rqName(b,say){ if(!b)return; b.setAttribute('aria-label',say); b.setAttribute('data-tip-t',say); b.setAttribute('data-tip',RQ_SAYS[say]); }
+/* zero at seven o'clock round to ten at five, the quiz's own places */
+function rqDial(){
+ var h='';
+ for(var k=0;k<=10;k++){var a=(210+30*k)*Math.PI/180;
+  h+='<button type="button" class="rq-n" data-v="'+k+'" aria-pressed="false" style="left:'+(50+46*Math.sin(a)).toFixed(3)+'%;top:'+(50-46*Math.cos(a)).toFixed(3)+'%">'+k+'</button>';}
+ return '<div class="rq-dial"><div class="rq-face" aria-hidden="true"></div>'
+  +'<div class="rq-nums" role="group" aria-label="Your number, zero to ten">'+h+'</div>'
+  +'<span class="rq-lo">Never</span><span class="rq-hi">Always</span></div>';}
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
@@ -123021,23 +123338,18 @@ function rqPlan(){
 /* ---------------- the screen ---------------- */
 function rqHTML(){
  return '<section id="avcq" class="rq" aria-label="Refine CQ"><div class="rq-in">'
-  +'<div class="rq-face" aria-hidden="true"></div>'
-  +'<p class="rq-line" aria-live="polite"></p><p class="rq-scale"></p>'
-  +'<p class="rq-heard" aria-live="polite"></p><p class="rq-say" role="status"></p>'
-  +'<form class="rq-type" hidden><input id="rqnum" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="A number from zero to ten">'
-  +'<button type="submit" class="btn">Answer</button></form>'
-  +'<div class="rq-bar rq-answer"><button type="button" class="btn pri" data-rq="mic"></button>'
-  +'<button type="button" class="btn rq-kb" data-rq="keys" aria-label="Type a number" data-tip-t="Keyboard" data-tip="Type a number.">'+RQ_KEYS+'</button></div>'
-  +'<p class="rq-privacy"></p>'
+  +rqDial()
+  +'<div class="rq-q"><p class="rq-line" aria-live="polite"></p></div>'
+  +'<p class="rq-heard rq-sr" aria-live="polite"></p><p class="rq-say" role="status"></p>'
   +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button>'
   +'<button type="button" class="btn pri" data-rq="ritual">Add three a week to my rituals</button></div>'
-  +'<div class="rq-bar rq-tools"><button type="button" class="btn" data-rq="back">Go back</button>'
-  +'<button type="button" class="btn" data-rq="skip">Skip</button>'
-  +'<button type="button" class="btn" data-rq="voice"></button>'
-  +'<button type="button" class="btn" data-rq="done">Done for now</button></div>'
-  +'<div class="rq-bar rq-more"><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
+  +'<div class="rq-bar rq-tools">'+rqTool('back','Go back')+rqTool('mic','Listen')+rqTool('voice','Voice on')
+  +rqTool('skip','Skip')+rqTool('done','Done for now')+rqTool('more','More')+'</div>'
+  +'<div class="rq-bar rq-more" hidden><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
   +'<button type="button" class="rq-a" data-avqopen data-tip-t="In your own words" data-tip="Questions you answer in a sentence.">In your own words</button></div>'
-  +'</div></section>';}
+  +'<p class="rq-privacy"></p></div></section>';}
+/* SeaQ reads a question only where the app's own voice is already on */
+function rqAloud(){return !srcVoiceWhyNot()&&relAudioPrefs().voice!==false;}
 function rqPaint(){
  var h=document.getElementById('avcq'); if(!h)return;
  var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
@@ -123045,26 +123357,28 @@ function rqPaint(){
  var $q=function(s){return h.querySelector(s);};
  $q('.rq-line').textContent=q?q.q:RQ.set?'That is your three.':open?'Some are still open.':'That is every question.';
  if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
- $q('.rq-scale').textContent=q?RQ_SCALE:'';
  var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
- $q('.rq-heard').textContent=held==null?'':String(Math.round(held));
+ held=held==null?null:Math.round(held);
+ $q('.rq-heard').textContent=held==null?'':String(held);
+ /* the circle stays where it is at the end too: only its numbers go */
+ $q('.rq-dial').classList.toggle('rq-off',!q);
+ h.querySelectorAll('.rq-n').forEach(function(b){
+  b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- $q('.rq-type').hidden=!q||!RQ.typed||ex;
- $q('.rq-answer').hidden=!q||ex;
  var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
- mic.hidden=!sr; mic.textContent=RQ.want?'Stop listening':'Answer by voice'; mic.setAttribute('aria-pressed',String(RQ.want));
- $q('[data-rq="keys"]').setAttribute('aria-pressed',String(RQ.typed));
- /* said before the microphone opens, the quiz's own line */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.want?QZ_FIXED.MIC:'';
+ mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
+ /* the quiz's own line, said once: before the first press, which opens the microphone */
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
  var back=$q('[data-rq="back"]'), at=q?rqList().indexOf(a):rqList().length;
- back.disabled=at<=0; back.textContent=q?'Go back':'Go back over them';
+ back.disabled=at<=0; rqName(back,q?'Go back':'Go back over them');
  $q('[data-rq="skip"]').hidden=!q;
- var v=$q('[data-rq="voice"]');
- v.hidden=!!srcVoiceWhyNot(); v.textContent=devGet('rqquiet')===true?'Voice off':'Voice on';
- v.setAttribute('aria-pressed',String(devGet('rqquiet')!==true));
+ var v=$q('[data-rq="voice"]'), quiet=devGet('rqquiet')===true;
+ v.hidden=!rqAloud(); v.setAttribute('aria-pressed',String(!quiet)); rqName(v,quiet?'Voice off':'Voice on');
+ $q('.rq-more').hidden=!RQ.more;
+ $q('[data-rq="more"]').setAttribute('aria-expanded',String(RQ.more));
  /* the door to the written-answer questions stands only while one waits */
  $q('[data-avqopen]').hidden=!avqWaiting();}
 /* called after every paint of the Avatar that drew the talk */
@@ -123073,29 +123387,28 @@ function rqBind(host){
  if(!h){rqLeave(); return;}
  rqNow();
  h.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){rqPress(b.getAttribute('data-rq'));};});
- h.querySelector('.rq-type').onsubmit=function(e){e.preventDefault(); rqTyped();};
- if(RQ.typed)h.querySelector('#rqnum').value='';
+ h.querySelectorAll('.rq-n').forEach(function(b){b.onclick=function(){rqTap(+b.getAttribute('data-v'));};});
  rqPaint();
  var face=h.querySelector('.rq-face');
  if(window.SrcFace&&SrcFace.mount(face)){SrcFace.sync(compute()); SrcFace.refit();}
  if(RQ.armed)rqAsk();
- if(RQ.typed&&RQ.focus){var i=h.querySelector('#rqnum'); if(i)i.focus({preventScroll:true});}}
+ if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
 function rqArm(three){
- RQ.set=null; RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+ RQ.set=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(three===true){rqNow(); RQ.set=rqThree(); RQ.at=RQ.set[0];}
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
  if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
  clearTimeout(RQ.t);
- RQ.armed=false; RQ.want=false; RQ.typed=false; RQ.heard=null; RQ.said=null; RQ.focus=false;
+ RQ.armed=false; RQ.want=false; RQ.heard=null; RQ.said=null; RQ.focus=null;
  rqDeaf(); rqHush();
  if(window.SrcFace)SrcFace.pause();}
 
 /* ---------------- her voice and the ears ---------------- */
 function rqHush(){ if(RQ.talking){RQ.talking=false; srcVoiceStop();} }
 function rqSpeak(text){
- if(devGet('rqquiet')===true||srcVoiceWhyNot()){rqListen(); return;}
+ if(devGet('rqquiet')===true||!rqAloud()){rqListen(); return;}
  /* the microphone is shut while she talks, so she never answers herself */
  rqDeaf(); rqHush(); RQ.talking=true;
  var n=RQ.n=(RQ.n||0)+1;
@@ -123120,7 +123433,7 @@ function rqListen(){
  r.onend=function(){ if(RQ.rec===r){RQ.rec=null; setTimeout(rqListen,250);} };
  try{r.start();}catch(e){rqNoMic();}}
 function rqNoMic(){
- RQ.want=false; rqDeaf(); RQ.typed=true; RQ.note=QZ_FIXED.MIC_NO; rqPaint();}
+ RQ.want=false; RQ.off=true; rqDeaf(); RQ.note='The microphone is off. Press a number instead.'; rqPaint();}
 function rqHear(text){
  /* the same stop the app puts on typed and spoken words */
  if(srcSafe(text)){RQ.want=false; rqDeaf(); rqHush(); rqPaint(); crisisOpen(); return;}
@@ -123128,7 +123441,7 @@ function rqHear(text){
  var h=qzHeard(text);
  if(h&&h.k==='back'){rqBack(); return;}
  if(h&&h.k==='again'){RQ.said=null; rqAsk(); return;}
- if(h&&h.k==='pause'){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(h&&h.k==='pause'){RQ.want=false; RQ.off=true; rqDeaf(); rqPaint(); return;}
  if(h&&h.k==='go'){rqSkip(); return;}
  if(h&&h.k==='fix'){rqAnswer(h.v,RQ.heard!=null||RQ.last==null?RQ.at:RQ.last); return;}
  if(h&&h.k==='num'){ if(RQ.heard==null)rqAnswer(h.v,RQ.at); return; }
@@ -123144,7 +123457,6 @@ function rqMiss(say){
 function rqGo(a){
  clearTimeout(RQ.t); RQ.at=a; RQ.heard=null; RQ.note='';
  rqPaint();
- var i=document.getElementById('rqnum'); if(i)i.value='';
  if(a!=null&&RQ.armed)rqAsk(); else if(a==null){rqDeaf();}}
 function rqSkip(){
  var a=RQ.at; if(a==null)return;
@@ -123180,25 +123492,24 @@ function rqAnswer(v,a){
  render(); rqPaint();
  if(!here)return;
  clearTimeout(RQ.t); RQ.t=setTimeout(function(){if(RQ.at===a)rqOnward(a);},RQ_SHOW);}
-function rqTyped(){
- var i=document.getElementById('rqnum'); if(!i||RQ.heard!=null)return;
- var t=i.value.trim();
- if(!/^(10|[0-9])$/.test(t)){RQ.note=QZ_FIXED.ASK_RANGE; rqPaint(); i.focus(); return;}
- RQ.armed=true; RQ.focus=true; rqHush(); i.value='';
- rqAnswer(+t,RQ.at);}
+/* a number round the circle. The first one also opens the microphone, unless
+   the person has shut it: from there a number can be said or pressed */
+function rqTap(v){
+ if(RQ.at==null)return;
+ RQ.armed=true; RQ.pressed=true; rqHush();
+ if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
+ rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
  if(k==='done'){rqClose(); return;}
  if(k==='ritual'){rqPlan(); return;}
  if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
  RQ.armed=true;
+ if(k==='more'){RQ.more=!RQ.more; rqPaint(); return;}
  if(k==='mic'){
-  RQ.want=!RQ.want; RQ.note='';
+  RQ.want=!RQ.want; RQ.off=!RQ.want; RQ.pressed=true; RQ.note='';
   if(!RQ.want){rqDeaf(); rqPaint(); return;}
   rqPaint(); if(!RQ.talking)rqAsk(); return;}
- if(k==='keys'){
-  RQ.typed=!RQ.typed; RQ.focus=RQ.typed; rqPaint();
-  var i=document.getElementById('rqnum'); if(RQ.typed&&i)i.focus();
-  return;}
  if(k==='voice'){
   var quiet=devGet('rqquiet')!==true; devSet('rqquiet',quiet);
   if(quiet){rqHush(); rqListen();}else{RQ.said=null; rqAsk();}
@@ -123219,8 +123530,8 @@ document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!rqOn()||AVS.popen||CRISIS.open)return;
  if(document.querySelector('[aria-modal="true"]:not([hidden])'))return;
  e.stopPropagation();
- if(RQ.typed){RQ.typed=false; RQ.focus=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="keys"]'); if(k)k.focus(); return;}
- if(RQ.want){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(RQ.more){RQ.more=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="more"]'); if(k)k.focus(); return;}
+ if(RQ.want){RQ.want=false; RQ.off=true; rqDeaf(); rqPaint(); return;}
  rqClose();});
 /* one microphone at a time: SeaQ's own talk and the written questions take it */
 document.addEventListener('click',function(e){
@@ -135099,14 +135410,15 @@ try{window.__at&&window.__at('ui/hubdel.js');}catch(e){}
    THE LEVEL IS THE PERSON'S. It is picked here, any time, on a quest that is
    running or paused, and nothing on this page comments on the choice.
    ============================================================ */
-var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false};
+var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false, saved:null};
 var QST_IC={
  quest:'<circle cx="12" cy="12" r="9.2"/><path d="M9.2 17.2V7.4l6.4 2.5-6.4 2.5"/>',
  side:'<circle cx="12" cy="12" r="9.2"/><path d="M12 17V11.6M12 11.6L8.2 7.8M12 11.6l3.8-3.8"/>',
  release:'<path d="M12 4v10.5M7.8 10.6L12 14.8l4.2-4.2M6 19h12"/>',
  reframe:'<path d="M5 9.4h12.2M13.6 5.8l3.6 3.6M19 14.6H6.8M10.4 18.2l-3.6-3.6"/>',
  practice:'<circle cx="12" cy="6.6" r="2.4"/><path d="M5 18.4c2.2-4 4.4-6 7-6s4.8 2 7 6z"/>',
- challenge:'<path d="M4.6 18.4L10 8.6l3.2 5.2 2.2-3.2 4 7.8z"/>'};
+ challenge:'<path d="M4.6 18.4L10 8.6l3.2 5.2 2.2-3.2 4 7.8z"/>',
+ saved:'<path d="M7 4.5h10v15l-5-4-5 4z"/>'};
 var QST_KIND={release:'Release',reframe:'Reframe',practice:'Practice',challenge:'Challenge'};
 /* Its own sheet, put in once, as the Avatar's is (avCss). head.html is held by
    another seat tonight. Every size is a token or the rail's own figure. */
@@ -135135,6 +135447,11 @@ var QST_CSS=[
  '.qst-k:focus-visible,.qst-ar:focus-visible,.qst-door:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b{display:flex;flex-wrap:wrap;align-items:center;gap:12px}',
  '.qst-b .btn{min-height:44px;padding:0 20px}',
+ '.qst-saved{grid-column:1/-1;align-self:start}',
+ '.qst-sv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
+ '.qst-sv>li{display:flex;flex-direction:column;gap:8px}',
+ '.qst-svn{min-height:44px;padding:0 16px;border:0;border-radius:var(--r);background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:500 15px/22px var(--sans,inherit);text-align:left;cursor:pointer}',
+ '.qst-svn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b>.qst-p{flex:1 1 100%}',
  '.qst-f{margin-top:auto}',
  '.qst-w{display:flex;flex-direction:column}',
@@ -135169,7 +135486,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, saved:null, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
@@ -135181,17 +135498,17 @@ function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 var QST_RESTED={};
 function questRestMain(x){
  QST_RESTED[CURP.id]=true;
- if(questRest(CURP,{id:'q:'+x.def.id, k:'main', n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
+ if(questRest(CURP,{id:'q:'+x.def.id, k:x.def.kind, n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
- if(x&&x.pick&&QST_RESTED[CURP.id])return null;
+ if(x&&(x.pick||x.red)&&QST_RESTED[CURP.id])return null;
  return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
  var L=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind===kind&&questShows(x.d);});
- /* the one under way shows before one saved for later */
- var live=['active','paused','accepted'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
+ /* one saved for later is not on a card: it is in the Saved list under them */
+ var live=['active','paused'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
  return live||L.filter(function(x){return x.s.status==='completed';}).slice(-1)[0]||null;}
 function questRdNow(){try{return (typeof readSeenOf==='function')?readSeenOf(CURP):null;}catch(e){return null;}}
 
@@ -135236,17 +135553,31 @@ function questOfferHTML(d,kind,ask){
   +(more.length>1?'<div class="seg" role="group" aria-label="Quests">'+more.map(function(x,i){
     return '<button type="button" data-qsel="'+i+'" aria-pressed="'+(x.id===d.id)+'">'+esc(x.title)+'</button>';}).join('')+'</div>':'')
   +'<h3 class="qst-t">'+esc(d.title)+'</h3><p class="qst-p" data-say="reading">'+esc(d.intention)+'</p>'
-  +questChips(d.arch.map(function(a){return {nm:questArchNm(a)};}),d.pats.map(questPat).filter(Boolean))
+  +(questLawIs(d)?'':questChips(d.arch.map(function(a){return {nm:questArchNm(a)};}),d.pats.map(questPat).filter(Boolean)))
   +questLevels(d,L.n)+questSteps(L.practices)
   +'<div class="qst-b qst-f">'+(ask?'<p class="qst-p" data-say="question">'+ask+'</p>':'')
   +questBtn('take',ask?'Yes':'Take it','',true,'',d.id)+questBtn('turn',ask?'No':'Not now','',false,'Saying no costs nothing.',d.id)+'</div>';}
+/* SAVED, 26 December. The owner: "the user can accept it or save it, or like
+   add it to the ritual queue." "Or delete it." A list of names with no ring,
+   and one opens only when it is pressed */
+function questSavedRuns(){
+ return avOwn()?questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&questShows(x.d)&&x.s.status==='accepted';}):[];}
+function questSavedHTML(){
+ var L=questSavedRuns(); if(!L.length)return '';
+ return '<article class="qst-c qst-saved" data-qcard="saved"><div class="qst-h">'+avSvg(QST_IC.saved)+unp('Saved')+'</div><ul class="qst-sv">'
+  +L.map(function(x){
+   var id=x.r.id, on=QST.saved===id;
+   return '<li><button type="button" class="qst-svn" data-qact="saved" data-qrun="'+esc(id)+'" data-qarg="'+esc(id)+'" aria-expanded="'+on+'">'+esc(x.d.title)+'</button>'
+    +(on?'<div class="qst-b">'+questBtn('sstart','Start',id,true,'It starts today.',id)+questBtn('sritual','Add to ritual',id,false,'A week of rituals, each day.',id)
+      +questBtn('sdelete','Delete',id,false,'It is not offered again.',id)+'</div>':'')+'</li>';}).join('')+'</ul></article>';}
 /* one that was taken: today's part, the level, and the person's own switches */
 function questRunHTML(x,kind){
  var t=questRead(CURP,x.r), id=x.r.id, st=x.s.status, live=st==='active', done=st==='completed', h;
- var mine=questPickIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
+ var mine=questPickIs(questRunDef(x.r)), law=questLawIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
  h=questHead(kind,done?'Finished':mine?(far||(waits?'Saved for later':live?'On':'Paused')):live?'Day '+t.n+' of '+t.m:waits?'Saved for later':'Paused');
- h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+questChips(t.arch,t.pats);
- if(!done&&!mine)h+=questLevels(questRunDef(x.r),t.level,id);
+ h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+(law?'':questChips(t.arch,t.pats));
+ if(!done&&!mine&&!law)h+=questLevels(questRunDef(x.r),t.level,id);
  if(t.waiting&&!done)h+='<div class="qst-w">'+questSteps(questWaitSteps(id))+'<div class="qst-b" style="padding-top:12px"><p class="qst-p" data-say="question">Change your quest to this?</p>'
   +questBtn('plan','Yes',id,true,'',1)+questBtn('plan','No',id,false,'',0)+'</div></div>';
  else if(live||(mine&&waits))h+=questSteps(t.practices,id,true);
@@ -135258,7 +135589,7 @@ function questRunHTML(x,kind){
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
   +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
-  +questBtn('why','Why this one',id)+'</div></div>';
+  +(law?'':questBtn('why','Why this one',id))+'</div></div>';
  return h;}
 /* the plan CQ put to them, in the words the yes would write */
 function questWaitSteps(id){
@@ -135298,12 +135629,13 @@ function questCardHTML(kind){
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
  if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
+ if(kind==='main'&&questSavedRuns().some(function(s){return s.d.kind==='main';}))return questHead(kind)+'<p class="qst-p" data-say="empty">Your quest is saved below.</p>';
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
 function questHTML(){
  questCss(); questMine();
  return '<section class="qst" aria-label="Quests"><article class="qst-c" data-qcard="main">'+questCardHTML('main')+'</article>'
-  +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article></section>';}
+  +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article>'+questSavedHTML()+'</section>';}
 /* the way in, on the figure's stage, with a ring while an offer waits */
 function questDoorHTML(){
  questCss(); questMine();
@@ -135404,16 +135736,16 @@ var QST_DO={
  release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
-  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  var m=questPickMine(CURP,Date.now()), x=questPick(CURP,{resting:m.started.concat(m.gone), sabOnly:true});
   if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
   QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
   var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
+  if(questSave(function(p){return questTake(p,d.from==='generated'?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
   var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
+  if(questSave(function(p){return questTurnDown(p,d.from==='generated'?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -135424,7 +135756,15 @@ var QST_DO={
   if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
   if(!on)status('Not yet.');
   else if(typeof sfxYes==='function')sfxYes('ritual','landed:'+id);},
- notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
+ notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');},
+ saved:function(id){QST.saved=QST.saved===id?null:id;},
+ sstart:function(id){
+  if(questPickIs(questRunDef(questRun(CURP,id)))){questPickGo(id); return;}
+  questSave(function(p){return questStart(p,id,QST_ME);},'It is on. Day 1 is today.');},
+ sritual:function(id){
+  var d=questRunDef(questRun(CURP,id)), q=questRitualQ({def:d, pick:questPickIs(d)?questPickRead(CURP,questPickNm(d)):null, red:questLawIs(d)?questLawNm(d):null});
+  if(q)ritStartPlan(q,'Added to your ritual, each day for a week.'); else status('Your ritual did not change.','fail');},
+ sdelete:function(id){questSave(function(p){return questCancel(p,id,{by:'person', gone:true});},'Deleted.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
 function questPaint(){
@@ -135511,6 +135851,41 @@ function questSabAnswer(due,how){
  var x=due.pick, a={pid:CURP.id, nm:x.nm, w0:x.w, ids:x.bite?x.bite.ids.slice():[]};
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
+/* ---------------- a red light, and the four answers ---------------- */
+/* the lights SeaQ's circle draws red (engine/redlight.js): their own record
+   only, and nothing at all while the door to help is open */
+function lightsShown(){
+ try{return typeof CURP!=='undefined'&&CURP&&avOwn()&&questCalm()?lightsRed(CURP):[];}catch(e){return [];}}
+/* what a quest puts in the ritual queue: the practice the seat calls for, the
+   law's own seat or the place a saboteur's release goes to. A ritual holds
+   library practices, so the quest's own sentence is not one of them */
+function questRitualQ(due){
+ var r=compute(), seat='', rel=null;
+ if(due.red){var law=SI.filter(function(l){return l.nm===due.red;})[0]; seat=law?law.b:'';}
+ else if(due.pick&&due.pick.bite){var n=BY[due.pick.bite.ids[0]]; if(n){seat=n.b; rel=n.i;}}
+ var c=ritFor(seat?{darkB:seat, DQ:r.DQ}:r); if(!c.called)return null;
+ return {steps:[c.called.k], band:seat||(r.unread?'':c.band), track:c.called.track, days:7, rel:rel, join:true};}
+/* START, SAVE, ADD TO RITUAL, DELETE, for a quest nobody has answered yet: one
+   writer for the panel, SeaQ's ring and the card. Nothing is said to be done
+   until its save has landed */
+function questRight(due,how){
+ var no={ok:false, said:'That did not save. Nothing changed.'};
+ if(!avOwn())return {ok:false, said:'A worked example. Nothing here is saved.'};
+ var d=due.def, x=due.pick, q=d.from==='generated'?d:d.id;
+ var o={from:x?'cq':'rule', by:'person', after:due.after};
+ if(how==='delete'){
+  if(!questKeep(CURP,questTurnDown(CURP,q,Object.assign({gone:true},o))).ok)return no;
+  questPaint(); return {ok:true, said:'Deleted.'};}
+ if(how==='ritual'){
+  var plan=questRitualQ(due);
+  if(!plan||!ritStartPlan(plan,'Added to your ritual.'))return {ok:false, said:'That did not save. Your ritual did not change.'};}
+ var y=questTake(CURP,q,QST.lv[d.id]||d.levels[0].n,Object.assign({start:how==='take', w0:x?x.w:undefined},o));
+ if(!questKeep(CURP,y).ok)return how==='ritual'?{ok:false, said:'It is in your ritual. The quest did not save.'}:no;
+ questPaint();
+ if(how==='ritual')return {ok:true, said:'Added to your ritual, each day for a week.'};
+ if(how==='save')return {ok:true, said:'Saved. It is on your quest page.'};
+ if(x&&x.bite){relOpen(x.bite.ids); return {ok:true, said:'Here it is. Press Begin when you\'re ready.', opened:true};}
+ return {ok:true, said:'It is on. Day 1 is today.'};}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
 /* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
    empty Quick release asking what was troubling them, with the quest gone
@@ -160754,6 +161129,16 @@ function accBuild(){
   {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}catch(e){}
  return {ver:m[1],id:m[2],day:day};}
 
+/* the app's one dial, 26 December: ticks, the seven seats as thin rings, and
+   the open section's own mark in the middle, in its family's colour */
+function accDial(sec){
+ var C=['#EF6B63','#F0A45A','#E9CC70','#62DBAA','#62C2E4','#8398EC','#AF86E6'];
+ var h='<svg class="ac-dial" viewBox="0 0 200 200" aria-hidden="true"><circle class="ac-tk" cx="100" cy="100" r="96"/>'
+  +'<circle cx="100" cy="100" r="90" fill="#07080c"/>';
+ C.forEach(function(c,i){var r=82-i*7;
+  h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
+   +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
+ return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -160774,7 +161159,7 @@ function renderAccount(){
  var h='<div class="ac-wrap">'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd"><div class="pm-eye">Account</div>'
+  +'<div class="ac-hd">'+accDial(sec)+'<div class="pm-eye">Account</div>'
   +'<h2 class="kb-h plain">'+esc(who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the
@@ -171600,6 +171985,37 @@ function loginSuggestPassword(){
  while(out.length<n) out.push(all[rnd(all.length)]);
  for(var i=out.length-1;i>0;i--){ var j=rnd(i+1); var t=out[i]; out[i]=out[j]; out[j]=t; }
  return out.join('');}
+/* THE DOOR IS THE STORY PAGE'S OWN DISC, 26 December: "that login could look
+   in a little cooler since it was done a long time ago", and then "in our
+   style". White paper, one frame, the dark instrument with its printed scale,
+   the seven seat rings inside it. On a computer the form sits at its heart;
+   on a phone the disc stands above and the form is under it on the paper.
+   The rings draw once, centre outward, and turn faster while the server is
+   being asked. Held still, nothing draws and nothing turns. */
+function loginShell(label,inner,foot){
+ var still=typeof rbStill==='function'&&rbStill(), TAU=Math.PI*2;
+ var ring=function(c,i,r){ var at='cx="400" cy="400" r="'+r.toFixed(1)+'"';
+  return '<g style="--c:'+c+';--i:'+i+'"><circle class="lr-line" '+at+' pathLength="100"/>'
+   +'<circle class="lr-bead" '+at+' pathLength="360" stroke-dasharray="0.01 359.99" stroke-dashoffset="'+(-i*360/7).toFixed(2)+'"/></g>';};
+ var near='', wide='', ticks='';
+ INTRO_COL.forEach(function(c,i){ near+=ring(c,i,66+i*42); wide+=ring(c,i,268+i*14); });
+ for(var k=0;k<120;k++){ var a=k/120*TAU, long=k%10===0, r0=384, r1=long?396:389;
+  ticks+='M'+(400+Math.cos(a)*r0).toFixed(1)+' '+(400+Math.sin(a)*r0).toFixed(1)
+   +'L'+(400+Math.cos(a)*r1).toFixed(1)+' '+(400+Math.sin(a)*r1).toFixed(1); }
+ /* the Story disc's own flower, at the heart of the small one */
+ var flower=INTRO_COL.slice(0,6).map(function(c,i){ var a=i/6*TAU;
+  return '<circle class="lr-petal" style="stroke:'+c+'" cx="'+(400+Math.cos(a)*30).toFixed(1)+'" cy="'+(400+Math.sin(a)*30).toFixed(1)+'" r="30"/>';}).join('');
+ return '<div class="ob-card login-card'+(still?' login-still':'')+'" role="dialog" aria-modal="true" aria-label="'+label+'">'
+  +'<div class="login-frame" aria-hidden="true"></div>'
+  +'<div class="login-art" aria-hidden="true"><svg viewBox="0 0 800 800">'
+  +'<path class="lr-scale" d="'+ticks+'"/><circle class="lr-rim" cx="400" cy="400" r="396"/>'
+  +'<circle class="lr-disc" cx="400" cy="400" r="372"/>'
+  +'<g class="lr-near">'+near+flower+'<circle class="lr-seed" cx="400" cy="400" r="10"/></g><g class="lr-wide">'+wide+'</g></svg></div>'
+  +'<div class="ob-scroll">'+inner+'</div>'+(foot||'')+'</div>';}
+/* the wordmark the top bar already draws, not a second drawing of it */
+function loginMark(){
+ var m=document.querySelector('#brand svg.bn');
+ return m?'<div class="login-mark">'+m.outerHTML+'</div>':'';}
 /* The email a person typed is carried between the two cards, so going to the
    forgotten password and back does not make them type it a second time. */
 function loginCard(mail){
@@ -171619,19 +172035,13 @@ function loginCard(mail){
     is the press's own switch into this same quiz-link presentation,
     first pressed to arrive here rather than only landed from a link. */
  var landed=loginMaking();
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="'+(landed?'Create account':'Log in')+'">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  /* WELCOME IS THE HEADING, 16 November, his words on an annotated screenshot
-     of this card: "we just want welcome in large font, just like login." The
-     card said Welcome twice over, a small eyebrow and then "Log in" in large
-     type over a Log in button that already names the press, so the eyebrow
-     is gone and its word takes the heading's place. The Create account
-     heading is kept: it is the only thing above the fold that says the first
-     press of Create account changed the card, which is the 12 November "it
-     doesn't do anything" bug below, and his crossings were made on the Log
-     in card alone. */
-  +'<h2 class="ob-h">'+(landed?'Create account':'Welcome')+'</h2>'
+ return loginShell(landed?'Create account':'Log in',
+  loginMark()
+  /* ONE COLUMN, 26 December: "I just want it simplified a bit more and cleaned
+     up... I like symmetry and I like uniform." OVERRIDDEN: the 16 November
+     Welcome heading, the mark alone now. Create account keeps its heading,
+     the one sign that the first press changed the card. */
+  +(landed?'<h2 class="ob-h">Create account</h2>':'')
   +'<form id="loginform" novalidate>'
   /* THE LABEL IS IN THE FIELD, the same ruling: "email and password you can
      put inside the fields so that that's cleaned up." A placeholder vanishes
@@ -171647,10 +172057,7 @@ function loginCard(mail){
      one, which was right for a card nothing checked and wrong for one that does.
      Suggest still fills the field for somebody about to press Create account. */
   +'<div class="login-row">'
-  +'<div class="login-pw"><input type="password" id="loginpass" autocomplete="current-password" placeholder="Password" aria-label="Password">'
-  +'<button type="button" class="login-pwsug" id="loginsug">Suggest</button></div>'
-  +'<span class="login-hint" id="loginpwhint" hidden></span></div>'
-  +'<button type="button" class="login-forgot" id="loginforgot">Forgot your password?</button>'
+  +'<input type="password" id="loginpass" autocomplete="'+(landed?'new-password':'current-password')+'" placeholder="Password" aria-label="Password"></div>'
   /* PAST ENTRIES, ASKED AT SIGN UP, 19 December, moved here from under the
      circle. Unticked by default: ruling 262, nothing earlier is used until
      the person says yes. PAUSED 20 December (SRC_TALK_MODEL_ENABLED,
@@ -171664,11 +172071,14 @@ function loginCard(mail){
   +(landed?'<button type="submit" hidden></button>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
-  +(landed
-   ?'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-new">Create account</button>'
-    +'<button type="button" class="btn" id="loginb-go">Log in</button></div>'
-   :'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-go">Log in</button>'
-    +'<button type="button" class="btn" id="loginb-new">Create account</button></div>')
+  +'<div class="ob-acts">'+(landed
+   ?'<button type="button" class="btn pri" id="loginb-new">Create account</button>'
+    +'<button type="button" class="btn login-line" id="loginb-go">Log in</button>'
+   :'<button type="button" class="btn pri" id="loginb-go">Log in</button>'
+    +'<button type="button" class="btn login-line" id="loginb-new">Create account</button>')+'</div>'
+  /* Suggest belongs where a new password is chosen, and nowhere else */
+  +(landed?'<button type="button" class="login-line" id="loginsug">Suggest a password</button>'
+   :'<button type="button" class="login-line" id="loginforgot">Forgot your password?</button>')
   /* IS THIS A CRISIS, 16 October: the first card a stranger meets carries the
      button, under the two ways in (Guest removed 12 November, the owner's
      own instruction) and never in front of them, so it is always there and
@@ -171689,25 +172099,25 @@ function loginCard(mail){
      words: "get rid of the text around, keep privacy in terms." The links
      are the same two legalLink calls with the same addresses; the dot
      between them is a separator a screen reader has no use for. */
-  +'<p class="login-legal">'+legalLink('privacy')
-  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>'
-  +loginDevOptions()
-  +'</div></div>';}
+  +loginDevOptions(),
+  loginFoot());}
+/* the foot of the frame, the same on every door card */
+function loginFoot(){
+ return '<p class="login-legal">'+legalLink('privacy')
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>';}
 function loginResetCard(mail){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Reset your password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Reset your password',
+  loginMark()
   +'<h2 class="ob-h">Reset your password</h2>'
   +'<p class="ob-p">Enter the email the account uses. A link to set a new password goes there.</p>'
   +'<form id="loginresetf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginrmail">Email</label>'
-  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" value="'+esc(mail||'')+'"></div>'
+  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" placeholder="Email" value="'+esc(mail||'')+'"></div>'
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-send">Send the link</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
-  +'</div></div>';}
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
+,loginFoot());}
 /* SET A NEW PASSWORD, the screen the mailed link opens (open item M3, the
    token is taken off the address by authResetTake in ui/auth.js). Before it
    the link opened the Log in card above, which asks for the password the
@@ -171723,35 +172133,31 @@ function loginResetCard(mail){
    The floor is said before it can be broken, off the one constant the check
    reads, so the sentence and the refusal cannot disagree. */
 function loginNewCard(){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Set a new password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Set a new password',
+  loginMark()
   +'<h2 class="ob-h">Set a new password</h2>'
   +'<p class="ob-p">Type the new password twice. It needs at least '+AUTH_PW_MIN+' characters. '
   +'Saving it signs you in here and signs you out on every other device.</p>'
   +'<form id="loginnewf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginnpw">New password</label>'
-  +'<input type="password" id="loginnpw" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw" autocomplete="new-password" placeholder="New password"></div>'
   +'<div class="login-row"><label class="login-l" for="loginnpw2">New password again</label>'
-  +'<input type="password" id="loginnpw2" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw2" autocomplete="new-password" placeholder="New password again"></div>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="submit" class="btn pri" id="loginb-save">Save</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
   +'</form>'
-  +'</div></div>';}
+,loginFoot());}
 /* The yes, held on the card until the person moves on. A line on the status
    bar alone would sit under this full screen card and clear in seconds, so a
    person who had just got back into their account could miss being told. */
 function loginNewDoneCard(who){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="New password saved">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('New password saved',
+  loginMark()
   +'<h2 class="ob-h">New password saved</h2>'
   +'<p class="ob-p">'+esc(who)+'</p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-on">Continue</button></div>'
-  +'</div></div>';}
+,loginFoot());}
 function loginNewOpen(){
  var h=document.getElementById('login'); if(!h)return;
  LOGIN.open=true; LOGIN.reset=false; h.style.display='flex'; h.innerHTML=loginNewCard();
@@ -171796,7 +172202,8 @@ function loginSay(msg,kind,own){
    never sends a second request under the first one's answer. */
 function loginBusy(on){
  var h=document.getElementById('login'); if(!h)return;
- h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });}
+ h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });
+ var card=h.querySelector('.login-card'); if(card)card.classList.toggle('login-busy',!!on);}
 /* DEVELOPER OPTIONS, DEACTIVATED IN FULL, ROUND RI. His words: "let's
    deactivate the developer option." Round RA first gated the panel behind a
    console-only flag so a stranger never saw it; round RB then also opened it
@@ -171855,10 +172262,9 @@ function loginWire(h){
  if(form)form.onsubmit=function(e){e.preventDefault(); if(loginMaking())loginSubmit('signup'); else loginGo();};
  var sug=document.getElementById('loginsug');
  if(sug)sug.onclick=function(){
-  var p=document.getElementById('loginpass'), hint=document.getElementById('loginpwhint');
+  var p=document.getElementById('loginpass');
   if(!p)return; var pw=loginSuggestPassword();
-  p.value=pw; p.type='text';
-  if(hint){ hint.hidden=false; hint.textContent='Suggested: '+pw; } };
+  p.value=pw; p.type='text'; };
  var forgot=document.getElementById('loginforgot');
  if(forgot)forgot.onclick=function(){
   var m=document.getElementById('loginmail');
@@ -174904,12 +175310,13 @@ try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
    SeaQ's button turns green on every page while a quest waits for an answer.
    WHEN is questWaiting's answer (ui/questui.js) and no rule of its own. The
    first press says the quest where the person is and asks, by voice, so no
-   page is changed and no words are drawn. Yes takes it and no turns it down,
-   by the same writers the quest page uses. Anything short of a no leaves it
+   page is changed and no words are drawn. Yes or start takes it, save keeps
+   it, add to my ritual writes the ritual, delete asks first, and no turns it
+   down (questRight, ui/questui.js). Anything short of those leaves it
    waiting. Asked once a visit: after that the ring stays green and the button
    goes back to talking about the page.
    ============================================================ */
-var QRING={told:''};
+var QRING={told:'', sure:''};
 var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
 function questRingDue(){
@@ -174943,27 +175350,31 @@ function questRingPress(){
  return true;}
 function questRingHeard(text){
  var x=questRingDue(), t=lucNorm(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), L, k;
- if(!x){stkSayIdle(); return;}
+ if(!x){QRING.sure=''; stkSayIdle(); return;}
  L=x.def.levels[0];
- /* a saboteur's quest has three answers, the card's own three */
+ var sure=QRING.sure===questRingKey(x), how=questSaid(t); QRING.sure='';
+ /* a delete said aloud is asked before it is done */
+ if(sure){
+  if(HUB_YES.test(t)||how==='delete')questRingAnswer(x,'delete'); else questRingEnd('Okay. Nothing changed.');
+  return;}
+ if(how==='delete'){QRING.sure=questRingKey(x); questRingSpeak('','Delete '+x.def.title+'?'); return;}
+ if(!how&&(HUB_YES.test(t)||x.pick&&/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now)$/.test(t)))how='take';
+ if(how){questRingAnswer(x,how); return;}
+ var stop=stkSayIntent(text)==='stop', later=HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t);
+ /* a saboteur's no is the card's own: it rests a week */
  if(x.pick){
-  var how=/\britual\b|\bsave it\b/.test(t)?'later'
-   :HUB_YES.test(t)||/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now|lets do it|let's do it)$/.test(t)?'now'
-   :stkSayIntent(text)==='stop'?'wait':HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)?'no':null;
-  if(how==='wait'){questRingEnd('Okay. It\'ll wait for you.'); return;}
-  if(!how){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
-  var out=questSabAnswer(x,how); questRingPaint(); questRingEnd(out); return;}
- if(HUB_YES.test(t)||/^(?:yes |yeah |ok |sure )?(?:i do|i'll take it|ill take it|i will take it|take it|i want it|let's do it|lets do it)$/.test(t)){
-  k=questKeep(CURP,questTake(CURP,x.def.id,L.n,{by:'person',from:'rule',after:x.after}));
-  questPaint(); questRingPaint();
-  questRingEnd(k.ok?'It\'s on. Day 1 is today. '+L.practices[0].say:'That didn\'t save. Nothing changed.'); return;}
+  if(stop){questRingEnd('Okay. It\'ll wait for you.'); return;}
+  if(!later){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
+  var out=questSabAnswer(x,'no'); questRingPaint(); questRingEnd(out); return;}
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
-  k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
+  k=questKeep(CURP,questTurnDown(CURP,x.def.from==='generated'?x.def:x.def.id,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
- if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){
-  if(stkSayIntent(text)!=='stop'){questRestMain(x); questRingPaint();}
+ if(later||stop){
+  if(!stop){questRestMain(x); questRingPaint();}
   questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
+function questRingAnswer(x,how){
+ var r=questRight(x,how); questRingPaint(); questRingEnd(r.said);}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';
@@ -175433,7 +175844,9 @@ function rvAnswer(c,yes,act){
  RV.sel=null; if(yes)RV.shut=null;
  if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose(); fhDrop();} return;}
  if(c.k==='side'&&c.pick){
-  var said=questSabAnswer({def:c.def, pick:c.pick},yes?'now':act==='mid'?'later':'no');
+  /* the card's "Add to my ritual" writes the ritual, as the panel's does */
+  if(act==='mid'){var put=questRight({def:c.def, pick:c.pick},'ritual'); status(put.said,put.ok?undefined:'fail'); return;}
+  var said=questSabAnswer({def:c.def, pick:c.pick},yes?'now':'no');
   /* a release opens over the page and says itself */
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
@@ -175603,13 +176016,16 @@ function sxWant(){
 function sxNow(){
  var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
 function sxGreenSay(x){
- var d=x.def, main=d.kind==='main';
+ var d=x.def, main=d.kind==='main', law=x.red?SI.filter(function(l){return l.nm===x.red;})[0]:null;
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
-  mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
-   :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
-     [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
+  mark:main?'days':law?'law':x.pick&&x.pick.left===1?'gap':'flag', ic:law?law.ic:'', days:d.days, x:x, quest:true,
+  /* THE FOUR ANSWERS, the owner, 26 December: accept it, save it, add it to
+     the ritual queue, "Or delete it". Closing the panel is still not now */
+  buttons:[{a:'take', t:'Start', ic:'M8 5.5l10 6.5-10 6.5z', tip:x.pick&&x.pick.bite?'Opens the release on your own places.':'It starts today.', go:1},
+   {a:'save', t:'Save', ic:'M7 4.5h10v15l-5-4-5 4z', tip:'Keeps it on your quest page.'},
+   {a:'ritual', t:'Add to ritual', ic:'M19 12a7 7 0 1 1-2.1-5M17 3.5V7h-3.5', tip:'A week of rituals, each day.'},
+   {a:'delete', t:'Delete', ic:'M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12', tip:'It is not offered again.'}]};}
 
 /* ---------------- asked for ----------------
    One row the record kept, as a panel. A green row has its own title and line;
@@ -175665,14 +176081,21 @@ function sxTurn(by){
  a.i=(a.i+by+a.L.length)%a.L.length;
  sxShowing();
  if(had){var b=document.querySelector('.sxp [data-sxgo="'+had+'"]'); if(b)b.focus();}}
-/* "next", "back", "close", only while the panel they asked for is up */
+/* "next", "back", "close", only while the panel they asked for is up. "start",
+   "save", "add it to my ritual" and "delete it", only while a quest is */
 var SX_WORD=/^(?:(?:ok|okay|please|now) )*(next|back|close|close it|go back)(?: one)?(?: please)?$/;
 function sxWord(v){
- var w=SX.ask&&sxUp()&&SX_WORD.exec(String(v).toLowerCase().replace(/[^a-z ]+/g,' ').replace(/ +/g,' ').trim());
- return w?w[1]:'';}
+ if(!sxUp())return '';
+ var t=String(v).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z' ]+/g,' ').replace(/ +/g,' ').trim();
+ var w=SX.ask&&SX_WORD.exec(t);
+ if(w)return w[1];
+ return SX.m&&SX.m.quest&&SX.m.buttons.length?questSaid(t):'';}
 function sxHeard(v){
  var w=sxWord(v); if(!w)return false;
- if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else sxTurn(-1);
+ if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else if(/back$/.test(w))sxTurn(-1);
+ /* by voice a delete is asked first; a yes or a no is the hub's own */
+ else if(w==='delete'){HUB.armed={at:Date.now(), kind:'sxdel', pid:CURP.id, nocard:true, id:SX.m.id}; hubSay('Delete '+SX.m.title+'?');}
+ else hubSay(sxAnswer(w));
  return true;}
 function sxNav(P){
  var n=sxH('div','sxp-nav');
@@ -175690,7 +176113,10 @@ cqPlug({id:'secrets',
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
- read:{secrets:function(){return sxAsk();}}});
+ read:{secrets:function(){return sxAsk();}},
+ job:{sxdel:{run:function(a){
+    return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
+   staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
@@ -175761,12 +176187,16 @@ function sxPanel(m,g,host,under){
  var spot=sxH('div','sxp-spot'), words=sxH('div','sxp-words'), btns=sxH('div','sxp-btns'), ink=[];
  spot.setAttribute('data-tip-t',m.kicker); spot.setAttribute('data-tip',unpackOf(m.term));
  var add=function(tag,cls,text,say){var e=sxH(tag,cls,text); e.setAttribute('data-say',say); words.appendChild(e); ink.push(e); return e;};
- if(m.kicker&&!gold)add('p','sxp-k',m.kicker,'value');
+ if(m.kicker&&!gold&&!m.quest)add('p','sxp-k',m.kicker,'value');
  if(m.title)add('h3','sxp-h',m.title,'value');
  if(m.said)add('p','sxp-q',m.said,'value');
- if(m.line)add('p',gold?'sxp-said':'sxp-l',m.line,'reading');
+ /* ONE LINE OF TEXT on a quest: what kind it is and why are on its mark */
+ if(m.quest){spot.setAttribute('data-tip',m.line); spot.setAttribute('tabindex','0'); spot.setAttribute('role','img'); spot.setAttribute('aria-label',m.kicker+'. '+m.line); btns.className+=' four';}
+ else if(m.line)add('p',gold?'sxp-said':'sxp-l',m.line,'reading');
  var bs=m.buttons.map(function(d){
-  var b=sxH('button',d.go?'sxp-pill go':d.a==='later'?'sxp-pill':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a);
+  var b=sxH('button',m.quest?'sxp-a'+(d.go?' go':''):d.go?'sxp-pill go':'sxp-no',m.quest?'':d.t); b.type='button'; b.setAttribute('data-sx',d.a);
+  if(m.quest){var s=sxEl('svg',{viewBox:'0 0 24 24',width:18,height:18,fill:'none',stroke:'currentColor','stroke-width':1.5,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},b);
+   sxEl('path',{d:d.ic},s); b.appendChild(sxH('span','',d.t));}
   if(d.tip)b.setAttribute('data-tip',d.tip); b.addEventListener('click',function(){sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
@@ -175805,7 +176235,8 @@ function sxPanel(m,g,host,under){
   else if(m.mark==='days'){for(var i=0;i<m.days;i++){var a=i*2*Math.PI/m.days, co=Math.sin(a), si=-Math.cos(a);
      draw(path('M'+(c+co*(rr-6)).toFixed(2)+' '+(cy+si*(rr-6)).toFixed(2)+'L'+(c+co*rr).toFixed(2)+' '+(cy+si*rr).toFixed(2),T.mark,1.5),160+i*18,200);}}
   else draw(path(sxArc(c,cy,rr,0,359.9),T.mark,1),160,640);
-  draw(path(SX_FLAG,T.mark,1.5/k,tf),300,380);}
+  /* a red light's quest wears its law's own mark */
+  draw(path(m.mark==='law'?m.ic:SX_FLAG,T.mark,1.5/k,tf),300,380);}
  ink.forEach(function(e,i){fade(e,440+i*80,300);});
  bs.forEach(function(b,i){fade(b,660+i*50,300-i*40);});
  return {el:P, H:H, under:under, leave:function(){
@@ -175901,29 +176332,26 @@ function sxPress(){
 /* each answer is the thing's own, so it is the same answer wherever it is
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
- var m=SX.m; if(!m||!SX.panel)return;
+ var m=SX.m; if(!m||!SX.panel)return 'Nothing changed.';
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);
   if(a==='seeit')ulSee(m.ach);
   return;}
- if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();
   sxGone(true);
   rvTo(x.sub==='sab'?{go:'sab', a:x.nm}:x.sub==='badge'?{go:'ach'}:{go:'story', a:x.t});
   return;}
- var said='';
- if(a==='take')QST_DO.take('',m.x.def.id);
- else said=questSabAnswer(m.x,a);
- var due=questRingDue(), saved=!due||due.def.id!==m.x.def.id;
+ var r=questRight(m.x,a);
  /* a release opens over the page and says itself */
- if(said&&said!=='Okay.'&&a!=='now')status(said,saved?undefined:'fail');
- if(!saved)return;
+ if(!r.opened)status(r.said,r.ok?undefined:'fail');
+ if(!r.ok)return r.said;
  if(secretAnswer(CURP,m.id))pSave();
  SX.after=sxMark();
- questPaint(); questRingPaint(); sxGone(true);}
+ questPaint(); questRingPaint(); sxGone(true);
+ return r.said;}
 
 if(typeof addEventListener==='function'){
  addEventListener('keydown',function(e){
@@ -175966,6 +176394,12 @@ if(typeof document!=='undefined'){
   /* "Not now" and a date are bare words in a 44 pixel row, so the row is the
      space under them; a pill that ends the panel needs that space itself */
   '.sxp.au{padding-bottom:20px}',
+  /* two by two, every one a finger high, so the four stand even */
+  '.sxp .sxp-btns.four{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}',
+  '.sxp .sxp-a{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border-radius:22px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);white-space:nowrap;font-size:14px}',
+  '.sxp .sxp-a.go{border-color:currentColor}',
+  '.sxp .sxp-a svg{flex:none}',
+  '.sxp.snug .sxp-btns.four{padding-bottom:8px}',
   '.sxp.compact .sxp-spot{width:48px;height:48px}',
   '.sxp .sxp-day{font-size:13px;line-height:44px;font-weight:450;opacity:.74}',
   '.sxp.snug{padding-top:12px;padding-bottom:4px}.sxp.au.snug{padding-bottom:12px}',
@@ -179584,5 +180018,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014399084"></div>
+<div id="eof" hidden data-len="014431125"></div>
 </body></html>

@@ -37,7 +37,7 @@ var MTR_ROWS=40, MTR_BYTES=2048, MTR_MOST=100;
 /* a talk nobody has added to for this long went quiet, and a page put away
    this long is a new visit when it comes back */
 var MTR_QUIET_MS=600000, MTR_AWAY_MS=1800000;
-var MTR={at:0, hid:0, rec:null, talk:0, talkAt:0, pressed:false, spoke:false, typed:false, safe:false, tab:null, tabAt:0, out:{}, wired:false};
+var MTR={at:0, hid:0, rec:null, talk:0, talkAt:0, pressed:false, spoke:false, typed:false, safe:false, tab:null, tabAt:0, out:{}, wired:false, how:null};
 
 /* ---------------- the store ---------------- */
 function mtRead(){
@@ -281,6 +281,9 @@ function mtRitQuit(from){
 function mtRitStop(i,j,n){
  if(i>=n-1&&i>0)return;
  mtAdd('rit.stop',!i&&!j?0:1+Math.min(3,Math.floor(4*i/n)));}
+/* Save and Add to ritual leave the same steps on a run, an accept with no
+   start, so questRight (ui/questui.js) says which it is around its own save */
+function mtQuestHow(how){MTR.how=how;}
 /* bound to questKeep (engine/quest.js), the one saver of every quest act */
 function mtQuestKept(before,after){
  if(!mtLive()||mtHeld())return;
@@ -288,9 +291,10 @@ function mtQuestKept(before,after){
  ((before&&before.quests&&before.quests.runs)||[]).forEach(function(r){r.steps.forEach(function(s){had[r.id+' '+s.id]=1;});});
  ((after&&after.quests&&after.quests.runs)||[]).forEach(function(r){
   var acts={}; r.steps.forEach(function(s){if(!had[r.id+' '+s.id])acts[s.act]=1;});
-  if(acts.accepted)mtAdd('quest.answer',acts.started?0:2);
+  if(acts.accepted)mtAdd('quest.answer',acts.started?0:MTR.how==='save'?1:2);
   if(acts.declined)mtAdd('quest.answer',3);
-  if(acts.cancelled){var at=questState(r).acceptedAt; if(at)mtAdd('quest.quit',Math.max(1,pracDay(Date.now())-pracDay(at)+1));}
+  /* one saved and never started was never on, so deleting it is not a quit */
+  if(acts.cancelled&&r.steps.some(function(s){return s.act==='started';})){var at=questState(r).acceptedAt; if(at)mtAdd('quest.quit',Math.max(1,pracDay(Date.now())-pracDay(at)+1));}
   if(acts.completed){var d=questRunDef(r); if(d)mtAdd('quest.done',d.kind==='side'?1:0);}});}
 if(typeof bindQuestKept==='function')bindQuestKept(mtQuestKept);
 /* a release left part way: the channel lit on the line it stopped at, one of
