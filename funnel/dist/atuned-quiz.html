@@ -7154,8 +7154,8 @@ var t = null;
 t = v; });
 return t;
 }
-function markSideDone(p) {
-return questRuns(p).filter(function (r) { var d = questRunDef(r); return !!d && d.kind === 'side' && questState(r).status === 'completed'; })
+function markQuestDone(p, kind) {
+return questRuns(p).filter(function (r) { var d = questRunDef(r); return !!d && d.kind === kind && questState(r).status === 'completed'; })
 .map(function (r) { return { t: questState(r).endedAt }; });
 }
 var FIELD_FIRST = 'from:field';
@@ -7278,12 +7278,18 @@ to: 'Open one hundred different addresses with a release.',
 d: 'One hundred different addresses opened by release. Nearly the whole body.',
 ic: 'M12 2a10 10 0 100 20 10 10 0 100-20 M12 6a6 6 0 100 12 6 6 0 100-12 M12 10a2 2 0 100 4 2 2 0 100-4',
 t: function (l) { return l.ground >= 100; } },
+{ k: 'mainquest', draft: true, fam: 'Ground', b: 'Throat', nm: 'First main quest',
+to: 'Finish one main quest.',
+d: 'You finished a main quest.',
+ic: 'M3 20l7-11 4 6 3-4 4 9z M17 11V3 M17 3h5l-2 2.5 2 2.5h-5',
+on: function (p) { return markFirstAt(markQuestDone(p, 'main')); },
+t: function (l, s, p) { return markQuestDone(p, 'main').length > 0; } },
 { k: 'sidequest', draft: true, fam: 'Ground', b: 'Throat', nm: 'First side quest',
 to: 'Finish one side quest.',
 d: 'You finished a side quest.',
 ic: 'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
-on: function (p) { return markFirstAt(markSideDone(p)); },
-t: function (l, s, p) { return markSideDone(p).length > 0; } },
+on: function (p) { return markFirstAt(markQuestDone(p, 'side')); },
+t: function (l, s, p) { return markQuestDone(p, 'side').length > 0; } },
 { k: 'centres', draft: true, fam: 'Ground', b: 'Throat', nm: 'All seven centers',
 to: 'Release at least once at each of the seven centers, root to crown.',
 d: 'You have released at least once at each of the seven centers, root to crown.',
