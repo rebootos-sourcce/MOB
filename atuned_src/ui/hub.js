@@ -1154,6 +1154,10 @@ function hubCss(){
   '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
   '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   /* and a phone's reveal card: the box hangs above its anchor, which is inside the card's place, so it stands in line under it */
+  /* on a phone the typed line and the reply lay across the foot of the wheel, a white strip
+     through the circle on every reply (walk fault 7). They hang below the symbols, and the
+     box keeps no height, so the circle does not move */
+  '@media(max-width:600px){#story:has(.st-hline):not(:has(#stsafe,.rvp)) .st-tbox{--cq-row:-132px}}',
   '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
   '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
   '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',

@@ -248,6 +248,7 @@ BROWSER = {
     'claims':        ('node tests/claims.js', 20),
     'discordfeedback': ('node tests/discordfeedback.js', 20),
     'faultnote': ('node tests/faultnote.js', 20),
+    'walklayout': ('node tests/walklayout.js', 10),
 # A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
     'revisit':       ('node tests/revisit.js', 20),
     'hosts':         ('node tests/hosts.js', 20),

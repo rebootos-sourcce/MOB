@@ -926,6 +926,7 @@ jobs:
           - { gate: discordfeedback, timeout: 20, command: node tests/discordfeedback.js }
           # the fault note, 25 December: off, and when on it carries seven fixed fields and never a word anybody typed
           - { gate: faultnote, timeout: 20, command: node tests/faultnote.js }
+          - { gate: walklayout, timeout: 10, command: node tests/walklayout.js }
           - { gate: revisit, timeout: 20, command: node tests/revisit.js }
           - { gate: hosts, timeout: 20, command: node tests/hosts.js }
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
