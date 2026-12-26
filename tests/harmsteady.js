@@ -171,6 +171,30 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
  ok(!sp.none&&sp.one[0]===true&&sp.one[1]===false,'an output with one channel is set for speakers by itself, one with two is not: '+J(sp.one));
  ok(!sp.none&&J(sp.named)==='[true,false,false,false,false]'&&J(sp.chosen)==='[true,false]','only an Apple computer\'s own speakers are believed by name, never a jack that may hold headphones, and a person\'s choice beats the name: '+J([sp.named,sp.chosen]));
 
+ g('BD  the release tone, headphones and speakers');
+ const bd=await pg.evaluate(async()=>{
+  const out={}, T=13, run=(build)=>OFFLINE(2,T,build);
+  /* the product's own bed, on a glide from a release tone to a reframe tone, then off */
+  const bed=ac=>{BED=null;BED_TAIL=null;bedOn(ac,ac.destination,639,BED_THETA,BED_GAIN,1);bedTo(528,BED_ALPHA,2,6);bedOff(1,11);BED=null;BED_TAIL=null;};
+  /* the headphone bed as it has always been wired: an ear each into the merger */
+  const was=ac=>{const m=ac.createChannelMerger(2),gi=ac.createGain(),u=ac.createGain(),go=ac.createGain();
+   gi.gain.setValueAtTime(0,0);gi.gain.setValueAtTime(0,0);gi.gain.linearRampToValueAtTime(BED_GAIN,1);m.connect(gi);gi.connect(u);u.connect(go);go.connect(ac.destination);u.gain.setValueAtTime(relAudioVolume('toneVolume'),0);
+   [[636,642,523,0],[642,636,533,1]].forEach(a=>{const o=ac.createOscillator(),f=o.frequency;o.type='sine';f.setValueAtTime(a[0],0);o.connect(m,0,a[3]);o.start(0);
+    f.setValueAtTime(a[0],6);f.exponentialRampToValueAtTime(a[2],8);o.stop(12.1);});
+   go.gain.setTargetAtTime(0,11,.2);};
+  const air=x=>x[0].map((v,i)=>(v+x[1][i])/2);
+  /* the swing: the loudest 20 ms against the quietest */
+  const swing=(x,a,b)=>{let hi=0,lo=9;for(let t=a;t+.02<=b;t+=.005){let s=0;const p=Math.round(t*SR),n=Math.round(.02*SR);for(let i=p;i<p+n;i++)s+=x[i]*x[i];const r=Math.sqrt(s/n);hi=Math.max(hi,r);lo=Math.min(lo,r);}return +((hi-lo)/(hi+lo)*100).toFixed(1);};
+  devSet('speakers',false);const h=await run(bed), o=await run(was);
+  let diff=0;for(let c=0;c<2;c++)for(let i=0;i<h[c].length;i++)if(h[c][i]!==o[c][i])diff++;
+  devSet('speakers',true);const s=await run(bed);devSet('speakers',false);
+  out.diff=diff;out.loud=h[0].reduce((a,v)=>Math.max(a,Math.abs(v)),0);
+  out.head=[swing(air(h),2,5),swing(air(h),8.5,10.5)];out.spk=[swing(air(s),2,5),swing(air(s),8.5,10.5),swing(s[0],2,5),swing(s[1],2,5)];
+  return out;});
+ ok(bd.diff===0&&bd.loud>.02,'for headphones the release tone is sample for sample what it was: '+bd.diff+' samples differ');
+ ok(bd.head.every(v=>v>60),'heard on speakers, the headphone tone swings '+J(bd.head)+' per cent, release and reframe');
+ ok(bd.spk.every(v=>v<10),'set for speakers it holds: in the air and in each channel the swing is '+J(bd.spk)+' per cent');
+
  g('UI  the ring beside Listen');
  await pg.evaluate(()=>{loadP(WHO('Lance 15'));setTab(TAB.FIELD);render();insHarmFollow(insHarmState()&&INSH.latest.sel,computeSeen());});
  await pg.waitForTimeout(300);
@@ -204,6 +228,48 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
  await pg.click('#insharm'); await pg.waitForTimeout(2200);
  const off=await pg.evaluate(()=>({n:SFX_BLOOM_LIVE.filter(e=>e.held).length,a:insHarmState().audio,v:(()=>{const k=document.getElementById('inspk');return !!k&&k.getBoundingClientRect().width>0;})()}));
  ok(off.n===0&&off.a==='off'&&!off.v,'off is off, and the ring goes with it: '+J(off));
+
+ g('RL  the same ring in a release');
+ await pg.evaluate(()=>{devSet('speakers',false);REL_WORD_S=0.4;CURP.ui.voice=false;CURP.ui.tone=false;loadP(0);CHARGES.forEach(c=>{S.charge[c]=7;});rdClose();relPick(compute().carrying.slice(0,1).map(n=>n.i));});
+ await pg.waitForTimeout(900);
+ const ring=()=>pg.evaluate(()=>{const k=document.getElementById('relspk');if(!k)return null;k.scrollIntoView({block:'center'});const r=k.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  return {w:r.width,h:r.height,hit:!!e&&(e===k||k.contains(e)),lit:k.getAttribute('aria-pressed'),tip:k.getAttribute('data-tip')===unpackOf('harmonic speakers'),text:k.innerText.trim(),drawn:getComputedStyle(k.querySelector('.isp-r')).fill,
+   ph:RUN.phase,bed:BED?BED.x.map(g=>+g.gain.value.toFixed(3)):null};});
+ ok(await ring()===null,'with the release tone off there is no ring');
+ await pg.click('#reltone'); await pg.waitForTimeout(300);
+ const r1=await ring();
+ ok(r1&&r1.w>=44&&r1.h>=44&&r1.hit&&r1.lit==='false'&&r1.tip&&r1.text===''&&r1.drawn==='none','with it on the ring stands beside the switch, 44 to press, no words, its meaning on hover: '+J(r1));
+ await pg.evaluate(()=>{const go=document.getElementById('relgo');if(go)go.click();const b=document.getElementById('relbegin');if(b)b.click();});
+ await pg.waitForFunction(()=>RUN.phase!=='idle'&&!!BED,null,{timeout:30000}).catch(()=>{});
+ const r2=await ring();
+ if(r2)await pg.click('#relspk'); await pg.waitForTimeout(600);
+ const r3=await ring();
+ ok(r2&&r2.ph!=='idle'&&r2.w>=44&&r2.hit&&r2.tip&&r2.text===''&&J(r2.bed)==='[1,0,0,1]','in the run the ring is in reach and the tone is set for headphones: '+J(r2));
+ ok(r3&&r3.lit==='true'&&J(r3.bed)==='[0.94,0.94,0.06,0.06]','a press in the run sets the sounding tone for speakers: '+J(r3));
+ /* the meaning opens on screen, by pointer and by keyboard, over the release. Not from the CQ screen, which shows no tips at all */
+ await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(300);
+ const tip=()=>pg.evaluate(()=>{const t=document.getElementById('tip');if(!t)return false;const r=t.getBoundingClientRect(),cs=getComputedStyle(t);if(cs.display==='none'||cs.visibility==='hidden'||r.width<1)return false;
+  /* a tip lets the pointer through, so it is let catch it for the one hit test */
+  t.style.pointerEvents='auto';const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);t.style.pointerEvents='';
+  return +cs.opacity>.9&&!!e&&t.contains(e)&&t.innerText.includes(unpackOf('harmonic speakers'));});
+ await pg.mouse.move(5,5); await pg.waitForTimeout(400); await pg.hover('#relspk'); await pg.waitForTimeout(900);
+ const th=await tip();
+ await pg.mouse.move(5,5); await pg.waitForTimeout(600);
+ /* real keys: off the ring and back onto it. A new line redraws the card and drops focus from every
+    button at the top, so a try that a redraw landed on is made again */
+ let tf=false;
+ for(let n=0;n<4&&!tf;n++){await pg.focus('#relspk'); await pg.keyboard.press('Tab'); await pg.waitForTimeout(300); await pg.keyboard.press('Shift+Tab'); await pg.waitForTimeout(700); tf=await tip();}
+ ok(th&&tf,'its meaning opens over the release on hover and on focus: '+J([th,tf]));
+ /* on a phone the third button at the top stands clear of the step dots */
+ for(const w of [390,360]){
+  await pg.setViewportSize({width:w,height:844}); await pg.waitForTimeout(500);
+  const g2=await pg.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();const k=b('#relspk'),d=[...document.querySelectorAll('#reltop .rel-dot')].map(x=>x.getBoundingClientRect()),wd=b('#reltop .rel-word');
+   return {ring:Math.round(k.left),last:Math.round(d[d.length-1].right),first:Math.round(d[0].left),word:Math.round(wd.right),gap:Math.round(Math.min(...d.slice(1).map((x,i)=>x.left-d[i].right)))};});
+  ok(g2.last<g2.ring&&g2.first>g2.word&&g2.gap>0,'at '+w+' wide the ring covers no step dot and the dots clear the title: '+J(g2));}
+ await pg.setViewportSize({width:1600,height:1000});
+ await pg.evaluate(()=>{RUN.phase='done';RUN.restLeft=0;});
+ ok(await pg.evaluate(()=>!relResting()&&relTopSpk()===''),'the results, where no tone plays, carry no ring');
+ await pg.evaluate(()=>{devSet('speakers',false);relClose();});
 
  ok(err.length===0,'no page errors'+(err.length?': '+err[0]:''));
  console.log('\n'+P+' passed, '+F+' failed');
