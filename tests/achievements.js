@@ -141,7 +141,9 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
     two teachers one sun. A seal is its centre's own mark and is not asked */
  const same=await p.evaluate(()=>{const by={};
   document.querySelectorAll('#ach .ach-ic:not([data-kind="seal"]):not([data-kind="found"]):not([data-kind="whole"])').forEach(x=>{
-   const d=[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
+   /* one with a drawn picture wears its window (ui/badgeart.js), named by the target it draws */
+   const pic=x.querySelector('.ach-pic');
+   const d=pic?'pic '+pic.getAttribute('data-badge'):[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
   return Object.entries(by).filter(([d,v])=>!d||v.length>1).map(([d,v])=>v.length+' '+v.slice(0,3).join(' '));});
  ok(!same.length,'every badge has a drawing of its own: '+JSON.stringify(same));
  /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
