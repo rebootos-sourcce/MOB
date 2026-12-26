@@ -94,7 +94,7 @@ var PP_PAGES={
   [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;}],
   [function(){return ppPractice();}]]},
  sum:{board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
-  [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});}],
+  [function(){return ppOne('#sumbody .fmla',{narrow:440,bare:true})||ppOne('#sumbody .sum-hero',{narrow:360});}],
   /* the rail's own width cut the birth town after its first letter */
   [function(){return ppSome('#sumstackl .ss-bar',3,{col:true,narrow:420});}],
   [function(){return ppOne('#sumtalkb');}]]},
@@ -658,6 +658,11 @@ function ppUnits(box,w,maxW,pairs,ex){
   if(u.film){ var f=ppFilm(box,u,i,D,PAD,GUT,n); if(f){ pts[i]=f; n++; }else pts[i]=null; return; }
   var was=u.els.map(function(e){return e.getAttribute('style');});
   if(u.narrow)u.els.forEach(function(e){ e.style.width=u.narrow+'px'; e.style.maxWidth=u.narrow+'px'; });
+  /* the page's own rule under it reads as a stray line inside a band, and its
+     keys keep a finger's height there, which left the band empty underneath */
+  var low=[];
+  if(u.bare)u.els.forEach(function(e){ e.style.border='0';
+   [].forEach.call(e.querySelectorAll('*'),function(c){ low.push([c,c.getAttribute('style')]); c.style.minHeight='0'; }); });
   var rs=u.els.map(function(e){var r=e.getBoundingClientRect(); return {w:u.cap?Math.min(r.width,u.cap):r.width,h:r.height};});
   var gap=u.col?2:8, W=0, H=0;
   rs.forEach(function(r,j){ if(u.col){ W=Math.max(W,r.w); H+=r.h+(j?gap:0); }else{ H=Math.max(H,r.h); W+=r.w+(j?gap:0); } });
@@ -677,6 +682,7 @@ function ppUnits(box,w,maxW,pairs,ex){
    c.style.width=rs[j].w+'px'; c.style.height=rs[j].h+'px'; c.style.minWidth='0'; c.style.maxWidth=c.style.maxHeight='none';
    row.appendChild(c); });
   u.els.forEach(function(e,j){ if(was[j]===null)e.removeAttribute('style'); else e.setAttribute('style',was[j]); });
+  low.forEach(function(q){ if(q[1]===null)q[0].removeAttribute('style'); else q[0].setAttribute('style',q[1]); });
   if(u.ink)[].forEach.call(row.querySelectorAll('*'),function(c){ if(c.style&&c.nodeName!=='CANVAS')c.style.color='#1B1714'; });
   if(u.done)u.done();
   host.appendChild(row);
