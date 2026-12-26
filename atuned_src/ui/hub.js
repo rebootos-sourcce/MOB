@@ -778,6 +778,9 @@ function hubTake(v){
  var onTopic=hubOnTopic(); if(HUB.topic)HUB.topic.fresh=false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);
+ /* "now or later?" is answered in its own words; anything else drops the question (ui/questui.js) */
+ if(live&&kind0==='qpick'){var w=questPickHeard(v);
+  if(w){if(w==='later')hubSay(questPickLater(armed)); else hubAnswer(w==='now'?'confirm':'decline',armed); hubCardPaint(); return true;}}
  /* a setup question is waiting (ui/hubsetup.js) */
  if(hubSetTake(v,armed)){hubCardPaint(); return true;}
  if(live&&kind0==='which'&&!hubIntent(v,{})){

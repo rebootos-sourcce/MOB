@@ -498,7 +498,7 @@ var CBOARD=(function(){
   var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
  function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
  /* a quest of the person's own, waiting for an answer or under way */
- function sideMine(){try{return !!(avOwn()&&(questWaiting()||questActive(CURP,'side').length));}catch(e){return false;}}
+ function sideMine(){try{return !!(avOwn()&&(questWaiting()||questSideMine(CURP)));}catch(e){return false;}}
  function limbo(t,al){
   var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
   for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}

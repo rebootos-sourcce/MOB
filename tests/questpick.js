@@ -35,7 +35,7 @@ ok(E.questPickRead(p,'People-Pleaser').w===promise.w&&promise.w===6.45,'the prom
 found(p,'People-Pleaser',7.1);
 x=E.questPickRead(p,'People-Pleaser');
 ok(x.pct===35&&x.bite.pct===70,'after one: 35 done, the next makes 70: '+J([x.pct,x.bite.pct]));
-ok(E.questPickSay({ok:true,rule:2,...x})==='Your People-Pleaser. You\'re 35 percent done with it. It takes two small releases. The next one is worth another 35 percent.','after one, said: '+E.questPickSay({ok:true,rule:2,...x}));
+ok(E.questPickSay({ok:true,rule:2,...x})==='I see something here. Your People-Pleaser. You\'re 35 percent done with it. It takes two small releases. The next one is worth another 35 percent. Do you want to do that, now or later?','after one, said: '+E.questPickSay({ok:true,rule:2,...x}));
 real(p,{nm:'People-Pleaser',at:x.bite.ids});
 x=E.questPickRead(p,'People-Pleaser');
 ok(x.pct===70&&x.left===1&&x.bite.closes&&x.bite.pct===100,'after two: 70 done and one release finishes it: '+J([x.pct,x.left]));
@@ -88,7 +88,7 @@ ok(picks>=8&&!slow.length,'a pick on each of '+picks+' people, none slow: '+slow
 
 /* nothing made up */
 const b=E.blankProfile(); E.loadProfile(b);
-ok(E.questPick(b,{}).why==='unread'&&/Nothing has been entered/.test(E.questPickSay(E.questPick(b,{}))),'a blank record gets no pick');
+ok(E.questPick(b,{}).why==='unread'&&/haven't told me anything yet/.test(E.questPickSay(E.questPick(b,{}))),'a blank record gets no pick');
 ok(E.questPickSay({ok:false,why:'example'}).indexOf('worked example')>0,'an example is said to be one');
 p=load('Sofia'); let s=E.questPick(p,{});
 ok(!s.ok||E.compute().sabs.some(y=>y.nm===s.nm),'only a pattern the reading forms is ever picked');
