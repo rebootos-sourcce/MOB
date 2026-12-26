@@ -57,7 +57,9 @@ var AVSF=(function(){
   var st=stage(), wA=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('aura')), wT=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('torus'));
   if(!wA&&!wT){off();if(typeof AVX!=='undefined')AVX.note(r);return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
-  if(!path||!m||!path.getClientRects().length){
+  /* and its camera: until the overlay has its viewBox the matrix is the page's own, and a scene built on it is a
+     wrong glow for a moment and then built a second time */
+  if(!path||!m||!path.getClientRects().length||!path.ownerSVGElement.hasAttribute('viewBox')){
    /* the figure is written a moment after the page's own paint: ask again once */
    if(!K.retry){K.retry=1; requestAnimationFrame(function(){K.retry=0; paint(r);});}
    return;}
@@ -264,7 +266,7 @@ var AVX=(function(){
    for(y=0;y<WH;y++)for(x=1;x<WW-1;x++){i=y*WW+x;T[i]=ins[i]?0:(D[i-1]+2*D[i]+D[i+1])*.25;}
    for(y=1;y<WH-1;y++)for(x=0;x<WW;x++){i=y*WW+x;D[i]=ins[i]?0:Math.max(.0001,(T[i-WW]+2*T[i]+T[i+WW])*.25);}}
   var toFig=1/(sx*G.k), DF=new Float32Array(D.length), NX=new Float32Array(D.length), NY=new Float32Array(D.length);
-  for(y=1;y<WH-1;y++)for(x=1;x<WW-1;x++){i=y*WW+x;DF[i]=D[i]*toFig;var gx=D[i+1]-D[i-1],gy=D[i+WW]-D[i-WW],l=Math.hypot(gx,gy)||1;NX[i]=gx/l;NY[i]=gy/l;}
+  for(y=1;y<WH-1;y++)for(x=1;x<WW-1;x++){i=y*WW+x;DF[i]=D[i]*toFig;var gx=D[i+1]-D[i-1],gy=D[i+WW]-D[i-WW],l=Math.sqrt(gx*gx+gy*gy)||1;NX[i]=gx/l;NY[i]=gy/l;}
   var rowY=new Float32Array(WH);for(var r=0;r<WH;r++)rowY[r]=((cr.y+(r+.5)/sy)-G.cy)/G.k;
   var RB=AURA_R*GAIN_REACH*maxU, idx=[], y0=1e9,y1=-1,x0=1e9,x1=-1;
   for(i=0;i<D.length;i++){var df=DF[i];if(!ins[i]&&df>0&&df<RB){idx.push(i);var xx=i%WW,yy=(i/WW)|0;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
@@ -299,10 +301,13 @@ var AVX=(function(){
     arr[r]=T.turb*.34*dw*3.0;}}};
 
  /* ---------- Aura E, round 3 ---------- */
+ /* the silhouette's distance field is the figure's and not the reading's, so the governor stepping down, which
+    makes a new aura on the same figure, does not measure it again */
+ function geoOf(G,ws,maxU){var m=G.memo||(G.memo={}), k=ws+'|'+maxU; return m[k]||(m[k]=geo3(G,ws,maxU));}
  function Aura(G,P,gov){
   this.P=P;this.G=G;var dpr=G.dpr;
   var wsE=dpr, wsS=gov>=1?.5:Math.max(.5,dpr/2);
-  this.ge=geo3(G,wsE,.235);this.gs=geo3(G,wsS,1.0);
+  this.ge=geoOf(G,wsE,.235);this.gs=geoOf(G,wsS,1.0);
   this.ke=new AuraCommon(this.ge,P);this.ks=new AuraCommon(this.gs,P);
   this.we=mkWork(this.ge);this.ws=mkWork(this.gs);
   var n=this.ge.band.length,g=this.ge,pa=new Float32Array(n),pb=new Float32Array(n),q;

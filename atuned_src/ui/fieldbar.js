@@ -489,14 +489,8 @@ function lbButton(k,l){
  var b=document.createElement('button'); b.type='button'; b.className='lb';
  b.setAttribute('data-lb',k); b.setAttribute('aria-label',l.nm);
  b.setAttribute('data-tip-t',l.nm); b.setAttribute('data-tip',l.tip);
- /* the comp's own traced mark (RAIL_ART lb_*): filled when the layer is on, the same outline in a hairline when
-    it is off, the two crossfaded as the approved Field's layer row does (rule 284) */
- b.innerHTML=RAIL_ART['lb_'+k]?lbArt(k):fbSvg(l.ic); return b;}
-function lbArt(k){
- var a=RAIL_ART['lb_'+k];
- return '<svg class="lg on" viewBox="0 0 24 24" aria-hidden="true">'+railArt('lb_'+k)+'</svg>'
-  +'<svg class="lg off" viewBox="0 0 24 24" aria-hidden="true">'+a.map(function(l){
-   return '<path d="'+l[0]+'" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>';}).join('')+'</svg>';}
+ /* the layer's own line mark (RAIL_LINE lb_*): the same drawing on and off, the button's own face says which */
+ b.innerHTML=fbSvg(RAIL_LINE['lb_'+k]||l.ic); return b;}
 (function(){
  var en=document.querySelector('#lpanel > .lsec[data-sec="energetics"]'); if(!en)return;
  LB_ROW=document.createElement('div'); LB_ROW.className='lb-row'; LB_ROW.id='lbrow';

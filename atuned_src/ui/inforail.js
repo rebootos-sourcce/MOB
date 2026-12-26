@@ -153,10 +153,12 @@ function irRung(type,id,label,r,selKey,kid){
  var word=IR_WORD[type]||type, k=IR_KIND[type], o=k?insFind(r,k,id):null, n=null;
  var col='var(--accent)', glyph=INS_PLAINGLYPH, press='';
  if(type==='pattern'){n=BY[+id]; if(n){col=seatCol(n.b); glyph=INS_ADDRGLYPH; press=' data-irad="'+n.i+'"';}}
- else if(k){glyph=CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
+ else if(k){glyph=(k==='sab'&&sabSign(id))||CHAINGLYPH[k]; if(o){col=insColFor({kind:k,nm:o.nm},r);
   press=' data-irsk="'+k+'" data-irsi="'+(r[INS_LIST[k]]||[]).indexOf(o)+'"';}}
  else if(type==='mask')col=insColFor({kind:'mask',nm:id},r);
  else if(type==='archetype')col=insColFor({kind:'arch',nm:id},r);
+ var own=type==='mask'?MASKS:type==='archetype'?ARCH:type==='domain'?DOMAINS:null;
+ if(own)own.forEach(function(x){if(x.nm===label&&x.ic)glyph=x.ic;});
  var on=(k&&selKey===k+':'+id)||(type==='pattern'&&selKey==='addr:'+id);
  var nm='<span class="ich-nm">'+esc(label)+'</span>';
  /* THE ROW'S OWN PERCENT, requirement 3 of the 5 December unify brief. His
@@ -214,9 +216,6 @@ function irPartsHd(sel,total){
   +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
 function irPartsHtml(r){
  var sel=insSelNow(); if(!sel||!INS_OUT)return '';
- /* the Field's and the Body's lead reading (insDefaultSel) is the comp's: the address stands in the Chain and there is no
-    separate Parts list; a reading the person picked keeps its Parts */
- if(!INS_SEL&&!(S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])&&insDefaultSel())return '';
  var kids=insKids(sel,r); if(!kids.length)return '';
  var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
  var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;
@@ -235,7 +234,9 @@ function irPartsHtml(r){
 function irChainHtml(r){
  IR_CTX=insCtx();
  var g=insGraph(); if(!g)return '';
- var sel=insSelNow(), i0=irChainFrom(sel,r);
+ /* nothing picked, nothing drawn, 26 December (the panel starts blank, ui/insightui.js) */
+ var sel=insSelNow(); if(!sel)return '';
+ var i0=irChainFrom(sel,r);
  /* NO LINE, BECAUSE THE PLAN LOCKS IT, 30 November. With nothing selected
     the line starts from the heaviest saboteur, and on a plan that cannot see
     saboteurs the locked reading has none, so this returned nothing and the
