@@ -332,8 +332,8 @@ function markFirstAt(rows){
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
 /* the side quests finished, each as the day it closed */
-function markSideDone(p){
- return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+function markQuestDone(p,kind){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind===kind&&questState(r).status==='completed';})
   .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
@@ -477,12 +477,19 @@ var MARKS=[
     rings its archetypes; a side quest closed and the page said nothing. It
     completes only when its pattern stops forming, so the mark is the
     engine's own word for it. Draft name */
+ /* and a main quest had only its archetypes' rings, with no badge to open */
+ {k:'mainquest', draft:true, fam:'Ground', b:'Throat', nm:'First main quest',
+  to:'Finish one main quest.',
+  d:'You finished a main quest.',
+  ic:'M3 20l7-11 4 6 3-4 4 9z M17 11V3 M17 3h5l-2 2.5 2 2.5h-5',
+  on:function(p){return markFirstAt(markQuestDone(p,'main'));},
+  t:function(l,s,p){return markQuestDone(p,'main').length>0;}},
  {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
   to:'Finish one side quest.',
   d:'You finished a side quest.',
   ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
-  on:function(p){return markFirstAt(markSideDone(p));},
-  t:function(l,s,p){return markSideDone(p).length>0;}},
+  on:function(p){return markFirstAt(markQuestDone(p,'side'));},
+  t:function(l,s,p){return markQuestDone(p,'side').length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The

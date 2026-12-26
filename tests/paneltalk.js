@@ -113,6 +113,24 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         ok(got === 'What was happening right before?', 'their words turned round are not said back: ' + got);
         got = await ans('Its other side is **Compulsion**, a habit that runs before you pick.', 'so what is the other side of it?');
         ok(got === 'Its other side is Compulsion, a habit that runs before you pick.', 'marks nobody can hear are taken out, the sentence stays: ' + got);
+        /* 26 December, the real model: a short opening that hands the turn back, and a question resting on a
+           stepping in that only the panel's text holds */
+        got = await ans('That anger deserves room. What happened the last time you stayed quiet?', 'I feel angry about it.');
+        ok(got === 'What happened the last time?', 'anger is not handed back, and a quiet nobody spoke of is not asked about: ' + got);
+        got = await ans('Your boss makes it harder to stay with what they said. What did your boss do?', 'My boss makes it worse.');
+        ok(got === 'What did your boss do?', 'an opening that hands the turn back goes: ' + got);
+        got = await ans('What happened just before you stepped in?', 'I feel angry about it.');
+        ok(got === 'What happened just before?', 'an event nobody said is trimmed off the question: ' + got);
+        got = await ans('After you stayed quiet, what did you want?', 'It was a long day.');
+        ok(got === 'What did you want?', 'and off the front of it: ' + got);
+        got = await ans('What happened after you shouted?', 'I shouted at her last night.');
+        ok(got === 'What happened after you shouted?', 'an event they did say is asked about as it came: ' + got);
+        got = await ans('Sorry, I got that wrong. What feels most anxious about speaking up once?', 'No, not angry. Anxious.');
+        ok(got === 'Sorry, I got that wrong. What feels most anxious about speaking up once?', 'a sorry and its question stay whole: ' + got);
+        got = await ans('Waiting can feel safe for a while. What do you want from her?', 'I keep on waiting.');
+        ok(got === 'What do you want from her?', 'one of their words in front of a question is enough: ' + got);
+        ok(await p.evaluate(() => { const x = __sent[__sent.length - 1], g = x.brief.split('Text on the screen, written for anyone, not their history, and they never said it:'); return g.length === 2 && !/From their record:[^]*panel open/.test(x.brief) && /panel open/.test(g[1]); }), 'the panel\u2019s text is not sent as their record');
+        ok(await p.evaluate(() => { const r = __sent[__sent.length - 1].recent.filter(x => x.speaker === 'me'); return r.every(x => /^Read from the screen, about anyone, not about them: /.test(x.text) === !/What did your boss do|What happened|What did you want|What do you want from her|Sorry|It runs|Compulsion/.test(x.text.slice(0, 60))); }), 'a read out travels marked as the screen\u2019s, a reply of hers does not');
         await ans('From your answers.', 'so where did you get this from?');
         ok(await p.evaluate(() => /read from their own answers and stories/.test(__sent[__sent.length - 1].brief)), 'asked where it comes from, CQ is told');
         ok(await p.evaluate(() => { const b = __sent[__sent.length - 1].brief; return /Never say their words or a feeling back/.test(b) && /Off this page, say in one warm line/.test(b) && b.length <= 1200; }), 'the notes say never say it back, and what to do off the page');
@@ -165,6 +183,13 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         await p.evaluate(() => { __reply = null; }); await say(p, 'what do you mean by that'); s = await st(p);
         ok(s.said.length > 0 && !/^Its practice/.test(s.said[0]), 'what do you mean is not read as asking for the practice: ' + s.said.join(' ').slice(0, 60));
         ok(await p.evaluate(() => /Nothing can be saved/.test(__sent[__sent.length - 1].brief)), 'and the law talk says it saves nothing too');
+        /* the person's own score is the app's to say, 26 December: it was sent to the model with a law's notes, which answered "I don't have that yet" */
+        const mine = async () => { const n = await p.evaluate(() => __sent.length); await say(p, 'What\u2019s my CQ?'); s = await st(p);
+          return { said: s.said.join(' '), sent: await p.evaluate(n => __sent.length - n, n) }; };
+        await p.evaluate(() => { SINAMES.forEach(k => { CURP.laws[k] = null; S.law[k] = LAW_SEED[k]; LAW_UNSET[k] = true; }); CURP.intake = { answers: [] }; }); let c = await mine();
+        ok(c.sent === 0 && /^Your CQ is not set yet\./.test(c.said), 'my CQ with no score: it says there is none, and nothing is sent, ' + JSON.stringify(c));
+        const want = await p.evaluate(() => { SINAMES.forEach(k => { CURP.laws[k] = 6; S.law[k] = 6; }); return pct('cq', cqFigure(computeSeen())); }); c = await mine();
+        ok(want && c.sent === 0 && c.said.startsWith('Your CQ is ' + want + ' percent.'), 'my CQ on a law in the Knowledge base: the score the pages show, ' + JSON.stringify([want, c]));
         await p.evaluate(() => { const e = HARM.filter(x => x.a === 'nature')[1]; kbxPick(e.c); }); await p.waitForTimeout(300);
         ok((await st(p)).phase === 'idle', 'opening another law ends the talk');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.close();

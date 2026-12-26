@@ -285,7 +285,7 @@ ok(S.check(one({...good, items: [base[0], cb]}), NAMES).length > 0, 'a card with
 ok(S.count(cbbData.modules[0]).done === 2 && S.count(cbbData.modules[0]).pick === 1 && S.alphaCount(cbbData).pct === 100, 'a could be better line does not count as done');
 ok(!S.isStuck(cbbData.modules[0], '2026-12-25') && S.groupOf(cbbData.modules[0], '2026-12-25') === 'live', 'a card that only the owner could better reads as stuck, or is not in Done');
 const cbbHtml = S.render(cbbData, {}), ring = rowOf(cbbHtml, 'Ring')[0] || '', plain = rowOf(cbbHtml, 'Compass')[0] || '';
-ok(/data-pick/.test(ring) && !/data-pick/.test(plain) && ring.match(/<svg[\s\S]*?<\/svg>/)[0] !== plain.match(/<svg[\s\S]*?<\/svg>/)[0], 'a card on the pick of the team is drawn like one that is plainly done');
+ok(/data-pick/.test(ring) && !/data-pick/.test(plain) && ring.match(/<svg[\s\S]*?<\/svg>/)[0] === plain.match(/<svg[\s\S]*?<\/svg>/)[0], 'a done card on the pick of the team does not wear the green check every done card wears');
 ok(ring.includes(S.ITEM.pick.tip) && ring.includes('The team ships the pale one'), 'the mark does not carry its meaning and the pick');
 ok(data.modules.filter(m => m.status !== 'held' && m.status !== 'live' && /\bCQ\b/.test(m.name)).length <= 3, 'more than three open cards carry CQ in the name');
 /* his bar: 80 percent, and a card at it is solid, never a problem or stuck */

@@ -41,12 +41,20 @@ const B = 'I am furious at my brother and so sad about my mother.';
     const go = () => p.evaluate(() => { ['onboard', 'obwrap'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); setTab(TAB.REFLECT); render(); stRender(); stListPaint(); });
     const press = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel);
     await go();
+    /* the empty line under Today, 26 December: it said "Nothing said yet." over a story saved a moment before, and the
+       next day over yesterday's */
+    const none = () => p.evaluate(() => (document.querySelector('#stimps .j3-none') || {}).innerText || '');
+    ok((await none()).trim() === 'Nothing said yet.', T + 'D0: with nothing saved the line says nothing has been said');
     ok(await commit(A), T + 'story A is saved');
     const afterA = await state();
     ok(await commit(B), T + 'story B is saved');
     const afterB = await state();
     ok(afterA !== afterB, T + 'story B moved the record');
     await go();
+    ok((await none()).trim() === 'Nothing new since you saved.', T + 'D0: straight after a save it does not say nothing was said: ' + await none());
+    await p.evaluate(() => { CURP.story.entries.forEach(e => { e.__t = e.t; e.t = new Date(Date.now() - 864e5).toISOString(); }); stRender(); });
+    ok((await none()).trim() === 'Nothing said today.', T + 'D0: a day later it speaks of today: ' + await none());
+    await p.evaluate(() => { CURP.story.entries.forEach(e => { e.t = e.__t; delete e.__t; }); stRender(); });
 
     const d1 = await p.evaluate(() => [...document.querySelectorAll('#stimps [data-j3del]')].map(b => { const r = b.getBoundingClientRect(); return { w: r.width, h: r.height, tip: b.getAttribute('data-tip') || '', name: b.getAttribute('aria-label') }; }));
     ok(d1.length === 2 && d1.every(d => d.tip.length > 10 && d.name), T + 'D1: two saved stories, each with a named delete mark and a meaning (' + d1.length + ')');

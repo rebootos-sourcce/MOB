@@ -2918,13 +2918,14 @@ document.addEventListener('keydown',function(e){
    it, with no way back into it. The line pauses, and the one action gives its
    place to the two answers; Escape again is Keep going, so a second brush
    ends nothing either. The cross and End session are pressed on purpose and
-   still end it at once. Before a line is said there is nothing to lose, and
-   on the rest and the results Escape leaves, as it did. Asked on the card
+   still end it at once. THE OPENING BREATH ASKS TOO, 26 December: Begin was
+   pressed, and one key closed it without a word. On the welcome, before
+   Begin, and on the rest and the results Escape leaves. Asked on the card
    itself, never in a box over it. */
 function relEndAskCan(){
  var v=REL_REVIEWED_VIEW;
  if(v&&!v.ended&&v.id===RUN.id)return true;
- return RUN.phase==='run'&&relReach()>0;}
+ return RUN.phase==='opening'||(RUN.phase==='run'&&relReach()>0);}
 function relEndAsk(){
  var f=document.getElementById('relfoot'); if(!f)return;
  var quick=!!document.getElementById('relqrpause'), p=document.getElementById(quick?'relqrpause':'relpause'), was=!!RUN.paused;

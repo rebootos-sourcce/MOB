@@ -133,8 +133,10 @@ const ITEM = {
   open:  {label: 'Not started', colour: '#C9C4BA'},
   try:   {label: 'Live, nobody has tried it yet', colour: '#B9A6DC'},
   /* 25 December. What waits only on the owner ships on the team's pick and
-     counts as done, so nothing stalls on him. p says what shipped. */
-  pick:  {label: 'The pick of the team shipped', colour: '#D8B978', tip: 'It counts as done. You may still change it, and nothing waits for you.'},
+     counts as done, so nothing stalls on him. p says what shipped. 26 December:
+     it is drawn as done, green with a check. It was a yellow arrow and he read
+     that as partly done. The words still say whose pick it was. */
+  pick:  {label: 'Done, on the pick of the team', colour: '#68CBA4', tip: 'It counts as done. You may still change it, and nothing waits for you.'},
   done:  {label: 'Done', colour: '#68CBA4'},
 };
 const WHO = {team: 'The team', design: 'The design thread', owner: 'You'};
@@ -325,7 +327,7 @@ const GLYPH = {
   live:     '<path d="M4.4 7.2l1.8 1.8 3.4-3.8"/>',
 };
 GLYPH.done = GLYPH.live; GLYPH.doing = GLYPH.building; GLYPH.open = ''; GLYPH.try = '<circle cx="7" cy="7" r="2.2"/>';
-GLYPH.pick = '<path d="M7 10V4.4M4.6 6.6L7 4.2l2.4 2.4"/>';
+GLYPH.pick = GLYPH.live;
 const icon = (kind, colour) => '<svg class="ic" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="' + colour + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="6"/>' + GLYPH[kind] + '</svg>';
 
 /* since is read against the board's own updated date, never a live clock, so

@@ -230,7 +230,7 @@ function j3Plate(hd,box){
  j3Sources().forEach(function(src){ if(src.ago)return;
   (src.text.match(/[^.!?\n]+[.!?]*["\u201d\u2019)]*/g)||[]).forEach(function(x){ x=x.trim();
    if(x.length>2&&!j3Read(x).ok)plain+='<div class="mj-plain">'+esc(x)+'</div>';});});
- if(!today.length&&!plain)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
+ if(!today.length&&!plain)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>'+j3NoneSay()+'</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
  ST_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
 
@@ -266,6 +266,13 @@ function j3Goes(e){
   if(last&&Date.parse(last)>Date.parse(e.t))out.push('Releases you ran since stay counted.');}
  else out.push('It added no charge.');
  return out;}
+/* THE EMPTY LINE UNDER "TODAY" SAYS WHAT IS TRUE OF TODAY. It said "Nothing
+   said yet." straight after a save, over "Saved 1", and the next day it said
+   the same over yesterday's story, so the saved one read as today's. */
+function j3NoneSay(){
+ var es=j3SavedList(); if(!es.length)return 'Nothing said yet.';
+ var last=es[es.length-1];
+ return last&&j3When(last.t)==='Today'?'Nothing new since you saved.':'Nothing said today.';}
 function j3SavedHtml(){
  var es=j3SavedList(), gone=JR3.gone&&JR3.gone.rec===CURP?JR3.gone:null, o='';
  if(!es.length&&!gone)return '';

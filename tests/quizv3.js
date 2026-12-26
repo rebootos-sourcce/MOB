@@ -53,8 +53,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   const fakeEars = refuse => `(() => { const E = window.__ears = { starts: 0, live: null, say(t) { const r = E.live; if (!r) return false; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); return true; } };
     window.SpeechRecognition = window.webkitSpeechRecognition = function () { this.start = () => { E.starts++; if (${!!refuse}) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } E.live = this; }; this.abort = () => { if (E.live === this) E.live = null; }; }; })()`;
   const ears = async (o) => { const ctx = await browser.newContext({ viewport: { width: (o && o.w) || 1200, height: 900 } });
-    /* her recorded lines end at once here; tests/quizvoice.js holds them */
-    await ctx.addInitScript(() => { window.Audio = function () { this.pause = () => {}; this.play = () => { setTimeout(() => this.onended && this.onended(), 0); return Promise.resolve(); }; }; });
+    /* her recorded lines end at once here, before anything else can run, so a
+       number said is never said over her; tests/quizvoice.js holds them */
+    await ctx.addInitScript(() => { window.Audio = function () { this.pause = () => {}; this.play = () => { return Promise.resolve().then(() => { this.onended && this.onended(); }); }; }; });
     if (o && o.none) await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
     else await ctx.addInitScript(fakeEars(o && o.refuse));
     if (o && o.pre) await ctx.addInitScript(reads => { if (!sessionStorage.getItem('pre')) { sessionStorage.setItem('pre', '1'); localStorage.setItem('atuned_quiz_session_v3', JSON.stringify({ v: [], reads, mute: false })); } }, o.pre);

@@ -158,6 +158,13 @@ if(require.main===module)(async()=>{
   ok(lay.secs.join()==='Rituals,Challenges,Releases,Library','RW2: '+tag+'the left rail\'s sections run Rituals, Challenges, Releases, Library: '+lay.secs.join());
   ok(lay.title==='Accountability'&&lay.seaq&&lay.seaqName==='SeaQ'&&lay.seaqIcon,'RW2: '+tag+'the right rail is Accountability with SeaQ in its title row, the talk control by its class');
   ok(lay.old===0,'RW2: '+tag+'nothing of the page round 9 replaced is drawn: '+lay.old);
+  /* a name on the week breaks between words, never inside one: every word of
+     every practice, measured in the block's own type against its own width */
+  if(W<700){const wide=await pg.evaluate(()=>{const k=document.querySelector('#rit .r9-bk'), cs=getComputedStyle(k);
+     const room=k.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), c=document.createElement('canvas').getContext('2d');
+     c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+     return {room,over:[].concat(...PRACTICE.map(p=>p.nm.split(/[\s-]+/))).filter(x=>c.measureText(x).width>room)};});
+   ok(wide.over.length===0,'RW2: '+tag+'no practice word is wider than a day on the week, room '+wide.room+': '+wide.over.join(', '));}
   ok(!lay.hz,'RW2: '+tag+'no 741 Hz control in the right rail');
 
   /* ---- RW3: the three challenges are the Compass's, in his three flat

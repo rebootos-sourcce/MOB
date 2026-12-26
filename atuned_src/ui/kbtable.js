@@ -127,7 +127,11 @@ function kbxLawPage(e){
   +'<div class="kbx-hd"><span class="kbx-ic"'+kbxTipAttr(e)+'>'+kbxMark(e.c,48)+'</span><h1>'+esc(kbxName(e))+'</h1></div>'
   +(typeof laws13Html==='function'?laws13Html(e):'')
   +'<p class="kbx-ld">'+esc(e.d||'')+'</p>'
-  +blk('Opposite',r&&r.opp)+blk('Practice',r&&r.co)+'</div>';}
+  /* ON THE NINE ARCHITECTURES opp IS THE FEELING ITSELF, held: the page
+     headed "Shame · Worth" read "Opposite: Shame / Collapse", which names the
+     entry as its own opposite. A law's opp is what goes against the law, and
+     keeps the word. */
+  +blk(e.a==='emotion'?'When it is held':'Opposite',r&&r.opp)+blk('Practice',r&&r.co)+'</div>';}
 /* the formula's page: the lead, the picture, the three terms, the closing line */
 function kbxTerm(nm,col,say){
  return '<div tabindex="0" data-tip-k="'+nm+'" data-tip="'+esc(say)+'"><div class="kbx-nm"><b style="background:'+col+'"></b>'+nm+'</div></div>';}

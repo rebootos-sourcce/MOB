@@ -50,7 +50,7 @@ var ACH_LAST_KEY='source.ach.last.';
    Body map's pattern layer already draws (ui/map.js) */
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
- mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+ mark:'A mark', seal:'A seal', cx:'A complex', hy:'A hyper complex', found:'A pattern you found', whole:'A pattern you integrated'};
 /* a saboteur wears its own sign, SAB_SIGN in the Engine, the one the Insight panel draws. The triangle stays as the
    group's mark and the fallback for a name the table does not carry */
 function achSabIc(nm){return sabSign(nm)||ACH_SAB_IC;}
@@ -64,7 +64,7 @@ var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'
 function achCq(){return (typeof clCq==='function')?clCq():null;}
 function achRows(){
  if(typeof achievementsRead!=='function'||typeof CURP==='undefined'||!CURP)return [];
- try{return achievementsRead(CURP,{cq:achCq(), now:Date.now()});}catch(e){return [];}}
+ try{var R=achievementsRead(CURP,{cq:achCq(), now:Date.now()}); return R.concat(achStackRows(R));}catch(e){return [];}}
 /* one row of the projection by id, or null. The Compass card reads what
    was taken on through this (clChalHtml), so both pages read one thing. */
 function achOne(id){return achRows().filter(function(t){return t.id===id;})[0]||null;}
@@ -77,6 +77,7 @@ function achBandAt(q){
 function achBandOf(t){
  if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
+ if(t.label==='stack')return t.seat;
  /* the seven together has no seat of its own: it stands at the top */
  if(t.id==='seal:all')return BANDS[BANDS.length-1];
  if(t.kind==='mark'||t.kind==='seal')return BANDS.indexOf(t.seat)>=0?t.seat:null;
@@ -180,7 +181,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
-var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
+var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, cx:4.5, hy:4.8, found:5, whole:5};
 /* ---------- the banners, 25 December ----------
    His words: "I just want to see 2 side by side... Or maybe even 3 side by
    side", then "3 side by side." Every challenge with a picture is a banner at
@@ -202,6 +203,7 @@ function achHowLine(t){
   if(t.kind==='station')return achName(t)+', a challenge. A light comes at '+achList(at)+' days you did it, not in a row.';
   return achName(t)+', a '+t.kind+'. Earned when you have done its challenge on '+at[at.length-1]+' days, not in a row.';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.nm+'. '+m.to:'';}
+ if(t.label==='stack')return t.nm+', a '+(t.kind==='cx'?'complex':'hyper complex')+'. Earned when every saboteur in it is earned.';
  return '';}
 function achHowHtml(t){var s=achHowLine(t); return s?'<p class="cl-p ach-how">'+esc(s)+'</p>':'';}
 /* what stands under a seal's line. A finished one is a tick: twelve times
@@ -215,6 +217,13 @@ function achSealList(t){
    var parts=[['rel','Release'],['rit','Ritual'],['aff',third]];
    return li(climbNameOf(k),parts.every(function(p){return d[p[0]];}),parts.map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', '));});}
  return '<ul class="cl-ul ach-parts">'+rows.join('')+'</ul>';}
+/* a complex's saboteurs, each ticked once earned */
+function achStackList(t){
+ var R=achRows();
+ return '<div class="cl-sec">Its saboteurs</div><ul class="cl-ul ach-parts">'+t.parts.map(function(id){
+  var s=R.filter(function(x){return x.id===id;})[0]; if(!s)return '';
+  var won=s.state==='earned';
+  return '<li'+(won?' data-done="1"':'')+'><b>'+esc(achName(s,true))+'</b>'+(won?ACH_TICK:': not yet')+'</li>';}).join('')+'</ul>';}
 function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
    record held before receipts were dated */
@@ -519,11 +528,12 @@ function achCardHtml(t){
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
  else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
  else if(t.kind==='seal')b+=achSealList(t);
+ else if(t.label==='stack')b+=(t.kind==='hy'?sec('What it is',(HCX_LIB.filter(function(h){return h.nm===t.nm;})[0]||{}).d):'')+achStackList(t);
  if(t.label==='challenge'){
   if(typeof ritWeekCss==='function')ritWeekCss();
   b+='<div class="cl-sec">Levels</div><div class="cl-mks">'+ritLevelHtml(t.id.slice(3),col)+'</div>';}
- /* a seal's list already says what has been done */
- if(t.kind!=='seal')b+=achWhyHtml(t);
+ /* a seal's list, and a complex's, already says what has been done */
+ if(t.kind!=='seal'&&t.label!=='stack')b+=achWhyHtml(t);
  var a=achActHtml(t);
  return '<div class="cl-card ach-card">'+H+b+(a?'<div class="cl-mks">'+a+'</div>':'')+'</div>';}
 function achColOf(t){
@@ -545,6 +555,7 @@ function achActHtml(t){
   if(t.level>=CHAL_LEVELS)return '';
   return '<button type="button" class="btn pri cl-mk" data-acen="enrol">Take it on</button>';}
  if(t.kind==='seal')return '<button type="button" class="btn cl-mk" data-acgo="cmp">Open the Compass</button>';
+ if(t.label==='stack')return '';
  if(t.state!=='earned')return '<button type="button" class="btn cl-mk" data-acgo="rit">Today\'s ritual</button>';
  return '';}
 function achWire(t,again){
