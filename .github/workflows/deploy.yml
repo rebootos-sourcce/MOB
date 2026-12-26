@@ -927,6 +927,8 @@ jobs:
           - { gate: laws13, timeout: 20, command: node tests/laws13.js }
           # 26 December: one saved release, one event (tests/relevent.js). New, so report only first.
           - { gate: relevent, timeout: 20, command: node tests/relevent.js }
+          # 26 December: the moment a release lands (tests/moment.js, ui/moment.js). New, so report only first.
+          - { gate: moment, timeout: 20, command: node tests/moment.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js
