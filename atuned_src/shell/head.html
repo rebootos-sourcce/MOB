@@ -14604,6 +14604,10 @@ html body #ana .ana-tm-mark{top:9px;right:9px}
 html body #ana .ana-tm-ghost{border-radius:16px}
 html body #ana .ana-hot .pm-eye,html body #ana .ana-wrap>.pm-eye{margin-top:24px!important;padding-bottom:12px;border-bottom:1px solid var(--edge-2)}
 html body #ana .ana-wrap{padding:8px 6px}
+/* THE OLD DIALS ARE OFF THE FIELD ON A PHONE, 26 December. The owner: "those are the old buttons... taking up all this
+   gigantic real estate. When it's unnecessary on the mobile version." A computer has read these as slim rows since rule
+   157; a phone kept the big dials. They stay in the page, because the rows and SeaQ read their figures from them. */
+@media(max-width:900px){html body.tab-field #fdock{display:none!important}}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
