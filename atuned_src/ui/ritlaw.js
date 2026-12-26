@@ -76,26 +76,6 @@ function ritLawLeft(W,g){
  var left=3-g;
  return g?left+(left===1?' question left':' questions left'):'This week\'s law, 3 questions';}
 
-/* ---------------- the card ----------------
-   Last in Called for, after the practice cards (ritSugHtml says why), in
-   the affirmations' row's shape and classes (ritAffCardHtml, ui/ritweek.js)
-   for the same reasons: it is not a practice to add or dismiss, so it has no green and no red, and it is not
-   in RIT.sug, whose readers take a card's place in that list as its index.
-   Symbol first: the law's own ring from the Intake page (iqLawBadge), its
-   segments lit as its answers land. Its name is the headline and the press,
-   and the second row is the kind and how far, nothing else. Lit once the
-   week's law is measured, the rule the affirmations' row keeps. */
-function ritLawCardHtml(st){
- var W=ritLawOf(CURP); if(!W)return '';
- if(typeof iqArtCss==='function')iqArtCss();
- ritLawCss();
- var l=SI[W.li], s=iqScore(CURP)[l.nm], g=iqGot(CURP,W.li), K=ritKind('msr');
- return '<li class="rv-affc rv-lawc'+(W.done?' rv-on':'')+'" style="--c:'+ritKindCol('msr')+'" data-kind="msr">'
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko'+(W.done?' rv-on':'')+'" data-act="law-open" data-wlaw="'+W.li+'" aria-label="'
-  +esc('This week\'s law, '+l.nm+'. '+(W.done?'Measured this week. Open':'Answer its questions'))+'">'+esc(l.nm)+'</button>'
-  +'<span class="rv-lawb"'+rvTip(l.nm,ritLawSays(l))+' role="img" aria-label="'+esc(l.nm+'. '+ritLawSays(l))+'">'+iqLawBadge(l,s,g,'md')+'</span></div>'
-  +'<div class="rv-sgo"><span class="rv-sgk"'+rvTip(K.nm,K.says)+'>'+ritKindIc('msr')+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm">'+esc(ritLawLeft(W,g))+'</span></div></li>';}
 
 /* ---------------- the pop-up ----------------
    The law the card opened, pinned on RIT.pop.li by the press, so the third
@@ -137,22 +117,3 @@ function ritLawWire(c){
    var f=c.querySelector('[data-a="'+a+'"][data-v="'+v+'"]');
    if(f){f.focus({preventScroll:true}); f.classList.add('iqa-pop');}};});}
 
-/* ---------------- the look ----------------
-   The card is the affirmations' row (ui/ritweek.js) and the framings are the
-   Intake page's (iqArtCss names .iqw beside #iqbody), so this is only what
-   neither has: the badge's place on the headline row, the pop-up's head row,
-   and a wider sheet, because the sheet's 390 gives each of the eleven cells
-   32 pixels and the Intake page gives them 48 at the same scale. */
-function ritLawCss(){
- if(document.getElementById('ritlaw-css'))return;
- var st=document.createElement('style'); st.id='ritlaw-css';
- st.textContent=[
-  '.rv-lawb{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:999px;cursor:help}',
-  '.rv-lawb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.rv-lawc .rv-sgh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}',
-  '.sheet-card:has(.rv-plaw){width:min(600px,100%)}',
-  '.rv-plaw{gap:16px}',
-  '.iqw-hd{display:flex;align-items:center;gap:12px}',
-  '.iqw-hx{display:flex;flex-direction:column;gap:2px;min-width:0}'
- ].join('\n');
- document.head.appendChild(st);}

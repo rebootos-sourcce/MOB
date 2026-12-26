@@ -93,7 +93,6 @@ function talkTimingFiled(sample){
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
-function talkTimingRows(){return TALKT_ROWS.slice();}
 /* THE FLAG. The address, read each time and never remembered, so removing it
    removes the panel on the next sync; or the owner's route, which is page
    memory and ends with the visit */

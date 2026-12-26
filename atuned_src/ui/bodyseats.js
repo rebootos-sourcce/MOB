@@ -59,8 +59,6 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
  g.beginPath();g.arc(x,y,r,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],q.lift),q.l);g.lineWidth=q.w*px;g.stroke();
  if(sh){g.beginPath();g.arc(x,y,r+sh,0,BMTAU);g.strokeStyle=bmRgba(c,q.l);g.lineWidth=1.4*px;g.stroke();}
  if(hot){g.beginPath();g.arc(x,y,r+sh+4.5*px,0,BMTAU);g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4*px;g.stroke();}}
-/* how far below its centre a seat's ring and mark reach, world units */
-function bmSeatFoot(p,px){return bmGlowKey(p)==='open'?BMSEATR+.35:BMSEATR+bmMarkRad()*1.62*px+.1;}
 /* the hairline flow thread, seat to seat up the spine */
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */

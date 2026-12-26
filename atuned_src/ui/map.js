@@ -1805,11 +1805,6 @@ function bmChargeRebuild(){
    var c=cols[Sd[i]]||BMC.dim;
    d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255*BMCH.maxA*Math.pow(val/10,0.8);}
   g.putImageData(img,0,0);});}
-/* the heaviest single address on the figure, for the circle's ring and pill */
-function bmChargeTop(){
- var top=null;(BMG&&BMG.places||[]).forEach(function(p){p.ids.forEach(function(id){var n=BY[id];
-  if(n&&(n.sq||0)>0&&(!top||n.sq>top.sq))top=n;});});
- return top;}
 
 /* THE PRACTITIONER'S BORROWED HEAT, Phase 1 of the Practitioner rebuild. The
    real Body page shows one field, the loaded profile's, because bmChargeTop
@@ -2188,25 +2183,9 @@ function bmMaskHits(r){
    its shape at any zoom. BM.marks is what the last frame drew, for the gate. */
 var BMPX=1/8.6, BMHW={};
 function bmMark(k,nm,v,pts){if(BM.marks&&BM.marks[k])BM.marks[k].push({nm:nm,v:v,pts:pts});}
-/* how far the figure reaches either side of the midline at a height */
-function bmHalfW(v,y){var k=v+'|'+y.toFixed(1), h=BMHW[k];
- if(h!=null)return h;
- h=0; while(h<20&&bmIn(BMG,v,50+h+.2,y)&&bmIn(BMG,v,50-h-.2,y))h+=.2;
- return (BMHW[k]=h);}
-/* the seats a pattern is built on. Field-Below folds into Root and Field-Above into Crown */
-function bmSeatsOf(o){var n={},out=[];leaves(o).forEach(function(q){var b=FIELD_SEAT[q.b]||q.b;
-  if(PMYP[B2K[b]]==null)return; if(!n[b]){n[b]=0;out.push(b);} n[b]++;});
- out.sort(function(a,b){return PMYP[B2K[a]]-PMYP[B2K[b]];});
- return {list:out,n:n};}
-/* one seat for a pattern: where its charge sits, and where none of its addresses hold any (overshot), where most of
-   them are. Never none: a saboteur with no seat would be a saboteur the menu counts and the figure drops */
-function bmSeatOf(o){var p=patSeat(o); if(p&&PMYP[B2K[p]]!=null)return p;
- var q=bmSeatsOf(o), best=null; q.list.forEach(function(b){if(!best||q.n[b]>q.n[best])best=b;});
- return best||'Heart';}
 /* the figure a pattern is drawn on: the one that holds most of its places. Once, never a second copy */
 function bmFaceOf(o){var all=0,f=0;leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){all++;if(bmSolidOn(p,0))f++;});});
  return (!all||f*2>=all)?0:1;}
-function bmCover(){var on=BM.ov.on;return !!(on.sab||on.cx||on.hy||on.sup||on.masks);}
 
 /* ---------- the lines, off the real reading ----------
    A line is a saboteur compute() found at a weight of five or more, run
@@ -2902,8 +2881,6 @@ function bmDraw(dt){
   g.restore();}
  if(kept)Object.keys(kept).forEach(function(k){BM.ov.on[k]=kept[k];});
  if(!Q)BM.ropeKey=null;else if(bmArrive(Q)<1)BM.dirty=true;}
-/* both cameras, as one string, for a cache that depends on both */
-function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
  g.beginPath();var started=false;
  for(var i=0;i<P.length;i++){var p=P[i];if(p[2]<from)continue;if(p[2]>to)break;
@@ -3898,8 +3875,6 @@ function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
    the same shortening bmNm already does for "Back of X". */
 function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
  return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
-function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
- return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
  /* side by side both figures are up already: the switch turns the list of parts and nothing else */
  /* on the Body the side turns over in place: the camera does not travel past a second figure */
