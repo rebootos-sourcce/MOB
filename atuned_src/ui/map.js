@@ -2819,10 +2819,11 @@ function bmFrame(now){
   c.x+=(T.x-c.x)*k;c.y+=(T.y-c.y)*k;c.z+=(T.z-c.z)*k;
   if(Math.abs(T.z-c.z)<T.z*0.002&&Math.abs(T.x-c.x)<0.02&&Math.abs(T.y-c.y)<0.02){Pf.cam={x:T.x,y:T.y,z:T.z};Pf.camT=null;}
   moving=true;}
+ if(bmDialStep(dt))BM.dirty=true;
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -2968,7 +2969,7 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMMIRROR=[37];
 function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
@@ -2980,8 +2981,11 @@ function bmNodeLayout(){
  if(!on)return;
  BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
+ /* a pair stated symmetric stays a pair: what moves one side moves the other the same, mirrored on the midline */
+ BMMIRROR.forEach(function(id){var two=N.filter(function(n){return n.p.ids.length===1&&n.p.ids[0]===id;});
+  if(two.length===2){two[0].tw=two[1];two[1].tw=two[0];}});
  var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
-  n.x=n.hx+x*k; n.y=n.hy+y*k;};
+  n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
  for(var it=0;it<60;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
@@ -3050,7 +3054,7 @@ function bmLimbFill(g,s,d,ch,col){
  g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
 /* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
 function bmLimbTip(q){var w=bmLimbLoad(q);
- return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'
+ return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'
   +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
@@ -3420,6 +3424,7 @@ function bmWire(){
    var Pm=BM.pan[D.pi];
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
+  if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
   var ss=e.target.closest?e.target.closest('[data-seat]'):null;
@@ -3447,6 +3452,7 @@ function bmWire(){
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
+  if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}
   BM.hoverLimb=null;BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
@@ -3454,6 +3460,7 @@ function bmWire(){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.moved)return;
+  if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
@@ -3478,7 +3485,7 @@ function bmWire(){
    bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));BM.dirty=true;return;}
   if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
- sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
+ sv.addEventListener('dblclick',function(e){var p=at(e);if(bmDialHit(p[0],p[1]))return;var pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
     "If I scroll on the body map, I can't frame it." The floor was 0.8 of the
     fitted view, about the pointer, and three rules met there: below the fit
@@ -4020,8 +4027,8 @@ function bmRegBar(){
   /* pressed again while it is the answer, its side goes down and only its
      side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(held[vn]===key&&k===key&&bmAnswering()){bmDropSide(vn);return;}
-   bmPartOpen(pt,vn,s||undefined);};});
+   if(held[vn]===key&&k===key&&bmAnswering()){bmDialClose();bmDropSide(vn);return;}
+   bmPartOpen(pt,vn,s||undefined);bmDialRail(pt,vn);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
     pixels down on its way to 4,563 */
@@ -4446,6 +4453,7 @@ function bmSeatPills(r){
    e.addEventListener('pointerenter',hot(key));e.addEventListener('pointerleave',hot(null));
    e.addEventListener('focus',hot(key));e.addEventListener('blur',hot(null));
    e.addEventListener('click',function(ev){
+    bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
  k.hidden=!F.length;}
@@ -4483,7 +4491,7 @@ function bmRender(r,host){
  if(BM.who!==who||BM.whoI!==S.who){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
-  BMG.masks.forEach(function(k){k.shown=null;});}
+  BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);

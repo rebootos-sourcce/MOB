@@ -28,7 +28,7 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
   const marks=all('#pgpop .pp-mark').map(m=>{const r=m.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
   const lit=all('#pgpop .pp-board canvas').filter(cv=>{ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
   return {hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
-   named:all('#pgpop .pp-board [id], #pgpop .pp-board [class]:not(.pp-ex), #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
+   named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class], #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
    gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
    okh:q('#pgpop [data-ppok]').getBoundingClientRect().height, offh:q('#pgpop [data-ppoff]').getBoundingClientRect().height, xh:q('#pgpop .pp-x').getBoundingClientRect().height,
@@ -180,19 +180,23 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
     const r={open, mark:RUN.heavy['0:0']||'', sound:SFX_ROW&&SFX_ROW.k}; relClose(); return r; });
   ok(got.open&&got.mark==='bank', 'bank said during a run marks the line '+JSON.stringify(got));
   ok(got.sound==='bank', 'and the bank sound answers it '+JSON.stringify(got));
+  { await fresh(); await p.evaluate(()=>loadP(3)); await go(8); if(!(await up()))await p.evaluate(()=>pagePopOpen(true));
+    const two=await p.evaluate(()=>new Promise(res=>{ let n=0; const was=ppBlit; ppBlit=function(){ n++; was(); }; setTimeout(()=>{ const up=n; pagePopClose(true); setTimeout(()=>{ res([up,n-up]); ppBlit=was; },700); },2500); }));
+       ok(two[0]>1&&two[1]===0, 'a filled record: the board is repainted while the card is up and not once after '+JSON.stringify(two));
+    ok(await p.evaluate(()=>!PP.raf), 'and the loop is stopped'); }
   /* a new record: the wheel comes from a worked example, marked, and the
      person's own field, record and store are as they were. Closed, nothing
      is left drawing */
   { const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
     await q.goto('file://'+APP+'?dev=1'); await booted(q);
-    const snap=()=>q.evaluate(()=>JSON.stringify([S.who,CURP.name,S.charge,S.law,S.dom,computeSeen().CQ,computeSeen().unread,Object.keys(localStorage).filter(k=>!/pagepop/.test(k)).sort().map(k=>localStorage[k])]));
-    for(const [k,nm] of [[2,'Field'],[8,'Compass']]){
+    const snap=()=>q.evaluate(()=>JSON.stringify([S.who,CURP.name,S.charge,S.law,S.dom,computeSeen().CQ,computeSeen().unread,CONE.cs,CONE.circle,/(^| )rm( |$)/.test(document.body.className),(document.querySelector('#emap')||{}).textContent,Object.keys(localStorage).filter(k=>!/pagepop/.test(k)).sort().map(k=>localStorage[k])]));
+    for(const [k,nm] of [[2,'Field'],[8,'Compass'],[3,'Body']]){
      await q.evaluate(k=>{ setTab(k); render(); },k); await q.waitForTimeout(1500);
      const before=await snap();
      await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(600);
+     ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')), 'new record, '+nm+': the board shown is the example, marked');
+     ok(await q.evaluate(()=>{ const n=PP_PAGES[ppPage(PP.key)].pts.length, g=[...document.querySelectorAll('#pgpop .pp-lit g')]; return g.length===n&&g.every(e=>e.childElementCount>0&&e.getAnimations().length===1&&e.getBBox().width>10); }), 'new record, '+nm+': what each sentence names lights, in its turn');
      if(nm==='Field')ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')&&computeSeen().unread), 'new record, Field: the board is the example, marked, and the record still reads as new');
-     if(nm==='Compass'){ const two=await q.evaluate(()=>new Promise(res=>{ let n=0; const was=ppBlit; ppBlit=function(){ n++; was(); }; setTimeout(()=>{ const up=n; pagePopClose(true); setTimeout(()=>{ res([up,n-up]); ppBlit=was; },700); },2500); }));
-       ok(two[0]>1&&two[1]===0, 'the board is repainted while the card is up and not once after '+JSON.stringify(two)); }
      await q.evaluate(()=>pagePopClose(true));
      ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
