@@ -169,7 +169,7 @@ if(typeof module!=='undefined'&&module.exports){
      copy the engine already keeps, not a second one to drift from it. */
                   FAM_POLE:FAM_POLE,
   /* soul */      buildSoul:buildSoul, affinity:affinity, bandIg:bandIg,
-  /* engine */    compute:compute, bodyTop3:bodyTop3, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
+  /* engine */    compute:compute, bodyTop3:bodyTop3, maskLead:maskLead, addrPlace:addrPlace, suscAll:suscAll, balance:balance, OUTWARD:OUTWARD, INWARD:INWARD,
   /* the child pattern, and the reading of it that is assumed. Both exported,
      because a gate that cannot reach the constant cannot tell whether the
      count it read belongs to the reading it thinks it is looking at. */

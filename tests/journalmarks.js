@@ -146,7 +146,7 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
     word: (() => { const host = document.getElementById('j3host'), w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
       for (let t; (t = w.nextNode());) { const el = t.parentElement; if (/Imprints/i.test(t.textContent) && el.offsetParent && !el.closest('#stapply')) return true; } return false; })(), head: document.querySelector('#j3host .j3-hd').textContent.trim(),
     stage: document.getElementById('stjr').getBoundingClientRect().width, sw: document.documentElement.scrollWidth, iw: innerWidth }));
-  ok(!gone.cols && gone.chip === 0 && !gone.word && gone.head === 'Today', 'M5: the story-capture column and the Imprints plate are gone from the Journal, one column headed Today, ' + JSON.stringify(gone));
+  ok(!gone.cols && gone.chip === 0 && !gone.word && /* the head carries Add to bank since the pages merged, 25 December */ /^Today(Add to bank)?$/.test(gone.head), 'M5: the story-capture column and the Imprints plate are gone from the Journal, one column headed Today, ' + JSON.stringify(gone));
   ok(gone.sw <= gone.iw, 'M5: at 1920 the page does not scroll sideways, ' + gone.sw + ' against ' + gone.iw);
   const first = cs[0];
   ok(first.fl.join() === 'ashamed' && first.sj.join() === 'voice small' && first.chips[0].label === 'Ashamed' && /^\d+$/.test(first.chips[0].score), 'M5: "I kept my voice small ... and I felt ashamed": the feeling is bold, what it is about is marked, the chip carries Ashamed and a 0 to 10, ' + JSON.stringify(first));
@@ -179,7 +179,7 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
   ok(blank.s === null && !blank.chip, 'M6: tapping the chosen number again leaves it blank, never a default number, ' + JSON.stringify(blank));
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   ok(!(await p.$('#j3pop')), 'M6: Esc closes the pop-up');
-  const last = await p.$('#j3host .j3-card:last-child .j3-plus'); await last.click(); await p.waitForTimeout(250);
+  const last = (await p.$$('#j3host .j3-card .j3-plus')).pop(); await last.click(); await p.waitForTimeout(250);
   const hp = await p.evaluate(() => { const e = document.getElementById('j3pop'); return { on: [...e.querySelectorAll('.j3-ch.on,.j3-nb.on')].length, about: e.querySelector('.j3-ab').value }; });
   ok(hp.on === 0 && hp.about === '', 'M6: the pop-up of a sentence marked by hand starts empty: no feeling, no number, no words, ' + JSON.stringify(hp));
   await p.click('#j3pop .j3-ch[data-f="anger"]'); await p.waitForTimeout(200);

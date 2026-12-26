@@ -3477,6 +3477,9 @@ function relPopCss(){return [
  '.rel-card .rel-foot.rel-act{background:none;justify-content:center}',
  'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
+/* with a next step beside it, Back stands quiet, and the two share a phone */
+'.rel-card .rel-foot .rel-act2{width:200px;height:48px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;padding:0}',
+'@media(max-width:520px){.rel-card .rel-foot #relnext,.rel-card .rel-foot .rel-act2{width:calc(50% - 16px)}}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-asking>.rel-act1{display:none}',
  '.rel-card .rel-endq{display:flex;align-items:center;justify-content:center;gap:12px}',
@@ -5521,6 +5524,23 @@ function relLighterHtml(){
   var m=CURP.meter.heavyOf&&CURP.meter.heavyOf[k], d=m&&m.t?relDay(m.t):'';
   L.push('<p class="rel-ownp" data-say="reading">'+esc(x)+(d?'<em>Marked '+esc(d)+'</em>':'')+'</p>');});
  return L.length?'<div class="rel-own" id="rellighter"><div class="rel-relh">'+unp('lighter','No longer heavy','rel')+'</div>'+L.join('')+'</div>':'';}
+/* ONE NEXT STEP AFTER A RELEASE, 26 December. The results ended on Back to
+   journal and nothing said what came next, while the quest step or today's
+   ritual sat two pages away. Today's quest step, else today's ritual, else
+   nothing. A button, and only on their own record */
+function relNextStep(){
+ if(!CURP||!avOwn())return null;
+ var t=questToday(CURP), s=t&&t.status==='active'?t.practices.filter(function(x){return !x.done&&x.type!=='release';})[0]:null;
+ if(s)return {k:'quest', t:'Today\u2019s quest step', tip:s.say};
+ var day=pracDay(Date.now()), r=ritPlans().filter(function(q){
+  return ritActive(q,day)&&ritCovers(q,day)&&!ritEntries(day).some(function(e){return ritIsDone(e.x)&&ritKey(e.x.steps)===ritKey(q.steps);});})[0];
+ return r?{k:'ritual', t:'Today\u2019s ritual', tip:ritName(r.steps)}:null;}
+function relNextBtn(){
+ var n=relNextStep();
+ return n?'<button class="btn pri rel-act1" id="relnext" data-next="'+n.k+'" data-tip="'+esc(n.tip)+'">'+esc(n.t)+'</button>':'';}
+function relNextGo(k){
+ relClose();
+ if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -5845,7 +5865,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:mornRestBtn()+relNextBtn()+'<button class="btn '+(relNextStep()?'rel-act2':'pri rel-act1')+'" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -6033,6 +6053,7 @@ function relRender(){
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
  if((b=document.getElementById('relrest')))b.onclick=relRestSkip;
  if((b=document.getElementById('relclose')))b.onclick=relClose;
+ if((b=document.getElementById('relnext')))b.onclick=function(){relNextGo(this.getAttribute('data-next'));};
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
     closes and says nothing was released and nothing was charged. On the list

@@ -3142,7 +3142,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was said is noted before the chat is emptied, so a kept entry is not greeted again */ if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -6731,7 +6731,7 @@ function srcTurnCommit(v,timing){
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
- srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:timing===undefined});
+ srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:!timing||!!timing.typed});
  if(SRC_HEARD_NOW){row.heard=SRC_HEARD_NOW; if(SRC_HEARD_NOW.low)srcMisMark(row);
   if(SRC_HEARD_NOW.d){row.ask=SRC_HEARD_NOW.d.ask; SRC_DOUBT={d:SRC_HEARD_NOW.d,at:performance.now(),row:row};}
   SRC_HEARD_NOW=null;}
@@ -6893,7 +6893,9 @@ function srcChatSend(){
  /* the hub answers a typed request through the same door as a spoken one */
  if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
- if(!srcTurnCommit(v))return false;
+ /* a typed turn's clock starts here, as it did when the old box closed (stType) */
+ var tm; if(v){tm=srcTimingStart(); if(tm)tm.typed=1;}
+ if(!srcTurnCommit(v,tm))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
  return true;}
 /* the reply line. Enter sends and Shift and Enter is a new line, the way a

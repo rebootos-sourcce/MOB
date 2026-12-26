@@ -51,6 +51,11 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   guardBrowser(browser);
   const p = await open(browser, 1600, 1000);
 
+  g('0 · the door is never on the Refine CQ questions, 26 December');
+  await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.waitForTimeout(600);
+  await p.getByText('Refine CQ', { exact: true }).first().click(); await p.waitForTimeout(900);
+  const dq = await p.evaluate(() => ({ sit: !!document.querySelector('.avsit'), door: [...document.querySelectorAll('.qst-door')].some(e => e.offsetHeight) }));
+  ok(dq.sit && !dq.door, 'the questions stand alone: ' + JSON.stringify(dq));
   g('1 · the door, the quest, and a level picked before anything is kept');
   await goQuest(p);
   const c0 = await card(p, 'main'), s0 = await card(p, 'side');
@@ -103,15 +108,18 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
 
   g('4 · the side quest is asked once, and a no is a no');
   ok(dr.runs.length === 1, 'the offer is on no record before they answer');
-  await p.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
+  /* the side quest put to them is their own saboteur and never a written one
+     (26 December), so this record needs one forming */
+  await p.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'); CHILD.forEach(c => CURP.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => CURP.laws[l] = LS[l] !== undefined ? LS[l] : LS._); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
   ok(await p.$('.qst-door.qst-wait') !== null && /waiting/.test(await p.getAttribute('.qst-door', 'aria-label')), 'the door wears a ring while it waits');
   await p.click('.qst-door'); await p.waitForSelector('.qst');
-  ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Finish three small things/.test(await card(p, 'side')), 'it asks: do you wish to take it');
+  ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Slay the /.test(await card(p, 'side')) && !/three small things/.test(await card(p, 'side')), 'it asks, and names their saboteur: ' + (await card(p, 'side')).slice(0, 90));
   await p.evaluate(() => { stSafe_was = stSafe; stSafe = () => true; renderAvatar(); });
   ok(!/Do you wish/.test(await card(p, 'side')), 'and never while the door to help is open');
   await p.evaluate(() => { stSafe = stSafe_was; renderAvatar(); });
   await press(p, 'side', '[data-qact=turn]');
-  const d4 = await disk(p); ok(/^QU005:offered,declined$/.test(acts(d4)[1]) && d4.runs[1].steps[0].by === 'rule' && d4.runs[1].steps[1].by === 'person', 'no is kept as theirs: ' + acts(d4)[1]);
+  const d4 = await disk(p); ok(/^QG\.[A-Za-z_]+:offered,declined$/.test(acts(d4)[1]) && d4.runs[1].steps[0].by === 'rule' && d4.runs[1].steps[1].by === 'person', 'no is kept as theirs: ' + acts(d4)[1]);
   ok(/Nothing here yet/.test(await card(p, 'side')) && /Day 1 of 21/.test(await card(p, 'main')), 'it costs nothing and the main quest stands');
   await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
   await goQuest(p);
@@ -251,10 +259,10 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     await t.evaluate(() => { setTab(TAB.RITUAL); });
     await t.waitForSelector('.r9-quest');
     const row = () => t.evaluate(() => { const r = document.querySelector('.r9-quest'), b = r.querySelector('.r9-go'), q = b && b.getBoundingClientRect(); return { text: r.innerText.replace(/\s+/g, ' '), h: q && q.height, in: !!q && q.right <= innerWidth + 1, wide: document.documentElement.scrollWidth <= innerWidth + 1 }; });
-    let w = await row(); ok(/Close the .+ Later Run now/i.test(w.text) && w.in && w.wide && (vw > 500 || w.h >= 43.5), at + 'it shows in the ritual, with Run now: ' + J(w));
+    let w = await row(); ok(/Slay the .+ Later Run now/i.test(w.text) && w.in && w.wide && (vw > 500 || w.h >= 43.5), at + 'it shows in the ritual, with Run now: ' + J(w));
     if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/ritual-' + vw + '.png' });
     await t.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
-    const c = await card(t, 'side'); ok(/Saved for later/.test(c) && /Run now/.test(c) && /Close the /.test(c) && !/Level 1/.test(c), at + 'and on the quests page: ' + c.slice(0, 140));
+    const c = await card(t, 'side'); ok(/Saved for later/.test(c) && /Run now/.test(c) && /Slay the /.test(c) && !/Level 1/.test(c), at + 'and on the quests page: ' + c.slice(0, 140));
     await t.evaluate(() => setTab(TAB.COMPASS));
     await t.waitForFunction(() => !!document.querySelector('[aria-label="Side quest. One is yours now."]'), null, { timeout: 8000 }).catch(() => {});
     ok(await t.$('[aria-label="Side quest. One is yours now."]') !== null, at + 'the Compass side quest pocket is lit');
@@ -269,6 +277,46 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     ok(y.line === 'Here it is. Press Begin when you\'re ready.' && y.run && !y.going && y.side && /accepted,started$/.test(acts(await disk(t))[0]), at + 'yes, now opens the release and waits for Begin: ' + y.line);
     await t.evaluate(() => relClose());
     ok(t.errs.length === 0, at + 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
+
+  g('the written ones run out: Find me one');
+  { const t = await open(browser, 1440, 900);
+    await t.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+      CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); setTab(TAB.INTAKE); avSub('quest'); render(); });
+    await t.waitForSelector('.qst');
+    ok(/Find me one/.test(await card(t, 'side')), 'the empty side card has one thing to press');
+    await press(t, 'side', '[data-qact=find]'); const found = await card(t, 'side');
+    ok(/Slay the /.test(found) && /Take it/.test(found) && await disk(t) === null, 'it gives one from their own patterns, and keeps nothing yet: ' + found.slice(0, 80));
+    await press(t, 'side', '[data-qact=take]'); const q = await disk(t);
+    ok(q && /^QG\./.test(q.runs[0].q) && /accepted/.test(acts(q)[0]), 'the yes takes it: ' + J(acts(q)));
+    ok(t.errs.length === 0, 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
+
+  g('the quest hands on: one next step after a release, and its own pattern');
+  { const t = await open(browser, 390, 844);
+    await t.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+      CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); setTab(TAB.STORY); render(); });
+    ok(await t.evaluate(() => relNextStep()) === null, 'no quest and no ritual: no next button');
+    await t.evaluate(() => { questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); pSave();
+      relOpen([W[0].i]); RUN.dose = 1; RUN.phase = 'run'; RUN.idx = RUN.plan.length; relCoolDown(); RUN.open = true; relRender(); });
+    await t.waitForSelector('#relrest, #relnext'); if (await t.$('#relrest')) await t.click('#relrest');
+    await t.waitForSelector('#relnext');
+    const two = await t.evaluate(() => [...document.querySelectorAll('#relnext,#relclose')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.height), b.classList.contains('pri')]; }));
+    ok(two.length === 2 && two[0][4] && !two[1][4] && two[0][2] === two[1][2] && two.every(x => x[0] >= 0 && x[1] <= 390 && x[3] >= 44), 'the next step is the one main button, beside Back, on a phone: ' + J(two));
+    await t.click('#relnext'); await t.waitForSelector('.qst');
+    ok(await t.evaluate(() => !RUN.open && tabLit(S.tab) === tabLit(TAB.INTAKE) && AV.sub === 'quest'), 'and it goes to the quest');
+    /* Negotiator, the written quest's own saboteur, forms on Derek and not on Diane */
+    await t.evaluate(() => { relClose(); const x = PEOPLE.find(y => y.nm === 'Derek'), r = blankProfile(); r.name = 'Lee';
+      CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
+      questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); setTab(TAB.INTAKE);
+      questRelease(questRuns(CURP)[0].id); });
+    const own = await t.evaluate(() => ({ open: RUN.open, plan: (RUN.plan || []).length, going: RUN.phase === 'run', tab: S.tab === TAB.QUICK }));
+    ok(own.open && own.plan > 0 && !own.going && !own.tab, 'the quest release opens on its pattern and waits for Begin: ' + J(own));
+    ok(t.errs.length === 0, 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
 
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');

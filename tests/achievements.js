@@ -236,6 +236,33 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   let n=0; const o=window.achRender; window.achRender=function(){n++; return o.apply(this,arguments);};
   setTab(TAB.ACHIEVE); const arrive=n; n=0; render(); window.achRender=o; return [arrive,n];});
  ok(once[0]===1&&once[1]===1,'opening the page draws it once, and a redraw on the page still draws it: '+JSON.stringify(once));
+ /* EARNED FIRST, 26 December, and one draw with a badge remembered too */
+ const first=await p.evaluate(()=>{setTab(TAB.ACHIEVE);
+  CURP.achieve={v:1,marks:[{k:'mark:first',at:new Date().toISOString(),v:1,ev:['state:first']}]}; achRender();
+  const h=[...document.querySelectorAll('#ach [data-band], #ach [data-grp]')];
+  setTab(TAB.STORY); achLastSet('mark:first');
+  let n=0; const o=window.achRender; window.achRender=function(){n++; return o.apply(this,arguments);};
+  setTab(TAB.ACHIEVE); window.achRender=o;
+  return {grp:h[0]&&h[0].getAttribute('data-grp'), in:!!(h[0]&&h[0].querySelector('[data-id="mark:first"]')), twice:document.querySelectorAll('#ach [data-id="mark:first"]').length, draws:n, sel:ACH.sel};});
+ ok(first.grp==='earned'&&first.in&&first.twice===1,'what they earned stands first, and once: '+JSON.stringify(first));
+ ok(first.draws===1&&first.sel==='mark:first','with a badge remembered the page is still drawn once, with it open: '+JSON.stringify(first));
+ /* THE ADDRESS LADDER, THE SIDE QUEST MARK AND THE SEAL'S PARTS, 26 December */
+ const more=await p.evaluate(()=>{const q=JSON.parse(JSON.stringify(CURP)); delete q.achieve;
+  q.meter=Object.assign({},q.meter,{unique:W.slice(0,108).map(n=>n.i+':x')});
+  const got=ns=>{q.meter.unique=W.slice(0,ns).map(n=>n.i+':x'); const k=achMarkLive(q,Date.now()).map(m=>m.k); return ['released','five','ten','quarter','fifty','hundred'].filter(x=>k.includes(x)).length;};
+  const rungs=[got(1),got(5),got(10),got(25),got(50),got(100)];
+  const cf=CHILD[0].nm, fet=achFetterReleased(q,cf)-W.slice(0,100).filter(n=>n.cf===cf).length, side=achMarkLive(q,Date.now()).some(m=>m.k==='sidequest');
+  const pts=JSON.stringify(progressEvents(q,Date.now())); const due=achMarkSource(q,Date.now(),{}).map(x=>x.k); achApply(q,{marks:achMarkSource(q,Date.now(),{})});
+  const k=Object.keys(compassLawsOf?{CH:1}:{})[0];
+  setTab(TAB.ACHIEVE); CURP.achieve=achBlank(); const t=achRows().filter(x=>x.kind==='seal'&&x.id!=='seal:all')[0], sid=xwOf(t.id).gate.of[0].slice(6);
+  CURP.achieve=achSealMark(CURP,sid,'rel').achieve; achRender();
+  const el=document.querySelector('#ach .ach-ic[data-id="'+t.id+'"]'), dots=[...el.querySelectorAll('.ach-3 i')].map(i=>i.getAttribute('data-p')), tip=el.getAttribute('data-tip');
+  const pics=['five','quarter','hundred','sidequest'].filter(x=>BADGEART.has('mark:'+x)).length;
+  return {rungs, fet, side, due:due.filter(x=>/five|quarter|hundred/.test(x)).length, same:pts===JSON.stringify(progressEvents(q,Date.now())), dots, tip, pics};});
+ ok(JSON.stringify(more.rungs)==='[1,2,3,4,5,6]','addresses released climb 1, 5, 10, 25, 50, 100: '+JSON.stringify(more.rungs));
+ ok(more.fet===0&&more.due===3&&more.same,'a fetter counts its released addresses, and the new marks add no points: '+JSON.stringify([more.fet,more.due,more.same]));
+ ok(more.side===false&&more.pics===4,'no side quest, no side quest mark, and each new mark has its picture: '+JSON.stringify([more.side,more.pics]));
+ ok(more.dots.length===3&&more.dots[0]!=='none'&&more.dots[1]==='none'&&/Release (partly )?done, Ritual not done/.test(more.tip),'a seal under way shows its three parts: '+JSON.stringify([more.dots,more.tip]));
  /* 14. the phone */
  await p.setViewportSize({width:390,height:844});
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose(); setTab(TAB.STORY); setTab(TAB.ACHIEVE);}); await p.waitForTimeout(1000);

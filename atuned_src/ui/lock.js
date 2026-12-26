@@ -234,7 +234,6 @@ function sightR(r){
     every figure as a super complex archetype, so a plan that hides that rung
     must not light a figure through the dark read's side door either */
  v.inferno=planSees(pl,'sup',gf)?r.inferno:[];
- v.mask=v.sups[0]||v.hys[0]||v.cxs[0]||v.sabs[0]||null;
  /* the layers the plan cannot see, so a renderer can say why a list is empty
     instead of saying nothing is running */
  v.locked=SEE_ORDER.filter(function(x){return !planSees(pl,x,gf);});

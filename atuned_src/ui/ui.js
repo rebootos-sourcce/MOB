@@ -1766,9 +1766,9 @@ function loop(ts){
    one that failed because of what happened after it. */
 try{ localStorage.getItem(PKEY);
  bindStore(function(k){return localStorage.getItem(k);},
-           function(k,v){localStorage.setItem(k,v);
-            if(k===PKEY){ copyPut(v); if(typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }}},
-           function(k){localStorage.removeItem(k); if(k===PKEY)copyPut(null);});
+           function(k,v){localStorage.setItem(k,v); copyPut(k);
+            if(k===PKEY&&typeof keepWrote==='function'){ try{ keepWrote(); }catch(e){} }},
+           function(k){localStorage.removeItem(k); copyPut(k);});
  copyBoot(); }catch(e){}
 /* THE PAYWALL SEAM, round NW, bound the same way bindStore is just above: the host hands the
    UI one function and the UI stays ignorant of what is on the other side of it. planOpen in

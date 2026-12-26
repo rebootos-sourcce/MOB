@@ -139,8 +139,43 @@ else {
   E.rcptWrite(y, { id: 'release_gold0002', pid: y.id, t: iso(NOW - 25 * H), origin: 'release', addr: [at], lines: 3, said: 9, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: 4, dq1: 5, entry: t2.t });
   ok(!E.goldDue(y, NOW, {}), 'a record that moved heavier is never called lighter');
 
+  g('A RITUAL THAT RAN OUT ASKS ONCE');
+  {
+    const q = fresh('Ana');
+    q.practice = q.practice || E.practiceBlank();
+    q.practice.plans = [{ id: 'r1', steps: ['box'], when: '', where: '', days: 7, from: iso(NOW - 9 * 24 * H), stop: null, band: '', track: '', rel: null, tc: null, tags: [], on: null, tm: null, at: null, ex: null }];
+    q.rituals = [];
+    ok(E.openedRitual(q, NOW).length === 0, 'never done: not asked');
+    q.rituals = [{ t: iso(NOW - 8 * 24 * H), steps: ['box'], min: 5, done: true }];
+    const c = E.openedRitual(q, NOW);
+    ok(c.length === 1 && c[0].id === 'ritual:r1', 'done once and run out: asked ' + J(c.map(x => x.id)));
+    ok(E.openedRitual(q, NOW - 5 * 24 * H).length === 0, 'not while it is still running');
+    ok(E.openedRitual(q, NOW + 20 * 24 * H).length === 0, 'and not weeks after');
+    q.practice.plans.push(Object.assign({}, q.practice.plans[0], { id: 'r2', from: iso(NOW) }));
+    ok(E.openedRitual(q, NOW).length === 0, 'yes added it again: not asked twice');
+    q.practice.plans.pop(); q.practice.plans[0].stop = iso(NOW);
+    ok(E.openedRitual(q, NOW).length === 0, 'a no is final');
+  }
+
+  g('TOMORROW REMEMBERS A TYPED STORY');
+  {
+    const q = fresh('Ben');
+    q.story = { entries: [{ t: iso(NOW - 26 * H), text: 'My boss shouted at me and I felt afraid. My throat closed up.', imprints: 1, bands: {} }] };
+    const c = E.openedStory(q, NOW);
+    ok(c && c.ref === null && c.ids.length && c.entry.t === q.story.entries[0].t, 'yesterday\'s story is offered: ' + J(c && c.ids));
+    ok(E.openedRead(q, NOW, { all: true }).cards.some(x => x.k === 'release'), 'and it is in the read');
+    ok(E.openedStory(q, NOW - 26 * H) === null, 'never the day it was told');
+    ok(E.openedStory(q, NOW + 20 * 24 * H) === null, 'and not weeks after');
+    const rest = { t: c.entry.t, at: iso(NOW) };
+    ok(E.openedStory(q, NOW + 6 * 24 * H, rest) === null && E.openedStory(q, NOW + 8 * 24 * H, rest), 'Not now rests it seven days');
+    q.story.entries[0].text = 'My dad died last week and I miss him. I feel afraid.';
+    ok(E.openedStory(q, NOW) === null, 'never a loss');
+    q.story.entries[0].text = 'I went to the shop and bought bread.';
+    ok(E.openedStory(q, NOW) === null, 'and nothing with no hard pattern in it');
+  }
+
   g('NO FAKES');
-  ok(E.openedRitual(p, NOW) === null && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');
+  ok(E.openedRitual(p, NOW).length === 0 && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');
   if (E.showMark) { const s = E.showMark(E.pImport(J(p))) || null; ok(!s || !ids(s).length, 'a worked example has nothing open'); }
   end();
 }

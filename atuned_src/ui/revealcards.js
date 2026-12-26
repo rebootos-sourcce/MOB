@@ -74,10 +74,13 @@ function rvOf(c){
    to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
   return {nm:d.title, kind:main?'Main quest':'Side quest', term:main?'quest':'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
    why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
+ if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
+  about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
+  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
-  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
+  return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
    about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
    quote:said, to:t, no:'Not now', go:'Release it'};}
  return null;}
@@ -201,6 +204,8 @@ function rvBusy(){
 function rvSoon(){
  if(RV.q)return; RV.q=true;
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
+/* their last Not now to a typed story, kept by this browser */
+function rvRested(){var r=devGet('storyrest'); return r&&CURP&&r.p===CURP.id?r:null;}
 function rvPaint(){
  /* the secret panel looks after this has decided what else is up (ui/secret.js) */
  sxSoon();
@@ -208,14 +213,14 @@ function rvPaint(){
  var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
- var L=own?openedRead(CURP,now,{first:fsCard(), all:true}).cards:[];
+ var L=own?openedRead(CURP,now,{first:fsCard(), all:true, rested:rvRested()}).cards:[];
  /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
     age: the first session's, then what they told before today, then a ritual
     run out, then a quest. Every other page keeps the stack in its panel. */
  /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
     (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
     that panel either while it is open. */
- if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side'&&c.k!=='ritual';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -274,7 +279,7 @@ function rvClick(e){
   var had=s.contains(document.activeElement); rvAnswer(c,k==='go',k);
   /* put away, and only once the answer has saved. The ones still waiting stay
      folded: they have just said not now. */
-  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true}).cards.some(function(x){return x.id===c.id;})){
+  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true, rested:rvRested()}).cards.some(function(x){return x.id===c.id;})){
    RV.shut=S.tab; RV.foc=had; RV.run='out'; RV.runId=c.id; RV.tab=S.tab;
    revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
  rvSoon();}
@@ -288,8 +293,17 @@ function rvAnswer(c,yes,act){
   if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
   return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
+ if(c.k==='ritual'){
+  var was=c.plan;
+  /* the same again is a new run of the same plan, and a no stops the old one */
+  if(yes)ritStartPlan({steps:was.steps.slice(), when:was.when, where:was.where, days:was.days, band:was.band, track:was.track, rel:was.rel, tc:was.tc, tags:was.tags, on:was.on, tm:was.tm, at:was.at});
+  else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
+  return;}
  if(c.k==='release'){
-  if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
+  if(!yes){
+   if(!c.ref)devSet('storyrest',{p:CURP.id, t:c.entry.t, at:new Date().toISOString()});
+   else if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail');
+   return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
   /* the receipt names the story, which is what takes this card away once it is released */
   if(RUN.open)RUN.storyT=c.entry.t;}}
@@ -299,7 +313,8 @@ function rvTo(m){
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
   var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
-  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  /* the saved stories are shut until asked, so the one asked for opens its list */
+  row=row&&row.closest('.j3-old'); if(row){JR3.svOpen=true; var sv=row.closest('details'); if(sv)sv.open=true; row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
   return;}
  if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
  if(m.go==='sab'){
