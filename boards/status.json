@@ -162,12 +162,12 @@
       {"n": "Quiz start and Account, redesigned", "s": "doing", "p": "You approved both. Quiz start is built, Account is getting more space on the phone"},
       {"n": "The quiz, SeaQ asks out loud", "s": "done", "p": "Live 26 December on the hidden link, with SeaQ's recorded voice. The main quiz is unchanged"},
       {"n": "Quiz on white, less text", "s": "doing", "p": "Goes out with the talking quiz"},
-      {"n": "An archetype locks in, in the quiz", "s": "doing", "p": "Its symbol forms in the circle when you pick it. The animation director has it"},
-      {"n": "A red light brings a quest", "s": "doing", "p": "Right side panel. Start it, save it, add it to rituals, or delete it. Being built now"},
+      {"n": "An archetype locks in, in the quiz", "s": "done", "p": "Live 26 December on the hidden quiz, at 7 or more. One chime, under two seconds"},
+      {"n": "A red light brings a quest", "s": "done", "p": "Live 26 December, for laws under 4. Start, save, add to ritual or delete, by press or voice"},
       {"n": "Phone pages, more space", "s": "doing", "p": "Login, Account and the new screens. Even space, one line of text"},
       {"n": "A dashboard for you", "s": "doing", "p": "Look drawn, page built and tested, not live yet. The counting inside the app is being made, switched off"},
       {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
-      {"n": "Sound tracks SeaQ makes for you", "s": "doing", "p": "From Attention Studio. The team is shaping two versions. Nothing is built until you say go"},
+      {"n": "Meditative journeys, under Play", "s": "doing", "p": "5, 10, 15 or 20 minutes, with your banners and the attention training. Being designed, nothing built until you say go"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
@@ -181,7 +181,7 @@
       {"n": "Reward sounds when something is saved", "s": "done", "p": "a28ff3bf5, live. earcon 21 passed, 0 failed, 25 December"},
       {"n": "CQ holds a real conversation", "s": "doing", "p": "Real run 75 of 90. SeaQ no longer hands your words back in the panel talks"},
       {"n": "SeaQ hears you in every browser", "s": "doing", "p": "You reported silence, 26 December. Made to happen on the live app in Chrome and Edge, first fix in hand"},
-      {"n": "SeaQ keeps its good answers", "s": "doing", "p": "Half of 40 saved replies were cut or changed by our own checks. Being fixed"},
+      {"n": "SeaQ keeps its good answers", "s": "doing", "p": "Half of 40 saved replies were cut or changed by our own checks. The fix is written and in testing"},
       {"n": "The rules that stop CQ following up, reviewed", "s": "done", "p": "Reviewed, and the fixes from it are live"}
     ]},
     {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "Finish the passes, then one full smoke test", "who": "team", "items": [
