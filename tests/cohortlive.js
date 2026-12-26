@@ -154,8 +154,9 @@ const graded = id => fn => { SECTIONS[id] = fn; };
 /* ---- greeting: the opener, the name, and once a conversation ---- */
 graded('g01')(async p => {
   await fresh(p, '', null); await press(p);
-  const s = await said(p), opener = await p.evaluate(() => SRC_OPEN);
-  ok(s.length === 1 && s[0] === 'Hey. ' + opener, 'g01 no name on the profile: the opener is said with no name and no placeholder, ' + JSON.stringify(s));
+  const s = await said(p);
+  /* 26 December: with no name, CQ asks it once (ui/cqname.js) */
+  ok(s.length === 1 && s[0] === 'Hey. What should I call you?', 'g01 no name on the profile: the name is asked, with no placeholder, ' + JSON.stringify(s));
 });
 graded('g02')(async p => {
   await fresh(p, 'priya', null); await press(p);
@@ -163,9 +164,10 @@ graded('g02')(async p => {
   ok(s.length === 1 && s[0].split('Priya').length === 2 && s[0].indexOf('Hey, Priya.') === 0, 'g02 a first name: greeted by it, once, capitalised, ' + JSON.stringify(s));
 });
 graded('g03')(async p => {
-  await fresh(p, '', 'Custom'); await press(p);
+  /* since 26 December a name the person gave the profile counts as theirs, so the case is a name the product gave it */
+  await fresh(p, '', 'New profile'); await press(p);
   const s = await said(p);
-  ok(s.length === 1 && s[0].indexOf('Custom') < 0, 'g03 a profile called Custom with no first name is not greeted as Custom, ' + JSON.stringify(s));
+  ok(s.length === 1 && s[0].indexOf('New profile') < 0, 'g03 a profile the product named itself, with no first name, is not greeted by that, ' + JSON.stringify(s));
 });
 graded('g10')(async p => {
   await fresh(p, 'lee anh', null); await press(p);
@@ -231,7 +233,9 @@ graded('r06')(async (p, browser) => {
   await press(q); await press(q); await press(q);
   const s = await said(q), opener = await q.evaluate(() => SRC_OPEN);
   ok(/I keep replaying the argument/.test(back.text), 'r06 the reload brought the draft back into the entry, the precondition, ' + JSON.stringify(back));
-  ok(s.length === 2 && s[0].indexOf('Hey, Theo.') === 0 && s[1].indexOf(opener) < 0, 'r06 a reload is a new session: the first press greets once over the restored draft (CQAI phase II), the next press does not repeat it, ' + JSON.stringify(s));
+  /* 26 December: CQ first offers to keep what was being told (HUB_HELD, ui/hub.js), and greets on the next press */
+  const held = await q.evaluate(() => HUB_HELD);
+  ok(s.length === 2 && s[0] === held && s[1].indexOf('Hey, Theo.') === 0, 'r06 a reload is a new session: the told words are offered first, then one greeting, and no third line, ' + JSON.stringify(s));
   ok(!q.errs.length, 'r06 no page errors: ' + q.errs.join(' | '));
   await q.cx.close();
 });
@@ -299,8 +303,9 @@ graded('h01')(async p => {
   const backLine = x => L.back.indexOf(x.t) >= 0;
   const shown = L.played.filter(x => !backLine(x));
   ok(L.played.length >= 3 && shown.some(x => x.t.indexOf(L.open) >= 0), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played ' + JSON.stringify([L.played.map(x => x.t), L.said]));
-  const unmatched = shown.filter(x => x.t !== x.reply || !x.printed);
-  ok(!unmatched.length, 'h01 every line that played, the opener included, is the Source AI row on screen at that moment, word for word: ' + JSON.stringify(unmatched));
+  /* no text on CQ's screen since 25 December, so the line is held against the talk's own row */
+  const unmatched = shown.filter(x => x.t !== x.reply);
+  ok(!unmatched.length, 'h01 every line that played, the opener included, is the talk row at that moment, word for word: ' + JSON.stringify(unmatched));
   const twice = L.played.filter((x, i) => i && x.t === L.played[i - 1].t);
   ok(!twice.length, 'h01 no line plays twice in a row: ' + JSON.stringify(twice));
   /* nothing in this flow supersedes a playing line, so this cannot fail on a

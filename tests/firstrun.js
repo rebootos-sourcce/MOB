@@ -247,7 +247,9 @@ const sentences = t => (String(t).match(/[.!?](\s|$)/g) || []).length;
     const type = async t => { if (!(await p.evaluate(() => !!document.getElementById('hubline')))) await p.click('#stkey'); await p.waitForSelector('#hubline'); await p.fill('#hubline', t); await p.keyboard.press('Enter'); await p.waitForTimeout(700); };
     await type('what can you do');
     const helpLine = await p.evaluate(() => hubHelp());
-    ok(!(await card(p)) && (await p.evaluate(() => window.__st)).includes(helpLine), 'what can you do answers in its one line and opens nothing: ' + JSON.stringify(await p.evaluate(() => window.__st.slice(-2))));
+    /* 25 December: never a toast over CQ's screen, the line is said (hubSay, ui/hub.js) */
+    const helped = await p.evaluate(() => (HUB.log[HUB.log.length - 1] || {}).line);
+    ok(!(await card(p)) && helped === helpLine, 'what can you do answers in its one line and opens nothing: ' + JSON.stringify(helped));
     for (const phrase of ['show me around', 'tutorial', 'help']) {
       await type(phrase);
       ok(!!(await card(p)), '"' + phrase + '" opens the card again');
@@ -268,7 +270,8 @@ const sentences = t => (String(t).match(/[.!?](\s|$)/g) || []).length;
     await p.evaluate(() => { showMark(CURP); STORE.set('source.tutorial.seen', ''); });
     ok(!(await p.evaluate(() => tutOpen(false))), 'tutOpen refuses on an example');
     await p.evaluate(() => hubTry('show me around')); await p.waitForTimeout(400);
-    ok(!(await card(p)) && (await p.evaluate(() => window.__st)).some(s => /own profile/.test(s)), 'and so does the replay, saying where the tour is');
+    const toured = await p.evaluate(() => (HUB.log[HUB.log.length - 1] || {}).line || '');
+    ok(!(await card(p)) && /own profile/.test(toured), 'and so does the replay, saying where the tour is: ' + JSON.stringify(toured));
     await p.cx.close();
   }
 

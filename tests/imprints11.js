@@ -103,9 +103,10 @@ const booted=async p=>{try{await p.waitForFunction(
     cbg:getComputedStyle(document.getElementById('impsl')).backgroundImage+getComputedStyle(document.getElementById('impsl')).backgroundColor,
     sw:document.documentElement.scrollWidth<=innerWidth};});
   ok(fr.L&&fr.C&&fr.R,T+'the three columns exist: '+JSON.stringify(fr));
-  ok(fr.L&&Math.abs(fr.L.w-fr.track)<=1&&Math.abs(fr.R.w-fr.track)<=1,T+'both rails are the Field\'s track ('+fr.track+'): '+fr.L.w+' and '+fr.R.w);
+  /* 26 December: "the left and right panels make %15 wider on both sides", 323 to 371 (DECISIONS.md) */
+  ok(fr.L&&Math.abs(fr.L.w-371)<=1&&Math.abs(fr.R.w-371)<=1,T+'both rails are 371: '+fr.L.w+' and '+fr.R.w);
   ok(fr.L&&Math.abs(fr.C.l-fr.L.r-fr.gap)<=1&&Math.abs(fr.R.l-fr.C.r-fr.gap)<=1,T+'16 between the three: '+(fr.C.l-fr.L.r)+' and '+(fr.R.l-fr.C.r));
-  ok(fr.L&&fr.C.w>fr.L.w*2&&Math.abs(fr.L.t-fr.C.t)<=10,T+'the bank is the wide centre');
+  ok(fr.L&&fr.C.w>fr.L.w&&Math.abs(fr.L.t-fr.C.t)<=10,T+'the bank is the wide centre');
   ok(/rgb\((3\d|2\d|1\d), ?(3\d|2\d|1\d), ?(4\d|3\d|2\d)\)|gradient|url\("data:image\/png/.test(fr.cbg),T+'the bank stands in the Field\'s dark room: '+fr.cbg);
   ok(fr.sw,T+'nothing scrolls sideways');
 
@@ -135,7 +136,8 @@ const booted=async p=>{try{await p.waitForFunction(
    return {rows,hubs,lbls,want,hub,live:live.length,sw,vrows,chain:{w:chainLine.width,bg:chainLine.backgroundColor,n:document.querySelectorAll('#imprail .ir-chain .ir-row').length},discs,
     groupBy:/Group by/.test(document.getElementById('imps').innerText)};});
   const names=rl.rows.map(r=>r.nm).join(',');
-  ok(names==='Story,Hub,Fetter,Saboteur,Complex,Hypercomplex,Supercomplex,Mask,Expression',T+'View by in the comp\'s order: '+names);
+  /* 25 December, the merged page: Complex to Supercomplex are hidden, under Saboteur (DECISIONS.md) */
+  ok(names==='Story,Hub,Fetter,Saboteur,Mask,Expression',T+'View by in the comp\'s order: '+names);
   ok(rl.lbls[0]==='View by'&&rl.lbls[1]==='Hubs'&&!rl.groupBy,T+'it reads View by and Hubs, never Group by: '+rl.lbls.join('|'));
   ok(rl.rows.every(r=>r.svg&&r.nm.length>2&&r.h>=34),T+'every View by row shows its icon AND its name');
   ok(rl.rows.every(r=>/^(\d+|\u2013)$/.test(r.n)),T+'every View by row carries a count or the dash: '+rl.rows.map(r=>r.n).join(','));
@@ -148,13 +150,13 @@ const booted=async p=>{try{await p.waitForFunction(
   const brush=n=>{const r=rl.rows.find(x=>x.nm===n); return r&&!r.dk&&new Set(r.fills).size>=2;};
   const mk=rl.rows.find(x=>x.nm==='Mask'); ok(brush('Story')&&brush('Hub')&&brush('Expression')&&mk&&!mk.dk&&mk.fills.length>=1&&/^#[0-9a-f]{6}$/.test(mk.fills[0])&&mk.fills[0]!=='#1b1714',T+'Story, Hub and Expression wear coloured tonal brush glyphs (two or more tones) and Mask its brush mark in colour: '+JSON.stringify(['Story','Hub','Mask','Expression'].map(n=>[n,(rl.rows.find(x=>x.nm===n)||{}).fills])));
   const chain=rl.rows.filter(r=>r.dk);
-  ok(chain.map(r=>r.nm).join()==='Fetter,Saboteur,Complex,Hypercomplex,Supercomplex'&&rl.chain.n===5,T+'the chain is Fetter to Supercomplex, five rows in one group');
-  ok(rl.discs.length===5&&rl.discs.every(d=>d.bg==='rgb(255, 255, 255)'&&d.bd>=1&&Math.abs(d.w-30)<=1&&parseFloat(d.r)>=14),T+'each chain mark sits in a white pinstripe disc: '+JSON.stringify(rl.discs[0]));
+  ok(chain.map(r=>r.nm).join()==='Fetter,Saboteur'&&rl.chain.n===2,T+'the chain is Fetter and Saboteur, two rows in one group');
+  ok(rl.discs.length===2&&rl.discs.every(d=>d.bg==='rgb(255, 255, 255)'&&d.bd>=1&&Math.abs(d.w-30)<=1&&parseFloat(d.r)>=14),T+'each chain mark sits in a white pinstripe disc: '+JSON.stringify(rl.discs[0]));
   ok(parseFloat(rl.chain.w)===1&&rl.chain.bg!=='rgba(0, 0, 0, 0)',T+'one line joins the discs: '+JSON.stringify(rl.chain));
   const hx=h=>{h=h.replace('#',''); const n=parseInt(h,16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
    let hue=0; if(mx!==mn){const d=mx-mn; hue=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; hue*=60; if(hue<0)hue+=360;} return {h:hue,l:(mx+mn)/2};};
   const cf=chain.map(r=>hx(r.fills[0]||'#000000'));
-  ok(cf.length===5&&cf.every(c=>Math.abs(c.h-cf[0].h)<=10&&c.h>170&&c.h<225)&&cf.every((c,i)=>!i||c.l<cf[i-1].l-0.02),T+'the chain is one blue, light to deep: '+JSON.stringify(chain.map(r=>r.fills[0])));
+  ok(cf.length===2&&cf.every(c=>Math.abs(c.h-cf[0].h)<=10&&c.h>170&&c.h<225)&&cf.every((c,i)=>!i||c.l<cf[i-1].l-0.02),T+'the chain is one blue, light to deep: '+JSON.stringify(chain.map(r=>r.fills[0])));
 
   }catch(e){FAIL++;console.log('  FAIL '+T+'a check threw (the page is not round 11): '+String(e.message).split('\n')[0]);}
   try{
@@ -180,7 +182,9 @@ const booted=async p=>{try{await p.waitForFunction(
    const r=s=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect(); return {l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height};};
    return {sch:r('#strsch'),open:document.getElementById('strsch').dataset.open,panel:!!document.querySelector('.r11-schp'),hd:r('.r11-hd'),
     set:r('.r11-set'),go:r('#strun')||r('#strshow'),plate:r('#strel'),hr:r('.r11-hr')};});
-  ok(idle.open==='0'&&!idle.panel,T+'Schedule ritual is rolled up by default');
+  /* the merged page opens with the schedule unrolled (mjMerge, ui/discovermerge.js) */
+  ok(idle.open==='1'&&idle.panel,T+'Schedule ritual is open on the merged page');
+  await pg.click('#strschb'); await pg.waitForTimeout(250);
   ok(idle.sch&&idle.hd&&idle.sch.b<=idle.hr.t+1&&idle.hr.b<=idle.hd.t&&idle.set.t>idle.hd.b,T+'Schedule, a hairline, then Release, then the settings box: '+JSON.stringify([idle.sch&&idle.sch.t,idle.hd&&idle.hd.t,idle.set&&idle.set.t]));
   await pg.click('#strschb'); await pg.waitForTimeout(250);
   const op=await pg.evaluate(()=>({open:document.getElementById('strsch').dataset.open,days:document.querySelectorAll('.r11-day').length,time:!!document.getElementById('strstime')}));

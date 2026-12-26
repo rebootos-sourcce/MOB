@@ -73,35 +73,41 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     let s = await seen();
     /* CHANGED 25 December, owner ruling ("Don't put text there"): a press draws no talk. This voice cannot
        play, so CQ's one line stands in the gap above the symbols (tests/cqpress.js holds the pixels) */
-    ok(!s.length && !(await p.$('#hubline')) && await p.evaluate(() => /\?$/.test(document.getElementById('sttap').textContent.trim())),
-      'pressing a symbol draws no talk and opens no field, and says its one line where sound cannot: ' + JSON.stringify(s));
+    /* CHANGED again 25 December (516dfa6d0, "No text on CQ's screen"): that one line went too, and a voice that cannot play is a mark on Talk */
+    ok(!s.length && !(await p.$('#hubline')) && !(await p.$('#sttap')) && await p.evaluate(() => document.getElementById('strtalk').classList.contains('mute')),
+      'pressing a symbol draws no talk and opens no field, and marks Talk where sound cannot: ' + JSON.stringify(s));
     if (!(await p.$('#hubline'))) await p.click('#stkey'); await p.waitForTimeout(400);
     await type('My boss shouted at me in front of everyone today');
     s = await seen();
-    ok(s.indexOf('me: My boss shouted at me in front of everyone today') >= 0, 'the typed words are on the screen');
-    ok(s[s.length - 1] === 'cq: ' + reply, 'and CQ\'s reply is under them: ' + JSON.stringify(s.slice(-2)));
+    /* 25 December, his picture: on CQ's screen only CQ's latest answer is drawn under the open line, never the talk before it */
+    ok(s.length === 1 && s[0] === 'cq: ' + reply, 'CQ\'s reply to the typed words is on the screen, alone: ' + JSON.stringify(s));
+    ok(await p.evaluate(() => TALKR.rows.some(x => x.w === 'me' && talkrText(x) === 'My boss shouted at me in front of everyone today')), 'and the typed words are held in the talk');
     await shot('typed');
     await type('quick release');
     s = await seen();
-    ok(s[s.length - 2] === 'me: quick release' && /\?$/.test(s[s.length - 1]), 'CQ\'s own question is on the screen: ' + JSON.stringify(s.slice(-2)));
+    ok(s.length === 1 && /^cq: .*\?$/.test(s[0]), 'CQ\'s own question is on the screen: ' + JSON.stringify(s));
     await shot('asked');
-    /* 25 December: how long is asked first, with a button for each length; that is the press */
-    await p.click('.hubsz[data-n="20"]'); await p.waitForTimeout(300);
+    /* 25 December: how long is asked first. No card is drawn on CQ's screen (516dfa6d0), so the length is typed */
+    ok(!(await p.$('.hubsz')), 'no card of lengths is drawn on CQ\'s screen');
+    await type('4 minutes');
     s = await seen();
-    ok(/^me: \d+ minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1]), 'and the answer to a press is there, with what CQ asks next: ' + JSON.stringify(s.slice(-2)));
+    ok(s.length === 1 && /^cq: .*\?$/.test(s[0]), 'and what CQ asks next after a press is there: ' + JSON.stringify(s));
     /* the release card is up over the page by now, and closing it ends the question */
     await p.click('#relx'); await p.waitForTimeout(400);
     ok(!(await p.$('#hubyes')) && !(await p.$('#hubno')), 'a yes and a no that would answer nothing are not left behind');
     reply = 'You are a coward and you will always be one.';
     await type('I said nothing back to him');
     s = await seen();
-    ok(!s.some(x => /coward/.test(x)) && s.indexOf('me: I said nothing back to him') > 0, 'a line the check holds is not drawn: ' + JSON.stringify(s.slice(-2)));
-    ok(s.length === 9, 'every turn is there once, in order: ' + JSON.stringify(s));
+    ok(!s.some(x => /coward/.test(x)) && s.length <= 1, 'a line the check holds is not drawn: ' + JSON.stringify(s));
+    const mine = await p.evaluate(() => TALKR.rows.filter(x => x.w === 'me').map(x => talkrText(x)));
+    ok(mine[0] === 'My boss shouted at me in front of everyone today' && mine[mine.length - 1] === 'I said nothing back to him' && new Set(mine).size === mine.length, 'every turn of theirs is held once, in order: ' + JSON.stringify(mine));
+    reply = 'That is a hard thing to sit through.';
+    await type('I went home after');
     const g = await p.evaluate(() => { const h = document.getElementById('cqread'), r = h.getBoundingClientRect(), cq = [...h.querySelectorAll('.cq-cq')], me = [...h.querySelectorAll('.cq-me')], ln = document.getElementById('hubline').getBoundingClientRect();
       const L = h.lastElementChild.getBoundingClientRect();
       return { l: r.left, r: r.right, vw: innerWidth, sw: document.documentElement.scrollWidth, over: h.scrollWidth > h.clientWidth + 1, lastIn: L.bottom <= r.bottom + 1 && L.top >= r.top - 1, above: r.bottom <= ln.top, lineIn: ln.bottom <= innerHeight,
-        mk: cq.every(e => e.querySelector('.src-mk[data-tip][tabindex]')), nomk: me.every(e => !e.querySelector('.src-mk')), col: getComputedStyle(cq[0]).color !== getComputedStyle(me[0]).color, fs: parseFloat(getComputedStyle(h).fontSize), tab: h.tabIndex }; });
-    ok(g.mk && g.nomk && g.col, 'CQ\'s lines wear the mark, its meaning and its colour, and theirs do not');
+        mk: cq.every(e => e.querySelector('.src-mk[data-tip][tabindex]')), nomk: me.every(e => !e.querySelector('.src-mk')), fs: parseFloat(getComputedStyle(h).fontSize), tab: h.tabIndex }; });
+    ok(g.mk && g.nomk, 'CQ\'s line wears the mark and its meaning');
     ok(g.l >= 0 && g.r <= g.vw && g.sw <= g.vw && !g.over, 'it fits the width: ' + JSON.stringify([g.l, g.r, g.sw]));
     ok(g.lastIn && g.above && g.lineIn, 'the newest line is in view, and the line to type in is under it and on the screen');
     ok(g.fs >= 16 && g.tab === 0, 'it is big enough to read and a keyboard can scroll it');
@@ -129,6 +135,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     j = await line('quick release'); s = await seen();
     ok(j.text === day && !j.line && j.ids <= 1, 'journal: a request is not written into the day: ' + JSON.stringify(j));
     ok(s[s.length - 2] === 'me: quick release' && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: CQ\'s answer about a release is on the screen: ' + JSON.stringify(s));
+    ok(await p.evaluate(() => { const h = document.getElementById('cqread'), c = h.querySelector('.cq-cq'), m = h.querySelector('.cq-me'); return !!c && !!m && !m.querySelector('.src-mk') && getComputedStyle(c).color !== getComputedStyle(m).color; }), 'journal: CQ\'s lines wear their own colour, and theirs no mark');
     const jg = await p.evaluate(() => { const v = e => { if (!e || e.hidden) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { w: r.width, h: r.height, in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, hit: !!t && (t === e || e.contains(t)) }; };
       const L = document.getElementById('cqread'), l = L && L.lastElementChild; return { last: v(l), yes: v(document.querySelector('.hubsz')), no: v(document.getElementById('hubno')), box: v(document.getElementById('j3line')), sw: document.documentElement.scrollWidth <= innerWidth }; });
     ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its five lengths, the cross and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
