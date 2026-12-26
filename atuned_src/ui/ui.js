@@ -131,8 +131,24 @@ function describe(h,r,still){
    person zoomed in far enough to see atoms is looking at atoms: that is what
    the zoom was for. Two passes rather than a sort, because the common case is
    no atoms on screen at all and that case pays one length check. */
+/* ON A PHONE A BLOCK IS SMALLER THAN THE FINGER ON IT: about 3 px along the
+   ring by 13 across, with the seats' and fetters' dots lying over it. Three of
+   eight taps on a block holding stress opened one of those instead, with no
+   Release on it, while the page's own card said press it. So on a narrow
+   wheel, a press on the body's ring takes the nearest block that holds
+   stress. Off the ring, and on a wide wheel, nothing changes */
+function hitHeld(px,py){
+ if(cv.clientWidth>=600)return null;
+ var best=null, near=14;
+ HIT.forEach(function(h){
+  if(h.k!=='node'||h.a0===undefined||!(h.n.sq>=1))return;
+  var d=Math.hypot(px-h.cx,py-h.cy); if(d<h.r0-4||d>h.r1+4)return;
+  var a=(h.a0+h.a1)/2, m=(h.r0+h.r1)/2, q=Math.hypot(px-h.cx-Math.cos(a)*m,py-h.cy-Math.sin(a)*m);
+  if(q<near){ near=q; best=h; }});
+ return best;}
 function hitTest(px,py){
- var i,h;
+ var i,h=hitHeld(px,py);
+ if(h&&!(typeof atomA==='function'&&atomA()>0))return h;
  if(typeof atomA==='function'&&atomA()>0){
   for(i=HIT.length-1;i>=0;i--){h=HIT[i];
    if(h.k!=='atom'||h.x===undefined)continue;
