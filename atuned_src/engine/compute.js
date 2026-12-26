@@ -292,6 +292,17 @@ function seatRows(){
   return {seat:b, n:g.length, weight:weight, over:over,
    open:clamp(1-weight,0,1), pull:pull, ig:ig, pass:pass, held:held,
    ex:ig==null?null:ig*(1-pull)};});}
+/* THE MASK CARRYING THE MOST, 26 December. The face a person was shown was
+   theirs to toggle and opened on Child for everybody who had never pressed
+   one, so it said nothing about them while maskRing held each mask's weight
+   all along. Null when there is nothing to read or nothing carried, and a tie
+   keeps the roster's own age order. */
+function maskLead(r){
+ if(!r||r.unread)return null;
+ var best=null;
+ (r.maskRing||[]).forEach(function(m){if(m.w>0&&(!best||m.w>best.w))best=m;});
+ return best?best.nm:null;}
+
 /* THE THREE PLACES CARRYING THE MOST, ONE FUNCTION FOR TWO SURFACES, 21
    November. The Dashboard's Body card printed the single heaviest address
    (r.heaviest), a pattern word and a nerve such as "Pride" at the "Celiac
@@ -927,7 +938,6 @@ function compute(now){
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
- const mask=sups[0]||hys[0]||cxs[0]||sabs[0]||null;
  let darkB=BANDS[0],darkV=-1;
  BANDS.forEach(b=>{const gp=W.filter(n=>n.b===b),v=gp.reduce((a,n)=>a+n.sq,0)/gp.length;
   if(v>darkV){darkV=v;darkB=b;}});
@@ -982,7 +992,7 @@ function compute(now){
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
-  will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
+  will,drag,darkB,darkV,root,rootsIn,weakL,balance:balance()};
 }
 
 /* ============================================================
