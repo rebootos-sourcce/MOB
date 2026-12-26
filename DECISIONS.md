@@ -10,6 +10,19 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A finished badge plays once and freezes (26 December)
+
+His words, typed: "Plays once and freezes unless a person's mouse is over it."
+
+A finished challenge banner, small badge or seal plays once when it comes into
+view after the Achievements page opens, then holds its finished picture. Under
+the mouse or the keyboard it plays again and again, and when they leave it runs
+on to the finished picture. A press plays it once. A badge not finished is as it
+was, and with motion off nothing moves. A small badge has no motion of its own at
+its size, so its turn is the light going round it; the opened card plays the full
+story. This answers the open "rest loop" question: there is no loop without a
+mouse or keyboard on the badge (ui/badgeart.js).
+
 ## The opening moves on by itself, and the journal's side panels (26 December)
 
 - The opening's point of light goes on to sign in after five seconds with no press. His words: "Moves on by itself." The seconds count only while the page is in view. A press still plays the opening with its sound. The team's pick: a visit that moved on by itself counts as seen, so the next one gets the short opening.
@@ -6280,13 +6293,15 @@ reads or writes CQ.
 
 The owner: "Yeah, like maybe like the field node gets a little smaller. The
 saboteur, connections get a little bit weaker or less agitated... It's fully
-tethered together." And: "I'm not trying to ask them to keep each pattern every
-time a word comes up." So nothing is asked. Once the answer says something
-moved, or the card is closed with no answer, CQ's own circle, same size and
-same place, shows only the released places, three falling notes let them go and
-they leave (ui/moment.js, read from relEventRead). Notes and one line from CQ
-only when the person said something moved, and the card comes back after with
-its badge and left and right results. "Nothing changed", "Heavier" and "Not
-sure" keep the card and get no moment. An aimed saboteur the engine says is
-gone, not only lighter, ends on its own badge picture. A press skips it. Motion
-off is one still. No number is shown: the vault has no picture yet.
+tethered together." And: "I'm not trying to ask them to keep each pattern
+every time a word comes up." So nothing is asked. Once the answer says
+something moved CQ's own circle, same size and same place, shows only the
+released places, three falling notes let them go and they leave
+(ui/moment.js, read from relEventRead). Notes and one line from CQ only when
+the person said something moved, and the card comes back after with its badge
+and left and right results. "Nothing changed", "Heavier" and "Not sure" keep
+the card and get no moment, and so do Skip and a card closed with no answer:
+the flight means something moved, and nobody said so. An aimed saboteur the
+engine says is gone, not only lighter, ends on its own badge picture. A press
+skips it. Motion off is one still. No number is shown: the vault has no
+picture yet.

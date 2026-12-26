@@ -86,22 +86,19 @@ const J = x => JSON.stringify(x);
       ok(pics.shows === 0, tag + 'nothing of the card shows while it stands aside ' + pics.shows);
       ok(pics.p95 < 33, tag + 'a picture frame fits thirty a second ' + pics.p95);
 
-      await run(); await p.evaluate(() => relClose()); await flying(); await until(async () => (await state()).lit > 5);
-      s = await state();
-      ok(s.on && !(await p.evaluate(() => NOTES)), tag + 'no answer and Done: the true flight, silent ' + J(s));
-      await p.evaluate(() => momentStop());
+      for (const how of ['Done', 'Skip then Done']) {
+        await run(); await p.evaluate(h => { if (h !== 'Done') relAskSkip(); relClose(); }, how); await p.waitForTimeout(700);
+        s = await state();
+        ok(!s.on && !(await p.evaluate(() => NOTES)), tag + 'no answer, ' + how + ': no flight ' + J(s));
+      }
 
       await run(); await p.evaluate(() => { sfxSwitch(false); relAnswer('something_moved'); }); await flying();
       ok((await state()).on && !(await p.evaluate(() => NOTES)), tag + 'sound off: light and no notes');
+      /* on the same run: one more release would outrun the gift's patterns */
+      if (rm) ok(await p.evaluate(() => new Promise(done => { const c = document.getElementById('moment'), a = c && c.toDataURL();
+        setTimeout(() => done(!!c && a === c.toDataURL()), 900); })), tag + 'motion off: one still, start to end');
       await p.evaluate(() => { momentStop(); sfxSwitch(true); });
 
-      if (rm) {
-        await run(); await p.evaluate(() => relAnswer('something_moved')); await flying();
-        const a = await p.evaluate(() => document.getElementById('moment').toDataURL());
-        await p.waitForTimeout(2000);
-        ok(a === await p.evaluate(() => document.getElementById('moment').toDataURL()), tag + 'motion off: one still, start to end');
-        await p.evaluate(() => momentStop());
-      }
       const cost = await p.evaluate(() => { const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * dpr; c.height = innerHeight * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
         const places = momentPlaces({ places: W.filter(n => n.cf).slice(0, 12).map(n => ({ i: n.i, from: 5, to: 3 })) }), d = momentDisc(), T = [];
         for (let t = 0; t < MOM_END; t += 0.1) { const a = performance.now(); momentFrame(g, d, places, 1, t, false); g.getImageData(0, 0, 1, 1); T.push(performance.now() - a); }
