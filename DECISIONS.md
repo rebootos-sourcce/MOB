@@ -6165,3 +6165,13 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 ## The Compass stands on the same ground as the Field and the Body. Ruled 25 December.
 
 The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
+
+## "What should I work on?" is answered from real releases (26 December)
+
+Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing, starts nothing and moves no page, so a side quest stays the small branch off the road that it is.
+
+- Every number is a release run on a copy, through the same writers a release uses, and the shared reading is put back.
+- A percent only shows where the weight it was found at was saved, and only on a saboteur, never on an archetype.
+- The bite is cut to the patterns left. With none left it is ground already opened, which is free.
+- She asks no question yet. Nothing is there to take a yes until slice 3.
+- Which saboteurs sit under each archetype is the team's draft, for the owner to correct.
