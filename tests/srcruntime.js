@@ -150,7 +150,7 @@ async function openPage(cx, opts) {
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
-  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); STV.dash = true; stRender(); });
+  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); });
   if (opts && opts.animationOff) await animationOff(p);
   /* the yes given on an earlier page of this context, carried the way the
      browser store used to carry it; ruling 262 stopped the page reading the
@@ -281,17 +281,14 @@ async function spoken(p, line) {
   const ok = await p.waitForFunction(n => SRC_TIMING.samples.length > n, before, { timeout: 15000 }).then(() => true, () => false);
   await shownNow(p); return ok;
 }
-/* TYPED: the keyboard box opened, the sentence put in it the way a person's
-   typing would (an input event, so ST_TEXT follows), and the box closed,
-   which is the moment the words become a turn (stType) */
+/* TYPED: the box on CQ's screen is gone, so the keyboard button opens one
+   line and Enter sends the sentence as the next turn (hubLineSend) */
 async function typed(p, line) {
   const before = await filed(p);
-  await p.evaluate(() => { if (ST_LISTEN) stMic(); if (!STV.typed) stType(); });
-  const ta = p.locator('#sttext');
-  await ta.waitFor({ timeout: 5000 });
-  const prior = await ta.inputValue();
-  await ta.fill((prior ? prior.replace(/\s+$/, '') + '\n' : '') + line);
-  await p.evaluate(() => stType());
+  await p.evaluate(() => { if (ST_LISTEN) stMic(); });
+  if (!(await p.locator('#hubline').count())) await p.click('#stkey');
+  await p.locator('#hubline').fill(line);
+  await p.locator('#hubline').press('Enter');
   const ok = await p.waitForFunction(n => SRC_TIMING.samples.length > n, before, { timeout: 15000 }).then(() => true, () => false);
   await shownNow(p); return ok;
 }
