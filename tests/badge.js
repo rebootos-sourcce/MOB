@@ -106,11 +106,18 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   ok(fit.n>300&&Math.abs(fit.x-320)<60&&Math.abs(fit.y-320)<90,tag+'the card shows the whole picture '+JSON.stringify(fit));
   ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'one turn, then still');
   const root=await open('seal:Root');
-  ok(root.line==='Root seal. Finish these four challenges on the Compass: Grounded Fire, Free Flow, Duty and Non Resistance.'&&root.parts.length===4&&/Release not done, Ritual not done, Hold it not done|Affirm not done/.test(root.parts.join()),tag+'the Root seal says what it takes and what is done '+JSON.stringify(root));
+  ok(root.line==='Root seal. Finish these four challenges on the Compass: Grounded Fire, Free Flow, Duty and Non Resistance.'&&root.parts.length===4&&/Release not done, Ritual not done, (Hold it|Affirm) not done/.test(root.parts.join()),tag+'the Root seal says what it takes and what is done '+JSON.stringify(root));
   const sac=await open('seal:Sacral');
   ok(sac.line==='Sacral seal. Finish this challenge on the Compass: Temperance.',tag+'one challenge reads as one '+sac.line);
   const sv=await open('seal:all');
   ok(sv.line==='Seven seals. Earn all seven seals.'&&sv.parts.length===7&&sv.pic,tag+'the seven together '+JSON.stringify(sv));
+  /* finished ones are ticked, and only an unfinished one lists its parts */
+  await p.evaluate(()=>{try{rdClose();}catch(e){} ['FL','AL'].forEach(k=>['rel','rit','aff'].forEach(x=>CURP.achieve.marks.push({k:'seal:'+k+':'+x,at:null,v:1,ev:['press:'+x]}))); ACH.sel=null; setTab(TAB.RITUAL); render(); setTab(TAB.ACHIEVE); render();});
+  await open('seal:Root');
+  const half=await p.evaluate(()=>[...document.querySelectorAll('#rdrill .ach-parts li')].map(l=>[!!l.querySelector('.ach-tick'),/done/.test(l.textContent)]));
+  ok(JSON.stringify(half)==='[[false,true],[true,false],[true,false],[false,true]]',tag+'a finished challenge is a tick, a missing one lists its parts '+JSON.stringify(half));
+  const fill=await p.evaluate(()=>{const c=document.querySelector('#ach .ach-ic[data-id="mark:first"] .ach-pic'), o=c.parentElement; c.scrollIntoView(); return [c.getBoundingClientRect().width,o.getBoundingClientRect().width,o.querySelectorAll('.ach-rg').length];});
+  ok(fill[0]>=60&&fill[1]===64&&fill[2]===0,tag+'the small picture fills its circle, no grey ring round it '+fill);
   await p.evaluate(()=>{try{rdClose();}catch(e){}});
   /* the rest loop, switched on by hand: one timer, only while seen */
   const loop=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); render(); const c=document.querySelector('#ach .bdg-c[data-badge="ch:st:OR"]');

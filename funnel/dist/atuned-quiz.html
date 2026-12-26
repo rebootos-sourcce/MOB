@@ -11568,7 +11568,7 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, QZ_LIGHT: QZ_LIGHT, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
 
 </script>
@@ -12994,13 +12994,14 @@ function wireResultsInteractions(r){
  /* HER RING, 25 December. The app's own circle and its answer calls
     (SrcFace.answer) from ring.js; the still stands until it lands. No
     saboteur: nothing here asks a yes to one. */
- var KINDS={L:'law',A:'arch',E:'feeling'}, rings=[];
+ var KINDS={L:'law',A:'arch',E:'feeling'}, rings=[], said=[];
  function ring(f,a,b,o){ try{ var r=window.SrcFace&&SrcFace.answer; if(r&&r[f]){ var ok=r[f](a,b,o); if(b!==undefined)rings.push([f,a,b,ok]); } }catch(e){} }
  function mark(i,v,o){ var c=order[i]; if(c)ring(KINDS[c.it.kind],c.it.nm,v,o); }
  function face(pane){ var h=$('qz3-'+pane).querySelector('.qz3-face'); if(h&&window.SrcFace){ h.hidden=false; if(SrcFace.mount(h))h.classList.add('live'); } }
  /* ---- her lines, in order; one not recorded is skipped and stays as text ---- */
  function voice(){
-  var ids=(st.pre||[]).concat([].slice.call(arguments)).filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
+  var all=(st.pre||[]).concat([].slice.call(arguments)); [].push.apply(said,all);
+  var ids=all.filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
   if(clip){ try{clip.pause();}catch(e){} clip=null; }
   if(st.mute||!ids.length){ listen(); return; }
   $('qz3-mute').hidden=false;
@@ -13137,7 +13138,12 @@ function wireResultsInteractions(r){
   var lines=qzLight(st.reads.filter(function(r){return !r.sup;}));
   $('qz3-endline').textContent=lines.join(' ');
   $('qz3-acct').textContent=QZ_LIGHT_SAY.ACCOUNT; $('qz3-more').textContent=QZ_LIGHT_SAY.MORE;
-  face('end'); setTimeout(function(){
+  face('end');
+  /* her last lines, by id, played if recorded */
+  var id=function(t){ for(var n in QZ_LIGHT){ var k=QZ_LIGHT[n].indexOf(t); if(k>=0)return 'light_'+n.toLowerCase().replace(/[^a-z]+/g,'_')+(k?'_look':'_strong'); }
+   for(var s in QZ_LIGHT_SAY)if(QZ_LIGHT_SAY[s]===t)return 'light_'+s.toLowerCase(); };
+  voice.apply(null,lines.map(id).concat('account','invite'));
+  setTimeout(function(){
    var a=$('qz3-account'); a.hidden=false;
    var rec=blankProfile('Web reading'); rec.intake.reads=st.reads; rec.intake.rounds=[(st.reads[0]&&st.reads[0].at)||new Date().toISOString(),null,null];
    a.setAttribute('aria-disabled','true'); a.removeAttribute('data-ready');
@@ -13173,7 +13179,7 @@ function wireResultsInteractions(r){
   $('qz3-sound').addEventListener('click',function(){ var v=showing&&vids[showing.n]; if(!v)return;
    v.muted=!v.muted; st.mute=v.muted; save(); this.textContent=v.muted?'Sound on':'Sound off'; if(v.muted)listen(); else deaf(); });
   $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); if(st.mute&&clip){clip.pause();clip=null;listen();} });
-  window.QZ3={state:st, rings:rings, shows:shows, order:order};
+  window.QZ3={state:st, rings:rings, said:said, shows:shows, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();

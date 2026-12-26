@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6917 73c39f14 2026-12-26 02:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v2343 25f66073a 2026-12-26 02:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -42677,6 +42677,12 @@ function validateProfile(o,ctx){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  /* the seats that go first in a release, said yes to from a practitioner and
+     cleared by the person (ui/praccircle.js): up to four of the seven, none twice */
+  if(o.ui.relSeats!==undefined){
+   var rs=o.ui.relSeats;
+   if(Array.isArray(rs)&&rs.length<=4&&rs.every(function(b,i){return BANDS.indexOf(b)>=0&&rs.indexOf(b)===i;}))p.ui.relSeats=rs.slice();
+   else errs.push('ui.relSeats is not a list of up to four of the seven points');}
   ['toneVolume','voiceVolume'].forEach(function(k){
    if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
   /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
@@ -48281,7 +48287,8 @@ var PRS_SHAPE={
   rituals:PRS_ARR(PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),band:PRS_STR(20),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),
    tm:PRS_NUL(PRS_INT(1,600)),days:PRS_INT(0,3650),active:PRS_BOOL},['steps','active']),60)},['v','loop','days']),
  ritual:PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),tm:PRS_NUL(PRS_INT(1,600)),
-  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600)},['steps'])};
+  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600),when:PRS_NUL(PRS_STR(10))},['steps']),
+ release:PRS_OBJ({order:PRS_ARR(PRS_STR(20),4),why:PRS_STR(600)},['order'])};
 function pracShapeCheck(spec,v,at,errs){
  if(v===null||v===undefined){if(!spec.nul)errs.push(at+' is required'); return;}
  if(spec.t==='str'){if(typeof v!=='string')errs.push(at+' must be text'); else if(v.length>spec.max)errs.push(at+' is longer than '+spec.max+' characters'); return;}
@@ -48318,7 +48325,17 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);
+  if(p.when&&['morning','midday','evening'].indexOf(p.when)<0)e.push('ritual.when is no time of day: '+p.when);}
+ return e;}
+/* a proposed release order: one to four of the seven, none twice */
+function pracReleaseCheck(p){
+ var e=[]; pracShapeCheck(PRS_SHAPE.release,p,'release',e);
+ if(!e.length){
+  if(!p.order.length)e.push('release.order needs at least one point');
+  p.order.forEach(function(b,i){
+   if(BANDS.indexOf(b)<0)e.push('release.order['+i+'] is no point: '+b);
+   else if(p.order.indexOf(b)!==i)e.push('release.order names '+b+' twice');});}
  return e;}
 
 try{window.__at&&window.__at('engine/pracshare.js');}catch(e){}
@@ -65434,7 +65451,7 @@ if(typeof module!=='undefined'&&module.exports){
                   pracexDays:pracexDays, pracexRead:pracexRead,
                   /* round PS: what a client's device shares with a practitioner, engine/pracshare.js */
                   PRACSHARE_V:PRACSHARE_V, pracShareSum:pracShareSum, pracShareBody:pracShareBody, pracShareField:pracShareField,
-                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck,
+                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck, pracReleaseCheck:pracReleaseCheck,
   /* a worked example's bank and vault, engine/exdepth.js */
                   EXDEPTH_HIST:EXDEPTH_HIST, exdepthFill:exdepthFill, exdepthHas:exdepthHas,
                   exdepthAt:exdepthAt, relQueueOf:relQueueOf, relWrite:relWrite,
@@ -70604,6 +70621,8 @@ function questAccept(p,id,o){
   if(!L)return 'pick a level first, one of '+c.d.levels.map(function(l){return l.n;}).join(', ');
   if(w)return w;
   c.step.level=L.n;
+  /* the weight a pattern had on the day of the yes (engine/questpick.js) */
+  if(typeof o.w0==='number')c.step.w0=o.w0;
   if(o.start!==false)c.then={id:'started', at:c.t, act:'started', by:o.by};
   var g=questGoalId(id), b=questBehId(id);
   return questDo(c,'goal_create',{id:g, title:c.d.title, description:c.d.intention, start_at:c.t})
@@ -70659,6 +70678,7 @@ function questDid(p,id,ref,o){
   if(c.s.status!=='active')return 'this quest is '+c.s.status+', so nothing is counted into it';
   var x=questRef(p,ref); if(!x.found)return 'no record of that is on this device';
   if(x.day<pracDay(c.s.acceptedAt))return 'that was done before this quest was taken on';
+  if(ref.kind==='release'&&questPickIs(c.d)&&!questPickReached(p,questPickNm(c.d),ref.id))return 'that release did not reach this pattern';
   c.step.ref={kind:ref.kind, id:ref.id}; c.step.on=x.at||c.t; return null;});}
 /* FINISHED, by the person, once the days the quest asks for are kept. It says
    nothing about whether it is lived. */
@@ -70666,6 +70686,7 @@ function questComplete(p,id,o){
  return questAct(p,id,'completed',o,function(s){return s.status==='completed';},function(c){
   var n=questDays(p,c.run,o&&o.now).length, m=c.d.evidence.days;
   if(n<m)return 'this quest is finished at '+m+' kept days, and '+n+' are kept';
+  if(questPickIs(c.d)&&!questPickClosed(p,c.run))return 'it is still running, so this quest is not finished';
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
@@ -70742,7 +70763,7 @@ function questWith(p,P){return Object.assign({},p,{practice:P});}
 function questTake(p,q,level,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level});}
+ return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level, start:o.start, w0:o.w0});}
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
@@ -71000,7 +71021,10 @@ function questPickFound(p,nm){
  var key='found:'+achPatId('sab',nm);
  var m=((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&x.k===key;})[0];
  var w=m&&m.ev.filter(function(s){return s.indexOf('w:')===0;})[0];
- return w?+w.slice(2):null;}
+ if(w)return +w.slice(2);
+ /* or the weight it had on the day they said yes to it (w0, the yes step) */
+ var run=questPickOpen(p,nm), y=run&&run.steps.filter(function(s){return s.act==='accepted';})[0];
+ return y&&typeof y.w0==='number'?y.w0:null;}
 /* whole percent from the found weight to the end weight, held under 100 while
    the pattern still forms. null above the found weight and at nothing done. */
 function questPickPct(found,w,end){
@@ -71082,28 +71106,89 @@ function questPick(p,o){
   if(under){under.arch=two[i].nm; return under;}}
  return out(6,best(all))||{ok:false, why:'nothing'};}
 
+/* ---------------- the quest a yes makes ----------------
+   A side quest: a small branch off the road, beside whatever main quest is on.
+   It is a generated definition carried on its own run, so no table row and no
+   new key, and a build from before this one loads it. */
+var QP_ID='QG.';
+function questPickIs(d){return !!d&&String(d.id).indexOf(QP_ID)===0;}
+function questPickNm(d){return String(d.title).replace(/^Close the /,'');}
+function questPickDef(p,nm){
+ var holds=function(a){return [].concat.apply([],QP_UNDER[a]||[]).indexOf(nm)>=0;};
+ var arch=primaryTwo(p).two.map(function(x){return x.nm;}).filter(holds)[0]||Object.keys(QP_UNDER).filter(holds)[0]||ARCH[0].nm;
+ var c=codeOf(nm,'saboteur');
+ return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Close the '+nm,
+  intention:'Release where it sits, a little at a time, until it stops forming.',
+  arch:[questArch(arch)], pats:c&&c.ok?[c.code]:[], days:21,
+  levels:[{n:1, time:5, how:'One small release', practices:[{k:'release', say:'Release where your '+nm+' sits.'}]}],
+  evidence:{days:1}, after:{on:'release'}};}
+function questPickRuns(p){
+ return questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return questPickIs(x.d);});}
+var QP_LIVE=['accepted','active','paused'];
+function questPickOpen(p,nm){
+ var x=questPickRuns(p).filter(function(x){return QP_LIVE.indexOf(x.s.status)>=0&&questPickNm(x.d)===nm;})[0];
+ return x?x.r:null;}
+/* what is under way, and what a no is still resting: a week, and a month after
+   a second no, both read off the dated no already on the record */
+function questPickMine(p,now){
+ var t=now||Date.now(), started=[], no={}, resting=[];
+ questPickRuns(p).forEach(function(x){
+  var nm=questPickNm(x.d);
+  if(QP_LIVE.indexOf(x.s.status)>=0)started.push(nm);
+  if(x.s.status==='declined'){var n=no[nm]||(no[nm]={n:0, at:0}); n.n++; n.at=Math.max(n.at,Date.parse(x.s.endedAt));}});
+ Object.keys(no).forEach(function(nm){if(t-no[nm].at<(no[nm].n>1?30:7)*DAY_MS)resting.push(nm);});
+ return {started:started, resting:resting};}
+/* a side quest waiting or under way, which is what lights the Compass pocket */
+function questSideMine(p){
+ return questRuns(p).some(function(r){var d=questRunDef(r);
+  return !!d&&d.kind==='side'&&questShows(d)&&QP_LIVE.indexOf(questState(r).status)>=0;});}
+/* THE YES, one record: offered by CQ and taken by the person. start false is
+   later, and so is a yes while another side quest holds the one place. */
+function questPickYes(p,nm,o){
+ o=o||{};
+ var d=questPickDef(p,nm), start=o.start!==false&&!questActive(p,'side').length;
+ var r=questTake(p,d,1,{from:'cq', by:'person', now:o.now, start:start, w0:o.w0});
+ if(r.ok)r.waits=!start;
+ return r;}
+/* THE RELEASE THAT COUNTS is one whose run line names this pattern: any other
+   release is real and is not this quest's day */
+function questPickReached(p,nm,sid){
+ var id=relHitPat('sab',nm);
+ return ((p&&p.relhit&&p.relhit.log)||[]).some(function(e){return e.kind==='execute'&&e.sid===sid
+  &&(e.pats||[]).some(function(x){return x.id===id;});});}
+/* CLOSED IS READ AND NEVER STORED: a release of the quest's own reached it,
+   and the reading no longer forms it because it got lighter */
+function questPickClosed(p,run){
+ var d=questRunDef(run); if(!questPickIs(d)||!questState(run).refs.length)return false;
+ var nm=questPickNm(d); if(questPickSab(compute(),nm))return false;
+ var y=run.steps.filter(function(s){return s.act==='accepted';})[0], w=achPatWeight('sab',nm);
+ return !(y&&typeof y.w0==='number'&&w&&w.w>=y.w0);}
+
 /* WHAT CQ SAYS. It names the pick and why, and only what a release would do.
-   It asks nothing yet, because nothing is there to take a yes (slice 3). */
+   Then one question, and nothing happens until it is answered. */
 var QP_COUNT=['','one','two','three','four','five','six'];
 function questPickSay(x){
- if(!x||!x.ok)return !x||x.why==='unread'?'Nothing has been entered yet, so there is nothing to pick.'
+ if(!x||!x.ok)return !x||x.why==='unread'?'You haven\'t told me anything yet. Tell me what happened and I\'ll look.'
   :x.why==='example'?'This is a worked example. There is nothing of yours to pick.'
-  :'Nothing is formed enough to name yet.';
+  :'Nothing is close enough to chase yet. Tell me what happened today and I\'ll look again.';
  if(x.rule===4)return 'Your own word. You set '+x.said+' rituals this week and kept '+x.did+'. Keep the next one.';
- var nm=x.nm, b=x.bite, out=[];
- out.push(x.rule===1||x.rule===2?'Your '+nm+'.'
-  :x.rule===5?'The '+nm+'. It sits in the way of your '+x.arch+'.'
-  :x.rule===6?'The '+nm+'. Closing it gives you the most back.'
-  :'The '+nm+'.');
+ var nm=x.nm, b=x.bite, out=['I see something here.'];
+ out.push(x.rule===5?'Your '+nm+' is in the way of your '+x.arch+'.'
+  :x.rule===6?'Your '+nm+'. Closing it gives you the most back.'
+  :'Your '+nm+'.');
  if(x.pct!==null)out.push('You\'re '+x.pct+' percent done with it.');
  if(x.left===1)out.push('You\'re really close. One release finishes it.');
  else if(x.left<=QP_FAR)out.push('It takes '+QP_COUNT[x.left]+' small releases.');
  else out.push('It\'s a long one. Start with one release.');
  if(x.left>1&&x.pct!==null&&b&&b.pct!==null&&b.pct>x.pct)out.push('The next one is worth another '+(b.pct-x.pct)+' percent.');
+ out.push(b?'Do you want to do that, now or later?':'You have no patterns left this week. Save it for later?');
  return out.join(' ');}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_UNDER:QP_UNDER,questPickWeight:function(nm){var x=achPatWeight('sab',nm); return x&&x.w;},
  questPickOn:questPickOn,questPickPath:questPickPath,questPickRun:questPickRun,questPickPlaces:questPickPlaces,questPickSab:questPickSab,
- questPickRead:questPickRead,questPickPct:questPickPct,questPick:questPick,questPickSay:questPickSay});
+ questPickRead:questPickRead,questPickPct:questPickPct,
+ questPickDef:questPickDef,questPickOpen:questPickOpen,questPickMine:questPickMine,questPickYes:questPickYes,questPickClosed:questPickClosed,
+ questPickReached:questPickReached,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
 
 try{window.__at&&window.__at('engine/questpick.js');}catch(e){}
 /* ============================================================
@@ -104440,7 +104525,7 @@ function srcPersonBriefNow(who,userText,story){
     somebody who had never said it, and he was told he was carrying it, and places went as a guess the same way */
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
- T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
+ T(function(){o.feelings=hubHeavy().facts.feelings.filter(felt).slice(0,3);});
  T(function(){o.top=hubTopicNote();});
  /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
  T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});
@@ -122459,6 +122544,10 @@ function relReadyHtml(head,t){
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
+  /* THE BANK WORD, where it is used. It was on the Body and Journal page cards
+     and read as nothing there. In a box of no height, so the four lines and
+     the dial stay where the approved card puts them */
+  +(typeof ppBankRel==='function'?'<div class="rel-bankbox"><p class="rel-bankline">'+esc(ppBankRel(ppMicOn()))+'</p></div>':'')
   +(t?'<div class="rel-wd" role="timer" aria-label="Time">'
    +'<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g stroke="currentColor" stroke-opacity=".22" stroke-width="1">'+relTicks(55,59.5,60)+'</g>'
    +'<circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/></svg>'
@@ -122921,8 +123010,16 @@ function relOrdered(list){
  var by=function(a,b){return b.sq-a.sq||a.i-b.i;};
  /* the same weights in any door order give the same order: ties fall to the address, never to the order passed in */
  L.sort(by);
- if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return r;}catch(e){}}
- return L.sort(by);}
+ if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return relSeatFirst(r);}catch(e){}}
+ return relSeatFirst(L.sort(by));}
+/* A RELEASE ORDER THE PERSON SAID YES TO, from their practitioner, 25
+   December: those seats go first, in that order, and inside a seat and after
+   them the order above stands. Empty or cleared, nothing moves. */
+function relSeatFirst(L){
+ var o=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.relSeats)||null;
+ if(!o||!o.length)return L;
+ var at=function(n){var i=o.indexOf(n.b); return i<0?o.length:i;};
+ return L.map(function(n,j){return {n:n,j:j};}).sort(function(a,b){return at(a.n)-at(b.n)||a.j-b.j;}).map(function(x){return x.n;});}
 /* WHAT HAS ALREADY BEEN RELEASED TODAY is read off the receipts every finished
    or ended run writes (rcptWrite, engine/capture.js: the id, the time and the
    addresses reached, an undone one set aside), by the local date of the
@@ -126240,6 +126337,11 @@ function relCss(){
   '.rel-ready .rel-rd{list-style:none;padding:0;display:flex;flex-direction:column}',
   '.rel-ready .rel-rd li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:16px;',
   ' font-size:18px;line-height:1.45;color:var(--ink);text-align:left}',
+  '.rel-bankbox{position:relative;height:0;align-self:stretch}',
+  '.rel-bankline{position:absolute;top:16px;left:0;right:0;margin:0 auto;max-width:460px;font-size:14px;line-height:1.4;color:var(--mid);text-align:center}',
+  /* a phone's card scrolls and Begin lies over its foot: there the line takes
+     its own room, or Begin covered its second half */
+  '@media (max-width:719px){.rel-bankbox{height:auto}.rel-bankline{position:static;margin:16px auto 0}}',
   '.rel-qrrest.rel-stage{min-height:0;margin-top:8px}',
   /* ---- the list with a side of the nerve either side of it ---- */
   '.rel-mid{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,660px) minmax(140px,210px);',
@@ -128142,6 +128244,8 @@ function relRender(){
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
+ /* a microphone refused on an earlier visit turns the bank line to tap */
+ if((b=h.querySelector('.rel-bankline'))&&ppMicOn())ppBankAsk(b,ppBankRel);
  if((b=document.getElementById('relmine')))b.onclick=relMine;
  if((b=document.getElementById('relqrwalk')))b.onclick=function(){if(RUN.qrWalk)RUN.qrWalk.go();};
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
@@ -132665,13 +132769,20 @@ function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:nul
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
  if(x&&x.holding)HUB_SAID[x.holding.v]='what holds you back';}
-function hubHeaviest(){
+/* READING THE WEIGHT OPENS NOTHING, 26 December. The brief that goes with every
+   model turn asks for the heaviest feelings, and it asked hubHeaviest, which
+   also opens the talk about where the weight sits. So after any reply a bare
+   "yes" was taken as "that fits" and answered about a layer nobody had been
+   shown. The read is here; only a person asking opens the talk. */
+function hubHeavy(){
  var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
  var top=L[0], feel=[], x=top&&hubSurgRead(top.i);
  if(!x)return {say:'Nothing on this record is carrying charge right now.',facts:null};
  L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
- hubSurgOpen(x); hubSurgSaid(x);
- return {say:surgFirst(x),facts:{i:top.i,k:top.k,feelings:feel}};}
+ return {say:surgFirst(x),x:x,facts:{i:top.i,k:top.k,feelings:feel}};}
+function hubHeaviest(){
+ var h=hubHeavy(); if(h.x){hubSurgOpen(h.x); hubSurgSaid(h.x);}
+ return {say:h.say,facts:h.facts};}
 function hubSabs(){
  var o=surgerySabs(CURP,computeSeen()), x=o.at===null?null:hubSurgRead(o.at);
  hubSurgOpen(x);
@@ -133039,6 +133150,9 @@ function hubTake(v){
  var onTopic=hubOnTopic(); if(HUB.topic)HUB.topic.fresh=false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);
+ /* "now or later?" is answered in its own words; anything else drops the question (ui/questui.js) */
+ if(live&&kind0==='qpick'){var w=questPickHeard(v);
+  if(w){if(w==='later')hubSay(questPickLater(armed)); else hubAnswer(w==='now'?'confirm':'decline',armed); hubCardPaint(); return true;}}
  /* a setup question is waiting (ui/hubsetup.js) */
  if(hubSetTake(v,armed)){hubCardPaint(); return true;}
  if(live&&kind0==='which'&&!hubIntent(v,{})){
@@ -133957,7 +134071,8 @@ function questWaiting(){return avOwn()&&questCalm()?questDue(CURP)[0]||null:null
 function questCardRun(kind){
  var L=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind===kind&&questShows(x.d);});
- var live=L.filter(function(x){return x.s.status==='active'||x.s.status==='paused'||x.s.status==='accepted';})[0];
+ /* the one under way shows before one saved for later */
+ var live=['active','paused','accepted'].map(function(s){return L.filter(function(x){return x.s.status===s;})[0];}).filter(Boolean)[0];
  return live||L.filter(function(x){return x.s.status==='completed';}).slice(-1)[0]||null;}
 function questRdNow(){try{return (typeof readSeenOf==='function')?readSeenOf(CURP):null;}catch(e){return null;}}
 
@@ -133987,6 +134102,7 @@ function questSteps(L,run,live){
   var k=x.k, nm=QST_KIND[k]||'Practice', b='';
   if(live)b=k==='release'
    ?(x.done?'<span class="qst-k" role="img" aria-label="Done today">'+ritTickHtml(true,'currentColor')+'</span>'
+    :questPickIs(questRunDef(questRun(CURP,run)))?questBtn('qgo','Run now',run,true,'Opens the release at its places. Nothing starts until you press Begin.')
     :questBtn('release','Release',run,false,'Opens Quick release. A release you finish counts for today.'))
    :'<button type="button" class="qst-k" data-qact="did" data-qrun="'+esc(run)+'" data-qarg="'+esc(x.id)+'" aria-pressed="'+!!x.done+'" aria-label="'+esc((x.done?'Done today. ':'Mark done. ')+x.say)+'"'
      +questTip(x.done?'Done today':'Mark done',x.done?'This one is on your record for today.':'Press it when you have done it.')+'>'+ritTickHtml(!!x.done,'currentColor')+'</button>';
@@ -134008,12 +134124,13 @@ function questOfferHTML(d,kind,ask){
 /* one that was taken: today's part, the level, and the person's own switches */
 function questRunHTML(x,kind){
  var t=questRead(CURP,x.r), id=x.r.id, st=x.s.status, live=st==='active', done=st==='completed', h;
- h=questHead(kind,done?'Finished':live?'Day '+t.n+' of '+t.m:'Paused');
+ var mine=questPickIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
+ h=questHead(kind,done?'Finished':mine?(far||(waits?'Saved for later':live?'On':'Paused')):live?'Day '+t.n+' of '+t.m:waits?'Saved for later':'Paused');
  h+='<h3 class="qst-t">'+esc(t.title)+'</h3><p class="qst-p" data-say="reading">'+esc(t.intention)+'</p>'+questChips(t.arch,t.pats);
- if(!done)h+=questLevels(questRunDef(x.r),t.level,id);
+ if(!done&&!mine)h+=questLevels(questRunDef(x.r),t.level,id);
  if(t.waiting&&!done)h+='<div class="qst-w">'+questSteps(questWaitSteps(id))+'<div class="qst-b" style="padding-top:12px"><p class="qst-p" data-say="question">Change your quest to this?</p>'
   +questBtn('plan','Yes',id,true,'',1)+questBtn('plan','No',id,false,'',0)+'</div></div>';
- else if(live)h+=questSteps(t.practices,id,true);
+ else if(live||(mine&&waits))h+=questSteps(t.practices,id,true);
  h+=questWhyHTML(x,t);
  /* IS IT LIVED, asked of the person and answered by nobody else. Asked once
     something is on the record for it to be about. */
@@ -134021,7 +134138,7 @@ function questRunHTML(x,kind){
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
   +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
-   :(live&&t.kept>=t.need?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
+   :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
 /* the plan CQ put to them, in the words the yes would write */
@@ -134160,6 +134277,7 @@ var QST_DO={
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
+ qgo:function(id){questPickGo(id); return null;},
  take:function(run,q){
   var due=questWaiting(), side=questDef(q).kind==='side';
   if(questSave(function(p){return questTake(p,q,QST.lv[q]||questDef(q).levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
@@ -134212,6 +134330,63 @@ function questNamed(kind,id){
   if(r.ok&&!questKeep(CURP,r).ok)status('That is on your record. Your quest did not take the day.','fail');});
  if(questWaiting())questPaint();}
 
+/* ---------------- "I see something here" ----------------
+   One pick, one question, and nothing saved until it is answered
+   (engine/questpick.js). The yes card is not drawn: no text on the CQ screen. */
+function questPickAsk(){
+ var mine=CURP?questPickMine(CURP):{started:[],resting:[]};
+ var x=questPick(CURP,mine), say=questPickSay(x);
+ if(x.ok&&x.nm&&questCalm())HUB.armed={at:Date.now(), kind:'qpick', pid:CURP.id, nm:x.nm, nocard:true,
+  ids:x.bite?x.bite.ids.slice():[], w0:x.w};
+ return say;}
+function questPickHeard(v){
+ var t=hubNorm(v)||'';
+ if(/^(?:(?:yes|yeah|sure|ok|okay) )?(?:later|not now|not yet|save it|save it for later|for later)$/.test(t))return 'later';
+ if(/^(?:(?:yes|yeah|sure|ok|okay) )?(?:now|right now|do it now|lets do it|let's do it)(?: please)?$/.test(t)||HUB_YES.test(t))return 'now';
+ return HUB_NO.test(t)?'no':null;}
+/* save the quest if it is not on the record, and say which it was */
+function questPickKeep(a,start){
+ var run=questPickOpen(CURP,a.nm);
+ if(run){
+  var st=questState(run).status;
+  if(!start||st==='active')return {ok:true, had:true, waits:false};
+  var r=st==='paused'?questResume(CURP,run.id,QST_ME):questStart(CURP,run.id,QST_ME);
+  return r.ok?{ok:questKeep(CURP,r).ok, had:true}:{ok:true, had:true, waits:true};}
+ var y=questPickYes(CURP,a.nm,{start:start, w0:a.w0}), k=questKeep(CURP,y);
+ if(k.ok)questPaint();
+ return {ok:k.ok, waits:y.waits};}
+function questPickNow(a){
+ if(!CURP||CURP.id!==a.pid)return 'Nothing changed.';
+ /* with nothing left to run, a plain yes can only be a yes to later */
+ if(!a.ids.length)return questPickLater(a);
+ var k=questPickKeep(a,true); if(!k.ok)return 'That didn\'t save. Nothing changed.';
+ relOpen(a.ids);
+ return k.waits?'You have a side quest on, so this one is saved for later. Here is the release.':'Here it is. Press Begin when you\'re ready.';}
+function questPickLater(a){
+ if(!CURP||CURP.id!==a.pid)return 'Nothing changed.';
+ var k=questPickKeep(a,false); if(!k.ok)return 'That didn\'t save. Nothing changed.';
+ return k.had?'It\'s already in your rituals.':'Saved in your rituals. Run it when you\'re ready.';}
+/* A NO RESTS IT A WEEK, and nothing more is said about it. One already taken
+   on stays where it is: they only said not now. */
+function questPickNo(a){
+ if(!CURP||CURP.id!==a.pid||questPickOpen(CURP,a.nm))return 'Okay.';
+ var k=questKeep(CURP,questTurnDown(CURP,questPickDef(CURP,a.nm),{from:'cq', by:'person'}));
+ return k.ok?'Okay.':'That didn\'t save. Nothing changed.';}
+/* RUN NOW, from the quests page or the ritual: the places are read fresh */
+function questPickGo(id){
+ var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
+ var nm=questPickNm(d), x=questPickRead(CURP,nm);
+ if(!x){status('Your '+nm+' is not forming now. There is nothing to run.'); return;}
+ if(!x.bite){status('You have no patterns left this week.','fail'); return;}
+ if(!questPickKeep({pid:CURP.id, nm:nm, w0:x.w},true).ok){status('That did not save. Nothing changed.','fail'); return;}
+ relOpen(x.bite.ids);}
+/* how far along, for a card or a row: a percent only where one is true */
+function questPickFar(run){
+ var d=questRunDef(run); if(!questPickIs(d))return '';
+ if(questPickClosed(CURP,run))return 'Closed';
+ var x=questPickRead(CURP,questPickNm(d));
+ return x&&x.pct!==null?x.pct+'% done':'';}
+
 /* ---------------- CQ's half ----------------
    The words are in engine/hubintent.js. A read says what questToday holds and
    no more. A job names what it would do and asks, and only the yes writes.
@@ -134238,7 +134413,7 @@ function questHubJob(name,ask,make,said,from){
 cqPlug({id:'quest',
  brief:function(){return avOwn()?questBrief(CURP):null;},
  read:{
-  workon:function(){return questPickSay(questPick(CURP,{}));},
+  workon:questPickAsk,
   quest:function(){
    if(!avOwn())return 'This is a worked example. It has no quest.';
    var t=questToday(CURP), x=questCardRun('main');
@@ -134253,6 +134428,7 @@ cqPlug({id:'quest',
    setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
    return questWaiting()?'Here it is. Do you wish to take it?':'Here is your quest page.';}},
  job:{
+  qpick:{run:questPickNow, staged:function(){return questCalm();}, no:questPickNo},
   questpause:questHubJob('questpause',function(){return 'Pause your quest?';},function(p,a){return questPause(p,a.run,QST_ME);},function(){return 'Paused. The days you kept stay.';},['active']),
   questresume:questHubJob('questresume',function(){return 'Start your quest again?';},function(p,a){return questResume(p,a.run,QST_ME);},function(){return 'It is on again.';},['paused']),
   /* a practice they ask CQ to add: CQ proposes, their yes answers it, and it is one save */
@@ -139611,13 +139787,30 @@ function rit9LeftHtml(st){
   var on=st.act.some(function(p){return p.rel===n.i;});
   return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.',
    plus:{act:'r9-rel', on:on, say:on?n.k+' is on your week':'Release '+n.k+' each day for '+RIT9_REP+' days'}});}).join('');
- var fit=rit9Fit(st), lib=RIT_KINDS.filter(function(K){return K.k!=='aff'&&K.k!=='msr';}).map(function(K){
+ var fit=rit9Fit(st), quests=rit9Quests(), lib=RIT_KINDS.filter(function(K){return K.k!=='aff'&&K.k!=='msr';}).map(function(K){
   var n=fit.filter(function(p){return rit9KindOfStep(p.k)===K.k;}).length; if(!n)return '';
   return '<button type="button" class="r9-row r9-lib" data-act="r9-lib" data-id="'+K.k+'"'+rvTip(K.nm,K.says)+'>'
    +'<i class="r9-sw" style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(K.nm)+'</span>'
    +'<span class="r9-cnt" data-say="value">'+n+'</span>'+ritIc('fwd','r9-chev')+'</button>';}).join('');
- return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
+ return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Quests',quests)+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
   +'</div>'+rit9Sec('Library',lib)+'</div>';}
+
+/* EVERY QUEST THEY HAVE ON OR SAVED, 26 December, his words: "you should be
+   able to see all your active quests in the ritual builder". Drawn off the
+   runs themselves, so there is one list and no ritual row to fall out of step.
+   A pattern's quest runs from here; any other opens on the Avatar page. */
+function rit9Quests(){
+ if(!ritOwn())return '';
+ return questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&questShows(x.d)&&['active','accepted','paused'].indexOf(x.s.status)>=0;})
+  .map(function(x){
+   var mine=questPickIs(x.d), far=mine?questPickFar(x.r):'';
+   var say=far||(x.s.status==='active'?'On':x.s.status==='paused'?'Paused':'Later');
+   return '<div class="r9-row r9-quest"><button type="button" class="r9-rowb" data-act="r9-quest" data-id="'+esc(x.r.id)+'"'+rvTip(x.d.title,x.d.intention)+'>'
+    +'<i class="r9-sw" style="--c:'+ritKindCol('rel')+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(x.d.title)+'</span>'
+    +'<span class="r9-mn" data-say="value">'+esc(say)+'</span></button>'
+    +(mine&&far!=='Closed'?'<button type="button" class="btn r9-go" data-act="r9-qgo" data-id="'+esc(x.r.id)+'"'+rvTip(x.d.title,'Opens the release at its places. Nothing starts until you press Begin.')+'>Run now</button>':'')
+    +'</div>';}).join('');}
 
 /* A PAST CHALLENGE STAYS IN SIGHT WHILE IT COUNTS, 19 December, the site
    audit. Round 9 made the page's challenges the Compass's three stations, and
@@ -140048,6 +140241,8 @@ function rit9Click(ev){
  switch(a){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
+  case 'r9-qgo': questPickGo(id); ritRender(); return;
+  case 'r9-quest': setTab(TAB.INTAKE); avSub('quest'); return;
   case 'r9-morn': mornOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
@@ -143801,12 +143996,14 @@ var CBOARD=(function(){
   USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});});
   var q=P.R.T.at(youS);USED.push({x:q.x,y:q.y,w:44,h:44});var wo=P.R.T.at(P.R.x1);USED.push({x:wo.x,y:wo.y,w:60,h:48});
   var side=Math.abs(q.x-CX)>LOOP[0].dx-20,pref=P.depth!==null?(side?[[(q.x<CX?64:-64),0]]:[[0,q.y<CY?38:-38]]):q.y>H-M-130?[[0,40],[-74,0]]:null;
-  var you='You '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
+  /* the side quest's mark is claimed before You is placed, or the longer words lie over it */
+  if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+  var you='You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
   /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
-  if(LB){USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+  if(LB){if(!LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
    if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
    if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
@@ -143837,7 +144034,7 @@ var CBOARD=(function(){
   var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
  function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
  /* a quest of the person's own, waiting for an answer or under way */
- function sideMine(){try{return !!(avOwn()&&(questWaiting()||questActive(CURP,'side').length));}catch(e){return false;}}
+ function sideMine(){try{return !!(avOwn()&&(questWaiting()||questSideMine(CURP)));}catch(e){return false;}}
  function limbo(t,al){
   var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
   for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
@@ -161357,9 +161554,10 @@ function pracRowHtml(o){
   val=esc('ended');}
  else{
   var P=pracPerson(o.id), since=pracSince(P.days);
-  on=since!==null&&since<7;
+  /* a live client with Field off says only whether they practised this week */
+  on=P.days?(since!==null&&since<7):P.act7===true;
   num=P.cq!==null?String(P.cq):'\u2013';
-  val=esc(pracSinceWord(P));
+  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practised this week':'not practised this week'));
   if(o.kind==='live'&&o.sight)tags=plTags(o.sight);}
  var isBtn=o.kind!=='ended';
  var tag=isBtn?'button':'div';
@@ -161405,6 +161603,7 @@ function pracListHtml(){
   +'<div class="pr-list-col">'+(liveRows.join('')||waitRows.join('')||endedRows.join('')
     ?liveRows.join('')+waitRows.join('')+endedRows.join('')
     :'<div class="pr-empty">Nobody yet.</div>')+'</div>'
+  +pcGroupsHtml()
   +(exRows.length?'<div class="pr-rail-h"><span>Examples</span></div>'
   +'<div class="pr-list-col">'+exRows.join('')+'</div>':'');}
 
@@ -161475,19 +161674,6 @@ function pracNoteKey(){
  if(PRAC_SEL!=null&&PEOPLE[PRAC_SEL])return 'ex:'+PEOPLE[PRAC_SEL].nm;
  if(typeof PL!=='undefined'&&PL.sel)return 'g:'+PL.sel;
  return null;}
-function pracNotesHtml(key,nm){
- if(!key)return '<p class="pr-empty">Open a client to write a note.</p>';
- var notes=pracNotesFor(key).slice().reverse();
- var items=notes.map(function(n){
-  var d=new Date(n.t); var when=isNaN(d)?n.t:d.toLocaleDateString();
-  return '<div class="pr-note-item"><span class="pr-note-date">'+esc(when)+'</span>'+esc(n.text)+'</div>';
-  }).join('');
- return '<form class="pr-note-form" id="prnoteform"><textarea class="pr-note-ta" id="prnotetxt" '
-  +'placeholder="Write a note" aria-label="Write a note on '+esc(nm||'')+'"></textarea>'
-  +'<div style="margin-top:8px"><button class="btn pri" type="submit">Save note</button></div></form>'
-  +(items||'<p class="pr-empty">No notes yet.</p>')
-  +'<p class="ac-gf">Saved to this device only, never to '+esc(nm||'the record')+'’s own record and never sent anywhere.</p>';}
-
 /* ============================================================
    THE CLIENT'S ANALYTICS, round QB, kept for the worked examples. His words:
    "when I select somebody within my cohort, it gives me their analytics...
@@ -161538,7 +161724,7 @@ function pracAnd(list){
 var PRAC_NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 function pracNumW(n){return PRAC_NUMW[n]||String(n);}
 /* the day word, "2 October", off the day's own date and never the clock */
-function pracDayWord(k){return (typeof dlyDayWord==='function')?dlyDayWord(k):k;}
+function pracDayWord(k){return pracDate(k)||k;}
 /* the status words, one word per state, each with its meaning in the
    table under client: so a tooltip and a drill read the same sentence */
 var PRAC_ST={completed:'done', partial:'part done', skipped:'skipped', missed:'missed',
@@ -161803,7 +161989,7 @@ function pracAutoOpen(){
 function renderPrac(){
  var lhost=$('prlist'), chost=$('prac'), rhost=$('prrun'), nhost=$('prnotes');
  if(!lhost&&!chost)return;
- pracCss(); pracDeskCss();
+ pracCss(); pracDeskCss(); pcCss();
  /* the live rows' own rules too: before 25 December they came in only with the
     Invite sheet, so a practitioner coming back to a real client met the
     share marks at full size, hundreds of pixels each, in the rail */
@@ -161836,6 +162022,8 @@ function renderPrac(){
  pracWire();
  if(typeof pracLiveWire==='function')pracLiveWire();
  pracDeskWire();
+ pcWireMany();
+ pcDraftsKeep();
  pracMark();
  if(foc){var f=document.querySelector('[data-foc="'+foc+'"]'); if(f&&f!==document.activeElement)f.focus({preventScroll:true});}}
 /* THE FIGURE IS CHOSEN FOR A WIDTH, so it is chosen again when the width
@@ -161870,14 +162058,7 @@ function pracWire(){
  if(chost){
   chost.querySelectorAll('[data-prface]').forEach(function(b){
    b.onclick=function(){PRAC_FACE=b.getAttribute('data-prface'); renderPrac();};});}
- var nhost=$('prnotes');
- if(nhost){
-  var f=nhost.querySelector('#prnoteform');
-  if(f)f.onsubmit=function(e){
-   e.preventDefault();
-   var t=$('prnotetxt'), key=pracNoteKey();
-   if(!key||!t)return;
-   if(pracNoteAdd(key,t.value)){t.value=''; renderPrac();}};}}
+ pcWireNotes();}
 
 /* ============================================================
    THE CLIENT, ON THE RIGHT RAIL, 29 November. His words: "the right
@@ -162000,7 +162181,7 @@ function plSignedIn(){return !!((typeof authSession==='function')&&authSession()
 function plLinkOf(token){
  var base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://atuned.world/atuned.html';
  return base+'#prac='+token;}
-function plDate(t){var d=new Date(t); return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'long'});}
+function plDate(t){return pracDate(t);}
 /* the practitioner's own names for their clients, on this device only */
 function plNames(){var o=devGet('pracLiveNames'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
 function plNameOf(g){var n=plNames()[g.id]; return (typeof n==='string'&&n)?n:'Client '+g.key;}
@@ -162082,7 +162263,7 @@ function pracLiveRead(){
  if(!plSignedIn()){PL.roster=null; return Promise.resolve(false);}
  return plCall('GET','/v1/prac/roster').then(function(r){
   if(!r.ok||!r.body){PL.roster={err:plWhy(r), off:plOff(r), grants:[], invites:[]}; return false;}
-  PL.roster=r.body; return true;});}
+  PL.roster=r.body; return pcRead().then(function(){return true;});});}
 /* the real list the account page and the empty state read. Live grants only:
    a pending one has not been said yes to, and an ended one sees nothing. */
 function pracLiveGrants(){return (PL.roster&&PL.roster.grants)||[];}
@@ -162110,7 +162291,7 @@ function plEnsureSnaps(){
   PL_ASKED[g.id]=true;
   plReadSnap(g.id).then(function(){PL_ASKED[g.id]=false; plRepaint();});});}
 function plOpen(gid,keep){
- PL.sel=gid; PL.write=false; renderPrac();
+ PL.sel=gid; PL.write=false; if(PC.notes[gid]&&!PC.notes[gid].wait)delete PC.notes[gid]; renderPrac();
  return Promise.all([
   plReadSnap(gid),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
@@ -162224,6 +162405,10 @@ var PL_ST={sent:['Sent',RIT_IC.arrow,'It is on their Ritual page as a suggestion
  withdrawn:['Withdrawn',RIT_IC.back,'You took it back.']};
 function plStChip(st){var w=PL_ST[st]||[st,RIT_IC.minus,''];
  return '<span class="pl-st"'+plTip(w[0],w[2])+'><svg viewBox="0 0 24 24" aria-hidden="true">'+w[1]+'</svg>'+w[0]+'</span>';}
+function plOrderRow(x,tail){
+ var o=x.order||[];
+ return '<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(SEATGLYPH._,o[0]?seatCol(o[0]):'var(--mid)')
+  +'<span>Release order<em>'+esc(o.join(', '))+(x.why?'. \u201c'+esc(x.why)+'\u201d':'')+'</em></span></span>'+(tail||'')+'</div>';}
 function plRitRow(p,tail){
  return '<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(SEATGLYPH[p.band]||SEATGLYPH._,p.band?seatCol(p.band):'var(--mid)')
   +'<span>'+esc(ritName(p.steps)||p.steps.join(', '))+'<em>'+esc(ritOften(p.on))+', '+(p.tm||ritMin(p.steps))+' min'
@@ -162235,8 +162420,8 @@ function plRitBody(g){
   :run?(run.map(function(x){return plRitRow(x);}).join('')||accRow('What they are running','nothing'))
   :accRow('What they are running','not published yet');
  var P=PL.props[g.id], sent=Array.isArray(P)?P.map(function(p){var x=p.payload||{steps:[]};
-   return plRitRow({steps:x.steps||[],on:x.on,tm:x.tm,band:x.band,why:x.why},
-    '<span class="pf-act">'+plStChip(p.status)+(p.status==='sent'?'<button class="btn" type="button" data-plw="'+esc(p.id)+'">Withdraw</button>':'')+'</span>');}).join('')
+   var tail='<span class="pf-act">'+plStChip(p.status)+(p.status==='sent'?'<button class="btn" type="button" data-plw="'+esc(p.id)+'">Withdraw</button>':'')+'</span>';
+   return p.kind==='release'?plOrderRow(x,tail):plRitRow({steps:x.steps||[],on:x.on,tm:x.tm,band:x.band,why:x.why},tail);}).join('')
   :P&&P.err?accRow('Sent by you',P.err):'';
  return '<h3 class="pr-h">Running now</h3>'+own
   +'<h3 class="pr-h">Sent by you</h3>'+(sent||accRow('Rituals you sent','none'));}
@@ -162359,7 +162544,7 @@ function pracMineRead(){
  if(!plSignedIn()){PL.mine=null; return Promise.resolve(false);}
  return plCall('GET','/v1/prac/mine').then(function(r){
   if(!r.ok||!r.body){PL.mine={err:plWhy(r), off:plOff(r), grants:[], proposals:[], invites:[]}; return false;}
-  PL.mine=r.body; return true;});}
+  PL.mine=r.body; return pcNotesIn().then(function(){return true;});});}
 function plMineGrants(){return (PL.mine&&PL.mine.grants)||[];}
 /* the count the account page's practitioner line and the privacy list read */
 function pracSightLive(){return plMineGrants().filter(function(g){return g.status==='active';});}
@@ -162384,7 +162569,7 @@ function plC1Paint(){
      the yes is given, so it is said here, once, as a plain fact about the consent. */
   +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
-  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
+  +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your coherence, its word, the seven assemblage points and whether you practised in the last 7 days</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
   +'<p class="sh-p dim">Your stories and your name are never shared by this. Change it any time in Account, Privacy.</p>'
   +'<div class="sh-act"><button class="btn" type="button" data-plc1="no">Decline</button><button class="btn pri" type="button" data-plc1="yes">Accept</button></div></div>');
@@ -162418,6 +162603,7 @@ function plWhoRow(g){var L=plLay(), who=g.prac_label||'A practitioner';
  return '<div class="ac-grp"><div class="ac-gh" style="display:flex;gap:8px"><span>'+esc(who)+'</span><span style="margin-left:auto">Since '+esc(plDate(g.accepted_at))+'</span></div>'
   +'<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))+'<span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span></span><span class="ac-rv">always shared</span></div>'
   +sw('body','Body')+sw('field','Field')
+  +pcClientHtml(g.id)
   +'<div class="ac-row ac-act"><span class="ac-rl">Ends it at once. '+esc(who)+' is told it ended, not why.</span>'
   +'<button class="btn dgr" type="button" data-plend="'+esc(g.id)+'">Disconnect</button></div></div>';}
 /* C4, an ended connection, said once on each side until dismissed */
@@ -162449,6 +162635,7 @@ function pracPrivacyHtml(){
  return h;}
 function pracPrivacyWire(host){
  if(!host)return;
+ pcClientWire(host);
  var f=host.querySelector('#plmycode');
  if(f)f.onsubmit=function(e){e.preventDefault(); var tok=plTokenOf(($('plmyin')||{}).value);
   if(!tok){status('That is not a link or a code from a practitioner.','fail'); return;}
@@ -162480,11 +162667,15 @@ function pracPrivacyWire(host){
    is theirs from then on. The server is told after the record has it. */
 function pracRitHtml(){
  plEnsure('mine');
- var P=(PL.mine&&PL.mine.proposals)||[]; if(!P.length)return '';
- plCss();
+ var P=(PL.mine&&PL.mine.proposals)||[];
+ plCss(); pcCss();
+ var more=pcClientHtml()+pcOrderHtml();
+ if(!P.length)return more?'<div class="pl-sug">'+more+'</div>':'';
  var gs={}; plMineGrants().forEach(function(g){gs[g.id]=g;});
  return '<ul class="pl-sug">'+P.map(function(p){
-  var x=p.payload||{}, e=pracPropCheck(x), who=(gs[p.grant_id]&&gs[p.grant_id].prac_label)||'Your practitioner';
+  var who=(gs[p.grant_id]&&gs[p.grant_id].prac_label)||'Your practitioner';
+  if(p.kind==='release')return pcReleaseCard(p,who);
+  var x=p.payload||{}, e=pracPropCheck(x);
   var col=x.band?seatCol(x.band):seatCol('Throat');
   if(e.length)return '<li class="ac-grp"><div class="ac-row"><span class="ac-rl">A ritual from '+esc(who)+' could not be read here: '+esc(e.join('; '))+'.</span></div></li>';
   return '<li class="rv-sg1" style="--c:'+col+'"><div class="rv-sgh"><span class="rv-sgs" aria-hidden="true">'+plGl(ACC_SECS[0].ic,col)+'</span>'
@@ -162492,11 +162683,12 @@ function pracRitHtml(){
    +(x.why?'<p class="rv-sgd" style="color:var(--mid)">“'+esc(x.why)+'”</p>':'')
    +'<div class="rv-sgo"><span class="rv-sgc"'+plTip('From '+who,who+' wrote this for you. It is not in your practice unless you add it. They see whether you add it or say no, nothing else.')+'>'
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+ACC_SECS[0].ic+'</svg>From '+esc(who)+'</span>'
-   +'<span class="rv-sgc"><svg viewBox="0 0 24 24" aria-hidden="true">'+RIT_IC.cal+'</svg>'+esc(ritOften(x.on))+'</span></div>'
+   +'<span class="rv-sgc"><svg viewBox="0 0 24 24" aria-hidden="true">'+RIT_IC.cal+'</svg>'+esc(ritOften(x.on)+(x.when?', '+x.when:''))+'</span></div>'
    +'<div class="rv-sga"><button type="button" class="btn pri" data-plra="'+esc(p.id)+'">Add to practice</button>'
-   +'<button type="button" class="btn rv-sgq" data-plrd="'+esc(p.id)+'">Dismiss</button></div></li>';}).join('')+'</ul>';}
+   +'<button type="button" class="btn rv-sgq" data-plrd="'+esc(p.id)+'">Dismiss</button></div></li>';}).join('')+'</ul>'+(more?'<div class="pl-sug">'+more+'</div>':'');}
 function pracRitWire(host){
  if(!host)return;
+ pcClientWire(host);
  var find=function(id){return ((PL.mine&&PL.mine.proposals)||[]).filter(function(p){return p.id===id;})[0];};
  host.querySelectorAll('[data-plra]').forEach(function(b){b.onclick=function(){
   var p=find(b.getAttribute('data-plra')); if(!p)return; var x=p.payload;
@@ -162505,7 +162697,7 @@ function pracRitWire(host){
      answer that did not reach the server is said, and the next press of
      Add finds the steps already running and only wakes them */
   var ok=ritStartPlan({steps:x.steps.slice(), band:x.band||'', on:x.on?x.on.slice():null, tm:x.tm||null,
-   days:x.days||0, tags:x.band?[x.band]:[]},'Added to your practice.');
+   days:x.days||0, tags:x.band?[x.band]:[], when:x.when?x.when.charAt(0).toUpperCase()+x.when.slice(1):''},'Added to your practice.');
   if(!ok)return;
   plBusy(b,true);
   plCall('POST','/v1/prac/proposals/'+encodeURIComponent(p.id)+'/answer',{accept:true}).then(function(r){
@@ -162556,7 +162748,9 @@ function plSnapFor(g){
   try{L=pracClean(loopOf(CURP));}catch(e){L=null;}
   try{days=plDaysFor(CURP);}catch(e){days=[];}
   try{var t=ritToday0(); plans=ritPlans().map(function(p){var o=ritPlanShape(p); o.active=ritActive(p,t); return o;});}catch(e){plans=[];}}
- var s=pracShareBuild(r,g.sight,L,days,plans); s.scope_v=g.scope_v; return s;}
+ var s=pracShareBuild(r,g.sight,L,days,plans); s.scope_v=g.scope_v;
+ if(!PL.no7){try{s.active7=pcActive7();}catch(e){}}
+ return s;}
 function pracPublish(force){
  var live=pracSightLive();
  if(!live.length||!plSignedIn()||!CURP||!CURP.id||(typeof ritOwn==='function'&&!ritOwn()))return Promise.resolve(0);
@@ -162564,7 +162758,12 @@ function pracPublish(force){
  var sig=JSON.stringify(snaps.map(function(x){return [x.g.id,x.s];}));
  if(!force&&sig===PL.pubSig)return Promise.resolve(0);
  return Promise.all(snaps.map(function(x){
-  return plCall('PUT','/v1/prac/grants/'+encodeURIComponent(x.g.id)+'/snapshot',x.s).then(function(r){
+  var put=function(){return plCall('PUT','/v1/prac/grants/'+encodeURIComponent(x.g.id)+'/snapshot',x.s);};
+  return put().then(function(r){
+   /* a server from before active7 refuses the whole snapshot over it, so it is
+      sent again without, and not offered to that server again this visit */
+   if(!r.ok&&r.status===400&&/active7/.test((r.body&&r.body.error)||'')){PL.no7=true; delete x.s.active7; return put();}
+   return r;}).then(function(r){
    if(!r.ok&&force)status('Your practitioner’s copy was not updated: '+plWhy(r),'fail');
    return r.ok;});})).then(function(oks){
   if(oks.every(Boolean)){PL.pubSig=sig; PL.pubAt=Date.now();}
@@ -162572,7 +162771,9 @@ function pracPublish(force){
 /* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
    stayed in the page for whoever used this browser next, until a reload. */
 function pracLiveForget(){
- PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL_ASKED={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL_ASKED={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig=''; PL.notesIn={}; PL.no7=false;
+ pcForget();
+ Object.keys(PRAC_DRAFT).forEach(function(k){if(k.indexOf('g:')===0)delete PRAC_DRAFT[k];}); pcDraftsRead(); pcDraftsKeep();
  if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
  plRepaint();}
 function plRepaint(){
@@ -162613,17 +162814,20 @@ try{window.__at&&window.__at('ui/praclive.js');}catch(e){}
    reach this page (pracClean). Never a story or a journal line.
 
    WHAT IT CAN SEND. A live client takes one ritual at a time: practice, days,
-   a line (POST /v1/prac/grants/:id/proposals). The server carries no release
-   order, no time of day and no line to many people, so none of those three
-   controls is drawn for a live client. A worked example is not a person:
-   nothing is sent for one, and the button says so.
+   time of day, a line (POST /v1/prac/grants/:id/proposals), and a release
+   order of up to four seats. An older server takes neither the order nor the
+   time, so neither is drawn for a live client until it answers for groups or
+   times (ui/praccircle.js pcRead). A worked example is not a person: nothing
+   is sent for one, and the button says so.
    ============================================================ */
 var PRAC_EDIT=false, PRAC_KIND='rit', PRAC_SLOT=null, PRAC_MORE=false,
  PRAC_TICK={}, PRAC_DAY=null, PRAC_DRAFT={}, PRAC_LINE='';
 var PRAC_TIMES=['Morning','Midday','Evening'];
 var PRAC_ANG=[-60,-21,21,60], PRAC_RR=36, PRAC_SLOTS=4;
 
-function pracDeskReset(){PRAC_EDIT=false; PRAC_SLOT=null; PRAC_MORE=false; PRAC_TICK={}; PRAC_DAY=null; PRAC_KIND='rit';}
+function pracDeskReset(){PRAC_EDIT=false; PRAC_SLOT=null; PRAC_MORE=false; PRAC_TICK={}; PRAC_DAY=null; PRAC_KIND='rit'; PC_GROUP=null;}
+/* releases and a time of day: a worked example always, a live client when the server carries them */
+function pracFull(P){return !P.live||pcNewServer();}
 
 /* ---------------- the record, read ---------------- */
 function pracUniq(list){return list.filter(function(x,i){return x&&list.indexOf(x)===i;});}
@@ -162641,7 +162845,8 @@ function pracPerson(id){
  var o=plSnapOf(gid), s=o&&o.snap, sum=(s&&s.sum)||(g.summary&&g.summary.sum)||null;
  var body=!!(g.sight.body&&s&&s.body), field=(g.sight.field&&s&&s.field)?s.field:null;
  var rows=body?s.body.addrs:((sum&&sum.loaded)||[]);
- return {id:id, gid:gid, nm:plNameOf(g), live:true, grant:g, sum:sum, cq:pracCqOf(sum), sub:'',
+ var a7=s&&typeof s.active7==='boolean'?s.active7:(g.summary&&typeof g.summary.active7==='boolean'?g.summary.active7:null);
+ return {id:id, gid:gid, nm:plNameOf(g), live:true, grant:g, sum:sum, cq:pracCqOf(sum), sub:'', act7:a7,
   days:field?plDaysToToday(field):null, shared:!!g.sight.field,
   places:g.sight.body?rows.filter(function(a){return a.k!==a.b;}):[],
   seats:pracUniq(rows.map(function(a){return a.b;})),
@@ -162692,7 +162897,7 @@ function pracOpenId(){
  if(typeof pracLiveOpenGrant==='function'&&pracLiveOpenGrant())return 'g:'+PL.sel;
  return null;}
 function pracMode(){
- if(pracTicked().length>1)return 'many';
+ if(PC_GROUP||pracTicked().length>1)return 'many';
  return PRAC_EDIT&&pracOpenId()?'edit':'one';}
 
 /* ---------------- accountability, one person ---------------- */
@@ -162709,6 +162914,7 @@ function pracAcctHtml(){
 
 /* ---------------- the draft on the wheel ---------------- */
 function pracDraft(id){
+ pcDraftsRead(); id=pcDraftKey(id);
  return PRAC_DRAFT[id]||(PRAC_DRAFT[id]={rit:[],rel:[],on:[0,1,2,3,4,5,6],time:'Morning',msg:''});}
 /* the practice a seat calls for is the app's own rule (ritFor): the seat's
    track, the lightest first, never a teacher's own and never the deep tier */
@@ -162744,7 +162950,7 @@ function pracCol(b){return b?seatCol(b):'var(--accent)';}
 /* ---------------- the wheel ---------------- */
 function pracWheelHtml(){
  var P=pracPerson(pracOpenId()), D=pracDraft(P.id);
- var sides=P.live?['rit']:['rel','rit'];
+ var full=pracFull(P), sides=full?['rel','rit']:['rit'];
  var top=P.seats[0]||'', spokes='', slots='';
  sides.forEach(function(k){
   var d=k==='rit'?1:-1;
@@ -162758,14 +162964,14 @@ function pracWheelHtml(){
      +'<span class="pr-st">'+(k==='rit'?'Ritual':'Release')+'</span></div>';
     continue;}
    var it=pracItem(k,x0), col=pracCol(it.b);
-   var time=(k==='rit'&&!P.live)?', '+(x0.time||D.time).toLowerCase():'';
+   var time=(k==='rit'&&full)?', '+(x0.time||D.time).toLowerCase():'';
    spokes+='<path style="stroke:'+col+'" d="M'+(x*0.42).toFixed(1)+' '+(y*0.42).toFixed(1)+'L'+(x*0.9).toFixed(1)+' '+(y*0.9).toFixed(1)+'"/>';
    var key=k+','+i;
    slots+='<button type="button" class="pr-slot pr-'+k+(PRAC_SLOT===key?' on':'')+'" style="'+pos+';--c:'+col+'" data-prslot="'+key+'" data-foc="slot:'+key+'" '
     +'aria-pressed="'+(PRAC_SLOT===key)+'" aria-label="Change '+esc(it.nm)+'"><span class="pr-sd">'+(i+1)+'</span>'
     +'<span class="pr-st">'+esc(it.nm)+(k==='rit'?'<small>'+esc(it.sub+time)+'</small>':'')+'</span></button>';}});
  return '<div class="pr-wheelbox pr-swap" data-prdrop="1"><div class="pr-wheel" role="group" aria-label="'
-  +esc(P.nm+' at the centre'+(P.live?', rituals on the right':', releases on the left, rituals on the right'))+'">'
+  +esc(P.nm+' at the centre'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
   +'<svg viewBox="-66 -50 132 100" aria-hidden="true"><circle r="'+PRAC_RR+'"/>'+spokes+'</svg>'
   +'<div class="pr-hub" style="--c:'+pracCol(top)+'"><span>'+esc(P.nm)+'</span>'+(P.cq!==null?'<b>'+P.cq+'</b>':'')+'</div>'
   +slots+'</div></div>';}
@@ -162781,7 +162987,7 @@ function pracEditorHtml(P){
   +(k==='rit'?esc(ritPr(x.k).min+' minutes'+(x.b?', for the '+x.b:'')):'Release')+'</p>';
  if(k==='rit'){
   h+='<h3 class="pr-h">Days</h3>'+pracDayPick(x.on||D.on,'data-priday');
-  if(!P.live)h+='<h3 class="pr-h">Time</h3><div class="pr-seg">'+PRAC_TIMES.map(function(t){
+  if(pracFull(P))h+='<h3 class="pr-h">Time</h3><div class="pr-seg">'+PRAC_TIMES.map(function(t){
     return '<button type="button" data-pritime="'+t+'" data-foc="itime:'+t+'" aria-pressed="'+((x.time||D.time)===t)+'">'+t+'</button>';}).join('')+'</div>';}
  h+='<h3 class="pr-h">Order</h3><div class="pr-two"><button type="button" class="btn" data-prmv="-1" data-foc="mv:-1"'+(i?'':' disabled')+'>Earlier</button>'
   +'<button type="button" class="btn" data-prmv="1" data-foc="mv:1"'+(i<D[k].length-1?'':' disabled')+'>Later</button></div>'
@@ -162793,9 +162999,9 @@ function pracEditHtml(){
  var h='<div class="pr-edit"><button type="button" class="btn pr-back" data-prback="1" data-foc="back">Back to body</button>';
  var done='</div>';
  if(PRAC_SLOT)return h+pracEditorHtml(P)+done;
- var kind=P.live?'rit':PRAC_KIND, C=pracCards(P,kind), n=PRAC_MORE?C.length:5;
+ var full=pracFull(P), kind=full?PRAC_KIND:'rit', C=pracCards(P,kind), n=PRAC_MORE?C.length:5;
  h+='<h2 class="pr-for">For '+esc(P.nm)+'</h2>';
- if(!P.live)h+='<div class="pr-seg">'+[['rel','Releases'],['rit','Rituals']].map(function(t){
+ if(full)h+='<div class="pr-seg">'+[['rel','Releases'],['rit','Rituals']].map(function(t){
    return '<button type="button" data-prkind="'+t[0]+'" data-foc="kind:'+t[0]+'" aria-pressed="'+(kind===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
  h+='<div class="pr-cards">'+C.slice(0,n).map(function(c){
    return '<button type="button" class="pr-card" data-prcard="'+esc(c.v)+'" data-foc="card:'+esc(c.v)+'" style="--c:'+pracCol(c.b)+'"'+(c.on?' aria-disabled="true"':'')+'>'
@@ -162804,10 +163010,10 @@ function pracEditHtml(){
   +(C.length>5?'<button type="button" class="btn pr-wide" data-prmore="1" data-foc="more" aria-expanded="'+PRAC_MORE+'">'
    +(PRAC_MORE?'Show fewer':'Show all '+C.length)+'</button>':'')+'</div>';
  h+='<h3 class="pr-h">Days for all</h3>'+pracDayPick(D.on,'data-prday');
- if(!P.live)h+='<select class="pr-sel-in" data-prtime="1" data-foc="time" aria-label="Time of day">'+PRAC_TIMES.map(function(t){
+ if(full)h+='<select class="pr-sel-in" data-prtime="1" data-foc="time" aria-label="Time of day">'+PRAC_TIMES.map(function(t){
    return '<option'+(D.time===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>';
  h+='<label class="pr-h" for="prmsg">A line from you</label><textarea class="pr-note-ta" id="prmsg" data-foc="msg" maxlength="600" rows="2">'+esc(D.msg)+'</textarea>'
-  +'<button type="button" class="btn pri pr-wide" data-prsend="1" data-foc="send"'+(D.rit.length||(!P.live&&D.rel.length)?'':' disabled')+'>Send to '+esc(P.nm)+'</button>'
+  +'<button type="button" class="btn pri pr-wide" data-prsend="1" data-foc="send"'+(D.rit.length||(full&&D.rel.length)?'':' disabled')+'>Send to '+esc(P.nm)+'</button>'
   +'<p class="pr-side">Nothing changes until '+esc(P.nm)+' says yes.</p>';
  if(P.live)h+=plRitBody(P.grant);
  return h+done;}
@@ -162818,17 +163024,27 @@ function pracSend(btn){
  if(!P.live){status(P.nm+' is a worked example, so nothing was sent.','fail'); return;}
  var list=D.rit.map(function(x){
   var on=(x.on||D.on).slice().sort(function(a,b){return a-b;});
-  return {x:x, n:on.length, p:{steps:[x.k], on:on.length<7?on:null, tm:null, days:0, band:x.b||'', why:D.msg.trim()}};});
+  var p={steps:[x.k], on:on.length<7?on:null, tm:null, days:0, band:x.b||'', why:D.msg.trim()};
+  if(pracFull(P))p.when=(x.time||D.time).toLowerCase();
+  return {x:x, n:on.length, p:p};});
+ var order=pracFull(P)&&D.rel.length?{order:D.rel.slice(0,4), why:D.msg.trim()}:null;
  if(list.some(function(q){return !q.n;})){status('Pick at least one day for every ritual.','fail'); return;}
  var bad=[]; list.forEach(function(q){bad=bad.concat(pracPropCheck(q.p));});
+ if(order)bad=bad.concat(pracReleaseCheck(order));
  if(bad.length){status('Not sent: '+bad.join('; ')+'.','fail'); return;}
  var gid=P.gid, sent=0; plBusy(btn,true);
+ var done=function(){status((sent===1?'Sent. It is':'Sent '+sent+'. They are')+' on their Ritual page as a suggestion from you.','ok'); return plOpen(gid,true);};
+ var stop=function(r){plBusy(btn,false); status((sent?'Sent '+sent+', then stopped. ':'')+plWhy(r),'fail'); return plOpen(gid,true);};
+ var post=function(kind,p){return plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals',{kind:kind, payload:p});};
  var next=function(){
-  var q=list[sent];
-  if(!q){status((sent===1?'Sent. It is':'Sent '+sent+'. They are')+' on their Ritual page as a suggestion from you.','ok'); return plOpen(gid,true);}
-  return plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals',{kind:'ritual', payload:q.p}).then(function(r){
-   if(!r.ok){plBusy(btn,false); status((sent?'Sent '+sent+', then stopped. ':'')+plWhy(r),'fail'); return plOpen(gid,true);}
-   D.rit.splice(D.rit.indexOf(q.x),1); sent++; return next();});};
+  var q=list.shift();
+  if(q)return post('ritual',q.p).then(function(r){
+   if(!r.ok)return stop(r);
+   D.rit.splice(D.rit.indexOf(q.x),1); sent++; return next();});
+  if(!order)return done();
+  return post('release',order).then(function(r){
+   if(!r.ok)return stop(r);
+   D.rel=[]; order=null; sent++; return next();});};
  next();}
 
 /* ---------------- many people ---------------- */
@@ -162847,11 +163063,12 @@ function pracManyHtml(){
  var head=M.cols.map(function(k){
   var d=new Date(k+'T12:00');
   return '<th scope="col"><button type="button" data-prcol="'+k+'" data-foc="col:'+k+'" aria-pressed="'+(k===M.day)+'" aria-label="'+esc(pracDayWord(k))+'">'
-   +d.toLocaleDateString('en-US',{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
+   +d.toLocaleDateString(undefined,{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
  var rows=M.list.map(function(P){
   var a=pracAcct(P.days);
   var doing=P.days?(P.yes.length?P.yes.map(function(y){return y.name;}).join(', '):'Nothing taken on yet')
    :(P.shared?'No days read yet':'Field, not shared');
+  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practised this week':'not practised this week');
   return '<tr><th scope="row">'+esc(P.nm)+'<small>'+esc(doing)+'</small></th>'+M.cols.map(function(k){
     var st=pracStOn(P,k);
     return '<td'+(k===M.day?' class="at"':'')+'>'+(st?'<i class="pr-cell st-'+esc(st)+'" role="img" aria-label="'+esc(P.nm+', '+pracDayWord(k)+', '+pracStWord(st))+'" title="'
@@ -162862,13 +163079,14 @@ function pracManyHtml(){
   +'<div class="pr-key">'+PRAC_KEY.map(function(x){return '<span><i class="pr-cell st-'+x[0]+'"></i>'+x[1]+'</span>';}).join('')+'</div></div>';}
 function pracManyRailHtml(){
  var M=pracManyRead(), n=M.list.length;
- var known=M.list.filter(function(P){return P.days;});
- var wk=known.filter(function(P){var s=pracSince(P.days); return s!==null&&s<7;}).length;
- var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">Accountability</span><span class="ins-kd">'+n+' people, '+PRAC_WINDOW_WORD+'</span></span>'
+ var known=M.list.filter(function(P){return P.days||typeof P.act7==='boolean';});
+ var wk=known.filter(function(P){if(!P.days)return P.act7; var s=pracSince(P.days); return s!==null&&s<7;}).length;
+ var g=PC_GROUP&&pcGroup(PC_GROUP), ids=M.list.map(function(P){return P.id;});
+ var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">'+esc(g?g.name:'Accountability')+'</span><span class="ins-kd">'+n+(n===1?' person, ':' people, ')+PRAC_WINDOW_WORD+'</span></span>'
   +(known.length?'<span class="ins-fg">'+wk+'<small> of '+known.length+'</small></span>':'')+'</div>'
   +(known.length?'<p class="pr-side pr-right">practised this week</p>':'');
  if(M.day){
-  h+='<h3 class="pr-h">'+esc(new Date(M.day+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'</h3><div class="pr-rows">'
+  h+='<h3 class="pr-h">'+esc(pracDate(M.day))+'</h3><div class="pr-rows">'
    +PRAC_KEY.map(function(x){
     var who=M.list.filter(function(P){return pracStOn(P,M.day)===x[0];});
     return who.length?'<div class="pr-row"><span>'+x[1]+'</span><span class="pr-side">'+esc(who.map(function(P){return P.nm;}).join(', '))+'</span></div>':'';}).join('');
@@ -162879,12 +163097,8 @@ function pracManyRailHtml(){
  if(word.length)h+='<h3 class="pr-h">Could use a word</h3><div class="pr-rows">'+word.map(function(P){
    return '<div class="pr-row"><span class="pr-pl">'+esc(P.nm)+'<small>'+esc(pracWord(P))+'</small></span>'
     +'<button type="button" class="btn" data-propen="'+esc(P.id)+'" data-foc="open:'+esc(P.id)+'" aria-label="Open '+esc(P.nm)+'">Open</button></div>';}).join('')+'</div>';
- /* no route carries one line to many people, so with a live client ticked
-    this is not drawn at all */
- if(!M.list.some(function(P){return P.live;}))
-  h+='<label class="pr-h" for="prline">To these '+n+'</label><textarea class="pr-note-ta" id="prline" data-foc="line" maxlength="600" rows="2" placeholder="One line to everyone selected">'+esc(PRAC_LINE)+'</textarea>'
-   +'<button type="button" class="btn pri pr-wide" data-prlinesend="1" data-foc="linesend">Send</button>'
-   +'<p class="pr-side">Each person gets it alone. Nobody sees who else was picked.</p>';
+ /* the line, the group and the times, ui/praccircle.js */
+ h+=pcLineHtml(M.list)+pcTimeHtml(ids)+pcGroupHtml(ids);
  return h;}
 
 /* ---------------- the presses ---------------- */
@@ -162912,9 +163126,9 @@ function pracDeskWire(){
  pracEach(r,'[data-propen]',function(b){b.onclick=function(){pracGo(b.getAttribute('data-propen'));};});
  pracEach(c,'[data-prcol]',function(b){b.onclick=function(){PRAC_DAY=b.getAttribute('data-prcol'); renderPrac();};});
  pracEach(r,'[data-prline], #prline',function(t){t.oninput=function(){PRAC_LINE=t.value;};});
- pracEach(r,'[data-prlinesend]',function(b){b.onclick=function(){status('These are worked examples, so nothing was sent.','fail');};});
+ pracEach(r,'[data-prlinesend]',function(b){b.onclick=function(){pcLineSend(b,pracTicked());};});
  var id=pracOpenId(); if(pracMode()!=='edit'||!id)return;
- var P=pracPerson(id), D=pracDraft(id), kind=P.live?'rit':PRAC_KIND;
+ var P=pracPerson(id), D=pracDraft(id), kind=pracFull(P)?PRAC_KIND:'rit';
  var at=function(){return PRAC_SLOT.split(',');};
  pracEach(c,'[data-prslot]',function(b){b.onclick=function(){
   var v=b.getAttribute('data-prslot'); PRAC_SLOT=PRAC_SLOT===v?null:v; if(PRAC_SLOT)PRAC_KIND=v.split(',')[0]; renderPrac();};
@@ -162935,7 +163149,7 @@ function pracDeskWire(){
  pracEach(r,'[data-prdone]',function(b){b.onclick=function(){
   var was=PRAC_SLOT; PRAC_SLOT=null; renderPrac();
   var s=document.querySelector('[data-prslot="'+was+'"]'); if(s)s.focus({preventScroll:true});};});
- pracEach(r,'#prmsg',function(t){t.oninput=function(){D.msg=t.value;};});
+ pracEach(r,'#prmsg',function(t){t.oninput=function(){D.msg=t.value; pcDraftsKeep();};});
  pracEach(r,'[data-prsend]',function(b){b.onclick=function(){pracSend(b);};});}
 function pracEsc(e){if(e.key==='Escape'&&PRAC_SLOT){e.preventDefault(); PRAC_SLOT=null; renderPrac();}}
 /* A CARD IS PRESSED OR CARRIED. It follows the pointer onto the wheel and
@@ -163076,6 +163290,8 @@ function pracDeskCss(){
    +'background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}',
   '.pr-edit .pr-note-ta,.pr-many+* .pr-note-ta{min-height:64px}',
   /* many people */
+  /* the practitioner's centre is white in every view, inside the stage's own hairline */
+  'body.tab-prac #prac{background:var(--bg);border-radius:inherit}',
   '.pr-many{width:100%;padding:8px 2px;box-sizing:border-box}',
   '.pr-trk{width:100%;overflow-x:auto}',
   '.pr-trk table{border-collapse:separate;border-spacing:0 8px;width:100%;min-width:1118px;table-layout:fixed;font-family:var(--sans);color:var(--ink)}',
@@ -163087,6 +163303,8 @@ function pracDeskCss(){
   '.pr-trk tbody th{font-size:15px;font-weight:600}.pr-trk tbody th small{display:block;font-size:13px;font-weight:400;color:var(--mid);line-height:1.3}',
   '.pr-trk td{height:42px;padding:0 1px;vertical-align:middle}.pr-trk tbody th{vertical-align:middle}.pr-trk .pr-kept{width:44px;text-align:right;font-size:14px}',
   '.pr-cell{display:block;height:42px;border-radius:var(--r-xs);border:1px solid var(--edge);box-sizing:border-box}',
+  /* .st-none is also a paragraph's class elsewhere, and its 10px top margin reached these */
+  '.pr-cell.st-none{margin-top:0}',
   '.pr-trk td.at .pr-cell{box-shadow:0 0 0 2px var(--ink)}',
   '.pr-cell.st-completed{background:var(--accent);border-color:var(--accent)}',
   '.pr-cell.st-partial{background:linear-gradient(to top,var(--accent) 50%,transparent 50%);border-color:var(--accent)}',
@@ -163286,6 +163504,402 @@ function pracBodyDrop(){
  PB=null; PB_HOST=null;}
 
 try{window.__at&&window.__at('ui/pracbody.js');}catch(e){}
+/* ============================================================
+   THE PRACTITIONER AND THEIR PEOPLE, slice 2 of the wireframe approved on 25
+   December: notes on a person (Only me, Shared), groups, a time set for
+   several, a line to many, and the client's side of each.
+
+   TWO KINDS, KEPT APART. A worked example is not a person: its notes, groups
+   and times are kept on this device and nothing is sent. A live client's go
+   to the server, and only where the server has the route: a 404 'no such
+   route' or a 501 means the control is not drawn at all. A group or a time is
+   one kind or the other, never both.
+
+   Never a story. Nobody is ordered by coherence: every list here is in the
+   order it was made or picked. The client's yes stays the gate.
+   ============================================================ */
+var PC={has:{groups:false,sessions:false,lines:false,notes:true}, groups:[], sessions:[], notes:{},
+ tab:'me', text:'', del:false, form:{title:'',day:'',time:'19:00',step:''}, gname:'', busy:false};
+var PC_GROUP=null;
+var PC_ANS={'in':'In', not_today:'Not today', done:'Done'};
+function pcOff(r){return !!r&&!r.ok&&(r.status===501||(r.status===404&&!!r.body&&r.body.error==='no such route'));}
+function pcId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+/* this device's own: the worked examples' groups and times */
+function pcStore(){var o=devGet('pracCircle'); o=(o&&typeof o==='object')?o:{};
+ return {groups:Array.isArray(o.groups)?o.groups:[], sessions:Array.isArray(o.sessions)?o.sessions:[]};}
+function pcKeep(o){var r=devSet('pracCircle',o);
+ if(!r.ok)status('Not saved. This browser would not keep it.','fail'); return r.ok;}
+function pcForget(){PC.has={groups:false,sessions:false,lines:false,notes:true}; PC.groups=[]; PC.sessions=[]; PC.notes={}; PC.text=''; PC_GROUP=null;}
+/* what this server carries, asked once a read of the roster. release and
+   time of day came with the same server, so either route says yes to both */
+function pcRead(){
+ return Promise.all([plCall('GET','/v1/prac/groups'),plCall('GET','/v1/prac/sessions')]).then(function(a){
+  var g=a[0], s=a[1];
+  PC.has.groups=!!(g.ok&&g.body&&Array.isArray(g.body.groups)); PC.groups=PC.has.groups?g.body.groups:[];
+  PC.has.sessions=!!(s.ok&&s.body&&Array.isArray(s.body.sessions)); PC.sessions=PC.has.sessions?s.body.sessions:[];
+  PC.has.lines=PC.has.groups||PC.has.sessions;
+  if(!PC.has.notes){PC.has.notes=true; PC.notes={};}});}
+function pcNewServer(){return PC.has.groups||PC.has.sessions;}
+
+/* ---------------- who ---------------- */
+function pcNm(id){return pracPerson(id).nm;}
+function pcExId(name){var i=PEOPLE.findIndex(function(p){return p.nm===name;}); return i<0?null:'ex:'+i;}
+function pcExKey(id){return 'ex:'+PEOPLE[+id.slice(3)].nm;}
+function pcKind(ids){
+ var ex=ids.filter(function(i){return i.indexOf('ex:')===0;}).length;
+ return !ids.length?null:(ex===ids.length?'ex':(ex===0?'live':'mixed'));}
+/* every group, the server's and this device's, in the order they were made */
+function pcGroups(){
+ return (PC.has.groups?PC.groups.map(function(g){
+   return {id:g.id, name:g.name, live:true, ids:(g.grant_ids||[]).map(function(x){return 'g:'+x;})};}):[])
+  .concat(pcStore().groups.map(function(g){
+   return {id:g.id, name:g.name, live:false, ids:g.names.map(pcExId).filter(Boolean)};}));}
+function pcGroup(id){return pcGroups().filter(function(g){return g.id===id;})[0]||null;}
+function pcOpenGroup(id){
+ var g=pcGroup(id); if(!g)return;
+ pracDrillClear(); pracDeskReset(); PC_GROUP=id; PC.del=false; PC.gname=g.name;
+ g.ids.forEach(function(x){PRAC_TICK[x]=true;});
+ renderPrac();}
+/* a save to the server or to this device, then the list read again */
+function pcDone(btn,r,ok,after){
+ plBusy(btn,false);
+ if(pcOff(r)){status('That is not switched on on the server yet.','fail'); return pcRead().then(plRepaint);}
+ if(!r.ok){status(plWhy(r),'fail'); return;}
+ status(ok,'ok'); return after();}
+function pcGroupSave(btn,g,name,ids){
+ name=String(name||'').trim().slice(0,60);
+ if(!name){status('Give the group a name.','fail'); return;}
+ var kind=g?(g.live?'live':'ex'):pcKind(ids);
+ if(g&&ids&&ids.length&&pcKind(ids)!==kind){status('A group holds real clients or worked examples, not both.','fail'); return;}
+ if(kind==='ex'){
+  var o=pcStore(), x=g?o.groups.filter(function(q){return q.id===g.id;})[0]:null;
+  if(!x){x={id:'lg_'+pcId(), names:[]}; o.groups.push(x);}
+  x.name=name; if(ids)x.names=ids.map(function(i){return PEOPLE[+i.slice(3)].nm;});
+  if(pcKeep(o)){status('Saved on this device. These are worked examples.','ok'); pcOpenGroup(x.id);}
+  return;}
+ var body={name:name}; if(ids)body.grant_ids=ids.map(function(i){return i.slice(2);});
+ plBusy(btn,true);
+ plCall(g?'PUT':'POST','/v1/prac/groups'+(g?'/'+encodeURIComponent(g.id):''),body).then(function(r){
+  return pcDone(btn,r,'Saved.',function(){return pcRead().then(function(){pcOpenGroup(r.body.group.id);});});});}
+function pcGroupDelete(btn,g){
+ var gone=function(){PC_GROUP=null; PRAC_TICK={}; renderPrac();};
+ if(!g.live){var o=pcStore(); o.groups=o.groups.filter(function(q){return q.id!==g.id;}); if(pcKeep(o)){status('Group deleted.','ok'); gone();} return;}
+ plBusy(btn,true);
+ plCall('DELETE','/v1/prac/groups/'+encodeURIComponent(g.id)).then(function(r){
+  return pcDone(btn,r,'Group deleted.',function(){return pcRead().then(gone);});});}
+
+/* ---------------- times ---------------- */
+/* every written date and time on the page and on the client's side, in the
+   device's own language, order and clock: short weekday, short month, the
+   year only when it is not this one. A day key is read at noon */
+function pracDate(t,time){
+ var d=(typeof t==='string'&&t.length===10)?new Date(t+'T12:00'):new Date(t);
+ if(isNaN(d))return '';
+ var o={weekday:'short',month:'short',day:'numeric'};
+ if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';
+ if(time){o.hour='numeric'; o.minute='2-digit';}
+ return d.toLocaleString(undefined,o);}
+function pcPracticeName(ritual){return ritual&&ritual.steps?(ritName(ritual.steps)||ritual.steps.join(', ')):'';}
+/* what is coming for these people: not cancelled, not more than a day gone */
+function pcSessionsFor(ids){
+ var live=PC.has.sessions?PC.sessions.map(function(s){
+   return {id:s.id, live:true, title:s.title, at:s.at, ritual:s.ritual, cancelled:!!s.cancelled_at,
+    who:(s.invitees||[]).map(function(v){return {id:'g:'+v.grant_id, nm:plNameOf({id:v.grant_id,key:v.key}), answer:v.answer};})};}):[];
+ var ex=pcStore().sessions.map(function(s){
+   return {id:s.id, live:false, title:s.title, at:s.at, ritual:s.ritual, cancelled:!!s.cancelled,
+    who:s.names.map(function(n){return {id:pcExId(n), nm:n, answer:null};})};});
+ var from=Date.now()-86400000;
+ return live.concat(ex).filter(function(s){
+   return !s.cancelled&&Date.parse(s.at)>from&&s.who.some(function(w){return ids.indexOf(w.id)>=0;});})
+  .sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);});}
+function pcTomorrow(){var d=new Date(Date.now()+86400000);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function pcSetTime(btn,ids){
+ var f=PC.form, title=f.title.trim().slice(0,80), at=new Date((f.day||pcTomorrow())+'T'+(f.time||''));
+ if(!title){status('Give it a title.','fail'); return;}
+ if(isNaN(at)||at.getTime()<=Date.now()){status('Pick a day and a time that are still ahead.','fail'); return;}
+ if(at.getTime()>Date.now()+365*86400000){status('Pick a day within a year.','fail'); return;}
+ var ritual=f.step?{steps:[f.step]}:null, clear=function(){PC.form={title:'',day:'',time:f.time,step:''};};
+ if(pcKind(ids)==='ex'){
+  var o=pcStore();
+  o.sessions.push({id:'ls_'+pcId(), title:title, at:at.toISOString(), ritual:ritual, names:ids.map(function(i){return PEOPLE[+i.slice(3)].nm;})});
+  if(pcKeep(o)){clear(); status('Set on this device. These are worked examples, so nothing was sent.','ok'); renderPrac();}
+  return;}
+ var body={title:title, at:at.toISOString()}, g=PC_GROUP&&pcGroup(PC_GROUP);
+ if(g&&g.live&&pcSame(g.ids,ids))body.group_id=g.id; else body.grant_ids=ids.map(function(i){return i.slice(2);});
+ if(ritual)body.ritual=ritual;
+ plBusy(btn,true);
+ plCall('POST','/v1/prac/sessions',body).then(function(r){
+  return pcDone(btn,r,'Set. Each person sees it in their own time.',function(){clear(); return pcRead().then(renderPrac);});});}
+function pcCancel(btn,id){
+ if(id.indexOf('ls_')===0){var o=pcStore(); o.sessions.forEach(function(s){if(s.id===id)s.cancelled=true;});
+  if(pcKeep(o)){status('Cancelled.','ok'); renderPrac();} return;}
+ plBusy(btn,true);
+ plCall('POST','/v1/prac/sessions/'+encodeURIComponent(id)+'/cancel').then(function(r){
+  return pcDone(btn,r,'Cancelled.',function(){return pcRead().then(renderPrac);});});}
+function pcSame(a,b){return a.length===b.length&&a.every(function(x){return b.indexOf(x)>=0;});}
+
+/* ---------------- a line to many ---------------- */
+function pcLineSend(btn,ids){
+ var text=PRAC_LINE.trim();
+ var live=ids.filter(function(i){return i.indexOf('g:')===0;});
+ if(!live.length){status('These are worked examples, so nothing was sent.','fail'); return;}
+ if(!text){status('Write the line first.','fail'); return;}
+ var g=PC_GROUP&&pcGroup(PC_GROUP), body={text:text};
+ if(g&&g.live&&pcSame(g.ids,ids))body.group_id=g.id; else body.grant_ids=live.map(function(i){return i.slice(2);});
+ plBusy(btn,true);
+ plCall('POST','/v1/prac/lines',body).then(function(r){
+  if(pcOff(r)){PC.has.lines=false; status('That is not switched on on the server yet.','fail'); renderPrac(); return;}
+  return pcDone(btn,r,'Sent to '+((r.body&&r.body.sent)||0)+', each alone.'+(live.length<ids.length?' Nothing was sent for the examples.':''),
+   function(){PRAC_LINE=''; PC.notes={}; renderPrac();});});}
+
+/* ---------------- the left rail ---------------- */
+function pcGroupsHtml(){
+ var L=pcGroups(); if(!L.length)return '';
+ return '<div class="pr-rail-h"><span>Groups</span></div><div class="pr-list-col">'+L.map(function(g){
+   var next=g.ids.length?pcSessionsFor(g.ids).filter(function(s){return Date.parse(s.at)>Date.now();})[0]:null;
+   return '<div class="pr-who"><span class="pr-tick"></span><button type="button" class="pr-client'+(PC_GROUP===g.id?' on':'')+'" data-pcg="'+esc(g.id)+'" data-foc="group:'+esc(g.id)+'" aria-pressed="'+(PC_GROUP===g.id)+'">'
+    +'<span class="pr-num on">'+g.ids.length+'</span><span class="pr-cinfo"><span class="pr-cnm">'+esc(g.name)+(g.live?'':' <em>example</em>')+'</span>'
+    +(next?'<span class="pr-cst">next '+esc(pracDate(next.at,true))+'</span>':'')+'</span></button></div>';}).join('')+'</div>';}
+
+/* ---------------- the many view's rail ---------------- */
+function pcLineHtml(list){
+ var n=list.length, live=list.filter(function(P){return P.live;}).length;
+ if(live&&!PC.has.lines)return '';
+ return '<label class="pr-h" for="prline">To these '+n+'</label><textarea class="pr-note-ta" id="prline" data-foc="line" maxlength="600" rows="2" placeholder="One line to everyone selected">'+esc(PRAC_LINE)+'</textarea>'
+  +'<button type="button" class="btn pri pr-wide" data-prlinesend="1" data-foc="linesend">Send</button>'
+  +'<p class="pr-side">Each person gets it alone. Nobody sees who else was picked.</p>';}
+function pcGroupHtml(ids){
+ var g=PC_GROUP&&pcGroup(PC_GROUP), kind=pcKind(ids);
+ var field=function(label){return '<form class="pc-form" id="pcgform"><input type="text" class="pr-sel-in" id="pcgname" data-foc="gname" maxlength="60" aria-label="Name of the group" placeholder="Name of the group" value="'+esc(PC.gname)+'">'
+   +'<button type="submit" class="btn" data-foc="gsave">'+label+'</button></form>';};
+ if(!g){
+  if(kind==='mixed'||(kind==='live'&&!PC.has.groups))return '';
+  return '<h3 class="pr-h">Keep these together</h3>'+field('Make a group');}
+ var moved=ids.length&&!pcSame(g.ids,ids);
+ return '<h3 class="pr-h">Group</h3>'+field('Rename')
+  +(moved?'<button type="button" class="btn pr-wide" data-pcgkeep="1" data-foc="gkeep">Keep these '+ids.length+' in the group</button>':'')
+  +'<button type="button" class="btn dgr pr-wide" data-pcgdel="1" data-foc="gdel">'+(PC.del?'Press again to delete':'Delete group')+'</button>';}
+function pcTimeHtml(ids){
+ var kind=pcKind(ids);
+ if(kind==='mixed')return '<p class="pr-side">For a group or a set time, pick real clients or worked examples, not both.</p>';
+ var h='';
+ if(kind==='ex'||(kind==='live'&&PC.has.sessions)){
+  var f=PC.form;
+  h+='<h3 class="pr-h">Set a time</h3><form class="pc-col" id="pctform">'
+   +'<input type="text" class="pr-sel-in" id="pctitle" data-foc="ttitle" maxlength="80" aria-label="Title" placeholder="Title" value="'+esc(f.title)+'">'
+   +'<div class="pr-two"><input type="date" class="pr-sel-in" id="pcday" data-foc="tday" aria-label="Day" min="'+pcTomorrow().slice(0,4)+'-01-01" value="'+esc(f.day||pcTomorrow())+'">'
+   +'<input type="time" class="pr-sel-in" id="pctime" data-foc="ttime" aria-label="Time" value="'+esc(f.time)+'"></div>'
+   +'<select class="pr-sel-in" id="pcstep" data-foc="tstep" aria-label="Ritual, if you want one"><option value="">No ritual</option>'
+   +PRACTICE.filter(function(p){return !p.tc;}).map(function(p){return '<option value="'+esc(p.k)+'"'+(f.step===p.k?' selected':'')+'>'+esc(p.nm)+'</option>';}).join('')+'</select>'
+   +'<button type="submit" class="btn pri pr-wide" data-foc="tset">Set the time</button></form>'
+   +(kind==='ex'?'<p class="pr-side">Kept on this device. These are worked examples.</p>':'<p class="pr-side">Each person sees it in their own time.</p>');}
+ var S2=pcSessionsFor(ids);
+ if(S2.length)h+='<h3 class="pr-h">Coming up</h3>'+S2.map(function(s){
+   return '<div class="pc-card"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pracDate(s.at,true)+(s.ritual?', '+pcPracticeName(s.ritual):''))+(s.live?'':', example')+'</span>'
+    +s.who.map(function(w){return '<div class="pr-row"><span class="pr-pl">'+esc(w.nm)+'</span><span class="pr-side">'+esc(PC_ANS[w.answer]||'No answer yet')+'</span></div>';}).join('')
+    +'<button type="button" class="btn pr-wide" data-pccancel="'+esc(s.id)+'" data-foc="cancel:'+esc(s.id)+'" aria-label="Cancel '+esc(s.title)+'">Cancel</button></div>';}).join('');
+ return h;}
+function pcWireMany(){
+ var r=$('prrail'), ids=pracTicked();
+ var list=$('prlist');
+ if(list)pracEach(list,'[data-pcg]',function(b){b.onclick=function(){pcOpenGroup(b.getAttribute('data-pcg'));};});
+ if(!r||pracMode()!=='many')return;
+ var g=PC_GROUP&&pcGroup(PC_GROUP);
+ var name=r.querySelector('#pcgname');
+ if(name)name.oninput=function(){PC.gname=name.value;};
+ var gf=r.querySelector('#pcgform');
+ if(gf)gf.onsubmit=function(e){e.preventDefault(); pcGroupSave(gf.querySelector('button'),g,name.value,g?null:ids);};
+ pracEach(r,'[data-pcgkeep]',function(b){b.onclick=function(){pcGroupSave(b,g,PC.gname||g.name,ids);};});
+ pracEach(r,'[data-pcgdel]',function(b){b.onclick=function(){if(!PC.del){PC.del=true; renderPrac(); return;} PC.del=false; pcGroupDelete(b,g);};});
+ var tf=r.querySelector('#pctform');
+ if(tf){
+  var keep=function(){PC.form={title:$('pctitle').value, day:$('pcday').value, time:$('pctime').value, step:$('pcstep').value};};
+  tf.oninput=keep; tf.onchange=keep;
+  tf.onsubmit=function(e){e.preventDefault(); keep(); pcSetTime(tf.querySelector('button[type=submit]'),ids);};}
+ pracEach(r,'[data-pccancel]',function(b){b.onclick=function(){pcCancel(b,b.getAttribute('data-pccancel'));};});}
+
+/* ============================================================
+   NOTES ON A PERSON. Keyed 'ex:'+name or 'g:'+grant id. Only me and Shared.
+   A live client's are the server's where it has the route; an older note
+   kept on this device stays in Only me and says where it is.
+   ============================================================ */
+function pcNotesRead(gid){
+ if(PC.notes[gid])return;
+ PC.notes[gid]={wait:true};
+ plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/notes').then(function(r){
+  if(pcOff(r)){PC.has.notes=false; delete PC.notes[gid];}
+  else PC.notes[gid]=(r.ok&&r.body&&Array.isArray(r.body.notes))?{list:r.body.notes}:{list:[], err:plWhy(r)};
+  if(PC.has.notes||pcOff(r))plRepaint();});}
+/* what one person's tab holds, newest first */
+function pcNoteList(key,tab){
+ var live=key.indexOf('g:')===0;
+ var dev=pracNotesFor(key).filter(function(n){return (n.v||'me')===tab;}).map(function(n){return {t:n.t, text:n.text, dev:true};});
+ var S2=live&&PC.has.notes&&PC.notes[key.slice(2)];
+ var srv=(S2&&S2.list||[]).filter(function(n){return n.visibility===tab;}).map(function(n){return {id:n.id, t:n.created_at, text:n.text};});
+ return srv.concat(dev).sort(function(a,b){return new Date(b.t)-new Date(a.t);});}
+function pracNotesHtml(key,nm){
+ if(!key)return '<p class="pr-empty">Open a client to write a note.</p>';
+ var live=key.indexOf('g:')===0;
+ if(live&&PC.has.notes)pcNotesRead(key.slice(2));
+ var st=live&&PC.notes[key.slice(2)];
+ /* Shared is offered where it can be true: an example, or a server that has notes */
+ var shared=!live||!!(PC.has.notes&&st&&st.list&&!st.err);
+ var tab=shared?PC.tab:'me', server=live&&shared;
+ var h=shared?'<div class="pr-seg pc-tabs">'+[['me','Only me'],['shared','Shared']].map(function(t){
+   return '<button type="button" data-pcnv="'+t[0]+'" data-foc="nv:'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>':'';
+ h+='<form class="pr-note-form" id="prnoteform"><textarea class="pr-note-ta" id="prnotetxt" data-foc="notetxt" maxlength="600" '
+  +'placeholder="'+(tab==='shared'?'Write to '+esc(nm||''):'Write a note')+'" aria-label="Write a note on '+esc(nm||'')+'">'+esc(PC.text)+'</textarea>'
+  +'<div style="margin-top:8px"><button class="btn pri" type="submit" data-foc="notesave">Save note</button></div></form>';
+ h+=pcNoteList(key,tab).map(function(n){
+   var when=pracDate(n.t)||String(n.t);
+   return '<div class="pr-note-item pc-note"><span><span class="pr-note-date">'+esc(when)+(server&&n.dev?', on this device':'')+'</span>'+esc(n.text)+'</span>'
+    +'<button type="button" class="btn" data-pcndel="'+esc(n.id||n.t)+'" data-foc="ndel:'+esc(n.id||n.t)+'" aria-label="Delete this note">Delete</button></div>';}).join('')
+  ||'<p class="pr-empty">No notes yet.</p>';
+ h+='<p class="ac-gf">'+(!live?'Saved to this device only. '+esc(nm||'They')+' is an example, so nothing is sent.'
+   :tab==='shared'?esc(nm||'They')+' can read these.'
+   :server?'Only you can read these.':'Saved to this device only, never to '+esc(nm||'the record')+'’s own record and never sent anywhere.')+'</p>';
+ return h;}
+function pcNoteSave(btn,key,text){
+ text=String(text||'').trim().slice(0,600); if(!text)return;
+ var live=key.indexOf('g:')===0, gid=key.slice(2), st=live&&PC.notes[gid];
+ if(live&&PC.has.notes&&st&&st.list&&!st.err){
+  plBusy(btn,true);
+  plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/notes',{text:text, visibility:PC.tab}).then(function(r){
+   return pcDone(btn,r,PC.tab==='shared'?'Shared.':'Note saved.',function(){PC.text=''; st.list.unshift(r.body.note); renderPrac();});});
+  return;}
+ var o=pracNotesAll(), list=pracNotesFor(key).slice();
+ var rec={t:new Date().toISOString(), text:text}; if(!live&&PC.tab==='shared')rec.v='shared';
+ list.push(rec); o[key]=list;
+ if(!devSet('pracNotes',o).ok){status('The note was not saved. This browser would not keep it.','fail'); return;}
+ PC.text=''; status('Note saved.','ok'); renderPrac();}
+function pcNoteDelete(btn,key,id){
+ var live=key.indexOf('g:')===0, st=live&&PC.notes[key.slice(2)];
+ if(st&&st.list&&st.list.some(function(n){return n.id===id;})){
+  plBusy(btn,true);
+  plCall('DELETE','/v1/prac/notes/'+encodeURIComponent(id)).then(function(r){
+   return pcDone(btn,r,'Deleted.',function(){st.list=st.list.filter(function(n){return n.id!==id;}); renderPrac();});});
+  return;}
+ var o=pracNotesAll(); o[key]=pracNotesFor(key).filter(function(n){return n.t!==id;});
+ if(devSet('pracNotes',o).ok){status('Deleted.','ok'); renderPrac();}}
+function pcWireNotes(){
+ var h=$('prnotes'); if(!h)return;
+ var key=pracNoteKey(), f=h.querySelector('#prnoteform'), t=h.querySelector('#prnotetxt');
+ if(t)t.oninput=function(){PC.text=t.value;};
+ if(f)f.onsubmit=function(e){e.preventDefault(); if(key&&t)pcNoteSave(f.querySelector('button'),key,t.value);};
+ pracEach(h,'[data-pcnv]',function(b){b.onclick=function(){PC.tab=b.getAttribute('data-pcnv'); renderPrac();};});
+ pracEach(h,'[data-pcndel]',function(b){b.onclick=function(){pcNoteDelete(b,key,b.getAttribute('data-pcndel'));};});}
+
+/* ============================================================
+   DRAFTS ON THE WHEEL, kept on this device so a reload does not lose them
+   ============================================================ */
+var PC_DRAFTS_READ=false;
+function pcDraftsRead(){
+ if(PC_DRAFTS_READ)return; PC_DRAFTS_READ=true;
+ var o=devGet('pracDrafts'); if(!o||typeof o!=='object')return;
+ Object.keys(o).forEach(function(k){var d=o[k];
+  if(d&&Array.isArray(d.rit)&&Array.isArray(d.rel)&&Array.isArray(d.on))
+   PRAC_DRAFT[k]={rit:d.rit.filter(function(x){return x&&ritPr(x.k);}).slice(0,4),
+    rel:d.rel.filter(function(b){return BANDS.indexOf(b)>=0;}).slice(0,4), on:d.on, time:d.time||'Morning', msg:String(d.msg||'')};});}
+/* an example is kept under its name, so a new build's list cannot move a
+   draft onto somebody else */
+function pcDraftKey(id){return id.indexOf('ex:')===0?pcExKey(id):id;}
+function pcDraftsKeep(){
+ if(!PC_DRAFTS_READ)return;
+ var o={};
+ Object.keys(PRAC_DRAFT).forEach(function(k){var d=PRAC_DRAFT[k];
+  if(d.rit.length||d.rel.length||d.msg)o[k]=d;});
+ var s=JSON.stringify(o); if(s===PC.drafts)return; PC.drafts=s; devSet('pracDrafts',o);}
+
+/* ============================================================
+   THE CLIENT'S SIDE: a time with one tap, the notes shared with them, and a
+   release order. Title, time, who asks and how many; never another's name.
+   ============================================================ */
+function pcClientSessions(gid){
+ /* each row says which of the person's own connections it came through */
+ var S2=(PL.mine&&PL.mine.sessions)||[];
+ return gid?S2.filter(function(s){return s.grant_id===gid;}):S2;}
+function pcClientHtml(gid){
+ var h='';
+ pcClientSessions(gid).forEach(function(s){
+  var due=Date.parse(s.at)<=Date.now(), who=s.prac_label||'Your practitioner';
+  var btn=function(a){return '<button type="button" class="btn'+(s.answer===a?' pri':'')+'" data-pcans="'+esc(s.id)+':'+a+'" aria-pressed="'+(s.answer===a)+'">'+PC_ANS[a]+'</button>';};
+  h+='<div class="pc-card pc-client" data-pcs="'+esc(s.id)+'"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pracDate(s.at,true)+'. From '+who+'. '+(s.invited===1?'Just you.':s.invited+' invited.'))+'</span>'
+   +(s.answer==='done'?'<span class="pr-side">You marked it done.</span>':'<div class="pr-two">'+btn('in')+btn('not_today')+(due?btn('done'):'')+'</div>')+'</div>';});
+ var gs=plMineGrants().filter(function(g){return g.status==='active'&&(!gid||g.id===gid);});
+ gs.forEach(function(g){
+  var list=(PL.notesIn&&PL.notesIn[g.id])||[]; if(!list.length)return;
+  h+='<div class="pc-card pc-client"><b>Notes from '+esc(g.prac_label||'your practitioner')+'</b>'+list.map(function(n){
+    return '<p class="pc-line"><span class="pr-note-date">'+esc(pracDate(n.created_at))+'</span>'+esc(n.text)+'</p>';}).join('')+'</div>';});
+ return h;}
+/* the order in the person's own record, said back to them with the way out */
+function pcOrderHtml(){
+ var o=(CURP&&CURP.ui&&CURP.ui.relSeats)||[]; if(!o.length)return '';
+ return '<div class="pc-card pc-client"><b>Your release order</b><span class="pr-side">'+esc(o.join(', '))+' go first when you release.</span>'
+  +'<button type="button" class="btn" data-pcorderoff="1">Clear the order</button></div>';}
+function pcReleaseCard(p,who){
+ var x=p.payload||{}, e=pracReleaseCheck(x);
+ if(e.length)return '<li class="ac-grp"><div class="ac-row"><span class="ac-rl">A release order from '+esc(who)+' could not be read here: '+esc(e.join('; '))+'.</span></div></li>';
+ return '<li class="rv-sg1" style="--c:'+seatCol(x.order[0])+'"><div class="rv-sgh"><span class="rv-sgt0"><span class="rv-sgn">Release order</span><span class="rv-sgm">From '+esc(who)+'</span></span></div>'
+  +(x.why?'<p class="rv-sgd" style="color:var(--mid)">“'+esc(x.why)+'”</p>':'')
+  +'<ol class="pc-order">'+x.order.map(function(b,i){return '<li><i style="--c:'+seatCol(b)+'">'+(i+1)+'</i>'+esc(b)+'</li>';}).join('')+'</ol>'
+  +'<p class="rv-sgd" style="color:var(--mid)">If you say yes, these go first when you release. You can clear it any time.</p>'
+  +'<div class="rv-sga"><button type="button" class="btn pri" data-plrel="'+esc(p.id)+'">Yes, use this order</button>'
+  +'<button type="button" class="btn rv-sgq" data-plrd="'+esc(p.id)+'">No</button></div></li>';}
+function pcClientWire(host){
+ if(!host)return;
+ host.querySelectorAll('[data-pcans]').forEach(function(b){b.onclick=function(){
+  var v=b.getAttribute('data-pcans').split(':'); plBusy(b,true);
+  plCall('POST','/v1/prac/sessions/'+encodeURIComponent(v[0])+'/answer',{answer:v[1]}).then(function(r){
+   plBusy(b,false);
+   status(r.ok?'Told them: '+PC_ANS[v[1]]+'.':plWhy(r),r.ok?'ok':'fail');
+   return pracMineRead().then(plRepaint);});};});
+ host.querySelectorAll('[data-pcorderoff]').forEach(function(b){b.onclick=function(){
+  if(uiSet('relSeats',[])){status('Cleared. Your release runs in its own order again.','ok'); plRepaint();}};});
+ host.querySelectorAll('[data-plrel]').forEach(function(b){b.onclick=function(){
+  var p=((PL.mine&&PL.mine.proposals)||[]).filter(function(q){return q.id===b.getAttribute('data-plrel');})[0];
+  if(!p||pracReleaseCheck(p.payload).length)return;
+  /* the record first, because it is theirs */
+  if(!uiSet('relSeats',p.payload.order.slice()))return;
+  plBusy(b,true);
+  plCall('POST','/v1/prac/proposals/'+encodeURIComponent(p.id)+'/answer',{accept:true}).then(function(r){
+   plBusy(b,false);
+   status(r.ok?'Your release order is set.':'Set here. Your practitioner was not told yet: '+plWhy(r),r.ok?'ok':'fail');
+   return pracMineRead().then(plRepaint);});};});}
+/* the shared notes of each live connection, read with the client's own list */
+function pcNotesIn(){
+ PL.notesIn=PL.notesIn||{};
+ return Promise.all(plMineGrants().filter(function(g){return g.status==='active';}).map(function(g){
+  return plCall('GET','/v1/prac/grants/'+encodeURIComponent(g.id)+'/notes').then(function(r){
+   PL.notesIn[g.id]=(r.ok&&r.body&&Array.isArray(r.body.notes))?r.body.notes.filter(function(n){return n.visibility==='shared';}):[];});}));}
+/* practised in the last seven days, yes or no, sent with the Summary so the
+   week reads right with Field off */
+function pcActive7(){
+ return plDaysFor(CURP).slice(-7).some(function(d){return d.status==='completed'||d.status==='partial';});}
+
+function pcCss(){
+ if(document.getElementById('pc-css'))return;
+ var st=document.createElement('style'); st.id='pc-css';
+ st.textContent=[
+  '.pc-form{display:flex;gap:8px;align-items:flex-end}.pc-form .pr-sel-in{flex:1 1 auto;min-width:0}.pc-form .btn{flex:0 0 auto}',
+  '.pc-col{display:flex;flex-direction:column}.pc-col .pr-two .pr-sel-in,.pc-col input.pr-sel-in{box-sizing:border-box;min-width:0}',
+  '.pc-tabs{margin-bottom:10px}',
+  '.pc-note{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.pc-note>span{min-width:0;overflow-wrap:anywhere}',
+  '.pc-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--edge);border-radius:var(--r-s);padding:12px 14px;margin-bottom:10px;'
+   +'font-family:var(--sans);font-size:14px;color:var(--ink)}',
+  '.pc-card .pr-side{margin:0}.pc-card .btn,.pc-note .btn{min-height:44px}.pc-line{margin:0;line-height:1.45;overflow-wrap:anywhere}',
+  /* a proposal's card: the title, then its length beside it, and air above the presses */
+  '.pl-sug .rv-sgh{display:flex;align-items:center;gap:8px}.pl-sug .rv-sgs{display:inline-flex;flex:0 0 auto}',
+  '.pl-sug .rv-sgs svg{width:16px;height:16px}',
+  '.pl-sug .rv-sgt0{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;min-width:0}',
+  '.pl-sug .rv-sga{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}',
+  '.pc-client{background:var(--bg)}.pc-client .pr-two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pc-client .pr-side{color:var(--mid);font-size:13px}',
+  '.pc-order{list-style:none;margin:8px 0;padding:0}.pc-order li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}',
+  '.pc-order i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--bg);font-style:normal;font-size:13px;font-weight:600}'
+ ].join('\n');
+ document.head.appendChild(st);}
+
+try{window.__at&&window.__at('ui/praccircle.js');}catch(e){}
 /* ============================================================
    SCREEN GUIDES, 21 November. His words: "we need a pop-up tutorial for
    each screen that the user can deactivate, but it explains what everything
@@ -163978,7 +164592,7 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    out of the page: "I'm not quite sure what I'm looking at because the elements
    don't look like they point to anything on the board. And it's not really
    describing what the compass is about." So an entry with a board says first
-   what the page is FOR, shows the page's own board whole, and puts each number
+   what the page is FOR, shows the page's own board whole, and puts each letter
    ON the thing it names, with a line of light to its words. Entries without a
    board keep the older card until theirs is built.
 
@@ -163992,6 +164606,8 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
    marks where it will appear */
+/* the one line under each of the three boards: how they belong together */
+var PP_THREAD='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.';
 var PP_PAGES={
  story:{nm:'Story',why:'Say what happened. That is where the old junk starts, so this is where you get it out.',steps:[
   ['#strtalk','Press the sound wave button and talk, like you would to a friend.'],
@@ -164005,22 +164621,27 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
-  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.',function(H){return ppBand(H,'dom');}],
-  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.',function(H){return ppBand(H,'core');}],
-  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.',function(H){return ppBand(H,'node');}]]},
- emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.',function(){return ppSpots(false);}],
-  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.',ppSides],
+ field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
+  /* a press on a theme also makes it the person's own (hitPress), so it says pick */
+  [function(H){return ppWheel(H,'dom');},'Life themes (outer ring)','Nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
+  [function(H){return ppWheel(H,'node');},'Your body (the ring of blocks)','Each small block is one spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
+ /* the middle mark is on the seven down the middle, not on the figures: "Open or
+    blocked" is a reading only they carry */
+ emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
+  [function(){return ppBody(1,22);},'Where it collects (the dots)','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
+  [function(){return ppMid('#bmseatp [data-bmseatp]:nth-child(4) .bm-spg');},'Open or blocked (the seven down the middle)','Press one of the seven in the middle to see if the app reads it open or blocked.',ppSeven,
+   /* a record with no reading has no seven to press yet, so it is told when */
+   'After your first entry, press one of the seven in the middle to see if the app reads it open or blocked.'],
   [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
     character oscillating." */
- cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame,example:'compass'},pts:[
-  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.',function(){return ppRoad(0,1);}],
-  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','The middle. You climb, slip back and climb again.',function(){
+ cone:{nm:'Compass',why:'Shed the old you and become the new one. Go from thrown off to steady: from dysregulated to regulated.',foot:PP_THREAD,board:{crop:ppFrame,example:'compass'},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The pull down','Stress you still carry drags you down nine circles. DQ scores that pull.',function(){return ppRoad(0,1);}],
+  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','Halfway. You climb, slip back and climb again.',function(){
     var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
-  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.',function(){return ppRoad(1,3);}]]},
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The pull up','CQ scores how well what you mean and what you do match. The higher it is, the higher you climb. Press an icon on the path to read it.',function(){return ppRoad(1,3);}]]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -164058,23 +164679,25 @@ var PP_PAGES={
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
-   tutorial pop up for the release." On the pages whose release is the ordinary
-   run, the one that takes a mark: Release now on the Journal page (Imprints
-   is folded onto it), the Body map, and Quick, whose sessions keep the same
-   mark since that day.
+   tutorial pop up for the release." It stood on the Journal and Body page
+   cards too and nobody understood it there, with no release in sight, so it
+   moved onto the release's own first card (relReadyHtml in ui/release.js).
+   Quick's page card is the pop up for its own release and keeps it.
    With the microphone off or refused it says tap, so no card promises a word
    nobody is listening for. */
-var PP_BANK={journal:1, emap:1, quickpg:1};
+var PP_BANK={quickpg:1};
 var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
 function ppMicOn(){
  return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
 function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* the release's card says where the word is used */
+function ppBankRel(on){ return 'In a release, '+(on?'say bank':'tap the line')+PP_BANK_TAIL; }
 /* a permission refused on an earlier visit is only known by asking */
-function ppBankAsk(el){
+function ppBankAsk(el,say){
  var q=navigator.permissions&&navigator.permissions.query;
  if(!q)return;
  q.call(navigator.permissions,{name:'microphone'}).then(function(st){
-  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
+  if(st&&st.state==='denied')el.textContent=(say||ppBankSay)(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -164238,13 +164861,12 @@ function ppSpots(held){
    var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
    out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
  return out; }
-/* a light behind each figure that is up */
-function ppSides(){
- var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return '';
- var r=c.getBoundingClientRect(), out='';
- bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
-  var top=bmW2S(50+bmVX(v),3), low=bmW2S(50+bmVX(v),97), h=(low[1]-top[1])/2;
-  out+='<ellipse cx="'+(r.left+top[0]).toFixed(1)+'" cy="'+(r.top+top[1]+h).toFixed(1)+'" rx="'+(h*.42).toFixed(1)+'" ry="'+h.toFixed(1)+'" stroke-width="3"/>'; });
+/* a ring round each of the seven down the middle */
+function ppSeven(){
+ var out='';
+ document.querySelectorAll('#bmseatp .bm-spg').forEach(function(e){
+  var r=e.getBoundingClientRect(); if(!r.width)return;
+  out+='<circle cx="'+(r.left+r.width/2).toFixed(1)+'" cy="'+(r.top+r.height/2).toFixed(1)+'" r="'+(r.width*.75).toFixed(1)+'" stroke-width="4"/>'; });
  return out; }
 /* one after the other, three seconds each, then a rest. Held still, all of it
    shows at once and quietly */
@@ -164363,6 +164985,10 @@ function ppBoard(box,w,maxW,maxH){
   var node=w.board.wheel?cv:st, at=node.getBoundingClientRect(), copy=ppCopy(node,z,pairs); if(!copy)return false;
   copy.style.position='absolute'; copy.style.left=(at.left-s.left)+'px'; copy.style.top=(at.top-s.top)+'px'; copy.style.margin='0';
   copy.style.width=at.width+'px'; copy.style.height=at.height+'px';
+  /* the Field's canvas carries max-width:100% on a phone, and 100% of a holder
+     with no width of its own is nothing: the phone card showed three rings on
+     an empty square */
+  copy.style.maxWidth='none'; copy.style.maxHeight='none';
   world.appendChild(copy);
   var ground='';
   for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
@@ -164390,8 +165016,10 @@ function ppRun(){
  if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
  var odd=0;
  (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
-/* a number on the thing, and a line of light from it to its words */
+/* a letter on the thing, and a line of light from it to its words */
 var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+/* letters and not numbers: the Compass's own circles are numbered 1 to 9 */
+var PP_LETTER=['A','B','C'];
 function ppWire(h,pts){
  var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
  var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
@@ -164399,7 +165027,7 @@ function ppWire(h,pts){
   if(!q)return;
   var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
   mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
-  mark.innerHTML='<i>'+(i+1)+'</i>'; main.appendChild(mark);
+  mark.innerHTML='<i>'+PP_LETTER[i]+'</i>'; main.appendChild(mark);
   if(!beside)return;
   var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
   var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
@@ -164453,6 +165081,7 @@ function ppCss(){
   '.pp-wide button:focus-visible{outline-color:var(--tw-line-eef3f5,#eef3f5)}',
   '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
   '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
+  '.pp-foot{margin:0;font-size:15px;line-height:1.45;color:#c9d6dc;text-align:center}',
   '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
   '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
   '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
@@ -164492,9 +165121,10 @@ function pagePopOpen(asked){
   +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
-    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[4]&&computeSeen().unread?x[4]:x[2])+'</span></li>'; }).join('')+'</ol></div>'
    :'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
+  +(w.foot?'<p class="pp-foot">'+esc(w.foot)+'</p>':'')
   +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
@@ -164505,7 +165135,7 @@ function pagePopOpen(asked){
  PP.pairs=[];
  if(wide){
   var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
-  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
+  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(w.foot?40:0));
   if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppLight(h,w.pts.length); ppRun();
    if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
   else box.style.display='none';
@@ -175903,5 +176533,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014226394"></div>
+<div id="eof" hidden data-len="014271704"></div>
 </body></html>

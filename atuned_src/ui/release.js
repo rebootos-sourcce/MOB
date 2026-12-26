@@ -708,8 +708,16 @@ function relOrdered(list){
  var by=function(a,b){return b.sq-a.sq||a.i-b.i;};
  /* the same weights in any door order give the same order: ties fall to the address, never to the order passed in */
  L.sort(by);
- if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return r;}catch(e){}}
- return L.sort(by);}
+ if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return relSeatFirst(r);}catch(e){}}
+ return relSeatFirst(L.sort(by));}
+/* A RELEASE ORDER THE PERSON SAID YES TO, from their practitioner, 25
+   December: those seats go first, in that order, and inside a seat and after
+   them the order above stands. Empty or cleared, nothing moves. */
+function relSeatFirst(L){
+ var o=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.relSeats)||null;
+ if(!o||!o.length)return L;
+ var at=function(n){var i=o.indexOf(n.b); return i<0?o.length:i;};
+ return L.map(function(n,j){return {n:n,j:j};}).sort(function(a,b){return at(a.n)-at(b.n)||a.j-b.j;}).map(function(x){return x.n;});}
 /* WHAT HAS ALREADY BEEN RELEASED TODAY is read off the receipts every finished
    or ended run writes (rcptWrite, engine/capture.js: the id, the time and the
    addresses reached, an undone one set aside), by the local date of the

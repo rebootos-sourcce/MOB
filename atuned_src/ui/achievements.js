@@ -138,7 +138,7 @@ function achPick(rows,M){
    seal, round the glyph. A segment is an equal share of the circle, one
    for each milestone, less an even gap, from the top, clockwise, so level one is always the first
    segment past twelve o'clock. */
-var ACH_R=27, ACH_GAP=9;
+var ACH_R=31, ACH_GAP=9;
 function achArc(i){
  var step=360/CHAL_LEVELS, a0=-90+i*step+ACH_GAP/2, a1=-90+(i+1)*step-ACH_GAP/2, rad=Math.PI/180;
  var p=function(a){return (32+ACH_R*Math.cos(a*rad)).toFixed(2)+' '+(32+ACH_R*Math.sin(a*rad)).toFixed(2);};
@@ -146,7 +146,8 @@ function achArc(i){
 function achRing(t){
  var five=t.label==='challenge', lv=five?(t.level||0):0, h='';
  if(five)for(var i=0;i<CHAL_LEVELS;i++)h+='<path class="ach-seg'+(i<lv?' on':'')+'" d="'+achArc(i)+'"/>';
- else h='<circle class="ach-rg'+(t.state==='earned'?' on':'')+'" cx="32" cy="32" r="'+ACH_R+'"/>';
+ /* a drawn picture carries its own thin ring, so only a challenge's levels go round it */
+ else if(!BADGEART.has(t.id))h='<circle class="ach-rg'+(t.state==='earned'?' on':'')+'" cx="32" cy="32" r="'+ACH_R+'"/>';
  return '<svg class="ach-ring" viewBox="0 0 64 64" aria-hidden="true">'+h+'</svg>';}
 /* what an icon says on hover, tap and focus: its name, its kind, where it
    stands. Never a count against a total. */
@@ -165,7 +166,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-orb">'+achRing(t)
   /* a target with a drawn picture shows its newest earned window in place of
      the glyph (ui/badgeart.js); one without keeps what it showed */
-  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="52" aria-hidden="true"></canvas>'
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-st="'+achPicState(t)+'"'+(t.id==='seal:all'?' data-c="'+achSealFlags().join('')+'"':'')+' data-d="60" aria-hidden="true"></canvas>'
    :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
     +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
@@ -195,13 +196,16 @@ function achHowLine(t){
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.nm+'. '+m.to:'';}
  return '';}
 function achHowHtml(t){var s=achHowLine(t); return s?'<p class="cl-p ach-how">'+esc(s)+'</p>':'';}
-/* what stands under a seal's line: each challenge and its three parts, or
-   for the seven together, each seal */
+/* what stands under a seal's line. A finished one is a tick: twelve times
+   "done" said nothing. The parts are listed only where one is missing */
+var ACH_TICK='<svg class="ach-tick" viewBox="0 0 16 16" role="img" aria-label="Done"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>';
 function achSealList(t){
  var of=(xwOf(t.id)||{gate:{}}).gate.of||[], rows;
- if(t.id==='seal:all'){var f=achSealFlags(); rows=BANDS.map(function(b,i){return '<li><b>'+esc(b)+' seal</b>: '+(f[i]?'earned':'not yet')+'</li>';});}
+ var li=function(nm,done,rest){return '<li'+(done?' data-done="1"':'')+'><b>'+esc(nm)+'</b>'+(done?ACH_TICK:': '+esc(rest))+'</li>';};
+ if(t.id==='seal:all'){var f=achSealFlags(); rows=BANDS.map(function(b,i){return li(b+' seal',f[i],'not yet');});}
  else{var S_=achSeals(CURP); rows=of.map(function(sid){var k=sid.slice(6), d=S_[k]||{}, third=compassLawsOf(k).length?'Affirm':'Hold it';
-   return '<li><b>'+esc(climbNameOf(k))+'</b>: '+[['rel','Release'],['rit','Ritual'],['aff',third]].map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', ')+'</li>';});}
+   var parts=[['rel','Release'],['rit','Ritual'],['aff',third]];
+   return li(climbNameOf(k),parts.every(function(p){return d[p[0]];}),parts.map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', '));});}
  return '<ul class="cl-ul ach-parts">'+rows.join('')+'</ul>';}
 function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
@@ -239,7 +243,9 @@ function achBanCss(){
      as a press outside the card, and closed the card it had just opened */
   +'.bdg-c{display:block;width:100%;height:auto;pointer-events:none}'
   +'.ach-stn{display:block;font-weight:600;text-align:center;padding:2px 0 6px}'
-  +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
+  +'.ach-pic{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%}'
+  +'.ach-ic[data-state="earned"] .ach-pic{box-shadow:0 0 7px color-mix(in srgb,var(--c) 55%,transparent)}'
+  +'.ach-tick{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}'
   +'.ach-big{display:flex;justify-content:center;margin:8px 0}.bdg-card{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:1;border-radius:var(--r)}'
   +'@media (max-width:600px){.ach-ban{flex-basis:100%}}';
  document.head.appendChild(s);}
@@ -445,6 +451,7 @@ function achWhyHtml(t){
   var what=achWhyName(k);
   rows.push('<li><b>'+esc(what)+'</b>, '+esc(when)
    +(gone&&!on?'. What earned it has come off the record since; it stays earned.':'')+'</li>');});
+ if(!rows.length&&t.state==='earned')return t.kind==='station'?achHowHtml(t):'';
  return (t.kind==='station'?achHowHtml(t):'')+'<div class="cl-sec">What earned it</div>'
   +(rows.length?'<ul class="cl-ul ach-why">'+rows.join('')+'</ul>'
    :'<p class="cl-note ach-why">Nothing earned on this one yet.</p>');}

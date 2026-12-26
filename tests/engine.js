@@ -14983,6 +14983,20 @@ g('CA-14 · achievementsRead: every target once, with state and substate, and ne
  ok(seven.filter(id=>at(s,id).state==='earned').length===7&&at(s,'seal:all').state==='earned','seven of seven: earned');
 }
 
+g('a step under an earned one is earned, 26 December');
+{
+ const {achievementsRead,blankProfile,ACH_LADDERS,MARKS}=E;
+ const keys=MARKS.map(m=>m.k);
+ ok(ACH_LADDERS.every(L=>L.every(k=>keys.indexOf(k)>=0)),'every rung of every ladder is a mark');
+ ACH_LADDERS.forEach(L=>{const p=blankProfile('rung'), top=L[L.length-1];
+  p.achieve={v:1,marks:[{k:'mark:'+top,at:null,v:1,ev:['legacy']}]};
+  const R=achievementsRead(p,{now:Date.parse('2026-12-26T12:00:00Z')}), st=k=>R.find(r=>r.id==='mark:'+k).state;
+  ok(L.every(k=>st(k)==='earned'),'the top rung '+top+' alone reads every step under it as earned');
+  p.achieve.marks=[{k:'mark:'+L[0],at:null,v:1,ev:['legacy']}];
+  const Q=achievementsRead(p,{now:Date.parse('2026-12-26T12:00:00Z')});
+  ok(L.slice(1).every(k=>Q.find(r=>r.id==='mark:'+k).state!=='earned'),'and the bottom rung '+L[0]+' earns nothing above it');});
+}
+
 g('CA-15 · every earned mark gets a receipt, so a state mark no longer goes dark when its test falls back');
 {
  const {achSettle,achApply,achWhy,ladderRead,ladderKeep,achMerge,blankProfile,pImport,pSave,bindStore,PKEY,pracDay}=E;

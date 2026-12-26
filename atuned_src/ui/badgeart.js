@@ -154,9 +154,9 @@ var BADGEART=(function(){
   var pic=get(id); if(!pic||!c)return;
   var r=Math.min(3,window.devicePixelRatio||1), d=+c.getAttribute('data-d')||52, x;
   c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
-  if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d-4,state||'later'); return;}
+  if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d,state||'later'); return;}
   lv=Math.max(0,Math.min(5,lv|0));
-  pic.small(x,lv?lv-1:0,d/2,d/2,d-4,lv?'lit':'next');}
+  pic.small(x,lv?lv-1:0,d/2,d/2,d,lv?'lit':'next');}
  function names(){return Object.keys(later).concat(Object.keys(pics).filter(function(k){return !later[k];}));}
  return {kit:kit, add:function(id,p){pics[id]=p;}, lazy:function(id,nm,make){later[id]={nm:nm,make:make};},
   has:function(id){return !!(pics[id]||later[id]);},

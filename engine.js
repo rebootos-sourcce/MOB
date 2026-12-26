@@ -27646,6 +27646,12 @@ function validateProfile(o,ctx){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  /* the seats that go first in a release, said yes to from a practitioner and
+     cleared by the person (ui/praccircle.js): up to four of the seven, none twice */
+  if(o.ui.relSeats!==undefined){
+   var rs=o.ui.relSeats;
+   if(Array.isArray(rs)&&rs.length<=4&&rs.every(function(b,i){return BANDS.indexOf(b)>=0&&rs.indexOf(b)===i;}))p.ui.relSeats=rs.slice();
+   else errs.push('ui.relSeats is not a list of up to four of the seven points');}
   ['toneVolume','voiceVolume'].forEach(function(k){
    if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
   /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
@@ -33232,7 +33238,8 @@ var PRS_SHAPE={
   rituals:PRS_ARR(PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),band:PRS_STR(20),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),
    tm:PRS_NUL(PRS_INT(1,600)),days:PRS_INT(0,3650),active:PRS_BOOL},['steps','active']),60)},['v','loop','days']),
  ritual:PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),tm:PRS_NUL(PRS_INT(1,600)),
-  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600)},['steps'])};
+  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600),when:PRS_NUL(PRS_STR(10))},['steps']),
+ release:PRS_OBJ({order:PRS_ARR(PRS_STR(20),4),why:PRS_STR(600)},['order'])};
 function pracShapeCheck(spec,v,at,errs){
  if(v===null||v===undefined){if(!spec.nul)errs.push(at+' is required'); return;}
  if(spec.t==='str'){if(typeof v!=='string')errs.push(at+' must be text'); else if(v.length>spec.max)errs.push(at+' is longer than '+spec.max+' characters'); return;}
@@ -33269,7 +33276,17 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);
+  if(p.when&&['morning','midday','evening'].indexOf(p.when)<0)e.push('ritual.when is no time of day: '+p.when);}
+ return e;}
+/* a proposed release order: one to four of the seven, none twice */
+function pracReleaseCheck(p){
+ var e=[]; pracShapeCheck(PRS_SHAPE.release,p,'release',e);
+ if(!e.length){
+  if(!p.order.length)e.push('release.order needs at least one point');
+  p.order.forEach(function(b,i){
+   if(BANDS.indexOf(b)<0)e.push('release.order['+i+'] is no point: '+b);
+   else if(p.order.indexOf(b)!==i)e.push('release.order names '+b+' twice');});}
  return e;}
 /* ============================================================
    A WORKED EXAMPLE'S BANK AND VAULT. Round QD, the owner's words: "for these
@@ -50475,7 +50492,7 @@ if(typeof module!=='undefined'&&module.exports){
                   pracexDays:pracexDays, pracexRead:pracexRead,
                   /* round PS: what a client's device shares with a practitioner, engine/pracshare.js */
                   PRACSHARE_V:PRACSHARE_V, pracShareSum:pracShareSum, pracShareBody:pracShareBody, pracShareField:pracShareField,
-                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck,
+                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck, pracReleaseCheck:pracReleaseCheck,
   /* a worked example's bank and vault, engine/exdepth.js */
                   EXDEPTH_HIST:EXDEPTH_HIST, exdepthFill:exdepthFill, exdepthHas:exdepthHas,
                   exdepthAt:exdepthAt, relQueueOf:relQueueOf, relWrite:relWrite,
@@ -55837,6 +55854,8 @@ function questAccept(p,id,o){
   if(!L)return 'pick a level first, one of '+c.d.levels.map(function(l){return l.n;}).join(', ');
   if(w)return w;
   c.step.level=L.n;
+  /* the weight a pattern had on the day of the yes (engine/questpick.js) */
+  if(typeof o.w0==='number')c.step.w0=o.w0;
   if(o.start!==false)c.then={id:'started', at:c.t, act:'started', by:o.by};
   var g=questGoalId(id), b=questBehId(id);
   return questDo(c,'goal_create',{id:g, title:c.d.title, description:c.d.intention, start_at:c.t})
@@ -55892,6 +55911,7 @@ function questDid(p,id,ref,o){
   if(c.s.status!=='active')return 'this quest is '+c.s.status+', so nothing is counted into it';
   var x=questRef(p,ref); if(!x.found)return 'no record of that is on this device';
   if(x.day<pracDay(c.s.acceptedAt))return 'that was done before this quest was taken on';
+  if(ref.kind==='release'&&questPickIs(c.d)&&!questPickReached(p,questPickNm(c.d),ref.id))return 'that release did not reach this pattern';
   c.step.ref={kind:ref.kind, id:ref.id}; c.step.on=x.at||c.t; return null;});}
 /* FINISHED, by the person, once the days the quest asks for are kept. It says
    nothing about whether it is lived. */
@@ -55899,6 +55919,7 @@ function questComplete(p,id,o){
  return questAct(p,id,'completed',o,function(s){return s.status==='completed';},function(c){
   var n=questDays(p,c.run,o&&o.now).length, m=c.d.evidence.days;
   if(n<m)return 'this quest is finished at '+m+' kept days, and '+n+' are kept';
+  if(questPickIs(c.d)&&!questPickClosed(p,c.run))return 'it is still running, so this quest is not finished';
   return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
 function questCancel(p,id,o){
  return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
@@ -55975,7 +55996,7 @@ function questWith(p,P){return Object.assign({},p,{practice:P});}
 function questTake(p,q,level,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
- return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level});}
+ return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level, start:o.start, w0:o.w0});}
 function questTurnDown(p,q,o){
  o=o||{};
  var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
@@ -56231,7 +56252,10 @@ function questPickFound(p,nm){
  var key='found:'+achPatId('sab',nm);
  var m=((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&x.k===key;})[0];
  var w=m&&m.ev.filter(function(s){return s.indexOf('w:')===0;})[0];
- return w?+w.slice(2):null;}
+ if(w)return +w.slice(2);
+ /* or the weight it had on the day they said yes to it (w0, the yes step) */
+ var run=questPickOpen(p,nm), y=run&&run.steps.filter(function(s){return s.act==='accepted';})[0];
+ return y&&typeof y.w0==='number'?y.w0:null;}
 /* whole percent from the found weight to the end weight, held under 100 while
    the pattern still forms. null above the found weight and at nothing done. */
 function questPickPct(found,w,end){
@@ -56313,28 +56337,89 @@ function questPick(p,o){
   if(under){under.arch=two[i].nm; return under;}}
  return out(6,best(all))||{ok:false, why:'nothing'};}
 
+/* ---------------- the quest a yes makes ----------------
+   A side quest: a small branch off the road, beside whatever main quest is on.
+   It is a generated definition carried on its own run, so no table row and no
+   new key, and a build from before this one loads it. */
+var QP_ID='QG.';
+function questPickIs(d){return !!d&&String(d.id).indexOf(QP_ID)===0;}
+function questPickNm(d){return String(d.title).replace(/^Close the /,'');}
+function questPickDef(p,nm){
+ var holds=function(a){return [].concat.apply([],QP_UNDER[a]||[]).indexOf(nm)>=0;};
+ var arch=primaryTwo(p).two.map(function(x){return x.nm;}).filter(holds)[0]||Object.keys(QP_UNDER).filter(holds)[0]||ARCH[0].nm;
+ var c=codeOf(nm,'saboteur');
+ return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Close the '+nm,
+  intention:'Release where it sits, a little at a time, until it stops forming.',
+  arch:[questArch(arch)], pats:c&&c.ok?[c.code]:[], days:21,
+  levels:[{n:1, time:5, how:'One small release', practices:[{k:'release', say:'Release where your '+nm+' sits.'}]}],
+  evidence:{days:1}, after:{on:'release'}};}
+function questPickRuns(p){
+ return questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return questPickIs(x.d);});}
+var QP_LIVE=['accepted','active','paused'];
+function questPickOpen(p,nm){
+ var x=questPickRuns(p).filter(function(x){return QP_LIVE.indexOf(x.s.status)>=0&&questPickNm(x.d)===nm;})[0];
+ return x?x.r:null;}
+/* what is under way, and what a no is still resting: a week, and a month after
+   a second no, both read off the dated no already on the record */
+function questPickMine(p,now){
+ var t=now||Date.now(), started=[], no={}, resting=[];
+ questPickRuns(p).forEach(function(x){
+  var nm=questPickNm(x.d);
+  if(QP_LIVE.indexOf(x.s.status)>=0)started.push(nm);
+  if(x.s.status==='declined'){var n=no[nm]||(no[nm]={n:0, at:0}); n.n++; n.at=Math.max(n.at,Date.parse(x.s.endedAt));}});
+ Object.keys(no).forEach(function(nm){if(t-no[nm].at<(no[nm].n>1?30:7)*DAY_MS)resting.push(nm);});
+ return {started:started, resting:resting};}
+/* a side quest waiting or under way, which is what lights the Compass pocket */
+function questSideMine(p){
+ return questRuns(p).some(function(r){var d=questRunDef(r);
+  return !!d&&d.kind==='side'&&questShows(d)&&QP_LIVE.indexOf(questState(r).status)>=0;});}
+/* THE YES, one record: offered by CQ and taken by the person. start false is
+   later, and so is a yes while another side quest holds the one place. */
+function questPickYes(p,nm,o){
+ o=o||{};
+ var d=questPickDef(p,nm), start=o.start!==false&&!questActive(p,'side').length;
+ var r=questTake(p,d,1,{from:'cq', by:'person', now:o.now, start:start, w0:o.w0});
+ if(r.ok)r.waits=!start;
+ return r;}
+/* THE RELEASE THAT COUNTS is one whose run line names this pattern: any other
+   release is real and is not this quest's day */
+function questPickReached(p,nm,sid){
+ var id=relHitPat('sab',nm);
+ return ((p&&p.relhit&&p.relhit.log)||[]).some(function(e){return e.kind==='execute'&&e.sid===sid
+  &&(e.pats||[]).some(function(x){return x.id===id;});});}
+/* CLOSED IS READ AND NEVER STORED: a release of the quest's own reached it,
+   and the reading no longer forms it because it got lighter */
+function questPickClosed(p,run){
+ var d=questRunDef(run); if(!questPickIs(d)||!questState(run).refs.length)return false;
+ var nm=questPickNm(d); if(questPickSab(compute(),nm))return false;
+ var y=run.steps.filter(function(s){return s.act==='accepted';})[0], w=achPatWeight('sab',nm);
+ return !(y&&typeof y.w0==='number'&&w&&w.w>=y.w0);}
+
 /* WHAT CQ SAYS. It names the pick and why, and only what a release would do.
-   It asks nothing yet, because nothing is there to take a yes (slice 3). */
+   Then one question, and nothing happens until it is answered. */
 var QP_COUNT=['','one','two','three','four','five','six'];
 function questPickSay(x){
- if(!x||!x.ok)return !x||x.why==='unread'?'Nothing has been entered yet, so there is nothing to pick.'
+ if(!x||!x.ok)return !x||x.why==='unread'?'You haven\'t told me anything yet. Tell me what happened and I\'ll look.'
   :x.why==='example'?'This is a worked example. There is nothing of yours to pick.'
-  :'Nothing is formed enough to name yet.';
+  :'Nothing is close enough to chase yet. Tell me what happened today and I\'ll look again.';
  if(x.rule===4)return 'Your own word. You set '+x.said+' rituals this week and kept '+x.did+'. Keep the next one.';
- var nm=x.nm, b=x.bite, out=[];
- out.push(x.rule===1||x.rule===2?'Your '+nm+'.'
-  :x.rule===5?'The '+nm+'. It sits in the way of your '+x.arch+'.'
-  :x.rule===6?'The '+nm+'. Closing it gives you the most back.'
-  :'The '+nm+'.');
+ var nm=x.nm, b=x.bite, out=['I see something here.'];
+ out.push(x.rule===5?'Your '+nm+' is in the way of your '+x.arch+'.'
+  :x.rule===6?'Your '+nm+'. Closing it gives you the most back.'
+  :'Your '+nm+'.');
  if(x.pct!==null)out.push('You\'re '+x.pct+' percent done with it.');
  if(x.left===1)out.push('You\'re really close. One release finishes it.');
  else if(x.left<=QP_FAR)out.push('It takes '+QP_COUNT[x.left]+' small releases.');
  else out.push('It\'s a long one. Start with one release.');
  if(x.left>1&&x.pct!==null&&b&&b.pct!==null&&b.pct>x.pct)out.push('The next one is worth another '+(b.pct-x.pct)+' percent.');
+ out.push(b?'Do you want to do that, now or later?':'You have no patterns left this week. Save it for later?');
  return out.join(' ');}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_UNDER:QP_UNDER,questPickWeight:function(nm){var x=achPatWeight('sab',nm); return x&&x.w;},
  questPickOn:questPickOn,questPickPath:questPickPath,questPickRun:questPickRun,questPickPlaces:questPickPlaces,questPickSab:questPickSab,
- questPickRead:questPickRead,questPickPct:questPickPct,questPick:questPick,questPickSay:questPickSay});
+ questPickRead:questPickRead,questPickPct:questPickPct,
+ questPickDef:questPickDef,questPickOpen:questPickOpen,questPickMine:questPickMine,questPickYes:questPickYes,questPickClosed:questPickClosed,
+ questPickReached:questPickReached,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
 /* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
