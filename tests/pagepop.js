@@ -205,6 +205,11 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
     const two=await p.evaluate(()=>new Promise(res=>{ let n=0; const was=ppBlit; ppBlit=function(){ n++; was(); }; setTimeout(()=>{ const up=n; pagePopClose(true); setTimeout(()=>{ res([up,n-up]); ppBlit=was; },700); },2500); }));
        ok(two[0]>1&&two[1]===0, 'a filled record: the board is repainted while the card is up and not once after '+JSON.stringify(two));
     ok(await p.evaluate(()=>!PP.raf), 'and the loop is stopped'); }
+  /* "press one that holds stress": on a phone the block is a few pixels wide
+     under the seats' and fetters' dots, and the press takes it all the same */
+  if(W<600){ await fresh(); await p.evaluate(()=>loadP(3)); await go(2); await shut(); await wait(800);
+    const r=await p.evaluate(()=>HIT.filter(h=>h.k==='node'&&h.n.sq>=1).map(h=>{ const a=(h.a0+h.a1)/2, m=(h.r0+h.r1)/2, t=hitTest(h.cx+Math.cos(a)*m,h.cy+Math.sin(a)*m); return !!t&&t.k==='node'&&t.n===h.n; }));
+    ok(r.length>0&&r.every(Boolean), 'a press on a block holding stress picks that block, all '+r.length+' of them: missed '+r.filter(x=>!x).length); }
   /* a new record: the wheel comes from a worked example, marked, and the
      person's own field, record and store are as they were. Closed, nothing
      is left drawing */
@@ -221,7 +226,7 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
      await q.evaluate(()=>pagePopClose(true));
      ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
     await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); });
-    ok(await q.evaluate(()=>/^After your first entry, press one of the seven/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
+    ok(await q.evaluate(()=>/^The seven down the middle: after your first entry, press one/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
     await q.evaluate(()=>pagePopClose(true));
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
     ok(await q.evaluate(()=>!PP.raf&&getComputedStyle(document.querySelector('#pgpop .pp-mark')).animationName==='none'), 'reduced motion: the board card holds still');

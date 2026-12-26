@@ -70,16 +70,16 @@ var PP_PAGES={
   ['.qst-door','Press Quest to pick something to practise.']]},
  field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
   /* a press on a theme also makes it the person's own (hitPress), so it says pick */
-  [function(H){return ppWheel(H,'dom');},'Life themes (outer ring)','Nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
   [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
-  [function(H){return ppWheel(H,'node');},'Your body (the ring of blocks)','Each small block is one spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
+  [function(H){return ppWheel(H,'node');},'Your body','The ring of small blocks: each one is a spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
  /* the middle mark is on the seven down the middle, not on the figures: "Open or
     blocked" is a reading only they carry */
  emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Where it collects (the dots)','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
-  [function(){return ppMid('#bmseatp [data-bmseatp]:nth-child(4) .bm-spg');},'Open or blocked (the seven down the middle)','Press one of the seven in the middle to see if the app reads it open or blocked.',ppSeven,
+  [function(){return ppBody(1,22);},'Where it collects','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
+  [ppHeart,'Open or blocked','The seven down the middle: press one to see if the app reads it open or blocked.',ppSeven,
    /* a record with no reading has no seven to press yet, so it is told when */
-   'After your first entry, press one of the seven in the middle to see if the app reads it open or blocked.'],
+   'The seven down the middle: after your first entry, press one to see if the app reads it open or blocked.'],
   [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
@@ -110,7 +110,8 @@ var PP_PAGES={
   ['#rpanel','Read what it is and how it works.'],
   ['.ana-tm-head','Try another group, like Masks: a face you put on to get through.']]},
  ach:{nm:'Achievements',why:'Proof of your work. See how far you have come.',steps:[
-  ['.ach-ic','Find a lit circle and press it.'],
+  /* the banners stand above the circles now and pushed the first circle off the screen */
+  ['.ach-ban,.ach-ic','Find a lit one and press it.'],
   ['#rpanel','Read what it means and what earned it.'],
   ['#ach','Press a grey one to see what it takes.']]},
  prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
@@ -267,7 +268,7 @@ function ppWheel(hits,kind){
      lines and the middle one never cross */
   var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
   if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
- return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*.8:0}:null; }
+ return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*1.1:0,open:kind==='core'}:null; }
 /* the address on the Body's figure nearest a height, front (0) or back (1),
    through the figure's own camera */
 function ppBody(v,y){
@@ -294,7 +295,7 @@ function ppBand(hits,kind){
  var r=cv.getBoundingClientRect(), k=r.width/CW, ky=r.height/CH, lo=1e9, hi=0, core=null;
  (hits||[]).forEach(function(h){ if(h.k!==kind)return; if(h.r1!==undefined){ lo=Math.min(lo,h.r0); hi=Math.max(hi,h.r1); } else core=h; });
  var cx=(r.left+CX*k).toFixed(1), cy=(r.top+CY*ky).toFixed(1);
- if(kind==='core')return core?'<circle class="pp-fill" cx="'+cx+'" cy="'+cy+'" r="'+(core.rad*k*.8).toFixed(1)+'"/>':'';
+ if(kind==='core')return core?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(core.rad*k*1.1).toFixed(1)+'" stroke-width="5"/>':'';
  return hi?'<circle cx="'+cx+'" cy="'+cy+'" r="'+((lo+hi)/2*k).toFixed(1)+'" stroke-width="'+((hi-lo)*k).toFixed(1)+'"/>':''; }
 /* the Body's addresses as they stand on the figure; held is only those the
    record is carrying something at, however little */
@@ -308,6 +309,13 @@ function ppSpots(held){
    var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
    out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
  return out; }
+/* the middle one of the seven. Its line leaves from the pill's far end: from
+   the disc it ran through "Heart 11%" */
+function ppHeart(){
+ var q=ppMid('#bmseatp [data-bmseatp]:nth-child(4) .bm-spg'); if(!q)return null;
+ var p=document.querySelector('#bmseatp [data-bmseatp]:nth-child(4)'), r=p.getBoundingClientRect();
+ if(r.width>44)q.wx=r.right;
+ return q; }
 /* a ring round each of the seven down the middle */
 function ppSeven(){
  var out='';
@@ -444,7 +452,7 @@ function ppBoard(box,w,maxW,maxH){
   box.appendChild(world);
   var pts=w.pts.map(function(x){
    var q=x[0](hits);
-   return q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z)}:null; });
+   return q&&q.x>=R.x&&q.x<=R.x+R.w&&q.y>=R.y&&q.y<=R.y+R.h?{x:(q.x-R.x)*z,y:(q.y-R.y)*z,d:Math.max(36,2*(q.r||0)*z),wx:q.wx===undefined?undefined:(q.wx-R.x)*z,open:q.open}:null; });
   var lit=w.pts.map(function(x,i){ var d=x[3]?x[3](hits):''; return d?'<g data-l="'+i+'" style="color:'+PP_HUE[i]+'">'+d+'</g>':''; }).join('');
   box.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="'+[R.x,R.y,R.w,R.h].join(' ')+'" preserveAspectRatio="none" aria-hidden="true">'+lit+'</svg>');
   /* an example's copy is a still: its live canvases go back to the person's own */
@@ -472,11 +480,11 @@ function ppWire(h,pts){
  var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
  pts.forEach(function(q,i){
   if(!q)return;
-  var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
+  var mark=document.createElement('span'); mark.className='pp-mark'+(q.open?' pp-open':''); mark.setAttribute('aria-hidden','true');
   mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
   mark.innerHTML='<i>'+PP_LETTER[i]+'</i>'; main.appendChild(mark);
   if(!beside)return;
-  var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
+  var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+(q.wx===undefined?q.x+q.d/2:q.wx), y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
   var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
   lines+='<path d="'+d+'" stroke="'+PP_HUE[i]+'"/><path class="pp-spark" pathLength="100" d="'+d+'" style="animation-delay:'+(i*.9)+'s"/>'; });
  if(lines)main.insertAdjacentHTML('beforeend','<svg class="pp-wires" aria-hidden="true" width="'+m.width+'" height="'+m.height+'">'+lines+'</svg>'); }
@@ -539,6 +547,7 @@ function ppCss(){
   '.pp-steps li span{font-size:15px;line-height:1.45;color:#b6c5cc}',
   '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
   ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
+  '.pp-mark.pp-open{box-shadow:0 0 14px var(--c);animation:none}',
   '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
   '.pp-lit{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}',
   '.pp-lit g{opacity:0;fill:none;stroke:currentColor;stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor)}',
