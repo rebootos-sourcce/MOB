@@ -85,8 +85,8 @@
        the element's real currentTime over its real duration, weighted by
        the ledger's own per word lengths and pauses. It follows the real
        audio and never runs ahead of it, but it is placed, not reported.
-    c  The 21 rim marks are the laws, as the amplified file drew them, and
-       no story lights one law over another: nothing in the engine links a
+    c  The 21 rim marks are the laws, clockwise in answer.order(). A person's own
+       answer to a law lights its mark (answer, below). No story lights one law over another: nothing in the engine links a
        story to a single law. What moves them is the file's own sweep, the
        beat reaching the rim, and coherence, which is read from the law
        answers. The file also carried a per law tickE that nothing ever
@@ -393,6 +393,7 @@
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
+  if(anN()&&AN.who!==S.who) anClear();
   /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
      only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
   if(FOG.who!==S.who||(CQ==null&&FOG.read)){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
@@ -520,8 +521,9 @@
   let q=0; const n=Math.min(1024,VX.buf.length), z=VX.buf.length; for(let i=z-n;i<z;i++) q+=VX.buf[i]*VX.buf[i];
   return clamp((Math.sqrt(q/n)-0.008)/0.06,0,1); }
  function voxStep(pn,dt,t,RM){
-  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=lisOn&&!thinking&&!speaking;
+  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=(lisOn||AN.hear)&&!thinking&&!speaking;
   let push=0;
+  if(mic&&AN.word){ push=1; VX.heard=VX.snd=AN.word; } AN.word=0;
   if(mic){ if(words&&words!==VX.live){ push=1; VX.heard=VX.snd=pn; } VX.live=words;
    if(VX.heard&&pn-VX.heard<90) push=1;   /* a word is a push of 90 ms, whatever the frame rate */
    const l=vxLoud(); if(l>0.25&&VX.heard) VX.snd=pn; push=Math.max(push,l);
@@ -1021,9 +1023,9 @@
   wordE*=Math.exp(-dt/0.18); rimE*=Math.exp(-dt/0.55);
   /* SOURCE AI IS ON: the breath, see lisOn above */
   if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
-  lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
+  lisE+=((lisOn||AN.hear?1:0)-lisE)*(1-Math.exp(-dt/0.35));
   thinkE+=((thinking?SRC_THINK_LVL:0)-thinkE)*(1-Math.exp(-dt/0.30));
-  actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
+  actE=RM?((lisOn||AN.hear||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
   voxStep(pn,dt,t,RM);
@@ -1225,8 +1227,9 @@
    if(!p.rim && wr>=R*1.06){ p.rim=true; if(!p.dub){ rimE=Math.max(rimE,p.amp*(0.45+0.55*hiE)); if(!RM) rimWaves.push({t0:now,amp:p.amp}); } }
   }
 
-  /* ---- rim: 21 law ticks (gap c, above: nothing here names one law) ---- */
+  /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
   const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
+  const anTicks=AN.law.size?anOrder():null;
   for(let i=0;i<21;i++){
    const ang=(i/21)*TAU-PI/2; const major=i%3===0;
    const scan=RM?0:Math.pow(Math.max(0,Math.cos(ang+PI/2-t*0.42)),24);
@@ -1241,6 +1244,7 @@
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
    ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
+   if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
   /* the four field anchors, two above the body and two below */
   [-6,6].forEach(off=>{[0,180].forEach(bs=>{
@@ -1266,6 +1270,7 @@
 
   /* ---- positions ---- */
   const P={}; addrs.forEach(a=>{ const q=pos(a); P[a.i]=q; a.lx=q.x; a.ly=q.y; a.la=q.ang; });
+  const anLit=anInner(P,ringBase,cx,cy,U,t,pn);
 
   /* ---- high coherence lattice: each address bound to its nearest neighbour one seat out ---- */
   if(hiE>0.01){
@@ -1410,8 +1415,8 @@
    /* a lit mark holds near 1.35, but on its own clock, so none of them are in step */
    const hold=(isLit&&!RM)?0.04*Math.sin(t*1.7+a.i)*clamp((cyclePos-560)/300,0,1)*fadeOut:0;
    /* the breath, see lisOn: deeper on a heavier address, and a kick a word while she speaks */
-   const ab=actE*attR[a.ring]*(0.45+0.55*charge);
-   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK);
+   const ab=actE*attR[a.ring]*(0.45+0.55*charge), an=anLit[a.i]||0;
+   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK)*(1+0.35*an);
    /* the raw charge lands with mass: 1.5 across by 0.7 along the radius, recovering on the overshoot curve */
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
@@ -1423,7 +1428,7 @@
    a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
-   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
+   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE+0.3*an)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK+0.35*an)*A;
    if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
@@ -1630,7 +1635,7 @@
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP||anBusy(pn);
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
@@ -1639,6 +1644,154 @@
      moment there is, so it keeps the 20. */
   nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
+
+ /* ============================================================
+    HER RING ANSWERS BACK, 25 December. His words: "if a person's answering
+    something of their other laws... she has those 21 bars around the ring.
+    They should animate or do something... To show that it's listening to
+    her", then "the elements are already there". So nothing new is drawn
+    round her and the circle does not move: the 21 rim marks, her own points,
+    her rings and her saboteur trace are what light.
+
+      SrcFace.answer.law(name, 0..10)   that law's own mark, in its seat's colour, as long
+                                        as the number
+      SrcFace.answer.order()            the laws clockwise from the top: SINAMES taken seat
+                                        by seat, Root to Crown
+      SrcFace.answer.arch(name, 0..10)  an archetype: the points of its seat, spread
+                                        from one side, wider for a higher number
+      SrcFace.answer.feeling(name, 0..10)  the same for a child feeling, from top or bottom
+      SrcFace.answer.saboteur(name)     one they said yes to: her trace over its addresses
+      SrcFace.answer.hear(on), word()   she shows she is hearing
+      SrcFace.answer.clear()
+
+    null (or false for a saboteur) takes one back. {quiet:true} places it with
+    no travel, for putting saved answers back. Nothing is drawn or changed
+    until one of these is called. A low number is a short mark in the same
+    colour and light as a high one, never a warning. Reduced motion places the
+    end state.
+
+    THE LAWS' MOVE IS THE ONE HE APPROVED, the clip of 25 December, and is
+    not to be redesigned without him: a light leaves the centre on a smooth
+    step, the mark grows from the rim on the ease out, and the last one said
+    stands full while the others breathe. The first three take 900ms and
+    600ms, so it can be followed, and each after them 260ms and 200ms. The
+    inner answers are quieter, 420ms and 420ms. Taking one back is 200ms on
+    the ease in. */
+ const AN_GO=0.42, AN_GROW=0.42, AN_OUT=0.2;
+ const AN_COL=['255,120,116','240,170,104','238,210,120','116,232,190','116,212,244','150,172,255','200,160,250'];  // the seats' light, Root to Crown
+const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,word:0,who:null,hot:null};
+ const lawSeat=nm=>SEATNM.indexOf((SI.filter(l=>l.nm===nm)[0]||{}).b);
+ const anOrder=()=>SINAMES.slice().sort((a,b)=>lawSeat(a)-lawSeat(b));
+ const anN=()=>AN.law.size+AN.arch.size+AN.feel.size+AN.sab.size;
+ const anLen=v=>v==null?0:0.01+0.012*v;             // of R, inward from the rim
+ const anSpan=v=>v==null?0:(10+7*v)*PI/180;         // half the arc of a seat's points
+ const anAge=(m,pn)=>RM||m.quiet?99:(pn-m.t0)/1000;
+ /* where a value stands this frame: from what it was to what was said */
+ function anNow(m,pn,size,ease){ const a=anAge(m,pn);
+  if(m.v==null) return mix(m.from,0,EIN(clamp(a/AN_OUT,0,1)));
+  return a<m.go?m.from:mix(m.from,size(m.v),ease(clamp((a-m.go)/m.grow,0,1))); }
+ function anSet(map,key,v,size,opts,more){
+  const pn=performance.now(), old=map.get(key);
+  if(v==null&&!old) return true;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  const from=old?(old.len||0):0, quiet=!!(opts&&opts.quiet);
+  if(v==null&&(still()||quiet)) map.delete(key);
+  else map.set(key,Object.assign({v:v==null?null:clamp(+v,0,10),from,len:still()||quiet?size(v):from,t0:pn,quiet,go:AN_GO,grow:AN_GROW},more));
+  wake(); return true; }
+ const anNum=v=>v==null||(v!==''&&isFinite(+v));
+ function anLaw(nm,v,opts){ if(SINAMES.indexOf(nm)<0||!anNum(v)) return false;
+  const slow=[...AN.law.keys()].filter(k=>k!==nm).length<3;
+  anSet(AN.law,nm,v,anLen,opts,slow?{go:0.9,grow:0.6}:{go:0.26,grow:0.2});
+  if(v!=null&&!(opts&&opts.quiet)) AN.hot=nm; return true; }
+ /* two archetypes can share a seat: the first takes the right side of its ring and the next the left.
+    Feelings take the top and the bottom, so the two sets do not land on one another */
+ function anSeat(map,rows,seatOf,home,nm,v,opts){
+  const row=rows.filter(r=>r.nm===nm)[0]; if(!row||!anNum(v)) return false;
+  const ring=SEATNM.indexOf(seatOf(row)); if(ring<0) return false;
+  const k=rows.filter(r=>seatOf(r)===seatOf(row)).indexOf(row);
+  return anSet(map,nm,v,anSpan,opts,{ring,home:home+(k%2)*PI}); }
+ const anArch=(nm,v,opts)=>anSeat(AN.arch,ARCH,r=>r.b,0,nm,v,opts);
+ const anFeel=(nm,v,opts)=>anSeat(AN.feel,CHILD,r=>r.seat,-PI/2,nm,v,opts);
+ /* the addresses the reading already holds for it, or else the library's own */
+ function anSab(nm,on,opts){
+  const key=KB_KEY(String(nm||'')), got=CH.sabs.filter(x=>KB_KEY(x.nm)===key)[0], row=SAB_LIB_BY[key];
+  if(on===false||on===null){ AN.sab.delete(key); wake(); return true; }
+  const ids=(got&&got.parts.length?got.parts:row?row.nids:[]).filter(i=>byI[i]);
+  if(!ids.length) return false;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  AN.sab.set(key,{nm:got?got.nm:row.nm,ids,t0:performance.now(),quiet:!!(opts&&opts.quiet)});
+  wake(); return true; }
+ function anClear(){ AN.law.clear(); AN.arch.clear(); AN.feel.clear(); AN.sab.clear(); AN.hot=null; wake(); }
+ /* anything still travelling or growing wants every frame */
+ function anBusy(pn){ if(!anN()||RM) return false;
+  for(const map of [AN.law,AN.arch,AN.feel]) for(const m of map.values()) if(!m.quiet&&pn-m.t0<(m.go+m.grow+0.1)*1000) return true;
+  for(const m of AN.sab.values()) if(!m.quiet&&pn-m.t0<4000) return true;
+  return false; }
+ /* the light on its way out from the centre, a head and a short tail */
+ function anFly(a,go,x0,y0,x1,y1,halo,K,soft){
+  if(a<=0||a>=go) return;
+  const u=a/go, e=u*u*(3-2*u);
+  for(let g=9;g>=0;g--){ const uu=clamp(e-g*0.022,0,1);
+   blit(lx,g?halo:HOT,mix(x0,x1,uu),mix(y0,y1,uu),(g?10+14*(1-g/10):15)*K,(g?0.2*(1-g/10):0.95)*soft); }
+ }
+ function anMark(nm,cx,cy,c0,s0,R,U,t,pn){
+  const m=AN.law.get(nm); if(!m) return;
+  const a=anAge(m,pn), K=Math.max(U,0.4), ring=lawSeat(nm), col=AN_COL[ring];
+  if(m.v==null&&a>=AN_OUT){ AN.law.delete(nm); return; }
+  const len=m.len=anNow(m,pn,anLen,easeOut), tip=R*(1.045-len);
+  if(m.v!=null) anFly(a,m.go,cx,cy,cx+c0*R*1.03,cy+s0*R*1.03,HALO[ring],K,1);
+  if(len<=0) return;
+  const fl=AN.hot===nm?1:RM?0.6:0.55+0.12*Math.sin(t*1.1+SINAMES.indexOf(nm));
+  lx.globalAlpha=1; lx.lineCap='round';
+  [[5,0.16],[1.7,0.95]].forEach(([w,al])=>{ lx.beginPath(); lx.moveTo(cx+c0*tip,cy+s0*tip); lx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); lx.strokeStyle=`rgba(${col},${al*(0.55+0.45*fl)})`; lx.lineWidth=w*K; lx.stroke(); });
+  lx.lineCap='butt';
+  blit(lx,HOT,cx+c0*tip,cy+s0*tip,(7+9*fl)*K,0.6*fl);
+ }
+ /* archetypes, feelings and saboteurs: in the light inside the ring. Returns how much each
+    address is lit, which the address loop adds to her own points */
+ function anInner(P,ringBase,cx,cy,U,t,pn){
+  const lit={}, K=Math.max(U,0.4); if(!anN()) return lit;
+  const apart=(x,y)=>Math.abs(((x-y)%TAU+TAU+PI)%TAU-PI);
+  [AN.arch,AN.feel].forEach(map=>map.forEach((m,nm)=>{
+   const a=anAge(m,pn), rr=ringBase[m.ring];
+   if(m.v==null&&a>=AN_OUT){ map.delete(nm); return; }
+   const span=m.len=anNow(m,pn,anSpan,easeOut);
+   if(m.v!=null) anFly(a,m.go,cx,cy,cx+Math.cos(m.home)*rr,cy+Math.sin(m.home)*rr,HALO[m.ring],K,0.6);
+   if(span<=0) return;
+   ringList[m.ring].forEach(q=>{ const p=P[q.i]; const w=clamp((span-apart(p.ang,m.home))/0.18+0.5,0,1); if(w>(lit[q.i]||0)) lit[q.i]=w; });
+   const c=rgb(SEATCOL[m.ring]).join(',');
+   const near=m.ring===0?2:1;   // the innermost ring lies under the seed of life and needs more to be seen
+   [[5,0.07],[1.4,0.34]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,rr,m.home-span,m.home+span); lx.lineCap='round'; lx.strokeStyle=`rgba(${c},${al*near})`; lx.lineWidth=w*near*K; lx.stroke(); });
+   lx.lineCap='butt'; }));
+  AN.sab.forEach(m=>{
+   const a=anAge(m,pn), pts=m.ids.filter(i=>P[i]); if(!pts.length) return;
+   const first=P[pts[0]], ringOf=i=>byI[i].ring;
+   anFly(a,AN_GO,cx,cy,first.x,first.y,HALO[ringOf(pts[0])],K,0.6);
+   if(a<AN_GO) return;
+   const calm=RM?1:clamp((a-AN_GO-2.4)/1.2,0,1);
+   pts.forEach(i=>{ lit[i]=Math.max(lit[i]||0,mix(1,0.8,calm)); });
+   const bz=(p0,c,p1,u)=>{ const v=1-u; return {x:v*v*p0.x+2*v*u*c.x+u*u*p1.x, y:v*v*p0.y+2*v*u*c.y+u*u*p1.y}; };
+   /* a chain through its addresses, one address lights the point where it sits */
+   for(let k=0;k+1<pts.length||k===0;k++){
+    const i0=pts[k], i1=pts[k+1]!==undefined?pts[k+1]:pts[k], p0=P[i0], p1=P[i1];
+    const c={x:(p0.x+p1.x)/2+(cx-(p0.x+p1.x)/2)*0.22, y:(p0.y+p1.y)/2+(cy-(p0.y+p1.y)/2)*0.22};
+    const rev=RM||m.quiet?1:easeOut((a-AN_GO-k*0.09)/0.52); if(rev<=0) continue;
+    const q0=rgb(SEATCOL[ringOf(i0)]);
+    [[4,0.06],[1.2,mix(0.5,0.34,calm)]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); for(let j=0;j<=32;j++){ const q=bz(p0,c,p1,j/32*rev); j?lx.lineTo(q.x,q.y):lx.moveTo(q.x,q.y); } lx.strokeStyle=`rgba(${Math.min(255,q0[0]+70)},${Math.min(255,q0[1]+60)},${Math.min(255,q0[2]+50)},${al})`; lx.lineWidth=w*K; lx.stroke(); });
+    if(!RM&&rev>0.98&&i0!==i1){ const ph=(pn-m.t0)/1000*0.22+k*0.37, u=easeInOut(ph%1), q=Math.floor(ph)%2?bz(p0,c,p1,1-u):bz(p0,c,p1,u);
+     blit(lx,HOT,q.x,q.y,9*K,mix(0.6,0.35,calm)); blit(lx,HALO[ringOf(i0)],q.x,q.y,24*K,mix(0.2,0.12,calm)); }
+    blit(lx,HOT,p0.x,p0.y,10*K,0.35); blit(lx,HOT,p1.x,p1.y,10*K,0.35*rev);
+   } });
+  return lit;
+ }
+ function anState(){
+  const seats=map=>[...map].map(([nm,m])=>({nm,v:m.v,seat:SEATNM[m.ring],span:m.len}));
+  return {hear:AN.hear,hot:AN.hot,busy:anBusy(performance.now()),
+   laws:[...AN.law].map(([nm,m])=>({nm,v:m.v,tick:anOrder().indexOf(nm),seat:SEATNM[lawSeat(nm)],colour:SEATCOL[lawSeat(nm)],len:m.len,go:m.go,grow:m.grow})),
+   arch:seats(AN.arch), feel:seats(AN.feel), sabs:[...AN.sab.values()].map(m=>({nm:m.nm,ids:m.ids.slice()}))};
+ }
+ const ANSWER={order:anOrder,law:anLaw,arch:anArch,feeling:anFeel,saboteur:anSab,clear:anClear,state:anState,
+  hear:on=>{ AN.hear=!!on; wake(); return AN.hear; }, word:()=>{ AN.word=performance.now(); wake(); }};
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
     stage, and anything that renders the Journal underneath it in the
@@ -1841,7 +1994,7 @@
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),

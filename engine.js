@@ -8518,6 +8518,114 @@ long:{
   "You can sit in a moment and let it be enough. Most people can't do that for five minutes.",
   "But the thing that wanted a plan didn't get one, and it's getting close.",
   "What's coming up that could use ten minutes of thought?"]}};
+/* THE SABOTEUR SIGNS, 25 December. One per saboteur, in the Engine, so every page draws the same one. His words on the
+   filled set they replace: "They're not symbolically meaningful ... a triangle is a symbol of fire ... it's got to be
+   something like really clean and simple, but not corporate computer graphic looking."
+   THE LANGUAGE, taken from the app's own marks (SEATGLYPH, SI, GATEGLYPH): one line, no fill, a 24 box, plain geometry
+   that means something. The dot is the person. A triangle up is fire, a triangle down is earth, a ring is the whole
+   self, a square is control, a level line is the ground or a boundary, a bowl is the vessel, a crescent is the moon.
+   What the saboteur does is what happens between them. The words over each row are its reading and are not shown. */
+const SAB_SIGN={
+/* Aggressor: fire driven through a line */
+'aggressor':'M12 2.5L19.5 20L4.5 20zM1.8 10.5h4.6M17.6 10.5h4.6',
+/* Avoider: a path that turns back before it touches */
+'avoider':'M20.5 3.5v17M3 7.5h8a4.5 4.5 0 0 1 0 9H3',
+/* Catastrophizer: one spark, seen as a bigger and bigger fire */
+'catastrophizer':'M12 2.5L21.5 20L2.5 20zM12 10L17 20L7 20zM11.25 17a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Control Freak: you, boxed in, and boxed in again */
+'control freak':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M5.3 5.3L18.7 5.3L18.7 18.7L5.3 18.7zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Cynic: the sun, already under the horizon */
+'cynic':'M2.5 9h19M5.5 9a6.5 6.5 0 0 0 13 0M12 18.5V21.5M5.6 16.4l-1.9 2M18.4 16.4l1.9 2',
+/* Deflector: it strikes the shield and goes elsewhere */
+'deflector':'M7 2.5a15 15 0 0 1 0 19M21 4.5L12 12l9 7.5M3.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Dramatizer: a ripple told as a storm */
+'dramatizer':'M1.8 12c.8-1.6 1.6-1.6 2.4 0s1.7 3 2.7 0 2-5.5 3.4 0 2.6 9 4.3 0 2.5-13.5 4 0c.5 4.5 1.3 7.5 3 8',
+/* Dreamer: carried by the moon, never reaching the ground */
+'dreamer':'M4 5.5a8 8 0 0 0 16 0a9.7 9.7 0 0 1-16 0zM4 21h16M11.25 5.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Enabler: holding up what needs to fall */
+'enabler':'M4.5 3.5L19.5 3.5L12 15zM4.5 14.5a7.8 7.8 0 0 0 15 0',
+/* Entitled: everything is pointed at you */
+'entitled':'M8 2L12 6.5L16 2M8 22L12 17.5L16 22M2 8L6.5 12L2 16M22 8L17.5 12L22 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Escapist: the ring is open and you are already gone */
+'escapist':'M18.73 10.93A8 8 0 1 1 13.07 5.27M19.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Fixated: the world narrowed to one point */
+'fixated':'M12 2L22 12L12 22L2 12zM12 7L17 12L12 17L7 12zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* God Wrestler: fire pushing against the sky */
+'god wrestler':'M1.86 10.78A10.5 10.5 0 0 1 22.14 10.78M12 7L18 21L6 21z',
+/* Heartbroken: a heart, split down the middle */
+'heartbroken':'M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8 2.3c0 5.7-8 10.7-8 10.7zM12 7.5l-2.2 3.5 4 2.5L12 20.5',
+/* Hijacked: fire took your seat; you are outside */
+'hijacked':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 6.5L16.5 15L7.5 15zM19.75 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Achiever: peak over peak, and no summit */
+'hyper achiever':'M4 9.5L12 2.5L20 9.5M5.5 15L12 9.3L18.5 15M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Rational: the mind, cut off from the vessel */
+'hyper rational':'M7.5 2L16.5 2L16.5 11L7.5 11zM2.5 14.5h19M6.5 18a5.5 4 0 0 0 11 0',
+/* Hyper-Vigilant: on guard in every direction at once */
+'hyper vigilant':'M8 6.5L12 2L16 6.5M8 17.5L12 22L16 17.5M6.5 8L2 12L6.5 16M17.5 8L22 12L17.5 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Imposter: a small self in a very large one */
+'imposter':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M8.5 18a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
+/* Indispensable: the keystone: take it out and it all falls */
+'indispensable':'M3.5 21.5V13a8.5 8.5 0 0 1 5.3-7.9M20.5 21.5V13a8.5 8.5 0 0 0-5.3-7.9M8.7 2.2L15.3 2.2L13.7 8.8L10.3 8.8z',
+/* Innocent: a seed that has not opened */
+'innocent':'M12 2.5c5.5 5 5.5 11 0 16-5.5-5-5.5-11 0-16zM5 21.5h14M12 18.5v3',
+/* Judge: the sword, hung over you */
+'judge':'M12 1.8v14.7M7.5 6h9M12 16.5l-1.6-2.5M12 16.5l1.6-2.5M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Loner: safe under the dome, and alone in it */
+'loner':'M3.5 19.5a8.5 10.5 0 0 1 17 0zM1.5 19.5h21M11.25 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Lost Soul: no ring to come home to */
+'lost soul':'M16.75 3.77A9.5 9.5 0 0 1 20.93 15.25M15.25 20.93A9.5 9.5 0 0 1 5.89 19.28M2.5 12A9.5 9.5 0 0 1 7.25 3.77M14.25 9.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Manipulator: one hand above, every thread below */
+'manipulator':'M10 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.9 5.7L5 16.5M12 6v10.5M13.1 5.7L19 16.5M4.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M18.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Martyr: the cross, picked up and carried */
+'martyr':'M3.5 4h17M12 4v17.5M3.5 4a8.5 8.5 0 0 0 17 0',
+/* Micromanager: a hand on every corner */
+'micromanager':'M3.5 3.5L20.5 3.5L20.5 20.5L3.5 20.5zM3.5 3.5L10.3 10.3M20.5 3.5L13.7 10.3M3.5 20.5L10.3 13.7M20.5 20.5L13.7 13.7M9.6 12a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0',
+/* Negotiator: two sides of you, always in talks */
+'negotiator':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 2.5a4.75 4.75 0 0 1 0 9.5a4.75 4.75 0 0 0 0 9.5',
+/* Never Enough: a cup with no floor */
+'never enough':'M4 4h16M4.8 4l4 13M19.2 4l-4 13M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Nihilist: a fire with the ground taken away */
+'nihilist':'M4.5 15.5L12 3L19.5 15.5M2.5 20.5h5M16.5 20.5h5',
+/* One-Upper: your peak, and one that has to be higher */
+'one upper':'M7.5 11L13 20.5L2 20.5zM14.5 2.5L22 20.5L7 20.5z',
+/* Overthinker: round and round, and never out */
+'overthinker':'M12 12c-2-3.3-4-5-6-5a5 5 0 0 0 0 10c2 0 4-1.7 6-5s4-5 6-5a5 5 0 0 1 0 10c-2 0-4-1.7-6-5zM5.75 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* People-Pleaser: taking the shape other people leave */
+'people pleaser':'M4 3a13 13 0 0 1 0 18M20 3a13 13 0 0 0 0 18M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Perfectionist: a full circle, and all you see is the gap */
+'perfectionist':'M15.37 4.66A9 9 0 1 1 8.63 4.66M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pessimist: every road already goes down */
+'pessimist':'M4 14.5L12 21.5L20 14.5M5.5 9L12 14.7L18.5 9M11.25 5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pleaser: the cup, held out to someone else */
+'pleaser':'M4.5 8.5a7.5 7.5 0 0 0 15 0zM12 16v5M8 21.5h8M11.25 4.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Procrastinator: standing at the first step */
+'procrastinator':'M2 20h9.5V7H22M5.75 16.3a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Raw Nerve: the skin is open and it all gets in */
+'raw nerve':'M14.39 5.42A7 7 0 0 1 18.89 13.22M16.5 17.36A7 7 0 0 1 7.5 17.36M5.11 13.22A7 7 0 0 1 9.61 5.42M12 1.8v7M20.8 17l-6-3.4M3.2 17l6-3.4M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rescuer: the shepherd's crook, reaching for the one */
+'rescuer':'M7 21.8V8.5a5.25 5.25 0 0 1 10.5 0V11M16.75 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Restless: it lands, and it is already leaving */
+'restless':'M1.8 18c1.2-9 4.8-9 6 0 1.2-9 4.8-9 6 0 1.2-9 4.6-9.5 6.2-5M20.25 8a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rival: two blades, one prize */
+'rival':'M4 21L18 3.5M20 21L6 3.5M4.5 15l4.5 4M19.5 15L15 19M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Seducer: the moon, with fire in its arms */
+'seducer':'M14 2.5a9.6 9.6 0 1 0 0 19a11.5 11.5 0 0 1 0-19zM18 8L21.5 15.5L14.5 15.5z',
+/* Skeptic: nothing crosses the line until it is proven */
+'skeptic':'M2 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M17.5 3v18M20.45 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Spin Doctor: a straight line, given a twist */
+'spin doctor':'M1.8 18.5H9c5.5 0 8-4 8-8a5 5 0 0 0-10 0c0 4 2.5 8 8 8h7.2',
+/* Stickler: one straight track, and no leaving it */
+'stickler':'M2 7.5h20M2 16.5h20M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Untethered: the line is cut */
+'untethered':'M6.5 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12 13c-1.8 1.3 1.8 2.2 0 3.7M5 21.5h14',
+/* Uprooted: roots that no longer reach the ground */
+'uprooted':'M12 1.8c4 3.5 4 8 0 11-4-3-4-7.5 0-11zM12 12.8v4.7M12 12.8c-.3 2.4-2 3.5-4.5 4M12 12.8c.3 2.4 2 3.5 4.5 4M2.5 21.8h19',
+/* Victim: the whole earth, resting on you */
+'victim':'M3 2.5L21 2.5L12 17zM6.7 8.5h10.6M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Worrywart: one thought, winding outward */
+'worrywart':'M12.6 12L12.67 12.11L12.71 12.23L12.74 12.37L12.73 12.53L12.69 12.69L12.62 12.85L12.51 13L12.37 13.14L12.2 13.26L12 13.35L11.78 13.41L11.54 13.43L11.28 13.4L11.03 13.33L10.78 13.22L10.54 13.06L10.33 12.85L10.15 12.6L10 12.32L9.9 12L9.85 11.66L9.86 11.3L9.93 10.94L10.06 10.59L10.25 10.25L10.5 9.94L10.81 9.66L11.17 9.43L11.57 9.26L12 9.15L12.46 9.11L12.93 9.15L13.4 9.26L13.85 9.45L14.28 9.72L14.67 10.06L15.01 10.47L15.28 10.93L15.48 11.45L15.6 12L15.63 12.57L15.57 13.16L15.41 13.74L15.16 14.29L14.81 14.81L14.38 15.28L13.87 15.68L13.3 15.99L12.67 16.22L12 16.35L11.31 16.37L10.61 16.28L9.92 16.08L9.27 15.76L8.66 15.34L8.12 14.82L7.66 14.21L7.29 13.53L7.04 12.79L6.9 12L6.89 11.19L7.01 10.38L7.26 9.58L7.63 8.83L8.13 8.13L8.74 7.51L9.45 6.99L10.24 6.58L11.1 6.3L12 6.15L12.93 6.15L13.85 6.29L14.76 6.59L15.61 7.02L16.4 7.6L17.1 8.3L17.68 9.11L18.13 10.01L18.44 10.98L18.6 12L18.59 13.04L18.42 14.09L18.08 15.1L17.58 16.06L16.93 16.93L16.14 17.7L15.23 18.35L14.22 18.85L13.14 19.19L12 19.35L10.84 19.33L9.68 19.13L8.56 18.75L7.5 18.19L6.54 17.46L5.69 16.58L4.98 15.58L4.44 14.46L4.07 13.26L3.9 12L3.93 10.72L4.15 9.45L4.58 8.22L5.2 7.06L6.01 6.01L6.97 5.08L8.08 4.32L9.31 3.73L10.63 3.33L12 3.15L13.4 3.18L14.78 3.44L16.12 3.91L17.38 4.6L18.52 5.48L19.52 6.53L20.35 7.74L20.99 9.08L21.41 10.51L21.6 12'};
+/* the sign for a saboteur's name, however it is written, or '' */
+function sabSign(nm){return SAB_SIGN[String(nm||'').toLowerCase().replace(/ overshot$/,'').replace(/-/g,' ')]||'';}
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
@@ -10271,10 +10379,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
@@ -16223,7 +16337,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -19684,6 +19800,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -19793,7 +19918,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -33848,6 +33973,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -49816,7 +49978,7 @@ function relwCount(card){
    ============================================================ */
 if(typeof module!=='undefined'&&module.exports){
  module.exports={
-  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
+  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, SAB_SIGN:SAB_SIGN, sabSign:sabSign, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
                   APC:APC, APC_REL:APC_REL, APC_EMB:APC_EMB,
                   SABDEF:SABDEF, SABCARD:SABCARD, HCXCARD:HCXCARD, ADDR_SAY:ADDR_SAY, INFER_SAY:INFER_SAY, addrSay:addrSay, DOMDEF:DOMDEF, GLOSS:GLOSS, HARM:HARM,
                   PATTERN96:PATTERN96, PATTERN96_BY_LAYER:PATTERN96_BY_LAYER, RESEARCHANCHOR:RESEARCHANCHOR,
@@ -50077,7 +50239,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -53276,11 +53438,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 /* ============================================================
    THE SABOTEUR SELF REPORT. Ruled 11 November, his words, verbatim, asked

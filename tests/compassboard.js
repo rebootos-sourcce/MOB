@@ -101,11 +101,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const row=document.querySelector('#clrail .cs-r.open'), d=row.querySelector('.tg-dn'), u=row.querySelector('.tg-up');
    return {i:i,pair:!!u&&!!d&&!!row.querySelector('.tg-pin')&&document.querySelectorAll('#clrail .tg').length===1,
     held:!!held[9],red:d.classList.contains('held'),bd:(d.querySelector('.tg-bd')||{}).textContent||'',
-    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,
+    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,fill:getComputedStyle(d).backgroundColor,
     board:CBOARD.state().circles.filter(c=>c.held).length};});
   let t=await tag();
   ok(t.pair,'B5: the unfurled row carries the two marks joined by the pin, and only it');
-  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(143, 42, 36)' /* CHANGED 25 December, owner ruling: the shadow wears the Release card's red */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
+  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(255, 255, 255)'&&t.fill==='rgb(200, 50, 47)' /* CHANGED 25 December, owner ruling "solid red ... flat": the shadow wears the Release card's solid red, its ring is white */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
   await press(p,'#clrail .tg-dn');
   ok(await p.evaluate(()=>(CBOARD.state().answering||[]).indexOf(9)>=0),'B5: pressing the opposite lights the tied circle on the board');
   const none=await p.evaluate(async()=>{const T=csStations(), i=T.findIndex(s=>{const q=csPole(s);return q&&!csTies(q.dn).length;});
@@ -136,7 +136,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
   ok(d.levels===3,'B6: Level 1, 2 and 3, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
-  ok(d.red==='rgb(244, 215, 212)'&&d.grn==='rgb(211, 235, 222)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
+  /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
+  ok(d.red==='rgb(200, 50, 47)'&&d.grn==='rgb(0, 121, 79)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
   ok(d.seal==='Release,Ritual,Affirm'&&d.laws===d.wantLaws&&d.laws.length>0,'B6: the seal\'s three parts and the laws to affirm, '+d.seal+' / '+d.laws);
   ok(d.rit===d.wantRit&&d.rit===3&&d.prac===d.wantPrac&&d.prac>0,'B6: the three rituals and the teacher\'s practices, '+d.rit+' and '+d.prac);
   ok(/worked example/.test(d.note)&&d.presses===0,'B6: a worked example is offered no press that would write to it, '+d.presses);

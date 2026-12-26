@@ -175,6 +175,7 @@ jobs:
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/
+          cp funnel/dist/cq-still.webp deploy/
           cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

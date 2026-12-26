@@ -561,7 +561,7 @@ function insFit(){
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 /* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
    monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
+   archetypes (a saboteur wears its sign, SAB_SIGN), in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
    middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
 var PAIR_ART={
 /* the shield that is already moving forward */
@@ -587,106 +587,7 @@ Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2
 /* one of the room */
 Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
 /* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
-/* every square of it, and the one being checked again */
-micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
-/* the smile, with a side in shadow */
-pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
-/* the rule laid along it */
-stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
-/* the head as a machine */
-'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
-/* the way round the thing, never through it */
-avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
-/* the sweep that never stops */
-'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
-/* the same weather, again */
-victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
-/* each hop shorter than the last */
-restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
-/* the gavel, already down */
-judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
-/* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2'],
-/* the rest of the saboteurs, and the sixteen names that are ours */
-/* a trade: one goes over, one comes back */
-'negotiator':['M3 5.4h11.4v5.4H3z','M9.6 13.2H21v5.4H9.6z','M3 5.4h11.4v5.4H3zM9.6 13.2H21v5.4H9.6zM17.6 8.1h3.6M19.4 6.3l1.9 1.8-1.9 1.8M6.4 15.9H2.8M4.6 14.1l-1.9 1.8 1.9 1.8'],
-/* the cut stone, still being cut */
-'perfectionist':['M7 4h10l4 5.4L12 21 3 9.4z','M12 9.4h9L12 21z','M7 4h10l4 5.4L12 21 3 9.4zM3 9.4h18M12 21L8.4 9.4 10.4 4M12 21l3.6-11.6L13.6 4'],
-/* what comes in, sent off at an angle */
-'deflector':['M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8z','M4.4 4.2c4.6 0 8 3.4 8 7.8h-8z','M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8zM21 4.4l-6.8 6L21 14.6M17.4 14.9l3.7-.2-.6-3.6'],
-/* the horn, turned up */
-'dramatizer':['M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4z','M4 9.4h4.4v5.2H4z','M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4zM8.4 9.4v5.2M18.2 9a4.2 4.2 0 0 1 0 6M20.4 6.4a7.8 7.8 0 0 1 0 11.2'],
-/* the same thought, round again */
-'worrywart':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 1 0 0-8.8','M12 12a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6 6 0 0 1 12 0 8 8 0 0 1-15 3.9'],
-/* one house, the door closed */
-'loner':['M4 20.4V9.8L12 3.6l8 6.2v10.6z','M9.6 20.4v-6.6h4.8v6.6z','M4 20.4V9.8L12 3.6l8 6.2v10.6zM9.6 20.4v-6.6h4.8v6.6'],
-/* one shape, taking another's edge */
-'people pleaser':['M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M12 8.1v7.8'],
-/* the glass, held up to it */
-'skeptic':['M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14','M10.4 3.4a7 7 0 0 1 0 14z','M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15.4 15.4L21 21M8.6 8.8a1.9 1.9 0 1 1 2.6 1.8c-.6.2-.8.6-.8 1.3M10.4 13.9v.1'],
-/* the moon, and one star not reached */
-'dreamer':['M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1z','M9 4.2a8.4 8.4 0 0 0 1.6 16.4A10 10 0 0 1 9 4.2z','M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1zM17.6 3.6v4.2M15.5 5.7h4.2'],
-/* the sand, going by itself */
-'procrastinator':['M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6z','M8.4 20.4c.4-2.6 1.8-3.8 3.6-5 1.8 1.2 3.2 2.4 3.6 5z','M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6zM5.6 3.6h12.8M5.6 20.4h12.8'],
-/* the mask that is their own face */
-'imposter':['M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6z','M12 7c2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3z','M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6zM6.8 10.8h2.6M14.6 10.8h2.6'],
-/* the burst, before the word */
-'aggressor':['M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z','M12 9.4a3 3 0 1 0 0 6 3 3 0 1 0 0-6','M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z'],
-/* the load, and the one under it */
-'martyr':['M3.6 3.6h16.8v5.6H3.6z','M3.6 6.8h16.8v2.4H3.6z','M3.6 3.6h16.8v5.6H3.6zM12 10.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4M6.8 20.6c0-2.8 2-4.4 5.2-4.4s5.2 1.6 5.2 4.4z'],
-/* the dark glasses, indoors */
-'cynic':['M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM10.8 10h2.4M8.4 18.8c2-1 4.8-1.2 7.2.2'],
-/* the bar, the strings, the thing that moves */
-'manipulator':['M12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2','M4.4 3.6h15.2v3H4.4z','M4.4 3.6h15.2v3H4.4zM12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M6.6 6.6l3 7.8M17.4 6.6l-3 7.8M12 6.6v6.8'],
-/* the maze with no other way in */
-'overthinker':['M3.6 3.6h16.8v16.8H3.6z','M10 10h4v4h-4z','M3.6 20.4V3.6h16.8v16.8H7V7h10v10h-7v-7h4v4'],
-/* out, and the door left open */
-'escapist':['M3.6 3.6h9.6v16.8H3.6z','M3.6 3.6l6 2.6v16l-6-1.8z','M13.2 8V3.6H3.6v16.8h9.6V16M3.6 3.6l6 2.6v16l-6-1.8M13 12h8M18 9l3 3-3 3'],
-/* the zero, struck through */
-'nihilist':['M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4','M6.2 17.8A8.2 8.2 0 0 1 17.8 6.2z','M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4M4.4 19.6L19.6 4.4'],
-/* two leaves, no frost yet */
-'innocent':['M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13z','M12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6z','M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13zM12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6zM12 13v7.6M7.6 20.6h8.8'],
-/* the line, already going down */
-'pessimist':['M3 5l5.6 6.6 4-3.6L21 17v3.4H3z','M12.6 8L21 17v3.4h-8.4z','M3 5l5.6 6.6 4-3.6L21 17M21 11.8V17h-5.2M3 20.4h18'],
-/* the warning, over nothing yet */
-'catastrophizer':['M12 3.2l9.4 16.6H2.6z','M12 3.2l9.4 16.6H12z','M12 3.2l9.4 16.6H2.6zM12.8 8.4l-2.4 4h3.2l-2.4 4'],
-/* two that hold each other in place */
-'enabler':['M3 5.6h7.4v12.8H3z','M13.6 5.6H21v12.8h-7.4z','M3 5.6h7.4v12.8H3zM13.6 5.6H21v12.8h-7.4zM6.7 12h10.6M8.6 9.8L6.5 12l2.1 2.2M15.4 9.8l2.1 2.2-2.1 2.2'],
-/* locked, and the key kept */
-'control freak':['M5 10.6h14v9.8H5z','M5 15.4h14v5H5z','M5 10.6h14v9.8H5zM8 10.6V7.8a4 4 0 0 1 8 0v2.8M12 14v2.8'],
-/* the flame others come to */
-'seducer':['M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z','M12 20.2a3.4 3.4 0 0 1-3.4-3.4c0-2 1.6-3 3.4-5.2 1.8 2.2 3.4 3.2 3.4 5.2a3.4 3.4 0 0 1-3.4 3.4z','M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z'],
-/* theirs, measured from yours */
-'rival':['M3 11.6h7v8.8H3z','M14 5.6h7v14.8h-7z','M3 11.6h7v8.8H3zM14 5.6h7v14.8h-7zM4.6 8.2l4-4.6M5.6 3.6h3.2v3.2'],
-/* the top step */
-'one upper':['M3 13.6h5.6v6.8H3zM15.4 10.8H21v9.6h-5.6z','M8.6 6h6.8v14.4H8.6z','M3 13.6h5.6v6.8H3zM8.6 6h6.8v14.4H8.6zM15.4 10.8H21v9.6h-5.6zM12 9.4v4.2'],
-/* the heart, with the line down it */
-'heartbroken':['M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2l-2 4 3.6 2.6z','M12 7.6a4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8l1.6-6.2L10 11.6z','M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8zM12 7.6l-2 4 3.6 2.6-1.6 6.2'],
-/* the piece that holds the two up */
-'indispensable':['M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4z','M8.4 9.6h7.2v4.4H8.4z','M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4zM8.4 9.6h7.2v4.4H8.4z'],
-/* said, with a bend in it */
-'spin doctor':['M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4z','M12 4.2h8.6v11.6H12z','M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4zM7 11.6c1.6-3.6 3.4-3.6 5 0s3.4 0 5-3.2'],
-/* aimed straight up */
-'god wrestler':['M6 13.4h12l-1.6 7H7.6z','M12 13.4h6l-1.6 7H12z','M6 13.4h12l-1.6 7H7.6zM12 13.4V3.2M8.4 6.8L12 3.2l3.6 3.6M4 4.4l1.6 2M20 4.4l-1.6 2'],
-/* the needle, with no north */
-'lost soul':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4l2.6 4.6L12 16.6 9.4 12z','M20.4 10A8.6 8.6 0 0 0 10 3.6M3.6 14A8.6 8.6 0 0 0 14 20.4M12 7.4l2.6 4.6L12 16.6 9.4 12z'],
-/* the wheel, and no one's hands */
-'hijacked':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6M12 14.8v5.8M9.4 11l-5.6-2M14.6 11l5.6-2'],
-/* the bill nobody has seen */
-'entitled':['M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 13h12v7.8l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8zM9 7.4h6M9 11h6M9 15h3'],
-/* one point, and nothing round it */
-'fixated':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2M12 12v.1M12 1.8v3.6M12 18.6v3.6M1.8 12h3.6M18.6 12h3.6'],
-/* every end of it, open */
-'raw nerve':['M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4','M12 7.8a4.2 4.2 0 0 1 0 8.4z','M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2'],
-/* the ring, thrown to someone else */
-'rescuer':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 6.1 2.5L14.5 9.5A3.6 3.6 0 0 0 12 8.4zM12 20.6a8.6 8.6 0 0 1-6.1-2.5l3.6-3.6a3.6 3.6 0 0 0 2.5 1.1z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M5.9 5.9l3.6 3.6M18.1 5.9l-3.6 3.6M5.9 18.1l3.6-3.6M18.1 18.1l-3.6-3.6'],
-/* the glass, and where it got to */
-'never enough':['M5.4 4h13.2l-1.8 16.4H7.2z','M6.6 15h10.8l-.6 5.4H7.2z','M5.4 4h13.2l-1.8 16.4H7.2zM6.6 15h10.8M8.6 8h2.6M8.9 11.4h1.8'],
-/* the balloon, and a string to no hand */
-'untethered':['M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6zM12 16.6c-1.6 1.4 1.6 2.2 0 4.8'],
-/* the roots, clear of the ground */
-'uprooted':['M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8zM12 9v9M12 18l-3.4 3.2M12 18l3.4 3.2M3 18h3.4M17.6 18H21']};
+Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3']};
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -694,7 +595,8 @@ function insPairInk(box,side){
  var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
  [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
 function insPairMark(p,side){
- var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
+ if(side==='neg'){var g=sabSign(p.key); return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
+ var a=PAIR_ART[p.nm]; if(!a)return '';
  return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){

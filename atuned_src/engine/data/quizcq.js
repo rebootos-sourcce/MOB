@@ -314,10 +314,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',

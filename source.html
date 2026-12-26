@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6816 a5aec92b 2026-12-25 23:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v2249 225611d07 2026-12-25 23:58"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3250,6 +3250,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
 #insight .ins2-art path:nth-child(1){fill:color-mix(in srgb,var(--cl) 42%,var(--tw-on-ink,#fff))}
 #insight .ins2-art path:nth-child(2){fill:var(--cl)}
+#insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:var(--tw-mid,#57504A)}
@@ -12998,9 +12999,9 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
-/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
-html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
-html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:transparent!important}
+/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
    13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
@@ -24874,6 +24875,116 @@ long:{
   "What's coming up that could use ten minutes of thought?"]}};
 
 try{window.__at&&window.__at('engine/data/kbsay.js');}catch(e){}
+/* THE SABOTEUR SIGNS, 25 December. One per saboteur, in the Engine, so every page draws the same one. His words on the
+   filled set they replace: "They're not symbolically meaningful ... a triangle is a symbol of fire ... it's got to be
+   something like really clean and simple, but not corporate computer graphic looking."
+   THE LANGUAGE, taken from the app's own marks (SEATGLYPH, SI, GATEGLYPH): one line, no fill, a 24 box, plain geometry
+   that means something. The dot is the person. A triangle up is fire, a triangle down is earth, a ring is the whole
+   self, a square is control, a level line is the ground or a boundary, a bowl is the vessel, a crescent is the moon.
+   What the saboteur does is what happens between them. The words over each row are its reading and are not shown. */
+const SAB_SIGN={
+/* Aggressor: fire driven through a line */
+'aggressor':'M12 2.5L19.5 20L4.5 20zM1.8 10.5h4.6M17.6 10.5h4.6',
+/* Avoider: a path that turns back before it touches */
+'avoider':'M20.5 3.5v17M3 7.5h8a4.5 4.5 0 0 1 0 9H3',
+/* Catastrophizer: one spark, seen as a bigger and bigger fire */
+'catastrophizer':'M12 2.5L21.5 20L2.5 20zM12 10L17 20L7 20zM11.25 17a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Control Freak: you, boxed in, and boxed in again */
+'control freak':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M5.3 5.3L18.7 5.3L18.7 18.7L5.3 18.7zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Cynic: the sun, already under the horizon */
+'cynic':'M2.5 9h19M5.5 9a6.5 6.5 0 0 0 13 0M12 18.5V21.5M5.6 16.4l-1.9 2M18.4 16.4l1.9 2',
+/* Deflector: it strikes the shield and goes elsewhere */
+'deflector':'M7 2.5a15 15 0 0 1 0 19M21 4.5L12 12l9 7.5M3.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Dramatizer: a ripple told as a storm */
+'dramatizer':'M1.8 12c.8-1.6 1.6-1.6 2.4 0s1.7 3 2.7 0 2-5.5 3.4 0 2.6 9 4.3 0 2.5-13.5 4 0c.5 4.5 1.3 7.5 3 8',
+/* Dreamer: carried by the moon, never reaching the ground */
+'dreamer':'M4 5.5a8 8 0 0 0 16 0a9.7 9.7 0 0 1-16 0zM4 21h16M11.25 5.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Enabler: holding up what needs to fall */
+'enabler':'M4.5 3.5L19.5 3.5L12 15zM4.5 14.5a7.8 7.8 0 0 0 15 0',
+/* Entitled: everything is pointed at you */
+'entitled':'M8 2L12 6.5L16 2M8 22L12 17.5L16 22M2 8L6.5 12L2 16M22 8L17.5 12L22 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Escapist: the ring is open and you are already gone */
+'escapist':'M18.73 10.93A8 8 0 1 1 13.07 5.27M19.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Fixated: the world narrowed to one point */
+'fixated':'M12 2L22 12L12 22L2 12zM12 7L17 12L12 17L7 12zM11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* God Wrestler: fire pushing against the sky */
+'god wrestler':'M1.86 10.78A10.5 10.5 0 0 1 22.14 10.78M12 7L18 21L6 21z',
+/* Heartbroken: a heart, split down the middle */
+'heartbroken':'M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8 2.3c0 5.7-8 10.7-8 10.7zM12 7.5l-2.2 3.5 4 2.5L12 20.5',
+/* Hijacked: fire took your seat; you are outside */
+'hijacked':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 6.5L16.5 15L7.5 15zM19.75 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Achiever: peak over peak, and no summit */
+'hyper achiever':'M4 9.5L12 2.5L20 9.5M5.5 15L12 9.3L18.5 15M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Hyper-Rational: the mind, cut off from the vessel */
+'hyper rational':'M7.5 2L16.5 2L16.5 11L7.5 11zM2.5 14.5h19M6.5 18a5.5 4 0 0 0 11 0',
+/* Hyper-Vigilant: on guard in every direction at once */
+'hyper vigilant':'M8 6.5L12 2L16 6.5M8 17.5L12 22L16 17.5M6.5 8L2 12L6.5 16M17.5 8L22 12L17.5 16M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Imposter: a small self in a very large one */
+'imposter':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M8.5 18a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
+/* Indispensable: the keystone: take it out and it all falls */
+'indispensable':'M3.5 21.5V13a8.5 8.5 0 0 1 5.3-7.9M20.5 21.5V13a8.5 8.5 0 0 0-5.3-7.9M8.7 2.2L15.3 2.2L13.7 8.8L10.3 8.8z',
+/* Innocent: a seed that has not opened */
+'innocent':'M12 2.5c5.5 5 5.5 11 0 16-5.5-5-5.5-11 0-16zM5 21.5h14M12 18.5v3',
+/* Judge: the sword, hung over you */
+'judge':'M12 1.8v14.7M7.5 6h9M12 16.5l-1.6-2.5M12 16.5l1.6-2.5M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Loner: safe under the dome, and alone in it */
+'loner':'M3.5 19.5a8.5 10.5 0 0 1 17 0zM1.5 19.5h21M11.25 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Lost Soul: no ring to come home to */
+'lost soul':'M16.75 3.77A9.5 9.5 0 0 1 20.93 15.25M15.25 20.93A9.5 9.5 0 0 1 5.89 19.28M2.5 12A9.5 9.5 0 0 1 7.25 3.77M14.25 9.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Manipulator: one hand above, every thread below */
+'manipulator':'M10 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M10.9 5.7L5 16.5M12 6v10.5M13.1 5.7L19 16.5M4.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M18.25 19a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Martyr: the cross, picked up and carried */
+'martyr':'M3.5 4h17M12 4v17.5M3.5 4a8.5 8.5 0 0 0 17 0',
+/* Micromanager: a hand on every corner */
+'micromanager':'M3.5 3.5L20.5 3.5L20.5 20.5L3.5 20.5zM3.5 3.5L10.3 10.3M20.5 3.5L13.7 10.3M3.5 20.5L10.3 13.7M20.5 20.5L13.7 13.7M9.6 12a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0',
+/* Negotiator: two sides of you, always in talks */
+'negotiator':'M2.5 12a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0M12 2.5a4.75 4.75 0 0 1 0 9.5a4.75 4.75 0 0 0 0 9.5',
+/* Never Enough: a cup with no floor */
+'never enough':'M4 4h16M4.8 4l4 13M19.2 4l-4 13M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0M11.25 20.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Nihilist: a fire with the ground taken away */
+'nihilist':'M4.5 15.5L12 3L19.5 15.5M2.5 20.5h5M16.5 20.5h5',
+/* One-Upper: your peak, and one that has to be higher */
+'one upper':'M7.5 11L13 20.5L2 20.5zM14.5 2.5L22 20.5L7 20.5z',
+/* Overthinker: round and round, and never out */
+'overthinker':'M12 12c-2-3.3-4-5-6-5a5 5 0 0 0 0 10c2 0 4-1.7 6-5s4-5 6-5a5 5 0 0 1 0 10c-2 0-4-1.7-6-5zM5.75 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* People-Pleaser: taking the shape other people leave */
+'people pleaser':'M4 3a13 13 0 0 1 0 18M20 3a13 13 0 0 0 0 18M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Perfectionist: a full circle, and all you see is the gap */
+'perfectionist':'M15.37 4.66A9 9 0 1 1 8.63 4.66M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pessimist: every road already goes down */
+'pessimist':'M4 14.5L12 21.5L20 14.5M5.5 9L12 14.7L18.5 9M11.25 5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Pleaser: the cup, held out to someone else */
+'pleaser':'M4.5 8.5a7.5 7.5 0 0 0 15 0zM12 16v5M8 21.5h8M11.25 4.5a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Procrastinator: standing at the first step */
+'procrastinator':'M2 20h9.5V7H22M5.75 16.3a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Raw Nerve: the skin is open and it all gets in */
+'raw nerve':'M14.39 5.42A7 7 0 0 1 18.89 13.22M16.5 17.36A7 7 0 0 1 7.5 17.36M5.11 13.22A7 7 0 0 1 9.61 5.42M12 1.8v7M20.8 17l-6-3.4M3.2 17l6-3.4M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rescuer: the shepherd's crook, reaching for the one */
+'rescuer':'M7 21.8V8.5a5.25 5.25 0 0 1 10.5 0V11M16.75 16a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Restless: it lands, and it is already leaving */
+'restless':'M1.8 18c1.2-9 4.8-9 6 0 1.2-9 4.8-9 6 0 1.2-9 4.6-9.5 6.2-5M20.25 8a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Rival: two blades, one prize */
+'rival':'M4 21L18 3.5M20 21L6 3.5M4.5 15l4.5 4M19.5 15L15 19M11.25 4a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Seducer: the moon, with fire in its arms */
+'seducer':'M14 2.5a9.6 9.6 0 1 0 0 19a11.5 11.5 0 0 1 0-19zM18 8L21.5 15.5L14.5 15.5z',
+/* Skeptic: nothing crosses the line until it is proven */
+'skeptic':'M2 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M17.5 3v18M20.45 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Spin Doctor: a straight line, given a twist */
+'spin doctor':'M1.8 18.5H9c5.5 0 8-4 8-8a5 5 0 0 0-10 0c0 4 2.5 8 8 8h7.2',
+/* Stickler: one straight track, and no leaving it */
+'stickler':'M2 7.5h20M2 16.5h20M11.25 12a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Untethered: the line is cut */
+'untethered':'M6.5 7.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12 13c-1.8 1.3 1.8 2.2 0 3.7M5 21.5h14',
+/* Uprooted: roots that no longer reach the ground */
+'uprooted':'M12 1.8c4 3.5 4 8 0 11-4-3-4-7.5 0-11zM12 12.8v4.7M12 12.8c-.3 2.4-2 3.5-4.5 4M12 12.8c.3 2.4 2 3.5 4.5 4M2.5 21.8h19',
+/* Victim: the whole earth, resting on you */
+'victim':'M3 2.5L21 2.5L12 17zM6.7 8.5h10.6M11.25 20.7a.75.75 0 1 0 1.5 0a.75.75 0 1 0-1.5 0',
+/* Worrywart: one thought, winding outward */
+'worrywart':'M12.6 12L12.67 12.11L12.71 12.23L12.74 12.37L12.73 12.53L12.69 12.69L12.62 12.85L12.51 13L12.37 13.14L12.2 13.26L12 13.35L11.78 13.41L11.54 13.43L11.28 13.4L11.03 13.33L10.78 13.22L10.54 13.06L10.33 12.85L10.15 12.6L10 12.32L9.9 12L9.85 11.66L9.86 11.3L9.93 10.94L10.06 10.59L10.25 10.25L10.5 9.94L10.81 9.66L11.17 9.43L11.57 9.26L12 9.15L12.46 9.11L12.93 9.15L13.4 9.26L13.85 9.45L14.28 9.72L14.67 10.06L15.01 10.47L15.28 10.93L15.48 11.45L15.6 12L15.63 12.57L15.57 13.16L15.41 13.74L15.16 14.29L14.81 14.81L14.38 15.28L13.87 15.68L13.3 15.99L12.67 16.22L12 16.35L11.31 16.37L10.61 16.28L9.92 16.08L9.27 15.76L8.66 15.34L8.12 14.82L7.66 14.21L7.29 13.53L7.04 12.79L6.9 12L6.89 11.19L7.01 10.38L7.26 9.58L7.63 8.83L8.13 8.13L8.74 7.51L9.45 6.99L10.24 6.58L11.1 6.3L12 6.15L12.93 6.15L13.85 6.29L14.76 6.59L15.61 7.02L16.4 7.6L17.1 8.3L17.68 9.11L18.13 10.01L18.44 10.98L18.6 12L18.59 13.04L18.42 14.09L18.08 15.1L17.58 16.06L16.93 16.93L16.14 17.7L15.23 18.35L14.22 18.85L13.14 19.19L12 19.35L10.84 19.33L9.68 19.13L8.56 18.75L7.5 18.19L6.54 17.46L5.69 16.58L4.98 15.58L4.44 14.46L4.07 13.26L3.9 12L3.93 10.72L4.15 9.45L4.58 8.22L5.2 7.06L6.01 6.01L6.97 5.08L8.08 4.32L9.31 3.73L10.63 3.33L12 3.15L13.4 3.18L14.78 3.44L16.12 3.91L17.38 4.6L18.52 5.48L19.52 6.53L20.35 7.74L20.99 9.08L21.41 10.51L21.6 12'};
+/* the sign for a saboteur's name, however it is written, or '' */
+function sabSign(nm){return SAB_SIGN[String(nm||'').toLowerCase().replace(/ overshot$/,'').replace(/-/g,' ')]||'';}
+
+try{window.__at&&window.__at('engine/data/sabsign.js');}catch(e){}
 
 /* ============================================================
    THE PATTERN CATALOG. Ported from the owner's own production
@@ -26633,10 +26744,16 @@ const QZ_ITEMS=[
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
 const QZ_FIXED={
- OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
- OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
- MIC:'Your browser will ask for the mic. Only the number is kept.',
- MIC_NO:'Tap works the same.',
+ /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
+    of us answer high, nothing here judges, and the one that stings is the one
+    being looked for. */
+ OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
+ OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* said before the microphone opens */
+ MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Type the number instead. It works the same.',
+ ASK_TWO:'I heard two numbers. Which one?',
+ ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
  PAUSE:'Paused. Pick up when you like.',
  B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
@@ -31227,7 +31344,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;
@@ -34696,6 +34815,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -34805,7 +34933,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -48902,6 +49030,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -64772,7 +64937,7 @@ try{window.__at&&window.__at('engine/relwrite.js');}catch(e){}
    ============================================================ */
 if(typeof module!=='undefined'&&module.exports){
  module.exports={
-  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
+  /* data */      NODES:NODES, SAB_LIB:SAB_LIB, SAB_SIGN:SAB_SIGN, sabSign:sabSign, HCX_LIB:HCX_LIB, SAB33:SAB33, SAB_PI:SAB_PI, SAB_PI_AS:SAB_PI_AS, GATEGLYPH:GATEGLYPH, SUPEREGO_IC:SUPEREGO_IC,
                   APC:APC, APC_REL:APC_REL, APC_EMB:APC_EMB,
                   SABDEF:SABDEF, SABCARD:SABCARD, HCXCARD:HCXCARD, ADDR_SAY:ADDR_SAY, INFER_SAY:INFER_SAY, addrSay:addrSay, DOMDEF:DOMDEF, GLOSS:GLOSS, HARM:HARM,
                   PATTERN96:PATTERN96, PATTERN96_BY_LAYER:PATTERN96_BY_LAYER, RESEARCHANCHOR:RESEARCHANCHOR,
@@ -65033,7 +65198,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, qzHeard:qzHeard, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -68026,11 +68191,24 @@ function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
 function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
+/* A DEFAULT IS NOT A CHOICE, ON THE PAGE TOO, 25 December. Every record is
+   born under Architect with Warrior and Sage (blankProfile), and a person who
+   made an account straight from the quiz read "What is running now is
+   Architect, through Warrior" about a choice nobody had made and no answer
+   had given. CQ was told this on 24 December (sumStackRead, ui/sumtalk.js);
+   the Summary, its rail and the Avatar page still printed it. Each half is
+   asked alone: dom is a domain that moved off the blank's, arc is archetypes
+   rated, self reported or moved off the blank's two. A worked example's
+   stack was written for it. */
+function stackSet(){
+ var ex=typeof showOnly==='function'&&showOnly();
+ return {dom:ex||String(S.doms||[])!=='0',
+  arc:ex||archSelfOn()||!!(typeof CURP!=='undefined'&&CURP&&CURP.archSeed)||String(S.arcs||[])!=='0,1'};}
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, stackSet:stackSet, archSeedValid:archSeedValid});}
 
 try{window.__at&&window.__at('engine/archseed.js');}catch(e){}
 
@@ -82886,8 +83064,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
        the element's real currentTime over its real duration, weighted by
        the ledger's own per word lengths and pauses. It follows the real
        audio and never runs ahead of it, but it is placed, not reported.
-    c  The 21 rim marks are the laws, as the amplified file drew them, and
-       no story lights one law over another: nothing in the engine links a
+    c  The 21 rim marks are the laws, clockwise in answer.order(). A person's own
+       answer to a law lights its mark (answer, below). No story lights one law over another: nothing in the engine links a
        story to a single law. What moves them is the file's own sweep, the
        beat reaching the rim, and coherence, which is read from the law
        answers. The file also carried a per law tickE that nothing ever
@@ -83194,6 +83372,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
+  if(anN()&&AN.who!==S.who) anClear();
   /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
      only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
   if(FOG.who!==S.who||(CQ==null&&FOG.read)){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
@@ -83321,8 +83500,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   let q=0; const n=Math.min(1024,VX.buf.length), z=VX.buf.length; for(let i=z-n;i<z;i++) q+=VX.buf[i]*VX.buf[i];
   return clamp((Math.sqrt(q/n)-0.008)/0.06,0,1); }
  function voxStep(pn,dt,t,RM){
-  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=lisOn&&!thinking&&!speaking;
+  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=(lisOn||AN.hear)&&!thinking&&!speaking;
   let push=0;
+  if(mic&&AN.word){ push=1; VX.heard=VX.snd=AN.word; } AN.word=0;
   if(mic){ if(words&&words!==VX.live){ push=1; VX.heard=VX.snd=pn; } VX.live=words;
    if(VX.heard&&pn-VX.heard<90) push=1;   /* a word is a push of 90 ms, whatever the frame rate */
    const l=vxLoud(); if(l>0.25&&VX.heard) VX.snd=pn; push=Math.max(push,l);
@@ -83822,9 +84002,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   wordE*=Math.exp(-dt/0.18); rimE*=Math.exp(-dt/0.55);
   /* SOURCE AI IS ON: the breath, see lisOn above */
   if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
-  lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
+  lisE+=((lisOn||AN.hear?1:0)-lisE)*(1-Math.exp(-dt/0.35));
   thinkE+=((thinking?SRC_THINK_LVL:0)-thinkE)*(1-Math.exp(-dt/0.30));
-  actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
+  actE=RM?((lisOn||AN.hear||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
   voxStep(pn,dt,t,RM);
@@ -84026,8 +84206,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    if(!p.rim && wr>=R*1.06){ p.rim=true; if(!p.dub){ rimE=Math.max(rimE,p.amp*(0.45+0.55*hiE)); if(!RM) rimWaves.push({t0:now,amp:p.amp}); } }
   }
 
-  /* ---- rim: 21 law ticks (gap c, above: nothing here names one law) ---- */
+  /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
   const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
+  const anTicks=AN.law.size?anOrder():null;
   for(let i=0;i<21;i++){
    const ang=(i/21)*TAU-PI/2; const major=i%3===0;
    const scan=RM?0:Math.pow(Math.max(0,Math.cos(ang+PI/2-t*0.42)),24);
@@ -84042,6 +84223,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
    ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
+   if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
   /* the four field anchors, two above the body and two below */
   [-6,6].forEach(off=>{[0,180].forEach(bs=>{
@@ -84067,6 +84249,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
 
   /* ---- positions ---- */
   const P={}; addrs.forEach(a=>{ const q=pos(a); P[a.i]=q; a.lx=q.x; a.ly=q.y; a.la=q.ang; });
+  const anLit=anInner(P,ringBase,cx,cy,U,t,pn);
 
   /* ---- high coherence lattice: each address bound to its nearest neighbour one seat out ---- */
   if(hiE>0.01){
@@ -84211,8 +84394,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    /* a lit mark holds near 1.35, but on its own clock, so none of them are in step */
    const hold=(isLit&&!RM)?0.04*Math.sin(t*1.7+a.i)*clamp((cyclePos-560)/300,0,1)*fadeOut:0;
    /* the breath, see lisOn: deeper on a heavier address, and a kick a word while she speaks */
-   const ab=actE*attR[a.ring]*(0.45+0.55*charge);
-   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK);
+   const ab=actE*attR[a.ring]*(0.45+0.55*charge), an=anLit[a.i]||0;
+   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK)*(1+0.35*an);
    /* the raw charge lands with mass: 1.5 across by 0.7 along the radius, recovering on the overshoot curve */
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
@@ -84224,7 +84407,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
-   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
+   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE+0.3*an)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK+0.35*an)*A;
    if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
@@ -84431,7 +84614,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP||anBusy(pn);
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
@@ -84440,6 +84623,154 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      moment there is, so it keeps the 20. */
   nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
+
+ /* ============================================================
+    HER RING ANSWERS BACK, 25 December. His words: "if a person's answering
+    something of their other laws... she has those 21 bars around the ring.
+    They should animate or do something... To show that it's listening to
+    her", then "the elements are already there". So nothing new is drawn
+    round her and the circle does not move: the 21 rim marks, her own points,
+    her rings and her saboteur trace are what light.
+
+      SrcFace.answer.law(name, 0..10)   that law's own mark, in its seat's colour, as long
+                                        as the number
+      SrcFace.answer.order()            the laws clockwise from the top: SINAMES taken seat
+                                        by seat, Root to Crown
+      SrcFace.answer.arch(name, 0..10)  an archetype: the points of its seat, spread
+                                        from one side, wider for a higher number
+      SrcFace.answer.feeling(name, 0..10)  the same for a child feeling, from top or bottom
+      SrcFace.answer.saboteur(name)     one they said yes to: her trace over its addresses
+      SrcFace.answer.hear(on), word()   she shows she is hearing
+      SrcFace.answer.clear()
+
+    null (or false for a saboteur) takes one back. {quiet:true} places it with
+    no travel, for putting saved answers back. Nothing is drawn or changed
+    until one of these is called. A low number is a short mark in the same
+    colour and light as a high one, never a warning. Reduced motion places the
+    end state.
+
+    THE LAWS' MOVE IS THE ONE HE APPROVED, the clip of 25 December, and is
+    not to be redesigned without him: a light leaves the centre on a smooth
+    step, the mark grows from the rim on the ease out, and the last one said
+    stands full while the others breathe. The first three take 900ms and
+    600ms, so it can be followed, and each after them 260ms and 200ms. The
+    inner answers are quieter, 420ms and 420ms. Taking one back is 200ms on
+    the ease in. */
+ const AN_GO=0.42, AN_GROW=0.42, AN_OUT=0.2;
+ const AN_COL=['255,120,116','240,170,104','238,210,120','116,232,190','116,212,244','150,172,255','200,160,250'];  // the seats' light, Root to Crown
+const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,word:0,who:null,hot:null};
+ const lawSeat=nm=>SEATNM.indexOf((SI.filter(l=>l.nm===nm)[0]||{}).b);
+ const anOrder=()=>SINAMES.slice().sort((a,b)=>lawSeat(a)-lawSeat(b));
+ const anN=()=>AN.law.size+AN.arch.size+AN.feel.size+AN.sab.size;
+ const anLen=v=>v==null?0:0.01+0.012*v;             // of R, inward from the rim
+ const anSpan=v=>v==null?0:(10+7*v)*PI/180;         // half the arc of a seat's points
+ const anAge=(m,pn)=>RM||m.quiet?99:(pn-m.t0)/1000;
+ /* where a value stands this frame: from what it was to what was said */
+ function anNow(m,pn,size,ease){ const a=anAge(m,pn);
+  if(m.v==null) return mix(m.from,0,EIN(clamp(a/AN_OUT,0,1)));
+  return a<m.go?m.from:mix(m.from,size(m.v),ease(clamp((a-m.go)/m.grow,0,1))); }
+ function anSet(map,key,v,size,opts,more){
+  const pn=performance.now(), old=map.get(key);
+  if(v==null&&!old) return true;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  const from=old?(old.len||0):0, quiet=!!(opts&&opts.quiet);
+  if(v==null&&(still()||quiet)) map.delete(key);
+  else map.set(key,Object.assign({v:v==null?null:clamp(+v,0,10),from,len:still()||quiet?size(v):from,t0:pn,quiet,go:AN_GO,grow:AN_GROW},more));
+  wake(); return true; }
+ const anNum=v=>v==null||(v!==''&&isFinite(+v));
+ function anLaw(nm,v,opts){ if(SINAMES.indexOf(nm)<0||!anNum(v)) return false;
+  const slow=[...AN.law.keys()].filter(k=>k!==nm).length<3;
+  anSet(AN.law,nm,v,anLen,opts,slow?{go:0.9,grow:0.6}:{go:0.26,grow:0.2});
+  if(v!=null&&!(opts&&opts.quiet)) AN.hot=nm; return true; }
+ /* two archetypes can share a seat: the first takes the right side of its ring and the next the left.
+    Feelings take the top and the bottom, so the two sets do not land on one another */
+ function anSeat(map,rows,seatOf,home,nm,v,opts){
+  const row=rows.filter(r=>r.nm===nm)[0]; if(!row||!anNum(v)) return false;
+  const ring=SEATNM.indexOf(seatOf(row)); if(ring<0) return false;
+  const k=rows.filter(r=>seatOf(r)===seatOf(row)).indexOf(row);
+  return anSet(map,nm,v,anSpan,opts,{ring,home:home+(k%2)*PI}); }
+ const anArch=(nm,v,opts)=>anSeat(AN.arch,ARCH,r=>r.b,0,nm,v,opts);
+ const anFeel=(nm,v,opts)=>anSeat(AN.feel,CHILD,r=>r.seat,-PI/2,nm,v,opts);
+ /* the addresses the reading already holds for it, or else the library's own */
+ function anSab(nm,on,opts){
+  const key=KB_KEY(String(nm||'')), got=CH.sabs.filter(x=>KB_KEY(x.nm)===key)[0], row=SAB_LIB_BY[key];
+  if(on===false||on===null){ AN.sab.delete(key); wake(); return true; }
+  const ids=(got&&got.parts.length?got.parts:row?row.nids:[]).filter(i=>byI[i]);
+  if(!ids.length) return false;
+  if(AN.who!==S.who){ anClear(); AN.who=S.who; }
+  AN.sab.set(key,{nm:got?got.nm:row.nm,ids,t0:performance.now(),quiet:!!(opts&&opts.quiet)});
+  wake(); return true; }
+ function anClear(){ AN.law.clear(); AN.arch.clear(); AN.feel.clear(); AN.sab.clear(); AN.hot=null; wake(); }
+ /* anything still travelling or growing wants every frame */
+ function anBusy(pn){ if(!anN()||RM) return false;
+  for(const map of [AN.law,AN.arch,AN.feel]) for(const m of map.values()) if(!m.quiet&&pn-m.t0<(m.go+m.grow+0.1)*1000) return true;
+  for(const m of AN.sab.values()) if(!m.quiet&&pn-m.t0<4000) return true;
+  return false; }
+ /* the light on its way out from the centre, a head and a short tail */
+ function anFly(a,go,x0,y0,x1,y1,halo,K,soft){
+  if(a<=0||a>=go) return;
+  const u=a/go, e=u*u*(3-2*u);
+  for(let g=9;g>=0;g--){ const uu=clamp(e-g*0.022,0,1);
+   blit(lx,g?halo:HOT,mix(x0,x1,uu),mix(y0,y1,uu),(g?10+14*(1-g/10):15)*K,(g?0.2*(1-g/10):0.95)*soft); }
+ }
+ function anMark(nm,cx,cy,c0,s0,R,U,t,pn){
+  const m=AN.law.get(nm); if(!m) return;
+  const a=anAge(m,pn), K=Math.max(U,0.4), ring=lawSeat(nm), col=AN_COL[ring];
+  if(m.v==null&&a>=AN_OUT){ AN.law.delete(nm); return; }
+  const len=m.len=anNow(m,pn,anLen,easeOut), tip=R*(1.045-len);
+  if(m.v!=null) anFly(a,m.go,cx,cy,cx+c0*R*1.03,cy+s0*R*1.03,HALO[ring],K,1);
+  if(len<=0) return;
+  const fl=AN.hot===nm?1:RM?0.6:0.55+0.12*Math.sin(t*1.1+SINAMES.indexOf(nm));
+  lx.globalAlpha=1; lx.lineCap='round';
+  [[5,0.16],[1.7,0.95]].forEach(([w,al])=>{ lx.beginPath(); lx.moveTo(cx+c0*tip,cy+s0*tip); lx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); lx.strokeStyle=`rgba(${col},${al*(0.55+0.45*fl)})`; lx.lineWidth=w*K; lx.stroke(); });
+  lx.lineCap='butt';
+  blit(lx,HOT,cx+c0*tip,cy+s0*tip,(7+9*fl)*K,0.6*fl);
+ }
+ /* archetypes, feelings and saboteurs: in the light inside the ring. Returns how much each
+    address is lit, which the address loop adds to her own points */
+ function anInner(P,ringBase,cx,cy,U,t,pn){
+  const lit={}, K=Math.max(U,0.4); if(!anN()) return lit;
+  const apart=(x,y)=>Math.abs(((x-y)%TAU+TAU+PI)%TAU-PI);
+  [AN.arch,AN.feel].forEach(map=>map.forEach((m,nm)=>{
+   const a=anAge(m,pn), rr=ringBase[m.ring];
+   if(m.v==null&&a>=AN_OUT){ map.delete(nm); return; }
+   const span=m.len=anNow(m,pn,anSpan,easeOut);
+   if(m.v!=null) anFly(a,m.go,cx,cy,cx+Math.cos(m.home)*rr,cy+Math.sin(m.home)*rr,HALO[m.ring],K,0.6);
+   if(span<=0) return;
+   ringList[m.ring].forEach(q=>{ const p=P[q.i]; const w=clamp((span-apart(p.ang,m.home))/0.18+0.5,0,1); if(w>(lit[q.i]||0)) lit[q.i]=w; });
+   const c=rgb(SEATCOL[m.ring]).join(',');
+   const near=m.ring===0?2:1;   // the innermost ring lies under the seed of life and needs more to be seen
+   [[5,0.07],[1.4,0.34]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,rr,m.home-span,m.home+span); lx.lineCap='round'; lx.strokeStyle=`rgba(${c},${al*near})`; lx.lineWidth=w*near*K; lx.stroke(); });
+   lx.lineCap='butt'; }));
+  AN.sab.forEach(m=>{
+   const a=anAge(m,pn), pts=m.ids.filter(i=>P[i]); if(!pts.length) return;
+   const first=P[pts[0]], ringOf=i=>byI[i].ring;
+   anFly(a,AN_GO,cx,cy,first.x,first.y,HALO[ringOf(pts[0])],K,0.6);
+   if(a<AN_GO) return;
+   const calm=RM?1:clamp((a-AN_GO-2.4)/1.2,0,1);
+   pts.forEach(i=>{ lit[i]=Math.max(lit[i]||0,mix(1,0.8,calm)); });
+   const bz=(p0,c,p1,u)=>{ const v=1-u; return {x:v*v*p0.x+2*v*u*c.x+u*u*p1.x, y:v*v*p0.y+2*v*u*c.y+u*u*p1.y}; };
+   /* a chain through its addresses, one address lights the point where it sits */
+   for(let k=0;k+1<pts.length||k===0;k++){
+    const i0=pts[k], i1=pts[k+1]!==undefined?pts[k+1]:pts[k], p0=P[i0], p1=P[i1];
+    const c={x:(p0.x+p1.x)/2+(cx-(p0.x+p1.x)/2)*0.22, y:(p0.y+p1.y)/2+(cy-(p0.y+p1.y)/2)*0.22};
+    const rev=RM||m.quiet?1:easeOut((a-AN_GO-k*0.09)/0.52); if(rev<=0) continue;
+    const q0=rgb(SEATCOL[ringOf(i0)]);
+    [[4,0.06],[1.2,mix(0.5,0.34,calm)]].forEach(([w,al])=>{ lx.globalAlpha=1; lx.beginPath(); for(let j=0;j<=32;j++){ const q=bz(p0,c,p1,j/32*rev); j?lx.lineTo(q.x,q.y):lx.moveTo(q.x,q.y); } lx.strokeStyle=`rgba(${Math.min(255,q0[0]+70)},${Math.min(255,q0[1]+60)},${Math.min(255,q0[2]+50)},${al})`; lx.lineWidth=w*K; lx.stroke(); });
+    if(!RM&&rev>0.98&&i0!==i1){ const ph=(pn-m.t0)/1000*0.22+k*0.37, u=easeInOut(ph%1), q=Math.floor(ph)%2?bz(p0,c,p1,1-u):bz(p0,c,p1,u);
+     blit(lx,HOT,q.x,q.y,9*K,mix(0.6,0.35,calm)); blit(lx,HALO[ringOf(i0)],q.x,q.y,24*K,mix(0.2,0.12,calm)); }
+    blit(lx,HOT,p0.x,p0.y,10*K,0.35); blit(lx,HOT,p1.x,p1.y,10*K,0.35*rev);
+   } });
+  return lit;
+ }
+ function anState(){
+  const seats=map=>[...map].map(([nm,m])=>({nm,v:m.v,seat:SEATNM[m.ring],span:m.len}));
+  return {hear:AN.hear,hot:AN.hot,busy:anBusy(performance.now()),
+   laws:[...AN.law].map(([nm,m])=>({nm,v:m.v,tick:anOrder().indexOf(nm),seat:SEATNM[lawSeat(nm)],colour:SEATCOL[lawSeat(nm)],len:m.len,go:m.go,grow:m.grow})),
+   arch:seats(AN.arch), feel:seats(AN.feel), sabs:[...AN.sab.values()].map(m=>({nm:m.nm,ids:m.ids.slice()}))};
+ }
+ const ANSWER={order:anOrder,law:anLaw,arch:anArch,feeling:anFeel,saboteur:anSab,clear:anClear,state:anState,
+  hear:on=>{ AN.hear=!!on; wake(); return AN.hear; }, word:()=>{ AN.word=performance.now(); wake(); }};
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
     stage, and anything that renders the Journal underneath it in the
@@ -84642,7 +84973,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
@@ -111406,8 +111737,11 @@ function sumStoryParts(r){
  var loud=[].concat(r.sups,r.hys,r.cxs,r.sabs).sort(function(a,b){return b.w-a.w;})[0];
  var seats=flSeats(), stop=null;
  seats.slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
- var arch=(ARCH[r.pi]||{}).nm||'';
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'';
+ /* only what was picked or answered is said to be running (stackSet) */
+ var set=stackSet();
+ var arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
+ var rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'';
+ var tied=archTied()?' '+ARCH_TIED:'';
  var lean=leanRead(r);
  var p=[];
 
@@ -111449,7 +111783,8 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
+   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
+   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
@@ -111461,12 +111796,13 @@ function sumStoryParts(r){
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
      ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>');
+     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
-   +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
+   +'Date, time and place would put it in.'
+   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+     +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
@@ -116762,10 +117098,11 @@ function avsCelestial(){
  if(e.lp)p.push('Life path '+sumB(String(e.lp),null,'life path')+(e.lpMean?', the one who '+esc(e.lpMean):'')+'.');
  return p.join(' ');}
 function avsPsycho(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
+ if(!rootNow)return '';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'.'+(archTied()?' '+ARCH_TIED:''));
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
  s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
@@ -116826,7 +117163,7 @@ function avdyFit(slots){
  })(0,0,0);
  return best?best.p.filter(Boolean).join(' '):'';}
 function avdyP1(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'', B=null, C=null, e=null, elRoot='';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'', B=null, C=null, e=null, elRoot='';
  try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
  var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
  if(sp&&sp.sun){
@@ -121997,7 +122334,7 @@ function relPick(nodeIds,from){
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
- RUN.heavy={};RUN.look=false;RUN.books={};
+ RUN.heavy={};RUN.qrSaid={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
   ?(REL_DOSES.indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
@@ -123407,7 +123744,7 @@ function relLvHeard(text,conf){
  /* a mark belongs to a line being read: none is marked in the rest or the close */
  if(RUN.phase!=='run'&&!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended))return;
  var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
- var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
+ var b=relLineBind(now,c,p,RUN.phase==='run'||(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)?RUN.id:null);
  if(!b.ok){
   if(b.kind==='ambiguous'&&typeof status==='function')status('Heard '+h.word+', but not which line, so nothing was marked. Tap the line.');
   return;}
@@ -124014,7 +124351,10 @@ function relQuickJournal(i,p){
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
-  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:RUN.heavy||{},
+  /* the words of the banked lines only, so a reload keeps the marks */
+  said:Object.keys(RUN.heavy||{}).reduce(function(o,k){o[k]=(RUN.qrSaid||{})[k];return o;},{}),
+  storyT:RUN.storyT||null}));}catch(e){}}
 function relResumeQuick(j){
  RUN.quickLimit=j.plan.length; RUN.phase='idle';
  var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
@@ -124056,7 +124396,7 @@ function relResume(){
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
- RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy; RUN.qrSaid=j.said||{};
  if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
@@ -124361,6 +124701,17 @@ function relHeavyMarks(){
    var st=relStepAt(at,ip[1]);
    if(!key||!st||seen[key])return; seen[key]=1;
    out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* THE SAME MARKS FOR A QUICK RUN, whose plan is the list of keys and whose
+   lines were written for this run, so the words come off what was painted.
+   Only a key the settlement reached: an End before an address opens nothing */
+function relQuickMarks(plan,reached){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).forEach(function(k){
+  var ip=k.split(':').map(Number), base=plan[ip[0]], x=(RUN.qrSaid||{})[k];
+  if(!base||reached.indexOf(base)<0||typeof x!=='string')return;
+  var key=meterPosKey(base,ip[1]); if(!key||seen[key])return; seen[key]=1;
+  out.push({key:key, x:x, sid:RUN.id||null, pile:relPileOf(RUN.heavy[k])});});
  return out;}
 /* the position keys behind the marks, in the same order, for a reader that
    wants the keys and not the words */
@@ -125243,11 +125594,11 @@ function relCss(){
   '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
   /* the host paints the ordinary list whole, the heavy marks and the bank's
      Submit and Recycle with it. Nothing binds them in this session (heavy
-     marks go to the record, and this session writes none), so a control
-     that does nothing is not drawn; the mark column keeps its width so the
-     line stays on the centre */
+     marks go to the record with the settlement), so the bank's Submit is not
+     drawn, and the mark column shows only on a line that was banked; it keeps
+     its width either way so the line stays on the centre */
   '.rel-qr .rel-bk{display:none}',
-  '.rel-qr .rel-cr-m{visibility:hidden}',
+  '.rel-qr .rel-cr-i[aria-pressed="false"] .rel-cr-m{visibility:hidden}',
   /* THE READINGS CLEAR THE CONTROLS, round QR. At 1600 by 1000 the list took
      400 pixels and the row of readings under it sat at 886 to 939 with the
      pinned controls from 924, so the numbers he reads for change, DQ and
@@ -126090,6 +126441,13 @@ function relReviewedHost(handle,surface,clock,sound){
   var row=surface.querySelector('[data-relh="'+ticket.idx+':'+ticket.pass+'"]');
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
+  /* BANK IN A QUICK RUN, 25 December: a session said or tapped "bank" and
+     marked nothing. The rows were never bound, and the ear never heard which
+     line was up, so every word bound as late. Both are told on each paint,
+     because the list is built new each time, and the words are kept for the
+     mark the settlement writes (relQuickMarks) */
+  native(ticket,function(){relCarBind(); relLvLine(view.st);});
+  (RUN.qrSaid||(RUN.qrSaid={}))[ticket.idx+':'+ticket.pass]=view.st.text;
   var stamp=++generation;
   if(!hold(stamp,ticket,view.ms))return false;
   /* THE SOUND, after the line is on screen and its reading clock is set, so a
@@ -128383,6 +128741,15 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
   if(queue.length){var line=relHitExecute(CURP,runId,pats);
    if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
+  /* THE BANKED LINES, IN THE SAME SAVE, as relCoolDown keeps them: the
+     position goes on the said ledger first, because a second pass says a
+     line that was never a plan key, and then the mark with its words */
+  var marks=relQuickMarks(plan,st.keys);
+  if(marks.length){
+   meterSaidMark(CURP,marks.map(function(m){return m.key;}));
+   var kept=meterHeavyMark(CURP,marks);
+   if(kept.refused.length&&typeof status==='function')status(kept.refused.length+(kept.refused.length===1?' heavy mark was':' heavy marks were')+' not kept.','fail');
+   res.log.forEach(function(x){x.heavy=marks.filter(function(m){return +m.key.split(':')[0]===x.node;}).map(function(m){return m.x;});});}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so
@@ -137705,6 +138072,12 @@ var EnvFX=(function(){
    the person's own CQ and DQ, and a record nobody has read draws at 50, the
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
+/* AND THE COMPASS, 25 December. The owner asked why the Field, the Body and the Compass stood on different
+   colours at the same score "when they are all derived from the same technology and number", and said yes to
+   matching. The Compass was not in this list and its board painted a ground of its own: two corner lights in
+   the darkest seat's colour, so at 20 it read olive and red where the Body read deep red. It takes this room
+   at the Body's full strength (the road's plate darkens its own inside), centred like the Body's, and the
+   board paints no ground (ui/compassboard.js). */
 /* THE LAST EIGHT STILLS ARE KEPT, 25 December. Every return to a page drew the same picture again and
    encoded it again, and leaving threw it away. The picture is a pure function of o at time 0, so the
    whole of o is its name. Eight, because each is held as text and a window being dragged makes many. */
@@ -137723,7 +138096,7 @@ function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{
@@ -137731,7 +138104,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
@@ -142513,24 +142886,11 @@ var CBOARD=(function(){
  function glow(x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,A(col,a));gr.addColorStop(.4,A(col,a*.35));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
  function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
 
- /* ---------- 1. the air: the same wash the Field paints (ui/wheel.js drawAura), from this person's CQ and DQ ---------- */
- var AIR={cv:null,key:null};
- function air(t){
-  var key=Math.round(t*12)+'|'+P.key+'|'+Math.round(P.cq)+'|'+Math.round(P.dq)+'|'+WP+'x'+HP;
-  if(AIR.key===key){g.drawImage(AIR.cv,0,0,WP,HP);return;}
-  if(!AIR.cv){AIR.cv=document.createElement('canvas');}
-  var half=.5;if(AIR.cv.width!==Math.round(WP*half)||AIR.cv.height!==Math.round(HP*half)){AIR.cv.width=Math.round(WP*half);AIR.cv.height=Math.round(HP*half);}
-  var main=g;g=AIR.cv.getContext('2d');g.setTransform(half,0,0,half,0,0);t=Math.round(t*12)/12;
-  g.fillStyle='#0B0F12';g.fillRect(0,0,WP,HP);
-  var dens=cl(P.dq/100,0,1),reach=.20+.38*P.cq/100,big=Math.max(WP,HP);
-  var rate=.09*(.6+1.8*dens),swing=.03+.06*dens,ph=t*rate*8;
-  var cx=OX+CX*S1,cy=OY+CY*S1;
-  var rg=function(x,y,rad,col,a0,a1){var gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,A(col,a0));if(a1!==undefined)gr.addColorStop(.34,A(col,a1));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(0,0,WP,HP);};
-  rg(cx,cy,big*(reach+.12),P.hue,.52*P.rad,.19*P.rad);
-  var warm=hx3(P.benign===false?PAL.Root:PAL.Heart),lead=hx3(PAL[P.dark]);
-  [[.13+Math.sin(ph)*swing,.19+Math.cos(ph*.8)*swing],[.87+Math.cos(ph*.7)*swing,.25+Math.sin(ph)*swing],[.09,.83+Math.sin(ph*.6)*swing],[.91,.79+Math.cos(ph*.9)*swing]].forEach(function(xy,i){
-   rg(xy[0]*WP,xy[1]*HP,big*(.28+dens*.36),i%2?warm:lead,.07+.34*dens);});
-  g=main;AIR.key=key;g.drawImage(AIR.cv,0,0,WP,HP);}
+ /* ---------- 1. no air ---------- */
+ /* This painted an opaque wash under the board, lit at the corners by the darkest seat's colour, so the
+    Compass stood on olive and red while the Field and the Body stood on the room the same number draws. The
+    owner, 25 December, said yes to matching. The canvas stays clear now and the ground is the stage's own
+    still (envStagePaint, ui/envfx.js), which also ends a full ground redraw twelve times a second. */
 
  /* ---------- 2. the plate and the courts ---------- */
  function plate(){
@@ -142805,7 +143165,6 @@ var CBOARD=(function(){
   if(youAnim&&!still){var v=EMOVE((t-youAnim.t0)/youAnim.d);youS=youAnim.from+(P.you-youAnim.from)*v;trailTo=youS;if(v>=1)youAnim=null;}
   else youAnim=null;
   g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,WP,HP);
-  air(still?0:t);
   bendStep(t);
   g.save();g.translate(OX,OY);g.scale(S1,S1);
   g.globalAlpha=intro?EOUT(it/.38):1;
@@ -143031,44 +143390,9 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
-/* a drawing each, 25 December: thirty three of them wore one triangle. Stroke
-   only, the ring style. The triangle stays as the group's mark and the
-   fallback for a name the table does not carry */
-var ACH_SAB_GL={
- 'negotiator':'M4 8h13l-3-3 M20 16H7l3 3',
- 'micromanager':'M4 4h16v16H4z M4 9.3h16 M4 14.6h16 M9.3 4v16 M14.6 4v16',
- 'victim':'M7 15a4 4 0 010-8 5 5 0 019-1 4.5 4.5 0 011 9z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',
- 'perfectionist':'M12 3l8 6-8 12-8-12z M4 9h16 M9 9l3 12 3-12',
- 'pleaser':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 14q4 4 8 0 M9 9h.01 M15 9h.01',
- 'hyper achiever':'M3 20h5v-5h5v-5h5V4 M15 6l3-3 3 3',
- 'hyper rational':'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
- 'hyper vigilant':'M2 12q10-9 20 0-10 9-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M12 2v3 M5 4l2 3 M19 4l-2 3',
- 'restless':'M3 12l3-6 4 12 4-12 4 12 3-6',
- 'stickler':'M3 8h18v8H3z M7 8v3 M11 8v4 M15 8v3 M19 8v4',
- 'judge':'M13 4l6 6 M9 8l6 6 M15 6l-4 4 M12 12l-8 8 M13 20h8',
- 'deflector':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M20 3l-6 6 5 1',
- 'dramatizer':'M4 4h16v8a8 8 0 01-16 0z M8 9h.01 M16 9h.01 M9 16q3-3 6 0',
- 'worrywart':'M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 8',
- 'loner':'M12 4a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M7 20v-3a5 5 0 0110 0v3 M2 12h1 M21 12h1',
- 'people pleaser':'M8 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M16 5a3 3 0 1 0 0 6 3 3 0 1 0 0 -6 M3 19a5 5 0 0110 0 M11 19a5 5 0 0110 0',
- 'skeptic':'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0 -12 M14.5 14.5L20 20 M8.5 8.5a1.8 1.8 0 113 1.3q-1 .7-1 1.7 M10.5 13.8h.01',
- 'dreamer':'M17 15a8 8 0 01-9-11 8.5 8.5 0 1011 11z M17 4v4 M15 6h4',
- 'procrastinator':'M6 3h12 M6 21h12 M7 3c0 5 5 6 5 9s-5 4-5 9 M17 3c0 5-5 6-5 9s5 4 5 9',
- 'imposter':'M3 8q4-3 9 0 5-3 9 0v4q-1 5-5 5-3 0-4-3-1 3-4 3-4 0-5-5z M7 11h2 M15 11h2',
- 'aggressor':'M12 2l2.5 6 6.5-2-3.5 6 3.5 6-6.5-2-2.5 6-2.5-6L3 18l3.5-6L3 6l6.5 2z',
- 'martyr':'M12 9v12 M7 13h10 M12 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0 -5',
- 'cynic':'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0 -17 M8 15q4-1 8-3 M7.5 8.5l3 1.5 M16.5 8l-3 1',
- 'manipulator':'M6 3h12 M8 3v9 M16 3v9 M8 12l4 3 4-3 M12 15v2 M12 17.5a2 2 0 1 0 0 4 2 2 0 1 0 0 -4',
- 'overthinker':'M9 4a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M15 5a5 5 0 1 0 0 10 5 5 0 1 0 0 -10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0 -10',
- 'escapist':'M4 3h9v18H4z M10 12h11 M17 8l4 4-4 4',
- 'avoider':'M20 5c-9 0-9 7-9 14 M7 15l4 4 4-4 M4 4l5 5 M9 4L4 9',
- 'nihilist':'M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0 -16 M5 19L19 5',
- 'innocent':'M12 20v-8 M12 12c-5 0-7-3-7-7 5 0 7 3 7 7z M12 14c4 0 7-2 7-6-5 0-7 2-7 6z M7 20h10',
- 'pessimist':'M3 6l6 7 4-4 8 9 M15 18h6v-6',
- 'catastrophizer':'M13 2L4 14h6l-1 8 11-13h-7z M3 4l2 2 M21 19l-2-2',
- 'enabler':'M3 15h4l4 2h5a2 2 0 000-4h-4 M11 21l10-5 M3 20h5l3 1 M13 3a3 3 0 1 0 0 6 3 3 0 1 0 0 -6',
- 'control freak':'M6 11h12v10H6z M8.5 11V7.5a3.5 3.5 0 017 0V11 M12 15v3'};
-function achSabIc(nm){return ACH_SAB_GL[String(nm||'').toLowerCase().replace(/-/g,' ')]||ACH_SAB_IC;}
+/* a saboteur wears its own sign, SAB_SIGN in the Engine, the one the Insight panel draws. The triangle stays as the
+   group's mark and the fallback for a name the table does not carry */
+function achSabIc(nm){return sabSign(nm)||ACH_SAB_IC;}
 var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
@@ -159216,11 +159540,11 @@ var PP_PAGES={
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
    tutorial pop up for the release." On the pages whose release is the ordinary
    run, the one that takes a mark: Release now on the Journal page (Imprints
-   is folded onto it) and the Body map. A Generate or Quick session marks no
-   line yet, so the Quick card does not offer it.
+   is folded onto it), the Body map, and Quick, whose sessions keep the same
+   mark since that day.
    With the microphone off or refused it says tap, so no card promises a word
    nobody is listening for. */
-var PP_BANK={journal:1, emap:1};
+var PP_BANK={journal:1, emap:1, quickpg:1};
 var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
 function ppMicOn(){
  return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
@@ -166489,7 +166813,7 @@ function insFit(){
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 /* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
    monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes and the ten saboteurs they pair with, in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
+   archetypes (a saboteur wears its sign, SAB_SIGN), in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
    middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
 var PAIR_ART={
 /* the shield that is already moving forward */
@@ -166515,106 +166839,7 @@ Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2
 /* one of the room */
 Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
 /* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3'],
-/* every square of it, and the one being checked again */
-micromanager:['M3.6 3.6h16.8v16.8H3.6z','M9.2 9.2h5.6v5.6H9.2z','M3.6 3.6h16.8v16.8H3.6zM3.6 9.2h16.8M3.6 14.8h16.8M9.2 3.6v16.8M14.8 3.6v16.8'],
-/* the smile, with a side in shadow */
-pleaser:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 0 17.2z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M7.8 13.6c1 2 2.5 3 4.2 3s3.2-1 4.2-3M9 9.4v.6M15 9.4v.6'],
-/* the rule laid along it */
-stickler:['M2.4 7.4h19.2v9.2H2.4z','M2.4 13.6h19.2v3H2.4z','M2.4 7.4h19.2v9.2H2.4zM6.2 7.4v2.8M9.1 7.4v4.2M12 7.4v2.8M14.9 7.4v4.2M17.8 7.4v2.8'],
-/* the head as a machine */
-'hyper rational':['M5.8 5.8h12.4v12.4H5.8z','M9.4 9.4h5.2v5.2H9.4z','M5.8 5.8h12.4v12.4H5.8zM9.4 2.6v3.2M14.6 2.6v3.2M9.4 18.2v3.2M14.6 18.2v3.2M2.6 9.4h3.2M2.6 14.6h3.2M18.2 9.4h3.2M18.2 14.6h3.2'],
-/* the way round the thing, never through it */
-avoider:['M12 11.4a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 1 0 0-7.8','M12 11.4a3.9 3.9 0 0 1 0 7.8z','M2.4 17.6c2.4 0 2.6-2 2.8-4.4C5.6 8.4 8.2 5.4 12 5.4s6.4 3 6.8 7.8l.2 2.6M15.8 13.4l3.3 3.2 2.8-3.7'],
-/* the sweep that never stops */
-'hyper vigilant':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 12L10 3.4a8.8 8.8 0 0 1 8.6 2.8z','M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6M12 12l6.6-5.8M7.4 12a4.6 4.6 0 0 0 9.2 0M7.2 7.4v.1'],
-/* the same weather, again */
-victim:['M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1z','M16.9 5.5a4.6 4.6 0 0 1 .3 9.1H11c3.6-1.6 5.8-4.8 5.9-9.1z','M7 14.6a4.1 4.1 0 0 1-.3-8.2 5.4 5.4 0 0 1 10.2-.9 4.6 4.6 0 0 1 .3 9.1zM8.2 17.8l-1.2 3M12.6 17.8l-1.2 3M17 17.8l-1.2 3'],
-/* each hop shorter than the last */
-restless:['M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12z','M11.2 18.6c.3-5 1.6-8 3.3-8s3 3 3.3 8z','M2.4 18.6C2.8 11 4.6 6.6 6.8 6.6s4 4.4 4.4 12c.3-5 1.6-8 3.3-8s3 3 3.3 8c.2-3 .9-4.6 1.9-4.6.8 0 1.4 1 1.7 2.8'],
-/* the gavel, already down */
-judge:['M11.2 3.2l7 7-4.4 4.4-7-7z','M14.7 6.7l3.5 3.5-4.4 4.4-3.5-3.5z','M11.2 3.2l7 7-4.4 4.4-7-7zM9.6 11.8l-6.4 6.4M12.6 20.4h8.6'],
-/* the stair with one more on top */
-'hyper achiever':['M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8z','M12.4 6.6h4.8v13.8h-4.8z','M2.8 20.4v-4.6h4.8v-4.6h4.8V6.6h4.8v13.8zM20.6 8.2V2.8M18.4 4.8l2.2-2.2 2.2 2.2'],
-/* the rest of the saboteurs, and the sixteen names that are ours */
-/* a trade: one goes over, one comes back */
-'negotiator':['M3 5.4h11.4v5.4H3z','M9.6 13.2H21v5.4H9.6z','M3 5.4h11.4v5.4H3zM9.6 13.2H21v5.4H9.6zM17.6 8.1h3.6M19.4 6.3l1.9 1.8-1.9 1.8M6.4 15.9H2.8M4.6 14.1l-1.9 1.8 1.9 1.8'],
-/* the cut stone, still being cut */
-'perfectionist':['M7 4h10l4 5.4L12 21 3 9.4z','M12 9.4h9L12 21z','M7 4h10l4 5.4L12 21 3 9.4zM3 9.4h18M12 21L8.4 9.4 10.4 4M12 21l3.6-11.6L13.6 4'],
-/* what comes in, sent off at an angle */
-'deflector':['M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8z','M4.4 4.2c4.6 0 8 3.4 8 7.8h-8z','M4.4 4.2c4.6 0 8 3.4 8 7.8s-3.4 7.8-8 7.8zM21 4.4l-6.8 6L21 14.6M17.4 14.9l3.7-.2-.6-3.6'],
-/* the horn, turned up */
-'dramatizer':['M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4z','M4 9.4h4.4v5.2H4z','M4 9.4h4.4L15 4.6v14.8l-6.6-4.8H4zM8.4 9.4v5.2M18.2 9a4.2 4.2 0 0 1 0 6M20.4 6.4a7.8 7.8 0 0 1 0 11.2'],
-/* the same thought, round again */
-'worrywart':['M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 1 0 0-17.6','M12 7.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 1 0 0-8.8','M12 12a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6 6 0 0 1 12 0 8 8 0 0 1-15 3.9'],
-/* one house, the door closed */
-'loner':['M4 20.4V9.8L12 3.6l8 6.2v10.6z','M9.6 20.4v-6.6h4.8v6.6z','M4 20.4V9.8L12 3.6l8 6.2v10.6zM9.6 20.4v-6.6h4.8v6.6'],
-/* one shape, taking another's edge */
-'people pleaser':['M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2','M8 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M16 6.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 1 0 0-11.2M12 8.1v7.8'],
-/* the glass, held up to it */
-'skeptic':['M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14','M10.4 3.4a7 7 0 0 1 0 14z','M10.4 3.4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15.4 15.4L21 21M8.6 8.8a1.9 1.9 0 1 1 2.6 1.8c-.6.2-.8.6-.8 1.3M10.4 13.9v.1'],
-/* the moon, and one star not reached */
-'dreamer':['M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1z','M9 4.2a8.4 8.4 0 0 0 1.6 16.4A10 10 0 0 1 9 4.2z','M17.4 15.4A8 8 0 0 1 9 4.2a8.4 8.4 0 1 0 10.6 10.2 8 8 0 0 1-2.2 1zM17.6 3.6v4.2M15.5 5.7h4.2'],
-/* the sand, going by itself */
-'procrastinator':['M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6z','M8.4 20.4c.4-2.6 1.8-3.8 3.6-5 1.8 1.2 3.2 2.4 3.6 5z','M7 3.6h10c0 4.6-4 5.8-4 8.4s4 3.8 4 8.4H7c0-4.6 4-5.8 4-8.4S7 8.2 7 3.6zM5.6 3.6h12.8M5.6 20.4h12.8'],
-/* the mask that is their own face */
-'imposter':['M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6z','M12 7c2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3z','M3.6 6.8c3-1.6 5.6-1.6 8.4.2 2.8-1.8 5.4-1.8 8.4-.2v4.8c0 3.6-1.8 5.6-4.4 5.6-2 0-3-1.2-4-3-1 1.8-2 3-4 3-2.6 0-4.4-2-4.4-5.6zM6.8 10.8h2.6M14.6 10.8h2.6'],
-/* the burst, before the word */
-'aggressor':['M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z','M12 9.4a3 3 0 1 0 0 6 3 3 0 1 0 0-6','M12 2.6l2.5 6 6.4-1.4-3.8 5.2 3.8 5.2-6.4-1.2L12 22l-2.5-5.6-6.4 1.2 3.8-5.2-3.8-5.2 6.4 1.4z'],
-/* the load, and the one under it */
-'martyr':['M3.6 3.6h16.8v5.6H3.6z','M3.6 6.8h16.8v2.4H3.6z','M3.6 3.6h16.8v5.6H3.6zM12 10.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4M6.8 20.6c0-2.8 2-4.4 5.2-4.4s5.2 1.6 5.2 4.4z'],
-/* the dark glasses, indoors */
-'cynic':['M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0z','M3.4 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM13.2 9.2h7.4v3.2a3.7 3.7 0 0 1-7.4 0zM10.8 10h2.4M8.4 18.8c2-1 4.8-1.2 7.2.2'],
-/* the bar, the strings, the thing that moves */
-'manipulator':['M12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2','M4.4 3.6h15.2v3H4.4z','M4.4 3.6h15.2v3H4.4zM12 13.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M6.6 6.6l3 7.8M17.4 6.6l-3 7.8M12 6.6v6.8'],
-/* the maze with no other way in */
-'overthinker':['M3.6 3.6h16.8v16.8H3.6z','M10 10h4v4h-4z','M3.6 20.4V3.6h16.8v16.8H7V7h10v10h-7v-7h4v4'],
-/* out, and the door left open */
-'escapist':['M3.6 3.6h9.6v16.8H3.6z','M3.6 3.6l6 2.6v16l-6-1.8z','M13.2 8V3.6H3.6v16.8h9.6V16M3.6 3.6l6 2.6v16l-6-1.8M13 12h8M18 9l3 3-3 3'],
-/* the zero, struck through */
-'nihilist':['M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4','M6.2 17.8A8.2 8.2 0 0 1 17.8 6.2z','M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 1 0 0-16.4M4.4 19.6L19.6 4.4'],
-/* two leaves, no frost yet */
-'innocent':['M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13z','M12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6z','M12 13C7 13 4.4 10 4.4 5 9.4 5 12 8 12 13zM12 15.4c0-4 2.4-6.6 7.4-6.6 0 4.4-2.8 6.6-7.4 6.6zM12 13v7.6M7.6 20.6h8.8'],
-/* the line, already going down */
-'pessimist':['M3 5l5.6 6.6 4-3.6L21 17v3.4H3z','M12.6 8L21 17v3.4h-8.4z','M3 5l5.6 6.6 4-3.6L21 17M21 11.8V17h-5.2M3 20.4h18'],
-/* the warning, over nothing yet */
-'catastrophizer':['M12 3.2l9.4 16.6H2.6z','M12 3.2l9.4 16.6H12z','M12 3.2l9.4 16.6H2.6zM12.8 8.4l-2.4 4h3.2l-2.4 4'],
-/* two that hold each other in place */
-'enabler':['M3 5.6h7.4v12.8H3z','M13.6 5.6H21v12.8h-7.4z','M3 5.6h7.4v12.8H3zM13.6 5.6H21v12.8h-7.4zM6.7 12h10.6M8.6 9.8L6.5 12l2.1 2.2M15.4 9.8l2.1 2.2-2.1 2.2'],
-/* locked, and the key kept */
-'control freak':['M5 10.6h14v9.8H5z','M5 15.4h14v5H5z','M5 10.6h14v9.8H5zM8 10.6V7.8a4 4 0 0 1 8 0v2.8M12 14v2.8'],
-/* the flame others come to */
-'seducer':['M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z','M12 20.2a3.4 3.4 0 0 1-3.4-3.4c0-2 1.6-3 3.4-5.2 1.8 2.2 3.4 3.2 3.4 5.2a3.4 3.4 0 0 1-3.4 3.4z','M12 2.8c4 4 6.4 6.8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-2.6 1-4.4 2.6-6 .4 1.6 1 2.4 2 3 .4-3 1-5.4 1.8-8z'],
-/* theirs, measured from yours */
-'rival':['M3 11.6h7v8.8H3z','M14 5.6h7v14.8h-7z','M3 11.6h7v8.8H3zM14 5.6h7v14.8h-7zM4.6 8.2l4-4.6M5.6 3.6h3.2v3.2'],
-/* the top step */
-'one upper':['M3 13.6h5.6v6.8H3zM15.4 10.8H21v9.6h-5.6z','M8.6 6h6.8v14.4H8.6z','M3 13.6h5.6v6.8H3zM8.6 6h6.8v14.4H8.6zM15.4 10.8H21v9.6h-5.6zM12 9.4v4.2'],
-/* the heart, with the line down it */
-'heartbroken':['M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2l-2 4 3.6 2.6z','M12 7.6a4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8l1.6-6.2L10 11.6z','M12 20.4C6.4 16.8 3.2 13.6 3.2 9.6a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2c0 4-3.2 7.2-8.8 10.8zM12 7.6l-2 4 3.6 2.6-1.6 6.2'],
-/* the piece that holds the two up */
-'indispensable':['M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4z','M8.4 9.6h7.2v4.4H8.4z','M5 4.4h3.4v16H5zM15.6 4.4H19v16h-3.4zM8.4 9.6h7.2v4.4H8.4z'],
-/* said, with a bend in it */
-'spin doctor':['M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4z','M12 4.2h8.6v11.6H12z','M3.4 4.2h17.2v11.6h-8.2L7.8 20v-4.2H3.4zM7 11.6c1.6-3.6 3.4-3.6 5 0s3.4 0 5-3.2'],
-/* aimed straight up */
-'god wrestler':['M6 13.4h12l-1.6 7H7.6z','M12 13.4h6l-1.6 7H12z','M6 13.4h12l-1.6 7H7.6zM12 13.4V3.2M8.4 6.8L12 3.2l3.6 3.6M4 4.4l1.6 2M20 4.4l-1.6 2'],
-/* the needle, with no north */
-'lost soul':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4l2.6 4.6L12 16.6 9.4 12z','M20.4 10A8.6 8.6 0 0 0 10 3.6M3.6 14A8.6 8.6 0 0 0 14 20.4M12 7.4l2.6 4.6L12 16.6 9.4 12z'],
-/* the wheel, and no one's hands */
-'hijacked':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6M12 14.8v5.8M9.4 11l-5.6-2M14.6 11l5.6-2'],
-/* the bill nobody has seen */
-'entitled':['M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 13h12v7.8l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8z','M6 3.2h12v17.6l-2.4-1.6-2.4 1.6h-2.4l-2.4-1.6L6 20.8zM9 7.4h6M9 11h6M9 15h3'],
-/* one point, and nothing round it */
-'fixated':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 1 0 0-9.2M12 12v.1M12 1.8v3.6M12 18.6v3.6M1.8 12h3.6M18.6 12h3.6'],
-/* every end of it, open */
-'raw nerve':['M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4','M12 7.8a4.2 4.2 0 0 1 0 8.4z','M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2'],
-/* the ring, thrown to someone else */
-'rescuer':['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M12 3.4a8.6 8.6 0 0 1 6.1 2.5L14.5 9.5A3.6 3.6 0 0 0 12 8.4zM12 20.6a8.6 8.6 0 0 1-6.1-2.5l3.6-3.6a3.6 3.6 0 0 0 2.5 1.1z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2M5.9 5.9l3.6 3.6M18.1 5.9l-3.6 3.6M5.9 18.1l3.6-3.6M18.1 18.1l-3.6-3.6'],
-/* the glass, and where it got to */
-'never enough':['M5.4 4h13.2l-1.8 16.4H7.2z','M6.6 15h10.8l-.6 5.4H7.2z','M5.4 4h13.2l-1.8 16.4H7.2zM6.6 15h10.8M8.6 8h2.6M8.9 11.4h1.8'],
-/* the balloon, and a string to no hand */
-'untethered':['M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8z','M12 2.8a6 6 0 0 1 6 6c0 3.8-3 6.2-6 7.8-3-1.6-6-4-6-7.8a6 6 0 0 1 6-6zM12 16.6c-1.6 1.4 1.6 2.2 0 4.8'],
-/* the roots, clear of the ground */
-'uprooted':['M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15z','M12 2.8c3.6 1.8 5.4 4.2 5.4 6.8A5.4 5.4 0 0 1 12 15a5.4 5.4 0 0 1-5.4-5.4c0-2.6 1.8-5 5.4-6.8zM12 9v9M12 18l-3.4 3.2M12 18l3.4 3.2M3 18h3.4M17.6 18H21']};
+Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3']};
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -166622,7 +166847,8 @@ function insPairInk(box,side){
  var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
  [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
 function insPairMark(p,side){
- var a=PAIR_ART[side==='neg'?p.key:p.nm]; if(!a)return '';
+ if(side==='neg'){var g=sabSign(p.key); return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
+ var a=PAIR_ART[p.nm]; if(!a)return '';
  return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
@@ -168493,13 +168719,15 @@ function sumStackHtml(r){
   :ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
  /* ROOT: the one the sun gives at birth, then every root the chosen domains
     sit under, then any the person added, each once */
- var roots=ssRoots(sp);
+ var roots=stackSet().dom?ssRoots(sp):[sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  rows.push(roots.length
   ?ssBar('Root',ssSvg(glyphPath(ROOTGLYPH[roots[0]])),esc(roots.join(', ')),
     roots.map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ')||roots.join(', ')+'.')
   :ssBar('Root',ssSvg(glyphPath(ROOTGLYPH.Architect)),SS_DASH,'The root is the part of the blueprint your sun element and your domains sit under.','not chosen'));
  /* DOMAIN */
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];});
+ /* the blank's own domain and archetypes are not chosen ones (stackSet) */
+ var set=stackSet();
+ var doms=set.dom?(S.doms||[]).filter(function(i){return DOMAINS[i];}):[];
  rows.push(doms.length
   ?ssBar('Domain',ssSvg(glyphPath(DOMAINS[doms[0]].ic)),esc(doms.map(function(i){return DOMAINS[i].nm;}).join(', ')),
     doms.map(function(i){return DOMAINS[i].nm+'. '+DOMAINS[i].d;}).join(' '))
@@ -168507,7 +168735,7 @@ function sumStackHtml(r){
  /* THE TWO ARCHETYPES, the only bars that fill. The figure is how fully each
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
-  var i=archMine()[x[1]], A=ARCH[i];
+  var i=set.arc?archMine()[x[1]]:undefined, A=ARCH[i];
   if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';
@@ -168604,8 +168832,8 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine();
+ var set=stackSet(), domSet=ex||set.dom, arcSet=ex||set.arc;
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
@@ -169976,6 +170204,8 @@ function render(){
      per cent benign for somebody who had answered no law at all. */
   if(r.malig===null){$('pol').innerHTML='<div class="bmnote">Coherence is still filling, '
    +'so there is no split to show.</div>'; return;}
+  if(leanRead(r).read===false){$('pol').innerHTML='<div class="bmnote">Nothing held has been '
+   +'read yet, so there is no split to show.</div>'; return;}
   $('pol').innerHTML='<div class="bmrow"><span class="bmk">Positive</span>'
    +'<span class="bmbar"><i style="width:'+ben.toFixed(0)+'%;background:'+PAL.Heart+'"></i></span>'
    /* fmtPct('lean'), 17 October, percent phase 2: a share of nought is the
@@ -170034,6 +170264,7 @@ function render(){
    band:sw.sw?[(L.ben||0)-sw.hi,(L.ben||0)-sw.lo]:null};
   var n=Math.round(L.cues||0);
   var lean=r.unread?'Nothing read yet, so there is no lean to show.'
+   :!read&&r.felt===false?'Nothing held has been read yet, so there is no lean to show.'
    :!read?'Coherence is still filling, so there is no lean to show.'
    :(L.ben>L.mal?'It leans positive':L.mal>L.ben?'It leans negative':'It is even')
     +', and the mark on the line shows where you sit. '
@@ -170224,21 +170455,23 @@ function render(){
      product (a product is the same number in any order), ported in
      compute.js's seatRows() beside pass/held so this row reads the one
      canonical table rather than a second copy of its own arithmetic. */
-  var f=r.unread?0:r.flow, lo=$('keylo'); if(!lo)return;
-  var nr=r.unread?' Not read yet.':'';
+  /* no charge read yet is not full flow or full vitality (r.felt) */
+  var gap=r.unread||r.felt===false;
+  var f=gap?0:r.flow, lo=$('keylo'); if(!lo)return;
+  var nr=gap?' Not read yet.':'';
   var seatPass=rbSeatPass(r.seats), seatHeld=rbSeatHeld(r.seats), seatNames=rbSeatNames();
   /* THE WORST CHOKE, NAMED, 15 November, his words: "I don't understand
      what that is trying to tell me" of a bare "3%". rbBlock already finds
      the held seat passing least; this just says it in words instead of
      leaving it to a hover. */
-  var blockAt=r.unread?-1:rbBlock(seatPass,seatHeld);
-  var flowCopy=r.unread?nr:(' How much of what starts at the root gets to the crown. Each point holding '
+  var blockAt=gap?-1:rbBlock(seatPass,seatHeld);
+  var flowCopy=gap?nr:(' How much of what starts at the root gets to the crown. Each point holding '
    +'charge lets less through, and the losses multiply.'
    +(blockAt>=0?(' '+seatNames[blockAt]+' lets the least through right now, '+fmtPct('flow',seatPass[blockAt],{})+'.'):''));
   /* each bar fills pct(kind) and prints fmtPct(kind), 17 October, percent
      phase 2: they filled X*100 and printed X.toFixed(2), so vitality was drawn
      as 17 and read as 0.17. One figure now, the registry's. */
-  var u={unread:r.unread};
+  var u={unread:r.unread}, g={unread:gap};
   /* DQ LEADS THE AMOUNTS, 30 October, r1: it is a figure out of a hundred
      from none, so it fills from the left end like the five under it, in the
      root seat's red, and a rise in it is the one move here that is a cost
@@ -170280,16 +170513,16 @@ function render(){
      writes into #keytop, still from this same read so the two can never
      disagree with each other about one person's own numbers. */
   var top=$('keytop');
-  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
-    {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',gap?0:pct('vitality',r.X),fmtPct('vitality',r.X,g),
+    {unread:gap,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
-    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
+    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
-    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
-  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
-    {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
+    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')})
+   +rbOrb('xyz','Radiance',gap?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,g),
+    {unread:gap,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,g),
+    {unread:gap,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
@@ -170862,5 +171095,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013762569"></div>
+<div id="eof" hidden data-len="013776864"></div>
 </body></html>
