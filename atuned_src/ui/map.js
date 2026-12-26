@@ -2969,7 +2969,7 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMMIRROR=[37];
 function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
@@ -2981,8 +2981,11 @@ function bmNodeLayout(){
  if(!on)return;
  BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
+ /* a pair stated symmetric stays a pair: what moves one side moves the other the same, mirrored on the midline */
+ BMMIRROR.forEach(function(id){var two=N.filter(function(n){return n.p.ids.length===1&&n.p.ids[0]===id;});
+  if(two.length===2){two[0].tw=two[1];two[1].tw=two[0];}});
  var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
-  n.x=n.hx+x*k; n.y=n.hy+y*k;};
+  n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
  for(var it=0;it<60;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;

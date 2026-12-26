@@ -11,7 +11,8 @@
    BD6 the rail's part button, the chakra press and the overlay switches still work
    BD7 the springs move, and a still body moves nothing
    BD8 all 22 limb rows carry a plain label and no Sanskrit name reaches a tip or the dial's pill
-   BD9 no page errors */
+   BD9 address 37, stated symmetric in figure.js, draws as a mirrored pair
+   BD10 no page errors */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -136,7 +137,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     return {rows,n:LIMBPTS.length,pills,hit:said.filter(s=>bad.test(s)).slice(0,4),
      groin:limbPoints().some(q=>q.nm==='Vitapa'&&bmLimbTip(q).t==='Groin')};});
    return {ok:r.rows===22&&r.n===22&&r.pills>20&&!r.hit.length&&r.groin,got:r};});
-  ok(!errs.length,'BD9: '+tag+'no page errors '+errs.slice(0,3).join(' | '));
+  if(W===1920)await check('BD9: '+tag+'address 37 draws as a mirrored pair, clear of its neighbours',async()=>{
+   const q=await pg.evaluate(()=>{const z=BM.pan[0].z0, xy=p=>{const a=bmAt(p,0);return [(a[0]-50)*z,a[1]*z];};
+    const two=BMG.places.filter(p=>p.ids.length===1&&p.ids[0]===37), near=[];
+    two.forEach(p=>{const a=xy(p);BMG.places.forEach(o=>{if(o===p||!bmSolidOn(o,0))return;const c=xy(o),d=Math.hypot(a[0]-c[0],a[1]-c[1]),
+      min=Math.max(bmNodeR(p),bmNodeR(o))+1.5-.1; if(d<min)near.push([o.ids.join('/'),+d.toFixed(2),+min.toFixed(2)]);});});
+    return {at:two.map(xy),near};});
+   return {ok:q.at.length===2&&Math.abs(q.at[0][0]+q.at[1][0])<=.5&&Math.abs(q.at[0][1]-q.at[1][1])<=.5&&!q.near.length,got:q};});
+  ok(!errs.length,'BD10: '+tag+'no page errors '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  await check('BD7: the springs move: still on the way at 60 ms, there at 200, settled by 600',async()=>{
   const {ctx,pg}=await open(1920,1000,'no-preference');
