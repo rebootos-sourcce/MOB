@@ -1096,7 +1096,7 @@ async function gate(browser,file,ok){
       frame the page drew on its own can be read against another moment's
       charge. Measured under load, 27 November: 6 of 170 beads. */
    draw(computeSeen());
-   HIT.filter(h=>h.k==='sab').forEach(h=>{const o=h.o, w=heavy(o), want=w?bc(w):hx(GOLD);
+   HIT.filter(h=>h.k==='sab').forEach(h=>{const o=h.o, w=heavy(o); /* the Field paints in the Body's seat colours since 26 December (0bb225465), so the colour wanted is read the same way */ FIELD_PAINT=true; const want=w?bc(w):hx(GOLD); FIELD_PAINT=false;
     beads++; if(w&&o.parts[0].b!==w)away++;
     if(!same(h.c,want))bad.push(PEOPLE[pi].nm+' '+o.nm+' painted '+JSON.stringify(h.c)+' charge in '+w+' first address '+o.parts[0].b);});}
   return {beads,away,bad};});

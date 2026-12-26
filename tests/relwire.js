@@ -235,7 +235,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   var out={phase:RUN.phase, again:!!document.getElementById('relagain'), heads:heads, txt:txt,
    ans:!!compute().answered, expr:(typeof unpackOf==='function')?unpackOf('expression','field'):'',
    tips:{}};
-  ['Bank','Vault','Released','Recharged','Every address','Expression','Shadow weight'].forEach(function(w){out.tips[w]=tipOf(w);});
+  ['Bank','Vault','Released','Recharged','Every address','Shadow weight'].forEach(function(w){out.tips[w]=tipOf(w);});
   uiSet('restoff',false); relClose();
   return out;});
 
@@ -263,9 +263,10 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   /The heaviest ones are the work/];
  const left=STRUCK.filter(rx=>rx.test(rc.txt)).map(String);
  c12(left.length===0,'no struck caption is printed on the card, '+J(left));
- c12(!!rc.expr&&rc.txt.indexOf(rc.expr)<0,'the meaning of Expression is not printed beside it');
+ /* the line about Expression left the card on 25 December (56e0f6377), for the three part bar */
+c12(!!rc.expr&&rc.txt.indexOf(rc.expr)<0&&!/Expression (up|down|did not move)/.test(rc.txt),'no line about Expression, and its meaning is not printed');
  const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
- c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
+ c12(untipped.length===0,'Bank, Vault, Released, Recharged and Every address each carry their meaning as a tip, missing '+J(untipped));
  /* the readings about the person stay: the congratulations and the move */
  ok(/You released \d+ lines?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt)&&/Release has about/.test(rc.txt)===rc.ans,'and the readings about this run stay on the card: the congratulation names its lines, its line of hope, and the move');
 
