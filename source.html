@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7133 f946cd5a 2026-12-26 12:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7158 3934d65b 2026-12-26 12:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13011,7 +13011,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-analytics) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
@@ -14421,19 +14421,18 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
 /* EMBODY RE-SKIN, 21 December, owner priority 5 ("every major module re-skinned and looks fantastic"). Summary, Intake,
    Analytics and Achievements had no comp and stood in the old pale style. They are brought into the approved Field and Body
    family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
-html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
-html body:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){
+html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
+html body:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){
  --ink:#EFEDE8;--mid:#B4B0A8;--dim:#B0B8BC;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
  --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
 /* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
-html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
+html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
 html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
 /* 26 December, tests/darktwin.js: what the night run read under its floor on this plate. A point's mark is lifted the way its
    word is, the twin writes its own ink, and Snow's map tiles are held a step deeper under their white words. */
 html body:is(.tab-summary,.tab-questions) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
 html body.tab-questions #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
-html body.snowdark:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){--ink:#ECEEEE}
-html body.snow:not(.snowdark).tab-analytics #stage .ana-tm-fill{filter:brightness(.74)}
+html body.snowdark:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){--ink:#ECEEEE}
 html body.tab-questions #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
 /* the crown violet, matched by its tail: the build rewrites a typed hex into a variable, in a selector too */
 html body.tab-questions #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
@@ -14459,6 +14458,147 @@ html body.tab-summary:not(.lshut) #lpanel #sumstack{display:flex;flex-direction:
 html body.tab-summary #lpanel #sumstack .ss-list{flex:1 1 0;min-height:0}
 html body.tab-summary #lpanel #sumstack .ss-bar{height:auto;min-height:24px;flex:0 1 44px}
 }
+/* THE SUMMARY IS A FRONT PAGE, 26 December, his words: "make it a white background and make it look like a
+   newspaper. Instead of it being a wall of text, make it like chunks to show how the different components run
+   through Anna". White, ink and hairline rules, one 8px baseline. No card, no glow, no gradient. The twin's
+   values are written by tools/darktwin.py, as everywhere else. tests/frontpage.js holds it. */
+html body.tab-summary #stage{background:var(--tw-ground,#FFFFFF)!important;border-color:transparent;box-shadow:none}
+html body.tab-summary #sum{background:none;--ink:#1B1714;--mid:#3C4750;--dim:#57504A;color:var(--ink)}
+html body.snowdark.tab-summary #sum{--ink:#ECEEEE;--mid:#C3C9CC;--dim:#A3ABAF}
+html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px 32px 48px;box-sizing:border-box;
+ container-type:inline-size;font-family:var(--sans)}
+#sum .sg-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;margin:0 0 8px;
+ border-top:3px solid var(--ink);padding:16px 0 0}
+#sum .sg-name .s-pname{margin:0;font-size:clamp(48px,11cqi,104px);line-height:1;font-weight:700;letter-spacing:-.03em;
+ color:var(--ink);overflow-wrap:anywhere}
+#sum .np-date{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;
+ border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;margin-top:8px!important;font-size:14px;line-height:24px}
+#sum .np-date .s-pwho,#sum .sg-name>.s-pwho{margin:0;font-size:14px;color:var(--ink)}
+#sum .np-date time{margin-left:auto;color:var(--ink)}
+#sum .sg-name>.s-pwho{grid-column:1/-1;padding:8px 0 0}
+#sum #sumgift{margin:0 0 8px}
+/* the three parts, one slim line */
+#sum .sum-wrap>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:0;padding:8px 0;
+ border-bottom:1px solid var(--ink)}
+#sum .sum-wrap>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
+#sum .sum-wrap>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
+#sum .sum-wrap>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
+#sum .sum-wrap>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
+#sum .sum-talkp{margin:16px 0 0}
+#sum .sg-story,#sum .s-readbox{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
+/* the grid: lead across two, the star plate beside it, three columns under */
+#sum .np{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start;margin-top:24px}
+#sum .np>*{min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px}
+#sum .np>[hidden]{display:none}
+#sum .np>:first-child:not([hidden]){border-top:0;padding-top:0}
+#sum .np .s-p{margin:0 0 8px;max-width:none;font-size:16px;line-height:24px;color:var(--ink);text-wrap:pretty}
+#sum .np .s-p b{font-weight:600}
+#sum .np-kick{margin:0 0 8px;color:var(--ink);text-transform:none;letter-spacing:.02em;font-size:13px;line-height:16px}
+#sum .np .np-head{margin:0 0 16px;font-size:clamp(28px,5.2cqi,48px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+#sum .np-body{columns:2 240px;column-gap:32px;column-rule:1px solid rgba(27,23,20,.2)}
+#sum .np-body>.s-p:first-child::first-letter{float:left;font-size:52px;line-height:48px;font-weight:700;padding:0 8px 0 0}
+#sum .np-quiz>.s-p:first-child::first-letter{float:none;font-size:inherit;line-height:inherit;font-weight:inherit;padding:0}
+#sum .np-body>*{break-inside:avoid}
+#sum .np-pull{margin:16px 0 0;padding:16px 0 0;border-top:3px solid var(--ink)}
+#sum .np .np-pull .s-p{margin:0;font-size:clamp(22px,3.4cqi,32px);line-height:1.25;font-weight:500;text-align:center;text-wrap:balance}
+#sum .np-plate{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#sum .np-plate svg{display:block;width:100%;max-width:360px;height:auto;color:var(--ink)}
+.np-plate .np-ln,.np-plate .np-ln2,.np-plate .np-hz,.np-plate .np-ray,.np-plate .np-span{fill:none;stroke:var(--ink);stroke-width:.8}
+.np-plate .np-ln2{stroke-width:2.4}
+.np-plate .np-hz{stroke-width:1.2}
+.np-plate .np-ray{stroke:currentColor;stroke-width:1.6}
+.np-plate .np-span{stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.np-plate .np-pl{fill:var(--bg);stroke:currentColor;stroke-width:1.6}
+.np-plate .np-lit{fill:currentColor;stroke:none}
+.np-plate .np-z{fill:var(--ink);font-size:19px;text-anchor:middle;dominant-baseline:central}
+.np-plate .np-z.on{font-size:23px;font-weight:700}
+#sum .np-plate figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:14px;line-height:24px}
+#sum .np-plate figcaption .pm-eye{flex:1 0 100%;text-align:center;color:var(--ink)}
+#sum .np-plate figcaption i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+#sum .np-sec{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:22px;line-height:32px;font-weight:700;
+ border-bottom:1px solid var(--ink);padding-bottom:8px}
+#sum .np-ic{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* one component, on a rule in its own colour. Chunks that name the same seat and stand together share the rule */
+#sum .np-chunk{position:relative;margin:16px 0 0;padding:0 0 0 16px;border-left:2px solid var(--c,var(--tw-hair-35,rgba(27,23,20,.35)))}
+#sum .np-chunk:first-of-type{margin-top:0}
+#sum .np-chunk.plain{border-left-width:1px}
+#sum .np-chunk.tied{margin-top:0;padding-top:16px}
+#sum .np-chunk>.s-p:last-child{margin-bottom:0}
+#sum .np-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:18px;line-height:24px;font-weight:600}
+#sum .np-h .np-ic{color:var(--c,var(--ink));width:20px;height:20px;flex-basis:20px}
+/* the small side items */
+#sum .np-chunk:is([data-k=shadow],[data-k=excess]) .np-h{font-size:14px}
+#sum .np .np-chunk:is([data-k=shadow],[data-k=excess]) .s-p{font-size:14px}
+#sum .np .np-chunk:is([data-k=address],[data-k=avatar],[data-k=blueprint])>.np-h+.s-p{font-size:18px;line-height:28px}
+#sum .np-after{font-size:16px}
+#sum .np-solo{margin-top:24px}
+/* nothing read yet: the same page, the doors ruled off and not boxed */
+#sum .sum-hero{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 0 16px}
+html body.tab-summary #sum .sum-start .stbtn{background:var(--tw-raise,#FFFFFF);border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none}
+#sum .np-solo .np-plate{border-top:0}
+#sum .s-do{margin:8px 0 16px}
+@container (min-width:540px){
+ #sum .np:not(.np-solo){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .np>.np-lead,#sum .np>.np-after,#sum .np>.np-plate{grid-column:1/-1}
+ #sum .np>.np-col[data-col=born]{grid-column:2}
+ #sum .np>.np-col[data-col=body]{grid-column:1;grid-row:span 2}
+ #sum .np>.np-col[data-col=become]{grid-column:2}
+}
+@container (min-width:540px){
+ /* the link between two columns: the address and what it sits under */
+ #sum .np-chunk.link[data-k=address] .np-h::after{content:'';flex:1;height:1px;background:var(--c)}
+ #sum .np-chunk.link[data-k=avatar]::before{content:'';position:absolute;left:-34px;width:32px;top:12px;height:1px;background:var(--c)}
+}
+@container (min-width:880px){
+ #sum .np:not(.np-solo){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .np>.np-lead{grid-column:1/3;grid-row:1}
+ #sum .np>.np-lead[hidden]+.np-plate{grid-column:1/-1}
+ #sum .np>.np-plate{grid-column:3;grid-row:1;border-top:0;padding-top:0;border-left:1px solid var(--ink);padding-left:32px;align-self:stretch;justify-content:center}
+ #sum .np>.np-col[data-col]{grid-column:auto;grid-row:auto}
+ #sum .np>.np-col+.np-col{position:relative}
+ #sum .np>.np-col+.np-col::before{content:'';position:absolute;top:16px;bottom:24px;left:-16px;width:1px;background:var(--ink);opacity:.35}
+}
+@media (max-width:720px){
+ html body.tab-summary #sum .sum-wrap{padding:16px 16px 48px}
+ #sum .np-body{columns:1}
+}
+/* ANALYTICS, 26 December, owner: "designed to look like the field, the body",
+   colours that "pop", better spacing. One grid: a plain title over a hairline,
+   no box around the box, 24px between lenses, 6px between tiles. Each tile is a
+   near-black vessel outlined in its seat's colour and filled to its percent. */
+html body #ana{--ana-face:#14181B;--ana-on-fill:#101315}
+html body #ana .ana-tm{gap:24px;margin-bottom:24px}
+html body #ana .ana-tm-row{gap:24px}
+@media (min-width:561px){html body #ana .ana-tm-wide .ana-tm-box{height:calc((100cqi - 48px)/3)}}
+html body #ana .ana-tm-lens{border:0;background:none;padding:0;gap:13px;border-radius:0}
+html body #ana .ana-tm-head{height:48px;padding:0;border:0;border-bottom:1px solid var(--edge-2);border-radius:0;background:none}
+html body #ana .ana-tm-hrow{gap:0;border-bottom:1px solid var(--edge-2);height:48px}
+html body #ana .ana-tm-hrow .ana-tm-head{border:0;height:47px}
+html body #ana .ana-tm-lens.open :is(.ana-tm-head,.ana-tm-hrow){border-bottom-color:var(--accent)}
+html body #ana .ana-tm-nm2{font-size:15px}
+html body #ana .ana-tm-box{border:0;background:none;border-radius:0;width:calc(100% + 6px);margin:0 -3px}
+html body #ana .ana-tm-box.ana-tm-empty{border:1px dashed var(--edge-2);border-radius:16px;width:100%;margin:0}
+html body #ana .ana-tm-cell{border:0}
+html body #ana .ana-tm-in{inset:3px;box-sizing:border-box;border:1.5px solid var(--lc);border-radius:16px;background:var(--ana-face);overflow:hidden}
+html body #ana .ana-tm-fill{position:absolute;inset:auto 0 0 0;background:var(--lc)}
+html body #ana .ana-tm-lab{box-sizing:border-box;padding:calc(var(--pt,0px) + 4px) 4px calc(var(--pb,0px) + 4px)}
+html body #ana .ana-tm-lab>*{flex-shrink:0}
+html body #ana .ana-tm-cell.in-fill :is(.ana-tm-nm,.ana-tm-v){color:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-lab .ana-tm-ic{stroke:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-v2{opacity:1}
+html body #ana .ana-tm-cell.on-chip .ana-tm-lab{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 4px);padding:4px 6px;border-radius:10px;background:var(--ana-face)}
+html body #ana #rec{background:none;border:0;border-top:1px solid var(--edge-2);border-radius:0;padding:16px 0 0;margin-top:24px}
+html body #ana .ana-tm-ic{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+html body #ana .ana-tm-cell .ana-tm-ic{stroke:var(--lc)}
+html body #ana .ana-tm-nm{position:relative;font-weight:600;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;stroke:none}
+html body #ana .ana-tm-v{position:relative;font-family:var(--num);font-size:12px;font-style:normal;font-variant-numeric:tabular-nums;opacity:1;stroke:none}
+html body #ana .ana-tm-v2{display:inline-flex;align-items:center;gap:3px;opacity:.82}
+html body #ana .ana-tm-nm,html body #ana .ana-tm-v{color:var(--ink)}
+html body #ana :is(.ana-tm-ring,.ana-tm-lit){inset:1px;border-radius:18px}
+html body #ana .ana-tm-mark{top:9px;right:9px}
+html body #ana .ana-tm-ghost{border-radius:16px}
+html body #ana .ana-hot .pm-eye,html body #ana .ana-wrap>.pm-eye{margin-top:24px!important;padding-bottom:12px;border-bottom:1px solid var(--edge-2)}
+html body #ana .ana-wrap{padding:8px 6px}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -14519,7 +14659,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-eef3f5:#242A2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-28:rgba(0,0,0,0.504);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fbfdfe:#273034;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -14535,7 +14675,6 @@ html body.snow.snowdark #rpanel #insharm:not([aria-pressed=true]){
 body.snow.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){--pk:#14191B!important;background-color:color-mix(in srgb,var(--pc,#52D7A4) 74%,white)}
 /* the treemaps: one colour a cell, pulled down to a dark plate so the light
    word on it reads the way the dark word reads on Snow's pale one */
-body.snowdark .ana-tm-fill{filter:brightness(.6)}
 body.snowdark .ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
 html body.snow.snowdark.st-full #stleft h2.fr-h{color:#A3ABAF}
 
@@ -27058,7 +27197,7 @@ var UNPACK_BASE={
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
- 'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, four beats a second apart.',
+ 'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */
@@ -77914,9 +78053,18 @@ function bedOn(ac,out,carrier,beat,gain,fadeS){
  gi.gain.linearRampToValueAtTime(gain,enter+(fadeS||8));
  m.connect(gi); gi.connect(userGain); userGain.connect(go); go.connect(out);
  userGain.gain.setValueAtTime(typeof relAudioVolume==='function'?relAudioVolume('toneVolume'):1,t);
- function ear(f,ch){var o=ac.createOscillator(); o.type='sine';
-  o.frequency.setValueAtTime(f,t); o.connect(m,0,ch); o.start(t); return o;}
- BED={ac:ac,go:go,userGain:userGain,l:ear(carrier-beat/2,0),r:ear(carrier+beat/2,1),c:carrier,b:beat,glide:null};
+ /* THE SPEAKER SETTING REACHES THE BED TOO, 26 December. On speakers the two
+    ears met in the air and the release tone stopped and started six times a
+    second, ten under a reframe. It takes Listen's own mix (sndEarMix, under
+    HEADPHONES OR SPEAKERS below). Set here and not ramped, unlike sndEars, so
+    that for headphones the output is sample for sample what it was. */
+ var eL=ac.createGain(), eR=ac.createGain();
+ var x=sndEarMix(sndSpk(ac)).map(function(v,i){
+  var g=ac.createGain(); g.gain.setValueAtTime(v,t);
+  (i<2?eL:eR).connect(g); g.connect(m,0,i%2); return g;});
+ function ear(f,e){var o=ac.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(f,t); o.connect(e); o.start(t); return o;}
+ BED={ac:ac,go:go,userGain:userGain,x:x,l:ear(carrier-beat/2,eL),r:ear(carrier+beat/2,eR),c:carrier,b:beat,glide:null};
  return BED;}
 /* glide the beat, the carrier, or both, over s seconds. linear on the beat,
    because the beat is a rate; exponential on the carrier, because the ear
@@ -78020,6 +78168,8 @@ function bedFollow(carrier,beat,fadeS,glideS){
  var ac=bedCtx(); if(!ac)return false;
  clearTimeout(BED_NAP);
  bedOn(ac,sndOut(ac),carrier,beat,BED_GAIN,fadeS);
+ /* a Mac's own speakers are known by name, as for Listen (sndLook) */
+ sndLook().then(function(){ if(typeof insSpkPaint==='function')insSpkPaint(); });
  return true;}
 /* Volume belongs to every still sounding bed, including a paused fade and
    the short retirement after a rapid restart. A mute must reach them all. */
@@ -79897,7 +80047,8 @@ function sndEars(ac,eL,eR,bus){
   g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
   (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
 function sndEarsRemix(){
- SFX_BLOOM_LIVE.forEach(function(e){
+ var beds=BED_RETIRING.concat(BED_TAIL?[BED_TAIL.b]:[],BED?[BED]:[]);
+ SFX_BLOOM_LIVE.concat(beds).forEach(function(e){
   var m=sndEarMix(sndSpk(e.ac));
   (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
 function sndSpkSet(on){
@@ -80478,21 +80629,33 @@ var INSH_SPK_CSS='#rpanel #inspk{display:none}'
  +'color:var(--hzd,var(--tw-mid,#57504A));box-shadow:none}'
  /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
  +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
- +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
- +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
- +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
- +'#rpanel #inspk[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
- +'#rpanel #inspk:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:-2px}';
+ +'.ac-row .rel-spk{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;margin:0 8px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}'
+ +':is(#rpanel #inspk,.rel-spk) svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
+ +':is(#rpanel #inspk,.rel-spk)[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
+ +':is(#rpanel #inspk,.rel-spk):focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:-2px}';
+/* THE SAME RING IN A RELEASE, 26 December, beside the Binaural tone switch
+   (relToneRow, ui/release.js) and, once a run is up and the switches are gone,
+   at the top beside the bookmark (relTopBtns). One drawing, one meaning and
+   one press: it is read off #inspk. */
+function insSpkCss(){
+ if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}}
+function insSpkRing(cls){
+ var k=document.getElementById('inspk'); if(!k)return '';
+ insSpkCss();
+ return '<button type="button" id="relspk" class="'+(cls?cls+' ':'')+'rel-spk" aria-label="Speakers" aria-pressed="'+!!sndSpk(INSH.ac||BED_AC)+'" data-tip-k="Speakers" data-tip="'+esc(unpackOf('harmonic speakers'))+'">'+k.innerHTML+'</button>';}
 function insSpkPaint(){
+ var r=document.getElementById('relspk'); if(r)r.setAttribute('aria-pressed',sndSpk(INSH.ac||BED_AC)?'true':'false');
  var k=document.getElementById('inspk'); if(!k)return;
- if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}
+ insSpkCss();
  if(INSH.on)k.setAttribute('data-on','1'); else k.removeAttribute('data-on');
  k.setAttribute('aria-pressed',sndSpk(INSH.ac)?'true':'false');
  var say=typeof unpackOf==='function'?unpackOf('harmonic speakers'):'';
  if(say&&k.getAttribute('data-tip')!==say)k.setAttribute('data-tip',say);}
 function insSpkPress(){
- if(sndOneEar(INSH.ac)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
- var on=!sndSpk(INSH.ac), kept=sndSpkSet(on);
+ if(sndOneEar(INSH.ac||BED_AC)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
+ var on=!sndSpk(INSH.ac||BED_AC), kept=sndSpkSet(on);
  insSpkPaint();
  if(!kept)status('That could not be saved in this browser.','fail');
  else status(on?'The tone is set for speakers.':'The tone is set for headphones.');}
@@ -80553,7 +80716,7 @@ try{
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#insharm');
   if(b)insHarmPress();
-  else if(e.target&&e.target.closest&&e.target.closest('#inspk'))insSpkPress();});
+  else if(e.target&&e.target.closest&&e.target.closest('#inspk,#relspk'))insSpkPress();});
  insHarmPaint();
 }catch(e){}
 
@@ -94902,12 +95065,12 @@ function bmRegionDrill(list){
     +(stories.length>3?'<div class="pm-dm">And '+(stories.length-3)+' more.</div>':'');
   else h+='<div class="pm-dm">No story you have written has landed here yet.</div>'
    +'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>';
-  /* ONE CONTROL, ONE LABEL: the per address door says "Run the protocol
+  /* ONE CONTROL, ONE LABEL: the per address door says "Let this go
      here", and so does this one, because it is the same run on more of the
      same kind of thing. The refusal is that door's, made plural. */
   h+=eye('Release protocol');
   if(rel.length)h+='<div class="ad-prot" style="margin-top:6px;padding-top:0;border-top:0">'
-   +'<button type="button" class="btn pri" id="bmprot">Run the protocol here</button>'
+   +'<button type="button" class="btn pri" id="bmprot">Let this go</button>'
    +'<span class="ad-prot-n">Runs on '+esc(bmAnd(rel.map(function(n){return n.k;})))
    +(ids.length>rel.length?', the heaviest held here':'')+'.</span></div>';
   else h+='<p class="pm-dm">Nothing is held here, so there is nothing to release. '
@@ -109090,7 +109253,10 @@ function stMic(asked){
  if(asked===true)return;
  /* and words a reload brought back are what she raises first, aloud */
  var held=typeof hubHeldDue==='function'?hubHeldDue():'';
- if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard}); else stSrcSpeak(null,{rest:true});}
+ if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
+ /* the first press ever on this device says the Story welcome (ppHello,
+    ui/pagepop.js): the page shows no text, so it is heard */
+ else{ var hi=typeof ppHello==='function'?ppHello():''; stSrcSpeak(null,hi?{rest:true,kind:'reading',hello:hi,onPlay:ppHelloHeard}:{rest:true}); }}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -109801,7 +109967,7 @@ function stSrcSpeak(line,o){
  var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
- var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
+ var text=String(line==null?(o.hello&&!stSafe()?o.hello:srcSayNow()):line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held
@@ -112737,9 +112903,16 @@ function seatB(nm,band,tk,tc){return sumB(nm,band?seatCol(band):null,tk,tc);}
    in the quieter ink so the reading stays a reading and the meaning stays
    beside the word it explains. The sentence is the table's, character for
    character, which is how tests/unpack.js knows it is there. */
-function sumUn(term,ctx){
+function sumUn(term,ctx,word){
  var s=unpackOf(term,ctx);
+ /* word is the word on the page this meaning stands behind (sumDefs) */
+ if(s)SUM_UNW[esc(s)]=String(word||term);
  return s?'<span class="s-un">'+esc(s)+'</span>':'';}
+var SUM_UNW={};
+/* A CHUNK MARK: which component of the person the sentences after it are, and
+   the colour it wears. A comment, so the voice, the Avatar page and every
+   reader of these paragraphs see the same words as before. */
+function sumK(k,col){return '<!--k:'+k+(col?':'+col:'')+'-->';}
 /* THE READING'S PARAGRAPHS, as an array, built once. sumStory prints them and
    ui/sumtalk.js speaks them, so what Source AI says on the Summary and what
    the page shows are one text and cannot drift. Each carries its meaning spans
@@ -112797,65 +112970,67 @@ function sumStoryParts(r){
      paragraph says what would settle it, the way converge's open bucket does. */
   var sunGap='The element is not read: the sun changed sign that day, and '
    +(e.needsTime?'a birth time':'a birth time zone')+' settles which. ';
-  p.push('The blueprint you were born on '+(elRoot
+  var bc=elRoot?rootPlain(elRoot)||'':'', rc=rootNow?rootPlain(rootNow)||'':'';
+  p.push(sumK('blueprint',bc)+'The blueprint you were born on '+(elRoot
     ?'reads '+sumB(e.sunEl,rootPlain(elRoot)||null,e.sunEl)+', which is the '+rootB(elRoot)+' '+unp('root')+', on life path '
     :'runs on life path ')+sumB(String(e.lp),null,'life path')+', the one who '
    +esc(e.lpMean||'runs')+'. '
-   +sumUn('blueprint')+' '+sumUn('symbolic reading')
-   +'<span class="s-blk">'+(elRoot?(e.sun?sumUn('sun sign')+' '+sumUn(e.sun,'sign')+' ':'')+sumUn(e.sunEl)+' '+sumUn(elRoot.toLowerCase()):esc(sunGap))+'</span>'
-   +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
-   +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
+   +sumUn('blueprint')+' '+sumUn('symbolic reading',null,elRoot?'reads':'blueprint')
+   +'<span class="s-blk">'+(elRoot?(e.sun?sumUn('sun sign',null,e.sunEl)+' '+sumUn(e.sun,'sign',e.sunEl)+' ':'')+sumUn(e.sunEl)+' '+sumUn(elRoot.toLowerCase()):esc(sunGap))+'</span>'
+   +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp,null,'life path')
+   +(num?' '+sumK('name')+'Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
-   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
+   +(!rootNow?(arch?'<span class="s-blk">'+sumK('running')+'What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase(),null,arch)+'</span>':'')
+   :'<span class="s-blk">'+sumK('running',rc)+'What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
-   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase()):'')+' '
+   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase(),null,arch):'')+' '
    +(!elRoot?''
     :elRoot===rootNow
      /* A CAUSE IS NOT A READING. The blueprint says one thing and the field
         runs another, and the instrument can say they differ. It cannot say
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
-     ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
+     ? sumK('differ')+'Those agree.'
+     : sumK('differ')+'The '+unp('blueprint')+' says '+rootB(elRoot)+'. Your energy runs '+rootB(rootNow)+'. These differ.')+'</span>'));
  }else if(!quiz||rootNow||arch){
-  p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
+  p.push(sumK('blueprint')+'There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in.'
-   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+   +(rootNow||arch?' '+sumK('running',rootNow?rootPlain(rootNow)||'':'')+'What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
      +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
-     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase(),null,arch):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
   /* its own subject, 25 December: "That" opened a paragraph and pointed at nothing in it */
-  p.push('What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
+  var hc=seatCol(held[0].b);
+  p.push(sumK('address',hc)+'What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
    /* the weight is the reading. "of 10" made it a mark out of ten. */
    +seatB(String(held[0].cf).toLowerCase(),held[0].b,String(held[0].cf).toLowerCase(),'feeling')
    +' '+unp('axis')+', at a weight of '
    /* a percent, 17 October, percent phase 2: the weight the address ring
       beside it prints, the registry's weight kind */
    +fmtPct('weight',held[0].sq)+'.'
-   +(loud?' The biggest thing compounding on it is <b>'+esc(loud.nm)+'</b>.':'')
-   +(stop?' Flow stops at the '+seatB(String(stop.p.n).toLowerCase(),stop.p.b,String(stop.p.n).toLowerCase(),'seat')
+   +(loud?' '+sumK('pattern',hc)+'The biggest thing compounding on it is <b>'+esc(loud.nm)+'</b>.':'')
+   +(stop?' '+sumK('flow',seatCol(K2B[stop.p.k]))+'Flow stops at the '+seatB(String(stop.p.n).toLowerCase(),stop.p.b,String(stop.p.n).toLowerCase(),'seat')
      +', which is where the charge is dense enough to close the point.'
-    :' No point is closed, so what is held is not yet stopping flow.')
+    :' '+sumK('flow')+'No point is closed, so what is held is not yet stopping flow.')
    /* ROUND RG. "Shadow weight is 54" was a bare figure under a term nobody
       on this page had been told. The term carries its sentence now. */
-   +' '+unp('shadow weight','Shadow weight')+' is '+fmtPct('dq',r.DQ)+'.'
+   +' '+sumK('shadow')+unp('shadow weight','Shadow weight')+' is '+fmtPct('dq',r.DQ)+'.'
    /* weakL is null until a law is answered: an unanswered law is a seed,
       and naming a seed as the law furthest shut is a reading nobody gave */
-   +(r.weakL?' The law furthest shut is '
+   +(r.weakL?' '+sumK('law',seatCol(r.weakL.b))+'The law furthest shut is '
    +seatB(r.weakL.nm,r.weakL.b,r.weakL.nm.toLowerCase(),'law')+', at the '
    +seatB(String(r.weakL.b).toLowerCase(),r.weakL.b,String(r.weakL.b).toLowerCase(),'seat')+'.'
-    :' No law is answered yet, so none is named as furthest shut.'));
+    :' '+sumK('law')+'No law is answered yet, so none is named as furthest shut.'));
  }else if(!quiz){
   /* ROUND RG. "The line" was never said, and "signal and not yet cost" was
      shorthand that had also stopped being true: DQ counts the charge under
      the line since it was rebuilt, and vitality and drag feel it. The line
      carries its sentence and the clause that overstated is gone. */
-  p.push('Nothing is held above '+unp('the line')+', so nothing is reaching the body as load. '
+  p.push(sumK('address')+'Nothing is held above '+unp('the line')+', so nothing is reaching the body as load. '
    +(r.under?'There are '+r.under+' addresses carrying charge under it.':''));}
 
  /* THREE. momentum, and what stands between here and the avatar.
@@ -112880,13 +113055,13 @@ function sumStoryParts(r){
       this sentence twice before its verb: "Someone who is held. and Someone
       who asks for help. are not passing." And "the charge named above" is
       said only when the paragraph above named one. */
-   ? ' Against the avatar you stated, '+blocked.map(function(x,i){
+   ? ' '+sumK('avatar',held.length?seatCol(held[0].b):'')+'Against the avatar you stated, '+blocked.map(function(x,i){
        return (!i?'':i===blocked.length-1?' and ':', ')+'\u201c<b>'+esc(String(x.pair.be).trim().replace(/[.!?]+$/,''))+'</b>\u201d';}).join('')
      +(blocked.length>1?' are not passing.':' is not passing.')
-     +(held.length?' The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
-   : ' Every point your avatar depends on is passing.';
+     +(held.length?' '+sumK('under')+'The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
+   : ' '+sumK('avatar')+'Every point your avatar depends on is passing.';
  }else if(!quiz){
-  gapLine=' No avatar has been stated, so there is nothing to measure this against. '
+  gapLine=' '+sumK('avatar')+'No avatar has been stated, so there is nothing to measure this against. '
    +'Say who you are becoming and this paragraph names what stands in the way.';}
  /* "100 percent" OF WHAT. The sentence read "the field leans benign at 100
     percent", which is a share with no denominator on a surface where a
@@ -112920,7 +113095,7 @@ function sumStoryParts(r){
     engine's own field names and are untouched, only the word shown and
     looked up changed. */
  var leanW=lean.ben>=lean.mal?'positive':'negative';
- p.push(((lean.read===false?'':'Your energy leans <b>'
+ p.push(((lean.read===false?'':sumK('energy')+'Your energy leans <b>'
   +leanW+'</b>'
   +(r.benign===null?'':', toward '+(r.benign?'expanding':'contracting'))+'. '
   +unpSay(leanW,'rail'))
@@ -112928,7 +113103,7 @@ function sumStoryParts(r){
      told every one of the fourteen reference cases the pole was past paying,
      including the ones with nothing past it. ui.js reads it the same way. */
   /* "Installed pole" was two terms of art and no picture. Round RG. */
-  +(r.excess.length?' At '+r.excess.length+(r.excess.length===1?' address':' addresses')
+  +(r.excess.length?' '+sumK('excess')+'At '+r.excess.length+(r.excess.length===1?' address':' addresses')
     +' the opposite quality has been pushed past the point where it helps, so some of the work is now costing.':'')
   +gapLine).trim());
 
@@ -112985,13 +113160,197 @@ function sumLead(r){
  var w=avsWhole(r); if(!w.ok)return [];
  return [w.you,w.works,w.ask].map(avsPara).filter(Boolean);}
 function sumStory(r){
- var p=sumStoryParts(r), lead=sumLead(r);
+ var p=sumStoryParts(r), lead=sumLead(r), quiz=qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads);
  /* off the questions, their answers stay first: the turn below would put them last */
- if(lead.length&&!qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads))p=lead.concat(p.slice(1),p.slice(0,1));
- return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +p.map(function(t){return '<p class="s-p">'+t+'</p>'
-    +(SUM_DO&&sumIsStep(t)?'<div class="s-do"><button type="button" class="btn pri" data-sumdo="'+SUM_DO.go+'">'+SUM_DO.lab+'</button></div>':'');}).join('')
+ var w=(lead.length&&!quiz)?avsWhole(r):null;
+ if(w)p=p.slice(1).concat(p.slice(0,1));
+ var front=[], marked=[], after=[];
+ p.forEach(function(t){
+  if(t.indexOf('<!--k:')>=0)marked.push(t); else (marked.length?after:front).push(t);});
+ return '<div class="s-story np">'
+  +'<div class="np-lead"'+(w||front.length?'':' hidden')+'>'
+  +(w?sumLeadHtml(avsPara(w.you),avsPara(w.works),avsPara(w.ask)):sumFrontHtml(front,lead))+'</div>'
+  +sumPlate(sumBirth())
+  +sumColsHtml(marked)
+  +(after.length?'<div class="np-after">'+after.map(sumP).join('')+'</div>':'')
   +'</div>';}
+function sumP(t){return '<p class="s-p">'+t+'</p>'
+  +(SUM_DO&&sumIsStep(t)?'<div class="s-do"><button type="button" class="btn pri" data-sumdo="'+SUM_DO.go+'">'+SUM_DO.lab+'</button></div>':'');}
+/* sentences, losing nothing: split after a stop and keep the stop */
+function sumSentences(t){
+ var out=[], cur='';
+ String(t||'').split(/(\s+)/).forEach(function(w){
+  cur+=w;
+  if(/[.!?]["\u201d\u2019']?$/.test(w)){out.push(cur.trim()); cur='';}});
+ if(cur.trim())out.push(cur.trim());
+ return out;}
+/* no block on the page runs past about four lines */
+var SUM_BLOCK=170;
+function sumBlocks(t){
+ var out=[];
+ sumSentences(t).forEach(function(s){
+  var i=out.length-1;
+  if(i>=0&&out[i].length+s.length<SUM_BLOCK)out[i]+=' '+s; else out.push(s);});
+ return out;}
+/* THE LEAD STORY: the opening sentence is the headline, the rest runs in two
+   columns, and the closing question stands alone */
+function sumLeadHtml(you,works,ask){
+ var first=sumSentences(you||works), head=first.shift()||'';
+ var body=[first.join(' '),you?works:''].filter(Boolean);
+ var blocks=[]; body.forEach(function(t){blocks=blocks.concat(sumBlocks(t));});
+ return '<div class="np-kick pm-eye">Reading</div>'
+  +(head?'<h2 class="np-head s-p">'+head+'</h2>':'')
+  +(blocks.length?'<div class="np-body">'+blocks.map(sumP).join('')+'</div>':'')
+  +(ask?'<blockquote class="np-pull"><p class="s-p">'+ask+'</p></blockquote>':'');}
+/* off the questions: what CQ said at the end leads, and the first step */
+function sumFrontHtml(front,lead){
+ var all=lead.concat(front);
+ if(!all.length)return '';
+ return '<div class="np-kick pm-eye">Reading</div><div class="np-body np-quiz">'+all.map(sumP).join('')+'</div>';}
+/* THE THREE COLUMNS. Each chunk is one component of the person, under a short
+   head in the app's own words, on a thin rule in its own colour. Two chunks
+   that name the same seat or root and stand together share one rule. */
+var SUM_CHUNK={
+ address:['body','Address','seat'],pattern:['body','Pattern','chain'],flow:['body','Flow','flow'],
+ shadow:['body','Shadow weight','shadow'],law:['body','Law','law'],
+ avatar:['become','Avatar','who'],energy:['become','Your energy','energy'],excess:['become','Addresses','seat'],
+ blueprint:['born','Blueprint','born'],name:['born','Expression','num'],running:['born','Running','run']};
+/* under and differ are a second block of the chunk above them */
+var SUM_JOIN={under:'avatar',differ:'running'};
+var SUM_COLS=[['body','Body','body'],['become','Becoming','who'],['born','Born','born']];
+function sumChunkIc(kind,col){
+ var sq=Object.keys(SEATGLYPH).filter(function(b){return seatCol(b)===col;})[0];
+ var d=kind==='seat'||kind==='flow'?SEATGLYPH[sq]||SEATGLYPH.Heart
+  :kind==='law'?SEATGLYPH[sq]||'<path d="M12 4v16M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z"/>'
+  :kind==='chain'?'<path d="'+CHAINGLYPH.sab+'"/>'
+  :kind==='shadow'?'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16"/>'
+  :kind==='energy'?'<path d="M3 12c3-6 6-6 9 0s6 6 9 0"/>'
+  :kind==='born'?SYSGLYPH.born
+  :kind==='num'?NUMFIELD_IC.path
+  :kind==='body'?'<circle cx="12" cy="5" r="2.4"/><path d="M5 10h14M12 9v6M12 15l-4 6M12 15l4 6"/>'
+  :SUM_IC[kind]||SUM_IC.who;
+ if(d.charAt(0)!=='<')d='<path d="'+d+'"/>';
+ return '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
+/* one paragraph's markup cut at its marks into {k,col,frag} */
+function sumCut(html){
+ var box=document.createElement('template'); box.innerHTML=html;
+ var root=box.content;
+ Array.prototype.forEach.call(root.querySelectorAll('.s-blk'),function(b){
+  while(b.firstChild)b.parentNode.insertBefore(b.firstChild,b); b.parentNode.removeChild(b);});
+ var out=[], cur=null;
+ Array.prototype.slice.call(root.childNodes).forEach(function(n){
+  if(n.nodeType===8){var m=/^k:(\w+)(?::(.*))?$/.exec(n.nodeValue);
+   if(m){cur={k:m[1],col:m[2]||'',frag:document.createElement('p')}; cur.frag.className='s-p'; out.push(cur);} return;}
+  if(!cur){cur={k:'blueprint',col:'',frag:document.createElement('p')}; cur.frag.className='s-p'; out.push(cur);}
+  cur.frag.appendChild(n);});
+ return out;}
+/* EVERY LONG MEANING SITS BEHIND ITS WORD, on hover, tap and focus, in the one
+   tooltip. The word is the underlined one already there, or it is underlined
+   here. */
+function sumDefs(cuts){
+ var defs=[];
+ cuts.forEach(function(c){Array.prototype.forEach.call(c.frag.querySelectorAll('.s-un'),function(u){
+  defs.push({say:u.textContent,word:SUM_UNW[esc(u.textContent)]||'',own:c}); u.parentNode.removeChild(u);});});
+ defs.forEach(function(d){
+  if([].some.call(d.own.frag.querySelectorAll('[data-tip]'),function(x){
+   return x.getAttribute('data-tip').indexOf(d.say)>=0;}))return;
+  /* the word in the block that said it first, then anywhere in the paragraph */
+  var near=[d.own].concat(cuts);
+  var at=null, want=d.word.toLowerCase();
+  near.some(function(c){
+   at=[].filter.call(c.frag.querySelectorAll('b,.tipu'),function(x){return x.textContent.toLowerCase()===want;})[0];
+   if(at)return true;
+   var wk=document.createTreeWalker(c.frag,NodeFilter.SHOW_TEXT), t;
+   while((t=wk.nextNode())){var i=t.nodeValue.toLowerCase().indexOf(want);
+    if(i<0||!want||t.parentNode.closest('[data-tip]'))continue;
+    var hit=t.splitText(i); hit.splitText(want.length);
+    at=document.createElement('span'); hit.parentNode.insertBefore(at,hit); at.appendChild(hit); return true;}
+   return false;});
+  /* no word to stand behind: it stays behind the first block */
+  if(!at)at=d.own.frag;
+  var had=at.getAttribute('data-tip');
+  at.classList.add('tipu'); at.setAttribute('tabindex','0');
+  if(!had)at.setAttribute('data-tip-k',want==='reads'?'symbolic reading':d.word);
+  at.setAttribute('data-tip',had?had+' '+d.say:d.say);});}
+function sumColsHtml(marked){
+ /* each paragraph's meanings stand behind words of that paragraph */
+ var cuts=[]; marked.forEach(function(t){var c=sumCut(t); sumDefs(c); cuts=cuts.concat(c);});
+ var chunks=[];
+ cuts.forEach(function(c){
+  c.frag.normalize();
+  if(!c.frag.textContent.trim())return;
+  var k=SUM_JOIN[c.k]||c.k, last=chunks[chunks.length-1];
+  if(SUM_JOIN[c.k]&&last&&last.k===k){last.ps.push(c.frag.outerHTML); return;}
+  chunks.push({k:k,col:c.col,ps:[c.frag.outerHTML]});});
+ /* what they are becoming leads its column, level with the address it names,
+    and a rule in that seat's colour runs from the one to the other */
+ var av=chunks.filter(function(c){return c.k==='avatar';})[0], ad=chunks.filter(function(c){return c.k==='address';})[0];
+ if(av){chunks.splice(chunks.indexOf(av),1); chunks.unshift(av);
+  if(ad&&av.col&&av.col===ad.col&&av.ps.length>1)av.link=ad.link=true;}
+ return SUM_COLS.map(function(col){
+  var mine=chunks.filter(function(c){return (SUM_CHUNK[c.k]||[])[0]===col[0];});
+  if(!mine.length)return '';
+  return '<section class="np-col" data-col="'+col[0]+'"><h3 class="np-sec">'+sumChunkIc(col[2],'')+'<span>'+col[1]+'</span></h3>'
+   +mine.map(function(c,i){
+    var d=SUM_CHUNK[c.k], tied=i&&c.col&&mine[i-1].col===c.col;
+    return '<article class="np-chunk'+(tied?' tied':'')+(c.col?'':' plain')+(c.link?' link':'')+'" data-k="'+c.k+'"'
+     +(c.col?' style="--c:'+esc(c.col)+'"':'')+'>'
+     +'<h4 class="np-h">'+sumChunkIc(d[2],c.col)+'<span>'+d[1]+'</span></h4>'+c.ps.join('')+'</article>';}).join('')
+   +'</section>';}).join('');}
+
+/* ---- THE STAR PLATE: the person's own birth sky as flat line art, off
+   engine/astro.js. The ring of signs, the sun and the moon where their signs
+   were read, the horizon where a time and a place give one, and the moon's
+   phase off the date. What was not read is not drawn. No figure is printed. */
+function sumPlate(B){
+ var sp=B&&B.sp; if(!sp||!sp.birth)return '';
+ var at=birthJD(sp.birth); if(!at)return '';
+ var jd=at.jd, C=200, asc=(sp.rising&&at.place)?ascendant(jd,at.place.lat,at.place.lon):null;
+ /* the rising degree stands on the left, as a chart is drawn; with no
+    horizon the ring starts at Aries there */
+ var zero=asc==null?0:asc;
+ var xy=function(lon,r){var a=(180+(lon-zero))*Math.PI/180;
+  return [C+r*Math.cos(a), C-r*Math.sin(a)];};
+ var P=function(lon,r){var q=xy(lon,r); return q[0].toFixed(1)+' '+q[1].toFixed(1);};
+ var names=Object.keys(ZGLYPH), o='';
+ o+='<circle class="np-ln2" cx="200" cy="200" r="196"/><circle class="np-ln" cx="200" cy="200" r="190"/>'
+  +'<circle class="np-ln" cx="200" cy="200" r="154"/><circle class="np-ln" cx="200" cy="200" r="104"/>';
+ for(var t=0;t<72;t++)o+='<path class="np-ln" d="M'+P(t*5,154)+'L'+P(t*5,t%6?149:144)+'"/>';
+ var mine=[sp.sun,sp.moon,sp.rising];
+ names.forEach(function(n,i){
+  var q=xy(i*30+15,172), el=ZSIGN[ZI[i]][3], col=mine.indexOf(n)>=0?rootPlain(ELEM2ROOT[el]||'')||'':'';
+  o+='<path class="np-ln" d="M'+P(i*30,154)+'L'+P(i*30,190)+'"/>'
+   +'<text class="np-z'+(col?' on':'')+'" x="'+q[0].toFixed(1)+'" y="'+q[1].toFixed(1)+'"'+(col?' style="fill:'+col+'"':'')
+   +' data-sign="'+n+'">'+ZGLYPH[n]+'\ufe0e</text>';});
+ if(asc!=null)o+='<path class="np-hz" data-mark="rising" d="M'+P(asc,154)+'L'+P(asc+180,154)+'"/>'
+  +'<path class="np-hz" d="M'+P(asc+3,146)+'L'+P(asc,154)+'L'+P(asc-3,146)+'"/>';
+ var seatOf=function(n){var i=names.indexOf(n); return rootPlain(ELEM2ROOT[ZSIGN[ZI[i]][3]]||'')||'';};
+ var sl=sunLon(jd), ml=moonLon(jd);
+ if(sp.sun){var s=xy(sl,129);
+  o+='<g data-mark="sun" style="color:'+seatOf(sp.sun)+'"><path class="np-ray" d="M'+P(sl,104)+'L'+P(sl,120)+'"/>'
+   +'<circle class="np-pl" cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="9"/><circle cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="2.4" fill="currentColor"/></g>';}
+ var el=((ml-sl)%360+360)%360;
+ if(sp.moon){
+  var m=xy(ml,129);
+  o+='<g data-mark="moon" style="color:'+seatOf(sp.moon)+'"><path class="np-ray" d="M'+P(ml,104)+'L'+P(ml,120)+'"/>';
+  /* no time given: the arc the moon crossed that day */
+  if(!at.timed&&at.span){var a0=moonLon(at.span[0]), a1=moonLon(at.span[1]);
+   o+='<path class="np-span" d="M'+P(a0,114)+'A114 114 0 0 0 '+P(a1,114)+'"/>';}
+  o+=sumPhase(m[0],m[1],9,el)+'</g>';}
+ o+='<g data-mark="phase">'+sumPhase(200,200,46,el)+'</g>';
+ var key=[['Sun',sp.sun],['Moon',sp.moon],['Rising',sp.rising]].filter(function(x){return x[1];});
+ var say=key.map(function(x){return x[0]+' '+x[1];}).join(', ')||'Your birth sky';
+ return '<figure class="np-plate"><svg viewBox="0 0 400 400" role="img" aria-label="'+esc(say)+'">'+o+'</svg>'
+  +'<figcaption><span class="pm-eye">Your birth sky</span>'+key.map(function(x){
+   return '<span><i style="background:'+seatOf(x[1])+'"></i>'+x[0]+' <b>'+esc(x[1])+'</b></span>';}).join('')+'</figcaption></figure>';}
+/* the moon's lit part, el being how far it stands ahead of the sun */
+function sumPhase(x,y,r,el){
+ var rx=Math.abs(Math.cos(el*Math.PI/180))*r, wax=el<180;
+ var term=(el<90||(el>=180&&el<270))?0:1;
+ return '<circle class="np-pl" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'"/>'
+  +'<path class="np-lit" data-el="'+el.toFixed(1)+'" d="M'+x.toFixed(1)+' '+(y-r).toFixed(1)
+  +'A'+r+' '+r+' 0 0 '+(wax?1:0)+' '+x.toFixed(1)+' '+(y+r).toFixed(1)
+  +'A'+rx.toFixed(1)+' '+r+' 0 0 '+term+' '+x.toFixed(1)+' '+(y-r).toFixed(1)+'Z"/>';}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
    The owner ruled the little boxes out and icons in: a sign, an animal with
@@ -113125,7 +113484,7 @@ function sumUnread(r){
     that stood beside the doors is struck (27 November), and the birth's own
     marks are the left rail's bars. Nothing here is read off the field, so
     nothing here is a reading. */
- return sumWho(r,B,false)+hero;}
+ return sumWho(r,B,false)+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -113232,8 +113591,14 @@ function sumWho(r,B,full){
     sumStatus(), the band, its state and "Where it goes", and the gift rode
     inside it, so the gift stays under the name: tests/gift.js holds that line
     on a new person's first screen, and it was not struck. */
- return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+sumNameBlock(B,full)+'</div>'
-  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')+'</header>'+(full?sumGift():'');}
+ /* THE MASTHEAD: the name large, then the full name and today on one ruled line */
+ var nm=sumNameBlock(B,full), day=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ var first=sumRealName().split(/\s+/)[0]||(full?'You':'');
+ var line=(CURP&&CURP.who&&CURP.who.line)?'<div class="s-pwho">'+esc(CURP.who.line)+'</div>':'';
+ return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+(nm?'<h1 class="s-pname">'+esc(first)+'</h1>':'')+'</div>'
+  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')
+  +'<div class="np-date"><span class="s-pwho">'+((B.full&&B.full!==first)?esc(B.full):'')+'</span><time>'+esc(day)+'</time></div>'
+  +line+'</header>'+(full?sumGift():'');}
 /* THE BAND AND THE GIFT, MOVED OFF THE NAME AND INTO THE INFORMATION COLUMN.
    Read once, at the top of the drivers card (sg-side), next to "What drives
    it" rather than crowding the plate. Both pieces are unchanged, only their
@@ -114093,7 +114458,7 @@ function anaTmLabel(it,k,w,h){
  if(room>=56){
   out+=anaTmIconSvg(d,Math.max(16,Math.min(24,room*0.26)));
   if(anaTmFits(it.nm,12.5,iw))out+='<b class="ana-tm-nm">'+esc(it.nm)+'</b>';
-  else if(anaTmFits(it.nm,11,iw+6))out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  else if(anaTmFits(it.nm,12,iw+6))out+='<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+'</b>';
   if(it.f!==undefined)out+='<i class="ana-tm-v">'+esc(it.f)+'</i>';
   /* the share, A3, only where a fourth line truly fits: icon, name, amount
      and share stack to about 80 pixels, so a cell under that keeps three
@@ -114109,14 +114474,14 @@ function anaTmLabel(it,k,w,h){
   /* A DASH IS NOT A FIGURE, 25 December: an empty square kept its dash and
      lost its name, so it read as a blank word. The dash goes first. And where
      the square is wide the name sits beside its figure on the one line. */
-  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,11,iw),
-   nm=one||(anaTmFits(it.nm,11,iw+6)&&(!fig||room>=46));
-  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i></b>';
+  var fig=it.f!==undefined&&it.f!==PCT_DASH, one=fig&&room<46&&anaTmFits(it.nm+' '+it.f,12,iw),
+   nm=one||(anaTmFits(it.nm,12,iw+6)&&(!fig||room>=46));
+  if(one)return anaTmIconSvg(d,16)+'<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+' <i class="ana-tm-v" style="font-size:12px">'+esc(it.f)+'</i></b>';
   if(!nm&&it.f!==undefined)fig=true;
   out+=anaTmIconSvg(d,16);
-  if(nm)out+='<b class="ana-tm-nm" style="font-size:11px">'+esc(it.nm)+'</b>';
+  if(nm)out+='<b class="ana-tm-nm" style="font-size:12px">'+esc(it.nm)+'</b>';
   /* 11, not 10.5: tests/design.js gate 4 holds every type at 11 or over */
-  if(fig)out+='<i class="ana-tm-v" style="font-size:11px">'+esc(it.f)+'</i>';
+  if(fig)out+='<i class="ana-tm-v" style="font-size:12px">'+esc(it.f)+'</i>';
  }else{
   out+=anaTmIconSvg(d,Math.max(12,Math.min(18,room*0.6)));
  }
@@ -114126,8 +114491,34 @@ function anaTmLabel(it,k,w,h){
    mark per idea, so a person who learned it on the toggle reads it here. */
 function anaTmShareHtml(s2){
  return '<i class="ana-tm-v ana-tm-v2">'+anaTmIconSvg(ANA_ARCHIC[s2.ic],12)+esc(s2.f)+'</i>';}
+/* A TILE IS A VESSEL, 26 December, owner: the page "to look like the field, the
+   body", with colours that "pop". It is filled from the bottom to the percent it
+   prints, in the Field's own flat colours (PAL_FIELD) at full strength. A count
+   fills to its printed share. A domain carries no figure, only whether the
+   blueprint selected it, so it is full or empty. Nothing read, nothing filled. */
+function anaPop(c){
+ var sets=[PAL,PAL_LIGHT,PAL_TWIN];
+ for(var i=0;i<sets.length;i++)for(var k in PAL_FIELD)if(sets[i][k]===c)return PAL_FIELD[k];
+ return c;}
+function anaTmFrac(k,it){
+ if(it.un)return 0;
+ if(k==='dom')return it.sel?1:0;
+ var f=/%$/.test(String(it.f))?it.f:(it.s2&&/%$/.test(it.s2.f)?it.s2.f:'');
+ var n=parseFloat(String(f).replace(/[^0-9.]/g,''));
+ return n>0?Math.min(1,n/100):0;}
+/* THE WORDS SIT ON ONE SIDE OF THE LINE: in the empty part first, else inside
+   the fill in dark ink. A tile with room for neither puts them on a plate of
+   its own face, so the line never runs through them. */
+function anaTmSide(lab,th,frac){
+ if(frac<=0||!lab)return ['in-empty',''];
+ if(frac>=1)return ['in-fill',''];
+ var need=(/<svg/.test(lab)?27:0)+18*(lab.match(/<b |<i /g)||[]).length+8, fill=frac*th;
+ if(th-fill>=need)return ['in-empty',';--pb:'+fill.toFixed(2)+'px'];
+ if(fill>=need)return ['in-fill',';--pt:'+(th-fill).toFixed(2)+'px'];
+ return ['on-chip',''];}
 function anaTmCellHtml(k,it,L){
  var box=L[it.nm]; if(!box)return '';
+ var col=anaPop(it.c), frac=anaTmFrac(k,it), lab=anaTmLabel(it,k,box.w,box.h), side=anaTmSide(lab,box.h-9,frac);
  var nil=!(it.v>0), on=!!(ANA_PICK&&ANA_PICK.k===k&&ANA_PICK.nm===it.nm);
  var dim=!!(ANA_PICK&&ANA_PICK.k===k&&!on);
  /* THE MEANING IS ON THE HOVER, NEVER ON THE FACE, 27 November: the key
@@ -114142,14 +114533,15 @@ function anaTmCellHtml(k,it,L){
   +(box.floored?', drawn at the smallest pressable size':'')
   +(!it.un&&it.h?'. '+it.h:'')+(it.say?'. '+it.say:'');
  return '<button type="button" class="ana-tm-cell'+(nil?' nil':'')+(on?' on':'')+(dim?' dim':'')
-  +(box.floored?' floored':'')+'" aria-pressed="'+on+'" '
-  +'style="left:'+box.x.toFixed(2)+'px;top:'+box.y.toFixed(2)+'px;width:'+box.w.toFixed(2)+'px;height:'+box.h.toFixed(2)+'px;--lc:'+it.c+'" '
+  +(box.floored?' floored':'')+' '+side[0]+'" aria-pressed="'+on+'" '
+  +'style="left:'+box.x.toFixed(2)+'px;top:'+box.y.toFixed(2)+'px;width:'+box.w.toFixed(2)+'px;height:'+box.h.toFixed(2)+'px;--lc:'+col+';--th:'+Math.max(0,box.h-9).toFixed(2)+'px'+side[1]+'" '
   +'data-ana="'+esc(k+'|'+it.nm)+'" data-lens="'+k+'" data-nm="'+esc(it.nm)+'" '
   +'title="'+esc(tip)+'" aria-label="'+esc('Open '+tip)+'">'
-  +'<span class="ana-tm-in"><span class="ana-tm-fill" style="background:'+it.c+';opacity:'
-   +(nil?0.12:(0.20+0.5*Math.min(1,(it.v||0)/9))).toFixed(2)+'"></span>'
+  +'<span class="ana-tm-in">'
+  +'<span class="ana-tm-fill" data-frac="'+frac.toFixed(4)+'" style="height:'+(frac*100).toFixed(2)+'%"></span>'
+  +'<span class="ana-tm-lab">'+lab+'</span>'
   +(box.floored?'<span class="ana-tm-hatch" aria-hidden="true"></span>':'')
-  +'<span class="ana-tm-hl" aria-hidden="true"></span><span class="ana-tm-lab">'+anaTmLabel(it,k,box.w,box.h)+'</span></span>'
+  +'<span class="ana-tm-hl" aria-hidden="true"></span></span>'
   +'<span class="ana-tm-ring" aria-hidden="true"></span><span class="ana-tm-lit" aria-hidden="true"></span>'
   +(it.sel?'<span class="ana-tm-mark sel" aria-hidden="true"></span>':'')
   +(it.lead?'<span class="ana-tm-mark lead" aria-hidden="true"></span>':'')
@@ -125752,7 +126144,9 @@ function relToneRow(n){
     hertz in the seat's colour, which tests/functional.js holds it to. What the
     two ears are hearing was a line printed under the switches, and since 6
     December it is this name's tip (relBinSay), the same move as Voice's. */
- return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'',relBinSay(),true);}
+ var row=accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'',relBinSay(),true);
+ /* headphones or speakers, Listen's own ring, while the tone is on */
+ return relToneOn()&&typeof insSpkRing==='function'?row.replace('<button class="ac-sw',insSpkRing()+'<button class="ac-sw'):row;}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
    given. The Atüned server uses OpenAI for narration.
@@ -126396,6 +126790,13 @@ function relPopCss(){return [
  +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-word{display:block;visibility:visible;left:18px}'
  +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-rail{left:88px}'
  +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-topr{right:14px;gap:8px}'
+ /* the speaker ring is a third button at the top: the dots close up so it covers none */
+ +'.rel-card .rel-top:has(.rel-spk) .rel-topr{gap:4px}'
+ +'.rel-card .rel-top:has(.rel-spk) .rel-rail,.rel-card .rel-top:has(.rel-spk) .rel-trk{width:clamp(48px,calc(100% - 270px),150px)}'
+ +'.rel-card .rel-top:has(.rel-spk) .rel-rail{left:100px}'
+ +'.rel-card .rel-top:has(.rel-spk) .rel-trk{left:0;width:100%}'
+ +'.rel-card .rel-top:has(.rel-spk) .rel-trk::before{left:6px;right:6px}'
+ +[6,29,50,71,94].map(function(p,i){return '.rel-card .rel-top:has(.rel-spk) .rel-dot:nth-of-type('+(i+1)+'){left:'+p+'%}';}).join('')
  +'.rel-card>.rel-pr{top:126px;padding:0 14px!important}'
  +'.rel-card>.rel-pr::after{display:none}'
  +'.rel-card>.rel-pr .rel-chips{flex-wrap:wrap;justify-content:center;row-gap:8px;margin:10px auto 0;width:320px;max-width:100%;box-sizing:border-box}'
@@ -127463,8 +127864,11 @@ function relTopSync(){
 /* the bookmark and the cross, the two discs at the top right. The cross is
    the one close: it ends the session where it stands (relstop) once a list is
    running, and cancels before one. */
+function relTopSpk(){
+ if(RUN.phase==='done'&&!relResting())return '';      /* the results play no tone */
+ return relToneOn()&&typeof insSpkRing==='function'?insSpkRing('rel-x'):'';}
 function relTopBtns(){
- return relBookBtn()+'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>';}
+ return relTopSpk()+relBookBtn()+'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>';}
 /* the whole screen around a phase. pre sits between the top and the part
    that scrolls, which is where the address and the prompt live on the list,
    so they never scroll away; foot is the one action, pinned on the centre
@@ -127916,7 +128320,7 @@ function relQrShell(voiced){
    sq=live?live.sqAt(n):null;
   if(sq==null)sq=n.sq;
   return relShell({ph:'run',cls:'rel-running rel-qr',col:c,
-   right:'<button type="button" class="rel-x rel-bm" id="relqrbook" aria-pressed="false" aria-label="Bookmark this line" title="Bookmark this line">'+relIc('book')+'</button>'
+   right:relTopSpk()+'<button type="button" class="rel-x rel-bm" id="relqrbook" aria-pressed="false" aria-label="Bookmark this line" title="Bookmark this line">'+relIc('book')+'</button>'
     +'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>',
    foot:'<button class="btn rel-b rel-act1" id="relqrstop" type="button" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>',
    rails:relRails(relCounts(),at.ch[0],truth),
@@ -139741,7 +140145,7 @@ function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||S.tab===TAB.ANALYTICS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{
@@ -139749,7 +140153,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||S.tab===TAB.ANALYTICS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
@@ -144150,6 +144554,8 @@ try{window.__at&&window.__at('ui/cone.js');}catch(e){}
    itself has changed since the board last drew it. Reduced motion, quiet and
    rm draw one still frame.
    ============================================================ */
+/* set while a page card draws the example board */
+var CB_YOU_PLAIN=false;
 var CBOARD=(function(){
  var SEATS=BANDS;
  var W=1100,H=944,M=115,CX=550,CY=459,FR=150,HR=168,G=82,TAU=Math.PI*2;
@@ -144590,7 +144996,7 @@ var CBOARD=(function(){
   var side=Math.abs(q.x-CX)>LOOP[0].dx-20,pref=P.depth!==null?(side?[[(q.x<CX?64:-64),0]]:[[0,q.y<CY?38:-38]]):q.y>H-M-130?[[0,40],[-74,0]]:null;
   /* the side quest's mark is claimed before You is placed, or the longer words lie over it */
   if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
-  var you='You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
+  var you=CB_YOU_PLAIN?'You':'You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
@@ -149701,7 +150107,7 @@ function nodeDrillHtml(n,o){
     release: a protocol on an empty address is a ritual, not a protocol. */
  if(n.sq>=1)
   h+='<div class="ad-prot"><button class="btn pri" data-prot="'+n.i+'">'
-   +'Run the protocol here</button>'
+   +'Let this go</button>'
    +'<span class="ad-prot-n">'+esc(n.k)+', '+(c.nm?esc(c.nm)+' toward '+esc(c.opp):'this address')
    +'. Four channels, twenty five lines.</span></div>';
  else
@@ -150058,7 +150464,7 @@ function runAtomDrill(n,x){
      here", which is the phrasing COPY.md carries as the example and the
      phrasing the refusal beside it uses. This one said "Run a release here". */
   +(n.cf?'<div class="ad-acts"><button class="btn ad-prot" data-prot="'+n.i
-    +'">Run the protocol here</button></div>':'');
+    +'">Let this go</button></div>':'');
  rdShell(h);}
 
 /* FLOW. WHAT REACHES THE CROWN FROM THE ROOT.
@@ -165403,7 +165809,7 @@ function guideBtn(){
  b.hidden=true;
  /* the circle brings the page's own card back (ui/pagepop.js), whose Show me
     is the ringed guide; a page with a guide and no card opens the guide */
- b.onclick=function(){ if(GD.open)guideShut(); else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
+ b.onclick=function(){ if(GD.open)guideShut(); else if(typeof ppStorySay==='function'&&ppStorySay())return; else if(!(typeof pagePopOpen==='function'&&pagePopOpen(true)))guideOpen(); };
  s.parentNode.insertBefore(b,s);
  return b;}
 function guidePaint(){
@@ -165618,11 +166024,10 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    do?" So each card opens on why a person would look at the page, then three
    numbered steps, each with a small picture.
 
-   THE PICTURE IS THE SCREEN, NOT A DRAWING OF IT. ppPic reads the boxes of the
-   columns and of the control the step names off the page at the moment the
-   card opens, so it cannot show a layout the product has moved on from. A step
-   whose control is not on screen (a phone, an unread record) gets the columns
-   and no mark.
+   THE CARD IS A SQUARE IN THE INSIGHT PANEL'S BLUE, 26 December: "pretty
+   sterile right now. I want to make them square", then "15% from the top and
+   bottom edge". What the page is and why leads, then what a person is looking
+   at, then how it works, and its picture is the page's own art, played once.
 
    TEAM'S PICK, FLAGGED: it shows on the first visit to a page each time the
    app is opened, until turned off for that page. "Turn off for this page" is
@@ -165644,13 +166049,7 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    address carries pops=1, the tutorial's own posture (tour=1).
    pagePopSeenAll() turns every page off for a gate that comes in another way.
    ============================================================ */
-/* THE BOARD CARD, 25 December, on the first look at three round close ups cut
-   out of the page: "I'm not quite sure what I'm looking at because the elements
-   don't look like they point to anything on the board. And it's not really
-   describing what the compass is about." So an entry with a board says first
-   what the page is FOR, shows the page's own board whole, and puts each letter
-   ON the thing it names, with a line of light to its words. Entries without a
-   board keep the older card until theirs is built.
+/* THE BOARD CARD.
 
    An entry: why is what the page is for. crop is what of #stage to show (a
    selector, or none for all of it). pts are [finder, name, sentence]; a finder
@@ -165658,102 +166057,158 @@ try{window.__at&&window.__at('ui/guide.js');}catch(e){}
    is no mark for that sentence. A fourth answer is what the words name, as
    shapes in window pixels, and those light in turn: "let the thing named light
    up whole, not one circle". */
-/* one entry a page: its name, why a person is here, and three steps of a
-   selector and a sentence. Selectors are read against the live screen. Where a
-   step names a button that only appears after an earlier one, the picture
-   marks where it will appear */
-/* the one line under each of the three boards: how they belong together */
-var PP_THREAD='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.';
 var PP_PAGES={
- story:{nm:'Story',why:'Say what happened. That is where the old junk starts, so this is where you get it out.',steps:[
-  ['#strtalk','Press the sound wave button and talk, like you would to a friend.'],
-  ['#stkey','Rather type? Press the keyboard button.'],
-  ['#srcface,#stuni','Answer what SeaQ asks you.']]},
- journal:{nm:'Journal',why:'See the beliefs inside your words, so you can let them go.',
-  board:{units:true,clear:true,example:'page',when:function(){return !(((CURP.story||{}).entries)||[]).length;}},pts:[
-  [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');},'Tell it','Write one thing that happened and press Enter. Or press the sound wave and say it.'],
-  [ppGentle,'What it found','Press Add to bank. The beliefs in your words show up here. A press picks one.'],
-  [function(){return ppOne('#strun, #strshow',{narrow:300});},'Release','Press Release now, then say the short lines to let them go.']]},
+ story:{board:{units:true,clear:true},pts:[
+  [function(){return ppOne('#strtalk');}],
+  [function(){return ppOne('#stkey');}],
+  [function(){return ppOne('#srcface')||ppOne('#stuni');}]]},
+ journal:{board:{units:true,clear:true,example:'page',when:function(){return !(((CURP.story||{}).entries)||[]).length;}},pts:[
+  [function(){var i=document.getElementById('j3line'); return i&&i.getBoundingClientRect().width?{els:[i.closest('.j3-in')],narrow:360}:ppOne('#sttype');}],
+  [ppGentle],
+  [function(){return ppOne('#strun, #strshow',{narrow:300});}]]},
  /* the Avatar's words and its points stand in the left column, so the board is
     the whole app row and not the stage alone */
- avatar:{nm:'Avatar',why:'This is you: body, mind and spirit. See what you are growing and what you are dropping.',board:{crop:ppAvCrop,root:'app'},pts:[
-  [function(){return ppPast(ppMid('#avrail [data-avlay="aura"]'),'#avrail .avr-lays');},'Layers of you','Press Energy or Auric to show or hide that layer of your figure.',function(){return ppRects('#avrail [data-avlay="torus"],#avrail [data-avlay="aura"]');}],
-  [function(){return ppPast(ppAt('#avrail .avr-r',4,.75),'#avrail .avr-lays');},'Seven points','In the list of points, press one, like Heart, to see how it is doing.',function(){return ppRects('#avrail .avr-r',1);}],
-  [function(){return ppAt('#stage .qst-door',0,.5);},'Quest','Press Quest, under your figure, to pick one thing to practice.',function(){return ppRects('#stage .qst-door');}]]},
+ avatar:{board:{crop:ppAvCrop,root:'app'},pts:[
+  [function(){return ppPast(ppAt('#avrail .avr-r',1,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',1);}],
+  [function(){return ppPast(ppAt('#avrail .avr-r',4,.75),'#avrail .avr-lays');},function(){return ppRects('#avrail .avr-r',4);}],
+  [function(){return ppAt('#stage .qst-door',0,1.7);},function(){return ppRects('#stage .qst-door');}]]},
  /* the person's own record, always: an example has no quest of its own to show */
- quest:{nm:'Quests',why:'Practice being the new you, one small job at a time.',board:{units:true,clear:true},pts:[
-  [function(){return ppRowOf('.qst-c [data-qlv]')||ppOne('.qst-c .qst-h');},'Your quest','One thing to practice for 21 days. Press Level 1, 2 or 3 to choose how much.'],
-  [function(){return ppRowOf('.qst-c [data-qact="take"]')||ppOne('.qst-c .qst-k');},function(){return ppTaken()?'Today':'Take it';},
-   function(){return ppTaken()?'Do the thing, then press the circle to mark today done.':'Press Take it to start. Then mark each day you do it.';}],
-  [function(){var h=document.querySelectorAll('.qst-c .qst-h')[1]; return h?{els:[h]}:null;},'Side quest','An extra one. It shows up after a release, while a quest is on.']]},
- quickpg:{nm:'Quick',why:'Something is bothering you right now. Loosen its grip in a few minutes.',board:{crop:'.qpg-col',clear:true},pts:[
-  [function(){return ppByAll('#qpg-stops');},'Pick your time','Press 2, 4, 6, 8 or 10 to set how many minutes you have.',function(){return ppRects('#qpg-stops');}],
-  [function(){return ppBy('#qpg-text',0,false,240);},'Name it','Type what is bothering you in the box.',function(){return ppRects('.qpg-in');}],
-  [function(){return ppBy('#qpg-go',0);},'Press the bolt','It opens your release. Press Begin, then say or think each line.',function(){return ppRects('#qpg-go');}]]},
- field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
-  /* a press on a theme also makes it the person's own (hitPress), so it says pick */
-  [function(H){return ppWheel(H,'dom');},'Life themes','The outer ring: nineteen big ones, like duty and power. A press picks one and says what it is.',function(H){return ppBand(H,'dom');}],
-  [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
-  [function(H){return ppWheel(H,'node');},'Your body','The ring of small blocks: each one is a spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
+ quest:{board:{units:true,clear:true},pts:[
+  [function(){return ppRowOf('.qst-c [data-qlv]')||ppOne('.qst-c .qst-h');}],
+  [function(){return ppRowOf('.qst-c [data-qact="take"]')||ppOne('.qst-c .qst-k');}],
+  [function(){return ppOne('.qst-c [data-qact="did"]');}]]},
+ quickpg:{board:{units:true,clear:true},pts:[
+  [function(){return ppOne('#qpg-stops',{narrow:360});}],
+  [function(){return ppOne('.qpg-in');}],
+  [function(){return ppOne('#qpg-go');}]]},
+ field:{board:{crop:ppRing,wheel:true,example:'wheel',soft:'radial-gradient(circle closest-side,#000 97%,transparent 100%)',round:true},pts:[
+  [function(H){return ppWheel(H,'dom');},function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'core');},function(H){return ppBand(H,'core');}],
+  [function(H){return ppWheel(H,'node');},function(H){return ppBand(H,'node');}]]},
  /* the middle mark is on the seven down the middle, not on the figures: "Open or
     blocked" is a reading only they carry */
- emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Where it collects','Press a dot: it says what often sits in that spot.',function(){return ppSpots(false);}],
-  [ppHeart,'Open or blocked','The seven down the middle. Press one: the app says if it reads open or blocked.',ppSeven,
-   /* a record with no reading has no seven to press yet, so it is told when */
-   'The seven down the middle. After your first entry, the app says if each reads open or blocked.'],
-  [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
+ emap:{board:{art:ppBodyArt},pts:[
+  [null],
+  [null],
+  [null]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
     character oscillating." */
- cone:{nm:'Compass',why:'Shed the old you and become the new one. Go from thrown off to steady: from dysregulated to regulated.',foot:PP_THREAD,board:{crop:ppFrame,example:'compass'},pts:[
-  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The pull down','Stress you still carry drags you down nine circles. DQ scores that pull.',function(){return ppRoad(0,1);}],
-  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','Halfway. You climb, slip back and climb again.',function(){
-    var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
-  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The pull up','CQ scores how well what you mean and what you do match. The higher it is, the higher you climb. Press an icon on the path to read it.',function(){return ppRoad(1,3);}]]},
+ cone:{board:{crop:ppFrame,example:'compass',dial:true,climb:true},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},function(){return ppRoad(0,1);}],
+  [function(){var b=CBOARD.back(); return b&&b.mid;},function(){var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},function(){return ppRoad(1,3);}]]},
  /* these three are empty on a new record, so it is shown the worked example,
    marked. when says what empty is on each */
- rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',
-  board:{units:true,clear:true,example:'page',when:function(){return !(CURP.rituals||[]).length;}},pts:[
-  [function(){return ppOne('#ritnew');},'New ritual','Press New ritual, pick something small and its days, then Add to my week.'],
-  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. A press opens it.'],
-  [function(){return ppOne('.r9-kept',{narrow:300});},'Kept today','Done it today? Press Kept today.']]},
- know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',
-  board:{units:true,clear:true},pts:[
-  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});},'Pick a law','Press one: it opens with what it says and its opposite.'],
-  [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;},'Thirteen moving laws','Each law under Nature is drawn as it moves. Open one to watch it.'],
-  [function(){return ppPractice();},'Try it','Under each law is its practice. Do one today.']]},
-sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
-  board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
-  [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});},'Start at the top','Once your reading is complete, this bar shows how much of you gets through, how much is held and how much is not built yet.'],
-  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. A press says what each means.'],
-  [function(){return ppOne('#sumtalkb');},'Ask about it','Press SeaQ to talk about anything on this page.',null,
-   'After your first entry, press SeaQ to talk about anything on this page.']]},
- iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',
-  board:{units:true,clear:true},pts:[
-  [function(){return ppOne('.iqp-rail',{narrow:440});},'Pick a point','Seven points, from the top of you to the bottom. Press one to answer its questions.'],
-  [function(){return ppOne('#iqp .iqp-q',{narrow:420})||ppOne('#iqp .iqp-card .iqp-hd',{narrow:420});},
-   function(){return document.querySelector('#iqp .iqp-q')?'Answer truly':'Your answers';},
-   function(){return document.querySelector('#iqp .iqp-q')?'Press a number for what you do, not what you wish. 0 is never, 10 is every time.':'This one is answered. The ring shows how much of it you have filled in.';}],
-  [function(){return ppOne('#iqp .iqp-steps',{narrow:420});},'Three ways','Each law is asked three ways: when it costs you, when nobody sees, and on an ordinary day.']]},
-ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',
-  board:{units:true,clear:true,example:'page'},pts:[
-  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);},'Press a box','A bigger box means more of it. A press says what it is.'],
-  [function(){return ppSome('#ana button.ana-tm-head',3,{col:true,narrow:340});},'Go to the biggest','Press a name, like Masks, the faces you put on to get through. It opens the biggest one under it.'],
-  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="law|"]',3);},'Your laws','The last card scores how well your words and actions match, law by law.']]},
-ach:{nm:'Achievements',why:'See the work you have done and how far you have come.',
-  board:{units:true,clear:true},pts:[
-  [function(){return ppOne('#ach .ach-ban');},'Banners','Each gains a light as you keep at its challenge. A press says what it takes.'],
-  [function(){return ppSome('#ach .ach-ic:not([data-id^="seal:"])',4);},'Circles','Each one is something to earn. Press it to see how.'],
-  [function(){return ppSome('#ach .ach-ic[data-id^="seal:"]',4);},'Seals','Finish the challenges at one point on the Compass to earn its seal.']]},
-prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
-  ['#prlist','Send a person your invite link.'],
-  ['.pr-client','Pick a name.'],
-  ['#prac','Read what is running and what they practiced.']]},
- games:{nm:'Games',why:'A lighter way to practice letting go.',steps:[
-  ['.kb-t,#games','Pick The letting go run or The match.'],
-  ['#lggo,#games','Press the deal button.'],
-  ['#games','Play, and say each line out loud.']]}};
+ rit:{board:{units:true,clear:true,example:'page',when:function(){return !(CURP.rituals||[]).length;}},pts:[
+  [function(){return ppOne('#ritnew');}],
+  [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');}],
+  [function(){return ppOne('.r9-kept',{narrow:300});}]]},
+ know:{board:{units:true,clear:true},pts:[
+  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});}],
+  [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;}],
+  [function(){return ppPractice();}]]},
+ sum:{board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
+  [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});}],
+  /* the rail's own width cut the birth town after its first letter */
+  [function(){return ppSome('#sumstackl .ss-bar',3,{col:true,narrow:420});}],
+  [function(){return ppOne('#sumtalkb');}]]},
+ iqp:{board:{units:true,clear:true},pts:[
+  [function(){return ppOne('.iqp-rail',{narrow:440});}],
+  [function(){return ppOne('#iqp .iqp-q',{narrow:420})||ppOne('#iqp .iqp-card .iqp-hd',{narrow:420});}],
+  [function(){return ppOne('#iqp .iqp-steps',{narrow:420});}]]},
+ ana:{board:{units:true,clear:true,example:'page'},pts:[
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);}],
+  [function(){return ppSome('#ana button.ana-tm-head',3,{col:true,narrow:340});}],
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="law|"]',3);}]]},
+ ach:{board:{units:true,clear:true},pts:[
+  [function(){return ppOne('#ach .ach-ban',{ink:true});}],
+  [function(){return ppSome('#ach .ach-ic:not([data-id^="seal:"])',4,{ink:true});}],
+  [function(){return ppSome('#ach .ach-ic[data-id^="seal:"]',4,{ink:true});}]]},
+ prac:{board:{units:true,clear:true,sample:true},pts:[
+  [function(){return ppRowOf('[data-pr="signin"], [data-pr="invite"]');}],
+  [function(){return ppSome('.pr-client',2,{col:true});}],
+  [function(){return ppSome('#prrail .pr-h, #prrail .pr-row',3,{col:true});}]]},
+ games:{board:{units:true,clear:true},pts:[
+  [function(){return ppSome('#games .kb-t',2,{col:true});}],
+  [function(){return ppOne('#lggo');}],
+  [function(){return ppOne('#games h2, #games h3, #games .kb-t',{narrow:360});}]]}};
+/*PP_WORDS*/
+var PP_WORDS={
+ story:{nm:'Story',why:'You have won that argument in the shower at least twice. Say it out loud to me, and I will ask what happened next.',
+  see:'',
+  pts:[]},
+ journal:{nm:'Journal',why:'You know that text you reread and think, oh, I was mad? Do that with your day: see the beliefs riding in your words, and put them down.',
+  see:'The line at the top is where your day goes.',
+  pts:[['Tell it','Write one thing and press Enter, or say it.'],['What it found','Press Add to bank. The beliefs in your words appear.'],['Release','Press Release now and say your lines.']]},
+ avatar:{nm:'Avatar',why:'Some mornings you handle everything. Build that one on purpose: what you drop, what you grow, who you are becoming.',
+  see:'Your own figure, with seven points from Crown, the top, to Root, the base.',
+  pts:[['Find a point','They are listed beside your figure, like Heart.'],['Press it','See how that part of you is doing.'],['Quest','Press it for one small thing to practice.']]},
+ quest:{nm:'Quests',why:'Patience is easy right up until the line stops moving. A quest is where you practice for that: one small thing in your real day, until the new way feels like yours.',
+  see:'A card with your quest, its size and your days.',
+  pts:[['Choose a size','Level 1, 2 or 3 sets minutes a day.'],['Take it','Press Take it to start.'],['Mark the day','Did it today? Press the circle.']],alt:[null,['Today','It is on. Do the thing in your day.'],null]},
+ quickpg:{nm:'Quick',why:'Some thoughts follow you from room to room like a hungry cat. Bring that one here. Name it, give it a few minutes, and loosen its grip.',
+  see:'A row of minutes, an empty box and a bolt.',
+  pts:[['Pick your time','Two to ten minutes.'],['Name it','Type what is bothering you.'],['Press the bolt','Press Begin, say your lines. Say \u201cbank\u201d to repeat a stubborn one.']],alt:[null,null,['Press the bolt','Press Begin, say your lines. Tap a stubborn one to repeat it.']]},
+ field:{nm:'Field',kick:'What is running you',why:'Ever had the same argument with three different people? Something under it is running the show. See what feeds it, and you can stop chasing fights.',
+  see:'The wheel is you: your life outside, your body inside, one score in the middle.',
+  pts:[['Life themes','The outer ring, like duty and power. Press one.'],['CQ, the middle','How clearly what you intend gets through.'],['Body ring','Each block is a body spot. Press a bright one.']]},
+ emap:{nm:'Body',kick:'Where it sits',why:'Your stomach hears the news before you do. Your body is one layer of you, a link in the chain from what happened to who you become. What could not finish waits here, held to protect you.',
+  see:'You, front and back. Each dot is a spot by a nerve where feeling sits.',
+  pts:[['Tell it','Journal the day. Touched places light up.'],['Press a lit dot','Meet the feeling and its opposite.'],['Let it go','Press Let this go.']]},
+ cone:{nm:'Compass',kick:'The way through',why:'You swore you would stay calm, and then that email landed. Now see which way you are moving, and take the next step.',
+  see:'Nine circles pull down. Stations climb up. You are the marker.',
+  pts:[['The way down','Contraction: stress you carry closes you in.'],['Limbo','Between the two: up, slip, up again.'],['The way up','Expansion: you open out, station by station. Press one.']]},
+ rit:{nm:'Ritual',why:'You brush your teeth half asleep, and somebody had to nag you first. Give the new way a day and a time, until your body just does it.',
+  see:'Your week, day by day, with your plans on it.',
+  pts:[['New ritual','Press it and pick something small.'],['Give it days','Pick days and a time, then Add to my week.'],['Mark it kept','Done it? Press Kept today.']]},
+ know:{nm:'Knowledge base',why:'You know that little drop after saying something not quite true? You already live by laws like that. Here they are, written down.',
+  see:'Laws in groups. Each one opens.',
+  pts:[['Pick a law','Open a group and press one.'],['See both sides','What it says, and its opposite, so you can spot it.'],['Try it','Do its practice today.']]},
+ sum:{nm:'Summary',why:'\u201cSo, tell me about yourself.\u201d And your mind goes blank. Here is the honest answer on one page, built from what you have told the app.',
+  see:'One page about you, with a bar across the top.',
+  pts:[['The bar','What gets through, what is held, what is not built yet.'],['Birth details','Signs and numbers from older traditions. Press one.'],['Ask about it','Press SeaQ to talk any of it through.']],alt:[['The bar','It fills once your reading is complete.'],null,['Ask about it','After your first entry, press SeaQ.']]},
+ iqp:{nm:'Intake',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
+  see:'Seven points of you, each with its questions.',
+  pts:[['Pick a point','Top of you to bottom. Press one.'],['Answer','Press 0, never, to 10, every time.'],['See it','Press See your reading. It feeds CQ: how clearly your intent gets through.']]},
+ ana:{nm:'Analytics',why:'Like that kitchen drawer: you know it is full, you could not say of what. This tips it out, biggest first, so you know where to start.',
+  see:'Boxes, one for each thing you carry.',
+  pts:[['Press a box','Bigger means more of it. Read what it is.'],['Press a name','Try Masks, the faces you wear. The biggest opens.'],['Your laws','Last card: your word against your actions, law by law.']]},
+ ach:{nm:'Achievements',why:'You remember the one time you lost it and forget the nine times you did not. This page keeps the other list.',
+  see:'Badges. The lit ones are yours.',
+  pts:[['Banners','Each gains a light as you keep at it.'],['Circles','Press one for what earns it.'],['Seals','Finish a Compass stretch to earn its seal.']]},
+ prac:{nm:'Clients',why:'You have heard \u201cI\u2019m fine\u201d and known there was more. People who said yes share their patterns and practice, so your time starts where they are.',
+  see:'Your clients in a list, one open.',
+  pts:[['Invite','Sign in, press Invite, send the link.'],['Pick a name','You see only what they agreed to.'],['Read','Open their page. They can take it back.']],alt:[['Invite','Press Invite and send the link.'],null,null]},
+ games:{nm:'Games',why:'Put a clock on anything and suddenly you care. These are card games for letting go, for nights when sitting still is not going to happen.',
+  see:'Two card games and a button that deals.',
+  pts:[['Pick a game','The letting go run or The match.'],['Deal','Press Deal twenty four, or Deal the marks.'],['Play','Turn a card. Say its line, or find its pair.']]}};
+/*END_PP_WORDS*/
+/* a page's words as they stand now: a few pages say another line when what is
+   in front of the person differs */
+function ppSay(k){
+ var w=PP_WORDS[k], a=w.alt, on=a&&PP_ALT[k]&&PP_ALT[k]();
+ return {nm:w.nm,kick:w.kick,why:w.why,see:w.see,pts:w.pts.map(function(p,i){return on&&a[i]?a[i]:p;})}; }
+/* STORY IS HEARD, NEVER DRAWN: "There should be no text popping up ever on this
+   page." SeaQ says its line once on this device, the first time Talk is
+   pressed (stMic, ui/storyui.js). It steps aside for a kept thread, the safety
+   line and a person who has already typed, and is marked only once it plays,
+   so a voice that failed says it on the next press. The question is added only
+   if the greeting has not asked it already. Screen guides off means none */
+function ppHello(){
+ var line=PP_WORDS.story.why;
+ if(!ppAuto()||!guideOn()||(typeof devGet==='function'&&devGet('storyhello')))return '';
+ if(srcSpokenTo()||stSafe())return '';
+ if(SRC_OPENED)return line;
+ return srcThrOffer()?'':'Hey. '+line+' '+SRC_OPEN; }
+/* the circle on Story says the opening line and puts nothing on screen */
+function ppStorySay(){
+ if(guideKey()!=='discover')return false;
+ if(!stSafe())stSrcSpeak('Hey. '+PP_WORDS.story.why+' '+SRC_OPEN,{rest:true,kind:'reading',onPlay:ppHelloHeard});
+ return true; }
+function ppHelloHeard(){ if(typeof devSet==='function')devSet('storyhello',1); }
+var PP_ALT={quest:function(){return ppTaken();},quickpg:function(){return !ppMicOn();},
+ sum:function(){return !document.querySelector('#sumbody .fmla');},prac:function(){return plSignedIn();}};
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
    tutorial pop up for the release." It stood on the Journal and Body page
    cards too and nobody understood it there, with no release in sight, so it
@@ -165829,46 +166284,6 @@ function ppBusy(){
   return Array.prototype.some.call(document.querySelectorAll('[role="dialog"],[role="alertdialog"]'),
    function(e){ return e.id!=='pgpop'&&ppUp(e); });
  }catch(e){ return true; }}
-/* the page's own mark: the one on its tab */
-function ppIcon(k){
- var t=k==='dashboard'?TAB.REFLECT:(typeof TABREAL==='function'?TABREAL(S.tab):S.tab);
- var s=document.querySelector('.tabtop[data-tabk="'+t+'"] svg');
- if(s)return s.outerHTML;
- return k==='quickpg'&&typeof QPG_BOLT!=='undefined'?QPG_BOLT:gdSvg(k==='games'?'cards':'guide'); }
-/* the step's small picture: the page's columns as they stand, the named
-   control marked and numbered, all in window pixels scaled by the viewBox */
-var PP_FRAME=['.top','#lcol','#stage','#rcol','#imprl','#impsl','#impsr','#flownew','#rit','#flowside','#kbxl','#kbxc','#quickpg','#story'];
-var PP_ROUND=['#srcface','#cv','#strtalk','#stkey'];
-function ppBox(e){
- if(!ppUp(e))return null;
- var r=e.getBoundingClientRect(), W=innerWidth, H=innerHeight;
- var x=Math.max(0,r.left), y=Math.max(0,r.top), w=Math.min(W,r.right)-x, h=Math.min(H,r.bottom)-y;
- return (w>4&&h>4)?{x:x,y:y,w:w,h:h}:null; }
-function ppFind(q){
- var list=q.split(',');
- for(var i=0;i<list.length;i++){
-  var es=document.querySelectorAll(list[i]);
-  for(var j=0;j<es.length;j++){ var b=ppBox(es[j]); if(b)return b; }}
- return null; }
-function ppRect(b,cls){
- return '<rect class="'+cls+'" x="'+Math.round(b.x)+'" y="'+Math.round(b.y)+'" width="'+Math.round(b.w)+'" height="'+Math.round(b.h)+'" rx="'+Math.round(innerWidth/130)+'"/>'; }
-function ppPic(q,n){
- var W=innerWidth, H=innerHeight, out='';
- PP_FRAME.forEach(function(f){ var b=ppBox(document.querySelector(f)); if(b)out+=ppRect(b,'pp-fr'); });
- var t=ppFind(q);
- /* the round things a person knows the page by */
- PP_ROUND.forEach(function(f){ var b=ppBox(document.querySelector(f)); if(b)out+='<circle class="pp-fr" cx="'+Math.round(b.x+b.w/2)+'" cy="'+Math.round(b.y+b.h/2)+'" r="'+Math.round(Math.min(b.w,b.h)/2)+'"/>'; });
- if(t){
-  /* a 44 px button is a speck at this scale, so the mark has a floor */
-  var min=W*.11, cx=t.x+t.w/2, cy=t.y+t.h/2;
-  var m={w:Math.max(t.w,min),h:Math.max(t.h,min)};
-  m.x=Math.max(0,Math.min(W-m.w,cx-m.w/2)); m.y=Math.max(0,Math.min(H-m.h,cy-m.h/2));
-  var rad=W*.036;
-  cx=Math.max(rad,Math.min(W-rad,m.x+m.w/2)); cy=Math.max(rad,Math.min(H-rad,m.y+m.h/2));
-  out+=ppRect(m,'pp-hl')+'<circle class="pp-dot" cx="'+Math.round(cx)+'" cy="'+Math.round(cy)+'" r="'+Math.round(rad)+'"/>'
-   +'<text class="pp-n" x="'+Math.round(cx)+'" y="'+Math.round(cy)+'" dy=".36em" font-size="'+Math.round(rad*1.3)+'">'+n+'</text>'; }
- return '<svg class="pp-pic" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+out+'</svg>'; }
-/* ---------- where a thing is, in window pixels ---------- */
 /* the Compass frame with its gate, whole, off the board's own margins */
 function ppFrame(){
  var c=document.querySelector('.cb-cv'), st=(typeof CBOARD!=='undefined')?CBOARD.state():null; if(!c||!st)return null;
@@ -165899,21 +166314,6 @@ function ppWheel(hits,kind){
   var w=(h.cx===undefined)?0:(x-h.cx)+(kind==='dom'?h.cy-y:(y-h.cy)*.8);
   if(!best||w>best.w)best={x:x,y:y,w:w,rad:h.rad}; });
  return (best&&r.width)?{x:r.left+best.x*r.width/CW,y:r.top+best.y*r.height/CH,r:kind==='core'?best.rad*r.width/CW*1.1:0,open:kind==='core'}:null; }
-/* the address on the Body's figure nearest a height, front (0) or back (1),
-   through the figure's own camera */
-function ppBody(v,y){
- var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return null;
- var r=c.getBoundingClientRect(), best=null, d=1e9;
- /* a phone shows one figure, so both marks go on the one that is up */
- if(!bmTwin())v=bmPanViews(0)[0];
- BMG.places.forEach(function(p){
-  if(bmTwin()&&!bmSolidOn(p,v))return;
-  var at=bmAt(p,v), k=Math.abs(at[1]-y)+Math.abs(at[0]-50)*.4;
-  if(k<d){ d=k; best=bmW2S(at[0]+bmVX(v),at[1]); }});
- if(!best||!r.width)return null;
- var x=r.left+best[0], yy=r.top+best[1];
- return (x>=r.left&&x<=r.right&&yy>=r.top&&yy<=r.bottom)?{x:x,y:yy}:null; }
-
 /* the nth of what a selector finds, a share of the way along it */
 function ppAt(q,n,fx){
  var e=document.querySelectorAll(q)[n]; if(!e)return null;
@@ -165969,42 +166369,93 @@ function ppBand(hits,kind){
  var cx=(r.left+CX*k).toFixed(1), cy=(r.top+CY*ky).toFixed(1);
  if(kind==='core')return core?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(core.rad*k*1.1).toFixed(1)+'" stroke-width="5"/>':'';
  return hi?'<circle cx="'+cx+'" cy="'+cy+'" r="'+((lo+hi)/2*k).toFixed(1)+'" stroke-width="'+((hi-lo)*k).toFixed(1)+'"/>':''; }
-/* the Body's addresses as they stand on the figure; held is only those the
-   record is carrying something at, however little */
-function ppSpots(held){
- var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG)return '';
- var r=c.getBoundingClientRect(), out='';
- bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
-  BMG.places.forEach(function(p){
-   if(bmTwin()&&!bmSolidOn(p,v))return;
-   if(held&&!p.ids.some(function(id){return BY[id]&&BY[id].sq>0;}))return;
-   var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
-   out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
- return out; }
-/* the middle one of the seven. Its line leaves from the pill's far end: from
-   the disc it ran through "Heart 11%" */
-function ppHeart(){
- var q=ppMid('#bmseatp [data-bmseatp]:nth-child(4) .bm-spg'); if(!q)return null;
- var p=document.querySelector('#bmseatp [data-bmseatp]:nth-child(4)'), r=p.getBoundingClientRect();
- if(r.width>44)q.wx=r.right;
- return q; }
-/* a ring round each of the seven down the middle */
-function ppSeven(){
- var out='';
- document.querySelectorAll('#bmseatp .bm-spg').forEach(function(e){
-  var r=e.getBoundingClientRect(); if(!r.width)return;
-  out+='<circle cx="'+(r.left+r.width/2).toFixed(1)+'" cy="'+(r.top+r.height/2).toFixed(1)+'" r="'+(r.width*.75).toFixed(1)+'" stroke-width="4"/>'; });
- return out; }
 /* one after the other, three seconds each, then a rest. Held still, all of it
    shows at once and quietly */
 function ppLight(h,n){
  var still=typeof rbStill==='function'&&rbStill(), slot=3000, T=slot*(n+1);
  var els=h.querySelectorAll('.pp-lit g, .pp-steps li strong');
  Array.prototype.forEach.call(els,function(e){
-  var i=+e.getAttribute('data-l'), word=e.nodeName==='STRONG', off=word?{color:'#eef3f5'}:{opacity:0}, on=word?{color:PP_HUE[i]}:{opacity:1};
+  var i=+e.getAttribute('data-l'), word=e.nodeName==='STRONG', off=word?{color:'#1B1714'}:{opacity:0}, on=word?{color:PP_HUE[i]}:{opacity:1}, end=word?{color:PP_HUE[i]}:{opacity:.6};
   if(still||!e.animate){ if(!word)e.style.opacity=.55; return; }
-  e.animate([Object.assign({offset:0},off),Object.assign({offset:700/T},on),Object.assign({offset:(slot-500)/T},on),Object.assign({offset:(slot+300)/T},off),Object.assign({offset:1},off)],
-   {duration:T,iterations:Infinity,delay:i*slot,fill:'backwards'}); }); }
+  e.animate([off,on,end],{duration:slot,delay:i*800,fill:'both',easing:'ease-in-out'}); }); }
+/* the picture does the thing the page is for, once: each band arrives in turn.
+   Held still, it is simply there */
+function ppPlay(h){
+ if(typeof rbStill==='function'&&rbStill())return;
+ Array.prototype.forEach.call(h.querySelectorAll('.pp-board [data-band]'),function(e){
+  if(e.animate)e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:600,delay:+e.getAttribute('data-band')*800,fill:'backwards',easing:'cubic-bezier(.3,0,.2,1)'}); }); }
+/* the Journal: a line is written, then the belief in it shows */
+function ppActJournal(h){
+ if(typeof rbStill==='function'&&rbStill())return;
+ var row=h.querySelector('[data-band="0"]'); if(!row)return;
+ var tw=document.createTreeWalker(row,NodeFilter.SHOW_TEXT), n; while((n=tw.nextNode())&&!n.nodeValue.trim()){}
+ if(!n)return;
+ var say='My boss shouted and I froze.', end=n.nodeValue, i=0;
+ PP.act=setInterval(function(){ i++; n.nodeValue=say.slice(0,i)||' '; if(i>=say.length){ clearInterval(PP.act); PP.later=setTimeout(function(){ n.nodeValue=end; },2600); } },45); }
+
+/* THE BODY IS DRAWN FOR THE CARD, on the paper, from the page's own old
+   silhouettes, front and back, and its own places. It plays the page's chain
+   once: a line of a day drops in, places light, one is pressed and empties,
+   and light runs up the middle. A copy of the page put a dark figure on a near
+   black card and the man was gone behind his own dots */
+function ppBodyArt(box,maxW,maxH){
+ if(typeof BMG==='undefined'||!BMG||!BMG.body)return null;
+ var fw=20*BMU, fh=BMROWS*BMU, top=44, foot=56;
+ var chip=84, k=Math.min((maxH-top-foot-8)/fh,(maxW-24-chip)/(2*fw+2)), W=Math.round(Math.min(maxW,Math.max(276,(2*fw+2)*k+24+chip))), H=Math.round(fh*k+top+foot+8);
+ var dpr=Math.min(2,window.devicePixelRatio||1), c=document.createElement('canvas'); c.width=W*dpr; c.height=H*dpr; c.style.cssText='display:block;width:'+W+'px;height:'+H+'px';
+ box.style.cssText='width:'+W+'px;height:'+H+'px;border-radius:16px;background:var(--tw-plate-fbfdfe,#FBFDFE);box-shadow:inset 0 0 0 1px var(--tw-line-b0c8d6,#B0C8D6)';
+ box.appendChild(c);
+ var x=c.getContext('2d'), cx=(W-chip)/2+4, mid=[cx+(fw/2+1)*k, cx-(fw/2+1)*k];
+ var X=function(v,u){return mid[v]+(u-50)*k;}, Y=function(u){return top+(u-BMYA)*k;};
+ var dots=[]; [0,1].forEach(function(v){ BMG.places.forEach(function(p){ if(!bmSolidOn(p,v))return; var q=bmAt(p,v);
+  dots.push({v:v,x:X(v,q[0]),y:Y(q[1]),uy:q[1],ux:q[0]}); }); });
+ var near=function(v,ux,uy){ return dots.filter(function(d){return d.v===v;}).sort(function(a,b){return Math.hypot(a.ux-ux,a.uy-uy)-Math.hypot(b.ux-ux,b.uy-uy);})[0]; };
+ /* the places the line touched: the chest and the belly, where a story lands */
+ var hot=[near(0,47,27),near(0,57,30),near(0,50,38)], pick=hot[1];
+ var spine=PMBANDS.map(function(b){return b.yp;}).sort(function(a,b){return a-b;}).map(function(u){return {x:X(0,50),y:Y(u)};});
+ var line='Work ran over and I snapped.', btn='Let this go';
+ var ease=function(t,a,b){ var v=Math.max(0,Math.min(1,(t-a)/(b-a))); return v*v*(3-2*v); };
+ var pill=function(cx,cy,w,h,fill,edge){ x.beginPath(); if(x.roundRect)x.roundRect(cx-w/2,cy-h/2,w,h,h/2); else x.rect(cx-w/2,cy-h/2,w,h); x.fillStyle=fill; x.fill(); if(edge){ x.lineWidth=1.5; x.strokeStyle=edge; x.stroke(); } };
+ var pw=Math.min(W-12,264), bw=Math.min(W-16,220), pillY=26, btnY=H-30;
+ var draw=function(t){
+  x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  [0,1].forEach(function(v){ x.save(); x.translate(mid[v]-(50+bmVX(v))*k,top-BMYA*k); x.scale(k,k); x.fillStyle='#B7CBD7'; x.fill(BMG.body[v]); x.restore(); });
+  dots.forEach(function(d){ x.globalAlpha=.55; x.fillStyle='#1F6687'; x.beginPath(); x.arc(d.x,d.y,2,0,7); x.fill(); });
+  var drop=ease(t,.2,.9); x.globalAlpha=drop; pill(W/2,pillY-14*(1-drop),pw,30,'#FFFFFF','#B0C8D6');
+  x.fillStyle='#1B1714'; x.font='14px Inter, system-ui, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(line,W/2,pillY-14*(1-drop),pw-16);
+  var run=ease(t,4.3,5.6);
+  hot.forEach(function(d,i){ var on=ease(t,1+i*.25,1.6+i*.25), out=d===pick?ease(t,3.3,4.2):0; if(!on)return;
+   var r=16*(.6+.4*on), g=x.createRadialGradient(d.x,d.y,0,d.x,d.y,r); g.addColorStop(0,'rgba(176,58,52,.9)'); g.addColorStop(1,'rgba(176,58,52,0)');
+   x.globalAlpha=on*(1-out); x.fillStyle=g; x.beginPath(); x.arc(d.x,d.y,r,0,7); x.fill();
+   x.globalAlpha=on; x.fillStyle=out>.5?'#2F6E92':'#B03A34'; x.beginPath(); x.arc(d.x,d.y,4.5,0,7); x.fill(); });
+  var press=ease(t,2.5,2.9)*(1-ease(t,3.3,3.7)); if(press){ x.globalAlpha=press; x.lineWidth=2.5; x.strokeStyle='#1B1714'; x.beginPath(); x.arc(pick.x,pick.y,9+7*(1-press),0,7); x.stroke(); }
+  if(run){ var y0=spine[spine.length-1].y, y1=spine[0].y, y=y0+(y1-y0)*run;
+   x.globalAlpha=.9; x.strokeStyle='#2F6E92'; x.lineWidth=2; x.beginPath(); x.moveTo(mid[0],y0); x.lineTo(mid[0],y); x.stroke();
+   spine.forEach(function(q){ if(q.y<y)return; x.fillStyle='#FBFDFE'; x.beginPath(); x.arc(q.x,q.y,3.5,0,7); x.fill(); x.stroke(); }); }
+  /* the pressed dot answers beside the figures: the feeling, then its opposite.
+     Off the body, so the line to its words crosses no figure */
+  var say=ease(t,2.8,3.4); if(say){ x.globalAlpha=say; x.font='600 13px Inter, system-ui, sans-serif';
+   pill(W-chip/2-2,pick.y-15,chip-16,26,'#FFFFFF','#B03A34'); x.fillStyle='#B03A34'; x.fillText('Anger',W-chip/2-2,pick.y-15);
+   x.globalAlpha=ease(t,3.3,4); pill(W-chip/2-2,pick.y+15,chip-16,26,'#FFFFFF','#2F6E92'); x.fillStyle='#2F6E92'; x.fillText('Calm',W-chip/2-2,pick.y+15); }
+  x.globalAlpha=1; var lit=t>2.9&&t<4.3; pill(W/2,btnY,bw,36,lit?'#1F6687':'#2F6E92');
+  x.fillStyle='#F4F8FA'; x.font='600 14px Inter, system-ui, sans-serif'; x.fillText(btn,W/2,btnY,bw-16);
+  return t<5.6; };
+ var still=typeof rbStill==='function'&&rbStill();
+ draw(still?9:0); if(!still)PP.film=draw;
+ var m=function(px,py){return {x:px,y:py,d:30};};
+ return {pairs:[],pts:[m(W/2+pw/2,pillY),m(W-10,pick.y),m(W/2+bw/2,btnY)],example:true}; }
+/* a light climbs the road once and stays at the top */
+function ppClimb(box){
+ var svg=box.querySelector('.pp-lit'), t=typeof CBOARD!=='undefined'?CBOARD.turns():null; if(!svg||!t||t.length<3)return;
+ var d=t.slice(1,3).map(function(x){return x.d;}).join(' '), still=typeof rbStill==='function'&&rbStill(), NS='http://www.w3.org/2000/svg';
+ var p=document.createElementNS(NS,'path'); p.setAttribute('d',d); svg.appendChild(p);
+ var L=p.getTotalLength?p.getTotalLength():0, end=L?p.getPointAtLength(L):null; p.remove(); if(!end)return;
+ var c=document.createElementNS(NS,'circle'), m=null; c.setAttribute('r','10'); c.setAttribute('class','pp-climb');
+ if(still){ c.setAttribute('cx',end.x); c.setAttribute('cy',end.y); }
+ else{ m=document.createElementNS(NS,'animateMotion');
+  [['dur','4s'],['fill','freeze'],['path',d],['calcMode','spline'],['keyTimes','0;1'],['keyPoints','0;1'],['keySplines','.4 0 .2 1'],['begin','indefinite']].forEach(function(a){m.setAttribute(a[0],a[1]);});
+  c.appendChild(m); }
+ svg.appendChild(c); if(m&&m.beginElement)m.beginElement(); }
 
 /* ---------- THE EXAMPLE, WITHOUT LOADING HER OR HIM ---------- */
 /* A new record's wheel is rings and nothing on them, which explains nothing. So
@@ -166085,18 +166536,16 @@ function ppExample(kind,grab){
    held.forEach(function(h){ Object.keys(h[0]).forEach(function(k){ if(!(k in h[1]))delete h[0][k]; }); Object.assign(h[0],h[1]); });
    if(pick){ IMP_PICK=pick[0]; IMP_PICK_FOR=pick[1]; IMP_PICK_RAN=pick[2]; }
    forget(); ppPaint(); if(moved)cl.remove('rm'); }}
- if(kind==='body'){
-  var paint=function(r){ renderMap(r); if(!BM.cv)return; BM.stillKey=''; BM.dirty=true; bmDraw(0); bmOverlay(); bmSeatPos(); };
-  try{ return ppAsExample(function(r){ paint(r); return grab([]); }); }
-  finally{ paint(computeSeen()); }}
  var cb=document.querySelector('.cb-cv'), host=cb&&cb.parentNode; if(!host)return grab([]);
  /* the board is held still for both draws, so nothing opens, walks or clears
     because an example passed through it */
  var rm=document.body.classList, had=rm.contains('rm'), cs=CONE.cs, circ=CONE.circle;
  var sync=function(){ CBOARD.sync(host,host.clientWidth,host.clientHeight,innerWidth<900); };
  rm.add('rm');
+ /* the example's marker says You: a score on an inert copy could not be asked what it means */
+ CB_YOU_PLAIN=true;
  try{ return ppAsExample(function(){ sync(); return grab([]); }); }
- finally{ CONE.cs=cs; CONE.circle=circ; sync(); if(!had){ rm.remove('rm'); sync(); } }}
+ finally{ CB_YOU_PLAIN=false; CONE.cs=cs; CONE.circle=circ; sync(); if(!had){ rm.remove('rm'); sync(); } }}
 
 /* ---------- THE BOARD: the page's own, copied live ---------- */
 /* A copy of what is on the screen, never a drawing of it. Elements are copied
@@ -166169,11 +166618,12 @@ function ppSlice(host,w,st,R,z,hits,only,pairs){
  world.appendChild(copy);
  host.style.width=Math.round(R.w*z)+'px'; host.style.height=Math.round(R.h*z)+'px';
  host.appendChild(world);
- var lit=w.pts.map(function(x,i){ var d=x[3]&&only(i)?x[3](hits):''; return d?'<g data-l="'+i+'" style="color:'+PP_HUE[i]+'">'+d+'</g>':''; }).join('');
+ var lit=w.pts.map(function(x,i){ var d=x[1]&&only(i)?x[1](hits):''; return d?'<g data-l="'+i+'" style="color:'+PP_HUE[i]+'">'+d+'</g>':''; }).join('');
  host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="'+[R.x,R.y,R.w,R.h].join(' ')+'" preserveAspectRatio="none" aria-hidden="true">'+lit+'</svg>');
  return true; }
 /* the copy is put into box at the size it has room for */
 function ppBoard(box,w,maxW,maxH){
+ if(w.board.art)return w.board.art(box,maxW,maxH);
  var st=ppRoot(w.board.root); if(!st)return false;
  var ex=!!(w.board.example&&(w.board.when?w.board.when():computeSeen().unread));
  var grab=function(hits){
@@ -166192,6 +166642,11 @@ function ppBoard(box,w,maxW,maxH){
    var k=Math.min(maxW/R.w,maxH/R.h,1);
    box.style.background=ground;
    if(!ppSlice(box,w,st,R,k,hits,function(){return true;},pairs))return false;
+   /* art that is dark by design lets its edge go into the paper */
+   if(w.board.soft){ box.style.webkitMaskImage=box.style.maskImage=w.board.soft; if(w.board.round)box.style.borderRadius='50%'; }
+   /* a dark dial framed the way the Insight panel is, not a black square */
+   if(w.board.dial){ box.style.borderRadius='44px'; box.style.boxShadow='0 0 0 5px #EAF0F4,0 0 0 6.5px #B0C8D6,0 8px 28px 6px #E2EBF0'; }
+   if(w.board.climb)ppClimb(box);
    pts=q.map(function(p){return mark(p,R,k,0);}); }
   /* an example's copy is a still: its live canvases go back to the person's own */
   if(ex){ PP.pairs=pairs; ppBlit(); pairs=[]; }
@@ -166210,10 +166665,9 @@ function ppGround(e){
   if(c&&c!=='transparent'&&(!a||+a[1]>=.9))return c; }
  return '#1b2126'; }
 function ppUnits(box,w,maxW,pairs,ex){
- var D=Math.round(Math.min(maxW,440)), PAD=14, GUT=52, pts=[], n=0;
+ var D=Math.round(Math.max(300,Math.min(maxW,440))), PAD=14, GUT=52, pts=[], n=0;
  box.style.width=D+'px';
  /* over the picture, where it covers nothing */
- if(ex)box.insertAdjacentHTML('beforeend','<span class="pp-ex pp-exup">Example</span>');
  w.pts.forEach(function(x,i){
   var u=x[0](); if(!u||!(u.film||u.els&&u.els.length)){ pts[i]=null; return; }
   if(u.film){ var f=ppFilm(box,u,i,D,PAD,GUT,n); if(f){ pts[i]=f; n++; }else pts[i]=null; return; }
@@ -166225,14 +166679,20 @@ function ppUnits(box,w,maxW,pairs,ex){
   var z=Math.min(1,(D-PAD-GUT)/W), bh=Math.round(Math.max(64,H*z+2*PAD)), top=(bh-H*z)/2;
   var host=document.createElement('div'), row=document.createElement('div');
   host.setAttribute('data-band',i);
-  host.style.cssText='position:relative;overflow:hidden;width:'+D+'px;height:'+bh+'px;border-radius:12px;margin-top:'+(n?6:0)+'px;background:'+ppGround(u.els[0].parentElement);
+  /* the page's own dark controls are turned to ink on the paper, hue kept.
+     Art (badges, drawings) is never recoloured: only its words turn dark */
+  var dark=!u.ink&&ppDark(ppGround(u.els[0]));
+  host.style.cssText='position:relative;overflow:hidden;box-sizing:border-box;width:'+D+'px;height:'+bh+'px;border-radius:16px;margin-top:'+(n?8:0)+'px;background:'+(dark||u.ink?'#FBFDFE':ppGround(u.els[0]));
+  host.style.boxShadow='inset 0 0 0 1px #B0C8D6';
   row.style.cssText='position:absolute;display:flex;flex-direction:'+(u.col?'column':'row')+';align-items:'+(u.col?'flex-start':'center')+';gap:'+gap+'px;left:'+PAD+'px;top:'+top+'px;width:'+W+'px;height:'+H+'px;transform-origin:0 0;transform:scale('+z+')';
+  if(dark)row.style.filter='invert(.92) hue-rotate(180deg)';
   u.els.forEach(function(e,j){
    var c=ppCopy(e,z,pairs); if(!c)return;
    c.style.position='relative'; c.style.left=c.style.top=c.style.right=c.style.bottom='auto'; c.style.margin='0'; c.style.flex='none';
    c.style.width=rs[j].w+'px'; c.style.height=rs[j].h+'px'; c.style.minWidth='0'; c.style.maxWidth=c.style.maxHeight='none';
    row.appendChild(c); });
   u.els.forEach(function(e,j){ if(was[j]===null)e.removeAttribute('style'); else e.setAttribute('style',was[j]); });
+  if(u.ink)[].forEach.call(row.querySelectorAll('*'),function(c){ if(c.style&&c.nodeName!=='CANVAS')c.style.color='#1B1714'; });
   if(u.done)u.done();
   host.appendChild(row);
   host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(top-4).toFixed(1)+'" width="'+(W*z+8).toFixed(1)+'" height="'+(H*z+8).toFixed(1)+'" rx="14" stroke-width="3"/></g></svg>');
@@ -166243,13 +166703,18 @@ function ppUnits(box,w,maxW,pairs,ex){
    still of one is not them: the same artist the law's own page uses plays all
    thirteen into this canvas, each handing over to the next, and rests on the
    first law's still under reduced motion */
+function ppDark(c){ var m=/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(c||'');
+ if(!m)return false; if(c.charAt(0)==='#')return parseInt(c.slice(1,3),16)<110;
+ return .2126*m[1]+.7152*m[2]+.0722*m[3]<110; }
 function ppFilm(box,u,i,D,PAD,GUT,n){
  var W=D-PAD-GUT, H=Math.round(W*9/16), bh=H+2*PAD, host=document.createElement('div'), c=document.createElement('canvas');
  var k=Math.min(2,window.devicePixelRatio||1); c.width=Math.round(W*k); c.height=Math.round(H*k);
  var draw=u.film(c); if(!draw)return null;
  host.setAttribute('data-band',i);
- host.style.cssText='position:relative;overflow:hidden;width:'+D+'px;height:'+bh+'px;border-radius:12px;margin-top:'+(n?6:0)+'px;background:#0B0F12';
- c.style.cssText='position:absolute;left:'+PAD+'px;top:'+PAD+'px;width:'+W+'px;height:'+H+'px';
+ host.style.cssText='position:relative;overflow:hidden;width:'+D+'px;height:'+bh+'px;border-radius:16px;margin-top:'+(n?8:0)+'px';
+ /* dark by design: its edge is let go into the paper, so it is not a black box */
+ var soft='radial-gradient(ellipse closest-side,#000 74%,transparent 100%)';
+ c.style.cssText='position:absolute;left:'+PAD+'px;top:'+PAD+'px;width:'+W+'px;height:'+H+'px;background:#0B0F12;-webkit-mask-image:'+soft+';mask-image:'+soft;
  host.appendChild(c);
  host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(PAD-4)+'" width="'+(W+8)+'" height="'+(H+8)+'" rx="14" stroke-width="3"/></g></svg>');
  box.appendChild(host);
@@ -166264,6 +166729,15 @@ function ppPractice(){
   more.done=function(){ KBX.sel=was[0]; KBX.open=was[1]; kbxPaint(); }; }
  if(!e){ if(more.done)more.done(); return null; }
  return Object.assign({els:[e]},more); }
+/* the picture takes the room it is given: a small one grows, a tall one
+   shrinks, and the marks go with it. Nothing on a computer scrolls for it */
+function ppFit(box,pts,aw,ah){
+ var bw=box.offsetWidth, bh=box.offsetHeight; if(!bw||!bh)return;
+ var k=Math.min(aw/bw,ah/bh,1.5), hold=document.createElement('div');
+ hold.className='pp-hold'; hold.style.cssText='position:relative;flex:none;width:'+(bw*k)+'px;height:'+(bh*k)+'px';
+ box.parentNode.insertBefore(hold,box); hold.appendChild(box);
+ box.style.transformOrigin='0 0'; box.style.transform='scale('+k+')';
+ pts.forEach(function(p){ if(!p)return; p.x*=k; p.y*=k; if(p.wx!==undefined)p.wx*=k; p.d=Math.max(36,p.d*k); }); }
 /* the things a band can be made of */
 function ppOne(q,more){
  var e=document.querySelector(q); if(!e||!e.getBoundingClientRect().width)return null;
@@ -166324,16 +166798,20 @@ function ppRun(){
  if(!PP.pairs.length&&!PP.film)return;
  if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
  var odd=0, t0=performance.now();
- (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1)){ ppBlit(); if(PP.film)PP.film((performance.now()-t0)/1000); } })(); }
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1)){ ppBlit(); if(PP.film&&PP.film((performance.now()-t0)/1000)===false){ PP.film=null; if(!PP.pairs.length){ cancelAnimationFrame(PP.raf); PP.raf=0; } } } })(); }
 /* a letter on the thing, and a line of light from it to its words */
 /* a name or a sentence that depends on what the page holds */
 function ppStr(v){ return typeof v==='function'?v():v; }
-var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+var PP_HUE=['#B03A34','#1F6687','#6A45A8'], PP_TAG=36;
 /* letters and not numbers: the Compass's own circles are numbered 1 to 9 */
 var PP_LETTER=['A','B','C'];
 function ppWire(h,pts){
  var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
  var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
+ /* NO LINE CROSSES A FIGURE OR A BOARD: lines are drawn only when every mark of
+    the page stands at the side nearest the words. Else the letters tie them */
+ var z=box.offsetWidth?b.width/box.offsetWidth:1;
+ if(!pts.every(function(q){return !q||(q.x+q.d/2)*z>=b.width-64*z;}))beside=false;
  pts.forEach(function(q,i){
   if(!q)return;
   var mark=document.createElement('span'); mark.className='pp-mark'+(q.open?' pp-open':''); mark.setAttribute('aria-hidden','true');
@@ -166383,39 +166861,44 @@ function ppCss(){
   '.pp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (prefers-reduced-motion:reduce){.pp{transition:none}}',
   'body.rm .pp,body.quiet .pp{transition:none}',
-  /* the board card is dark in both themes: the boards are dark pictures */
-  '.pp-card.pp-wide{max-width:1040px;width:auto;background:#0b0f13;color:#eef3f5;border-color:#2b3942;gap:16px}',
-  '.pp-wide h2{font-size:28px;color:#eef3f5;margin:0 0 4px}',
-  '.pp-wide .pp-why{color:#eef3f5;font-size:18px}',
-  '.pp-wide .pp-hd{padding-right:48px}',
-  '.pp-wide .pp-x{color:#c9d6dc}.pp-wide .pp-x:hover{color:var(--tw-on-ink,#fff)}',
-  '.pp-wide button:focus-visible{outline-color:var(--tw-line-eef3f5,#eef3f5)}',
-  '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
-  '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
-  '.pp-foot{margin:0;font-size:15px;line-height:1.45;color:#c9d6dc;text-align:center}',
-  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
+  /* the Insight panel's own paper, edge and ink */
+  '.pp-card.pp-wide{--ink:#1B1714;--mid:#57504A;max-width:none;max-height:100%;color:var(--tw-ink,#1B1714);border:1.5px solid var(--tw-line-b0c8d6,#B0C8D6);border-radius:24px;padding:24px;gap:10px;',
+  ' background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%);box-shadow:0 0 0 4px var(--tw-line-eaf0f4,#EAF0F4),0 18px 48px var(--tw-drop-1b1714-28,rgba(27,23,20,.28))}',
+  '.pp-wide h2{font-size:28px;line-height:34px;color:var(--tw-acc,#2F6E92);margin:0 0 4px}',
+  '.pp-wide .pp-why{color:var(--tw-ink,#1B1714);font-size:18px;line-height:1.35;font-weight:600;text-wrap:pretty}',
+  '.pp-kick{margin:0 0 2px;font-size:16px;font-weight:600;color:var(--tw-acc,#2F6E92)}',
+  '.pp-look{margin:6px 0 0;font-size:16px;line-height:1.4;color:var(--tw-ink,#1B1714)}',
+  '.pp-wide .pp-hd{padding-right:44px}',
+  '.pp-wide .pp-x{color:var(--tw-mid,#57504A)}.pp-wide .pp-x:hover{color:var(--tw-ink,#1B1714)}',
+  '.pp-wide button:focus-visible{outline-color:var(--tw-ink,#1B1714)}',
+  '.pp-wide .pp-b{min-height:44px;font-size:16px;padding:0 18px}',
+  '.pp-wide .pp-ok{min-width:140px;border:1px solid var(--tw-acc,#2F6E92);background:var(--tw-acc-fill,#2F6E92);color:#F4F8FA}',
+  '.pp-wide .pp-show{color:var(--tw-acc,#2F6E92)}.pp-wide .pp-off{border-color:var(--tw-line-b0c8d6,#B0C8D6);color:var(--tw-mid,#57504A)}',
+  '.pp-foot,.pp-bank{margin:0;font-size:14px;line-height:1.35;color:var(--tw-mid,#57504A);text-align:center}',
+  '.pp-main{position:relative;display:flex;flex-direction:row;align-items:stretch;gap:28px;flex:1 1 auto;min-height:0;margin:14px 0}',
+  '.pp-stage{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}',
   '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
-  '.pp-ex.pp-exup{position:static;display:inline-block;margin-bottom:6px}',
-  '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
-  '.pp-wide .pp-steps{display:flex;flex-direction:column;gap:32px;width:272px;flex:0 0 272px}',
-  '.pp-wide .pp-steps li{display:grid;grid-template-columns:28px 1fr;gap:2px 12px;align-items:start}',
-  '.pp-steps li b{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 14px/28px var(--sans);text-align:center}',
-  '.pp-steps li strong{font:600 17px/1.4 var(--sans);color:#eef3f5}',
-  '.pp-steps li span{font-size:15px;line-height:1.45;color:#b6c5cc}',
+  '.pp-ex{position:absolute;left:0;top:-36px;padding:2px 10px;border-radius:999px;border:1px solid var(--tw-line-b0c8d6,#B0C8D6);background:var(--tw-plate-fbfdfe,#FBFDFE);color:var(--tw-mid,#57504A);font-size:13px}',
+  '.pp-wide .pp-steps{display:flex;flex-direction:column;justify-content:center;gap:18px;width:46%;flex:0 0 46%;min-height:0}',
+  '.pp-wide .pp-steps li{display:grid;grid-template-columns:26px 1fr;gap:2px 10px;align-items:start}',
+  '.pp-steps li b{grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--tw-on-ink,#fff);font:700 14px/26px var(--sans);text-align:center}',
+  '.pp-steps li strong{font:600 16px/1.4 var(--sans);color:var(--tw-ink,#1B1714)}',
+  '.pp-steps li span{font-size:16px;line-height:1.35;color:var(--tw-mid,#57504A)}',
   '.pp-mark{position:absolute;border-radius:50%;box-sizing:border-box;border:2px solid var(--c);',
-  ' box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);pointer-events:none;animation:pp-beat 2.7s ease-in-out infinite}',
+  ' box-shadow:0 0 10px var(--c),inset 0 0 6px var(--c);pointer-events:none;animation:pp-beat 1.6s ease-in-out 3}',
   '.pp-mark.pp-open{box-shadow:0 0 14px var(--c);animation:none}',
-  '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#0b0f13;font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
+  '.pp-mark i{position:absolute;right:-12px;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--tw-on-ink,#fff);font:700 13px/22px var(--sans);font-style:normal;text-align:center}',
   '.pp-lit{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}',
   '.pp-lit g{opacity:0;fill:none;stroke:currentColor;stroke-opacity:.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor)}',
   '.pp-lit .pp-fill{fill:currentColor;fill-opacity:.55;stroke:none}',
   '.pp-wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
-  '.pp-wires path{fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px currentColor)}',
-  '.pp-wires .pp-spark{stroke:var(--tw-on-ink,#fff);stroke-width:3;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 2.7s linear infinite;filter:drop-shadow(0 0 5px #9fdcf5)}',
+  '.pp-wires path{fill:none;stroke-width:2;stroke-linecap:round}',
+  '.pp-wires .pp-spark{stroke-width:5;stroke-dasharray:6 194;stroke-dashoffset:6;animation:pp-run 1.8s ease-in-out 2 forwards}',
   '@keyframes pp-run{to{stroke-dashoffset:-94}}',
-  '@keyframes pp-beat{50%{box-shadow:0 0 26px var(--c),inset 0 0 14px var(--c)}}',
-  '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:22px}.pp-wide .pp-why{font-size:16px}',
-  ' .pp-main{flex-direction:column;gap:16px}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:12px}}',
+  '@keyframes pp-beat{50%{box-shadow:0 0 22px var(--c),inset 0 0 12px var(--c)}}',
+  '.pp-climb{fill:#FBFDFE;stroke:var(--tw-acc,#2F6E92);stroke-width:5}',
+  '@media (max-width:719px){.pp-card.pp-wide{width:100%;gap:12px;padding:24px 16px}.pp-wide h2{font-size:24px}',
+  ' .pp-main{flex-direction:column;gap:16px;flex:0 0 auto;margin:6px 0}.pp-stage{flex:0 0 auto}.pp-wide .pp-steps{width:auto;flex:0 0 auto;gap:14px}}',
   '@media (prefers-reduced-motion:reduce){.pp-mark,.pp-spark{animation:none!important}.pp-spark{display:none}}',
   'body.rm .pp-mark,body.quiet .pp-mark{animation:none}body.rm .pp-spark,body.quiet .pp-spark{display:none}'].join('\n');
  document.head.appendChild(st);}
@@ -166424,21 +166907,21 @@ function ppCss(){
 function pagePopOpen(asked){
  var k=pagePopKey(); if(!k||PP.open)return PP.open;
  ppCss();
- var w=PP_PAGES[ppPage(k)], h=document.createElement('div');
+ var w=PP_PAGES[ppPage(k)], W=ppSay(ppPage(k)), h=document.createElement('div');
  var more=typeof GUIDE!=='undefined'&&!!GUIDE[k]&&gdRows(k).length>0;
  h.id='pgpop'; h.className='pp';
  h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-labelledby','pp-h');
- var wide=!!w.board, phone=innerWidth<720;
- h.innerHTML='<div class="pp-card'+(wide?' pp-wide':'')+'">'
+ /* SQUARE ON A COMPUTER, 15 in a hundred clear above and below, centred */
+ /* a short screen keeps a floor the words still fit */
+ var phone=innerWidth<720, side=Math.round(Math.min(Math.max(innerHeight*.7,600),innerHeight-32,innerWidth-32));
+ h.innerHTML='<div class="pp-card pp-wide"'+(phone?'':' style="width:'+side+'px;height:'+side+'px"')+'>'
   +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
-  +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
-  +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
-  +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
-    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b><strong data-l="'+i+'">'+esc(ppStr(x[1]))+'</strong><span>'+esc(x[4]&&computeSeen().unread?x[4]:ppStr(x[2]))+'</span></li>'; }).join('')+'</ol></div>'
-   :'<ol class="pp-steps">'+w.steps.map(function(x,i){
-    return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
-  +(w.foot?'<p class="pp-foot">'+esc(w.foot)+'</p>':'')
-  +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
+  +'<div class="pp-hd"><div><h2 id="pp-h" tabindex="-1">'+esc(W.nm)+'</h2>'+(W.kick?'<p class="pp-kick">'+esc(W.kick)+'</p>':'')+'<p class="pp-why">'+esc(W.why)+'</p>'
+  +'<p class="pp-look">'+esc(W.see)+'</p>'+'</div></div>'
+  +'<div class="pp-main"><div class="pp-stage"><div class="pp-board" aria-hidden="true" inert></div></div><ol class="pp-steps">'+w.pts.map(function(x,i){
+    var nm=W.pts[i][0];
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b>'+(nm?'<strong data-l="'+i+'">'+esc(nm)+'</strong>':'')+'<span>'+esc(W.pts[i][1])+'</span></li>'; }).join('')+'</ol></div>'
+  +(PP_BANK[ppPage(k)]?'<p class="pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
   +'<button type="button" class="pp-b pp-ok" data-ppok="1">Got it</button></div>'
@@ -166446,13 +166929,23 @@ function pagePopOpen(asked){
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
  PP.pairs=[]; PP.film=null;
- if(wide){
-  var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
-  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(w.foot?40:0));
-  if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppLight(h,w.pts.length); ppRun();
-   if(got.example&&!box.querySelector('.pp-ex'))box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
-  else box.style.display='none';
-  h.querySelector('.pp-card').scrollTop=0; }
+ var box=h.querySelector('.pp-board'), stage=h.querySelector('.pp-stage');
+ var aw=phone?innerWidth-70:stage.clientWidth, ah=phone?Math.max(300,innerHeight*.42):stage.clientHeight;
+ var got=ppBoard(box,w,aw,ah);
+ if(got){ PP.pairs=got.pairs;
+  /* one tag, one place, above the picture, on every page showing a sample */
+  /* the Clients page lists made up people until real ones say yes */
+  if(w.board.sample&&document.querySelector('.pr-client em'))got.example=true;
+  /* the tag rides on the picture and its room comes out of the picture's: it
+     stood at the top of the column with the picture pushed up under it, and the
+     card had a wide gap under the picture and a narrow one over it */
+  var tag=got.example?PP_TAG:0;
+  ppFit(box,got.pts,aw,ah-tag);
+  if(tag){ box.parentNode.style.marginTop=tag+'px'; box.parentNode.insertAdjacentHTML('afterbegin','<span class="pp-ex">Example</span>'); }
+  ppWire(h,got.pts); ppLight(h,w.pts.length); ppPlay(h); ppRun();
+  if(ppPage(k)==='journal')ppActJournal(h); }
+ else stage.style.display='none';
+ h.querySelector('.pp-card').scrollTop=0;
  var bk=h.querySelector('.pp-bank'); if(bk&&ppMicOn())ppBankAsk(bk);
  h.querySelector('.pp-x').onclick=h.querySelector('[data-ppok]').onclick=function(){ pagePopClose(true); };
  h.querySelector('[data-ppoff]').onclick=function(){
@@ -166471,7 +166964,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
- cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[]; PP.film=null;
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); clearInterval(PP.act); PP.raf=0; PP.pairs=[]; PP.film=null;
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
@@ -178053,5 +178546,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014284246"></div>
+<div id="eof" hidden data-len="014321322"></div>
 </body></html>

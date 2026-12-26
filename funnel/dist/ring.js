@@ -2281,7 +2281,7 @@ var UNPACK_BASE = {
 'avatar point third eye': 'Third eye is about perception.',
 'avatar point crown': 'Crown is about your connection.',
 'harmonic': 'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
-'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, four beats a second apart.',
+'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
 'harmonic signature': 'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
 'previous milestone': 'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
 'harmonic timeline': 'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
