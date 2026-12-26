@@ -484,7 +484,8 @@
   },
   "floors": {
     "picture": 26,
-    "memory": 124,
+    "memory": 125,
+    "memorypage": 17,
     "lenswords": 18,
     "engine": 9762,
     "funnel-package": 44,

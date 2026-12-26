@@ -351,6 +351,8 @@ BROWSER = {
     'cqguide': ('node tests/cqguide.js', 20),
 # what CQ remembers between talks, 25 December: headless (tests/memory.js).
     'memory': ('node tests/memory.js', 20),
+    # the same on the page, with a stand in model (tests/memorypage.js).
+    'memorypage': ('node tests/memorypage.js', 20),
     # one picture of the person, 25 December, headless (tests/picture.js).
     'picture': ('node tests/picture.js', 20),
 # the lens says only what is theirs, 25 December (tests/lenswords.js).

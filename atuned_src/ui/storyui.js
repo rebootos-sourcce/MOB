@@ -2551,7 +2551,6 @@ function srcThrOffer(){
      asks to pick it up and the hub answers from the same ledger (HUB_THREAD).
      Unless he said yes to coming back to it, 25 December (ui/memoryui.js): that
      one he asked for, and its line has the way out in it. */
-  var mh=typeof memHello==='function'?memHello():null; if(mh&&srcLineOk(mh.say,mh.ctx)){SRC_THR.pending=mh; return mh;}
   return null;
  }catch(e){return null;}}
 /* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words

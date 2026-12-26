@@ -284,6 +284,15 @@ Behind it, his words of 23 December: CQ "as a mirror, it should want to get to k
 - **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
 - **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
 - **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
+## The longer memory, and nothing remembered opens a talk (26 December)
+
+His order, relayed the same day: she remembers across visits what was kept with a yes, and what was released, newest and most used first; she never recites it or opens with it; the person can see and delete it.
+
+- **Releases are remembered** by the feeling, read off the release receipts each time. Nothing new is written to the record. They go to the reply model only when the day's words name the feeling and Use my past entries is on.
+- **The hello built from the memory is gone** (slice 3 below, "the first line of a later day"). The line that touches a kept thread waits until their second turn.
+- **Removed, not erased:** Remove on a released feeling stops it being remembered or followed up. The receipt stays, as the record of a release that ran.
+- **Left as it was, his to change:** the follow-up after a release ("Last time you released ...") and picking up an open thread are older features and still open a talk.
+
 ## New things open as cards in the right panel (25 December)
 
 His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
