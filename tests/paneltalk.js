@@ -113,6 +113,24 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         ok(got === 'What was happening right before?', 'their words turned round are not said back: ' + got);
         got = await ans('Its other side is **Compulsion**, a habit that runs before you pick.', 'so what is the other side of it?');
         ok(got === 'Its other side is Compulsion, a habit that runs before you pick.', 'marks nobody can hear are taken out, the sentence stays: ' + got);
+        /* 26 December, the real model: a short opening that hands the turn back, and a question resting on a
+           stepping in that only the panel's text holds */
+        got = await ans('That anger deserves room. What happened the last time you stayed quiet?', 'I feel angry about it.');
+        ok(got === 'What happened the last time?', 'anger is not handed back, and a quiet nobody spoke of is not asked about: ' + got);
+        got = await ans('Your boss makes it harder to stay with what they said. What did your boss do?', 'My boss makes it worse.');
+        ok(got === 'What did your boss do?', 'an opening that hands the turn back goes: ' + got);
+        got = await ans('What happened just before you stepped in?', 'I feel angry about it.');
+        ok(got === 'What happened just before?', 'an event nobody said is trimmed off the question: ' + got);
+        got = await ans('After you stayed quiet, what did you want?', 'It was a long day.');
+        ok(got === 'What did you want?', 'and off the front of it: ' + got);
+        got = await ans('What happened after you shouted?', 'I shouted at her last night.');
+        ok(got === 'What happened after you shouted?', 'an event they did say is asked about as it came: ' + got);
+        got = await ans('Sorry, I got that wrong. What feels most anxious about speaking up once?', 'No, not angry. Anxious.');
+        ok(got === 'Sorry, I got that wrong. What feels most anxious about speaking up once?', 'a sorry and its question stay whole: ' + got);
+        got = await ans('Waiting can feel safe for a while. What do you want from her?', 'I keep on waiting.');
+        ok(got === 'What do you want from her?', 'one of their words in front of a question is enough: ' + got);
+        ok(await p.evaluate(() => { const x = __sent[__sent.length - 1], g = x.brief.split('Text on the screen, written for anyone, not their history, and they never said it:'); return g.length === 2 && !/From their record:[^]*panel open/.test(x.brief) && /panel open/.test(g[1]); }), 'the panel\u2019s text is not sent as their record');
+        ok(await p.evaluate(() => { const r = __sent[__sent.length - 1].recent.filter(x => x.speaker === 'me'); return r.every(x => /^Read from the screen, about anyone, not about them: /.test(x.text) === !/What did your boss do|What happened|What did you want|What do you want from her|Sorry|It runs|Compulsion/.test(x.text.slice(0, 60))); }), 'a read out travels marked as the screen\u2019s, a reply of hers does not');
         await ans('From your answers.', 'so where did you get this from?');
         ok(await p.evaluate(() => /read from their own answers and stories/.test(__sent[__sent.length - 1].brief)), 'asked where it comes from, CQ is told');
         ok(await p.evaluate(() => { const b = __sent[__sent.length - 1].brief; return /Never say their words or a feeling back/.test(b) && /Off this page, say in one warm line/.test(b) && b.length <= 1200; }), 'the notes say never say it back, and what to do off the page');
