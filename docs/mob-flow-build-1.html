@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- MOB Recorder, Build 1. The scripted animatic of the whole flow, made 25 December 2026. Kept for reference. The working browser build is in studio/. -->
+<title>MOB Recorder flow</title>
+<meta name="claude:search" content="A working first build of the MOB Recorder content flow. Walk a campaign from its vision and arc through route, capture, edit, clips, schedule, review, publish, reply and learn, with a library of everything made and a guide called Virgil on every screen. Wireframe look. Virgil's lines are scripted and recording, posting and replies are simulated.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+html{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: one page. Top bar, a scrolling lane strip, then the lane on the left and Virgil on the right. On a phone Virgil sits above the lane. */
+:root{--bg:#F4F5F3;--surface:#FFFFFF;--band:#ECEEEB;--line:#C8CDC7;--ink:#1B1F1C;--mute:#565D58;--acc:#0B5D57;--acc-ink:#FFFFFF;--fill:#DDE1DC;--fill2:#B9C0BA;--warn:#8A4B00;
+--display:'Space Grotesk',Inter,system-ui,sans-serif;--body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121513;--surface:#1A1E1B;--band:#202521;--line:#3A423C;--ink:#ECEFEA;--mute:#A3ABA5;--acc:#5CC4B8;--acc-ink:#06211E;--fill:#2B322D;--fill2:#4A544D;--warn:#E0A458;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121513;--surface:#1A1E1B;--band:#202521;--line:#3A423C;--ink:#ECEFEA;--mute:#A3ABA5;--acc:#5CC4B8;--acc-ink:#06211E;--fill:#2B322D;--fill2:#4A544D;--warn:#E0A458;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+*{box-sizing:border-box}
+.page{max-width:1180px;margin:0 auto;padding-block:0 32px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 0 10px}
+.brand{font-family:var(--display);font-weight:700;font-size:17px}
+.where{color:var(--mute);min-width:0;flex:1 1 200px}
+.where strong{color:var(--ink)}
+.note{font-size:12px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.strip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.strip button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.strip button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.strip button.off{opacity:.5;text-decoration:line-through}
+.strip button.done::after{content:" \2713";color:var(--acc)}
+.strip button.cur.done::after{color:inherit}
+.strip .gap{flex:none;width:10px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+main{min-width:0;display:flex;flex-direction:column;gap:12px}
+main:focus{outline:none}
+h1{font-family:var(--display);font-size:22px;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0;font-weight:600}
+p{margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mute{color:var(--mute)}.small{font-size:12px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:12px}
+.btn.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.row>label.f{flex:1 1 220px}
+label.f>span{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+input[type=text],textarea{width:100%;min-height:44px;border:1px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;padding:10px 12px}
+textarea{resize:vertical}
+label.chk{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+label.chk input{accent-color:var(--acc);width:16px;height:16px;margin:0;flex:none}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.tag{display:inline-block;border:1px solid var(--ink);border-radius:11px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.dash{border-style:dashed}.tag.solid{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--band)}
+.item:first-child{border-top:0}
+.item .grow{flex:1 1 180px;min-width:0}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:8px}
+.box{flex:none;width:16px;height:16px;border-radius:4px;border:1px dashed var(--ink)}
+.box.yes{border:0;background:var(--acc)}
+.box.run{border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.box.run{animation:none}}
+.timeline{position:relative;height:30px;border-radius:5px;background:var(--fill)}
+.timeline i{position:absolute;top:0;bottom:0;border-radius:3px}
+.timeline i.seg{background:var(--surface);border:2px solid var(--ink)}
+.timeline i.sh{background:var(--acc)}
+.timeline i.gone{opacity:.25}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.thumb{display:flex;flex-direction:column;gap:6px}
+.thumb span.pic{aspect-ratio:16/9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:20px;border:1px solid var(--line);max-width:100%}
+.week{overflow-x:auto}
+.week table{border-collapse:separate;border-spacing:4px;min-width:460px;width:100%}
+.week th{font-size:12px;font-weight:600;color:var(--mute);text-align:center;padding:0}
+.week th.n{text-align:left;color:var(--ink);font-size:13px;white-space:nowrap;padding-right:6px}
+.week td{padding:0}
+.week td button{width:100%;min-width:38px;height:34px;border-radius:5px;border:0;background:var(--band);color:var(--ink);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.week td button.set{background:var(--surface);border:2px solid var(--ink)}
+.week td button.set.main{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.meter{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+aside{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.vhead{display:flex;align-items:center;gap:8px}
+.vhead .dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.vhead strong{font-family:var(--display);font-size:16px}
+.says{border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:12px;font-size:15px;line-height:1.35;font-weight:500}
+.heard{font-size:13px;border-left:3px solid var(--acc);padding-left:8px}
+aside ul{margin:0;padding-left:18px}
+.rules li{margin-bottom:2px}
+details summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+input[type=range]{width:100%;accent-color:var(--acc)}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+</style>
+</head>
+<body>
+<div class="page"><div id="app"></div></div>
+<script>
+(function(){
+'use strict';
+var KEY='mobrec.flow.v1';
+var app=document.getElementById('app');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h;}
+
+var LANES=[
+ {id:'vision',name:'Vision'},{id:'arc',name:'Arc'},{id:'route',name:'Route'},
+ {id:'idea',name:'Idea',opt:'idea'},{id:'setup',name:'Setup',opt:'capture'},{id:'capture',name:'Capture',opt:'capture'},
+ {id:'edit',name:'Edit',opt:'edit',auto:1},{id:'clips',name:'Clips',opt:'clips',auto:1},{id:'package',name:'Package',opt:'package',auto:1},
+ {id:'images',name:'Images',opt:'images',auto:1},{id:'schedule',name:'Schedule',opt:'schedule',auto:1},
+ {id:'review',name:'Review'},{id:'publish',name:'Publish',opt:'publish'},{id:'reply',name:'Reply',opt:'publish'},{id:'learn',name:'Learn'}
+];
+var OPT=[['idea','Idea'],['capture','Capture'],['edit','Edit and captions'],['clips','Clips and shorts'],['package','Package'],['images','Images'],['schedule','Schedule'],['publish','Publish and reply']];
+var KINDS=[['Full video',{}],['Short only',{}],['Written post',{capture:false,edit:false,clips:false}],['Image post',{capture:false,edit:false,clips:false}]];
+var PLATS=['Share link','YouTube','TikTok','LinkedIn'];
+var BEATS=[['Opening','Say why this matters and who it is for'],['Build','Show the first real step'],['Turn','Name the mistake most people make'],['Proof','Show a result people can check'],['Invitation','Ask them to take the next step']];
+var LONG=[['Opening','Say why this matters and who it is for'],['Build','Show the first real step'],['Deeper','Go one level further on the first step'],['Turn','Name the mistake most people make'],['Story','Tell how you learned this yourself'],['Proof','Show a result people can check'],['Objection','Answer the doubt people still have'],['Invitation','Ask them to take the next step']];
+var ANGLES=['Lead with the mistake most people make','Lead with the finished result, then explain','Lead with your own first attempt'];
+var HOOKS=['Most people get this wrong on day one.','Here is where we end up. Now let me show you how.','The first time I tried this, it went badly.'];
+var LOOKS=['Look A','Look B','Look C'];
+var EDITSTEPS=['Transcribe the recording','Cut filler words and long pauses','Even out the sound','Apply the look','Build captions from the transcript'];
+var SAMPLE=[['This finally made it click for me. Thank you.','Glad it landed. The next piece builds on this one.'],['I tried this and got a different result. What am I missing?','Tell me what you saw and I will help you find it. The second step is where it usually slips.'],['Can you go deeper on the second point?','Yes. That is coming in a later piece in this series.'],['Saved. Sending this to a friend.','Thank you for passing it on.']];
+
+var S;
+function newPiece(camp,beat,desc){return {id:uid(),camp:camp,beat:beat,desc:desc,idea:'',kind:0,lanes:{},plats:{'Share link':true,'YouTube':true,'TikTok':true,'LinkedIn':false},done:{},angle:0,hook:'',outline:['','',''],setup:[false,false,false,false],rec:null,look:0,dial:{b:50,c:50,w:50},capsOn:true,capsFile:true,clips:null,titleA:'',titleB:'',titlePick:0,testTitle:true,descr:'',thumb:0,testThumb:true,plan:null,hold:false,watched:false,approved:false,day:0,replies:null,learned:false};}
+function newCamp(){return {id:uid(),name:'',intent:'',who:'',dest:'',span:1,pieces:[],example:false};}
+function seed(){
+ var c=newCamp();c.example=true;c.name='Example: weekly home coffee series';c.intent='Help people who are new to brewing coffee at home make one good cup without buying expensive gear.';c.who='Beginners who just bought their first grinder';c.dest='Sign up for the weekly brewing email';
+ var st={v:1,camps:[c],pieces:{},cur:{camp:c.id,piece:null,view:'arc',lib:'pieces'},mode:'run',rules:{},q:''};
+ S=st;
+ BEATS.forEach(function(b){var p=newPiece(c.id,b[0],b[1]);st.pieces[p.id]=p;c.pieces.push(p.id);});
+ var first=st.pieces[c.pieces[0]];first.idea='Why your first cup tastes bitter, and the one change that fixes it';
+ first.rec={name:'Recording, Opening',secs:480,sample:true};
+ ['route','idea','setup','capture'].forEach(function(k){first.done[k]=true;});
+ DO.edit(first);DO.clips(first);DO.package(first);DO.images(first);DO.schedule(first);
+ first.watched=true;approve(first);first.day=7;first.replies.forEach(function(r){r.sent=r.send;});first.learned=true;
+ st.cur.piece=c.pieces[1];
+ return st;
+}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.v===1&&o.camps&&o.pieces)return o;}}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var T={rules:false,run:null,working:null,heard:'',confirm:null,rec:null,recTimer:null};
+
+function C(){for(var i=0;i<S.camps.length;i++)if(S.camps[i].id===S.cur.camp)return S.camps[i];return S.camps[0]||null;}
+function P(){return S.cur.piece&&S.pieces[S.cur.piece]||null;}
+function lane(id){for(var i=0;i<LANES.length;i++)if(LANES[i].id===id)return LANES[i];return null;}
+function on(p,l){return !l.opt||!p||p.lanes[l.opt]!==false;}
+function pname(p){var c=C();var i=c?c.pieces.indexOf(p.id):-1;return (i+1)+'. '+p.beat;}
+function mainName(p){return ['Main video',null,'Written post','Image post'][p.kind];}
+function items(p){var a=[],m=mainName(p);if(m)a.push(m);var sh=[],sg=[];(p.clips||[]).forEach(function(k){if(k.on)(k.type==='short'?sh:sg).push(k.name);});for(var i=0;i<Math.max(sh.length,sg.length);i++){if(sh[i])a.push(sh[i]);if(sg[i])a.push(sg[i]);}return a;}
+function status(p){
+ if(p.learned)return ['Done','line'];
+ if(p.approved){var it=items(p),n=it.filter(function(x){return (p.plan[x]||1)<=p.day;}).length;return [p.hold?'On hold':(n>=it.length?'All posted':'Going out, day '+p.day),'solid'];}
+ var last=null;LANES.forEach(function(l){if(p.done[l.id])last=l.name;});
+ return last?['In progress: '+last,'dash']:['Planned','dash'];
+}
+function ensurePackage(p){var base=p.idea||p.desc;if(!p.titleA)p.titleA=base;if(!p.titleB)p.titleB='Before you try this: '+base.charAt(0).toLowerCase()+base.slice(1);if(!p.descr)p.descr=base+'. Part of the series: '+(C()?C().name||'this campaign':'this campaign')+'.';}
+
+var DO={
+ edit:function(p){if(!p.rec)p.rec={name:'Sample recording',secs:600,sample:true};p.done.edit=true;},
+ clips:function(p){if(!p.rec)p.rec={name:'Sample recording',secs:600,sample:true};
+  if(!p.clips){var d=p.rec.secs,a=[];if(p.kind!==1)[[.08,.30,'Segment A'],[.46,.64,'Segment B']].forEach(function(x){a.push({name:x[2],type:'segment',from:d*x[0],to:d*x[1],on:true});});
+   [[.34,'Short 1'],[.70,'Short 2'],[.86,'Short 3']].forEach(function(x){var f=d*x[0];a.push({name:x[1],type:'short',from:f,to:Math.min(d,f+Math.min(55,d*.08)),on:true});});p.clips=a;}
+  p.done.clips=true;},
+ package:function(p){ensurePackage(p);p.done.package=true;},
+ images:function(p){p.done.images=true;},
+ schedule:function(p){var it=items(p),old=p.plan||{},pl={};it.forEach(function(n,i){pl[n]=old[n]||Math.min(7,i+1);});p.plan=pl;p.done.schedule=true;}
+};
+function approve(p){if(!p.plan)DO.schedule(p);p.approved=true;p.day=Math.max(1,p.day);p.done.review=true;
+ if(!p.replies){var pl=PLATS.filter(function(x){return x!=='Share link'&&p.plats[x];});p.replies=pl.length?SAMPLE.map(function(s,i){return {plat:pl[i%pl.length],text:s[0],draft:s[1],send:i<3,sent:false};}):[];}}
+
+function go(v){T.run=null;T.working=null;T.heard='';T.confirm=null;stopRec(false);S.cur.view=v;render();var m=document.getElementById('main');if(m)m.focus();}
+function nextOf(p,from){var i=LANES.indexOf(lane(from));for(var j=i+1;j<LANES.length;j++)if(on(p,LANES[j]))return LANES[j].id;return 'learn';}
+function done(p,id){p.done[id]=true;go(nextOf(p,id));}
+function restAuto(p){return LANES.filter(function(l){return l.auto&&on(p,l)&&!p.done[l.id];});}
+function runAuto(){
+ var p=P();if(!p)return;var tok=T.run=uid();
+ (function step(){
+  var left=restAuto(p);
+  if(T.run!==tok)return;
+  if(!left.length){T.run=null;T.working=null;T.heard='';S.cur.view='review';render();return;}
+  var l=left[0];S.cur.view=l.id;T.working=l.id;render();
+  sleep(1300).then(function(){if(T.run!==tok)return;DO[l.id](p);step();});
+ })();
+}
+function stopRec(keep){if(T.recTimer){clearInterval(T.recTimer);T.recTimer=null;}var st=T.rec;T.rec=null;if(keep&&st){var p=P();var secs=Math.max(60,Math.round((Date.now()-st)/1000)*60);p.rec={name:'Recording, '+p.beat,secs:secs,sample:false};p.clips=null;p.done.capture=true;}}
+
+var PRIMARY={
+ vision:function(c){if(!c.pieces.length){if(!c.intent.trim()){T.heard='Tell me what you are trying to do first. One sentence is enough.';render();return;}
+   var b=[[['The piece',c.intent]],BEATS,LONG][c.span];b.forEach(function(x){var p=newPiece(c.id,x[0],x[1]);S.pieces[p.id]=p;c.pieces.push(p.id);});S.cur.piece=c.pieces[0];}go('arc');},
+ arc:function(c){var n=c.pieces.filter(function(id){return !S.pieces[id].learned;})[0];if(n){S.cur.piece=n;go('route');}else{T.heard='Every piece in this arc is done. Add a piece first.';render();}},
+ route:function(c,p){done(p,'route');},
+ idea:function(c,p){if(!p.hook)p.hook=HOOKS[p.angle];done(p,'idea');},
+ setup:function(c,p){done(p,'setup');},
+ capture:function(c,p){if(T.rec){stopRec(true);}else if(!p.rec){p.rec={name:'Sample recording',secs:600,sample:true};p.clips=null;p.done.capture=true;}
+   else{p.done.capture=true;}
+   if(S.mode==='run'&&restAuto(p).length){render();runAuto();}else go(nextOf(p,'capture'));},
+ edit:function(c,p){if(!p.done.edit){DO.edit(p);T.heard='';render();}else go(nextOf(p,'edit'));},
+ clips:function(c,p){if(!p.clips){DO.clips(p);render();}else{DO.clips(p);go(nextOf(p,'clips'));}},
+ package:function(c,p){DO.package(p);go(nextOf(p,'package'));},
+ images:function(c,p){DO.images(p);go(nextOf(p,'images'));},
+ schedule:function(c,p){if(!p.plan){DO.schedule(p);render();}else{DO.schedule(p);go(nextOf(p,'schedule'));}},
+ review:function(c,p){approve(p);go(nextOf(p,'review'));},
+ publish:function(c,p){if(!p.approved)return go('review');go(nextOf(p,'publish'));},
+ reply:function(c,p){if(!p.approved)return go('review');(p.replies||[]).forEach(function(r){if(r.send)r.sent=true;});p.done.reply=true;go('learn');},
+ learn:function(c,p){if(!p.approved)return go('review');p.learned=true;var n=c.pieces.filter(function(id){return !S.pieces[id].learned;})[0];S.cur.piece=n||p.id;go('arc');},
+ library:function(){go('arc');}
+};
+function primary(){var c=C(),p=P(),v=S.cur.view;if(v!=='vision'&&v!=='arc'&&v!=='library'&&!p)return go('arc');PRIMARY[v](c,p);}
+
+var ACT={
+ go:function(a){go(a);},
+ primary:function(){primary();},
+ run:function(){runAuto();},
+ pause:function(){T.run=null;T.working=null;render();},
+ span:function(a){C().span=+a;render();},
+ make:function(a){S.cur.piece=a;go('route');},
+ open:function(a,b){S.cur.piece=a;go(b||'route');},
+ up:function(a){var c=C(),i=c.pieces.indexOf(a);if(i>0){c.pieces.splice(i,1);c.pieces.splice(i-1,0,a);}render();},
+ down:function(a){var c=C(),i=c.pieces.indexOf(a);if(i<c.pieces.length-1){c.pieces.splice(i,1);c.pieces.splice(i+1,0,a);}render();},
+ ask:function(a){T.confirm=a;render();},
+ cancel:function(){T.confirm=null;render();},
+ remove:function(a){var c=C(),i=c.pieces.indexOf(a);if(i>=0)c.pieces.splice(i,1);delete S.pieces[a];if(S.cur.piece===a)S.cur.piece=null;T.confirm=null;render();},
+ add:function(){var c=C(),p=newPiece(c.id,'New piece','Say what this piece is for');S.pieces[p.id]=p;c.pieces.push(p.id);render();},
+ kind:function(a){var p=P();p.kind=+a;p.lanes={};var k=KINDS[p.kind][1];Object.keys(k).forEach(function(x){p.lanes[x]=k[x];});p.clips=null;p.plan=null;render();},
+ angle:function(a){var p=P();if(!p.hook||HOOKS.indexOf(p.hook)>=0)p.hook=HOOKS[+a];p.angle=+a;render();},
+ mode:function(a){S.mode=a;render();},
+ rec:function(){T.rec=Date.now();render();T.recTimer=setInterval(function(){var e=document.getElementById('clock');if(e&&T.rec)e.textContent=mmss(Math.round((Date.now()-T.rec)/1000)*60);},500);},
+ stop:function(){stopRec(true);render();},
+ sample:function(){var p=P();p.rec={name:'Sample recording',secs:600,sample:true};p.clips=null;p.done.capture=true;render();},
+ again:function(){var p=P();p.rec=null;p.clips=null;p.done.capture=false;render();},
+ look:function(a){P().look=+a;render();},
+ teachLook:function(){var e=document.getElementById('lookidea');if(e&&e.value.trim()){rule('edit','Look: '+e.value.trim());T.heard='Kept. I will lean on that when I pick a look.';}render();},
+ pick:function(a){P().titlePick=+a;render();},
+ thumb:function(a){P().thumb=+a;render();},
+ day:function(a,b){var p=P();p.plan[items(p)[+a]]=+b;render();},
+ hold:function(){var p=P();p.hold=!p.hold;render();},
+ watch:function(){P().watched=true;T.heard='Playback is simulated in this build. Marked as watched.';render();},
+ sendback:function(){var p=P(),e=document.getElementById('backnote');var n=e?e.value.trim():'';if(!n){T.heard='Tell me what to change, then send it back.';render();return;}rule('edit',n);p.done.edit=false;p.watched=false;S.cur.view='edit';T.heard='Sent back. I kept your note as a rule for the edit.';render();},
+ nextday:function(){var p=P();if(p.day<7)p.day++;render();},
+ lib:function(a){S.cur.lib=a;render();},
+ camp:function(a){S.cur.camp=a;var c=C();S.cur.piece=c.pieces.filter(function(id){return !S.pieces[id].learned;})[0]||c.pieces[0]||null;go(c.pieces.length?'arc':'vision');},
+ newcamp:function(){var c=newCamp();S.camps.push(c);S.cur.camp=c.id;S.cur.piece=null;go('vision');},
+ delrule:function(a,b){var r=S.rules[a]||[];r.splice(+b,1);render();},
+ teach:function(){T.rules=true;var e=document.getElementById('teach');if(e&&e.value.trim()){rule(S.cur.view,e.value.trim());T.heard='Kept as a rule for '+laneName(S.cur.view)+'.';}render();},
+ clean:function(){var c=newCamp();S={v:1,camps:[c],pieces:{},cur:{camp:c.id,piece:null,view:'vision',lib:'pieces'},mode:S.mode,rules:{},q:''};T.confirm=null;render();},
+ example:function(){S=seed();T.confirm=null;render();}
+};
+function laneName(v){var l=lane(v);return l?l.name:'the Library';}
+function rule(l,t){(S.rules[l]=S.rules[l]||[]).push(t);}
+
+function command(t){
+ var s=t.toLowerCase().trim();if(!s)return;var p=P(),m;
+ function find(q){q=q.replace(/^the /,'').trim();for(var i=0;i<LANES.length;i++)if(LANES[i].name.toLowerCase()===q||q.indexOf(LANES[i].name.toLowerCase())===0)return LANES[i];return null;}
+ function plat(q){for(var i=0;i<PLATS.length;i++)if(q.indexOf(PLATS[i].toLowerCase())>=0)return PLATS[i];return null;}
+ if(/^(next|go|continue|yes|do it|now go|ok|okay)\b/.test(s))return primary();
+ if(/^(pause|stop|wait)\b/.test(s))return ACT.pause();
+ if(/^(run|take it from here)/.test(s)&&p)return runAuto();
+ if(/library/.test(s))return go('library');
+ if(/^approve/.test(s)&&p){approve(p);return go('publish');}
+ if((m=s.match(/^(open|go to|show|take me to) (.+)/))){var l=find(m[2]);if(l)return go(l.id);}
+ if((m=s.match(/^(skip|turn off|drop|no|without) (.+)/))&&p){var x=plat(m[2]);if(x){p.plats[x]=false;T.heard=x+' is off for this piece.';return render();}var l2=find(m[2]);if(l2&&l2.opt){p.lanes[l2.opt]=false;p.plan=null;T.heard=l2.name+' is off for this piece.';return render();}}
+ if((m=s.match(/^(turn on|add|use|with) (.+)/))&&p){var y=plat(m[2]);if(y){p.plats[y]=true;T.heard=y+' is on for this piece.';return render();}var l3=find(m[2]);if(l3&&l3.opt){p.lanes[l3.opt]=true;T.heard=l3.name+' is on for this piece.';return render();}}
+ if(/^(i like|i prefer|i want|i don't|i do not|always|never|keep|make)\b/.test(s)){rule(S.cur.view,t.trim());T.heard='Kept as a rule for '+laneName(S.cur.view)+'.';return render();}
+ T.heard='I did not catch that. Try: next, open clips, turn off LinkedIn, or I like tighter cuts.';render();
+}
+
+/* ---------- views ---------- */
+function card(t,b){return '<section class="card">'+(t?'<h2>'+t+'</h2>':'')+b+'</section>';}
+function btn(label,act,cls,extra){return '<button type="button" class="btn '+(cls||'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';}
+function chk(id,path,val,text){return '<label class="chk" for="'+id+'"><input type="checkbox" id="'+id+'" data-set="'+path+'"'+(val?' checked':'')+'><span>'+text+'</span></label>';}
+function tag(t,k){return '<span class="tag '+(k==='line'?'':k)+'">'+esc(t)+'</span>';}
+function empty(t,b){return '<div class="empty"><p>'+t+'</p>'+b+'</div>';}
+function needRec(p){return empty('There is no recording for this piece yet.',btn('Use the sample recording','sample','pri')+btn('Go to Capture','go:capture'));}
+function needOk(){return empty('Nothing goes out until you approve the week.',btn('Go to Review','go:review','pri'));}
+
+var VIEW={
+ vision:function(c){
+  return '<h1>What are you trying to do?</h1>'+
+  card('',(c.example?'<p class="small mute">This is an example campaign. Start your own from the Library.</p>':'')+
+   '<label class="f"><span>Name this campaign</span><input type="text" id="cname" data-bind="c.name" value="'+esc(c.name)+'"></label>'+
+   '<label class="f"><span>Your intention, in your own words</span><textarea id="cintent" rows="3" data-bind="c.intent">'+esc(c.intent)+'</textarea></label>'+
+   '<div class="row"><label class="f"><span>Who it is for</span><input type="text" id="cwho" data-bind="c.who" value="'+esc(c.who)+'"></label>'+
+   '<label class="f"><span>Where it should lead them</span><input type="text" id="cdest" data-bind="c.dest" value="'+esc(c.dest)+'"></label></div>'+
+   '<h2>How long this runs</h2><div class="row">'+['One video','A few weeks','A season'].map(function(t,i){return btn(t,'span:'+i,c.span===i?'on':'',c.pieces.length?' disabled':'');}).join('')+'</div>'+
+   (c.pieces.length?'<p class="small mute">The arc is already built, so its length is fixed. Add or remove pieces in the Arc.</p>':''))+
+  '<div class="row">'+btn(c.pieces.length?'Go to the arc':'Build the arc','primary','pri')+'</div>';
+ },
+ arc:function(c){
+  if(!c.pieces.length)return '<h1>The arc</h1>'+empty('This campaign has no arc yet. Start with what you are trying to do.',btn('Go to Vision','go:vision','pri'));
+  var nextId=c.pieces.filter(function(id){return !S.pieces[id].learned;})[0];
+  return '<h1>'+esc(c.name||'The arc')+'</h1><p class="mute">'+esc(c.intent)+'</p>'+
+  card('The arc, piece by piece','<div class="list">'+c.pieces.map(function(id,i){var p=S.pieces[id],st=status(p);
+    return '<div class="item"><div class="grow"><strong>'+(i+1)+'. '+esc(p.beat)+'</strong>'+(id===nextId?' '+tag('Up next','solid'):'')+'<div class="small mute">'+esc(p.idea||p.desc)+'</div></div>'+tag(st[0],st[1])+
+    '<div class="row">'+btn(p.learned?'Open':'Make this piece','make:'+id,'sm'+(id===nextId?' pri':''))+
+    btn('Up','up:'+id,'sm',' aria-label="Move '+esc(p.beat)+' up"'+(i===0?' disabled':''))+btn('Down','down:'+id,'sm',' aria-label="Move '+esc(p.beat)+' down"'+(i===c.pieces.length-1?' disabled':''))+
+    (T.confirm===id?btn('Yes, remove','remove:'+id,'sm')+btn('Keep','cancel','sm'):btn('Remove','ask:'+id,'sm',' aria-label="Remove '+esc(p.beat)+'"'))+'</div></div>';}).join('')+'</div>')+
+  '<div class="row">'+btn('Make the next piece','primary','pri')+btn('Add a piece','add')+'</div>';
+ },
+ route:function(c,p){
+  return '<h1>Which lanes does this piece need?</h1>'+
+  card('','<label class="f"><span>The idea, in a sentence</span><input type="text" id="pidea" data-bind="p.idea" value="'+esc(p.idea)+'" placeholder="'+esc(p.desc)+'"></label>'+
+   '<h2>Kind of piece</h2><div class="row">'+KINDS.map(function(k,i){return btn(k[0],'kind:'+i,p.kind===i?'on':'');}).join('')+'</div>'+
+   '<h2>Lanes for this piece. Turn any off</h2><div class="chips">'+OPT.map(function(o){return chk('ln-'+o[0],'p.lanes.'+o[0],p.lanes[o[0]]!==false,o[1]);}).join('')+'</div>'+
+   '<h2>Where it goes</h2><div class="chips">'+PLATS.map(function(x,i){return chk('pl-'+i,'p.plats.'+x,p.plats[x],x);}).join('')+'</div>')+
+  '<div class="row">'+btn('Confirm the route','primary','pri')+'</div>';
+ },
+ idea:function(c,p){
+  return '<h1>'+esc(p.idea||p.desc)+'</h1>'+
+  card('Angle. Pick one','<div class="col">'+ANGLES.map(function(a,i){return btn(a,'angle:'+i,p.angle===i?'on':'',' style="text-align:left"');}).join('')+'</div>')+
+  card('Hook. The first five seconds','<label class="f"><span>Say it your way</span><input type="text" id="phook" data-bind="p.hook" value="'+esc(p.hook||HOOKS[p.angle])+'"></label>')+
+  card('Outline. Three beats',[0,1,2].map(function(i){return '<label class="f"><span>Beat '+(i+1)+'</span><input type="text" id="pout'+i+'" data-bind="p.outline.'+i+'" value="'+esc(p.outline[i])+'" placeholder="'+['Set it up','Show it','Land it'][i]+'"></label>';}).join(''))+
+  '<div class="row">'+btn('Use this','primary','pri')+'</div>';
+ },
+ setup:function(c,p){
+  return '<h1>Get set up</h1>'+
+  card('Setup checklist','<div class="chips">'+['Camera is on and framed','Microphone is picking you up','Light is on your face','Outline is where you can see it'].map(function(t,i){return chk('su'+i,'p.setup.'+i,p.setup[i],t);}).join('')+'</div>')+
+  card('How do you want to work','<div class="row">'+btn('Guide me, then run it','mode:run',S.mode==='run'?'on':'')+btn('Guide me only','mode:guide',S.mode==='guide'?'on':'')+'</div>'+
+   '<p class="small mute">'+(S.mode==='run'?'After you record, Virgil runs every lane that is on and stops at Review.':'Virgil walks you through each lane and waits for you at every step.')+'</p>')+
+  '<div class="row">'+btn('This is set up, now go','primary','pri')+'</div>';
+ },
+ capture:function(c,p){
+  var b;
+  if(T.rec)b=card('Recording','<p style="font-family:var(--display);font-size:40px;font-weight:700" id="clock" aria-live="off">0:00</p><p class="small mute">Simulated. Each second here stands for a minute of recording.</p><div class="row">'+btn('Stop','stop','pri')+'</div>');
+  else if(p.rec)b=card('Recording kept','<p><strong>'+esc(p.rec.name)+'</strong>, '+mmss(p.rec.secs)+' long'+(p.rec.sample?', a sample':'')+'</p><div class="row">'+btn(S.mode==='run'&&restAuto(p).length?'Go. Run the rest for me':'Next','primary','pri')+btn('Record again','again')+'</div>');
+  else b=card('Ready','<p class="mute">This build cannot reach your camera or microphone. Recording is simulated.</p><div class="row">'+btn('Start recording','rec','pri')+btn('Use the sample recording','sample')+'</div>');
+  return '<h1>'+esc(p.idea||p.desc)+'</h1>'+b+(p.outline.join('')?card('Your outline','<ul>'+p.outline.filter(Boolean).map(function(o){return '<li>'+esc(o)+'</li>';}).join('')+'</ul>'):'');
+ },
+ edit:function(c,p){
+  if(!p.rec)return '<h1>Edit</h1>'+needRec(p);
+  var run=T.working==='edit';
+  return '<h1>Edit</h1>'+
+  card('Done for you','<div class="steps">'+EDITSTEPS.map(function(t){return '<div class="step"><span class="box '+(p.done.edit?'yes':run?'run':'')+'" aria-hidden="true"></span><span>'+t+'</span></div>';}).join('')+'</div><p class="small mute">'+(p.done.edit?'All done. Nothing here needs your hands.':run?'Working.':'Not run yet.')+'</p>')+
+  '<div class="grid2">'+card('Look','<div class="row">'+LOOKS.map(function(t,i){return btn(t,'look:'+i,p.look===i?'on':'');}).join('')+'</div>'+
+   '<label class="f"><span>Describe a look you like</span><input type="text" id="lookidea" placeholder="Soft morning light, a little grain"></label><div class="row">'+btn('Teach Virgil this look','teachLook','sm')+'</div>'+
+   '<details><summary>Dial by hand</summary><div class="col">'+[['b','Brightness'],['c','Contrast'],['w','Warmth']].map(function(d){return '<label class="f"><span>'+d[1]+'</span><input type="range" id="dial-'+d[0]+'" min="0" max="100" value="'+p.dial[d[0]]+'" data-bind="p.dial.'+d[0]+'"></label>';}).join('')+'</div></details>')+
+  card('Captions','<div class="col">'+chk('caps1','p.capsOn',p.capsOn,'Show captions on the video')+chk('caps2','p.capsFile',p.capsFile,'Save a caption file for each platform')+'</div><p class="small mute">One short line at a time, up to ten words, timed to your words.</p>')+'</div>'+
+  '<div class="row">'+btn(p.done.edit?'Next':run?'Working':'Run the edit','primary','pri',run?' disabled':'')+'</div>';
+ },
+ clips:function(c,p){
+  if(!p.rec)return '<h1>Clips and shorts</h1>'+needRec(p);
+  if(!p.clips)return '<h1>Clips and shorts</h1>'+(T.working==='clips'?card('','<div class="step"><span class="box run" aria-hidden="true"></span><span>Finding the strongest stretches.</span></div>'):empty('Virgil has not looked for clips in this recording yet.',btn('Find the clips','primary','pri')));
+  var d=p.rec.secs;
+  return '<h1>Clips and shorts</h1>'+
+  card('Your recording, '+mmss(d)+' long','<div class="timeline" aria-hidden="true">'+p.clips.map(function(k){return '<i class="'+(k.type==='short'?'sh':'seg')+(k.on?'':' gone')+'" style="left:'+(k.from/d*100).toFixed(1)+'%;width:'+Math.max(1.5,(k.to-k.from)/d*100).toFixed(1)+'%"></i>';}).join('')+'</div><p class="small mute">Outlined blocks are segments. Filled blocks are shorts.</p>')+
+  card('Pieces found. Untick any you do not want','<div class="chips">'+p.clips.map(function(k,i){return chk('cl'+i,'p.clips.'+i+'.on',k.on,esc(k.name)+', '+mmss(k.from)+' to '+mmss(k.to));}).join('')+'</div><p class="small mute">Each short ends by pointing back to the main piece.</p>')+
+  '<div class="row">'+btn('Keep these','primary','pri')+'</div>';
+ },
+ package:function(c,p){
+  ensurePackage(p);
+  return '<h1>Package</h1>'+
+  card('Title. Two versions to test','<label class="f"><span>Version A</span><input type="text" id="ta" data-bind="p.titleA" value="'+esc(p.titleA)+'"></label><label class="f"><span>Version B</span><input type="text" id="tb" data-bind="p.titleB" value="'+esc(p.titleB)+'"></label>'+
+   '<div class="row">'+btn('Lead with A','pick:0',p.titlePick===0?'on':'','')+btn('Lead with B','pick:1',p.titlePick===1?'on':'','')+'</div>'+chk('tt','p.testTitle',p.testTitle,'Send it out both ways and see which wins'))+
+  card('Description','<label class="f"><span>For every platform</span><textarea id="pdesc" rows="3" data-bind="p.descr">'+esc(p.descr)+'</textarea></label>')+
+  '<div class="row">'+btn('Next','primary','pri')+'</div>';
+ },
+ images:function(c,p){
+  var fills=['var(--fill)','var(--fill2)','var(--mute)','var(--ink)'],inks=['var(--ink)','var(--ink)','var(--bg)','var(--bg)'];
+  var n=(p.clips||[]).filter(function(k){return k.on&&k.type==='short';}).length;
+  return '<h1>Images</h1>'+
+  card('Thumbnail. Pick one','<div class="thumbs">'+['A','B','C','D'].map(function(t,i){return '<div class="thumb"><span class="pic" style="background:'+fills[i]+';color:'+inks[i]+'" aria-hidden="true">'+t+'</span>'+btn(p.thumb===i?'Picked '+t:'Pick '+t,'thumb:'+i,'sm'+(p.thumb===i?' on':''))+'</div>';}).join('')+'</div>'+
+   chk('tth','p.testThumb',p.testThumb,'Test the picked one against the next one')+'<p class="small mute">Stand-in images. This build does not generate pictures.</p>')+
+  (n?card('Covers for the shorts','<p>'+n+' cover'+(n===1?'':'s')+', one for each short you kept.</p>'):'')+
+  '<div class="row">'+btn('Next','primary','pri')+'</div>';
+ },
+ schedule:function(c,p){
+  if(!p.plan)return '<h1>Schedule</h1>'+(T.working==='schedule'?card('','<div class="step"><span class="box run" aria-hidden="true"></span><span>Placing each piece on a day.</span></div>'):empty('Virgil has not planned the week yet.',btn('Plan the week','primary','pri')));
+  var it=items(p);it.forEach(function(n,i){if(!p.plan[n])p.plan[n]=Math.min(7,i+1);});
+  return '<h1>Schedule</h1>'+
+  card('This week. Press a day to move a piece','<div class="week"><table><thead><tr><th></th>'+[1,2,3,4,5,6,7].map(function(d){return '<th scope="col">Day '+d+'</th>';}).join('')+'</tr></thead><tbody>'+
+   it.map(function(n,i){return '<tr><th scope="row" class="n">'+esc(n)+'</th>'+[1,2,3,4,5,6,7].map(function(d){var s=p.plan[n]===d;return '<td><button type="button" class="'+(s?'set'+(i===0?' main':''):'')+'" data-act="day:'+i+':'+d+'" aria-label="'+esc(n)+' on day '+d+(s?', chosen':'')+'">'+(s?'Posts':'')+'</button></td>';}).join('')+'</tr>';}).join('')+
+   '</tbody></table></div><p class="small mute">Runs in the background. You do not have to open this screen again.</p>')+
+  '<div class="row">'+btn('Take it to review','primary','pri')+btn(p.hold?'Release the hold':'Hold everything','hold',p.hold?'on':'')+'</div>';
+ },
+ review:function(c,p){
+  ensurePackage(p);var it=items(p);
+  var pl=PLATS.filter(function(x){return p.plats[x];});
+  return '<h1>Review</h1>'+
+  '<div class="grid2">'+card('What goes out','<p><strong>'+esc(p.titlePick?p.titleB:p.titleA)+'</strong></p><p class="small mute">'+esc(LOOKS[p.look])+(p.capsOn?', captions on':', captions off')+', thumbnail '+'ABCD'[p.thumb]+'</p>'+
+    '<p>'+(it.length?it.length+' piece'+(it.length===1?'':'s')+' across the week: '+esc(it.join(', '))+'.':'Nothing is scheduled yet.')+'</p>'+
+    '<div class="row">'+pl.map(function(x){return tag(x,'line');}).join('')+(pl.length?'':'<span class="mute">No platforms are on.</span>')+'</div>')+
+   card('Checks','<div class="steps"><div class="step"><span class="box yes" aria-hidden="true"></span><span>Quality: sound, cuts and captions</span></div><div class="step"><span class="box yes" aria-hidden="true"></span><span>Security: nothing private on screen</span></div><div class="step"><span class="box '+(p.watched?'yes':'')+'" aria-hidden="true"></span><span>Playback: '+(p.watched?'watched':'not watched yet')+'</span></div></div><p class="small mute">The first two checks are stand-ins. This build does not inspect a real video.</p><div class="row">'+btn('Play it back','watch','sm')+'</div>')+'</div>'+
+  card('Not right yet?','<label class="f"><span>Tell Virgil what to change</span><input type="text" id="backnote" placeholder="The middle drags. Cut it tighter"></label><div class="row">'+btn('Send back with a note','sendback','sm')+'</div>')+
+  '<div class="row">'+(p.approved?tag('Approved','solid')+btn('Go to Publish','go:publish','pri'):btn('Approve the week','primary','pri'))+'</div><p class="small mute">Nothing posts until you approve. One approval covers the whole week.</p>';
+ },
+ publish:function(c,p){
+  if(!p.approved)return '<h1>Publish</h1>'+needOk();
+  var it=items(p),pl=PLATS.filter(function(x){return p.plats[x];});
+  return '<h1>Publish</h1><p class="note">This build posts nothing anywhere. It shows what would go out and when.</p>'+
+  card('Day '+p.day+' of 7'+(p.hold?'. On hold':''),'<div class="list">'+it.map(function(n){var d=p.plan[n]||1,out=d<=p.day&&!p.hold;return '<div class="item"><div class="grow"><strong>'+esc(n)+'</strong><div class="small mute">'+esc(pl.join(', ')||'No platforms on')+'</div></div>'+tag(out?'Posted':p.hold?'Held':'Scheduled, day '+d,out?'solid':'dash')+'</div>';}).join('')+'</div>')+
+  '<div class="row">'+btn('See what came back','primary','pri')+btn('Move to the next day','nextday','',p.day>=7?' disabled':'')+btn(p.hold?'Release the hold':'Hold everything','hold',p.hold?'on':'')+'</div>';
+ },
+ reply:function(c,p){
+  if(!p.approved)return '<h1>Reply</h1>'+needOk();
+  var r=p.replies||[];
+  if(!r.length)return '<h1>Reply</h1>'+empty('No platforms that carry comments are on for this piece.',btn('Go to Learn','go:learn','pri'));
+  return '<h1>Reply</h1><p class="note">Example comments. This build does not read real ones, and sends nothing.</p>'+
+  card('What people said, in one list','<div class="list">'+r.map(function(x,i){return '<div class="item"><div class="grow col"><div class="row">'+tag(x.plat,'line')+'<span>'+esc(x.text)+'</span></div>'+
+    (x.sent?'<p class="small"><strong>Sent:</strong> '+esc(x.draft)+'</p>':'<label class="f"><span>Draft reply</span><textarea id="rd'+i+'" rows="2" data-bind="p.replies.'+i+'.draft">'+esc(x.draft)+'</textarea></label>')+'</div>'+
+    (x.sent?tag('Sent','solid'):chk('rs'+i,'p.replies.'+i+'.send',x.send,'Send'))+'</div>';}).join('')+'</div>')+
+  '<div class="row">'+btn('Send the ticked replies','primary','pri')+'</div>';
+ },
+ learn:function(c,p){
+  if(!p.approved)return '<h1>Learn</h1>'+needOk();
+  var h=hash(p.id),rows=[['The hook held attention',55+h%30],['People stayed to the end',30+h%35],[(h%2?'Title B':'Title A')+' won the test',52+h%20],[PLATS.filter(function(x){return p.plats[x]&&x!=='Share link';})[0]?PLATS.filter(function(x){return p.plats[x]&&x!=='Share link';})[h%PLATS.filter(function(x){return p.plats[x]&&x!=='Share link';}).length]+' carried it':'The share link carried it',40+h%45]];
+  return '<h1>Learn</h1><p class="note">Example numbers. This build reads no real results.</p>'+
+  card('What came back','<div class="col">'+rows.map(function(r){return '<div><div class="row" style="justify-content:space-between"><strong>'+esc(r[0])+'</strong><span style="font-variant-numeric:tabular-nums">'+r[1]+'%</span></div><div class="meter" role="img" aria-label="'+r[1]+' percent"><b style="width:'+r[1]+'%"></b></div></div>';}).join('')+'</div>')+
+  '<div class="row">'+(p.learned?tag('This piece is done','line')+btn('Back to the arc','go:arc','pri'):btn('Finish this piece and open the next','primary','pri'))+'</div>';
+ },
+ library:function(c){
+  var tab=S.cur.lib||'pieces',q=(S.q||'').toLowerCase();
+  function hit(t){return !q||t.toLowerCase().indexOf(q)>=0;}
+  var body='';
+  if(tab==='campaigns')body=card('Campaigns','<div class="list">'+S.camps.map(function(k){return hit(k.name+' '+k.intent)?'<div class="item"><div class="grow"><strong>'+esc(k.name||'Untitled campaign')+'</strong><div class="small mute">'+esc(k.intent||'No intention written yet')+'</div></div>'+tag(k.pieces.length+' piece'+(k.pieces.length===1?'':'s'),'dash')+btn(k.id===c.id?'Open':'Switch to this','camp:'+k.id,'sm')+'</div>':'';}).join('')+'</div>')+'<div class="row">'+btn('Start a new campaign','newcamp','pri')+'</div>';
+  if(tab==='pieces')body=card('Pieces in '+esc(c.name||'this campaign'),c.pieces.length?'<div class="list">'+c.pieces.map(function(id){var p=S.pieces[id],st=status(p);return hit(p.beat+' '+p.idea+' '+p.desc+' '+st[0])?'<div class="item"><div class="grow"><strong>'+esc(pname(p))+'</strong><div class="small mute">'+esc(p.idea||p.desc)+'</div></div>'+tag(st[0],st[1])+btn('Open','make:'+id,'sm')+'</div>':'';}).join('')+'</div>':'<p class="mute">No pieces yet. Build the arc from Vision.</p>');
+  if(tab==='assets'){var rows=[];c.pieces.forEach(function(id){var p=S.pieces[id],n=pname(p);
+    if(p.rec)rows.push(['Recording',p.rec.name+', '+mmss(p.rec.secs),n,id,'capture']);
+    (p.clips||[]).forEach(function(k){if(k.on)rows.push([k.type==='short'?'Short':'Segment',k.name+', '+mmss(k.from)+' to '+mmss(k.to),n,id,'clips']);});
+    if(p.done.edit){rows.push(['Captions','Caption file'+(p.capsFile?'':' (off)'),n,id,'edit']);rows.push(['Look',LOOKS[p.look],n,id,'edit']);}
+    if(p.done.images)rows.push(['Image','Thumbnail '+'ABCD'[p.thumb],n,id,'images']);});
+   rows=rows.filter(function(r){return hit(r.join(' '));});
+   body=card('Everything made for '+esc(c.name||'this campaign'),rows.length?'<div class="list">'+rows.map(function(r){return '<div class="item">'+tag(r[0],'line')+'<div class="grow"><strong>'+esc(r[1])+'</strong><div class="small mute">'+esc(r[2])+'</div></div>'+btn('Open in '+laneName(r[4]),'open:'+r[3]+':'+r[4],'sm')+'</div>';}).join('')+'</div>':'<p class="mute">Nothing matches. Assets appear here as each lane makes them.</p>');}
+  if(tab==='rules'){var ks=Object.keys(S.rules).filter(function(k){return S.rules[k].length;});
+   body=card('What Virgil has learned from you',ks.length?ks.map(function(k){return '<h2>'+esc(laneName(k))+'</h2><div class="list">'+S.rules[k].map(function(r,i){return hit(r)?'<div class="item"><div class="grow">'+esc(r)+'</div>'+btn('Forget','delrule:'+k+':'+i,'sm')+'</div>':'';}).join('')+'</div>';}).join(''):'<p class="mute">No rules yet. On any screen, tell Virgil what you like and it is kept here.</p>');}
+  return '<h1>Library</h1>'+
+  '<div class="row">'+[['campaigns','Campaigns'],['pieces','Pieces'],['assets','Assets'],['rules','Your rules']].map(function(t){return btn(t[1],'lib:'+t[0],tab===t[0]?'on':'');}).join('')+'</div>'+
+  '<label class="f"><span>Find anything</span><input type="text" id="find" data-find="1" value="'+esc(S.q||'')+'" placeholder="A piece, a clip, a rule"></label>'+
+  '<div id="libbody" class="col">'+body+'</div>'+
+  card('This build','<p class="small mute">Everything here is kept in this browser only.</p><div class="row">'+(T.confirm==='clean'?btn('Yes, clear everything','clean','sm')+btn('Keep it','cancel','sm'):btn('Start clean','ask:clean','sm'))+(T.confirm==='example'?btn('Yes, replace with the example','example','sm')+btn('Keep mine','cancel','sm'):btn('Bring back the example','ask:example','sm'))+'</div>');
+ }
+};
+
+function virgil(v,c,p){
+ var mode=S.mode==='run';
+ switch(v){
+ case 'vision':return [c.pieces.length?'This campaign has '+c.pieces.length+' piece'+(c.pieces.length===1?'':'s')+'. Change the intention any time and I will keep to it.':'Before we make anything, tell me what this is for. I will shape every piece around it.',['Listening for the through-line'],'Your intention, in your own words.'];
+ case 'arc':var n=c.pieces.filter(function(id){return !S.pieces[id].learned;})[0];return [!c.pieces.length?'There is no arc yet. Start at Vision.':n?'Here is the arc. '+S.pieces[n].beat+' is up next.':'Every piece in this arc is done. Add a piece, or start a new campaign in the Library.',['Ordering the pieces so each sets up the next'],'Pick a piece, or change the order.'];
+ case 'library':return ['Everything you have made is here, with where each piece stands.',['Filing each asset under its campaign and piece'],'Nothing. Ask for what you want.'];
+ }
+ if(!p)return ['Pick a piece in the arc and I will take you through it.',[],'A piece to work on.'];
+ var k=KINDS[p.kind][0].toLowerCase(),nl=OPT.filter(function(o){return p.lanes[o[0]]!==false;}).length;
+ switch(v){
+ case 'route':return [nl===OPT.length?'For a '+k+' I would keep every lane on. Turn off any you do not need.':'For this '+k+' I am running '+nl+' of '+OPT.length+' lanes. Turn any back on.',['Proposing a route for this kind of piece'],'Confirm the route.'];
+ case 'idea':return ['Three ways in. I would open with the first.',['Shaping the idea against your intention'],'Pick one, or write your own hook.'];
+ case 'setup':return [mode?'Tick these off and say go. After you record, I run the rest and stop at review.':'Tick these off. I will walk you through each lane and wait for you.',['Getting the recorder ready'],'Say go when you are set.'];
+ case 'capture':return [T.rec?'Recording. Talk it through. I am keeping your outline in view.':p.rec?(mode&&restAuto(p).length?'Got it. Say go and I take it from here.':'Got it. The recording is kept.'):'Ready when you are.',T.rec?['Recording','Marking strong moments']:[],T.rec?'Nothing. Just talk.':p.rec?'Say go.':'Start when you are ready.'];
+ case 'edit':return [T.working==='edit'?'Working on the edit.':p.done.edit?'I cut the filler, evened out the sound, built captions and applied '+LOOKS[p.look]+'.':'I can do the whole edit for you. Say go.',T.working==='edit'?EDITSTEPS.slice(0,3):[],p.done.edit?'Nothing. Tell me if the look is off.':T.working==='edit'?'Nothing.':'Say go.'];
+ case 'clips':var cl=(p.clips||[]).filter(function(x){return x.on;});return [T.working==='clips'?'Looking for the strongest stretches.':p.clips?'I found '+cl.filter(function(x){return x.type==='segment';}).length+' segments and '+cl.filter(function(x){return x.type==='short';}).length+' shorts. Each serves the main piece.':'I can find the clips in this recording. Say go.',T.working==='clips'?['Finding the strongest stretches','Reframing shorts to vertical']:[],'Untick any you do not want.'];
+ case 'package':return [T.working==='package'?'Writing titles and descriptions.':'Two titles to test, and one description. Change any word.',T.working==='package'?['Writing two titles','Writing the description']:[],'Nothing, unless you want different words.'];
+ case 'images':return [T.working==='images'?'Making thumbnails.':'Four thumbnail options. I picked '+'ABCD'[p.thumb]+'.',T.working==='images'?['Making thumbnails from your best frames']:[],'Pick another if you like.'];
+ case 'schedule':return [T.working==='schedule'?'Planning the week.':p.plan?'I spread the pieces across the week. The main piece goes first.':'I can plan the week. Say go.',T.working==='schedule'?['Placing each piece on a day']:[],'Move any slot you want.'];
+ case 'review':return [p.approved?'Approved. It is going out on schedule.':'Everything is ready. Play it back, then approve the week.',p.approved?[]:['Holding all posts','Waiting on you'],p.approved?'Nothing.':'Approve, or send it back with a note.'];
+ case 'publish':return [!p.approved?'I am holding everything until you approve.':p.hold?'Everything is on hold.':'The first piece is out. The rest go on their days.',p.approved&&!p.hold?['Posting each piece on its day','Watching for failures']:[],'Nothing.'];
+ case 'reply':return [!p.approved?'Nothing has gone out yet, so nothing has come back.':'People answered. I gathered every comment in one place and drafted replies in your voice.',p.approved?['Pulling comments from each platform','Drafting a reply for each']:[],'Tick, change or skip each reply.'];
+ case 'learn':return [!p.approved?'Nothing to learn from yet.':p.learned?'This piece is done. I kept what worked for the next one.':'Here is what came back. Finish this piece and I will carry it into the next.',p.approved?['Reading results','Adjusting the arc']:[],'Open the next piece when you are ready.'];
+ }
+ return ['',[],''];
+}
+function panel(v,c,p){
+ var t=virgil(v,c,p),r=S.rules[v]||[],canRun=p&&p.rec&&!T.run&&restAuto(p).length&&lane(v)&&v!=='capture';
+ return '<aside aria-label="Virgil"><div class="vhead"><span class="dot" aria-hidden="true"></span><strong>Virgil</strong><span class="small mute" style="margin-left:auto">scripted in this build</span></div>'+
+ '<p class="says" aria-live="polite">'+esc(t[0])+'</p>'+
+ (T.heard?'<p class="heard" aria-live="polite">'+esc(T.heard)+'</p>':'')+
+ (t[1].length?'<h2>Doing now</h2><ul>'+t[1].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+ '<h2>Needs from you</h2><p><strong>'+esc(t[2])+'</strong></p>'+
+ (T.run?'<div class="row">'+btn('Pause','pause','sm')+'</div>':canRun?'<div class="row">'+btn('Run the rest for me','run','sm')+'</div>':'')+
+ '<form id="cmdf" class="col" autocomplete="off"><label class="f"><span>Tell Virgil</span><input type="text" id="cmd" placeholder="next, open clips, turn off LinkedIn"></label><div class="row"><button type="submit" class="btn sm">Send</button><span class="small mute">Typing only. Voice needs a hosted build.</span></div></form>'+
+ '<details id="rulesbox"'+(T.rules?' open':'')+'><summary>Your rules in '+esc(laneName(v))+' ('+r.length+')</summary><div class="col">'+(r.length?'<ul class="rules">'+r.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="small mute">None yet. Tell Virgil what you like here and it is kept.</p>')+
+ '<label class="f"><span>Teach a rule</span><input type="text" id="teach" placeholder="I like tighter cuts"></label><div class="row">'+btn('Keep this rule','teach','sm')+'</div></div></details></aside>';
+}
+function render(){
+ var c=C(),p=P(),v=S.cur.view,a=document.activeElement,aid=a&&a.id,pos=null;
+ try{if(a&&a.selectionStart!=null)pos=a.selectionStart;}catch(e){}
+ if(!VIEW[v])v=S.cur.view='arc';
+ var needs=v!=='vision'&&v!=='arc'&&v!=='library';
+ var body=needs&&!p?'<h1>'+esc(laneName(v))+'</h1>'+empty('Pick a piece first. Every lane works on one piece.',btn('Go to the arc','go:arc','pri')):VIEW[v](c,p);
+ var strip='';LANES.forEach(function(l,i){if(i===3||i===11)strip+='<span class="gap"></span>';strip+='<button type="button" data-act="go:'+l.id+'" class="'+(l.id===v?'cur ':'')+(p&&!on(p,l)?'off ':'')+(p&&p.done[l.id]?'done':'')+'"'+(l.id===v?' aria-current="step"':'')+(p&&!on(p,l)?' title="Off for this piece. You can still open it"':'')+'>'+l.name+'</button>';});
+ app.innerHTML='<header class="top"><span class="brand">MOB Recorder</span><span class="where">'+esc(c.name||'New campaign')+(p?' <span aria-hidden="true">/</span> <strong>'+esc(pname(p))+'</strong>':'')+'</span>'+btn('Library','go:library','sm'+(v==='library'?' on':''))+'</header>'+
+ '<p class="note">Build 1. Virgil is scripted. Recording, posting, replies and results are simulated.</p>'+
+ '<nav class="strip" aria-label="Lanes">'+strip+'</nav>'+
+ '<div class="wrap"><main id="main" tabindex="-1">'+body+'</main>'+panel(v,c,p)+'</div>';
+ if(aid){var e=document.getElementById(aid);if(e){e.focus();if(pos!=null){try{e.setSelectionRange(pos,pos);}catch(x){}}}}
+ var cur=app.querySelector('.strip .cur');if(cur&&cur.scrollIntoView){try{var s=cur.parentNode;s.scrollLeft=Math.max(0,cur.offsetLeft-s.clientWidth/2+cur.clientWidth/2);}catch(x){}}
+ save();
+}
+function setPath(path,val){var parts=path.split('.'),o=parts[0]==='p'?P():parts[0]==='c'?C():S;if(!o)return;for(var i=1;i<parts.length-1;i++){o=o[parts[i]];if(o==null)return;}o[parts[parts.length-1]]=val;}
+
+app.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;var a=b.getAttribute('data-act').split(':');var f=ACT[a[0]];if(f)f(a[1],a[2]);});
+app.addEventListener('input',function(e){var t=e.target;
+ if(t.getAttribute('data-find')){S.q=t.value;render();return;}
+ var b=t.getAttribute('data-bind');if(b){setPath(b,t.type==='range'?+t.value:t.value);save();}});
+app.addEventListener('change',function(e){var t=e.target,s=t.getAttribute('data-set');if(!s)return;setPath(s,t.checked);
+ if(s.indexOf('p.lanes.')===0||s.indexOf('p.clips.')===0){var p=P();if(p&&p.plan){var it=items(p),pl={};it.forEach(function(n,i){pl[n]=p.plan[n]||Math.min(7,i+1);});p.plan=pl;}}
+ render();});
+app.addEventListener('toggle',function(e){if(e.target.id==='rulesbox')T.rules=e.target.open;},true);
+app.addEventListener('submit',function(e){e.preventDefault();if(e.target.id==='cmdf'){var i=document.getElementById('cmd');var v=i.value;i.value='';command(v);}});
+
+S=load()||seed();
+if(!C()){S=seed();}
+render();
+})();
+</script>
+</body>
+</html>
