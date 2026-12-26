@@ -4688,6 +4688,46 @@ story: 'It is always a story. Write what is happening, or what happened.',
 entry: 'It is saved. If you want a person now, 988 answers by call or text, any hour.',
 entryNow: 'If you want a person now, 988 answers by call or text, any hour.'
 };
+var QUEST_DEFS = [
+{ id: 'QU004', v: 1, kind: 'main', from: 'curated',
+title: 'Keep your word to yourself',
+intention: 'You mean to start, and a reasonable voice says tomorrow. Each day, do one thing you said you would, on the day you said it.',
+arch: ['AR03', 'AR01'], pats: ['S01'], days: 21,
+levels: [
+{ n: 1, time: 5, how: 'One small thing', practices: [
+{ k: 'release', say: 'Release the pull to put it off.' },
+{ k: 'challenge', say: 'Do one small thing you said you would do today.' }
+] },
+{ n: 2, time: 10, how: 'One thing, at a time you set', practices: [
+{ k: 'release', say: 'Release the pull to put it off.' },
+{ k: 'reframe', say: 'Say it as already true: I do what I said I would.' },
+{ k: 'challenge', say: 'Pick a time this morning. Start when it comes, ready or not.' }
+] },
+{ n: 3, time: 20, how: 'The thing you have put off longest', practices: [
+{ k: 'release', say: 'Release the pull to put it off.' },
+{ k: 'reframe', say: 'Say it as already true: I do what I said I would.' },
+{ k: 'practice', say: 'Sit for two minutes. Hear out the voice that says later.' },
+{ k: 'challenge', say: 'Give fifteen minutes to the thing you have put off longest.' }
+] }
+],
+evidence: { days: 21 }, after: null },
+{ id: 'QU005', v: 1, kind: 'side', from: 'curated',
+title: 'Finish three small things',
+intention: 'You just finished a release. On three days, finish one thing you left half done.',
+arch: ['AR01'], pats: ['S01'], days: 3,
+levels: [{ n: 1, time: 5, how: 'A drawer, a reply, a form', practices: [
+{ k: 'challenge', say: 'Finish one small thing you left half done.' }
+] }],
+evidence: { days: 3 }, after: { on: 'release' } },
+{ id: 'QU006', v: 1, kind: 'side', from: 'curated',
+title: 'Say one plain no',
+intention: 'You kept your word to yourself. Now say no once, to something you would have said yes to just to keep the peace.',
+arch: ['AR03'], pats: ['S16'], days: 1,
+levels: [{ n: 1, time: 5, how: 'One sentence', practices: [
+{ k: 'challenge', say: 'Say no once, kindly, and leave out the excuse.' }
+] }],
+evidence: { days: 1 }, after: { on: 'quest' } }
+];
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -5489,7 +5529,6 @@ CHARGES.forEach(c => { if (S.charge[c] > S.charge[dch])
 dch = c; });
 const will = (Ig / 10) * (It / 10), drag = clamp(DQ / 14, 0, 1) * 1.6 + dist / 10;
 const steer = will >= drag ? 'forced' : 'withheld';
-const mask = sups[0] || hys[0] || cxs[0] || sabs[0] || null;
 let darkB = BANDS[0], darkV = -1;
 BANDS.forEach(b => {
 const gp = W.filter(n => n.b === b), v = gp.reduce((a, n) => a + n.sq, 0) / gp.length;
@@ -5513,7 +5552,7 @@ sabs, cxs, hys, sups, psychopathy, inferno, maskRing, DQ, lawSQ, SQ, PULL, EX, R
 FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, felt, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
 outward, organized, gov,
 INTENT, said: _ir.said, did: _ir.did, becoming: becomingRead(lawRec()),
-will, drag, mask, darkB, darkV, root, rootsIn, weakL, balance: balance() };
+will, drag, darkB, darkV, root, rootsIn, weakL, balance: balance() };
 }
 const SEATPRIM = {};
 BANDS.forEach(function (b) { SEATPRIM[b] = W.filter(function (n) { return n.b === b; })[0]; });
@@ -7107,6 +7146,10 @@ var t = null;
 t = v; });
 return t;
 }
+function markSideDone(p) {
+return questRuns(p).filter(function (r) { var d = questRunDef(r); return !!d && d.kind === 'side' && questState(r).status === 'completed'; })
+.map(function (r) { return { t: questState(r).endedAt }; });
+}
 var FIELD_FIRST = 'from:field';
 function centresAt(p) {
 var m = (p && p.meter) || {}, open = {}, when = {};
@@ -7202,16 +7245,37 @@ d: 'You ran your first release, at your own pace.',
 ic: 'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
 on: function (p) { return markFirstAt(((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && /^addr:/.test(f.k); })); },
 t: function (l) { return l.ground >= 1; } },
+{ k: 'five', draft: true, fam: 'Ground', b: 'Throat', nm: 'Five addresses',
+to: 'Open five different addresses with a release.',
+d: 'Five different addresses opened by release.',
+ic: 'M12 5v14 M5 12h14 M6 6h2 M16 6h2 M6 18h2 M16 18h2',
+t: function (l) { return l.ground >= 5; } },
 { k: 'ten', fam: 'Ground', b: 'Throat', nm: 'Ten addresses',
 to: 'Open ten different addresses with a release. An address is one exact place in your body.',
 d: 'Ten distinct addresses opened. Not ten runs. Ten places.',
 ic: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
 t: function (l) { return l.ground >= 10; } },
+{ k: 'quarter', draft: true, fam: 'Ground', b: 'Throat', nm: 'Twenty five addresses',
+to: 'Open twenty five different addresses with a release.',
+d: 'Twenty five different addresses opened by release.',
+ic: 'M3 3h18v18H3z M3 12h18 M12 3v18',
+t: function (l) { return l.ground >= 25; } },
 { k: 'fifty', fam: 'Ground', b: 'Throat', nm: 'Fifty addresses',
 to: 'Open fifty different addresses with a release.',
 d: 'Fifty. Close to half your addresses have been opened at least once.',
 ic: 'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
 t: function (l) { return l.ground >= 50; } },
+{ k: 'hundred', draft: true, fam: 'Ground', b: 'Throat', nm: 'One hundred addresses',
+to: 'Open one hundred different addresses with a release.',
+d: 'One hundred different addresses opened by release. Nearly the whole body.',
+ic: 'M12 2a10 10 0 100 20 10 10 0 100-20 M12 6a6 6 0 100 12 6 6 0 100-12 M12 10a2 2 0 100 4 2 2 0 100-4',
+t: function (l) { return l.ground >= 100; } },
+{ k: 'sidequest', draft: true, fam: 'Ground', b: 'Throat', nm: 'First side quest',
+to: 'Finish one side quest.',
+d: 'You finished a side quest.',
+ic: 'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
+on: function (p) { return markFirstAt(markSideDone(p)); },
+t: function (l, s, p) { return markSideDone(p).length > 0; } },
 { k: 'centres', draft: true, fam: 'Ground', b: 'Throat', nm: 'All seven centers',
 to: 'Release at least once at each of the seven centers, root to crown.',
 d: 'You have released at least once at each of the seven centers, root to crown.',
@@ -7481,6 +7545,84 @@ return out;
 ACH_EVIDENCE.nm = ACH_EVIDENCE.seq = ACH_EVIDENCE.w = ACH_EVIDENCE.ran = function () { return true; };
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
+var QUEST_V = 1;
+var QUEST_FLOW = { accepted: { from: ['offered'], to: 'accepted' }, declined: { from: ['offered'], to: 'declined' },
+started: { from: ['accepted'], to: 'active' }, paused: { from: ['active'], to: 'paused' }, resumed: { from: ['paused'], to: 'active' },
+completed: { from: ['active', 'paused'], to: 'completed' }, cancelled: { from: ['accepted', 'active', 'paused'], to: 'cancelled' },
+level: { from: ['accepted', 'active', 'paused'], to: null }, proposed: { from: ['accepted', 'active', 'paused'], to: null },
+plan_yes: { from: ['accepted', 'active', 'paused'], to: null }, plan_no: { from: ['accepted', 'active', 'paused'], to: null },
+did: { from: ['active', 'paused', 'completed'], to: null }, corrected: { from: ['offered', 'accepted', 'active', 'paused', 'completed'], to: null },
+lived_said: { from: ['active', 'paused', 'completed'], to: null }, lived_yes: { from: ['active', 'paused', 'completed'], to: null },
+lived_no: { from: ['active', 'paused', 'completed'], to: null } };
+var QUEST_FIRST = { offered: -3, accepted: -2, started: -1 };
+function questDef(id, v) {
+var L = QUEST_DEFS.filter(function (d) { return d.id === id && (v === undefined || d.v === v); });
+return L.length ? L.reduce(function (a, b) { return b.v > a.v ? b : a; }) : null;
+}
+function questRunDef(run) {
+var d = run ? (run.def || questDef(run.q, run.qv)) : null;
+return d && /^QG\./.test(d.id) && /^Close the /.test(d.title) ? Object.assign({}, d, { title: d.title.replace(/^Close/, 'Slay') }) : d;
+}
+function questRuns(p) {
+var Q = p && p.practice && p.practice.quests;
+return Q && Q.v === QUEST_V && Array.isArray(Q.runs) ? Q.runs : [];
+}
+function questState(run) {
+var o = { status: null, level: null, embodiment: 'unknown', pauses: [], edits: [], refs: [], corrections: [], proposal: null,
+offeredAt: null, acceptedAt: null, endedAt: null };
+if (!run || !Array.isArray(run.steps))
+return o;
+run.steps.map(function (s, i) { return { s: s, i: i, t: Date.parse(s.at) }; })
+.sort(function (a, b) { return a.t - b.t || (QUEST_FIRST[a.s.act] || 0) - (QUEST_FIRST[b.s.act] || 0) || a.i - b.i; }).forEach(function (x) {
+var s = x.s, F = QUEST_FLOW[s.act];
+if (s.act === 'offered') {
+if (!o.status) {
+o.status = 'offered';
+o.offeredAt = s.at;
+}
+return;
+}
+if (!F || F.from.indexOf(o.status) < 0)
+return;
+if (F.to)
+o.status = F.to;
+if (s.act === 'accepted') {
+o.level = s.level;
+o.acceptedAt = s.at;
+}
+else if (s.act === 'level') {
+o.edits.push({ at: s.at, what: 'level', from: o.level, to: s.level });
+o.level = s.level;
+o.proposal = null;
+}
+else if (s.act === 'proposed')
+o.proposal = { ver: s.ver, by: s.by, at: s.at };
+else if (s.act === 'plan_yes' || s.act === 'plan_no') {
+if (o.proposal && s.act === 'plan_yes')
+o.edits.push({ at: s.at, what: 'plan', to: o.proposal.ver, by: o.proposal.by });
+o.proposal = null;
+}
+else if (s.act === 'paused')
+o.pauses.push({ from: s.at, to: null });
+else if (s.act === 'resumed')
+o.pauses[o.pauses.length - 1].to = s.at;
+else if (s.act === 'did')
+o.refs.push({ kind: s.ref.kind, id: s.ref.id, on: s.on });
+else if (s.act === 'corrected') {
+if (o.corrections.indexOf(s.about) < 0)
+o.corrections.push(s.about);
+}
+else if (s.act === 'lived_said')
+o.embodiment = o.embodiment === 'confirmed' ? 'confirmed' : 'reported';
+else if (s.act === 'lived_yes')
+o.embodiment = 'confirmed';
+else if (s.act === 'lived_no')
+o.embodiment = 'unknown';
+if (['completed', 'cancelled', 'declined'].indexOf(o.status) >= 0 && !o.endedAt)
+o.endedAt = s.at;
+});
+return o;
+}
 var MORN_KEY = 'morning:';
 function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
 function mornDays(p) { return mornRows(p).length; }
