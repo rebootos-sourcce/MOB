@@ -63,6 +63,8 @@ const J = x => JSON.stringify(x);
 
       await run(); await p.evaluate(() => relAnswer('something_moved')); await flying();
       await p.mouse.click(5, H - 5);
+      if (!rm) { const e = await p.evaluate(() => document.getElementById('rel').getAnimations().map(a => a.effect.getTiming().easing).filter(v => /cubic/.test(v)));
+        ok(e.length >= 1, tag + 'the card comes back on a curve ' + J(e)); }
       s = await state();
       ok(!s.on && s.card && !s.hidden, tag + 'a press skips it and the card is back ' + J(s));
       await p.waitForTimeout(3200);
@@ -112,9 +114,6 @@ const J = x => JSON.stringify(x);
       ok(m.bent, tag + 'the four named curves rise from 0 to 1 and none is a straight line');
       ok(!m.grew.length, tag + 'the circle never grows ' + J(m.grew));
       ok(m.middle < m.edge, tag + "CQ's light returns from the middle out " + J(m));
-      if (!rm) { await run(); await p.evaluate(() => relAnswer('something_moved')); await flying(); await p.evaluate(() => momentStop());
-        const e = await p.evaluate(() => document.getElementById('rel').getAnimations().map(a => a.effect.getTiming().easing).filter(x => /cubic/.test(x)));
-        ok(e.length >= 1, tag + 'the card comes back on a curve ' + J(e)); }
       const cost = await p.evaluate(() => { const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * dpr; c.height = innerHeight * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
         const places = momentPlaces({ places: W.filter(n => n.cf).slice(0, 12).map(n => ({ i: n.i, from: 5, to: 3 })) }), d = momentDisc(), T = [];
         for (let t = 0; t < MOM_END; t += 0.1) { const a = performance.now(); momentFrame(g, d, places, 1, t, false); g.getImageData(0, 0, 1, 1); T.push(performance.now() - a); }
