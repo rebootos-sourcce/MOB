@@ -6446,3 +6446,7 @@ His words: "those you should be building." Each pick is open to his correction.
 - **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
 - **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
 - **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.
+
+## A badge unlocked plays in the hidden panel (26 December)
+
+The owner, typed: "Let's go ahead and keep the animations and sounds for those two panels." Gold on the left for something let go, green on the right for something done. Symbol first, then what it was, with See it and Dismiss. Team picks: only badges won in the last three days open one; a fetter is titled by its opposite word, a saboteur by its own name because the data holds no other; the line under it says only what the record shows ("done on 63 days"), in place of the mock's "You let shame go", which the record cannot prove.

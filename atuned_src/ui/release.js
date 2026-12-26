@@ -2723,6 +2723,8 @@ function relCoolDown(){
   else if(RUN.rcpt.ok&&!RUN.halted)questNamed('release',RUN.id);}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
+ /* the results show these badges, so no panel shows them again */
+ if(typeof ulSeen==='function')ulSeen(RUN.marksNew.map(function(m){return m.k;}));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
  if(RUN.saved&&!RUN.resumed&&RUN.id&&RUN.queue.length)relRaise(relEventRead({id:RUN.id, pre:_pre, post:_post, log:RUN.log,
   aimed:((RUN.hits&&RUN.hits.sab)||[]).map(function(x){return x.nm;})}));

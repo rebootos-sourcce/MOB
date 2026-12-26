@@ -293,6 +293,7 @@ ui/threadmark.js
 ui/revealmotion.js
 ui/revealcards.js
 ui/secret.js
+ui/unlock.js
 ui/stksay.js
 ui/sumstack.js
 ui/sumtalk.js

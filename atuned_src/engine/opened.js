@@ -118,7 +118,7 @@ function openedRead(p,now,o){
    reload, so the record does: p.secrets, one small row each, t when it was
    first drawn and a when it was answered. A record from before this has no
    list, which is a person who has been shown nothing. The host saves. */
-var SECRET_KINDS=['main','side','gold'], SECRET_MAX=60;
+var SECRET_KINDS=['main','side','gold','ach'], SECRET_MAX=200;
 function secretList(p){return p&&Array.isArray(p.secrets)?p.secrets:[];}
 function secretRow(p,id){return secretList(p).filter(function(r){return r.id===id;})[0]||null;}
 /* shown, and not answered since. An answered one that comes back, a quest
@@ -154,7 +154,8 @@ function secretAnswer(p,id,now){
    words  a story of theirs that a finished release worked, where the record
           moved lighter or they said it moved, and nothing says otherwise. A
           loss is never one.
-   badge  a mark or a level earned since they last looked at Achievements
+
+   A badge won is not one of these: it has a panel of its own (ui/unlock.js).
 
    Each is told once, one a day at the most, nothing on a first visit, and
    nothing older than two weeks, which is history and not news. */
@@ -182,8 +183,7 @@ function goldFound(p,now,seen){
  var push=function(id){var x=goldOf(p,id); if(x)out.push(x);};
  marks.forEach(function(m){
   var at=openedMs(m.at); if(at<least)return;
-  if(/^whole:sab:/.test(m.k))push('sab:'+m.k);
-  else if(/^(?:mark|lv):/.test(m.k)&&at>(seen||0))push('badge:'+m.k);});
+  if(/^whole:sab:/.test(m.k))push('sab:'+m.k);});
  var said={};
  ((p.practice&&p.practice.evidence)||[]).forEach(function(v){if(v&&v.metric===RV_METRIC&&v.session_id)said[v.session_id]=v.value;});
  rcptOf(p.id,false).forEach(function(r){

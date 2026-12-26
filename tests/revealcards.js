@@ -132,7 +132,14 @@ else {
   ok(!E.goldDue(y, NOW + 30 * 24 * H, {}), 'two weeks on it is not news');
   y.achieve.marks = [{ k: 'mark:first', at: iso(NOW - H), v: 1, ev: ['state:first'] }]; y.secrets = [];
   y.story.entries = [];
-  au = E.goldDue(y, NOW, {}); ok(au && au.sub === 'badge' && au.line === 'You earned First run.', 'a badge by its name: ' + J(au));
+  au = E.goldDue(y, NOW, {}); ok(!au || au.sub !== 'badge', 'a badge is not a gold one, it has its own panel: ' + J(au));
+    let un = E.achUnlocks(y, NOW); ok(un.some(x => x.t.id === 'mark:first' && x.side === 'green'), 'and it is an unlock, green: ' + J(un.map(x => [x.t.id, x.side])));
+    const top = E.chalLevels(3) || 3;
+    y.achieve.marks = [{ k: 'lv:' + top + ':ch:cf:Shame', at: iso(NOW - H), v: 3, ev: ['day:1:ch:cf:Shame'] }];
+    un = E.achUnlocks(y, NOW); ok(!un.length || (un[0].t.id === 'ch:cf:Shame' && un[0].side === 'gold'), 'a fetter badge is gold: ' + J(un.map(x => [x.t.id, x.side])));
+    y.achieve.marks = [{ k: 'mark:first', at: iso(NOW - 6 * 24 * H), v: 1, ev: ['state:first'] }, { k: 'mark:told', at: null, v: 1, ev: ['state:told'] }];
+    ok(!E.achUnlocks(y, NOW).length, 'nothing won last week, and nothing undated, is announced');
+    y.achieve.marks = [{ k: 'mark:first', at: iso(NOW - H), v: 1, ev: ['state:first'] }];
   ok(!E.goldDue(y, NOW, { seen: NOW }), 'and not one they have since looked at');
   ok(!E.goldOf(y, 'words:' + told.t), 'a story they deleted is quoted nowhere');
   const t2 = tell(y, NOW - 27 * H, FROZE); y.achieve.marks = [];

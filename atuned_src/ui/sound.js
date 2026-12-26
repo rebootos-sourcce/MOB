@@ -610,6 +610,22 @@ SFX.push({k:'secret', at:'a hidden panel on the Story page opening by itself', m
   {w:'noise',bp:2400,bp1:3200,q:6,at:0,a:400,r:30,pk:0.030},
   {w:'sine',f:1174.66,p2:2,g2:0.10,at:420,a:5,r:850,pk:0.070,lp:3200},
   {w:'sine',f:783.99,at:420,a:8,r:700,pk:0.028,lp:2600}]});
+/* A BADGE UNLOCKED, 26 December, the two sounds he approved, one a side, for
+   the hidden panel alone (ui/unlock.js). Both start as the seed lands: a low
+   knock, air and one note drawn up together, a hole of silence, then gold is
+   one full bell falling slowly and green is three quick steps up. panel says
+   they belong to that panel's motion and run its length. */
+(function(){
+ var bell=function(f,at,r,pk,p2){return {w:'sine',f:f,p2:p2||2,g2:0.2,at:at,a:3,r:r,pk:pk,lp:5200};};
+ var lead=[{w:'sine',f:196,p2:2.1,g2:0.2,at:0,a:3,r:220,pk:0.03,lp:1600},
+  {w:'noise',bp:1500,bp1:3400,q:4,at:460,a:505,r:14,pk:0.022},
+  {w:'sine',f:392,f1:587,gl:515,at:460,a:505,r:14,pk:0.022,lp:2600}];
+ var dust=[0,1,2,3,4,5].map(function(i){return {w:'sine',f:[2349,3136,2637][i%3],at:1180+85*i+(i*17)%31,a:2,r:420,pk:+(0.006*(1-i/8)).toFixed(4),lp:6000};});
+ SFX.push({k:'ungold', at:'a badge for something let go, unlocking in the hidden panel', max:3300, long:true, panel:true, ceil:0.12, gap:1500, buzz:[10,990,30],
+  parts:lead.concat([bell(783.99,1020,2200,0.050),bell(392,1024,2000,0.034),bell(1174.66,1070,2100,0.028),bell(1567.98,1140,1500,0.010)],dust)});
+ SFX.push({k:'ungreen', at:'a badge for something done, unlocking in the hidden panel', max:2900, long:true, panel:true, ceil:0.12, gap:1500, buzz:[10,990,14,70,14,70,24],
+  parts:lead.concat([bell(783.99,1020,800,0.050),bell(1174.66,1105,900,0.052),bell(1567.98,1190,1700,0.050),bell(392,1190,1400,0.025)],dust)});
+})();
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){
@@ -908,7 +924,8 @@ function sfxMarkNew(){
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
  SFX_FRESH=fresh;
- return fresh.length>0;}
+ /* a badge that will have a panel is heard there, once, and not here too */
+ return fresh.filter(function(k){return !(typeof ulTakes==='function'&&ulTakes(k));}).length>0;}
 /* the awards the last press took in, marked heard (2) once the mark sounds */
 var SFX_FRESH=[];
 /* an award earned and not taken in yet, asked without taking it */
@@ -995,7 +1012,7 @@ try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventLi
 var SFX_YES={richOneIn:5, voicings:{a:1, b:1.0595, c:0.9439},
  acts:{bank:{row:'bank', cap:3}, story:{row:'kept', cap:3},
   ritual:{row:'done'}, challenge:{row:'done', rich:true}}};
-var SFX_GOOD={kept:1,done:1,mark:1,bank:1,secret:1};
+var SFX_GOOD={kept:1,done:1,mark:1,bank:1,secret:1,ungold:1,ungreen:1};
 var SFX_HEAVY_UNTIL=0, SFX_HEAVY_MS=15000;
 /* a loss or the safety line was just kept: nothing chimes for a while, the
    award card's own cue included */

@@ -302,6 +302,36 @@ function achFetterReleased(p,nm){
  ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){
   var i=String(k).split(':')[0]; if(BY[+i]&&BY[+i].cf===nm)seen[i]=1;});
  return Object.keys(seen).length;}
+/* WHAT WAS UNLOCKED, AND WHEN, 26 December. The hidden panel plays a badge's
+   symbol and names it, so it needs the day each earned one was won, and only
+   the record's own receipts say it: the mark's, the last level's, or the
+   latest of a seal's parts. No receipt, or an undated one, is history and is
+   never announced. UNLOCK_DAYS keeps an older record from opening one panel
+   after another for things done weeks ago (the team's pick) */
+var UNLOCK_DAYS=3;
+function achEarnedAt(p,t,rows){
+ var by={}; ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){if(x&&x.at)by[x.k]=Date.parse(x.at);});
+ var one=function(t){
+  if(t.kind==='seal'){
+   var of=((xwOf(t.id)||{gate:{}}).gate.of)||[], last=0;
+   var all=of.every(function(sid){
+    var got=sid.indexOf('seal:')===0
+     ?one({id:sid, kind:'seal'})
+     :ACH_PARTS.reduce(function(a,part){var x=by['seal:'+sid.slice(6)+':'+part]; return a&&x?Math.max(a,x):0;},1);
+    last=Math.max(last,got); return !!got;});
+   return all?last:0;}
+  if(t.label==='challenge')return by['lv:'+chalLevels(achRuleOf(p,t.id))+':'+t.id]||0;
+  return by[t.id]||0;};
+ return one(t);}
+/* the earned rows won in the last few days, oldest first. side is what it was:
+   gold for something let go, green for something done */
+function achUnlocks(p,now){
+ now=now||Date.now();
+ var rows=achievementsRead(p,{now:now}), least=pracDay(now)-UNLOCK_DAYS+1;
+ return rows.filter(function(t){return t.state==='earned';}).map(function(t){
+  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green'};})
+  .filter(function(x){return x.at&&pracDay(x.at)>=least;})
+  .sort(function(a,b){return a.at-b.at;});}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
    already marked is not written twice and answers same. */
 function achSealMark(p,k,part,now){
@@ -646,7 +676,7 @@ function achMaintenance(p,id){
  if(chalLevelKept(p,id)<chalLevels(achRuleOf(p,id)))return null;
  var r=xwOf(id);
  return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNLOCK_DAYS:UNLOCK_DAYS, achUnlocks:achUnlocks, achEarnedAt:achEarnedAt,
  XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the XW table reads that the contract never carried,

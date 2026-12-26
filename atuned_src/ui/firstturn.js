@@ -169,6 +169,7 @@ function fsOpen(){
  var won=FS.got.slice();
  FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
  if(!fsCard()){FS.up=false; return false;}
+ if(typeof ulSeen==='function')ulSeen(won);
  FS.owed=won.length?won:null;   /* what this card names is heard once, with it (rvReveal) */
  if(!FS.hello)fhCard();   /* and CQ says it (ui/hubfirst.js) */
  rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}

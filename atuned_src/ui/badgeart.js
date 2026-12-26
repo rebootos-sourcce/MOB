@@ -268,5 +268,9 @@ var BADGEART=(function(){
   /* what the gates read: the player, one badge, and one story frame */
   state:function(){var e=lead(); return {on:e?e.id:'',mode:e?e.mode:'',timer:!!raf,n:L.length,moving:L.map(function(x){return x.id;})};},
   one:function(id){var e=C[id]; return e?{lv:e.lv,from:e.from,vis:e.vis,drawn:e.drawn,mode:e.mode,played:!!e.played,over:!!e.over}:null;},
-  frameFor:function(id,x,t){var p=get(id); p.frame(x,x.canvas.width,x.canvas.height,p.story(t));}};
+  /* the hidden panel's own frame: flags are the seven seals a seal draws */
+  single:function(id){var p=get(id); return !!(p&&p.single);},
+  frameFor:function(id,x,t,flags){var p=get(id); p.c=flags||null; p.frame(x,x.canvas.width,x.canvas.height,p.story(t));},
+  /* a banner is five windows wide, so a round place takes its finished one */
+  face:function(id,x){var d=x.canvas.width; get(id).small(x,4,d/2,d/2,d,'lit');}};
 })();

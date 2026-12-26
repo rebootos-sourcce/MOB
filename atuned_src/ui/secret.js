@@ -58,6 +58,9 @@ function sxGold(){
    ring by now, gives way to one */
 function sxWant(){
  if(!sxStory()||!questCalm())return null;
+ /* a badge just won comes first, one at a time, and stays until answered */
+ if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
+ if(!sxUp()){var u=ulNext(); if(u)return u;}
  if(SX.id&&SX.m&&SX.m.tone==='gold')return goldOf(CURP,SX.id)?SX.m:null;
  var g=sxNow();
  if(g&&!secretSeen(CURP,g.id))return g;
@@ -79,6 +82,7 @@ function sxGreenSay(x){
    a gold one of their words is read off the story again, so a story they
    deleted is quoted nowhere and its row is passed over. */
 function sxPast(r){
+ if(r.k==='ach')return ulPast(r);
  var gold=r.k==='gold', x=gold?goldOf(CURP,r.id):null;
  if(gold&&!x){
   var sub=r.id.slice(0,r.id.indexOf(':')); if(sub==='words')return null;
@@ -92,6 +96,7 @@ function sxPast(r){
 /* what is waiting first, then every earlier one they have truly been shown */
 function sxAll(){
  var L=[], has={}, add=function(m){if(m&&!has[m.id]){has[m.id]=1; L.push(m);}};
+ add(ulNext());
  var q=questRingDue(); if(q)add(sxGreenSay(q));
  var seen=+devGet('achseen')||0, au=goldDue(CURP,Date.now(),{seen:seen}); if(au)add(sxGoldSay(au));
  var R=secretList(CURP).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0;});
@@ -201,7 +206,21 @@ function sxRing(g,tone,quiet){
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
   setTimeout(function(){s.remove();},920);}};}
 /* the panel, drawn: the pinstripe from the top middle, the mark, the words */
+/* where it stands across. It moves in toward the face to get out from under
+   the round button in that corner; only where there is no room for that does
+   it go below the button, and then it has that much less of the circle */
+function sxSpot(g,gold,under){
+ var W=SX_W, x=0, least=8, s0=g.st.getBoundingClientRect(), cap=Math.floor(2*g.rf);
+ if(!under){
+  x=(gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2)-W/2;
+  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect();
+  if(b&&b.width&&b.left-s0.left<x+W+8&&b.right-s0.left>x-8){
+   var nx=gold?b.right-s0.left+8:b.left-s0.left-8-W;
+   if(gold?nx+W<=g.x-g.out:nx>=g.x+g.out)x=nx;
+   else{least=b.bottom-s0.top+8; cap=Math.min(cap,Math.floor(g.y+g.rf-least));}}}
+ return {x:x, least:least, cap:cap};}
 function sxPanel(m,g,host,under){
+ if(m.k==='ach')return ulPanel(m,g,host,under);
  var gold=m.tone==='gold', T=SX_TONE[m.tone];
  var P=sxH('section','sxp'+(g.compact?' compact':'')+(gold?' au':''));
  P.setAttribute('aria-label',m.kicker); P.setAttribute('aria-live','polite'); host.appendChild(P);
@@ -218,17 +237,7 @@ function sxPanel(m,g,host,under){
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy); ink.push(dy);}
  P.append(spot,words,btns);
  if(SX.ask&&SX.ask.L.length>1)sxNav(P);
- /* where it stands across. It moves in toward the face to get out from under
-    the round button in that corner; only where there is no room for that does
-    it go below the button, and then it has that much less of the circle */
- var W=SX_W, x=0, least=8, s0=g.st.getBoundingClientRect(), cap=Math.floor(2*g.rf);
- if(!under){
-  x=(gold?(g.x-g.out)/2:(g.x+g.out+g.w)/2)-W/2;
-  var k=document.getElementById(gold?'stkey':'strtalk'), b=k&&k.getBoundingClientRect();
-  if(b&&b.width&&b.left-s0.left<x+W+8&&b.right-s0.left>x-8){
-   var nx=gold?b.right-s0.left+8:b.left-s0.left-8-W;
-   if(gold?nx+W<=g.x-g.out:nx>=g.x+g.out)x=nx;
-   else{least=b.bottom-s0.top+8; cap=Math.min(cap,Math.floor(g.y+g.rf-least));}}}
+ var W=SX_W, at=sxSpot(g,gold,under), x=at.x, least=at.least, cap=at.cap;
  /* NEVER TALLER THAN SEAQ'S OWN BLACK CIRCLE, 26 December. The owner: "the
     secret panels don't make their height any taller than 'CQ'." It was a
     typed 444 against a circle of 416, and 521 with the arrows under the
@@ -288,7 +297,7 @@ function sxOpen(){
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
  if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
- if(SX.m.tone==='green'&&!SX.ask)SX.greened=true;
+ if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
 function sxShown(m){
@@ -330,7 +339,9 @@ function sxPaint(){
   if(SX.at&&SX.at!==at&&SX.ring){SX.ring.el.remove(); SX.ring=sxRing(g,m.tone,true); if(SX.panel&&!SX.panel.under){SX.panel.el.remove(); SX.panel=null; sxOpen(); sxStill();}}
   SX.at=at;
   if(SX.step==='wait'){
-   if(secretSeen(CURP,m.id)){SX.ring=sxRing(g,m.tone); SX.step='seen';}
+   /* a badge has no chime before it: its own two sounds are inside its motion */
+   if(m.k==='ach'){if(sxQuiet()){SX.ring=sxRing(g,m.tone); sxOpen();}}
+   else if(secretSeen(CURP,m.id)){SX.ring=sxRing(g,m.tone); SX.step='seen';}
    else if(sxQuiet()){SX.ring=sxRing(g,m.tone); SX.step='lit'; sxWait(1600,sxSound);}}
   else if(SX.step==='held'&&sxQuiet())sxSound();
   else if(SX.step==='chimed'&&sxQuiet())sxOpen();}
@@ -341,6 +352,8 @@ function sxStill(){if(SX.panel)SX.panel.el.getAnimations({subtree:true}).forEach
 function sxGone(all){
  var p=SX.panel, r=SX.ring, ms=0;
  SX.T.forEach(clearTimeout); SX.T=[];
+ /* closing a badge's panel, by Escape or the ring, is Dismiss */
+ if(!SX.ask&&!all&&p&&SX.m&&SX.m.k==='ach'){if(secretAnswer(CURP,SX.m.id))pSave(); all=true;}
  /* closing what they asked for takes the ring with it; what still waits draws
     its own again */
  if(SX.ask){all=true; SX.ask=null;}
@@ -355,6 +368,11 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
+ if(m.k==='ach'){
+  if(secretAnswer(CURP,m.id))pSave();
+  SX.after=sxMark(); sxGone(true);
+  if(a==='seeit')ulSee(m.ach);
+  return;}
  if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
