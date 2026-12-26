@@ -46051,8 +46051,8 @@ function markFirstAt(rows){
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
 /* the side quests finished, each as the day it closed */
-function markSideDone(p){
- return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+function markQuestDone(p,kind){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind===kind&&questState(r).status==='completed';})
   .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
@@ -46196,12 +46196,19 @@ var MARKS=[
     rings its archetypes; a side quest closed and the page said nothing. It
     completes only when its pattern stops forming, so the mark is the
     engine's own word for it. Draft name */
+ /* and a main quest had only its archetypes' rings, with no badge to open */
+ {k:'mainquest', draft:true, fam:'Ground', b:'Throat', nm:'First main quest',
+  to:'Finish one main quest.',
+  d:'You finished a main quest.',
+  ic:'M3 20l7-11 4 6 3-4 4 9z M17 11V3 M17 3h5l-2 2.5 2 2.5h-5',
+  on:function(p){return markFirstAt(markQuestDone(p,'main'));},
+  t:function(l,s,p){return markQuestDone(p,'main').length>0;}},
  {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
   to:'Finish one side quest.',
   d:'You finished a side quest.',
   ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
-  on:function(p){return markFirstAt(markSideDone(p));},
-  t:function(l,s,p){return markSideDone(p).length>0;}},
+  on:function(p){return markFirstAt(markQuestDone(p,'side'));},
+  t:function(l,s,p){return markQuestDone(p,'side').length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The
@@ -54916,16 +54923,39 @@ function achEarnedAt(p,t,rows){
      :ACH_PARTS.reduce(function(a,part){var x=by['seal:'+sid.slice(6)+':'+part]; return a&&x?Math.max(a,x):0;},1);
     last=Math.max(last,got); return !!got;});
    return all?last:0;}
+  /* the day the last of its saboteurs was won */
+  if(t.label==='stack')return t.parts.reduce(function(a,id){return Math.max(a,one({id:id, kind:'saboteur', label:'challenge'}));},0);
   if(t.label==='challenge')return by['lv:'+chalLevels(achRuleOf(p,t.id))+':'+t.id]||0;
   return by[t.id]||0;};
  return one(t);}
+/* A COMPLEX AND A HYPER COMPLEX ARE EARNED THROUGH THEIR SABOTEURS, 26
+   December, the team's pick: nothing said what earns one. A complex's are the
+   ones CXROSTER names, a hyper complex's are the ones SAB_LIB files in its
+   family, and it is earned when every one of those challenges is earned. Read
+   off the rows and written nowhere, so no record changes and no point is paid.
+   The seat is the family's (a complex takes its first saboteur's). Kept out of
+   achievementsRead, whose list is the challenges and the marks. */
+function achStackRows(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ var seatOf=function(fam){return (HCX_LIB.filter(function(h){return h.nm===fam;})[0]||{}).b||null;};
+ var row=function(kind,nm,seat,sabs){
+  var parts=sabs.map(function(s){return xwSabId(KB_KEY(s));});
+  var won=parts.filter(function(id){return by[id]&&by[id].state==='earned';}).length;
+  var under=parts.some(function(id){return by[id]&&by[id].state!=='available';});
+  return {id:kind+':'+KB_KEY(nm).replace(/\s+/g,'_'), kind:kind, label:'stack', nm:nm, seat:seat, sub:null, parts:parts,
+   state:parts.length&&won===parts.length?'earned':under?'active':'available'};};
+ return CXROSTER.map(function(c){
+   var first=SAB_LIB.filter(function(s){return KB_KEY(s.nm)===KB_KEY(c.sab[0]);})[0];
+   return row('cx',c.nm,first?seatOf(first.hcx):null,c.sab);})
+  .concat(HCX_LIB.map(function(h){
+   return row('hy',h.nm,h.b,SAB_LIB.filter(function(s){return s.hcx===h.nm;}).map(function(s){return s.nm;}));}));}
 /* the earned rows won in the last few days, oldest first. side is what it was:
    gold for something let go, green for something done */
 function achUnlocks(p,now){
  now=now||Date.now();
  var rows=achievementsRead(p,{now:now}), least=pracDay(now)-UNLOCK_DAYS+1;
- return rows.filter(function(t){return t.state==='earned';}).map(function(t){
-  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green'};})
+ return rows.concat(achStackRows(rows)).filter(function(t){return t.state==='earned';}).map(function(t){
+  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green'};})
   .filter(function(x){return x.at&&pracDay(x.at)>=least;})
   .sort(function(a,b){return a.at-b.at;});}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
@@ -55273,7 +55303,7 @@ function achMaintenance(p,id){
  var r=xwOf(id);
  return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNLOCK_DAYS:UNLOCK_DAYS, achUnlocks:achUnlocks, achEarnedAt:achEarnedAt,
- XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
+ XW_LABELS:XW_LABELS, achStackRows:achStackRows, CXROSTER:CXROSTER, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the XW table reads that the contract never carried,
     so a headless check had no route to compare against them */
@@ -57798,7 +57828,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -57926,7 +57956,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_BACK]}]});
+ {name:'back',kind:'read',words:[HUB_PUSH]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
@@ -57986,7 +58016,28 @@ var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can
 function hubSmall(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
+/* PUTTING CQ RIGHT IS NOT PART OF THE STORY, 26 December. With no reply model
+   "no, that's wrong" and "you keep asking me the same thing" were filed as
+   lines of the person's day, kept in the draft and committed with it. The
+   whole turn has to be the correction or the complaint: "that's wrong, she was
+   my sister" carries the story and stays, "it was wrong" is about the day, and
+   "that is not me" still lands its verdict and stays. */
+var HUB_PUSH_1="(?:(?:that|this)(?:'s|s| is)? (?:not (?:quite |really )?(?:right|true|correct|it)|wrong|incorrect)"
+ +"|(?:that|this) isn't (?:right|true|correct|it)"
+ +"|(?:(?:that's|thats|that is|this is) )?not what i (?:said|meant)"
+ +"|i (?:didn't|did not|never) (?:say|said|mean) that"
+ +"|you(?:'ve| have)? got (?:that|it|me) wrong"
+ +"|you(?:'re|re| are) (?:wrong|not listening(?: to me)?|not hearing me|repeating yourself)"
+ +"|you (?:misheard|misunderstood)(?: me)?"
+ +"|you keep (?:asking|saying|repeating)(?: me)?(?: (?:that|this|yourself|the same (?:things?|questions?)(?: again)?))?"
+ +"|you (?:have )?already (?:asked|said)(?: me)? that|you (?:asked|said)(?: me)? that already"
+ +"|stop (?:repeating yourself|saying that|asking(?: me)?(?: (?:that|this|questions|that question))?))";
+var HUB_PUSH=new RegExp("^(?:(?:(?:no|nope|nah|wait|actually|hey|um|uh|ok|okay|sorry|so|please|cq|seaq) )*"
+ +HUB_PUSH_1+"(?: (?:at all|again|please|cq|seaq|though))*(?: |$))+$");
+function hubPushback(text){
+ return HUB_PUSH.test(String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim());}
 function hubAside(text){
+ if(hubPushback(text))return true;
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
  var it=srcIntent(text); if(!it||it.intent==='reject')return false;

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7374 b1e2e924 2026-12-26 20:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v7403 c9e4b4c1 2026-12-26 21:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13742,7 +13742,7 @@ html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-
 .avr-bnd .avp-in{min-height:40px}
 html body.tab-intake #iq:has(.avp){overflow:hidden}
 html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
-.avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
+
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
 /* an open seat takes its own height; the shut ones share what is left, so an open body never lies over the next row */
@@ -14626,6 +14626,33 @@ html body #ana .ana-wrap{padding:8px 6px}
    gigantic real estate. When it's unnecessary on the mobile version." A computer has read these as slim rows since rule
    157; a phone kept the big dials. They stay in the page, because the rows and SeaQ read their figures from them. */
 @media(max-width:900px){html body.tab-field #fdock{display:none!important}}
+/* Refine CQ, the talk (ui/refine.js): the centre, one question, the quiz's look */
+.rq{position:absolute;inset:0;z-index:4;overflow-y:auto;display:flex;border-radius:inherit;background:var(--panel);color:var(--ink)}
+.rq-in{margin:auto;box-sizing:border-box;width:100%;max-width:560px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.rq-in [hidden]{display:none!important}
+.rq-face{position:relative;width:min(180px,40vw,22vh);aspect-ratio:1;border-radius:50%;flex:none}
+.rq-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.rq-line{margin:0;font-size:21px;line-height:1.45;color:var(--ink);text-wrap:balance}
+.rq-scale,.rq-say,.rq-privacy{margin:0;font-size:14px;line-height:1.5;color:var(--mid)}
+.rq-say{min-height:1.5em}
+.rq-privacy{font-size:12px}
+.rq-heard{margin:0;min-height:52px;line-height:52px;font-size:42px;font-weight:600;color:var(--ink)}
+.rq-type{display:flex;gap:8px}
+.rq-type input{width:88px;min-height:44px;text-align:center;font:600 20px var(--sans,inherit);border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink)}
+.rq-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}
+.rq .btn{min-height:44px;min-width:44px;margin:0;padding:0 16px;border-radius:999px}
+.rq .btn.rq-kb{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+.rq-kb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rq-kb[aria-pressed="true"]{border-color:var(--ink)}
+.rq-a{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mid);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body.tab-intake #stage:has(#avcq){background:var(--panel)}
+/* the written-answer card stands on the same ground as the talk, not on a dark sheet */
+#stage:has(#avcq) .avq-scrim{background:var(--panel)}
+#stage:has(#avcq) .avq-card{box-shadow:none;border:1px solid var(--edge)}
+html body.tab-intake #iq:has(#avcq){overflow:hidden}
+html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
+@media (max-width:900px){.rq{position:relative;inset:auto;min-height:calc(100svh - 190px);scroll-margin-top:72px}
+ html body.tab-intake #iq:has(#avcq) #avbody,html body.tab-intake #iq:has(#avcq) #avbody>.av{height:auto}}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -61198,8 +61225,8 @@ function markFirstAt(rows){
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
 /* the side quests finished, each as the day it closed */
-function markSideDone(p){
- return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+function markQuestDone(p,kind){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind===kind&&questState(r).status==='completed';})
   .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
@@ -61343,12 +61370,19 @@ var MARKS=[
     rings its archetypes; a side quest closed and the page said nothing. It
     completes only when its pattern stops forming, so the mark is the
     engine's own word for it. Draft name */
+ /* and a main quest had only its archetypes' rings, with no badge to open */
+ {k:'mainquest', draft:true, fam:'Ground', b:'Throat', nm:'First main quest',
+  to:'Finish one main quest.',
+  d:'You finished a main quest.',
+  ic:'M3 20l7-11 4 6 3-4 4 9z M17 11V3 M17 3h5l-2 2.5 2 2.5h-5',
+  on:function(p){return markFirstAt(markQuestDone(p,'main'));},
+  t:function(l,s,p){return markQuestDone(p,'main').length>0;}},
  {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
   to:'Finish one side quest.',
   d:'You finished a side quest.',
   ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
-  on:function(p){return markFirstAt(markSideDone(p));},
-  t:function(l,s,p){return markSideDone(p).length>0;}},
+  on:function(p){return markFirstAt(markQuestDone(p,'side'));},
+  t:function(l,s,p){return markQuestDone(p,'side').length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The
@@ -69852,16 +69886,39 @@ function achEarnedAt(p,t,rows){
      :ACH_PARTS.reduce(function(a,part){var x=by['seal:'+sid.slice(6)+':'+part]; return a&&x?Math.max(a,x):0;},1);
     last=Math.max(last,got); return !!got;});
    return all?last:0;}
+  /* the day the last of its saboteurs was won */
+  if(t.label==='stack')return t.parts.reduce(function(a,id){return Math.max(a,one({id:id, kind:'saboteur', label:'challenge'}));},0);
   if(t.label==='challenge')return by['lv:'+chalLevels(achRuleOf(p,t.id))+':'+t.id]||0;
   return by[t.id]||0;};
  return one(t);}
+/* A COMPLEX AND A HYPER COMPLEX ARE EARNED THROUGH THEIR SABOTEURS, 26
+   December, the team's pick: nothing said what earns one. A complex's are the
+   ones CXROSTER names, a hyper complex's are the ones SAB_LIB files in its
+   family, and it is earned when every one of those challenges is earned. Read
+   off the rows and written nowhere, so no record changes and no point is paid.
+   The seat is the family's (a complex takes its first saboteur's). Kept out of
+   achievementsRead, whose list is the challenges and the marks. */
+function achStackRows(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ var seatOf=function(fam){return (HCX_LIB.filter(function(h){return h.nm===fam;})[0]||{}).b||null;};
+ var row=function(kind,nm,seat,sabs){
+  var parts=sabs.map(function(s){return xwSabId(KB_KEY(s));});
+  var won=parts.filter(function(id){return by[id]&&by[id].state==='earned';}).length;
+  var under=parts.some(function(id){return by[id]&&by[id].state!=='available';});
+  return {id:kind+':'+KB_KEY(nm).replace(/\s+/g,'_'), kind:kind, label:'stack', nm:nm, seat:seat, sub:null, parts:parts,
+   state:parts.length&&won===parts.length?'earned':under?'active':'available'};};
+ return CXROSTER.map(function(c){
+   var first=SAB_LIB.filter(function(s){return KB_KEY(s.nm)===KB_KEY(c.sab[0]);})[0];
+   return row('cx',c.nm,first?seatOf(first.hcx):null,c.sab);})
+  .concat(HCX_LIB.map(function(h){
+   return row('hy',h.nm,h.b,SAB_LIB.filter(function(s){return s.hcx===h.nm;}).map(function(s){return s.nm;}));}));}
 /* the earned rows won in the last few days, oldest first. side is what it was:
    gold for something let go, green for something done */
 function achUnlocks(p,now){
  now=now||Date.now();
  var rows=achievementsRead(p,{now:now}), least=pracDay(now)-UNLOCK_DAYS+1;
- return rows.filter(function(t){return t.state==='earned';}).map(function(t){
-  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green'};})
+ return rows.concat(achStackRows(rows)).filter(function(t){return t.state==='earned';}).map(function(t){
+  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green'};})
   .filter(function(x){return x.at&&pracDay(x.at)>=least;})
   .sort(function(a,b){return a.at-b.at;});}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
@@ -70209,7 +70266,7 @@ function achMaintenance(p,id){
  var r=xwOf(id);
  return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNLOCK_DAYS:UNLOCK_DAYS, achUnlocks:achUnlocks, achEarnedAt:achEarnedAt,
- XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
+ XW_LABELS:XW_LABELS, achStackRows:achStackRows, CXROSTER:CXROSTER, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the XW table reads that the contract never carried,
     so a headless check had no route to compare against them */
@@ -72756,7 +72813,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -72884,7 +72941,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_BACK]}]});
+ {name:'back',kind:'read',words:[HUB_PUSH]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
@@ -72944,7 +73001,28 @@ var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can
 function hubSmall(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
+/* PUTTING CQ RIGHT IS NOT PART OF THE STORY, 26 December. With no reply model
+   "no, that's wrong" and "you keep asking me the same thing" were filed as
+   lines of the person's day, kept in the draft and committed with it. The
+   whole turn has to be the correction or the complaint: "that's wrong, she was
+   my sister" carries the story and stays, "it was wrong" is about the day, and
+   "that is not me" still lands its verdict and stays. */
+var HUB_PUSH_1="(?:(?:that|this)(?:'s|s| is)? (?:not (?:quite |really )?(?:right|true|correct|it)|wrong|incorrect)"
+ +"|(?:that|this) isn't (?:right|true|correct|it)"
+ +"|(?:(?:that's|thats|that is|this is) )?not what i (?:said|meant)"
+ +"|i (?:didn't|did not|never) (?:say|said|mean) that"
+ +"|you(?:'ve| have)? got (?:that|it|me) wrong"
+ +"|you(?:'re|re| are) (?:wrong|not listening(?: to me)?|not hearing me|repeating yourself)"
+ +"|you (?:misheard|misunderstood)(?: me)?"
+ +"|you keep (?:asking|saying|repeating)(?: me)?(?: (?:that|this|yourself|the same (?:things?|questions?)(?: again)?))?"
+ +"|you (?:have )?already (?:asked|said)(?: me)? that|you (?:asked|said)(?: me)? that already"
+ +"|stop (?:repeating yourself|saying that|asking(?: me)?(?: (?:that|this|questions|that question))?))";
+var HUB_PUSH=new RegExp("^(?:(?:(?:no|nope|nah|wait|actually|hey|um|uh|ok|okay|sorry|so|please|cq|seaq) )*"
+ +HUB_PUSH_1+"(?: (?:at all|again|please|cq|seaq|though))*(?: |$))+$");
+function hubPushback(text){
+ return HUB_PUSH.test(String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim());}
 function hubAside(text){
+ if(hubPushback(text))return true;
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
  var it=srcIntent(text); if(!it||it.intent==='reject')return false;
@@ -117648,59 +117726,6 @@ function avDetail(st,a){
   +(function(t){return t?'<p class="av-cmp">'+t+'</p>':'';})(avCompare(a,rt,st.r))+'</div>';
  return out;}
 
-/* ---------------- the intake questions, as situations ----------------
-   His, round JP: "with the laws of integrity questions, we want to ask them
-   moral questions. You see a beggar on the street, do you walk over them or
-   give them money? You see two kids fighting, do you choose sides or break it
-   up? We kind of want to mix it up so that we can pin down where a person is."
-
-   THE FORMAT. A situation is one framing of one law, answered by picking what
-   you would do. Each choice carries the value it writes, on the same eleven
-   point scale the framing is answered on, into the same slot of
-   CURP.intake.answers. So iqScore, iqApply and CQ read a situation exactly as
-   they read the number it replaces, and the list below it shows the framing
-   as answered. Nothing downstream learns a second shape.
-
-   Both are his two examples and both are the left framing, "when it costs you
-   something", because each costs the person something to do right: the money,
-   and walking into somebody else's fight. Which law each belongs to is ours
-   and is the first thing to overrule: the man asking for money is Generosity,
-   "give without a ledger"; the fight is Non-Harm, "take the option that costs
-   others least", which is what separates breaking it up from taking a side.
-
-   THIS IS A SECOND WRITER OF INTAKE ANSWERS, and that is a real cost, named
-   rather than hidden. The answer itself goes through iqAnswer (engine/
-   intake.js), the one write intakeui.js presses too, then iqApply, pSave,
-   syncLw. The two must move together until the situations
-   live in engine/intake.js beside Q3 and intakeui.js renders them, which is
-   the follow-up this block exists to make obvious. Sixty one framings are
-   still numbers. */
-var AV_DILEMMA=[
- {law:'Generosity', side:'left',
-  q:'A man outside the shop asks you for money. You have cash in your pocket.',
-  opts:[{t:'You give him some',v:10},{t:'You say sorry and keep walking',v:3},{t:'You walk past like he is not there',v:0}]},
- {law:'Non-Harm', side:'left',
-  q:'Two kids are fighting in the park, and one of them is getting hurt.',
-  opts:[{t:'You go over and break it up',v:10},{t:'You pick the side you think is right',v:3},{t:'You keep walking',v:0}]}];
-function avDilIdx(d){
- var li=-1; SI.forEach(function(l,i){if(l.nm===d.law)li=i;});
- var ti=-1; Q3.forEach(function(t,i){if(t.k===d.side)ti=i;});
- return (li<0||ti<0)?-1:li*3+ti;}
-function avDilHTML(){
- var A=(CURP&&CURP.intake&&CURP.intake.answers)||[];
- var out='<section class="avsit"><div class="avq-row"><div class="pm-eye">Situations</div>'
-  +(avqWaiting()?'<button type="button" class="btn" data-avqopen data-tip-t="Answer SeaQ" data-tip="Questions waiting.">Answer SeaQ</button>':'')+'</div>';
- AV_DILEMMA.forEach(function(d,j){
-  var idx=avDilIdx(d); if(idx<0)return;
-  var law=SI[Math.floor(idx/3)], v=A[idx];
-  out+='<div class="avd-one" style="--c:'+seatCol(law.b)+'"><p class="avd-q">'+esc(d.q)+'</p>'
-   +'<div class="avd-opts" role="group" aria-label="'+esc(d.q)+'">'+d.opts.map(function(o){
-    var on=v===o.v;
-    return '<button type="button" class="btn avd-o'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avdil="'+j+'" data-avdv="'+o.v+'">'
-     +esc(o.t)+'</button>';}).join('')+'</div>'
-   +'<p class="avd-law">'+esc(law.nm)+'</p></div>';});
- return out+'</section>';}
-
 /* ---------------- the subtabs ----------------
    His, round JP: "I want the becoming on its own subtab. I want the archetypes
    to be on its own subtab. And I want the intake questions to be on its own
@@ -117793,7 +117818,7 @@ function avSub(k){
  if(typeof avhStop==='function')avhStop('mode');
  /* and a drill in the Point section is the view's it was opened on */
  AV.drill=null;
- if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
+ if(k==='intake'){AV.sub='becoming'; AV.face='iq'; rqArm(); renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
  /* ONLY THE CENTRE PANEL SWITCHES, BATCH A: the rail stands and is not repainted. The questions face is the one case
@@ -117820,24 +117845,17 @@ function avShowIntake(){
  /* THE INTAKE PAGE HAS THE HOST WHILE IT IS OPEN, round OG. avRefresh runs on
     every render and would otherwise take it home and hide it. */
  if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
- var slot=document.getElementById('avqslot');
- var show=avHome()&&AV.face==='iq'&&!!slot;
- if(show&&iq.parentNode!==slot)slot.appendChild(iq);
- if(!show)avIqHome();
- iq.hidden=!show;}
-/* FOUR DOORS IN OTHER FILES OPEN THIS TAB TO ANSWER A QUESTION OR TYPE A BIRTH
-   DATE: the account sheet's #acgoiq, the worked example's #spgo, the root
-   summary's .rs-go and Summary's data-sout="iq". Each calls setTab and, two of
-   them, focuses #wdate on the next frame, which a browser refuses without a
-   word on a hidden field. Those files are other seats', so the press is caught
-   here on the way down, before their own handler runs, and the menu is turned
-   to the questions first. The honest version is those four calling
-   avSub('intake') themselves, and that is a named follow-up. */
+ /* the Avatar never shows the rows: Refine CQ is a talk (ui/refine.js) */
+ avIqHome(); iq.hidden=true;}
+/* A DOOR IN ANOTHER FILE OPENS THIS TAB TO ANSWER A QUESTION: Summary's
+   data-sout="iq". It calls setTab, so the press is caught here on the way
+   down, before its own handler runs, and the menu is turned to the talk
+   first. The doors that want the birth date go to the Intake page itself. */
 function avDoors(){
  if(AV.doors)return; AV.doors=true;
  document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest&&e.target.closest('#acgoiq,#spgo,.rs-go,[data-sout="iq"]');
-  if(t){AV.sub='becoming'; AV.face='iq';}},true);}
+  var t=e.target&&e.target.closest&&e.target.closest('[data-sout="iq"]');
+  if(t){AV.sub='becoming'; AV.face='iq'; rqArm();}},true);}
 
 /* ---------------- the look of rounds JP and KH ----------------
    THESE RULES BELONG IN shell/head.html BESIDE THE REST OF .av, and are here
@@ -118372,11 +118390,6 @@ var AV_CSS=[
  '.avc-fig span{font-size:13px;color:var(--dim)}',
  '.avc-fig b{font-family:var(--num);font-size:22px;font-weight:500;color:var(--ink)}',
  '.avc-how{font-size:14px;margin:0}',
- /* the situations, now in the menu's second face */
- /* named avsit and not avd: .avd is the Energy card's dial (head.html), and
-    inside #avbody the dial's rule won, so this list was drawn as a 44 pixel
-    button with both situations spilling out of it over the CQ ring */
- '.avsit{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}',
  /* WHAT TO DO TODAY IS ALWAYS IN SIGHT, 24 December. The day reading is taller
     than its plate under about 1080, and its last paragraph, the one thing to
     do, was the one that fell off the foot. It holds the foot now while the
@@ -118391,13 +118404,6 @@ var AV_CSS=[
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),var(--tw-plate-e8edef,#E8EDEF) 50%)}',
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
  '}',
- '.avq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
- '.avq-row .btn{min-height:44px}',
- '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
- '.avd-q{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}',
- '.avd-opts{display:flex;flex-wrap:wrap;gap:8px}',
- '.avd-o.av-on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--panel-2))}',
- '.avd-law{font-size:12px;color:var(--dim);margin:10px 0 0}',
  '@media (max-width:980px){#avbody .av-archg{grid-template-columns:minmax(0,1fr)}}',
  '@media (max-width:600px){',
  ' .avs-sb{padding:0 12px;font-size:14px}.avs-subs{width:100%;justify-content:space-between}',
@@ -118799,16 +118805,15 @@ function avGroupPress(el){
  AV[f]=AV[f]===k?null:k; renderAvatar();
  var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
  if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
- if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
  if(t.dataset.avtile==='avatar'){
   /* the way home: Whole, and the day's reading on its first page */
   AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
-  /* the press is the questions face of the rail, as it was; the red ring says one waits, and Answer SeaQ in that face opens it */
-  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
+  /* the press starts the talk in the centre (ui/refine.js), and the same press again shuts it */
+  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
  avRailSet(k,!avRailOpen()[k]);
@@ -119313,7 +119318,7 @@ var AVS_ARRIVED='atuned-avatar-arrived';
    out twice: "I don't want a pop-up... have a conversation", 21 December, and
    "I don't want any pop ups there", 22 December. The questions are kept and
    opened by a press: Answer SeaQ, in Refine CQ, where the red ring points
-   (avDilHTML). tests/avatar2.js holds both halves. */
+   (ui/refine.js). tests/avatar2.js holds both halves. */
 /* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the
    questions pop-up and stopped the click, so the Avatar's CQ ring never reached
    the rail's own press (ui/inforail.js, fieldSayPress). The owner ruled the
@@ -119355,11 +119360,10 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st)+avSetHTML()+questDoorHTML();
-  /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
-     intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
-     list mount into (#avqslot is the answers list the intake draws into). */
-  if(AV.face==='iq')h+='<aside id="avcq" class="avm avm-iq avcq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
+  /* REFINE CQ IS A TALK, 26 December: it takes the centre on its own, the
+     figure and the cards stand down (ui/refine.js) */
+  if(AV.face==='iq')h+=rqHTML();
+  else h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
      cards were superseded and stale per the board's own tracking. Nothing
@@ -119403,6 +119407,7 @@ function renderAvatar(only){
  else avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st); questBind(host);
+ rqBind(host);
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -119420,7 +119425,7 @@ function renderAvatar(only){
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
- document.body.classList.toggle('avrender',avHome());
+ document.body.classList.toggle('avrender',avHome()&&!rqMode());
  var iqh=document.getElementById('iq');
  /* THE ROOM IS THE PERSON'S ATMOSPHERE, round 2: the stage's own ground is the
     Field's and the Body's still (envStagePaint, ui/envfx.js), so the seat glow
@@ -119522,7 +119527,6 @@ function avBind(host,st,rail){
  /* release first, AVS4: the avatar's own order, run as it stands */
  on('[data-avfirst]',function(){var q=st.first; if(!q.length)return;
   relOpen(q.map(function(n){return n.i;})); avWatch(null);});
- on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
  avIdBind(host); if(!rail)avPurBind(host);
  /* the boxes. The lit layer takes the text at once, because the textarea's
     own text is transparent and a layer that lagged would be a box that ate
@@ -120032,23 +120036,6 @@ function avRuleTick(b,quiet){
  if(!ok){status('Not saved. Storage is full or blocked, so this session will not survive a reload.','fail');return;}
  if(!quiet)status('Done today.');
  renderAvatar();}
-/* a situation answered: intakeui's own write, see the note on AV_DILEMMA */
-function avDilemma(j,v){
- var d=AV_DILEMMA[j]; if(!d)return;
- var idx=avDilIdx(d); if(idx<0)return;
- if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
- ixFill(CURP);
- /* the engine's own write, so a situation answered after the quiz outlives a
-    reload the way a number does; the whole intake is put back if the save is
-    refused, because the write also adds a reading */
- var was=JSON.stringify(CURP.intake);
- if(!iqAnswer(CURP,idx,v)){status('Not saved. That answer was not recorded.','fail');return;}
- iqApply(CURP); pSave();
- if(!statusSaved()){CURP.intake=JSON.parse(was); iqApply(CURP); return;}
- if(typeof syncLw==='function')syncLw();
- if(typeof renderIntake==='function')renderIntake();
- renderAvatar();
- if(typeof render==='function')render();}
 function avRate(n){
  var a=avArchByName(AV.arch); if(!a)return;
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
@@ -120128,7 +120115,7 @@ function avAiStep(key,said){
     was showing turned up nowhere a person could see. It turns the switch. */
  if(said)AV.rail='rel';
  AV.ask[b]=i+1;
- if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.whole=false; AV.face='story';}}
+ if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.whole=false; if(AV.face!=='iq')AV.face='story';}}
  renderAvatar();}
 function avAiBind(host){
  host.querySelectorAll('[data-avaisay]').forEach(function(el){el.onclick=function(){
@@ -122943,6 +122930,258 @@ addEventListener('click',function(e){
  e.preventDefault(); e.stopPropagation(); setTab(TAB.QUESTIONS); render();},true);
 
 try{window.__at&&window.__at('ui/intakeui.js');}catch(e){}
+/* ============================================================
+   REFINE CQ IS A TALK, 26 December. His words: "I want that to be a
+   conversation with CQ ... the same thing as the questions when a person goes
+   through the funnel. It's just a continuation of that." DECISIONS.md, "Refine
+   CQ is a talk". It replaces a panel of two situations and the whole Intake
+   page's rows of 0 to 10, laid over the Avatar.
+
+   NOTHING HERE IS NEW BUT THE SCREEN. The questions are the app's own sixty
+   three (iqList, engine/intake.js), the write is the Intake page's own press
+   (iqPress, ui/intakeui.js), and a spoken answer is read by the quiz's closed
+   reader (qzHeard, engine/quizresult.js), which answers null for anything it
+   cannot be sure of. So a guess is never written: one more ask, then the
+   question is left open.
+
+   WHERE A PERSON IS comes off the record every time, never off a saved
+   position: the first question with no answer, law by law in the order the
+   Intake page walks (iqBodyOrder). A person who did the funnel holds one of
+   three per law and is asked the other two.
+
+   The state lives here and not in the page, because renderAvatar rewrites its
+   host on every saved answer and an open microphone has to outlive that. */
+var RQ={who:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
+ want:false, typed:false, armed:false, said:null, talking:false, rec:null, net:0, t:0};
+/* how long a number stands before the next question, the quiz's own SHOW */
+var RQ_SHOW=1100;
+var RQ_KEYS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></svg>';
+var RQ_SCALE='Zero is never. Ten is always.';
+function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
+function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
+function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the sixty three, as answer indexes in the order they are asked */
+function rqOrder(){
+ var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
+function rqHas(p,a){return p.intake.answers[a]!=null;}
+/* the next question with no answer after place i, going round, skips left out */
+function rqNext(p,i){
+ var o=rqOrder();
+ for(var k=1;k<=o.length;k++){var a=o[(i+k)%o.length]; if(!rqHas(p,a)&&!RQ.skip[a])return a;}
+ return null;}
+/* the question on screen, or null when there is none left to ask */
+function rqNow(){
+ var p=iqEnsure(), who=S.who+'|'+(CURP&&CURP.id);
+ if(RQ.who!==who){RQ.who=who; RQ.at=null; RQ.revisit=false; RQ.skip={}; RQ.miss={}; RQ.last=null; RQ.heard=null; RQ.note=''; RQ.said=null; clearTimeout(RQ.t);}
+ /* answered somewhere else meanwhile (the Intake page, the week's law), so
+    carry on from the first that still is not */
+ if(RQ.at==null||(!RQ.revisit&&RQ.heard==null&&rqHas(p,RQ.at)))RQ.at=rqNext(p,-1);
+ return RQ.at;}
+
+/* ---------------- the screen ---------------- */
+function rqHTML(){
+ return '<section id="avcq" class="rq" aria-label="Refine CQ"><div class="rq-in">'
+  +'<div class="rq-face" aria-hidden="true"></div>'
+  +'<p class="rq-line" aria-live="polite"></p><p class="rq-scale"></p>'
+  +'<p class="rq-heard" aria-live="polite"></p><p class="rq-say" role="status"></p>'
+  +'<form class="rq-type" hidden><input id="rqnum" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="A number from zero to ten">'
+  +'<button type="submit" class="btn">Answer</button></form>'
+  +'<div class="rq-bar rq-answer"><button type="button" class="btn pri" data-rq="mic"></button>'
+  +'<button type="button" class="btn rq-kb" data-rq="keys" aria-label="Type a number" data-tip-t="Keyboard" data-tip="Type a number.">'+RQ_KEYS+'</button></div>'
+  +'<p class="rq-privacy"></p>'
+  +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button></div>'
+  +'<div class="rq-bar rq-tools"><button type="button" class="btn" data-rq="back">Go back</button>'
+  +'<button type="button" class="btn" data-rq="skip">Skip</button>'
+  +'<button type="button" class="btn" data-rq="voice"></button>'
+  +'<button type="button" class="btn" data-rq="done">Done for now</button></div>'
+  +'<div class="rq-bar rq-more"><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
+  +'<button type="button" class="rq-a" data-avqopen data-tip-t="In your own words" data-tip="Questions you answer in a sentence.">In your own words</button></div>'
+  +'</div></section>';}
+function rqPaint(){
+ var h=document.getElementById('avcq'); if(!h)return;
+ var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
+ var open=rqOrder().some(function(i){return !rqHas(p,i);});
+ var $q=function(s){return h.querySelector(s);};
+ $q('.rq-line').textContent=q?q.q:open?'Some are still open.':'That is every question.';
+ if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
+ $q('.rq-scale').textContent=q?RQ_SCALE:'';
+ var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
+ $q('.rq-heard').textContent=held==null?'':String(Math.round(held));
+ $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
+ $q('.rq-type').hidden=!q||!RQ.typed||ex;
+ $q('.rq-answer').hidden=!q||ex;
+ var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ mic.hidden=!sr; mic.textContent=RQ.want?'Stop listening':'Answer by voice'; mic.setAttribute('aria-pressed',String(RQ.want));
+ $q('[data-rq="keys"]').setAttribute('aria-pressed',String(RQ.typed));
+ /* said before the microphone opens, the quiz's own line */
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.want?QZ_FIXED.MIC:'';
+ $q('.rq-end').hidden=!!q||!open;
+ var back=$q('[data-rq="back"]'), at=q?rqOrder().indexOf(a):rqOrder().length;
+ back.disabled=at<=0; back.textContent=q?'Go back':'Go back over them';
+ $q('[data-rq="skip"]').hidden=!q;
+ var v=$q('[data-rq="voice"]');
+ v.hidden=!!srcVoiceWhyNot(); v.textContent=devGet('rqquiet')===true?'Voice off':'Voice on';
+ v.setAttribute('aria-pressed',String(devGet('rqquiet')!==true));
+ /* the door to the written-answer questions stands only while one waits */
+ $q('[data-avqopen]').hidden=!avqWaiting();}
+/* called after every paint of the Avatar that drew the talk */
+function rqBind(host){
+ var h=host.querySelector('#avcq');
+ if(!h){rqLeave(); return;}
+ rqNow();
+ h.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){rqPress(b.getAttribute('data-rq'));};});
+ h.querySelector('.rq-type').onsubmit=function(e){e.preventDefault(); rqTyped();};
+ if(RQ.typed)h.querySelector('#rqnum').value='';
+ rqPaint();
+ var face=h.querySelector('.rq-face');
+ if(window.SrcFace&&SrcFace.mount(face)){SrcFace.sync(compute()); SrcFace.refit();}
+ if(RQ.armed)rqAsk();
+ if(RQ.typed&&RQ.focus){var i=h.querySelector('#rqnum'); if(i)i.focus({preventScroll:true});}}
+/* the person opened it: she may speak, and a phone is brought up to it */
+function rqArm(){
+ RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+ if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
+function rqLeave(){
+ if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
+ clearTimeout(RQ.t);
+ RQ.armed=false; RQ.want=false; RQ.typed=false; RQ.heard=null; RQ.said=null; RQ.focus=false;
+ rqDeaf(); rqHush();
+ if(window.SrcFace)SrcFace.pause();}
+
+/* ---------------- her voice and the ears ---------------- */
+function rqHush(){ if(RQ.talking){RQ.talking=false; srcVoiceStop();} }
+function rqSpeak(text){
+ if(devGet('rqquiet')===true||srcVoiceWhyNot()){rqListen(); return;}
+ /* the microphone is shut while she talks, so she never answers herself */
+ rqDeaf(); rqHush(); RQ.talking=true;
+ var n=RQ.n=(RQ.n||0)+1;
+ /* own: the app's written questions, not a sentence CQ composed */
+ stSrcSpeak(text,{own:true, quiet:true, onEnd:function(){ if(n!==RQ.n)return; RQ.talking=false; rqListen(); }});}
+/* each question is said once */
+function rqAsk(){
+ var a=RQ.at; if(a==null||RQ.heard!=null||RQ.said===a){rqListen(); return;}
+ RQ.said=a; rqSpeak(iqList()[a].q);}
+function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
+function rqListen(){
+ var SR=rqSR();
+ if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ var r; try{r=new SR();}catch(e){rqNoMic(); return;}
+ RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
+ r.onresult=function(ev){
+  RQ.net=0;
+  if(!rqOn()){rqLeave(); return;}
+  for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
+ r.onerror=function(ev){var e=ev&&ev.error;
+  if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported'||(e==='network'&&++RQ.net>2))rqNoMic();};
+ r.onend=function(){ if(RQ.rec===r){RQ.rec=null; setTimeout(rqListen,250);} };
+ try{r.start();}catch(e){rqNoMic();}}
+function rqNoMic(){
+ RQ.want=false; rqDeaf(); RQ.typed=true; RQ.note=QZ_FIXED.MIC_NO; rqPaint();}
+function rqHear(text){
+ /* the same stop the app puts on typed and spoken words */
+ if(srcSafe(text)){RQ.want=false; rqDeaf(); rqHush(); rqPaint(); crisisOpen(); return;}
+ if(RQ.at==null)return;
+ var h=qzHeard(text);
+ if(h&&h.k==='back'){rqBack(); return;}
+ if(h&&h.k==='again'){RQ.said=null; rqAsk(); return;}
+ if(h&&h.k==='pause'){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(h&&h.k==='go'){rqSkip(); return;}
+ if(h&&h.k==='fix'){rqAnswer(h.v,RQ.heard!=null||RQ.last==null?RQ.at:RQ.last); return;}
+ if(h&&h.k==='num'){ if(RQ.heard==null)rqAnswer(h.v,RQ.at); return; }
+ rqMiss(h&&h.k==='two'?QZ_FIXED.ASK_TWO:h&&h.k==='range'?QZ_FIXED.ASK_RANGE:QZ_FIXED.ASK_SHORT);}
+/* not understood: asked once more, then left open. Never guessed. */
+function rqMiss(say){
+ var a=RQ.at; if(a==null||RQ.heard!=null)return;
+ RQ.miss[a]=(RQ.miss[a]||0)+1;
+ if(RQ.miss[a]<2){RQ.note=say; rqPaint(); rqSpeak(say); return;}
+ rqSkip(); RQ.note='Leaving that one for now.'; rqPaint();}
+
+/* ---------------- moving and writing ---------------- */
+function rqGo(a){
+ clearTimeout(RQ.t); RQ.at=a; RQ.heard=null; RQ.note='';
+ rqPaint();
+ var i=document.getElementById('rqnum'); if(i)i.value='';
+ if(a!=null&&RQ.armed)rqAsk(); else if(a==null){rqDeaf();}}
+function rqSkip(){
+ var a=RQ.at; if(a==null)return;
+ RQ.skip[a]=true; RQ.revisit=false;
+ rqGo(rqNext(iqEnsure(),rqOrder().indexOf(a)));}
+function rqBack(){
+ var o=rqOrder(), i=RQ.at==null?o.length:o.indexOf(RQ.at);
+ if(i<=0)return;
+ RQ.revisit=true; delete RQ.skip[o[i-1]]; delete RQ.miss[o[i-1]];
+ rqGo(o[i-1]);}
+/* forward from a question: one on while going back over them, else the next
+   with no answer */
+function rqOnward(a){
+ var p=iqEnsure(), o=rqOrder(), i=o.indexOf(a);
+ if(RQ.revisit&&i+1<o.length&&rqHas(p,o[i+1])){rqGo(o[i+1]); return;}
+ RQ.revisit=false; rqGo(rqNext(p,i));}
+function rqAnswer(v,a){
+ if(a==null||!(v%1===0&&v>=0&&v<=10))return;
+ /* the Intake page's own press: it saves, and says so or says why not. A
+    save the browser refused is put back, so the talk asks it again and does
+    not walk on past an answer that will not be there tomorrow */
+ var was=JSON.stringify([CURP.intake,CURP.laws]);
+ if(!iqPress(a,v)){RQ.note='Not saved. That answer was not recorded.'; rqPaint(); return;}
+ if(!saveState().ok){
+  var w=JSON.parse(was); CURP.intake=w[0]; CURP.laws=w[1];
+  Object.keys(w[1]).forEach(function(k){S.law[k]=w[1][k];}); syncLw();
+  RQ.note='Not saved. Storage is full or blocked.'; render(); rqPaint(); return;}
+ RQ.miss[a]=0;
+ var here=a===RQ.at;
+ RQ.last=a; RQ.note=here?'':'Changed the one before to '+v+'.';
+ if(here)RQ.heard=v;
+ render(); rqPaint();
+ if(!here)return;
+ clearTimeout(RQ.t); RQ.t=setTimeout(function(){if(RQ.at===a)rqOnward(a);},RQ_SHOW);}
+function rqTyped(){
+ var i=document.getElementById('rqnum'); if(!i||RQ.heard!=null)return;
+ var t=i.value.trim();
+ if(!/^(10|[0-9])$/.test(t)){RQ.note=QZ_FIXED.ASK_RANGE; rqPaint(); i.focus(); return;}
+ RQ.armed=true; RQ.focus=true; rqHush(); i.value='';
+ rqAnswer(+t,RQ.at);}
+function rqPress(k){
+ if(k==='done'){rqClose(); return;}
+ if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
+ RQ.armed=true;
+ if(k==='mic'){
+  RQ.want=!RQ.want; RQ.note='';
+  if(!RQ.want){rqDeaf(); rqPaint(); return;}
+  rqPaint(); if(!RQ.talking)rqAsk(); return;}
+ if(k==='keys'){
+  RQ.typed=!RQ.typed; RQ.focus=RQ.typed; rqPaint();
+  var i=document.getElementById('rqnum'); if(RQ.typed&&i)i.focus();
+  return;}
+ if(k==='voice'){
+  var quiet=devGet('rqquiet')!==true; devSet('rqquiet',quiet);
+  if(quiet){rqHush(); rqListen();}else{RQ.said=null; rqAsk();}
+  rqPaint(); return;}
+ if(k==='back'){rqBack(); return;}
+ if(k==='skip'){rqSkip(); return;}
+ if(k==='open'){RQ.skip={}; RQ.miss={}; rqGo(rqNext(iqEnsure(),-1));}}
+/* back to the Avatar, the keyboard on the tile that opens this */
+function rqClose(){
+ rqLeave(); AV.face='story'; renderAvatar();
+ var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
+/* on the way up, so a card over the talk (the written question, the help
+   panel) takes Escape first and the talk under it stays */
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Escape'||!rqOn()||AVS.popen||CRISIS.open)return;
+ if(document.querySelector('[aria-modal="true"]:not([hidden])'))return;
+ e.stopPropagation();
+ if(RQ.typed){RQ.typed=false; RQ.focus=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="keys"]'); if(k)k.focus(); return;}
+ if(RQ.want){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ rqClose();});
+/* one microphone at a time: SeaQ's own talk and the written questions take it */
+document.addEventListener('click',function(e){
+ if(!e.target||!e.target.closest||!e.target.closest('#sumhello,[data-avqopen]'))return;
+ if(!RQ.want&&!RQ.talking)return;
+ RQ.want=false; rqDeaf(); rqHush(); rqPaint();},true);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){rqDeaf(); rqHush();} else rqListen();});
+
+try{window.__at&&window.__at('ui/refine.js');}catch(e){}
 /* ============================================================
    RELEASE. The protocol as the book writes it, heard.
 
@@ -125863,13 +126102,14 @@ document.addEventListener('keydown',function(e){
    it, with no way back into it. The line pauses, and the one action gives its
    place to the two answers; Escape again is Keep going, so a second brush
    ends nothing either. The cross and End session are pressed on purpose and
-   still end it at once. Before a line is said there is nothing to lose, and
-   on the rest and the results Escape leaves, as it did. Asked on the card
+   still end it at once. THE OPENING BREATH ASKS TOO, 26 December: Begin was
+   pressed, and one key closed it without a word. On the welcome, before
+   Begin, and on the rest and the results Escape leaves. Asked on the card
    itself, never in a box over it. */
 function relEndAskCan(){
  var v=REL_REVIEWED_VIEW;
  if(v&&!v.ended&&v.id===RUN.id)return true;
- return RUN.phase==='run'&&relReach()>0;}
+ return RUN.phase==='opening'||(RUN.phase==='run'&&relReach()>0);}
 function relEndAsk(){
  var f=document.getElementById('relfoot'); if(!f)return;
  var quick=!!document.getElementById('relqrpause'), p=document.getElementById(quick?'relqrpause':'relpause'), was=!!RUN.paused;
@@ -134852,8 +135092,7 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
- /* Refine CQ lays its questions over the stage and the button sat on them, 26 December */
- '#stage:has(.avsit) .qst-door,#avbody:has(.avsit) .qst-door{display:none}',
+ /* Refine CQ takes the stage for its talk and draws no door (renderAvatar) */
  '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
@@ -140504,8 +140743,12 @@ function rit9Css(){
      (64 pixels a day) and scrolls sideways inside its own frame. */
   '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
   ' .r9-seg{white-space:nowrap;font-size:12px}',
-  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(64px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
-  ' .r9-bk{overflow-wrap:break-word}}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  /* a day was 64 wide and left 50 for a name, so "Visualisation" and
+     "Meditation" broke in the middle of the word. The week already scrolls
+     sideways here, so a day is wide enough for the longest word in the
+     library; a longer word of the person's own still breaks rather than spill */
+  ' .r9-bk{overflow-wrap:break-word;padding:3px 5px}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
      The comp's card fills the rail top to foot at 1440 by 900, and the rail
@@ -146493,6 +146736,29 @@ function badgeArtist(){
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:laws',{nm:'Laws measured',col:COL,code:'M28',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
+ MAKE['mark:mainquest']=function(){
+ /* mark mainquest: First main quest. The long road up, walked: the light goes to the top and the flag opens. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,glow=HK.glow,eye=HK.eye,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232];
+ function seq(u,k){if(u<=0)return k[0][1];for(var i=1;i<k.length;i++)if(u<=k[i][0]){var a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*io((u-a[0])/(b[0]-a[0]));}return k[k.length-1][1];}
+ function pl(p,a,c,o){var q=[p[0]],j,m;for(j=1;j<p.length;j++)for(m=1;m<=16;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/16,p[j-1][1]+(p[j][1]-p[j-1][1])*m/16]);var k={t:'even'},n;for(n in o)k[n]=o[n];br(q,a,c||COL,k);}
+ var ROAD=[[-200,330],[120,250],[-90,150],[100,50],[-40,-40],[30,-120]];
+ function art(u,t){var go=seq(u,[[0,0],[.14,-.03],[.56,1.04],[.68,.98],[.76,1]]),q=Math.max(0,Math.min(1,go)),open=seq(u,[[0,0],[.5,0],[.68,1.14],[.79,.94],[.9,1]]),i;
+  pl([[-420,330],[-150,-10],[-60,80],[30,-170],[200,70],[270,0],[420,330]],4.6);
+  pl([[-420,330],[420,330]],3.4);pl([[-30,-92],[0,-60],[30,-100],[66,-64],[90,-84]],2.6,W,{a:.75,sm:0});
+  pl(ROAD,2.4,W,{a:.55,sm:0});
+  if(q>.01)br(ROAD,4,W,{q:q});
+  var T=HK.track(ROAD),p=T.at(T.L*q);
+  var top=-170,h=220,flag=Math.max(0,open),wave=14*Math.sin(u*14)*(1-u)+4*w(1);
+  pl([[30,top],[30,top-h]],4.2,W);
+  var fw=34+180*flag,fh=56+54*flag;
+  br(bz([[30,top-h],[30+fw*.35,top-h-30*flag+wave],[30+fw*.65,top-h+30*flag-wave],[30+fw,top-h+fh*.32]]),4.4,COL,{t:'even'});
+  br(bz([[30+fw,top-h+fh*.32],[30+fw*.65,top-h+fh+24*flag-wave],[30+fw*.35,top-h+fh-30*flag+wave],[30,top-h+fh]]),4.4,COL,{t:'even'});
+  glow(p.x,p.y,110,W,.45);dot(p.x,p.y,13,W,1,4);
+  var z=rm(u,.6,.95);if(z>0){glow(30,top,190,SE[2],.4*z);HK.rays7(z,30,top-h-10,30,100,14);}
+  HK.ring7(rm(u,.65,1),0,0,440);
+ }
+ pic('mark:mainquest',{nm:'First main quest',col:COL,code:'M41',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
  MAKE['mark:month']=function(){
  /* mark month: Thirty days. Practice family, step 4. */
  (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[0],W=[244,240,232],N=4;
@@ -146688,17 +146954,28 @@ function badgeArtist(){
  pic('mark:seat',{nm:'Five clear',col:COL,code:'M32',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:sidequest']=function(){
- /* mark sidequest: First side quest. The flag, planted. The team's pick, 26 December. */
- (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=1;
- /* a thick-at-48 stroke and a bead */
- function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
- function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
- function shape(k){
-  var t=-300+90*(1-k);
-  S([[-170,330],[-170,-330]],5,8,W);S([[-170,t],[230,t+60],[110,t+160],[230,t+270],[-170,t+270]],4,6);
-  S([[-290,330],[-50,330]],3,4.4);B(-170,-350,34);
+ /* mark sidequest: First side quest. The turning off the road, and the lantern at the end of it lit. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,glow=HK.glow,eye=HK.eye,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232];
+ function seq(u,k){if(u<=0)return k[0][1];for(var i=1;i<k.length;i++)if(u<=k[i][0]){var a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*io((u-a[0])/(b[0]-a[0]));}return k[k.length-1][1];}
+ function pl(p,a,c,o){var q=[p[0]],j,m;for(j=1;j<p.length;j++)for(m=1;m<=16;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/16,p[j-1][1]+(p[j][1]-p[j-1][1])*m/16]);var k={t:'even'},n;for(n in o)k[n]=o[n];br(q,a,c||COL,k);}
+ var WAY=bz([[-130,360],[-130,210],[-110,160],[10,130]]).concat(bz([[10,130],[130,100],[170,60],[170,-20]]));
+ function art(u,t){var go=seq(u,[[0,0],[.14,-.03],[.52,1.04],[.66,.98],[.74,1]]),q=Math.max(0,Math.min(1,go)),lit=rm(u,.5,.66),sw=seq(u,[[0,0],[.5,0],[.62,.2],[.74,-.12],[.86,.05],[.95,0]]),g=HK.g();
+  /* the main road goes on, the side way leaves it */
+  pl([[-260,360],[-200,-360]],4.4,COL,{a:.8});pl([[-10,360],[-150,-360]],4.4,COL,{a:.8});
+  pl([[-134,300],[-148,200]],2.6,W,{a:.5,sm:0});pl([[-156,60],[-164,-60]],2.6,W,{a:.5,sm:0});pl([[-170,-170],[-174,-260]],2.6,W,{a:.5,sm:0});
+  br(WAY,2.6,W,{a:.55,sm:3});if(q>.01)br(WAY,4.2,W,{q:q});
+  /* a post with an arm, and the lantern hung from it */
+  pl([[300,120],[300,-300]],4.4,COL);pl([[300,-300],[160,-300]],4.4,COL);pl([[240,120],[370,120]],4,COL);
+  g.save();g.translate(170,-300);g.rotate(sw);
+  pl([[0,0],[0,44]],3,W);pl([[-62,90],[0,44],[62,90],[-62,90]],4,W);
+  pl([[-54,90],[-70,190],[-44,244],[44,244],[70,190],[54,90]],4.4,COL);pl([[-44,268],[44,268]],3.4,COL);
+  if(lit>0){var f=HK.back(lit);glow(0,170,260,SE[2],.55*lit);br(bz([[0,216],[-46,196],[-26,150],[0,216-108*f]]),4,SE[1]);br(bz([[0,216-108*f],[6,156],[46,190],[0,216]]),4,SE[2]);eye(0,188,lit);}
+  else dot(0,200,9,W,.6,3);
+  g.restore();
+  var T=HK.track(WAY),p=T.at(T.L*q);glow(p.x,p.y,110,W,.45);dot(p.x,p.y,15,W,1,4);
+  var z=rm(u,.62,.95);if(z>0)HK.rays7(z,170,-130,110,190,14);
+  HK.ring7(rm(u,.65,1),0,0,440);
  }
- function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:sidequest',{nm:'First side quest',col:COL,code:'M40',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:stated']=function(){
@@ -147634,6 +147911,438 @@ function badgeArtist(){
  }
  pic('seal:Throat',{nm:'Throat seal',col:COL,code:'SL5',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
+ MAKE.stack=function(){
+ /* The complexes and the hyper complexes, 26 December. One window, one turn,
+    the singles' hand. A complex is a plain object or gesture held by one small
+    light for each saboteur in it, in that saboteur's own color. A hyper complex
+    is one larger shape with its complexes set round it as small drawings.
+    u is the turn: 0 the pattern holding, 1 let go. They share one file because
+    a hyper complex draws its complexes with the complexes' own code. */
+ var HK=HAND,O=HK.O,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,glow=HK.glow,eye=HK.eye,dot=HK.dot,W=[244,240,232],TA=Math.PI*2;
+ /* ---- the motion: a breath back, out past the mark, a touch back, rest ---- */
+ function seq(u,k){if(u<=0)return k[0][1];for(var i=1;i<k.length;i++)if(u<=k[i][0]){var a=k[i-1],b=k[i];return a[1]+(b[1]-a[1])*io((u-a[0])/(b[0]-a[0]));}return k[k.length-1][1];}
+ function J(u){return seq(u,[[0,0],[.16,-.13],[.46,1.12],[.63,.95],[.77,1.02],[.88,1]]);}
+ function cl(x){return x<0?0:x>1?1:x;}
+ function mx(a,b,k){return a+(b-a)*k;}
+ /* squash on the breath, stretch on the way, squash on the landing, rest.
+    (x,y) is the foot that stays put */
+ function squash(u,x,y,fn){var s=seq(u,[[0,0],[.16,.07],[.34,-.08],[.52,.06],[.68,-.025],[.84,0]]),g=HK.g();
+  g.save();g.translate(x,y);g.scale(1+s,1-s);g.translate(-x,-y);fn();g.restore();}
+ /* straight runs, filled in so the brush keeps its corners */
+ function pl(p,w,c,o){var q=[p[0]],j,m;for(j=1;j<p.length;j++)for(m=1;m<=14;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/14,p[j-1][1]+(p[j][1]-p[j-1][1])*m/14]);
+  var k={t:'even'},n;for(n in o)k[n]=o[n];br(q,w,c,k);}
+ function cv(p,w,c,o){br(bz(p),w,c,o);}
+ function el(x,y,rx,ry,w,c,o){var k={t:'even'},n;for(n in o)k[n]=o[n];br(E(x,y,rx,ry),w,c,k);}
+ function bead(x,y,r,c,a){if(a<=0)return;HK.fill(E(x,y,r,r),c,a);el(x,y,r,r,2.4,HK.tint(c,W,.35),{a:a});}
+ function star(x,y,r,c,w,o,n,inner){var p=[],i;n=n||5;for(i=0;i<=n*2;i++){var a=-1.5708+i*Math.PI/n,d=i%2?r*(inner||.44):r;p.push([x+Math.cos(a)*d,y+Math.sin(a)*d]);}pl(p,w,c,o);}
+ function mir(p){return p.map(function(v){return [-v[0],v[1]];});}
+ function ground(c,x0,x1,y){pl([[x0,y],[x1,y]],2.6,c,{a:.85});}
+
+ /* ================= the objects. c color, u turn ================= */
+ var OBJ={
+ /* a puppet's cross lets its strings go, and the doll stands */
+ 'dominance enforcement':function(c,u){var k=J(u),n=cl(1-k),q=rm(u,.4,.7),by=-280-90*k,t=.2*n,cs=Math.cos(t),sn=Math.sin(t),R=function(x,y){return [x*cs-y*sn,by+x*sn+y*cs];};
+  pl([R(-200,0),R(200,0)],4.4,c);pl([R(0,-80),R(0,70)],4.4,c);
+  var dy=mx(-10,70,k),hip=[0,dy+110],neck=[0,dy-30],foot=300;
+  squash(u,0,foot,function(){
+   el(0,dy-90,52,52,4.2,c);pl([neck,hip],4.4,c);
+   var hl=[-mx(170,110,k),dy+mx(-70,110,k)],hr=[mx(170,110,k),dy+mx(-100,110,k)];
+   pl([hl,[-mx(100,60,k),dy+mx(20,40,k)],[0,dy]],3.8,c);pl([hr,[mx(100,60,k),dy+mx(-10,40,k)],[0,dy]],3.8,c);
+   pl([hip,[-mx(120,56,k),mx(dy+150,dy+180,k)],[-mx(60,84,k),mx(dy+240,foot,k)]],3.8,c);pl([hip,[mx(130,56,k),mx(dy+140,dy+180,k)],[mx(90,84,k),mx(dy+230,foot,k)]],3.8,c);
+   [[-1,hl,-200],[1,hr,200]].forEach(function(s){
+    if(n>.02)pl([R(s[2],0),[mx(s[1][0],s[2]*1.15,q),mx(s[1][1],by+170,q)]],2.4,W,{a:mx(.9,.25,q)});
+    bead(s[1][0],s[1][1],13,W,1);});});
+  if(n>.02)pl([R(0,70),[0,dy-142]],2.4,W,{a:n*.9});
+  ground(c,-260,260,316);},
+ /* a hot stone thrown at someone comes back round into the hand */
+ 'blame displacement':function(c,u){var k=J(u),n=cl(1-k),path=bz([[-110,130],[-110,-430],[190,-420],[280,-70]]),s=cl(n),i=Math.round(s*(path.length-1)),p=path[i];
+  br(path,1.8,W,{a:.35,sm:0});
+  [120,76,32].forEach(function(r,j){el(280,-70,r*.8,r,j?2.4:3,c,{a:.8*(.35+.65*n)});});
+  /* an open hand, held up to take it back */
+  squash(u,-120,350,function(){
+   var finger=function(x,top,foot){var o=[[x-24,foot]],j;for(j=0;j<=8;j++){var a=Math.PI+j*Math.PI/8;o.push([x+Math.cos(a)*24,top+Math.sin(a)*24]);}o.push([x+24,foot]);return o;};
+   var P=finger(-188,-20,80).concat(finger(-132,-70,80),finger(-76,-48,80),finger(-20,10,90));
+   pl(P,4,c);
+   pl([[-212,80],[-214,190],[-192,268],[-168,350]],4.2,c);
+   pl([[4,90],[2,150],[14,160],[66,102],[96,88],[112,108],[104,134],[36,238],[-6,272],[-16,350]],4.2,c);});
+  var x=p[0],y=p[1]-(k>1?(k-1)*130:0);
+  glow(x,y,150,W,.3);el(x,y,54,48,4.2,W);bead(x,y,20,SEAT[0],1);
+  if(n>.05)for(i=0;i<3;i++)cv([[x-20+i*20,y-70],[x-50+i*30,y-100],[x+10+i*10,y-120],[x-20+i*26,y-156]],2.4,W,{a:n*.8,t:'head',sm:i===1?2.4:0});},
+ /* a crown on a tall post with arrows coming in: the post comes down to earth */
+ 'superiority persecution':function(c,u){var k=J(u),n=cl(1-k),top=mx(-70,190,k),foot=320,cy=top-18;
+  squash(u,0,foot,function(){
+   pl([[-84,foot],[-84,top],[84,top],[84,foot]],4.2,c);pl([[-124,top],[124,top]],4.4,c);pl([[-52,top+40],[-52,foot-20]],2,c,{a:.6,sm:0});pl([[52,top+40],[52,foot-20]],2,c,{a:.6,sm:0});
+   pl([[-116,cy],[-140,cy-150],[-62,cy-84],[0,cy-176],[62,cy-84],[140,cy-150],[116,cy],[-116,cy]],4.4,W);
+   bead(0,cy-190,15,W,1);bead(-146,cy-162,12,W,1);bead(146,cy-162,12,W,1);});
+  ground(c,-290,290,foot);
+  if(n>.02)[[-1,-250,-60],[-1,-205,120],[1,-270,-40],[1,-160,135]].forEach(function(a,j){var d=a[0],out=(1-n)*130,x=d*(300+out),y=a[1]+(j%2?20:0),tx=d*(190+out),ty=a[2]-60;
+   pl([[x*1.18,y-20],[tx,ty]],3,c,{a:n});var an=Math.atan2(ty-y+20,tx-x*1.18);
+   pl([[tx-Math.cos(an-.45)*54,ty-Math.sin(an-.45)*54],[tx,ty],[tx-Math.cos(an+.45)*54,ty-Math.sin(an+.45)*54]],3,c,{a:n});});},
+ /* a hand mirror that shows a star far bigger than the one outside */
+ 'narcissistic':function(c,u){var k=J(u),r=mx(150,52,k),t=seq(u,[[0,-.14],[.16,-.2],[.46,.05],[.63,-.02],[.8,0]]),g=HK.g();
+  g.save();g.translate(0,300);g.rotate(t);g.translate(0,-300);
+  el(0,-90,190,218,4.6,c);el(0,-90,160,188,2,c,{a:.7,sm:0});
+  pl([[-30,128],[-38,300],[38,300],[30,128]],4.2,c);el(0,330,48,30,3.4,c);
+  cv([[-110,-190],[-86,-230],[-44,-256],[-10,-260]],2.6,W,{a:.7});
+  glow(0,-80,r*1.7,W,.22);star(0,-80,r,W,3.4);g.restore();
+  glow(-300,190,120,W,.3);star(-300,190,52,W,3);},
+ /* the knight's move, hidden as a dashed line, made in the open */
+ 'machiavellian tactics':function(c,u){var k=J(u),n=cl(1-k),hop=-Math.sin(cl((u-.16)/.5)*Math.PI)*70,i;
+  squash(u,-90,290,function(){var y=hop,P=function(p){return p.map(function(v){return [v[0]-90,v[1]+y];});};
+   cv(P([[-110,236],[-120,120],[-40,90],[-10,20],[-70,44],[-120,86],[-170,70],[-196,26],[-170,-20],[-90,-86],[-60,-130],[-44,-180],[-30,-236],[4,-180],[20,-176],[110,-150],[170,-20],[120,236]]),4.4,c);
+   cv(P([[24,-150],[74,-110],[100,-20],[86,60]]),2,c,{a:.7,sm:0});eye(-132,-60+y);
+   pl(P([[-140,236],[150,236]]),4,c);pl(P([[-160,286],[170,286]]),4.4,c);});
+  ground(c,-330,330,310);
+  var path=[[60,-270],[260,-270],[260,30]];
+  if(n>.02)for(i=0;i<14;i++){var s=i/14,x=s<.45?mx(60,260,s/.45):260,yy=s<.45?-270:mx(-270,30,(s-.45)/.55);bead(x,yy,9,W,n*.9);}
+  var q=cl((u-.3)/.45);if(q>0){pl(path,3.4,W,{q:q});pl([[228,-18],[260,30],[292,-18]],3.4,W,{a:cl(q*3-2)});}
+  el(260,110,54,30,3,W,{a:.6+.4*(1-n)});},
+ /* a broken fence: the fallen board swings up and the rails join */
+ 'antisocial':function(c,u){var k=J(u),n=cl(1-k),i,foot=270;
+  var picket=function(x,a,hi){var cs=Math.cos(a),sn=Math.sin(a),R=function(px_,py){return [x+px_*cs-py*sn,foot+px_*sn+py*cs];};
+   pl([R(-38,0),R(-38,-hi),R(0,-hi-56),R(38,-hi),R(38,0),R(-38,0)],3.8,c);};
+  if(!HK.sm()){picket(-130,0,280);picket(130,0,280);}picket(-260,0,280);picket(260,0,280);
+  picket(mx(-10,0,k),mx(1.12,0,k),mx(270,280,cl(k)));
+  [-200,-60].forEach(function(dy){var y=foot+dy;
+   pl([[-340,y],[-92,y]],3.4,c);pl([[92,y],[340,y]],3.4,c);
+   pl([[-92,y],[-70,y-20],[-60,y+14],[-40,y]],2.6,W,{a:n});pl([[92,y],[68,y+22],[58,y-12],[38,y]],2.6,W,{a:n});
+   var q=cl((u-.34)/.24);if(q>0)pl([[-92,y],[92,y]],3.4,c,{q:q});});
+  ground(c,-350,350,foot+40);
+  var g1=rm(u,.45,.8);if(g1>0){glow(0,-260,200,W,.3*g1);star(0,-260,60*g1,W,3,null,4,.3);}},
+ /* a pendulum swung hard both ways settles at the middle */
+ 'oscillation':function(c,u){var a=.72*Math.cos(u*11)*Math.pow(1-u,1.8)+(u<.16?.12*Math.sin(u/.16*Math.PI):0),n=cl(1-rm(u,0,.8)),L=520,px_=0,py=-320;
+  var at=function(an,l){return [px_+Math.sin(an)*l,py+Math.cos(an)*l];};
+  pl([[-190,-340],[190,-340]],4.4,c);bead(0,-320,16,c,1);
+  br(E(px_,py,L,L,1.5708-.72,1.5708+.72),1.8,c,{a:.5,sm:0});
+  if(n>.05)[-.72,-.56].forEach(function(an,j){var p=at(an,L);el(p[0],p[1],72,72,2.4,c,{a:n*(.5-j*.2),sm:0});});
+  var b=at(a,L);pl([[px_,py],at(a,L-80)],3.8,c);
+  glow(b[0],b[1],190,c,.3);el(b[0],b[1],80,80,4.6,c);el(b[0],b[1],46,46,2.4,c,{a:.8,sm:0});eye(b[0],b[1]);
+  pl([[0,222],[0,300]],2.6,W,{a:.5+.5*(1-n)});ground(c,-150,150,310);},
+ /* one ring grabbing at another with a hook, then both at rest, linked */
+ 'abandonment reactivity':function(c,u){var k=J(u),n=cl(1-k),ax=mx(-190,-92,k),bx=mx(230,92,k),by=mx(-180,30,k);
+  squash(u,ax,190,function(){el(ax,30,142,142,4.6,c);el(ax,30,108,108,2,c,{a:.6,sm:0});});
+  squash(u,bx,by+142,function(){el(bx,by,142,142,4.6,W);el(bx,by,108,108,2,W,{a:.5,sm:0});});
+  if(n>.03){var hx=bx-132,hy=by+56;
+   cv([[ax+110,-60],[ax+170,-110],[hx-90,hy+10],[hx,hy]],3.8,c,{a:n});
+   cv([[hx,hy],[hx+66,hy-34],[hx+80,hy+42],[hx+24,hy+56]],4,c,{a:n});
+   [0,1,2].forEach(function(i){pl([[bx+150+i*6,by-60+i*56],[bx+200+i*6,by-84+i*62]],2.4,W,{a:n*.7,sm:0});});}
+  var q=rm(u,.5,.85);if(q>0){glow(0,30,190,W,.4*q);eye(0,30,q);}
+  ground(c,-300,300,310);},
+ /* a stiff lattice bends, and something grows through it */
+ 'rigidity':function(c,u){var k=J(u),a=52*k,i,j,v=[-240,-80,80,240];
+  var bend=function(x,y){return [x+a*Math.sin((y+240)/480*Math.PI*2)*(.5+.5*Math.cos(x/300)),y+a*.7*Math.sin((x+240)/480*Math.PI*2)-20];};
+  v.forEach(function(q,m){var p=[],r=[];for(i=0;i<=40;i++){var s=-240+i*12;p.push(bend(q,s));r.push(bend(s,q));}
+   var edge=m===0||m===3;br(p,edge?4.4:2.6,c,{t:'even'});br(r,edge?4.4:2.6,c,{t:'even'});});
+  v.forEach(function(x){v.forEach(function(y){var p=bend(x,y);bead(p[0],p[1],mx(14,8,cl(k)),c,1);});});
+  var q=cl((u-.3)/.5);if(q>0){cv([[0,190],[-8,110],[30,40],[0,-60]],3.8,SEAT[3],{q:q});
+   if(q>.5){var s=rm(q,.5,1);[-1,1].forEach(function(d){cv([[4,20],[d*40*s,-40],[d*120*s,-30],[d*130*s,10]],3,SEAT[3]);cv([[d*130*s,10],[d*80*s,48],[d*30*s,48],[4,20]],3,SEAT[3]);});glow(0,-70,120,W,.4*s);bead(0,-70,28*s,W,1);}}},
+ /* a stage lamp on one star: the lamp turns away and the star keeps its own light */
+ 'attention seeking':function(c,u){var k=J(u),n=cl(1-k),tilt=mx(.62,-.2,k),lx=-200,ly=-240,cs=Math.cos(tilt),sn=Math.sin(tilt),R=function(x,y){return [lx+x*cs-y*sn,ly+x*sn+y*cs];};
+  pl([R(-100,-52),R(20,-52),R(96,-88),R(96,88),R(20,52),R(-100,52),R(-100,-52)],4.2,c);pl([R(20,-52),R(20,52)],2.6,c);
+  pl([[lx-20,-320],[lx-20,-390]],3,c);
+  if(n>.02){var a=R(96,-88),b=R(96,88);pl([a,[250,250]],2.6,W,{a:n*.85});pl([b,[-90,290]],2.6,W,{a:n*.85});HK.fill([a,[250,250],[-90,290],b],W,.08*n);}
+  ground(c,-300,320,300);el(80,296,170,34,2.6,W,{a:.3+.6*n});
+  squash(u,80,280,function(){glow(80,110,mx(140,260,cl(k)),W,.16+.24*cl(k));star(80,120,mx(150,128,cl(k)),W,4);eye(80,128);});
+  var q=rm(u,.5,.9);if(q>0)HK.rays7(q,80,126,160,230,14);},
+ /* a radar sweeping for danger folds away, and the blips are only stars */
+ 'threat scanning':function(c,u){var k=J(u),n=cl(1-rm(u,.2,.6)),ang=-.75+seq(u,[[0,0],[.16,-.45],[.6,TA+.2],[.78,TA]]),i;
+  [310,206,102].forEach(function(r,j){el(0,0,r,r,j?2:4.6,c,{a:j?.55:1,sm:j?0:undefined});});
+  pl([[-330,0],[330,0]],2.4,c,{a:.45,sm:0});pl([[0,-330],[0,330]],2.4,c,{a:.45,sm:0});
+  if(n>.02){var f=[[0,0]];for(i=0;i<=20;i++){var a=ang-i*.045;f.push([Math.cos(a)*300,Math.sin(a)*300]);}HK.fill(f,c,.22*n);
+   pl([[0,0],[Math.cos(ang)*306,Math.sin(ang)*306]],4.4,W,{a:n});}
+  bead(0,0,20,W,1);
+  [[150,-160,3],[-190,-60,4],[60,200,1]].forEach(function(p,j){var q=rm(u,.45+j*.08,.75+j*.08);
+   if(q<1){el(p[0],p[1],44,44,2.4,W,{a:(1-q)*.8,sm:0});bead(p[0],p[1],22*(1-q),SEAT[0],1);}
+   if(q>0){glow(p[0],p[1],100,SEAT[p[2]],.4*q);star(p[0],p[1],48*HK.back(q),SEAT[p[2]],3,null,4,.32);}});},
+ /* a fallen tent: the pole comes up and takes the weight */
+ 'collapse':function(c,u){var k=J(u),top=mx(-20,-270,k),foot=270,bx=mx(170,0,cl(k)),sag=mx(120,0,cl(k));
+  squash(u,0,foot,function(){
+   cv([[-290,foot],[-190,mx(foot,(top+foot)/2,cl(k))+sag*.2],[bx-90,top+sag],[bx,top]],4.6,c);
+   cv([[290,foot],[250,mx(160,(top+foot)/2,cl(k))-sag*.6],[bx+90,top+sag*.4],[bx,top]],4.6,c);
+   var dw=mx(40,104,cl(k)),dh=mx(230,0,cl(k));
+   pl([[bx-10,top+dh+40],[-dw,foot]],3,c);pl([[bx+10,top+dh+40],[dw,foot]],3,c);
+   if(k>.5){var a=rm(u,.45,.75);glow(0,foot-80,170,W,.4*a);bead(0,foot-60,30*a,W,1);}});
+  if(k<.6){pl([[0,foot],[-20,140]],4.4,W,{a:1-cl(k*1.6)});pl([[-20,140],[-150,60]],4.4,W,{a:1-cl(k*1.6)});}
+  var up=cl((k-.35)*2);if(up>0){pl([[bx,top],[bx,top-96]],3.4,W,{a:up});pl([[bx,top-96],[bx+88,top-72],[bx,top-46]],3,c,{a:up});}
+  ground(c,-340,340,foot);
+  [[-330,-290],[330,330]].forEach(function(s){pl([[s[1]*.88,foot],[s[1],foot-40]],2.6,c,{a:.7,sm:0});});},
+ /* a dandelion blown every way draws its seeds back to one head */
+ 'scatter':function(c,u){var k=J(u),i,cx=0,cy=-90,sway=seq(u,[[0,.12],[.16,.18],[.5,-.05],[.7,.02],[.85,0]]),hx=cx+sway*300;
+  cv([[0,330],[-20,180],[hx*.3,60],[hx,cy]],4.6,c);
+  cv([[-6,230],[-70,180],[-130,190],[-160,150]],3,c);cv([[-160,150],[-100,240],[-50,250],[-6,230]],3,c);
+  bead(hx,cy,34,W,1);ground(c,-220,220,336);
+  for(i=0;i<12;i++){var a=i*TA/12-1.45,hr=i%2?222:178,
+   x1=hx+Math.cos(a)*hr,y1=cy+Math.sin(a)*hr,
+   x0=[310,-330,200,350,-250,120,-340,60,280,-200,-90,330][i],y0=[-300,-240,-390,-60,-350,-290,-70,-400,120,80,-260,-200][i],
+   s=J(cl((u-i*.012)/.9)),x=mx(x0,x1,s),y=mx(y0,y1,s),an=Math.atan2(mx(1,y-cy,cl(s)),mx((i%3)-1,x-hx,cl(s)));
+   pl([[x-Math.cos(an)*62,y-Math.sin(an)*62],[x,y]],2.4,c,{a:.9});
+   [-.7,0,.7].forEach(function(d){pl([[x,y],[x+Math.cos(an+d)*38,y+Math.sin(an+d)*38]],2.4,W,{sm:d?0:2.4});});
+   bead(x,y,9,W,1);}},
+ /* a bow held drawn and iced over: it looses, and the arrow lands */
+ 'anticipatory freeze':function(c,u){var pull=seq(u,[[0,150],[.16,190],[.3,-14],[.4,24],[.5,-8],[.6,0]]),fly=seq(u,[[0,0],[.18,-40],[.46,450],[.54,405],[.64,425]]),ice=cl(1-rm(u,.18,.42)),i;
+  var bx=-130,tipX=bx-70;
+  cv([[tipX,-270],[bx+90,-200],[bx+90,-80],[bx+40,0]],5,c);cv([[bx+40,0],[bx+90,80],[bx+90,200],[tipX,270]],5,c);
+  pl([[tipX,-270],[tipX-pull,0],[tipX,270]],2.6,W,{sm:3});
+  var tail=tipX-150+fly,head=tail+330;
+  pl([[tail,0],[head,0]],3.8,W);pl([[head-60,-40],[head,0],[head-60,40]],3.8,W);
+  [0,34].forEach(function(d){pl([[tail-24+d,-36],[tail+14+d,0],[tail-24+d,36]],3,c,{sm:d?0:3});});
+  var t=rm(u,.3,.55);[96,58,22].forEach(function(r,j){el(320,0,r*.62,r,j?2.4:3,c,{a:.45+.55*t});});
+  if(ice>0)[[-30,-190,62],[-90,170,48],[60,-60,38]].forEach(function(s,j){var o=(1-ice)*90,x=s[0]+o*(j-1),y=s[1]-o*(j===1?-1:1);
+   for(i=0;i<6;i++){var a=i*TA/6+(1-ice),R=s[2];pl([[x,y],[x+Math.cos(a)*R,y+Math.sin(a)*R]],2.4,SEAT[4],{a:ice,sm:j?0:2.4});
+    pl([[x+Math.cos(a-.35)*R*.72,y+Math.sin(a-.35)*R*.72],[x+Math.cos(a)*R*.5,y+Math.sin(a)*R*.5],[x+Math.cos(a+.35)*R*.72,y+Math.sin(a+.35)*R*.72]],2,SEAT[4],{a:ice*.8,sm:0});}});
+  var h=rm(u,.45,.7);if(h>0){glow(330,0,160,W,.45*h);HK.rays7(h,330,0,100,160,14);}},
+ /* sandbags braced under a great wave that turns out to be a ripple */
+ 'catastrophic bracing':function(c,u){var k=J(u),s=cl(k),i,j;
+  var P=function(x,y){return [mx(x,x*1.05,s),mx(y,250+(y-250)*.13,s)];};
+  var wv=1-cl(rm(u,.2,.55));cv([P(350,260),P(330,-140),P(170,-360),P(-60,-320)],5,c,{a:wv});cv([P(-60,-320),P(-190,-290),P(-190,-150),P(-90,-140)],5,c,{a:wv});
+  cv([P(-90,-140),P(-30,-140),P(-30,-220),P(-84,-216)],3.4,c,{a:wv});
+  cv([P(250,240),P(220,-90),P(90,-260),P(-30,-250)],2.6,c,{a:.75*wv});cv([P(150,250),P(130,0),P(60,-120),P(-20,-140)],2,c,{a:.6*wv,sm:0});
+  for(i=0;i<3;i++)bead(P(-140-i*46,-210+i*60)[0],P(-140-i*46,-210+i*60)[1],13-i*3,W,cl(1-s*1.2));
+  var lift=seq(u,[[0,0],[.16,8],[.5,-14],[.7,0]]);
+  [[-280,0],[-170,0],[-60,0],[-225,1],[-115,1],[-170,2]].forEach(function(b){var x=b[0],y=240-b[1]*78+b[1]*lift;el(x,y,58,36,3.6,W);pl([[x-20,y-4],[x+20,y-4]],2,W,{a:.6,sm:0});});
+  ground(c,-360,360,282);
+  var q=rm(u,.45,.85);if(q>0){[0,1].forEach(function(r){var p=[];for(i=0;i<=60;i++){var x=40+i*(5-r);p.push([x,196+r*58+Math.sin(i/60*TA*2+r*.6)*18]);}br(p,3.8-r,c,{q:q});});
+   glow(120,-190,210,SEAT[2],.4*q);el(120,-190,74*HK.back(q),74*HK.back(q),3.4,SEAT[2]);HK.rays7(q,120,-190,100,170,16);}},
+ /* a lantern gone out takes the flame again */
+ 'meaning withdrawal':function(c,u){var k=J(u),f=cl(rm(u,.3,.5)),i,sw=seq(u,[[0,0],[.16,-.06],[.46,.05],[.63,-.025],[.8,0]]),g=HK.g();
+  g.save();g.translate(0,-380);g.rotate(sw);g.translate(0,380);
+  el(0,-330,54,54,3.8,c);pl([[-60,-240],[60,-240],[0,-280],[-60,-240]],3.6,c);
+  pl([[-150,-190],[-90,-240],[90,-240],[150,-190],[-150,-190]],4.4,c);
+  cv([[-150,-190],[-190,-40],[-180,110],[-120,220]],4.2,c);cv([[150,-190],[190,-40],[180,110],[120,220]],4.2,c);
+  cv([[-60,-188],[-90,-40],[-84,110],[-52,218]],2,c,{a:.55,sm:0});cv([[60,-188],[90,-40],[84,110],[52,218]],2,c,{a:.55,sm:0});
+  pl([[-150,220],[150,220],[110,290],[-110,290],[-150,220]],4.4,c);
+  pl([[-34,218],[-34,130],[34,130],[34,218]],3.4,W);pl([[0,130],[0,100]],3,W);
+  if(f<1){cv([[0,96],[-50,50],[40,10],[-10,-60]],2.6,W,{a:(1-f)*.55,t:'head'});}
+  if(f>0){var h=200*HK.back(cl(rm(u,.3,.7)))*(1+.04*HK.w(3));glow(0,30,320,SEAT[2],.5*f);
+   cv([[0,110],[-110,90],[-60,-20],[0,100-h]],4.4,SEAT[1]);cv([[0,100-h],[10,-10],[110,60],[0,110]],4.4,SEAT[1]);
+   cv([[0,100],[-44,80],[-20,30],[0,110-h*.55]],2.8,SEAT[2]);cv([[0,110-h*.55],[10,40],[44,76],[0,100]],2.8,SEAT[2]);eye(0,66,f);}
+  g.restore();},
+ /* a drawbridge pulled up tight comes down, and the light is on inside */
+ 'retreat':function(c,u){var a=seq(u,[[0,0],[.16,-.05],[.5,1],[.6,.9],[.7,1],[.78,.975],[.86,1]]),foot=200,i;
+  [-1,1].forEach(function(d){var x=d*200;
+   pl([[x-86,foot],[x-86,-200],[x-100,-200],[x-100,-280],[x-58,-280],[x-58,-244],[x-22,-244],[x-22,-280],[x+22,-280],[x+22,-244],[x+58,-244],[x+58,-280],[x+100,-280],[x+100,-200],[x+86,-200],[x+86,foot]],4.2,c);
+   pl([[x,-140],[x,-60]],3,W,{sm:3});});
+  pl([[-114,-190],[114,-190]],3.4,c);
+  var open=cl(a);if(open>.05){glow(0,70,200,W,.45*open);eye(0,70,open);}
+  cv([[-96,foot],[-96,-10],[-70,-96],[0,-96]],3.6,c);cv([[0,-96],[70,-96],[96,-10],[96,foot]],3.6,c);
+  var ty=mx(-86,foot+150,a),hw=mx(92,150,cl(a));
+  pl([[-92,foot],[-hw,ty],[hw,ty],[92,foot]],4.4,W);
+  for(i=1;i<4;i++){var s=i/4;pl([[-mx(92,hw,s),mx(foot,ty,s)],[mx(92,hw,s),mx(foot,ty,s)]],2,W,{a:.6,sm:0});}
+  [-1,1].forEach(function(d){pl([[d*104,-110],[d*(hw-8),ty]],2.4,c,{a:.85,sm:0});});
+  ground(c,-360,-96,foot);ground(c,96,360,foot);},
+ /* a heart under a measuring glass: the grid lets go and it warms */
+ 'cold analysis':function(c,u){var k=J(u),s=cl(k),i,cx=-50,cy=-70,R=235,g=HK.g();
+  squash(u,cx,cy,function(){
+   el(cx,cy,R,R,4.8,c);el(cx,cy,R-30,R-30,2,c,{a:.6,sm:0});
+   pl([[cx+R*.7,cy+R*.72],[cx+R*.7+40,cy+R*.72+40]],3.4,c);
+   pl([[cx+R*.7+24,cy+R*.72+62],[cx+R*.7+62,cy+R*.72+24],[cx+R*.7+170,cy+R*.72+132],[cx+R*.7+132,cy+R*.72+170],[cx+R*.7+24,cy+R*.72+62]],4.2,c);
+   cv([[cx-120,cy-120],[cx-94,cy-150],[cx-62,cy-170],[cx-30,cy-176]],2.6,W,{a:.7});});
+  var beat=1+seq(u,[[0,0],[.5,0],[.6,.14],[.7,-.03],[.78,.07],[.9,0]]),col=HK.tint(W,SEAT[0],s);
+  g.save();g.translate(cx,cy+16);g.scale(beat,beat);
+  var H=bz([[0,110],[-150,10],[-150,-110],[-66,-112]]).concat(bz([[-66,-112],[-28,-112],[-4,-86],[0,-56]]),bz([[0,-56],[4,-86],[28,-112],[66,-112]]),bz([[66,-112],[150,-110],[150,10],[0,110]]));
+  HK.fill(H,SEAT[0],.55*s);br(H,4,col,{t:'even'});g.restore();
+  if(s<1){for(i=-2;i<=2;i++){pl([[cx-176,cy+i*66],[cx+176,cy+i*66]],1.8,W,{a:.6*(1-s),sm:0});pl([[cx+i*66,cy-176],[cx+i*66,cy+176]],1.8,W,{a:.6*(1-s),sm:0});}}
+  if(s>.3)glow(cx,cy,220,SEAT[0],.4*s);},
+ /* a person half rubbed out: the eraser falls and the line comes back */
+ 'self erasure':function(c,u){var k=J(u),q=cl((u-.22)/.46),i;
+  var R=bz([[0,-190],[96,-176],[64,-84],[56,-74]]).concat(bz([[56,-74],[176,-50],[190,60],[214,220]])),L=mir(R);
+  el(0,-258,70,74,4.6,c);br(R,4.6,c,{t:'even'});cv([[120,30],[104,130],[56,170],[100,290]],3.4,c);
+  for(i=0;i<9;i++)br(L.slice(i*7,i*7+3),3.6,c,{a:(1-q)*(1-i*.04),t:'even'});
+  if(q>0){br(L,4.6,c,{q:q,t:'even'});cv([[-120,30],[-104,130],[-56,170],[-100,290]],3.4,c,{q:q});}
+  var drop=io(rm(u,.14,.6)),ex=mx(-232,-280,drop),ey=mx(-40,262,drop*drop),an=mx(.6,1.55,drop)+(u<.14?-.3*Math.sin(u/.14*Math.PI):0),cs=Math.cos(an),sn=Math.sin(an),T=function(x,y){return [ex+x*cs-y*sn,ey+x*sn+y*cs];};
+  var ea=1-.55*rm(u,.6,.9);pl([T(-96,-42),T(96,-42),T(96,42),T(-96,42),T(-96,-42)],4,W,{a:ea});pl([T(16,-42),T(16,42)],3,W,{a:ea});
+  for(i=0;i<6;i++)bead(-170+rnd(i+3)*90,20+rnd(i+9)*190,9+rnd(i)*7,W,(1-q)*.8);
+  var h=rm(u,.55,.85);if(h>0){glow(0,70,200,W,.45*h);eye(0,70,h);}
+  ground(c,-240,240,300);},
+ /* a gift with a tally tied to it: the tag comes off and the lid opens */
+ 'sacrificial ledger':function(c,u){var k=J(u),open=cl(rm(u,.4,.62)),lid=-170*HK.back(open),tilt=-.16*open,cs=Math.cos(tilt),sn=Math.sin(tilt),R=function(x,y){return [x*cs-y*sn,-40+lid+x*sn+y*cs];};
+  squash(u,0,270,function(){
+   pl([[-200,-10],[-200,270],[200,270],[200,-10],[-200,-10]],4.4,c);pl([[-38,-10],[-38,270]],3,W);pl([[38,-10],[38,270]],3,W);
+   pl([R(-230,-44),R(230,-44),R(230,30),R(-230,30),R(-230,-44)],4.4,c);
+   cv([R(0,-48),R(-60,-170),R(-190,-120),R(0,-48)],3.8,W);cv([R(0,-48),R(60,-170),R(190,-120),R(0,-48)],3.8,W);});
+  if(open>0){glow(0,-30,300,SEAT[2],.5*open);HK.rays7(rm(u,.45,.85),0,-24,40,150,18);eye(0,-30,open);}
+  var fall=io(rm(u,.14,.62)),tx=mx(262,318,fall),ty=mx(100,238,fall*fall),a=seq(u,[[0,.1],[.16,-.28],[.62,1.45],[.74,1.3],[.84,1.36]]),ca=Math.cos(a),sa=Math.sin(a),T=function(x,y){return [tx+x*ca-y*sa,ty+x*sa+y*ca];};
+  if(fall<.2)cv([[30,-70],[180,-110],[260,-40],[tx,ty-78]],2.4,W,{sm:2.4});
+  pl([T(-50,-52),T(0,-86),T(50,-52),T(50,92),T(-50,92),T(-50,-52)],3.4,W,{a:1-.45*fall});
+  [-28,-10,8,26].forEach(function(x){pl([T(x,-30),T(x,66)],2.4,W,{a:1-.55*fall,sm:0});});pl([T(-40,54),T(40,-16)],2.4,W,{a:1-.55*fall});
+  ground(c,-300,360,292);},
+ /* a press wringing a fruit lifts, and the fruit springs round again */
+ 'exploitation':function(c,u){var k=J(u),s=cl(k),plate=mx(56,-170,k),i,foot=250,hh=seq(u,[[0,66],[.16,54],[.46,124],[.63,92],[.77,106],[.88,100]]),rx=mx(150,104,s)+(100-hh)*.35*s,fy=foot-hh;
+  pl([[-270,330],[-270,-340],[270,-340],[270,330]],4.6,c);pl([[-300,330],[300,330]],4.6,c);pl([[-190,foot],[190,foot]],4.2,c);pl([[-150,foot],[-110,330]],2.6,c);pl([[150,foot],[110,330]],2.6,c);
+  pl([[0,-340],[0,plate]],4.4,W);for(i=0;i<5;i++){var y=mx(-320,plate-24,i/5);pl([[-26,y+14],[26,y-6]],2.4,W,{a:.8,sm:0});}
+  pl([[-90,-376],[90,-376]],3.8,W);pl([[0,-376],[0,-340]],3.8,W);bead(-96,-376,16,W,1);bead(96,-376,16,W,1);
+  pl([[-190,plate],[190,plate],[190,plate+34],[-190,plate+34],[-190,plate]],4,W);
+  HK.fill(E(0,fy,rx,hh),SEAT[1],.22);el(0,fy,rx,hh,4.6,SEAT[1]);cv([[0,fy-hh],[14,fy-hh-44],[54,fy-hh-56],[84,fy-hh-46]],3.4,SEAT[3]);cv([[0,fy-hh],[22,fy-hh-12],[60,fy-hh-18],[84,fy-hh-46]],3,SEAT[3]);
+  if(s<1)[[-212,230],[218,262],[-236,296],[240,206]].forEach(function(d,j){var a=(1-s);cv([[d[0],d[1]-36],[d[0]+26,d[1]+6],[d[0]-26,d[1]+6],[d[0],d[1]-36]],2.6,SEAT[1],{a:a,sm:j>1?0:2.4});});
+  var q=rm(u,.55,.9);if(q>0){glow(0,fy,240,SEAT[1],.4*q);eye(-30,fy-24,q);}},
+ /* a measuring bar holding every shoot to one height lifts off */
+ 'standard enforcement':function(c,u){var k=J(u),s=cl(k),foot=280,i,by=mx(10,-280,k),tilt=seq(u,[[0,0],[.16,.03],[.6,-.14],[.8,-.1]]);
+  [[-200,230,-1],[0,430,0],[200,320,1]].forEach(function(p,j){var h=mx(foot-10-56,p[1],J(cl((u-j*.05)/.9))),x=p[0],ty=foot-h,bend=(1-s)*110;
+   cv([[x,foot],[x-10,foot-h*.4],[x+10,foot-h*.7],[x+bend*.3,ty]],4.2,SEAT[3]);
+   if(s<.9)cv([[x+bend*.3,ty],[x+bend*.7,ty-4],[x+bend,ty+8],[x+bend*1.05,ty+40]],3.4,SEAT[3],{a:1-s});
+   [-1,1].forEach(function(d){var ly=foot-h*.45;cv([[x,ly],[x+d*26,ly-44],[x+d*76,ly-40],[x+d*86,ly-14]],2.8,SEAT[3]);cv([[x+d*86,ly-14],[x+d*56,ly+12],[x+d*22,ly+12],[x,ly]],2.8,SEAT[3]);});
+   var f=rm(u,.45+j*.07,.75+j*.07);if(f>0){glow(x,ty,90,SEAT[[0,2,4][j]],.4*f);star(x,ty,52*HK.back(f),SEAT[[0,2,4][j]],3.2,null,6,.55);bead(x,ty,13*f,W,1);}});
+  ground(c,-320,320,foot);
+  var cs=Math.cos(tilt),sn=Math.sin(tilt),R=function(x,y){return [x*cs-y*sn,by+x*sn+y*cs];};
+  pl([R(-300,-30),R(300,-30),R(300,30),R(-300,30),R(-300,-30)],4.4,c);
+  for(i=-7;i<=7;i++)pl([R(i*38,-30),R(i*38,i%2?-8:6)],2.4,W,{a:.85,sm:0});},
+ /* a house front propped by a stick turns out to have rooms behind it */
+ 'imposture':function(c,u){var k=J(u),n=cl(1-k),q=cl((u-.24)/.4),foot=270,x0=-230,x1=70;
+  squash(u,-80,foot,function(){
+   pl([[x0,foot],[x0,-60],[-80,-240],[x1,-60],[x1,foot],[x0,foot]],4.6,c);
+   pl([[x0-20,-44],[-80,-240],[x1+20,-44]],3,c,{a:.8});
+   pl([[-116,foot],[-116,120],[-44,120],[-44,foot]],3.4,W);
+   [-190,-30].forEach(function(x){var lit=rm(u,.5,.75);HK.fill([[x,-10],[x+64,-10],[x+64,54],[x,54]],SEAT[2],.7*lit);pl([[x,-10],[x+64,-10],[x+64,54],[x,54],[x,-10]],2.8,W);});});
+  if(q>0){pl([[-80,-240],[140,-310],[290,-130],[290,190],[x1,foot]],4.2,c,{q:q});pl([[x1,-60],[290,-130]],3.4,c,{q:q});
+   [[120,0],[204,-26]].forEach(function(p){var lit=rm(u,.55,.82);if(lit>0){HK.fill([[p[0],p[1]],[p[0]+52,p[1]-16],[p[0]+52,p[1]+52],[p[0],p[1]+68]],SEAT[2],.7*lit);pl([[p[0],p[1]],[p[0]+52,p[1]-16],[p[0]+52,p[1]+52],[p[0],p[1]+68],[p[0],p[1]]],2.6,W,{a:lit});}});
+   glow(60,20,320,SEAT[2],.22*q);}
+  var fall=io(rm(u,.14,.55)),an=mx(-.95,0,fall*fall),L=330;
+  pl([[310,foot],[310-Math.cos(an)*L*mx(.72,1,fall),foot+Math.sin(an)*L]],4,W,{a:1-.75*rm(u,.5,.8)});
+  ground(c,-330,340,foot+22);}
+ };
+ /* ================= a complex: its object, and a light for each saboteur ================= */
+ var BEAD={2:[-44,44],3:[-86,0,86]};
+ function complexArt(key,cols){return function(u,t){var q=rm(u,.5,.9);
+  OBJ[key](COL_OF(key),u);
+  HK.ring7(rm(u,.65,1),0,0,440);
+  var xs=BEAD[cols.length];cols.forEach(function(s,i){var x=xs[i],y=418-Math.abs(x)*.22,a=rm(u,.5+i*.08,.8+i*.08),c=SEAT[s];
+   el(x,y,25,25,2.6,c,{sm:3});bead(x,y,mx(9,19,a),c,1);if(a>0)glow(x,y,80,c,.5*a);});};}
+ /* each complex: its seat color, and the seat color of each of its saboteurs */
+ var CXD={'dominance enforcement':[4,[2,5]],'blame displacement':[5,[2,0]],'superiority persecution':[4,[1,0]],'narcissistic':[4,[2,1,5]],
+  'machiavellian tactics':[5,[1,5]],'antisocial':[5,[2,0]],'oscillation':[4,[4,1,0]],'abandonment reactivity':[0,[0,1,0]],'rigidity':[2,[4,2,5]],
+  'attention seeking':[4,[4,1,1]],'threat scanning':[0,[0,5,0]],'collapse':[0,[0,6,3]],'scatter':[1,[1,1,0]],'anticipatory freeze':[0,[5,0,0]],
+  'catastrophic bracing':[0,[0,0,5]],'meaning withdrawal':[0,[6,5,6]],'retreat':[0,[3,0,1]],'cold analysis':[6,[5,5,5]],'self erasure':[0,[0,1,1]],
+  'sacrificial ledger':[0,[0,0,1]],'exploitation':[5,[1,2,0]],'standard enforcement':[2,[2,4,5]],'imposture':[0,[0,0,5]]};
+ function COL_OF(key){return SEAT[CXD[key][0]];}
+ var ART={};Object.keys(CXD).forEach(function(k){ART[k]=complexArt(k,CXD[k][1]);});
+
+ /* ================= a hyper complex: one shape, its complexes round it ================= */
+ /* a complex drawn small, in its own ring. It turns after the middle has */
+ function medal(key,x,y,r,u){var g=HK.g(),c=COL_OF(key);
+  HK.fill(E(x,y,r,r),[9,13,16],1);el(x,y,r,r,3,c,{sm:4});
+  if(HK.sm()){bead(x,y,r*.42,c,1);return;}
+  var s=r/440,L=O.L,WK=O.WK;g.save();g.beginPath();g.arc(x,y,r*.97,0,TA);g.clip();g.translate(x,y);g.scale(s,s);O.L=L*s;O.WK=WK*.55;OBJ[key](c,u);O.L=L;O.WK=WK;g.restore();}
+ /* up to four stand in a square's corners or a row above and below; ten make a full ring */
+ var SPOT={2:[[-305,0],[305,0]],3:[[0,-312],[-270,190],[270,190]],4:[[-232,-232],[232,-232],[232,232],[-232,232]]};
+ function hyperArt(col,cx,core){return function(u,t){var c=SEAT[col],n=cx.length,i,k=rm(u,.3,.95),
+  at=SPOT[n]||cx.map(function(_,j){var a=-1.5708+j*TA/n;return [Math.cos(a)*340,Math.sin(a)*340];}),r=n>4?92:n>3?112:122;
+  for(i=0;i<n;i++)pl([[at[i][0]*.5,at[i][1]*.5],[at[i][0]*(1-r/Math.hypot(at[i][0],at[i][1])),at[i][1]*(1-r/Math.hypot(at[i][0],at[i][1]))]],2,c,{a:.35+.5*rm(u,.4+i*.03,.6+i*.03),sm:0});
+  var g=HK.g(),z=n>4?.82:n>3?.9:1;g.save();g.scale(z,z);var oL=O.L;O.L=oL*z;core(c,u);O.L=oL;g.restore();
+  for(i=0;i<n;i++){var a=io(rm(u,.3+i*.035,.62+i*.035)),b=1+.14*Math.sin(Math.PI*a);medal(cx[i],at[i][0],at[i][1],r*b,a);
+   if(a>=1&&!HK.sm()){var d=Math.hypot(at[i][0],at[i][1]);bead(at[i][0]*(1-(r+16)/d),at[i][1]*(1-(r+16)/d),9,W,1);}}
+  HK.ring7(rm(u,.7,1),0,0,455);};}
+ var CORE={
+ /* held bigger than it is: the swollen ring comes down to the true size and stands on the ground */
+ grandiosity:function(c,u){var k=J(u),R=mx(205,110,k)*(1+.015*HK.w(2)),foot=200,i,q=rm(u,.35,.7);
+  if(q>0)for(i=0;i<22;i++){var a=i*TA/22;br(E(0,foot-205,205,205,a,a+.13),2.4,W,{a:.55*q,t:'even',sm:0});}
+  squash(u,0,foot,function(){var y=foot-R;el(0,y,R,R,5,c);el(0,y,R*.8,R*.8,2,c,{a:.55,sm:0});cv([[-R*.62,y-R*.34],[-R*.5,y-R*.6],[-R*.3,y-R*.72],[-R*.06,y-R*.74]],3,W,{a:.8});glow(0,y,130,W,.4);bead(0,y,40,W,1);});
+  pl([[-200,foot],[200,foot]],3,c);},
+ /* people read as ground to be mapped: the sights leave and three people stand there */
+ predatory:function(c,u){var k=J(u),s=cl(rm(u,.15,.55)),i,j;
+  if(s<1){[[190,150],[132,100],[76,52]].forEach(function(r,m){var p=[];for(j=0;j<=64;j++){var a=j/64*TA,w_=Math.sin(a*3+m)*22+Math.cos(a*5)*10;p.push([Math.cos(a)*(r[0]+w_),Math.sin(a)*(r[1]+w_)]);}br(p,m?2.4:4.4,c,{t:'even',a:(m?.8:1)*(1-s)});});
+   pl([[-64,0],[64,0]],3.4,W,{a:1-s});pl([[0,-64],[0,64]],3.4,W,{a:1-s});el(0,0,32,32,3,W,{a:1-s});}
+  [[-122,.82,.36],[0,1,.28],[122,.82,.44]].forEach(function(p,m){var q=rm(u,p[2],p[2]+.34);if(q>0){var z=p[1]*HK.back(q),x=p[0],foot=170,hy=foot-190*z;
+   glow(x,hy+70*z,120*z,W,.3*q);el(x,hy,38*z,40*z,4,W,{a:cl(q*2)});cv([[x-58*z,foot],[x-58*z,hy+44*z],[x+58*z,hy+44*z],[x+58*z,foot]],4.4,c,{a:cl(q*2)});}});
+  if(s>0)pl([[-205,170],[205,170]],3,c,{a:s});},
+ /* what gave way downward stands again */
+ collapse:function(c,u){var k=J(u),s=cl(k),tilt=mx(.5,0,k),ly=mx(60,-150,k),cs=Math.cos(tilt),sn=Math.sin(tilt),R=function(x,y){return [x*cs-y*sn,ly+x*sn+y*cs];};
+  [-1,1].forEach(function(d){var h=mx(d<0?120:60,270,k),x=d*110;pl([[x-32,150],[x-32+d*(1-s)*50,150-h]],4.4,c);pl([[x+32,150],[x+32+d*(1-s)*50,150-h]],4.4,c);pl([[x-52,150],[x+52,150]],4,c);});
+  pl([R(-180,-30),R(180,-30),R(180,26),R(-180,26),R(-180,-30)],4.4,W);
+  pl([[-200,176],[200,176]],3,c);var q=rm(u,.55,.85);if(q>0){glow(0,30,130,W,.5*q);bead(0,30,30*q,W,1);}},
+ /* nothing let out of its cell: the two doors swing wide and the light comes out */
+ unbending:function(c,u){var k=J(u),s=cl(k),R=165,i,q=rm(u,.4,.75);
+  pl([[-R,-R],[R,-R],[R,R],[-R,R],[-R,-R]],5,c);
+  if(q>0){glow(0,0,230,W,.5*q);for(i=0;i<8;i++){var a=i*TA/8+.39;pl([[Math.cos(a)*56,Math.sin(a)*56],[Math.cos(a)*(56+60*q),Math.sin(a)*(56+60*q)]],2.6,W,{a:q*.8,sm:0});}}
+  bead(0,0,mx(24,38,s),W,1);
+  [-1,1].forEach(function(d){var x=d*R,w_=R*Math.cos(Math.PI*.78*s),lean=62*Math.sin(Math.PI*.78*s),e=x-d*w_;
+   pl([[x,-R],[e,-R-lean],[e,R+lean],[x,R]],3.8,W);
+   [.33,.66].forEach(function(f){var bx=x-d*w_*f;pl([[bx,-R-lean*f],[bx,R+lean*f]],3,W,{a:.85});});});
+  pl([[-205,R+80],[205,R+80]],3,c,{a:.8});},
+ /* overshooting at both ends, the swing comes to rest between two rails */
+ dysregulation:function(c,u){var a=mx(170,46,cl(J(u))),i,p=[],g0=[],ph=u*7*(1-rm(u,.5,.8));
+  [-1,1].forEach(function(d){var y=d*mx(182,70,cl(J(u)));pl([[-205,y],[205,y]],3.4,W,{a:.9});[-205,205].forEach(function(x){pl([[x,y],[x,y-d*24]],3,W,{sm:0});});});
+  for(i=0;i<=90;i++){var x=-200+i*400/90,w_=Math.sin(i/90*TA*1.5+ph);p.push([x,w_*a]);g0.push([x,Math.sin(i/90*TA*1.5)*170*(.55+.45*Math.sin(i/90*Math.PI))]);}
+  var q=rm(u,.45,.75);if(q>0)br(g0,2,c,{t:'even',a:.3*q,sm:0});
+  br(p,5,c,{t:'even'});glow(0,0,110,W,.3+.3*q);bead(0,0,32,W,1);},
+ /* the outline with nobody in it fills from the middle */
+ dissociation:function(c,u){var k=J(u),s=cl(k),i;
+  var R=bz([[0,-70],[96,-70],[80,-20],[70,0]]).concat(bz([[70,0],[160,20],[150,90],[150,200]]));
+  [R,mir(R)].forEach(function(p){for(i=0;i<8;i++)br(p.slice(i*8,i*8+5),4.4,c,{t:'even'});if(s>0)br(p,4.4,c,{q:s,t:'even'});});
+  for(i=0;i<12;i++){var a=i*TA/12;br(E(0,-138,68,68,a,a+.3),4.4,c,{t:'even'});}if(s>0)br(E(0,-138,68,68),4.4,c,{q:s,t:'even'});
+  var q=rm(u,.35,.75);if(q>0){glow(0,70,240*HK.back(q),W,.5*q);bead(0,70,54*HK.back(q),W,1);glow(0,-138,110,W,.4*q);eye(-24,-140,q);eye(24,-140,q);}}
+ };
+ /* which complexes are drawn in each: the ones at least half made of its
+    saboteurs, and where there is none, the ones that hold one of them */
+ var HYD={grandiosity:[4,['dominance enforcement','superiority persecution','narcissistic','attention seeking']],
+  predatory:[5,['blame displacement','machiavellian tactics','antisocial','exploitation']],
+  collapse:[0,['abandonment reactivity','threat scanning','collapse','anticipatory freeze','catastrophic bracing','meaning withdrawal','self erasure','sacrificial ledger','imposture','superiority persecution']],
+  unbending:[2,['rigidity','standard enforcement']],
+  dysregulation:[1,['oscillation','scatter','anticipatory freeze']],
+  dissociation:[6,['retreat','cold analysis']]};
+ Object.keys(HYD).forEach(function(k){ART[k==='collapse'?'hy collapse':k]=hyperArt(HYD[k][0],HYD[k][1],CORE[k]);});
+ function ST(key,is){var c=key.indexOf('hy:')===0?SEAT[HYD[key.slice(3)][0]]:COL_OF(is),art=ART[is];
+  return {col:c,single:1,ghost:1,draw:function(v){HK.one(v,c,art);},hero:function(){return [-99,-99,0];}};}
+ pic('cx:dominance_enforcement',{nm:'Dominance Enforcement',is:'dominance enforcement'});
+ pic('cx:blame_displacement',{nm:'Blame Displacement',is:'blame displacement'});
+ pic('cx:superiority_persecution',{nm:'Superiority-Persecution',is:'superiority persecution'});
+ pic('cx:narcissistic',{nm:'Narcissistic',is:'narcissistic'});
+ pic('cx:machiavellian_tactics',{nm:'Machiavellian Tactics',is:'machiavellian tactics'});
+ pic('cx:antisocial',{nm:'Antisocial',is:'antisocial'});
+ pic('cx:oscillation',{nm:'Oscillation',is:'oscillation'});
+ pic('cx:abandonment_reactivity',{nm:'Abandonment Reactivity',is:'abandonment reactivity'});
+ pic('cx:rigidity',{nm:'Rigidity',is:'rigidity'});
+ pic('cx:attention_seeking',{nm:'Attention Seeking',is:'attention seeking'});
+ pic('cx:threat_scanning',{nm:'Threat Scanning',is:'threat scanning'});
+ pic('cx:collapse',{nm:'Collapse',is:'collapse'});
+ pic('cx:scatter',{nm:'Scatter',is:'scatter'});
+ pic('cx:anticipatory_freeze',{nm:'Anticipatory Freeze',is:'anticipatory freeze'});
+ pic('cx:catastrophic_bracing',{nm:'Catastrophic Bracing',is:'catastrophic bracing'});
+ pic('cx:meaning_withdrawal',{nm:'Meaning Withdrawal',is:'meaning withdrawal'});
+ pic('cx:retreat',{nm:'Retreat',is:'retreat'});
+ pic('cx:cold_analysis',{nm:'Cold Analysis',is:'cold analysis'});
+ pic('cx:self_erasure',{nm:'Self-Erasure',is:'self erasure'});
+ pic('cx:sacrificial_ledger',{nm:'Sacrificial Ledger',is:'sacrificial ledger'});
+ pic('cx:exploitation',{nm:'Exploitation',is:'exploitation'});
+ pic('cx:standard_enforcement',{nm:'Standard Enforcement',is:'standard enforcement'});
+ pic('cx:imposture',{nm:'Imposture',is:'imposture'});
+ pic('hy:grandiosity',{nm:'Grandiosity',is:'grandiosity'});
+ pic('hy:predatory',{nm:'Predatory',is:'predatory'});
+ pic('hy:collapse',{nm:'Collapse',is:'hy collapse'});
+ pic('hy:unbending',{nm:'Unbending',is:'unbending'});
+ pic('hy:dysregulation',{nm:'Dysregulation',is:'dysregulation'});
+ pic('hy:dissociation',{nm:'Dissociation',is:'dissociation'});
+ /* the rows above name each picture; this gives each its drawing */
+ Object.keys(PICS).forEach(function(k){var o=PICS[k];if(o.is){var d=ST(k,o.is);for(var n in d)o[n]=d[n];}});
+ };
+ MAKE['cx:dominance_enforcement']=MAKE.stack;
+ MAKE['cx:blame_displacement']=MAKE.stack;
+ MAKE['cx:superiority_persecution']=MAKE.stack;
+ MAKE['cx:narcissistic']=MAKE.stack;
+ MAKE['cx:machiavellian_tactics']=MAKE.stack;
+ MAKE['cx:antisocial']=MAKE.stack;
+ MAKE['cx:oscillation']=MAKE.stack;
+ MAKE['cx:abandonment_reactivity']=MAKE.stack;
+ MAKE['cx:rigidity']=MAKE.stack;
+ MAKE['cx:attention_seeking']=MAKE.stack;
+ MAKE['cx:threat_scanning']=MAKE.stack;
+ MAKE['cx:collapse']=MAKE.stack;
+ MAKE['cx:scatter']=MAKE.stack;
+ MAKE['cx:anticipatory_freeze']=MAKE.stack;
+ MAKE['cx:catastrophic_bracing']=MAKE.stack;
+ MAKE['cx:meaning_withdrawal']=MAKE.stack;
+ MAKE['cx:retreat']=MAKE.stack;
+ MAKE['cx:cold_analysis']=MAKE.stack;
+ MAKE['cx:self_erasure']=MAKE.stack;
+ MAKE['cx:sacrificial_ledger']=MAKE.stack;
+ MAKE['cx:exploitation']=MAKE.stack;
+ MAKE['cx:standard_enforcement']=MAKE.stack;
+ MAKE['cx:imposture']=MAKE.stack;
+ MAKE['hy:grandiosity']=MAKE.stack;
+ MAKE['hy:predatory']=MAKE.stack;
+ MAKE['hy:collapse']=MAKE.stack;
+ MAKE['hy:unbending']=MAKE.stack;
+ MAKE['hy:dysregulation']=MAKE.stack;
+ MAKE['hy:dissociation']=MAKE.stack;
  function full(c,W,H,key,o){backdrop(c,W,H);frame(c,W,H,(W-48)/34,PICS[key],o);}
  function restO(){return {v:restV(),gap:1,rims:0,next:-1,world:1};}
  function levelO(n){return n>=5?restO():{v:levelV(n,0),gap:0,rims:1,next:n,world:1};}
@@ -147700,6 +148409,7 @@ BADGEART.lazy('mark:hour','Sixty minutes',function(){return badgeArtistOnce()('m
 BADGEART.lazy('mark:hundred','One hundred addresses',function(){return badgeArtistOnce()('mark:hundred','One hundred addresses');});
 BADGEART.lazy('mark:kept','Ten stories',function(){return badgeArtistOnce()('mark:kept','Ten stories');});
 BADGEART.lazy('mark:laws','Laws measured',function(){return badgeArtistOnce()('mark:laws','Laws measured');});
+BADGEART.lazy('mark:mainquest','First main quest',function(){return badgeArtistOnce()('mark:mainquest','First main quest');});
 BADGEART.lazy('mark:month','Thirty days',function(){return badgeArtistOnce()('mark:month','Thirty days');});
 BADGEART.lazy('mark:morning','First morning',function(){return badgeArtistOnce()('mark:morning','First morning');});
 BADGEART.lazy('mark:nine','Nine axes',function(){return badgeArtistOnce()('mark:nine','Nine axes');});
@@ -147764,6 +148474,35 @@ BADGEART.lazy('seal:Root','Root seal',function(){return badgeArtistOnce()('seal:
 BADGEART.lazy('seal:Sacral','Sacral seal',function(){return badgeArtistOnce()('seal:Sacral','Sacral seal');});
 BADGEART.lazy('seal:Solar','Solar seal',function(){return badgeArtistOnce()('seal:Solar','Solar seal');});
 BADGEART.lazy('seal:Throat','Throat seal',function(){return badgeArtistOnce()('seal:Throat','Throat seal');});
+BADGEART.lazy('cx:dominance_enforcement','Dominance Enforcement',function(){return badgeArtistOnce()('cx:dominance_enforcement','Dominance Enforcement');});
+BADGEART.lazy('cx:blame_displacement','Blame Displacement',function(){return badgeArtistOnce()('cx:blame_displacement','Blame Displacement');});
+BADGEART.lazy('cx:superiority_persecution','Superiority-Persecution',function(){return badgeArtistOnce()('cx:superiority_persecution','Superiority-Persecution');});
+BADGEART.lazy('cx:narcissistic','Narcissistic',function(){return badgeArtistOnce()('cx:narcissistic','Narcissistic');});
+BADGEART.lazy('cx:machiavellian_tactics','Machiavellian Tactics',function(){return badgeArtistOnce()('cx:machiavellian_tactics','Machiavellian Tactics');});
+BADGEART.lazy('cx:antisocial','Antisocial',function(){return badgeArtistOnce()('cx:antisocial','Antisocial');});
+BADGEART.lazy('cx:oscillation','Oscillation',function(){return badgeArtistOnce()('cx:oscillation','Oscillation');});
+BADGEART.lazy('cx:abandonment_reactivity','Abandonment Reactivity',function(){return badgeArtistOnce()('cx:abandonment_reactivity','Abandonment Reactivity');});
+BADGEART.lazy('cx:rigidity','Rigidity',function(){return badgeArtistOnce()('cx:rigidity','Rigidity');});
+BADGEART.lazy('cx:attention_seeking','Attention Seeking',function(){return badgeArtistOnce()('cx:attention_seeking','Attention Seeking');});
+BADGEART.lazy('cx:threat_scanning','Threat Scanning',function(){return badgeArtistOnce()('cx:threat_scanning','Threat Scanning');});
+BADGEART.lazy('cx:collapse','Collapse',function(){return badgeArtistOnce()('cx:collapse','Collapse');});
+BADGEART.lazy('cx:scatter','Scatter',function(){return badgeArtistOnce()('cx:scatter','Scatter');});
+BADGEART.lazy('cx:anticipatory_freeze','Anticipatory Freeze',function(){return badgeArtistOnce()('cx:anticipatory_freeze','Anticipatory Freeze');});
+BADGEART.lazy('cx:catastrophic_bracing','Catastrophic Bracing',function(){return badgeArtistOnce()('cx:catastrophic_bracing','Catastrophic Bracing');});
+BADGEART.lazy('cx:meaning_withdrawal','Meaning Withdrawal',function(){return badgeArtistOnce()('cx:meaning_withdrawal','Meaning Withdrawal');});
+BADGEART.lazy('cx:retreat','Retreat',function(){return badgeArtistOnce()('cx:retreat','Retreat');});
+BADGEART.lazy('cx:cold_analysis','Cold Analysis',function(){return badgeArtistOnce()('cx:cold_analysis','Cold Analysis');});
+BADGEART.lazy('cx:self_erasure','Self-Erasure',function(){return badgeArtistOnce()('cx:self_erasure','Self-Erasure');});
+BADGEART.lazy('cx:sacrificial_ledger','Sacrificial Ledger',function(){return badgeArtistOnce()('cx:sacrificial_ledger','Sacrificial Ledger');});
+BADGEART.lazy('cx:exploitation','Exploitation',function(){return badgeArtistOnce()('cx:exploitation','Exploitation');});
+BADGEART.lazy('cx:standard_enforcement','Standard Enforcement',function(){return badgeArtistOnce()('cx:standard_enforcement','Standard Enforcement');});
+BADGEART.lazy('cx:imposture','Imposture',function(){return badgeArtistOnce()('cx:imposture','Imposture');});
+BADGEART.lazy('hy:grandiosity','Grandiosity',function(){return badgeArtistOnce()('hy:grandiosity','Grandiosity');});
+BADGEART.lazy('hy:predatory','Predatory',function(){return badgeArtistOnce()('hy:predatory','Predatory');});
+BADGEART.lazy('hy:collapse','Collapse',function(){return badgeArtistOnce()('hy:collapse','Collapse');});
+BADGEART.lazy('hy:unbending','Unbending',function(){return badgeArtistOnce()('hy:unbending','Unbending');});
+BADGEART.lazy('hy:dysregulation','Dysregulation',function(){return badgeArtistOnce()('hy:dysregulation','Dysregulation');});
+BADGEART.lazy('hy:dissociation','Dissociation',function(){return badgeArtistOnce()('hy:dissociation','Dissociation');});
 var BADGE_ARTIST=null;
 function badgeArtistOnce(){return BADGE_ARTIST||(BADGE_ARTIST=badgeArtist());}
 
@@ -148104,7 +148843,7 @@ var ACH_LAST_KEY='source.ach.last.';
    Body map's pattern layer already draws (ui/map.js) */
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
- mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+ mark:'A mark', seal:'A seal', cx:'A complex', hy:'A hyper complex', found:'A pattern you found', whole:'A pattern you integrated'};
 /* a saboteur wears its own sign, SAB_SIGN in the Engine, the one the Insight panel draws. The triangle stays as the
    group's mark and the fallback for a name the table does not carry */
 function achSabIc(nm){return sabSign(nm)||ACH_SAB_IC;}
@@ -148118,7 +148857,7 @@ var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'
 function achCq(){return (typeof clCq==='function')?clCq():null;}
 function achRows(){
  if(typeof achievementsRead!=='function'||typeof CURP==='undefined'||!CURP)return [];
- try{return achievementsRead(CURP,{cq:achCq(), now:Date.now()});}catch(e){return [];}}
+ try{var R=achievementsRead(CURP,{cq:achCq(), now:Date.now()}); return R.concat(achStackRows(R));}catch(e){return [];}}
 /* one row of the projection by id, or null. The Compass card reads what
    was taken on through this (clChalHtml), so both pages read one thing. */
 function achOne(id){return achRows().filter(function(t){return t.id===id;})[0]||null;}
@@ -148131,6 +148870,7 @@ function achBandAt(q){
 function achBandOf(t){
  if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
+ if(t.label==='stack')return t.seat;
  /* the seven together has no seat of its own: it stands at the top */
  if(t.id==='seal:all')return BANDS[BANDS.length-1];
  if(t.kind==='mark'||t.kind==='seal')return BANDS.indexOf(t.seat)>=0?t.seat:null;
@@ -148234,7 +148974,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
-var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
+var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, cx:4.5, hy:4.8, found:5, whole:5};
 /* ---------- the banners, 25 December ----------
    His words: "I just want to see 2 side by side... Or maybe even 3 side by
    side", then "3 side by side." Every challenge with a picture is a banner at
@@ -148256,6 +148996,7 @@ function achHowLine(t){
   if(t.kind==='station')return achName(t)+', a challenge. A light comes at '+achList(at)+' days you did it, not in a row.';
   return achName(t)+', a '+t.kind+'. Earned when you have done its challenge on '+at[at.length-1]+' days, not in a row.';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.nm+'. '+m.to:'';}
+ if(t.label==='stack')return t.nm+', a '+(t.kind==='cx'?'complex':'hyper complex')+'. Earned when every saboteur in it is earned.';
  return '';}
 function achHowHtml(t){var s=achHowLine(t); return s?'<p class="cl-p ach-how">'+esc(s)+'</p>':'';}
 /* what stands under a seal's line. A finished one is a tick: twelve times
@@ -148269,6 +149010,13 @@ function achSealList(t){
    var parts=[['rel','Release'],['rit','Ritual'],['aff',third]];
    return li(climbNameOf(k),parts.every(function(p){return d[p[0]];}),parts.map(function(p){return p[1]+(d[p[0]]?' done':' not done');}).join(', '));});}
  return '<ul class="cl-ul ach-parts">'+rows.join('')+'</ul>';}
+/* a complex's saboteurs, each ticked once earned */
+function achStackList(t){
+ var R=achRows();
+ return '<div class="cl-sec">Its saboteurs</div><ul class="cl-ul ach-parts">'+t.parts.map(function(id){
+  var s=R.filter(function(x){return x.id===id;})[0]; if(!s)return '';
+  var won=s.state==='earned';
+  return '<li'+(won?' data-done="1"':'')+'><b>'+esc(achName(s,true))+'</b>'+(won?ACH_TICK:': not yet')+'</li>';}).join('')+'</ul>';}
 function achIsBanner(t){return t.kind==='station'&&BADGEART.has(t.id);}
 /* when level L of a target was earned: an ISO stamp, or null for a level the
    record held before receipts were dated */
@@ -148573,11 +149321,12 @@ function achCardHtml(t){
  else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
  else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
  else if(t.kind==='seal')b+=achSealList(t);
+ else if(t.label==='stack')b+=(t.kind==='hy'?sec('What it is',(HCX_LIB.filter(function(h){return h.nm===t.nm;})[0]||{}).d):'')+achStackList(t);
  if(t.label==='challenge'){
   if(typeof ritWeekCss==='function')ritWeekCss();
   b+='<div class="cl-sec">Levels</div><div class="cl-mks">'+ritLevelHtml(t.id.slice(3),col)+'</div>';}
- /* a seal's list already says what has been done */
- if(t.kind!=='seal')b+=achWhyHtml(t);
+ /* a seal's list, and a complex's, already says what has been done */
+ if(t.kind!=='seal'&&t.label!=='stack')b+=achWhyHtml(t);
  var a=achActHtml(t);
  return '<div class="cl-card ach-card">'+H+b+(a?'<div class="cl-mks">'+a+'</div>':'')+'</div>';}
 function achColOf(t){
@@ -148599,6 +149348,7 @@ function achActHtml(t){
   if(t.level>=CHAL_LEVELS)return '';
   return '<button type="button" class="btn pri cl-mk" data-acen="enrol">Take it on</button>';}
  if(t.kind==='seal')return '<button type="button" class="btn cl-mk" data-acgo="cmp">Open the Compass</button>';
+ if(t.label==='stack')return '';
  if(t.state!=='earned')return '<button type="button" class="btn cl-mk" data-acgo="rit">Today\'s ritual</button>';
  return '';}
 function achWire(t,again){
@@ -153519,6 +154269,8 @@ function setTab(i){
    w[rail].forEach(function(k){ if(OPENSEC[rail])OPENSEC[rail][k]=1; });});
   if(typeof paintSections==='function')paintSections();})();
  if(i===TAB.INTAKE)renderIntake();
+ /* the talk's microphone and voice do not follow a person off the Avatar */
+ else rqLeave();
  /* THE INTAKE PAGE BORROWS THE QUESTIONS' HOST, round OG. intakeui.js draws
     into #iqbody by id and the Avatar's menu already lends that host out and
     takes it back, so this does the same: the host goes into #iqp, shown, and
@@ -159358,7 +160110,7 @@ function accAccount(){
  h+=accGroup('Identity',
    accRow('Name',nm||'not entered')
    +accRow('Born',born||'not entered')
-   +accAct('Change it','acgoiq',{btn:'Avatar'}));
+   +accAct('Change it','acgoiq',{btn:'Intake'}));
  /* "There is only ever one editor for a field" was the engineering rule
     printed under the button that already says where to change it. */
  /* REPLAYABLE, AND IT LIVES IN THE PROFILE. Ruled: "the tutorial lives in the
@@ -160020,7 +160772,7 @@ function accWire(){
   if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
  var dy=$('acday'); if(dy)dy.onclick=function(){ if(typeof mirrorDaySet!=='function')return; mirrorDaySet(!mirrorDayOn()); renderAccount(); };
- var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
+ var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.QUESTIONS); render();};
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
   if(typeof obOpen==='function')obOpen(true);};
@@ -166448,7 +167200,7 @@ function renderSpirit(){
      the field held focus and sat below the bottom edge. Frame callbacks run in
      the order they were queued, so this one lands after that reset. */
   $('spgo').onclick=function(){
-   setTab(TAB.INTAKE);
+   setTab(TAB.QUESTIONS); render();
    requestAnimationFrame(function(){var d=$('wdate'); if(d)d.focus();});};
   return;}
  /* ROUND PO. A row carries what its label and its value are, from
@@ -167902,7 +168654,7 @@ function renderRootSum(){
      +rsMeans(x).map(function(m){return '<span class="rs-rm">'+esc(m)+'</span>';}).join('')+'</div>';}).join('')+'</div>';}
  el.innerHTML=h;
  var go=el.querySelector('.rs-go');
- if(go)go.onclick=function(){setTab(TAB.INTAKE);
+ if(go)go.onclick=function(){setTab(TAB.QUESTIONS); render();
   requestAnimationFrame(function(){var d=$('wdate'); if(d)d.focus();});};}
 
 try{window.__at&&window.__at('ui/rootsum.js');}catch(e){}
@@ -175201,6 +175953,7 @@ function ulSay(t,side){
  else if(t.label==='challenge'){var at=chalAt(achRuleOf(CURP,t.id)); line=(t.kind==='fetter'?t.nm+' practice':'Its practice')+', done on '+at[at.length-1]+' days.';}
  else if(t.id==='seal:all')line='All seven seals are yours.';
  else if(t.kind==='seal')line='Every part of this seal is done.';
+ else if(t.label==='stack')line='Every saboteur in this '+(t.kind==='cx'?'complex':'hyper complex')+' is earned.';
  else line='Your reading no longer shows it.';
  return {id:'ach:'+t.id, ach:t.id, k:'ach', tone:side, kicker:'You unlocked', term:'mark', title:title, line:line,
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your achievements.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. The badge stays yours.'}]};}
@@ -175219,7 +175972,7 @@ function ulNext(){
 /* one they have already seen, asked for again */
 function ulPast(r){
  var id=r.id.slice(4), t=achOne(id); if(!t||!ulPictured(id))return null;
- var m=ulSay(t,/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green');
+ var m=ulSay(t,/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green');
  m.still=true; if(r.a)m.day=r.a; m.buttons=m.buttons.slice(0,1);
  return m;}
 /* will this award, by the key the sound keeps, be heard in a panel instead.
@@ -175895,6 +176648,12 @@ function fieldSayHeard(text){
  /* "show me my secrets" is asked of SeaQ on any page (ui/secret.js) */
  var ask=hubIntent(text,{});
  if(ask&&ask.intent==='secrets'){ stkSayIdle(); hubTry(text); return; }
+ /* AND SO IS THEIR OWN CQ, 26 December. "What's my CQ?" on a law in the
+    Knowledge base went to the model with that law's notes and no score, and it
+    answered "I don't have that yet" to a person who has one. The app answers it
+    with the page's own reader (hubCq) and nothing is sent. Everything else
+    stays on the page that is open. */
+ if(ask&&ask.intent==='cq'){ var mine=hubCq().say; fieldTurn('them',text); fieldTurn('me',mine); STK_SAY.turns[STK_SAY.turns.length-1].ai=true; stkSayNote('asked'); stkSaySpeak(fieldSayChunks(mine),true); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
  var lost=STK_SAY.retry; STK_SAY.retry='';
  if(lost&&/^(?:yes|yeah|yep|sure|ok|okay|please|yes please|try again|again|go ahead)$/.test(w)&&fieldAsk(lost,r))return;
@@ -175953,6 +176712,15 @@ function fieldAskReady(){
  return typeof SRC_MODEL!=='undefined'&&SRC_MODEL.state==='ready'&&!!SRC_MODEL.v2ready&&!!SRC_MODEL.briefReady&&
   !!SRC_MODEL.briefGroups&&srcModelConsentNow()==='yes'&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)&&!srcModelCappedNow();}
 var FSAY_REG={what:'What it is',how:'How it runs',behaviour:'How it shows, and what to do',mechanic:'How it is built',inversion:'The other side of it'};
+/* THE PAGE'S OWN WORDS ARE NOT THEIR HISTORY, 26 December. The panel's text went
+   under "From their record:", and the server tells the model that heading is
+   "true and theirs". So the pattern's "You see it. You don't say it." came back
+   as "the last time you stayed quiet?", and the opening read aloud ("You covered
+   for them again ... step in") as "before you stepped in". The page's text now
+   has its own heading, which the server's line does not call true, and the read
+   out says what it is when it travels as the turn before. */
+var FSAY_GENERAL='Text on the screen, written for anyone, not their history, and they never said it:';
+var FSAY_READ='Read from the screen, about anyone, not about them: ';
 /* the panel in words, inside the size one request may carry. Each part gets an
    even share, so a long first page never costs the last one. */
 function fieldNotes(sel,r,facts){
@@ -175970,7 +176738,7 @@ function fieldNotes(sel,r,facts){
  var c=ctx.cascade||{}, link=nm((c.ancestors||[]).slice(0,1))||nm((c.descendants||[]).slice(0,1));
  var tail=link?' It links to '+link+'.':'';
  var parts=ctx.pages.filter(function(p){return p.reg!=='mechanic';}).map(function(p){return {l:FSAY_REG[p.reg]||p.reg, t:p.segments.map(function(s){return s.text;}).join(' ').replace(/\s+/g,' ').trim()};}).filter(function(p){return p.t;});
- var lead=SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
+ var lead=SRC_BRIEF_LEAD+' '+FSAY_GENERAL+' ', room=SRC_BRIEF_MAX-lead.length-head.length-tail.length-(facts||'').length-2;
  parts.sort(function(a,b){return a.t.length-b.t.length;}).forEach(function(p,i){
   var each=Math.floor(room/(parts.length-i))-p.l.length-4;
   p.o=each<30?'':' '+p.l+': '+srcModelFit(srcModelStrip(p.t,who).text,each); room-=p.o.length;});
@@ -175985,12 +176753,13 @@ function fieldNotes(sel,r,facts){
 function fieldFacts(said,thing){
  var f=' Nothing can be saved, added to their ritual or set as a reminder from this talk, and nothing said in it is kept.'
   +' Never say their words or a feeling back to them.'
+  +' Never speak of anything as having happened unless they said it did.'
   +' Off this page, say in one warm line you can only talk about what is open, and offer '+thing+'. Story, ritual, quest and saving asks are not off page.';
  /* asked where a reading comes from, the live model named "the notes for this page" */
- if(!STK_SAY.law&&/\bwhere\b.{0,30}\b(?:get|got|come|comes|from)\b/i.test(said))f+=' It is read from their own answers and stories in this app, so say that, and never say notes or panel.';
+ if(!STK_SAY.law&&/\bwhere\b.{0,30}\b(?:get|got|come|comes|from)\b/i.test(said))f+=' Which things show here is read from their own answers and stories in this app, so say that, and never say notes or panel.';
  if(!/\bquests?\b/i.test(said)||showOnly()||typeof questBrief!=='function')return f;
  var q=questBrief(CURP);
- return f+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
+ return f+' '+SRC_BRIEF_LABEL.rec+(q?srcModelStrip(' Their quest: '+q.title+', day '+q.n+' of '+q.m+'.',srcModelWho(CURP,authSession())).text:' They have no quest under way.');}
 /* THEIR OWN WEEK, 26 December. Asked for an example from their life, the talk
    had nothing of theirs to give. Only when they ask, only while Use my past
    entries is on (srcHistoryEntries answers nothing otherwise, and nothing is
@@ -176006,7 +176775,7 @@ function fieldPast(said,r){
   seen[x.t]=1;
   var d=new Date(x.t), w=srcModelFit(srcModelStrip(e.text,who).text,130);
   return w?(isNaN(d.getTime())?'':'On '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+' ')+'they wrote: "'+w+'"':'';}).filter(Boolean).slice(0,2);
- return rows.length?' Their own entries that carry this. Give one as the example, newest first: '+rows.join(' ')
+ return rows.length?' '+SRC_BRIEF_LABEL.told+' Their own entries that carry this. Give one as the example, newest first: '+rows.join(' ')
   :' No past entry of theirs carries this, so say you have none yet.';}
 /* IS A SENTENCE ABOUT THE PERSON, 26 December. "No label" and "do not tell
    them what to do" are about them. Read on a sentence that explains the law or
@@ -176051,6 +176820,51 @@ function fieldNoEcho(line,text,prev){
  if(!asked&&all.length>1&&fieldSaidBack(all[0],text)){ all=all.slice(1); kept=all.join(' '); }
  if(f&&f.w&&all.length>1&&new RegExp("^\\W*(?:(?:so|and|oh)\\W+)?(?:(?:you're|you are|you feel|feeling)\\W+)?"+f.w+'\\b','i').test(all[0].replace(/\u2019/g,"'")))kept=all.slice(1).join(' ');
  return kept;}
+/* AN OPENING THAT ONLY HANDS THE TURN BACK, 26 December, the owner's rule: she
+   never says their turn back. "That anger deserves room." and "Your boss makes
+   it harder to stay with what they said." got past the cut above, which wants
+   most of the words to be theirs. Here one of their own words is enough, but
+   only for a short opening in front of a real question, on a turn that tells
+   her something. A question or a request is left alone, since its answer uses
+   its words, and so is a sorry, an okay, a line in her own voice and a sentence
+   that opens on the page's name. */
+var FSAY_PLAIN=/^(?:you|your|youre|the|and|but|that|this|with|what|when|how|why|who|was|were|are|is|have|has|had|does|did|doe|not|dont|can|cant|could|would|will|just|so|then|them|they|their|there|she|her|him|his|for|from|about|all|any|one|more|most|very|really|again|now|yet|still|some|thing|time|moment|feel|felt|feeling|get|got|out|into|off|too|also|much|lot|way|okay|yes|no|me|my|it|its|im|ive|been|being|like)$/;
+var FSAY_ASKS=/\?\s*$|^\W*(?:what|why|how|who|when|where|which|is|are|do|does|did|can|could|should|would|will|tell me|explain|give me|show me|walk me|go through|take me|and what|and how|and why|so what|so why|so how)\b/i;
+function fieldRoots(t){
+ return String(t).toLowerCase().replace(/[\u2019']/g,'').replace(/[^a-z]+/g,' ').split(' ').filter(function(w){return w.length>2&&!FSAY_PLAIN.test(w);})
+  .map(function(w){var r=w.replace(/(?:ing|ed|es|s)$/,'').replace(/(?:ious|iety|er|ry|ty|y|e)$/,''); return r.length>2?r.replace(/([b-df-hj-np-tv-z])\1$/,'$1'):w;});}
+function fieldHandBack(line,text,name){
+ if(FSAY_ASKS.test(String(text).trim()))return line;
+ var ss=srcSents(line.replace(/,\s+((?:what|how|where|which|did|do|was|were|is|are)\b[^.!?,]*\?)/i,function(m,q){return '. '+q.charAt(0).toUpperCase()+q.slice(1);}));
+ var at=-1, i; for(i=0;i<ss.length;i++)if(/\?/.test(ss[i])){at=i;break;}
+ if(at<1)return line;
+ var mine=fieldRoots(text), page=normMap(String(name||'')).s.trim(), cut=false;
+ var keep=ss.filter(function(x,j){
+  var n=normMap(x).s.trim();
+  if(j>=at||x.split(/\s+/).length>20||/\b(?:sorry|wrong|guess\w*|okay|ok|alright)\b|^\W*(?:i\b|i['\u2019]|you['\u2019]re right)/i.test(x)||page&&n.indexOf(page)===0)return true;
+  if(!fieldRoots(x).some(function(w){return mine.indexOf(w)>=0;}))return true;
+  cut=true; return false;});
+ return cut&&!SRC_CUT_LEAN.test(keep[0].toLowerCase().replace(/\u2019/g,"'"))?keep.join(' '):line;}
+/* AN EVENT NOBODY SAID. "What happened just before you stepped in?" rests on a
+   stepping in that only the pattern's text holds. A past tense of theirs after
+   before, after, when or time is read as something that happened, and it stands
+   only if their own words carry the verb. A question loses that tail and keeps
+   what it asks; a statement, or a question with nothing left, goes. */
+var FSAY_DONE=/\b(before|after|when|while|since|because|that|as|time)\s+(?:you|your [a-z]+)\s+(?:(?:just|first|last|really|finally)\s+)?([a-z]+ed|said|stood|went|left|took|told|made|kept|spoke|held|gave|ran|sat|froze|broke|hid|lost|fought|quit|came|brought|wrote|sent|began)\b/i;
+var FSAY_ANYWAY=/^(?:noticed|said|felt|started|wanted|needed|happened|realised|realized|expected|hoped|named|mentioned|described)$/i;
+var FSAY_PAST={said:'say',stood:'stand',went:'go',left:'leave',took:'take',told:'tell',made:'make',kept:'keep',spoke:'speak',held:'hold',gave:'give',ran:'run',sat:'sit',froze:'freeze',broke:'break',hid:'hide',lost:'lose',fought:'fight',came:'come',brought:'bring',wrote:'write',sent:'send',began:'begin'};
+function fieldNoEvent(line,theirs){
+ var told=' '+String(theirs).toLowerCase().replace(/[^a-z]+/g,' ')+' ', mine=fieldRoots(theirs);
+ var unsaid=function(v){v=v.toLowerCase(); if(FSAY_ANYWAY.test(v)||told.indexOf(' '+v+' ')>=0)return false;
+  var b=FSAY_PAST[v]; return b?told.indexOf(' '+b)<0:!fieldRoots(v).some(function(w){return mine.indexOf(w)>=0;});};
+ return srcSents(line).map(function(x){
+  var m=FSAY_DONE.exec(x); if(!m||!unsaid(m[2]))return x;
+  if(!/\?/.test(x))return '';
+  var head=x.slice(0,m.index), rest;
+  if(!/[a-z]/i.test(head)){rest=x.slice(x.indexOf(',')+1).trim(); return x.indexOf(',')>0&&rest.split(/\s+/).length>1?rest.charAt(0).toUpperCase()+rest.slice(1):'';}
+  if(/^(?:before|after|time)$/i.test(m[1]))head+=m[1];
+  head=head.replace(/(?:[\s,;]+(?:and|just|right|or))*[\s,;]*$/i,'');
+  return head.split(/\s+/).length<2||/\b(?:the|a|an|to|of|about|soon|even|is|was)$/i.test(head)?'':head+'?';}).filter(Boolean).join(' ');}
 /* the checks a Story reply meets (srcModelLand), over this talk's own words */
 function fieldVet(raw,text,notes,long){
  var mine=(STK_SAY.turns||[]).filter(function(x){return x.w==='them';}).map(function(x){return x.t;});
@@ -176061,14 +176875,19 @@ function fieldVet(raw,text,notes,long){
  var line=srcModelTake(raw,long); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
  kept=fieldNoEcho(kept.replace(/\*+|`+|^#+\s*/gm,''),text,prev);
+ var page=/(?:screen is about|Knowledge base:) ([^,.]+)/.exec(notes), own=(notes.match(/they wrote: "[^"]*"/g)||[]).join(' ');
+ var heard=theirs+'\n'+own, whole=fieldNoEvent(kept,heard);
+ kept=fieldNoEvent(fieldHandBack(kept,text,page?page[1]:''),heard); if(!kept)return null;
  ctx.relax=fieldRelax;
  var gc={turns:mine.slice(0,-1),prev:prev,done:{},quiet:false};
- var rc=srcReplyCut(kept,function(t){
+ var why=function(t){
   var h=cqgHold(t,text,gc); if(h)return {why:h.why,whole:h.whole};
   if(srcDoneClaim(t))return {why:'a job this talk does not do'};
   if(fieldPlace(t,theirs+'\n'+notes))return {why:'a body place they did not name'};
   if(!srcLineOk(t,ctx))return {why:'srcVetLine'};
-  return srcBriefGround(t,notes,ctx.text)?'':{why:'srcBriefGround'};});
+  return srcBriefGround(t,notes,ctx.text)?'':{why:'srcBriefGround'};};
+ /* the opening is kept after all where the question behind it does not stand */
+ var rc=srcReplyCut(kept,why); if(!rc.line&&whole&&whole!==kept)rc=srcReplyCut(whole,why);
  return rc.line?{line:rc.line,ctx:ctx}:null;}
 /* A LAW ON THE KNOWLEDGE BASE, 26 December, the same talk over the page that is
    open: its name, what it says, its opposite and its practice, all the page's
@@ -176079,7 +176898,7 @@ function kbTalkParts(){
  return {nm:kbxName2(),say:e?kbxEnd(e.d):'',opp:r&&r.opp?kbxEnd(r.opp):'',co:r&&r.co?kbxEnd(r.co):''};}
 function kbTalkNotes(facts){
  var p=kbTalkParts();
- return (SRC_BRIEF_LEAD+' '+SRC_BRIEF_LABEL.rec+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
+ return (SRC_BRIEF_LEAD+' '+FSAY_GENERAL+' The page open on their screen is a law in the Knowledge base: '+p.nm+'. They pressed to talk about it, so every question is about it unless they say otherwise. What it says: '+p.say
   +(p.opp?' Its opposite: '+p.opp:'')+(p.co?' Its practice: '+p.co:'')).slice(0,SRC_BRIEF_MAX-(facts||'').length)+(facts||'');}
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
@@ -176105,7 +176924,7 @@ function fieldAsk(text,r){
   if(!STK_SAY.law)facts+=fieldPast(sent,r);
   notes=STK_SAY.law?kbTalkNotes(facts):fieldNotes(STK_SAY.fsel,r,facts);}catch(e){}
  if(!sent||!notes)return false;
- var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit(srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
+ var recent=(STK_SAY.turns||[]).slice(-FSAY_TURNS).map(function(x){return {speaker:x.w,text:srcModelFit((x.w==='me'&&!x.ai?FSAY_READ:'')+srcModelStrip(x.t,who).text,500)};}).filter(function(x){return x.text;});
  var seq=++STK_SAY.seq, stop=new AbortController();
  STK_SAY.phase='speak'; STK_SAY.playing=false; STK_SAY.live=''; STK_SAY.sentAt=performance.now(); STK_SAY.stop=stop;
  fieldTurn('them',sent); stkSayNote('talked'); stkSayPaint();
@@ -176126,7 +176945,7 @@ function fieldAsk(text,r){
      server that did not answer at all still gets the page's own words. */
   if(!v&&(a.ok||a.code==='invalid_schema')){ STK_SAY.turns.pop(); STK_SAY.retry=text; stkSaySpeak(FSAY_LOST,true); return; }
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
-  fieldTurn('me',v.line); stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
+  fieldTurn('me',v.line); STK_SAY.turns[STK_SAY.turns.length-1].ai=true; stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
 /* the ring says what it does where it is: here it talks and stops, on every
    other page it takes the person to the Journal. Pressed only while the voice
@@ -178703,5 +179522,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014328641"></div>
+<div id="eof" hidden data-len="014395073"></div>
 </body></html>

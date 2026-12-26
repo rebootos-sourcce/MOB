@@ -143,7 +143,7 @@ function ritFor(r){
  /* a teacher's own practice (tc) is reached through its teacher and is never
     what a seat calls for, so the call and the builder's library are what they
     were before the rituals of becoming existed. See engine/data/practice.js. */
- var fit=PRACTICE.filter(function(p){return p.tier<=tier&&!p.tc;});
+ var fit=PRACTICE.filter(function(p){return p.tier<=tier&&!p.tc&&!p.own;});
  var first=fit.filter(function(p){return p.track===track;});
  /* at tier 1 some tracks hold nothing. say so rather than naming a track and
     then calling for a practice from a different one. */

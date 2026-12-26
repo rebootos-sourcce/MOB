@@ -320,16 +320,39 @@ function achEarnedAt(p,t,rows){
      :ACH_PARTS.reduce(function(a,part){var x=by['seal:'+sid.slice(6)+':'+part]; return a&&x?Math.max(a,x):0;},1);
     last=Math.max(last,got); return !!got;});
    return all?last:0;}
+  /* the day the last of its saboteurs was won */
+  if(t.label==='stack')return t.parts.reduce(function(a,id){return Math.max(a,one({id:id, kind:'saboteur', label:'challenge'}));},0);
   if(t.label==='challenge')return by['lv:'+chalLevels(achRuleOf(p,t.id))+':'+t.id]||0;
   return by[t.id]||0;};
  return one(t);}
+/* A COMPLEX AND A HYPER COMPLEX ARE EARNED THROUGH THEIR SABOTEURS, 26
+   December, the team's pick: nothing said what earns one. A complex's are the
+   ones CXROSTER names, a hyper complex's are the ones SAB_LIB files in its
+   family, and it is earned when every one of those challenges is earned. Read
+   off the rows and written nowhere, so no record changes and no point is paid.
+   The seat is the family's (a complex takes its first saboteur's). Kept out of
+   achievementsRead, whose list is the challenges and the marks. */
+function achStackRows(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ var seatOf=function(fam){return (HCX_LIB.filter(function(h){return h.nm===fam;})[0]||{}).b||null;};
+ var row=function(kind,nm,seat,sabs){
+  var parts=sabs.map(function(s){return xwSabId(KB_KEY(s));});
+  var won=parts.filter(function(id){return by[id]&&by[id].state==='earned';}).length;
+  var under=parts.some(function(id){return by[id]&&by[id].state!=='available';});
+  return {id:kind+':'+KB_KEY(nm).replace(/\s+/g,'_'), kind:kind, label:'stack', nm:nm, seat:seat, sub:null, parts:parts,
+   state:parts.length&&won===parts.length?'earned':under?'active':'available'};};
+ return CXROSTER.map(function(c){
+   var first=SAB_LIB.filter(function(s){return KB_KEY(s.nm)===KB_KEY(c.sab[0]);})[0];
+   return row('cx',c.nm,first?seatOf(first.hcx):null,c.sab);})
+  .concat(HCX_LIB.map(function(h){
+   return row('hy',h.nm,h.b,SAB_LIB.filter(function(s){return s.hcx===h.nm;}).map(function(s){return s.nm;}));}));}
 /* the earned rows won in the last few days, oldest first. side is what it was:
    gold for something let go, green for something done */
 function achUnlocks(p,now){
  now=now||Date.now();
  var rows=achievementsRead(p,{now:now}), least=pracDay(now)-UNLOCK_DAYS+1;
- return rows.filter(function(t){return t.state==='earned';}).map(function(t){
-  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found)$/.test(t.kind)?'gold':'green'};})
+ return rows.concat(achStackRows(rows)).filter(function(t){return t.state==='earned';}).map(function(t){
+  return {t:t, at:achEarnedAt(p,t), side:/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green'};})
   .filter(function(x){return x.at&&pracDay(x.at)>=least;})
   .sort(function(a,b){return a.at-b.at;});}
 /* ONE SEAL PART, pressed. Pure: answers the next achieve or why not. A part
@@ -677,7 +700,7 @@ function achMaintenance(p,id){
  var r=xwOf(id);
  return (r&&r.label==='challenge'&&Array.isArray(r.recipe)&&r.recipe.length)?r.recipe[0]:null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNLOCK_DAYS:UNLOCK_DAYS, achUnlocks:achUnlocks, achEarnedAt:achEarnedAt,
- XW_LABELS:XW_LABELS, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
+ XW_LABELS:XW_LABELS, achStackRows:achStackRows, CXROSTER:CXROSTER, XW_RESEARCH:XW_RESEARCH, xwRows:xwRows, xwOf:xwOf, xwIsChallenge:xwIsChallenge,
  xwSabId:xwSabId, xwFetterId:xwFetterId, xwStationId:xwStationId, xwStationKeys:xwStationKeys,
  /* two source tables the XW table reads that the contract never carried,
     so a headless check had no route to compare against them */

@@ -66,7 +66,7 @@ var RIT_KIND_ORD={aff:0, act:1, med:2, rel:3, msr:4};
 var RIT_KIND_OF={
  escan:'med', box:'med', slow:'med', sig:'med', sysbreath:'med', resist:'rel', truth:'med', heartpt:'med',
  noting:'med', listen:'med', observer:'rel', detect:'med', hands:'med', hardtrauma:'rel', superego:'rel',
- chakra:'med', candle:'med',
+ chakra:'med', candle:'med', refine:'med',
  given:'act', offered:'med', onerule:'act', samecut:'act', meetit:'med', letmove:'act', linehold:'act', stopone:'act',
  il_need:'act', il_alone:'act', re_changed:'act', re_jaw:'act', de_enough:'act', de_pull:'med',
  or_plan:'act', or_stand:'act', po_small:'act', po_own:'act', pe_name:'med', pe_match:'med',

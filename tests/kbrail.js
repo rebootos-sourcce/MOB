@@ -168,15 +168,17 @@ const booted=async p=>{try{await p.waitForFunction(
   const r=await pg.evaluate(()=>{
    const card=document.getElementById('kbxc'), e=KBX.sel==='cq'?null:HARM.filter(x=>x.c===KBX.sel)[0];
    const rec=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null, end=t=>/[.!?]$/.test(String(t).trim())?String(t).trim():String(t).trim()+'.';
+   /* on the nine architectures the block holds the feeling itself, so it is not called the opposite */
+   const ol=e.a==='emotion'?'When it is held':'Opposite';
    const h1=card.querySelector('h1'), ld=card.querySelector('.kbx-ld'), lbs=[...card.querySelectorAll('.kbx-lb')].map(x=>x.textContent);
    const ps=[...card.querySelectorAll('.kbx-pr p')].map(x=>x.textContent);
    if(!e)return {formula:true,h1:h1&&h1.textContent,hero:!!card.querySelector('.kbx-hero svg'),terms:card.querySelectorAll('.kbx-tm>div').length,
     nums:[...card.querySelectorAll('.kbx-tm>div')].map(x=>x.getAttribute('data-tip')||'').join(' '),printed:card.querySelector('.kbx-tm').textContent.trim(),nL:SI.length,nA:NODES.length,lift:String(LIFT_R)};
    const nm=e.c==='E74'?'Coherence, the instrument':e.t;
    return {name:h1&&h1.textContent===nm, lead:ld&&ld.textContent===e.d,
-    opp:(rec&&rec.opp)?(lbs.indexOf('Opposite')>=0&&ps[lbs.indexOf('Opposite')]===end(rec.opp)):lbs.indexOf('Opposite')<0,
+    opp:(rec&&rec.opp)?(lbs.indexOf(ol)>=0&&ps[lbs.indexOf(ol)]===end(rec.opp)):lbs.indexOf(ol)<0,
     co:(rec&&rec.co)?(lbs.indexOf('Practice')>=0&&ps[lbs.indexOf('Practice')]===end(rec.co)):lbs.indexOf('Practice')<0,
-    onlyThose:lbs.every(l=>l==='Opposite'||l==='Practice'),
+    onlyThose:lbs.every(l=>l===ol||l==='Practice'),
     mark:!!card.querySelector('.kbx-ic svg path'),
     eyebrow:(card.querySelector('.kbx-ey')||{}).textContent,
     fam:e.a==='meta'?'The frame':String(HARM_AX[e.a]).replace(/^Laws of /,''),

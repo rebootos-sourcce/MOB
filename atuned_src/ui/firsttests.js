@@ -59,6 +59,9 @@ function ftCss(){
   /* the ground is the Avatar stage's own, whatever the lighting: the screen goes still */
   '#ft{position:fixed;inset:0;z-index:93;box-sizing:border-box;padding:24px;background:#101214;color:#EFEDE8;display:grid;',
   ' grid-template-rows:44px 1fr auto;justify-items:center;overflow:auto;overscroll-behavior:contain}',
+  /* the tip stands at 60 and this sheet at 93, so every meaning asked for here
+     opened behind the sheet and nobody saw it */
+  'body:has(#ft) #tip{z-index:94}',
   '#ft *{box-sizing:border-box}',
   '#ft:focus{outline:none}',
   '.ft-x{justify-self:end;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#B9B6AF;display:grid;place-items:center;cursor:pointer}',
@@ -245,7 +248,11 @@ function ftPaint(keep){
  FTU.el.innerHTML='<button type="button" class="ft-x" data-fta="leave" aria-label="Close">'+ftSvg(FT_X)+'</button>'
   +'<div class="ft-m"><div class="ft-ring" role="img" aria-label="'+esc(T.nm)+'"'+unpAttr(T.gloss,null,T.nm)+'>'
   +'<svg class="ft-arc" viewBox="0 0 160 160" aria-hidden="true">'+ring+'</svg>'+ftSvg(FT_IC[s.mark],'ft-ic')+(s.kind==='breath'?'<b class="ft-io" aria-hidden="true">In</b>':'')+'</div>'
-  +'<div class="ft-t"><h2 class="ft-h" role="status">'+esc(ftLine(s.h)).replace(/\w+-\w+/g,'<span class="ft-nb">$&</span>')+'</h2>'
+  /* THE NAME ON THE OPENING SCREEN CARRIES ITS MEANING TOO. The ring above it
+     already did, and a person reads the words, presses the words and got
+     nothing: the walk listed "observer" and "signal" as words with no meaning
+     on tap. */
+  +'<div class="ft-t"><h2 class="ft-h" role="status"'+(s.kind==='open'?unpAttr(T.gloss,null,ftLine(s.h)):'')+'>'+esc(ftLine(s.h)).replace(/\w+-\w+/g,'<span class="ft-nb">$&</span>')+'</h2>'
   +(cue?'<p class="ft-cue">'+esc(cue)+'</p>':'')+dots+'</div></div>'
   +'<div class="ft-act">'+ftActs(s)+'</div>';
  ftDraw();
