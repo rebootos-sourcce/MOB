@@ -204,7 +204,7 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     await speak(p);
     const armed = await p.evaluate(async ([b, gain]) => { if (!window.__put) return false; const v = await __put(b, gain); v.go(); return ST_OVER.on; }, [CQ64, gain]);
     await p.waitForFunction(() => window.__end !== null, null, { timeout: 25000 }).catch(() => {});
-    ok(armed && await p.evaluate(() => window.__end === 'true' && SRC_VOICE.why.played === 1), name + ': the 14 second line plays to its end: ' + armed + ' ' + await p.evaluate(() => JSON.stringify(SRC_VOICE.why)));
+    ok(armed && await p.evaluate(() => /* the line now says why it ended: 'played' is its end */ window.__end === 'played' && SRC_VOICE.why.played === 1), name + ': the 14 second line plays to its end: ' + armed + ' ' + await p.evaluate(() => JSON.stringify(SRC_VOICE.why)));
     await p.waitForTimeout(500);
     ok((await me(p)).length === 0 && await p.evaluate(() => __mic.live() && !ST_HUSH), name + ': nothing is filed and it is listening after');
     if (gain < 0.1) ok(await p.evaluate(() => __starts === __starts0 && __aborts === __aborts0), 'and the recogniser never stopped, so nothing said right after the line is lost');
