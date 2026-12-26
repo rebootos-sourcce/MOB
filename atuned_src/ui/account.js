@@ -820,6 +820,16 @@ function accBuild(){
   {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}catch(e){}
  return {ver:m[1],id:m[2],day:day};}
 
+/* the app's one dial, 26 December: ticks, the seven seats as thin rings, and
+   the open section's own mark in the middle, in its family's colour */
+function accDial(sec){
+ var C=['#EF6B63','#F0A45A','#E9CC70','#62DBAA','#62C2E4','#8398EC','#AF86E6'];
+ var h='<svg class="ac-dial" viewBox="0 0 200 200" aria-hidden="true"><circle class="ac-tk" cx="100" cy="100" r="96"/>'
+  +'<circle cx="100" cy="100" r="90" fill="#07080c"/>';
+ C.forEach(function(c,i){var r=82-i*7;
+  h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
+   +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
+ return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -840,7 +850,7 @@ function renderAccount(){
  var h='<div class="ac-wrap">'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd"><div class="pm-eye">Account</div>'
+  +'<div class="ac-hd">'+accDial(sec)+'<div class="pm-eye">Account</div>'
   +'<h2 class="kb-h plain">'+esc(who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the

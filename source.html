@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7415 d167c163 2026-12-26 21:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7425 3b28a696 2026-12-26 21:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -10331,6 +10331,97 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
 /* round OT: developer options sit in the lower right of the screen, not in
    the card. The switches open upward from the summary. */
 #login{background:#06060a}
+/* THE DOOR (loginShell, ui/login.js): the Story page's own white paper,
+   frame and dark disc. Paper in every lighting, so the card sets its inks. */
+#login{padding:0}
+#login>.login-card{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+ background:var(--tw-plate-fdfdfd,#FDFDFD);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--tw-ink,#1B1714)}
+.login-frame{position:absolute!important;inset:16px;border:1px solid var(--tw-line-e2e4e6,#E2E4E6);border-radius:18px;pointer-events:none}
+.login-art{position:absolute!important;left:50%;top:calc(50% - 24px);width:min(100vh - 128px,100vw - 56px,848px);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none}
+.login-art svg{display:block;width:100%;height:100%}
+.lr-scale{stroke:#A9ACB0;stroke-width:1.2;fill:none}
+.lr-rim{fill:none;stroke:#E2E4E6;stroke-width:1}
+.lr-disc{fill:#08090D}
+.lr-near{display:none}
+.lr-petal{fill:none;stroke-width:2;opacity:.85}
+.lr-seed{fill:#FFF3E2;filter:drop-shadow(0 0 14px #FFE3BC)}
+.login-art g>g{transform-origin:400px 400px}
+.lr-line{fill:none;stroke:var(--c);stroke-width:1.2;opacity:.75;stroke-dasharray:100 0;transform-origin:400px 400px;
+ animation:loginDraw 1.1s var(--ease-move) calc(var(--i)*.11s + .15s) backwards}
+.lr-bead{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;transform-origin:400px 400px;filter:drop-shadow(0 0 4px var(--c));
+ animation:loginBead 96s linear infinite}
+@keyframes loginDraw{0%{opacity:0;stroke-dasharray:0 100}20%{opacity:1}100%{stroke-dasharray:100 0}}
+@keyframes loginBead{to{transform:rotate(360deg)}}
+.login-busy .lr-bead{animation-duration:6s}
+.login-busy .lr-line{animation:loginAsk 1.4s ease-in-out calc(var(--i)*.1s) infinite}
+@keyframes loginAsk{50%{opacity:1;stroke-width:3}}
+/* on the disc: night inks */
+#login>.login-card>.ob-scroll{position:relative;top:-24px;z-index:1;width:min(312px,calc(100vw - 48px));max-height:100%;text-align:center;
+ --ink:#EEF4FA;--mid:#C3D0DC;--dim:#9DAFC2;--edge:rgba(170,200,235,.28);--accent:#9FD0F0;color:var(--ink)}
+.login-mark{color:#EEF4FA;margin:0 auto 14px}
+.login-mark svg{width:128px;height:auto}
+.login-mark .wm-d{fill:#FFD9A8}
+.login-card .ob-h{margin:0 0 16px;font-size:26px;color:var(--ink)}
+.login-card .pm-eye{color:var(--dim)}
+.login-card .ob-p{color:var(--mid);margin-left:auto;margin-right:auto}
+/* one width, one height, one gap, one middle line */
+.login-card .login-mark+form,.login-card .login-mark+.ob-h{margin-top:0}
+.login-card .login-mark{margin-bottom:24px}
+.login-card form{margin:0}
+.login-card .login-row{display:block;margin:0 0 12px}
+.login-card .login-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.login-card .login-row input{box-sizing:border-box;width:100%;height:48px;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--edge);border-radius:999px;font-size:16px;padding:0 24px;text-align:center}
+.login-card .login-row input::placeholder{color:var(--dim)}
+.login-card .login-row input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:0}
+.login-card .ob-acts{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.login-card .ob-acts .btn{margin:0;width:100%;justify-content:center}
+.login-card .ob-acts .btn.pri{height:48px;min-height:48px;border-radius:999px;background:var(--tw-plate-f4f8fc,#F4F8FC);border:1px solid var(--tw-line-f4f8fc,#F4F8FC);color:#0B0D12;font-size:16px;font-weight:600}
+/* the quiet lines, matching: no box, no underline until it is under a pointer */
+.login-card button.login-line{display:block;width:100%;height:44px;min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:var(--mid);font:inherit;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}
+.login-card .ob-acts+.login-line{margin-top:0}
+.login-card button.login-line:hover,.login-card button.login-line:focus-visible{text-decoration:underline;text-underline-offset:4px;color:var(--ink);background:none}
+.login-card .ob-dim{display:block;margin:0 0 12px;font-size:13px}
+.login-card .ob-dim input{accent-color:#6B645E}
+.login-card .login-legal{position:absolute;left:0;right:0;bottom:28px;z-index:1;margin:0;text-align:center;font-size:13px;color:var(--tw-dim,#6B645E)}
+#login>.login-card .login-legal a.legal-a{color:var(--tw-dim,#6B645E);text-decoration:none;min-height:44px;line-height:44px}
+#login>.login-card .login-legal a.legal-a:hover,#login>.login-card .login-legal a.legal-a:focus-visible{text-decoration:underline;color:var(--tw-ink,#1B1714)}
+#login>.login-card a.legal-a{color:var(--accent)}
+.login-card .login-msg{margin:0 0 10px}
+.login-card .login-msg[data-kind="fail"]{color:#FF9C92}
+/* a phone: the disc above, the form under it on the paper */
+@media(max-width:640px){
+ #login>.login-card{flex-direction:column;justify-content:safe center;gap:24px;overflow:auto;box-sizing:border-box;padding:16px 0 64px}
+ .login-card .login-legal{bottom:16px}
+ .login-frame{inset:8px}
+ .login-art{position:relative!important;left:auto;top:auto;transform:none;flex:0 0 auto;width:min(76vw,36vh)}
+ .lr-near{display:inline}.lr-wide{display:none}
+ .lr-near .lr-line{stroke-width:2;opacity:.85}.lr-near .lr-bead{stroke-width:9}
+ .lr-seed{display:inline}
+ #login>.login-card>.ob-scroll{top:0;overflow:visible;max-height:none;
+  --ink:#1B1714;--mid:#57504A;--dim:#6B645E;--edge:#C9CDD1;--accent:#2F6E92}
+ .login-mark{color:var(--tw-ink,#1B1714)}.login-mark .wm-d{fill:#B8873F}
+ .login-card .ob-h{font-size:24px;margin-bottom:14px}
+ .login-card .login-row input{background:var(--tw-raise,#fff)}
+ .login-card .ob-acts .btn.pri{background:#171412;border-color:#171412;color:var(--tw-on-ink,#fff)}
+ .login-card .login-msg[data-kind="fail"]{color:var(--tw-art-a2332a,#A2332A)}
+}
+/* a phone has air, 26 December: "I like symmetry and space... everything's
+   just too compacted." Side 32, gap 16, button 52, text 16 */
+@media(max-width:640px){
+ #login>.login-card{gap:32px;padding:32px 0 80px}
+ .login-art{width:min(64vw,29vh)}
+ #login>.login-card>.ob-scroll{width:calc(100vw - 64px);max-width:360px;flex:0 0 auto}
+ .login-card .login-mark{margin-bottom:32px}
+ .login-card .login-row{margin-bottom:16px}
+ .login-card .login-row input,.login-card .ob-acts .btn.pri{height:52px;min-height:52px}
+ .login-card .ob-acts{gap:16px}
+ .login-card button.login-line{font-size:16px;height:48px;min-height:48px}
+ .login-card .ob-dim{margin-bottom:16px}
+}
+@media(max-height:640px) and (min-width:641px){.login-mark{display:none}}
+.login-still .login-art circle{animation:none!important}
+@media (prefers-reduced-motion:reduce){.login-art circle{animation:none!important}}
 /* IS THIS A CRISIS, 16 October, ui/crisis.js. Its own layer over the login
    door and the first run's stage (both at 95) and under the boot sheet, so it
    opens on top of the card it was pressed on. One card, centred on every
@@ -11417,6 +11508,7 @@ body.booted{--boot-done:1}
    person navigated away from. This is one rule and it is the largest single
    reduction available anywhere on this surface. */
 body.tab-settings .mid{grid-template-columns:1fr}
+body.tab-settings #stage{background:var(--bg,var(--tw-ground,#fff))}
 body.tab-settings .mid .col{display:none}
 .ac-wrap{display:flex;flex-direction:column;gap:16px;width:100%;
  max-width:980px;margin:0 auto;padding:4px 2px 28px}
@@ -11515,6 +11607,68 @@ body.tab-settings .mid .col{display:none}
  .ac-body{grid-template-columns:1fr}
  .ac-ix{position:static;flex-direction:row;flex-wrap:wrap;gap:4px}
  .ac-ixb{width:auto;flex:1 1 140px}}
+
+/* ---------- ACCOUNT IN THE APP'S OWN HAND, 26 December: one middle line, the
+   dial, symbol tiles, pills, white paper, no gray tables ---------- */
+#settings .ac-wrap{max-width:680px;gap:24px;padding:16px 4px 48px;text-align:center}
+#settings .ac-hd{display:flex;flex-direction:column;align-items:center;gap:8px}
+#settings .ac-hd h2{margin:0;font-size:28px}
+#settings .ac-dial{width:144px;height:144px}
+#settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+@keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
+#settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
+#settings .ac-ix{position:static;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+#settings .ac-ixb{flex-direction:column;justify-content:flex-start;gap:8px;padding:4px 0;border:0;background:transparent;text-align:center;font-size:13px}
+#settings .ac-ixb .ac-gl{width:52px;height:52px;border-radius:50%;border:1px solid var(--edge-2);color:var(--mid)}
+#settings .ac-ixb .ac-gl svg{width:22px;height:22px}
+#settings .ac-ixb.on .ac-gl{border:2px solid var(--c);color:var(--c)}
+#settings .ac-ixb:hover .ac-gl{border-color:var(--c)}
+#settings .ac-pane{gap:32px;width:100%;max-width:560px;margin:0 auto}
+#settings .ac-ph{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0}
+#settings .pm-eye{display:none}
+#settings .ac-grp:has(#acsignin) .ac-stub{display:none}
+#settings .ac-rl{flex:0 0 auto;min-width:96px;max-width:55%}
+#settings .ac-grp:has(#acsignin) .ac-act .ac-rl{display:none}
+#settings .ac-grp:has(#acsignin) #acnew{width:100%;min-height:48px;background:transparent}
+#settings .ac-grp:has(#acsignin) .ac-act{border:0}
+#settings .sh-row{display:flex;justify-content:space-between;gap:16px;align-items:baseline;text-align:left}
+#settings .sh-row>span{flex:0 0 96px;white-space:nowrap}
+#settings .sh-row>b{flex:1;text-align:right;font-weight:var(--w-text)}
+#settings .dens-opt{border-radius:24px;text-align:center;align-items:center;background:transparent;border:1px solid var(--edge-2);padding:12px}
+#settings .dens-opt.on{border-color:var(--accent)}
+#settings .ac-rv{flex:1}
+#settings .ac-lead{background:none;border:0;padding:0;text-align:center;font-size:15px}
+#settings .ac-grp{border:0;background:transparent;border-radius:0;overflow:visible;text-align:left}
+#settings .ac-gh{text-transform:none;text-align:center;border:0;font-size:13px;letter-spacing:.02em;padding:0 0 8px}
+#settings .ac-row{padding:8px 0;border-bottom:1px solid var(--edge);gap:16px}
+#settings .ac-row:last-child{border-bottom:0}
+#settings .ac-gf{background:none;border:0;text-align:center;padding:12px 8px 0}
+#settings .btn{border-radius:999px;min-height:44px;padding:0 24px}
+#settings .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#settings .ac-edit{flex-direction:column;align-items:stretch;gap:8px;border:0}
+#settings .ac-edit label{padding-left:20px;font-size:13px;color:var(--dim)}
+#settings .ac-edit input{max-width:none;width:100%;box-sizing:border-box;border-radius:999px;min-height:48px;padding:0 20px;background:transparent;border-color:var(--edge-2)}
+#settings #acsignin .ac-act{border:0;justify-content:center;padding-top:16px}
+#settings #acsignin .ac-act .ac-rl{display:none}
+#settings #acgo{width:100%;min-height:48px}
+#settings .pf-edit .pf-act{display:flex;gap:8px}
+#settings .pf-edit .pf-act input{flex:1;min-width:0}
+#settings .ac-seg{margin:0;justify-content:center}
+#settings .ac-grp .dens-list,#settings .ac-grp .sh-imp{margin:0;padding-left:0;padding-right:0}
+@media (max-width:600px){
+ #settings .ac-ix{grid-template-columns:repeat(24,1fr);column-gap:0;row-gap:16px}
+ #settings .ac-ixb{grid-column:span 6;width:auto}
+ #settings .ac-ixb:nth-child(5){grid-column:4/span 6}
+ #settings .ac-dial{width:104px;height:104px}
+ #settings .ac-body{gap:24px}
+ #settings .ac-ix{row-gap:8px}
+ #settings .ac-ixb .ac-gl{width:44px;height:44px}
+ #settings .ac-seg{display:grid}
+}
+body.quiet #settings .ac-ring{animation:none}
+@media (prefers-reduced-motion:reduce){#settings .ac-ring{animation:none}}
 
 /* ---------- composing something to send ---------- */
 .ob-qs{margin:14px 0 4px;display:flex;flex-direction:column;gap:13px}
@@ -14713,7 +14867,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-28:rgba(0,0,0,0.504);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fbfdfe:#273034;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-28:rgba(0,0,0,0.504);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fbfdfe:#273034;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -160754,6 +160908,16 @@ function accBuild(){
   {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}catch(e){}
  return {ver:m[1],id:m[2],day:day};}
 
+/* the app's one dial, 26 December: ticks, the seven seats as thin rings, and
+   the open section's own mark in the middle, in its family's colour */
+function accDial(sec){
+ var C=['#EF6B63','#F0A45A','#E9CC70','#62DBAA','#62C2E4','#8398EC','#AF86E6'];
+ var h='<svg class="ac-dial" viewBox="0 0 200 200" aria-hidden="true"><circle class="ac-tk" cx="100" cy="100" r="96"/>'
+  +'<circle cx="100" cy="100" r="90" fill="#07080c"/>';
+ C.forEach(function(c,i){var r=82-i*7;
+  h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
+   +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
+ return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -160774,7 +160938,7 @@ function renderAccount(){
  var h='<div class="ac-wrap">'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd"><div class="pm-eye">Account</div>'
+  +'<div class="ac-hd">'+accDial(sec)+'<div class="pm-eye">Account</div>'
   +'<h2 class="kb-h plain">'+esc(who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the
@@ -171600,6 +171764,37 @@ function loginSuggestPassword(){
  while(out.length<n) out.push(all[rnd(all.length)]);
  for(var i=out.length-1;i>0;i--){ var j=rnd(i+1); var t=out[i]; out[i]=out[j]; out[j]=t; }
  return out.join('');}
+/* THE DOOR IS THE STORY PAGE'S OWN DISC, 26 December: "that login could look
+   in a little cooler since it was done a long time ago", and then "in our
+   style". White paper, one frame, the dark instrument with its printed scale,
+   the seven seat rings inside it. On a computer the form sits at its heart;
+   on a phone the disc stands above and the form is under it on the paper.
+   The rings draw once, centre outward, and turn faster while the server is
+   being asked. Held still, nothing draws and nothing turns. */
+function loginShell(label,inner,foot){
+ var still=typeof rbStill==='function'&&rbStill(), TAU=Math.PI*2;
+ var ring=function(c,i,r){ var at='cx="400" cy="400" r="'+r.toFixed(1)+'"';
+  return '<g style="--c:'+c+';--i:'+i+'"><circle class="lr-line" '+at+' pathLength="100"/>'
+   +'<circle class="lr-bead" '+at+' pathLength="360" stroke-dasharray="0.01 359.99" stroke-dashoffset="'+(-i*360/7).toFixed(2)+'"/></g>';};
+ var near='', wide='', ticks='';
+ INTRO_COL.forEach(function(c,i){ near+=ring(c,i,66+i*42); wide+=ring(c,i,268+i*14); });
+ for(var k=0;k<120;k++){ var a=k/120*TAU, long=k%10===0, r0=384, r1=long?396:389;
+  ticks+='M'+(400+Math.cos(a)*r0).toFixed(1)+' '+(400+Math.sin(a)*r0).toFixed(1)
+   +'L'+(400+Math.cos(a)*r1).toFixed(1)+' '+(400+Math.sin(a)*r1).toFixed(1); }
+ /* the Story disc's own flower, at the heart of the small one */
+ var flower=INTRO_COL.slice(0,6).map(function(c,i){ var a=i/6*TAU;
+  return '<circle class="lr-petal" style="stroke:'+c+'" cx="'+(400+Math.cos(a)*30).toFixed(1)+'" cy="'+(400+Math.sin(a)*30).toFixed(1)+'" r="30"/>';}).join('');
+ return '<div class="ob-card login-card'+(still?' login-still':'')+'" role="dialog" aria-modal="true" aria-label="'+label+'">'
+  +'<div class="login-frame" aria-hidden="true"></div>'
+  +'<div class="login-art" aria-hidden="true"><svg viewBox="0 0 800 800">'
+  +'<path class="lr-scale" d="'+ticks+'"/><circle class="lr-rim" cx="400" cy="400" r="396"/>'
+  +'<circle class="lr-disc" cx="400" cy="400" r="372"/>'
+  +'<g class="lr-near">'+near+flower+'<circle class="lr-seed" cx="400" cy="400" r="10"/></g><g class="lr-wide">'+wide+'</g></svg></div>'
+  +'<div class="ob-scroll">'+inner+'</div>'+(foot||'')+'</div>';}
+/* the wordmark the top bar already draws, not a second drawing of it */
+function loginMark(){
+ var m=document.querySelector('#brand svg.bn');
+ return m?'<div class="login-mark">'+m.outerHTML+'</div>':'';}
 /* The email a person typed is carried between the two cards, so going to the
    forgotten password and back does not make them type it a second time. */
 function loginCard(mail){
@@ -171619,19 +171814,13 @@ function loginCard(mail){
     is the press's own switch into this same quiz-link presentation,
     first pressed to arrive here rather than only landed from a link. */
  var landed=loginMaking();
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="'+(landed?'Create account':'Log in')+'">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  /* WELCOME IS THE HEADING, 16 November, his words on an annotated screenshot
-     of this card: "we just want welcome in large font, just like login." The
-     card said Welcome twice over, a small eyebrow and then "Log in" in large
-     type over a Log in button that already names the press, so the eyebrow
-     is gone and its word takes the heading's place. The Create account
-     heading is kept: it is the only thing above the fold that says the first
-     press of Create account changed the card, which is the 12 November "it
-     doesn't do anything" bug below, and his crossings were made on the Log
-     in card alone. */
-  +'<h2 class="ob-h">'+(landed?'Create account':'Welcome')+'</h2>'
+ return loginShell(landed?'Create account':'Log in',
+  loginMark()
+  /* ONE COLUMN, 26 December: "I just want it simplified a bit more and cleaned
+     up... I like symmetry and I like uniform." OVERRIDDEN: the 16 November
+     Welcome heading, the mark alone now. Create account keeps its heading,
+     the one sign that the first press changed the card. */
+  +(landed?'<h2 class="ob-h">Create account</h2>':'')
   +'<form id="loginform" novalidate>'
   /* THE LABEL IS IN THE FIELD, the same ruling: "email and password you can
      put inside the fields so that that's cleaned up." A placeholder vanishes
@@ -171647,10 +171836,7 @@ function loginCard(mail){
      one, which was right for a card nothing checked and wrong for one that does.
      Suggest still fills the field for somebody about to press Create account. */
   +'<div class="login-row">'
-  +'<div class="login-pw"><input type="password" id="loginpass" autocomplete="current-password" placeholder="Password" aria-label="Password">'
-  +'<button type="button" class="login-pwsug" id="loginsug">Suggest</button></div>'
-  +'<span class="login-hint" id="loginpwhint" hidden></span></div>'
-  +'<button type="button" class="login-forgot" id="loginforgot">Forgot your password?</button>'
+  +'<input type="password" id="loginpass" autocomplete="'+(landed?'new-password':'current-password')+'" placeholder="Password" aria-label="Password"></div>'
   /* PAST ENTRIES, ASKED AT SIGN UP, 19 December, moved here from under the
      circle. Unticked by default: ruling 262, nothing earlier is used until
      the person says yes. PAUSED 20 December (SRC_TALK_MODEL_ENABLED,
@@ -171664,11 +171850,14 @@ function loginCard(mail){
   +(landed?'<button type="submit" hidden></button>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
-  +(landed
-   ?'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-new">Create account</button>'
-    +'<button type="button" class="btn" id="loginb-go">Log in</button></div>'
-   :'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-go">Log in</button>'
-    +'<button type="button" class="btn" id="loginb-new">Create account</button></div>')
+  +'<div class="ob-acts">'+(landed
+   ?'<button type="button" class="btn pri" id="loginb-new">Create account</button>'
+    +'<button type="button" class="btn login-line" id="loginb-go">Log in</button>'
+   :'<button type="button" class="btn pri" id="loginb-go">Log in</button>'
+    +'<button type="button" class="btn login-line" id="loginb-new">Create account</button>')+'</div>'
+  /* Suggest belongs where a new password is chosen, and nowhere else */
+  +(landed?'<button type="button" class="login-line" id="loginsug">Suggest a password</button>'
+   :'<button type="button" class="login-line" id="loginforgot">Forgot your password?</button>')
   /* IS THIS A CRISIS, 16 October: the first card a stranger meets carries the
      button, under the two ways in (Guest removed 12 November, the owner's
      own instruction) and never in front of them, so it is always there and
@@ -171689,25 +171878,25 @@ function loginCard(mail){
      words: "get rid of the text around, keep privacy in terms." The links
      are the same two legalLink calls with the same addresses; the dot
      between them is a separator a screen reader has no use for. */
-  +'<p class="login-legal">'+legalLink('privacy')
-  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>'
-  +loginDevOptions()
-  +'</div></div>';}
+  +loginDevOptions(),
+  loginFoot());}
+/* the foot of the frame, the same on every door card */
+function loginFoot(){
+ return '<p class="login-legal">'+legalLink('privacy')
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>';}
 function loginResetCard(mail){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Reset your password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Reset your password',
+  loginMark()
   +'<h2 class="ob-h">Reset your password</h2>'
   +'<p class="ob-p">Enter the email the account uses. A link to set a new password goes there.</p>'
   +'<form id="loginresetf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginrmail">Email</label>'
-  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" value="'+esc(mail||'')+'"></div>'
+  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" placeholder="Email" value="'+esc(mail||'')+'"></div>'
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-send">Send the link</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
-  +'</div></div>';}
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
+,loginFoot());}
 /* SET A NEW PASSWORD, the screen the mailed link opens (open item M3, the
    token is taken off the address by authResetTake in ui/auth.js). Before it
    the link opened the Log in card above, which asks for the password the
@@ -171723,35 +171912,31 @@ function loginResetCard(mail){
    The floor is said before it can be broken, off the one constant the check
    reads, so the sentence and the refusal cannot disagree. */
 function loginNewCard(){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Set a new password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Set a new password',
+  loginMark()
   +'<h2 class="ob-h">Set a new password</h2>'
   +'<p class="ob-p">Type the new password twice. It needs at least '+AUTH_PW_MIN+' characters. '
   +'Saving it signs you in here and signs you out on every other device.</p>'
   +'<form id="loginnewf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginnpw">New password</label>'
-  +'<input type="password" id="loginnpw" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw" autocomplete="new-password" placeholder="New password"></div>'
   +'<div class="login-row"><label class="login-l" for="loginnpw2">New password again</label>'
-  +'<input type="password" id="loginnpw2" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw2" autocomplete="new-password" placeholder="New password again"></div>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="submit" class="btn pri" id="loginb-save">Save</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
   +'</form>'
-  +'</div></div>';}
+,loginFoot());}
 /* The yes, held on the card until the person moves on. A line on the status
    bar alone would sit under this full screen card and clear in seconds, so a
    person who had just got back into their account could miss being told. */
 function loginNewDoneCard(who){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="New password saved">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('New password saved',
+  loginMark()
   +'<h2 class="ob-h">New password saved</h2>'
   +'<p class="ob-p">'+esc(who)+'</p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-on">Continue</button></div>'
-  +'</div></div>';}
+,loginFoot());}
 function loginNewOpen(){
  var h=document.getElementById('login'); if(!h)return;
  LOGIN.open=true; LOGIN.reset=false; h.style.display='flex'; h.innerHTML=loginNewCard();
@@ -171796,7 +171981,8 @@ function loginSay(msg,kind,own){
    never sends a second request under the first one's answer. */
 function loginBusy(on){
  var h=document.getElementById('login'); if(!h)return;
- h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });}
+ h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });
+ var card=h.querySelector('.login-card'); if(card)card.classList.toggle('login-busy',!!on);}
 /* DEVELOPER OPTIONS, DEACTIVATED IN FULL, ROUND RI. His words: "let's
    deactivate the developer option." Round RA first gated the panel behind a
    console-only flag so a stranger never saw it; round RB then also opened it
@@ -171855,10 +172041,9 @@ function loginWire(h){
  if(form)form.onsubmit=function(e){e.preventDefault(); if(loginMaking())loginSubmit('signup'); else loginGo();};
  var sug=document.getElementById('loginsug');
  if(sug)sug.onclick=function(){
-  var p=document.getElementById('loginpass'), hint=document.getElementById('loginpwhint');
+  var p=document.getElementById('loginpass');
   if(!p)return; var pw=loginSuggestPassword();
-  p.value=pw; p.type='text';
-  if(hint){ hint.hidden=false; hint.textContent='Suggested: '+pw; } };
+  p.value=pw; p.type='text'; };
  var forgot=document.getElementById('loginforgot');
  if(forgot)forgot.onclick=function(){
   var m=document.getElementById('loginmail');
@@ -179584,5 +179769,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014399084"></div>
+<div id="eof" hidden data-len="014412768"></div>
 </body></html>

@@ -102,6 +102,37 @@ function loginSuggestPassword(){
  while(out.length<n) out.push(all[rnd(all.length)]);
  for(var i=out.length-1;i>0;i--){ var j=rnd(i+1); var t=out[i]; out[i]=out[j]; out[j]=t; }
  return out.join('');}
+/* THE DOOR IS THE STORY PAGE'S OWN DISC, 26 December: "that login could look
+   in a little cooler since it was done a long time ago", and then "in our
+   style". White paper, one frame, the dark instrument with its printed scale,
+   the seven seat rings inside it. On a computer the form sits at its heart;
+   on a phone the disc stands above and the form is under it on the paper.
+   The rings draw once, centre outward, and turn faster while the server is
+   being asked. Held still, nothing draws and nothing turns. */
+function loginShell(label,inner,foot){
+ var still=typeof rbStill==='function'&&rbStill(), TAU=Math.PI*2;
+ var ring=function(c,i,r){ var at='cx="400" cy="400" r="'+r.toFixed(1)+'"';
+  return '<g style="--c:'+c+';--i:'+i+'"><circle class="lr-line" '+at+' pathLength="100"/>'
+   +'<circle class="lr-bead" '+at+' pathLength="360" stroke-dasharray="0.01 359.99" stroke-dashoffset="'+(-i*360/7).toFixed(2)+'"/></g>';};
+ var near='', wide='', ticks='';
+ INTRO_COL.forEach(function(c,i){ near+=ring(c,i,66+i*42); wide+=ring(c,i,268+i*14); });
+ for(var k=0;k<120;k++){ var a=k/120*TAU, long=k%10===0, r0=384, r1=long?396:389;
+  ticks+='M'+(400+Math.cos(a)*r0).toFixed(1)+' '+(400+Math.sin(a)*r0).toFixed(1)
+   +'L'+(400+Math.cos(a)*r1).toFixed(1)+' '+(400+Math.sin(a)*r1).toFixed(1); }
+ /* the Story disc's own flower, at the heart of the small one */
+ var flower=INTRO_COL.slice(0,6).map(function(c,i){ var a=i/6*TAU;
+  return '<circle class="lr-petal" style="stroke:'+c+'" cx="'+(400+Math.cos(a)*30).toFixed(1)+'" cy="'+(400+Math.sin(a)*30).toFixed(1)+'" r="30"/>';}).join('');
+ return '<div class="ob-card login-card'+(still?' login-still':'')+'" role="dialog" aria-modal="true" aria-label="'+label+'">'
+  +'<div class="login-frame" aria-hidden="true"></div>'
+  +'<div class="login-art" aria-hidden="true"><svg viewBox="0 0 800 800">'
+  +'<path class="lr-scale" d="'+ticks+'"/><circle class="lr-rim" cx="400" cy="400" r="396"/>'
+  +'<circle class="lr-disc" cx="400" cy="400" r="372"/>'
+  +'<g class="lr-near">'+near+flower+'<circle class="lr-seed" cx="400" cy="400" r="10"/></g><g class="lr-wide">'+wide+'</g></svg></div>'
+  +'<div class="ob-scroll">'+inner+'</div>'+(foot||'')+'</div>';}
+/* the wordmark the top bar already draws, not a second drawing of it */
+function loginMark(){
+ var m=document.querySelector('#brand svg.bn');
+ return m?'<div class="login-mark">'+m.outerHTML+'</div>':'';}
 /* The email a person typed is carried between the two cards, so going to the
    forgotten password and back does not make them type it a second time. */
 function loginCard(mail){
@@ -121,19 +152,13 @@ function loginCard(mail){
     is the press's own switch into this same quiz-link presentation,
     first pressed to arrive here rather than only landed from a link. */
  var landed=loginMaking();
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="'+(landed?'Create account':'Log in')+'">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  /* WELCOME IS THE HEADING, 16 November, his words on an annotated screenshot
-     of this card: "we just want welcome in large font, just like login." The
-     card said Welcome twice over, a small eyebrow and then "Log in" in large
-     type over a Log in button that already names the press, so the eyebrow
-     is gone and its word takes the heading's place. The Create account
-     heading is kept: it is the only thing above the fold that says the first
-     press of Create account changed the card, which is the 12 November "it
-     doesn't do anything" bug below, and his crossings were made on the Log
-     in card alone. */
-  +'<h2 class="ob-h">'+(landed?'Create account':'Welcome')+'</h2>'
+ return loginShell(landed?'Create account':'Log in',
+  loginMark()
+  /* ONE COLUMN, 26 December: "I just want it simplified a bit more and cleaned
+     up... I like symmetry and I like uniform." OVERRIDDEN: the 16 November
+     Welcome heading, the mark alone now. Create account keeps its heading,
+     the one sign that the first press changed the card. */
+  +(landed?'<h2 class="ob-h">Create account</h2>':'')
   +'<form id="loginform" novalidate>'
   /* THE LABEL IS IN THE FIELD, the same ruling: "email and password you can
      put inside the fields so that that's cleaned up." A placeholder vanishes
@@ -149,10 +174,7 @@ function loginCard(mail){
      one, which was right for a card nothing checked and wrong for one that does.
      Suggest still fills the field for somebody about to press Create account. */
   +'<div class="login-row">'
-  +'<div class="login-pw"><input type="password" id="loginpass" autocomplete="current-password" placeholder="Password" aria-label="Password">'
-  +'<button type="button" class="login-pwsug" id="loginsug">Suggest</button></div>'
-  +'<span class="login-hint" id="loginpwhint" hidden></span></div>'
-  +'<button type="button" class="login-forgot" id="loginforgot">Forgot your password?</button>'
+  +'<input type="password" id="loginpass" autocomplete="'+(landed?'new-password':'current-password')+'" placeholder="Password" aria-label="Password"></div>'
   /* PAST ENTRIES, ASKED AT SIGN UP, 19 December, moved here from under the
      circle. Unticked by default: ruling 262, nothing earlier is used until
      the person says yes. PAUSED 20 December (SRC_TALK_MODEL_ENABLED,
@@ -166,11 +188,14 @@ function loginCard(mail){
   +(landed?'<button type="submit" hidden></button>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
-  +(landed
-   ?'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-new">Create account</button>'
-    +'<button type="button" class="btn" id="loginb-go">Log in</button></div>'
-   :'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-go">Log in</button>'
-    +'<button type="button" class="btn" id="loginb-new">Create account</button></div>')
+  +'<div class="ob-acts">'+(landed
+   ?'<button type="button" class="btn pri" id="loginb-new">Create account</button>'
+    +'<button type="button" class="btn login-line" id="loginb-go">Log in</button>'
+   :'<button type="button" class="btn pri" id="loginb-go">Log in</button>'
+    +'<button type="button" class="btn login-line" id="loginb-new">Create account</button>')+'</div>'
+  /* Suggest belongs where a new password is chosen, and nowhere else */
+  +(landed?'<button type="button" class="login-line" id="loginsug">Suggest a password</button>'
+   :'<button type="button" class="login-line" id="loginforgot">Forgot your password?</button>')
   /* IS THIS A CRISIS, 16 October: the first card a stranger meets carries the
      button, under the two ways in (Guest removed 12 November, the owner's
      own instruction) and never in front of them, so it is always there and
@@ -191,25 +216,25 @@ function loginCard(mail){
      words: "get rid of the text around, keep privacy in terms." The links
      are the same two legalLink calls with the same addresses; the dot
      between them is a separator a screen reader has no use for. */
-  +'<p class="login-legal">'+legalLink('privacy')
-  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>'
-  +loginDevOptions()
-  +'</div></div>';}
+  +loginDevOptions(),
+  loginFoot());}
+/* the foot of the frame, the same on every door card */
+function loginFoot(){
+ return '<p class="login-legal">'+legalLink('privacy')
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>';}
 function loginResetCard(mail){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Reset your password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Reset your password',
+  loginMark()
   +'<h2 class="ob-h">Reset your password</h2>'
   +'<p class="ob-p">Enter the email the account uses. A link to set a new password goes there.</p>'
   +'<form id="loginresetf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginrmail">Email</label>'
-  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" value="'+esc(mail||'')+'"></div>'
+  +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" placeholder="Email" value="'+esc(mail||'')+'"></div>'
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-send">Send the link</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
-  +'</div></div>';}
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
+,loginFoot());}
 /* SET A NEW PASSWORD, the screen the mailed link opens (open item M3, the
    token is taken off the address by authResetTake in ui/auth.js). Before it
    the link opened the Log in card above, which asks for the password the
@@ -225,35 +250,31 @@ function loginResetCard(mail){
    The floor is said before it can be broken, off the one constant the check
    reads, so the sentence and the refusal cannot disagree. */
 function loginNewCard(){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="Set a new password">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('Set a new password',
+  loginMark()
   +'<h2 class="ob-h">Set a new password</h2>'
   +'<p class="ob-p">Type the new password twice. It needs at least '+AUTH_PW_MIN+' characters. '
   +'Saving it signs you in here and signs you out on every other device.</p>'
   +'<form id="loginnewf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginnpw">New password</label>'
-  +'<input type="password" id="loginnpw" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw" autocomplete="new-password" placeholder="New password"></div>'
   +'<div class="login-row"><label class="login-l" for="loginnpw2">New password again</label>'
-  +'<input type="password" id="loginnpw2" autocomplete="new-password"></div>'
+  +'<input type="password" id="loginnpw2" autocomplete="new-password" placeholder="New password again"></div>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts"><button type="submit" class="btn pri" id="loginb-save">Save</button>'
-  +'<button type="button" class="btn" id="loginb-back">Back to log in</button></div>'
+  +'<button type="button" class="btn login-line" id="loginb-back">Back to log in</button></div>'
   +'</form>'
-  +'</div></div>';}
+,loginFoot());}
 /* The yes, held on the card until the person moves on. A line on the status
    bar alone would sit under this full screen card and clear in seconds, so a
    person who had just got back into their account could miss being told. */
 function loginNewDoneCard(who){
- return '<div class="ob-card login-card" role="dialog" aria-modal="true" aria-label="New password saved">'
-  +'<div class="ob-wash" aria-hidden="true"></div>'
-  +'<div class="ob-scroll">'
-  +'<span class="pm-eye">Password reset</span>'
+ return loginShell('New password saved',
+  loginMark()
   +'<h2 class="ob-h">New password saved</h2>'
   +'<p class="ob-p">'+esc(who)+'</p>'
   +'<div class="ob-acts"><button type="button" class="btn pri" id="loginb-on">Continue</button></div>'
-  +'</div></div>';}
+,loginFoot());}
 function loginNewOpen(){
  var h=document.getElementById('login'); if(!h)return;
  LOGIN.open=true; LOGIN.reset=false; h.style.display='flex'; h.innerHTML=loginNewCard();
@@ -298,7 +319,8 @@ function loginSay(msg,kind,own){
    never sends a second request under the first one's answer. */
 function loginBusy(on){
  var h=document.getElementById('login'); if(!h)return;
- h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });}
+ h.querySelectorAll('.ob-acts .btn').forEach(function(b){ b.disabled=!!on; });
+ var card=h.querySelector('.login-card'); if(card)card.classList.toggle('login-busy',!!on);}
 /* DEVELOPER OPTIONS, DEACTIVATED IN FULL, ROUND RI. His words: "let's
    deactivate the developer option." Round RA first gated the panel behind a
    console-only flag so a stranger never saw it; round RB then also opened it
@@ -357,10 +379,9 @@ function loginWire(h){
  if(form)form.onsubmit=function(e){e.preventDefault(); if(loginMaking())loginSubmit('signup'); else loginGo();};
  var sug=document.getElementById('loginsug');
  if(sug)sug.onclick=function(){
-  var p=document.getElementById('loginpass'), hint=document.getElementById('loginpwhint');
+  var p=document.getElementById('loginpass');
   if(!p)return; var pw=loginSuggestPassword();
-  p.value=pw; p.type='text';
-  if(hint){ hint.hidden=false; hint.textContent='Suggested: '+pw; } };
+  p.value=pw; p.type='text'; };
  var forgot=document.getElementById('loginforgot');
  if(forgot)forgot.onclick=function(){
   var m=document.getElementById('loginmail');

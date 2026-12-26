@@ -79,7 +79,10 @@ const J = x => JSON.stringify(x);
    held to the ruled word, so a build that opened the wrong card, or that put
    the old heading back, fails here by name. ui/login.js loginCard() is the
    one place both are written. */
-const LOGIN_LABEL = 'Log in', LOGIN_HEAD = 'Welcome';
+/* OVERRIDDEN 26 December, his words: "I just want it simplified a bit more and
+   cleaned up... I like symmetry and I like uniform." The design he then
+   approved has the mark alone over the Log in card, so its heading is none. */
+const LOGIN_LABEL = 'Log in', LOGIN_HEAD = '';
 const isLogin = c => !!c && c.open === true && c.label === LOGIN_LABEL && c.head === LOGIN_HEAD;
 
 /* THE STUB. The Worker's routes, its status codes and its own lower case
@@ -198,6 +201,26 @@ require('./net.js').guardBrowser(browser);
   };
   const posts = () => seen.filter(s => s.m === 'POST' && s.u === '/v1/auth/reset');
   const errs = [];
+
+  console.log('\n=== the three door cards, one column ===');
+  {
+    const cx = await ctx(390, 844), pg = await cx.newPage();
+    pg.on('pageerror', e => errs.push(String(e && e.message || e)));
+    await pg.goto(BASE + '/atuned.html?dev=1', { waitUntil: 'load' }); await booted(pg);
+    const card = () => pg.evaluate(() => ({ sug: !!document.getElementById('loginsug'), legal: document.querySelectorAll('#login .login-legal a').length,
+      shapes: [...document.querySelectorAll('#loginmail,#loginpass,#login .ob-acts .pri')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); }) }));
+    await pg.evaluate(() => loginOpen());
+    let k = await card();
+    ok(!k.sug && k.legal === 2 && k.shapes.length === 3 && new Set(k.shapes).size === 1,
+      'Log in: email, password and the button are one shape, no Suggest, Privacy and Terms at the foot, got ' + J(k));
+    await pg.click('#loginb-new'); await pg.click('#loginsug');
+    const pw = await pg.evaluate(() => [document.getElementById('loginpass').value.length, document.getElementById('loginpass').type]);
+    ok(pw[0] === 16 && pw[1] === 'text', 'Create account: Suggest a password fills the field and shows it, got ' + J(pw));
+    await pg.evaluate(() => loginOpen()); await pg.click('#loginforgot');
+    k = await card();
+    ok(k.legal === 2, 'Reset: Privacy and Terms at the foot, got ' + J(k));
+    await cx.close();
+  }
 
   console.log('\n=== the link opens the screen, and the token leaves the address first, 1600 ===');
   {

@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The quiz: she asks out loud, a person says or presses a number (26 December)
+
+His words, typed: "CQ should be you should be able to speak or press a number. And CQ should be able to talk through the question, ask you the question." "I like symmetry and space ... It needs to be as frictionless as possible. We're not trying to like bombard people with a lot of text." And "the quiz should be on white". OVERRIDDEN by it: "I don't want the 0 to 10" of 25 December, as far as pressing goes; speaking stays.
+
+Built behind `?quiz=3`: zero to ten stand round her circle, both sides alike; one line to open; one question at a time; back and pause as symbols; the whole quiz page on the app's white. Team's picks: the clock layout, "Never" and "Always" (and "Not me", "Me", "Nothing", "A lot") at its two ends.
+
+Her voice: he typed "Record SeaQ's lines". 56 lines, in the voice the app uses, kept in `funnel/voice` with the words each one says. Recorded once and never made live, because the privacy page says the quiz sends nothing. A question reworded is recorded again. The 42 closing lines about a person's own two laws are shown and not spoken. Open: whether this quiz replaces the 59 statements.
+
 ## Boundary: what a term is, and it has to be pretty (26 December)
 
 His words, typed: "What is defining the terms of your boundary? It means there

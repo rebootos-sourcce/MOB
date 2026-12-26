@@ -571,6 +571,7 @@ jobs:
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
           # Quiz v3 slice A3: the tap only round 1 behind ?quiz=3 (funnel/quiz.html).
           - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
+          - { gate: quizvoice, timeout: 20, command: node tests/quizvoice.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           # 20 December: one coherence formula on every surface (tests/cqunified.js,
           # the coherence audit). The same profiles through every function a

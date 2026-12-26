@@ -1490,13 +1490,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%
  letter-spacing:.18em;text-decoration:none;
  border-bottom:1px solid var(--edge-2);padding-bottom:2px;transition:color var(--t-tap) var(--ease-out),border-color var(--t-tap) var(--ease-out)}
 .intro-howitworks:hover{color:var(--ink);border-color:var(--accent)}
-.intro-head{font-size:28px;font-weight:600;line-height:1.3}
-.intro-copy{color:var(--mid);font-size:15.5px;line-height:1.4}
-.intro-copy p{margin:0 0 12px}
-.intro-facts{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--edge);
- border-radius:var(--r);padding:18px 20px;font-size:14px;color:var(--mid)}
-.intro-facts div{display:flex;gap:10px}
-.intro-facts b{color:var(--ink);min-width:88px;flex:none}
+
 
 /* ---- intake ---- */
 .intake-head{font-size:22px;font-weight:600;max-width:30ch}
@@ -1679,15 +1673,113 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .qz3-face img,.qz3-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
 .qz3-face.live img{display:none}
 .qz3-small{font-size:14px;color:var(--ink);opacity:.75;margin:0;min-height:1.5em}
-.qz3-heard{font-size:44px;font-weight:600;color:var(--ink);margin:0;min-height:56px;line-height:56px}
-#qz3-type{display:flex;gap:8px}
-#qz3-type[hidden]{display:none}
-#qz3-num{width:88px;min-height:44px;text-align:center;font:600 20px inherit;border-radius:12px;border:1px solid var(--edge-2);background:var(--panel);color:var(--ink)}
 #qz3-safelist{display:flex;flex-direction:column;gap:12px}
 #qz3-safelist a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin:0 4px;border-radius:999px;border:1px solid var(--edge-2);color:var(--ink)}
 .qz3-tool{display:inline-flex;align-items:center;justify-content:center}
 .qz3-tool[hidden]{display:none}
 #qz3-account[hidden],.qz3-line[hidden]{display:none}
+/* ---- ONE FAMILY, 26 December. "This quiz start it doesn't look like it's part
+   of our flow." The front page's frame: the mark top left, words on the left
+   gutter, art where the figure stands, the headline in the front page's weight.
+   The art is the app's own dial, so the step leads on to the app. Both quiz
+   starts wear it. */
+.qs-art,#qz3-open .qz3-face{position:relative}
+.qs-scale,#qz3-open .qz3-face::before{content:'';position:absolute;inset:-6%;border-radius:50%;pointer-events:none;
+ background:repeating-conic-gradient(var(--edge-2) 0 .3deg,transparent .3deg 3deg);
+ -webkit-mask-image:radial-gradient(closest-side,transparent 95.5%,#000 96%);mask-image:radial-gradient(closest-side,transparent 95.5%,#000 96%)}
+.qs-art img{display:block;width:100%;height:100%;border-radius:50%;animation:qsIn .9s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes qsIn{from{opacity:0;transform:scale(.9)}}
+.intro-head{font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.01em;margin:0}
+.intro-copy{color:var(--ink);font-size:18px;line-height:1.5}
+.intro-copy p{margin:0}
+.intro-copy p,#qz3-open .qz3-line,.qs-note{text-wrap:pretty}
+.qs-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.qs-fact{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;min-height:44px;border-radius:18px;
+ border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1.3;cursor:pointer;text-align:center}
+.qs-fact[aria-expanded="true"]{border-color:var(--accent);background:var(--panel)}
+.qs-ic{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.qs-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.qs-note{margin:0;font-size:14px;line-height:1.55;color:var(--mid)}
+.qs-note:empty{display:none}
+.intro-facts{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--edge);
+ border-radius:var(--r);padding:18px 20px;font-size:14px;color:var(--mid)}
+.intro-facts div{display:flex;gap:10px}
+.intro-facts b{color:var(--ink);min-width:88px;flex:none}
+#introStart,#introResume,#qz3-ready{min-height:52px;padding:0 40px;border-radius:999px}
+@media (min-width:900px){
+ #intro{position:relative;justify-content:center;min-height:100vh;box-sizing:border-box;padding:104px 90px 60px;gap:24px}
+ #intro>*{max-width:460px}
+ #intro>.intro-top{margin:0}
+ .qs-art{position:absolute;max-width:none!important;width:min(560px,44vw,70vh,calc(100vw - 720px));aspect-ratio:1;right:calc(90px + 2vw);top:50%;transform:translateY(-50%)}
+ #qz3{max-width:none!important;width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important}
+ #qz3 .intro-top{position:fixed}
+ #qz3-open:not([hidden]){position:relative;display:grid;grid-template-columns:460px 1fr;grid-auto-rows:min-content;align-content:center;justify-items:start;text-align:left;
+  column-gap:40px;row-gap:24px;width:100%;box-sizing:border-box;min-height:calc(100vh - 110px);padding:0 90px}
+ #qz3-open>*{grid-column:1;margin:0}
+ #qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]),#qz3-safe:not([hidden]),#qz3-show:not([hidden]){min-height:100vh;box-sizing:border-box;justify-content:center;padding:32px 90px}
+ #qz3-ask>*,#qz3-pause>*,#qz3-end>*,#qz3-safe>*{max-width:640px}
+ #qz3-open .qz3-face{position:absolute;width:min(560px,44vw,70vh,calc(100vw - 720px));right:calc(90px + 2vw);top:50%;transform:translateY(-50%)}
+}
+@media (max-width:899px){
+ #intro{align-items:center;text-align:center;padding:80px 20px 40px;gap:16px}
+ #intro>.intro-top{margin:0;width:auto;text-align:left}
+ #intro>*{width:100%;box-sizing:border-box}
+ #intro>div:last-child{justify-content:center}
+ #introStart{flex:1;justify-content:center;text-align:center}
+ .qs-art{order:-1;width:min(240px,30vh)!important;aspect-ratio:1;margin:0 auto 8px}
+ .intro-head{font-size:30px}
+ .intro-copy{font-size:16px}
+ .qs-facts{gap:8px}
+ .qs-fact{font-size:13px;padding:12px 4px}
+ #qz3-open .qz3-face{width:min(240px,30vh)}
+}
+#qz3-open #qz3-openline{font-size:30px;line-height:1.3;font-weight:400;text-wrap:balance}
+#qz3-open .qz3-line{font-size:17px;line-height:1.5;font-weight:400}
+/* THE NUMBERS STAND ROUND HER, 26 December: "you should be able to speak or
+   press a number." Eleven of the twelve places of a clock, zero at seven and ten
+   at five, so both sides match and every number is 48 to a finger. */
+#qz3-ask{gap:32px}
+.qz3-dial{position:relative;width:min(480px,calc(100vw - 48px),52vh);aspect-ratio:1;flex:none;margin-bottom:12px}
+.qz3-dial .qz3-face{position:absolute;inset:17.5%;width:auto}
+.qz3-n{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.qz3-n:hover{border-color:var(--accent);color:var(--accent)}
+.qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.12)}
+.qz3-end{position:absolute;top:calc(89.8% + 28px);width:96px;margin-left:-48px;text-align:center;font-size:14px;color:var(--mid)}
+#qz3-lo{left:27%}#qz3-hi{left:73%}
+.qz3-q{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qz3-q .qz3-line{font-size:20px;line-height:1.5;max-width:32em;text-wrap:balance}
+.qz3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#qz3-ask .qz3-bar{gap:24px;justify-content:center}
+.qz3-ic{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.qz3-ic[hidden],#qz3-micline:empty{display:none}
+.qz3-ic:disabled{opacity:.35;cursor:default}
+.qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
+.qz3-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:899px){
+ #qz3{padding:16px 24px 32px}
+ #qz3 .intro-top,#intro>.intro-top{width:100%;margin-bottom:8px;text-align:center;justify-content:center}
+ .qz3-pane:not([hidden]){min-height:calc(100svh - 116px);justify-content:center;gap:32px;padding:0}
+ #qz3-ask:not([hidden]){gap:24px}
+ #qz3-open #qz3-openline{font-size:26px}
+ #qz3-open .qz3-face{margin-bottom:16px}
+}
+@media (prefers-reduced-motion:reduce){.qz3-n{transition:none}}
+@media (prefers-reduced-motion:reduce){.qs-art img{animation:none}}
+/* THE QUIZ IS ON WHITE, 26 December, his words: "the quiz should be on white,
+   unless you're leaving it on black for a particular reason." It leads into the
+   app, and the app is white. The app's own white values, body.snow in
+   atuned_src/shell/head.html, over every dark set declared above. */
+:root{
+ --bg:#FFFFFF; --panel:#EEF1F2; --panel-2:#E6EBED; --sunk:#DCE3E7;
+ --bg-raised:#EEF1F2; --text:#1B1714; --text-dim:#57504A; --text-faint:#6F675F; --line:rgba(20,23,28,.18);
+ --accent-soft:#E6EBED; --accent-glow:#2F6E92; --no:#6F675F;
+ --edge:rgba(20,23,28,.11); --edge-2:rgba(20,23,28,.18);
+ --ink:#1B1714; --mid:#57504A; --dim:#6F675F;
+ --root:#9B4B47; --sacral:#8E6231; --solar:#7E6C29; --heart:#2A7A5C;
+ --throat:#2C6F88; --eye:#4C5F9E; --crown:#6E5490;
+ --accent:#2F6E92; --gold:var(--accent); --on-accent:#F4F8FA; --um:#13303F;
+ --good:#1F8560; --bad:#A8413C; --alarm:#D41200; --alarm-soft:rgba(212,18,0,.12);
+ color-scheme:light}
 </style>
 </head>
 <body>
@@ -1705,14 +1797,16 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
   </div>
  <div class="intro-head">Before you start</div>
  <div class="intro-copy">
-  <p>59 short statements. For each one, say how true it is of you right now, 0 to 10. Go with what lands when you read it.</p>
-  <p>There's no pass or fail here, and nothing you answer is shown or shared while you're taking it. The reading at the end is built from your own answers. A few short screens break up the run, and none of them ask you anything.</p>
+  <p>59 short statements. Say how true each one is of you right now, 0 to 10. Go with what lands when you read it.</p>
  </div>
- <div class="intro-facts">
-  <div><b>Takes</b><span>Around 10-15 minutes, unrushed.</span></div>
-  <div><b>Scale</b><span>0 (never) to 10 (always), on every statement.</span></div>
-  <div><b>Advance</b><span>Answer and it moves on by itself. Turn that off any time and use the arrows.</span></div>
+ <div class="qs-facts" role="group" aria-label="What to expect">
+  <button type="button" class="qs-fact" aria-expanded="false" title="Around 10-15 minutes, unrushed. A few short screens break up the run, and none of them ask you anything." data-say="Around 10-15 minutes, unrushed. A few short screens break up the run, and none of them ask you anything."><span class="qs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></span><b>10 to 15 minutes</b></button>
+  <button type="button" class="qs-fact" aria-expanded="false" title="0 (never) to 10 (always), on every statement." data-say="0 (never) to 10 (always), on every statement."><span class="qs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 9v6M12 10v4M20 9v6"/></svg></span><b>0 never, 10 always</b></button>
+  <button type="button" class="qs-fact" aria-expanded="false" title="Answer and it moves on by itself. Turn that off any time and use the arrows." data-say="Answer and it moves on by itself. Turn that off any time and use the arrows."><span class="qs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></svg></span><b>Moves on by itself</b></button>
  </div>
+ <p class="qs-note" id="qsNote" aria-live="polite"></p>
+ <script>/* both starts draw this; BUILD-single.sh puts the picture itself here */var CQ_STILL="cq-still.webp";</script>
+ <div class="qs-art" aria-hidden="true"><span class="qs-scale"></span><img alt=""></div>
  <div id="resumePrompt" style="display:none" class="intro-facts">
   <div><b>Picked up</b><span>You have an unfinished reading from before. Continue where you left off, or start over.</span></div>
  </div>
@@ -1732,17 +1826,18 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
-  <div class="qz3-face" hidden><img alt="SeaQ"></div>
-  <p class="qz3-small" id="qz3-beat" hidden></p>
-  <p class="qz3-line" id="qz3-line"></p>
-  <p class="qz3-heard" id="qz3-heard" aria-live="polite"></p>
+  <div class="qz3-dial" id="qz3-dial">
+   <div class="qz3-face" hidden><img alt="SeaQ"></div>
+   <div id="qz3-nums" role="group" aria-label="Your number, zero to ten"></div>
+   <span class="qz3-end" id="qz3-lo"></span><span class="qz3-end" id="qz3-hi"></span>
+  </div>
+  <div class="qz3-q"><p class="qz3-small" id="qz3-beat" hidden></p><p class="qz3-line" id="qz3-line"></p></div>
+  <p class="qz3-sr" id="qz3-heard" aria-live="polite"></p>
   <p class="qz3-small" id="qz3-say" role="status"></p>
-  <form id="qz3-type" hidden><input id="qz3-num" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Your number, zero to ten"><button class="qz3-tool" type="submit">Done</button></form>
   <div class="qz3-bar">
-   <button class="qz3-tool" id="qz3-back" type="button">Back</button>
-   <button class="qz3-tool" id="qz3-key" type="button" aria-pressed="false" aria-label="Type the number" title="Type the number"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></button>
-   <button class="qz3-tool" id="qz3-stop" type="button">Pause</button>
-   <button class="qz3-tool" id="qz3-mute" type="button" aria-pressed="false" hidden>Sound off</button>
+   <button class="qz3-ic" id="qz3-back" type="button" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+   <button class="qz3-ic" id="qz3-mute" type="button" aria-pressed="false" aria-label="Sound off" title="Sound off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.5v-11L8 10z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg></button>
+   <button class="qz3-ic" id="qz3-stop" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg></button>
   </div>
  </div>
  <div id="qz3-pause" class="qz3-pane" hidden>
@@ -3157,7 +3252,13 @@ function wireResultsInteractions(r){
  }
 
  buildSteps();
- document.getElementById('introStart').addEventListener('click', function(){
+ document.querySelector('.qs-art img').src=CQ_STILL;
+ (function(){var n=document.getElementById('qsNote'), was=n.textContent;
+ document.querySelectorAll('.qs-fact').forEach(function(b){b.addEventListener('click',function(){
+  var on=b.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('.qs-fact').forEach(function(o){o.setAttribute('aria-expanded','false');});
+  b.setAttribute('aria-expanded',String(on)); n.textContent=on?b.getAttribute('data-say'):was;});});})();
+document.getElementById('introStart').addEventListener('click', function(){
   if(saved) clearSession(); // starting fresh abandons a prior unfinished reading
   state.startedAt = Date.now();
   enterQuiz();
@@ -3196,8 +3297,15 @@ function wireResultsInteractions(r){
  if(!/[?&]quiz=3(?:&|$)/.test(location.search)) return;
  if(typeof QZ_ITEMS==='undefined'||typeof qzLens==='undefined') return;
  var KEY='atuned_quiz_session_v3', ITEMS=QZ_ITEMS, N=ITEMS.length, F=QZ_FIXED;
- /* the ids of the lines that have been recorded, voice/<id>.mp3. None yet. */
- var CLIPS=[];
+ /* the lines she says out loud, recorded 26 December on his yes, voice/<id>.mp3.
+    voice/lines.json holds the words each one says; tests/quizvoice.js fails
+    when a question's words move and its recording does not. */
+ var CLIPS=('OPEN OPEN_BACK B_LAWS B_HALF B_ARCH B_EMO ASK_TWO ASK_RANGE ASK_SHORT q_L01_left q_L02_right q_L03_neutral q_L04_left '
+  +'q_L05_right q_L06_neutral q_L07_left q_L08_right q_L09_neutral q_L10_left q_L11_right q_L12_neutral q_L13_left '
+  +'q_L14_right q_L15_neutral q_L16_left q_L17_right q_L18_neutral q_L19_left q_L20_right q_L21_neutral q_A01_left '
+  +'q_A02_right q_A03_neutral q_A04_left q_A05_right q_A06_neutral q_A07_left q_A08_right q_A09_neutral q_A10_left '
+  +'q_A11_right q_A12_neutral q_E01_body q_E02_body q_E03_body q_E04_body q_E05_body q_E06_body q_E07_body q_E08_body '
+  +'q_E09_body light_flat light_mid light_none account invite').split(' ');
  var SHOW=1100, BEATMS=1600;
  var $=function(id){return document.getElementById(id);};
  var idx={L:0,A:0,E:0}, lensed=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
@@ -3206,7 +3314,7 @@ function wireResultsInteractions(r){
  /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
  var BEAT={0:'B_LAWS',11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
  var st={at:0, v:[], reads:[], mute:false, beats:{}, last:-1, on:'open'};
- var timer=null, SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, want=false, typed=false, clip=null, netFails=0;
+ var timer=null, SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, want=false, clip=null, netFails=0;
  function now(){ return new Date().toISOString(); }
  function load(){
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -3226,19 +3334,25 @@ function wireResultsInteractions(r){
  function mark(i,v,o){ var c=order[i]; if(c)ring(KINDS[c.it.kind],c.it.nm,v,o); }
  function face(pane){ var h=$('qz3-'+pane).querySelector('.qz3-face'); if(h&&window.SrcFace){ h.hidden=false; if(SrcFace.mount(h))h.classList.add('live'); } }
  /* ---- her lines, in order; one not recorded is skipped and stays as text ---- */
+ /* one player for every line: a phone lets a player go on talking by itself only
+    if a press started it, and Ready is that press */
+ var box=null, turn=0;
+ function hush(){ turn++; if(clip){ clip=null; try{box.pause();}catch(e){} } }
+ function ahead(i){ var c=order[i], id=c&&qid(i); if(!st.mute&&id&&CLIPS.indexOf(id)>=0&&!ahead[id]){ ahead[id]=1; try{ var n=new Audio(); n.preload='auto'; n.src='voice/'+id+'.mp3'; }catch(e){} } }
  function voice(){
   var all=(st.pre||[]).concat([].slice.call(arguments)); [].push.apply(said,all);
   var ids=all.filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
-  if(clip){ try{clip.pause();}catch(e){} clip=null; }
+  hush();
+  if(ids.length)$('qz3-mute').hidden=false;
   if(st.mute||!ids.length){ listen(); return; }
-  $('qz3-mute').hidden=false;
   /* the microphone is shut while she talks, so she never answers herself */
-  deaf();
+  deaf(); var my=turn; box=box||new Audio();
   (function play(n){
+   if(my!==turn)return;
    if(n>=ids.length){ clip=null; listen(); return; }
-   var a=clip=new Audio('voice/'+ids[n]+'.mp3');
-   var done=function(){ if(clip===a)play(n+1); };
-   a.onended=done; a.onerror=done; var p=a.play(); if(p&&p.catch)p.catch(done); })(0); }
+   clip=box; var gone=false, done=function(){ if(!gone&&my===turn){ gone=true; play(n+1); } };
+   box.onended=done; box.onerror=done; box.src='voice/'+ids[n]+'.mp3';
+   var p=box.play(); if(p&&p.catch)p.catch(done); })(0); }
  function say(key){ note(F[key]); voice(key); }
  /* ---- the ears ---- */
  function deaf(){ var r=rec; rec=null; if(r){ r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){} } ring('hear',false); }
@@ -3250,9 +3364,11 @@ function wireResultsInteractions(r){
   r.onerror=function(ev){ var e=ev&&ev.error;
    if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported'||(e==='network'&&++netFails>2))noMic(); };
   r.onend=function(){ if(rec===r){ rec=null; setTimeout(listen,250); } };
-  try{ r.start(); ring('hear',true); if(!$('qz3-say').textContent)note('Listening.'); }catch(e){ rec=null; noMic(); } }
- function noMic(){ want=false; deaf(); keys(true); note(F.MIC_NO); }
- function keys(on){ typed=on; $('qz3-type').hidden=!on; $('qz3-key').setAttribute('aria-pressed',String(on)); if(on&&st.on==='ask')$('qz3-num').focus(); }
+  try{ r.start(); ring('hear',true); }catch(e){ rec=null; noMic(); } }
+ function noMic(){ want=false; deaf(); note(F.MIC_NO); }
+ /* what zero and ten mean, at the two ends of the dial */
+ var ENDS={L:['Never','Always'],A:['Not me','Me'],E:['Nothing','A lot']};
+ function dial(){ var v=st.v[st.at]; [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); }); }
  function hear(text){
   /* over a clip only a skip and the safety stop are heard */
   if(st.on==='show'){ if(srcSafe(text)){ var s=showing&&showing.n; if(s){ var v=vids[s]; if(v){ v.onerror=v.onended=null; try{v.pause();}catch(e){} } showing=null; } safe(); return; }
@@ -3276,8 +3392,8 @@ function wireResultsInteractions(r){
   $('qz3-line').setAttribute('data-item',cur.it.id); $('qz3-line').setAttribute('data-lens',cur.lens);
   $('qz3-heard').textContent=typeof st.v[st.at]==='number'?String(st.v[st.at]):'';
   $('qz3-back').disabled=st.at===0;
-  $('qz3-num').value=''; keys(typed);
-  if(rec&&!$('qz3-say').textContent)note('Listening.');
+  $('qz3-beat').hidden=true; dial();
+  $('qz3-lo').textContent=ENDS[cur.it.kind][0]; $('qz3-hi').textContent=ENDS[cur.it.kind][1];
  }
  /* THE THREE SHOWS: an example person after answers 12, 24 and 36, fetched
     three questions ahead, always skippable, passed over if it will not play;
@@ -3321,7 +3437,8 @@ function wireResultsInteractions(r){
   clearTimeout(timer); st.at=i; save(); note('');
   if(i>=N){ end(); return; }
   var s=SHOWS[i];
-  if(s&&typeof st.v[i]!=='number'&&!st.beats['show'+s]){ st.beats['show'+s]=true; play(s,i); return; }
+  if(s&&typeof st.v[i]!=='number'&&!st.beats['show'+s]){ st.beats['show'+s]=true; hush(); play(s,i); return; }
+  ahead(i+1);
   near(i);
   /* a beat stands above the question the first time past its item */
   var key=BEAT[i];
@@ -3341,11 +3458,11 @@ function wireResultsInteractions(r){
   st.last=i; note('');
   /* a correction to the one before leaves this question where it stands */
   if(i!==st.at){ note('Changed the one before to '+v+'.'); return; }
-  $('qz3-heard').textContent=String(v); st.showing=true;
+  hush(); $('qz3-heard').textContent=String(v); dial(); st.showing=true;
   clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },i<3?SHOW+500:SHOW);
  }
  function safe(){
-  clearTimeout(timer); deaf(); save(); ring('clear'); show('safe');
+  clearTimeout(timer); hush(); deaf(); save(); ring('clear'); show('safe');
   $('qz3-safeline').textContent=CRISIS_SAY.q.replace(/,? or would you like to talk it through\?/,'?');
   var box=$('qz3-safelist'); box.textContent='';
   var el=function(tag,cls,text){ var x=document.createElement(tag); if(cls)x.className=cls; if(text)x.textContent=text; return x; };
@@ -3378,34 +3495,31 @@ function wireResultsInteractions(r){
    packLink(a.href,rec).then(function(u){ a.href=u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled'); $('qz3-recnote').textContent=''; },
     function(){ a.hidden=true; $('qz3-recnote').textContent='This browser cannot pack the answers into a link.'; });
   },0); }
- function pause(){ clearTimeout(timer); deaf(); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
+ function pause(){ clearTimeout(timer); hush(); deaf(); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
  function boot(){
   $('intro').style.display='none'; var s=$('qz3'); s.hidden=false;
   /* her circle, the app's own picture of it, beside the page */
-  s.querySelectorAll('.qz3-face img').forEach(function(m){ m.onload=function(){m.parentNode.hidden=false;}; m.src='cq-still.webp'; });
+  s.querySelectorAll('.qz3-face img').forEach(function(m){ m.onload=function(){m.parentNode.hidden=false;}; m.src=CQ_STILL; });
   var js=document.createElement('script'); js.src='ring.js';
   js.onload=function(){ st.v.forEach(function(v,i){ if(typeof v==='number')mark(i,v,{quiet:true}); }); face(st.on); if(rec)ring('hear',true); };
   document.head.appendChild(js);
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   $('qz3-openline').textContent=had&&first<N&&first>0?F.OPEN_BACK:F.OPEN;
   $('qz3-openwhy').textContent=had&&first<N&&first>0?'':F.OPEN_WHY;
-  $('qz3-micline').textContent=SR?F.MIC:F.MIC_NO;
-  if(!SR)typed=true;
+  $('qz3-micline').textContent=SR?F.MIC:'';
+  for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
+   b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
+   b.addEventListener('click',function(){ if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
   show('open');
-  $('qz3-ready').addEventListener('click',function(){ want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN','OPEN_WHY']; go(from); });
+  $('qz3-ready').addEventListener('click',function(){ want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN']; go(from); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
-  $('qz3-key').addEventListener('click',function(){ keys(!typed); });
-  $('qz3-type').addEventListener('submit',function(e){ e.preventDefault(); var t=$('qz3-num').value.trim();
-   if(st.beating)return;
-   if(!/^(10|[0-9])$/.test(t)){ say('ASK_RANGE'); return; }
-   $('qz3-num').value=''; answer(+t,'tap',st.at); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });
   $('qz3-sound').addEventListener('click',function(){ var v=showing&&vids[showing.n]; if(!v)return;
    v.muted=!v.muted; st.mute=v.muted; save(); this.textContent=v.muted?'Sound on':'Sound off'; if(v.muted)listen(); else deaf(); });
-  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); if(st.mute&&clip){clip.pause();clip=null;listen();} });
+  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); var b=$('qz3-mute'), t=st.mute?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(st.mute)); b.setAttribute('aria-label',t); b.title=t; if(st.mute){ hush(); listen(); } else if(st.on==='ask'&&!st.showing&&!st.beating)voice(qid(st.at)); });
   window.QZ3={state:st, rings:rings, said:said, shows:shows, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();

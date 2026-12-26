@@ -350,14 +350,14 @@ const QZ_LIGHT_SAY={
  ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
  MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
- /* HIS FOUR THINGS, IN HIS ORDER, 25 December: zero to ten and how often, most
-    of us answer high, nothing here judges, and the one that stings is the one
-    being looked for. */
- OPEN:'I\'m SeaQ. I ask, you say a number from zero to ten: how often. It is easy to answer a little high, so go by what you did.',
- OPEN_WHY:'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
+ /* ONE LINE, 26 December, over the four things of the day before: "It needs to
+    be as frictionless as possible. We're not trying to like bombard people
+    with a lot of text." */
+ OPEN:'I\'m SeaQ. I\'ll ask, you give me a number. Say it or press it.',
+ OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
- MIC:'Your browser turns your voice into words, and may send the sound to the company that makes it. We keep only your number.',
- MIC_NO:'Type the number instead. It works the same.',
+ MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
  OPEN_BACK:'Picking up where you left off.',
