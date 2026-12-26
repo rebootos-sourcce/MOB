@@ -1,0 +1,13 @@
+{"compassion":{"id":"ch:st:TR","nm":"Compassion"},
+ "fire":{"id":"ch:st:CH","nm":"Grounded Fire"},
+ "responsibility":{"id":"ch:st:PO","nm":"Responsibility"},
+ "truth":{"id":"ch:st:TU","nm":"Truth"},
+ "humility":{"id":"ch:st:PE","nm":"Humility"},
+ "transmutation":{"id":"ch:st:RE","nm":"Transmutation"},
+ "nature":{"id":"ch:st:NA","nm":"Nature"},
+ "forgiveness":{"id":"ch:st:IL","nm":"Forgiveness"},
+ "clarity":{"id":"ch:st:SA","nm":"Clarity"},
+ "nonresistance":{"id":"ch:st:HO","nm":"Non Resistance"},
+ "freeflow":{"id":"ch:st:FL","nm":"Free Flow"},
+ "duty":{"id":"ch:st:AL","nm":"Duty"},
+ "temperance":{"id":"ch:st:DE","nm":"Temperance"}}

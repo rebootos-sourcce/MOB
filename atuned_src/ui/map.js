@@ -1101,7 +1101,7 @@ var BMSTYLE=[["cns","#EFEDE8",0.22,0.75,"rgba(239,237,232,.04)",""],
  ["som","#C2A063",0.5,0.85,"",""],
  ["som","#C2A063",0.26,0.85,"",""]];
 var BMNERVE=[[
- [0,"Brain","M45.80,8.80 C45.90,8.30 46.00,6.58 46.40,5.80 C46.80,5.02 47.60,4.43 48.20,4.10 C48.80,3.77 49.40,3.80 50.00,3.80 C50.60,3.80 51.20,3.77 51.80,4.10 C52.40,4.43 53.20,5.02 53.60,5.80 C54.00,6.58 54.23,7.90 54.20,8.80 C54.17,9.70 54.10,10.68 53.40,11.20 C52.70,11.72 51.13,11.90 50.00,11.90 C48.87,11.90 47.17,11.32 46.60,11.20 Z"],
+ [0,"Brain","M46.30,8.80 C46.39,8.36 46.48,6.85 46.83,6.16 C47.18,5.47 47.89,4.95 48.42,4.66 C48.94,4.37 49.47,4.40 50.00,4.40 C50.53,4.40 51.06,4.37 51.58,4.66 C52.11,4.95 52.82,5.47 53.17,6.16 C53.52,6.85 53.72,8.01 53.70,8.80 C53.67,9.59 53.61,10.45 52.99,10.91 C52.38,11.37 50.99,11.53 50.00,11.53 C49.01,11.53 47.51,11.02 47.01,10.91 Z"],
  [1,"Longitudinal fissure","M50.00,3.90 L50.00,11.20"],
  [2,"Optic nerves and chiasm","M47.90,10.90 C48.25,10.85 49.30,10.60 50.00,10.60 C50.70,10.60 51.75,10.85 52.10,10.90"],
  [3,"Brainstem","M50.00,11.60 L50.00,13.40"],
@@ -1301,7 +1301,7 @@ var BMNERVE=[[
  [31,"Spinal nerves, 31 pairs, one at every level","M49.65,50.00 C49.49,50.23 49.04,50.79 48.70,51.36 C48.36,51.93 47.78,53.06 47.60,53.40"],
  [31,"Spinal nerves, 31 pairs, one at every level","M50.35,50.90 C50.51,51.14 50.96,51.75 51.30,52.36 C51.64,52.97 52.22,54.18 52.40,54.55"],
  [31,"Spinal nerves, 31 pairs, one at every level","M49.65,50.90 C49.49,51.14 49.04,51.75 48.70,52.36 C48.36,52.97 47.78,54.18 47.60,54.55"],
- [0,"Brain, from behind","M45.80,8.80 C45.90,8.30 46.00,6.58 46.40,5.80 C46.80,5.02 47.60,4.43 48.20,4.10 C48.80,3.77 49.40,3.80 50.00,3.80 C50.60,3.80 51.20,3.77 51.80,4.10 C52.40,4.43 53.20,5.02 53.60,5.80 C54.00,6.58 54.23,7.90 54.20,8.80 C54.17,9.70 54.10,10.77 53.40,11.20 C52.70,11.63 51.13,11.40 50.00,11.40 C48.87,11.40 47.17,11.23 46.60,11.20 Z"],
+ [0,"Brain, from behind","M46.30,8.80 C46.39,8.36 46.48,6.85 46.83,6.16 C47.18,5.47 47.89,4.95 48.42,4.66 C48.94,4.37 49.47,4.40 50.00,4.40 C50.53,4.40 51.06,4.37 51.58,4.66 C52.11,4.95 52.82,5.47 53.17,6.16 C53.52,6.85 53.72,8.01 53.70,8.80 C53.67,9.59 53.61,10.53 52.99,10.91 C52.38,11.29 50.99,11.09 50.00,11.09 C49.01,11.09 47.51,10.94 47.01,10.91 Z"],
  [32,"Cerebellum","M46.80,11.80 C47.08,11.65 47.97,10.93 48.50,10.90 C49.03,10.87 49.50,11.60 50.00,11.60 C50.50,11.60 50.97,10.87 51.50,10.90 C52.03,10.93 53.08,11.42 53.20,11.80 C53.32,12.18 52.73,12.95 52.20,13.20 C51.67,13.45 50.73,13.30 50.00,13.30 C49.27,13.30 48.17,13.22 47.80,13.20 Z"],
  [12,"Greater occipital nerve, C2","M49.20,14.00 C49.03,13.67 48.47,12.75 48.20,12.00 C47.93,11.25 47.73,10.33 47.60,9.50 C47.47,8.67 47.43,7.42 47.40,7.00"],
  [12,"Greater occipital nerve, C2","M50.80,14.00 C50.97,13.67 51.53,12.75 51.80,12.00 C52.07,11.25 52.27,10.33 52.40,9.50 C52.53,8.67 52.57,7.42 52.60,7.00"],
@@ -1514,6 +1514,13 @@ function bmView(id){var n=BY[id];
    apart; this does not, because this figure opens a region instead of
    stacking marks in it, and a place is found by region and not by fingertip.
    The spine ruler is the same four points as pmAnat's. */
+/* CHANGED 26 December, owner ruling: "Take another pass at refining the nodes. There's a couple spots look like that are off."
+   The head's places are read off a scan of one real head, which is never quite even: a pair stood up to 1.5 px out of true and
+   the middle line wandered. A left and right pair is the same place on both sides, so both take the mean of the two; one within
+   .3 of the middle (half a centimetre) is on it */
+function bmEven(P){
+ if(P.length===2){var h=(Math.abs(P[0][0]-50)+Math.abs(P[1][0]-50))/2, y=(P[0][1]+P[1][1])/2, s=P[0][0]<P[1][0]?-1:1; return [[50+s*h,y],[50-s*h,y]];}
+ return P.map(function(p){return Math.abs(p[0]-50)<.3?[50,p[1]]:p;});}
 function bmPlaces(){
  var H=ANATHEAD, mm=(H.topZ-H.earZ)/(H.year-H.ytop), out=[];
  var spine=function(lv){var R=ANATSPINE,i=0;while(i<R.length-2&&lv>R[i+1][0])i++;
@@ -1521,7 +1528,7 @@ function bmPlaces(){
  var add=function(ids,pts,src){var v=bmView(ids[0]);
   pts.forEach(function(p){out.push({x:p[0],y:p[1],ids:ids,view:v,src:src,kick:0,vel:0,fr:0});});};
  ANAT.forEach(function(row){
-  if(row.h)add(row.ids,row.h.map(function(p){return [50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm];}),'atlas');
+  if(row.h)add(row.ids,bmEven(row.h.map(function(p){return [50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm];})),'atlas');
   else if(row.v)add(row.ids,row.v.map(function(p){return [50+p[1],spine(p[0])];}),'spine');
   else if(row.f)add(row.ids,row.f,'chart');
   else add(row.ids,[[50,PMYP[row.at]]],'seat');});
@@ -2819,10 +2826,11 @@ function bmFrame(now){
   c.x+=(T.x-c.x)*k;c.y+=(T.y-c.y)*k;c.z+=(T.z-c.z)*k;
   if(Math.abs(T.z-c.z)<T.z*0.002&&Math.abs(T.x-c.x)<0.02&&Math.abs(T.y-c.y)<0.02){Pf.cam={x:T.x,y:T.y,z:T.z};Pf.camT=null;}
   moving=true;}
+ if(bmDialStep(dt))BM.dirty=true;
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -2958,14 +2966,18 @@ function bmDrawSabs(g,vs,dl,dt){
     var cc=pu.q*L,h=L*0.045,env=Math.sin(Math.PI*pu.q);if(cc>to)return;
     bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
     bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
-function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
+/* CHANGED 25 December, owner ruling, his words: "We should make those chakra points on the body about 20% smaller if we
+   can." Every size a point is drawn at reads this one number; what a press reaches is unchanged (bmPick).
+   A phone keeps the size it had: at .8 two of its points no longer read over the glow (tests/bodyglow.js, BG13). */
+function bmPt(){return BM.phone?1:.8;}
+function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
 var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
-function bmNodeR(p){return !BMLAY.on?bmMarkR(p)+1.2:p.sm?BMLAY.head:bmMarkR(p)+1.2;}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
@@ -2974,24 +2986,35 @@ function bmNodeLayout(){
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
  if(!on)return;
- BMLAY.head=3.6*Math.min(1.05,z/8.9);
+ BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
- var shift=function(n,dx,dy){var x=n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
-  n.x=n.hx+x*k; n.y=n.hy+y*k;};
- for(var it=0;it<60;it++){var bad=0;
+ /* CHANGED 26 December: every pair stays a pair, mirrored on the midline (it was address 37 alone), and what stands on the
+    middle line moves up and down it and never off it */
+ N.forEach(function(n,i){n.mid=Math.abs(n.p.x-50)<.05;
+  if(!n.tw)N.forEach(function(m,j){if(j>i&&!n.tw&&m.p.ids===n.p.ids&&Math.abs(m.p.x+n.p.x-100)<.05&&Math.abs(m.p.y-n.p.y)<.05){n.tw=m;m.tw=n;}});});
+ var shift=function(n,dx,dy){var x=n.mid?0:n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
+  n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
+ for(var it=0;it<240;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
-   var dx=b.x-a.x, dy=b.y-a.y, min=Math.max(a.r,b.r)+1.5, d=Math.hypot(dx,dy); if(d>=min-.1)continue;
+   /* below the collar no two circles touch. In the head there is no room for that: they part by enough to count them */
+   var dx=b.x-a.x, dy=b.y-a.y, min=a.p.sm&&b.p.sm?Math.max(a.r,b.r)+1.5:a.r+b.r+1, d=Math.hypot(dx,dy); if(d>=min-.1)continue;
    bad++;
    var ux=d>.01?dx/d:1, uy=d>.01?dy/d:0, s=(min-d)*.52;
+   if(a.mid&&b.mid){ux=0;uy=dy<0?-1:1;}
    shift(a,-ux*s,-uy*s); shift(b,ux*s,uy*s);}
   if(!bad)break;}
  N.forEach(function(n){var d=Math.hypot(n.x-n.hx,n.y-n.hy);
   if(d>.5){BMLAY.moved++;BMLAY.far=Math.max(BMLAY.far,d);}
   n.p.lay=[n.x/z,n.y/z];});}
-/* THE 44 LIMB POINTS, AS QUIET MARKERS (limbpoints.js). Small open diamonds,
-   one grey, with no charge, no glow and no seat colour, so none reads as an
-   address. Drawn with the Nodes overlay, under the rings, each on its own
+/* THE 44 LIMB POINTS (limbpoints.js). Small diamonds, not addresses: nothing
+   counts them and none prints a number. CHANGED 25 December, owner ruling, on
+   why they were not wired and showing load, his words: "Because right now
+   they're gray." Each takes its load from the addresses on the nerve that
+   feeds it: the heaviest of their charges now. Above zero it is outlined in
+   that address's seat colour and filled from the bottom to that charge out of
+   ten, so ten is a full diamond, with no ring (the same ruling's fill, as a
+   point on the body fills); at zero it is the grey outline. Drawn with the Nodes overlay, under the rings, each on its own
    figure. Where a diamond would sit on a ring it is drawn just clear of it;
    the point's own place is unchanged. */
 var BMLIMBR=3.3;
@@ -3005,6 +3028,23 @@ function bmLimbAt(q,v){
   if(d<.5){dx=((v?100-q.x:q.x)<50?-1:1)*.8;dy=.6;d=1;}
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
+/* the nerve that feeds a point, by the address table's own names for it */
+var BMFEED={
+ arm:{say:'Brachial Plexus',n:['Brachial Plexus']},
+ thigh:{say:'Lumbar Plexus and Lumbosacral Trunk',n:['Lumbar Plexus','Lumbosacral Trunk']},
+ inner:{say:'Obturator Nerve',n:['Anterior Branch of the Obturator Nerve','Posterior Branch of the Obturator Nerve']},
+ lower:{say:'Sciatic Nerve and Sacral Plexus',n:['Sciatic Nerve','Sacral Plexus']}};
+function bmLimbNerve(q){
+ if(q.limb==='arm')return BMFEED.arm;
+ if(q.nm==='Vitapa')return BMFEED.inner;
+ /* the front of the thigh and the knee; Indrabasti and everything under it, and the back of the leg */
+ return /^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?BMFEED.thigh:BMFEED.lower;}
+/* {say, ids, ch, id}: ch the heaviest charge among them and id the address holding it; read only */
+function bmLimbLoad(q){
+ var f=bmLimbNerve(q), ids=[], ch=0, at=null;
+ NODES.forEach(function(n){if(f.n.indexOf(n.n)<0)return; ids.push(n.i);
+  var s=(BY[n.i]&&BY[n.i].sq)||0; if(s>ch){ch=s;at=n.i;}});
+ return {say:f.say,ids:ids,ch:ch,id:at};}
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
@@ -3012,22 +3052,33 @@ function bmDrawLimbs(g,vs,dl){
   if(vs.indexOf(v)<0)return;
   var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
-  g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);g.lineWidth=1;g.stroke();});}
-/* a marker's own words: its name and where it is, and nothing else */
-function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'};}
+  var w=bmLimbLoad(q);
+  if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
+   bmLimbFill(g,s,d,w.ch,bmRgba(col,A));
+   g.strokeStyle=bmRgba(col,(hov?1:.9)*A);}
+  else g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);
+  g.lineWidth=1;g.stroke();});}
+/* the diamond just traced, filled from its foot to ch out of ten; it rises with the body's points where they rise */
+function bmLimbFill(g,s,d,ch,col){
+ var h=2*d*clamp(ch/10,0,1)*(typeof bmFill==='function'?bmFill():1);
+ g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
+/* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
+function bmLimbTip(q){var w=bmLimbLoad(q);
+ return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'
+  +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
-/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
-   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
-   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
-   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
-   is dimmed less than the ring round a point */
-var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
 function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
+/* a point's outline in its own hue, raised toward white until it is light enough to read on the dark body. Purple, blue and
+   red are dark hues, and a thin line of them went under 3 to 1 once a light place had an empty middle */
+function bmLift(c,to){var f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);},o=c,i;
+ for(i=0;i<12&&.2126*f(o[0])+.7152*f(o[1])+.0722*f(o[2])<to;i++)o=bmMix(c,[255,255,255],(i+1)*.05);return o;}
+/* how far the points have filled since the page opened, 0 to 1, over 1.4 seconds; at once for a still body */
+function bmFill(){return bmCalm()?1:bmEIO(clamp(((BM.ent||0)-.2)/1.6,0,1));}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -3081,15 +3132,18 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
-   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   var full=bmRingFull(p,v,at,sel,mine);
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
-   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
-    g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
-    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
+   /* CHANGED 25 December, owner ruling, his words: "instead of the ring around it, could we have the circle look like it's
+      filled up? So if it's deactivated, it's just a circle like the gray ones, and if it's activated, then it starts to slowly
+      fill up. Till its max ... which would look like a full circle." One circle and no arc round it. A place holding nothing
+      is a grey outline, the limb markers' own grey. One holding charge is outlined in its colour and filled from the bottom
+      to its weight out of ten, so ten out of ten is a full circle. It rises once as the page opens (bmFill) */
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.2)*bmPt(),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   var full=bmRingFull(p,v,at,sel,mine), edge=bmLift(viv,.36);
+   if(held&&!ghost){var lv=clamp(ch/10,0,1)*bmFill(), a0=Math.asin(clamp(1-2*lv,-1,1));
+    g.beginPath();g.arc(s[0],s[1],r,a0,Math.PI-a0);g.closePath();g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,ringA);g.fill();}
+   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);
+   g.strokeStyle=held?bmRgba(full?bmMix(edge,[255,255,255],.4):edge,(full?1:.95)*ringA):bmRgba(BMC.ink,(full?.95:.58)*ringA);
+   g.lineWidth=full?(sm?1.5:1.9):sm?1.15:1.3;g.stroke();
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -3129,6 +3183,8 @@ function bmLabels(g,vs){
   g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
   var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  /* the word and its line stand clear of the head, 25 December: the line crossed the top of it */
+  var hd=Math.floor(bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),BMG.bbox[1])[1])-22;if(hd<ly&&hd>=12)ly=hd;
   g.fillText(v?'Back':'Front',lx,ly);
   if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
@@ -3378,6 +3434,7 @@ function bmWire(){
    var Pm=BM.pan[D.pi];
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
+  if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
   var ss=e.target.closest?e.target.closest('[data-seat]'):null;
@@ -3405,6 +3462,7 @@ function bmWire(){
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
+  if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}
   BM.hoverLimb=null;BM.hoverReg=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
@@ -3412,6 +3470,7 @@ function bmWire(){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.moved)return;
+  if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
   /* A HUB OPENS ITS PATTERN, and holds it, so its connections light: "if I
@@ -3436,7 +3495,7 @@ function bmWire(){
    bmTip(Object.assign(bmLimbTip(pk.limb),{x:p[0],y:p[1]}));BM.dirty=true;return;}
   if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
   if(pk.reg)bmOpenReg(pk.reg,true);});
- sv.addEventListener('dblclick',function(e){var p=at(e),pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
+ sv.addEventListener('dblclick',function(e){var p=at(e);if(bmDialHit(p[0],p[1]))return;var pk=bmPick(p[0],p[1]);if(pk.reg)bmZoomReg(pk.reg);});
  /* THE WHEEL STOPS AT THE FRAME, AND LANDS ON IT. KV in TASKS.md, his words:
     "If I scroll on the body map, I can't frame it." The floor was 0.8 of the
     fitted view, about the pointer, and three rules met there: below the fit
@@ -3978,8 +4037,8 @@ function bmRegBar(){
   /* pressed again while it is the answer, its side goes down and only its
      side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(held[vn]===key&&k===key&&bmAnswering()){bmDropSide(vn);return;}
-   bmPartOpen(pt,vn,s||undefined);};});
+   if(held[vn]===key&&k===key&&bmAnswering()){bmDialClose();bmDropSide(vn);return;}
+   bmPartOpen(pt,vn,s||undefined);bmDialRail(pt,vn);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
     pixels down on its way to 4,563 */
@@ -4404,6 +4463,7 @@ function bmSeatPills(r){
    e.addEventListener('pointerenter',hot(key));e.addEventListener('pointerleave',hot(null));
    e.addEventListener('focus',hot(key));e.addEventListener('blur',hot(null));
    e.addEventListener('click',function(ev){
+    bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
  k.hidden=!F.length;}
@@ -4441,7 +4501,7 @@ function bmRender(r,host){
  if(BM.who!==who||BM.whoI!==S.who){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
-  BMG.masks.forEach(function(k){k.shown=null;});}
+  BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);

@@ -103,7 +103,7 @@ function describe(h,r,still){
  var f=leaves(o);
  var nm={sab:'saboteur',cx:'complex',hy:'hyper-complex',sup:'super-complex'}[h.k];
  if(!nm)return '';
- return '<u>'+nm+'</u> <b>'+esc(o.nm)+'</b>'+(o.unnamed?' <em>inferred</em>':(SAB_PI.indexOf(o.nm)>=0?' <em>Positive Intelligence</em>':''))+'<hr>'
+ return '<u>'+nm+'</u> <b>'+esc(o.nm)+'</b>'+(h.k==='sab'&&sabFrom(o.nm)?' <em>'+sabFrom(o.nm)+'</em>':'')+'<hr>'
   /* never o.sub: on a hyper-complex that is the clinical correspondence,
      "depression · BPD · anxiety", and the ruling at the drill below keeps it
      off the screen of the person it is about. d is the plain line. And no
@@ -1147,6 +1147,8 @@ function render(){
      per cent benign for somebody who had answered no law at all. */
   if(r.malig===null){$('pol').innerHTML='<div class="bmnote">Coherence is still filling, '
    +'so there is no split to show.</div>'; return;}
+  if(leanRead(r).read===false){$('pol').innerHTML='<div class="bmnote">Nothing held has been '
+   +'read yet, so there is no split to show.</div>'; return;}
   $('pol').innerHTML='<div class="bmrow"><span class="bmk">Positive</span>'
    +'<span class="bmbar"><i style="width:'+ben.toFixed(0)+'%;background:'+PAL.Heart+'"></i></span>'
    /* fmtPct('lean'), 17 October, percent phase 2: a share of nought is the
@@ -1205,6 +1207,7 @@ function render(){
    band:sw.sw?[(L.ben||0)-sw.hi,(L.ben||0)-sw.lo]:null};
   var n=Math.round(L.cues||0);
   var lean=r.unread?'Nothing read yet, so there is no lean to show.'
+   :!read&&r.felt===false?'Nothing held has been read yet, so there is no lean to show.'
    :!read?'Coherence is still filling, so there is no lean to show.'
    :(L.ben>L.mal?'It leans positive':L.mal>L.ben?'It leans negative':'It is even')
     +', and the mark on the line shows where you sit. '
@@ -1395,21 +1398,23 @@ function render(){
      product (a product is the same number in any order), ported in
      compute.js's seatRows() beside pass/held so this row reads the one
      canonical table rather than a second copy of its own arithmetic. */
-  var f=r.unread?0:r.flow, lo=$('keylo'); if(!lo)return;
-  var nr=r.unread?' Not read yet.':'';
+  /* no charge read yet is not full flow or full vitality (r.felt) */
+  var gap=r.unread||r.felt===false;
+  var f=gap?0:r.flow, lo=$('keylo'); if(!lo)return;
+  var nr=gap?' Not read yet.':'';
   var seatPass=rbSeatPass(r.seats), seatHeld=rbSeatHeld(r.seats), seatNames=rbSeatNames();
   /* THE WORST CHOKE, NAMED, 15 November, his words: "I don't understand
      what that is trying to tell me" of a bare "3%". rbBlock already finds
      the held seat passing least; this just says it in words instead of
      leaving it to a hover. */
-  var blockAt=r.unread?-1:rbBlock(seatPass,seatHeld);
-  var flowCopy=r.unread?nr:(' How much of what starts at the root gets to the crown. Each point holding '
+  var blockAt=gap?-1:rbBlock(seatPass,seatHeld);
+  var flowCopy=gap?nr:(' How much of what starts at the root gets to the crown. Each point holding '
    +'charge lets less through, and the losses multiply.'
    +(blockAt>=0?(' '+seatNames[blockAt]+' lets the least through right now, '+fmtPct('flow',seatPass[blockAt],{})+'.'):''));
   /* each bar fills pct(kind) and prints fmtPct(kind), 17 October, percent
      phase 2: they filled X*100 and printed X.toFixed(2), so vitality was drawn
      as 17 and read as 0.17. One figure now, the registry's. */
-  var u={unread:r.unread};
+  var u={unread:r.unread}, g={unread:gap};
   /* DQ LEADS THE AMOUNTS, 30 October, r1: it is a figure out of a hundred
      from none, so it fills from the left end like the five under it, in the
      root seat's red, and a rise in it is the one move here that is a cost
@@ -1451,16 +1456,16 @@ function render(){
      writes into #keytop, still from this same read so the two can never
      disagree with each other about one person's own numbers. */
   var top=$('keytop');
-  if(top)top.innerHTML=rbOrb('xyz','Vitality',pct('vitality',r.X),fmtPct('vitality',r.X,u),
-    {unread:r.unread,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
+  if(top)top.innerHTML=rbOrb('xyz','Vitality',gap?0:pct('vitality',r.X),fmtPct('vitality',r.X,g),
+    {unread:gap,fk:'core',ic:'vitality',col:seatCol('Solar'),title:rbSay('Vitality')+nr})
    +rbOrb('xyz','Awareness',pct('awareness',r.Y),fmtPct('awareness',r.Y,u),
-    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')+nr})
+    {unread:r.unread,fk:'core',ic:'awareness',col:seatCol('3rd Eye'),title:rbSay('Awareness')})
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
-    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
-   +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
-  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
-    {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
+    {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')})
+   +rbOrb('xyz','Radiance',gap?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,g),
+    {unread:gap,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+  lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,g),
+    {unread:gap,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();
  /* the Insight card: the summary box, and the doors while nothing is read */
  (function(){
@@ -1507,7 +1512,7 @@ function render(){
      repeating four doors there was a third column of the same offer. The
      Field keeps them, for the reason above; nothing else moves. */
   (function(){var st=$('start'); if(!st)return;
-   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY||S.tab===TAB.IMPRINTS){st.innerHTML='';st.hidden=true;return;}
+   if(!r.unread||S.tab===TAB.SUMMARY||S.tab===TAB.STORY){st.innerHTML='';st.hidden=true;return;}
    st.hidden=false;
    st.innerHTML=startHTML();})();
   /* THE BLUEPRINT DOMAIN CARD LEFT THE TOP OF THIS RAIL, 18 November. It stood
@@ -1671,11 +1676,9 @@ function render(){
     release column offers and what its vault holds, and none of them passes
     through the Story's own code. Without this the vault read nought after a
     run until the tab was left and entered again. */
- else if(S.tab===TAB.STORY&&typeof stFieldPaint==='function')stFieldPaint(stMoved);
- /* and the Imprints page, since 27 November, which holds the release and the
-    vault: without this the vault's count read stale after a run until the
-    tab was left and entered again, the fault the line above was written for */
- else if(S.tab===TAB.IMPRINTS&&typeof stImpsRender==='function')stImpsRender();}
+ else if(S.tab===TAB.STORY&&typeof stFieldPaint==='function'){stFieldPaint(stMoved);
+  /* and the bank and the release, which are on this page now (mjPlace) */
+  if(mjOn())stImpsRender();}}
  /* RITUAL, KNOWLEDGE AND GAMES HAD NO DISPATCH ANYWHERE FOR A PROFILE
     SWITCH, found by the profile-switch-audit workflow 14 November: sit on
     one of these three and switch profiles, and the whole tab kept showing
@@ -1698,6 +1701,8 @@ function render(){
 let last=0;
 function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
+ /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
+ if(window.ATU_REST){ last=ts; requestAnimationFrame(loop); return; }
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when

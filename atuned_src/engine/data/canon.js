@@ -416,6 +416,36 @@ const SAB_PI_AS={Micromanager:'Controller'};
    the inferred flag everywhere they show. */
 const INFER_NOUN={Fear:'Flincher',Anger:'Striker',Shame:'Hider',Disgust:'Recoiler',
  Apathy:'Drifter',Shock:'Freezer',Sad:'Mourner',Surprise:'Startler',Anticipation:'Bracer'};
+/* THE SIXTEEN NAMES, 25 December, approved by the owner: "The names are kind of
+   lame... we do a little bit more abstraction, and I think we want to get a bit
+   more specific", then of this list, "those are good names. Let's go with those."
+   The rule above still finds a cluster and its code. This table says what a
+   person reads, and each name is taken from the patterns inside it. A cluster
+   with no row keeps the rule's name, and tests/engine.js fails on one. */
+const INFER_NM={'Sacral Drifter':'Seducer',
+ 'Sacral Striker':'Rival',
+ 'Solar Striker':'One-Upper',
+ 'Heart Mourner':'Heartbroken',
+ 'Heart Recoiler':'Indispensable',
+ 'Throat Recoiler':'Spin Doctor',
+ 'Crown Striker':'God Wrestler',
+ 'Crown Mourner':'Lost Soul',
+ 'Diffuse Striker':'Entitled',
+ 'Diffuse Freezer':'Hijacked',
+ 'Diffuse Bracer':'Fixated',
+ 'Diffuse Startler':'Raw Nerve',
+ 'Diffuse Recoiler':'Rescuer',
+ 'Diffuse Hider':'Never Enough',
+ 'Field Anchor Above':'Untethered',
+ 'Field Anchor Below':'Uprooted'};
+function inferNm(rule){return INFER_NM[rule]||rule;}
+/* WHOSE NAME IT IS, shown beside the name: Positive Intelligence for
+   Chamine's ten, Atuned for the sixteen above, nothing for the rest */
+function sabFrom(nm){
+ var b=String(nm||'').replace(/\s+overshot$/i,'');
+ if(SAB_PI.indexOf(b)>=0)return 'Positive Intelligence';
+ for(var k in INFER_NM)if(INFER_NM[k]===b)return 'At\u00fcned';
+ return '';}
 /* routing from the node map's eight charge labels onto the nine child fetters */
 const REROUTE={Fear:'Fear',Anger:'Anger',Shame:'Shame',Disgust:'Disgust',Sadness:'Sad',
  Shock:'Shock',Resentment:'Anger',Joy:'Apathy'};
@@ -862,14 +892,14 @@ const TIERCOL={
 const TIERDEF=[
  {at:91, nm:'Mastery',
   state:'Sovereign',
-  soma:'Everything in you is clear and standing straight. Nothing from the past is left to work through.',
-  def:'Your energy builds far more than it costs. Almost nothing is held.',
+  soma:'What you say and what you do line up, and you stand straight in it.',
+  def:'Your energy builds far more than it costs. Nearly all your laws are kept.',
   energy:'Intention and action arrive together. There is no gap left to manage.',
   toward:'Hold it. The work here is maintenance, and what you can now carry for other people.'},
  {at:81, nm:'Embodied',
   state:'Coherent',
   soma:'What happens around you and what happens in you move together, with nothing rubbing. Always moving.',
-  def:'Your energy builds more than it costs, with real load still in it.',
+  def:'Your energy builds more than it costs. Most laws are kept, with room in a few.',
   energy:'You recover fast. A charge lands and clears instead of staying.',
   toward:'Mastery. Close the laws still shut, and clear what is still holding a week later.'},
  {at:71, nm:'Compounding',
@@ -904,19 +934,19 @@ const TIERDEF=[
  {at:31, nm:'Incoherent',
   state:'Frustrated',
   soma:'Caught between the weight in your body and the odd moment of seeing clearly.',
-  def:'Your energy costs more than it builds. Charge is held at more addresses than are clearing.',
+  def:'Your energy costs more than it builds. Most laws are only partly kept.',
   energy:'Effort goes in and less comes out. You are working, and the work is going into holding.',
   toward:'Oscillating, which starts at 41%. Take the heaviest point first. One address cleared where the load actually sits moves this further than ten cleared anywhere else.'},
  {at:21, nm:'Corrupt',
   state:'Defensive',
   soma:'Tied to fixed beliefs. Patching over the signs of trouble to protect where you stand.',
-  def:'The held charge is shaping decisions now, not only mood.',
+  def:'The laws you are not keeping are shaping decisions now, not only mood.',
   energy:'The pattern chooses before you do. You can see it afterwards and not while it runs.',
   toward:'Incoherent, then the middle of the line. The move is interruption: name the address while it is running, ahead of the behaviour.'},
  {at:11, nm:'Severe',
   state:'Numb',
   soma:'Numbing or distracting yourself to get through. The body is starting to shut down.',
-  def:'Most of your energy is carrying. Very little is clear.',
+  def:'Most of your energy goes to getting by. Few laws are being kept.',
   energy:'Ordinary demands read as threats. Capacity is spent before the day starts.',
   /* "OFF THE FLOOR" COMES OUT. Ruled. Every other tier's direction names the
      next band and what to do to reach it. This one named where the person was

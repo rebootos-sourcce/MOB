@@ -173,7 +173,7 @@ function bmDrawPoints(g,v){
  L.forEach(function(m,i){
   if(bmDrawOn(L.length-1-i)<.999)return;
   var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],v);
-  g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
+  g.beginPath();g.arc(at[0],at[1],bmPt()*(2.9+.9*own),0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
 /* CHANGED 25 December, owner ruling, his words: "Do we have a better way of representing the Ida, Pingala, and
@@ -253,27 +253,62 @@ function bmDrawVessel(g,v,L){
  var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
   var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
   var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
+  w*=1-.62*e*bmSqueeze(near.pass,0);
   L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+  return {y:y,w:Math.max(.04,w),li:(.3+.7*thr)*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
  g.save();bmTf(g);g.clip(BMG.body[v]);
  var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
    g.beginPath();g.moveTo(ox+off(p)-hw(p),p.y);g.lineTo(ox+off(p)+hw(p),p.y);g.lineTo(ox+off(q)+hw(q),q.y+.05);g.lineTo(ox+off(q)-hw(q),q.y+.05);g.closePath();
    g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
+ /* it ends by fading out over its last five units, not on a flat cut */
+ var edge=g.createLinearGradient(0,tail-5,0,tail); edge.addColorStop(0,'rgba(235,240,246,.2)'); edge.addColorStop(1,'rgba(235,240,246,0)');
  ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
  [-1,1].forEach(function(s){
   ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
-  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle='rgba(235,240,246,.2)';g.lineWidth=u;g.stroke();});
+  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
  ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
   if(m.pass>=.8)return;
-  var shut=1-m.pass, out=(7+24*m.pass)*u;
-  [-1,1].forEach(function(d){
-   g.beginPath();g.moveTo(ox+d*(out+(6+10*shut)*u),m.y-(5+4*shut)*u);g.quadraticCurveTo(ox+d*out,m.y-2*u,ox+d*out,m.y);
-   g.quadraticCurveTo(ox+d*out,m.y+2*u,ox+d*(out+(6+10*shut)*u),m.y+(5+4*shut)*u);g.closePath();
-   g.fillStyle=bmRgba(bmSeatC(m.b),1);g.fill();g.strokeStyle='rgba(6,8,12,.92)';g.lineWidth=u;g.stroke();});});
+  bmDrawWell(g,ox,m,u);});
  g.restore();}
+/* THE WELL, CHANGED 25 December, owner ruling, his words: "Instead of arrows, can we have that more like a gravity well",
+   then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
+   The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the
+   rings." A centre that lets less than .8 through draws rings that fall in to its point and gather speed as they fall.
+   FINER AND CLOSER the same night: "make those kind of like those telemetry lines tighter ... just use clean, ease, and out". Every
+   ring takes one step in, on one ease in and out, and rests before the next.
+   One number drives all of it, s: how far the centre is closed (1 less flSeats' pass). gap is the space between rings,
+   w a ring's thickness, hz the rings that reach the point in a second. A still body (bmCalm) keeps the rings and stops them */
+function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*s, w:.45+.55*s, hz:.42+.83*s, r:36-6*s, core:3.6+1.6*s};}
+/* THE SQUEEZE, 26 December, owner ruling: "what about the oscillation of like their chakras? I don't see them animating
+   where they're pinched at." Every ring used to land where the next one had stood, so the picture never changed. Now a
+   pinched centre pulls in and lets go, once a beat, on its own hz: in over two fifths of the beat, out over the rest.
+   0 is let go and 1 is pulled tight. lag is how late a part answers, so the walls lead, the rings follow and the point is last */
+function bmSqueeze(pass,lag){
+ if(pass>=.8||bmCalm())return 0;
+ var u=bmFrac(performance.now()/1000*bmWellOf(pass).hz-(lag||0)+1);
+ return u<.4?bmEIO(u/.4):1-bmEIO((u-.4)/.6);}
+function bmDrawWell(g,ox,m,u){
+ var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), calm=bmCalm(), t=performance.now()/1000*W.hz, run=calm?.5:bmEIO(bmFrac(t)), i;
+ var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
+ pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
+ g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
+ for(i=0;i<n;i++){
+  /* q is 1 at the edge and 0 at the point; the square root's inverse keeps the rings closer the nearer they are to it */
+  var q=(i+1-run)/n; if(q<=0)continue;
+  /* the pull: the whole ring is drawn in by the squeeze, and one bright wave runs from the edge to the point each beat */
+  var z=bmSqueeze(m.pass,.16*(1-q)), r=W.core+(W.r-W.core)*Math.pow(q,1.35)*(1-(.26+.12*W.s)*z);
+  var d=(1-q)-bmFrac(t)*1.5+.25, wave=calm?0:Math.exp(-d*d*42);
+  var a=Math.min(1,(1-q)*n*.6+.12)*Math.min(1,q*n*1.4)*(.4+.35*(1-q))+.75*wave*Math.min(1,q*n*1.4);
+  if(calm)a=Math.min(1,(1-q)*n*.6+.12)*Math.min(1,q*n*1.4)*(.55+.45*(1-q));
+  g.beginPath();g.arc(ox,m.y,r*u,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],Math.min(.8,.12+.4*(1-q)+.35*wave)),Math.min(1,a));g.lineWidth=W.w*(.75+.5*(1-q)+1.1*wave)*u;g.stroke();}
+ /* the point swells as the pull reaches it */
+ var hit=bmSqueeze(m.pass,.22), R=W.core*(1+.42*hit);
+ g.beginPath();g.arc(ox,m.y,R*u,0,BMTAU);g.fillStyle='rgba(2,3,5,1)';g.fill();
+ if(hit>0){g.fillStyle=bmRgba(bmMix(c,[255,255,255],.35),.55*hit);g.fill();}
+ g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.5),.95);g.lineWidth=(W.w*.6+.5+.7*hit)*u;g.stroke();}
 /* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
    before these (bmDrawMers) */
 function bmDrawFlow(g,vs){

@@ -17,12 +17,14 @@
    who I am" is how a story says it, so only the page's own phrase counts, and
    never as a wish. */
 var HUBS_AV=/^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO=/^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+/* "who I want to become" is the question's own words since 25 December, and the formula's intention, so it is
+   changed by those words too. "what is holding me back" adds or replaces the other half */
+var HUBS_WHO=/^(?:change|edit|redo|update) (?:who (?:i am|i'm|im|i want to) (becoming|become|releasing)|what(?: is|'s| i)? (holding me back))$/;
 var HUBS_RIT=/^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
 function hubSetAskAv(t,raw){
  if(HUBS_AV.test(t))return {arg:''};
  var m=HUBS_WHO.exec(t);
- return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
+ return m&&!HUBD_WISH.test(String(raw||'').toLowerCase().replace(/who i want to become/,''))?{arg:m[2]?'releasing':m[1]==='releasing'?'releasing':'becoming'}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up your avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
 /* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
@@ -42,7 +44,7 @@ function hubSetAskQuiet(t){
  return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
 cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
 cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
-cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'job',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;

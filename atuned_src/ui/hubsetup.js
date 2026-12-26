@@ -131,7 +131,7 @@ function hubSetRit(lead){
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
- if(!D.k){var c=hubSetTop(); return q('k','Start with '+c.nm+', '+hubSetMin(c.min)+', or another?');}
+ if(!D.k){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
  if(D.on===undefined)return q('on','Which days, or every day?');
  if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
  var p=ritPr(D.k), say=p.nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(D.tm||p.min)+', '+RIT_REP_SAY[RIT9_REP];
@@ -152,14 +152,22 @@ function hubSetTake(v,armed){
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
- if(HUBS_STOP.test(t)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
+ /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
+ if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
   /* a yes past the 90 seconds is asked for once more, and saves nothing */
   if(hubStaged(a))hubAnswer('confirm',a); else{a.at=Date.now(); HUB.armed=a; hubSay(a.line);}
   return true;}
  if(a&&HUB_NO.test(t)){hubAnswer('decline',a); return true;}
- if(hubIntent(v,{running:hubRunning()})||(x.k==='avatar'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
- var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more)&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
+ /* "can you hear me", "are you offering me one": said back to, and the question stands. It was read as
+    a practice pick, and on a live turn it dropped the setup without a word, 25 December */
+ if(/\b(?:can you hear me|are you (?:there|offering|asking|setting))\b/.test(t)){
+  var heard=x.k==='ritual'&&x.step==='k'?'Yes, I hear you. We are setting up your ritual. Do you want to start with '+hubSetTop().nm+', or pick another?':'Yes, I hear you, and we are still setting this up. '+x.line;
+  if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
+  hubSay(heard); return true;}
+ if(hubIntent(v,{running:hubRunning()})||(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
+ var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
+  :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
  hubSay(line); return true;}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
@@ -232,6 +240,7 @@ function hubSetWhich(list,from,lead){
 function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
+ if(a.k==='thread')return hubThrRun(a);
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
   var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
@@ -249,6 +258,7 @@ function hubSetRun(a){
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
  return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
 function hubSetNo(a){
+ if(a.k==='thread')return hubThrNo(a);
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
@@ -312,15 +322,22 @@ function hubSetFullRun(a){
 /* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
    to ask about, with what was kept to ask after, and this talk opens nothing
    earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetSame(what){var w=hubWords(what); return function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};}
+/* quiet at once, and nothing is deleted without a yes */
 function hubSetQuiet(what){
  if(showOnly())return hubExample();
- var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
- srcThrGone(same); SRC_THR.shut=true;
- var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
- return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+ var same=hubSetSame(what); SRC_THR.shut=true;
+ if(SRC_THR.active&&same(SRC_THR.active))SRC_THR.active='';
+ if(SRC_THR.pin&&same(SRC_THR.pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ if(!thrRows(CURP.id).some(function(r){return same(r.p);}))return 'Okay. I won\u2019t bring that up.';
+ HUB.armed={at:Date.now(),kind:'quiet',pid:CURP.id,what:what};
+ return 'Okay, not now. Do you want me to forget it for good?';}
+function hubSetForget(a){
+ var same=hubSetSame(a.what); srcThrGone(same);
+ return thrRows(CURP.id).some(function(r){return same(r.p);})?'That didn\u2019t save. It is still there.':'Okay. It\u2019s forgotten.';}
 cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
 cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
-cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
+cqPlug({id:'cq',job:{quiet:{preview:hubSetQuiet,run:hubSetForget,staged:function(){return true;},no:'Okay. I kept it.'}}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[

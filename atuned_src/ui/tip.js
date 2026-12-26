@@ -211,6 +211,7 @@ var TIP=(function(){
  /* OPEN AT A RECTANGLE. A canvas mark has no element, so this is the entry
     the wheel uses: it hands over the mark's box in client coordinates. */
  function showAt(rect,d,owner){
+  if(quiet()){hide(); return;}
   clearTimeout(HOLD);
   var seq=++SEQ;
   if(CUR&&CUR!==owner&&CUR.classList)CUR.classList.remove('tip-open');
@@ -355,7 +356,7 @@ var TIP=(function(){
   if(CUR===k&&!RESTORE)RESTORE=[k,t]; else k.setAttribute('title',t);}
 
  function showFor(target){
-  if(popped(target))return false;
+  if(quiet()||popped(target))return false;
   var d=read(target); if(!d)return false;
   /* THE NATIVE TITLE STANDS DOWN, and only now. Up to this moment the
      element still carries its title, so a script that never ran or that
@@ -366,6 +367,21 @@ var TIP=(function(){
   target.classList.add('tip-open');
   showAt(target.getBoundingClientRect(),d,target);
   return true;}
+
+ /* NO LABEL OPENS ON CQ'S SCREEN, 25 December: "Story. Talk it through with SeaQ..." dropped from the tab
+    over CQ. "There should be no text popping up ever on this page." Nothing is drawn there, and the title
+    is lifted off whatever is pointed at, so the browser has no box of its own to draw. A control named
+    only by its title keeps the name for a screen reader. It goes back the next time it is met elsewhere. */
+ function quiet(){return typeof cqBare==='function'&&cqBare();}
+ function mute(t){
+  var on=quiet();
+  for(var e=t;e&&e.nodeType===1&&e.getAttribute;e=e.parentNode){
+   if(on&&e.getAttribute('title')){
+    if(!e.getAttribute('aria-label')&&!e.textContent.trim())e.setAttribute('aria-label',e.getAttribute('title'));
+    e.setAttribute('data-cq-title',e.getAttribute('title')); e.removeAttribute('title');}
+   else if(!on&&e.getAttribute('data-cq-title')!=null){
+    if(!e.getAttribute('title'))e.setAttribute('title',e.getAttribute('data-cq-title'));
+    e.removeAttribute('data-cq-title');}}}
 
  function hide(){
   clearTimeout(TO); clearTimeout(HOLD); SEQ++;
@@ -396,6 +412,8 @@ var TIP=(function(){
   atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
+  ['pointerover','focusin','pointerdown','pointerup'].forEach(function(k){
+   document.addEventListener(k,function(ev){mute(ev.target);},true);});
   document.addEventListener('pointerover',function(ev){
    if(sheet())return;
    var c=carrier(ev.target);

@@ -352,12 +352,17 @@ BROWSER = {
     'avthen': ('node tests/avthen.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
+    'hubday': ('node tests/hubday.js', 20),
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
     'earcon': ('node tests/earcon.js', 20),
+    'discovermerge': ('node tests/discovermerge.js', 20),
     'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
+# his talk of 25 December, the same line four times: a follow up gets the meaning (tests/cqfollow.js).
+    'cqfollow': ('node tests/cqfollow.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
@@ -408,6 +413,9 @@ BROWSER = {
 # one card a page, 25 December (tests/pagepop.js, ui/pagepop.js). Report only
 # until three green runs.
     'pagepop':       ('node tests/pagepop.js', 20),
+# the badge pictures, 25 December (tests/badge.js, ui/badgeart.js). Report only
+# until three green runs.
+    'badge':         ('node tests/badge.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs
@@ -476,6 +484,10 @@ BROWSER = {
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
     # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
     'cqpress':       ('node tests/cqpress.js', 20),
+    # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
+    'cqring':        ('node tests/cqring.js', 15),
+    # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
+    'cqnotext':      ('node tests/cqnotext.js', 25),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December

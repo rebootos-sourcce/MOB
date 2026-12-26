@@ -38,14 +38,14 @@ BANDS.forEach(b=>{const grp={};
  Object.keys(grp).forEach(c=>{if(grp[c].length<2)return;
   const fam=GRAND.test(grp[c].map(n=>n.k).join(' '))?'Grandiosity':FAM_OF[c];
   grp[c].forEach(n=>PLACED.add(n.i));
-  UNNAMED.push({nm:b+' '+(INFER_NOUN[c]||c),hcx:fam,nids:grp[c].map(n=>n.i),unnamed:true});});});
+  UNNAMED.push({nm:inferNm(b+' '+(INFER_NOUN[c]||c)),hcx:fam,nids:grp[c].map(n=>n.i),unnamed:true});});});
 /* leftovers. a singleton in its band joins the cross-band cluster for its own
    child fetter, so every address that can hold charge can also compound. */
 const LEFT={};
 W.filter(n=>n.cf&&!NAMED.has(n.i)&&!PLACED.has(n.i)).forEach(n=>{(LEFT[n.cf]=LEFT[n.cf]||[]).push(n);});
 Object.keys(LEFT).forEach(c=>{
  const fam=GRAND.test(LEFT[c].map(n=>n.k).join(' '))?'Grandiosity':FAM_OF[c];
- UNNAMED.push({nm:'Diffuse '+(INFER_NOUN[c]||c),hcx:fam,nids:LEFT[c].map(n=>n.i),unnamed:true,diffuse:true});});
+ UNNAMED.push({nm:inferNm('Diffuse '+(INFER_NOUN[c]||c)),hcx:fam,nids:LEFT[c].map(n=>n.i),unnamed:true,diffuse:true});});
 /* THE FOUR FIELD ANCHORS ENTER THE CHAIN, 11 December, on the owner's word
    that day: "the celestial layers need to be completely wired in... the
    whole thing needs to be 100% complete." Until then 109 to 112 were the one
@@ -78,7 +78,7 @@ Object.keys(LEFT).forEach(c=>{
    owner's, not taken here. Team pick, open to his correction on the live
    build. tests/engine.js, FW, holds every one of the 112 to a rung. */
 const FIELD_SEAT={'Field-Above':'Crown','Field-Below':'Root'};
-const FIELD_NM={'Field-Above':'Field Anchor Above','Field-Below':'Field Anchor Below'};
+const FIELD_NM={'Field-Above':inferNm('Field Anchor Above'),'Field-Below':inferNm('Field Anchor Below')};
 FIELD.forEach(n=>{const seat=W.filter(m=>m.b===FIELD_SEAT[n.b]);
  n.ang=seat.length?meanAng(seat.map(m=>m.ang)):-Math.PI/2;});
 Object.keys(FIELD_SEAT).forEach(fb=>{
@@ -403,7 +403,8 @@ const TABDEF=[
     time and TABHOME, every stored tab and every setTab(TAB.STORY) caller
     keep meaning what they meant. The Imprints page is a real tab and not a
     fold, so nothing goes in TABFOLD; TABREAL answers 15 with itself. */
- {k:TAB.IMPRINTS,id:'imps',  nm:'Imprints',  cls:'tab-imprints', sec:'discover'},
+ /* AND ONE PAGE AGAIN, 25 December: "Build merged page". The Imprints entry
+    left this list and TAB.IMPRINTS is folded onto the Journal (TABFOLD). */
  /* "I want to move all the tools to play. And then get rid of the tools
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
@@ -646,6 +647,10 @@ TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
    st-full and tab-story among them, still reads true on it. */
 TABFOLD[TAB.REFLECT]=TAB.STORY;
+/* AND IMPRINTS, 25 December: the bank and the release are on the Journal's
+   page (ui/discovermerge.js), so an old link, a stored 15 and every
+   setTab(TAB.IMPRINTS) land there. */
+TABFOLD[TAB.IMPRINTS]=TAB.STORY;
 const TABREAL=function(k){
  if(TABFOLD[k]!==undefined)return TABFOLD[k];
  for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)return k;

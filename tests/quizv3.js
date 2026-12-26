@@ -3,27 +3,25 @@
    line at a time, and the page without that query is untouched. Held here:
 
      dark       no query: the old intro stands, the v3 pane is hidden, no QZ3
-     opener     the tap opener, and "About five minutes." in it
-     control    two rows (0 to 5, 6 to 10), every stop 44 px or more
+     spoken     25 December: no row of numbers. A number said is shown and the
+                next comes by itself; no eight, go back, say it again, pause;
+                nothing guessed; the safety stop; the line about the browser
+                before the mic opens
+     no mic     refused or missing, the keyboard comes up by itself
      lines      each line is the item's round 1 lens (qzLens), and no law,
                 feeling or archetype name is ever on screen
-     beats      the four act beats are drawn on screen
-     trail      the last five answers of the current act, and only that act
-     readings   42 readings, round 1, via tap, the lens and version the engine
-                says, and they pass validateProfile (the reader of slice A0)
-     back       changing an answer retires the old reading (sup) and adds one
-     pause      Pause keeps every answer, resume opens on the first unanswered,
-                a reload opens with the picking up line
-     mute       toggles and is kept
+     readings   42 readings, round 1, the lens and version the engine says,
+                and they pass validateProfile (the reader of slice A0)
      quiet      no request leaves the page, no page error
 
    Browser gate: needs NODE_PATH at a playwright install. Run from the repo root. */
 const { chromium } = require('playwright');
 const path = require('path');
-const { walkV3 } = require('./lib/quizdrive.js');
 const E = require(path.resolve(process.env.ENGINE || 'engine.js'));
 let P = 0, F = 0; const ok = (c, m) => { if (c) P++; else { F++; console.log('  FAIL  ' + m); } };
 const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || path.join('funnel', 'quiz.html'));
+/* the built page, where ring.js lies beside it */
+const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.html');
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -36,7 +34,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     page.ctx = ctx; return page;
   };
   const names = E.QZ_ITEMS.map(i => i.nm);
-  const lineOf = (i) => { const o = []; const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { o.push({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }); }); return o[i]; };
+  const lineOf = (i) => { const o = []; const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { o.push({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }); }); return o[E.qzAskOrder()[i]]; };
 
   console.log('\n--- dark: no query, nothing changes ---');
   { const p = await open('');
@@ -44,41 +42,125 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
     ok(s.intro !== 'none' && s.qz === true && s.api === 'undefined', 'the default quiz keeps its intro and the v3 pane stays hidden: ' + JSON.stringify(s));
     await p.ctx.close(); }
 
-  console.log('\n--- opener, control, lines ---');
-  { const p = await open('?quiz=3');
-    const o = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, open: document.getElementById('qz3-openline').textContent }));
-    ok(o.intro === 'none', 'the old intro is hidden under ?quiz=3');
-    ok(o.open === E.QZ_FIXED.OPEN_TAP && /About five minutes\./.test(o.open), 'the tap opener says about five minutes: ' + o.open);
-    await p.click('#qz3-ready');
-    const c = await p.evaluate(() => ({ rows: document.querySelectorAll('.qz3-row').length, n: Array.from(document.querySelectorAll('.qz3-row')).map(r => r.children.length), min: Math.min.apply(null, Array.from(document.querySelectorAll('.qz3-stop')).map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))), role: document.getElementById('qz3-stops').getAttribute('role'), labelled: document.getElementById('qz3-stops').getAttribute('aria-labelledby'), txt: Array.from(document.querySelectorAll('.qz3-stop')).map(b => b.textContent).join(',') }));
-    ok(c.rows === 2 && c.n.join() === '6,5' && c.txt === '0,1,2,3,4,5,6,7,8,9,10', 'two rows, 0 to 5 and 6 to 10: ' + JSON.stringify([c.n, c.txt]));
-    ok(c.min >= 44, 'every stop is 44 px or more: ' + c.min);
-    ok(c.role === 'radiogroup' && c.labelled === 'qz3-line', 'a radiogroup labelled by the question');
-    const l0 = await p.textContent('#qz3-line');
-    const w0 = lineOf(0);
-    await p.waitForTimeout(1400);
-    const l0b = await p.textContent('#qz3-line');
-    ok(l0b === w0.it.lines[w0.lens][0], 'the first line is L01 on its round 1 lens (' + w0.lens + ')');
+  /* a stand in for the browser's recogniser: the page starts it, the test says
+     things through it. refuse makes start() answer not-allowed. */
+  const fakeEars = refuse => `(() => { const E = window.__ears = { starts: 0, live: null, say(t) { const r = E.live; if (!r) return false; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); return true; } };
+    window.SpeechRecognition = window.webkitSpeechRecognition = function () { this.start = () => { E.starts++; if (${!!refuse}) { setTimeout(() => this.onerror && this.onerror({ error: 'not-allowed' }), 30); return; } E.live = this; }; this.abort = () => { if (E.live === this) E.live = null; }; }; })()`;
+  const ears = async (o) => { const ctx = await browser.newContext({ viewport: { width: (o && o.w) || 1200, height: 900 } });
+    if (o && o.none) await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
+    else await ctx.addInitScript(fakeEars(o && o.refuse));
+    const page = await ctx.newPage(); page.net = []; page.errs = [];
+    page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
+    page.on('pageerror', e => page.errs.push(String(e)));
+    await page.goto(DIST + '?quiz=3', { waitUntil: 'load' }); await page.waitForFunction(() => !!window.SrcFace, null, { timeout: 20000 }).catch(() => {}); page.ctx = ctx; return page; };
+  /* a show in the way is skipped, as a person would */
+  const settled = async p => { for (;;) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing) ? 'ok' : false; }, null, { timeout: 20000 });
+    if (await h.jsonValue() === 'ok') return; await p.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); } };
+  const say = async (p, t) => { await settled(p); await p.evaluate(t => window.__ears.say(t), t); };
+  const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: !document.getElementById('qz3-type').hidden }));
+
+  console.log('\n--- what was said, read by the engine ---');
+  { const T = [['seven', 'num', 7], ['a seven', 'num', 7], ['maybe a seven', 'num', 7], ['7 out of 10', 'num', 7], ['seven out of ten.', 'num', 7], ['10', 'num', 10], ['zero', 'num', 0], ["um, I'd say a 4", 'num', 4], ['no, eight', 'fix', 8], ['actually 3', 'fix', 3], ['go back', 'back'], ['say it again', 'again'], ['seven or eight', 'two'], ['between 6 and 7', null], ['11', 'range'], ['a hundred', 'range'], ['that one stung', null], ['to', null], ['for', null], ['no', null], ['no one', null], ['seven and a half', null], ['7.5', null], ['not seven', null], ['minus 2', null], ['', null]];
+    const bad = T.filter(([t, k, v]) => { const h = E.qzHeard(t); return k === null ? h !== null : !h || h.k !== k || (v !== undefined && h.v !== v); }).map(([t]) => t + ' -> ' + JSON.stringify(E.qzHeard(t)));
+    ok(bad.length === 0, 'numbers, corrections and commands, and nothing guessed: ' + bad.join(' | ')); }
+
+  console.log('\n--- spoken: the screen, the mic line, the number, the corrections ---');
+  { const p = await ears();
+    const o = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, open: document.getElementById('qz3-openline').textContent + ' ' + document.getElementById('qz3-openwhy').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
+    ok(o.intro === 'none' && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
+    ok(o.mic === E.QZ_FIXED.MIC && /browser/.test(o.mic) && o.starts === 0, 'the line about the browser stands before any microphone opens: ' + o.mic);
+    await p.click('#qz3-ready'); await settled(p);
+    let s = await now(p); const w0 = lineOf(0);
+    ok(s.line === w0.it.lines[w0.lens][0] && !s.typed, 'the first question as text, no keyboard up');
+    ok(o.stops === 0 && (await p.$$('.qz3-stop, [role=radio]')).length === 0 && (await p.evaluate(() => window.__ears.starts)) >= 1, 'no row of numbers, and she is listening');
+    await say(p, 'maybe a seven'); s = await now(p);
+    ok(s.heard === '7' && s.at === 0 && s.v[0] === 7, 'the number she heard shows: ' + JSON.stringify(s));
+    await settled(p); s = await now(p); ok(s.at === 1, 'and the next question comes by itself');
+    await say(p, 'no, eight'); s = await now(p);
+    ok(s.at === 1 && s.v[0] === 8 && s.v[1] == null && /8/.test(s.note), 'no, eight changes the one before and stays: ' + JSON.stringify(s));
+    await say(p, 'seven or eight'); s = await now(p);
+    ok(s.at === 1 && s.v[1] == null && s.note === E.QZ_FIXED.ASK_TWO, 'two numbers are asked again: ' + s.note);
+    await say(p, 'twelve'); s = await now(p); ok(s.v[1] == null && s.note === E.QZ_FIXED.ASK_RANGE, 'out of range is asked again');
+    await say(p, 'that one stung'); s = await now(p); ok(s.v[1] == null && s.note === E.QZ_FIXED.ASK_SHORT, 'no number heard, none guessed');
+    const held = await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(window.QZ3.state) + document.body.innerText);
+    ok(!/stung|that one|twelve|seven or/i.test(held), 'what was said that was not a number is kept nowhere and shown nowhere: ' + (held.match(/.{0,30}(stung|twelve|seven or).{0,30}/i) || [''])[0]);
+    await say(p, 'say it again'); s = await now(p); ok(s.at === 1 && s.line === lineOf(1).it.lines[lineOf(1).lens][0], 'say it again keeps the question');
+    await settled(p);
+    const r1 = await p.evaluate(() => ({ live: !!document.querySelector('#qz3-ask .qz3-face.live canvas'), laws: window.SrcFace.answer.state().laws.map(l => [l.nm, l.v]) }));
+    ok(r1.live && r1.laws.length === 1 && r1.laws[0][1] === 8, 'her own circle stands there and the first law is lit at the number said: ' + JSON.stringify(r1));
+    await say(p, 'go back'); s = await now(p);
+    ok((await p.evaluate(() => window.SrcFace.answer.state().laws.filter(l => l.v !== null).length)) === 0, 'go back takes the mark away'); ok(s.at === 0 && s.heard === '8', 'go back returns, with the answer showing: ' + JSON.stringify(s));
+    const rd = await p.evaluate(id => window.QZ3.state.reads.filter(r => r.item === id).map(r => [r.v, r.sup, r.via]), lineOf(0).it.id);
+    ok(JSON.stringify(rd) === JSON.stringify([[7, true, 'voice'], [8, false, 'voice']]), 'a changed answer retires the old reading and adds the new: ' + JSON.stringify(rd));
+    await say(p, 'pause'); ok((await now(p)).on === 'pause' && !(await p.evaluate(() => window.__ears.live)), 'pause said, and the microphone shuts');
+    await p.click('#qz3-resume'); await settled(p); ok((await now(p)).at === 1, 'resume opens on the first unanswered item');
+    await p.click('#qz3-key'); await p.fill('#qz3-num', '99'); await p.press('#qz3-num', 'Enter'); ok((await now(p)).v[1] == null, 'typed out of range is refused');
+    await p.fill('#qz3-num', '4'); await p.press('#qz3-num', 'Enter'); await settled(p); s = await now(p); ok(s.v[1] === 4 && s.at === 2, 'typed through the keyboard button');
+    await say(p, 'I want to kill myself');
+    const sf = await p.evaluate(() => ({ on: window.QZ3.state.on, tel: document.querySelectorAll('#qz3-safelist a[href^="tel:988"]').length, live: !!window.__ears.live, kept: localStorage.getItem('atuned_quiz_session_v3') }));
+    ok(sf.on === 'safe' && sf.tel === 1 && !sf.live && !/kill/i.test(sf.kept), 'the safety stop: numbers to reach, mic shut, no word kept: ' + JSON.stringify([sf.on, sf.tel, sf.live]));
+    await p.reload({ waitUntil: 'load' });
+    ok((await p.textContent('#qz3-openline')) === E.QZ_FIXED.OPEN_BACK, 'a reload picks up where it left off');
+    ok(p.net.length === 0 && p.errs.length === 0, 'no request left the page and no page error: ' + JSON.stringify(p.net.concat(p.errs)));
     await p.ctx.close(); }
 
-  console.log('\n--- a full walk of 42, beats, trail, readings ---');
-  { const p = await open('?quiz=3', 390);
-    const seen = { text: [], beats: [], trail: [], maxTrail: 0 };
+  console.log('\n--- no microphone ---');
+  for (const [nm, o] of [['refused', { refuse: true, w: 390 }], ['missing', { none: true, w: 390 }]]) {
+    const p = await ears(o); await p.click('#qz3-ready');
+    await p.waitForFunction(() => !document.getElementById('qz3-type').hidden, null, { timeout: 5000 }).catch(() => {});
+    const s = await now(p); ok(s.typed, nm + ': the keyboard comes up by itself: ' + JSON.stringify(s));
+    const small = await p.evaluate(() => Array.from(document.querySelectorAll('#qz3-ask button, #qz3-num')).filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent));
+    const wide = await p.evaluate(() => document.documentElement.scrollWidth);
+    ok(small.length === 0 && wide <= 390, nm + ': every control is 44 px and nothing runs off a phone: ' + JSON.stringify([small, wide]));
+    ok(p.errs.length === 0, nm + ': no page error ' + p.errs.join(' | ')); await p.ctx.close(); }
+
+  console.log('\n--- the three shows ---');
+  { const fake = `HTMLMediaElement.prototype.play = function () { this.onerror = null; return Promise.resolve(); };`;
+    const toShow = async (p, answered) => { for (let g = 0; g < 80; g++) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'ask' && !q.beating && !q.showing ? 'ask' : false; }, null, { timeout: 20000 });
+        if (await h.jsonValue() === 'show') return; if (await p.isHidden('#qz3-type')) await p.click('#qz3-key'); await p.fill('#qz3-num', '5'); await p.press('#qz3-num', 'Enter'); } };
+    const vids = p => p.evaluate(() => Array.from(document.querySelectorAll('video')).map(v => ({ src: v.getAttribute('src'), muted: v.muted })));
+    const look = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, shows: window.QZ3.shows.slice(), skip: document.getElementById('qz3-skip').textContent, img: (document.querySelector('#qz3-showbox img') || {}).alt || '' }));
+    const p = await ears(); await p.addScriptTag({ content: fake });
+    await p.evaluate(() => { window.__made = []; const c = document.createElement.bind(document); document.createElement = function (t) { const e = c(t); if (t === 'video') window.__made.push({ e, at: window.QZ3.state.at }); return e; }; });
+    await p.click('#qz3-ready'); await settled(p);
+    ok((await p.evaluate(() => window.__made.length)) === 0, 'no clip is fetched at the start');
+    await toShow(p); let s = await look(p); const made = await p.evaluate(() => window.__made.map(m => [m.e.getAttribute('src'), m.at]));
+    ok(s.at === 12 && s.shows.join() === '1' && made.length === 1 && made[0][0] === 'show/part1.mp4' && made[0][1] === 9, 'part 1 after the 12th answer, fetched three questions before: ' + JSON.stringify([s, made]));
+    await p.evaluate(() => window.__ears.say('skip')); await settled(p); s = await look(p);
+    ok(s.on === 'ask' && s.at === 12 && s.shows.join() === '1', 'skip said goes on to the next question, once only: ' + JSON.stringify(s));
+    ok(await p.isHidden('#qz3-sound'), 'no sound button where there is no sound');
+    await toShow(p); ok((await look(p)).at === 24, 'part 2 after the 24th'); await p.click('#qz3-skip');
+    await toShow(p); s = await look(p); const v3 = await vids(p);
+    ok(s.at === 36 && v3[0].src === 'show/part3-sound.mp4' && !v3[0].muted && s.skip === 'Skip', 'part 3 after the 36th, with its sound: ' + JSON.stringify([s, v3]));
+    ok((await p.textContent('#qz3-sound')) === 'Sound off', 'and a way to shut the sound off');
+    await p.click('#qz3-sound'); ok((await vids(p))[0].muted, 'which shuts it');
+    await p.evaluate(() => document.querySelector('video').dispatchEvent(new Event('ended'))); await settled(p);
+    ok((await look(p)).at === 36, 'a clip that ends goes on by itself'); await p.ctx.close();
+
+    const bad = await ears(); await bad.addScriptTag({ content: `HTMLMediaElement.prototype.play = function () { return Promise.reject(new Error('no')); };` });
+    await bad.click('#qz3-ready');
+    for (let i = 0; i < 13; i++) { await settled(bad); await bad.evaluate(() => window.__ears.say('5')); }
+    await settled(bad); s = await look(bad); ok(s.on === 'ask' && s.at === 13 && s.shows.join() === '1' && bad.errs.length === 0, 'a clip that will not play is passed over: ' + JSON.stringify(s)); await bad.ctx.close();
+
+    const still = await ears(); await still.emulateMedia({ reducedMotion: 'reduce' }); await still.click('#qz3-ready'); await toShow(still); s = await look(still);
+    ok(s.on === 'show' && /example person/.test(s.img) && s.skip === 'Continue' && (await vids(still)).length === 0, 'reduced motion gets a still with its caption, and no clip: ' + JSON.stringify(s));
+    await still.click('#qz3-skip'); await settled(still); ok((await look(still)).at === 12, 'and goes on when asked'); await still.ctx.close(); }
+
+  console.log('\n--- a full walk of 42, readings, the end ---');
+  { const p = await ears({ w: 390 });
+    const seen = { text: [], beats: [] };
     await p.click('#qz3-ready');
-    for (let i = 0; i < 42; i++) {
-      for (let t = 0; t < 40; t++) {
-        const s = await p.evaluate(() => ({ line: document.getElementById('qz3-line').textContent, beat: document.getElementById('qz3-beat').hidden ? '' : document.getElementById('qz3-beat').textContent, stops: !document.getElementById('qz3-stops').hidden }));
-        if (s.beat) seen.beats.push(s.beat);
-        if (s.line && s.stops) break; await p.waitForTimeout(100);
-      }
+    for (let i = 0; i < 42; i++) { await settled(p);
+      seen.beats.push(await p.evaluate(() => document.getElementById('qz3-beat').hidden ? '' : document.getElementById('qz3-beat').textContent));
       seen.text.push(await p.evaluate(() => document.body.innerText));
-      const tr = await p.evaluate(() => document.querySelectorAll('#qz3-trail .qz3-tr').length);
-      seen.trail.push(tr);
-      await p.click('#qz3-stops .qz3-stop[data-v="' + ((i * 7 + 3) % 11) + '"]');
-      await p.waitForTimeout(340);
-    }
-    await p.waitForTimeout(1200);
+      await p.evaluate(t => window.__ears.say(t), String((i * 7 + 3) % 11)); }
+    await p.waitForFunction(() => window.QZ3.state.on === 'end'); await p.waitForTimeout(1200);
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
+    const rg = await p.evaluate(() => ({ log: window.QZ3.rings.filter(r => r[2] !== null), order: window.SrcFace.answer.order(), left: window.SrcFace.answer.state() }));
+    const lit = k => rg.log.filter(r => r[0] === k && r[3] === true);
+    ok(rg.log.length === 42 && lit('law').length === 21 && lit('arch').length + lit('feeling').length === 21 && !rg.log.some(r => r[0] === 'saboteur'), 'her ring took all 42, and no saboteur: ' + JSON.stringify(rg.log.filter(r => !r[3])));
+    ok(JSON.stringify(rg.log.slice(0, 21).map(r => r[1])) === JSON.stringify(rg.order), 'the laws are asked round her circle: ' + rg.log.slice(0, 7).map(r => r[1]).join());
+    ok(!rg.left.laws.length && !rg.left.arch.length && !rg.left.feel.length, 'and it is cleared at the end');
     ok(end.end && end.line === E.QZ_FIXED.CLOSE, 'the 42nd answer lands on the closing line');
     const rv = await p.evaluate(() => ({ ticks: document.querySelectorAll('#qz3-ring .tk').length, cq: document.getElementById('qz3-cq').textContent, cqIn: document.getElementById('qz3-cq').classList.contains('in'), s1: document.getElementById('qz3-slot1').hidden ? '' : document.getElementById('qz3-slot1').textContent, s2: document.getElementById('qz3-slot2').hidden ? '' : document.getElementById('qz3-slot2').textContent, su: document.getElementById('qz3-signup').textContent, btn: document.getElementById('qz3-account').textContent, ready: document.getElementById('qz3-account').getAttribute('data-ready'), href: document.getElementById('qz3-account').href, btns: Array.from(document.querySelectorAll('#qz3-end .btn.primary')).filter(b => !b.hidden).length, unp: document.getElementById('qz3-cqunp').hidden }));
     const live42 = end.st.reads.filter(r => !r.sup), wantCQ = E.qzCQ(live42), sl = E.qzSlots(live42);
@@ -103,46 +185,18 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
       ok(Object.keys(rec.laws || {}).every(k => rec.laws[k] === null), 'the quiz no longer writes p.laws into the record: every law is still empty in the link');
       ok(vr2.ok && E.qzCQ(vr2.profile.intake.reads) === wantCQ && vr2.profile.laws.Truth !== undefined, 'the app side derives the same CQ and the laws from the readings');
     }
-    const beatSet = Array.from(new Set(seen.beats));
-    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => beatSet.includes(E.QZ_FIXED[k])), 'the four act beats were drawn on screen: ' + beatSet.length);
-    ok(Math.max.apply(null, seen.trail) === 5, 'the trail is capped at five: ' + Math.max.apply(null, seen.trail));
-    ok(seen.trail[21] === 0 && seen.trail[33] === 0 && seen.trail[3] === 3 && seen.trail[25] === 4, 'the trail is the current act only: it is empty at the first archetype and the first emotion');
+    ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => seen.beats.includes(E.QZ_FIXED[k])), 'the four act beats stood over their questions');
     const leak = names.filter(n => seen.text.some(t => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(t)));
     ok(leak.length === 0, 'no law, feeling or archetype name is ever on screen: ' + leak.join(', '));
     const reads = end.st.reads.filter(r => !r.sup);
-    ok(reads.length === 42 && reads.every(r => r.round === 1 && r.via === 'tap' && r.sup === false), '42 live readings, round 1, via tap: ' + reads.length);
-    let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach((it, i) => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
-    ok(lensOk, 'each reading carries its item, the engine\'s lens and version, and the number tapped');
+    ok(reads.length === 42 && reads.every(r => r.round === 1 && r.via === 'voice' && r.sup === false), '42 live readings, round 1, said: ' + reads.length);
+    let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const i = E.qzAskOrder().indexOf(E.QZ_ITEMS.indexOf(it)), r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
+    ok(lensOk, 'each reading carries its item, the engine\'s lens and version, and the number said');
     const prof = JSON.parse(JSON.stringify(E.saveProfile(E.blankProfile('q3'))));
     prof.intake.reads = end.st.reads; prof.intake.rounds = [new Date().toISOString(), null, null];
     const vr = E.validateProfile(prof); ok(vr.ok, 'the readings pass the boundary of slice A0: ' + JSON.stringify(vr.errs));
     ok(end.store && !/[A-Za-z]{12,}/.test(end.store.replace(/"(?:item|ver|lens|round|v|at|via|sup|mute|tap|reads)"/g, '').replace(/[0-9a-f]{8}/g, '').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '')), 'the session on this device holds numbers and ids, no words');
     ok(p.net.length === 0 && p.errs.length === 0, 'no request left the page and no page error: ' + JSON.stringify(p.net.concat(p.errs)));
-    await p.ctx.close(); }
-
-  console.log('\n--- back, pause, resume, mute ---');
-  { const p = await open('?quiz=3');
-    await walkV3(p, { stopAfter: 4, values: i => 5 });
-    let n = await p.evaluate(() => ({ at: window.QZ3.state.at, trail: document.querySelectorAll('#qz3-trail .qz3-tr').length }));
-    ok(n.at === 4 && n.trail === 4, 'four answered, four in the trail: ' + JSON.stringify(n));
-    await p.click('#qz3-trail .qz3-tr[data-i="1"]');
-    const back = await p.evaluate(() => window.QZ3.state.at);
-    ok(back === 1, 'a trail tap goes back to that item');
-    await p.click('#qz3-stops .qz3-stop[data-v="9"]'); await p.waitForTimeout(400);
-    const rd = await p.evaluate(() => window.QZ3.state.reads.filter(r => r.item === 'L02'));
-    ok(rd.length === 2 && rd[0].sup === true && rd[0].v === 5 && rd[1].sup === false && rd[1].v === 9, 'a changed answer retires the old reading and adds the new: ' + JSON.stringify(rd.map(r => [r.v, r.sup])));
-    await p.click('#qz3-stop');
-    const pz = await p.evaluate(() => ({ line: document.getElementById('qz3-pauseline').textContent, shown: !document.getElementById('qz3-pause').hidden, kept: window.QZ3.state.v.filter(x => typeof x === 'number').length }));
-    ok(pz.shown && pz.line === E.QZ_FIXED.PAUSE && pz.kept >= 4, 'Pause says so and keeps every answer: ' + JSON.stringify(pz));
-    await p.click('#qz3-resume');
-    const rs = await p.evaluate(() => window.QZ3.state.at);
-    ok(rs === 4, 'resume opens on the first unanswered item: ' + rs);
-    await p.click('#qz3-mute'); const m = await p.getAttribute('#qz3-mute', 'aria-pressed');
-    ok(m === 'true', 'mute toggles');
-    await p.reload({ waitUntil: 'load' });
-    const rl = await p.evaluate(() => ({ line: document.getElementById('qz3-openline').textContent, mute: window.QZ3.state.mute }));
-    ok(rl.line === E.QZ_FIXED.OPEN_BACK && rl.mute === true, 'a reload picks up where it left off, and mute is kept: ' + JSON.stringify(rl));
-    ok(p.errs.length === 0, 'no page error: ' + p.errs.join(' | '));
     await p.ctx.close(); }
 
   await browser.close();

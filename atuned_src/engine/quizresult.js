@@ -35,6 +35,16 @@ function qzLaws(reads){
    21 values over 210, times 100, the arithmetic cqSum holds in the app. No
    adjusted figure, and no half answer: fewer than 21 is null, never a number
    over what was asked so far. */
+/* THE ORDER THE 42 ARE ASKED IN, 25 December: the 21 laws seat by seat, Root
+   to Crown, so the light on CQ's ring goes round the circle as each is said
+   (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
+   QZ_ITEMS; the archetype and feeling items keep their places after them. */
+function qzAskOrder(){
+ var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
+ var at=QZ_ITEMS.map(function(x,i){return i;});
+ return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
+  .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
+  .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
@@ -82,6 +92,43 @@ function qzAnswered(p,li,t,v){
   ls.splice(i<0?0:i,1);}
  ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
  return true;}
+/* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
+   answered out loud, and a number that was not heard clearly is never guessed:
+   it is asked again. So this is a closed reading and not a search. Every word
+   left after the fillers must be a number, so "that one stung" is nothing and
+   not a one, "to" and "for" are not two and four, "seven or eight" is two
+   numbers and seven and a half is none. Returns null, or {k} with num, fix
+   (both carry v), two, range, back, again, pause or go. Pure. */
+var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+function qzHeardNum(t){
+ var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
+  .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
+ var words=s.split(/\s+/).filter(Boolean), got=[], over=false;
+ for(var i=0;i<words.length;i++){
+  var w=words[i], n=QZ_NUMW.indexOf(w);
+  if(n<0&&/^\d{1,3}$/.test(w))n=+w;
+  if(n>10||/^(eleven|twelve|thirteen|fourteen|fifteen|twenty|hundred|thousand)$/.test(w)){over=true;continue;}
+  if(n>=0){ if(got.indexOf(n)<0)got.push(n); continue; }
+  if(w==='or'||w==='and'||w==='to'){ if(got.length&&i<words.length-1){got.push(-1);continue;} return null; }
+  if(QZ_FILL.indexOf(w)<0)return null;}
+ if(over)return {k:'range'};
+ var nums=got.filter(function(x){return x>=0;});
+ if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
+ if(nums.length>1)return {k:'two'};
+ return nums.length?{k:'num',v:nums[0]}:null;}
+function qzHeard(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
+  .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t==='no one')return null;
+ if(/^(go back( one)?|back|previous( one| question)?)( please)?$/.test(t))return {k:'back'};
+ if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
+ if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
+ if(/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))return {k:'go'};
+ var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
+ if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
+ return qzHeardNum(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the

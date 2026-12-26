@@ -301,6 +301,14 @@ jobs:
       # 3rd Eye first. Node only, against the engine just built.
       - name: the cascade, parent to child only
         run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
+      # 25 December: the formula's three parts add to 100, a release never
+      # lowers what gets through, and unsaid reads null. Node only.
+      - name: the formula's three parts
+        run: node tests/formula.js 2>&1 | tee "$RUNNER_TEMP/gates/formula.log"
+      # 25 December: what CQ says to work on is worked out from real releases
+      # on a copy, and the shared reading is put back. Node only.
+      - name: what to work on
+        run: node tests/questpick.js 2>&1 | tee "$RUNNER_TEMP/gates/questpick.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's
@@ -593,6 +601,10 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
+          - { gate: cqring, timeout: 15, command: node tests/cqring.js }
+          # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
+          - { gate: cqnotext, timeout: 25, command: node tests/cqnotext.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
@@ -605,6 +617,8 @@ jobs:
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
           # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
           - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
+          # The Journal and Imprints as one page, 25 December, "Build merged page" (tests/discovermerge.js). Real Chromium.
+          - { gate: discovermerge, timeout: 20, command: node tests/discovermerge.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -708,6 +722,8 @@ jobs:
           # then and now, 25 December: the avatar answers in the person's words and only what the record holds, two archetypes offered back, and the quiz introduces SeaQ
           - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
+          # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
+          - { gate: hubday, timeout: 20, command: node tests/hubday.js }
           # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
@@ -718,6 +734,8 @@ jobs:
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
+          # his voice talk of 25 December replayed: a follow up is answered from the record and the definitions, never the same line twice
+          - { gate: cqfollow, timeout: 20, command: node tests/cqfollow.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
@@ -899,6 +917,8 @@ jobs:
           - { gate: guide, timeout: 20, command: node tests/guide.js }
           # 25 December: one card a page (tests/pagepop.js, ui/pagepop.js). New, so report only first.
           - { gate: pagepop, timeout: 20, command: node tests/pagepop.js }
+          # 25 December: the badge pictures (tests/badge.js, ui/badgeart.js). New, so report only first.
+          - { gate: badge, timeout: 20, command: node tests/badge.js }
           # 27 November: what a client's device shares with a practitioner
           # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on
           # the built engine.js. Landed run by no job, so tools/orphans.js
@@ -1546,6 +1566,9 @@ jobs:
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/
+          cp funnel/dist/cq-still.webp deploy/
+          cp funnel/dist/ring.js deploy/
+          cp -r funnel/dist/show deploy/
           # THE SLIM BUILD IS WHAT SHIPS, 20 December. source.html is the build
           # with every comment in it, 10.98 MB; BUILD.sh writes atuned-slim.html
           # beside it with only the comments taken out (tools/slim.py), 6.44 MB,

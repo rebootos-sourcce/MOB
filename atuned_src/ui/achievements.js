@@ -51,6 +51,10 @@ var ACH_LAST_KEY='source.ach.last.';
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
  mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+/* a saboteur wears its own sign, SAB_SIGN in the Engine, the one the Insight panel draws. The triangle stays as the
+   group's mark and the fallback for a name the table does not carry */
+function achSabIc(nm){return sabSign(nm)||ACH_SAB_IC;}
+var ACH_WHOLE='M12 .8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 1 0 0-22.4';
 var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
  hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
@@ -78,11 +82,20 @@ function achBandOf(t){
 /* the glyph a row wears: the pole's own mark, the fetter's, the mark's, the
    seat's ring for a seal, the saboteur glyph for a saboteur */
 function achIcon(t){
+ /* the Compass gives Jesus one radiant at both seats, one figure one drawing.
+    These are two badges, so the Crown's wears its own, here only */
+ /* three badges drew one heart: two cups for Temperance, a drop for Sad */
+ if(t.id==='ch:st:DE')return 'M4 5h8v3a4 4 0 01-8 0z M12 15h8v3a4 4 0 01-8 0z M14 6q4 1 3 6';
+ if(t.id==='ch:cf:Sad')return 'M12 3s6 7 6 11.5a6 6 0 01-12 0C6 10 12 3 12 3z';
+ if(t.id==='ch:st:RE')return 'M5 12a7 7 0 0112-5 M17 3v4h-4 M19 12a7 7 0 01-12 5 M7 21v-4h4';
  if(t.kind==='station'){var p=compassPoleOf(t.id.slice(6)); return p?(p.ic||icOf(p.up)||''):'';}
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
- if(t.kind==='saboteur')return ACH_SAB_IC;
- if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
+ if(t.kind==='saboteur')return achSabIc(t.nm);
+ /* a pattern's two awards: its own drawing, and Integrated is that drawing
+    closed inside a second circle */
+ if(t.label==='pattern'){var g=t.fam==='sab'?achSabIc(t.nm):(ACH_PAT_IC[t.fam]||'');
+  return t.kind==='whole'?g+' '+ACH_WHOLE:g;}
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where
@@ -148,12 +161,67 @@ function achIcHtml(t,col,o){
  return '<button type="button" class="'+cls+'" data-id="'+esc(t.id)+'" data-kind="'+t.kind+'" data-state="'+t.state+'"'
   +' style="--c:'+col+'" aria-label="'+esc(nm+'. '+tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
   +'<span class="ach-orb">'+achRing(t)
-  +'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
-  +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg></span>'
+  /* a target with a drawn picture shows its newest earned window in place of
+     the glyph (ui/badgeart.js); one without keeps what it showed */
+  +(BADGEART.has(t.id)?'<canvas class="ach-pic" data-badge="'+esc(t.id)+'" data-lv="'+(t.level||0)+'" data-d="52" aria-hidden="true"></canvas>'
+   :'<svg class="ach-gl" viewBox="0 0 24 24" aria-hidden="true">'
+    +(seal?cnSeatMark(BANDS.indexOf(t.seat)):'<path d="'+esc(achIcon(t))+'"/>')+'</svg>')+'</span>'
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
 var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
+/* ---------- the stage: one picture above the grid, 25 December ----------
+   the picture of the target pressed, else the first one drawn. Never a row
+   of them: one moving picture on a screen. */
+function achStagePick(rows){
+ /* with nothing pressed, the challenge the person is on: the latest kept day */
+ var on=chalRows(CURP).filter(function(r){return r.did.length;}).sort(function(a,b){return Math.max.apply(null,b.did)-Math.max.apply(null,a.did);}).map(function(r){return r.id;});
+ var want=[ACH.sel, achLastGet()].concat(on, BADGEART.ids());
+ for(var i=0;i<want.length;i++){
+  if(!want[i]||!BADGEART.has(want[i]))continue;
+  var t=rows.filter(function(r){return r.id===want[i];})[0]; if(t)return t;}
+ return null;}
+/* when level L of a target was earned: an ISO stamp, or null for a level the
+   record held before receipts were dated */
+function achLvAt(id,L){
+ var m=((CURP&&CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x.k==='lv:'+L+':'+id;})[0];
+ return m?m.at:null;}
+/* the level this browser has already shown arriving. A device with no memory
+   plays only a newest level that was earned by a press; old ones never play.
+   It is view state, so it lives in the browser store and never the record */
+function achSeen(id,lv){
+ var k='source.badge:'+CURP.id+':'+id, v=null;
+ try{v=STORE.get(k);}catch(e){}
+ var seen=(typeof v==='string'&&/^[0-5]$/.test(v))?+v:(lv&&achLvAt(id,lv)?lv-1:lv);
+ try{STORE.set(k,String(lv));}catch(e){}
+ return seen;}
+function achStageTip(t){
+ var lv=Math.min(CHAL_LEVELS,t.level||0), at=chalAt(achRuleOf(CURP,t.id)), when=lv?achLvAt(t.id,lv):null;
+ var s=lv?'Level '+lv+'.':'Not started.';
+ if(when)s+=' Earned '+achDate(Date.parse(when))+'.';
+ if(lv<at.length)s+=' Level '+(lv+1)+' at '+at[lv]+' kept days.';
+ return s;}
+function achStageCss(){
+ if(document.getElementById('achstcss'))return;
+ var s=document.createElement('style'); s.id='achstcss';
+ s.textContent='.ach-st{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 20px}'
+  +'.ach-stw{width:100%;max-width:1200px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#0B0F12}'
+  +'.bdg-c{display:block;width:100%;height:auto;cursor:pointer}'
+  +'.ach-stn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}'
+  +'.ach-pic{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%}'
+  /* a picture tile dims as a glyph does (head.html): without these an
+     active target read as fully earned */
+  +'.ach-ic[data-state="available"] .ach-pic{opacity:.6}.ach-ic[data-state="active"] .ach-pic{opacity:.62}'
+  /* a phone's stage is 340 wide: a finished picture opens to 160 tall and is
+     dragged sideways */
+  +'@media (max-width:600px){.ach-stw.bdg-open .bdg-c{width:auto;height:160px}}';
+ document.head.appendChild(s);}
+function achStageHtml(t){
+ if(!t)return '';
+ achStageCss();
+ var nm=BADGEART.name(t.id), tip=achStageTip(t);
+ return '<div class="ach-st"><div class="ach-stw" role="img" aria-label="'+esc(nm+'. '+tip)+'"></div>'
+  +'<button type="button" class="ach-stn" data-stage="'+esc(t.id)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'" data-say="name">'+esc(nm)+'</button></div>';}
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -172,7 +240,8 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">'+achTwoHtml()+achWonHtml();
+ var shown=achStagePick(rows);
+ var h='<div class="ach">'+achStageHtml(shown)+achTwoHtml()+achWonHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -187,6 +256,10 @@ function achRender(){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
+ if(shown){var lv=Math.min(CHAL_LEVELS,shown.level||0);
+  BADGEART.stage(host.querySelector('.ach-stw'),CURP.id,shown.id,lv,achSeen(shown.id,lv));
+  host.querySelector('[data-stage]').onclick=function(){achPress(shown.id);};}
+ host.querySelectorAll('.ach-pic').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-badge'),+c.getAttribute('data-lv'));});
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){

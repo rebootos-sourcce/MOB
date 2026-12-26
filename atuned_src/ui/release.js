@@ -743,7 +743,7 @@ if(typeof addEventListener==='function')addEventListener('click',relFieldNote,tr
 function relOnField(ids){
  if(RUN.from===TAB.FIELD)return true;
  var d=REL_FIELD;
- if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ if(!d||RUN.from!==TAB.STORY||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
  REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
@@ -775,7 +775,7 @@ function relPick(nodeIds,from){
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
- RUN.heavy={};RUN.look=false;RUN.books={};
+ RUN.heavy={};RUN.qrSaid={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
   ?(REL_DOSES.indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
@@ -1589,9 +1589,9 @@ function relSecond(){
    and counted by engine/relhit.js (relHitPress below). fam is kept on each
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
-function relHits(r){
+function relHits(r,queue){
  var ids={}, H={sab:[],cx:[],hy:[]};
- (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
+ (queue||RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
  [['sab','sabs'],['cx','cxs'],['hy','hys']].forEach(function(t){
   var seen={};
   ((r&&r[t[1]])||[]).forEach(function(o){
@@ -1612,7 +1612,8 @@ function relHits(r){
    thought. */
 var RELHIT_SAY={hold:'Hold', hit:'Hit', reject:'Not a hit'};
 function relHitLive(){
- if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
+ /* RUN.hitOff: a Quick Release writes its run line and draws no Hit or Hold */
+ if(RUN.hitOff||!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
  return relHitSession(CURP,RUN.id);}
 function relHitSeg(id,nm,state){
  return '<span class="seg" role="group" aria-label="'+esc(nm)+', did it land">'
@@ -1878,6 +1879,9 @@ function relOutcome(f,save){
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
+ /* a run that reached its end, on the record: CQ says so once. A run ended
+    early or settled at boot says nothing (ui/affirm.js) */
+ if(f.cooldown&&!RUN.halted&&!RUN.resumed&&typeof affYes==='function')affYes('release',RUN.id);
  var r=relHitOutcome(CURP,RUN.id,f);
  if(!r.ok||r.noop||!save)return r;
  if(!pSave()){
@@ -2113,7 +2117,7 @@ function relLvRow(){
     is a disclosure and stays reachable, first in the name's tip, on hover and
     tap, beside how to use it. */
  return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
-  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
+  'Your browser\'s speech service hears the microphone while the run plays. Say bank to keep the line you are hearing in rotation. Keep, heavy or hit do the same. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -2148,6 +2152,8 @@ function relLvStart(){
    if(seq!==REL_LV.seq)return;}};
  rec.onerror=function(e){if(seq!==REL_LV.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
+  /* the page tip stops offering a word nobody is listening for (ui/pagepop.js) */
+  if(code==='not-allowed')REL_LV.denied=true;
   relLvOff(code==='not-allowed'?'Marking by voice needs microphone permission. The run goes on; tap a line to mark it.'
    :(typeof stMicLine==='function'?stMicLine(code):'The microphone stopped. The run goes on; tap a line to mark it.'));};
  rec.onend=function(){if(seq!==REL_LV.seq||REL_LV.rec!==rec)return;
@@ -2179,7 +2185,7 @@ function relLvHeard(text,conf){
  /* a mark belongs to a line being read: none is marked in the rest or the close */
  if(RUN.phase!=='run'&&!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended))return;
  var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
- var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
+ var b=relLineBind(now,c,p,RUN.phase==='run'||(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended)?RUN.id:null);
  if(!b.ok){
   if(b.kind==='ambiguous'&&typeof status==='function')status('Heard '+h.word+', but not which line, so nothing was marked. Tap the line.');
   return;}
@@ -2187,7 +2193,9 @@ function relLvHeard(text,conf){
  if(RUN.heavy[k])return;
  RUN.heavy[k]='bank';
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
- if(relToneOn()&&typeof earKeep==='function')earKeep();
+ /* heard, quietly: the bank sound, under the sound switch. It was earKeep
+    under the tone switch, off by default, so a spoken mark made no sound */
+ if(!(typeof earBank==='function'&&earBank())&&relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
 /* ============================================================
    SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
@@ -2426,6 +2434,8 @@ function relCoolDown(){
     the panel reads the move a person can see, and expression carries the lift
     inside it, since expression is CQ times what the pull leaves. */
  var _pre=compute(); RUN.ex0=_pre.EX; RUN.ceil0=exCeiling();
+ /* and the three parts before, for the bar at the end */
+ RUN.f0=formulaRead(_pre); RUN.barMoved=false;
  /* THE RESULTS SCREEN'S BEFORE, round QM, read here for the same reason the
     expression is: a figure that says what moved needs the figure before the
     write. The bank is what Imprints counts as Held, the vault what the Story's
@@ -2598,7 +2608,7 @@ function relCoolDown(){
     is counted until the person presses Hit. In the same write as the release
     so a refused save restores the record without it, and no press can then
     be judged against a release the record does not hold. */
- RUN.hitx=null;
+ RUN.hitx=null; RUN.hitOff=false;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
   var _pats=[]; ['sab','cx','hy'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});
@@ -2782,7 +2792,10 @@ function relQuickJournal(i,p){
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
-  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
+  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:RUN.heavy||{},
+  /* the words of the banked lines only, so a reload keeps the marks */
+  said:Object.keys(RUN.heavy||{}).reduce(function(o,k){o[k]=(RUN.qrSaid||{})[k];return o;},{}),
+  storyT:RUN.storyT||null}));}catch(e){}}
 function relResumeQuick(j){
  RUN.quickLimit=j.plan.length; RUN.phase='idle';
  var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
@@ -2824,7 +2837,7 @@ function relResume(){
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
- RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
+ RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy; RUN.qrSaid=j.said||{};
  if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
@@ -3129,6 +3142,17 @@ function relHeavyMarks(){
    var st=relStepAt(at,ip[1]);
    if(!key||!st||seen[key])return; seen[key]=1;
    out.push({key:key, x:st.text, sid:RUN.id||null, pile:relPileOf(RUN.heavy[ip.join(':')])});});
+ return out;}
+/* THE SAME MARKS FOR A QUICK RUN, whose plan is the list of keys and whose
+   lines were written for this run, so the words come off what was painted.
+   Only a key the settlement reached: an End before an address opens nothing */
+function relQuickMarks(plan,reached){
+ var out=[], seen={};
+ Object.keys(RUN.heavy||{}).forEach(function(k){
+  var ip=k.split(':').map(Number), base=plan[ip[0]], x=(RUN.qrSaid||{})[k];
+  if(!base||reached.indexOf(base)<0||typeof x!=='string')return;
+  var key=meterPosKey(base,ip[1]); if(!key||seen[key])return; seen[key]=1;
+  out.push({key:key, x:x, sid:RUN.id||null, pile:relPileOf(RUN.heavy[k])});});
  return out;}
 /* the position keys behind the marks, in the same order, for a reader that
    wants the keys and not the words */
@@ -4011,11 +4035,11 @@ function relCss(){
   '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
   /* the host paints the ordinary list whole, the heavy marks and the bank's
      Submit and Recycle with it. Nothing binds them in this session (heavy
-     marks go to the record, and this session writes none), so a control
-     that does nothing is not drawn; the mark column keeps its width so the
-     line stays on the centre */
+     marks go to the record with the settlement), so the bank's Submit is not
+     drawn, and the mark column shows only on a line that was banked; it keeps
+     its width either way so the line stays on the centre */
   '.rel-qr .rel-bk{display:none}',
-  '.rel-qr .rel-cr-m{visibility:hidden}',
+  '.rel-qr .rel-cr-i[aria-pressed="false"] .rel-cr-m{visibility:hidden}',
   /* THE READINGS CLEAR THE CONTROLS, round QR. At 1600 by 1000 the list took
      400 pixels and the row of readings under it sat at 886 to 939 with the
      pinned controls from 924, so the numbers he reads for change, DQ and
@@ -4858,6 +4882,13 @@ function relReviewedHost(handle,surface,clock,sound){
   var row=surface.querySelector('[data-relh="'+ticket.idx+':'+ticket.pass+'"]');
   if(!row)return finish('revoked'),false;
   row.setAttribute('aria-current','true');
+  /* BANK IN A QUICK RUN, 25 December: a session said or tapped "bank" and
+     marked nothing. The rows were never bound, and the ear never heard which
+     line was up, so every word bound as late. Both are told on each paint,
+     because the list is built new each time, and the words are kept for the
+     mark the settlement writes (relQuickMarks) */
+  native(ticket,function(){relCarBind(); relLvLine(view.st);});
+  (RUN.qrSaid||(RUN.qrSaid={}))[ticket.idx+':'+ticket.pass]=view.st.text;
   var stamp=++generation;
   if(!hold(stamp,ticket,view.ms))return false;
   /* THE SOUND, after the line is on screen and its reading clock is set, so a
@@ -5571,24 +5602,10 @@ function relResults(){
    +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
- var _now=compute(), _mv=_now.EX-(RUN.ex0||0), _left=exHeadroom(_now.EX);
- out+='</div><div class="rel-note">'+unp('expression','Expression','field')+' '
-  +(Math.abs(_mv)<0.05?'did not move.':(_mv>0?'up ':'down ')+Math.abs(_mv).toFixed(1)+', now '+_now.EX.toFixed(1)+'.')
-  /* ROUND RG. Expression was printed here with a figure and no meaning, and
-     on Summary the same word is a numerology number. The table's sentence
-     for this one rode beside it, printed, until 5 December, when it moved
-     onto the word itself as its tip: a printed meaning is the caption the
-     27 November ruling strikes. The reading about this person stays. */
-  /* what is left to give is held down by the laws, 25 December: with none of
-     them answered the headroom reads nought, and a first release ended on
-     "about 0.0 points left to give you", which nobody had measured */
-  +(!_now.answered?'':' '+(_left<1.5
-   ?'Release has about '+_left.toFixed(1)+' points left to give you. The laws '
-    +'hold expression down from here, and there are twenty one of them. '
-    +'They move when you answer them, and when what you do changes.'
-   :'Release has about '+_left.toFixed(1)+' points more in it before the laws '
-    +'are the only thing holding expression down.'))
-  +'</div></section>';
+ /* THE BAR IS THE WHOLE OF IT, 25 December. One line of text stood here,
+    Expression up or down and two sentences on what release had left, and no
+    figure in it said how much was held or how much the laws had not built. */
+ out+='</div>'+formulaBarHtml(formulaRead(compute()),RUN.f0,RUN.barMoved)+'</section>';
  return out;}
 /* THE ADDRESS ROW, the approved pop-up's: the seat as a disc in its own
    colour, the pattern's name, a ? that names the nerve on hover, then the
@@ -5660,7 +5677,7 @@ function relRailSync(c,live,truth){
 /* WHERE THE PERSON WAS, said on the one action of the results. The tab the
    release was opened over, remembered at the pick. */
 function relBackWord(){
- return RUN.from===TAB.IMPRINTS?'Back to imprints':(RUN.from===TAB.STORY?'Back to story':'Done');}
+ return RUN.from===TAB.STORY?(typeof STV!=='undefined'&&STV.dash?'Back to journal':'Back to story'):'Done';}
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
@@ -5897,6 +5914,7 @@ function relRender(){
   &&sc0.closest('[data-ph]').getAttribute('data-ph')==='done'&&RUN.phase==='done')?sc0.scrollTop:0;
  if(!kept)h.innerHTML=out;
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
+ if(RUN.phase==='done')formulaBarGo(h,function(){RUN.barMoved=true;});
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
  relGcBind(); mornBind(h);

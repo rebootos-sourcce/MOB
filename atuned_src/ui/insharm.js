@@ -504,11 +504,11 @@ function insHarmPaint(){
  if(hz){var lab='';
   try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
    lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';
-   insHzTint(cs.length===1?cs[0].hz:null,col);}catch(e){lab='';insHzTint(null,col);}
+   /* one hue on the panel, 25 December: while a pair is open the pill takes the open side's colour (insPairInk, ui/insightui.js) */
+   var pr=document.querySelector('#insight .ins2'), pc=pr?pr.style.getPropertyValue('--c').trim():'';
+   insHzTint(pc||cs.length!==1?null:cs[0].hz,pc||col);}catch(e){lab='';insHzTint(null,col);}
   if(hz.textContent!==lab)hz.textContent=lab;
-  /* the rings behind the header are centred on the pill, wherever its label's width leaves it */
-  try{var rp=document.getElementById('rpanel'), pl=rp&&rp.getBoundingClientRect(), pb=pl&&pl.width?b.getBoundingClientRect():null;
-   if(pb&&pb.width)rp.style.setProperty('--hzx',(pl.right-1.5-(pb.left+pb.right)/2).toFixed(1)+'px');}catch(e){}}
+  }
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
  if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);
  insSpkPaint();}

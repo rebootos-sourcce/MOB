@@ -524,7 +524,7 @@ function accDisplay(){
     over the one switch for all of them (ui/pagepop.js, ui/guide.js) */
  if(typeof PP_PAGES!=='undefined')
   h+=accGroup('Page tips',accTog('All tips and screen guides','acguides',guideOn())
-   +Object.keys(PP_PAGES).map(function(g){
+   +Object.keys(PP_PAGES).filter(function(g){return g!=='story';}).map(function(g){
      return accTog(PP_PAGES[g].nm,'acpp-'+g,pagePopOn(g)); }).join(''));
  return h;}
 

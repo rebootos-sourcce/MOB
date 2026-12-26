@@ -230,7 +230,11 @@ ok(JSON.stringify(hubIntent('run a quick release and tell me my DQ', {})) === '{
 g('what the exam still missed, 24 December');
 all('sun', ["what's my sun sign", 'what is my star sign', 'tell me my sun sign', 'what sign am I']);
 all('stack', ['who am I', "what's my stack", 'tell me my stack']);
-all('morning', ['read my morning', 'read me my morning summary', 'give me my morning summary', 'show me my daily summary', "what's my daily summary"]);
+all('morning', ['read my morning', 'read me my morning summary', 'give me my morning summary']);
+/* the daily summary is its own ask since 25 December (ui/hubday.js, tests/hubday.js) */
+all('today', ['give me my daily summary', 'daily summary', 'show me my daily summary', "what's my daily summary", 'what did I do today', 'what have I done today',
+  'how was today', 'how was my day', 'how did today go', 'CQ, give me my summary', 'tell me about my day', 'sum up my day', 'read me today\'s summary']);
+['how was your day', 'let me tell you about my day', 'today I did the dishes', 'show me my summary', 'what did I do today that upset him'].forEach(t => ok((hubIntent(t, {}) || {}).intent !== 'today', 'not the daily summary: ' + t));
 all('heaviest', ['what is my main pattern', "what's my main pattern right now"]);
 all('setnum', ['set my anger to 3', 'set my CQ to 90', 'change my shame to seven', 'put my fear at 2']);
 all('remind', ['remind me at 8', 'remind me to breathe at 9 pm', 'remind me tomorrow morning', 'set an alarm for 7', 'set a reminder for monday', 'remind me every day']);
@@ -266,6 +270,8 @@ PAGES.forEach(T => ['open ' + T.nm, 'show me the ' + T.nm + ' page', 'take me to
 all('show', ['open the wisdom school', 'open achievements', 'open settings', 'show me my journal', 'I want to open my settings', 'show me my achievements', 'open my badges']);
 ['open the pod bay doors', 'open the door', 'show me the money', 'take me to the hospital', 'go to the games', "let's go to the games", 'I want to go to settings'].forEach(t =>
   ok(hubIntent(t, {}) === null, 'not a page, or not asked for as one: "' + t + '"'));
+/* the journal by voice, asked for with the quiz's pop-ups, 25 December: it is its own page now, so it opens by name */
+['open the journal', 'open my journal', 'take me to my journal'].forEach(t => { const r = hubIntent(t, {}), at = r && r.intent === 'show' && E.hubPageOf(r.arg); ok(at && at.nm === 'Journal', '"' + t + '" is the Journal page: ' + JSON.stringify(r)); });
 
 g('two hundred story lines with those words in them start nothing');
 const LINES = require('./fixtures/cqstories.json').lines;

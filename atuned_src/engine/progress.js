@@ -119,9 +119,10 @@ function progressEvents(p,now){
      table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js; 21, 42
      and 63 since ruling 248) reading
      did[L-1] paid five levels on a challenge's first five days */
-  var at=chalAt();
-  for(var L=1;L<=chalLevelOfDays(did.length);L++)
-   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[at[L-1]-1]));});
+  /* credits follow the point days and not the level table: five levels on
+     25 December paid nobody more (CHAL_PAY, engine/practice.js) */
+  for(var L=1;L<=chalPayLevel(did.length);L++)
+   put('cl:'+L+':'+r.id,'challenge.level',pgDayIso(did[CHAL_PAY[L-1]-1]));});
  return out;}
 
 /* what the record has earned that is not yet written, as credits */

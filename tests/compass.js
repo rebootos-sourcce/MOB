@@ -57,6 +57,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.goto(FILE,{timeout:90000});
   try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   await pg.evaluate(()=>{try{obClose();}catch(e){} var i=PEOPLE.findIndex(x=>x.nm==='Sofia'); loadP(i<0?0:i); setTab(TAB.COMPASS); render();});
+  await pg.waitForTimeout(600);
+  /* CHANGED 25 December, owner ruling: a person now opens on the station where they stand (compassboard B12), so the
+     comp's own state, station 1 unfurled, is pressed here and not assumed */
+  await pg.evaluate(()=>{csSelect(0); const s=document.querySelector('#clrail'); if(s)s.scrollTop=0;});
   await pg.waitForTimeout(1400);
   return {pg,errs};};
  const WANT=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
@@ -98,8 +102,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    if(!u||!d)return null; const un=getComputedStyle(u.querySelector('.tg-n')), dn=getComputedStyle(d.querySelector('.tg-n'));
    return {up:un.borderTopColor,upS:un.borderTopStyle,dn:dn.borderTopColor,dnS:dn.borderTopStyle,held:d.classList.contains('held'),pin:!!document.querySelector('#clrail .tg-pin'),
     round:un.borderRadius==='50%'&&dn.borderRadius==='50%',svgs:u.querySelectorAll('svg path').length+d.querySelectorAll('svg path').length};});
-  /* CHANGED 25 December, owner ruling: "a red and green opposite": both rings are the Take on and Release cards' inks */
-  ok(fl&&fl.up==='rgb(18, 92, 64)'&&fl.upS==='solid'&&fl.dn==='rgb(143, 42, 36)'&&fl.dnS===(fl.held?'solid':'dashed')&&fl.pin&&fl.round&&fl.svgs>=2,
+  /* CHANGED 25 December, owner rulings: "a red and green opposite", then "solid red or solid green, flat": both rings are the Take on and Release cards' ink, which is white on the solid fill */
+  ok(fl&&fl.up==='rgb(255, 255, 255)'&&fl.upS==='solid'&&fl.dn==='rgb(255, 255, 255)'&&fl.dnS===(fl.held?'solid':'dashed')&&fl.pin&&fl.round&&fl.svgs>=2,
    'CP3: '+tag+'the two tags are round marks joined by the pin line, the virtue green, its opposite red, its ring solid when held and dashed when not, '+JSON.stringify(fl));
   /* CP4 */
   const PL=await pg.evaluate(()=>{
@@ -201,7 +205,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
     hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-t'), /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:14,it:15,mn:13,pic:16};
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:26 /* the headset with its waves, owner 25 December */,sqg:22,trk:14,it:15,mn:13,pic:16};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));

@@ -1014,6 +1014,16 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
    somebody who never said it: words in quotation marks as theirs have to be theirs,
    in their order, anywhere in what they have told it. */
 var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
+/* AND A FEELING GUESSED ONTO THEIR OWN WORDS, 25 December, measured on the real
+   model: "you sound resigned", "\u201cOnly joking\u201d can sting". "That sounds hard."
+   is a friend's sympathy and stays (21 December). Cut is a "you sound X"
+   anywhere, or a feeling pinned on what they said, unless the word is theirs. */
+var SRC_GUESS_W='(resigned|lonely|isolated|isolating|exhausted|exhausting|drained|draining|frustrated|frustrating|overwhelmed|overwhelming|stuck|pressure|sting|stings|hurt|hurtful|sad|angry|anxious|ashamed|guilty|scared|afraid|defeated|hopeless|rejected)\\b';
+var SRC_GUESS_YOU=new RegExp("\\byou(?:'re| are)? (?:sound|seem|look|must be|must feel)\\w* (?:(?!like\\b)[a-z']+ ){0,3}?"+SRC_GUESS_W,'i');
+var SRC_GUESS_ON=new RegExp("^(?!\\W*(?:(?:oh|oof|mm|yeah|ah|well|sorry)\\W+)*(?:that|sounds|seems)\\b)[^?]*?(?:\\b(?:sounds?|seems?|can)|that's an?)(?: [a-z']+){0,5}? "+SRC_GUESS_W+"[^?]*$",'i');
+function srcGuessed(t,said){
+ var u=t.replace(/\u2019/g,"'"), m=SRC_GUESS_YOU.exec(u)||SRC_GUESS_ON.exec(u);
+ return !!m&&!qcHas(said,qcNorm([m[1].toLowerCase()])[0]);}
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
  line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
@@ -1021,6 +1031,7 @@ function srcFriendCut(line,text){
  srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
+  if(srcGuessed(t,said))return;
   out.push(t);});
  return out.join(' ');}
 function srcVetLineAt(line,ctx){

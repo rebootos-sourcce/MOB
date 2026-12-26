@@ -982,6 +982,23 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   queue.forEach(function(n){meterFirst(CURP,'addr:'+n.i,n.k+', '+n.b);});
   var seats={}; queue.forEach(function(n){seats[n.b]=1;});
   Object.keys(seats).forEach(function(s0){meterFirst(CURP,'seat:'+s0,'first release at the '+String(s0).toLowerCase());});
+  /* THE RUN LINE, IN THE SAME SAVE, 25 December. This writer had none, so a
+     pattern finished from Quick Release was never Integrated, and the quest's
+     own button opens Quick Release. It names what the addresses actually
+     reached run through, as relCoolDown's does. */
+  var hit=relHits(pre,queue), pats=[];
+  ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
+  if(queue.length){var line=relHitExecute(CURP,runId,pats);
+   if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
+  /* THE BANKED LINES, IN THE SAME SAVE, as relCoolDown keeps them: the
+     position goes on the said ledger first, because a second pass says a
+     line that was never a plan key, and then the mark with its words */
+  var marks=relQuickMarks(plan,st.keys);
+  if(marks.length){
+   meterSaidMark(CURP,marks.map(function(m){return m.key;}));
+   var kept=meterHeavyMark(CURP,marks);
+   if(kept.refused.length&&typeof status==='function')status(kept.refused.length+(kept.refused.length===1?' heavy mark was':' heavy marks were')+' not kept.','fail');
+   res.log.forEach(function(x){x.heavy=marks.filter(function(m){return +m.key.split(':')[0]===x.node;}).map(function(m){return m.x;});});}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so
@@ -1030,13 +1047,12 @@ function qrSettleRun(runId,plan,dose,obs,profile){
 /* the figures relResults reads, on RUN, after the save and never before it.
    What changed is asked on the card unless CQ is running this one, who asks it
    aloud (hubRestDone), so it is never asked twice. The patterns reached are
-   named and carry no Hit or Hold: those need the hit log's session, which this
-   writer does not open. */
+   named and carry no Hit or Hold (RUN.hitOff). */
 function qrResultsKeep(res,post,queue,plan,st,obs,r){
  Object.keys(res).forEach(function(k){RUN[k]=res[k];});
  RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
  RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
- RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0; RUN.hitOff=true;
  RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
  var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
  RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});

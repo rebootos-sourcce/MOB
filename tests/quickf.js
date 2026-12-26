@@ -199,6 +199,35 @@ function layout(T, B, phone, stacked) {
     errs.push(...p.errs); await p.cx.close();
   });
 
+  /* F10, 25 December: "say bank if you feel strong resistance", in a Quick run
+     too. A word and a tap each keep the line on screen in the bank */
+  await S('F10', async () => {
+    g('bank said or tapped in a Quick run');
+    const p = await open(browser, 1600, 1000);
+    await p.evaluate(() => { window.__recs = []; window.SpeechRecognition = window.webkitSpeechRecognition = function () { window.__recs.push(this); this.start = this.stop = this.abort = function () {}; };
+      loadP(0); CHARGES.forEach(c => { S.charge[c] = 7; }); pSave(); ftAuto = () => false; setTab(TAB.QUICK); render(); });
+    await p.mouse.click(5, 5);
+    await p.evaluate(said => { qpgRun(said, null, null); }, SAID);
+    await p.click('#relqrgo');
+    await p.waitForSelector('#relqr [aria-current="true"]', { timeout: 30000 });
+    const said = await p.evaluate(() => { const row = document.querySelector('#relqr [aria-current="true"]'), k = row.getAttribute('data-relh');
+      SFX_ROW = null; const rec = REL_LV.rec; if (rec) rec.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'bank', confidence: 0.95 }], { isFinal: true })] });
+      const now = document.querySelector('#relqr [data-relh="' + k + '"]'), m = now.querySelector('.rel-cr-m');
+      return { k, rec: !!rec, mark: RUN.heavy[k] || '', seen: getComputedStyle(m).visibility === 'visible' && now.getAttribute('aria-pressed') === 'true', sound: SFX_ROW && SFX_ROW.k, text: now.querySelector('.rel-cr-t').textContent }; });
+    ok(said.rec && said.mark === 'bank' && said.seen && said.sound === 'bank', 'F10: the word banks the line on screen, shows it and sounds ' + JSON.stringify(said));
+    /* the tap is on the next line, once it is the one being said */
+    await p.waitForFunction(k => { const r = document.querySelector('#relqr [aria-current="true"]'); return r && r.getAttribute('data-relh') !== k; }, said.k, { timeout: 30000 });
+    const k2 = await p.evaluate(() => document.querySelector('#relqr [aria-current="true"]').getAttribute('data-relh'));
+    await p.click('#relqr [data-relh="' + k2 + '"]', { force: true });
+    ok(await p.evaluate(k => RUN.heavy[k] === 'bank', k2), 'F10: a tap banks a line too');
+    await p.click('#relqrstop');
+    await p.waitForFunction(() => CURP.meter.qr && CURP.meter.qr.runs.length > 0, null, { timeout: 30000 });
+    const rec = await p.evaluate(() => ({ heavy: CURP.meter.heavy.slice(), words: CURP.meter.heavy.map(k => (meterHeavyText(CURP, k) || {}).x), valid: !!validateProfile(JSON.parse(JSON.stringify(CURP))).ok }));
+    ok(rec.heavy.length >= 1 && rec.words.indexOf(said.text) >= 0, 'F10: the banked line is on the record with its words ' + JSON.stringify(rec));
+    ok(rec.valid, 'F10: and the record still passes the boundary');
+    errs.push(...p.errs); await p.cx.close();
+  });
+
   ok(errs.length === 0, 'no console error on any page: ' + JSON.stringify(errs.slice(0, 3)));
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');

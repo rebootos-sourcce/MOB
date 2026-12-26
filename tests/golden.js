@@ -90,7 +90,7 @@
 'use strict';
 const { chromium } = require('playwright');
 /* the intro between the door and the first card, walked: tests/intro.js */
-const { throughIntro } = require('./intro.js');
+const { throughIntro, pressFilm } = require('./intro.js');
 const { walkOld } = require('./lib/quizdrive.js');
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
@@ -407,6 +407,7 @@ async function door(browser, SITE, cut, giftAt) {
   const SITE = site.origin, cut = [];
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath(),
     args: ['--autoplay-policy=no-user-gesture-required'] });
+pressFilm(browser);
 
   /* =================================================================
      Q. THE QUIZ DOOR

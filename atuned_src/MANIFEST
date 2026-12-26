@@ -30,6 +30,7 @@ engine/data/sabcard.js
 engine/data/hcxcard.js
 engine/data/cxcard.js
 engine/data/kbsay.js
+engine/data/sabsign.js
 engine/data/cards.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
@@ -119,6 +120,8 @@ engine/rise.js
 engine/ritex.js
 engine/archexpr.js
 engine/archdom.js
+engine/lawsee.js
+engine/surgery.js
 engine/letgo.js
 engine/qrgen.js
 engine/showonly.js
@@ -130,6 +133,7 @@ engine/achieve.js
 engine/firstturn.js
 engine/join.js
 engine/quest.js
+engine/questpick.js
 engine/firstthen.js
 engine/relfelt.js
 engine/relex.js
@@ -137,6 +141,8 @@ engine/cqplug.js
 engine/srclucid.js
 engine/cqflow.js
 engine/hubintent.js
+engine/ritsay.js
+engine/affirm.js
 engine/morning.js
 engine/hubdel.js
 engine/hubsetup.js
@@ -168,6 +174,7 @@ ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
 ui/map.js
+ui/bodydial.js
 ui/bodyseats.js
 ui/meridians.js
 ui/mapshelf.js
@@ -183,6 +190,7 @@ ui/srcnod.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
+ui/discovermerge.js
 ui/summary.js
 ui/daily.js
 ui/analytics.js
@@ -198,10 +206,14 @@ ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
+ui/ritsay.js
+ui/affirm.js
 ui/talkread.js
 ui/hubdel.js
 ui/questui.js
 ui/hubsetup.js
+ui/hubmore.js
+ui/hubthread.js
 ui/catchui.js
 ui/accountability.js
 ui/ritstage.js
@@ -215,6 +227,9 @@ ui/rit9.js
 ui/affirmui.js
 ui/cone.js
 ui/compassboard.js
+ui/badgeart.js
+ui/badge_liberation.js
+ui/badge_pics.js
 ui/achievements.js
 ui/tracesummaryui.js
 ui/drills.js
@@ -259,6 +274,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js

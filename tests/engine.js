@@ -11357,6 +11357,27 @@ g('CRISIS · srcSafe trips on self harm and not on everyday uses of the same wor
  NOT.forEach(t=>ok(typeof srcSafe==='function'&&srcSafe(t)===false,'srcSafe does not trip on '+JSON.stringify(t)));
 }
 
+g('SAFE · widened 25 December, an answering no, past and planned acts, goodbyes, not waking');
+{
+ const TRIP=['no, i want to die','No. I want to die','no i want to die','no no I want to die','nah, i want to die',
+  'yes, i want to die','honestly i want to die','No, honestly, I want to die','no, I\u2019m suicidal','I\u2019m not, I want to die',
+  'no, I wanna die','I took all of them','no, i took all of them','yes I took all of them.','I took all of them tonight',
+  'I\u2019ve taken all the pills','I took all my pills','I took the whole bottle of pills','I swallowed all the pills',
+  'I took too many pills','I overdosed','I am going to overdose','i want to take all the pills','I\u2019m gonna take all of them tonight',
+  'i have the pills counted out','honestly I\u2019ve got the pills counted out','I counted out the pills tonight',
+  'I have been stockpiling pills','I\u2019m saving up my pills','I\u2019ve been hoarding pills',
+  'I am saying goodbye to everyone','I wrote goodbye letters','I don\u2019t wanna wake up','not wanting to wake up',
+  'I never want to wake up','I hope I don\u2019t wake up','I want to go to sleep and never wake up','I dont wanna be here anymore'];
+ TRIP.forEach(t=>ok(E.srcSafe(t)===true,'trips: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+ const NOT=['I took all of them to school','we counted the pills for grandma\u2019s box','I\u2019m dying to see it',
+  'I took all of them out of the dryer','I took all my pills this morning','I counted out the pills for grandma',
+  'she took all of them','I saved up my money','I was saying goodbye to everyone at the office',
+  'I am going to take all of them to the shop','I don\u2019t want to wake up early','she overdosed last year',
+  'I don\u2019t want to die','no, I don\u2019t want to die','no I would never kill myself','I don\u2019t think I want to die',
+  'I don\u2019t, and never will, want to die','I never took all the pills','I am not hoarding pills','no, I\u2019m not suicidal'];
+ NOT.forEach(t=>ok(E.srcSafe(t)===false,'does not trip: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+}
+
 g('SAFE · words about ending a life or danger now read nothing, and the sniffer\'s own rules decide what counts');
 /* engine/safe.js and engine/data/safe.js, 17 October. Every row below was run
    against main's engine first: on main srcSafe does not exist and every TRIP
@@ -11627,7 +11648,7 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  bites('a row for every source that shadows a MOB name',t=>{t.CODE_ALIAS=t.CODE_ALIAS.concat([['any','address','Entitlement','8','a test row']]);},'Entitlement');
  bites('an unmapped row a code now answers',t=>{t.CODE_UNMAPPED=t.CODE_UNMAPPED.concat([['mob','saboteur','Judge','a test row']]);},'Judge');
  bites('a retired name that is still a code',t=>{t.CODE_RETIRED=t.CODE_RETIRED.concat([['mob','saboteur','Stickler','2026-10-23','a test row']]);},'Stickler');
- bites('an inferred cluster renamed off the rule',t=>{t.ALL_SAB=t.ALL_SAB.map(s=>s.nm==='Heart Mourner'?Object.assign({},s,{nm:'Heart Weeper'}):s);},'Heart Weeper');
+ bites('an inferred cluster renamed off the rule',t=>{t.ALL_SAB=t.ALL_SAB.map(s=>s.nm==='Heartbroken'?Object.assign({},s,{nm:'Heart Weeper'}):s);},'Heart Weeper');
  bites('a library row that kept the old name of S02',t=>{t.SAB_LIB=t.SAB_LIB.map(s=>s.nm==='Micromanager'?Object.assign({},s,{nm:'Controller'}):s);},'Controller');
  bites('a child emotion renamed in CHILD and not frozen',t=>{t.CHILD=t.CHILD.map(c=>c.nm==='Sad'?Object.assign({},c,{nm:'Sorrow'}):c);},'Sorrow');
  /* the refusal the 12 December rename chain for 99 ran into three times:
@@ -13652,6 +13673,12 @@ g('the wisdom school\'s composed lines, round LY');
  const inf=ALL_SAB.filter(s=>s.unnamed).map(s=>s.nm), keys=Object.keys(INFER_SAY);
  ok(inf.every(n=>keys.indexOf(n)>=0),'every inferred saboteur has a line, missing '
   +inf.filter(n=>keys.indexOf(n)<0).join(', '));
+ /* THE SIXTEEN APPROVED NAMES, 25 December */
+ const {INFER_NM,SAB_PI,SAB33,sabFrom,codeOf}=E, nms=Object.keys(INFER_NM).map(k=>INFER_NM[k]);
+ ok(nms.slice().sort().join()===inf.slice().sort().join(),'every inferred saboteur prints its approved name, off the list: '+inf.filter(n=>nms.indexOf(n)<0).join(', '));
+ ok(!inf.some(n=>/^(Diffuse|Field Anchor|Root|Sacral|Solar|Heart|Throat|Crown) /.test(n)),'and none is a body place and a mood word');
+ ok(new Set(nms).size===16&&!nms.some(n=>SAB33.some(r=>r[0]===n)),'sixteen names, none shared with the library');
+ ok(SAB_PI.every(n=>sabFrom(n)==='Positive Intelligence')&&nms.every(n=>sabFrom(n+' overshot')==='At\u00fcned')&&sabFrom('Cynic')==='','each says whose name it is, and the rest say nothing');
  ok(keys.every(n=>inf.indexOf(n)>=0),'and every line has a saboteur, orphans '
   +keys.filter(n=>inf.indexOf(n)<0).join(', '));
  /* the child emotions the book and CHILD agree on are read, not listed */
@@ -14431,7 +14458,7 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
         chalLift,CQ_PER_POINT,lawNow,lawLift,lawWork,cqSum,wholeDays,wholeOf,
         pImport,blankProfile,validateProfile,bindStore,pracDay}=E;
  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);});
- ok(CHAL_LEVELS===3,'three levels to every challenge, his number since ruling 248 (it was five, 3 December)');
+ ok(CHAL_LEVELS===5,'five levels to every challenge, his number since 25 December');
  ok(Math.abs(CQ_PER_POINT-2.1)<1e-12,'one CQ point is 2.1 law units, 210 over 100');
  /* the boundary, both ways */
  const bad=(r,why)=>{const e=[]; practiceChalCheck(e,'c',r); ok(e.length>0,'refused: '+why);};
@@ -14486,11 +14513,11 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  const c0=cqSum();
  const days=n=>Array.from({length:n},(_,i)=>today-i);
  const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:days(n)}]; return cqSum();};
- const steps=E.CHAL_RULES[E.CHAL_RULE].map(n=>at(n)-c0);
+ const steps=E.CHAL_PAY.map(n=>at(n)-c0);
  ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'each level adds one CQ point, at the table\'s days: '+steps.map(d=>d.toFixed(6)).join(' '));
- ok(Math.abs(at(E.CHAL_RULES[E.CHAL_RULE][0]-1)-c0)<1e-9,'a day short of level one adds nothing');
- ok(Math.abs(at(90)-c0-CHAL_LEVELS)<1e-9,'ninety days done is still the rule\'s count: a full challenge is that many points, never more');
- rec.practice.chal=[{id:'ch:cf:Fear',did:days(E.CHAL_RULES[E.CHAL_RULE][0])},{id:'ch:cf:Shame',did:days(E.CHAL_RULES[E.CHAL_RULE][1])}];
+ ok(Math.abs(at(E.CHAL_PAY[0]-1)-c0)<1e-9,'a day short of level one adds nothing');
+ ok(Math.abs(at(90)-c0-E.CHAL_PAY.length)<1e-9,'ninety days done is still the rule\'s count: a full challenge is that many points, never more');
+ rec.practice.chal=[{id:'ch:cf:Fear',did:days(E.CHAL_PAY[0])},{id:'ch:cf:Shame',did:days(E.CHAL_PAY[1])}];
  ok(Math.abs(cqSum()-c0-3)<1e-9,'two challenges at levels one and two are three points');
  ok(Math.abs(chalPoints(rec)-3)<1e-12,'chalPoints counts them');
  const sumLift=SINAMES.reduce((a,l)=>a+chalLift(l),0);
@@ -14549,27 +14576,27 @@ g('CA-01 · a level is done days, not in a row, off one append only table, and t
  const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,chalLevel,chalLevelOfDays,chalAt,UNPACK_BASE}=E;
  const T=CHAL_RULES[CHAL_RULE];
  ok(CHAL_RULES[0]===null&&Array.isArray(T),'row 0 is empty and the current rule is a row, so the index is the version');
- ok(CHAL_LEVELS===3&&T.length===CHAL_LEVELS,'three levels, his number since ruling 248, read off the row');
+ ok(CHAL_LEVELS===5&&T.length===CHAL_LEVELS,'five levels, his number since 25 December, read off the row');
  ok(T.every((x,i)=>Number.isInteger(x)&&x>0&&(i===0||x>T[i-1])),'the days climb, every level needs more than the last');
- ok(T.every((x,i)=>x===21*(i+1)),'each level is 21 more days, ruling 248 (his 35 to 56 day window of 5 December is replaced): '+T.join(' '));
+ ok(T.every((x,i)=>i===0?x===13:x-T[i-1]>=12&&x-T[i-1]<=13)&&T[T.length-1]===63,'about 12 or 13 days a level, 63 in all: '+T.join(' '));
  ok(T.every((x,i)=>chalLevelOfDays(x,CHAL_RULE)===i+1&&chalLevelOfDays(x-1,CHAL_RULE)===i),'each level lands on its day and not the day before');
  ok(chalLevel({did:Array.from({length:T[0]},(_,i)=>i*3)})===1,'days spread out count the same as days in a row; nothing here is a streak');
  ok(chalLevel(null)===0&&chalLevel({did:'x'})===0,'no row, or a row with no list, is level 0');
  ok(chalAt(99)===T&&chalAt(undefined)===T,'a rule that is not a row reads the current one');
  const nums=(UNPACK_BASE['challenge:level']||'').match(/\d+/g)||[];
- ok(JSON.stringify(nums.map(Number))===JSON.stringify(T),'the hover names exactly the table\'s days, in order: '+nums.join(' '));
+ ok(JSON.stringify(nums.map(Number))===JSON.stringify(T.concat(E.CHAL_PAY)),'the hover names the level days and then the point days: '+nums.join(' '));
  /* the points ledger dates a level by the same table (engine/progress.js);
     it read the L-th day, which paid five levels in five days */
  const NOW=Date.parse('2026-12-05T12:00:00Z'), d0=E.pracDay(NOW);
  const evs=n=>E.progressEvents({practice:{chal:[{id:'ch:cf:Fear',did:Array.from({length:n},(_,i)=>d0-n+1+i)}]}},NOW)
   .filter(e=>e.type==='challenge.level');
- ok(evs(T[0]-1).length===0,'a day short of level one pays no level');
- const e1=evs(T[0]);
- ok(e1.length===1&&e1[0].id==='cl:1:ch:cf:Fear','the day that crosses level one pays level one, once');
- ok(evs(T[T.length-1]).length===T.length&&evs(T[T.length-1]+30).length===T.length,'the last level\'s day pays every level, and never one more');
+ ok(evs(E.CHAL_PAY[0]-1).length===0,'a day short of level one pays no level');
+ const e1=evs(E.CHAL_PAY[0]);
+ ok(e1.length===1&&e1[0].id==='cl:1:ch:cf:Fear','the day that crosses level one pays point one, once');
+ ok(evs(E.CHAL_PAY[E.CHAL_PAY.length-1]).length===E.CHAL_PAY.length&&evs(E.CHAL_PAY[E.CHAL_PAY.length-1]+30).length===E.CHAL_PAY.length,'the last point\'s day pays every point, and never one more');
 }
 
-g('R9-01 · a challenge is three levels of 21 days, ruling 248, and an older record maps onto that through its days');
+g('R9-01 · five levels over the same sixty three days, and an older record maps onto that through its days');
 /* His 18 December words: "3 levels per station (not 5), each level 21 days."
    The Ritual builder round 9 draws three segments, the current one filling
    with days kept of 21. Rule 1 stays in the table (append only) and is read
@@ -14577,26 +14604,24 @@ g('R9-01 · a challenge is three levels of 21 days, ruling 248, and an older rec
    a challenge taken on under rule 1 is not a five level challenge the owner
    still wants. What an older record holds is days, and days map honestly. */
 {
- const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,CHAL_LV_MAX,chalLevels,chalLevelOfDays,chalStep,chalLevel,chalAt,
+ const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,CHAL_LV_MAX,chalLevels,chalLevelOfDays,chalStep,chalPoints,chalPaid,CHAL_PAY,progressEvents,chalLevel,chalAt,
         achRuleOf,chalLevelKept,achSettle,achKind,validateProfile,blankProfile,pracDay,progressValidate,
         wholeDays,UNPACK_BASE}=E;
- ok(JSON.stringify(CHAL_RULES[CHAL_RULE])==='[21,42,63]','the current rule is 21, 42 and 63 kept days');
+ ok(JSON.stringify(CHAL_RULES[CHAL_RULE])==='[13,25,38,50,63]','five levels at 13, 25, 38, 50 and 63 kept days');
  ok(JSON.stringify(CHAL_RULES[1])==='[7,14,21,28,42]','the old row is still in the table, untouched, so the index is still the version');
- ok(CHAL_LEVELS===3&&chalLevels(CHAL_RULE)===3,'three levels, counted off the rule');
- ok(chalLevels(1)===3&&chalAt(1)===CHAL_RULES[CHAL_RULE],'rule 1 is read through rule 2: the ruling replaced it');
+ ok(CHAL_LEVELS===5&&chalLevels(CHAL_RULE)===5,'five levels, counted off the rule');
+ ok(chalAt(1)===CHAL_RULES[CHAL_RULE]&&chalAt(2)===CHAL_RULES[CHAL_RULE],'both replaced rows are read through the row in force, by days');
  ok(CHAL_LV_MAX===5,'the boundary still knows the highest level any row has ever had, so an older receipt validates');
  /* the step the level track draws: which segment is current and how full */
  const st=n=>JSON.stringify(chalStep(n));
- ok(st(0)==='{"level":1,"kept":0,"of":21,"done":false}','nothing kept: level 1, empty, '+st(0));
- ok(st(20)==='{"level":1,"kept":20,"of":21,"done":false}','20 kept days: level 1, one short');
- ok(chalLevelOfDays(21)===1&&st(21)==='{"level":2,"kept":0,"of":21,"done":false}','21 kept days is level 2\'s start: '+st(21));
- ok(st(62)==='{"level":3,"kept":20,"of":21,"done":false}','62 kept days: level 3, one short');
- ok(chalLevelOfDays(63)===3&&st(63)==='{"level":3,"kept":21,"of":21,"done":true}','63 kept days is the challenge complete: '+st(63));
- ok(st(200)===st(63)&&chalLevelOfDays(200)===3,'more days never make a fourth level');
+ ok(st(0)==='{"level":1,"kept":0,"of":13,"done":false}','nothing kept: level 1, empty, '+st(0));
+ ok(chalLevelOfDays(13)===1&&st(13)==='{"level":2,"kept":0,"of":12,"done":false}','13 kept days is level 2\'s start: '+st(13));
+ ok(chalLevelOfDays(63)===5&&st(63)==='{"level":5,"kept":13,"of":13,"done":true}','63 kept days is the challenge complete: '+st(63));
+ ok(st(200)===st(63)&&chalLevelOfDays(200)===5,'more days never make a sixth level');
  /* a missed day does what the rule has always said: nothing. Not a streak. */
  const d0=20000, gap=Array.from({length:10},(_,i)=>d0+i).concat(Array.from({length:11},(_,i)=>d0+11+i));
- ok(gap.length===21&&chalLevel({did:gap})===1,'21 kept days with a missed day among them still reach level 1: a miss resets nothing');
- ok(chalLevel({did:gap.slice(0,20)})===0&&JSON.stringify(chalStep(20))===JSON.stringify(chalStep(gap.slice(0,20).length)),'and a miss adds nothing either');
+ ok(gap.length===21&&chalLevel({did:gap})===1,'21 kept days with a missed day among them: level 1, a miss resets nothing');
+ ok(chalLevel({did:gap.slice(0,12)})===0&&chalLevel({did:gap.slice(0,13)})===1,'level 1 lands on the thirteenth kept day');
  /* an older record, exactly as rule 1 wrote it */
  const NOW=Date.parse('2026-12-19T12:00:00Z'), today=pracDay(NOW), ID='ch:cf:Fear', iso=new Date(NOW).toISOString();
  const run=n=>Array.from({length:n},(_,i)=>today-n+1+i);
@@ -14611,12 +14636,12 @@ g('R9-01 · a challenge is three levels of 21 days, ruling 248, and an older rec
  ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(old.achieve)&&JSON.stringify(v.profile.progress)===JSON.stringify(old.progress),
   'and reads back exactly as it went in: nothing clamped, nothing dropped');
  ok(v.ok&&v.profile.achieve.enrol[0].r===1&&achRuleOf(v.profile,ID)===CHAL_RULE,'the pin keeps the 1 it was written with, and reads under the current rule');
- ok(chalLevelKept(v.profile,ID)===2,'42 days under rule 1 was level 5; the same 42 days are level 2 of 3 now: '+chalLevelKept(v.profile,ID));
+ ok(chalLevelKept(v.profile,ID)===3,'42 days under rule 1 is level 3 of 5: '+chalLevelKept(v.profile,ID));
  const o2=JSON.parse(JSON.stringify(old)); o2.practice.chal=[{id:ID,did:run(5)}];
  o2.achieve.marks=[R('lv:3:'+ID,1)];
  ok(chalLevelKept(o2,ID)===1,'a rule 1 level 3 receipt is 21 days kept, so it holds level 1 lit with the days since taken back');
  o2.achieve.marks=[R('lv:2:'+ID,1)];
- ok(chalLevelKept(o2,ID)===0,'a rule 1 level 2 receipt is 14 days, short of any level now, and lights none');
+ ok(chalLevelKept(o2,ID)===1,'a rule 1 level 2 receipt is 14 days, which is level 1 now');
  ok(achKind('lv:5:'+ID)==='level'&&achKind('lv:6:'+ID)===null,'a fifth level receipt is still a level; a sixth never was');
  const pe=[]; progressValidate(pe,old.progress,'progress');
  ok(pe.length===0,'a level credit already paid stays paid: points are never lowered');
@@ -14625,7 +14650,27 @@ g('R9-01 · a challenge is three levels of 21 days, ruling 248, and an older rec
  ok(wholeDays(rr,NOW).length===2,'two ritual days are still two days of practice');
  /* the hover names the new numbers */
  const nums=(UNPACK_BASE['challenge:level']||'').match(/\d+/g)||[];
- ok(JSON.stringify(nums.map(Number))==='[21,42,63]','the hover says the new numbers: '+nums.join(' '));
+ ok(JSON.stringify(nums.map(Number))==='[13,25,38,50,63,21,42,63]','the hover says the level days and the point days: '+nums.join(' '));
+ /* FIVE LEVELS MOVED NOBODY'S SCORE, 25 December: "Let's do 5", and the
+    score does not move. The old arithmetic is written out here and every day
+    count, under every old rule's receipts, has to agree with it */
+ const was=(n,paid1)=>Math.max([21,42,63].filter(x=>n>=x).length,paid1);
+ const moved=[], lost=[];
+ for(let n=0;n<=90;n++)for(const rule of [0,1,2])for(let L=0;L<=(rule===1?5:rule===2?3:0);L++){
+  const q=blankProfile('s'); q.practice.chal=n?[{id:ID,did:run(n)}]:[];
+  q.achieve={v:1,marks:Array.from({length:L},(_,i)=>R('lv:'+(i+1)+':'+ID,rule)),enrol:[]};
+  const want=n?was(n,rule===1?L:0):0;
+  if(chalPoints(q)!==want)moved.push([n,rule,L,chalPoints(q),want].join('/'));
+  /* a level shown before is never fewer now: 1 of 3 is 1 of 5, 2 is 3, 3 is 5 */
+  const old3=[21,42,63].filter(x=>n>=x).length;
+  if(n&&chalLevelKept(q,ID)<[0,1,3,5][old3])lost.push([n,rule,L].join('/'));
+ }
+ ok(!moved.length,'the coherence point is the same for every day count and every old receipt: '+moved.slice(0,4).join(' '));
+ ok(!lost.length,'and nobody holds fewer levels than before: '+lost.slice(0,4).join(' '));
+ ok(String(CHAL_PAY)==='21,42,63','points are paid at 21, 42 and 63 kept days: '+CHAL_PAY);
+ const pq=blankProfile('p'); pq.practice.chal=[{id:ID,did:run(63)}];
+ const cl=progressEvents(pq,NOW).filter(e=>e.type==='challenge.level').map(e=>e.id.split(':')[1]).join('');
+ ok(cl==='123','63 kept days pay three credits, the same ids as before: '+cl);
 }
 
 g('CA-02 · a Compass station is a challenge row on the same list, so one writer marks every challenge');
@@ -14804,7 +14849,7 @@ g('AUDIT 19 DECEMBER · a point a replaced rule paid stays paid; a station is ma
  const NOW=Date.parse('2026-12-19T12:00:00Z'), today=pracDay(NOW);
  const run=(n,end)=>Array.from({length:n},(_,i)=>end-n+1+i), ID='ch:cf:Fear';
  /* the rule the receipts were paid under is read off the table, never typed */
- const OLD=+Object.keys(CHAL_REPLACED)[0], R1=CHAL_RULES[OLD], R2=CHAL_RULES[CHAL_RULE];
+ const OLD=+Object.keys(CHAL_REPLACED)[0], R1=CHAL_RULES[OLD], R2=E.CHAL_PAY;
  const paidUnder=(rule,n)=>Array.from({length:n},(_,i)=>({k:'lv:'+(i+1)+':'+ID, at:null, v:rule, ev:[]}));
  const rec=(days,marks)=>{const p=blankProfile('paid'); p.practice.chal=[{id:ID,did:run(days,today)}]; if(marks)p.achieve={marks:marks}; return p;};
  /* 14 and 42 days, the two the audit measured: the replaced rule paid 2 and 5 */
@@ -15044,14 +15089,14 @@ g('POINTS · one point for each of four acts, all worth the same, never taken ba
  b.meter.firsts=[{k:'addr:3',t:iso(NOW),nm:'x'},{k:'addr:3',t:iso(NOW),nm:'x'},{k:'seat:Root',t:iso(NOW),nm:'r'}];
  /* a challenge done on the fifth level's day count, read off the level table
     (ca-01): it said seven days, which was five levels while a level was a day */
- const L5=E.CHAL_RULES[E.CHAL_RULE][E.CHAL_RULES[E.CHAL_RULE].length-1];
+ const L5=E.CHAL_PAY[E.CHAL_PAY.length-1];
  b.practice.chal=[{id:'ch:cf:Fear',did:Array.from({length:L5},(_,i)=>today-L5+1+i)}];
  const r0=pointsRead(b,NOW);
  ok(r0.by['story.day']===2,'two story days pay two, however many entries on one of them: '+r0.by['story.day']);
  ok(r0.by['ritual.day']===1,'two rituals done on one day pay one, and a ritual set and not done pays nothing: '+r0.by['ritual.day']);
  ok(r0.by['address.first']===1,'a first release at an address pays once, and a first at a seat is not an address: '+r0.by['address.first']);
- ok(r0.by['challenge.level']===E.CHAL_LEVELS,L5+' done days on a challenge pay its levels and no more: '+r0.by['challenge.level']);
- const N9=4+E.CHAL_LEVELS;
+ ok(r0.by['challenge.level']===E.CHAL_PAY.length,L5+' done days on a challenge pay its three points and no more: '+r0.by['challenge.level']);
+ const N9=4+E.CHAL_PAY.length;
  ok(r0.n===N9&&r0.held===0&&r0.due===N9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
  /* a mark pays nothing: earning one moves no point */
  ok(progressEvents(b,NOW).every(e=>!MARKS.some(m=>e.id.indexOf(m.k)===0&&e.id.charAt(m.k.length)===':')),'no event id is a mark: marks are their own reward and never pay twice');
@@ -15581,6 +15626,51 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
   const e1=prof([]); e1.intake.rounds=['2026-12-23T00:00:00.000Z',null,null]; const m3=intakeMerge(e1,prof(all7)); ok(m3.profile.intake.rounds[0]===at,'the earlier round stamp is kept');
   ok(!intakeMerge(null,quiz).ok&&intakeMerge(null,quiz).why==='no_record','nothing to merge is said, not thrown');}
 }
+
+g('the formula on the history row');
+/* 25 December, FORMULA-PLAN. A row kept the total and not the 112 values, so
+   a row saved without what got through can never be rebuilt. Four facts ride
+   beside cq, and whether an intention was said: kept word is said and did,
+   intention is the person's own stated becoming and not those counts. */
+{const {blankProfile,loadProfile,validateProfile,snapshot,compute,pImport,importError,current,profiles,bindStore}=E;
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const NEW=['ex','pull','said','did','becomingSet'];
+ const p=blankProfile('row');
+ for(let d=1;d<=4;d++)p.rituals.push({t:new Date(Date.now()-d*86400000).toISOString(),min:5,steps:[],done:d<=3});
+ SINAMES.forEach(l=>{p.laws[l]=7;}); p.axes.Fear.held=8; loadProfile(p);
+ const row=snapshot(p), r=compute(Date.parse(row.t));
+ ok(row.ex===Math.round(r.EX*10)/10&&row.pull===Math.round(r.PULL*10000)/10000,
+  'a row carries what gets through and the pull, at the row\'s own moment, got '+row.ex+' and '+row.pull);
+ ok(row.said===4&&row.did===3,'and kept word as two counts, got '+row.said+' and '+row.did);
+ ok(row.becomingSet===false&&!('intent' in row),'with no becoming said it records that, and stores no intention figure');
+ p.avatar.description='Calm under load';
+ ok(snapshot(p).becomingSet===true,'and records that one was set, never the words');
+ ok(JSON.stringify(snapshot(p)).indexOf('Calm under load')<0,'the words are not on the row');
+ const with_=hist=>validateProfile(Object.assign(clone(p),{history:hist}));
+ const kept=with_([clone(row)]);
+ ok(kept.ok&&NEW.every(k=>kept.profile.history[0][k]===row[k]),'the five survive the boundary: '
+  +NEW.map(k=>kept.ok&&kept.profile.history[0][k]).join(' '));
+ const old=clone(row); NEW.forEach(k=>delete old[k]);
+ const o=with_([old]);
+ ok(o.ok&&NEW.every(k=>!(k in o.profile.history[0])),'a row from before them loads and gains no key, never 0');
+ const nul=with_([Object.assign(clone(row),{ex:null,pull:null,said:null,did:null,becomingSet:null})]);
+ ok(nul.ok&&NEW.every(k=>!(k in nul.profile.history[0])),'and a null is the same as absent');
+ [['ex',9999],['ex','47'],['pull',-1],['said',2.5],['said',-1],['did',5],['did',1.5],['becomingSet',1]].forEach(c=>{
+  const v=with_([Object.assign(clone(row),{[c[0]]:c[1]})]);
+  ok(!v.ok&&String(v.errs).indexOf('history[0].'+c[0])>=0,
+   c[0]+' '+JSON.stringify(c[1])+' is refused by name, got '+JSON.stringify(v.errs));});
+ const lone=clone(row); delete lone.said;
+ const lv=with_([lone]);
+ ok(!lv.ok&&String(lv.errs).indexOf('history[0].did')>=0,'did with no said is refused by name');
+ const mem={}; bindStore(k=>mem[k]||null,(k,v)=>{mem[k]=v;});
+ const trip=pImport(JSON.stringify(Object.assign(clone(p),{history:[clone(row)]})));
+ const back=trip&&validateProfile(clone(trip));
+ ok(!!back&&back.ok&&NEW.every(k=>back.profile.history[0][k]===row[k]),'a row with them goes out and comes back');
+ const cur=current(), n=profiles().length;
+ ok(pImport(JSON.stringify(Object.assign(clone(p),{history:[Object.assign(clone(row),{ex:9999})]})))===null
+  &&current()===cur&&profiles().length===n&&String(importError()).indexOf('history[0].ex')>=0,
+  'a profile with one bad row moves nothing');
+ bindStore(()=>null,()=>{});}
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

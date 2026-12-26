@@ -13,6 +13,7 @@
      B9  a phone does not overflow, and no page or console error anywhere
      B10 each point is its own gravity well: its mass is its own reading, the shape is the stated potential, a point
          with its energy sits on the true road, depth stays inside a quarter of the room, an opening station rises out
+     B12 one ground for one number: at 20, 50 and 80 the Compass's corners are the Body's, red low and blue high
 
    Run: node tests/compassboard.js [path to source.html] */
 const path=require('path');
@@ -100,11 +101,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const row=document.querySelector('#clrail .cs-r.open'), d=row.querySelector('.tg-dn'), u=row.querySelector('.tg-up');
    return {i:i,pair:!!u&&!!d&&!!row.querySelector('.tg-pin')&&document.querySelectorAll('#clrail .tg').length===1,
     held:!!held[9],red:d.classList.contains('held'),bd:(d.querySelector('.tg-bd')||{}).textContent||'',
-    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,
+    col:getComputedStyle(d.querySelector('.tg-n')).borderTopColor,fill:getComputedStyle(d).backgroundColor,
     board:CBOARD.state().circles.filter(c=>c.held).length};});
   let t=await tag();
   ok(t.pair,'B5: the unfurled row carries the two marks joined by the pin, and only it');
-  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(143, 42, 36)' /* CHANGED 25 December, owner ruling: the shadow wears the Release card's red */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
+  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(255, 255, 255)'&&t.fill==='rgb(200, 50, 47)' /* CHANGED 25 December, owner ruling "solid red ... flat": the shadow wears the Release card's solid red, its ring is white */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
   await press(p,'#clrail .tg-dn');
   ok(await p.evaluate(()=>(CBOARD.state().answering||[]).indexOf(9)>=0),'B5: pressing the opposite lights the tied circle on the board');
   const none=await p.evaluate(async()=>{const T=csStations(), i=T.findIndex(s=>{const q=csPole(s);return q&&!csTies(q.dn).length;});
@@ -135,7 +136,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
   ok(d.levels===3,'B6: Level 1, 2 and 3, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
-  ok(d.red==='rgb(244, 215, 212)'&&d.grn==='rgb(211, 235, 222)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
+  /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
+  ok(d.red==='rgb(200, 50, 47)'&&d.grn==='rgb(0, 121, 79)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
   ok(d.seal==='Release,Ritual,Affirm'&&d.laws===d.wantLaws&&d.laws.length>0,'B6: the seal\'s three parts and the laws to affirm, '+d.seal+' / '+d.laws);
   ok(d.rit===d.wantRit&&d.rit===3&&d.prac===d.wantPrac&&d.prac>0,'B6: the three rituals and the teacher\'s practices, '+d.rit+' and '+d.prac);
   ok(/worked example/.test(d.note)&&d.presses===0,'B6: a worked example is offered no press that would write to it, '+d.presses);
@@ -209,6 +211,36 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {over:document.documentElement.scrollWidth-innerWidth,w:h.width,h:h.height,l:h.left,r:h.right,iw:innerWidth,st:s.stations.length};});
   ok(d.over<=0&&d.l>=0&&d.r<=d.iw&&d.st===21,'B9: at 390 nothing runs past the window, '+JSON.stringify(d));
   ok(d.h<d.w,'B9: and the board takes the width in its own shape, '+d.w+' by '+d.h);
+  await q.context().close();});
+
+ await section('B12',async()=>{
+  const q=await open(1600,900,{reducedMotion:'reduce'});
+  await person(q,'Ana');
+  /* the stage's four corners as a person sees them, read off a screenshot */
+  const ground=async(tab,cq)=>{
+   await q.evaluate(([tab,cq])=>{window.__l=window.__l||Object.assign({},S.law); let lo=-10,hi=10;
+     for(let n=0;n<24;n++){const m=(lo+hi)/2; SINAMES.forEach(l=>S.law[l]=Math.max(0,Math.min(10,__l[l]+m))); if(computeSeen().CQ<cq)lo=m; else hi=m;}
+     setTab(TAB[tab]); render();},[tab,cq]);
+   await q.waitForTimeout(900);
+   const bx=await q.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect();return [r.left,r.top,r.width,r.height];});
+   /* inside the rounded corners and above the lower controls */
+   const out=[];
+   for(const [fx,fy] of [[.04,.06],[.96,.06],[.04,.8],[.96,.8]]){
+    const u=(await q.screenshot({clip:{x:bx[0]+bx[2]*fx-3,y:bx[1]+bx[3]*fy-3,width:6,height:6}})).toString('base64');
+    out.push(await q.evaluate(async u=>{const im=new Image(); im.src='data:image/png;base64,'+u; await im.decode();
+      const c=document.createElement('canvas'); c.width=c.height=1; const g=c.getContext('2d'); g.drawImage(im,0,0,1,1);
+      return [...g.getImageData(0,0,1,1).data].slice(0,3);},u));}
+   return out;};
+  const mean=a=>[0,1,2].map(j=>Math.round(a.reduce((s,c)=>s+c[j],0)/a.length));
+  const far=(a,b)=>Math.max(...a.map((c,i)=>Math.max(...c.map((v,j)=>Math.abs(v-b[i][j])))));
+  const seen={};
+  for(const cq of [20,50,80]){
+   const body=await ground('ENERGY',cq), comp=await ground('COMPASS',cq), field=await ground('FIELD',cq);
+   seen[cq]={body:mean(body),comp:mean(comp),field:mean(field)};
+   ok(far(body,comp)<=8,'B12: at '+cq+' the Compass\'s corners are the Body\'s, '+JSON.stringify([body,comp]));}
+  const warm=c=>c[0]-c[2];
+  ok(['body','comp','field'].every(k=>warm(seen[20][k])>warm(seen[50][k])&&warm(seen[50][k])>warm(seen[80][k])),
+   'B12: and the three move together, red at 20 to blue at 80, '+JSON.stringify(seen));
   await q.context().close();});
 
  await section('B10',async()=>{
@@ -302,6 +334,65 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const acc=await c.evaluate(()=>{const h=document.getElementById('settings').innerHTML; renderAccount(); return h===document.getElementById('settings').innerHTML;});
    ok(acc,'B11: and the profile page repaints on a switch too, at '+W);
    await c.context().close();}});
+
+ /* EACH PERSON OPENS WHERE THEY STAND, 25 December, his words: "I should be able to click the different profiles and see
+    the different nodes light up or the compass where they are on their compass". The list, the board and Insight open on
+    the last station of the open run from station 1; a press stays through a repaint; another person resets it. */
+ await section('B12',async()=>{
+  const c=await open(1920,1080);
+  const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
+    const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
+    return {want,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+     bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
+     sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
+  const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;
+  const where=[];
+  for(const nm of ['Gordon','Sofia','Wren','Marcus','Abraham','Diane']){
+   await person(c,nm); const s=await at(); where.push(s.cs);
+   ok(stands(s),'B12: '+nm+' opens on the station where they stand, list, board and Insight, '+JSON.stringify(s));
+   ok(s.seen,'B12: '+nm+'\'s row is in view in the list, '+JSON.stringify(s));}
+  ok(new Set(where).size>=4,'B12: and the six do not all open on one station, '+where.join());
+  await person(c,'Sofia');
+  await press(c,'#clrail .cs-r[data-cs="2"] .cs-h');
+  await c.evaluate(()=>{render(); clRender(); insRefresh();}); await c.waitForTimeout(400);
+  await c.evaluate(()=>setTab(TAB.ENERGY)); await c.waitForTimeout(400); await c.evaluate(()=>setTab(TAB.COMPASS)); await c.waitForTimeout(900);
+  let s=await at();
+  ok(s.want!==2&&s.cs===2&&s.row===2&&s.board===2,'B12: a press stays through a repaint and a return to the page, '+JSON.stringify(s));
+  await press(c,'#cnclimb .cb-hit[data-circ="3"]');
+  await c.evaluate(()=>{render(); clRender();}); await c.waitForTimeout(400);
+  ok(await c.evaluate(()=>CONE.circle===3),'B12: a pressed circle stays through a repaint too');
+  await person(c,'Marcus'); s=await at();
+  ok(stands(s),'B12: switching the person resets to theirs and clears the circle, '+JSON.stringify(s));
+  await person(c,'Sofia'); s=await at();
+  ok(stands(s),'B12: and back again opens where they stand, not on the old press, '+JSON.stringify(s));
+  await c.context().close();
+  const low=await open(1280,620);
+  await person(low,'Wren');
+  ok(await low.evaluate(()=>{const row=document.querySelector('#clrail .cs-r.open'), r=row.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+30,r.top+10); return !!hit&&row.contains(hit);}),'B12: at 1280 by 620 the list has that row in view');
+  await low.context().close();});
+
+ /* B13. The owner, 26 December: "Limbo's expression, keep it", and a side quest is "a little offshoot, like an enclave". */
+ await section('B13',async()=>{
+  const c=await open(1600,900);
+  const stand=async q=>{await person(c,'Ana'); await c.evaluate(q=>{setTab(TAB.ENERGY);const l0=Object.assign({},S.law);let lo=-10,hi=10;
+    for(let n=0;n<26;n++){const m=(lo+hi)/2;SINAMES.forEach(l=>S.law[l]=Math.max(0,Math.min(10,l0[l]+m)));if(cqSum()<q)lo=m;else hi=m;}
+    setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(3600);
+   return c.evaluate(()=>{const s=CBOARD.state(),L=s.limbo;return {cq:s.cq,lit:L&&L.lit,side:L&&L.side,from:L&&L.from,to:L&&L.to,pocket:L&&L.pocket,S:s.S,
+    near:L&&Math.min(...s.stations.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1])),...s.circles.map(z=>Math.hypot(z.x-L.pocket[0],z.y-L.pocket[1]))),
+    off:L&&Math.min(...s.road.map(r=>Math.hypot(r[2]-L.pocket[0],r[3]-L.pocket[1]))),ats:s.stations.map(z=>z.at).join()};});};
+  const mid=await stand(50), hi=await stand(75), lo=await stand(25);
+  ok([[mid,50],[hi,75],[lo,25]].every(z=>Math.abs(z[0].cq-z[1])<1),'B13: the person really stands at 50, 75 and 25, '+[mid.cq,hi.cq,lo.cq].map(z=>z.toFixed(1)).join());
+  ok(mid.lit&&mid.side,'B13: at 50 limbo is lit and its side quest is there, '+JSON.stringify(mid));
+  ok(!hi.lit&&!lo.lit&&hi.side,'B13: at 75 and at 25 it rests, '+[hi.cq,hi.lit,lo.cq,lo.lit].join());
+  ok(mid.from<mid.to&&mid.ats===hi.ats&&mid.ats===lo.ats,'B13: it is a stretch of the road and moves no station number');
+  ok([mid,hi,lo].every(z=>z.near>36&&z.off>24),'B13: the pocket stands clear of every mark and off the road, '+[mid,hi,lo].map(z=>z.near.toFixed(0)+'/'+z.off.toFixed(0)).join(' '));
+  await stand(50);
+  await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
+  ok(await c.evaluate(()=>CONE.circle===1),'B13: pressing Limbo opens circle 1');
+  await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
+  ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
+  await c.context().close();});
 
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
  await b.close();

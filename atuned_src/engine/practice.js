@@ -621,9 +621,23 @@ function practicePlansCheck(errs,path,v,cap,one){
    rule 1 maps the same way, through the days its level stood for
    (chalLevelKept), and a level credit already paid stays paid. A miss
    still costs nothing: the days count, not in a row, as they always have. */
-var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63]];
-var CHAL_RULE=2;
-var CHAL_REPLACED={1:2};
+/* FIVE LEVELS, 25 December, his words: "Let's do 5." Ruling 248's three of
+   21 days is replaced by five over the same 63, about a fortnight each, so
+   something lands sooner and the whole asks no more than it did. Rows 1 and
+   2 stay (append only) and are read through row 3 by kept days: 21 days was
+   level 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete. */
+var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63],[13,25,38,50,63]];
+var CHAL_RULE=3;
+var CHAL_REPLACED={1:3,2:3};
+/* THE POINT IS NOT THE LEVEL, the same day: "the score does not move". Points
+   were one a level, so five levels read off the level table would have raised
+   coherence and the credits for everyone on the day this shipped. They are
+   paid where they always were, three in all, on this list of kept days. */
+var CHAL_PAY=[21,42,63];
+/* the one replaced rule whose receipts can stand above the days, and so the
+   only receipts the point reads (chalPaid) */
+var CHAL_PAID_RULE=1;
+function chalPayLevel(n){return CHAL_PAY.filter(function(x){return n>=x;}).length;}
 /* the row a rule is read through: its replacement when a ruling replaced
    it, the current one when it is not a row */
 function chalRuleOf(rule){
@@ -703,10 +717,10 @@ function chalPaid(p,id){
  var hi=0;
  ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
-  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  if(x.v!==CHAL_PAID_RULE)return;
   hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
  return hi;}
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalPayLevel(r.did.length),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){

@@ -137,6 +137,15 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const arcs=await p.evaluate(()=>{const e=document.querySelector('#ach .ach-ic[data-kind="station"]');
   return [...e.querySelectorAll('.ach-seg')].reduce((a,x)=>a+x.getTotalLength(),0)/(2*Math.PI*ACH_R);});
  ok(arcs>0.85&&arcs<=1,'the segments go all the way round: '+arcs.toFixed(2)+' of the circle');
+ /* A DRAWING EACH, 25 December: thirty three saboteurs wore one triangle and
+    two teachers one sun. A seal is its centre's own mark and is not asked */
+ const same=await p.evaluate(()=>{const by={};
+  document.querySelectorAll('#ach .ach-ic:not([data-kind="seal"]):not([data-kind="found"]):not([data-kind="whole"])').forEach(x=>{
+   /* one with a drawn picture wears its window (ui/badgeart.js), named by the target it draws */
+   const pic=x.querySelector('.ach-pic');
+   const d=pic?'pic '+pic.getAttribute('data-badge'):[...x.querySelectorAll('.ach-gl path,.ach-gl circle')].map(e=>e.getAttribute('d')||'c'+e.getAttribute('r')).join(''); (by[d]=by[d]||[]).push(x.dataset.id);});
+  return Object.entries(by).filter(([d,v])=>!d||v.length>1).map(([d,v])=>v.length+' '+v.slice(0,3).join(' '));});
+ ok(!same.length,'every badge has a drawing of its own: '+JSON.stringify(same));
  /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
  await p.evaluate(()=>{const d0=pracDay(Date.now()), R=CHAL_RULES[CHAL_RULE];
   const run=n=>Array.from({length:n},(_,i)=>d0-n+1+i);
@@ -145,7 +154,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const lit=await p.evaluate(()=>{
   const q=id=>document.querySelector('#ach .ach-ic[data-id="'+id+'"]');
   const f=e=>e?{state:e.getAttribute('data-state'), on:e.querySelectorAll('.ach-seg.on').length,
-   op:+getComputedStyle(e.querySelector('.ach-gl')||e).opacity}:null;
+   op:+getComputedStyle(e.querySelector('.ach-gl,.ach-pic')||e).opacity}:null;
   return {ch:f(q('ch:st:CH')), il:f(q('ch:st:IL')), av:f(document.querySelector('#ach .ach-ic[data-state="available"]'))};});
  ok(lit.ch&&lit.ch.state==='active'&&lit.ch.on===2,'a challenge at level two is active with two segments lit: '+JSON.stringify(lit.ch));
  ok(lit.il&&lit.il.state==='earned'&&lit.il.on===LV,'one at the last level is earned with all '+LV+' lit: '+JSON.stringify(lit.il));

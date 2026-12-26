@@ -1556,6 +1556,7 @@ function coneOpen(inTab){
  if(inTab&&!en&&typeof csStations==='function'){
   /* THE COMPASS'S READING IS THE STATION'S PLATE (csPaint), not the card of
      coherence, record and graph that stood here: the comp draws none of them */
+  csWho();
   CONE.clSel=csKeyOf(csStations()[CONE.cs]||csStations()[0]);
   var bd0=document.getElementById('rdrill'); if(bd0&&bd0.innerHTML){bd0.innerHTML=''; bd0.style.display='none';}
   if(typeof insRefresh==='function')insRefresh();}
@@ -2095,6 +2096,27 @@ var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
 CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
+/* A PERSON OPENS WHERE THEY STAND, owner ruling 25 December, his words: "I should be able to click the different
+   profiles and see the different nodes light up or the compass where they are on their compass". Where they stand is
+   the last station of the open run from station 1; station 1 when none is open. Set once, when the person changes and
+   before anything paints, so a press while they are loaded stays put and a repaint moves nothing. */
+CONE.csWho=null; CONE.csShowRow=false;
+function csHere(T){var at=0,i=0; while(i<T.length&&T[i].open)at=i++; return at;}
+function csWho(){
+ var id=clId(); if(id===CONE.csWho)return;
+ CONE.csWho=id;
+ var T=csStations(); if(!T.length){CONE.csWho=null; return;}
+ CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;}
+/* the list brings that row into view, inside its own scroller and never by moving the page. Held until the person
+   touches the list, because the column is painted more than once before it has its height (csWire lets go) */
+function csShow(){
+ if(!CONE.csShowRow)return;
+ var row=document.querySelector('#clrail .cs-r.open'); if(!row||!row.clientHeight)return;
+ for(var el=row.parentElement;el&&el!==document.body;el=el.parentElement){
+  if(el.scrollHeight<=el.clientHeight+1||!/auto|scroll/.test(getComputedStyle(el).overflowY))continue;
+  var a=row.getBoundingClientRect(), b=el.getBoundingClientRect();
+  if(a.bottom>b.bottom)el.scrollTop+=a.bottom-b.bottom;
+  else if(a.top<b.top)el.scrollTop-=b.top-a.top;}}
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
 function csStations(){
  var V=clView(), out=[];
@@ -2152,6 +2174,7 @@ function csRow(s,on){
   +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
   +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
 function csRailIn(){
+ csWho();
  var T=csStations(); if(CONE.cs>=T.length)CONE.cs=0;
  var h='<div class="cs-hr first"></div>';
  BANDS.forEach(function(sn,q){
@@ -2169,10 +2192,12 @@ function csFit(){
  cs.style.setProperty('--csrh','0px'); cs.style.flex='none'; cs.style.height='auto';
  var fixed=cs.offsetHeight; cs.style.flex=''; cs.style.height='';
  var h=Math.max(24,Math.min(44,(cs.clientHeight-fixed)/rows));
- cs.style.setProperty('--csrh',h.toFixed(3)+'px');}
+ cs.style.setProperty('--csrh',h.toFixed(3)+'px');
+ /* after the page has laid out, or a short window has nothing to scroll yet */
+ if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- CONE.cs=i; CONE.csSide=0; CONE.circle=null;
+ CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -2349,6 +2374,7 @@ function csPaint(r){
  var host=document.getElementById('insight'); if(!host||CONE.en)return false;
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
+ csWho();
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
@@ -2388,6 +2414,8 @@ function nearHit(e,sel){
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
+  ['wheel','touchstart','pointerdown','keydown'].forEach(function(t){
+   rail.addEventListener(t,function(){CONE.csShowRow=false;},{passive:true});});
   rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   rail.addEventListener('keydown',function(e){
@@ -2416,6 +2444,9 @@ function csWire(){
    if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csPage(CONE.csPg+(e.key==='ArrowRight'?1:-1));
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
+ /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
+ if(k==='limbo'){csCircle(1); return;}
+ if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});

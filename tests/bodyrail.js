@@ -15,8 +15,8 @@
           overlay pill are 11 x --tk, the key name 12 x --tk. 1440 stays 11 / 12.
      BR4  The centre takes what is left between the two rails: 16 from each, 1100
           wide at 1920, and the three columns share one top and one foot.
-     BR5  The Insight pager's dots are 44 by 44 to press and the ring drawn in
-          them is the size it was (8 to 10).
+     BR5  Insight's two tabs, Archetype and Saboteur, where the pager's dots were (25 December): both there, 44 high to
+          press on a phone and 40 on the desk, never narrower than 44.
 
    ROUND 5 (the approved round 4 comp, skin/body4/body4.html) held as measurements, each read off the page:
 
@@ -60,6 +60,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const errs=[]; pg.on('pageerror',e=>errs.push(String(e.message)));
   await pg.goto(FILE,{timeout:90000});
   try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  /* BR5 is read on a person who carries both an archetype and a saboteur: one with only one of them has no tabs to press */
+  await pg.evaluate(()=>{loadP(PERSON('Ana'));setTab(TAB.ENERGY);}); await pg.waitForTimeout(900);
+  const tabs=await pg.evaluate(()=>[...document.querySelectorAll('#rpanel .ins2-tab')].map(e=>{const q=e.getBoundingClientRect();return {w:q.width,h:q.height};}));
   await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.ENERGY);});
   await pg.waitForTimeout(2200);
   const m=await pg.evaluate(()=>{
@@ -77,14 +80,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const nmClip=[...ov.querySelectorAll('.fb-nm'),...vw.querySelectorAll('.fb-nm')].filter(n=>n.scrollHeight>n.clientHeight+.5||n.scrollWidth>n.clientWidth+.5).map(n=>n.textContent);
    const ptClip=cells.filter(c=>{const n=c.querySelector('.bm-ptnm'),a=R(n),t=R(c);return n.scrollWidth>n.clientWidth+.5||a.x<t.x||a.r>t.r+.5;}).map(c=>c.querySelector('.bm-ptnm').textContent);
    const pill=s=>{const e=document.querySelector(s);return e?parseFloat(getComputedStyle(e).fontSize):null;};
-   const dots=[...document.querySelectorAll('#rpanel .ins-dot')].map(d=>({w:R(d).w,h:R(d).h,iw:R(d.querySelector('i')).w,ih:R(d.querySelector('i')).h}));
    return {L,tilesTop:Math.min(...vr.map(r=>r.y)),hdTop:R(hd).y,hdX:R(hd).x,vrb:Math.max(...vr.map(r=>r.b)),krt:Math.min(...kr.map(r=>r.y)),nViews:vkeys.length,
     left:Math.min(...all.map(r=>r.x))-L.x,right:L.r-Math.max(...all.map(r=>r.r)),bottom:L.b-Math.max(...cr.map(r=>r.b)),
     scroll:lp.scrollHeight-lp.clientHeight,kfull,cfull,nmClip,ptClip,nKeys:keys.length,nCells:cells.length,
     tk:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk')),
     fs:{pt:pill('#bmregs .bm-ptnm'),rv:pill('#bmregs .fb-v'),nm:pill('#bmov .fb-nm')},
     ovPillShown:[...document.querySelectorAll('#bmview .fb-v,#bmov .fb-v,#bmview .fb-arc,#bmov .fb-arc')].filter(e=>getComputedStyle(e).display!=='none').length,
-    rp:R(rp),well:well?R(well):null,dots,pv:[...document.querySelectorAll('#bmregs .bm-pv')].map(R),inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
+    rp:R(rp),well:well?R(well):null,pv:[...document.querySelectorAll('#bmregs .bm-pv')].map(R),inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
   const near=(a,b,t)=>Math.abs(a-b)<=(t||1);
   ok(m.nKeys===10&&m.nViews===0&&m.nCells===24 /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row) */,'BR0: '+tag+'the rail holds no view key, ten overlay keys and the 24 parts of the face the figure shows (22 December), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
   ok(m.nmClip.length===0,'BR2: '+tag+'no overlay key name clips: '+m.nmClip.join(', '));
@@ -97,9 +99,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
   ok(near(m.fs.nm,13.5*m.tk,.05),'BR3: '+tag+'overlay name '+m.fs.nm+' is 13.5 x '+m.tk+' (a list row, bodymenu3 After)');
   if(W>=1920)ok(near(m.tk,1.07,.001),'BR3: '+tag+'--tk is 1.07 at 1920, '+m.tk);
-  ok(m.dots.length>=2,'BR5: '+tag+'the pager has its dots, '+m.dots.length);
-  m.dots.forEach((d,i)=>{ok(d.w>=44&&d.h>=44,'BR5: '+tag+'dot '+i+' is '+Math.round(d.w)+'x'+Math.round(d.h)+', 44x44 to press');
-   if(desk)ok(d.ih===8&&d.iw===8,'BR5: '+tag+'dot '+i+' draws its ring at '+d.iw+'x'+d.ih+', unchanged (8 by 8)');});
+  ok(tabs.length===2,'BR5: '+tag+'Insight has its two tabs, '+tabs.length);
+  tabs.forEach((d,i)=>{ok(d.w>=44&&d.h>=(W<=760?44:40),'BR5: '+tag+'tab '+i+' is '+Math.round(d.w)+'x'+Math.round(d.h)+' to press');});
   if(desk){
    ok(near(m.left,16)&&near(m.right,16),'BR1: '+tag+'content stands '+m.left+' from the left and '+m.right+' from the right');
    /* CHANGED 24 December, owner ruling: Body clean-up (the lone button is gone, the head opens the rail) */

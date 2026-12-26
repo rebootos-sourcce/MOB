@@ -1007,8 +1007,21 @@ function sfxVary(x,o){
  if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
   if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
  return Object.assign({},x,{parts:parts});}
+/* THE BANK SOUND FOR A LINE BANKED BY VOICE, 25 December (relLvHeard,
+   ui/release.js). Not through sfxYes: its cap is three a day and its hold
+   covers every moment a voice is speaking, which is the whole of a run, so
+   the word was heard and answered with nothing. The person's sound switch
+   and quiet still rule, and sndOut ducks it under the narrator. */
+function earBank(){
+ if(sfxWhy(true))return false;
+ var ac=sfxCtx(); if(!ac)return false;
+ try{ var x=SFX_BY.bank, end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
+  SFX_PLAYED++; SFX_ROW={k:x.k}; sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000); return true;
+ }catch(e){ return false; }}
 var SFX_YES_STATE=null;
 function sfxYes(act,item,room){
+ /* said whether or not the sound may play: the switch and the day's caps are the chime's */
+ if(typeof affYes==='function')affYes(act,item);
  var a=SFX_YES.acts[act]; if(!a||sfxWhy(room)||sfxYesHeld())return false;
  var st=SFX_YES_STATE||(typeof devGet==='function'&&devGet('yes'))||{};
  var r=sfxPick(st,act,item||null,new Date().toDateString(),Math.random);

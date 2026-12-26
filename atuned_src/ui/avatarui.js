@@ -2862,10 +2862,11 @@ function avsCelestial(){
  if(e.lp)p.push('Life path '+sumB(String(e.lp),null,'life path')+(e.lpMean?', the one who '+esc(e.lpMean):'')+'.');
  return p.join(' ');}
 function avsPsycho(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
+ if(!rootNow)return '';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'.'+(archTied()?' '+ARCH_TIED:''));
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
  s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
@@ -2926,7 +2927,7 @@ function avdyFit(slots){
  })(0,0,0);
  return best?best.p.filter(Boolean).join(' '):'';}
 function avdyP1(r){
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'', B=null, C=null, e=null, elRoot='';
+ var set=stackSet(), rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'', arch=set.arc?(ARCH[r.pi]||{}).nm||'':'', B=null, C=null, e=null, elRoot='';
  try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
  var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
  if(sp&&sp.sun){

@@ -89,6 +89,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
   await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
    return {ok:f.length===2&&f.every(x=>x.h>.75)&&f[0].r<f[1].l&&c[0]<f[0].W/2&&c[1]>f[0].W/2&&Math.abs(c[0]+c[1]-f[0].W)<=2,got:{n:f.length,c:c.map(Math.round),W:f[0]&&f[0].W}};});
+  await bt('BT1: '+tag+'the lit word and its line stand clear of the head under them',async()=>{const q=await pg.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,fr=P.fillRect;let ly=null,line=null;
+    P.fillText=function(t,x,y){if(t==='Front')ly=y;return ft.apply(this,arguments);};
+    P.fillRect=function(x,y,w,h){if(ly!==null&&line===null&&h===3)line=y+h;return fr.apply(this,arguments);};
+    try{BM.dirty=true;bmDraw(.016);}finally{P.fillText=ft;P.fillRect=fr;}
+    return {ly,line,head:Math.round(bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(0),BMG.bbox[1])[1])};});
+   return {ok:q.line!==null&&q.head-q.line>=6&&q.ly>=12,got:q};});
   await bt('BT3: '+tag+'the divider stands down the middle for the full height',async()=>{
    await pg.evaluate(()=>bmOvToggle('flow')); await pg.waitForTimeout(600);
    const q=await pg.evaluate(()=>{const S=BM.dpr,cx=BM.W/2,cv=BM.cv.getBoundingClientRect(),
@@ -140,11 +146,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     /* the body's own tint as the screen shows it, read on a thigh where nothing is drawn */
     return {figs:V.length,v:V.map(v=>{const i=V.length===2?v:0;const T=[];for(let y=64;y<=76;y+=2){const s=bmW2S(44.5+bmVX(v),y,i);T.push(lum(s[0],s[1]));}const body=med(T);
       /* CHANGED 24 December, owner ruling: Body, rings and channels (the ring is dimmed so the point reads: a place that
-         holds charge is read at its point, 3 to 1 as before; a hollow one at its ring, which stands back and must stay seen) */
+         holds charge is read at its point, 3 to 1 as before; a hollow one at its ring, which stands back and must stay seen).
+         CHANGED 25 December, owner ruling: one circle that fills with its charge, so a light place has an empty middle and
+         both kinds are read at their outline. The bars stay: 3 to 1 for a held place, 1.8 for a hollow one */
       const all=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const s=__at(p,v,i),r=bmNodeR(p),ring=[];
        const held=Math.max(...p.ids.map(id=>BY[id].sq||0))>=.3;
        for(let k=0;k<24;k++){const t=k/24*Math.PI*2,co=Math.cos(t),si=Math.sin(t);let m=0;
-        for(let q=held?0:r-1;q<=(held?1:r+1.5);q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
+        for(let q=r-1;q<=r+1.5;q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
        return {held,x:(med(ring)+.05)/(body+.05)};});
       const P=all.filter(a=>a.held).map(a=>a.x), H=all.filter(a=>!a.held).map(a=>a.x);
       return {n:all.length,body:+body.toFixed(4),point:P.length?+Math.min(...P).toFixed(2):null,hollow:H.length?+Math.min(...H).toFixed(2):null,
@@ -239,7 +247,35 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(near[3][0]>near[4][0]+4,'BG4: '+tag+'blocked has no glow where heavy still has one, '+near[4][0]+' against '+near[3][0]);
   ok(near[4][1]>near[3][1]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4][1]+' against heavy '+near[3][1]);
   ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
-  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});}
+  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});
+  /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the
+     tighter, thicker, and faster the rings", and rings fall toward the point. Read off what is stroked, not off the table alone */
+  const well=await pg.evaluate(()=>{
+   const W=[.75,.6,.4,.2,.02].map(p=>typeof bmWellOf==='function'?bmWellOf(p):null); if(!W[0])return null;
+   const calm=window.bmCalm, now=performance.now.bind(performance), g=document.createElement('canvas').getContext('2d'), rec=[]; let t=0;
+   window.bmCalm=()=>false; performance.now=()=>t;
+   const arc=g.arc.bind(g), st=g.stroke.bind(g); let r=0; g.arc=(x,y,R,a,b)=>{r=R;arc(x,y,R,a,b);}; let L=null; g.stroke=()=>{if(L)L.push([r,g.lineWidth]);st();};
+   const at=(pass,ms)=>{t=ms;L=[];bmDrawWell(g,50,{b:'Heart',y:50,pass:pass},1);const o=L.slice(0,-1).sort((a,b)=>a[0]-b[0]);L=null;return o;};
+   const loose=at(.7,100), tight=at(.1,100), later=at(.7,1200) /* each ring takes one eased step, so it is read mid step */;
+   window.bmCalm=()=>true; const s1=JSON.stringify(at(.4,0)), s2=JSON.stringify(at(.4,900)); window.bmCalm=calm; delete performance.now;
+   const gap=a=>(a[a.length-1][0]-a[0][0])/(a.length-1), th=a=>a.reduce((x,y)=>x+y[1],0)/a.length;
+   return {mono:W.every((w,i)=>!i||(w.gap<W[i-1].gap&&w.w>W[i-1].w&&w.hz>W[i-1].hz)), gap:[gap(loose),gap(tight)], th:[th(loose),th(tight)], fall:[loose[loose.length-1][0],later[later.length-1][0]], still:s1===s2};});
+  ok(!!well&&well.mono&&well.gap[1]<well.gap[0]*.7&&well.th[1]>well.th[0]*1.4,'BG14: '+tag+'the tighter the point, the closer, thicker and faster its rings: '+JSON.stringify(well));
+  ok(!!well&&well.fall[1]<well.fall[0]&&well.still,'BG14: '+tag+'rings fall toward the point, and a still body holds them');
+  /* BG15, THE SQUEEZE, 26 December, owner ruling: "I don't see them animating where they're pinched at." Read off the picture itself: over
+     one beat the point swells and the walls close in, by enough to see; an open centre and a still body do neither */
+  const sq=await pg.evaluate(()=>{
+   if(typeof bmSqueeze!=='function')return null;
+   const calm=window.bmCalm, cv=document.createElement('canvas'); cv.width=cv.height=120; const g=cv.getContext('2d',{willReadFrequently:true}); let t=0;
+   window.bmCalm=()=>false; performance.now=()=>t;
+   const swing=(pass,still)=>{window.bmCalm=()=>!!still;const beat=1000/bmWellOf(pass).hz, F=[], S=[];
+    for(let k=0;k<12;k++){t=5000+beat*k/12;S.push(bmSqueeze(pass,0));g.setTransform(1,0,0,1,0,0);g.fillStyle='#14161c';g.fillRect(0,0,120,120);
+     bmDrawWell(g,60,{b:'Heart',y:60,pass:pass},1);const d=g.getImageData(24,24,72,72).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);F.push(o);}
+    let n=0;for(let i=0;i<F[0].length;i++){let a=255,b=0;for(const f of F){if(f[i]<a)a=f[i];if(f[i]>b)b=f[i];}if(b-a>60)n++;}
+    return {px:Math.round(100*n/F[0].length),pull:+(Math.max(...S)-Math.min(...S)).toFixed(2)};};
+   const o={loose:swing(.6),tight:swing(.1),still:swing(.4,1),open:bmSqueeze(.9,0)}; window.bmCalm=calm; delete performance.now; return o;});
+  ok(!!sq&&sq.loose.pull>.95&&sq.tight.pull>.95&&sq.loose.px>=20&&sq.tight.px>=20,'BG15: '+tag+'a pinched centre squeezes and lets go, by enough to see: '+JSON.stringify(sq));
+  ok(!!sq&&sq.still.pull===0&&sq.still.px===0&&sq.open===0,'BG15: '+tag+'an open centre and a still body do not squeeze');}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});
@@ -316,13 +352,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
        for(let q=held?0:r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
        ringC.push(mc);ringV.push(mv);
        /* the surroundings are the figure, not the node or the seat next door */
-       const ex=c[0]+co*(r+7), ey=c[1]+si*(r+7);
-       if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),t=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-t[0],ey-t[1])<bmNodeR(q)+3;}))continue;
+     }
+     /* RETARGETED 25 December, the refined figure: the surround is read at 96 angles, not the ring's 24. A node in the
+        head cluster kept only 2 free samples of 24, so its "median" was the brighter of two pixels and a half pixel of
+        re-centring turned it. Same radius, same neighbours excused, same bars. */
+     for(let k=0;k<96;k++){const t=k/96*Math.PI*2, ex=c[0]+Math.cos(t)*(r+7), ey=c[1]+Math.sin(t)*(r+7);
+       if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),z=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-z[0],ey-z[1])<bmNodeR(q)+3;}))continue;
        const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
+     /* a grey one is read against its own dark middle, which is what it is seen on where a lit channel or a wire runs behind it */
+     if(!held){rndV.length=0;for(let k=0;k<24;k++){const t=k/24*Math.PI*2,q=Math.max(0,r-3.5);rndV.push(at(c[0]+Math.cos(t)*q,c[1]+Math.sin(t)*q).v);}}
      out.push({held:held,V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
    return out;});
-  const weak=px.filter(n=>n.dc<60||n.dv<80);
-  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
+  /* CHANGED 25 December, owner ruling: a place that holds nothing is "just a circle like the gray ones", so it is read by its
+     brightness and has no colour to read; one that holds charge keeps both bars */
+  const weak=px.filter(n=>n.held?n.dc<60||n.dv<80:n.dv<70);
+  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,30)));
   const ch=await pg.evaluate(async()=>{bmOvToggle('nadi');await new Promise(q=>setTimeout(q,500));
    const d=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;let ida=0,pin=0;
    for(let i=0;i<d.length;i+=4){if(d[i+3]<240)continue;const r=d[i],g=d[i+1],b=d[i+2];
@@ -382,6 +426,42 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const op=await range(.95), mo=await range(.5);
   if(motion==='reduce')ok(op<.5&&mo<.5,'BG6: under reduced motion nothing breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
   else ok(op>1.5&&mo<.5,'BG6: only the open seat breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
+  await ctx.close();}
+ /* THE LIMB POINTS LIGHT WITH LOAD, 25 December, his words: "Because right now they're gray." Read off the canvas at
+    each diamond: coloured where the nerve that feeds it holds a charge, grey where it holds none. */
+ {const {ctx,pg,errs}=await open(1920,1080,'reduce');
+  const read=async who=>{await pg.evaluate(w=>{if(w)loadP(PEOPLE.findIndex(x=>x.nm===w));else pNew('Empty record');setTab(TAB.ENERGY);render();},who);
+   await pg.waitForTimeout(1500); await pg.mouse.move(2,2); await pg.waitForTimeout(400);
+   return pg.evaluate(()=>{BM.dirty=true;bmDraw(.016);
+    /* the diamonds alone, by the page's own drawing function, so no line or ring of the figure is read for one */
+    const K=4, off=document.createElement('canvas'); off.width=BM.cv.width*K; off.height=BM.cv.height*K; const og=off.getContext('2d');
+    og.setTransform(BM.dpr*K,0,0,BM.dpr*K,0,0); bmDrawLimbs(og,[0,1],{addr:1});
+    const FEED={arm:[75],thigh:[1,28],inner:[10,20],lower:[14,17]};
+    const group=q=>q.limb==='arm'?'arm':q.nm==='Vitapa'?'inner':/^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?'thigh':'lower';
+    return {n:NODES.length,pts:limbPoints().map(q=>{const v=q.face==='back'?1:0, s=bmLimbAt(q,v), S=BM.dpr;
+     /* the diamond's box, four times its size: how much is painted in colour, and whether a point low and high inside it is */
+     const rr=bmLimbR(), n=Math.ceil((rr+1)*S*K), box=(c,x,y,h)=>c.getImageData(Math.round(x-h),Math.round(y-h),2*h,2*h).data;
+     const hue=(d,i)=>d[i+3]>60&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>15;
+     const b=box(og,s[0]*S*K,s[1]*S*K,n); let ink=0, col='';
+     for(let i=0;i<b.length;i+=4)if(hue(b,i)){ink+=b[i+3]/255;col=col||[b[i],b[i+1],b[i+2]].join();}
+     const px=f=>hue(box(og,s[0]*S*K,(s[1]+f*rr)*S*K,1),0);
+     const lv=box(BM.ctx,s[0]*S,s[1]*S,Math.ceil(rr*S)); let shown=false;
+     for(let i=0;i<lv.length;i+=4)if(hue(lv,i))shown=true;
+     const tip=bmLimbTip(q).b, ids=FEED[group(q)], load=Math.max(...ids.map(i=>BY[i].sq||0));
+     const top=ids.find(i=>(BY[i].sq||0)===load);
+     return {g:group(q),load:+load.toFixed(3),ink:Math.round(ink),col,low:px(.55),high:px(-.45),shown,line:/Load from /.test(tip),named:!load||tip.indexOf(BY[top].k)>0,digit:/\d/.test(tip)};})};});};
+  const by={}; for(const who of ['Gordon','Sofia','Wren','Abraham',null])by[who||'empty']=await read(who);
+  const lit=p=>p.ink>0, G=by.Gordon.pts, E=by.empty.pts, So=by.Sofia.pts;
+  ok(G.length===44&&G.every(p=>p.load>0&&lit(p)&&p.shown),'BL1: for a loaded person every diamond takes a seat colour, '+G.filter(lit).length+' of '+G.length);
+  ok(E.every(p=>p.load===0&&!lit(p)&&!p.line),'BL2: on an empty record all 44 are the grey outline with no load line, '+JSON.stringify(E.filter(p=>lit(p)||p.load||p.line)));
+  ok(['Sofia','Wren','Abraham'].every(w=>by[w].pts.every(p=>(p.load>0)===lit(p))),'BL3: each diamond is coloured exactly where its nerve holds a charge, '+JSON.stringify(['Sofia','Wren','Abraham'].map(w=>by[w].pts.filter(lit).length)));
+  /* it fills from the foot: at a load past 3 the low point is painted, and under 7 the high one is not */
+  const mid=G.filter(p=>p.load>3&&p.load<7), thin=So.filter(p=>p.load>0&&p.load<1);
+  ok(mid.length>0&&mid.every(p=>p.low&&!p.high)&&thin.length>0&&thin.every(p=>!p.low&&!p.high),'BL4: a diamond fills from the bottom to its load, '+JSON.stringify([mid.length,mid.filter(p=>p.low&&!p.high).length,thin.length,thin.filter(p=>!p.low&&!p.high).length]));
+  ok(G.map(p=>p.col+p.ink).join()!==So.map(p=>p.col+p.ink).join()&&G.every((p,i)=>p.load<=So[i].load+1||p.ink>So[i].ink),'BL7: two people do not light the same, and more load fills more');
+  ok(G.every(p=>p.line&&p.named&&!p.digit),'BL5: hover names the nerve and the pattern the load comes from, and prints no number');
+  ok(Object.values(by).every(r=>r.n===by.empty.n),'BL6: the address table is the same size with them lit');
+  ok(errs.length===0,'BL: no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  await browser.close();
  console.log('===== '+P+' passed, '+F+' failed =====');

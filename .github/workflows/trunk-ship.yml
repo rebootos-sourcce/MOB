@@ -133,6 +133,9 @@ jobs:
         run: node tests/trunksmoke.js 2>&1 | tee "$RUNNER_TEMP/trunksmoke.log"
       - name: trunk smoke floor
         run: mkdir -p "$RUNNER_TEMP/gates" && cp "$RUNNER_TEMP/trunksmoke.log" "$RUNNER_TEMP/gates/trunksmoke.log" && node tools/floors.js trunksmoke
+      # NO TEXT ON CQ'S SCREEN, owner ruling 25 December: one size, the state in his picture. Red stops the publish.
+      - name: no text on CQ's screen
+        run: SHORT=1 node tests/cqnotext.js
       # A second visit downloads nothing when the build has not changed, 24 December. Headless, under a second.
       # The ship job asks the live site the same thing after it publishes.
       - name: a second visit is answered 304
@@ -172,6 +175,9 @@ jobs:
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/
+          cp funnel/dist/cq-still.webp deploy/
+          cp funnel/dist/ring.js deploy/
+          cp -r funnel/dist/show deploy/
           cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

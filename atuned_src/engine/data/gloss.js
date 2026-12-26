@@ -168,6 +168,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
+'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
 'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
@@ -252,7 +253,7 @@ var UNPACK_BASE={
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ 'challenge:level':'A level comes at 13, 25, 38, 50 and 63 days you did the challenge, not in a row, and your coherence gains a point at 21, 42 and 63 of them.',
  /* QUESTS, 24 December (ui/questui.js). */
  'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
  'story':'A story is something that happened, told in your own words.',
@@ -439,6 +440,11 @@ var UNPACK_BASE={
  /* Expression the reading, as against expression the numerology number,
     which keeps the bare key above. Two meanings sat on one Summary page. */
  'field:expression':'Expression is the part of your coherence that gets past the charge you carry.',
+ /* The three parts of the formula bar (formulaBarHtml, ui/component.js),
+    keyed to it: the bare key 'held' counts addresses, another thing. */
+ 'part:through':'Through is the share of 100 that gets past the charge your body holds.',
+ 'part:held':'Held is the share of your coherence that the charge in your body sits on.',
+ 'part:unbuilt':'Unbuilt is the share of 100 your laws have not reached yet.',
  /* THE FOUR READINGS THAT HAD NO SENTENCE HERE, 18 November. Pull, Overshoot,
     Installed and Self-read shadow had their meanings typed into ANA_MET in
     ui/analytics.js and nowhere else, so the Analytics tile was the only place

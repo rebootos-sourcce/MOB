@@ -509,7 +509,38 @@ ACH_SOURCES.push(achMarkSource);
    not enough: a changed answer can stop a pattern forming with nothing done.
 
    An overshoot is the same pattern past its mark and an unnamed cluster has no
-   name to find, so neither earns. A complex is its two names in either order. */
+   name to find, so neither earns. A complex is its two names in either order.
+
+   AND HEAVIER IS NOT DONE. A pattern also stops forming when a feeling climbs
+   past its range, so one release and then one hard story landed Integrated on
+   a pattern that had only grown. Found now keeps the weight it was found at
+   (w:), and Integrated wants it lighter than that. A Found written before has
+   no weight and cannot be edited, so it is refused while any of its feelings
+   sits above its own range. A hyper complex has no emotions of its own to
+   weigh and keeps the older rule. */
+/* one saboteur's own emotions, each with the top of its range where the table
+   gives one. The reading's w swaps between two measures, so it cannot be used. */
+function achSabFeel(nm){
+ var row=SAB33_BY[KB_KEY(nm)];
+ if(row){var L=sabLevels(true); return row[1].map(function(q){return {v:L[q[0]]||0, hi:q[2]};});}
+ var lib=ALL_SAB.filter(function(s){return KB_KEY(s.nm)===KB_KEY(nm);})[0], seen={}, out=[];
+ ((lib&&lib.nids)||[]).forEach(function(i){var c=BY[i]&&BY[i].cf;
+  if(c&&!seen[c]){seen[c]=1; out.push({v:S.charge[c]||0, hi:10});}});
+ return out;}
+/* weight 0 to 10, the mean of those, and of both halves for a complex; null
+   where there is nothing to weigh. over is a feeling past its range. */
+function achPatWeight(fam,nm){
+ if(fam!=='sab'&&fam!=='cx')return null;
+ var each=(fam==='cx'?String(nm).split(' + '):[String(nm)]).map(achSabFeel);
+ if(!each.every(function(f){return f.length;}))return null;
+ var mean=function(l){return l.reduce(function(a,x){return a+x;},0)/l.length;};
+ return {w:+mean(each.map(function(f){return mean(f.map(function(q){return q.v;}));})).toFixed(2),
+  over:each.some(function(f){return f.some(function(q){return q.v>q.hi;});})};}
+function achGrown(fam,x){
+ var now=achPatWeight(fam,(x.ev[0]||'').slice(3));
+ if(!now)return false;
+ var was=x.ev.filter(function(s){return s.indexOf('w:')===0;})[0];
+ return was?now.w>=+was.slice(2):now.over;}
 function achPatId(fam,nm){
  return relHitPat(fam,fam==='cx'?String(nm).split(' + ').sort().join(' + '):String(nm));}
 function achPatNow(r){
@@ -530,17 +561,20 @@ function achPatSource(p,now,have){
     the words that found it were told today (achMarkSource's reason) */
  var dated=!!p.achieve||((p.story&&p.story.entries)||[]).some(function(e){return e&&pracDay(e.t)===today;});
  Object.keys(on).forEach(function(id){
-  if(!have['found:'+id])out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:['nm:'+on[id].slice(0,110),'seq:'+top]});});
+  if(have['found:'+id])return;
+  var ev=['nm:'+on[id].slice(0,110),'seq:'+top], wt=achPatWeight(id.split(':')[0],on[id]);
+  if(wt)ev.push('w:'+wt.w.toFixed(2));
+  out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:ev});});
  ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var id=x&&x.k.indexOf('found:')===0&&x.k.slice(6);
   if(!id||have['whole:'+id]||on[id])return;
   var from=+((x.ev.filter(function(s){return s.indexOf('seq:')===0;})[0]||'seq:0').slice(4));
   var ran=log.filter(function(e){return e.kind==='execute'&&e.seq>from&&(e.pats||[]).some(function(q){
    return achPatId(id.split(':')[0],q.nm)===id;});})[0];
-  if(ran)out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
+  if(ran&&!achGrown(id.split(':')[0],x))out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
  return out;}
 ACH_SOURCES.push(achPatSource);
-ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.ran=function(){return true;};
+ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.w=ACH_EVIDENCE.ran=function(){return true;};
 function achPatRows(p){
  return ((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&ACH_PAT_KEY.test(x.k);}).map(function(x){
   var nm=(x.ev.filter(function(s){return s.indexOf('nm:')===0;})[0]||'').slice(3);

@@ -64,7 +64,7 @@
    ============================================================ */
 const {chromium}=require('playwright');
 /* the intro between the door and the first card, walked: tests/intro.js */
-const {throughIntro}=require('./intro.js');
+const { throughIntro, pressFilm }=require('./intro.js');
 const path=require('path');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html');
 let PASS=0,FAIL=0;
@@ -202,6 +202,7 @@ function hold(tag,card,r,opts){
 
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
+pressFilm(browser);
 require('./net.js').guardBrowser(browser);
 
 for(const [W,H] of [[1600,1000],[390,844]]){

@@ -156,7 +156,7 @@ if($('allLaw'))$('allLaw').addEventListener('input',function(e){toYou();
 var TAB_KEY='source.tab', TAB_LANDED_KEY='source.landed';
 function tabKnown(k){
  var all=[].concat(typeof TABDEF!=='undefined'?TABDEF:[], typeof TABEXTRA!=='undefined'?TABEXTRA:[]);
- return all.some(function(t){ return t&&t.k===k; });}
+ return all.some(function(t){ return t&&t.k===k; })||(typeof TABFOLD!=='undefined'&&TABFOLD[k]!==undefined);}
 /* A HELD SURFACE IS NOT REOPENED, 17 November. Character came off the bar
    carrying .held (engine/core.js, above TABEXTRA's entry for it), and a device
    whose store still says 11 would reopen on a page with no door and no section
@@ -205,6 +205,8 @@ function tabLandFirst(){
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ if(typeof hubLeave==='function')hubLeave();
+ if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
     bar and their hosts moved inside Summary and Knowledge, so an integer that
     used to be a tab is now a request for the tab that carries it. Routing
@@ -216,7 +218,7 @@ function setTab(i){
     page: setTab(TAB.STORY) keeps whichever view STV.dash already holds,
     as it always has, and only the Story door's own press puts it back to
     the mini view (the bar's listener, below). */
- if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
+ if((i===TAB.REFLECT||i===TAB.IMPRINTS)&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
  /* the page Quick's Close goes back to (qpgClose, ui/quickrelease.js) */
  if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
@@ -492,7 +494,7 @@ function setTab(i){
  /* THE IMPRINTS PAGE, 27 November: drawn on the way in and emptied on the
     way out, the rule Summary keeps, because #imp and #strel are static
     hosts and stPaintAll reaches them on every keystroke on the Journal. */
- if(i===TAB.IMPRINTS)stImpsRender(); else stImpsClear();
+ /* the bank and the release are drawn by stRender and emptied by stRailClear now (mjPlace) */
  if(i===TAB.STORY)stRender();
  else { if(typeof stRailClear==='function')stRailClear();
   /* round TF: she only runs where she is seen, same rule pause/resume

@@ -100,8 +100,11 @@ function sumStoryParts(r){
  var loud=[].concat(r.sups,r.hys,r.cxs,r.sabs).sort(function(a,b){return b.w-a.w;})[0];
  var seats=flSeats(), stop=null;
  seats.slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
- var arch=(ARCH[r.pi]||{}).nm||'';
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'';
+ /* only what was picked or answered is said to be running (stackSet) */
+ var set=stackSet();
+ var arch=set.arc?(ARCH[r.pi]||{}).nm||'':'';
+ var rootNow=set.dom?(DOMAINS[S.doms[0]]||{}).r||'':'';
+ var tied=archTied()?' '+ARCH_TIED:'';
  var lean=leanRead(r);
  var p=[];
 
@@ -143,7 +146,8 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
+   +(!rootNow?(arch?'<span class="s-blk">What is actually running is '+archB(arch)+'. '+sumUn('running')+' '+sumUn('archetype:'+arch.toLowerCase())+'</span>':'')
+   :'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'.'+(arch?'':tied)+' '
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
@@ -155,12 +159,13 @@ function sumStoryParts(r){
         why, and "something was installed on top" was a story about a person
         the ledger cannot show. Round J13. */
      ? 'Those agree.'
-     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>');
+     : 'The blueprint says '+esc(elRoot)+'. Your energy runs '+esc(rootNow)+'. These differ.')+'</span>'));
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
-   +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
+   +'Date, time and place would put it in.'
+   +(rootNow||arch?' What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')
+     +'.'+(arch?'':tied)+' '+sumUn('running')+(rootNow?' '+sumUn(rootNow.toLowerCase()):'')
+     +(arch?' '+sumUn('archetype:'+arch.toLowerCase()):''):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
@@ -738,7 +743,10 @@ function sumFull(r){
     the masks. The conversation sits above the Reading and not below it,
     because under a long Reading an answer would land off screen from the
     button that asked for it. */
+ /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
+    Nothing draws for a reading that is not complete. */
  return sumWho(r,B,true)
+  +formulaBarHtml(formulaRead(r))
   +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
  /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every

@@ -10,6 +10,106 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Five levels, and Liberation is the first badge picture (25 December)
+
+His words: "Let's do 5." And on the Liberation master: "Liberation animation, fucking rad as fuck. Go do the rest. Yeah, make the rest like that. ... Yes, make the rest like the liberation badge. And then fill them all in and add it to the achievements. And get that motherfucker uploaded."
+
+- **Ruling 248 (three levels of 21 days) is OVERRIDDEN.** A challenge has five levels at 13, 25, 38, 50 and 63 kept days, not in a row (`CHAL_RULES` row 3, `engine/practice.js`).
+- **The score does not move.** Coherence points and credits are still three, at 21, 42 and 63 kept days (`CHAL_PAY`). Nobody loses a level: 21 days was 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete.
+- Liberation is drawn on the Achievements page and in its tile (`ui/badgeart.js`, `ui/badge_liberation.js`). A level earned by a press lands once; the story follows the fifth; old levels never play; still under reduced motion and Quiet.
+- The four other pictures first drawn were turned down and are not shipped. A challenge with no picture keeps what it showed.
+- Open: the other 13 pictures.
+
+Later the same night. The owner approved Liberation, Grounded Fire and
+Compassion and the look for the rest ("I like the liberation, grounded fire,
+compassion. Let's run with those."). The pictures turned down above were the
+first drawings, not these. Grounded Fire and Compassion are in. A picture is
+its file in atuned_src/badges/ and one row of badges.json; it is built the
+first time it is drawn. The rest loop he asked about ("What if I want to see
+these animations loop over and over again?") is built and switched off until
+he answers.
+All fourteen challenge pictures are in. The page keeps one big panel: the
+challenge pressed last, else the one the person is on.
+
+
+## Say bank to keep a line in rotation (25 December)
+
+The owner: "They choose to keep it. They can say keep. I think that's or bank or something like that... There's a voice command. It's somewhere in the software... that should also be added to the pop up, the tutorial pop up for the release." And: "Like say bank if you feel strong resistance and want to keep this in rotation."
+
+What holds: while a release plays and the microphone is open, "bank", "bank it", "keep" and "keep it" bank the line being heard, as heavy and hit already did. Whole phrase only, same clarity floor, and a line that holds the word is the narrator's echo. A banked line comes round again and the bank sound answers it. Nobody is ever asked to keep anything. The Journal and Body cards say "Say bank if you feel strong resistance and want to keep it in rotation.", or "Tap the line ..." when Voice is off or the microphone is refused. The run listens by default: Voice is on unless turned off, and the browser asks for the microphone once, at Begin.
+
+Since the same day a Generate or Quick session keeps it too, by voice or tap, with the same mark, sound and bank, and the Quick card says the words. The mark keeps the words that were on screen; the line comes round again in a later run as that pattern's own line.
+
+## The thread symbol asks, and keeps only on a yes (25 December)
+
+The owner: "if I press the threads button, threads should use deep CQ questions to surface threads ... maybe I can set up my threads, or maybe it will pull one of its threads, and then we can just talk from there." The press welcomes and asks, or offers a kept thread. A thread carries no weight on the record, so the one offered is the newest (the team's pick). A follow up asks what they meant by their own words and reads nothing into them. A yes writes through the talk's own path (srcPluckKeep, then srcThrKeep). What is noticed today is the lists in engine/pluck.js and a named feeling; words on no list are not noticed, and the questions go on without them. Nothing is drawn on CQ's screen.
+
+## Nothing is kept without a yes, threads too (25 December)
+
+The standing rule is "nothing kept without a yes". A thread the words found was still written once the person answered. It now waits, in page memory only, with the ones the model hears, and both are written by the same yes to "Keep this?". A no, no answer, or leaving the talk writes nothing. Saving the journal by its button is not that yes. Threads already on a record are not touched. Held by `tests/pluckpage.js`, `tests/threadpin.js` and `tests/hubloop.js`.
+
+## CQ gives the daily summary, only when asked (25 December)
+
+His words: "CQ should also be able to do a daily summary." "So I'm saying when I say summary, I'm asking about the type of summary that is in the summary section." "It's like giving it full daily reading of how, like, different perspectives of how you can see yourself through your system." And when it is given: "Only when you ask." No evening offer and no notification.
+
+What holds: asking ("give me my daily summary", "what did I do today", "how was today") reads the Summary page a view at a time, score, mind, body, energy, spirit, in the page's own sentences, with next, more and stop, the three parts of the score first. It is spoken and nothing is drawn on the CQ screen, on his ruling that no text ever pops up there. What the person did today is one closing sentence, with the one next step the app already asks for. A day with nothing on it says so. `ui/hubday.js`; `tests/hubday.js` holds it.
+
+**The team's picks, his to change.** CQ points to the page and does not move the screen. "Show me my summary" still opens the page; "read my morning" is still the morning reading.
+
+## CQ lists, reads and runs today's ritual (25 December)
+
+**His words.** "I should be able to ask CQ what my rituals are for the day, for the morning, and to provide the audiobooks for the rituals." And, from a voice call: "when I say like CQ, run today's session or run today's ritual, it should pop up with what the information is of that session for the day. And the time and how long it's going to take. And then prepare the person to just relax... Whatever the ritual is."
+
+- **The list** is the plans due today and the affirmation and challenge rows on today's week. "Morning" is a clock time before 12, or "when" words that say so. A ritual with no time is named as having none.
+- **There is no recorded ritual audiobook.** "Play" is the studio voice reading each practice's own written instructions, and kept affirmation lines, one after another. The only recording in the repository is `audio/atuned-opening.wav`, his opening voice for the release screen, not used here.
+- **Nothing is drawn on the CQ screen** (his ruling, 25 December: no text ever pops up there). The card is on the Ritual page only.
+- **Run** puts up that card (steps, time of day, minutes), says the release's own settling lines and starts on a yes. Pause, resume, skip and stop by voice. A plan tied to a place opens the ordinary release, on its own yes.
+- **Team picks, his to change.** A practice step waits its own minutes, or until "next". "Start my ritual" answers as before; "run" is the word that walks it. Nothing is marked done by hearing or running a ritual. No affirmation or gratitude step is added where the ritual holds none.
+
+## Threads by meaning go live in the app (25 December)
+
+Asked "Can I put threads by meaning live in the app once it's built and passes its tests?" the owner typed: "Put threads live". This covers the app only. The server change (a wider catch, never a guess said back) stays an unmerged pull request and needs its own yes.
+
+- A catch the reply asks about is now a thread: the next turn answers it. It is written only when the person says yes to "Keep this?", and a no writes nothing.
+- The app no longer throws away the model's catch for a question, a request, a correction, good news or a feeling that differs from the named one. Exact words, a cut quote, a half heard turn and safety still do. This replaces that part of the 24 December catch entry.
+- A feeling guessed onto a person's words ("you sound resigned", "that sounds lonely" pinned on their line) is cut from a written reply. "That sounds hard." stays, the 21 December ruling.
+- Held by `tests/pluck.js`, `tests/pluckpage.js`, `tests/srcline.js` and `tools/cqexam.js --gate`.
+
+## 25 December: CQ acts at once on small things, and asks before it saves or deletes
+
+He said yes to this split, put to him by the team. CQ acts right away on small harmless things (open a page, explain it). It asks "want me to go ahead?" before anything that saves or deletes (add to the bank, delete a story). This holds whether the person's words or the model picked the action. It is not a yes to real model runs or to any server merge or deploy.
+
+## 25 December: what CQ is now. Engaging and following up come first
+
+The change, as he described it: CQ started as an assistant that captured your journal and showed you your story. Now it is the intelligence layer that guides a person through all the systems. (The team's wording of what he said.)
+
+His words: "we know that CQ needs to be at 100 coherence. We know that it needs to operate within the 21 laws. Of morality because any degradation is a signal, is a threat. These are things that we know. We know that it's meant to be warm, friendly, soft, kind of like a gentle, person who keeps holds you to account. At the same time, we want it to be able to kind of like read our information so we can see a person's whole from the inside out. And so the fact that she's not engaging, the fact that she's not following up or pulling threads means that there's rules that are just like fucking it all up, and that needs to be resolved first." Then: "With the other things in mind, by the way." And on the rules: "not take all the limits off. Why don't we go through line by line first?"
+
+What holds. The rules that stop CQ engaging, following up and pulling a thread are reviewed first, line by line, with him. No limit or checker is switched off before that review. The review keeps his standing rulings in view: one question at a time, never states a plan, no advice to see a doctor, nothing kept without a yes, guesses never said back, a body place or feeling only if named or agreed, warm and not stern, within the 21 laws.
+
+Open: which rules go. That is his call, from the table.
+
+## The Journal and Imprints are one page. "Build merged page" (25 December)
+
+His words, after the mockup: "Build merged page". One frame: CQ, the bank and vault and the views on the left, today's lines over the bank in the middle, the release on the right. Story stays its own page. `tests/discovermerge.js` holds it.
+
+- OVERRIDDEN: the 27 November split of Discover into Journal and Imprints. `TAB.IMPRINTS` keeps its integer and folds onto the Journal.
+- OVERRIDDEN on this page only: asked, not picked (5 December). What was said today is already chosen in Release, so Release now then Begin is two presses. Each can be taken out.
+- Nothing is kept without a yes. "Add to bank" keeps today's story, says so only once the browser has it, and plays a small coin sound.
+- Talk is in the left column's upper right corner. CQ's four symbols sit under CQ.
+- The keyboard button turns the middle into the day's lines over a box that says "Type here", with the mic and Done. Enter sends, Shift and Enter is a new line, speech fills the box to be read first.
+- Hidden, not removed: the Journal's left rail of counts, the Generate and Imprints buttons, Complex to Supercomplex (under Saboteur), the run's settings (behind Settings).
+
+## Intention is who you want to become, not rituals kept (25 December)
+
+Asked "is true intention who you want to become, rather than how many rituals you keep?", he typed: "Who I want to become".
+
+What holds: rituals done against rituals said is kept word, on the integrity side, and no screen labels it intention. Intention is the person's own stated becoming from the avatar setup (`becomingRead`, `engine/ladder.js`), null when not said, never 0. Each history row records whether one was set. No number reads it yet. Open, his call: how to measure intention from acts that match the stated becoming.
+
+## The safety check reads more phrasings (25 December)
+
+Approved by the owner: the safety check's phrase list and its reading of an answering "no" are widened. What happens after it trips is unchanged.
+
 ## A thread goes off meaning, and the words only add (25 December)
 
 His words: "it should be going off meaning", and "It should be going off meaning and intention, not explicit words." The team's pick, shipped: the shapes of a line with more than one reading (should, held back, stopped, two minds, coming back, putting off) are now heard, handed to the reply model to ask where one is live, and asked on the device where none is. Three lines the small words wrongly shut out are read again. Not built, and it needs a server change: the model returning the thread itself. Held by `tests/pluck.js`.
@@ -25,6 +125,11 @@ OVERRIDDEN in part, the 20 December removal of the who-you-are-becoming and rele
 What reaches release, through existing paths only: the sentence of what holds them back orders the avatar's release queue when a known pattern is heard in it (`avatarMarks`, `engine/avatar.js`). It adds no charge and marks no body place. Nothing else exists for a sentence with no story behind it.
 
 **The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
+
+
+## No text on CQ's screen. Permanent (25 December)
+
+His words, over a picture of Discover > Story as it arrived, his old talk and "Keep it?" with a yes and a no drawn under the circle: "There should be no text popping up ever on this page." No conversation, transcript, card, question or yes and no row on landing, reload, return, profile switch, a press or a talk. The circle keeps its full size. Two exceptions: the keyboard, pressed in this visit, opens the typing line and shows CQ's answer to what was typed, and closing or leaving clears it; the safety line draws as it did. A voice that cannot play, or no microphone, is a mark on Talk. Unsaved words are held in the Journal, and CQ asks about them aloud at the next talk or press. No hover or focus label opens on that page either (ui/tip.js), and controls keep their names for a screen reader. One gate hides everything on the screen that is not named (hubCss, ui/hub.js); tests/cqnotext.js holds it. This overrides the yes card, the drawn talk and the one tap line on that page.
 
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
@@ -6055,3 +6160,40 @@ repeat, it is set to the largest size that can, and the screen says how many lin
 His words: "There's three buttons at the bottom, which are avatar, release, and ritual. By the way, great additions. It seems like this is a good page for us to actually set up the avatar. Set up the ritual. So if I never go to the actual ritual builder, if I click on these buttons, then CQ knows that I'm asking for the avatar stuff. And if the avatar hasn't been set up, then I'm prompted to walk through basic setup. With the avatar. Same thing with the ritual."
 
 Built in `engine/hubsetup.js` and `ui/hubsetup.js`; `tests/hubsetup.js` holds it. The avatar is set up when both of his questions of 19 December are answered: "Who are you becoming and who are you releasing?" The ritual is set up when one is running. Team picks, open to his correction: the ritual setup asks the practice, the days and the time, takes a length when it is said, leaves the place empty and runs three weeks, as the New ritual pop-up does. Nothing is saved before a yes. A no asks again. The person's own words are shown on the card and never spoken back. "Not now" or "stop" keeps what was answered. Affirmations are not part of it until beta. Release is unchanged.
+
+## CQ affirms a finished act, and never asks if that was it (25 December)
+
+His words: "Not was that who you want to become. CQ should affirm. You're moving closer to who you want to become. All right, so when someone does something positive, CQ should kind of affirm that. Like, good job, you're moving closer."
+
+The proposed question, whether that was who they want to become, is dead. It is never asked.
+
+What ships, team picks marked: a ritual kept, a practice or challenge day, a side quest or challenge finished and a release run to its end get one short spoken line from `AFF_LINES` (`engine/affirm.js`), some in the person's own words. One per act, one per minute (pick), never twice running. After the save only. Nothing for an undo, a refused save, a release ended early, a story or a bank, or near a loss, a hurt or the safety line. No text on the CQ screen. With the voice off or not heard, the finish message on the other pages carries the line. No number moves.
+
+## The laws are CQ's eyes, never her sermon (25 December)
+
+His words: "You should embody the universal laws. Right? She should understand it. Intuitively, because those are the tools in which she utilizes to kind of see the person as a whole person." And: "I don't want it to be like a heavy-handed. This isn't a spiritual app per se."
+
+`engine/lawsee.js` is keyed on the 13 laws of nature already in the knowledge base: what to notice, one question, a plain answer if the law is asked for by name. She never names a law unasked. Her guesses are never said back: an observation is spoken only when the person's own words said it. After harm or loss no law is brought, and when the repeat is how others treat them the questions that would put it on the person stay shut (team pick of the four rows).
+
+## A heavier story is never Integrated (25 December)
+
+Quest design, slice 1. A pattern stops forming when a feeling climbs past its range as well as when it is let go, so a release followed by a hard story awarded Integrated to a pattern that had grown.
+
+- Found keeps the weight it was found at. Integrated wants the pattern lighter than that.
+- A Found made before today has no weight. It is refused while any of its feelings sits above its own range. A hyper complex has no weight and keeps the older rule.
+- A badge already given wrongly stays on the record. The only window is from 18:04 UTC on 25 December, when pattern badges went live, to this publish: a record needs a full release through the pattern and then a heavier story inside those hours. The records are on people's own devices, so they cannot be counted from here.
+- Quick Release now writes the run line, so a pattern finished from Quick can be Integrated. Its card still draws no Hit or Hold.
+
+## The Compass stands on the same ground as the Field and the Body. Ruled 25 December.
+
+The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
+
+## "What should I work on?" is answered from real releases (26 December)
+
+Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing, starts nothing and moves no page, so a side quest stays the small branch off the road that it is.
+
+- Every number is a release run on a copy, through the same writers a release uses, and the shared reading is put back.
+- A percent only shows where the weight it was found at was saved, and only on a saboteur, never on an archetype.
+- The bite is cut to the patterns left. With none left it is ground already opened, which is free.
+- She asks no question yet. Nothing is there to take a yes until slice 3.
+- Which saboteurs sit under each archetype is the team's draft, for the owner to correct.

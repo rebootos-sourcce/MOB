@@ -1,9 +1,17 @@
 # What's running
 
-## 25 December, 17:55 UTC. The newest note, and it wins over every one below
+## 26 December, 00:30 UTC. The newest note, and it wins over every one below
+
+- **Live and seen:** on the Compass, solid red and green cards, limbo from 40 to 60, and a side quest pocket. The Compass background matches the Body page. A new account from the quiz gets a true Summary. Saying bank in Quick keeps a line.
+- **Being built:** five levels and moving badges on Achievements, Liberation first. Page pop-ups that point at the real page. The questions spoken with CQ, still hidden.
+- **Next:** quests, step 2, then the universal laws drawn as one moving story.
+
+## 25 December, 17:55 UTC. Older than the note above, which wins
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
+- **Quests, step 2:** ask CQ "What should I work on?" and she names one saboteur and why.
+- **Quests, step 1:** a heavier story can no longer award Integrated, and a release run from Quick now counts toward it.
 - **Fixed and live:** the compass follows your profile. CQ stays still when you press its buttons, and the atmosphere is back. Each page has a pop-up. Quick sets you up before the first line, and Begin says why. Body wires and marks are back, and points moved to where their names say. Reward sounds play.
 - **Achievements is back on the front:** 15 of 17. The whole system you described is not there yet and is being checked against your plan.
 - **Still open from today:** one merged Journal and Imprints page, Add to bank with its cha-ching, a real CQ conversation and its rules review, calmer complex levels on the Body page.
