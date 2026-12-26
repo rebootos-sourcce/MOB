@@ -23,7 +23,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
   const srv = http.createServer((q, r) => { const f = { '/atuned.html': APP, '/atuned-quiz.html': QUIZ }[q.url.split(/[?#]/)[0]];
     if (!f) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(f).pipe(r); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://localhost:' + srv.address().port + '/';
-  const B = await chromium.launch();
+  const B = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   const ctx = async w => { const c = await B.newContext({ viewport: w === 390 ? { width: 390, height: 844 } : { width: 1600, height: 1000 } }); c.setDefaultTimeout(90000);
     /* the opening film waits for a press on a first visit (ui/intro.js), and the app is not booted until it lifts; this gate is not about the film */
     await c.addInitScript(() => { try { localStorage.setItem('source.intro.seen', '1'); } catch (e) {} });

@@ -276,9 +276,11 @@ function achRender(){
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
- var grp=function(attr,nm,mark,col,list){
+ /* the plate is dark in both looks, so a seat's header mark wears the seat colour lifted for a dark ground
+    (PAL_TWIN): Snow's deep Crown violet read 1.82 to 1 on it, 26 December (tests/darktwin.js) */
+ var grp=function(attr,nm,mark,col,list,hm){
   return '<section class="ach-band" '+attr+' style="--c:'+col+'">'
-   +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
+   +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"'+(hm?' style="color:'+hm+'"':'')+'>'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var bans=achBanHtml(rows,M,pick);
@@ -292,7 +294,7 @@ function achRender(){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
    var m=M[t.id];
-   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));});
+   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}),PAL_TWIN[b]);});
  if(sab.length)h+=grp('data-grp="sab"','Saboteurs','<path d="'+ACH_SAB_IC+'"/>','var(--mid)',sab.sort(sort).map(function(t){
   var m=M[t.id], col=m&&m.b?seatCol(m.b):'var(--mid)';
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));

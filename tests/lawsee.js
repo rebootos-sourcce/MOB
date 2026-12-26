@@ -56,5 +56,5 @@ for (const t of ['My dad died and every Sunday it comes back.', 'He hit me again
   ok(E.lawSee && E.lawSee(['I feel stuck.', t]) === null, 'no law after: "' + t + '"');
 ok(E.lawSee && E.lawSee(['I had toast for breakfast.']) === null, 'most talk fits no law, and none is forced');
 ok(E.lawNamed && E.lawNamed('rhythm') === 'E12' && E.lawNamed('cause and effect') === 'E08' && E.lawNamed('correspondence') === 'E04' && E.lawNamed('vibration') === 'E02' && E.lawNamed('the jungle') === null, 'a law asked for by name is found');
-console.log('\n' + (n - bad) + '/' + n + ' passed');
+console.log('\n' + (n - bad) + ' passed, ' + bad + ' failed');
 process.exit(bad ? 1 : 0);

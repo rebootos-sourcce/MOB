@@ -887,6 +887,26 @@ jobs:
           - { gate: unpack, timeout: 20, command: node tests/unpack.js }
           - { gate: layer-observatory, timeout: 20, command: node tests/layer-observatory.js }
           - { gate: recordlink, timeout: 20, command: node tests/recordlink.js }
+          # 26 December: written and run by no job. Each passed on the trunk of that day.
+          - { gate: achladder, timeout: 20, command: node tests/achladder.js }
+          - { gate: achpattern, timeout: 20, command: node tests/achpattern.js }
+          - { gate: avease, timeout: 20, command: node tests/avease.js }
+          - { gate: bodydial, timeout: 20, command: node tests/bodydial.js }
+          - { gate: cheer, timeout: 20, command: node tests/cheer.js }
+          - { gate: cqface, timeout: 20, command: node tests/cqface.js }
+          - { gate: lawsee, timeout: 20, command: node tests/lawsee.js }
+          - { gate: lawtalk, timeout: 20, command: node tests/lawtalk.js }
+          - { gate: nobar, timeout: 20, command: node tests/nobar.js }
+          - { gate: nozero, timeout: 20, command: node tests/nozero.js }
+          - { gate: owner25, timeout: 20, command: node tests/owner25.js }
+          - { gate: pcmstream, timeout: 20, command: node tests/pcmstream.js }
+          - { gate: pulse-probe-fixture, timeout: 20, command: node tests/pulse-probe-fixture.js }
+          - { gate: relquiet, timeout: 20, command: node tests/relquiet.js }
+          - { gate: ritplay, timeout: 20, command: node tests/ritplay.js }
+          - { gate: surgery, timeout: 20, command: node tests/surgery.js }
+          - { gate: talkowner, timeout: 20, command: node tests/talkowner.js }
+          - { gate: threadmark, timeout: 20, command: node tests/threadmark.js }
+          - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
           - { gate: valuefelt, timeout: 20, command: node tests/valuefelt.js }

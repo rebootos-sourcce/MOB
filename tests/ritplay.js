@@ -148,6 +148,6 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 
   ok(errs.length === 0, 'no page error: ' + errs.join(' | '));
   await browser.close();
-  console.log('\n' + (n - fails.length) + '/' + n + ' passed');
+  console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

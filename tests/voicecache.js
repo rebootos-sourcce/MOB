@@ -11,7 +11,7 @@
 const fs=require('fs'),path=require('path');
 const src=f=>fs.readFileSync(path.join(__dirname,'..','atuned_src','ui',f),'utf8');
 const nod=src('srcnod.js'), fix=src('storyui.js');
-let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
+let bad=0,n=0;const ok=(c,m)=>{n++;console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
 const key=(s,name)=>(s.match(new RegExp('var '+name+"='([^']+)'"))||[])[1];
 const nk=key(nod,'SRC_NOD_KEY'), fk=key(fix,'SRC_VOICE_FIX_KEY');
 ok(nk&&nk!=='source.ack2.'&&nk!=='source.ack1.','nod clip key is past the old style: '+nk);
@@ -20,4 +20,4 @@ ok(!/getItem\(\s*'source\.(ack1|ack2)\./.test(nod),'nothing reads an old nod key
 ok(!/getItem\(\s*'source\.fixv1\.(?!index')/.test(fix),'nothing plays an old fixed line back (only its index is read, to sweep it)');
 ok(/removeItem\('source\.ack2\.'\+v\)/.test(nod),'the stale nod clips are swept');
 ok(/removeItem\('source\.fixv1\./.test(fix),'the stale fixed lines are swept');
-console.log(bad?bad+' failed':'voicecache: all held');process.exit(bad?1:0);
+console.log((n-bad)+' passed, '+bad+' failed');process.exit(bad?1:0);
