@@ -87,7 +87,7 @@ function lpChain(x){
  if(x.truths)op.push(x.truths+' '+unp('truth line',x.truths===1?'truth line':'truth lines'));
  st.push(['Opened',op.length?op.join(', '):'nothing opened here yet']);
  if(x.protocols.length)st.push(['Practice',lpPlural(x.protocols.length,'practice aims','practices aim')+' here'
-  +(x.practised?', '+unp('practised','practised')+' '+lpPlural(x.practised,'time','times'):'')]);
+  +(x.practised?', '+unp('practised','practiced')+' '+lpPlural(x.practised,'time','times'):'')]);
  if(x.evFor||x.evAgainst)st.push(['Evidence',unp('evidence',x.evFor+' for')+', '+x.evAgainst+' against']);
  /* WHAT YOU SAID CHANGED after each release here, the answers counted in the
     order the question offers them, in the question's own words (RV_SAY). A
@@ -142,7 +142,7 @@ function loopHtml(r,where){
     the rail and on a phone the halves stack; on Summary they stand side by
     side, so the list is not squeezed into four narrow columns. */
  var a='<div class="lp-figs">'+lpFig('confirmed','Confirmed',L.confirmed)+lpFig('unanswered','Unanswered',L.unanswered)
-  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practised',L.practice.events)+'</div>';
+  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practiced',L.practice.events)+'</div>';
  var b='';
  if(!L.patterns.length){
   b+='<p class="lp-note">Nothing read yet, so no '+unp('pattern')+' is traced. Write what happened and each '

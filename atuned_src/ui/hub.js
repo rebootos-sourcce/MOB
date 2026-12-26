@@ -716,6 +716,7 @@ function hubAnswer(intent,armed){
      offer on another day. A story still keeps its own thread when it is told. */
  }
  if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm',armed);
+ if(k==='story'&&intent!=='confirm')hubKeepMark(true);
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
@@ -890,7 +891,7 @@ cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
-cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:function(a){return a.held?'Okay. Not kept yet. Your words are still here.':'Okay. Nothing saved.';}},keep:{preview:hubKeep,run:hubStoryKeep}}});
+cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:function(a){return a.auto?'Okay. I won\'t ask again. Your words are still here.':a.held?'Okay. Not kept yet. Your words are still here.':'Okay. Nothing saved.';}},keep:{preview:hubKeep,run:hubStoryKeep}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
@@ -1034,8 +1035,8 @@ var HUB_HELD='You were telling me this. Keep it?';
 function hubHeldDue(){
  var h=STV.held;
  if(!h||h.asked||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||S.tab!==TABREAL(TAB.STORY)||showOnly()||HUB.armed||HUB.story||stSafe()||srcSafe(ST_TEXT)
-  ||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
- h.asked=true;
+  ||hubKeepNoed()||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
+ h.asked=true; hubKeepMark(false);
  HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true,nocard:true};
  talkrHub('',HUB_HELD); hubNote(HUB_HELD);
  return HUB_HELD;}
@@ -1043,6 +1044,81 @@ function hubHeldUnheard(played,why){
  if(played||/^(?:stale|cut|talkedOver)$/.test(why||''))return;
  if(HUB.armed&&HUB.armed.held)HUB.armed=null;
  if(STV.held)STV.held.asked=false;}
+/* CQ OFFERS TO KEEP A STORY BY ITSELF, 26 December. A tester told nine lines and none were kept: the
+   only way in was to say "I'm done" and then yes, and nothing said so. So once a real story has gone quiet
+   CQ asks, once, aloud. Nothing is kept without the yes. A no is not asked again for that story, and a
+   question left unanswered is asked again only after more has been told. The mark is a hash and a length
+   in this browser, never their words. */
+var HUB_KEEPQ='Thank you for telling me that. Shall I keep it?';
+var HUB_KEEP_MS=15000, HUB_KEEP_KEY='source.keepasked';
+var HUB_K={t:null,at:0,away:false,tried:false};
+/* the words that would be kept, when there is enough in them to be a story; '' otherwise */
+function hubKeepStory(){
+ var t=stSaid().trim(), n=t?t.split(/\s+/).length:0;
+ return n>=25||(n>=8&&(parseStory(t).hits.length||srcSpot(t)))?t:'';}
+function hubKeepHash(t){
+ var x=String(t).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40), h=5381;
+ for(var i=0;i<x.length;i++)h=(h*33+x.charCodeAt(i))>>>0;
+ return h;}
+function hubKeepAll(){try{return JSON.parse(STORE.get(HUB_KEEP_KEY)||'{}')||{};}catch(e){return {};}}
+function hubKeepRec(t){var m=CURP&&hubKeepAll()[CURP.id]; return m&&m.h===hubKeepHash(t)?m:null;}
+function hubKeepMark(no){
+ var t=stSaid().trim(); if(!CURP||!t)return;
+ var all=hubKeepAll(); all[CURP.id]={h:hubKeepHash(t),n:t.length,no:!!no};
+ try{STORE.set(HUB_KEEP_KEY,JSON.stringify(all));}catch(e){}}
+function hubKeepForget(){
+ var all=hubKeepAll(); if(!CURP)return; delete all[CURP.id];
+ try{STORE.set(HUB_KEEP_KEY,JSON.stringify(all));}catch(e){}}
+function hubKeepNoed(){var m=hubKeepRec(stSaid().trim()); return !!(m&&m.no);}
+function hubKeepArm(line,t,held){
+ HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:t,held:held,auto:true,nocard:true,wait:(SRC_THR.wait||[]).slice()};
+ talkrHub('',line); hubNote(line);}
+/* the question to say now, armed, or '' */
+function hubKeepDue(){
+ if(!CURP||showOnly()||S.tab!==TABREAL(TAB.STORY)||HUB.story||HUB.set||(HUB.armed&&hubStaged(HUB.armed))||hubRunning()||(typeof OB!=='undefined'&&OB.open)
+  ||stSafe()||srcSafe(ST_TEXT))return '';
+ var t=hubKeepStory(); if(!t)return '';
+ var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
+ var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
+ if(!srcLineOk(line,{kind:'reading'}))return '';
+ if(held)h.asked=true;
+ hubKeepMark(false); hubKeepArm(line,t,held);
+ return line;}
+/* a question nobody could hear was not asked, unless the line is on screen beside their typing */
+function hubKeepUnheard(played,why){
+ if(played){hubListen(HUB.sayN); return;}
+ if(/^(?:stale|cut|talkedOver)$/.test(why||'')||HUB.typing)return;
+ if(HUB.armed&&HUB.armed.auto)HUB.armed=null;
+ hubKeepForget(); HUB_K.tried=true;}
+/* ONE LOOK A SECOND. Quiet means nothing new told, nothing half typed or half said, and nothing of CQ's on
+   its way; a question of CQ's own left hanging is given twice as long. Leaving the page and coming back is
+   also an end: the offer is made shortly after they return. Nothing is said before they have pressed or
+   typed anything, because a browser plays no voice until then. */
+function hubKeepTick(){
+ if(typeof STV==='undefined'||!CURP)return;
+ var now=Date.now();
+ if(document.hidden||S.tab!==TABREAL(TAB.STORY)){HUB_K.away=true; HUB_K.tried=false; return;}
+ if(HUB_K.away){HUB_K.away=false; HUB_K.at=Math.min(HUB_K.at,now-HUB_KEEP_MS+2000);}
+ if(HUB_K.t!==ST_TEXT){HUB_K.t=ST_TEXT; HUB_K.at=now; HUB_K.tried=false; return;}
+ /* half typed is read off the fields that are on the page: a sent line can be left in SRC_CDRAFT after a
+    reply that never came, and it would hold the question back for good */
+ var cin=document.getElementById('stcin');
+ if(SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort||ST_LIVE||String(HUB.draft||'').trim()||(cin&&cin.value.trim())){HUB_K.at=now; return;}
+ if(HUB_K.tried||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;
+ var last=HUB.log.filter(function(x){return x.pid===CURP.id;}).slice(-1)[0];
+ if(now-HUB_K.at<HUB_KEEP_MS*(last&&/\?$/.test(last.line)?2:1))return;
+ var line=hubKeepDue();
+ if(line)stSrcSpeak(line,{rest:true,kind:'reading',onEnd:hubKeepUnheard});}
+/* MORNING SAYS WHY IT CANNOT RUN, 26 December. It jumped to the Story with its reason in a line nobody
+   could see. It is said aloud, and a story that is only waiting to be kept is offered. */
+var HUB_MORN_KEEP='Morning reads from a story you keep, and this one isn\'t kept yet. Shall I keep it?';
+var HUB_MORN_TELL='Morning reads from a story you keep. Tell me one, and say yes when I ask to keep it.';
+function hubMornWhy(){
+ var t=CURP&&!showOnly()&&!stSafe()&&!srcSafe(ST_TEXT)?hubKeepStory():'', ask=!!t&&!hubKeepNoed(), line=ask?HUB_MORN_KEEP:HUB_MORN_TELL;
+ if(!srcLineOk(line,{kind:'reading'}))return '';
+ if(ask){hubKeepMark(false); hubKeepArm(line,t,false);} else {talkrHub('',line); hubNote(line);}
+ stSrcSpeak(line,{rest:true,kind:'reading'});
+ return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox';
@@ -1088,6 +1164,7 @@ if(typeof document!=='undefined'){
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
   hubTap(b.id.slice(5));});
+ setInterval(hubKeepTick,1000);
  addEventListener('input',function(e){if(e.target&&e.target.id==='hubline')HUB.draft=e.target.value;});
  addEventListener('focusin',function(e){if(e.target&&e.target.id==='hubline')HUB.focus=true;});
  addEventListener('keydown',function(e){

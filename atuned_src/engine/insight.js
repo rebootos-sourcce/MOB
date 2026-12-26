@@ -1207,7 +1207,7 @@ function insKindNoun(kind){
  return insArt(w)+' '+w;}
 function insParasOther(sel,o){
  var nm=sel.nm||'';
- var lead=sel.kind==='core'?'The core is the centre of the wheel.':(nm?insCap1(nm)+' is '+insKindNoun(sel.kind)+'.':insCap1(insKindNoun(sel.kind).replace(/^an? /,''))+' is selected.');
+ var lead=sel.kind==='core'?'The core is the center of the wheel.':(nm?insCap1(nm)+' is '+insKindNoun(sel.kind)+'.':insCap1(insKindNoun(sel.kind).replace(/^an? /,''))+' is selected.');
  var cl1=[insClause(insSeg(lead,['model:'+sel.kind],'model'),0)];
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){

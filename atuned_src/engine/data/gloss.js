@@ -144,7 +144,7 @@ var UNPACK_BASE={
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
  'spot:throat':'The front of your neck, from under your jaw down to the soft dip between your two collarbones.',
- 'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the centre of your chest.',
+ 'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the center of your chest.',
  'level:crown':'No bundle of nerves sits under the top of your head, only the outer layer of the brain, and most of the nerves of your head join lower down at the brainstem.',
  'cortex':'The cortex is the wrinkled outer layer of your brain under the top of your head, and it is not a bundle of nerves.',
  'level:eye':'This bundle of nerves sits in the cavernous sinus, a pool of veins beside the small bony cup in the middle of your skull.',
@@ -191,7 +191,7 @@ var UNPACK_BASE={
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */
- 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centres, in hertz.',
+ 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
  'previous milestone':'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
  'harmonic timeline':'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
  'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
@@ -239,7 +239,7 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the colour your figure gives off: each point\'s colour, as strong as that point is open.',
+ 'auric field':'The auric field is the color your figure gives off: each point\'s color, as strong as that point is open.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
@@ -310,7 +310,7 @@ var UNPACK_BASE={
  'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
  'rel:vault':'Your vault is every address you have ever released, kept on your record.',
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
- 'rel:quiet':'The colour behind a word is the weight it carried, and it fades by as much as this release took off.',
+ 'rel:quiet':'The color behind a word is the weight it carried, and it fades by as much as this release took off.',
  'rel:lighter':'A line you marked heavy before, said again to the end this time and left unmarked.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
@@ -385,13 +385,13 @@ var UNPACK_BASE={
     the rest mean the same thing on every page but this one says what the
     figure does with it. */
  'held places':'Held places are the places in your body holding a story, and a reading of them is taken each time you commit a story or finish a release.',
- 'char:light and breath':'Coherence lights the field and vitality moves it, and the glow behind the figure is the colour your whole field gives off, mixed by how bright each point is.',
+ 'char:light and breath':'Coherence lights the field and vitality moves it, and the glow behind the figure is the color your whole field gives off, mixed by how bright each point is.',
  'char:coherence':'Coherence is when what you mean, what you do and what your body does point the same way, and it sets how wide, bright and whole the figure and field are.',
  'char:vitality':'Vitality is how much energy the field has, and it sets how far and how fast the field breathes.',
  'char:decoherence':'Decoherence is your shadow, the charge on all your addresses against the most they could hold, and it opens the gaps in the field.',
  'char:assemblage points':'The bar shows how closed a point is, from the charge on its own addresses, and past about a third the field pinches there, runs slow and breaks up, while an open point swells.',
  'char:addresses':'Each point is one address, most sit round the body at the height of their point and go slowly round the spine, and size and brightness are the address\u2019s charge.',
- 'char:rings':'A ring in a point\u2019s own colour marks a saboteur, the body under it dims with its weight, and a second ring outside a bold one marks a complex.',
+ 'char:rings':'A ring in a point\u2019s own color marks a saboteur, the body under it dims with its weight, and a second ring outside a bold one marks a complex.',
  /* THE FIELD'S LEFT MENU, round RB and the P3 menu pass. Every reading on the
     rail is one bar with its mark and its one word inside it, and the word is a
     carrier of its sentence here, read with the rail context so a word that
@@ -479,7 +479,7 @@ var UNPACK_BASE={
  'confirmed':'Confirmed means you said yes, this pattern is yours, or you chose a practice to work on it.',
  'unanswered':'Unanswered means the instrument read this from what you wrote, and you have not said yes or no to it yet.',
  'declined':'Declined means you turned down a practice the instrument suggested, and your record keeps that.',
- 'practised':'Practised counts the rituals on your record that were done.',
+ 'practised':'Practiced counts the rituals on your record that were done.',
  'not done':'Not done counts the times in a row a ritual came due and was not marked done.',
  'from your words':'From your words means a feeling word you wrote names this pattern.',
  'from the seat':'From the point means your words pointed at this part of the body, and the instrument picked the spot there because no word named one.',
@@ -501,7 +501,7 @@ var UNPACK_BASE={
  'client:confirmed':'Confirmed means the client said yes, this pattern is theirs, or chose a practice to work on it.',
  'client:unanswered':'Unanswered means the instrument suggested this pattern or a practice for it, and the client has not said yes or no.',
  'client:declined':'Declined means the client turned down a practice the instrument suggested, and the record keeps that.',
- 'client:practised':'Practised counts the days in this window a practice was done in full or in part.',
+ 'client:practised':'Practiced counts the days in this window a practice was done in full or in part.',
  'client:done':'Done means the practice was run start to finish that day.',
  'client:part done':'Part done means the practice was started that day and some of its steps were run.',
  'client:skipped':'Skipped means the client chose not to run it that day, which is a choice and does not count as a miss.',

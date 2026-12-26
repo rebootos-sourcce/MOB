@@ -62,7 +62,7 @@ const ev=async(pg,fn,arg)=>{try{return await pg.evaluate(fn,arg);}catch(e){retur
   ok(r.a&&r.a.n==='10','ten days kept still stand at ten twenty days later, got '+(r.a&&r.a.n));
   ok(r.a&&!/days? ago|ended|new one starts|last run/i.test(r.a.text),
    'no sentence counts the absence or promises a new run, got '+JSON.stringify(r.a&&r.a.text.slice(0,200)));
-  ok(r.a&&/Last practised \d{1,2} [A-Z][a-z]+\./.test(r.a.text),'it gives the date of the last day practised instead');
+  ok(r.a&&/Last practiced \d{1,2} [A-Z][a-z]+\./.test(r.a.text),'it gives the date of the last day practised instead');
   ok(r.a&&/Longest held: 10 days\./.test(r.a.text),'and the longest row, with its unit');
   ok(r.means&&r.a&&r.a.title===r.means,'the figure carries the one meaning of a streak, got '+JSON.stringify(r.a&&r.a.title));}
 
@@ -96,11 +96,11 @@ const ev=async(pg,fn,arg)=>{try{return await pg.evaluate(fn,arg);}catch(e){retur
    'and the Goal card names the mark alone, nothing in the past tense, got '+JSON.stringify(r.g0&&r.g0.slice(-120)));
   ok(/data-tip="Mark one ritual done\./.test(r.t0||''),
    'and the Compass line it used to print inline is still there, one press away, got '+JSON.stringify((r.t0||'').match(/data-tip="[^"]*"/)));
-  ok(/^Three days Practise on three days\./.test(r.c1||'')&&!/on the record/.test(r.c1||''),
+  ok(/^Three days Practice on three days\./.test(r.c1||'')&&!/on the record/.test(r.c1||''),
    'after one day the next is Three days and says what it takes, got '+JSON.stringify(r.c1));
-  ok(/Next mark ?Three days\b/.test(r.g1||'')&&!/Practise on three days\./.test(r.g1||''),
+  ok(/Next mark ?Three days\b/.test(r.g1||'')&&!/Practice on three days\./.test(r.g1||''),
    'on the Ritual page too, the mark alone, no inline sentence');
-  ok(/data-tip="Practise on three days\./.test(r.t1||''),'and the tooltip still carries it');}
+  ok(/data-tip="Practice on three days\./.test(r.t1||''),'and the tooltip still carries it');}
 
  console.log('\n=== L1. Opened is addresses everywhere, and the marker distance says patterns ===');
  {const r=await ev(pg,()=>{

@@ -1881,7 +1881,10 @@ function stSaid(){
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
- return at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;}
+ var said=at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;
+ /* and a line of small talk is left out wherever it was said (hubSmall, engine/hubintent.js), after a reload too */
+ var L=said.split('\n'), kept=L.filter(function(x){return !hubSmall(x);});
+ return kept.length===L.length?said:kept.join('\n');}
 function stCommit(chime){
  /* AN ENTRY THAT READS AS NOTHING IS STILL THE PERSON'S OWN WORDS, round NZ,
     21.I1. This used to refuse the whole commit whenever the sniffer found no
@@ -6268,7 +6271,7 @@ function srcPeerDiscourseFrame(input){
  }
  // A bounded morphology table relates an action to its own gerund. The
  // object is open vocabulary, not a predefined list of tasks.
- var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practising',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
+ var morphology={repair:'repairing',paint:'painting',repaint:'repainting',write:'writing',read:'reading',build:'building',clean:'cleaning',sort:'sorting',organize:'organizing',organise:'organising',finish:'finishing',prepare:'preparing',review:'reviewing',edit:'editing',pack:'packing',plan:'planning',complete:'completing',assemble:'assembling',restore:'restoring',replace:'replacing',polish:'polishing',wash:'washing',design:'designing',draft:'drafting',record:'recording',practice:'practicing',practise:'practicing',study:'studying',learn:'learning',check:'checking',fix:'fixing',update:'updating',sign:'signing',submit:'submitting',schedule:'scheduling',install:'installing',publish:'publishing',send:'sending',renew:'renewing',file:'filing',translate:'translating',measure:'measuring'};
  if(/^(wanted|planned|hoped|intended|meant|want|plan|hope|intend)$/.test(verb)&&low[at]==='to'){
   stage='intention';stance=verb;at++;
  }else if(/^(started|began|continued|finished|completed)$/.test(verb)){

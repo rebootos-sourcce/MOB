@@ -43,7 +43,7 @@ function mirrorDayActs(r){
  try{var day=ritToday0(), cl=ritChallenge({});
   chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
    var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
- try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practise '+p.nm,TAB.RITUAL);}catch(e){}
+ try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practice '+p.nm,TAB.RITUAL);}catch(e){}
  add('Write in the Journal',TAB.STORY);
  if(SI.some(function(l){return !insLawRead(l.nm);}))add('Answer the next questions','questions');
  return A;}

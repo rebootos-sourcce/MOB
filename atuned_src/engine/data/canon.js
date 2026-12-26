@@ -344,7 +344,7 @@ const CHILD=[
  {nm:'Shock',       opp:'Groundedness',addr:'Prefrontal and dermis',      loc:'forehead, skin',     seat:'3rd Eye',ic:'M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M12 12m-4.5 0a4.5 4.5 0 109 0 4.5 4.5 0 10-9 0',
   sub:[{nm:'Alert',  val:'wanted',  d:'The jolt that stops the body and puts every sense on what just happened. It lands, it is felt, and it passes through the skin.'},
        {nm:'Frozen', val:'unwanted',d:'The flood that outruns the nerve. It scatters into the skin, the body goes still or goes absent, and the charge sits on the surface.'}]},
- {nm:'Sad',         opp:'Happy',       addr:'Cardiac plexus',             loc:'centre chest',       seat:'Heart',  ic:'M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z'},
+ {nm:'Sad',         opp:'Happy',       addr:'Cardiac plexus',             loc:'center chest',       seat:'Heart',  ic:'M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z'},
  {nm:'Surprise',    opp:'Readiness',   addr:'Upper chest and back',       loc:'upper torso',        seat:'Heart',  ic:'M12 3v18M7 7c-3 2-3 9 0 11M17 7c3 2 3 9 0 11',
   sub:[{nm:'Delight',val:'wanted',  d:'The unexpected lands and the chest opens to it. A quick breath in, the eyes widen, then the body settles toward what arrived.'},
        {nm:'Startle',val:'unwanted',d:'The unexpected lands before it is framed and the body braces first. Shoulders lift, the breath catches, and the brace does not let go.'}]},
@@ -600,11 +600,11 @@ const SI=[
  /* a branch. it divides by a rule it did not choose. */
  {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3',meta:"a branch. it divides by a rule it did not choose."},
  /* one point, dead centre of the ring. nothing either side of now. */
- {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead centre of the ring. nothing either side of now."},
+ {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead center of the ring. nothing either side of now."},
  /* a bowl. it holds because it sits below what it holds. */
  {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0',meta:"a bowl. it holds because it sits below what it holds."},
  /* a level, and the bubble reading centre. */
- {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading centre."},
+ {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading center."},
  /* two arcs leaning into each other, meeting under load. */
  {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8',meta:"two arcs leaning into each other, meeting under load."},
  /* a chain link opened. the load it carried is set down, not cut. */

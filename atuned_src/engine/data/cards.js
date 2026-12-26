@@ -271,7 +271,7 @@ const AXCARD=[
   track:'I am too small to be seen.',
   rel:'closed to receiving. I am letting go of the smallness at this address. I am letting go of the belief that what is present cannot be for me.',
   inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. I am open to receive.'},
- {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Centre chest, bilateral, lung influence',
+ {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Center chest, bilateral, lung influence',
   track:'I cannot move forward.',
   rel:'in grief. I am letting go of the weight at this address. I am letting go of the hold on what was or what never came to be.',
   inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. I have room to expand fully. I can breathe the present moment.'}];

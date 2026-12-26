@@ -351,7 +351,9 @@ function questNamed(kind,id){
   var run=questActive(CURP,k)[0]; if(!run)return;
   var r=questDid(CURP,run.id,{kind:kind,id:id},{by:'rule'});
   if(r.ok&&!questKeep(CURP,r).ok)status('That is on your record. Your quest did not take the day.','fail');});
- if(questWaiting())questPaint();}
+ if(questWaiting())questPaint();
+ /* and the ritual's own row, which read "On, Run now" after the release that closed it, until the page was left */
+ if(typeof ritTab==='function'&&ritTab())ritRender();}
 
 /* ---------------- "I see something here" ----------------
    One pick, one question, and nothing saved until it is answered

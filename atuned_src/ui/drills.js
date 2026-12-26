@@ -716,8 +716,8 @@ function runCoreDrill(){
     +(r.benign?'expanding':'contracting '+fmtPct('lean',r.malig))+'</b>. ')+'Radiance <b>'
   +fmtPct('radiance',r.radiance)+'</b>. The field is the geometry of that '
   +'radiance. It is harmonic, so patterns sit at registers rather than '
-  +'anywhere, and what radiates outward tends to carry the colour of the '
-  +'loudest point. The core takes its colour from the coherence ramp, so '
+  +'anywhere, and what radiates outward tends to carry the color of the '
+  +'loudest point. The core takes its color from the coherence ramp, so '
   +'saturation and size are coherence and nothing else.</p>'
   +gatesBlock(null);
  rdShell(h);}
@@ -1101,7 +1101,7 @@ function runFetterDrill(c){
      not tipped either way. DECISIONS.md carries the full ruling and the map
      to EX, the figure that moves with this across every nerve at once. */
   +'<div class="pm-eye">Which way it leans</div><p class="ad-p">Held high or installed high, either one '
-  +'is this nerve pulled to that side. Level between them is the centre, where it is not pulled either way.</p>'
+  +'is this nerve pulled to that side. Level between them is the center, where it is not pulled either way.</p>'
   +'<div class="pm-eye">It runs '+at.length+' addresses</div><div class="ad-rows">'
   +at.slice(0,10).map(addrRow).join('')
   +(at.length>10?'<div class="pm-more">and '+(at.length-10)+' more</div>':'')+'</div>';

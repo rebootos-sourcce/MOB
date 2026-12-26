@@ -6192,6 +6192,14 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 
 The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
 
+## CQ offers to keep a told story (26 December)
+
+From a fresh tester's walk. Nothing is kept without a yes, as before.
+
+- Once a real story has gone quiet, or when they come back to the page, CQ asks once, aloud. A no is not asked again for that story.
+- Small talk is left out of the Journal.
+- The chips under a saved sentence read "Release pride around this." They replace rule 323's sentences in the person's voice ("I'm prideful around that."), which read as an accusation. The owner can put them back.
+
 ## The yes to a quest: now, later or no (26 December)
 
 Quest design, slice 3. The owner's words lead: "I see something here." One question, and nothing is saved until it is answered.

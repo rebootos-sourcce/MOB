@@ -308,7 +308,7 @@ function rit9WeekHtml(st){
  var empty=!lines.length?'<p class="r9-empty">Nothing on this week. Press New ritual to add one.</p>':'';
  var key=RIT_KINDS.filter(function(K){return K.week!==false;}).map(function(K){
   return '<span class="r9-k"'+rvTip(K.nm,K.says)+'><i style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i>'+esc(K.nm)+'</span>';}).join('')
-  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own colour.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
+  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own color.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
  return '<div class="r9-wh"><button type="button" class="r9-arw" data-act="wk" data-d="-1" aria-label="Week before"'+(RIT.wk<=lo?' disabled':'')+'>'+ritIc('back')+'</button>'
   +'<h3 class="r9-date" data-say="value">'+esc(range)+'</h3>'
   +'<button type="button" class="r9-arw" data-act="wk" data-d="1" aria-label="Week after"'+(RIT.wk>=RIT_WK_AHEAD?' disabled':'')+'>'+ritIc('fwd')+'</button>'
@@ -445,6 +445,9 @@ function rit9RightHtml(st){
    +'<span class="r9-acn"><svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg><b>'+(n?n:'\u2013')+'</b>'+(n?'<small>'+(n===1?'day':'days')+'</small>':'')+'</span>'
    +'<span class="r9-acl">'+esc(nm)+'</span></span>';};
  var kept=P&&P.kept, can=P&&P.live&&!(P.why&&!P.kept);
+ /* THE TIMER IS HERE TOO, 26 December: a tester could not find a way to run Box Breathing, because the
+    timer sat one press away behind the ritual's name. The same button and the same count (ritTimer). */
+ var tmr=P&&P.t==='plan'&&P.live?ritTimerHtml(P.p):'';
  /* one nobody has taken on offers that, and not a Kept that would be refused */
  var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
    +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
@@ -458,7 +461,7 @@ function rit9RightHtml(st){
   +'<hr class="r9-sep"><h4 class="r9-leg">Last 30 days</h4>'
   +'<div class="r9-bxs" role="group" aria-label="Last 30 days">'+D.days.map(function(X){return rit9BoxHtml(X,st.today);}).join('')+'</div>'
   +'<hr class="r9-sep">'+rit9SumHtml(P)
-  +foot+'</div></div>';}
+  +tmr+foot+'</div></div>';}
 
 /* ---------------- the New ritual pop-up ---------------- */
 function rit9PopOpen(o){
@@ -645,6 +648,7 @@ function rit9Click(ev){
   case 'r9-qgo': questPickGo(id); ritRender(); return;
   case 'r9-quest': setTab(TAB.INTAKE); avSub('quest'); return;
   case 'r9-morn': mornOpen(); return;
+  case 'timer': ritTimer(id); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
@@ -853,6 +857,8 @@ function rit9Css(){
   '.r9-kk{color:var(--dim);font-size:calc(11*'+u+');font-weight:600;align-self:center}',
   '.r9-how summary::after{content:"\\00a0+";color:var(--dim)}','.r9-how[open] summary::after{content:"\\00a0\\2212"}','.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
   '.r9-how p{margin:0;font-size:calc(13*'+u+');line-height:1.5}',
+  '.r9-right .rv-tmr{justify-content:center;margin:auto 0 calc(10*'+u+');width:100%}',
+  '.r9-right .rv-tmr+.r9-kept{margin-top:0}',
   '.r9-kept{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(48*'+u+');border:0;border-radius:12px;background:#1B1714;color:#fff;font:inherit;font-size:calc(16*'+u+');font-weight:600;cursor:pointer}',
   '.r9-kept svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}',
   /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept

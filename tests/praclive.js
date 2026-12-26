@@ -210,7 +210,7 @@ function worker(){
    return l?{n:l.textContent,cls:l.className,today:String(new Date().getDate())}:null;});
   ok(end&&end.n===end.today&&/st-scheduled/.test(end.cls),'a real client\'s window ends today, not marked yet: '+JSON.stringify(end));
   ok(JSON.stringify(acc.v)==='["1","1","4"]','streak 1, kept 1, missed 4, counted off the rituals the client runs: '+JSON.stringify(acc.v));
-  ok(acc.row==='practised yesterday','the list says so too, got "'+acc.row+'"');
+  ok(acc.row==='practiced yesterday','the list says so too, got "'+acc.row+'"');
   ok(acc.field.loop.unanswered===0&&!acc.field.loop.declined.length&&acc.field.loop.patterns.every(x=>x.state==='confirmed'),
    'no unanswered or declined pattern left the client\'s device');
   await pr.pg.screenshot({path:OUT+'/live-person.png'});
@@ -305,7 +305,7 @@ function worker(){
   ok(db.active7[gid]===true&&db.active7[gid2]===false,'active7 is published: practised this week for one, not for the other '+JSON.stringify(db.active7));
   await pr.pg.evaluate(async gid=>{PL.snap={}; PRAC_TICK={}; await pracLiveRead(); await plOpen(gid);},gid); await wait(1200);
   const row2=await pr.pg.evaluate(g=>document.querySelector('[data-plo="'+g+'"]').innerText,gid2);
-  ok(/not practised this week/.test(row2),'with Field off the list still says whether they practised this week: '+row2.replace(/\n/g,' | '));
+  ok(/not practiced this week/.test(row2),'with Field off the list still says whether they practised this week: '+row2.replace(/\n/g,' | '));
 
   /* notes */
   await pr.pg.evaluate(()=>{const s=document.querySelector('[data-sec="prnotes"]'); if(s&&!s.classList.contains('open'))s.querySelector('.lsec-hd').click();});

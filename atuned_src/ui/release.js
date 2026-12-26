@@ -598,6 +598,9 @@ function relBegin(){
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
+ /* the closing is priced again here: the ready screen priced it before the run's dose was set, so a
+    96 line run showed "You finished your release: 1600 lines." while it played */
+ relClosePlan();
  /* the ready screen first, in Audiobook too: Begin is pressed before the
     eyes close, and the opening line is still the voice's first */
  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;

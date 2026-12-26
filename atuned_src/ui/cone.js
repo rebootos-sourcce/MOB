@@ -849,7 +849,7 @@ function rgsPickAt(x,y){
 }
 function rgsTipAt(x,y){
  var best=rgsPickAt(x,y);if(!best)return '';
- if(best.core)return 'Your coherence, as the light at the centre.';
+ if(best.core)return 'Your coherence, as the light at the center.';
  var n=best.n, nm=/_Unnamed$/.test(n.k)?'An address with no name yet':n.k;
  return nm+((n.sq||0)>=4?', held at ':', at ')+n.b+'.';}
 /* one seat's circle, set to what it does now. The ring is the seat's own
@@ -1483,9 +1483,9 @@ function coneOpen(inTab){
    +'aria-label="'+(CONE.climb
      ?'The climb.'
      :CONE.top
-     ?'The compass from the top. Seven assemblage points bent around your coherence, and eight axes, each with its coherent pole at the rim and its inversion at the centre.'
+     ?'The compass from the top. Seven assemblage points bent around your coherence, and eight axes, each with its coherent pole at the rim and its inversion at the center.'
      :CONE.shells
-     ?'The registers. Seven shells of light, one per point, Root on the outside and Crown at the centre. Each address is a patch on its point\'s shell, and where it holds charge the patch falls in and goes dark. The light at the centre is your coherence.'
+     ?'The registers. Seven shells of light, one per point, Root on the outside and Crown at the center. Each address is a patch on its point\'s shell, and where it holds charge the patch falls in and goes dark. The light at the center is your coherence.'
      :'The registers. Seven shells of light, one per point.')
    +'"></canvas>'
    /* the climb board (clSvg, below), laid over the canvas's own box */
@@ -1807,7 +1807,7 @@ function ladderHtml(){
  if(!s.days)
   h+='<p class="ld-p">Nothing on the record yet. Mark a ritual done and the first day is on.</p>';
  else if(!s.live)
-  h+='<p class="ld-p">'+(lastOn?'Last practised '+esc(lastOn)+'. ':'')
+  h+='<p class="ld-p">'+(lastOn?'Last practiced '+esc(lastOn)+'. ':'')
    +(s.best>1?'Longest held: '+dys(s.best)+'.':'')+'</p>';
  else if(s.best>1&&s.best<s.run)
   h+='<p class="ld-p">Longest held: '+dys(s.best)+'.</p>';
@@ -1848,7 +1848,7 @@ function ladderHtml(){
     the figures said nought. COPY.md, Value: a dash is the honest glyph for
     nothing yet, and it is not zero. Round J13. */
  var ldn=function(n,one,many){return n?n+(n===1?one:many):'\u2013';};
- var LG=[['Practised',ldn(l.minutes,' minute',' minutes')]];
+ var LG=[['Practiced',ldn(l.minutes,' minute',' minutes')]];
  if(l.planned>l.minutes)LG.push(['Planned',
   (l.planned-l.minutes)+((l.planned-l.minutes)===1?' minute':' minutes')]);
  LG=LG.concat([['Saved',ldn(l.rituals,' ritual',' rituals')],

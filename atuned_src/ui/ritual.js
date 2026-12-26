@@ -694,7 +694,7 @@ function ritComplexHtml(k){
   +'<div class="tcx-col"><div class="pm-eye">Release</div>'
   +'<div class="tcx-cap">The old pattern'+(row.opp?', as '+unp('inversion',row.opp):'')+'</div>'+list(row.release)+'</div>'
   +'<div class="tcx-col tcx-in"><div class="pm-eye">Install</div>'
-  +'<div class="tcx-cap">Practise this instead</div>'+list(row.install)+'</div></div>'
+  +'<div class="tcx-cap">Practice this instead</div>'+list(row.install)+'</div></div>'
   /* the pole, phrase by phrase, under the two columns it explains and above the
      rituals that act on it */
   +((pole&&pole.upm)?'<div class="pm-eye">At full expression</div>'+poleMeansHtml(pole,'up')
