@@ -82,6 +82,24 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     ok(s.felt === true && /running/i.test(s.sum) && /energy leans/i.test(s.sum), t + 'with a charge held and a domain picked both are said');
     ok(!/Warrior/.test(s.sum), t + 'and the archetypes still are not: ' + (s.sum.match(/.{0,60}Warrior.{0,60}/) || [''])[0]);
     ok(p.errs.length === 0, t + 'no page error ' + JSON.stringify(p.errs)); await p.context().close(); }
+  /* THE PAYOFF, 25 December: the page they land on leads with what their own
+     answers say, and two very different people read differently */
+  { const seen = [];
+    const people = { one: i => i < 21 ? [10, 9, 8, 7, 6, 2, 1][i % 7] : i < 33 ? (i === 22 ? 10 : i === 27 ? 9 : 3) : (i === 34 ? 9 : 2),
+      two: i => i < 21 ? [1, 2, 3, 5, 8, 9, 10][i % 7] : i < 33 ? (i === 30 ? 10 : i === 32 ? 8 : 2) : (i === 39 ? 10 : i === 41 ? 7 : 1) };
+    for (const who of Object.keys(people)) { const p = await ctx(1600), t = 'person ' + who + ': ';
+      await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p, { values: people[who] });
+      await p.waitForSelector('#qz3-account[data-ready="1"]'); const href = await p.getAttribute('#qz3-account', 'href');
+      await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p); await join(p);
+      const x = await p.evaluate(() => { const b = document.getElementById('sumbody'), ps = Array.from(b.querySelectorAll('.s-p')).map(e => e.innerText.replace(/\s+/g, ' ').trim()), f = qzFull(CURP.intake.reads), r = compute();
+        return { ps, f, text: ps.join(' | '), sabs: r.sabs.filter(s => s.named).map(s => s.nm), tip: Array.from(document.querySelectorAll('[role=tooltip]')).filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0').map(e => e.textContent) }; });
+      seen.push(x);
+      ok(/^You said /.test(x.ps[0]) && /^Your strongest laws: /.test(x.ps[1]) && /Your lowest: /.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
+      ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
+      ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
+      ok(!/no birth data|Nothing is held|No avatar|saboteur/i.test(x.text) && /^Add your birth date and who you want to become/.test(x.ps[x.ps.length - 1]) && !x.sabs.length, t + 'what is missing is one last invitation, and no saboteur: ' + x.ps.slice(-1));
+      await p.context().close(); }
+    ok(seen[0].ps[1] !== seen[1].ps[1] && seen[0].f.arch.names.join() !== seen[1].f.arch.names.join() && seen[0].f.kid.names.join() !== seen[1].f.kid.names.join(), 'two very different people get different summaries'); }
   { const p = await ctx(1600); await p.goto(base + 'atuned.html'); await up(p); await join(p);
     await p.evaluate(() => { CURP.laws[SI[0].nm] = 7; loadProfile(CURP); pSave(); }); const b = await at(p);
     await quiz(p); await p.goto(base + 'atuned.html'); await up(p); const s = await at(p);
