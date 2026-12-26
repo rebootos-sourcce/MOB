@@ -1460,7 +1460,7 @@ var LIMBPTS=[
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
-  rule:'the pubic crest, where the superficial inguinal ring is (ANAT, the row of address 18)',
+  rule:'the pubic crest, where the superficial inguinal ring is',  /* ANAT, the row of address 18 */
   at:function(L){return L.vitapa;}},
  {nm:'Lohitaksha', lab:'Top of the thigh', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
   rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
