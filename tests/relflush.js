@@ -49,7 +49,7 @@ const booted=async p=>{try{await p.waitForFunction(
    cards:[...document.querySelectorAll('#strel [data-rm]')].map(x=>+x.getAttribute('data-rm')),
    picks:Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number),
    runOff:!!(document.getElementById('strun')||{}).disabled,
-   tab:S.tab===TAB.IMPRINTS}));
+   tab:S.tab===TABREAL(TAB.IMPRINTS)})); /* one page with the Journal since 25 December */
   const fresh=async n=>{
    await pg.evaluate(k=>{if(typeof obClose==='function')obClose(); relClose&&RUN.open&&relClose();
     CHARGES.forEach(c=>{S.charge[c]=7;}); setTab(TAB.IMPRINTS);

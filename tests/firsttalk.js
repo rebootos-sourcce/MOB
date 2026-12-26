@@ -86,6 +86,14 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-sum.png', fullPage: true });
   await p.context().close();
 
+  /* SAID WHILE A QUESTION WAITED: it goes on the story too (hubSetKeepSaid) */
+  { const DAY = 'Yesterday my father called and told me he is selling the house.';
+    let q = await open(); await type(q, 'set up my ritual'); await type(q, DAY); let r = await see(q);
+    ok(r.draft.includes(DAY), 'a day told while the ritual asks is not lost: ' + JSON.stringify(r.draft));
+    await type(q, 'in the morning before I leave for work every day'); r = await see(q);
+    ok(!/before I leave/.test(r.draft), 'and an answer about when stays off the story: ' + JSON.stringify(r.draft)); await q.context().close();
+    q = await open(); await q.click('#stcd-thread'); await q.waitForTimeout(900); await type(q, DAY); r = await see(q);
+    ok(r.draft.split(DAY).length === 2, 'and one told to the Thread question is kept once: ' + JSON.stringify(r.draft)); await q.context().close(); }
   /* THE RELOAD */
   const back = async () => { const q = await open(); await type(q, STORY); await q.reload(); await boot(q);
     await q.evaluate(() => { if (S.tab !== TAB.STORY) setTab(TAB.STORY); });

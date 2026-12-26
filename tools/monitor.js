@@ -151,7 +151,7 @@ const FLOOR_CANVAS=60;
        silent failure the canvas lesson at the top of this file is about. */
     if(hid==='prac'){
      const cv=await p.evaluate(()=>{
-      var c=document.querySelector('#prac canvas[data-prcv]'); if(!c)return null;
+      var c=document.querySelector('#prac canvas#bmcv'); if(!c)return null;  /* the figure is the Body page's own canvas now */
       var w=c.width,h=c.height; if(!w||!h)return {w:0,h:0,lit:0};
       var cx=c.getContext('2d'), d=null;
       try{ d=cx.getImageData(0,0,w,h).data; }catch(e){ d=null; }
@@ -281,8 +281,10 @@ const FLOOR_CANVAS=60;
    jr.forEach(r=>{
     const bad=r.story<FLOOR
      ||(r.nm==='journal'&&r.shown)
-     ||(r.nm==='full'&&(!r.shown||r.none||r.pills!==7))
-     ||(r.nm==='full story'&&(!r.shown||r.pills!==7||r.left<FLOOR));
+     /* "Build merged page", 25 December: the Journal's left rail of counts is hidden, not removed.
+        So it is still built, with its seven pills, and it is not on the screen */
+     ||(r.nm==='full'&&(r.shown||r.none||r.pills!==7))
+     ||(r.nm==='full story'&&(r.shown||r.pills!==7||r.left<FLOOR));
     rows.push([wn,who,{journal:'jnl',full:'jnl rail','full story':'jnl story'}[r.nm],bad?'EMPTY':'ok',r.story,r.text,
      'Journal '+r.nm+': #story, #stleft '+(r.shown?'shown':'hidden')+' '+r.left+' markup, '+r.pills+' seats'+(r.none?', nothing read yet':'')]);
     if(bad)fails.push(wn+'/'+who+'/journal '+r.nm+' did not render as it should: '+JSON.stringify(r));});
