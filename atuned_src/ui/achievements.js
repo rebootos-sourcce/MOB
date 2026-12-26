@@ -254,6 +254,8 @@ function achBanCss(){
 function achBanHtml(rows,M,pick){
  var list=[];
  BADGEART.ids().forEach(function(id){var t=rows.filter(function(r){return r.id===id&&achIsBanner(r);})[0]; if(t)list.push(t);});
+ /* theirs first */
+ list.sort(function(a,b){return (b.state==='earned')-(a.state==='earned');});
  if(!list.length)return '';
  achBanCss();
  return '<div class="ach-bans">'+list.map(function(t){
@@ -270,9 +272,11 @@ function achRender(){
  var rd=document.getElementById('rdrill');
  if(!rd||rd.style.display==='none'||!rd.innerHTML)ACH.sel=null;
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
- var by={}, sab=[], pat={found:[], whole:[]};
+ var by={}, sab=[], won=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
   if(achIsBanner(t))return;
+  /* what they have earned stands at the top and not in its seat below */
+  if(t.label!=='pattern'&&t.state==='earned'){won.push(t); return;}
   if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
@@ -284,7 +288,14 @@ function achRender(){
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var bans=achBanHtml(rows,M,pick);
- var h='<div class="ach">'+bans+achTwoHtml()+achWonHtml();
+ /* EARNED COMES FIRST, 26 December. Finished quests sat under the whole badge
+    grid and a person's own three marks two or three screens down, under ones
+    they had not earned */
+ var h='<div class="ach">'+achWonHtml();
+ if(won.length)h+=grp('data-grp="earned"','Earned','<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2"/>','var(--accent)',won.map(function(t){
+  var b=achBandOf(t), m=M[t.id];
+  return achIcHtml(t,b?seatCol(b):'var(--mid)',{match:!!m, pulse:pick===t.id});}));
+ h+=bans+achTwoHtml();
  /* what they have found in themselves, and what they have taken back in:
     drawn only when there is one, above the targets */
  [['found','Found'],['whole','Integrated']].forEach(function(g){
@@ -421,10 +432,12 @@ function achLastSet(id){
    stored id that names nothing any more is forgotten without a word, the
    way tabRead forgets a tab that no longer exists */
 function achEnter(){
- achRender();
- var id=achLastGet(); if(!id)return;
- if(!achOne(id)){try{STORE.set(ACH_LAST_KEY+CURP.id,'');}catch(e){} return;}
- achPress(id);}
+ var id=achLastGet();
+ /* ONE DRAW AND NOT TWO: with a badge remembered, the page was built here and
+    then built again by opening its card, which draws the page itself */
+ if(id&&achOne(id)){achPress(id); return;}
+ if(id)try{STORE.set(ACH_LAST_KEY+CURP.id,'');}catch(e){}
+ achRender();}
 
 /* ---------- the card, ca-22 ---------- */
 function achPress(id){
