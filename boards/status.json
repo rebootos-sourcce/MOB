@@ -150,6 +150,15 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
+    {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The unlock panels", "who": "team", "items": [
+      {"n": "Old buttons off the Field on a phone", "s": "doing", "p": "Built and tested, being published now"},
+      {"n": "A symbol plays, then what you unlocked", "s": "doing", "p": "You approved the motion and both sounds. Being built. Gold on the left, green on the right"},
+      {"n": "Page pop-ups, redesigned", "s": "open", "p": "The creative director starts with research, then one page is shown to you"},
+      {"n": "Boundary, drawn well", "s": "open", "p": "Six sides, five terms each. The creative team designs it with your own examples"},
+      {"n": "Refine CQ is a talk", "s": "open", "p": "One question at a time, in the center, carrying on from the quiz"},
+      {"n": "Refine questions inside a ritual", "s": "open", "p": "After the talk is built"},
+      {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
+    ]},
     {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The five weak talks", "who": "team", "items": [
       {"n": "Compass follows the profile you pick", "s": "done", "p": "b19cae49c, live. compassboard 69 passed, 0 failed, 25 December"},
       {"n": "CQ screen stays still when you press buttons", "s": "done", "p": "d79c08551, live. cqpress 387 passed, 0 failed, 25 December"},
@@ -288,7 +297,7 @@
       {"n": "The sentences rewritten in plain words", "s": "done", "p": "bbbac1c2a, live. It starts with the person, and the birth sky comes last"}
     ]},
     {"name": "How the pages look", "about": "Changes to the Field, Body and Journal pages, the icons and the intro film", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
-      {"n": "Snow is the one look", "s": "done", "p": "605976a2b"},
+      {"n": "Two looks, Snow and Dark", "s": "done", "p": "Snow and Dark, both live"},
       {"n": "Field shapes sit in front of the haze", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Body page, Front and Back side by side", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Haze round the Journal dial comes off", "s": "done", "p": "bf688b9f8, live 25 December"},
@@ -328,7 +337,7 @@
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
       {"n": "Every connection proven, with a wiring table", "s": "doing", "p": "48 proven. The last 4 are being connected today"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
-      {"n": "Two hidden panels beside SeaQ", "s": "doing", "p": "Both live. Being made shorter: never taller than SeaQ, your words"},
+      {"n": "Two hidden panels beside SeaQ", "s": "done", "p": "Live 26 December, and never taller than SeaQ"},
       {"n": "Ask SeaQ to open the hidden panels", "s": "done", "p": "Live 26 December. A real microphone is yours to try"},
       {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
       {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
@@ -545,7 +554,7 @@
       {"n": "Background matches the Body page", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Pop-up that points at the real board", "s": "done", "p": "Published 26 December. Shows the way down, limbo and the way up"},
       {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
-      {"n": "The same pop-up on the other pages", "s": "done", "p": "All 15 are live, square and light blue, 26 December"}
+      {"n": "The same pop-up on the other pages", "s": "done", "p": "All 15 are live. Their look is being redesigned, on the card Asked for on 26 December"}
     ]},
     {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "building", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},
