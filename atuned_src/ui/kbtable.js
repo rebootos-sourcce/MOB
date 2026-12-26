@@ -156,7 +156,7 @@ function kbxSeaQ(){
     ui/inforail.js): the lens icon, rule 303, the same face as the Field's. */
  if(typeof seaqIcon!=='function')return '';
  return '<button type="button" class="sum-hello kbx-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Talk with SeaQ about this.">'+seaqIcon()+'</button>';}
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
@@ -241,7 +241,7 @@ function kbxPick(c){
  if(c!=='cq'&&!kbxLaw(c))return false;
  KBX.sel=c;
  if(c!=='cq'){var e=kbxLaw(c); if(e.a!=='meta')KBX.open=e.a;}
- kbxPaint(); return true;}
+ kbxPaint(); if(typeof fieldSayLeave==='function')fieldSayLeave(); return true;}
 function kbxPaint(){
  var l=document.getElementById('kbxl'); if(!l){kbtPaintAll();return;}
  var was=l.scrollTop;

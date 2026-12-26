@@ -129,7 +129,12 @@ const REFUSAL=/Open your own profile|does not work|doesn.t work|cannot speak|Not
   await pg.waitForTimeout(300);
   await pg.click('#sumhello',{force:true}); await pg.waitForTimeout(600);
   const s=await state(pg);
-  ok(/no speech recognition/i.test(s.status)&&s.tab===0,'CQ5: the one plain line names what is missing, '+JSON.stringify(s));
+  /* "No text on CQ's screen" (25 December, DECISIONS.md) retired the written line: the Talk circle wears the
+     mark instead, and the mark's meaning is reached by hover */
+  await pg.mouse.move(5,990); await pg.waitForTimeout(2500);
+  const m=await pg.evaluate(()=>{ var b=document.getElementById('strtalk'); return b?{mute:b.classList.contains('mute'),w:b.getBoundingClientRect().width,title:b.getAttribute('title')||''}:null; });
+  ok(!!m&&m.mute&&m.w>=44&&s.tab===0,'CQ5: Talk on CQ\'s screen wears the mark that voice could not run, '+JSON.stringify([m,s]));
+  ok(!!m&&/voice/i.test(m.title),'CQ5: and the mark says what it means on hover, '+JSON.stringify(m));
   ok(!REFUSAL.test(s.status)&&!s.modal,'CQ5: and it is not a refusal');
   await pg.cx.close();
  }

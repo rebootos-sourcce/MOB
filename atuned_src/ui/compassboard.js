@@ -38,9 +38,12 @@ var CBOARD=(function(){
     the stage's own shape: the frame and its turns grow sideways on a wide stage and up and down on a tall one, the outer
     turn the most, so the frame stands the same distance from all four sides. The face, the marks and the scale are as they
     were. A shape within a few units of the drawn 1100 by 944 is the drawn one, point for point. */
+ /* A FIFTH BIGGER, 26 December, his words: "increase the game board size by 20% more so it fills in that last little bit of
+    the empty space". AIR is what is left round the frame, down from the drawn 115 and still equal on all four sides. */
+ var AIR=26;
  function shape(boardAir,w,h){
-  var ex=0,ey=0;
-  if(boardAir){ex=(944*w/h-1100)/2;ey=(1100*h/w-944)/2;ex=ex<4?0:ex;ey=ey<4?0:ey;}
+  var ex=0,ey=0,p=2*(M-AIR);
+  if(boardAir){ex=((944-p)*w/h-(1100-p))/2;ey=((1100-p)*h/w-(944-p))/2;ex=ex<4?0:ex;ey=ey<4?0:ey;}
   W=1100+2*ex;H=944+2*ey;CX=W/2;CY=459+ey;
   LOOP=TURNS.map(function(l,k){var f=(3-k)/3;return {dx:l.dx+ex*f,dt:l.dt+ey*f,db:l.db+ey*f,s:l.s};});}
  var BUF=5; /* a gate within five points of coherence catches a slow turn of light */
@@ -666,7 +669,7 @@ var CBOARD=(function(){
   WP=w;HP=ht;STK=!!stk;DPR=dpr;
   shape(!STK,WP,HP);
   /* a stacked page gives the board its width: the air round the frame is trimmed to a hairline */
-  var pad=STK?M-14:0;
+  var pad=M-(STK?14:AIR);
   S1=Math.min(WP/(W-2*pad),HP/(H-2*pad));OX=(WP-W*S1)/2;OY=(HP-H*S1)/2;
   var cw=Math.round(WP*DPR),ch=Math.round(HP*DPR);
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}

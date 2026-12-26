@@ -13,7 +13,7 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const cx=await b.newContext({viewport:{width:W,height:H}}), p=await cx.newPage(), errs=[], tag='@'+W+' ';
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL_); await p.waitForFunction(()=>isBooted(),null,{timeout:60000});
-  ok(await p.evaluate(()=>!BADGEART.built().length&&!BADGEART.loop()),tag+'no picture is built at start, and the rest loop is off');
+  ok(await p.evaluate(()=>!BADGEART.built().length&&!BADGEART.state().n),tag+'no picture is built at start, and nothing is moving');
   /* days: kept days on Liberation; dated: its newest level was earned by a press */
   const show=async(days,dated)=>{await p.evaluate(([days,dated])=>{loadP(0); const id='ch:st:OR', today=ritToday0();
     CURP.practice=CURP.practice||practiceBlank(); CURP.practice.chal=days?[{id:id,did:Array.from({length:days},(_,i)=>today-days+1+i)}]:[];
@@ -21,7 +21,8 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
     for(let L=1;L<=chalLevelOfDays(days);L++)CURP.achieve.marks.push({k:'lv:'+L+':'+id,at:dated&&L===chalLevelOfDays(days)?new Date().toISOString():null,v:CHAL_RULE,ev:['day:'+today+':'+id]});
     STORE.set('source.badge:'+CURP.id+':'+id,''); try{rdClose();}catch(e){} STORE.set(ACH_LAST_KEY+CURP.id,''); ACH.sel=null;
     setTab(TAB.RITUAL); render(); setTab(TAB.ACHIEVE); render(); window.scrollTo(0,0);},[days,dated]);
-   await p.waitForTimeout(250);
+   /* the picture is drawn when the browser says it is near the screen, which a loaded machine says late */
+   await p.waitForFunction(()=>(BADGEART.one('ch:st:OR')||{}).drawn,null,{timeout:8000}).catch(()=>{}); await p.waitForTimeout(250);
    return p.evaluate(()=>({one:BADGEART.one('ch:st:OR'),st:BADGEART.state()}));};
   /* one number per window of Liberation's banner: how bright its middle is */
   const lit=()=>p.evaluate(()=>{const c=document.querySelector('#ach .bdg-c[data-badge="ch:st:OR"]'), x=c.getContext('2d'), u=(c.width-48)/34;
@@ -67,8 +68,8 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   ok(one.x&&one.m==='ch:st:TU',tag+'one story at a time '+JSON.stringify(one));
   await p.evaluate(()=>{BADGEART.end(); BADGEART.play('ch:st:OR');});
   ok(await p.evaluate(()=>BADGEART.playing())==='ch:st:OR',tag+'a story can be asked for again');
-  await p.evaluate(()=>{BADGEART.end(); try{rdClose();}catch(e){}});
-  ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'and ended');
+  await p.mouse.move(2,2); await p.evaluate(()=>{BADGEART.end(); try{rdClose();}catch(e){}});
+  ok(await p.evaluate(()=>!BADGEART.one('ch:st:OR').mode&&!BADGEART.playing()),tag+'and ended');
   const f=await lit();
   ok(f[4]>a[4]+200,tag+'the finished picture stands: '+f);
   const cost=await p.evaluate(()=>{const x=document.createElement('canvas'); x.width=innerWidth<=600?960:1600; x.height=innerWidth<=600?336:560; const g=x.getContext('2d'), P=[];
@@ -83,6 +84,7 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
      each, one line saying what it is, and its turn in the card */
   await p.evaluate(()=>{loadP(0); CURP.achieve=achBlank(); CURP.achieve.marks.push({k:'mark:first',at:null,v:1,ev:['legacy']}); try{rdClose();}catch(e){} ACH.sel=null; setTab(TAB.RITUAL); render(); setTab(TAB.ACHIEVE); render();});
   await p.waitForTimeout(600);
+  await p.waitForTimeout(3000);
   const sing=await p.evaluate(()=>{const T=[...document.querySelectorAll('#ach .ach-ic')], bare=T.filter(e=>!e.querySelector('.ach-pic')&&!/^(found|whole)$/.test(e.dataset.kind)).map(e=>e.dataset.id);
     const ink=id=>{const c=document.querySelector('#ach .ach-ic[data-id="'+id+'"] .ach-pic'); if(!c)return 0; c.scrollIntoView(); BADGEART.tile(c,id,0,c.getAttribute('data-st')); const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let s=0; for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>120)s++; return s;};
     return {bare:bare,later:ink('ch:sab:judge'),mode:BADGEART.mode()};});
@@ -90,13 +92,13 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const every=await p.evaluate(()=>BADGEART.ids().filter(id=>!/^ch:st:/.test(id)).map(id=>{const x=document.createElement('canvas'); x.width=x.height=640; const g=x.getContext('2d');
     BADGEART.frameFor(id,g,3); const d=g.getImageData(0,0,640,640).data; let s=0; for(let i=0;i<d.length;i+=64)if(d[i]+d[i+1]+d[i+2]>200)s++; return {id:id,lit:s,row:!!achOne(id)};}).filter(r=>!r.row||r.lit<30));
   ok(!every.length,tag+'every single names a real target and draws full size: '+JSON.stringify(every));
-  const open=async id=>{await p.locator('#ach .ach-ic[data-id="'+id+'"]').click(); await p.waitForTimeout(120);
+  const open=async id=>{await p.locator('#ach .ach-ic[data-id="'+id+'"]').click(); await p.waitForTimeout(120); await p.mouse.move(2,2);
     return p.evaluate(()=>{const c=document.querySelector('#rdrill .ach-card'); return {m:BADGEART.playing(),mode:BADGEART.mode(),pic:!!(c&&c.querySelector('.bdg-card')),line:((c&&c.querySelector('.ach-how'))||{}).textContent||'',parts:c?[...c.querySelectorAll('.ach-parts li')].map(l=>l.textContent):[]};});};
   const sab=await open('ch:sab:judge');
-  ok(sab.pic&&sab.mode===''&&/Judge, a saboteur\. Earned when/.test(sab.line),tag+'a not yet saboteur opens still, with its line '+JSON.stringify(sab));
+  ok(sab.pic&&sab.m===''&&!await p.evaluate(()=>BADGEART.one('card').mode)&&/Judge, a saboteur\. Earned when/.test(sab.line),tag+'a not yet saboteur opens still, with its line '+JSON.stringify(sab));
   const mk=await open('mark:first');
   ok(mk.pic&&(W<600||mk.m==='card')&&mk.line==='First run. Mark one ritual done.',tag+'an earned mark takes its turn in the card '+JSON.stringify(mk));
-  if(W<600){ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'the card is below the page: the turn waits'); await p.locator('#rdrill .bdg-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); ok(await p.evaluate(()=>BADGEART.playing())==='card',tag+'and takes it when seen');}
+  if(W<600){ok(await p.evaluate(()=>!BADGEART.one('card').mode),tag+'the card is below the page: the turn waits'); await p.locator('#rdrill .bdg-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); ok(await p.evaluate(()=>BADGEART.playing())==='card',tag+'and takes it when seen');}
   await p.waitForTimeout(2600);
   await p.locator('#rdrill .bdg-card').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   /* the whole picture, centred: it was painted at a banner's width once and
@@ -104,7 +106,7 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const fit=await p.evaluate(()=>{const c=document.querySelector('#rdrill .bdg-card'), d=c.getContext('2d').getImageData(0,0,640,640).data; let n=0,x=0,y=0;
     for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]>250){n++; x+=(i/4)%640; y+=(i/4)/640|0;} return {n:n,x:Math.round(x/n),y:Math.round(y/n)};});
   ok(fit.n>300&&Math.abs(fit.x-320)<60&&Math.abs(fit.y-320)<90,tag+'the card shows the whole picture '+JSON.stringify(fit));
-  ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'one turn, then still');
+  ok(await p.evaluate(()=>!BADGEART.one('card').mode),tag+'one turn, then still');
   const root=await open('seal:Root');
   ok(root.line==='Root seal. Finish these four challenges on the Compass: Grounded Fire, Free Flow, Duty and Non Resistance.'&&root.parts.length===4&&/Release not done, Ritual not done, (Hold it|Affirm) not done/.test(root.parts.join()),tag+'the Root seal says what it takes and what is done '+JSON.stringify(root));
   const sac=await open('seal:Sacral');
@@ -119,19 +121,55 @@ const ok=(c,m)=>{n++; if(!c){fails.push(m); console.log('  FAIL  '+m);}};
   const fill=await p.evaluate(()=>{const c=document.querySelector('#ach .ach-ic[data-id="mark:first"] .ach-pic'), o=c.parentElement; c.scrollIntoView(); return [c.getBoundingClientRect().width,o.getBoundingClientRect().width,o.querySelectorAll('.ach-rg').length];});
   ok(fill[0]>=60&&fill[1]===64&&fill[2]===0,tag+'the small picture fills its circle, no grey ring round it '+fill);
   await p.evaluate(()=>{try{rdClose();}catch(e){}});
-  /* the rest loop, switched on by hand: one timer, only while seen */
-  const loop=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); render(); const c=document.querySelector('#ach .bdg-c[data-badge="ch:st:OR"]');
-    BADGEART.play('ch:st:OR'); BADGEART.end(); c.scrollIntoView(); BADGEART.loop(true); await wait(400); const on=BADGEART.state();
-    const h=document.querySelector('#ach .ach-bans'); h.style.marginTop='4000px'; window.scrollTo(0,0); document.querySelectorAll('#ach, #ach *').forEach(e=>{e.scrollTop=0;}); await wait(600); const off=BADGEART.state();
-    h.style.marginTop=''; c.scrollIntoView(); await wait(600); const back=BADGEART.state();
-    BADGEART.loop(false); return {on:on,off:off,back:back,done:BADGEART.state()};});
-  ok(loop.on.mode==='loop'&&loop.on.timer&&!loop.off.timer&&loop.back.timer&&!loop.done.timer&&loop.done.mode==='',tag+'the loop runs only on screen and stops with the switch '+JSON.stringify(loop));
+  /* A FINISHED BADGE PLAYS ONCE AND FREEZES, 26 December. Under the mouse or
+     the keyboard it plays again and again, and left alone it runs on to its
+     finished picture */
+  await show(63,false); await p.mouse.move(2,2);
+  await p.locator(ban).evaluate(e=>e.scrollIntoView({block:'center'}));
+  const one_=()=>p.evaluate(()=>BADGEART.one('ch:st:OR'));
+  const till=async(f,ms)=>{for(const t=Date.now();Date.now()-t<ms;){if(await f())return true; await p.waitForTimeout(200);} return false;};
+  ok(await till(async()=>(await one_()).mode==='story',3000),tag+'a finished banner plays its story when it comes into view');
+  ok(await till(async()=>!(await one_()).mode,40000),tag+'and freezes');
+  const pic=()=>p.evaluate(()=>document.querySelector('#ach .bdg-c[data-badge="ch:st:OR"]').toDataURL());
+  const held=await pic(); await p.waitForTimeout(1200);
+  ok(held===await pic()&&!(await one_()).mode,tag+'it stays frozen, the same picture a second later');
+  await p.evaluate(()=>{render();}); await p.waitForTimeout(500);
+  ok((await one_()).played&&!(await one_()).mode,tag+'a redraw of the page does not play it again');
+  if(W>600){
+   await p.hover(ban);
+   ok(await till(async()=>(await one_()).mode==='story',3000),tag+'the mouse over it plays it');
+   await p.evaluate(()=>{window.T0=BADGEART.one('ch:st:OR');});
+   await p.waitForTimeout(12500);
+   ok((await one_()).mode==='story'&&(await one_()).over,tag+'and keeps playing past one story while the mouse stays');
+   await p.mouse.move(2,2); await p.waitForTimeout(250);
+   ok((await one_()).mode==='story',tag+'leaving does not cut it: it runs on');
+   ok(await till(async()=>!(await one_()).mode,40000),tag+'to its finished picture, and freezes');
+   await p.evaluate(()=>{document.activeElement.blur();}); await p.keyboard.press('Tab');
+   await p.locator(ban).focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+   ok(await till(async()=>(await one_()).mode==='story'&&(await one_()).over,3000),tag+'keyboard focus plays it the same way');
+   await p.evaluate(()=>{document.activeElement.blur();});
+   ok(!(await one_()).over,tag+'and leaving with the keyboard ends the repeat');
+   /* any small badge that is earned: which ones are depends on the days */
+   const id=await p.evaluate(()=>{const c=document.querySelector('#ach .ach-pic[data-st="lit"]'); if(!c)return ''; c.closest('button').scrollIntoView({block:'center'}); return c.getAttribute('data-badge');});
+   const small=await p.evaluate(i=>'t:'+CURP.id+':'+i+':60:'+(i==='seal:all'?achSealFlags().join():''),id), at_='#ach .ach-ic[data-id="'+id+'"]';
+   const moving=()=>p.evaluate(k=>(BADGEART.one(k)||{}).mode,small);
+   ok(!!id&&await till(async()=>await moving()==='',8000),tag+'an earned small badge takes its turn and rests: '+id);
+   const tile=()=>p.evaluate(a=>document.querySelector(a+' .ach-pic').toDataURL(),at_);
+   const rest_=await tile(); await p.hover(at_);
+   ok(await till(async()=>await moving()==='story',3000),tag+'and plays again under the mouse');
+   await p.mouse.move(2,2);
+   ok(await till(async()=>await moving()==='',8000)&&rest_===await tile(),tag+'and comes to rest on the picture it had');
+  }
+  await p.evaluate(()=>{const h=document.querySelector('#ach .ach-bans'); BADGEART.play('ch:st:OR'); h.style.marginTop='9000px'; window.scrollTo(0,0); document.querySelectorAll('#ach, #ach *').forEach(e=>{e.scrollTop=0;});});
+  ok(await till(async()=>!(await one_()).mode&&!(await one_()).vis,4000),tag+'scrolled out of sight it stops');
+  await p.evaluate(()=>{document.querySelector('#ach .ach-bans').style.marginTop=''; setTab(TAB.RITUAL); render();});
+  ok(await till(async()=>await p.evaluate(()=>!BADGEART.state().n&&!BADGEART.state().timer),4000),tag+'and on another page no frame is asked for');
   await p.emulateMedia({reducedMotion:'reduce'}); await p.reload(); await p.waitForFunction(()=>isBooted(),null,{timeout:60000});
   const s=await show(63,true);
   ok(s.st.mode==='',tag+'reduced motion: the finished picture, still '+JSON.stringify(s.st));
   await p.locator(ban).click();
   ok(await p.evaluate(()=>BADGEART.mode())==='',tag+'and a press plays nothing');
-  ok(await p.evaluate(()=>{BADGEART.loop(true); const m=BADGEART.mode(); BADGEART.loop(false); return m;})==='',tag+'and no loop under it');
+  if(W>600){await p.hover(ban); await p.waitForTimeout(400); ok(await p.evaluate(()=>!BADGEART.state().n),tag+'and the mouse plays nothing');}
   ok(!errs.length,tag+'no page error '+errs.join(' | '));
   await cx.close();
  }

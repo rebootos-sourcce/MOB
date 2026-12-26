@@ -237,6 +237,7 @@ BROWSER = {
     'surgery': ('node tests/surgery.js', 20),
     'talkowner': ('node tests/talkowner.js', 20),
     'threadmark': ('node tests/threadmark.js', 20),
+    'questring': ('node tests/questring.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -303,6 +304,8 @@ BROWSER = {
 # the first sign of being heard, from his last word and from the press, and
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
+    # the Insight panel's own talk, 26 December
+    'paneltalk': ('node tests/paneltalk.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),

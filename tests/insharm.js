@@ -319,13 +319,10 @@ async function gate(browser,file,ok){
   'PROFILE: then to Lance 100, his own field sounds with no reload, '+JSON.stringify({got:pf2.hz,want:want2,a:pf2.audio}));
  await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 15')))); await pg.waitForTimeout(3500);
  const pf3=await st();
- /* CHANGED 22 December, owners' rulings of 20 and 21 December (edc5192c1, the default reading: a person's page opens with
-    its heaviest item picked, here the saboteur Control Freak; 4f94220d6, Listen plays what is picked and the whole field
-    only when nothing is). Coming back to Lance 15 therefore sounds his default pick's own tones, not the seven of the whole
-    field, which no longer sound unless nothing is picked. What the check holds is unchanged in kind: the tones are the
-    engine's own scope for Lance 15's reading, none are left over from Lance 100, and none are still retiring. */
- const want3=await pg.evaluate(()=>sonifyScope(INSH.latest.sel,INSH.latest.r,sonifyMode()).carriers.map(c=>c.hz));
- ok(pf3.audio==='playing'&&want3.length>0&&JSON.stringify(pf3.hz)===JSON.stringify(want3.map(Math.fround))&&JSON.stringify(pf3.hz)!==JSON.stringify(pf2.hz)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his own default pick sounds, '+JSON.stringify({got:pf3.hz,want:want3,k:pf3.kind}));
+ /* RE-RULED 26 December, the panel starts blank: nothing is picked for a person any more, so coming back to Lance 15 sounds
+    his whole field, as the 6 December check first held. None are left over from Lance 100, and none are still retiring. */
+ const want3=await pg.evaluate(()=>sonifyScope(null,computeSeen(),sonifyMode()).carriers.map(c=>c.hz));
+ ok(pf3.audio==='playing'&&want3.length>0&&JSON.stringify(pf3.hz)===JSON.stringify(want3.map(Math.fround))&&JSON.stringify(pf3.hz)!==JSON.stringify(pf2.hz)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his own whole field sounds, '+JSON.stringify({got:pf3.hz,want:want3,k:pf3.kind}));
 
  /* TABS, 13 December, his words, a P1: "when you go from screen to screen,
     it remains active." Measured on the build before this: the field's voices
