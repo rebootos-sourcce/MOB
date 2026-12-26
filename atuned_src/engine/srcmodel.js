@@ -670,8 +670,8 @@ function srcGuessCut(line,brief,said){
  var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
  var sure=fold((brief&&brief.sure||'')+' '+String(said||'')), ws=[];
  ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
- return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
-  return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
+ return (String(line==null?'':line).match(/[^.!?]+[.!?]*["\u201d\u2019]?/g)||[]).map(function(x){return x.trim();}).filter(function(x){
+  return x&&(/\?["\u201d\u2019]?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
 /* the guesses a reply asked about, by their own words, longest first. Pure. */
 function srcGuessAsked(line,brief){
  var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
